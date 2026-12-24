@@ -466,25 +466,23 @@ fun ReadingToolbar(
                         // its layout when a search changes what is offered, so a double tap on Search ends on Show
                         // results and not on Clear (#4368). See ReadingSearchBarState.action.
                         Box {
-                            when (searchBar.action) {
-                                SearchBarAction.Search -> ToolbarVectorButton(
-                                    Icons.Filled.Search,
-                                    strings.searchSubmit,
-                                    enabled = searchBar.submitEnabled,
-                                    disabledTint = hintColor,
-                                    onClick = searchBarCallbacks.onSubmit,
+                            val (icon, label, onClick) = when (searchBar.action) {
+                                SearchBarAction.Search ->
+                                    Triple(Icons.Filled.Search, strings.searchSubmit, searchBarCallbacks.onSubmit)
+                                SearchBarAction.ShowResults -> Triple(
+                                    Icons.AutoMirrored.Filled.FormatListBulleted, strings.searchShowResults,
+                                    searchBarCallbacks.onShowResults,
                                 )
-                                SearchBarAction.ShowResults -> ToolbarVectorButton(
-                                    Icons.AutoMirrored.Filled.FormatListBulleted,
-                                    strings.searchShowResults,
-                                    onClick = searchBarCallbacks.onShowResults,
-                                )
-                                SearchBarAction.RecentTerms -> ToolbarVectorButton(
-                                    Icons.Filled.History,
-                                    strings.recentSearches,
-                                    onClick = searchBarCallbacks.onRecentTermsOpen,
-                                )
+                                SearchBarAction.RecentTerms ->
+                                    Triple(Icons.Filled.History, strings.recentSearches, searchBarCallbacks.onRecentTermsOpen)
                             }
+                            // One call, not one per action: the button keeps the keyboard and screen reader focus.
+                            ToolbarVectorButton(
+                                icon, label,
+                                enabled = searchBar.action != SearchBarAction.Search || searchBar.submitEnabled,
+                                disabledTint = hintColor,
+                                onClick = onClick,
+                            )
                             UncappedFontScale {
                                 AbDropdownMenu(
                                     expanded = searchBar.recentMenuOpen,

@@ -401,7 +401,7 @@ internal class ReadingSearchSession(
      * own menu/settings flags; none touches the pane subtree.
      */
     val searchBarCallbacks = ReadingSearchBarCallbacks(
-        onQueryChange = { queries.setQuery(it) },
+        onQueryChange = { queries.setQuery(it); controller.queryEdited() },
         onSubmit = { submitFromField() },
         onRecentTermsOpen = { searchRecentMenuOpen.value = true },
         onRecentTermsDismiss = { searchRecentMenuOpen.value = false },
@@ -807,6 +807,7 @@ internal class ReadingSearchSession(
         if (strongsOrigin) {
             if (selection.isEmpty()) return
             explicitTargetId = selection.first()
+            controller.resultsCover(selection.first())
             bibleSearchService.persistSelection(selection, strongsSearch = true)
             validateStrongs(selection) {
                 val missing = strongsValidation?.missing.orEmpty()

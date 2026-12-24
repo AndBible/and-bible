@@ -523,6 +523,42 @@ class ReadingSearchHostLogicTest {
     }
 
     @Test
+    fun aDocumentChangedWhileTheTextWasEditedCountsOnceTheTextIsBack() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        fun show(id: String) {
+            f.platform.info = f.platform.info!!.copy(docId = id)
+            f.state.controller.activeDocumentChanged()
+        }
+        f.state.openSearch("light")
+        f.state.searchBarCallbacks.onQueryChange("")
+        show("ESV")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending(), "not searched in ESV")
+        f.state.searchBarCallbacks.onQueryChange("lights")
+        show("KJV")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(false, pending(), "searched in KJV")
+        f.state.dispose()
+    }
+
+    @Test
+    fun choosingAnotherTranslationForStrongsResultsKeepsThemSearched() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        for (id in listOf("KJV", "ESV")) {
+            f.platform.documents[id] = fakeSearchBook(id)
+            f.platform.documentInfos[id] = f.platform.info!!.copy(docId = id)
+        }
+        f.state.openSearchStrongs("H430", listOf("KJV"))
+        assertEquals(false, pending())
+        f.state.onSearchTranslationsChosen(listOf("ESV"))
+        f.state.controller.activeDocumentChanged()   // the user scrolled
+        assertEquals(false, pending())
+        f.state.dispose()
+    }
+
+    @Test
     fun aFailedOrCancelledSearchStaysPendingUntilARunSucceeds() {
         for (failure in listOf(IllegalStateException("broken index"), CancellationException("cancelled"))) {
             val f = SearchFixture()

@@ -185,10 +185,7 @@ class ReadingSearchController(
      * searched text unsearched.
      */
     fun onResultOpened(docId: String? = null) {
-        if (docId != null) {
-            searchedDocIds = searchedDocIds + docId
-            refreshSearchedQuery()
-        }
+        if (docId != null) resultsCover(docId)
         _sheetVisible.value = false
         // Only a Results phase has a list to come back to; any other phase just hides the sheet as
         // `closeSheet()` always did (the pre-F83 behaviour of a result tap).
@@ -255,7 +252,10 @@ class ReadingSearchController(
 
     /** Return to the query from the results, optionally replacing it with a typed character. */
     fun editQuery(text: String? = null) {
-        if (text != null) queries.setQuery(text)
+        if (text != null) {
+            queries.setQuery(text)
+            queryEdited()
+        }
         requestFieldFocus()
     }
 
@@ -285,6 +285,7 @@ class ReadingSearchController(
             }
             lastResults == ResultsKey(q, docId, forEpub) && !searchFailed(forEpub) -> {
                 // Reopening after a back press: serve what we already have rather than re-running.
+                resultsCover(docId)
                 _phase.value = ReadingSearchPhase.Results(docId, forEpub)
                 _sheetVisible.value = true
                 requestFieldRelease()
@@ -548,9 +549,20 @@ class ReadingSearchController(
         }
     }
 
+    /** The field's text was changed: the document may have changed while the text was another one. */
+    fun queryEdited() {
+        if (_phase.value is ReadingSearchPhase.Results) refreshSearchedQuery()
+    }
+
+    /** The loaded results count as those of [docId] too: one of them opened there, or their target moved to it. */
+    fun resultsCover(docId: String) {
+        searchedDocIds = searchedDocIds + docId
+        refreshSearchedQuery()
+    }
+
     /**
      * Edited text is unsearched whatever the document, and resolving the target then has a side effect in the host
-     * (an edited Strong's query drops its target), so only the unchanged query is looked at.
+     * (an edited Strong's query drops its target), so only the unchanged query is looked at; [queryEdited] looks again once the text is back.
      */
     private fun refreshSearchedQuery() {
         val searched = lastResults?.query ?: return

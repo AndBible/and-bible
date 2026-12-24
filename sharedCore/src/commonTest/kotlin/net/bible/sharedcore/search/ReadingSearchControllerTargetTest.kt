@@ -75,6 +75,22 @@ class ReadingSearchControllerTargetTest {
         assertEquals("grace", h.controller.searchedQuery.value, "searched in the new document")
     }
 
+    @Test
+    fun reopeningTheOldResultsInTheirOwnDocumentMakesTheirTextSearchedAgain() {
+        val h = Harness()
+        h.doc = bible("KJV")
+        h.controller.queries.setQuery("grace")
+        h.controller.open()
+        h.doc = unindexedBible("ESV")
+        h.controller.activeDocumentChanged()
+        h.controller.submit()                        // prompts for the index
+        h.doc = bible("KJV")
+        h.controller.activeDocumentChanged()
+        h.controller.open()                          // served from the loaded results
+        assertEquals(1, h.runs.size)
+        assertEquals("grace", h.controller.searchedQuery.value)
+    }
+
     /** A result can open in another document than the searched one; the way back to the results must stay. */
     @Test
     fun aDocumentChangedByOpeningAResultStillCountsAsSearched() {
