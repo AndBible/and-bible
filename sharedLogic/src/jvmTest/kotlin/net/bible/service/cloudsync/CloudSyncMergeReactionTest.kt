@@ -63,6 +63,7 @@ import net.bible.sharedcore.event.Subscription
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.DownloadProgressListener
@@ -789,6 +790,35 @@ class CloudSyncMergeReactionTest {
             f.cloud.synchronize()
             f.cloud.synchronize()
         }
+    }
+
+    /** Saving an AI page during the hold creates the row the copy took away: the registered book must read by its id. */
+    @Test fun anAiDocumentCreatedDuringAGapHoldReplacesTheRegisteredOne() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_1", "one") }, 2000L to { addDocument(f, "MyDoc_2", "two") })
+        val local = addDocument(f, MyDocumentBookManager.AI_DOCUMENTS_INITIALS, "local text")
+        MyDocumentBookManager.registerAllDocuments()
+        f.adapter.hiddenIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertTrue(isOffered(local.initials), "sanity")
+
+        val created = MyDocumentBookManager.getOrCreateAIDocument()
+        assertTrue(created.id != local.id, "sanity: this device's one had an id of its own")
+        assertEquals(created.id, Books.installed().getBook(created.initials)?.myDocumentId)
+    }
+
+    /** A deleted page does not name its document, so all are refreshed; in an incomplete copy all that can be shown are listed. */
+    @Test fun aPageDeletedInAnIncompleteCopyDoesNotReloadADocumentWithoutARow() = withFixture { f ->
+        val document = addDocument(f, "MyDoc_late", "text")
+        MyDocumentBookManager.registerAllDocuments()
+        f.documents.delete(document)
+        val deletion = listOf(LogEntry("MyDocumentPage", IdType(), IdType.empty(), LogEntryTypes.DELETE, 0L, "remote-device"))
+        val updated = CopyOnWriteArrayList<String>()
+        val changes = MyDocumentBookManager.changes.subscribe { if (it is MyDocumentChange.DocumentUpdated) updated += it.initials }
+        try { MyDocumentBookManager.handleSyncEvent(deletion, complete = false) } finally { changes.cancel() }
+        assertEquals(emptyList<String>(), updated)
+        assertTrue(isOffered("MyDoc_late"))
     }
 
     /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */

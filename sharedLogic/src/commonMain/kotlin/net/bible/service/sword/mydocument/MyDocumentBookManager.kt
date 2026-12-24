@@ -434,7 +434,10 @@ object MyDocumentBookManager {
             orderNumber = 0  // Always first in the list
         )
         dao.insert(aiDocument)
-        withContext(mainDispatcher) { registerDocument(aiDocument) }
+        withContext(mainDispatcher) {
+            // One without a row may still be registered (an incomplete copy, see [handleSyncEvent]), with another id.
+            if (registeredBooks[AI_DOCUMENTS_INITIALS]?.myDocumentId != aiDocument.id) replaceRegistration(aiDocument)
+        }
 
         // Shift other documents' order numbers
         val otherDocs = dao.allDocuments().filter { it.id != aiDocument.id }
