@@ -1,0 +1,102 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+package net.bible.android.control.search
+
+import kotlinx.coroutines.runBlocking
+import net.bible.android.TEST_SDK
+import net.bible.android.TestBibleApplication
+import net.bible.service.sword.SwordContentFacade
+import net.bible.sharedcore.search.SearchBibleSection
+import net.bible.sharedcore.search.SearchRequest
+import net.bible.sharedcore.search.SearchType
+import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.strongs.StoredTags
+import org.crosswire.jsword.book.strongs.StrongsOverlay
+import org.crosswire.jsword.book.strongs.StrongsOverlayProvider
+import org.crosswire.jsword.book.strongs.StrongsOverlays
+import org.crosswire.jsword.book.strongs.StrongsTokenizer
+import org.crosswire.jsword.book.strongs.verseCheck
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.index.IndexStatus
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Strong's search in a Bible whose numbers come from an add-on, which need not cover the first verses of a testament. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
+class StrongsAddonSearchTest {
+    /** A Bible without Strong's numbers of its own. */
+    private val bible: Book get() = Books.installed().getBook("FinRK")!!
+    private val service get() = GlobalContext.get().get<BibleSearchServiceImpl>()
+    private var savedProvider: StrongsOverlayProvider? = null
+
+    @Before fun setUp() {
+        savedProvider = StrongsOverlays.provider
+        StrongsOverlays.provider = null
+        SwordContentFacade.clearCaches()
+    }
+
+    @After fun tearDown() {
+        StrongsOverlays.provider = savedProvider
+        SwordContentFacade.clearCaches()
+        FtsTestSupport.dropIndex(bible)
+    }
+
+    /** Gives a number to the first word of Exodus 3:14 and to nothing else. */
+    private fun installAddon() {
+        val target = bible
+        val verse = target.getKey("Exod.3.14").first()
+        val osis = (target.bookMetaData as SwordBookMetaData).filter.toOSIS(target, verse, target.getRawText(verse))
+        val stored = StoredTags(verseCheck(StrongsTokenizer.tokens(osis).map { it.text }), "0=H1")
+        val overlay = object : StrongsOverlay {
+            override val id = "Addon"
+            override val version = "1.0"
+            override fun tags(osisId: String) = stored.takeIf { osisId == verse.getOsisID() }
+        }
+        StrongsOverlays.provider = StrongsOverlayProvider { book -> overlay.takeIf { book === target } }
+    }
+
+    @Test fun anIndexedBibleIsSearchableThoughTheAddonLeavesTheFirstVersesOut() {
+        installAddon()
+        FtsTestSupport.ensureIndexed(bible)
+        assertEquals(emptyList<String>(), service.unindexedStrongsAmong(listOf(bible.initials)))
+        val results = runBlocking {
+            service.searchMulti(SearchRequest(
+                query = "strong:H1", searchType = SearchType.ANY_WORDS, bibleSection = SearchBibleSection.ALL,
+                currentBookName = "Genesis", translationIds = listOf(bible.initials), isStrongsSearch = true,
+            ))
+        }
+        assertEquals(1, results.total)
+        val reference = results.main.single().referenceName
+        assertEquals(reference, true, reference.contains("3:14"))
+    }
+
+    @Test fun anIndexFromBeforeTheAddonIsReportedAsMissing() {
+        FtsTestSupport.ensureIndexed(bible)
+        installAddon()
+        // The change of the add-on resets the status in the app; the index itself must be enough to tell.
+        assertEquals(IndexStatus.DONE, bible.indexStatus)
+        assertEquals(listOf(bible.initials), service.unindexedStrongsAmong(listOf(bible.initials)))
+    }
+}

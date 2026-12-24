@@ -22,6 +22,7 @@ import net.bible.sharedlogic.platform.AddonBackgroundImage
 import net.bible.sharedlogic.platform.BackgroundImageCatalog
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonReadingPlan
+import net.bible.sharedlogic.platform.StrongsAddonRef
 import okio.Path.Companion.toOkioPath
 
 /** Android add-on catalogs: delegates to the readable inventory in [AndBibleAddons]. */
@@ -37,4 +38,6 @@ class AndroidAddonCatalog : AddonCatalog, BackgroundImageCatalog {
         get() = AndBibleAddons.providedReadingPlans.mapValues { (_, p) ->
             AddonReadingPlan(p.book, p.fileName, p.isDateBased, p.file.toOkioPath())
         }
+
+    override val strongsAddons: List<StrongsAddonRef> get() = AndBibleAddons.providedStrongs
 }

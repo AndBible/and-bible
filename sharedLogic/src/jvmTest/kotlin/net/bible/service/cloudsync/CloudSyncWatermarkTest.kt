@@ -190,6 +190,7 @@ class CloudSyncWatermarkTest {
                 val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
                     override fun clearCaches() {}
                     override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+                    override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
                 })
                 documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
                 // The fixture's file times are tiny: no overlap below a folder's watermark, so a time below it is hidden.

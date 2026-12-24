@@ -17,15 +17,21 @@
 package net.bible.android.control.versification
 
 import androidx.annotation.VisibleForTesting
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedlogic.addons.StrongsAddonProvider
 import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.sync.withMonitor
 import kotlin.concurrent.Volatile
+import net.bible.android.control.document.DocumentChanges
+import net.bible.android.control.search.ftsIndexManager
 import net.bible.android.database.SwordDocumentInfo
 import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
@@ -40,6 +46,7 @@ import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.BooksEvent
 import org.crosswire.jsword.book.BooksListener
 import org.crosswire.jsword.book.basic.AbstractBook
+import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.ZVerseBackend
 import org.crosswire.jsword.book.sword.state.OpenFileStateManager
@@ -59,19 +66,52 @@ class BookInstallWatcher(
     @VisibleForTesting
     var beforeWrite: suspend () -> Unit = {}
 
+    /** For tests only: runs after the Strong's add-ons are cleared and before the texts rendered with them are. */
+    @VisibleForTesting
+    var betweenStrongsClears: () -> Unit = {}
+
+    private val strongsAddons = StrongsAddonProvider(catalog = { addonCatalog.strongsAddons })
+
+    private val strongsTargetsLock = SynchronizedObject()
+
+    /**
+     * The Bible that each installed Strong's add-on serves, both by initials. JSword reports a replacement only as the
+     * new book, when the conf that named the previous Bible is gone.
+     */
+    private val strongsTargets = HashMap<String, String>()
+
     private val docDao get() = DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
 
     /**
      * Idempotent per PROCESS: JSword's installed-books list is static, while a Koin restart builds a new
      * watcher instance. The previously registered listener (of any instance) is removed first, so exactly
      * one watcher listener, the latest, stays registered.
+     *
+     * Also gives JSword the installed Strong's add-ons. They are registered here because what they cache is right only
+     * while this watcher clears it.
      */
     fun startListening() {
+        // Before and after: an update between adding the listener and the second pass has replaced the conf already.
+        rememberStrongsTargets()
         withMonitor(Companion) {
             registered?.let { Books.installed().removeBooksListener(it) }
             Books.installed().removeBooksListener(listener)
             Books.installed().addBooksListener(listener)
             registered = listener
+            strongsAddons.clear() // books that were registered before anyone listened
+            StrongsOverlays.provider = strongsAddons
+        }
+        rememberStrongsTargets()
+    }
+
+    /**
+     * Adds the installed add-ons that no event has told about; what an event told is newer than this list. Not to be
+     * called in the monitor of [startListening], because the list takes the lock of [Books]. The confs are in memory.
+     */
+    private fun rememberStrongsTargets() {
+        for (book in Books.installed().getBooks()) {
+            val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: continue
+            synchronized(strongsTargetsLock) { strongsTargets.getOrPut(book.initials) { target } }
         }
     }
 
@@ -114,17 +154,63 @@ class BookInstallWatcher(
                     }
                 }
             }
-            addonCatalog.clearCaches()
-            SwordContentFacade.clearCaches()
+            clearAddonCaches()
+            val targets = changedStrongsTargets(book, installed = true)
+            if (!startupDiscovery) launchStrongsChange(targets)
         }
 
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
-            addonCatalog.clearCaches()
+            clearAddonCaches()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }
-            SwordContentFacade.clearCaches()
+            launchStrongsChange(changedStrongsTargets(book, installed = false))
+        }
+    }
+
+    /**
+     * What is made from other caches goes last. In another order a window that reads in between would cache its chapter
+     * again with the old numbers.
+     */
+    private fun clearAddonCaches() {
+        addonCatalog.clearCaches()
+        strongsAddons.clear()
+        betweenStrongsClears()
+        SwordContentFacade.clearCaches()
+    }
+
+    /**
+     * The Bibles whose numbers change when [addon] is installed or removed: the one it names (a removed add-on still
+     * does, in memory) and the one it served until now. Empty for any other book.
+     */
+    private fun changedStrongsTargets(addon: Book, installed: Boolean): List<String> {
+        val target = addon.bookMetaData.getProperty(STRONGS_TARGET_KEY)
+        val previous = synchronized(strongsTargetsLock) {
+            if (installed && target != null) strongsTargets.put(addon.initials, target) else strongsTargets.remove(addon.initials)
+        }
+        return listOfNotNull(previous, target).distinctBy { it.lowercase() }
+    }
+
+    /**
+     * After the caches are cleared: checks the search indexes of the Bibles [targets] and tells the open windows.
+     * Launched, because [Books] calls its listeners under its own lock, on the main thread too.
+     */
+    private fun launchStrongsChange(targets: List<String>) {
+        if (targets.isEmpty()) return
+        launcher.launch(STRONGS_KEY) {
+            try {
+                val bibles = Books.installed().getBooks().filter { book -> targets.any { it.equals(book.initials, ignoreCase = true) } }
+                try {
+                    ftsIndexManager()?.revalidateIndexStatuses(bibles)
+                } finally {
+                    // A render that was under way during the event may have cached a chapter with the old numbers since.
+                    // One that is still under way can do so after this too.
+                    bibles.forEach { SwordContentFacade.evictBook(it.initials) }
+                }
+            } finally {
+                targets.forEach(DocumentChanges::notifyStrongsAddonChanged)
+            }
         }
     }
 
@@ -255,5 +341,6 @@ class BookInstallWatcher(
 
         const val TAG = "BookInstallWatcher"
         const val DB_KEY = "book-install"
+        const val STRONGS_KEY = "strongs-addon"
     }
 }
