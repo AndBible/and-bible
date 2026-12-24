@@ -17033,6 +17033,22 @@
     },
     {
         "type": "file",
+        "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/2.0.18/slf4j-simple-2.0.18.jar",
+        "sha512": "38c3bcf37487c1d88bf06b4324913bbff1b5e63057b068b4b735e74e57ae778177305281d41153a0cf50fe90975bf50146bbfdf53ec85774e24d0f3a211e6519",
+        "dest": "offline-repository/org/slf4j/slf4j-simple/2.0.18",
+        "dest-filename": "slf4j-simple-2.0.18.jar",
+        "sha256": "8268bd018a5709b07209e0d8ca6221a37584ba1bc12ba985b8335a82c648bdd0"
+    },
+    {
+        "type": "file",
+        "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/2.0.18/slf4j-simple-2.0.18.pom",
+        "sha512": "b3d183529cd933659dfcadc024bd28259a6ae3f2bc689b7ed0a479ae77efbfc645061eea35b3f3a97b7f5c94b58416c11d0eae7c2609e1e8996c7586879bc32a",
+        "dest": "offline-repository/org/slf4j/slf4j-simple/2.0.18",
+        "dest-filename": "slf4j-simple-2.0.18.pom",
+        "sha256": "3ee8e3f118c0cb8d43ee2c96d90d825c69d84923f49ae4a14d533a007024b999"
+    },
+    {
+        "type": "file",
         "url": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/7/oss-parent-7.pom",
         "sha512": "63b0951f793ee9d25239ee44760e4d51de3b8503e438e567862306f2d175019d8617eb854bc4ee2374c39f385e0a1094c3c7097f899b2074e4acda14fe6030fb",
         "dest": "offline-repository/org/sonatype/oss/oss-parent/7",
