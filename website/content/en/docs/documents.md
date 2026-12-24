@@ -180,7 +180,8 @@ Bible, whatever you choose here.
 Some Bibles with Strong’s numbers, and some [add-ons](#strongs-add-ons), also tell the grammatical form of each Greek or
 Hebrew word as a code: `V-PAI-3S` in Greek, `HVqp3ms` in Hebrew. Turn on *Morphological codes* in the
 [text options](look_and_feel.md#formatting-options). In `Text and Links` mode the code is then shown after the
-Strong’s number. In every mode, tapping the word opens the explanation of the code beside the Strong’s definition.
+Strong’s number. In every mode, tapping the word (in `Text and Links` mode, the number after it) opens the explanation of the code
+beside the Strong’s definition, also when *Morphological codes* is off.
 
 The explanations come from dictionaries that you install on the [download page](#download-documents):
 
@@ -191,6 +192,9 @@ The explanations come from dictionaries that you install on the [download page](
 A Hebrew code describes the whole written word, including a prefix such as “and” or “in” and a suffix such as “his”.
 Its parts are separated by slashes: `HC/Vqw3ms` is a conjunction and a verb. A few rare codes have no entry in *OSHM*; then only
 the Strong’s definition is shown.
+
+Some Bibles of the King James family have older codes such as `TH8804` for Hebrew verbs. They are shown, but *OSHM* does not
+explain them.
 
 ### Word lookup dictionaries {#word-lookup-dictionaries}
 
