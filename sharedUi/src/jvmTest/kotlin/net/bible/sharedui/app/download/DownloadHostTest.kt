@@ -769,8 +769,8 @@ class DownloadHostTest {
     }
 
     /**
-     * The host with the catalogue [books], run on the test thread. No repository is reachable, so every download fails
-     * right after it was requested.
+     * The host with the catalogue [books], run on the test thread. No repository is reachable, so a download fails
+     * right after it was requested, unless [DownloadPage.scriptedTransfers] has it.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun downloadPage(vararg books: Book, test: DownloadPage.() -> Unit) {
@@ -1027,6 +1027,21 @@ class DownloadHostTest {
             assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, rowOf("R1--TestBible").installStatus)
         }
     }
+
+    /** The last event of a transfer comes just before it leaves the queue; a second request returns at once meanwhile. */
+    @Test
+    fun aSecondRequestDoesNotLoseTheEndOfTheRunningTransfer() =
+        downloadPage(bibleBook("R1", "Version=1.0"), bibleBook("R1", initials = "Other")) {
+            transfers += "R1--TestBible"
+            withInstalled(bibleBook("R1", "Version=1.0")) {
+                event("R1--TestBible", DocumentInstallStatus.INSTALLED, 100)
+                controller.requestDownloadConfirm("R1--TestBible", "confirm")
+                controller.confirmDialog()
+                transfers -= "R1--TestBible"
+                event("R1--Other", DocumentInstallStatus.BEING_INSTALLED, 5)
+                assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
+            }
+        }
 
     /** Two deletions, one right after the other: the catalogue is loaded again after each. */
     @Test

@@ -861,7 +861,9 @@ class DownloadHost(
             // later event of another transfer delivers it again. Not during a reload: its rows can be older than the
             // transfer, and are published after this.
             session.catalogueLock.withLock {
-                session.bridge.forgetStatus(document.repoIdentity)
+                // Still running: a second request returned at once, and the transfer's last event may be here already.
+                val running = downloadControl.getDocumentStatus(document).documentInstallStatus == DocumentInstallStatus.BEING_INSTALLED
+                if (!running) session.bridge.forgetStatus(document.repoIdentity)
                 refreshDownloadRowStatus(session, document)
             }
             DocumentChanges.notifyInstalledChanged()
