@@ -1,0 +1,6 @@
+• Yer imi listesi yenileri yeniden başlatmadan hemen gösterir
+• Filtrenin gizlediği yer imleri artık seçime dahil değil
+• Belgelerim her zaman güncel, her belge bir kez listelenir
+• Diğer düzeltmeler ve iyileştirmeler
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

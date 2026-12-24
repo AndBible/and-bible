@@ -1,0 +1,6 @@
+• Uudet kirjanmerkit näkyvät luettelossa heti, ilman uudelleenkäynnistystä
+• Suodattimen piilottamat kirjanmerkit eivät enää kuulu valintaan
+• Omat dokumentit on aina ajan tasalla, ja kukin näkyy vain kerran
+• Muita korjauksia ja parannuksia
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

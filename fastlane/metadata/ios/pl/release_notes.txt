@@ -1,6 +1,6 @@
-• Plan czytania: lista dni otwiera się na bieżącym dniu
-• Zsynchronizowany postęp czytania odświeża otwarte widoki
-• Szybszy indeks wyszukiwania ePub, pewniejsze odnośniki biblijne
+• Lista zakładek od razu pokazuje nowe zakładki, bez restartu
+• Zakładki ukryte przez filtr nie należą już do zaznaczenia
+• Moje dokumenty są zawsze aktualne, każdy dokument widnieje raz
 • Inne poprawki i ulepszenia
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.

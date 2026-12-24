@@ -1,6 +1,6 @@
-• Piano di lettura: l'elenco dei giorni si apre al giorno corrente
-• Il progresso di lettura sincronizzato aggiorna le viste aperte
-• Indice di ricerca ePub più veloce, link biblici più affidabili
+• L'elenco dei segnalibri mostra subito quelli nuovi, senza riavvio
+• I segnalibri nascosti da un filtro non fanno più parte della selezione
+• I miei documenti è sempre aggiornato, con ogni documento una sola volta
 • Altre correzioni e miglioramenti
 
 AndBible 6.0: un'unica app di studio biblico per iPhone, iPad e Mac, ora anche su Windows e Linux.

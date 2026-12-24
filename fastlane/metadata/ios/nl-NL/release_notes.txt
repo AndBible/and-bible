@@ -1,6 +1,6 @@
-• Leesplan: de dagenlijst opent bij de huidige dag
-• Gesynchroniseerde leesvoortgang werkt open weergaven bij
-• Snellere ePub-zoekindex, betrouwbaardere Bijbellinks
+• De bladwijzerlijst toont nieuwe bladwijzers meteen, zonder herstart
+• Bladwijzers die een filter verbergt, horen niet meer bij de selectie
+• Mijn documenten is altijd actueel, met elk document één keer
 • Andere oplossingen en verbeteringen
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.

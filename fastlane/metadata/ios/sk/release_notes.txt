@@ -1,6 +1,6 @@
-• Plán čítania: zoznam dní sa otvorí na aktuálnom dni
-• Synchronizovaný pokrok v čítaní aktualizuje otvorené zobrazenia
-• Rýchlejší index hľadania v ePub, spoľahlivejšie biblické odkazy
+• Zoznam záložiek ukazuje nové záložky hneď, bez reštartu
+• Záložky skryté filtrom už nie sú súčasťou výberu
+• Moje dokumenty sú vždy aktuálne, každý dokument je uvedený raz
 • Ďalšie opravy a vylepšenia
 
 AndBible 6.0: jedna aplikácia na štúdium Biblie pre váš iPhone, iPad a Mac, teraz aj vo Windows a Linuxe.

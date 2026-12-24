@@ -1,0 +1,6 @@
+• Danh sách đánh dấu hiện ngay mục mới, không cần khởi động lại
+• Các đánh dấu bị bộ lọc ẩn không còn nằm trong vùng chọn
+• Tài liệu của tôi luôn cập nhật, mỗi tài liệu chỉ hiện một lần
+• Các sửa lỗi và cải tiến khác
+
+AndBible 6.0: một ứng dụng học Kinh Thánh trên mọi nền tảng, nay có cả Windows, Mac và Linux, với giao diện mới dùng chung. Hãy sao lưu trước khi cập nhật. Chi tiết: andbible.org

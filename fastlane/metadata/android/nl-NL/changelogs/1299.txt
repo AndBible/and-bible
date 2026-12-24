@@ -1,0 +1,6 @@
+• De bladwijzerlijst toont nieuwe bladwijzers meteen, zonder herstart
+• Bladwijzers die een filter verbergt, horen niet meer bij de selectie
+• Mijn documenten is altijd actueel, met elk document één keer
+• Andere oplossingen en verbeteringen
+
+AndBible 6.0: één Bijbelstudie-app op elk platform, nu ook op Windows, Mac en Linux, met een vernieuwde interface. Maak een back-up voor je update. Alle wijzigingen: andbible.org

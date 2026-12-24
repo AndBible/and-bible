@@ -1,6 +1,6 @@
-• Olvasási terv: a napok listája az aktuális napnál nyílik meg
-• A szinkronizált olvasási haladás frissíti a nyitott nézeteket
-• Gyorsabb ePub keresőindex, megbízhatóbb bibliai hivatkozások
+• A könyvjelzők listája azonnal mutatja az újakat, újraindítás nélkül
+• A szűrő által elrejtett könyvjelzők már nem részei a kijelölésnek
+• A Saját dokumentumok mindig naprakész, minden dokumentum egyszer szerepel
 • Egyéb javítások és fejlesztések
 
 AndBible 6.0: egy bibliatanulmányozó alkalmazás iPhone-ra, iPadre és Mac-re, mostantól Windowson és Linuxon is.

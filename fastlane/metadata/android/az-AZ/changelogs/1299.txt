@@ -1,0 +1,6 @@
+• Əlfəcin siyahısı yeni əlfəcinləri dərhal, yenidən başlatmadan göstərir
+• Filtrin gizlətdiyi əlfəcinlər artıq seçimə daxil deyil
+• Sənədlərim həmişə günceldir, hər sənəd bir dəfə göstərilir
+• Digər düzəlişlər və təkmilləşdirmələr
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

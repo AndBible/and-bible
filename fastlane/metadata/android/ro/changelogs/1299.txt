@@ -1,0 +1,6 @@
+• Lista semnelor de carte le arată imediat pe cele noi, fără repornire
+• Semnele de carte ascunse de un filtru nu mai fac parte din selecție
+• Documentele mele este mereu la zi, fiecare document apare o dată
+• Alte remedieri și îmbunătățiri
+
+AndBible 6.0: o singură aplicație de studiu biblic acum și pe Windows, Mac și Linux, cu interfață nouă. Fă un backup înainte de actualizare. Modificări: andbible.org

@@ -1,0 +1,6 @@
+• Žymių sąraše naujos žymės matomos iš karto, nepaleidus iš naujo
+• Filtro paslėptos žymės nebepriklauso pasirinkimui
+• Mano dokumentai visada atnaujinti, kiekvienas rodomas vieną kartą
+• Kiti pataisymai ir patobulinimai
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

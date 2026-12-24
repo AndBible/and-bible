@@ -1,0 +1,6 @@
+• Die Lesezeichenliste zeigt neue Lesezeichen sofort, ohne Neustart
+• Durch einen Filter verborgene Lesezeichen gehören nicht mehr zur Auswahl
+• Meine Dokumente ist immer aktuell, jedes Dokument steht nur einmal da
+• Weitere Korrekturen und Verbesserungen
+
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux. Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

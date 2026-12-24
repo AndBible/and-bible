@@ -1,0 +1,6 @@
+• Daftar penanda buku langsung menampilkan yang baru, tanpa mulai ulang
+• Penanda buku yang disembunyikan filter tidak lagi ikut terpilih
+• Dokumenku selalu terbaru, setiap dokumen tampil sekali
+• Perbaikan dan peningkatan lainnya
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

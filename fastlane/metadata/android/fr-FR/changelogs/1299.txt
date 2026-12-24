@@ -1,0 +1,6 @@
+• La liste des signets affiche aussitôt les nouveaux, sans redémarrage
+• Les signets masqués par un filtre ne font plus partie de la sélection
+• Mes documents est toujours à jour, chaque document n'y figure qu'une fois
+• Autres corrections et améliorations
+
+AndBible 6.0 : étude biblique multiplateforme, aussi sur Windows, Mac et Linux, avec interface renouvelée. Sauvegardez avant la mise à jour. Changements : andbible.org

@@ -1,6 +1,6 @@
-• Plan čitanja: popis dana otvara se na trenutačnom danu
-• Sinkronizirani napredak čitanja ažurira otvorene prikaze
-• Brži ePub indeks pretraživanja, pouzdanije biblijske poveznice
+• Popis straničnika odmah prikazuje nove, bez ponovnog pokretanja
+• Straničnici skriveni filtrom više nisu dio odabira
+• Moji dokumenti uvijek su ažurni, svaki je dokument naveden jednom
 • Ostali ispravci i poboljšanja
 
 AndBible 6.0: jedna aplikacija za proučavanje Biblije za iPhone, iPad i Mac, sada i za Windows i Linux.
