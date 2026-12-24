@@ -43,7 +43,7 @@ data class RowDownloadStatus(val status: DocInstallStatus, val percentDone: Int)
 @kotlin.native.HiddenFromObjC
 class DownloadProgressBridge {
     private val _statuses = MutableStateFlow<Map<String, RowDownloadStatus>>(emptyMap())
-    /** The latest status of each document since [startCatalogue] or [forgetStatuses], keyed by docId. */
+    /** The latest status of each document since [startCatalogue], [forgetStatuses] or [forgetStatus], keyed by docId. */
     val statuses: StateFlow<Map<String, RowDownloadStatus>> = _statuses.asStateFlow()
 
     @Volatile
@@ -62,6 +62,11 @@ class DownloadProgressBridge {
     /** Forgets the statuses so far; the caller then reads the current ones from `DownloadControl`. */
     fun forgetStatuses() {
         _statuses.value = emptyMap()
+    }
+
+    /** Forgets the status of one document whose transfer is over; the caller then reads the current one. */
+    fun forgetStatus(docId: String) {
+        _statuses.update { it - docId }
     }
 
     private var subscription: Subscription? = null

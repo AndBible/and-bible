@@ -461,7 +461,7 @@ class DocumentSelectionGoldenTest {
     }
 
     /** The question for Strong's numbers whose Bible is not installed (#3576), with the reason under it. */
-    @Test fun download_confirmStrongsNeedsBible() = captureGolden("Download", "confirmStrongsNeedsBible", EDGE_MODE) {
+    @Test fun download_confirmStrongsNeedsBible() = captureMatrix("Download", "confirmStrongsNeedsBible") {
         screen(
             downloadMode = true, displayed = strongsRows, count = "5 documents",
             dialog = DocumentSelectionDialog.ConfirmDownload(

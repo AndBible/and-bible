@@ -1147,17 +1147,26 @@ class DocumentSelectionControllerTest {
         assertEquals(listOf("R1--Beta", "R1--Beta>R1--alef", "R1--Beta>R1--Zeta"), c.keys())
     }
 
-    @Test fun only_the_sub_rows_of_a_bible_with_several_addons_are_marked_as_one_of_several() {
+    @Test fun only_the_sub_rows_of_a_bible_with_several_addons_name_themselves() {
         val c = controller()
         c.setDocuments(listOf(
             bible("Alpha"), addon("Alpha", repo = "R1"), addon("Alpha", initials = "ALPHASTRONGS", repo = "R2"),
             bible("Beta"), addon("Beta", initials = "One"), addon("Beta", initials = "Two"),
         ))
-        fun marked() = c.displayed.value.filter { it.oneOfSeveralAddons }.map { it.listKey }
+        fun marked() = c.displayed.value.filter { it.addonLabel != null }.map { it.listKey }
         val expected = listOf("R1--Beta>R1--One", "R1--Beta>R1--Two")
         assertEquals(expected, marked(), "two copies of one add-on are not two add-ons")
         c.updateDownloadStatus("R1--One", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
         assertEquals(expected, marked())
+    }
+
+    @Test fun addons_of_one_bible_are_named_by_abbreviation_or_by_initials_when_it_is_the_same() {
+        val c = controller()
+        c.setDocuments(listOf(
+            bible("Alpha"), addon("Alpha", initials = "A1").copy(abbreviation = "Old"), addon("Alpha", initials = "A2").copy(abbreviation = "New"),
+            bible("Beta"), addon("Beta", initials = "B1").copy(abbreviation = "Num"), addon("Beta", initials = "B2").copy(abbreviation = "Num"),
+        ))
+        assertEquals(listOf("Old", "New", "B1", "B2"), c.displayed.value.mapNotNull { it.addonLabel })
     }
 
     @Test fun the_addon_filter_shows_an_ordinary_row_per_copy() {
