@@ -573,6 +573,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val searchClear: String get() = context.getString(R.string.search_clear)
     override val searchShowResults: String get() = context.getString(R.string.search_show_results)
     override val helpSearchText2: String get() = context.getString(R.string.help_search_text2)
+    override val helpSearchStart: String get() = context.getString(R.string.help_search_start)
     override val helpSearchBible: String get() = context.getString(R.string.help_search_bible)
     override val helpSearchEpub: String get() = context.getString(R.string.help_search_epub)
     override fun helpSearchDetails(link: String): String =
@@ -581,6 +582,8 @@ class AndroidStrings(private val context: Context) : Strings {
     override val menu: String get() = context.getString(R.string.menu)
     override val searchIndexingThenSearch: String get() = context.getString(R.string.search_indexing_then_search)
     override val searchEngineChangedReindex: String get() = context.getString(R.string.search_engine_changed_reindex)
+    override fun searchIndexFailed(documentName: String) = context.getString(R.string.search_index_failed, documentName)
+    override fun searchIndexNoStrongs(documentName: String) = context.getString(R.string.search_index_no_strongs, documentName)
     override fun searchUnsupportedSyntax(syntax: String): String = context.getString(R.string.search_unsupported_syntax, syntax)
     override fun searchNotAvailableForDocument(name: String): String =
         context.getString(R.string.search_not_available_for_document, name)

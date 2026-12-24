@@ -116,7 +116,10 @@ fun SearchIndexPanel(
     }
     if (error != null) {
         AbErrorDialog(
-            message = strings.errorOccurred,
+            message = when (error) {
+                SearchIndexError.FAILED -> strings.searchIndexFailed(documentName)
+                SearchIndexError.NO_STRONGS -> strings.searchIndexNoStrongs(documentName)
+            },
             confirmText = strings.okay,
             onDismiss = onDismissError,
         )

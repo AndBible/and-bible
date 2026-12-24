@@ -160,7 +160,9 @@ class FakeBibleSearch(var unindexed: Set<String> = emptySet()) : BibleSearchServ
     }
     override fun validateIndex(request: SearchRequest) = true
     override fun decorate(request: SearchRequest) = request.query
-    override suspend fun searchMulti(request: SearchRequest) = MultiSearchResults.EMPTY
+    /** What a search does: returns the rows, or throws. */
+    var search: suspend (SearchRequest) -> MultiSearchResults = { MultiSearchResults.EMPTY }
+    override suspend fun searchMulti(request: SearchRequest) = search(request)
     override fun containsNonScripture() = false
     override fun isCurrentlyShowingScripture() = true
     override fun candidateBibles(): List<BibleOption> = emptyList()
@@ -193,6 +195,7 @@ class SearchFixture(
     val pollPause: suspend () -> Unit = {},
     indexValidationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
     indexJobs: SearchIndexJobs = jobs,
+    epub: EpubSearchService = FakeEpubSearch(),
 ) {
     var leftFullScreen = 0
     val state = ReadingSearchState(
@@ -200,7 +203,7 @@ class SearchFixture(
         scope = scope,
         platform = platform,
         indexJobs = indexJobs,
-        services = ReadingSearchServices(bible, FakeEpubSearch(), SearchResultsCache(), index),
+        services = ReadingSearchServices(bible, epub, SearchResultsCache(), index),
         onLeaveFullScreen = { leftFullScreen++ },
         pollPause = pollPause,
         indexValidationDispatcher = indexValidationDispatcher,

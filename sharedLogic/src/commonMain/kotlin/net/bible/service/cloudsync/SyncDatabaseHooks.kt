@@ -160,6 +160,8 @@ class SyncableDatabaseAccessor<T: SyncableRoomDatabase>(
     val _reactToUpdates: (suspend (entries: List<LogEntry>) -> Unit)? = null,
     val deviceId: String,
     private val resetOwned: ((net.bible.service.llm.AiDatabaseLifetime.Replacement) -> T)? = null,
+    /** What [reactToJoin] runs in place of [_reactToUpdates], where a join needs more than its list of changes. */
+    val _reactToJoin: (suspend (applied: List<LogEntry>, complete: Boolean) -> Unit)? = null,
 ) {
     fun resetLocalDb() {
         localDb = _resetLocalDb()
@@ -183,6 +185,15 @@ class SyncableDatabaseAccessor<T: SyncableRoomDatabase>(
         if (applied.isNotEmpty()) {
             _reactToUpdates?.invoke(applied)
         }
+    }
+
+    /**
+     * Tells this category's listeners that a join replaced or merged the database (#4370). Unlike [reactToUpdates] also
+     * with an empty [applied]: it holds only the rows of the cloud's change files, never those of its initial file.
+     * [complete] is false while change files of a "Copy from cloud" are still to be applied: a row missing now may be in one.
+     */
+    suspend fun reactToJoin(applied: List<LogEntry>, complete: Boolean) {
+        if (_reactToJoin != null) _reactToJoin.invoke(applied, complete) else _reactToUpdates?.invoke(applied)
     }
 
     suspend fun bytesUsed(): Long {

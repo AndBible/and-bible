@@ -32,7 +32,7 @@
         <div class="settings-trigger" @click="toggleSettings">
           <FontAwesomeIcon :icon="faGear"/>
         </div>
-        <div v-if="settingsOpen" class="settings-popup">
+        <div v-if="settingsOpen" class="settings-popup document-popup">
           <div class="settings-item" @click="toggleHideUsedButtons">
             <FontAwesomeIcon :icon="hideUsedButtons ? faSquareCheck : faSquare"/>
             {{ strings.hideUsedButtons }}
@@ -134,10 +134,6 @@ const settingsWrapper = ref<HTMLElement | null>(null);
 const isCompleted = computed(() => {
   if (scrambledWords.value.length === 0) return false;
   return scrambledWords.value.every(word => word.used);
-});
-
-watch(isCompleted, (completed) => {
-  if (completed) emit('memorize-completed');
 });
 
 /** Not a watcher: hideUsedButtons also follows synced settings, which must not be sent back as a local edit (#4356). */
@@ -246,6 +242,8 @@ function selectWord(buttonIndex: number, wordObj: WordObject) {
         
         // Save state after successful word selection
         saveState();
+        // Reported from the user's action, not by watching isCompleted: restoring a finished state sets it too (#4360).
+        if (isCompleted.value) emit('memorize-completed');
     } else {
         // Incorrect word selected
         scrambledWords.value[buttonIndex].incorrect = true;

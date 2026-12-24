@@ -170,19 +170,36 @@ class BookmarkControlSideEffectsTest {
         assertEquals(1, seen.filterIsInstance<BookmarkChange.LabelUpserted>().size)
     }
 
-    /** A sync entry for a StudyPadTextEntryText row that does not exist makes the core throw (NPE) after it queued two events. */
     @Test fun whenTheCoreThrowsTheEffectsQueuedBeforeItAreStillFlushedAndTheOriginalSurfaces() = runTest {
+        val thrown = runCatching {
+            control.deferringEffects {
+                control.insertOrUpdateLabel(Label(new = true).apply { name = "L" })
+                assertTrue("sanity: queued until the outermost call is over", seen.isEmpty())
+                throw IllegalStateException("core boom")
+            }
+        }.exceptionOrNull()
+
+        assertEquals("L", seen.filterIsInstance<BookmarkChange.LabelUpserted>().single().label.name)
+        assertTrue("original exception expected, got: $thrown", thrown is IllegalStateException && thrown.message == "core boom")
+    }
+
+    /** A synced StudyPad text whose entry does not exist here is skipped with its id logged; the other changes arrive. */
+    @Test fun aSyncedStudyPadTextWithoutItsEntryIsSkippedAndLogged() = runTest {
         val label = control.insertOrUpdateLabel(Label(new = true).apply { name = "L" })
         seen.clear()
+        val textId = IdType()
         val entries = listOf(
             LogEntry("Label", label.id, IdType.empty(), LogEntryTypes.UPSERT, 0L, "other-device"),
-            LogEntry("StudyPadTextEntryText", IdType(), IdType.empty(), LogEntryTypes.UPSERT, 0L, "other-device"),
+            LogEntry("StudyPadTextEntryText", textId, IdType.empty(), LogEntryTypes.UPSERT, 0L, "other-device"),
         )
+        val warnings = java.util.concurrent.CopyOnWriteArrayList<String>()
         val errors = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
         val oldSink = Log.sinkOverride
-        Log.sinkOverride = { level, _, _, tr -> if (level == LogLevel.ERROR && tr != null) errors += tr }
+        Log.sinkOverride = { level, _, msg, tr ->
+            if (level == LogLevel.WARN) warnings += msg.toString()
+            if (level == LogLevel.ERROR && tr != null) errors += tr
+        }
         try {
-            // The ordered launcher logs a failing block as an ERROR with its exception: that is the surfaced exception.
             val accessor = DatabaseContainer.getDatabaseAccessorFactories(DatabaseContainer.instance)
                 .map { it() }.single { it.category == SyncableDatabaseDefinition.BOOKMARKS }
             accessor._reactToUpdates!!.invoke(entries)
@@ -191,8 +208,8 @@ class BookmarkControlSideEffectsTest {
             Log.sinkOverride = oldSink
         }
         assertEquals(label.id, seen.filterIsInstance<BookmarkChange.LabelUpserted>().single().label.id)
-        assertEquals(2, seen.filterIsInstance<BookmarkChange.BookmarksDeleted>().size) // both queued deletes flushed
-        assertTrue("original exception expected, got: $errors", errors.any { it is NullPointerException })
+        assertEquals(1, warnings.count { textId.toString() in it })
+        assertTrue("$errors", errors.isEmpty())
     }
 
     @Test fun anEffectThatThrowsDoesNotDropTheEffectsAfterItNorFailTheCall() = runTest {

@@ -22,11 +22,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bible.sharedcore.search.IndexPollDecision
+import net.bible.sharedcore.search.MultiSearchResults
 import net.bible.sharedcore.search.ProgressJob
 import net.bible.sharedcore.search.ReadingSearchController
 import net.bible.sharedcore.search.ReadingSearchPhase
@@ -438,6 +441,170 @@ class ReadingSearchHostLogicTest {
         f.state.openSearch()
 
         assertEquals(listOf("water", "light"), f.state.controller.queries.recentTerms.value)
+    }
+
+    // ---- #4368: a visible way to start the search ----------------------------------------------
+
+    @Test
+    fun pickingARecentTermRunsTheSearch() {
+        val f = SearchFixture()
+        f.settings.setString("search_recent_terms", "water\nlight")
+        f.state.openSearch()
+        f.state.searchBarCallbacks.onRecentTermsOpen()
+
+        f.state.searchBarCallbacks.onRecentTermSelected("light")
+
+        assertFalse(f.state.searchRecentMenuOpen.value)
+        assertEquals("light", f.state.queries.query.value)
+        assertEquals(ReadingSearchPhase.Results("KJV", forEpub = false), f.state.controller.phase.value)
+        assertEquals("light", f.state.lastSearchRequestForTest?.query)
+        assertTrue(f.state.searchSheetVisible.value)
+        assertEquals(listOf("light", "water"), f.state.queries.recentTerms.value)
+        f.state.dispose()
+    }
+
+    @Test
+    fun theRecentTermAndTheSearchButtonBothPromptForAMissingIndex() {
+        val starts = listOf<(SearchFixture) -> Unit>(
+            { it.state.searchBarCallbacks.onRecentTermSelected("light") },
+            { it.state.searchBarCallbacks.onQueryChange("light"); it.state.searchBarCallbacks.onSubmit() },
+        )
+        for (start in starts) {
+            val f = SearchFixture()
+            f.platform.info = unindexedBible
+            val book = f.platform.current!!
+            f.platform.documents["KJV"] = book
+            f.state.openSearch()
+            f.state.controller.closeSheet()
+
+            start(f)
+
+            assertEquals(ReadingSearchPhase.NeedsIndex("KJV", forEpub = false), f.state.controller.phase.value)
+            assertTrue(f.state.searchSheetVisible.value, "the index prompt must be raised")
+            assertEquals(true, f.state.searchBar.value?.submitPending, "nothing has been searched yet")
+
+            f.state.controller.acceptIndexing()
+            book.indexStatus = IndexStatus.DONE
+            f.platform.info = unindexedBible.copy(indexDone = true)
+            f.jobs.emit(Any(), finished = true)
+            assertEquals(ReadingSearchPhase.Results("KJV", forEpub = false), f.state.controller.phase.value)
+            assertEquals("light", f.state.lastSearchRequestForTest?.query)
+            assertEquals(false, f.state.searchBar.value?.submitPending)
+            f.state.dispose()
+        }
+    }
+
+    @Test
+    fun theSearchIsPendingExactlyWhileTheTextDiffersFromTheSearchedOne() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        f.state.openSearch()
+        assertEquals(false, pending(), "empty field")
+        f.state.searchBarCallbacks.onQueryChange("  ")
+        assertEquals(false, pending(), "blank field")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending())
+        f.state.searchBarCallbacks.onSubmit()
+        assertEquals(false, pending(), "searched")
+        f.state.searchBarCallbacks.onQueryChange("light ")
+        assertEquals(false, pending(), "the query is searched trimmed")
+        f.state.searchBarCallbacks.onQueryChange("lights")
+        assertEquals(true, pending(), "edited after the results")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(false, pending(), "back to the searched text")
+        f.state.searchBarCallbacks.onRebuildIndex()
+        f.state.controller.closeSheet()
+        assertEquals(true, pending(), "an unanswered index prompt replaced the results")
+        f.state.leaveSearch()
+        f.state.openSearch()
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending(), "a new session has searched nothing")
+        f.state.dispose()
+    }
+
+    @Test
+    fun aDocumentChangedWhileTheTextWasEditedCountsOnceTheTextIsBack() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        fun show(id: String) {
+            f.platform.info = f.platform.info!!.copy(docId = id)
+            f.state.controller.activeDocumentChanged()
+        }
+        f.state.openSearch("light")
+        f.state.searchBarCallbacks.onQueryChange("")
+        show("ESV")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(true, pending(), "not searched in ESV")
+        f.state.searchBarCallbacks.onQueryChange("lights")
+        show("KJV")
+        f.state.searchBarCallbacks.onQueryChange("light")
+        assertEquals(false, pending(), "searched in KJV")
+        f.state.dispose()
+    }
+
+    @Test
+    fun choosingAnotherTranslationForStrongsResultsKeepsThemSearched() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        for (id in listOf("KJV", "ESV")) {
+            f.platform.documents[id] = fakeSearchBook(id)
+            f.platform.documentInfos[id] = f.platform.info!!.copy(docId = id)
+        }
+        f.state.openSearchStrongs("H430", listOf("KJV"))
+        assertEquals(false, pending())
+        f.state.onSearchTranslationsChosen(listOf("ESV"))
+        f.state.controller.activeDocumentChanged()   // the user scrolled
+        assertEquals(false, pending())
+        f.state.dispose()
+    }
+
+    @Test
+    fun aFailedOrCancelledSearchStaysPendingUntilARunSucceeds() {
+        for (failure in listOf(IllegalStateException("broken index"), CancellationException("cancelled"))) {
+            val f = SearchFixture()
+            fun pending() = f.state.searchBar.value?.submitPending
+            f.bible.search = { throw failure }
+            f.state.openSearch()
+            f.state.searchBarCallbacks.onQueryChange("light")
+            f.state.searchBarCallbacks.onSubmit()
+            assertEquals(true, pending(), "failed with $failure")
+            assertEquals(true, f.state.searchBar.value?.resultsAvailable, "the sheet with the error stays reachable")
+
+            f.bible.search = { MultiSearchResults.EMPTY }
+            f.state.searchBarCallbacks.onSubmit()
+            assertEquals(false, pending(), "the second attempt succeeded")
+            f.state.dispose()
+        }
+    }
+
+    @Test
+    fun reopeningSearchAfterAFailureRunsTheSearchAgain() {
+        val f = SearchFixture()
+        var runs = 0
+        f.bible.search = { runs++; error("broken index") }
+        f.state.openSearch("light")
+        f.state.openSearch()
+        assertEquals(2, runs)
+        f.bible.search = { runs++; MultiSearchResults.EMPTY }
+        f.state.openSearch()
+        f.state.openSearch()
+        assertEquals(3, runs, "a completed search is served from what is loaded")
+        f.state.dispose()
+    }
+
+    @Test
+    fun aRunningSearchIsNotPendingAndASupersededOneDoesNotCountAsFailed() {
+        val f = SearchFixture()
+        fun pending() = f.state.searchBar.value?.submitPending
+        val gate = CompletableDeferred<MultiSearchResults>()
+        f.bible.search = { gate.await() }
+        f.state.openSearch("light")
+        assertEquals(false, pending(), "running")
+        f.state.openSearch("water")
+        assertEquals(false, pending(), "the first run was cancelled by the second")
+        gate.complete(MultiSearchResults.EMPTY)
+        assertEquals(false, pending(), "done")
+        f.state.dispose()
     }
 
     @Test

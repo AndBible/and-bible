@@ -19,7 +19,65 @@
 
 @use "@/lib/pell/pell-vars" as pell;
 
+$button-size: pell.$pell-button-height * 0.9;
+// Clear space between the closing X and the other buttons, over the whole height of the toolbar (#4366).
+$end-gap: 14px;
+
 .pell-actionbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline-end: $button-size + $end-gap;
+
+  // Android hangs the text selection handles below the selected line, where they would cover the buttons and take
+  // their taps: with the first word selected, the handle was on top of B. A very low view (landscape with the
+  // keyboard) has no room to spare.
+  @media (pointer: coarse) and (min-height: 260px) {
+    padding-top: 20px;
+  }
+
+  // Buttons give up some width before they wrap to a second row.
+  .pell-button {
+    flex: 1 1 20px;
+    max-width: $button-size;
+    min-width: 0;
+    height: $button-size;
+    margin: 0 1px;
+    padding: 0;
+
+    // A press on a disabled button must reach the toolbar, which keeps the focus in the text.
+    &:disabled {
+      pointer-events: none;
+    }
+
+    &.end {
+      position: absolute;
+      bottom: 0;
+      width: $button-size;
+
+      [dir=ltr] & {
+        right: 0;
+      }
+
+      [dir=rtl] & {
+        left: 0;
+      }
+    }
+  }
+
+  .md-popup-wrapper {
+    display: flex;
+    flex: 1 1 22px;
+    min-width: 0;
+    max-width: $button-size + 2px;
+  }
+
+  .pell-divider {
+    flex: none;
+    margin-bottom: 0;
+  }
+
   background-color: var(--background-color);
   color: rgba(var(--accent-rgb), 0.6);
 
@@ -64,7 +122,17 @@
 
 .saved-notice {
   position: absolute;
-  right: 5px;
+  // It can lie on top of the toolbar, which must get the press and keep the focus in the text (#4367).
+  pointer-events: none;
+
+  [dir=ltr] & {
+    right: 5px;
+  }
+
+  [dir=rtl] & {
+    left: 5px;
+  }
+
   bottom: pell.$pell-button-height;
   padding-inline-end: 3pt;
   color: hsla(112, 40%, 33%, 0.8);

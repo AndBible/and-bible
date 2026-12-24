@@ -1,0 +1,865 @@
+package net.bible.service.cloudsync
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.page.CurrentGeneralBookPage
+import net.bible.android.control.page.CurrentPageManager
+import net.bible.android.control.page.window.WindowControl
+import net.bible.android.control.progress.ProgressChange
+import net.bible.android.control.progress.ProgressControl
+import net.bible.android.control.readingplan.CurrentReadingPlan
+import net.bible.android.control.versification.BibleTraverser
+import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.android.database.DbDate
+import net.bible.android.database.IdType
+import net.bible.android.database.LogEntry
+import net.bible.android.database.LogEntryTypes
+import net.bible.android.database.SyncConfiguration
+import net.bible.android.database.SyncableRoomDatabase
+import net.bible.android.database.WorkspaceEntities
+import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.android.database.mydocument.MyDocument
+import net.bible.android.database.mydocument.MyDocumentContentType
+import net.bible.android.database.mydocument.MyDocumentPage
+import net.bible.android.database.progress.GlobalReadingProgressSettings
+import net.bible.android.database.progress.MemorizedVerse
+import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
+import net.bible.service.cloudsync.CloudSync.InitialOperation
+import net.bible.service.cloudsync.documents.DocumentSync
+import net.bible.service.cloudsync.documents.DocumentSyncSettings
+import net.bible.service.cloudsync.ios.StubCoreStrings
+import net.bible.service.common.ArchiveUtils
+import net.bible.service.common.ReadingProgressSettings
+import net.bible.service.common.ReadingProgressSettingsStore
+import net.bible.service.common.RecentDocumentsStore
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.exec
+import net.bible.service.db.newTestDir
+import net.bible.service.db.openSqlite
+import net.bible.service.db.queryLong
+import net.bible.service.db.readingplan.ReadingPlanRepository
+import net.bible.service.db.useWriterConnectionMarked
+import net.bible.service.download.FakeBookFactory
+import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.service.sword.mydocument.MyDocumentChange
+import net.bible.service.sword.mydocument.myDocumentId
+import net.bible.sharedcore.cloud.DocumentSyncStarter
+import net.bible.sharedcore.event.Subscription
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedcore.platform.cloud.CloudFile
+import net.bible.sharedcore.platform.cloud.DownloadProgressListener
+import net.bible.sharedcore.platform.sync.SyncScheduler
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.LocalCalendar
+import net.bible.sharedlogic.platform.MyDocumentStoreEdge
+import net.bible.sharedlogic.platform.PlatformLocales
+import net.bible.sharedlogic.platform.desktop.DesktopPlatformLocales
+import net.bible.sharedlogic.platform.host.HostMyDocumentStoreEdge
+import net.bible.sharedlogic.settings.DatabaseAppSettings
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.Sink
+import okio.buffer
+import org.crosswire.jsword.book.Books
+import org.koin.core.context.loadKoinModules
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
+import java.lang.reflect.Proxy
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/**
+ * What a join tells its listeners, and when (#4341): a merge applies the cloud's patches to the swapped-in cloud
+ * database before the device's own rows are back, so nothing may react to that intermediate state. The reading-plan
+ * reaction cleared the device's selected plan there.
+ */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class CloudSyncMergeReactionTest {
+    private class Environment(private val dir: String) : AppEnvironment {
+        override val isInitialized = true
+        override val deviceIdentifier = "test-device"
+        override val isDiscrete = false
+        override val isBeta = false
+        override val isDebugMode = true
+        override val applicationNameMedium = "Test"
+        override val packageName = "net.bible.android.activity"
+        override val versionNumber = 1L
+        override val isMeteredNetwork = false
+        override val megabytesFree = 1000L
+        override val tmpDir = dir
+        override val cacheDir = dir
+        override val dbBackupPath = dir
+        override val lastCrashTime = 0L
+        override val apkPath: String? = null
+        override fun databasePath(name: String) = "$dir/$name"
+        override fun deleteDatabase(name: String) = false
+    }
+
+    /** One category's cloud folder ([id]): its initial file and one other device's patches. */
+    private class Cloud(val id: String, val initial: Path, val patches: List<Pair<CloudFile, Path>>)
+
+    /** The category folders by their name; a patch in [hiddenIds] is missing from the listings, one in [corruptIds] is damaged. */
+    private class Adapter : CloudAdapter {
+        val clouds: MutableMap<String, Cloud> = java.util.concurrent.ConcurrentHashMap()
+        val corruptIds = mutableSetOf<String>()
+        val hiddenIds = mutableSetOf<String>()
+        var onListFolders: () -> Unit = {}
+        override val signedIn = true
+        override suspend fun signIn() = true
+        override suspend fun signOut() {}
+        override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> = when {
+            name != null && clouds.containsKey(name) -> listOf(CloudFile(clouds.getValue(name).id, name, 0L, 1L, "root"))
+            name == INITIAL_BACKUP_FILENAME -> clouds.values.filter { parentsIds == null || it.id in parentsIds }.map { CloudFile("initial-${it.id}", name, 1L, 1L, it.id) }
+            name != null -> emptyList()
+            else -> clouds.values.flatMap { it.patches }.map { it.first }.filter {
+                it.id !in hiddenIds && (parentsIds == null || it.parentId in parentsIds) && (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast)
+            }
+        }
+        override suspend fun getFolders(parentId: String): List<CloudFile> {
+            onListFolders()
+            return listOf(CloudFile("remote-$parentId", "remote-device", 0L, 1L, parentId))
+        }
+        override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            sink.buffer().use { out ->
+                if (id in corruptIds) out.writeUtf8("not a gzip patch")
+                else {
+                    val file = clouds.values.firstOrNull { "initial-${it.id}" == id }?.initial
+                        ?: clouds.values.flatMap { it.patches }.single { it.first.id == id }.second
+                    FileSystem.SYSTEM.source(file).use { out.writeAll(it) }
+                }
+            }
+        }
+        override suspend fun createNewFolder(name: String, parentId: String?) = CloudFile("new-$name", name, 0L, 1L, parentId ?: "root")
+        override suspend fun get(id: String) = CloudFile(id, id.removePrefix("new-"), 0L, 1L, "parent")
+        /** Counts the rows of a sync configuration key in the last uploaded initial file. */
+        var uploadedInitialConfig: ((key: String) -> Long?)? = null
+        override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            if (name == INITIAL_BACKUP_FILENAME) {
+                val copy = "$file.uploaded".toPath()
+                ArchiveUtils.gunzipFile(file, copy)
+                uploadedInitialConfig = { key -> openSqlite(copy.toString()).use { it.queryLong("SELECT COUNT(*) FROM SyncConfiguration WHERE keyName = '$key'") } }
+            }
+            return CloudFile("up-$name", name, 1L, 1L, parentId)
+        }
+        override suspend fun delete(id: String) {}
+        override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = true
+        override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}
+        override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
+    }
+
+    private class Fixture(val cloud: CloudSync, val dialogs: AppDialogController, val scope: CoroutineScope, val adapter: Adapter, val env: AppEnvironment, val settings: DatabaseAppSettings, private val dir: String) {
+        val selection = CurrentReadingPlan(settings)
+        val container get() = DatabaseContainer.instance
+        val documents get() = container.myDocumentDb.myDocumentDao()
+        val plans get() = container.readingPlanDb.readingPlanDao()
+        fun db(c: SyncableDatabaseDefinition) = DatabaseContainer.databaseAccessorsByCategory.getValue(c)
+
+        /**
+         * Fills the cloud of [c] with an initial file holding [initial]'s rows and one patch for each of [patches]
+         * (edit time to rows). They are written into the local database and taken from it, which is left empty.
+         */
+        suspend fun cloudHas(c: SyncableDatabaseDefinition, initial: suspend () -> Unit, vararg patches: Pair<Long, suspend () -> Unit>) {
+            c.setSyncEnabled(settings, true)
+            initial()
+            db(c).dao.clearLog()
+            db(c).localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
+            val gz = "$dir/cloud-initial-${c.name}.gz".toPath()
+            ArchiveUtils.gzipFile(db(c).localDbPath.toPath(), gz)
+            val folder = "sync-${c.name}"
+            adapter.clouds[cloud.syncFolderName(db(c).categoryName)] = Cloud(folder, gz, patches.mapIndexed { i, (at, edit) ->
+                db(c).dao.clearLog()
+                edit()
+                val n = i + 1
+                CloudFile("${c.name}-patch-$n", "$n.${db(c).version()}.sqlite3.gz", 1L, 200L + n, "remote-$folder") to remotePatch(c, at)
+            })
+            db(c).localDb.useWriterConnectionMarked { conn -> c.tables.reversed().forEach { conn.exec("DELETE FROM ${it.tableName}") } }
+            db(c).dao.clearLog()
+            db(c).dao.removeConfig(LAST_PATCH_WRITTEN_KEY)
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        private suspend fun remotePatch(c: SyncableDatabaseDefinition, at: Long): Path {
+            stampLog(c, at, "remote-device")
+            db(c).dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+            val remote = (db(c) as SyncableDatabaseAccessor<SyncableRoomDatabase>).let {
+                SyncableDatabaseAccessor(it.localDb, it.dbFactory, { error("unused") }, it.localDbPath, it.category, deviceId = "remote-device")
+            }
+            return checkNotNull(createPatchForDatabase(remote, env, false))
+        }
+
+        suspend fun stampLog(c: SyncableDatabaseDefinition, at: Long, device: String = "test-device") =
+            db(c).localDb.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = $at, sourceDevice = '$device'") }
+
+        suspend fun join(c: SyncableDatabaseDefinition, operation: InitialOperation) =
+            db(c).let { cloud.executeJoin(it, cloud.probeJoin(it), operation, backgroundErrors = true) }
+    }
+
+    private fun withFixture(block: suspend (Fixture) -> Unit) = runTest {
+        val hostField = DatabaseContainer::class.java.getDeclaredField("_host").apply { isAccessible = true }
+        val instanceField = DatabaseContainer::class.java.getDeclaredField("_instance").apply { isAccessible = true }
+        val previousHost = hostField.get(null)
+        val previousInstance = instanceField.get(null)
+        val previousReady = DatabaseContainer.ready
+        val previousFactory = DatabaseContainer.containerFactory
+        val dir = newTestDir()
+        val documentScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        Dispatchers.setMain(Dispatchers.Unconfined) // the manager's initializer reads Dispatchers.Main
+        val previousDispatcher = MyDocumentBookManager.mainDispatcher
+        val previousLauncher = runCatching { MyDocumentBookManager.launcher }.getOrNull()
+        try {
+            MyDocumentBookManager.mainDispatcher = Dispatchers.Unconfined
+            MyDocumentBookManager.launcher = OrderedLauncher(documentScope)
+            startKoin { modules(module {
+                single<PlatformLocales> { DesktopPlatformLocales() }
+                single<MyDocumentStoreEdge> { HostMyDocumentStoreEdge }
+                single { ReadingProgressSettingsStore(OrderedLauncher(documentScope), { DatabaseContainer.instance.progressDb.globalReadingProgressSettingsDao() }) }
+            }) }
+            DatabaseContainer.detachInstanceForTest()
+            DatabaseContainer.installHost(FakeDatabaseHost(dir))
+            // A failed merge drops the instance: the next use reopens the files, as in production.
+            DatabaseContainer.containerFactory = { runBlocking { DatabaseContainer.create() } }
+            DatabaseContainer.ready = true
+            val env = Environment(dir)
+            val settings = DatabaseAppSettings({ DatabaseContainer.instance.settingsStore }, { true })
+            val launcher = OrderedLauncher(backgroundScope)
+            val docDb = { DatabaseContainer.instance.documentSyncDb }
+            val docSettings = DocumentSyncSettings({ docDb().documentSyncPreferencesDao() },
+                { docDb().cloudListingStateDao() }, { docDb().cloudDocumentSyncTimestampDao() }, launcher, env)
+            val starter = object : DocumentSyncStarter {
+                override fun pushDocuments(initials: List<String>) {}
+                override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) {}
+                override fun stop() {}
+            }
+            val adapter = Adapter()
+            lateinit var documents: DocumentSync
+            val provider = DocumentSyncProvider { documents }
+            val dialogs = AppDialogController()
+            val cloud = CloudSync(dialogs, StubCoreStrings(), env, settings, object : CloudAdapterFactory {
+                override val available = listOf("test")
+                override fun displayName(id: String) = id
+                override fun create(id: String) = adapter
+            }, SyncScheduler { error("not scheduled") }, starter, provider, docSettings)
+            val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
+                override fun clearCaches() {}
+                override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+            })
+            documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
+            assertEquals(true, cloud.signIn())
+            block(Fixture(cloud, dialogs, backgroundScope, adapter, env, settings, dir))
+        } finally {
+            MyDocumentBookManager.launcher.join(DOCUMENT_KEY)
+            MyDocumentBookManager.clear()
+            documentScope.cancel()
+            MyDocumentBookManager.mainDispatcher = previousDispatcher
+            // Without a previous one ours stays: its scope is cancelled, so later events of this JVM do nothing.
+            previousLauncher?.let { MyDocumentBookManager.launcher = it }
+            stopKoin()
+            Dispatchers.resetMain()
+            try {
+                withContext(NonCancellable) { DatabaseContainer.aiLifetime.replace { DatabaseContainer.dropInstanceWithoutOpeningOwned(it) } }
+            } finally {
+                DatabaseContainer.detachInstanceForTest()
+                instanceField.set(null, previousInstance)
+                hostField.set(null, previousHost)
+                DatabaseContainer.containerFactory = previousFactory
+                DatabaseContainer.ready = previousReady
+                FileSystem.SYSTEM.deleteRecursively(dir.toPath())
+            }
+        }
+    }
+
+    private val readingPlans = SyncableDatabaseDefinition.READINGPLANS
+    private val documents = SyncableDatabaseDefinition.MYDOCUMENTS
+    private val bookmarks = SyncableDatabaseDefinition.BOOKMARKS
+    private val started = DbDate(1_700_000_000_000L)
+    private val devicePlan = ReadingPlan(PLAN, started, 251)
+
+    /** The cloud's initial file and its patch hold other plans; this device has [devicePlan] started and selected. */
+    private suspend fun cloudOfOtherPlans(f: Fixture) {
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started, 3)) },
+            1000L to { f.plans.updatePlan(ReadingPlan("patched", started, 5)) },
+            2000L to { f.plans.updatePlan(ReadingPlan("patched2", started, 7)) })
+        f.plans.updatePlan(devicePlan)
+        f.selection.select(PLAN)
+    }
+
+    private suspend fun <T> collecting(f: Fixture, c: SyncableDatabaseDefinition, seen: MutableList<T>, map: (Any) -> T, block: suspend () -> Unit) {
+        val subscription: Subscription = when (c) {
+            SyncableDatabaseDefinition.BOOKMARKS -> DatabaseContainer.bookmarksSynced.subscribe { seen += map(it) }
+            SyncableDatabaseDefinition.WORKSPACES -> DatabaseContainer.workspacesSynced.subscribe { seen += map(it) }
+            SyncableDatabaseDefinition.READINGPLANS -> DatabaseContainer.readingPlansSynced.subscribe { seen += map(it) }
+            SyncableDatabaseDefinition.MYDOCUMENTS -> DatabaseContainer.myDocumentsSynced.subscribe { seen += map(it) }
+            SyncableDatabaseDefinition.PROGRESS -> ProgressControl.changes.subscribe { if (it is ProgressChange.Synced) seen += map(it) }
+            else -> error("${f.db(c).categoryName} has no listeners")
+        }
+        try { block() } finally { subscription.cancel() }
+    }
+
+    @Test fun mergeKeepsTheSelectedPlanItsStartDateAndDay() = withFixture { f ->
+        cloudOfOtherPlans(f)
+
+        f.join(readingPlans, InitialOperation.MERGE)
+
+        assertEquals(PLAN, f.selection.code)
+        assertEquals(devicePlan, f.plans.getPlan(PLAN))
+        assertEquals(listOf(3, 5, 7), listOf("initial", "patched", "patched2").map { f.plans.getPlan(it)?.planCurrentDay }, "the cloud's plans are merged in")
+    }
+
+    @Test fun aMergeUndoneAfterThePatchesKeepsTheSelectedPlan() = withFixture { f ->
+        for (stage in listOf("afterPatches", "afterMerge")) {
+            cloudOfOtherPlans(f)
+            var patched = false
+            f.cloud.mergeStageHookForTest = {
+                if (it == "afterPatches") patched = f.plans.getPlan("patched") != null
+                if (it == stage) throw IOException("network down $stage")
+            }
+            val seen = CopyOnWriteArrayList<Any>()
+            collecting(f, readingPlans, seen, { it }) {
+                assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) }
+            }
+
+            assertTrue(patched, "sanity: the patches were applied before the failure ($stage)")
+            assertEquals(PLAN, f.selection.code, stage)
+            assertEquals(devicePlan, f.plans.getPlan(PLAN), stage)
+            assertNull(f.plans.getPlan("patched"), "sanity: the merge was undone ($stage)")
+            assertEquals(emptyList<Any>(), seen, "an undone merge tells nobody ($stage)")
+            f.plans.deletePlanInfo(PLAN)
+        }
+    }
+
+    /** Patch 1 commits, patch 2 is damaged: the committed one is reported as soon as the apply fails (#4151). */
+    @Test fun aMergeThatFailsOnALaterPatchKeepsTheSelectedPlan() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        f.adapter.corruptIds += "READINGPLANS-patch-2"
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, readingPlans, seen, { it }) {
+            assertTrue(runCatching { f.join(readingPlans, InitialOperation.MERGE) }.isFailure)
+        }
+
+        assertEquals(PLAN, f.selection.code)
+        assertEquals(devicePlan, f.plans.getPlan(PLAN))
+        assertEquals(emptyList<Any>(), seen)
+    }
+
+    /** A row with the start date an old version corrupted (1 ms) is healed when the plan is chosen again after the merge. */
+    @Test fun aCorruptStartDateIsHealedFromTheKeptDayAfterAMerge() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        f.plans.updatePlan(devicePlan.copy(planStartDate = DbDate(1L)))
+        f.join(readingPlans, InitialOperation.MERGE)
+
+        val dayMs = 24L * 60 * 60 * 1000
+        val today = 1_800_000_000_000L
+        val calendar = Proxy.newProxyInstance(LocalCalendar::class.java.classLoader, arrayOf(LocalCalendar::class.java)) { _, method, args ->
+            check(method.name == "addDays") { method.name }
+            (args[0] as Long) + (args[1] as Int) * dayMs
+        } as LocalCalendar
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val repo = ReadingPlanRepository({ f.plans }, AppCoroutineScope(scope.coroutineContext), calendar, today = { DbDate(today) })
+            // ReadingPlanControl.startReadingPlan: a plan with a start date is only selected, never restarted.
+            assertEquals(DbDate(today - 250 * dayMs), repo.getStartDate(PLAN))
+            assertEquals(251, repo.getCurrentDay(PLAN))
+        } finally { scope.cancel() }
+        assertEquals(DbDate(today - 250 * dayMs), f.plans.getPlan(PLAN)?.planStartDate, "stored")
+    }
+
+    /** Another device reset the plan after this device's last change to it: the merged data has no such plan. */
+    @Test fun aMergedResetStillClearsTheSelection() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(devicePlan) }, 2000L to { f.plans.deletePlanInfo(PLAN) })
+        f.plans.updatePlan(devicePlan)
+        f.stampLog(readingPlans, 1000L)
+        f.selection.select(PLAN)
+
+        val selectedWhenTold = CopyOnWriteArrayList<String>()
+        collecting(f, readingPlans, selectedWhenTold, { f.selection.code }) { f.join(readingPlans, InitialOperation.MERGE) }
+
+        assertNull(f.plans.getPlan(PLAN), "sanity: the reset won")
+        assertEquals("", f.selection.code)
+        assertEquals(listOf(""), selectedWhenTold, "the open reading-plan screens rely on the selection being cleared before they hear")
+    }
+
+    /** One row for the cloud's patch in every category that has listeners. */
+    private suspend fun cloudWithOneRow(f: Fixture, c: SyncableDatabaseDefinition) = f.cloudHas(c, {}, 1000L to {
+        when (c) {
+            SyncableDatabaseDefinition.BOOKMARKS -> f.container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "cloud"))
+            SyncableDatabaseDefinition.WORKSPACES -> f.container.workspaceDb.workspaceDao().insertWorkspace(WorkspaceEntities.Workspace("cloud"))
+            SyncableDatabaseDefinition.READINGPLANS -> f.plans.updatePlan(ReadingPlan("cloud", started))
+            SyncableDatabaseDefinition.MYDOCUMENTS -> f.container.myDocumentDb.myDocumentDao().insert(MyDocument(name = "cloud", initials = "MyDoc_cloud"))
+            else -> f.container.progressDb.progressDao().insertMemorizedVerse(MemorizedVerse(kjvOrdinal = 5))
+        }
+    })
+
+    private val withListeners = listOf(bookmarks, SyncableDatabaseDefinition.WORKSPACES, readingPlans,
+        SyncableDatabaseDefinition.MYDOCUMENTS, SyncableDatabaseDefinition.PROGRESS)
+
+    @Test fun everyCategoryIsToldOnceAfterTheMerge() = withFixture { f ->
+        for (c in withListeners) {
+            cloudWithOneRow(f, c)
+            var merged = false
+            f.cloud.mergeStageHookForTest = { if (it == "afterMerge") merged = true }
+            val seen = CopyOnWriteArrayList<Boolean>()
+            collecting(f, c, seen, { merged }) { f.join(c, InitialOperation.MERGE) }
+            assertEquals(listOf(true), seen, "${c.name}: told once, and only when the merge is complete")
+        }
+    }
+
+    @Test fun noCategoryIsToldOfAnUndoneMerge() = withFixture { f ->
+        for (c in withListeners) for (stage in listOf("afterPatches", "afterMerge")) {
+            cloudWithOneRow(f, c)
+            var reached = false
+            f.cloud.mergeStageHookForTest = { if (it == stage) { reached = true; throw IOException("network down") } }
+            val seen = CopyOnWriteArrayList<Any>()
+            collecting(f, c, seen, { it }) { assertFailsWith<CancelStartedSync> { f.join(c, InitialOperation.MERGE) } }
+            assertTrue(reached, "sanity: ${c.name} got as far as $stage")
+            assertEquals(emptyList<Any>(), seen, "${c.name} $stage")
+        }
+    }
+
+    /** The cloud deleted a label this device edited later: the merge keeps it, so no listener may hear it was deleted. */
+    @Test fun aRowTheDeviceWonIsReportedAsItIsAfterTheMerge() = withFixture { f ->
+        val dao = { f.container.bookmarkDb.bookmarkDao() }
+        val kept = BookmarkEntities.Label(name = "kept")
+        val gone = BookmarkEntities.Label(name = "gone")
+        f.cloudHas(bookmarks, { dao().insert(kept); dao().insert(gone) }, 2000L to { dao().delete(kept); dao().delete(gone) })
+        dao().insert(gone)
+        f.stampLog(bookmarks, 1000L)
+        dao().insert(kept.copy(name = "edited here"))
+        val seen = CopyOnWriteArrayList<List<LogEntry>>()
+        @Suppress("UNCHECKED_CAST")
+        collecting(f, bookmarks, seen, { it as List<LogEntry> }) { f.join(bookmarks, InitialOperation.MERGE) }
+
+        assertEquals("edited here", dao().labelById(kept.id)?.name)
+        assertNull(dao().labelById(gone.id))
+        val types = seen.single().filter { it.tableName == "Label" }.associate { it.entityId1 to it.type }
+        assertEquals(mapOf<IdType, LogEntryTypes>(kept.id to LogEntryTypes.UPSERT, gone.id to LogEntryTypes.DELETE), types)
+    }
+
+    /** The reading-plan accessor with [reaction] in place of the production one. */
+    @Suppress("UNCHECKED_CAST")
+    private fun reactingWith(f: Fixture, reaction: suspend (List<LogEntry>) -> Unit): SyncableDatabaseAccessor<*> =
+        (f.db(readingPlans) as SyncableDatabaseAccessor<SyncableRoomDatabase>).let {
+            SyncableDatabaseAccessor(it.localDb, it.dbFactory, { it.resetLocalDb(); it.localDb }, it.localDbPath, it.category, reaction, it.deviceId)
+        }
+
+    private suspend fun assertMerged(f: Fixture) {
+        assertNotNull(f.plans.getPlan("patched"), "the cloud's plans are there")
+        assertEquals(devicePlan, f.plans.getPlan(PLAN))
+        assertTrue(readingPlans.isSyncEnabled(f.settings))
+        assertNotNull(f.db(readingPlans).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "joined")
+    }
+
+    /** A reaction's failure is logged: it must neither undo the finished merge nor fail the join. */
+    @Test fun aFailingReactionDoesNotUndoTheMerge() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        var calls = 0
+        val db = reactingWith(f) { calls++; throw IllegalStateException("reaction") }
+        f.cloud.executeJoin(db, f.cloud.probeJoin(db), InitialOperation.MERGE, backgroundErrors = true)
+        assertEquals(1, calls)
+        assertMerged(f)
+    }
+
+    /** The pass is cancelled while the listeners are told: the merge they heard of must stand. */
+    @Test fun aPassCancelledDuringTheReactionDoesNotUndoTheMerge() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        lateinit var pass: Job
+        var finished = false
+        val db = reactingWith(f) { pass.cancel(); yield(); finished = true }
+        pass = CoroutineScope(currentCoroutineContext()).launch {
+            f.cloud.executeJoin(db, f.cloud.probeJoin(db), InitialOperation.MERGE, backgroundErrors = true)
+        }
+        pass.join()
+        assertTrue(pass.isCancelled && finished)
+        assertMerged(f)
+    }
+
+    /** "Copy from cloud": the check runs on the cloud's final rows, the plan's row coming only in the last patch. */
+    @Test fun copyFromCloudKeepsTheSelectionOfAPlanTheCloudHas() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(ReadingPlan("patched", started)) },
+            2000L to { f.plans.updatePlan(ReadingPlan(PLAN, started, 12)) })
+        f.plans.updatePlan(devicePlan)
+        f.selection.select(PLAN)
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, readingPlans, seen, { it }) {
+            f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+            f.cloud.synchronize()
+        }
+        assertEquals(12, f.plans.getPlan(PLAN)?.planCurrentDay, "the cloud's data replaces the device's")
+        assertEquals(PLAN, f.selection.code)
+        assertEquals(1, seen.size)
+    }
+
+    /** "Copy from cloud" replaces the device's plans: one the cloud does not have is gone, and so is its selection. */
+    @Test fun copyFromCloudClearsTheSelectionOfAPlanTheCloudLacks() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNotNull(f.plans.getPlan("patched2"), "sanity: the patches applied")
+        assertNull(f.plans.getPlan(PLAN))
+        assertEquals("", f.selection.code)
+    }
+
+    /** The pass is cancelled between the finished merge and the notification: the merge stands, so the listeners must hear. */
+    @Test fun aPassCancelledRightAfterTheMergeStillTellsTheListeners() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        lateinit var pass: Job
+        f.cloud.mergeStageHookForTest = { if (it == "afterMerge") pass.cancel() }
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, readingPlans, seen, { it }) {
+            pass = CoroutineScope(currentCoroutineContext() + SupervisorJob()).launch { f.join(readingPlans, InitialOperation.MERGE) }
+            pass.join()
+        }
+        assertTrue(pass.isCancelled)
+        assertMerged(f)
+        assertEquals(1, seen.size)
+    }
+
+    // --- The cloud has only its initial file (#4370) ---
+
+    private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials, id: IdType = IdType()) = MyDocument(id = id, name = name, initials = initials).also {
+        f.documents.insert(it)
+        f.documents.insertPageWithContent(
+            MyDocumentPage(documentId = it.id, title = "Page", pageKey = "page", contentType = MyDocumentContentType.OSIS, orderNumber = 0), content)
+    }
+
+    /** What the document chooser offers and what opening the document's page shows; null when it is not registered. */
+    private suspend fun shownContent(initials: String): String? {
+        MyDocumentBookManager.launcher.join(DOCUMENT_KEY)
+        val book = Books.installed().getBook(initials) ?: return null
+        return book.getRawText(book.getKey("page"))
+    }
+
+    /** The cloud's initial file has a document of its own and one with the initials of a local one; one is only here. */
+    private suspend fun documentsOnBothSides(f: Fixture, vararg patches: Pair<Long, suspend () -> Unit>): MyDocument {
+        lateinit var cloudShared: MyDocument
+        f.cloudHas(documents, { addDocument(f, "MyDoc_cloud", "cloud text"); cloudShared = addDocument(f, "MyDoc_shared", "cloud shared") }, *patches)
+        addDocument(f, "MyDoc_shared", "local shared")
+        addDocument(f, "MyDoc_local", "local text")
+        MyDocumentBookManager.registerAllDocuments()
+        assertEquals("local shared", shownContent("MyDoc_shared"), "sanity")
+        assertNull(shownContent("MyDoc_cloud"), "sanity")
+        return cloudShared
+    }
+
+    @Test fun mergeWithOnlyAnInitialFileRegistersTheCloudsDocuments() = withFixture { f ->
+        val cloudShared = documentsOnBothSides(f)
+        val updated = CopyOnWriteArrayList<String>()
+        val changes = MyDocumentBookManager.changes.subscribe { if (it is MyDocumentChange.DocumentUpdated) updated += it.initials }
+        try { f.join(documents, InitialOperation.MERGE) } finally { MyDocumentBookManager.launcher.join(DOCUMENT_KEY); changes.cancel() }
+
+        assertEquals("cloud text", shownContent("MyDoc_cloud"))
+        assertEquals("local text", shownContent("MyDoc_local"))
+        assertEquals(cloudShared.id, f.documents.documentByInitials("MyDoc_shared")?.id, "sanity: the local document moved to the cloud's id")
+        assertEquals(cloudShared.id, Books.installed().getBook("MyDoc_shared")?.myDocumentId)
+        assertEquals("local shared", shownContent("MyDoc_shared"), "the merge keeps the device's later page")
+        assertEquals(listOf("MyDoc_cloud", "MyDoc_local", "MyDoc_shared"), updated.sorted(), "open views and caches of every document hear once")
+    }
+
+    /** The rows of the initial file are not in the list of changes, so a patch about another document must not hide them. */
+    private suspend fun documentsOfTheInitialFileAreRefreshed(f: Fixture, operation: InitialOperation) {
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_patched", "patched text") })
+        val updated = CopyOnWriteArrayList<String>()
+        val changes = MyDocumentBookManager.changes.subscribe { if (it is MyDocumentChange.DocumentUpdated) updated += it.initials }
+        try {
+            f.join(documents, operation)
+            f.cloud.synchronize()
+        } finally { MyDocumentBookManager.launcher.join(DOCUMENT_KEY); changes.cancel() }
+        assertEquals("patched text", shownContent("MyDoc_patched"))
+        assertEquals(1, updated.count { it == "MyDoc_shared" }, "$updated")
+        assertEquals(1, updated.count { it == "MyDoc_patched" }, "$updated")
+    }
+
+    @Test fun mergeRefreshesTheInitialFilesDocumentsAlsoWithPatches() = withFixture { documentsOfTheInitialFileAreRefreshed(it, InitialOperation.MERGE) }
+
+    @Test fun copyRefreshesTheInitialFilesDocumentsAlsoWithPatches() = withFixture { documentsOfTheInitialFileAreRefreshed(it, InitialOperation.FETCH_INITIAL) }
+
+    @Test fun copyFromCloudWithOnlyAnInitialFileMatchesTheDocumentsToTheCloud() = withFixture { f ->
+        val cloudShared = documentsOnBothSides(f)
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+
+        assertEquals("cloud text", shownContent("MyDoc_cloud"))
+        assertEquals(cloudShared.id, Books.installed().getBook("MyDoc_shared")?.myDocumentId)
+        assertEquals("cloud shared", shownContent("MyDoc_shared"))
+        assertNull(shownContent("MyDoc_local"), "the cloud does not have it")
+        assertEquals(setOf("MyDoc_cloud", "MyDoc_shared"), MyDocumentBookManager.registeredInitials)
+    }
+
+    @Test fun copyFromCloudWithOnlyAnInitialFileClearsTheSelectionOfAPlanTheCloudLacks() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) })
+        f.plans.updatePlan(devicePlan)
+        f.selection.select(PLAN)
+        val seen = CopyOnWriteArrayList<String>()
+        collecting(f, readingPlans, seen, { f.selection.code }) {
+            f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+            assertEquals(PLAN, f.selection.code, "the change files are not looked at yet")
+            f.cloud.synchronize()
+            f.cloud.synchronize()
+        }
+        assertEquals("", f.selection.code)
+        assertEquals(listOf(""), seen, "told once, after the check; an ordinary pass without changes tells nobody")
+    }
+
+    /** The read counts depend on the active cycle: whoever re-reads them on the event must see the cloud's cycle. */
+    @Test fun theCloudsActiveCycleIsLoadedBeforeTheProgressViewsHearOfAMerge() = withFixture { f ->
+        val progress = SyncableDatabaseDefinition.PROGRESS
+        f.cloudHas(progress, { f.container.progressDb.globalReadingProgressSettingsDao().set(GlobalReadingProgressSettings(activeCycle = 3)) })
+        ReadingProgressSettings.reloadAfterSync()
+        assertEquals(0, ReadingProgressSettings.activeCycle, "sanity")
+        val seen = CopyOnWriteArrayList<Pair<Int, ProgressChange>>()
+        collecting(f, progress, seen, { ReadingProgressSettings.activeCycle to it as ProgressChange }) { f.join(progress, InitialOperation.MERGE) }
+        assertEquals(listOf<Pair<Int, ProgressChange>>(3 to ProgressChange.Synced(readStatus = true, memorization = true, settings = true)), seen)
+    }
+
+    /** The app is left during the first download after a copy: the next pass tells of the copy, also without any patch. */
+    @Test fun aCopyWhoseFirstDownloadWasCancelledIsToldByTheNextPass() = withFixture { f ->
+        documentsOnBothSides(f)
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        lateinit var pass: Job
+        f.adapter.onListFolders = { pass.cancel() }
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, documents, seen, { it }) {
+            pass = CoroutineScope(currentCoroutineContext() + SupervisorJob()).launch { f.cloud.synchronize() }
+            pass.join()
+            assertTrue(pass.isCancelled)
+            assertEquals(emptyList<Any>(), seen, "a cancelled pass tells nobody")
+            f.adapter.onListFolders = {}
+            f.cloud.synchronize()
+        }
+        assertEquals("cloud text", shownContent("MyDoc_cloud"))
+        assertNull(shownContent("MyDoc_local"))
+        assertEquals(1, seen.size)
+    }
+
+    @Test fun aMergeUndoneWithOnlyAnInitialFileChangesNothing() = withFixture { f ->
+        documentsOnBothSides(f)
+        val before = MyDocumentBookManager.registeredInitials
+        val book = Books.installed().getBook("MyDoc_shared")
+        f.cloud.mergeStageHookForTest = { if (it == "afterMerge") throw IOException("network down") }
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, documents, seen, { it }) { assertFailsWith<CancelStartedSync> { f.join(documents, InitialOperation.MERGE) } }
+
+        assertEquals(emptyList<Any>(), seen)
+        assertEquals(before, MyDocumentBookManager.registeredInitials)
+        assertSame(book, Books.installed().getBook("MyDoc_shared"))
+        assertEquals("local shared", shownContent("MyDoc_shared"))
+    }
+
+    /** The first download after the copy fails part-way: the plan may be in a file not applied yet, so its check waits. */
+    @Test fun aFailedFirstDownloadKeepsTheSelectionUntilTheFilesAreApplied() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(ReadingPlan("patched", started)) },
+            2000L to { f.plans.updatePlan(ReadingPlan(PLAN, started, 12)) })
+        f.plans.updatePlan(devicePlan)
+        f.selection.select(PLAN)
+        f.adapter.corruptIds += "READINGPLANS-patch-2"
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, readingPlans, seen, { it }) {
+            f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+            f.cloud.synchronize()
+            assertNotNull(f.plans.getPlan("patched"), "sanity: the first patch is applied")
+            assertEquals(PLAN, f.selection.code)
+            f.adapter.corruptIds.clear()
+            f.cloud.synchronize()
+        }
+        assertEquals(12, f.plans.getPlan(PLAN)?.planCurrentDay)
+        assertEquals(PLAN, f.selection.code)
+        assertEquals(1, seen.size)
+    }
+
+    /** A missing patch holds the change files back, perhaps for long: the documents show at once, the plan check waits. */
+    @Test fun aHeldBackCopyShowsTheDocumentsButChecksThePlanOnlyWhenTheHoldEnds() = withFixture { f ->
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_1", "one") }, 2000L to { addDocument(f, "MyDoc_2", "two") })
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(ReadingPlan("patched", started)) },
+            2000L to { f.plans.updatePlan(ReadingPlan("patched2", started)) })
+        f.plans.updatePlan(devicePlan)
+        f.selection.select(PLAN)
+        f.adapter.hiddenIds += listOf("READINGPLANS-patch-1", "MYDOCUMENTS-patch-1")
+        val told = CopyOnWriteArrayList<Any>()
+        collecting(f, documents, told, { it }) {
+            f.join(documents, InitialOperation.FETCH_INITIAL)
+            f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+            f.cloud.synchronize()
+            assertEquals("cloud text", shownContent("MyDoc_cloud"))
+            assertTrue(isOffered("MyDoc_local"), "it may be in a change file still to come")
+            assertEquals(PLAN, f.selection.code)
+            f.cloud.synchronize()
+            assertEquals(1, told.size, "a pass that is still held back tells nothing new")
+            f.adapter.hiddenIds.clear()
+            f.cloud.synchronize()
+        }
+        assertEquals("two", shownContent("MyDoc_2"))
+        assertNull(shownContent("MyDoc_local"), "the cloud does not have it")
+        assertEquals("", f.selection.code)
+        assertEquals(2, told.size)
+    }
+
+    private suspend fun isOffered(initials: String): Boolean {
+        MyDocumentBookManager.launcher.join(DOCUMENT_KEY)
+        return Books.installed().getBook(initials) != null
+    }
+
+    /**
+     * MyDoc_late is on this device, open in a window, and in the cloud only in a change file: after the copy it has no
+     * row until that file is applied. [incompletePasses] runs the passes that leave the copy incomplete, then ends the obstacle.
+     */
+    private suspend fun aDocumentOfAChangeFileStays(f: Fixture, incompletePasses: suspend () -> Unit) {
+        val id = IdType()
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_late", "late cloud text", id = id) }, 2000L to { addDocument(f, "MyDoc_2", "two") })
+        addDocument(f, "MyDoc_late", "late local text", id = id)
+        MyDocumentBookManager.registerAllDocuments()
+        val book = checkNotNull(Books.installed().getBook("MyDoc_late"))
+        val page = windowPage(f)
+        page.setCurrentDocumentAndKey(book, book.getKey("page"))
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        incompletePasses()
+        assertEquals("cloud text", shownContent("MyDoc_cloud"), "sanity: told of the initial file")
+        assertNull(f.documents.documentByInitials("MyDoc_late"), "sanity: its change file is not applied")
+        assertTrue(isOffered("MyDoc_late"))
+        assertEquals("MyDoc_late", page.pageEntity.document, "what a workspace save stores")
+        f.adapter.corruptIds.clear()
+        f.adapter.hiddenIds.clear()
+        f.cloud.synchronize()
+
+        assertEquals("late cloud text", shownContent("MyDoc_late"))
+        assertEquals("two", shownContent("MyDoc_2"))
+        assertSame(book, page.currentDocument)
+        assertEquals("page", page.pageEntity.key)
+        assertNull(shownContent("MyDoc_local"), "the cloud does not have it")
+        assertEquals(setOf("MyDoc_cloud", "MyDoc_shared", "MyDoc_late", "MyDoc_2"), MyDocumentBookManager.registeredInitials)
+    }
+
+    /** An instance whose constructor did not run: never called by the page under test. */
+    private inline fun <reified T : Any> blank(): T {
+        val unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+        return unsafe.allocateInstance(T::class.java) as T
+    }
+
+    /** The general book page of a window, as a workspace save reads it. */
+    private fun windowPage(f: Fixture): CurrentGeneralBookPage {
+        loadKoinModules(module {
+            single<AppSettings> { f.settings }
+            single { RecentDocumentsStore(f.settings) }
+            single { FakeBookFactory(StubCoreStrings()) }
+        })
+        return CurrentPageManager(blank<BibleTraverser>(), blank<BookmarkControl>(), WindowControl()).currentGeneralBook
+    }
+
+    @Test fun aDocumentOfAChangeFileStaysThroughAFailedFirstDownload() = withFixture { f ->
+        aDocumentOfAChangeFileStays(f) {
+            f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+            f.cloud.synchronize()
+        }
+    }
+
+    @Test fun aDocumentOfAChangeFileStaysThroughAGapHold() = withFixture { f ->
+        aDocumentOfAChangeFileStays(f) {
+            f.adapter.hiddenIds += "MYDOCUMENTS-patch-1"
+            f.cloud.synchronize()
+            f.cloud.synchronize()
+        }
+    }
+
+    /** Saving an AI page during the hold creates the row the copy took away: the registered book must read by its id. */
+    @Test fun anAiDocumentCreatedDuringAGapHoldReplacesTheRegisteredOne() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_1", "one") }, 2000L to { addDocument(f, "MyDoc_2", "two") })
+        val local = addDocument(f, MyDocumentBookManager.AI_DOCUMENTS_INITIALS, "local text")
+        MyDocumentBookManager.registerAllDocuments()
+        f.adapter.hiddenIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertTrue(isOffered(local.initials), "sanity")
+
+        val created = MyDocumentBookManager.getOrCreateAIDocument()
+        assertTrue(created.id != local.id, "sanity: this device's one had an id of its own")
+        assertEquals(created.id, Books.installed().getBook(created.initials)?.myDocumentId)
+    }
+
+    /** A deleted page does not name its document, so all are refreshed; in an incomplete copy all that can be shown are listed. */
+    @Test fun aPageDeletedInAnIncompleteCopyDoesNotReloadADocumentWithoutARow() = withFixture { f ->
+        val document = addDocument(f, "MyDoc_late", "text")
+        MyDocumentBookManager.registerAllDocuments()
+        f.documents.delete(document)
+        val deletion = listOf(LogEntry("MyDocumentPage", IdType(), IdType.empty(), LogEntryTypes.DELETE, 0L, "remote-device"))
+        val updated = CopyOnWriteArrayList<String>()
+        val changes = MyDocumentBookManager.changes.subscribe { if (it is MyDocumentChange.DocumentUpdated) updated += it.initials }
+        try { MyDocumentBookManager.handleSyncEvent(deletion, complete = false) } finally { changes.cancel() }
+        assertEquals(emptyList<String>(), updated)
+        assertTrue(isOffered("MyDoc_late"))
+    }
+
+    /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */
+    @Test fun theMarkOfAnUntoldCopyIsNotUploaded() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) })
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        assertNotNull(f.db(readingPlans).dao.getLong(COPY_UNTOLD_KEY), "sanity")
+        f.cloud.uploadInitialForTest(f.db(readingPlans))
+        assertEquals(0L, checkNotNull(f.adapter.uploadedInitialConfig)(COPY_UNTOLD_KEY))
+    }
+
+    @Test fun categoriesJoiningInOnePassAreEachToldOnce() = withFixture { f ->
+        for (operation in listOf("merge", "fetch")) {
+            for (c in withListeners) {
+                f.cloud.applyNamespaceReset(f.db(c))
+                f.cloudHas(c, {})
+            }
+            val asked = CopyOnWriteArrayList<Set<String>>()
+            val answers = f.scope.launch {
+                f.dialogs.pending.filterNotNull().collect { shown ->
+                    val plan = shown.request as? AppDialogRequest.SyncJoinPlan
+                    if (plan != null) asked += plan.rows.map { it.key }.toSet()
+                    f.dialogs.respond(shown.id, if (plan != null) AppDialogResult.SyncJoinChoices(plan.rows.associate { it.key to operation }) else AppDialogResult.Cancel)
+                }
+            }
+            val seen = withListeners.associateWith { CopyOnWriteArrayList<Any>() }
+            suspend fun collectingAll(rest: List<SyncableDatabaseDefinition>, block: suspend () -> Unit) {
+                if (rest.isEmpty()) block() else collecting(f, rest.first(), seen.getValue(rest.first()), { it }) { collectingAll(rest.drop(1), block) }
+            }
+            collectingAll(withListeners) { f.cloud.synchronize() }
+            answers.cancel()
+            assertEquals(listOf(withListeners.map { it.name }.toSet()), asked, "sanity: joined in one pass")
+            for (c in withListeners) {
+                assertNotNull(f.db(c).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "sanity: ${c.name} joined ($operation)")
+                assertEquals(1, seen.getValue(c).size, "${c.name} ($operation)")
+            }
+        }
+    }
+
+    private companion object {
+        const val PLAN = "y1ntpspr"
+        const val DOCUMENT_KEY = "mydocument-sync"
+    }
+}

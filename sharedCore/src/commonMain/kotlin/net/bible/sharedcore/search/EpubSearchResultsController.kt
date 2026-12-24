@@ -20,12 +20,17 @@ class EpubSearchResultsController(
     val results: StateFlow<List<EpubResultRow>> = _results.asStateFlow()
     private val _error = MutableStateFlow(false)
     val error: StateFlow<Boolean> = _error.asStateFlow()
+    private val _failed = MutableStateFlow(false)
+
+    /** The last search ended without a result: an error (also after [dismissError]) or a cancellation. */
+    val failed: StateFlow<Boolean> = _failed.asStateFlow()
 
     private var searchJob: Job? = null
     private var generation = 0L
 
     private fun retireSearch(): Long {
         generation++
+        _failed.value = false
         searchJob?.cancel()
         searchJob = null
         return generation
@@ -36,15 +41,20 @@ class EpubSearchResultsController(
         _results.value = emptyList()
         _loading.value = true; _error.value = false
         searchJob = scope.launch {
+            var completed = false
             try {
                 val rows = service.searchEpub(docId, query, mode)
+                completed = true
                 if (owner == generation) _results.value = rows
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (owner == generation) _error.value = true
             } finally {
-                if (owner == generation) _loading.value = false
+                if (owner == generation) {
+                    _failed.value = !completed
+                    _loading.value = false
+                }
             }
         }
     }

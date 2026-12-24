@@ -53,7 +53,9 @@ being created, the progress sheet's **X** hides progress without cancelling inde
 
 To search for a specific word in any Bible module tap on the burger menu located at the top left, then tap on **Find**
 (or the Find button in the toolbar; on a computer with a keyboard, press Ctrl+F, or ⌘F on a Mac). A search bar opens
-on top of the reading text. Enter the word you are looking to find and press the search key on the keyboard.
+on top of the reading text. Enter the word you are looking to find, then tap the **Search** button
+(the magnifying glass at the right of the text) or press the search key on the keyboard. The button is there while the
+field has text that has not been searched yet; after the search it turns into **Show search results**.
 
 Tap the sliders button (**Search settings**) in the search bar to choose:
 
@@ -62,11 +64,12 @@ Tap the sliders button (**Search settings**) in the search bar to choose:
   (the words next to each other in that order). The search type is not used when you search for a Strong's number.
 - **Translations**: the Bible translations to search; see [Translation selection](#translation-selection).
 
-Tap **Show search results** (the list icon at the left of the search field) to return to the results of your last search.
+Tap **Show search results** (the list icon at the right of the search field) to return to the results of your last search.
+After you edit or clear the text, or change the document, the same command is in the search bar's ⋮ menu until you search again.
 Tap **Close search** (the back arrow at the left of the search bar) to leave search mode.
 
 The search bar's ⋮ menu has **Rebuild index**, which creates the search index of the document again, and **Help**.
-**Help** explains the search syntax briefly and links to this page's [Advanced Search](#advanced-search) section.
+**Help** explains how to start a search and the search syntax briefly and links to this page's [Advanced Search](#advanced-search) section.
 
 If you enter a Bible reference (for example "John 3:16" or "1 joh 3 16"), Find takes you to that passage instead of searching. Abbreviated book names work when the chapter and verse follow, and a reference works before the Bible has a search index: you can type it while Find asks to create the index. A single word is searched as a word, even when it is also a book name such as "Job" or "Mark": type a chapter (for example "Job 1") to jump to the book.
 
@@ -83,9 +86,9 @@ strong:G11
 
 ### Recent searches
 
-When the search field is empty and you have searched before, a history icon appears at the left of the search field.
-Tap it to see your **Recent searches** and tap one of them to search for it again. Once a search has results,
-the icon changes to **Show search results**. Clear the field with the **Clear search text** button (the X in the field).
+When the search field is empty and you have searched before, a history icon appears at the right of the search field.
+Tap it to see your **Recent searches** and tap one of them to run that search again. While the field
+has text, the **Search** button or **Show search results** takes the icon's place. Clear the field with the **Clear search text** button (the X in the field).
 
 ## Translation selection
 
@@ -265,12 +268,20 @@ translation by name and shows its progress. With several selected translations, 
 any remaining indexes before running the waiting search automatically. Hiding progress does
 not cancel indexing. A failed build stays in the search sheet so you can retry; cancelling an
 index prompt leaves search without opening a separate results screen.
+The error message names the translation, and says so if its index was built but the translation turns out to have no
+Strong's numbers.
 
 ### Searching EPUB books
 
 When the open document is an EPUB, the search bar's settings have a **Search type** list with four choices:
-`All words`, `Any word`, `Phrase` and `Raw query syntax`. EPUB search uses SQLite's FTS5 engine, not the engine
-used for Bibles. `Raw query syntax` is **not** the same thing as the [Advanced Search](#advanced-search) section above: it passes
+`All words`, `Any word`, `Phrase` and `Raw query syntax`. `All words` is selected until you choose another one, and
+AndBible remembers your choice. EPUB search uses SQLite's FTS5 engine, not the engine used for Bibles.
+
+In `All words`, `Any word` and `Phrase`, punctuation is safe to type: you can search for `8:18` or `don't`. In
+`All words` and `Any word`, end a word with `*` to find every word that starts with it, for example `bless*`.
+Operators such as `AND` or `OR` are searched as ordinary words.
+
+`Raw query syntax` is **not** the same thing as the [Advanced Search](#advanced-search) section above: it passes
 your text to the search engine unchanged, so you can write your own query, for example `grace AND faith`,
 `grace OR faith`, `grace NOT faith`, `"hope of glory"`, `bless*`, or `grace NEAR faith` to find words close together.
 In the EPUB search bar, **Help** links to the SQLite *FTS5 Full-text Query Syntax* page. Bible searches have no

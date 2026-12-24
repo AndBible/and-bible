@@ -88,6 +88,7 @@ open class UnimplementedBibleBridge(
     override fun setBookmarkCustomIcon(bookmarkId: String, value: String?) = unimplemented("setBookmarkCustomIcon", listOf(bookmarkId, value))
     override fun setGenericBookmarkCustomIcon(bookmarkId: String, value: String?) = unimplemented("setGenericBookmarkCustomIcon", listOf(bookmarkId, value))
     override fun reportModalState(value: Boolean) = unimplemented("reportModalState", listOf(value))
+    override fun reportPressInModal(value: Boolean) = unimplemented("reportPressInModal", listOf(value))
     override fun setBookmarkWholeVerse(bookmarkId: String, value: Boolean) = unimplemented("setBookmarkWholeVerse", listOf(bookmarkId, value))
     override fun setGenericBookmarkWholeVerse(bookmarkId: String, value: Boolean) = unimplemented("setGenericBookmarkWholeVerse", listOf(bookmarkId, value))
     override fun toggleCompareDocument(documentId: String) = unimplemented("toggleCompareDocument", listOf(documentId))

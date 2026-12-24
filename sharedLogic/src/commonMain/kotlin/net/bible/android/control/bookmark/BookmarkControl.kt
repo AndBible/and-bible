@@ -153,7 +153,12 @@ open class BookmarkControl constructor(
         }.map { it.entityId1 }
 
         for(studyPadTextEntryId in studyPadTextEntryTextUpserts) {
-            val withText = dao.studyPadTextEntryById(studyPadTextEntryId)!!
+            // Its entry may be deleted here (a text without its entry is dropped by the apply).
+            val withText = dao.studyPadTextEntryById(studyPadTextEntryId)
+            if (withText == null) {
+                Log.w(TAG, "Synced StudyPad text $studyPadTextEntryId has no entry here: not shown")
+                continue
+            }
             emitChange(BookmarkChange.StudyPadOrder(withText.labelId, withText, emptyList(), emptyList(), emptyList()))
         }
 

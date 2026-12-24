@@ -338,18 +338,6 @@ describe("WordOrder.vue", () => {
       expect(orderArea.classes()).toContain("completed");
     });
 
-    it("emits memorize-completed when solved", async () => {
-      const wrapper = await createWrapper({
-        modeConfig: {
-          orderConfig: {
-            currentOrder: [0, 1, 2, 3, 4],
-          }
-        }
-      });
-
-      expect(wrapper.emitted('memorize-completed')).toBeTruthy();
-    });
-
     it("gives all tiles completed-tile class when done", async () => {
       const wrapper = await createWrapper({
         modeConfig: {

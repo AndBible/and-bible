@@ -19,7 +19,7 @@ package net.bible.android.activity
 
 import net.bible.android.BibleApplication
 import net.bible.android.view.activity.page.application
-import net.bible.android.view.widget.ListeningListGlanceWidget
+import net.bible.android.view.widget.ListeningListReceiver
 import net.bible.android.view.widget.SpeakGlanceWidget
 import net.bible.android.view.widget.SpeakTextGlanceWidget
 import net.bible.android.view.widget.WidgetUpdater
@@ -31,7 +31,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 
 /**
- * Lifecycle shell of the home-screen widgets. The widgets themselves are Glance widgets (`view/widget`); this class
+ * Lifecycle shell of the home-screen widgets. The widgets themselves are in `view/widget`, all but the Listening list Glance widgets; this class
  * starts the speak-state producer that keeps them current ([WidgetUpdater]) and holds the five provider classes
  * of the earlier widgets under their old names, so widgets placed before the redesign keep working (they render the
  * new Speak, Speak with text and Listening list widgets they map to).
@@ -47,17 +47,21 @@ class SpeakWidgetManager {
 
         override fun onDeleted(context: Context, appWidgetIds: IntArray) {
             super.onDeleted(context, appWidgetIds)
-            // #4176: a safe-mode process has no Koin; nothing was started there.
-            if (net.bible.android.control.report.StartupCrashGuard.safeMode) return
-            // No goAsync(): Glance's own onDeleted already took the broadcast's PendingResult. Stopping the producer
-            // is best effort; a process killed before it ran has nothing left to stop.
-            KoinPlatform.getKoin().get<AppCoroutineScope>().launch { WidgetUpdater.stopIfNoSpeakWidgets(context) }
+            stopWhenLast(context)
         }
     }
 
     companion object {
         var instance: SpeakWidgetManager? = null
         const val TAG = "SpeakWidget"
+
+        private fun stopWhenLast(context: Context) {
+            // #4176: a safe-mode process has no Koin; nothing was started there.
+            if (net.bible.android.control.report.StartupCrashGuard.safeMode) return
+            // No goAsync(): Glance's own onDeleted already took the broadcast's PendingResult. Stopping the producer
+            // is best effort; a process killed before it ran has nothing left to stop.
+            KoinPlatform.getKoin().get<AppCoroutineScope>().launch { WidgetUpdater.stopIfNoSpeakWidgets(context) }
+        }
     }
 
     private val app = BibleApplication.application
@@ -99,7 +103,7 @@ class SpeakWidgetManager {
     }
 
     /** The Listening list widget (the old speak bookmarks widget's class). */
-    class SpeakBookmarkWidget : SpeakWidgetReceiver() {
-        override val glanceAppWidget: GlanceAppWidget = ListeningListGlanceWidget()
+    class SpeakBookmarkWidget : ListeningListReceiver() {
+        override fun onDeleted(context: Context, appWidgetIds: IntArray) = stopWhenLast(context)
     }
 }

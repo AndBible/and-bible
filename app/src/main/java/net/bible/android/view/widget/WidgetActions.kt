@@ -61,7 +61,7 @@ internal class ControlWidgetSpeakCommands : WidgetSpeakCommands {
         settings.sleepTimer = if (settings.sleepTimer > 0) 0 else settings.lastSleepTimer
         settings.save()
     }
-    override fun speakFromBookmark(id: String) = error("resolved by SpeakFromBookmarkAction")
+    override fun speakFromBookmark(id: String) = error("resolved by the speakFromBookmark function")
 }
 
 /** The commands the actions use; tests replace [override]. */
@@ -74,7 +74,7 @@ object WidgetCommands {
  * Runs a widget button's [block] on the main thread (as the legacy broadcast receivers did), but only when the app
  * could be opened: a damaged-data widget (#4112) must not touch the databases, and its buttons are not drawn anyway.
  */
-private suspend fun runWhenAppOpens(block: suspend () -> Unit) {
+internal suspend fun runWhenAppOpens(block: suspend () -> Unit) {
     val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
     if (!ok) return
     withContext(Dispatchers.Main.immediate) { block() }
@@ -115,20 +115,13 @@ class ToggleSleepTimerAction : ActionCallback {
         runWhenAppOpens { WidgetCommands.current.toggleSleepTimer() }
 }
 
-/** Speaks from the speak bookmark whose id is [BOOKMARK_ID]. */
-class SpeakFromBookmarkAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val id = parameters[BOOKMARK_ID] ?: return
-        val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
-        if (!ok) return
-        val override = WidgetCommands.override
-        if (override != null) { override.speakFromBookmark(id); return }
-        val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
-        val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id)) ?: return
-        withContext(Dispatchers.Main.immediate) { KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto) }
-    }
-
-    companion object {
-        val BOOKMARK_ID = ActionParameters.Key<String>("bookmarkId")
-    }
+/** Speaks from the speak bookmark whose id is [id], when the app could be opened. */
+internal suspend fun speakFromBookmark(id: String) {
+    val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
+    if (!ok) return
+    val override = WidgetCommands.override
+    if (override != null) { override.speakFromBookmark(id); return }
+    val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
+    val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id)) ?: return
+    withContext(Dispatchers.Main.immediate) { KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto) }
 }

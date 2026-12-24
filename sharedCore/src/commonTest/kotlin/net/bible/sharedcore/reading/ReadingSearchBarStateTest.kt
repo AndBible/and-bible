@@ -40,44 +40,39 @@ class ReadingSearchBarStateTest {
         assertNull(ReadingSearchBarState(query = "light").imeRequest)
     }
 
-    // ---- 17d C5: which affordance the field's leading icon offers -------------------------------
+    // ---- what the row's one action button does ---------------------------------------------------
+
+    private val terms = listOf("water")
 
     @Test
-    fun withoutResultsOrHistoryThereIsNoLeadingAction() =
-        assertEquals(
-            SearchFieldLeadingAction.None,
-            ReadingSearchBarState(query = "light").leadingAction,
-        )
+    fun aBlankFieldOffersTheHistoryEvenWithResultsLoaded() {
+        for (query in listOf("", "  ")) for (results in listOf(false, true)) {
+            assertEquals(
+                SearchBarAction.RecentTerms,
+                ReadingSearchBarState(query, terms, resultsAvailable = results).action,
+            )
+        }
+    }
 
     @Test
-    fun historyIsOfferedWhileThereAreNoResultsToGoBackTo() =
-        assertEquals(
-            SearchFieldLeadingAction.RecentTerms,
-            ReadingSearchBarState(query = "light", recentTerms = listOf("light")).leadingAction,
-        )
+    fun aBlankFieldWithoutHistoryKeepsADisabledSearch() {
+        val s = ReadingSearchBarState("  ", resultsAvailable = true)
+        assertEquals(SearchBarAction.Search, s.action)
+        assertFalse(s.submitEnabled)
+    }
 
-    // Results win over history — the reason the two are one slot rather than two (spec D6).
     @Test
-    fun resultsWinOverHistoryOnceASearchHasRun() =
-        assertEquals(
-            SearchFieldLeadingAction.ShowResults,
-            ReadingSearchBarState(
-                query = "light", recentTerms = listOf("light"), resultsAvailable = true,
-            ).leadingAction,
-        )
+    fun unsearchedTextOffersTheSearchBeforeTheEarlierResults() {
+        val s = ReadingSearchBarState("light", terms, resultsAvailable = true, submitPending = true)
+        assertEquals(SearchBarAction.Search, s.action)
+        assertTrue(s.submitEnabled)
+    }
 
-    // Clearing the field must not leave a button offering results for a query that is no longer
-    // there: the user is starting a new search, and history is what helps with that.
     @Test
-    fun clearingTheQueryFallsBackToHistoryEvenWithResultsLoaded() =
-        assertEquals(
-            SearchFieldLeadingAction.RecentTerms,
-            ReadingSearchBarState(
-                query = "  ", recentTerms = listOf("light"), resultsAvailable = true,
-            ).leadingAction,
-        )
+    fun searchedTextOffersItsResults() =
+        assertEquals(SearchBarAction.ShowResults, ReadingSearchBarState("light", terms, resultsAvailable = true).action)
 
-    // Both new fields default off, so every existing construction site keeps the history branch.
+    // Both new fields default off, so every existing construction site keeps the plain row.
     @Test
     fun theNewFieldsDefaultOff() {
         val s = ReadingSearchBarState(query = "light")

@@ -74,6 +74,14 @@ class TextToSpeechNotificationManager : KoinComponent {
         private var instance: TextToSpeechNotificationManager? = null
         private var serviceRunning = false
 
+        /** The system refused the last start of the service; tried again as speech goes on (allowed once the app is open). */
+        private var startRefused = false
+
+        /** Starts the foreground service; replaceable in tests, where the platform never refuses. */
+        internal var startService: (Context, Intent) -> Unit = { context, intent ->
+            ContextCompat.startForegroundService(context, intent)
+        }
+
         /** [refreshForLocale] on the live instance, if one exists (F114). */
         fun refreshInstanceForLocale() { instance?.refreshForLocale() }
     }
@@ -212,6 +220,7 @@ class TextToSpeechNotificationManager : KoinComponent {
                 is SpeakChange.State -> {
                     val ev = change
                     Log.i(TAG, "Speak state ${ev.speakState}")
+                    if (!ev.isSpeaking) startRefused = false
                     if(!ev.isSpeaking && ev.isPaused) {
                         Log.i(TAG, "Stop foreground (pause)")
                         buildNotification(false)
@@ -240,6 +249,7 @@ class TextToSpeechNotificationManager : KoinComponent {
                         }
                     }
                     buildNotification(speakControl.isSpeaking)
+                    if (startRefused) startForeground()
                 }
             }
         })
@@ -359,16 +369,20 @@ class TextToSpeechNotificationManager : KoinComponent {
             Log.i(TAG, "Already foreground")
             return
         }
-        serviceRunning = true
         val intent = Intent(app, ForegroundService::class.java)
         intent.action = ForegroundService.START_SERVICE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            app.startForegroundService(intent)
-            Log.i(TAG, "Foreground service started")
+        try {
+            startService(app, intent)
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses it (ForegroundServiceStartNotAllowedException) when nothing the user did lets a
+            // background app start one. Speech goes on; the next start has to try again, so the service is not running.
+            if (startRefused) Log.w(TAG, "Foreground service start refused again") else Log.e(TAG, "Foreground service start refused", e)
+            startRefused = true
+            return
         }
-        else {
-            app.startService(intent)
-        }
+        startRefused = false
+        serviceRunning = true
+        Log.i(TAG, "Foreground service started")
     }
 
     private fun stopForeground(removeNotification: Boolean = false)

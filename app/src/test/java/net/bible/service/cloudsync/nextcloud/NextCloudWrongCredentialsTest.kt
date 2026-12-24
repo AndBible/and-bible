@@ -17,7 +17,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -30,7 +29,6 @@ import java.util.concurrent.TimeoutException
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class NextCloudWrongCredentialsTest {
     class SignInActivity : ActivityBase()
 

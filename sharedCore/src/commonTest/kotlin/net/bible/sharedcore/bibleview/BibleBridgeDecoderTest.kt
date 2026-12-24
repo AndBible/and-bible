@@ -113,8 +113,8 @@ class BibleBridgeDecoderTest {
         assertEquals(Long.MIN_VALUE, BibleBridgeDecoder.callIdOf(listOf(Json.parseToJsonElement("-1e400"))))
     }
 
-    @Test fun tableHas87MethodsAndDeferredOnesStartWithACallId() {
-        assertEquals(89, BibleBridgeDecoder.entries.size)
+    @Test fun tableHasEveryMethodAndDeferredOnesStartWithACallId() {
+        assertEquals(90, BibleBridgeDecoder.entries.size)
         assertEquals(5, BibleBridgeDecoder.deferredMethods.size)
         BibleBridgeDecoder.deferredMethods.forEach { assertEquals('L', BibleBridgeDecoder.entries.getValue(it).kinds.first(), it) }
     }

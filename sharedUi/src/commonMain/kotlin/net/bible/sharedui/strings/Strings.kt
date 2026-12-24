@@ -594,6 +594,9 @@ interface Strings {
      */
     val helpSearchText2: String
 
+    /** The first paragraph of the toolbar's search help: how a search is started (#4368). */
+    val helpSearchStart: String
+
     /**
      * The Bible-search help body (round 17d). Replaces [helpSearchText2] at the toolbar's help
      * dialog; that string stays for the callers and translations that still reference it.
@@ -619,6 +622,10 @@ interface Strings {
     val searchIndexingThenSearch: String
     /** Appended to the create-index prompt of a document that was indexed by the previous search engine. */
     val searchEngineChangedReindex: String
+    /** Shown when building the search index of a document failed (R.string.search_index_failed). */
+    fun searchIndexFailed(documentName: String): String
+    /** Shown when a built index has no Strong's numbers to search (R.string.search_index_no_strongs). */
+    fun searchIndexNoStrongs(documentName: String): String
     fun searchUnsupportedSyntax(syntax: String): String
 
     /**

@@ -177,7 +177,8 @@ other button opens the *Documents* sheet, which lists commentaries, dictionaries
 general books and maps. The tabs are *Recent*, *This verse* and *All* (grouped
 under a heading for each document type), and *All documents…* at the bottom opens
 the full document list. A tab with no documents is
-not shown. If only two Bibles (or books) are available for the current verse, the
+not shown. The Bible sheet opens on *All* until you pick another tab; each sheet then opens on the tab
+you picked last. If only two Bibles (or books) are available for the current verse, the
 button switches directly to the other one instead; if none are, it opens the full
 document list.
 
@@ -413,6 +414,8 @@ mobile, but disabled by default when running the iPad app on a Mac. Change it in
 choice is kept. Double-tapping still exits fullscreen when the setting is off.
 The text stays where it was when you enter or leave fullscreen, also when you
 double-tap the left or right margin, where a single tap scrolls one page.
+While you edit a note, a double tap does not change fullscreen. Neither does a double tap
+inside an open panel or menu; double-tap the Bible text beside it instead.
 On iPhone and iPad, you can also tap the exit-fullscreen button at the upper right.
 
 In the desktop app, double-click does not toggle fullscreen and the double-tap
