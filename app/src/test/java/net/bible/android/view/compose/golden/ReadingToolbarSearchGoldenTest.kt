@@ -18,6 +18,8 @@
 package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.reading.ReadingSearchBarState
 import net.bible.sharedcore.reading.ToolbarState
@@ -86,6 +88,31 @@ class ReadingToolbarSearchGoldenTest {
         captureGolden(
             "ReadingToolbar", "searchWithResults", EDGE_MODE, heightDp = 56,
             content = toolbar(searchBar = bar().copy(resultsAvailable = true)),
+        )
+
+    // #4368: typed, not yet searched text shows the search button in place of the leading one.
+    private val pending = bar(query = "light of the world").copy(resultsAvailable = true, submitPending = true)
+
+    @Test fun searchPending() =
+        captureMatrix("ReadingToolbar", "searchPending", heightDp = 56, content = toolbar(searchBar = pending))
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "ar")
+    fun searchPending_rtl() =
+        captureRtl("ReadingToolbar", "searchPending", heightDp = 56, content = toolbar(searchBar = pending))
+
+    @Test
+    fun searchPending_mono() {
+        MONO_MODES.forEach { mode ->
+            captureGolden("ReadingToolbar", "searchPending", mode, heightDp = 56, content = toolbar(searchBar = pending))
+        }
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun searchPendingLargeFont() =
+        captureGolden(
+            "ReadingToolbar", "searchPending_font20", EDGE_MODE, heightDp = 56,
+            captureOptions = listOf(RoborazziComposeFontScaleOption(2f)), content = toolbar(searchBar = pending),
         )
 
     // The field, its icons and its placeholder must inherit the toolbar's content colour
