@@ -17,6 +17,7 @@
 
 package net.bible.service.cloudsync.merge
 
+import net.bible.android.database.LogEntry
 import net.bible.service.cloudsync.LAST_PATCH_WRITTEN_KEY
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.applyPatchesForDatabase
@@ -57,8 +58,10 @@ import okio.Path.Companion.toPath
  * saves and queues other replaces, but bookmark and reading-plan DAO writes still run. An own edit made between the
  * before and after log reads would be counted as a winner and re-stamped and uploaded, which is harmless (it is the
  * device's own newest data). Callers hold the `replacingDatabases` block for the swap, not for this guarantee.
+ *
+ * Returns the snapshot's entries that won, as [applyPatchesForDatabase] returns them (with their times before the re-stamp).
  */
-suspend fun mergeSnapshotIntoLocal(dbDef: SyncableDatabaseAccessor<*>, env: AppEnvironment, snapshot: Path, mergeTime: Long) {
+suspend fun mergeSnapshotIntoLocal(dbDef: SyncableDatabaseAccessor<*>, env: AppEnvironment, snapshot: Path, mergeTime: Long): List<LogEntry> {
     val lastPatchWritten = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
     check(lastPatchWritten < mergeTime) {
         "LAST_PATCH_WRITTEN_KEY ($lastPatchWritten) must be below the merge time ($mergeTime), or the merged rows are never uploaded"
@@ -73,7 +76,7 @@ suspend fun mergeSnapshotIntoLocal(dbDef: SyncableDatabaseAccessor<*>, env: AppE
     }
 
     val gz = createTempFile(env.tmpDir.toPath(), "merge-snapshot-${dbDef.categoryName}-", ".sqlite3.gz")
-    try {
+    val applied = try {
         ArchiveUtils.gzipFile(snapshot, gz)
         applyPatchesForDatabase(dbDef, env, gz)
     } finally {
@@ -81,7 +84,7 @@ suspend fun mergeSnapshotIntoLocal(dbDef: SyncableDatabaseAccessor<*>, env: AppE
     }
 
     val winners = readLog(dbDef).filter { it.signature !in before }.map { it.rowId }
-    if (winners.isEmpty()) return
+    if (winners.isEmpty()) return applied
     dbDef.localDb.useWriterConnectionMarked { db ->
         db.inTransaction<Unit> {
             for (chunk in winners.chunked(500)) {
@@ -92,6 +95,7 @@ suspend fun mergeSnapshotIntoLocal(dbDef: SyncableDatabaseAccessor<*>, env: AppE
             }
         }
     }
+    return applied
 }
 
 private class LogRow(val rowId: Long, val signature: String)
