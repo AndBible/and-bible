@@ -369,11 +369,10 @@ open class BibleApplication : Application() {
         super.onConfigurationChanged(newConfig)
         applyUiLocale(LocaleHelper.getOverrideLanguage(baseContext), refresh = false)
         val nightMode = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        // Before Android 12 the widgets' colours are fixed when they are drawn; from there on the launcher resolves them.
-        val staleColors = nightMode != lastNightMode && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-        lastNightMode = nightMode
-        if (newConfig.fontScale != lastFontScale || staleColors) {
+        if (newConfig.fontScale != lastFontScale || nightMode != lastNightMode) {
             lastFontScale = newConfig.fontScale
+            // Widget colours that are fixed when drawn: all of them before Android 12, the Speak widgets' bar on every version.
+            lastNightMode = nightMode
             // A running Glance session reads fontScale on composition, but needs an explicit redraw request.
             org.koin.mp.KoinPlatform.getKoinOrNull()?.get<AppCoroutineScope>()?.launch {
                 runCatching { WidgetUpdater.refreshAll(this@BibleApplication) }

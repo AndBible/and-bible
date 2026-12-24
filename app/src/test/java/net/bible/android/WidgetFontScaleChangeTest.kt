@@ -76,7 +76,8 @@ class WidgetFontScaleChangeTest {
     @Config(sdk = [30])
     @Test fun aNightSwitchRedrawsTheWidgetsOnOlderAndroid() = assertEquals(1, redrawsOfANightSwitch())
 
-    @Test fun aNightSwitchNeedsNoRedrawWhereTheLauncherResolvesTheColours() = assertEquals(0, redrawsOfANightSwitch())
+    /** The launcher resolves most colours from Android 12 on, but the Speak widgets' progress bar is a bitmap. */
+    @Test fun aNightSwitchRedrawsTheWidgets() = assertEquals(1, redrawsOfANightSwitch())
 
     @Test fun fontScaleChangesRequestOneWidgetUpdateButOtherConfigurationChangesDoNot() {
         val app = BibleApplication.application
