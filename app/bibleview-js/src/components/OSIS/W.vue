@@ -119,7 +119,7 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
 .link-style {
   text-decoration: underline dotted;
 
-  [lang=he], [lang=hbo] & {
+  [lang=he] &, [lang=hbo] & {
     text-decoration-style: solid;
     text-decoration-color: hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5);
   }

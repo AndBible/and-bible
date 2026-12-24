@@ -246,6 +246,12 @@ describe("Strong's underline compiled styles", () => {
         expect(cascaded(css, element("link-style"), "text-decoration-thickness")).toBeUndefined();
     });
 
+    it.each([["he", "solid"], ["hbo", "solid"], ["fi", undefined]])("certain words with lang=%s have the line style %s", (lang, style) => {
+        const el = stateElement("", "link-style");
+        el.parentElement.setAttribute("lang", lang);
+        expect(cascaded(rules("../components/OSIS/W.vue"), el, "text-decoration-style")).toBe(style);
+    });
+
     it.each([
         ["", "#d2491e"], ["night", "coral"],
         ...["monochrome", "monochrome night", "monochrome pureMonochrome", "monochrome pureMonochrome night"].map(t => [t, "currentColor"]),
