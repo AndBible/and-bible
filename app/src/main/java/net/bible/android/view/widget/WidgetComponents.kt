@@ -3,6 +3,7 @@ package net.bible.android.view.widget
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.glance.layout.ContentScale
@@ -32,6 +33,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import net.bible.android.activity.R
+import kotlin.math.roundToInt
 
 /** Filled, accent-coloured play/pause control: the only primary control of a widget. */
 @Composable
@@ -93,23 +95,30 @@ fun WidgetProgressBar(fraction: Float, modifier: GlanceModifier = GlanceModifier
 }
 
 private const val BAR_W = 200
-private const val BAR_H = 4
+private const val BAR_H = 1
+
+private val progressBitmaps = LruCache<Triple<Int, Int, Int>, Bitmap>(128)
 
 /**
  * Track with a fill of [fraction] of its width, at 1/200 resolution. The ends are square on purpose: the bitmap is
- * stretched to the bar's real width (a few dp up to a whole widget), which would squash rounded caps into ellipses.
- * Kept tiny (200x4) because a list widget carries one per row inside the RemoteViews size limit.
+ * stretched to the bar's real width and 4 dp height (a few dp up to a whole widget), which would squash rounded caps
+ * into ellipses. One pixel high and shared between equal bars: `RemoteViews` carries an instance once however many
+ * rows of a list draw it, and the whole list has to fit in one binder transaction.
  */
 internal fun progressBitmap(fraction: Float, trackColor: Int, fillColor: Int): Bitmap {
+    val filled = (BAR_W * fraction.coerceIn(0f, 1f)).roundToInt()
+    val key = Triple(filled, trackColor, fillColor)
+    progressBitmaps.get(key)?.let { return it }
     val bmp = Bitmap.createBitmap(BAR_W, BAR_H, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
     val paint = Paint()
     paint.color = trackColor
     canvas.drawRect(0f, 0f, BAR_W.toFloat(), BAR_H.toFloat(), paint)
-    if (fraction > 0f) {
+    if (filled > 0) {
         paint.color = fillColor
-        canvas.drawRect(0f, 0f, BAR_W * fraction.coerceIn(0f, 1f), BAR_H.toFloat(), paint)
+        canvas.drawRect(0f, 0f, filled.toFloat(), BAR_H.toFloat(), paint)
     }
+    progressBitmaps.put(key, bmp)
     return bmp
 }
 

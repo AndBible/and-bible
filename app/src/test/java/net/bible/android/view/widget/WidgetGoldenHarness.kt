@@ -1,6 +1,7 @@
 package net.bible.android.view.widget
 
 import android.app.Activity
+import android.appwidget.AppWidgetHostView
 import android.content.Context
 import android.os.Bundle
 import android.view.View
@@ -15,6 +16,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.color.ColorProviders
 import org.robolectric.Robolectric
+import org.robolectric.shadows.ShadowLooper
 import com.github.takahirom.roborazzi.captureRoboImage
 import android.widget.RemoteViews
 import androidx.glance.appwidget.AppWidgetId
@@ -79,12 +81,19 @@ private fun renderWidget(
     val w = (widthDp * density).toInt()
     val h = (heightDp * density).toInt()
     val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-    val host = FrameLayout(activity)
+    // Like a launcher: a collection's inline adapter is only attached inside an AppWidgetHostView.
+    val host = AppWidgetHostView(activity)
     val view = remoteViews.apply(activity, host)
     host.addView(view, ViewGroup.LayoutParams(w, h))
     activity.setContentView(host, ViewGroup.LayoutParams(w, h))
-    host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-    host.layout(0, 0, w, h)
+    fun layOut() {
+        host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, w, h)
+    }
+    layOut()
+    // A lazy list binds its adapter and rows from work queued on the main looper.
+    ShadowLooper.idleMainLooper()
+    layOut()
     afterLayout(host)
     return view
 }
@@ -94,7 +103,7 @@ private fun renderWidget(
  * reflectively; its signature is `(GlanceAppWidget, Context, GlanceId, Bundle, List<DpSize>, Any?)`.
  */
 @Suppress("UNCHECKED_CAST")
-private fun renderToRemoteViews(widget: GlanceAppWidget, context: Context, options: Bundle, size: DpSize): RemoteViews {
+internal fun renderToRemoteViews(widget: GlanceAppWidget, context: Context, options: Bundle, size: DpSize): RemoteViews {
     val method = Class.forName("androidx.glance.appwidget.AppWidgetComposerKt").declaredMethods
         .single { it.name == "runComposition" && it.parameterTypes.size == 6 }
     val flow = method.invoke(null, widget, context, AppWidgetId(-1), options, listOf(size), null) as Flow<RemoteViews>

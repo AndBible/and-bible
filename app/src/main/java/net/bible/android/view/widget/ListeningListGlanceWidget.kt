@@ -33,12 +33,15 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
@@ -56,32 +59,36 @@ internal const val LISTENING_WIDE_DP = 180
 internal val TRANSLATION_COLUMN = 58.dp
 internal val REPEAT_COLUMN = 16.dp
 
+/**
+ * The most rows the list sends. `RemoteViews` carries a collection's rows in the update itself, once per size (portrait
+ * and landscape), and an update over about 1 MB fails as a whole; a row is about 6 kB.
+ */
+internal const val LISTENING_MAX_ROWS = 60
+
 private val HEADER_HEIGHT = 28.dp
 private val WIDE_ROW_HEIGHT = 44.dp
 private val COMPACT_ROW_HEIGHT = 34.dp
 
 /** The speak bookmarks as a list: tap a row to speak from it. */
 class ListeningListGlanceWidget : GlanceAppWidget() {
-    // Exact: Responsive reports the matched breakpoint, not the real height, so the row count never followed a resize (#4191).
+    // Exact: the compact layout follows the real width; Responsive reports only the matched breakpoint (#4191).
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideWidgetContent(context) { state, strings ->
-        ListeningListContent(state, strings, LocalSize.current.width, LocalSize.current.height)
+        ListeningListContent(state, strings, LocalSize.current.width)
     }
 }
 
 /**
- * Header (speaker, name, count when wide) and as many rows as fit [height]. A plain column rather than a lazy list: the
- * list is short, a scrolling `RemoteViews` list cannot be rendered without its adapter service, and rows that do not
- * fit are simply left out (the app has the full list).
+ * Header (speaker, name) above a scrolling list of the speak bookmarks, up to [LISTENING_MAX_ROWS]. The rows must be in
+ * a lazy list: a Glance `Column` silently keeps only its first ten children, which left nine bookmarks visible (#4345).
  */
 @Composable
-fun ListeningListContent(state: SpeakWidgetState, strings: WidgetStrings, width: Dp, height: Dp) {
+fun ListeningListContent(state: SpeakWidgetState, strings: WidgetStrings, width: Dp) {
     val compact = width < LISTENING_WIDE_DP.dp
-    val rowHeight = if (compact) COMPACT_ROW_HEIGHT else WIDE_ROW_HEIGHT
-    val fit = ((height - HEADER_HEIGHT - 24.dp).value / rowHeight.value).toInt().coerceAtLeast(1)
+    val rows = shownRows(state.listening)
     WidgetRoot(openAppAction(), padding = 12.dp) {
-        Column(modifier = GlanceModifier.fillMaxWidth()) {
+        Column(modifier = if (state.listening.isEmpty()) GlanceModifier.fillMaxWidth() else GlanceModifier.fillMaxSize()) {
             Row(
                 modifier = GlanceModifier.fillMaxWidth().height(HEADER_HEIGHT),
                 verticalAlignment = Alignment.CenterVertically,
@@ -94,18 +101,28 @@ fun ListeningListContent(state: SpeakWidgetState, strings: WidgetStrings, width:
                 )
                 Gap(6.dp)
                 Column(modifier = GlanceModifier.defaultWeight()) { WidgetText(strings.listeningListName, size = 13, bold = true) }
-                // Only when rows are left out, as "shown/total"; a bare number looked like a stack badge (#4191).
-                if (!compact && state.listening.size > fit) WidgetText("$fit/${state.listening.size}", dim = true)
+                // Only when the cap leaves rows out, as "shown/total"; a bare number looked like a stack badge (#4191).
+                if (!compact && rows.size < state.listening.size) WidgetText("${rows.size}/${state.listening.size}", dim = true)
             }
             if (state.listening.isEmpty()) {
                 Spacer(GlanceModifier.height(4.dp))
                 WidgetText(strings.listeningListEmptyTitle, size = 13, bold = true)
                 WidgetText(strings.listeningListEmptyText, dim = true, maxLines = if (compact) 4 else 5)
             } else {
-                state.listening.take(fit).forEach { ListeningRowContent(it, compact) }
+                LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    // A stable id per bookmark keeps the scroll position across widget updates.
+                    items(rows, itemId = { it.bookmarkId.hashCode().toLong() }) { ListeningRowContent(it, compact) }
+                }
             }
         }
     }
+}
+
+/** The first [LISTENING_MAX_ROWS] of [all], with the row being read in the last place if it would have been left out. */
+private fun shownRows(all: List<ListeningRow>): List<ListeningRow> {
+    val first = all.take(LISTENING_MAX_ROWS)
+    val current = all.firstOrNull { it.current }
+    return if (current == null || current in first) first else first.dropLast(1) + current
 }
 
 /** One row: reference line, then (wide) translation | repeat marker | progress bar in fixed columns. */
