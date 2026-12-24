@@ -2556,7 +2556,7 @@
     <string name="download_action">Download</string>
     <string name="download_dont_ask_again">Download, don’t ask again</string>
     <string name="download_dont_ask_again_consequence">Downloads start without this question in the future.</string>
-    <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. "+" marks an addition to the Bible. -->
+    <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. -->
     <string name="download_strongs_addon">Strong\'s numbers</string>
     <!-- Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers. -->
     <string name="download_strongs_addon_too">Also download Strong\'s numbers</string>
