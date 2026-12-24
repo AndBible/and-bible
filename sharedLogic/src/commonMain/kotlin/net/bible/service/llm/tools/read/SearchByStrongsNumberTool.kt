@@ -34,6 +34,8 @@ import net.bible.service.llm.tools.typedSuccess
 import net.bible.service.llm.tools.yamlToJson
 import net.bible.service.llm.tools.AiDocumentFilter
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.withStrongsFamilies
+import net.bible.sharedcore.platform.AppSettings
 import net.bible.service.sword.SwordDocumentFacade
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.FeatureType
@@ -75,7 +77,7 @@ object SearchByStrongsNumberTool : Tool, KoinComponent {
     override val category = ToolCategory.BIBLE_SEARCH
 
     private data class VerseResult(val book: String, val osisRef: String, val verseName: String)
-    private data class CachedSearch(val strongsNumber: String, val bookInitials: String, val results: List<VerseResult>)
+    private data class CachedSearch(val query: String, val bookInitials: String, val results: List<VerseResult>)
 
     private var cachedSearch: CachedSearch? = null
 
@@ -83,6 +85,8 @@ object SearchByStrongsNumberTool : Tool, KoinComponent {
         Search for verses containing a specific Strong's concordance number.
         Strong's numbers identify original Hebrew/Greek words.
         Use H prefix for Hebrew (e.g. H7225 for "reshith"/beginning) and G prefix for Greek (e.g. G26 for "agape"/love).
+        Depending on the user's "Greek Strong's numbering" setting, a Greek number also finds the other numbers of the
+        same word (its dictionary form and inflected forms).
         Returns matching verse references from a Strong's-enabled, indexed Bible.
         If no book is specified, automatically selects the best available Strong's-enabled Bible.
         Supports pagination via offset parameter.
@@ -183,15 +187,15 @@ object SearchByStrongsNumberTool : Tool, KoinComponent {
             )
         }
 
-        val query = "strong:$normalized"
+        val query = getKoin().get<AppSettings>().withStrongsFamilies("strong:$normalized")
 
         return try {
             withContext(Dispatchers.IO) {
                 val allResults = cachedSearch
-                    ?.takeIf { it.strongsNumber == normalized && it.bookInitials == bible.initials }
+                    ?.takeIf { it.query == query && it.bookInitials == bible.initials }
                     ?.results
                     ?: performSearch(bible, query).also {
-                        cachedSearch = CachedSearch(normalized, bible.initials, it)
+                        cachedSearch = CachedSearch(query, bible.initials, it)
                     }
 
                 val page = allResults.drop(offset).take(maxResults)

@@ -16,6 +16,9 @@
  */
 package net.bible.service.sword
 
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import org.crosswire.jsword.book.study.StrongsGreekForms
 
 /**
@@ -105,6 +108,10 @@ fun expandStrongs(query: String, forms: StrongsForms): String {
     }
     return out.toString()
 }
+
+/** [query] as the Greek numbering setting asks it to be searched: unchanged, or with whole families ([expandStrongs]). */
+internal fun AppSettings.withStrongsFamilies(query: String): String =
+    if (strongsGreekNumbering() == StrongsNumbering.AS_IN_BIBLE) query else expandStrongs(query, StrongsForms.shared)
 
 private fun expandToken(token: String, forms: StrongsForms): String {
     val match = plainTerm.matchEntire(token) ?: quotedTerm.matchEntire(token) ?: return token

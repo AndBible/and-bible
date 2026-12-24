@@ -63,7 +63,7 @@ class StrongsAddonProvider(
         val books: List<Book> = installed().filter { it.bookCategory == BookCategory.BIBLE && it.initials.lowercase() == key }
 
         private val usable: List<SqliteStrongsOverlay> =
-            if (books.isEmpty()) emptyList() else refs.mapNotNull(SqliteStrongsOverlay::open)
+            if (books.isEmpty()) emptyList() else refs.mapNotNull { SqliteStrongsOverlay.open(it) }
 
         val overlay: StrongsOverlay? = usable.firstOrNull()
 
