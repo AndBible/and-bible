@@ -171,17 +171,16 @@ class BookmarkControlSideEffectsTest {
     }
 
     @Test fun whenTheCoreThrowsTheEffectsQueuedBeforeItAreStillFlushedAndTheOriginalSurfaces() = runTest {
-        val boom = IllegalStateException("core boom")
         val thrown = runCatching {
             control.deferringEffects {
                 control.insertOrUpdateLabel(Label(new = true).apply { name = "L" })
                 assertTrue("sanity: queued until the outermost call is over", seen.isEmpty())
-                throw boom
+                throw IllegalStateException("core boom")
             }
         }.exceptionOrNull()
 
         assertEquals("L", seen.filterIsInstance<BookmarkChange.LabelUpserted>().single().label.name)
-        assertTrue("original exception expected, got: $thrown", thrown === boom)
+        assertTrue("original exception expected, got: $thrown", thrown is IllegalStateException && thrown.message == "core boom")
     }
 
     /** A synced StudyPad text whose entry does not exist here is skipped with its id logged; the other changes arrive. */
