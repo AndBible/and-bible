@@ -46,6 +46,7 @@
 
     <EditableText
         v-if="!infoShown"
+        :key="bookmark?.id"
         ref="noteEditor"
         constraint-display-height
         :text="bookmarkNotes || ''"
@@ -158,12 +159,20 @@ const noteEditor = ref<InstanceType<typeof EditableText> | null>(null);
 
 // While the note is edited, a tap outside the dialogs only ends the editing, which saves the text; the next one closes
 // the note (#4367). Capture phase: the tap must not also open a link or select a verse behind the note.
+const inDialogs = (event: Event) => !!(event.target as Element | null)?.closest("#modals");
+// A mouse selection dragged out of the note ends in a click outside it, which is not a tap outside.
+let pressedInDialogs = false;
+setupDocumentEventListener("mousedown", (event: MouseEvent) => {
+    pressedInDialogs = inDialogs(event);
+}, true);
 setupDocumentEventListener("click", (event: MouseEvent) => {
+    const dragged = pressedInDialogs;
+    pressedInDialogs = false;
     if (!showBookmark.value || !noteEditor.value?.editMode) return;
-    if ((event.target as Element | null)?.closest("#modals")) return;
+    if (inDialogs(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    noteEditor.value.editMode = false;
+    if (!dragged) noteEditor.value.editMode = false;
 }, true);
 
 type BookmarkOpenIntent = {
@@ -217,8 +226,20 @@ setupEventBusListener("bookmark_clicked", (
     {locateTop = false, openLabels = false, openInfo = false, openNotes = false} = {}
 ) => {
     cancelPendingOpen();
-    pendingOpen.value = {id, locateTop, openLabels, openInfo, openNotes};
-    openPendingBookmark();
+    const open = () => {
+        pendingOpen.value = {id, locateTop, openLabels, openInfo, openNotes};
+        openPendingBookmark();
+    };
+    if (noteEditor.value?.editMode && bookmarkId.value !== id) {
+        // The editor saves its text when it goes away, to the bookmark shown at that time: let it go first.
+        const generation = openGeneration;
+        noteEditor.value.editMode = false;
+        void nextTick(() => {
+            if (generation === openGeneration) open();
+        });
+    } else {
+        open();
+    }
 });
 
 function closeBookmark() {

@@ -122,6 +122,8 @@ $end-gap: 14px;
 
 .saved-notice {
   position: absolute;
+  // It can lie on top of the toolbar, which must get the press and keep the focus in the text (#4367).
+  pointer-events: none;
 
   [dir=ltr] & {
     right: 5px;

@@ -250,6 +250,16 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
         expect(document.querySelector("textarea.md-content")).not.toBeNull();
     }));
 
+    it("saves unsaved text to its own bookmark when another bookmark is opened", () => editing(
+        async ({wrapper, saveBookmarkNote}) => {
+            emit("add_or_update_bookmarks", [bookmark("b", "Exodus 1:1")]);
+            emit("bookmark_clicked", "b", {openNotes: true});
+            await flushPromises();
+            expectEditor(wrapper, "b", "Exodus 1:1");
+            expect(document.querySelector("textarea.md-content").value).toBe("");
+            expect(saveBookmarkNote.mock.calls.map(([b, text]) => [b.id, text])).toEqual([["a", "typed"]]);
+        }));
+
     it("does not save the older text native last sent back when the note closes", () => editing(
         async ({wrapper, tapOutside, saveBookmarkNote}) => {
             await tapOutside();

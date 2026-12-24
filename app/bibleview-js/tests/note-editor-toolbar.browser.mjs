@@ -101,7 +101,11 @@ const toolbarPoints = page => page.evaluate(() => {
     for (let x = left + 1; x < right; x += 2) {
         if (document.elementFromPoint(x, top + height / 2) === bar) gaps.push([x, top + height / 2]);
     }
+    // The strip above the buttons, where the "saved" icon can lie on top of the bar.
+    const strip = [];
+    for (let x = left + 1; x < right; x += 6) strip.push([x, top + 3], [x, top + 12]);
     return {
+        strip,
         bible: bible.length,
         buttons: buttons.filter(b => !bible.includes(b)).map(center),
         dividers: [...bar.querySelectorAll('.pell-divider')].map(center),
@@ -115,7 +119,7 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             const points = await toolbarPoints(page);
             assert.equal(points.bible, 1);
             assert.ok(points.buttons.length >= 7 && points.dividers.length >= 2 && points.gaps.length >= 1, JSON.stringify(points));
-            for (const kind of ['gaps', 'dividers', 'buttons']) {
+            for (const kind of ['strip', 'gaps', 'dividers', 'buttons']) {
                 for (const [x, y] of points[kind]) {
                     // Chromium moves a touch between buttons to the nearest one; the mouse presses exactly here.
                     await (kind === 'buttons' ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
@@ -135,6 +139,16 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             assert.match((await savedNotes(page)).at(-1), /one typed/);
             await page.touchscreen.tap(180, 600);
             await page.locator('.modal-content').waitFor({state: 'detached', timeout: 5000});
+        }));
+
+        test(`${format}: a mouse selection that ends outside the note keeps the editor open`, () => withEditor(format, async (page, field) => {
+            const box = await field.boundingBox();
+            await page.mouse.move(box.x + 40, box.y + 12);
+            await page.mouse.down();
+            await page.mouse.move(box.x + 5, 600, {steps: 4});
+            await page.mouse.up();
+            await page.waitForTimeout(500);
+            assert.equal(await field.count(), 1);
         }));
 
         test(`${format}: closing the note does not write an older text over the last edit`, () => withEditor(format, async (page, field) => {
