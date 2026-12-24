@@ -53,6 +53,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.bible.android.control.activity.ActivityKind
 import net.bible.android.control.event.UserMessages
+import net.bible.android.database.LogEntry
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncStatus
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
@@ -1650,6 +1651,8 @@ class CloudSync(
      * 4. [mergeSnapshotIntoLocal] with a merge time that is strictly above `LAST_PATCH_WRITTEN_KEY` (the fetch stored
      *    1 ms below "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
      *    sits above it and the next patch carries the device's winning rows).
+     * 5. the category's listeners hear of the cloud's patches, once and only now ([reactToMerge], #4341): between 2 and 4
+     *    the database lacks the device's own rows, and a failed merge changes nothing for them.
      * The snapshot is deleted at the end, also on failure; the durable copy after success and after every restore.
      *
      * **Trade-off (accepted).** The single replace is held through the network I/O (the initial file and the patches
@@ -1707,13 +1710,16 @@ class CloudSync(
                     // A patch gap fails the merge (#4294): while a gap holds, no patch is applied, so the visible state
                     // is older than the cloud's. A snapshot row older than a held edit would then win, get stamped with
                     // the merge time and be uploaded, overwriting that edit (or resurrecting its delete) everywhere.
-                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true, listingSlots = listingSlots)
+                    var cloudEntries = emptyList<LogEntry>()
+                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true, listingSlots = listingSlots,
+                        onApplied = { cloudEntries = it })
                     if (gaps.isNotEmpty()) throw PatchGapDuringMerge(gaps)
                     mergeStageHookForTest?.invoke("afterPatches")
                     val watermark = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
-                    mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
+                    val deviceEntries = mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
                     mergeStageHookForTest?.invoke("afterMerge")
+                    reactToMerge(dbDef, cloudEntries, deviceEntries)
                     null
                 } catch (t: Throwable) {
                     Log.e(TAG, "Merge failed for ${dbDef.categoryName}, restoring the device's database", t)
@@ -1760,6 +1766,22 @@ class CloudSync(
             if (!restoreFailed) runCatching { FileSystem.SYSTEM.delete(original, mustExist = false) }
             runCatching { FileSystem.SYSTEM.delete(snapshot) }
             if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
+        }
+    }
+
+    /**
+     * Tells the listeners about the rows the cloud's patches changed ([cloudEntries]), as they are after the merge: where
+     * the device's own row won ([deviceEntries]) its entry replaces the cloud's, so a row the cloud deleted and the device
+     * kept is not reported as deleted. The last step of a merge: it never throws, or the finished merge would be undone
+     * after the listeners heard of it. A cancelled pass notifies nobody, as in [applyPatchesForDatabase].
+     */
+    private suspend fun reactToMerge(dbDef: SyncableDatabaseAccessor<*>, cloudEntries: List<LogEntry>, deviceEntries: List<LogEntry>) {
+        if (!currentCoroutineContext().isActive) return
+        fun key(e: LogEntry) = Triple(e.tableName, e.entityId1, e.entityId2)
+        val deviceWon = deviceEntries.associateBy(::key)
+        withContext(NonCancellable) {
+            try { dbDef.reactToUpdates(cloudEntries.map { deviceWon[key(it)] ?: it }) }
+            catch (e: Throwable) { Log.e(TAG, "Reacting to merged ${dbDef.categoryName} changes failed", e) }
         }
     }
 
@@ -2331,10 +2353,12 @@ class CloudSync(
      * folders on the pass that ends it (no database query per listed file: a file numbered at or below the loaded count
      * is dropped without one, a database query only for a file listed for the first time, to log a skipped patch that
      * turned up later).
+     *
+     * [onApplied] gets the applied entries instead of the category's listeners: a merge tells them itself, once it is done.
      */
     private suspend fun downloadAndApplyNewPatches(
         dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), emptyFolderListFails: Boolean = false,
-        listingSlots: Semaphore = newFolderListingSlots(),
+        listingSlots: Semaphore = newFolderListingSlots(), onApplied: suspend (List<LogEntry>) -> Unit = { dbDef.reactToUpdates(it) },
     ): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
@@ -2694,7 +2718,7 @@ class CloudSync(
         // plain insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
         try {
             applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
-                try { dbDef.reactToUpdates(it) }
+                try { onApplied(it) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { Log.e(TAG, "Reacting to synced ${dbDef.categoryName} changes failed", e) }
             }, inPatchTransaction = { index -> dbDef.dao.addStatuses(listOf(syncStatuses[index])) })
