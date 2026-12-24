@@ -181,6 +181,9 @@ class AppSettingsControllerTest {
                 row.entries.map { it.value to it.label },
             )
             assertEquals(chosen.name, row.selectedValue)
+            val label = row.entries.single { it.value == chosen.name }.label
+            assertEquals("${row.summary}\n$label", row.selectedValueSummary, "$chosen: the row explains itself and shows the choice")
+            assertEquals(Int.MAX_VALUE, row.summaryMaxLines)
             c.onListChoice(row.key, "BOTH")
             assertEquals("strongs_greek_numbering" to "BOTH", svc.lastStringWrite)
         }
