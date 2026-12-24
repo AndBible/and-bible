@@ -74,6 +74,9 @@ private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
  * Modernization note: the classic red/green lock and status colours are intentionally dropped in
  * favour of [MaterialTheme.colorScheme] tints, so black-and-white / e-ink themes degrade automatically.
  *
+ * A Strong's add-on sub-row ([DocRow.parentDocId]) has no icon: its text starts at the text column of the Bible above
+ * it, and in selection mode its checkbox is indented.
+ *
  * Built on the shared [AbDocumentListRow] anatomy (extracted round 17e-2); this function supplies
  * only the document-specific leading/trailing content.
  */
@@ -89,8 +92,9 @@ fun DocumentRow(
     onCancel: () -> Unit,
 ) {
     val strings = LocalStrings.current
+    val isSubRow = row.parentDocId != null
     AbDocumentListRow(
-        title = "${row.abbreviation} ${row.name}",
+        title = if (isSubRow) strings.downloadStrongsAddon else "${row.abbreviation} ${row.name}",
         subtitle = buildSubtitle(row, downloadMode, strings.recommendedDocument),
         onClick = onClick,
         onLongClick = onLongClick,
@@ -118,9 +122,13 @@ fun DocumentRow(
             // here as a sibling of the icon/checkbox box rather than moved to the trailing slot, so
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Not the full 40dp to the text column: on a 320dp screen a downloading row has no width to spare.
+                if (isSubRow && selectionMode) Spacer(Modifier.width(24.dp))
                 Box(contentAlignment = Alignment.Center) {
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)
+                    } else if (isSubRow) {
+                        Spacer(Modifier.width(24.dp))
                     } else {
                         Icon(
                             painter = LocalCategoryIcon.current(row.category),
@@ -204,16 +212,19 @@ private fun buildSubtitle(
         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(recommendedCaption) }
         append(" · ")
     }
+    // The titles of a Bible's sub-rows are the same, so where it has several this is what tells them apart: it goes first.
+    if (row.oneOfSeveralAddons) {
+        append(row.abbreviation)
+        append(" · ")
+    }
     val sizeMb = row.installSizeMb
     if (downloadMode && sizeMb != null) {
         append(formatSizeMb(sizeMb))
         append(" · ")
     }
-    append(row.language.displayName)
-    if (row.repository.isNotEmpty()) {
-        append(" · ")
-        append(row.repository)
-    }
+    // A sub-row has its Bible's language, but can come from another repository.
+    val source = listOf(if (row.parentDocId == null) row.language.displayName else "", row.repository)
+    append(source.filter { it.isNotEmpty() }.joinToString(" · "))
 }
 
 /**

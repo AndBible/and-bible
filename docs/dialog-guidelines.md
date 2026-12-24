@@ -33,7 +33,7 @@ These apply to every string you write for a dialog.
 
 | Case | Component | Notes |
 |---|---|---|
-| Message or error, blocking notice | `AbMessageDialog`, `AbErrorDialog` | HTML body goes through `AbMessageDialog`; an untitled message has no lead line |
+| Message or error, blocking notice | `AbMessageDialog`, `AbErrorDialog` | HTML body goes through `AbMessageDialog`; an untitled message has no lead line; it can carry one checkbox (`checkboxLabel`) under the text |
 | Confirmation (an answer to a question) | `AbConfirmDialog` | `detail` for the consequence, `destructive = true` for a harmful confirm |
 | Help text, disclaimer, tool description | `AbInfoDialog` | Title is the lead; body, slot and "read more" link scroll together |
 | Release or donation notice with logo, QR, icon lines | `AbNoticeDialog` | Logo in the icon slot, blocks in body style |

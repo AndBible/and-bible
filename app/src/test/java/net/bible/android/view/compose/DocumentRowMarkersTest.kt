@@ -192,6 +192,35 @@ class DocumentRowMarkersTest {
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
     }
 
+    private fun addonRow() = row().copy(
+        docId = "R2--TestStrongs", name = "Numbers for a test Bible", repository = "R2", category = DocCategory.AND_BIBLE,
+        installSizeMb = 2.0, addonFor = "KJV", parentDocId = "KJV",
+    )
+
+    @Test fun a_strongs_sub_row_says_what_it_adds_and_where_it_comes_from() {
+        setRow(addonRow())
+        compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · R2").assertIsDisplayed()
+        compose.onNodeWithText("Numbers for a test Bible", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun one_of_several_strongs_sub_rows_names_its_addon_first() {
+        setRow(addonRow().copy(abbreviation = "TestStrongs", oneOfSeveralAddons = true))
+        compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("TestStrongs · 2.0 MB · R2").assertIsDisplayed()
+    }
+
+    @Test fun an_ordinary_addon_row_keeps_its_own_name() {
+        setRow(addonRow().copy(parentDocId = null))
+        compose.onNodeWithText("KJV Numbers for a test Bible").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · English · R2").assertIsDisplayed()
+    }
+
+    @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
+        setRow(addonRow().copy(badWarn = true))
+        compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
+    }
+
     /**
      * The laid-out subtitle (the node carrying the "Recommended!" caption). The UNMERGED tree is
      * mandatory: the row's `combinedClickable` merges its descendants, so a merged-tree query

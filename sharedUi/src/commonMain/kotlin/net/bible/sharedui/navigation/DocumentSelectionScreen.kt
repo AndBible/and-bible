@@ -106,6 +106,7 @@ fun DocumentSelectionScreen(
     onDismissError: () -> Unit,
     onConfirmDialog: () -> Unit,
     onDismissDialog: () -> Unit,
+    onDownloadExtraChange: (Boolean) -> Unit,
     // Task 23: DocumentSelectionDialog.ProceedWithDownload is answered through the controller's own
     // confirmProceed/dismissProceed, not the generic pair above -- see DocumentSelectionController
     // .askProceed's KDoc for why (the AiPromptsController.chooseImportMode/confirmImportMode/
@@ -191,7 +192,7 @@ fun DocumentSelectionScreen(
         onRefresh = onRefresh,
         groups = grouped,
         groupHeaderLabel = { key -> documentGroupHeaderLabel(key, strings) },
-        itemKey = { it.docId },
+        itemKey = { it.listKey },
         emptyText = null,
     ) { row ->
         DocumentRow(
@@ -225,6 +226,11 @@ fun DocumentSelectionScreen(
             onDismiss = onDismissDialog,
             cancellable = false,
             onBack = onDismissDialog,
+            detail = dialog.detail,
+            // The Strong's add-on of the Bible being downloaded (#3576).
+            checkboxLabel = dialog.extra?.label,
+            checked = dialog.extra?.checked == true,
+            onCheckedChange = onDownloadExtraChange,
         )
         // The bulk-delete question (NH rows 8004/9306); classic wording, action-verb buttons.
         is DocumentSelectionDialog.ConfirmDelete -> AbConfirmDialog(

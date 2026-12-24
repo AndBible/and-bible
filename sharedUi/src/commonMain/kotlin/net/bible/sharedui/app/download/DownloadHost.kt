@@ -24,6 +24,7 @@ import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.download.PendingRepoInstall
 import net.bible.android.control.download.LanguageGrouping
+import net.bible.android.control.download.repo
 import net.bible.android.control.download.repoIdentity
 import net.bible.android.control.event.UserMessages
 import net.bible.android.control.versification.BookInstallWatcher
@@ -44,6 +45,7 @@ import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.PseudoBook
 import net.bible.service.download.RepoFactory
 import net.bible.service.download.isPseudoBook
+import net.bible.service.sword.AndBibleAddonFilter
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.download.CustomRepositoryController
 import net.bible.sharedcore.download.CustomRepositoryEditorController
@@ -90,6 +92,7 @@ import org.crosswire.common.progress.WorkEvent
 import org.crosswire.common.progress.WorkListener
 import org.crosswire.common.util.KUri
 import org.crosswire.common.util.Language
+import org.crosswire.common.util.Version
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
@@ -119,6 +122,9 @@ private const val RECOMMENDED_JSON = "recommended_documents_v2.json"
 private const val BAD_DOCS_JSON = "bad_documents.json"
 private const val DEFAULT_JSON = "default_documents_v2.json"
 private const val PSEUDO_BOOKS_JSON = "pseudo_books.json"
+
+/** Conf key of a Strong's add-on module: the initials of its Bible. */
+private const val STRONGS_FOR_KEY = "AndBibleStrongsFor"
 
 /**
  * The download cluster's deps builder and host baggage: the Download destination, the custom repository list and
@@ -388,6 +394,7 @@ class DownloadHost(
                     .compareTo(session.langRank[b.groupingKey] ?: Int.MAX_VALUE)
             },
             onSelect = { docId -> handleDownloadSelection(docId) },
+            onSelectSubRow = { docId, parentDocId -> handleDownloadSelection(docId, parentDocId) },
             onDelete = { ids -> handleDownloadDelete(ids) },
             onConfirmDownload = { docId -> session.booksById[docId]?.let { doDownload(session, it) } },
             onConfirmDelete = { handleDownloadDeleteConfirmed(session) },
@@ -544,32 +551,59 @@ class DownloadHost(
                 val docs = downloadControl.getDownloadableDocuments(session.repoFactory, refresh)
                 if (docs.isNotEmpty()) docs + fakeBookFactory.pseudoDocuments(session.pseudoBooks) else docs
             }
-            val rows = withContext(Dispatchers.Default) {
+            val grouping = withContext(Dispatchers.Default) {
                 val grouping = LanguageGrouping(books.mapNotNull { it.language })
-                val langByKey: Map<String, LangOption> = grouping.representatives.mapNotNull { lang ->
-                    val key = grouping.key(lang) ?: return@mapNotNull null
-                    key to LangOption(lang.code ?: "", lang.name, key)
-                }.toMap()
                 // classic sortLanguages(representatives) order -> groupingKey -> rank index.
                 session.langRank = downloadControl.sortLanguages(grouping.representatives)
                     .mapIndexedNotNull { i, lang -> grouping.key(lang)?.let { it to i } }
                     .toMap()
-                // Bad documents flagged HIDE are excluded (classic filterDocuments); WARN -> badWarn.
-                books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
-                    .map { it.toDocRow(session, grouping, langByKey) }
+                grouping
             }
-            session.allBooks = books
-            // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
-            session.booksById = books.associateBy { it.repoIdentity }
-            // Progress events already carry repoIdentity as DocumentStatus.id, and docId == repoIdentity now, so
-            // the bridge's repoIdentity -> docId map is the identity.
-            session.bridge.setRepoIdentityMap(books.associate { it.repoIdentity to it.repoIdentity })
-            session.currentRows = rows
-            setDownloadDocuments(rows)
+            showCatalogue(books, grouping)
         } catch (e: Exception) {
             Log.e(TAG_DOWNLOAD, "Error loading download documents", e)
             session.controller.showError()
         }
+    }
+
+    /** Maps the loaded catalogue [books] to rows off-main and publishes them. */
+    internal suspend fun showCatalogue(books: List<Book>, grouping: LanguageGrouping) {
+        val session = session ?: return
+        val rows = withContext(Dispatchers.Default) {
+            // Progress events carry the repoIdentity, which is also the docId, so the bridge's map is the identity.
+            session.bridge.startCatalogue(books.associate { it.repoIdentity to it.repoIdentity })
+            catalogueRows(books, grouping)
+        }
+        setDownloadCatalogue(books, rows)
+        // What changed while the rows were mapped. A transfer sends its last event just before it leaves the queue, so
+        // that one can have come before startCatalogue although the row says the transfer is running.
+        refreshRunningRows(session)
+        applyDownloadProgress(session, session.bridge.statuses.value)
+    }
+
+    /**
+     * The list rows of the catalogue [books]. Bad documents flagged HIDE are excluded (classic filterDocuments);
+     * WARN -> badWarn.
+     */
+    internal fun catalogueRows(books: List<Book>, grouping: LanguageGrouping): List<DocRow> {
+        val session = session ?: return emptyList()
+        val langByKey: Map<String, LangOption> = grouping.representatives.mapNotNull { lang ->
+            val key = grouping.key(lang) ?: return@mapNotNull null
+            key to LangOption(lang.code ?: "", lang.name, key)
+        }.toMap()
+        val addonVersionRanks = addonVersionRanks(books)
+        return books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
+            .map { it.toDocRow(session, grouping, langByKey, addonVersionRanks) }
+    }
+
+    /** Publishes a loaded catalogue: the [books] behind the commands and their [rows] for the list. */
+    private fun setDownloadCatalogue(books: List<Book>, rows: List<DocRow>) {
+        val session = session ?: return
+        session.allBooks = books
+        // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
+        session.booksById = books.associateBy { it.repoIdentity }
+        session.currentRows = rows
+        setDownloadDocuments(rows)
     }
 
     /** Resolve the initial filter against the catalogue once; refreshes must preserve even an explicit All pick. */
@@ -603,8 +637,10 @@ class DownloadHost(
         session: DownloadSession,
         grouping: LanguageGrouping,
         langByKey: Map<String, LangOption>,
+        addonVersionRanks: Map<String, Int>,
     ): DocRow {
         val status = downloadControl.getDocumentStatus(this)
+        val installedCopy = installedDocument
         val key = grouping.key(language) ?: (language.code ?: "")
         val sizeMb = bookMetaData.getProperty(SwordBookMetaData.KEY_INSTALL_SIZE)
             ?.toDoubleOrNull()?.let { it / 1e6 }
@@ -622,25 +658,26 @@ class DownloadHost(
             badWarn = isBadDocument(session.badDocuments, BadDocumentAction.WARN),
             locked = isLocked,
             enciphered = isEnciphered,
-            canDelete = canDeleteNow(this),
+            canDelete = canDeleteNow(installedCopy),
+            installed = installedCopy != null,
             installSizeMb = sizeMb,
-        )
+        ).withStrongsAddon(this, installedCopy, addonVersionRanks) { environment.versionNumber }
     }
 
     /**
-     * From the INSTALLED copy, not the repository catalogue entry: a repo Book's driver is an installer driver and
+     * From the [installedCopy], not the repository catalogue entry: a repo Book's driver is an installer driver and
      * is never deletable. Re-resolved on every in-place row update, because the installed copy does not exist until
      * the download finishes (classic `canDeleteNow`, `:559-560`).
      */
-    private fun canDeleteNow(book: Book?): Boolean =
-        runCatching { book?.installedDocument?.canDelete ?: false }.getOrDefault(false)
+    private fun canDeleteNow(installedCopy: Book?): Boolean =
+        runCatching { installedCopy?.canDelete ?: false }.getOrDefault(false)
 
     /**
      * Classic's `lifecycleScope.launch { bridge.statuses.collect { applyProgress(it) } }` (`:253-255`), started and
      * stopped by the destination instead of by an Activity -- see [DownloadDeps.subscribeDownloadProgress] for why
      * no payload crosses into the graph.
      */
-    private fun subscribeDownloadProgress(): () -> Unit {
+    internal fun subscribeDownloadProgress(): () -> Unit {
         val session = session ?: return {}
         val job = shell.hostScope.launch {
             session.bridge.statuses.collect { statusMap -> applyDownloadProgress(session, statusMap) }
@@ -649,10 +686,13 @@ class DownloadHost(
     }
 
     /** Classic `onStart`/`onStop` (`:376-394`) as one subscribe/unsubscribe pair. */
-    private fun subscribeDownloadMonitoring(firstDownload: Boolean): () -> Unit {
+    internal fun subscribeDownloadMonitoring(firstDownload: Boolean): () -> Unit {
         val session = session ?: return {}
+        // The transfers went on while the page was away: what the bridge knew and what the rows show can be out of date.
+        session.bridge.forgetStatuses()
         session.bridge.register(downloadControl.progress)
         downloadControl.startMonitoringDownloads()
+        refreshRunningRows(session)
         if (firstDownload) {
             updateHasBible()
             JobManager.addWorkListener(downloadCompletionListener)
@@ -664,6 +704,11 @@ class DownloadHost(
         }
     }
 
+    /** One progress update, as the subscription delivers it. */
+    internal fun applyDownloadProgress(statusMap: Map<String, RowDownloadStatus>) {
+        applyDownloadProgress(session ?: return, statusMap)
+    }
+
     /** Classic `applyProgress` (`:565-590`), verbatim apart from the session indirection. */
     private fun applyDownloadProgress(session: DownloadSession, statusMap: Map<String, RowDownloadStatus>) {
         if (statusMap.isEmpty()) return
@@ -673,30 +718,45 @@ class DownloadHost(
         var mirror = session.currentRows
         for ((docId, s) in statusMap) {
             // A completed install arrives HERE, not through refreshRowStatus, so this is the path on which
-            // canDelete actually flips, and it has to be re-resolved.
-            val canDelete = canDeleteNow(session.booksById[docId])
-            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete)
+            // canDelete and installed actually flip, and they have to be re-resolved.
+            val installedCopy = session.booksById[docId]?.installedDocument
+            val canDelete = canDeleteNow(installedCopy)
+            val installed = installedCopy != null
+            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete, installed)
             mirror = mirror.map { row ->
                 if (row.docId == docId &&
-                    (row.installStatus != s.status || row.percentDone != s.percentDone || row.canDelete != canDelete)
+                    (row.installStatus != s.status || row.percentDone != s.percentDone || row.canDelete != canDelete ||
+                        row.installed != installed)
                 ) {
-                    row.copy(installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete)
+                    row.copy(installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete, installed = installed)
                 } else row
             }
         }
         session.currentRows = mirror
     }
 
+    /** Re-reads the rows that show a running transfer, for the case that its last event was missed. */
+    private fun refreshRunningRows(session: DownloadSession) {
+        for (row in session.currentRows) {
+            if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
+                session.booksById[row.docId]?.let { refreshDownloadRowStatus(session, it) }
+            }
+        }
+    }
+
     /** Refresh one row's status directly from getDocumentStatus (classic `refreshRowStatus`, `:593-617`). */
     private fun refreshDownloadRowStatus(session: DownloadSession, book: Book) {
         val status = downloadControl.getDocumentStatus(book)
-        val canDelete = canDeleteNow(book)
+        val installedCopy = book.installedDocument
+        val canDelete = canDeleteNow(installedCopy)
+        val installed = installedCopy != null
         val updated = session.currentRows.map { row ->
             if (row.docId == book.repoIdentity) {
                 row.copy(
                     installStatus = status.documentInstallStatus.toDocInstallStatus(),
                     percentDone = status.percentDone,
                     canDelete = canDelete,
+                    installed = installed,
                 )
             } else row
         }
@@ -708,18 +768,19 @@ class DownloadHost(
                 status.documentInstallStatus.toDocInstallStatus(),
                 status.percentDone,
                 canDelete,
+                installed,
             )
         }
     }
 
     /** Classic `handleDocumentSelection` (`:622-631`): a selection starts a download, in place. */
-    private fun handleDownloadSelection(docId: String) {
+    private fun handleDownloadSelection(docId: String, parentDocId: String? = null) {
         val session = session ?: return
         val book = session.booksById[docId] ?: return
         Log.i(TAG_DOWNLOAD, "Document selected:" + book.initials)
         shell.hostScope.launch {
             try {
-                manageDownload(session, book)
+                manageDownload(session, book, parentDocId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -729,8 +790,11 @@ class DownloadHost(
         }
     }
 
-    /** Classic `manageDownload` (`:633-654`), including its confirm-before-download dialog. */
-    private suspend fun manageDownload(session: DownloadSession, documentToDownload: Book?) {
+    /**
+     * Classic `manageDownload` (`:633-654`), including its confirm-before-download dialog. [parentDocId] is the Bible row
+     * a Strong's sub-row was tapped under. A Strong's add-on without its Bible asks to download both.
+     */
+    private suspend fun manageDownload(session: DownloadSession, documentToDownload: Book?, parentDocId: String?) {
         if (documentToDownload != null &&
             downloadControl.getDocumentStatus(documentToDownload).documentInstallStatus != DocumentInstallStatus.BEING_INSTALLED &&
             !documentToDownload.isPseudoBook
@@ -742,18 +806,30 @@ class DownloadHost(
                     doDownload(session, documentToDownload)
                 }
             } else {
-                session.controller.requestDownloadConfirm(
-                    documentToDownload.repoIdentity,
-                    // M4: this plain-text message (a document's `name` can itself contain "<...>") goes through
-                    // AbMessageDialog, which always parses its body as HTML -- I2's helper keeps it literal instead
-                    // of silently dropping an unknown "tag".
-                    plainTextToHtml(strings.downloadDocumentQuestion(documentToDownload.name)),
-                )
+                // M4: these plain-text messages (a document's `name` can itself contain "<...>") go through
+                // AbMessageDialog, which always parses its body as HTML -- I2's helper keeps them literal instead
+                // of silently dropping an unknown "tag".
+                val docId = documentToDownload.repoIdentity
+                val missingBible = session.controller.missingBibleOf(docId, parentDocId)
+                if (missingBible != null) {
+                    session.controller.requestDownloadWithBibleConfirm(
+                        docId, missingBible.docId, plainTextToHtml(strings.downloadBibleAsWellQuestion(missingBible.name)),
+                        detail = strings.downloadBibleAsWellDetail,
+                    )
+                } else {
+                    session.controller.requestDownloadConfirm(
+                        docId, plainTextToHtml(strings.downloadDocumentQuestion(documentToDownload.name)),
+                        addonLabel = strings.downloadStrongsAddonToo,
+                    )
+                }
             }
         }
     }
 
-    /** Classic `doDownload` (`:656-665`). */
+    /**
+     * Classic `doDownload` (`:656-665`). Returns at once: documents requested one after the other are transferred in
+     * parallel and can finish in any order.
+     */
     private fun doDownload(session: DownloadSession, document: Book) = downloadScope.launch(Dispatchers.Main) {
         backgroundNotificationPermission?.let { permission ->
             downloadScope.launch(Dispatchers.Main) {
@@ -1059,4 +1135,69 @@ internal fun downloadErrorsMessage(
         message += strings.failedDownloadsMessage(downloadErrors.joinToString(",\n"))
     }
     return message
+}
+
+/** The initials of the Bible this Strong's add-on serves, or null when the book is not one. */
+private val Book.strongsTarget: String?
+    get() = bookMetaData.getProperty(STRONGS_FOR_KEY)?.trim()?.ifEmpty { null }
+
+/**
+ * `Book.repoIdentity` -> the rank of the version of a Strong's add-on, or of a Bible that has one, among the copies of
+ * the same module (initials ignoring case) in [books], for [DocRow.addonVersionRank]: `:sharedCore` cannot see JSword's
+ * [Version]. Equal versions share a rank; a missing or unparsable version is -1.
+ */
+internal fun addonVersionRanks(books: List<Book>): Map<String, Int> {
+    val targets = books.mapNotNullTo(mutableSetOf()) { it.strongsTarget?.lowercase() }
+    val ranked = books.filter {
+        it.strongsTarget != null || it.bookCategory == BookCategory.BIBLE && it.initials.lowercase() in targets
+    }
+    return ranked.groupBy { it.initials.lowercase() }.values.flatMap { copies ->
+        // Keyed by repoIdentity: the copies of two repositories are equal as Books.
+        val versions = copies.associate { copy ->
+            // getValues, not getProperty: the latter answers "1.0" for a missing version.
+            val version = copy.bookMetaData.getValues(SwordBookMetaData.KEY_VERSION)?.firstOrNull()
+            copy.repoIdentity to runCatching { Version(version) }.getOrNull()
+        }
+        val ascending = versions.values.filterNotNull().sorted()
+        // indexOfFirst answers -1 for a missing version.
+        versions.map { (repoIdentity, version) -> repoIdentity to ascending.indexOfFirst { it == version } }
+    }.toMap()
+}
+
+/** Whether this add-on works in this app version; the catalogue itself lists too new ones as well. */
+private fun Book.isAddonSupported(appVersion: () -> Long): Boolean = try {
+    AndBibleAddonFilter(appVersion).test(this)
+} catch (e: NumberFormatException) {
+    Log.w(TAG_DOWNLOAD, "Malformed AndBibleMinimumVersion in $initials")
+    false
+}
+
+/**
+ * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need. A
+ * Bible gets those that tell whether an add-on's download needs it, and which copy.
+ * [installed] is the installed module of the same initials. One without a repository on record is not "from another
+ * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
+ * An add-on that needs a newer app than [appVersion] stays an ordinary row of the add-on filter.
+ */
+internal fun DocRow.withStrongsAddon(
+    book: Book,
+    installed: Book?,
+    versionRanks: Map<String, Int>,
+    appVersion: () -> Long,
+): DocRow {
+    val installedFromOtherRepo = installed?.repo != null && installed.repo != book.repo
+    if (book.bookCategory == BookCategory.BIBLE) return copy(
+        initials = book.initials,
+        addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
+        installedFromOtherRepo = installedFromOtherRepo,
+        placeholder = book.isPseudoBook,
+    )
+    val target = book.strongsTarget
+    if (target == null || !book.isAddonSupported(appVersion)) return copy(initials = book.initials)
+    return copy(
+        initials = book.initials,
+        addonFor = target,
+        addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
+        installedFromOtherRepo = installedFromOtherRepo,
+    )
 }

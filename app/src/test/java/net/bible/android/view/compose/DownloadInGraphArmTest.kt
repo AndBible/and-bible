@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.graphics.Insets
@@ -31,7 +32,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -607,6 +610,64 @@ class DownloadInGraphArmTest {
         assertEquals(1, progressStops, "the progress collector was not released")
         assertEquals(1, monitoringStops, "the monitoring pair was not released")
         assertFalse(exitHostCalls > 0, "navigating to a child must not leave the host")
+    }
+
+    private val orchardWithAddon: List<DocRow> = run {
+        val bible = DocRow(
+            docId = "R1--ORB", osisId = "ORB", abbreviation = "ORB", name = "Orchard Bible",
+            language = LangOption("en", "English", "en"), repository = "R1", category = DocCategory.BIBLE,
+            installStatus = DocInstallStatus.INSTALLED, percentDone = 0, recommended = false, badWarn = false,
+            locked = false, enciphered = false, canDelete = false, installSizeMb = 1.0, initials = "ORB",
+        )
+        val addon = bible.copy(
+            docId = "R2--ORBStrongs", initials = "ORBStrongs", repository = "R2", category = DocCategory.AND_BIBLE,
+            installStatus = DocInstallStatus.NOT_INSTALLED, addonFor = "ORB",
+        )
+        listOf(bible, addon)
+    }
+
+    /** The module's About tells how the numbers were made (#3576), so it opens from the sub-row too. */
+    @Test
+    fun aboutOpensFromAStrongsSubRowForTheAddonItself() {
+        val about = mutableListOf<String>()
+        val c = DocumentSelectionController(
+            langComparator = { _, _ -> 0 },
+            onSelect = {}, onDelete = {}, onAbout = { about += it }, onUnlock = {}, onStickyLanguage = {},
+        )
+        controller = c
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { c.setDocuments(orchardWithAddon) }
+        compose.onNodeWithText(string(R.string.download_strongs_addon)).performTouchInput { longClick() }
+        compose.onNodeWithContentDescription(string(R.string.about)).performClick()
+        assertEquals(listOf("R2--ORBStrongs"), about)
+    }
+
+    /** Strong's add-ons (#3576): a sub-row tells which Bible row it is under, and the checkbox reaches the controller. */
+    @Test
+    fun aStrongsSubRowNamesItsBibleAndTheCheckboxDecidesWhetherItIsDownloaded() {
+        val selected = mutableListOf<Pair<String, String?>>()
+        val downloaded = mutableListOf<String>()
+        val c = DocumentSelectionController(
+            langComparator = { _, _ -> 0 },
+            onSelect = { selected += it to null }, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+            onConfirmDownload = { downloaded += it },
+            onSelectSubRow = { docId, parentDocId -> selected += docId to parentDocId },
+        )
+        controller = c
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { c.setDocuments(orchardWithAddon) }
+        compose.onNodeWithText("ORB Orchard Bible").performClick()
+        compose.onNodeWithText(string(R.string.download_strongs_addon)).performClick()
+        compose.onNodeWithContentDescription("Download").performClick()
+        assertEquals(listOf("R1--ORB" to null, "R2--ORBStrongs" to "R1--ORB", "R2--ORBStrongs" to "R1--ORB"), selected)
+
+        compose.runOnIdle { c.requestDownloadConfirm("R1--ORB", "Question", "Extra") }
+        compose.onNodeWithText("Extra").performClick()
+        compose.onNodeWithTag("dialog-confirm").performClick()
+        assertEquals(listOf("R1--ORB"), downloaded)
+        compose.runOnIdle { c.requestDownloadConfirm("R1--ORB", "Question", "Extra") }
+        compose.onNodeWithTag("dialog-confirm").performClick()
+        assertEquals(listOf("R1--ORB", "R1--ORB", "R2--ORBStrongs"), downloaded)
     }
 
     private companion object { const val OTHER_DESTINATION = "test/other" }

@@ -19,17 +19,40 @@ package net.bible.android.view.compose
 
 import android.os.SystemClock
 import android.view.MotionEvent
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import net.bible.android.TEST_SDK
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.navigation.ChooserError
+import net.bible.sharedcore.navigation.DocCategory
 import net.bible.sharedcore.navigation.DocGroupBy
+import net.bible.sharedcore.navigation.DocInstallStatus
+import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionDialog
+import net.bible.sharedcore.navigation.DownloadExtra
+import net.bible.sharedcore.navigation.LangOption
 import net.bible.sharedcore.navigation.ProceedAnswer
+import net.bible.sharedcore.navigation.attachAddons
 import net.bible.sharedcore.navigation.defaultArrangement
+import net.bible.sharedcore.navigation.groupDocuments
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.navigation.DocumentSelectionScreen
 import net.bible.sharedui.theme.AbTheme
@@ -38,10 +61,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+
+/** Runs the test at font scale 3. */
+@Retention(AnnotationRetention.RUNTIME) private annotation class LargestFont
 
 /**
  * Task 16 (run-2 plan, appendix rows 7954/8004/8034/8234/9306/9333): `manageDownload`/
@@ -56,14 +85,27 @@ import org.robolectric.shadows.ShadowDialog
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [TEST_SDK], application = android.app.Application::class)
 class DocumentSelectionScreenDialogTest {
-    @get:Rule val compose = createComposeRule()
+    /** `@LargestFont` tests run at font scale 3, set before [compose] launches its activity (see AbDialogShellTest). */
+    @get:Rule(order = 0) val fontScaleRule = TestRule { base, description ->
+        object : Statement() {
+            override fun evaluate() {
+                RuntimeEnvironment.setFontScale(if (description.getAnnotation(LargestFont::class.java) != null) 3f else 1f)
+                try { base.evaluate() } finally { RuntimeEnvironment.setFontScale(1f) }
+            }
+        }
+    }
+    @get:Rule(order = 1) val compose = createComposeRule()
 
     private var confirmCalls = 0
     private var dismissCalls = 0
     private var confirmProceedAnswer: ProceedAnswer? = null
     private var dismissProceedCalls = 0
+    private val extraChanges = mutableListOf<Boolean>()
+    private val clicked = mutableListOf<DocRow>()
+    private val longClicked = mutableListOf<DocRow>()
+    private val downloaded = mutableListOf<DocRow>()
 
-    private fun show(dialog: DocumentSelectionDialog) = compose.setContent {
+    private fun show(dialog: DocumentSelectionDialog, rows: List<DocRow> = emptyList()) = compose.setContent {
         ProvideAppLocals {
             AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
                 DocumentSelectionScreen(
@@ -72,7 +114,7 @@ class DocumentSelectionScreenDialogTest {
                     loading = false,
                     isRefreshing = false,
                     onRefresh = {},
-                    grouped = emptyList(),
+                    grouped = groupDocuments(rows, DocGroupBy.NONE),
                     languages = emptyList(),
                     selectedLanguage = null,
                     typeFilters = emptyList(),
@@ -101,9 +143,9 @@ class DocumentSelectionScreenDialogTest {
                     onRepositoryChange = {},
                     onRememberChange = {},
                     onResetArrangement = {},
-                    onRowClick = {},
-                    onRowLongClick = {},
-                    onDownload = {},
+                    onRowClick = { clicked += it },
+                    onRowLongClick = { longClicked += it },
+                    onDownload = { downloaded += it },
                     onCancel = {},
                     onSelectionAbout = {},
                     onSelectionDelete = {},
@@ -113,6 +155,7 @@ class DocumentSelectionScreenDialogTest {
                     deleteVisible = false,
                     onDismissError = {},
                     onConfirmDialog = { confirmCalls++ },
+                    onDownloadExtraChange = { extraChanges += it },
                     onDismissDialog = { dismissCalls++ },
                     onConfirmProceed = { confirmProceedAnswer = it },
                     onDismissProceed = { dismissProceedCalls++ },
@@ -259,5 +302,78 @@ class DocumentSelectionScreenDialogTest {
         compose.onNodeWithText("OK").performClick()
         assertEquals(1, dismissCalls)
         assertEquals(0, confirmCalls)
+    }
+
+    /** The callbacks of a Strong's sub-row (#3576) get the sub-row itself: the add-on's id and the Bible row it is under. */
+    @Test fun aSubRowHandsItselfToTheRowCallbacks() {
+        val bible = DocRow(
+            docId = "R1--ORB", osisId = "ORB", abbreviation = "ORB", name = "Orchard Bible",
+            language = LangOption("en", "English", "en"), repository = "R1", category = DocCategory.BIBLE,
+            installStatus = DocInstallStatus.INSTALLED, percentDone = 0, recommended = false, badWarn = false,
+            locked = false, enciphered = false, canDelete = false, installSizeMb = 4.2, initials = "ORB",
+        )
+        val addon = bible.copy(
+            docId = "R2--ORBStrongs", initials = "ORBStrongs", repository = "R2", category = DocCategory.AND_BIBLE,
+            installStatus = DocInstallStatus.NOT_INSTALLED, addonFor = "ORB",
+        )
+        show(DocumentSelectionDialog.None, attachAddons(listOf(bible), listOf(bible, addon)))
+        val subRow = compose.onNodeWithText("+ Strong's numbers")
+        subRow.performClick()
+        subRow.performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("Download").performClick()
+        val expected = listOf("R2--ORBStrongs" to "R1--ORB")
+        assertEquals(expected, clicked.map { it.docId to it.parentDocId })
+        assertEquals(expected, longClicked.map { it.docId to it.parentDocId })
+        assertEquals(expected, downloaded.map { it.docId to it.parentDocId })
+    }
+
+    // --- The Strong's add-on checkbox of the download question (#3576) ---
+
+    @Test
+    fun theDownloadQuestionShowsItsDetail() {
+        show(DocumentSelectionDialog.ConfirmDownload("Download “Orchard Bible” as well?", detail = "The numbers need it."))
+        compose.onNodeWithText("The numbers need it.").assertIsDisplayed()
+    }
+
+    private fun withExtra(checked: Boolean) = DocumentSelectionDialog.ConfirmDownload(
+        "Download “Orchard Bible”?", DownloadExtra("R1--ORBStrongs", "Also download Strong's numbers", checked),
+    )
+
+    @Test fun confirmDownload_withoutAnExtraHasNoCheckbox() {
+        show(DocumentSelectionDialog.ConfirmDownload("Download King James Version"))
+        compose.onNode(isToggleable()).assertDoesNotExist()
+    }
+
+    @Test fun confirmDownload_theExtraIsOneCheckboxNodeWithItsLabel() {
+        show(withExtra(checked = true))
+        compose.onNodeWithText("Download “Orchard Bible”?").assertIsDisplayed()
+        compose.onNode(isToggleable()).assertIsDisplayed().assertIsOn()
+            .assertTextEquals("Also download Strong's numbers")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
+            .assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test fun confirmDownload_theWholeCheckboxRowToggles() {
+        show(withExtra(checked = false))
+        compose.onNode(isToggleable()).assertIsOff()
+            .performTouchInput { click(centerLeft) }
+            .performTouchInput { click(centerRight) }
+        assertEquals("the state lives in the controller, so each tap asks for the opposite", listOf(true, true), extraChanges)
+        assertEquals(0, confirmCalls + dismissCalls)
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(1, confirmCalls)
+    }
+
+    @LargestFont
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "w320dp-h470dp")
+    @Test fun confirmDownload_atTheLargestFontOnANarrowScreenEverythingIsReachable() {
+        show(withExtra(checked = true))
+        compose.onNodeWithText("Cancel").assertIsDisplayed()
+        compose.onNodeWithText("Download").assertIsDisplayed()
+        compose.onNodeWithText("Download “Orchard Bible”?").performScrollTo().assertIsDisplayed()
+        compose.onNode(isToggleable()).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(96.dp).performClick()
+        assertEquals(listOf(false), extraChanges)
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(1, confirmCalls)
     }
 }
