@@ -26,10 +26,15 @@ import net.bible.sharedlogic.sync.withMonitor
 
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.android.control.speak.SpeakPlatform
 
 import net.bible.sharedcore.log.Log
 import androidx.collection.LruCache
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.atomicfu.locks.SynchronizedObject
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.database.bookmarks.SpeakSettings
 import net.bible.android.control.speak.AdvancedSpeakSettings
@@ -66,6 +71,7 @@ import org.crosswire.jsword.versification.BibleNames
 import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import org.crosswire.jsword.versification.VersificationConverter
+import org.koin.mp.KoinPlatform
 import fi.sykero.kdom.Document
 import fi.sykero.kdom.Element
 import fi.sykero.kdom.Namespace
@@ -103,14 +109,26 @@ class SwordContentFacade(
         private val osisFragmentCache = LruCache<String, Element>(docCacheSize)
         private val plainTextCache = LruCache<String, Map<Int, String>>(docCacheSize)
 
+        private val cacheLock = SynchronizedObject()
+
+        /** Counts the evictions: what was read before one may be outdated, and is not cached when it is ready after it. */
+        private var evictions = 0
+        private fun evictions(): Int = synchronized(cacheLock) { evictions }
+
+        private fun <T : Any> LruCache<String, T>.putUnlessEvicted(key: String, value: T, evictionsBefore: Int) {
+            synchronized(cacheLock) { if (evictions == evictionsBefore) put(key, value) }
+        }
+
         /** top level method to fetch html from the raw document data
          */
-        fun clearCaches() {
+        fun clearCaches(): Unit = synchronized(cacheLock) {
+            evictions++
             osisFragmentCache.evictAll()
             plainTextCache.evictAll()
         }
 
-        fun evictBook(initials: String) {
+        fun evictBook(initials: String): Unit = synchronized(cacheLock) {
+            evictions++
             val prefix = "$initials-"
             osisFragmentCache.snapshot().keys
                 .filter { it.startsWith(prefix) }
@@ -199,8 +217,15 @@ class SwordContentFacade(
             else "${book.initials}-@$owner-${key?.getOsisRef()}"
         }
 
+        /**
+         * The rendered OSIS of [key]. Unless Greek Strong's numbers are shown as in the Bible, the `<w>` elements also
+         * carry the dictionary form of their number (`strong.base:`). The setting is read once and is part of the cache
+         * key, so a render that is still running when the setting changes is not served for the new value.
+         */
         fun readOsisFragment(book: Book?, key: Key?, strings: CoreStrings): Element {
-            val cacheKey = renderCacheKey(book, key)
+            val numbering = KoinPlatform.getKoinOrNull()?.getOrNull<AppSettings>()?.strongsGreekNumbering()
+            val withBases = numbering != null && numbering != StrongsNumbering.AS_IN_BIBLE
+            val cacheKey = renderCacheKey(book, key) + if (withBases) "-strong.base" else ""
 
             if(book == null || key == null) {
                 Log.e(TAG, "Key or book was null")
@@ -224,11 +249,13 @@ class SwordContentFacade(
             }
 
             return withMonitor(book) {
+                val before = evictions()
                 osisFragmentCache.get(cacheKey) ?: let {
                     Log.d(TAG, "Cache key $cacheKey not found in cache, size now ${osisFragmentCache.size()}")
                     readXmlTextStandardJSwordMethod(book, key, strings)
+                        .also { if (withBases) addStrongsBases(it, StrongsForms.shared) }
                 }.also {
-                    osisFragmentCache.put(cacheKey, it)
+                    osisFragmentCache.putUnlessEvicted(cacheKey, it, before)
                     Log.d(TAG, "Put to cache $cacheKey, size ${osisFragmentCache.size()}")
                 }
             }
@@ -468,6 +495,7 @@ class SwordContentFacade(
 
         private fun cachedText(book: Book, key: Key, strings: CoreStrings, forSpeech: Boolean = false, speakLinks: Boolean = true): Map<Int, String> = withMonitor(book) {
             val cacheKey = renderCacheKey(book, key) + if (forSpeech) "-speech-links-$speakLinks" else ""
+            val before = evictions()
             plainTextCache.get(cacheKey) ?: run {
                 val frag = try {
                     readOsisFragment(book, key, strings)
@@ -481,7 +509,7 @@ class SwordContentFacade(
                 val texts = anchors.zip(content).associate { (anchor, text) ->
                     anchor.getAttribute("ordinal")!!.value.toInt() to text
                 }
-                plainTextCache.put(cacheKey, texts)
+                plainTextCache.putUnlessEvicted(cacheKey, texts, before)
                 texts
             }
         }

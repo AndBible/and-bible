@@ -1413,8 +1413,8 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      *
      * **`reloadAllWindows(true)` is classic `setupUi`'s NEXT line (`MainBibleActivity.kt:624`), and
      * it is the INITIAL CONTENT LOAD, not chrome** -- R8 fix round 1, review Important 2. It drives
-     * `Window.updateOrScroll()` on every visible window (`WindowSync.kt:42-50`), and with `force`
-     * that means `loadText()`: without it a freshly composed reading view has `BibleView`s that were
+     * `Window.loadText()` on every visible window (`WindowSync.reloadAllWindows`):
+     * without it a freshly composed reading view has `BibleView`s that were
      * created and `initialise()`d but never handed a document, i.e. a blank screen with no error
      * anywhere. Nothing else on this host does it -- `DocumentViewManager.buildView` does not, and
      * `BibleViewFactory.getOrCreateBibleView` only creates and initialises the view. Measured, not
@@ -1429,9 +1429,9 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      * **Safe at this point in the composition**, and the reason is classic's own timing: classic
      * runs this from `onCreate`, one line after `install()` has merely `addView`n a `ComposeView`
      * that has not composed yet -- so classic, too, calls it while no `BibleView` exists. The body
-     * is plain-model work either way: `updateOrScroll` compares fields, `loadText` assigns two
-     * fields and hands the rest to `updateScope.launch(Dispatchers.IO)`, and its only other
-     * pre-launch branch (`scrollToText`) is a `bibleView?.` call that is null at this instant. No
+     * is plain-model work either way: `loadText` assigns two fields and hands the rest to
+     * `updateScope.launch(Dispatchers.IO)`; its only other pre-launch call on the view
+     * (`documentRequested`) is a `?.` call on a view that is null at this instant. No
      * Compose state is written, so this cannot be a "state modified after it was read" composition
      * failure. What it must not be is unverified:
      * `ReadingDestinationInGraphTest.theComposedReadingViewsWindowsGetTheirInitialContentLoad`

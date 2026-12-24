@@ -35,6 +35,11 @@ class AndroidStrings(private val context: Context) : Strings {
     override val chooseStrongsGreekDictionaryTitle: String get() = context.getString(R.string.choose_strongs_greek_dictionary_title)
     override val chooseStrongsGreekMorphologySummary: String get() = context.getString(R.string.choose_strongs_greek_morphology_summary)
     override val chooseStrongsGreekMorphologyTitle: String get() = context.getString(R.string.choose_strongs_greek_morphology_title)
+    override val strongsGreekNumberingTitle: String get() = context.getString(R.string.strongs_greek_numbering_title)
+    override val strongsGreekNumberingSummary: String get() = context.getString(R.string.strongs_greek_numbering_summary)
+    override val strongsGreekNumberingAsInBible: String get() = context.getString(R.string.strongs_greek_numbering_as_in_bible)
+    override val strongsGreekNumberingDictionaryForm: String get() = context.getString(R.string.strongs_greek_numbering_dictionary_form)
+    override val strongsGreekNumberingBoth: String get() = context.getString(R.string.strongs_greek_numbering_both)
     override val chooseStrongsHebrewDictionarySummary: String get() = context.getString(R.string.choose_strongs_hebrew_dictionary_summary)
     override val chooseStrongsHebrewDictionaryTitle: String get() = context.getString(R.string.choose_strongs_hebrew_dictionary_title)
     override val chooseWordLookupDictionarySummary: String get() = context.getString(R.string.choose_word_lookup_dictionary_summary)
@@ -516,6 +521,7 @@ class AndroidStrings(private val context: Context) : Strings {
 
     // Batch 4b — download
     override fun moduleSizeMb(mb: Double): String = context.getString(R.string.module_size_megabytes, mb)
+    override fun moduleSizeKb(kb: Int): String = context.getString(R.string.module_size_kilobytes, kb)
     override val cancel: String get() = context.getString(R.string.cancel)
 
     // Settings editor sheets T5 — SettingsEditorSheet header
@@ -1376,6 +1382,10 @@ class AndroidStrings(private val context: Context) : Strings {
     override val downloadAction: String get() = context.getString(R.string.download_action)
     override val downloadDontAskAgain: String get() = context.getString(R.string.download_dont_ask_again)
     override val downloadDontAskAgainConsequence: String get() = context.getString(R.string.download_dont_ask_again_consequence)
+    override val downloadStrongsAddon: String get() = context.getString(R.string.download_strongs_addon)
+    override val downloadStrongsAddonToo: String get() = context.getString(R.string.download_strongs_addon_too)
+    override fun downloadBibleAsWellQuestion(name: String): String = context.getString(R.string.download_bible_as_well_question, name)
+    override val downloadBibleAsWellDetail: String get() = context.getString(R.string.download_bible_as_well_detail)
     override val interruptedDownloadsLead: String get() = context.getString(R.string.interrupted_downloads_lead)
     override val interruptedDownloadsDetail: String get() = context.getString(R.string.interrupted_downloads_detail)
     override val externalLinkOpenQuestion: String get() = context.getString(R.string.external_link_open_question)

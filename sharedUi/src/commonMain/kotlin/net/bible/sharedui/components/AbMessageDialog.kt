@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedui.components.dialog.AbDialogButton
+import net.bible.sharedui.components.dialog.AbDialogCheckboxRow
 import net.bible.sharedui.components.dialog.AbDialogDetail
 import net.bible.sharedui.components.dialog.AbDialogShell
 import net.bible.sharedui.components.dialog.AbDialogTokens
@@ -37,6 +38,7 @@ import net.bible.sharedui.components.dialog.DialogButtonRole
  * The lead line is [title] only; the HTML [html] is never the lead (it would show raw markup there). Without a
  * title the HTML is body text with no lead line. With a title [detail] (plain text) sits between the lead and the body; without one it sits beneath the
  * body, which is then the question.
+ * [checkboxLabel] adds a checkbox row beneath the text; the caller owns its state ([checked], [onCheckedChange]).
  * [destructive] makes the confirm button a destructive one.
  *
  * [cancellable] = false is `setCancelable(false)`: back and scrim do nothing and [onDismissRequest]
@@ -58,6 +60,9 @@ fun AbMessageDialog(
     onBack: (() -> Unit)? = null,
     detail: String? = null,
     destructive: Boolean = false,
+    checkboxLabel: String? = null,
+    checked: Boolean = false,
+    onCheckedChange: (Boolean) -> Unit = {},
 ) {
     AbDialogShell(
         // With dismissOnClickOutside = false only Back reaches onDismissRequest.
@@ -67,7 +72,7 @@ fun AbMessageDialog(
             dismissOnClickOutside = cancellable,
         ),
         lead = title?.let { t -> { Text(t) } },
-        content = if (detail != null || html != null) {
+        content = if (detail != null || html != null || checkboxLabel != null) {
             {
                 // Titled: lead, detail, body. Untitled: the body is the question (docs/dialog-guidelines.md
                 // rules 1 and 3), so the detail (its consequence) goes beneath it, never above it.
@@ -77,6 +82,10 @@ fun AbMessageDialog(
                 if (html != null) AbHtmlText(html)
                 if (detail != null && html != null && !detailFirst) Spacer(Modifier.height(AbDialogTokens.GapLeadToBody))
                 if (detail != null && !detailFirst) AbDialogDetail(detail)
+                if (checkboxLabel != null) {
+                    if (detail != null || html != null) Spacer(Modifier.height(AbDialogTokens.GapLeadToBody))
+                    AbDialogCheckboxRow(checkboxLabel, checked, onCheckedChange)
+                }
             }
         } else null,
         buttons = {

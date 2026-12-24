@@ -34,14 +34,18 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -53,15 +57,20 @@ import net.bible.sharedcore.navigation.DocInstallStatus
 import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.theme.accentArgbFor
 import net.bible.sharedui.components.AbDocumentListRow
+import net.bible.sharedui.generated.resources.Res
+import net.bible.sharedui.generated.resources.ic_strongs_hebrew
 import net.bible.sharedui.strings.LocalStrings
+import net.bible.sharedui.strings.Strings
 import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.isPureMonochrome
+import org.jetbrains.compose.resources.painterResource
 
-/** Multiplatform-safe "%.1f MB" (no java String.format / no NumberFormat). */
-private fun formatSizeMb(mb: Double): String {
-    val tenths = (mb * 10.0).roundToInt()
-    return "${tenths / 10}.${tenths % 10} MB"
-}
+/** The size of a download: "4.2 MB", and "48 kB" where megabytes would show as 0.0. */
+fun documentSizeText(mb: Double, strings: Strings): String =
+    if (mb < 0.1) strings.moduleSizeKb((mb * 1000).roundToInt().coerceAtLeast(1)) else strings.moduleSizeMb(mb)
+
+/** From the icon column to the text column of an ordinary row, less the 3dp of air around the sub-row's small icon. */
+private val SUB_ROW_INDENT = 37.dp
 
 /** Classic `@color/yellow_600` (`document_list_item.xml`'s recommendedIcon tint). */
 private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
@@ -73,6 +82,10 @@ private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
  *
  * Modernization note: the classic red/green lock and status colours are intentionally dropped in
  * favour of [MaterialTheme.colorScheme] tints, so black-and-white / e-ink themes degrade automatically.
+ *
+ * A Strong's add-on sub-row ([DocRow.parentDocId]) is indented under its Bible, by the same amount with and without the
+ * checkbox of selection mode, and has a small Strong's icon. [joinedBelow] says that the next row is a sub-row of the same
+ * Bible: the two are then drawn close together, so that they read as one group.
  *
  * Built on the shared [AbDocumentListRow] anatomy (extracted round 17e-2); this function supplies
  * only the document-specific leading/trailing content.
@@ -87,11 +100,13 @@ fun DocumentRow(
     onLongClick: () -> Unit,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
+    joinedBelow: Boolean = false,
 ) {
     val strings = LocalStrings.current
+    val isSubRow = row.parentDocId != null
     AbDocumentListRow(
-        title = "${row.abbreviation} ${row.name}",
-        subtitle = buildSubtitle(row, downloadMode, strings.recommendedDocument),
+        title = if (isSubRow) strings.downloadStrongsAddon else "${row.abbreviation} ${row.name}",
+        subtitle = buildSubtitle(row, downloadMode, strings),
         onClick = onClick,
         onLongClick = onLongClick,
         // TWO lines, because the bold "Recommended!" caption prefixes this line in download
@@ -99,6 +114,11 @@ fun DocumentRow(
         // the one number a download decision needs, missing on exactly the documents the
         // user is most likely to choose. A non-recommended row still fits one line.
         subtitleMaxLines = 2,
+        // The 48dp status slot keeps both rows at least that high.
+        topPadding = if (isSubRow) 0.dp else 12.dp,
+        bottomPadding = if (joinedBelow) 0.dp else 12.dp,
+        leadingGap = if (isSubRow) 8.dp else 16.dp,
+        textPadding = if (isSubRow || joinedBelow) 4.dp else 0.dp,
         leading = {
             // Leading: checkbox in selection mode, else the classic per-category icon (via the host
             // seam) with the "recommended" star as a BADGE in its bottom-right corner.
@@ -118,9 +138,18 @@ fun DocumentRow(
             // here as a sibling of the icon/checkbox box rather than moved to the trailing slot, so
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(contentAlignment = Alignment.Center) {
+                // The icon starts at the text column of the Bible above.
+                if (isSubRow) Spacer(Modifier.width(SUB_ROW_INDENT))
+                Box(contentAlignment = Alignment.Center, modifier = if (isSubRow) Modifier.size(24.dp) else Modifier) {
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)
+                    } else if (isSubRow) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_strongs_hebrew),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
                     } else {
                         Icon(
                             painter = LocalCategoryIcon.current(row.category),
@@ -198,30 +227,36 @@ fun DocumentRow(
 private fun buildSubtitle(
     row: DocRow,
     downloadMode: Boolean,
-    recommendedCaption: String,
+    strings: Strings,
 ): AnnotatedString = buildAnnotatedString {
     if (row.recommended) {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(recommendedCaption) }
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(strings.recommendedDocument) }
+        append(" · ")
+    }
+    // The titles of a Bible's sub-rows are the same, so where it has several this is what tells them apart: it goes first.
+    row.addonLabel?.let { label ->
+        append(label)
         append(" · ")
     }
     val sizeMb = row.installSizeMb
     if (downloadMode && sizeMb != null) {
-        append(formatSizeMb(sizeMb))
+        append(documentSizeText(sizeMb, strings))
         append(" · ")
     }
-    append(row.language.displayName)
-    if (row.repository.isNotEmpty()) {
-        append(" · ")
-        append(row.repository)
-    }
+    // A sub-row has its Bible's language, but can come from another repository.
+    val source = listOf(if (row.parentDocId == null) row.language.displayName else "", row.repository)
+    append(source.filter { it.isNotEmpty() }.joinToString(" · "))
 }
+
+private val RING_WIDTH = 3.dp
 
 /**
  * The trailing status affordance, driven by [DocRow.installStatus].
  *
  * Every single-mark state renders inside a fixed 48dp slot (the same footprint as the download
  * [IconButton]'s touch target) so the trailing marks line up down the list regardless of state.
- * BEING_INSTALLED is the exception: it shows a progress bar plus a cancel button.
+ * BEING_INSTALLED is the exception: it shows a progress bar plus a cancel button. A Strong's sub-row is too narrow for the
+ * bar: its progress is a ring around the cancel button, inside the slot, so its text does not wrap when a download starts.
  */
 @Composable
 private fun InstallAffordance(
@@ -231,6 +266,29 @@ private fun InstallAffordance(
     onCancel: () -> Unit,
 ) {
     if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
+        if (row.parentDocId != null) {
+            // In pure monochrome the default track is the paper colour, where nothing would show at 0 %. Grey is not
+            // allowed there, so the track is a thin ink circle under the thicker progress arc.
+            val mono = isPureMonochrome()
+            val ink = MaterialTheme.colorScheme.onSurface
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { row.percentDone / 100f },
+                    modifier = Modifier.size(36.dp).drawBehind {
+                        if (mono) {
+                            val radius = (size.minDimension - RING_WIDTH.toPx()) / 2
+                            drawCircle(ink, radius, style = Stroke(1.dp.toPx()))
+                        }
+                    },
+                    strokeWidth = RING_WIDTH,
+                    trackColor = if (mono) Color.Transparent else ProgressIndicatorDefaults.circularDeterminateTrackColor,
+                )
+                IconButton(onClick = onCancel) {
+                    Icon(Icons.Filled.Close, contentDescription = LocalStrings.current.cancel, modifier = Modifier.size(18.dp))
+                }
+            }
+            return
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             LinearProgressIndicator(
                 progress = { row.percentDone / 100f },

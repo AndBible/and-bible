@@ -18,16 +18,31 @@ package net.bible.android.view.compose
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.activity.R
@@ -38,6 +53,8 @@ import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.LangOption
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.navigation.DocumentRow
+import net.bible.sharedui.navigation.documentSizeText
+import net.bible.sharedui.strings.AndroidStrings
 import net.bible.sharedui.theme.AbTheme
 import org.junit.Rule
 import org.junit.Test
@@ -45,6 +62,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -79,7 +97,7 @@ class DocumentRowMarkersTest {
         installSizeMb = 4.2,
     )
 
-    private fun setRow(row: DocRow, selectionMode: Boolean = false, widthDp: Int = 360) {
+    private fun setRow(row: DocRow, selectionMode: Boolean = false, widthDp: Int = 360, onCancel: () -> Unit = {}) {
         compose.setContent {
             ProvideAppLocals {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
@@ -99,7 +117,7 @@ class DocumentRowMarkersTest {
                             onClick = {},
                             onLongClick = {},
                             onDownload = {},
-                            onCancel = {},
+                            onCancel = onCancel,
                         )
                     }
                 }
@@ -189,6 +207,108 @@ class DocumentRowMarkersTest {
 
     @Test fun the_bad_document_warning_survives_selection_mode_because_it_is_safety_information() {
         setRow(row(badWarn = true), selectionMode = true)
+        compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
+    }
+
+    private fun addonRow() = row().copy(
+        docId = "R2--TestStrongs", name = "Numbers for a test Bible", repository = "R2", category = DocCategory.AND_BIBLE,
+        installSizeMb = 2.0, addonFor = "KJV", parentDocId = "KJV",
+    )
+
+    @Test fun a_strongs_sub_row_says_what_it_adds_and_where_it_comes_from() {
+        setRow(addonRow())
+        compose.onNodeWithText("Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · R2").assertIsDisplayed()
+        compose.onNodeWithText("Numbers for a test Bible", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun one_of_several_strongs_sub_rows_names_its_addon_first() {
+        setRow(addonRow().copy(addonLabel = "TestStrongs"))
+        compose.onNodeWithText("Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("TestStrongs · 2.0 MB · R2").assertIsDisplayed()
+    }
+
+    @Test fun an_ordinary_addon_row_keeps_its_own_name() {
+        setRow(addonRow().copy(parentDocId = null))
+        compose.onNodeWithText("KJV Numbers for a test Bible").assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB · English · R2").assertIsDisplayed()
+    }
+
+    @Test fun a_size_below_a_tenth_of_a_megabyte_is_in_kilobytes() {
+        val strings = AndroidStrings(context)
+        assertEquals("48 kB", documentSizeText(0.048, strings))
+        assertEquals("1 kB", documentSizeText(0.0002, strings))
+        assertEquals("99 kB", documentSizeText(0.0994, strings))
+        assertEquals("0.1 MB", documentSizeText(0.1, strings))
+        assertEquals("4.2 MB", documentSizeText(4.2, strings))
+        setRow(addonRow().copy(installSizeMb = 0.048))
+        compose.onNodeWithText("48 kB · R2").assertIsDisplayed()
+    }
+
+    /** The Bible and its sub-row, as the page draws them; the sub-row's text starts at the same place in both modes. */
+    private fun assertGrouped(rtl: Boolean) {
+        var selectionMode by mutableStateOf(false)
+        var addon by mutableStateOf(addonRow())
+        val bible = row()
+        compose.setContent {
+            ProvideAppLocals {
+                AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
+                    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                        Column(Modifier.width(320.dp)) {
+                            for (r in listOf(bible, addon)) Box(Modifier.testTag(r.docId)) {
+                                DocumentRow(
+                                    row = r, downloadMode = true, selectionMode = selectionMode, selected = false,
+                                    onClick = {}, onLongClick = {}, onDownload = {}, onCancel = {},
+                                    joinedBelow = r === bible,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fun text(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        fun indent(): Dp {
+            val (parent, sub) = text("KJV King James Version") to text("Strong's numbers")
+            return if (rtl) parent.right - sub.right else sub.left - parent.left
+        }
+        val before = text("Strong's numbers")
+        assertEquals(29f, indent().value, 0.5f)
+        val gap = before.top - text("4.2 MB · English · CrossWire").bottom
+        assertTrue(gap in 0.dp..12.dp, "the gap to the Bible's text is $gap")
+        fun subRow() = compose.onNodeWithTag("R2--TestStrongs").getUnclippedBoundsInRoot()
+        val height = subRow().height
+        assertTrue(height >= 48.dp, "the touch target is $height high")
+
+        selectionMode = true
+        compose.waitForIdle()
+        assertEquals(29f, indent().value, 0.5f)
+        assertEquals(before, text("Strong's numbers"), "nothing moves when selection mode starts")
+
+        for (mode in listOf(true, false)) {
+            selectionMode = mode
+            addon = addonRow().copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45)
+            compose.waitForIdle()
+            assertEquals(before, text("Strong's numbers"), "the title does not wrap when the download starts")
+            assertEquals(height, subRow().height)
+            compose.onNodeWithContentDescription(context.getString(R.string.cancel)).assertIsDisplayed()
+        }
+    }
+
+    @Test fun a_strongs_sub_row_is_indented_close_to_its_bible_in_both_modes() = assertGrouped(rtl = false)
+
+    @Test fun a_strongs_sub_row_is_indented_from_the_right_in_rtl() = assertGrouped(rtl = true)
+
+    @Test fun the_ring_of_a_downloading_strongs_sub_row_reports_its_progress_and_its_button_cancels() {
+        var cancels = 0
+        setRow(addonRow().copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45), onCancel = { cancels++ })
+        compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0.45f, 0f..1f))).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
+        assertEquals(1, cancels)
+    }
+
+    @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
+        setRow(addonRow().copy(badWarn = true))
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()
     }
 

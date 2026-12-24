@@ -69,6 +69,7 @@ class BookInstallWatcherTest {
         val clears = AtomicInteger()
         override fun clearCaches() { clears.incrementAndGet() }
         override val readingPlans: Map<String, net.bible.sharedlogic.platform.AddonReadingPlan> get() = emptyMap()
+        override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
     }
 
     @After

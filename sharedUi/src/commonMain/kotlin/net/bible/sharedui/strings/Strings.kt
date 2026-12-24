@@ -40,6 +40,12 @@ interface Strings {
     val chooseStrongsGreekDictionaryTitle: String
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
+    val strongsGreekNumberingTitle: String
+    /** The raw template: `%s` is the chosen value, which the row draws bold. */
+    val strongsGreekNumberingSummary: String
+    val strongsGreekNumberingAsInBible: String
+    val strongsGreekNumberingDictionaryForm: String
+    val strongsGreekNumberingBoth: String
     val chooseStrongsHebrewDictionarySummary: String
     val chooseStrongsHebrewDictionaryTitle: String
     val chooseWordLookupDictionarySummary: String
@@ -529,6 +535,7 @@ interface Strings {
 
     // Batch 4b — download
     fun moduleSizeMb(mb: Double): String
+    fun moduleSizeKb(kb: Int): String
     val cancel: String
 
     // Settings editor sheets T5 — SettingsEditorSheet header
@@ -1454,6 +1461,10 @@ interface Strings {
     val downloadAction: String
     val downloadDontAskAgain: String
     val downloadDontAskAgainConsequence: String
+    val downloadStrongsAddon: String
+    val downloadStrongsAddonToo: String
+    fun downloadBibleAsWellQuestion(name: String): String
+    val downloadBibleAsWellDetail: String
     val interruptedDownloadsLead: String
     val interruptedDownloadsDetail: String
     val externalLinkOpenQuestion: String

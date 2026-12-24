@@ -257,6 +257,11 @@ The default that is used if the parameter is not given is 0.5, so `believe~` is 
 Use `strong:` followed by a Strong's number to find verses where that number appears. For example
 `strong:h7225` finds Hebrew word H7225, and `strong:g746` finds Greek word G746.
 
+Some Greek words have several numbers, one for the dictionary form and others for inflected forms. The *Greek
+Strong's numbering* setting decides whether a search finds only the number you gave or all numbers of the word; see
+[Greek numbering](documents.md#greek-strongs-numbering). A phrase of several numbers, such as
+`"strong:g2258 strong:g3056"`, always finds exactly those numbers.
+
 You can also choose **Find all occurrences** from a Strong's definition or dictionary link.
 The results open in the same reading-view search sheet, even if the active window displays a
 dictionary, an EPUB, or a different Bible. The search uses the selected Strong's-enabled Bible

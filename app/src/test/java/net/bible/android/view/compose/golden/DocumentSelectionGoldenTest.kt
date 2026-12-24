@@ -1,6 +1,7 @@
 package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
+import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.navigation.DocArrangement
 import net.bible.sharedcore.navigation.DocCategory
@@ -11,10 +12,13 @@ import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.DocSortKey
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionDialog
+import net.bible.sharedcore.navigation.DownloadExtra
 import net.bible.sharedcore.navigation.LangOption
+import net.bible.sharedcore.navigation.attachAddons
 import net.bible.sharedcore.navigation.defaultArrangement
 import net.bible.sharedcore.navigation.groupDocuments
 import net.bible.sharedui.navigation.DocumentSelectionScreen
+import net.bible.sharedui.strings.LocalStrings
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -186,6 +190,7 @@ class DocumentSelectionGoldenTest {
         selectedTypeFilter: DocTypeFilter = DocTypeFilter.ALL,
         query: String = "",
         searchModeActive: Boolean = false,
+        dialog: DocumentSelectionDialog = DocumentSelectionDialog.None,
     ) = DocumentSelectionScreen(
         title = if (downloadMode) "Download documents" else "Documents",
         downloadMode = downloadMode,
@@ -202,7 +207,7 @@ class DocumentSelectionGoldenTest {
         selectionMode = selectionMode,
         selectedIds = selectedIds,
         error = null,
-        dialog = DocumentSelectionDialog.None,
+        dialog = dialog,
         topBarActions = {},
         onQueryChange = {},
         searchModeActive = searchModeActive,
@@ -233,6 +238,7 @@ class DocumentSelectionGoldenTest {
         deleteVisible = deleteVisible,
         onDismissError = {},
         onConfirmDialog = {},
+        onDownloadExtraChange = {},
         onDismissDialog = {},
         onConfirmProceed = {},
         onDismissProceed = {},
@@ -388,4 +394,96 @@ class DocumentSelectionGoldenTest {
             )
         }
     }
+
+    /**
+     * Strong's add-on sub-rows (#3576), attached by the production rule: not installed, downloading, installed under
+     * an installed Bible, and one add-on under the same Bible of two repositories (its docId is twice in the list).
+     */
+    private val strongsRows: List<DocRow> = run {
+        fun bible(abbreviation: String, name: String, repository: String, status: DocInstallStatus) = DocRow(
+            docId = "$repository--$abbreviation", osisId = abbreviation, abbreviation = abbreviation, name = name,
+            language = english, repository = repository, category = DocCategory.BIBLE,
+            installStatus = status, percentDone = 0, recommended = false,
+            badWarn = false, locked = false, enciphered = false, canDelete = status == DocInstallStatus.INSTALLED,
+            installSizeMb = 4.2, initials = abbreviation,
+        )
+        fun addon(target: String, size: Double, status: DocInstallStatus) =
+            bible("${target}Strongs", "Numbers for $target", "AndBible", status).copy(
+                category = DocCategory.AND_BIBLE, installSizeMb = size, addonFor = target, percentDone = 45,
+            )
+        val bibles = listOf(
+            bible("ORB", "Orchard Bible", "AndBible", DocInstallStatus.NOT_INSTALLED),
+            bible("RVB", "Riverside Bible", "AndBible", DocInstallStatus.NOT_INSTALLED),
+            bible("HTB", "Hilltop Bible", "AndBible", DocInstallStatus.INSTALLED),
+            bible("MDB", "Meadow Bible", "eBible", DocInstallStatus.NOT_INSTALLED),
+            bible("MDB", "Meadow Bible", "CrossWire", DocInstallStatus.NOT_INSTALLED),
+        )
+        attachAddons(
+            bibles,
+            bibles + listOf(
+                addon("ORB", 2.0, DocInstallStatus.NOT_INSTALLED),
+                addon("RVB", 1.8, DocInstallStatus.BEING_INSTALLED),
+                addon("HTB", 2.3, DocInstallStatus.INSTALLED),
+                addon("MDB", 1.6, DocInstallStatus.NOT_INSTALLED),
+            ),
+        )
+    }
+
+    @Test fun download_strongsAddon() {
+        captureMatrix("Download", "strongsAddon", heightDp = 1024) {
+            screen(downloadMode = true, displayed = strongsRows, count = "5 documents")
+        }
+    }
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "ar")
+    fun download_strongsAddon_rtl() {
+        captureRtl("Download", "strongsAddon", heightDp = 1024) {
+            screen(downloadMode = true, displayed = strongsRows, count = "5 documents")
+        }
+    }
+
+    @Test fun download_strongsAddonSelection() {
+        captureGolden("Download", "strongsAddonSelection", EDGE_MODE, heightDp = 1024) {
+            screen(
+                downloadMode = true, displayed = strongsRows, count = "5 documents",
+                selectionMode = true, selectedIds = setOf("AndBible--HTBStrongs", "AndBible--ORB"), deleteVisible = true,
+            )
+        }
+    }
+
+    /** Two different add-ons of one Bible name themselves; the other sub-rows do not (#3576). */
+    @Test fun download_strongsAddonSeveral() = captureGolden("Download", "strongsAddonSeveral", EDGE_MODE) {
+        val bible = strongsRows.first { it.parentDocId == null }
+        val addon = strongsRows.first { it.parentDocId != null }.copy(parentDocId = null)
+        val other = addon.copy(docId = "AndBible--ORBNumbers", initials = "ORBNumbers", abbreviation = "ORBNumbers", installSizeMb = 1.1)
+        screen(downloadMode = true, displayed = attachAddons(listOf(bible), listOf(bible, addon, other)), count = "1 documents")
+    }
+
+    /** The question for Strong's numbers whose Bible is not installed (#3576), with the reason under it. */
+    @Test fun download_confirmStrongsNeedsBible() = captureMatrix("Download", "confirmStrongsNeedsBible") {
+        screen(
+            downloadMode = true, displayed = strongsRows, count = "5 documents",
+            dialog = DocumentSelectionDialog.ConfirmDownload(
+                LocalStrings.current.downloadBibleAsWellQuestion("Orchard Bible"),
+                detail = LocalStrings.current.downloadBibleAsWellDetail,
+            ),
+        )
+    }
+
+    /** The download question of a Bible with a Strong's add-on (#3576): the checkbox is on by default. */
+    @Composable private fun ConfirmWithStrongs() = screen(
+        downloadMode = true, displayed = strongsRows, count = "5 documents",
+        dialog = DocumentSelectionDialog.ConfirmDownload(
+            "Download “Orchard Bible”?",
+            DownloadExtra("AndBible--ORBStrongs", LocalStrings.current.downloadStrongsAddonToo, checked = true),
+        ),
+    )
+
+    @Test fun download_confirmStrongs() = captureMatrix("Download", "confirmStrongs") { ConfirmWithStrongs() }
+
+    /** Tall, to show the whole checkbox row; on a short screen it scrolls (DocumentSelectionScreenDialogTest). */
+    @Test fun download_confirmStrongs_ax5() = captureGolden(
+        "Download", "confirmStrongsAx5", EDGE_MODE, heightDp = 800, captureOptions = listOf(RoborazziComposeFontScaleOption(3f)),
+    ) { ConfirmWithStrongs() }
 }

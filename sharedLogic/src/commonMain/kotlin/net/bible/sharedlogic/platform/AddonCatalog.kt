@@ -39,11 +39,23 @@ interface BackgroundImageCatalog {
     val backgroundImages: Map<String, AddonBackgroundImage>
 }
 
-/** Add-on content (SWORD-module provided reading plans) as a platform port. */
+/** The conf key by which a Strong's add-on names the initials of its Bible. */
+const val STRONGS_TARGET_KEY = "AndBibleStrongsFor"
+
+/**
+ * An add-on that gives Strong's numbers to the Bible [target] (compared ignoring case). [path] is its database, which
+ * may be missing or unusable.
+ */
+data class StrongsAddonRef(val initials: String, val target: String, val version: String, val path: Path)
+
+/** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {
     /** Drops cached add-on lookups; called when installed books change. */
     fun clearCaches()
 
     /** Reading plans provided by installed add-on modules, keyed as the platform catalog keys them. */
     val readingPlans: Map<String, AddonReadingPlan>
+
+    /** Every installed Strong's add-on, also of Bibles that are not installed; several can have the same target. */
+    val strongsAddons: List<StrongsAddonRef>
 }

@@ -898,13 +898,13 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 onRememberChange = controller::setRememberArrangement,
                 onResetArrangement = controller::resetArrangement,
                 onRowClick = { row ->
-                    if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId)
+                    if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId, row.parentDocId)
                 },
                 onRowLongClick = { row ->
                     controller.enterSelection()
                     controller.toggle(row.docId)
                 },
-                onDownload = { controller.select(it.docId) },
+                onDownload = { controller.select(it.docId, it.parentDocId) },
                 onCancel = { row -> d.onCancelDownload(row.docId) },
                 onSelectionAbout = controller::about,
                 onSelectionDelete = controller::delete,
@@ -915,6 +915,7 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 onDismissError = controller::dismissError,
                 onConfirmDialog = controller::confirmDialog,
                 onDismissDialog = controller::dismissDialog,
+                onDownloadExtraChange = controller::setDownloadExtra,
                 onConfirmProceed = controller::confirmProceed,
                 onDismissProceed = controller::dismissProceed,
                 onNavigateUp = { navController.popOrExit(backStackEntry, deps.exitHost) },
@@ -924,7 +925,11 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                     // A bottom bar replaces Scaffold's content bottom inset, so it must also own the IME.
                     if (firstDownload) {
                         Button(
-                            onClick = { navController.popOrExit(backStackEntry, deps.exitHost) },
+                            onClick = {
+                                // The host keeps its controller: a selection would still be there on the next visit.
+                                controller.clearSelection()
+                                navController.popOrExit(backStackEntry, deps.exitHost)
+                            },
                             enabled = bibleInstalled,
                             modifier = Modifier.fillMaxWidth()
                                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))

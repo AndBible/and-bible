@@ -52,7 +52,7 @@ class ScreenLocalizationMigrationTest {
                 onRememberChange = {}, onResetArrangement = {}, onRowClick = {}, onRowLongClick = {}, onDownload = {},
                 onCancel = {}, onSelectionAbout = {}, onSelectionDelete = {}, onSelectionDeleteIndex = {},
                 onSelectionUnlock = {}, unlockVisible = false, deleteVisible = false, onDismissError = {},
-                onConfirmDialog = {}, onDismissDialog = {}, onConfirmProceed = {}, onDismissProceed = {},
+                onConfirmDialog = {}, onDownloadExtraChange = {}, onDismissDialog = {}, onConfirmProceed = {}, onDismissProceed = {},
                 onNavigateUp = {}, onExitSelection = {},
             )
             Screen.BOOKMARKS -> BookmarksScreen(

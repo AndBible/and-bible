@@ -1,5 +1,6 @@
 package net.bible.sharedcore.search
 
+import net.bible.sharedcore.settings.StrongsNumbering
 import kotlin.test.*
 
 class SearchResultsCacheTest {
@@ -26,6 +27,19 @@ class SearchResultsCacheTest {
         c.put(req("x", listOf("KJV")), results("Gen 1:1"))
         assertNull(c.get(req("y", listOf("KJV"))), "different query misses")
         assertNull(c.get(req("x", listOf("ESV"))), "different translations miss")
+    }
+
+    /** #3576: nothing announces the change here, as when a backup with another setting is restored. */
+    @Test fun miss_when_the_strongs_numbering_has_changed() {
+        var numbering = StrongsNumbering.AS_IN_BIBLE
+        val c = SearchResultsCache { numbering }
+        val r = req("strong:g2258", listOf("KJV"))
+        c.put(r, results("Gen 1:1"))
+        assertNotNull(c.get(r), "same numbering")
+        numbering = StrongsNumbering.BOTH
+        assertNull(c.get(r), "another numbering")
+        c.put(r, results("Exo 1:1"))
+        assertEquals(listOf("Exo 1:1"), c.get(r)?.main?.map { it.referenceName })
     }
 
     @Test fun clear_empties_the_slot() {

@@ -51,6 +51,17 @@ class CommonSearchHighlighterTest {
         )
     }
 
+    @Test fun everyNumberOfAGroupIsBold() {
+        val osis = osisWith(lemmaWord("strong:G2258", "was"), Text(" "), lemmaWord("strong:G1510", "is"), Text(" "), lemmaWord("strong:G26", "love"))
+
+        val result = CommonSearchHighlighter.highlight(osis, emptyList(), listOf("+(strong:g0*2258 strong:g0*1510)"))
+
+        assertEquals(
+            StyledText(listOf(StyledRun("was", bold = true), StyledRun(" "), StyledRun("is", bold = true), StyledRun(" love"))),
+            result,
+        )
+    }
+
     @Test fun mixedBoldMatchesAndNonMatchingElementsStayPlain() {
         val osis = osisWith(
             lemmaWord("strong:H07225", "beginning"), Text(" "),

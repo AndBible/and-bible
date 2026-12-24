@@ -6,6 +6,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import net.bible.sharedcore.settings.StrongsNumbering
 import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -258,6 +259,37 @@ class SearchResultsControllerTest {
         val c2 = SearchResultsController(fake, backgroundScope, cache)
         c2.run(SearchRequest("x", SearchType.ALL_WORDS, SearchBibleSection.ALL, listOf("ESV"), ""))
         assertEquals(countAfterRerun, fake.searchCount)
+    }
+
+    /** #3576: the same request finds other verses under another Greek Strong's numbering. */
+    @Test fun aSearchThatEndsAfterAChangeOfTheNumberingIsNotServedUnderTheNewOne() = runTest(UnconfinedTestDispatcher()) {
+        val request = SearchRequest("strong:g2258", SearchType.ANY_WORDS, SearchBibleSection.ALL, listOf("KJV"), "")
+        val starts = mapOf<String, (SearchResultsController) -> Unit>(
+            "run" to { it.run(request) },
+            "selectTranslations" to {
+                it.run(request.copy(translationIds = listOf("ESV")))
+                it.selectTranslations(listOf("KJV")) { _, _ -> fail("indexed selection") }
+            },
+        )
+        for ((what, start) in starts) {
+            var numbering = StrongsNumbering.AS_IN_BIBLE
+            val cache = SearchResultsCache { numbering }
+            val gate = CompletableDeferred<Unit>()
+            val old = MultiSearchResults(listOf(row("Gen 1:1")), emptyList(), 1)
+            val service = object : BibleSearchService by fake {
+                override suspend fun searchMulti(request: SearchRequest): MultiSearchResults { gate.await(); return old }
+            }
+            start(SearchResultsController(service, backgroundScope, cache))
+            numbering = StrongsNumbering.BOTH
+            cache.clear()
+            gate.complete(Unit)
+
+            assertNull(cache.get(request), "$what: result of the old numbering")
+            val before = fake.searchCount
+            SearchResultsController(fake, backgroundScope, cache).run(request)
+            assertEquals(before + 1, fake.searchCount, "$what: searched again")
+            assertNotNull(cache.get(request), "$what: the new result is cached")
+        }
     }
 
     /**

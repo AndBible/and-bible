@@ -9,7 +9,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="$(realpath -m "${1:-$here/repo}")"
 rm -rf "$out"
 mkdir -p "$out/packages" "$out/mods.d"
-for module in collection-sample prompt-sample; do
+for module in collection-sample prompt-sample strongs-bible-sample strongs-sample; do
   conf=$(ls "$here/$module/mods.d/"*.conf)
   name=$(basename "$conf" .conf)
   (cd "$here/$module" && zip -qr "$out/packages/$name.zip" mods.d modules)

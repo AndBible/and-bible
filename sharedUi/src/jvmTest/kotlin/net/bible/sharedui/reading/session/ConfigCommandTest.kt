@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceEntities
+import net.bible.sharedcore.settings.StrongsNumbering
 
 class ConfigCommandTest {
     private val labelA = IdType("00000000-0000-0000-0000-00000000000a")
@@ -55,6 +56,7 @@ class ConfigCommandTest {
         disableClickToEdit = true,
         llmConfigured = true,
         notesContentType = "MARKDOWN",
+        strongsNumbering = StrongsNumbering.BOTH,
     )
 
     private fun noSpace(s: String) = s.replace(" ", "")
@@ -91,6 +93,19 @@ class ConfigCommandTest {
             speakSupported = false, disableBibleModalButtons = withSpeakGate(emptySet(), false),
         )).js)
         assertTrue(off.contains("speakSupported:false"), off)
+    }
+
+    /** The names are the values of `StrongsNumbering` in config.ts. */
+    @Test
+    fun configCarriesTheStrongsNumberingByName() {
+        for ((numbering, name) in listOf(
+            StrongsNumbering.AS_IN_BIBLE to "AS_IN_BIBLE",
+            StrongsNumbering.DICTIONARY_FORM to "DICTIONARY_FORM",
+            StrongsNumbering.BOTH to "BOTH",
+        )) {
+            val js = noSpace(ConfigCommand.build(false, inputs().copy(strongsNumbering = numbering)).js)
+            assertTrue(js.contains("strongsNumbering:\"$name\","), js)
+        }
     }
 
     @Test

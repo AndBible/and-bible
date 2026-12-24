@@ -1,8 +1,8 @@
 # Making add-on modules for AndBible
 
 An **add-on module** is a SWORD module with `Category=And Bible` that adds something to the app
-instead of text: fonts, CSS, reading plans, AI prompt packs, a background image, or (since #4162)
-**bookmark collections**. Users install them from a module repository like any other document, and
+instead of text: fonts, CSS, reading plans, AI prompt packs, a background image, **bookmark collections**
+(since #4162) or **Strong's numbers** for a Bible (since #3576). Users install them from a module repository like any other document, and
 document sync moves them between devices.
 
 This guide is for authors. Working samples are in [`docs/addon-samples/`](addon-samples/README.md).
@@ -29,7 +29,7 @@ AndBibleProvides...=...                     ; one or more keys, see the kinds be
   `..` (fonts and collections are rejected otherwise).
 - **`AndBibleMinimumVersion`** is the app *build number* (the last digits of the version, e.g. 5.0.1278 ->
   1278). An app older than that neither offers nor installs the module. Use the first build that supports
-  the kind (collections: the build that contains #4162).
+  the kind (collections: the build that contains #4162; Strong's numbers: 1298).
 - **`Version`** is how an installed module is recognised as updated. Always bump it when you re-publish
   (see below).
 
@@ -43,6 +43,7 @@ AndBibleProvides...=...                     ; one or more keys, see the kinds be
 | Prompt pack | `AndBibleProvidesPrompts=path/prompts.csv` | Prompt CSV |
 | Background image | `AndBibleProvidesBackgroundImage=Name;path/image.jpg` | Image |
 | **Collection** | `AndBibleProvidesLabels=path/collection.sqlite3` | Label export database |
+| **Strong's numbers** | `AndBibleProvidesStrongs=path/strongs.sqlite3` + `AndBibleStrongsFor=INITIALS` | Database of numbers for one Bible |
 
 Fonts, styles and plans are described in the website docs
 (`customisation/custom_css.md`, `customisation/module_creation.md`, `reading_plans.md`). One module may
@@ -133,6 +134,57 @@ text and a paragraph break) from John and the Psalms. `docs/addon-samples/build.
 installable zips and a repository layout; `python3 docs/addon-samples/make_collection_sample.py` rebuilds the
 sample database.
 
+## Strong's numbers
+
+Such an add-on gives Strong's numbers to the words of a Bible module that has none. The reader installs it beside the
+Bible, and the Bible then behaves like one with numbers: the *Strong's numbers* button and its display modes, tapping a word,
+searching by number, *Find all occurrences*. The add-on holds only numbers and word positions, **never any of the Bible's
+text**, so it can be published without redistributing the translation.
+
+The file format, with the word-counting rules your tool has to follow, is in
+[strongs-addon-format.md](strongs-addon-format.md). In short:
+
+1. Split every verse of the Bible module into words exactly as the format says.
+2. Write one row per verse into an SQLite database: the verse id, a check value computed from the words, and the numbers by word
+   position, for example `0=H430;1=H559`. A number you are not sure of gets a `?`, and may name alternatives. A number can have
+   a morphology code: a Robinson code for Greek (`2=G3056/N-NSM`), the code of the whole word in the Open Scriptures Hebrew Bible
+   for Hebrew (`1=H559/HC/Vqw3ms`).
+3. Name the database and the Bible in the conf:
+
+```
+AndBibleMinimumVersion=1298
+AndBibleProvidesStrongs=and-bible/strongs.sqlite3
+AndBibleStrongsFor=ExampleBible
+AndBibleStrongsForVersion=1.3
+AndBibleStrongsMethod=manual
+```
+
+Notes:
+
+- `AndBibleStrongsFor` is the initials of the Bible module. One add-on serves one Bible. The Bible and the add-on may come from
+  different repositories.
+- When the Bible is updated, verses whose words changed no longer match their check value and are shown without numbers. The
+  others keep theirs. Publish a new version of the add-on for the new text.
+- A Bible that has Strong's numbers of its own never uses an add-on. If several add-ons for one Bible are installed, the one
+  whose initials sort first is used.
+- On the download page the add-on is a row of its own under its Bible, and the question *Download "…"?* for the Bible has a
+  checkbox for it. If its Bible is in no enabled repository, it is listed only with the *Add-ons* filter
+  or when you search for its name.
+- Uncertain numbers are shown as uncertain (a coloured underline, dashed in monochrome mode, or `1961?`), and the alternatives are named above the dictionary
+  entry. The app does not say how the numbers were made. **Tell it in `About`**: the method, what is covered, what is known about the
+  accuracy, the sources and their licences.
+- Morphology codes are shown when the reader turns on *Morphological codes*. Their explanations come from the dictionaries
+  *Robinson* and *OSHM*, which the reader installs separately.
+- Search indexes contain the numbers. Installing, updating or removing the add-on makes the Bible's index outdated, and the app
+  asks to index it again when the user searches.
+
+### Sample
+
+`docs/addon-samples/strongs-bible-sample/` is an invented mini Bible (Genesis 1 and John 1 with unrelated sentences) and
+`docs/addon-samples/strongs-sample/` its add-on, with certain and uncertain numbers. Install `MiniBibleSample.zip` and
+`MiniBibleSampleStrongs.zip` from the output of `build.sh`. `docs/addon-samples/make_strongs_sample.py` rebuilds both and shows
+in about 40 lines how the database is written.
+
 ## Publishing
 
 AndBible reads a SWORD repository: a `mods.d.tar.gz` with the conf files and a `packages/` folder with the
@@ -153,3 +205,6 @@ The official AndBible repository is published by the maintainers.
    Custom repositories* and install the module; or install the zip directly (*Install from zip*).
 2. For a collection: open the label list (it shows `Name · Module`), open the StudyPad, check highlights in
    the text, copy the label, then remove the module and check that the label is gone and the copy remains.
+3. For Strong's numbers: open the Bible, press the *Strong's numbers* button until the numbers are shown, and check a verse with
+   footnotes or headings and one with an uncertain number. A verse without any numbers usually means that its check value
+   does not match: compare your word splitting with the test cases of the format.

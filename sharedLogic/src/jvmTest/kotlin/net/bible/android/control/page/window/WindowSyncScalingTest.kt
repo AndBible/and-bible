@@ -55,6 +55,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * #4265: a sync pass must cost the same host work however many windows the workspace holds. Each window's key used
@@ -249,6 +250,25 @@ class WindowSyncScalingTest {
         scrollSourceTo(Verse(kjva, BibleBook.SUS, 1, 2))
 
         assertEquals(BibleBook.SUS, cmtWindow.pageManager.currentBible.singleKey.book, "commentary window follows to Sus")
+    }
+
+    /**
+     * #3576: a load that started before a forced reload and finishes just after it gives the view a later [Window.lastUpdated]
+     * than the reload asked for. The window then looks up to date but shows the old text, so force must load regardless.
+     */
+    @Test
+    fun aForcedReloadLoadsAWindowThatLooksUpToDate() {
+        fun loadsOf(reload: () -> Unit): List<Long> {
+            val before = shown.map { it.contentLoadGeneration }
+            reload()
+            return shown.mapIndexed { i, window -> window.contentLoadGeneration - before[i] }
+        }
+        // The first load records what the window displays; from then on only force or an old lastUpdated can load it.
+        shown.forEach { it.loadText() }
+
+        assertEquals(listOf(0L, 0L), loadsOf { repo.windowSync.reloadAllWindows(force = false) }, "not forced: up to date")
+        assertEquals(listOf(1L, 1L), loadsOf { repo.windowSync.reloadAllWindows(force = true) }, "forced")
+        shown.forEach { assertTrue(it.lastUpdated > repo.windowSync.lastForceSyncAll, "sanity: $it looks up to date") }
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =

@@ -90,7 +90,8 @@ window display, one-tap actions and the Study Pad option are all in the
 
 The `Dictionaries` category (shown once you have dictionaries installed) lets you choose
 which documents are used for `Strongs Greek dictionary`, `Strongs Hebrew dictionary`
-and `Robinson Greek morphology` definitions, and which `Word lookup dictionaries`
+and `Robinson Greek morphology` definitions, how Greek words are numbered (`Greek Strong's numbering`,
+see [Greek numbering](documents.md#greek-strongs-numbering)), and which `Word lookup dictionaries`
 are searched by `Look up in dictionaries` in the text selection menu.
 
 ### Language, notes and theme
@@ -376,7 +377,8 @@ its windows. These settings are synced across devices.
 - **Cross references:** Show cross-reference markers. With `Inline cross references`
     on, the referenced text is shown inline instead of in a popup.
 - **Strong’s numbers:** Show links to Greek and Hebrew dictionary definitions.
-- **Morphological codes:** Show Robinson’s Greek morphology codes.
+- **Morphological codes:** Show the grammatical form of Greek and Hebrew words as a code, in Bibles that
+    have such codes. See [Morphology](documents.md#morphology).
 - **Italicize added words:** Italicize words that do not have Strong’s numbers
     associated with them. Useful for translations like KJV where added words are
     traditionally shown in italics.
