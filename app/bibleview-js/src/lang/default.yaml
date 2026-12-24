@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Are you sure you want to remove this bookmark?
 createdAt: "Created: %s"
 lastUpdatedOn: "Last updated: %s"
 strongsAndMorph: Definition & Morphology
+strongsUncertain: "Uncertain alignment."
+strongsAlternative: "Alternative:"
 externalLink: Open external link
 internalLink: Open internal link
 referenceLink: Open reference link

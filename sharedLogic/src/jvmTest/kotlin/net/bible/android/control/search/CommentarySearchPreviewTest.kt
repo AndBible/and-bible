@@ -140,8 +140,11 @@ class CommentarySearchPreviewTest {
         val book = checkNotNull(Books.installed().getBook(initials)) { "$initials not installed" }
         IndexManagerFactory.getIndexManager().scheduleIndexCreation(book)
         indexed += book
-        val control = SearchControl(blank<DocumentBibleBooksFactory>(), blank<WindowControl>(), blank<AppCoroutineScope>())
-        val service = BibleSearchServiceImpl(control, CommonSearchHighlighter, Proxy.newProxyInstance(AppSettings::class.java.classLoader, arrayOf(AppSettings::class.java)) { _, m, _ -> error("unexpected ${m.name}") } as AppSettings, strings)
+        val settings = Proxy.newProxyInstance(AppSettings::class.java.classLoader, arrayOf(AppSettings::class.java)) { _, m, args ->
+            if (m.name == "getString") args[1] else error("unexpected ${m.name}")
+        } as AppSettings
+        val control = SearchControl(blank<DocumentBibleBooksFactory>(), blank<WindowControl>(), blank<AppCoroutineScope>(), settings)
+        val service = BibleSearchServiceImpl(control, CommonSearchHighlighter, settings, strings)
         return runBlocking {
             service.searchMulti(
                 SearchRequest(

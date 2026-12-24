@@ -17,6 +17,9 @@
 package net.bible.android.control.search
 
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -30,7 +33,9 @@ import net.bible.android.control.navigation.DocumentBibleBooksFactory
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.versification.Scripture
 import net.bible.service.sword.SwordContentFacade.Companion.search
+import net.bible.service.sword.StrongsForms
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.expandStrongs
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.BookException
@@ -92,6 +97,7 @@ class SearchControl constructor(
     private val documentBibleBooksFactory: DocumentBibleBooksFactory,
     private val windowControl: WindowControl,
     private val appScope: net.bible.sharedcore.platform.AppCoroutineScope,
+    private val settings: AppSettings,
     )
 {
     private val isSearchShowingScripture = true
@@ -122,11 +128,19 @@ class SearchControl constructor(
             "-"
         }
 
-    fun decorateSearchString(searchString: String, searchType: SearchType, bibleSection: SearchBibleSection, currentBookName: String?): String {
-        val cleanSearchString = cleanSearchString(searchString)
-
+    /**
+     * The Lucene query for [searchString]. When the Greek numbering setting asks for it, a Strong's term stands for its
+     * whole family ([expandStrongs]). Pass [expandStrongs] = false for a query that seeds the search field: the user
+     * sees that text, and the search it starts decorates and expands it anyway.
+     */
+    fun decorateSearchString(
+        searchString: String, searchType: SearchType, bibleSection: SearchBibleSection, currentBookName: String?,
+        expandStrongs: Boolean = true,
+    ): String {
         // add search type (all/any/phrase) to search string
-        var decorated: String = decorateSearchWords(cleanSearchString, searchType)
+        var decorated: String =
+            if (expandStrongs) highlightSearchString(searchString, searchType)
+            else decorateSearchWords(cleanSearchString(searchString), searchType)
 
         // add bible section limitation to search text
         decorated = getBibleSectionTerm(bibleSection, currentBookName) + " " + decorated
@@ -141,8 +155,12 @@ class SearchControl constructor(
      * The section term is intentionally excluded because it would otherwise be split into stray
      * single-character regex matches by the highlighter.
      */
-    fun highlightSearchString(searchString: String, searchType: SearchType): String =
-        decorateSearchWords(cleanSearchString(searchString), searchType)
+    fun highlightSearchString(searchString: String, searchType: SearchType): String {
+        val decorated = decorateSearchWords(cleanSearchString(searchString), searchType)
+        // After the decoration: the decorators split at spaces and would take a group apart.
+        return if (settings.strongsGreekNumbering() == StrongsNumbering.AS_IN_BIBLE) decorated
+        else expandStrongs(decorated, StrongsForms.shared)
+    }
 
     /** Search translations and group results by verse
      */

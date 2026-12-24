@@ -413,6 +413,11 @@
     <string name="choose_strongs_hebrew_dictionary_summary">Choose Strongs dictionary for Hebrew word definitions</string>
     <string name="choose_strongs_greek_morphology_title">Robinson Greek morphology</string>
     <string name="choose_strongs_greek_morphology_summary">Choose dictionary for Robinson Greek morphology definitions</string>
+    <string name="strongs_greek_numbering_title">Greek Strong\'s numbering</string>
+    <string name="strongs_greek_numbering_summary">Bibles number some Greek words by inflected form, others by dictionary form.</string>
+    <string name="strongs_greek_numbering_as_in_bible">As in the Bible</string>
+    <string name="strongs_greek_numbering_dictionary_form">Dictionary form</string>
+    <string name="strongs_greek_numbering_both">Both</string>
     <string name="choose_word_lookup_dictionary_title">Word lookup dictionaries</string>
     <string name="choose_word_lookup_dictionary_summary">Choose dictionaries for looking up words</string>
     <string name="lookup_in_dictionary">Look up in dictionaries</string>

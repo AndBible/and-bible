@@ -108,6 +108,12 @@ class AppSettingsController(
     private fun List<Choice2>.entryChoices(): List<SettingsItem.Choice> =
         map { SettingsItem.Choice(it.value, it.label) }
 
+    private fun strongsNumberingLabel(numbering: StrongsNumbering): String = when (numbering) {
+        StrongsNumbering.AS_IN_BIBLE -> labels.strongsGreekNumberingAsInBible
+        StrongsNumbering.DICTIONARY_FORM -> labels.strongsGreekNumberingDictionaryForm
+        StrongsNumbering.BOTH -> labels.strongsGreekNumberingBoth
+    }
+
     private fun build(s: AppSettingsSnapshot): SettingsScreenState {
         // Round 14b: each row's `iconKey` is its own classic preference key (`:app`'s
         // `settingsDrawableRes` owns the actual drawable lookup); `request_sdcard_permission_pref`
@@ -146,6 +152,18 @@ class AppSettingsController(
                 selectedValues = s.greekMorph,
                 visible = s.hasAnyDictionary,
                 iconKey = "robinson_greek_morphology",
+            ),
+            SettingsItem.ListChoiceRow(
+                key = STRONGS_GREEK_NUMBERING_KEY,
+                title = labels.strongsGreekNumberingTitle,
+                summary = labels.strongsGreekNumberingSummary,
+                entries = StrongsNumbering.entries.map { SettingsItem.Choice(it.name, strongsNumberingLabel(it)) },
+                selectedValue = s.strongsNumbering.name,
+                // The row shows only the value by default; this setting needs its explanation too.
+                selectedValueSummary = "${labels.strongsGreekNumberingSummary}\n${strongsNumberingLabel(s.strongsNumbering)}",
+                summaryMaxLines = Int.MAX_VALUE,
+                visible = s.hasAnyDictionary,
+                iconKey = STRONGS_GREEK_NUMBERING_KEY,
             ),
             SettingsItem.MultiSelectRow(
                 key = "disabled_word_lookup_dictionaries",

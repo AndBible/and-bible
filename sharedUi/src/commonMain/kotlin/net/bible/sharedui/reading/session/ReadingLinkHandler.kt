@@ -25,6 +25,7 @@ import net.bible.android.control.link.BibleLink
 import net.bible.android.control.search.SearchControl
 import net.bible.android.database.IdType
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.sharedcore.log.Log
 import org.crosswire.jsword.book.Books
@@ -66,6 +67,22 @@ class ReadingLinkHandler(
     private val linkControl get() = session.linkControl
 
     /**
+     * The uncertain Strong's numbers of an `ab-w` link, by [comparableStrongsNumber]: `strong-unsure=H01961` names the
+     * number, and each `strong-alt=H01961.H0935` adds an alternative to it.
+     */
+    private fun strongsUncertainties(link: ParsedLink): Map<String, StrongsUncertain> {
+        val alternatives = link.query[PARAM_STRONG_ALT].orEmpty().groupBy(
+            { comparableStrongsNumber(it.substringBefore('.')) }, { it.substringAfter('.', "") })
+        return link.query[PARAM_STRONG_UNSURE].orEmpty().map(::comparableStrongsNumber).associateWith { number ->
+            // The text of a module: anything that is not a number is left out (it is stored in the window's page key).
+            StrongsUncertain(alternatives[number].orEmpty().filter(STRONGS_NUMBER::matches))
+        }
+    }
+
+    /** h1961, H01961 -> H1961 */
+    private fun comparableStrongsNumber(number: String) = number.uppercase().replace(STRONGS_PADDING, "$1")
+
+    /**
      * Opens [url]; true when it was handled, false for an unknown scheme or unusable parameters.
      *
      * A link of a page that does not show the window's admitted document is swallowed (true, nothing opened): the old
@@ -88,12 +105,17 @@ class ReadingLinkHandler(
         }
         return when (link.scheme) {
             UriConstants.SCHEME_W -> {
+                val uncertainties = strongsUncertainties(link)
                 val links = mutableListOf<BibleLink>()
                 for ((paramName, values) in link.query) {
-                    links.addAll(values.map { BibleLink(paramName, it) })
+                    if (paramName == PARAM_STRONG_UNSURE || paramName == PARAM_STRONG_ALT) continue
+                    links.addAll(values.map {
+                        BibleLink(paramName, it,
+                            strongsUncertain = if (paramName == PARAM_STRONG) uncertainties[comparableStrongsNumber(it)] else null)
+                    })
                 }
                 if (links.isEmpty()) return false
-                if (links.size > 1) {
+                if (links.size > 1 || links.first().strongsUncertain != null) {
                     linkControl.openMulti(links)
                 } else {
                     linkControl.loadApplicationUrl(links.first(), null)
@@ -209,5 +231,10 @@ class ReadingLinkHandler(
 
     private companion object {
         const val TAG = "ReadingLinkHandler"
+        const val PARAM_STRONG = "strong"
+        const val PARAM_STRONG_UNSURE = "strong-unsure"
+        const val PARAM_STRONG_ALT = "strong-alt"
+        val STRONGS_NUMBER = Regex("[GHgh]\\d+[A-Za-z]*")
+        val STRONGS_PADDING = Regex("^([GH]?)0+(?=\\d)")
     }
 }

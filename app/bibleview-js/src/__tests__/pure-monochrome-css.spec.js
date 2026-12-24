@@ -22,7 +22,7 @@ function cascaded(css, element, property) {
     for (const [, selectors, body] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         for (const selector of selectors.split(",").map(s => s.trim().replace(/:deep\(([^)]+)\)/g, "$1"))) {
             if (selector.includes("@") || /^(from|to|[\d.]+%)$/.test(selector) || !element.matches(selector)) continue;
-            const specificity = (selector.match(/[.:#][\w-]+/g) || []).length;
+            const specificity = (selector.match(/[.:#][\w-]+|\[[^\]]+\]/g) || []).length;
             for (const [, name, value] of body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) {
                 if (name === property) {
                     const important = /\s*!important\s*$/.test(value);
@@ -228,5 +228,20 @@ describe("pure monochrome compiled styles", () => {
     it("uses ink read markers and disabled grey tabs", () => {
         declaration(rules("../components/documents/BibleDocument.vue"), ".pureMonochrome .mark-as-read-icon", "border-color: black");
         declaration(rules("../components/tabs/TabNavigation.vue"), ".pureMonochrome .tab-button:disabled", "color: #808080");
+    });
+});
+
+describe("Strong's underline compiled styles", () => {
+    it.each([null, "he", "hbo", "fi"])("uncertain words are dashed in every language (%s)", lang => {
+        const css = rules("../components/OSIS/W.vue");
+        const element = classes => {
+            const el = stateElement("", classes);
+            if (lang) el.parentElement.setAttribute("lang", lang);
+            return el;
+        };
+        expect(cascaded(css, element("link-style strongs-unsure"), "text-decoration-style")).toBe("dashed");
+        expect(cascaded(css, element("link-style"), "text-decoration-style")).not.toBe("dashed");
+        // The shorthand would reset the style if it won over the dashed rule.
+        expect(cascaded(css, element("link-style"), "text-decoration")).toBe("underline dotted");
     });
 });

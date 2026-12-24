@@ -27,6 +27,7 @@ import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.DocumentNotFound
 import net.bible.service.sword.OsisError
+import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.StudyPadKey
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.epub.isEpub
@@ -113,14 +114,14 @@ class CurrentGeneralBookPage internal constructor(
                                 else -> k
                             }
                         }
-                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc)
+                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
                     } catch (e: OsisError) {
                         if(dropUninstalled && e is DocumentNotFound && Books.installed().getBook(doc.initials) == null) {
                             Log.i(TAG, "Dropping an uninstalled document from an assembled key: ${doc.initials}")
                             null
                         } else {
                             Log.e(TAG, "Fragment could not be read")
-                            OsisFragment(e.xml, k, doc)
+                            OsisFragment(e.xml, k, doc, bookAndKey.strongsUncertain)
                         }
                     }
                 }
@@ -213,7 +214,8 @@ class CurrentGeneralBookPage internal constructor(
                         } else {
                             book?.getKey(it[1])
                         }
-                        if(book == null || key == null) null else BookAndKey(key, if(isUnspecifiedDoc) null else book)
+                        if(book == null || key == null) null
+                        else BookAndKey(key, if(isUnspecifiedDoc) null else book, strongsUncertain = StrongsUncertain.fromStoredForm(it.getOrNull(2)))
                     } catch (e: Exception) {
                         null
                     }

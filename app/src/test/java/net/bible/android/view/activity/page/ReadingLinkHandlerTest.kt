@@ -28,13 +28,19 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.link.LinkControl
 import net.bible.android.control.link.LinkPlatform
+import net.bible.android.control.page.MultiFragmentDocument
+import net.bible.android.control.page.window.Window
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.control.search.SearchControl
 import net.bible.android.control.link.WindowMode
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.BookAndKey
+import net.bible.service.history.HistoryItem
+import net.bible.service.history.HistoryManager
+import net.bible.service.history.HistoryPlatform
 import net.bible.service.sword.BookAndKeyList
+import net.bible.service.sword.StrongsUncertain
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
@@ -194,6 +200,125 @@ class ReadingLinkHandlerTest {
         assertEquals("Ecc 7:29, Gen 1:26", key.getName())
         assertEquals(listOf("Eccl.7.29", "Gen.1.26", "Gen.1.26"),
             key.map { (it as BookAndKey).key.getOsisRef() })
+    }
+
+    private val shownEntries get() = (shownKey as BookAndKeyList).map { it as BookAndKey }
+
+    /** Follows [url] from a page that shows the window's current document, as after a load: a stale page's link is swallowed. */
+    private fun follow(url: String): Boolean {
+        session.admission.admitCurrentForTest(1, shown = true)
+        return handler.handle(url)
+    }
+
+    /** #3576: the uncertainty parameters of BibleView's link describe the number; they are not documents to open. */
+    @Test fun uncertainStrongsLinkOpensOnlyThePrimaryNumberWithItsAlternatives() {
+        assertTrue(follow("ab-w://?strong=H01961"))
+        val certain = shownEntries
+        assertEquals("one entry per Hebrew dictionary, no uncertainty", listOf(null), certain.map { it.strongsUncertain }.distinct())
+
+        assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&strong-alt=H01961.H3068"))
+        assertEquals(fakeBooks.multiDocument, shownDocument)
+        assertEquals(certain.map { it.getOsisRef() }, shownEntries.map { it.getOsisRef() })
+        assertEquals(listOf(StrongsUncertain(listOf("H0935", "H3068"))), shownEntries.map { it.strongsUncertain }.distinct())
+    }
+
+    @Test fun onlyTheUncertainNumberOfALinkIsMarked() {
+        // H/G case and padding differ between the parameters; an alternative of another number is not this one's.
+        assertTrue(follow("ab-w://?robinson=V-PAI-3S&strong=H0853&strong=H01961" +
+            "&strong-unsure=h1961&strong-alt=h1961.H0935&strong-alt=H0853.H3068"))
+        val (uncertain, certain) = shownEntries.partition { it.key.getOsisRef().trim().trimStart('0') == "1961" }
+        assertEquals(listOf(StrongsUncertain(listOf("H0935"))), uncertain.map { it.strongsUncertain }.distinct())
+        assertTrue("853 and robinson are shown too", certain.size >= 2)
+        assertEquals(listOf(null), certain.map { it.strongsUncertain }.distinct())
+    }
+
+    /** The numbering setting BOTH links the Bible's number and its dictionary form, both uncertain. */
+    @Test fun ofTwoUncertainNumbersTheOneThatADictionaryHasIsMarked() {
+        assertTrue(follow("ab-w://?strong=H01961"))
+        val certain = shownEntries
+        assertTrue(follow("ab-w://?strong=H99999&strong=H01961" +
+            "&strong-unsure=H99999&strong-alt=H99999.H0935&strong-unsure=H01961&strong-alt=H01961.H0935"))
+        assertEquals("only the second number has entries", certain.map { it.getOsisRef() }, shownEntries.map { it.getOsisRef() })
+        assertEquals(listOf(StrongsUncertain(listOf("H0935"))), shownEntries.map { it.strongsUncertain }.distinct())
+    }
+
+    @Test fun uncertainNumberWithoutUsableAlternativesIsStillUncertain() {
+        for (alternative in listOf("", "&strong-alt=H01961.", "&strong-alt=H0935", "&strong-alt=H01961.x:y||z")) {
+            assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961$alternative"))
+            assertEquals(alternative, listOf(StrongsUncertain(emptyList())), shownEntries.map { it.strongsUncertain }.distinct())
+        }
+    }
+
+    @Test fun uncertaintyParametersAloneOpenNothing() {
+        val keyBefore = shownKey
+        assertFalse(follow("ab-w://?strong-unsure=H01961&strong-alt=H01961.H0935"))
+        assertEquals(keyBefore, shownKey)
+    }
+
+    @Test fun uncertainNumberThatNoDictionaryHasOpensNothing() {
+        val keyBefore = shownKey
+        assertTrue(follow("ab-w://?strong=H99999"))
+        assertEquals("sanity: a certain number opens nothing either", keyBefore, shownKey)
+        assertTrue(follow("ab-w://?strong=H99999&strong-unsure=H99999"))
+        assertEquals(keyBefore, shownKey)
+    }
+
+    @Test fun uncertaintyReachesTheDictionaryPage() = kotlinx.coroutines.runBlocking {
+        val page = repo.activeWindow.pageManager.currentGeneralBook
+        suspend fun fragments() = (page.currentPageContent() as MultiFragmentDocument).asHashMap["osisFragments"] as String
+        assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935"))
+        val uncertain = fragments()
+        assertTrue(uncertain, uncertain.contains("""'strongsUncertain': {"alternatives":["H0935"]}"""))
+        assertTrue(follow("ab-w://?strong=H01961"))
+        val certain = fragments()
+        assertTrue(certain, certain.contains("'strongsUncertain': null"))
+    }
+
+    /** The window's stored page: a restart, a workspace switch and a copied window restore it. */
+    @Test fun uncertaintySurvivesTheStoredPage() {
+        val page = repo.activeWindow.pageManager.currentGeneralBook
+        assertTrue(follow("ab-w://?strong=H0853&strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&strong-alt=H01961.H3068"))
+        val before = shownEntries
+        val osisRef = shownKey!!.getOsisRef()
+        assertFalse("the reference that others show and compare has no uncertainty", osisRef.contains("unsure"))
+        val stored = page.pageEntity
+        assertEquals("older versions read the first two parts", osisRef,
+            stored.key!!.split("||").joinToString("||") { it.split(":").take(2).joinToString(":") })
+
+        fun restored(key: String): List<BookAndKey> {
+            assertTrue(follow("ab-w://?strong=H0853"))
+            page.restoreFrom(stored.copy(key = key))
+            return (page.key as BookAndKeyList).map { it as BookAndKey }
+        }
+        assertEquals(before.map { it.getOsisRef() to it.strongsUncertain }, restored(stored.key!!).map { it.getOsisRef() to it.strongsUncertain })
+        assertTrue(before.any { it.strongsUncertain != null })
+        assertEquals("a key stored by an older version", listOf(null), restored(osisRef).map { it.strongsUncertain }.distinct())
+
+        val single = before.last().getOsisRef()
+        assertEquals(StrongsUncertain(listOf("H0935")), restored("$single:unsure=H0935").single().strongsUncertain)
+        assertEquals(StrongsUncertain(emptyList()), restored("$single:unsure=").single().strongsUncertain)
+        assertEquals("not an uncertainty", null, restored("$single:other").single().strongsUncertain)
+    }
+
+    /** The same number certain and then uncertain are two pages with the same reference: Back shows each as it was. */
+    @Test fun backTellsACertainNumberFromAnUncertainOne() {
+        val history = HistoryManager(windowControl, object : HistoryPlatform {
+            override fun screenHistoryItem(window: Window, screenToken: Any?): HistoryItem? = null
+            override fun isOnReadingScreen() = true
+            override fun leaveCurrentScreen() = Unit
+        })
+        try {
+            assertTrue(follow("ab-w://?strong=H01961"))
+            assertTrue(follow("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935"))
+            assertTrue(follow("osis://?osis=Gen.2.1&v11n=KJV"))
+
+            assertTrue(history.goBack())
+            assertEquals(listOf(StrongsUncertain(listOf("H0935"))), shownEntries.map { it.strongsUncertain }.distinct())
+            assertTrue(history.goBack())
+            assertEquals(listOf(null), shownEntries.map { it.strongsUncertain }.distinct())
+        } finally {
+            HistoryManager.resetInstanceForTest()
+        }
     }
 
     @Test fun encodedSpacesInOsisAreDecoded() {

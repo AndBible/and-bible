@@ -172,8 +172,8 @@ object HostReadingWindows {
             }
         })
         // The INITIAL CONTENT LOAD of the restored windows, exactly as Android runs it once when the reading host is
-        // built (NavHostComposeActivity.readingViewHost: windowSync.reloadAllWindows(true) -> Window.updateOrScroll ->
-        // loadText). A window restored from the database has no page change to trigger its first load; without this its
+        // built (NavHostComposeActivity.readingViewHost: windowSync.reloadAllWindows(true) ->
+        // Window.loadText). A window restored from the database has no page change to trigger its first load; without this its
         // BibleView gets the client-ready handshake and then stays blank. Plain-model work: loadText hands the rest to IO
         // and waits for the window's view, which the pane assembly assigns.
         koin.get<WindowControl>().windowSync.reloadAllWindows(true)
@@ -341,6 +341,11 @@ object HostReadingWindows {
     }
 
     fun nightModeChanged() = readingConfigChanged()
+
+    /** Loads every window's text again (a hidden window's when it is shown next), at the current position. Main thread. */
+    fun reloadAllWindows() {
+        binding?.koin?.get<WindowControl>()?.forceResyncAndReloadAll()
+    }
 
     private fun assembly(windowId: String): Assembly = assemblies.getOrPut(windowId) {
         val oldId = if (spares.containsKey(windowId)) windowId else spares.keys.firstOrNull()

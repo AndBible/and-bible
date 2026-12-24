@@ -26,6 +26,7 @@ import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedlogic.platform.NightModeState
 import net.bible.android.view.activity.page.screen.readingBackgroundArgb
@@ -138,6 +139,7 @@ class HostDocumentLoaderPlatform(
             disableClickToEdit = s.getBoolean("disable_click_to_edit", false),
             llmConfigured = llmConfigured(),
             notesContentType = s.getString("notes_content_type", "HTML") ?: "HTML",
+            strongsNumbering = s.strongsGreekNumbering(),
             fontModuleNames = fontModuleNames(),
         )
     }

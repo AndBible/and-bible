@@ -57,6 +57,15 @@ class SearchHighlighterTest {
     }
 
     @Test
+    fun `every number of a Strongs group is bold`() {
+        val osis = osisWith(lemmaWord("strong:G2258", Text("was")), Text(" "), lemmaWord("strong:G1510", Text("is")), Text(" "), lemmaWord("strong:G26", Text("love")))
+
+        val result = SearchHighlighter.highlight(osis, terms = emptyList(), lemmaTerms = listOf("+(strong:g0*2258 strong:g0*1510)"))
+
+        assertEquals(listOf("was", "is"), result.runs.filter { it.bold }.map { it.text })
+    }
+
+    @Test
     fun `strongs lemma match produces a bold run`() {
         val word = Element("w").apply {
             setAttribute("lemma", "strong:H0430")

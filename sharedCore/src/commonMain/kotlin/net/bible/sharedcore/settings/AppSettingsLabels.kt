@@ -31,6 +31,11 @@ data class AppSettingsLabels(
     val strongsHebrewDictionarySummary: String,
     val robinsonGreekMorphologyTitle: String,
     val robinsonGreekMorphologySummary: String,
+    val strongsGreekNumberingTitle: String,
+    val strongsGreekNumberingSummary: String,
+    val strongsGreekNumberingAsInBible: String,
+    val strongsGreekNumberingDictionaryForm: String,
+    val strongsGreekNumberingBoth: String,
     val disabledWordLookupDictionariesTitle: String,
     val disabledWordLookupDictionariesSummary: String,
 
@@ -163,6 +168,11 @@ data class AppSettingsLabels(
             strongsHebrewDictionarySummary = "Dictionary used for Hebrew Strong's numbers",
             robinsonGreekMorphologyTitle = "Robinson Greek morphology",
             robinsonGreekMorphologySummary = "Dictionary used for Greek morphology codes",
+            strongsGreekNumberingTitle = "Greek Strong's numbering",
+            strongsGreekNumberingSummary = "Bibles number some Greek words by inflected form, others by dictionary form.",
+            strongsGreekNumberingAsInBible = "As in the Bible",
+            strongsGreekNumberingDictionaryForm = "Dictionary form",
+            strongsGreekNumberingBoth = "Both",
             disabledWordLookupDictionariesTitle = "Word lookup dictionaries",
             disabledWordLookupDictionariesSummary = "Dictionaries used for word lookups",
 

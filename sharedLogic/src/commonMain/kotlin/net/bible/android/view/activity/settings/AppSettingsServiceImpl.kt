@@ -25,7 +25,10 @@ import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.links.TrustedLinkDomains
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.settings.DeviceLocalPrefs
+import net.bible.service.sword.applyStrongsNumberingChange
+import net.bible.sharedcore.settings.STRONGS_GREEK_NUMBERING_KEY
 import net.bible.sharedcore.settings.SettingsPlatformFlags
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.sharedcore.settings.doubleTapToFullscreen
 import org.koin.mp.KoinPlatform
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -232,6 +235,7 @@ class AppSettingsServiceImpl(
             greekDicts = readDictionarySelection("strongs_greek_dictionary", greekDictOptions),
             hebrewDicts = readDictionarySelection("strongs_hebrew_dictionary", hebrewDictOptions),
             greekMorph = readDictionarySelection("robinson_greek_morphology", greekMorphOptions),
+            strongsNumbering = settings.strongsGreekNumbering(),
             enabledWordLookupDicts = readInverseSet(
                 "disabled_word_lookup_dictionaries", wordLookupDictOptions.map { it.initials }.toSet()
             ),
@@ -336,6 +340,7 @@ class AppSettingsServiceImpl(
 
     override fun setString(key: String, value: String) {
         if (useRealShared(key)) devicePrefs.setString(key, value)
+        else if (key == STRONGS_GREEK_NUMBERING_KEY) settings.applyStrongsNumberingChange(platform) { settings.setString(key, value) }
         else settings.setString(key, value)
         refresh()
         platform.onSettingChanged(key)

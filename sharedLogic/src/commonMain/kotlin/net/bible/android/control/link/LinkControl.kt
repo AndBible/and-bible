@@ -32,6 +32,7 @@ import net.bible.sharedcore.platform.UserNotifier
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeyList
+import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.StudyPadKey
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
@@ -82,11 +83,13 @@ class LinkControl constructor(
         val key = BookAndKeyList()
         val bookKeys = links.mapNotNull {
             try {
-                getBookAndKey(it.url, it.versification, null)
+                getBookAndKey(it.url, it.versification, null)?.withUncertainty(it.strongsUncertain)
             } catch (e: NoSuchKeyException) {
                 null
             }
         }
+        // As a certain number that no dictionary has, which goes through loadApplicationUrl.
+        if (bookKeys.isEmpty() && links.singleOrNull()?.strongsUncertain != null) return false
         for(k in bookKeys) {
             when(k) {
                 is BookAndKeyList -> {
@@ -100,6 +103,14 @@ class LinkControl constructor(
         }
         showLink(fakeBookFactory.multiDocument, key)
         return true
+    }
+
+    /** This Strong's number ([BookAndKey], or [BookAndKeyList] with one entry per dictionary) marked with [uncertain]. */
+    private fun Key.withUncertainty(uncertain: StrongsUncertain?): Key = when {
+        uncertain == null -> this
+        this is BookAndKeyList -> bookAndKeyListOf(map { it.withUncertainty(uncertain) as BookAndKey })
+        this is BookAndKey -> BookAndKey(key, document, ordinal, htmlId, uncertain)
+        else -> this
     }
 
     fun openCompare(verseRange: VerseRange): Boolean {

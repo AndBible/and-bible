@@ -38,6 +38,7 @@ class AppSettingsControllerTest {
         systemColorsAvailable: Boolean = false,
         trustedLinkDomains: Set<String> = emptySet(),
         trustedLinkDomainsVisible: Boolean = true,
+        strongsNumbering: StrongsNumbering = StrongsNumbering.AS_IN_BIBLE,
     ) = AppSettingsSnapshot(
         greekDicts = emptySet(), hebrewDicts = emptySet(), greekMorph = emptySet(),
         enabledWordLookupDicts = emptySet(),
@@ -71,6 +72,7 @@ class AppSettingsControllerTest {
         systemColorsAvailable = systemColorsAvailable,
         trustedLinkDomains = trustedLinkDomains,
         trustedLinkDomainsVisible = trustedLinkDomainsVisible,
+        strongsNumbering = strongsNumbering,
     )
 
     private fun controller(s: AppSettingsService) =
@@ -161,6 +163,32 @@ class AppSettingsControllerTest {
         val keys = c.state.value.visibleItems.map { it.key }
         assertFalse(keys.contains("dictionaries_category"))
         assertFalse(keys.contains("strongs_greek_dictionary"))
+    }
+
+    @Test fun strongsNumberingRowFollowsMorphologyAndOffersTheThreeChoices() {
+        for (chosen in StrongsNumbering.entries) {
+            val svc = FakeAppSettingsService(snap(strongsNumbering = chosen))
+            val c = controller(svc)
+            val items = c.state.value.items
+            val index = items.indexOfFirst { it.key == "strongs_greek_numbering" }
+            assertEquals(items.indexOfFirst { it.key == "robinson_greek_morphology" } + 1, index, "position of the row")
+            val row = items[index] as SettingsItem.ListChoiceRow
+            assertTrue(row.visible)
+            assertEquals("Greek Strong's numbering", row.title)
+            assertEquals("Bibles number some Greek words by inflected form, others by dictionary form.", row.summary)
+            assertEquals(
+                listOf("AS_IN_BIBLE" to "As in the Bible", "DICTIONARY_FORM" to "Dictionary form", "BOTH" to "Both"),
+                row.entries.map { it.value to it.label },
+            )
+            assertEquals(chosen.name, row.selectedValue)
+            val label = row.entries.single { it.value == chosen.name }.label
+            assertEquals("${row.summary}\n$label", row.selectedValueSummary, "$chosen: the row explains itself and shows the choice")
+            assertEquals(Int.MAX_VALUE, row.summaryMaxLines)
+            c.onListChoice(row.key, "BOTH")
+            assertEquals("strongs_greek_numbering" to "BOTH", svc.lastStringWrite)
+        }
+        val hidden = controller(FakeAppSettingsService(snap(hasAnyDictionary = false))).state.value.items
+        assertEquals(false, hidden.single { it.key == "strongs_greek_numbering" }.visible)
     }
 
     @Test fun persecutionCategoryHelpAndPinAlwaysVisible_evenWhenDiscreteTogglesHidden() {
@@ -295,15 +323,15 @@ class AppSettingsControllerTest {
         assertEquals(emptyList(), wrong)
     }
 
-    @Test fun fortyNineRowsCarryAnIconKey() {
+    @Test fun fiftyRowsCarryAnIconKey() {
         val items = controller(
             FakeAppSettingsService(
                 snap(betaFeaturesVisible = true, sdcardPermissionVisible = true, openLinksVisible = true),
             ),
         ).state.value.items
         // 45 classic icon rows + "use_system_colors" (Compose-only, Material You) + "trusted_link_domains" (#4155)
-        // + "text_under_window_buttons" (#4184) + "exact_workspace_color" (#4260).
-        assertEquals(49, items.count { it.iconKeyOrNull() != null })
+        // + "text_under_window_buttons" (#4184) + "exact_workspace_color" (#4260) + "strongs_greek_numbering" (#3576).
+        assertEquals(50, items.count { it.iconKeyOrNull() != null })
     }
 
     /**
@@ -322,6 +350,7 @@ class AppSettingsControllerTest {
             "strongs_greek_dictionary",
             "strongs_hebrew_dictionary",
             "robinson_greek_morphology",
+            "strongs_greek_numbering",
             "disabled_word_lookup_dictionaries",
             "behavior_category",
             "navigate_to_verse_pref",
