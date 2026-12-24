@@ -268,6 +268,7 @@ class BookmarksManageLabelsCollectorTest {
         val controller = realController(activity, navigated)
         val sheets = activity.appHosts.bookmark.labelAssignSheets
 
+        idleUntil("the list to load") { !controller.loading.value }
         controller.enterSelection(bookmark.id.toString())
         controller.assignSelected()
         idleUntil("requestAssignLabels to open the assign sheet") { sheets.current != null }
@@ -288,6 +289,79 @@ class BookmarksManageLabelsCollectorTest {
     }
 
     /**
+     * The request hops through Dispatchers.IO before it opens the sheet. A selection that changed meanwhile must
+     * not get a sheet for the bookmarks it was asked about (issue #4365).
+     */
+    @Test
+    fun anAssignRequestWhoseSelectionChangedOpensNoSheet() {
+        val activity = host()
+        idle()
+        val (bookmark, _) = bookmarkAndLabel()
+        val controller = realController(activity, mutableListOf())
+        idleUntil("the list to load") { !controller.loading.value }
+        controller.enterSelection(bookmark.id.toString())
+
+        controller.assignSelected()
+        // The Main looper is paused, so the request cannot have come back yet.
+        controller.clearSelection()
+
+        assertNoAssignSheet(activity)
+    }
+
+    /** The same with a filter change: the bookmark asked about has no labels, so it leaves the list. */
+    @Test
+    fun anAssignRequestOvertakenByAFilterChangeOpensNoSheet() {
+        val activity = host()
+        idle()
+        val (bookmark, _) = bookmarkAndLabel()
+        val controller = realController(activity, mutableListOf())
+        idleUntil("the list to load") { !controller.loading.value }
+        controller.enterSelection(bookmark.id.toString())
+        val labelled = controller.filterLabels.value.indexOfFirst { it.displayName == "X" }
+        assertTrue("fixture: the empty label is a filter", labelled >= 0)
+
+        controller.assignSelected()
+        controller.setFilter(labelled)
+
+        assertNoAssignSheet(activity)
+    }
+
+    /**
+     * A reload that keeps the selected row, still under way when the request comes back: the selection alone does not
+     * show it, so `loading` is raised directly (a real load cannot be held here).
+     */
+    @Test
+    fun anAssignRequestReturningDuringALoadOpensNoSheet() {
+        val activity = host()
+        idle()
+        val (bookmark, _) = bookmarkAndLabel()
+        val controller = realController(activity, mutableListOf())
+        idleUntil("the list to load") { !controller.loading.value }
+        controller.enterSelection(bookmark.id.toString())
+
+        controller.assignSelected()
+        setLoading(controller)
+
+        assertNoAssignSheet(activity)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun setLoading(controller: net.bible.sharedcore.bookmark.BookmarksController) {
+        val field = controller.javaClass.getDeclaredField("_loading").apply { isAccessible = true }
+        (field.get(controller) as kotlinx.coroutines.flow.MutableStateFlow<Boolean>).value = true
+    }
+
+    /** Idles for long enough for the request to have opened its sheet, had it not been dropped. */
+    private fun assertNoAssignSheet(activity: NavHostComposeActivity) {
+        val end = System.nanoTime() + Duration.ofMillis(3000).toNanos()
+        while (System.nanoTime() < end) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+            Thread.sleep(20)
+            assertEquals(null, activity.appHosts.bookmark.labelAssignSheets.current)
+        }
+    }
+
+    /**
      * The sheet's "Edit labels": the full-screen ASSIGN list opens with the sheet's state, the gate is armed
      * as before, and the full screen's answer reaches the bookmark.
      */
@@ -300,6 +374,7 @@ class BookmarksManageLabelsCollectorTest {
         val controller = realController(activity, navigated)
         val sheets = activity.appHosts.bookmark.labelAssignSheets
 
+        idleUntil("the list to load") { !controller.loading.value }
         controller.enterSelection(bookmark.id.toString())
         controller.assignSelected()
         idleUntil("requestAssignLabels to open the assign sheet") { sheets.current != null }

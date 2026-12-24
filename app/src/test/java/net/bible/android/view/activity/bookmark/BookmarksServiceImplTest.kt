@@ -18,10 +18,22 @@
 package net.bible.android.view.activity.bookmark
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.sharedcore.platform.DateTimeFormats
+import net.bible.test.testAppSettings
+import net.bible.test.testCoreStrings
+import org.mockito.ArgumentMatchers.anyLong
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.mock
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
@@ -113,6 +125,42 @@ class BookmarksServiceImplTest {
             assertEquals("In the beginning God created the heaven and the earth.", preview.plainText())
             assertTrue(preview.runs.single().bold)
             assertEquals("Previews must not hydrate retained entities", 0, service.loadedBookmarks().count { it.text != null })
+        }
+    }
+
+    /**
+     * What is selected, assigned or deleted is looked up in the latest load's bookmarks, so an older load that ends
+     * late must not replace them: the rows of the newer one are the ones on screen (issue #4365).
+     */
+    @Test
+    fun `an older load that ends late does not replace the newer load's bookmarks`() = withWorkspaceLoading {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val dates = mock(DateTimeFormats::class.java)
+        `when`(dates.pattern(anyString(), anyLong())).thenAnswer {
+            if (entered.count > 0) {
+                entered.countDown()
+                release.await(10, TimeUnit.SECONDS)
+            }
+            "date"
+        }
+        val control: BookmarkControl = GlobalContext.get().get()
+        val service = BookmarksServiceImpl(control, GlobalContext.get().get(), testAppSettings(), testCoreStrings(), dates)
+        val kjv = Books.installed().getBook("KJV") as SwordBook
+        val verse = VerseRangeFactory.fromString(kjv.versification, "Genesis 1:1")
+        runBlocking {
+            val kept = control.addOrUpdateBibleBookmark(BibleBookmarkWithNotes(verse, null, true, kjv))
+            val deleted = control.addOrUpdateBibleBookmark(BibleBookmarkWithNotes(verse, null, true, kjv))
+            val older = launch(start = CoroutineStart.UNDISPATCHED) {
+                service.loadRows(0, BookmarkSortMode.BIBLE_ORDER, search = null, showNotes = false)
+            }
+            assertTrue("the older load never got to its rows", entered.await(10, TimeUnit.SECONDS))
+            control.deleteBookmark(deleted)
+            service.loadRows(0, BookmarkSortMode.BIBLE_ORDER, search = null, showNotes = false)
+            release.countDown()
+            older.join()
+
+            assertEquals(listOf(kept.id), service.loadedBookmarks().map { it.id })
         }
     }
 

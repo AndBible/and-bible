@@ -22,7 +22,6 @@ import kotlinx.coroutines.withContext
 import net.bible.android.common.toV11n
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.WindowControl
-import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkWithNotes
@@ -67,6 +66,9 @@ class BookmarksServiceImpl(
      *  `associateBy` on a freshly-built map, so [loadedBookmarks] can be used for CSV export. */
     private var loaded: Map<String, BaseBookmarkWithNotes> = emptyMap()
 
+    /** Counts [loadRows] calls: a load that a later one overtook must not replace [loaded] when it ends. */
+    private var loadCount = 0L
+
     // Several rows can enter composition at once. Keep SWORD decompression sequential, as it was
     // during the bulk load, without blocking the UI or competing for memory across previews.
     private val previewDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -85,13 +87,16 @@ class BookmarksServiceImpl(
         // window repository off-main. A reload triggered by an event fired DURING a workspace load has no
         // active window to read (it would throw): use each bookmark's own versification then; the switch's
         // own notification reloads the rows afterwards.
+        val load = ++loadCount
         val currentBible = if (windowControl.windowRepository.loadingFromDb) null
             else windowControl.activeWindowPageManager.currentBible
         val versification = currentBible?.versification
         val previewBookInitials = currentBible?.currentDocument?.initials
-        return withContext(Dispatchers.IO) {
+        val (rows, bookmarks) = withContext(Dispatchers.IO) {
             loadRowsOnIo(filterIndex, sort, search, showNotes, versification, previewBookInitials)
         }
+        if (load == loadCount) loaded = bookmarks
+        return rows
     }
 
     private suspend fun loadRowsOnIo(
@@ -101,19 +106,15 @@ class BookmarksServiceImpl(
         showNotes: Boolean,
         versification: Versification?,
         previewBookInitials: String?,
-    ): List<BookmarkRow> {
-        val label = bookmarkControl.allLabels().getOrNull(filterIndex) ?: run {
-            loaded = emptyMap()
-            return emptyList()
-        }
+    ): Pair<List<BookmarkRow>, Map<String, BaseBookmarkWithNotes>> {
+        val label = bookmarkControl.allLabels().getOrNull(filterIndex) ?: return emptyList<BookmarkRow>() to emptyMap()
 
         val bible = bookmarkControl.getBibleBookmarksWithLabel(label, sort.toClassicSortOrder(), search = search)
         val generic = bookmarkControl.getGenericBookmarksWithLabel(label, search = search)
         val all: List<BaseBookmarkWithNotes> = bible + generic
 
         val rows = all.map { toRow(it, versification, showNotes, previewBookInitials) }
-        loaded = all.associateBy { it.id.toString() }
-        return rows
+        return rows to all.associateBy { it.id.toString() }
     }
 
     private suspend fun toRow(
@@ -186,10 +187,6 @@ class BookmarksServiceImpl(
      *  same order the rows were shown — used for CSV export (classic exports the currently-loaded
      *  `bookmarkList`, not the multi-selection). */
     fun loadedBookmarks(): List<BaseBookmarkWithNotes> = loaded.values.toList()
-
-    override suspend fun existingIds(ids: Set<String>): Set<String> = withContext(Dispatchers.IO) {
-        ids.filterTo(mutableSetOf()) { bookmarkControl.isBookmarkPersisted(IdType(it)) }
-    }
 
     override fun loadSortMode(): BookmarkSortMode {
         val str = settings.getString(BOOKMARK_SORT_ORDER_PREF, BookmarkSortOrder.BIBLE_ORDER.toString())

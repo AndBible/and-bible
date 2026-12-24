@@ -48,6 +48,7 @@ import net.bible.sharedcore.nav.BookmarkResult
 import net.bible.sharedcore.nav.LabelEditResult
 import net.bible.sharedcore.nav.ManageLabelsResult
 import net.bible.sharedcore.nav.NavRoutes
+import net.bible.sharedcore.search.StyledText
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.bookmark.nav.BookmarkNavDeps
 import net.bible.sharedui.bookmark.nav.BookmarksDeps
@@ -92,7 +93,11 @@ class BookmarksInGraphResultTest {
 
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
-    private class FakeBookmarksService : BookmarksService {
+    private var listedRows: List<BookmarkRow> = emptyList()
+    private lateinit var bookmarksController: BookmarksController
+    private lateinit var syncArrived: () -> Unit
+
+    private class FakeBookmarksService(private val listedRows: List<BookmarkRow>) : BookmarksService {
         override suspend fun filterLabels(): List<BookmarkFilterLabel> =
             listOf(BookmarkFilterLabel(0, "All"), BookmarkFilterLabel(1, "Unlabeled"))
         override suspend fun loadRows(
@@ -100,8 +105,7 @@ class BookmarksInGraphResultTest {
             sort: BookmarkSortMode,
             search: String?,
             showNotes: Boolean,
-        ): List<BookmarkRow> = emptyList()
-        override suspend fun existingIds(ids: Set<String>): Set<String> = ids
+        ): List<BookmarkRow> = listedRows
         override fun loadSortMode(): BookmarkSortMode = BookmarkSortMode.BIBLE_ORDER
         override fun saveSortMode(mode: BookmarkSortMode) {}
         override fun loadShowNotes(): Boolean = true
@@ -211,7 +215,7 @@ class BookmarksInGraphResultTest {
                     navigate(payload)
                 }
                 BookmarksController(
-                    service = FakeBookmarksService(),
+                    service = FakeBookmarksService(listedRows),
                     scope = scope,
                     initialFilterIndex = initialFilterIndex,
                     onSelectBookmark = { id, position ->
@@ -224,10 +228,13 @@ class BookmarksInGraphResultTest {
                     onExportCsv = {},
                     onImportCsv = {},
                     onManageLabels = {},
-                )
+                ).also { bookmarksController = it }
             },
             title = "Bookmarks",
-            subscribeSyncEvents = { { } },
+            subscribeSyncEvents = { onBookmarksChanged ->
+                syncArrived = onBookmarksChanged
+                ({ })
+            },
         ),
         manageLabels = ManageLabelsDeps(
             controllerFor = { data, onEditLabel, onResult ->
@@ -325,6 +332,18 @@ class BookmarksInGraphResultTest {
      * manager was always the host's start destination, so `deliver` had only ever taken its other
      * branch in production.
      */
+    /** A sync is not this list's own action, so what the user has selected stays selected (issue #4365). */
+    @Test
+    fun aSyncRefreshKeepsTheSelection() {
+        listedRows = listOf(BookmarkRow("A", "Row A", "today", StyledText.plain("A"), null, emptyList(), false))
+        setGraph()
+        compose.runOnIdle { bookmarksController.enterSelection("A") }
+
+        compose.runOnIdle { syncArrived() }
+
+        compose.runOnIdle { assertEquals(setOf("A"), bookmarksController.selection.value) }
+    }
+
     @Test
     fun aManageLabelsResultProducedInsideTheGraphReachesBookmarksAndPops() {
         setGraph()

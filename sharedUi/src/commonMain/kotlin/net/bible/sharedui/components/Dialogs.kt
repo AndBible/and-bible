@@ -64,6 +64,7 @@ fun AbConfirmDialog(
     detail: String? = null,
     destructive: Boolean = false,
     inputGuardMillis: Long = 0L,
+    confirmEnabled: Boolean = true,
 ) {
     var armed by remember { mutableStateOf(inputGuardMillis <= 0L) }
     if (!armed) LaunchedEffect(Unit) { delay(inputGuardMillis); armed = true }
@@ -75,7 +76,12 @@ fun AbConfirmDialog(
         onDismissRequest = dismiss,
         buttons = {
             AbDialogButton(dismissText, DialogButtonRole.Cancel, dismiss)
-            AbDialogButton(confirmText, if (destructive) DialogButtonRole.Destructive else DialogButtonRole.Confirm, confirm)
+            AbDialogButton(
+                confirmText,
+                if (destructive) DialogButtonRole.Destructive else DialogButtonRole.Confirm,
+                confirm,
+                enabled = confirmEnabled,
+            )
         },
         lead = { Text(lead) },
         content = shownDetail?.let { d -> { AbDialogDetail(d) } },
