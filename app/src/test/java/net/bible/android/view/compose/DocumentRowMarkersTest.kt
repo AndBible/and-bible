@@ -245,13 +245,14 @@ class DocumentRowMarkersTest {
     /** The Bible and its sub-row, as the page draws them; the sub-row's text starts at the same place in both modes. */
     private fun assertGrouped(rtl: Boolean) {
         var selectionMode by mutableStateOf(false)
+        var addon by mutableStateOf(addonRow())
         val bible = row()
         compose.setContent {
             ProvideAppLocals {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
                     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                         Column(Modifier.width(320.dp)) {
-                            for (r in listOf(bible, addonRow())) Box(Modifier.testTag(r.docId)) {
+                            for (r in listOf(bible, addon)) Box(Modifier.testTag(r.docId)) {
                                 DocumentRow(
                                     row = r, downloadMode = true, selectionMode = selectionMode, selected = false,
                                     onClick = {}, onLongClick = {}, onDownload = {}, onCancel = {},
@@ -272,13 +273,23 @@ class DocumentRowMarkersTest {
         assertEquals(29f, indent().value, 0.5f)
         val gap = before.top - text("4.2 MB · English · CrossWire").bottom
         assertTrue(gap in 0.dp..12.dp, "the gap to the Bible's text is $gap")
-        val height = compose.onNodeWithTag("R2--TestStrongs").getUnclippedBoundsInRoot().height
+        fun subRow() = compose.onNodeWithTag("R2--TestStrongs").getUnclippedBoundsInRoot()
+        val height = subRow().height
         assertTrue(height >= 48.dp, "the touch target is $height high")
 
         selectionMode = true
         compose.waitForIdle()
         assertEquals(29f, indent().value, 0.5f)
         assertEquals(before, text("Strong's numbers"), "nothing moves when selection mode starts")
+
+        for (mode in listOf(true, false)) {
+            selectionMode = mode
+            addon = addonRow().copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45)
+            compose.waitForIdle()
+            assertEquals(before, text("Strong's numbers"), "the title does not wrap when the download starts")
+            assertEquals(height, subRow().height)
+            compose.onNodeWithContentDescription(context.getString(R.string.cancel)).assertIsDisplayed()
+        }
     }
 
     @Test fun a_strongs_sub_row_is_indented_close_to_its_bible_in_both_modes() = assertGrouped(rtl = false)

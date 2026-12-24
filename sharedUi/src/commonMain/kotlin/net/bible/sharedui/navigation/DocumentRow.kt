@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -249,7 +250,8 @@ private fun buildSubtitle(
  *
  * Every single-mark state renders inside a fixed 48dp slot (the same footprint as the download
  * [IconButton]'s touch target) so the trailing marks line up down the list regardless of state.
- * BEING_INSTALLED is the exception: it shows a progress bar plus a cancel button.
+ * BEING_INSTALLED is the exception: it shows a progress bar plus a cancel button. A Strong's sub-row is too narrow for the
+ * bar: its progress is a ring around the cancel button, inside the slot, so its text does not wrap when a download starts.
  */
 @Composable
 private fun InstallAffordance(
@@ -259,6 +261,19 @@ private fun InstallAffordance(
     onCancel: () -> Unit,
 ) {
     if (row.installStatus == DocInstallStatus.BEING_INSTALLED) {
+        if (row.parentDocId != null) {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { row.percentDone / 100f },
+                    modifier = Modifier.size(36.dp),
+                    strokeWidth = 3.dp,
+                )
+                IconButton(onClick = onCancel) {
+                    Icon(Icons.Filled.Close, contentDescription = LocalStrings.current.cancel, modifier = Modifier.size(18.dp))
+                }
+            }
+            return
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             LinearProgressIndicator(
                 progress = { row.percentDone / 100f },
