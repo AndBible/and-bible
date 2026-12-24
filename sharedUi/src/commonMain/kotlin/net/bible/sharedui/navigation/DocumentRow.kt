@@ -53,14 +53,20 @@ import net.bible.sharedcore.navigation.DocInstallStatus
 import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.theme.accentArgbFor
 import net.bible.sharedui.components.AbDocumentListRow
+import net.bible.sharedui.generated.resources.Res
+import net.bible.sharedui.generated.resources.ic_strongs_hebrew
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.Strings
 import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.isPureMonochrome
+import org.jetbrains.compose.resources.painterResource
 
 /** The size of a download: "4.2 MB", and "48 kB" where megabytes would show as 0.0. */
 fun documentSizeText(mb: Double, strings: Strings): String =
     if (mb < 0.1) strings.moduleSizeKb((mb * 1000).roundToInt().coerceAtLeast(1)) else strings.moduleSizeMb(mb)
+
+/** From the icon column to the text column of an ordinary row, less the 3dp of air around the sub-row's small icon. */
+private val SUB_ROW_INDENT = 37.dp
 
 /** Classic `@color/yellow_600` (`document_list_item.xml`'s recommendedIcon tint). */
 private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
@@ -73,9 +79,9 @@ private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
  * Modernization note: the classic red/green lock and status colours are intentionally dropped in
  * favour of [MaterialTheme.colorScheme] tints, so black-and-white / e-ink themes degrade automatically.
  *
- * A Strong's add-on sub-row ([DocRow.parentDocId]) has no icon and is indented under its Bible, by the same amount with
- * and without the checkbox of selection mode. [joinedBelow] says that the next row is a sub-row of the same Bible: the two
- * are then drawn close together, so that they read as one group.
+ * A Strong's add-on sub-row ([DocRow.parentDocId]) is indented under its Bible, by the same amount with and without the
+ * checkbox of selection mode, and has a small Strong's icon. [joinedBelow] says that the next row is a sub-row of the same
+ * Bible: the two are then drawn close together, so that they read as one group.
  *
  * Built on the shared [AbDocumentListRow] anatomy (extracted round 17e-2); this function supplies
  * only the document-specific leading/trailing content.
@@ -106,7 +112,9 @@ fun DocumentRow(
         subtitleMaxLines = 2,
         // The 48dp status slot keeps both rows at least that high.
         topPadding = if (isSubRow) 0.dp else 12.dp,
-        bottomPadding = if (joinedBelow) 4.dp else 12.dp,
+        bottomPadding = if (joinedBelow) 0.dp else 12.dp,
+        leadingGap = if (isSubRow) 8.dp else 16.dp,
+        textPadding = if (isSubRow || joinedBelow) 4.dp else 0.dp,
         leading = {
             // Leading: checkbox in selection mode, else the classic per-category icon (via the host
             // seam) with the "recommended" star as a BADGE in its bottom-right corner.
@@ -126,13 +134,18 @@ fun DocumentRow(
             // here as a sibling of the icon/checkbox box rather than moved to the trailing slot, so
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Not the full 40dp to the text column: on a 320dp screen a downloading row has no width to spare.
-                if (isSubRow) Spacer(Modifier.width(24.dp))
-                Box(contentAlignment = Alignment.Center) {
+                // The icon starts at the text column of the Bible above.
+                if (isSubRow) Spacer(Modifier.width(SUB_ROW_INDENT))
+                Box(contentAlignment = Alignment.Center, modifier = if (isSubRow) Modifier.size(24.dp) else Modifier) {
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)
                     } else if (isSubRow) {
-                        Spacer(Modifier.width(24.dp))
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_strongs_hebrew),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
                     } else {
                         Icon(
                             painter = LocalCategoryIcon.current(row.category),

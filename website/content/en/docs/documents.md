@@ -135,14 +135,14 @@ contains only the numbers, not the text of the Bible, so you need both. With the
 Strong’s numbers: the *Strong’s numbers* button appears in the toolbar, you can tap a word to open its
 definition, search by number, and use *Find all occurrences*.
 
-- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *+ Strong’s numbers*,
-    directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
+- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *Strong’s numbers*,
+    indented directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
     *Also download Strong’s numbers*, which is on by default. If you download the add-on before its Bible,
     *AndBible* offers to download the Bible as well.
 - **Searching.** The numbers are part of the search index. After you install, update or remove an
     add-on, *AndBible* asks to index the Bible again when you next search it.
-- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the word then has a dashed underline
-    instead of a dotted one, and in `Text and Links` mode the number is followed by a question mark
+- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the word then has a thicker, dashed underline
+    instead of a dotted one (reddish on colour screens), and in `Text and Links` mode the number is followed by a question mark
     (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
     the alternative number if the add-on gives one. Searches include uncertain numbers and do not mark them.
 - **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown

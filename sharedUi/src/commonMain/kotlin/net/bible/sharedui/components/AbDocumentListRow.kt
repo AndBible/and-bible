@@ -76,7 +76,8 @@ fun isInHorizontalGestureEdge(windowX: Float, windowWidth: Float, edges: Horizon
  * The leading slot is a `BoxScope` so a caller can `align(Alignment.BottomEnd)` a badge inside it
  * without the row having to know what the badge is.
  *
- * [topPadding] and [bottomPadding] are smaller only between rows that belong together.
+ * [topPadding] and [bottomPadding] are smaller only between rows that belong together; [leadingGap] only in the lower one.
+ * [textPadding] keeps the texts of such rows apart when they wrap; it fits inside the row's height when they do not.
  *
  * [gestureEdges] is a test seam; null reads `WindowInsets.systemGestures`.
  */
@@ -91,6 +92,8 @@ fun AbDocumentListRow(
     subtitleMaxLines: Int = 1,
     topPadding: Dp = 12.dp,
     bottomPadding: Dp = 12.dp,
+    leadingGap: Dp = 16.dp,
+    textPadding: Dp = 0.dp,
     leading: @Composable BoxScope.() -> Unit,
     trailing: @Composable RowScope.() -> Unit,
     gestureEdges: HorizontalGestureEdges? = null,
@@ -135,8 +138,8 @@ fun AbDocumentListRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center, content = leading)
-        Spacer(Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Spacer(Modifier.width(leadingGap))
+        Column(modifier = Modifier.weight(1f).padding(vertical = textPadding)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,

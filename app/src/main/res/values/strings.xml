@@ -256,7 +256,7 @@
     <string name="prefs_show_footnotes_inline_summary">Show footnotes inline with the text instead of as clickable handles</string>
     <string name="prefs_show_xrefs_summary">Show cross references, if they are available in the document</string>
 
-    <string name="prefs_show_strongs_title">+ Strong\'s numbers</string>
+    <string name="prefs_show_strongs_title">Strong\'s numbers</string>
     <string name="prefs_show_morphology_title">Morphological codes</string>
     <string name="prefs_non_strongs_word_italic_title">Italicize added words</string>
     <string name="prefs_non_strongs_word_italic_summary">Italicize words without Strong\'s numbers</string>
@@ -2557,7 +2557,7 @@
     <string name="download_dont_ask_again">Download, don’t ask again</string>
     <string name="download_dont_ask_again_consequence">Downloads start without this question in the future.</string>
     <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. "+" marks an addition to the Bible. -->
-    <string name="download_strongs_addon">+ Strong\'s numbers</string>
+    <string name="download_strongs_addon">Strong\'s numbers</string>
     <!-- Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers. -->
     <string name="download_strongs_addon_too">Also download Strong\'s numbers</string>
     <!-- The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible. -->

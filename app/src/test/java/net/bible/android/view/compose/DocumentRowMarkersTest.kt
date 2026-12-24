@@ -214,14 +214,14 @@ class DocumentRowMarkersTest {
 
     @Test fun a_strongs_sub_row_says_what_it_adds_and_where_it_comes_from() {
         setRow(addonRow())
-        compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("Strong's numbers").assertIsDisplayed()
         compose.onNodeWithText("2.0 MB · R2").assertIsDisplayed()
         compose.onNodeWithText("Numbers for a test Bible", substring = true).assertDoesNotExist()
     }
 
     @Test fun one_of_several_strongs_sub_rows_names_its_addon_first() {
         setRow(addonRow().copy(addonLabel = "TestStrongs"))
-        compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
+        compose.onNodeWithText("Strong's numbers").assertIsDisplayed()
         compose.onNodeWithText("TestStrongs · 2.0 MB · R2").assertIsDisplayed()
     }
 
@@ -265,20 +265,20 @@ class DocumentRowMarkersTest {
         }
         fun text(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
         fun indent(): Dp {
-            val (parent, sub) = text("KJV King James Version") to text("+ Strong's numbers")
+            val (parent, sub) = text("KJV King James Version") to text("Strong's numbers")
             return if (rtl) parent.right - sub.right else sub.left - parent.left
         }
-        val before = text("+ Strong's numbers")
-        assertEquals(24f, indent().value, 0.5f)
+        val before = text("Strong's numbers")
+        assertEquals(29f, indent().value, 0.5f)
         val gap = before.top - text("4.2 MB · English · CrossWire").bottom
-        assertTrue(gap in 4.dp..16.dp, "the gap to the Bible's text is $gap")
+        assertTrue(gap in 0.dp..12.dp, "the gap to the Bible's text is $gap")
         val height = compose.onNodeWithTag("R2--TestStrongs").getUnclippedBoundsInRoot().height
         assertTrue(height >= 48.dp, "the touch target is $height high")
 
         selectionMode = true
         compose.waitForIdle()
-        assertEquals(24f, indent().value, 0.5f)
-        assertEquals(before, text("+ Strong's numbers"), "nothing moves when selection mode starts")
+        assertEquals(29f, indent().value, 0.5f)
+        assertEquals(before, text("Strong's numbers"), "nothing moves when selection mode starts")
     }
 
     @Test fun a_strongs_sub_row_is_indented_close_to_its_bible_in_both_modes() = assertGrouped(rtl = false)

@@ -317,7 +317,7 @@ class DocumentSelectionScreenDialogTest {
             installStatus = DocInstallStatus.NOT_INSTALLED, addonFor = "ORB",
         )
         show(DocumentSelectionDialog.None, attachAddons(listOf(bible), listOf(bible, addon)))
-        val subRow = compose.onNodeWithText("+ Strong's numbers")
+        val subRow = compose.onNodeWithText("Strong's numbers")
         subRow.performClick()
         subRow.performTouchInput { longClick() }
         compose.onNodeWithContentDescription("Download").performClick()
