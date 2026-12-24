@@ -17,7 +17,6 @@ import org.koin.java.KoinJavaComponent.get
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneOffset
@@ -27,7 +26,6 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class NextCloudDocumentWatermarkTest {
     class SignInActivity : ActivityBase()
     @After fun reset() = DatabaseResetter.resetDatabase()

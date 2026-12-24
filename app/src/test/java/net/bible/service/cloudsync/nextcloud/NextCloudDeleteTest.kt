@@ -17,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
@@ -28,7 +27,6 @@ import java.util.concurrent.CopyOnWriteArrayList
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class NextCloudDeleteTest {
     class SignInActivity : ActivityBase()
     @After fun reset() = DatabaseResetter.resetDatabase()

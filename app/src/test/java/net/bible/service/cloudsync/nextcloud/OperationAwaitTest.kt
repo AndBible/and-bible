@@ -6,15 +6,16 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.LooperMode
+import org.robolectric.Shadows.shadowOf
 import java.io.IOException
+import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 @RunWith(RobolectricTestRunner::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class OperationAwaitTest {
     @Test fun returnsResult() {
         assertEquals(42, awaitOperation { 42 })
@@ -55,6 +56,27 @@ class OperationAwaitTest {
         } finally {
             continuation.get()?.resume(Unit)
         }
+    }
+
+    /**
+     * The Nextcloud library reports each result with a `Handler.post` from its own thread, several at a time. In
+     * Robolectric's LEGACY looper mode on SDK 35 up to 1 % of such posts vanished, so an operation never resumed.
+     */
+    @Test fun concurrentPostsToTheMainLooperAreAllDelivered() {
+        val rounds = 1_000
+        val delivered = AtomicInteger()
+        repeat(rounds) {
+            val start = CyclicBarrier(3)
+            val threads = List(3) {
+                Thread {
+                    start.await()
+                    Handler(Looper.getMainLooper()).post { delivered.incrementAndGet() }
+                }.apply { start() }
+            }
+            while (threads.any { it.isAlive }) shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertEquals(rounds * 3, delivered.get())
     }
 
     /** Guards the load margin: the old 10 s / 2 s budgets failed a loopback-HTTP test on a host at load ~80. */
