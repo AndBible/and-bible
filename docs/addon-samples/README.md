@@ -10,7 +10,9 @@ Small, complete add-on modules for testing and as templates (author guide: [`../
 - `strongs-bible-sample/` (`MiniBibleSample`) and `strongs-sample/` (`MiniBibleSampleStrongs`): an invented mini Bible (22
   verses in Genesis 1, 5 in John 1) and the add-on that gives it Strong's numbers. The numbers show the format, they are not
   a real alignment. Rebuild both with `python3 docs/addon-samples/make_strongs_sample.py` (it reads the fixtures of the format,
-  [`../strongs-addon-format.md`](../strongs-addon-format.md)).
+  [`../strongs-addon-format.md`](../strongs-addon-format.md)). The first released build that uses such an add-on is 1298, so
+  write `AndBibleMinimumVersion=1298` in your own. The sample says 1297, because development builds with the feature still
+  have that number, and a build ignores a module that needs a newer one.
 
 `build.sh [dir]` builds `repo/mods.d.tar.gz` and `repo/packages/*.zip`: a SWORD repository layout. Serve it over
 HTTPS and add it under *Download documents -> Custom repositories* (the app refuses plain HTTP), or install a

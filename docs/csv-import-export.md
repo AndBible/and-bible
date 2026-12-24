@@ -57,8 +57,8 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 | `verseStart`    | Starting verse number                           | `1`                            |
 | `chapterEnd`    | Ending chapter number                           | `1`                            |
 | `verseEnd`      | Ending verse number                             | `3`                            |
-| `ordinalStart`  | Starting verse ordinal number                   | `1`                            |
-| `ordinalEnd`    | Ending verse ordinal number                     | `3`                            |
+| `ordinalStart`  | Starting verse ordinal number (KJVA)            | `4`                            |
+| `ordinalEnd`    | Ending verse ordinal number (KJVA)              | `6`                            |
 | `createdAt`     | Creation timestamp (ISO format)                 | `2025-01-15T10:30:00Z`         |
 | `lastUpdatedOn` | Last modification timestamp                     | `2025-01-15T10:30:00Z`         |
 | `startOffset`   | Text selection start position                   | `0`                            |
@@ -75,8 +75,11 @@ AndBible supports multiple ways to specify verse references in your CSV file. Th
 Use `ordinalStart` and `ordinalEnd` columns for the most reliable import:
 ```csv
 ordinalStart;ordinalEnd
-1;3
+4;6
 ```
+The example is Genesis 1:1-3. An ordinal is the position of the verse in the KJVA versification, in which the introductions of
+the Bible, the testaments, the books and the chapters have a number too. If you write a file by hand, leave these columns out
+and use a reference: when a row has both, the ordinals win.
 
 ### 2. OSIS References
 Use the `osisRef` column for standard OSIS format:
@@ -120,8 +123,8 @@ Here's an example of a complete CSV file:
 
 ```csv
 osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon
-Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;1;1;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";In the beginning God created;
-John.3.16;John 3:16;ESV;John;3;16;3;16;2;26137;26137;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";For God so loved the world;
+Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;
+John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;
 ```
 
 ## Tips and Best Practices

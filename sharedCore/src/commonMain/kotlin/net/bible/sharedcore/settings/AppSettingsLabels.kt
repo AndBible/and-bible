@@ -32,6 +32,7 @@ data class AppSettingsLabels(
     val robinsonGreekMorphologyTitle: String,
     val robinsonGreekMorphologySummary: String,
     val strongsGreekNumberingTitle: String,
+    /** Has one `%s`, for the chosen value. */
     val strongsGreekNumberingSummary: String,
     val strongsGreekNumberingAsInBible: String,
     val strongsGreekNumberingDictionaryForm: String,
@@ -169,7 +170,7 @@ data class AppSettingsLabels(
             robinsonGreekMorphologyTitle = "Robinson Greek morphology",
             robinsonGreekMorphologySummary = "Dictionary used for Greek morphology codes",
             strongsGreekNumberingTitle = "Greek Strong's numbering",
-            strongsGreekNumberingSummary = "Bibles number some Greek words by inflected form, others by dictionary form.",
+            strongsGreekNumberingSummary = "Some Bibles number Greek words by inflected form, others by dictionary form. Numbers shown: %s",
             strongsGreekNumberingAsInBible = "As in the Bible",
             strongsGreekNumberingDictionaryForm = "Dictionary form",
             strongsGreekNumberingBoth = "Both",

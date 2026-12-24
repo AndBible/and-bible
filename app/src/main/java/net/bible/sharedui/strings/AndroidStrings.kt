@@ -521,6 +521,7 @@ class AndroidStrings(private val context: Context) : Strings {
 
     // Batch 4b — download
     override fun moduleSizeMb(mb: Double): String = context.getString(R.string.module_size_megabytes, mb)
+    override fun moduleSizeKb(kb: Int): String = context.getString(R.string.module_size_kilobytes, kb)
     override val cancel: String get() = context.getString(R.string.cancel)
 
     // Settings editor sheets T5 — SettingsEditorSheet header

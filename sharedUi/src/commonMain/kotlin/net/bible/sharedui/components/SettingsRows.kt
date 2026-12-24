@@ -56,6 +56,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -236,6 +239,7 @@ fun AbSettingsRow(
     onBadgeClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     summaryMaxLines: Int = 1,
+    boldInSummary: IntRange? = null,
 ) {
     val mono = LocalDisplayColorMode.current.isInkBase
     val disabled = LocalAbColors.current.monoDisabled
@@ -278,7 +282,10 @@ fun AbSettingsRow(
                 }
                 if (summary != null) {
                     Text(
-                        summary,
+                        buildAnnotatedString {
+                            append(summary)
+                            boldInSummary?.let { addStyle(SpanStyle(fontWeight = FontWeight.Bold), it.first, it.last + 1) }
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (mono && !enabled) disabled else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = summaryMaxLines,

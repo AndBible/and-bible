@@ -119,18 +119,31 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
 .link-style {
   text-decoration: underline dotted;
 
-  [lang=he], [lang=hbo] & {
+  [lang=he] &, [lang=hbo] & {
     text-decoration-style: solid;
     text-decoration-color: hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5);
   }
+
+  .monochrome & {
+    text-decoration-color: gray;
+  }
 }
 
-// Uncertain Strong's number: told apart by shape, not colour, so that it works in every theme.
+// Uncertain Strong's number. On colour themes only the colour of the dots tells it apart, in monochrome longer, darker dashes.
+// An old WebView ignores the thickness: the dashes are then shorter.
 .strongs-unsure.link-style {
-  text-decoration-style: dashed;
+  text-decoration-style: dotted;
+  // A darker coral: coral itself is too pale for a thin line on a light page.
+  text-decoration-color: #d2491e;
 
-  [lang=he] &, [lang=hbo] & {
+  .night & {
+    text-decoration-color: coral;
+  }
+
+  .monochrome & {
     text-decoration-style: dashed;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
   }
 }
 

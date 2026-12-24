@@ -640,7 +640,7 @@ class DownloadHost(
         // Only explicit picks are sticky: a locale fallback must not replace an unavailable saved language.
         session.applyingInitialLanguage = true
         try {
-            controller.setLanguage(initial)
+            controller.setInitialLanguage(initial)
         } finally {
             session.applyingInitialLanguage = false
         }

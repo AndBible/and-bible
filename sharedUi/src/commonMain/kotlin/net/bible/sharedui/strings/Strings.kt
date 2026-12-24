@@ -41,6 +41,7 @@ interface Strings {
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
     val strongsGreekNumberingTitle: String
+    /** The raw template: `%s` is the chosen value, which the row draws bold. */
     val strongsGreekNumberingSummary: String
     val strongsGreekNumberingAsInBible: String
     val strongsGreekNumberingDictionaryForm: String
@@ -534,6 +535,7 @@ interface Strings {
 
     // Batch 4b — download
     fun moduleSizeMb(mb: Double): String
+    fun moduleSizeKb(kb: Int): String
     val cancel: String
 
     // Settings editor sheets T5 — SettingsEditorSheet header

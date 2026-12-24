@@ -6,6 +6,7 @@ import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
 import net.bible.sharedui.strings.keyed.StringTable
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.SwordBookMetaData
@@ -115,8 +116,8 @@ class DocumentDialogsCore(
                 sortedVersionHistory(history.toList()).joinToString("\n"))
         }
 
-        // add versification
-        if (document is SwordBook) {
+        // add versification; an add-on has no verses
+        if (document is SwordBook && document.bookCategory != BookCategory.AND_BIBLE) {
             val versification = document.versification
             val versificationMsg = table().fmt("module_about_versification", versification.name)
             about += "\n\n" + versificationMsg

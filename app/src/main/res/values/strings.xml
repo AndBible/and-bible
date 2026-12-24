@@ -414,7 +414,7 @@
     <string name="choose_strongs_greek_morphology_title">Robinson Greek morphology</string>
     <string name="choose_strongs_greek_morphology_summary">Choose dictionary for Robinson Greek morphology definitions</string>
     <string name="strongs_greek_numbering_title">Greek Strong\'s numbering</string>
-    <string name="strongs_greek_numbering_summary">Bibles number some Greek words by inflected form, others by dictionary form.</string>
+    <string name="strongs_greek_numbering_summary">Some Bibles number Greek words by inflected form, others by dictionary form. Numbers shown: %s</string>
     <string name="strongs_greek_numbering_as_in_bible">As in the Bible</string>
     <string name="strongs_greek_numbering_dictionary_form">Dictionary form</string>
     <string name="strongs_greek_numbering_both">Both</string>
@@ -1258,6 +1258,7 @@
     <string name="how_to_contribute">How to contribute?</string>
     <string name="delete_label_only">Delete label only</string>
     <string name="module_size_megabytes">%.1f MB</string>
+    <string name="module_size_kilobytes">%d kB</string>
     <string name="tell_friend_title">Recommend to a friend</string>
     <string name="tell_friend_message1">I would like to recommend %s to you.</string>
     <string name="tell_friend_message2">It is a powerful, yet easy to use, offline Bible study application for Android.</string>
@@ -2556,7 +2557,7 @@
     <string name="download_dont_ask_again">Download, don’t ask again</string>
     <string name="download_dont_ask_again_consequence">Downloads start without this question in the future.</string>
     <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. "+" marks an addition to the Bible. -->
-    <string name="download_strongs_addon">+ Strong\'s numbers</string>
+    <string name="download_strongs_addon">Strong\'s numbers</string>
     <!-- Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers. -->
     <string name="download_strongs_addon_too">Also download Strong\'s numbers</string>
     <!-- The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible. -->

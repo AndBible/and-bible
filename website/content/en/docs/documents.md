@@ -135,15 +135,15 @@ contains only the numbers, not the text of the Bible, so you need both. With the
 Strong’s numbers: the *Strong’s numbers* button appears in the toolbar, you can tap a word to open its
 definition, search by number, and use *Find all occurrences*.
 
-- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *+ Strong’s numbers*,
-    directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
+- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *Strong’s numbers*,
+    indented directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
     *Also download Strong’s numbers*, which is on by default. If you download the add-on before its Bible,
     *AndBible* offers to download the Bible as well.
 - **Searching.** The numbers are part of the search index. After you install, update or remove an
     add-on, *AndBible* asks to index the Bible again when you next search it.
-- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the word then has a dashed underline
-    instead of a dotted one, and in `Text and Links` mode the number is followed by a question mark
-    (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
+- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the dotted underline of
+    the word is then reddish; in monochrome mode it is dashed, and darker than the others. In `Text and Links` mode the
+    number is followed by a question mark (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
     the alternative number if the add-on gives one. Searches include uncertain numbers and do not mark them.
 - **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown
     without numbers until the add-on is updated.
@@ -166,8 +166,8 @@ Bible with Strong’s numbers:
 | Choice | Shown | Search and *Find all occurrences* |
 |---|---|---|
 | *As in the Bible* (default) | `2258` | that number only |
-| *Dictionary form* | `1510` | every number of the same word |
-| *Both* | `2258/1510` | every number of the same word |
+| *Dictionary form* | `1510`, or the Bible’s own number where the dictionary form is not known | every number of the same word |
+| *Both* | `2258/1510`, or only the Bible’s own number where the dictionary form is not known | every number of the same word |
 
 With *Dictionary form* or *Both*, one search finds the word in KJV, ESV and NASB alike. A search for a phrase of several
 numbers always looks for exactly the numbers you gave. Bibles in the MyBible format show their numbers as they are in the

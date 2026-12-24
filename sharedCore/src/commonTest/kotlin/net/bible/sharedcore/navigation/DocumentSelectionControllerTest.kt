@@ -233,6 +233,52 @@ class DocumentSelectionControllerTest {
         assertFalse(c.selectionMode.value); assertTrue(c.selectedIds.value.isEmpty())
     }
 
+    @Test fun a_reload_keeps_the_selection_of_documents_that_still_exist() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+
+        c.setDocuments(listOf(row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE), row("d", DocCategory.BIBLE)))
+        assertTrue(c.selectionMode.value, "the next tap must select, not start a download")
+        assertEquals(setOf("b"), c.selectedIds.value)
+
+        c.setDocuments(listOf(row("d", DocCategory.BIBLE)))
+        assertFalse(c.selectionMode.value, "nothing selected is left")
+        assertEquals(emptySet(), c.selectedIds.value)
+    }
+
+    @Test fun a_reload_does_not_leave_a_hidden_document_selected() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, en), row("b", DocCategory.BIBLE, en)))
+        c.setLanguage(en)
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        assertEquals(setOf("b"), c.selectedIds.value)
+    }
+
+    @Test fun the_initial_language_keeps_the_selection_it_shows() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setInitialLanguage(en)
+        assertEquals(setOf("b"), c.selectedIds.value)
+        c.setLanguage(en)
+        assertFalse(c.selectionMode.value, "a language the user picks ends the selection")
+    }
+
+    @Test fun a_confirmed_delete_and_an_unlock_end_the_selection() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a")
+        c.requestDeleteConfirm("Delete?")
+        c.confirmDialog()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
+
+        c.enterSelection(); c.toggle("b")
+        c.unlock()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
+    }
+
     @Test fun setLanguage_reports_sticky() {
         var sticky: LangOption? = null
         val c = DocumentSelectionController(
@@ -1254,6 +1300,23 @@ class DocumentSelectionControllerTest {
         assertEquals(listOf(DocInstallStatus.INSTALLED, DocInstallStatus.INSTALLED), subs.map { it.installStatus })
         assertTrue(subs.all { it.canDelete })
         assertEquals(c.displayed.value, c.grouped.value.flatMap { it.rows })
+    }
+
+    @Test fun a_selected_copy_that_a_download_replaces_does_not_stay_selected_unseen() {
+        for (alsoBible in listOf(false, true)) {
+            val c = controller()
+            c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+            c.enterSelection()
+            c.toggle("R1--BetaStrongs")
+            if (alsoBible) c.toggle("R1--Beta")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false, installed = false)
+            assertTrue("R1--BetaStrongs" in c.selectedIds.value, "still shown, so still selected")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALL_CANCELLED, 0, canDelete = false, installed = false)
+            c.updateDownloadStatus("R2--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+            assertEquals(setOf("R2--BetaStrongs"), c.displayed.value.filter { it.parentDocId != null }.map { it.docId }.toSet())
+            assertEquals(if (alsoBible) setOf("R1--Beta") else emptySet(), c.selectedIds.value)
+            assertEquals(alsoBible, c.selectionMode.value)
+        }
     }
 
     @Test fun a_status_update_of_the_bible_leaves_its_sub_row_alone() {
