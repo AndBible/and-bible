@@ -1,10 +1,8 @@
 package net.bible.android.view.widget
 
 import android.app.Application
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
-import net.bible.android.platform.AndroidWidgetStrings
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,7 +15,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [TEST_SDK], application = Application::class, qualifiers = "w500dp-h900dp")
 class ListeningListGoldenTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
-    private val strings get() = AndroidWidgetStrings(context)
 
     private val rows = listOf(
         row("Psalm 23:1", "WEB", 34, repeats = true, current = true),
@@ -29,13 +26,13 @@ class ListeningListGoldenTest {
 
     @Test fun listeningList_allModes() {
         for (mode in WidgetMode.entries) {
-            val full = speakingState().copy(listening = rows)
-            captureWidget(context, "listening_2x2", 162, 162, mode) { ListeningListContent(full, strings, 162.dp) }
-            captureWidget(context, "listening_4x3", 334, 278, mode) { ListeningListContent(full, strings, 334.dp) }
-            val stopped = stoppedState().copy(listening = rows.map { it.copy(current = false) })
-            captureWidget(context, "listening_4x3_stopped", 334, 278, mode) { ListeningListContent(stopped, strings, 334.dp) }
-            captureWidget(context, "listening_minimum", 110, 110, mode) { ListeningListContent(stopped, strings, 110.dp) }
-            captureWidget(context, "listening_4x2_empty", 334, 182, mode) { ListeningListContent(stoppedState(), strings, 334.dp) }
+            val full = rows
+            captureWidget(context, "listening_2x2", 162, 162, mode) { listeningContent(context, full, 162, mode)() }
+            captureWidget(context, "listening_4x3", 334, 278, mode) { listeningContent(context, full, 334, mode)() }
+            val stopped = rows.map { it.copy(current = false) }
+            captureWidget(context, "listening_4x3_stopped", 334, 278, mode) { listeningContent(context, stopped, 334, mode)() }
+            captureWidget(context, "listening_minimum", 110, 110, mode) { listeningContent(context, stopped, 110, mode)() }
+            captureWidget(context, "listening_4x2_empty", 334, 182, mode) { listeningContent(context, emptyList(), 334, mode)() }
         }
     }
 }

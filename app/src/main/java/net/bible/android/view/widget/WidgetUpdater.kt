@@ -29,9 +29,11 @@ import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.bible.android.activity.SpeakWidgetManager
+import net.bible.android.control.widget.ListeningRow
 import net.bible.android.control.widget.SpeakWidgetState
 import net.bible.android.control.widget.SpeakWidgetStateProducer
 import net.bible.android.control.widget.WidgetStrings
@@ -85,6 +87,12 @@ object WidgetUpdater {
      */
     internal val mono = MutableStateFlow(false)
 
+    /** Counts the language changes; read inside a composition whose state does not carry the texts. */
+    internal val locale = MutableStateFlow(0)
+
+    /** The Listening list rows as last sent; null until this process has sent any. */
+    @Volatile private var sentRows: List<ListeningRow>? = null
+
     /** Starts the producer and the redraw loop; idempotent. */
     @Synchronized
     fun start(context: Context) {
@@ -95,7 +103,11 @@ object WidgetUpdater {
         if (job?.let { !it.isCompleted && !it.isCancelled } == true) return
         val app = context.applicationContext
         job = koin.get<AppCoroutineScope>().launch {
-            producer.state.collect { runCatching { refreshSpeakWidgets(app) } }
+            producer.awaitFirstState() // before it the state is a placeholder without bookmarks
+            producer.state.collect { state ->
+                runCatching { refreshPlayers(app) }
+                runCatching { followListeningList(app, state.listening) }
+            }
         }
     }
 
@@ -157,6 +169,7 @@ object WidgetUpdater {
         val app = context.applicationContext
         val koin = KoinPlatform.getKoin()
         koin.get<SpeakWidgetStateProducer>().refreshForLocale()
+        locale.update { it + 1 }
         koin.get<AppCoroutineScope>().launch { runCatching { refreshAll(app) } }
     }
 
@@ -169,15 +182,31 @@ object WidgetUpdater {
         }
     }
 
-    private suspend fun refreshSpeakWidgets(context: Context) {
+    private suspend fun refreshPlayers(context: Context) {
         SpeakGlanceWidget().updateAll(context)
         SpeakTextGlanceWidget().updateAll(context)
+    }
+
+    /** What a change to [rows] needs: a new drawing when the list appears or disappears, otherwise only new rows. */
+    private suspend fun followListeningList(context: Context, rows: List<ListeningRow>) {
+        val before = sentRows
+        sentRows = rows
+        when {
+            before == null || before.isEmpty() != rows.isEmpty() -> refreshListeningList(context, rows.isNotEmpty())
+            before != rows -> ListeningListRows.refresh(context)
+        }
+    }
+
+    /** Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has. */
+    private suspend fun refreshListeningList(context: Context, hasRows: Boolean) {
         ListeningListGlanceWidget().updateAll(context)
+        if (hasRows) ListeningListRows.refresh(context)
     }
 
     /** Redraws all four widgets. */
     suspend fun refreshAll(context: Context) {
-        refreshSpeakWidgets(context)
+        refreshPlayers(context)
+        refreshListeningList(context, hasRows = true)
         VerseGlanceWidget().updateAll(context)
     }
 }

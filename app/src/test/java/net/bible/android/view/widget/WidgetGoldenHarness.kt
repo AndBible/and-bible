@@ -15,6 +15,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.color.ColorProviders
+import net.bible.android.control.widget.ListeningRow
+import net.bible.android.platform.AndroidWidgetStrings
 import org.robolectric.Robolectric
 import org.robolectric.shadows.ShadowLooper
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -111,3 +113,12 @@ internal fun renderToRemoteViews(widget: GlanceAppWidget, context: Context, opti
 }
 
 
+
+/** The Listening list with [rows], filled through the real rows factory (its service cannot be bound in a unit test). */
+fun listeningContent(context: Context, rows: List<ListeningRow>, widthDp: Int, mode: WidgetMode = WidgetMode.LIGHT): @Composable () -> Unit = {
+    ListeningListContent(rows.isEmpty(), AndroidWidgetStrings(context), widthDp.dp) { compact ->
+        val factory = ListeningListRowsFactory(context, compact, load = { rows }, colors = { mode.colors })
+        factory.onDataSetChanged()
+        listWithRows(context, (0 until factory.count).map { factory.getViewAt(it) })
+    }
+}

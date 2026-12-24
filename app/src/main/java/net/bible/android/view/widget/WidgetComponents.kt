@@ -98,7 +98,7 @@ private const val BAR_H = 4
 /**
  * Track with a fill of [fraction] of its width, at 1/200 resolution. The ends are square on purpose: the bitmap is
  * stretched to the bar's real width (a few dp up to a whole widget), which would squash rounded caps into ellipses.
- * Kept tiny (200x4) because a list widget carries one per row inside the RemoteViews size limit.
+ * Kept tiny (200x4): a widget update has little room in its binder transaction.
  */
 internal fun progressBitmap(fraction: Float, trackColor: Int, fillColor: Int): Bitmap {
     val bmp = Bitmap.createBitmap(BAR_W, BAR_H, Bitmap.Config.ARGB_8888)
