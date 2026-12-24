@@ -1,0 +1,5 @@
+- Linux: AndBible can be installed and updated from an apt repository, and apt installs are updated by apt rather than the app's own update check (8ad2bfe6cd, d0e712a7ff)
+- Bookmarks: a new bookmark now appears in the list without restarting the app; delete and label actions are limited to the rows shown under the current filter and search, and are disabled while the list loads (#4362, #4365)
+- My Documents: reopening the list no longer shows stale content, and an imported or new document is no longer listed twice, where deleting the extra row would have deleted the document (#4364)
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org
