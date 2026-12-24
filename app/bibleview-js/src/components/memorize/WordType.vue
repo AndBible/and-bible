@@ -148,10 +148,6 @@ const isCompleted = computed(() => {
     return currentWordIndex.value >= totalWords.value && totalWords.value > 0;
 });
 
-watch(isCompleted, (completed) => {
-    if (completed) emit('memorize-completed');
-});
-
 // typeEverything, wordVisibility and errorHeatmap mirror the global settings, which also change without the user (a sync).
 // So no watcher may call updateSettings: native would store the echo as this device's edit (#4356). The popup's inputs do.
 watch(typeEverything, () => {
@@ -290,6 +286,8 @@ function advanceWord() {
     skipPunctuationTokens();
     typedBuffer.value = '';
     saveState();
+    // Reported from the user's action, not by watching isCompleted: restoring and settings change it too (#4360).
+    if (isCompleted.value) emit('memorize-completed');
     scrollToCurrentWord();
 }
 
