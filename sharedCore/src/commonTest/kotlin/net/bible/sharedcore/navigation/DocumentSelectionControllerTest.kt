@@ -1302,6 +1302,23 @@ class DocumentSelectionControllerTest {
         assertEquals(c.displayed.value, c.grouped.value.flatMap { it.rows })
     }
 
+    @Test fun a_selected_copy_that_a_download_replaces_does_not_stay_selected_unseen() {
+        for (alsoBible in listOf(false, true)) {
+            val c = controller()
+            c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+            c.enterSelection()
+            c.toggle("R1--BetaStrongs")
+            if (alsoBible) c.toggle("R1--Beta")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false, installed = false)
+            assertTrue("R1--BetaStrongs" in c.selectedIds.value, "still shown, so still selected")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALL_CANCELLED, 0, canDelete = false, installed = false)
+            c.updateDownloadStatus("R2--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+            assertEquals(setOf("R2--BetaStrongs"), c.displayed.value.filter { it.parentDocId != null }.map { it.docId }.toSet())
+            assertEquals(if (alsoBible) setOf("R1--Beta") else emptySet(), c.selectedIds.value)
+            assertEquals(alsoBible, c.selectionMode.value)
+        }
+    }
+
     @Test fun a_status_update_of_the_bible_leaves_its_sub_row_alone() {
         val c = controller()
         c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta")))

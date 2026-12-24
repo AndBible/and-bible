@@ -372,6 +372,8 @@ class DocumentSelectionController(
         // same "the row jumped away from where the user left it" defect the no-re-sort rule exists
         // to prevent. The next real refilter regroups.
         _grouped.value = _grouped.value.map { g -> g.copy(rows = g.rows.updatedInPlace()) }
+        // Another copy can have taken the place of a selected sub-row.
+        dropHiddenFromSelection()
         // resultCount is deliberately NOT recomputed: no predicate in computeDisplayed reads
         // installStatus, so a status change can never add or remove a row from the displayed set.
     }
