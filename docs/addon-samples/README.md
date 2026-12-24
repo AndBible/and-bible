@@ -7,7 +7,7 @@ Small, complete add-on modules for testing and as templates (author guide: [`../
   The collection file is `modules/genbook/rawgenbook/mannasample/and-bible/manna.sqlite3`; rebuild it with
   `python3 docs/addon-samples/make_collection_sample.py` (it reads the latest Room schema export).
 - `prompt-sample/` (`PromptSample`): an AI prompt pack with two prompts.
-- `strongs-bible-sample/` (`MiniBibleSample`) and `strongs-sample/` (`MiniBibleSampleStrongs`): an invented mini Bible (22
+- `strongs-bible-sample/` (`MiniBibleSample`) and `strongs-sample/` (`MiniBibleSampleStrongs`): an invented mini Bible (24
   verses in Genesis 1, 5 in John 1) and the add-on that gives it Strong's numbers. The numbers show the format, they are not
   a real alignment. Rebuild both with `python3 docs/addon-samples/make_strongs_sample.py` (it reads the fixtures of the format,
   [`../strongs-addon-format.md`](../strongs-addon-format.md)). The first released build that uses such an add-on is 1298, so

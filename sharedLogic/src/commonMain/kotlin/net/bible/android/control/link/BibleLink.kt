@@ -26,6 +26,7 @@ class BibleLink(
             "strong" -> "$type:$target"
             "robinson" -> "$type:$target"
             "strongMorph" -> "$type:$target"
+            UriAnalyzer.OSHM_PROTOCOL -> "$type:$target"
             else -> {
                 if(target.startsWith("sword://") || target.startsWith("osis:"))
                     target

@@ -62,6 +62,8 @@ class StrongsBasesTest {
         assertUntouched(
             "strong:G1492" to null,
             "strong:G1492" to "",
+            "strong:H1961" to "oshm:HC/Vqw3ms",
+            "strong:H1961 strong:G1492" to "oshm:HC/Vqw3ms oshm:HVqp3ms",
             "strong:G1492" to "robinson:V-RAI-1S",
             "strong:G1492" to "robinson:V-2AAI-3P",
             "strong:G1492" to "packard:V-2AAI-3S",

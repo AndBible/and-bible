@@ -110,12 +110,14 @@ class SampleModulesTest {
 
             fun words(verse: String): List<Pair<String, String?>> = numberedWords(BookData(bible, bible.getKey(verse)).osisFragment)
             // A verse whose check does not match has no numbers at all.
-            val without = ((1..22).map { "Gen.1.$it" } + (1..5).map { "John.1.$it" }).filter { words(it).isEmpty() }
+            val without = ((1..24).map { "Gen.1.$it" } + (1..5).map { "John.1.$it" }).filter { words(it).isEmpty() }
             assertEquals(emptyList(), without)
             assertEquals(
                 listOf("gate" to "strong:G4439", "was" to "strong:G2258 strong.base:G1510", "open" to "strong:G455"),
                 (1..5).map { words("John.1.$it") }.single { it.first().first == "gate" },
             )
+            val morphs = BookData(bible, bible.getKey("Gen.1.24")).osisFragment.let(::wordElements).map { it.getAttributeValue("morph") }
+            assertEquals(listOf<String?>("oshm:HVqp3ms", "oshm:HVQp3ms", "oshm:AR/Ncmsd/Td"), morphs)
         } finally {
             StrongsOverlays.provider = savedProvider
             initials.forEach { name -> Books.installed().getBook(name)?.let { Books.installed().removeBook(it) } }
@@ -125,6 +127,8 @@ class SampleModulesTest {
 
     /** The text and the lemma of every `<w>` in reading order. */
     private fun numberedWords(element: Element): List<Pair<String, String?>> =
-        if (element.name == "w") listOf(element.text to element.getAttributeValue("lemma"))
-        else element.children.flatMap { numberedWords(it) }
+        wordElements(element).map { it.text to it.getAttributeValue("lemma") }
+
+    private fun wordElements(element: Element): List<Element> =
+        if (element.name == "w") listOf(element) else element.children.flatMap(::wordElements)
 }

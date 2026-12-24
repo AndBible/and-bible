@@ -159,6 +159,7 @@ class LinkControl constructor(
                 UriAnalyzer.DocType.GREEK_DIC -> getStrongsKey(SwordDocumentFacade.defaultStrongsGreekDictionary(fakeBookFactory, settings), uriAnalyzer.key, StrongsKeyType.GREEK)
                 UriAnalyzer.DocType.HEBREW_DIC -> getStrongsKey(SwordDocumentFacade.defaultStrongsHebrewDictionary(fakeBookFactory, settings), uriAnalyzer.key, StrongsKeyType.HEBREW)
                 UriAnalyzer.DocType.ROBINSON -> getRobinsonMorphologyKey(uriAnalyzer.key)
+                UriAnalyzer.DocType.OSHM -> getHebrewMorphologyKey(uriAnalyzer.key)
                 UriAnalyzer.DocType.SPECIFIC_DOC -> getSpecificDocRefKey(uriAnalyzer.book, uriAnalyzer.key, versification, book)
                 else -> null
             }
@@ -344,6 +345,18 @@ class LinkControl constructor(
             val k = try { it.getKey(key) } catch (e: NoSuchKeyException) { null }
             if(k != null) BookAndKey(k, it) else null
         })
+    }
+
+    /**
+     * The entries of [code], a Hebrew morphology code; null when no dictionary explains exactly this code. The lookup of a
+     * dictionary ignores case, but `HVqp3ms` and `HVQp3ms` are different codes, and the name of a key tells which one it is.
+     */
+    private fun getHebrewMorphologyKey(code: String): BookAndKeyList? {
+        val entries = SwordDocumentFacade.hebrewMorphologyDictionaries(fakeBookFactory).mapNotNull { book ->
+            val key = try { book.getKey(code) } catch (e: NoSuchKeyException) { null }
+            key?.takeIf { it.getName() == code }?.let { BookAndKey(it, book) }
+        }
+        return if (entries.isEmpty()) null else bookAndKeyListOf(entries)
     }
 
     fun showAllOccurrences(ref: String, bibleSection: SearchBibleSection) {

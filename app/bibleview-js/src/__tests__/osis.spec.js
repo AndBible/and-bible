@@ -78,11 +78,12 @@ function verifyXmlRendering(xmlTemplate, renderedHtml) {
 }
 
 function mountOsisSegment(xmlTemplate, {showRedLetters = false, convert = true, isNativeHtml = false,
-    strongsMode = strongsModes.hidden, strongsNumbering, ordinalHighlight = useOrdinalHighlight(),
+    strongsMode = strongsModes.hidden, strongsNumbering, showMorphology = false, ordinalHighlight = useOrdinalHighlight(),
     referenceCollector = useReferenceCollector(), appConfig = useConfig(ref("bible"))} = {}) {
     const {config, appSettings, calculatedConfig} = appConfig;
     config.showRedLetters = showRedLetters;
     config.strongsMode = strongsMode;
+    config.showMorphology = showMorphology;
     if (strongsNumbering) appSettings.strongsNumbering = strongsNumbering;
 
     const osisFragment = {
@@ -202,6 +203,61 @@ describe("OsisSegment.vue", () => {
         expect(wrapper.get("a.strongs").attributes("href")).toBe(
             "ab-w://?lemma.TR=AbC&strong=H0430&strong=G0976&robinson=N-NSM");
         wrapper.unmount();
+    });
+
+    // OSHB and Strong's add-ons: the code of the whole word, in which case and the language letter matter.
+    describe("Hebrew morphology", () => {
+        function mountWord(attributes, mode = "links", showMorphology = true) {
+            return mountOsisSegment(`<w ${attributes}>word</w>`, {strongsMode: strongsModes[mode], showMorphology});
+        }
+
+        it.each([
+            ['lemma="strong:H0559" morph="oshm:HC/Vqw3ms"', "HC/Vqw3ms", "strong=H0559&oshm=HC/Vqw3ms"],
+            ['lemma="strong:H05375" morph="oshm:HVQp3ms"', "HVQp3ms", "strong=H05375&oshm=HVQp3ms"],
+            ['lemma="strong:H04430" morph="oshm:AR/Ncmsd/Td"', "AR/Ncmsd/Td", "strong=H04430&oshm=AR/Ncmsd/Td"],
+            ['lemma="strong:H0776 strong:H01931" morph="oshm:HR/Ncfsa oshm:HPp3fs"', "HPp3fs,HR/Ncfsa",
+                "strong=H01931&strong=H0776&oshm=HPp3fs&oshm=HR/Ncfsa"],
+            ['lemma="strong:G920" morph="robinson:HEB"', "HEB", "strong=G920&robinson=HEB"],
+            ['lemma="strong:H01254" morph="strongMorph:TH8804"', "TH8804", "strong=H01254&strongMorph=TH8804"],
+        ])("shows and links the code as it is: %s", (attributes, text, args) => {
+            const wrapper = mountWord(attributes);
+            expect(wrapper.get("a.morph").text()).toBe(text);
+            expect(wrapper.get("a.morph").attributes("href")).toBe(`ab-w://?${args}`);
+            expect(wrapper.get("a.strongs").attributes("href")).toBe(`ab-w://?${args}`);
+            wrapper.unmount();
+        });
+
+        it("links a code that two words share once, and only an identical one", () => {
+            const wrapper = mountWord('lemma="strong:H01 strong:H02 strong:H03" morph="oshm:HVqp3ms oshm:HVQp3ms oshm:HVqp3ms"');
+            expect(wrapper.get("a.morph").text()).toBe("HVqp3ms,HVQp3ms,HVqp3ms");
+            expect(wrapper.get("a.morph").attributes("href")).toBe(
+                "ab-w://?strong=H03&strong=H02&strong=H01&oshm=HVqp3ms&oshm=HVQp3ms");
+            wrapper.unmount();
+        });
+
+        it("shows no code when the setting is off", () => {
+            const wrapper = mountWord('lemma="strong:H0559" morph="oshm:HC/Vqw3ms"', "links", false);
+            expect(wrapper.find("a.morph").exists()).toBe(false);
+            expect(wrapper.get("a.strongs").text()).toBe("559");
+            wrapper.unmount();
+        });
+
+        // In OSHB a preposition with a suffix has no number: lemma="l" morph="oshm:HR/Sp3ms".
+        it("shows only the code of a word whose lemma has no number", () => {
+            const wrapper = mountWord('lemma="l" morph="oshm:HR/Sp3ms"');
+            expect(wrapper.find("a.strongs").exists()).toBe(false);
+            expect(wrapper.get("a.morph").attributes("href")).toBe("ab-w://?oshm=HR/Sp3ms");
+            expect(wrapper.text()).toMatch(/^word\s*HR\/Sp3ms$/); // no separator before the code
+            wrapper.unmount();
+        });
+
+        it.each(["links", "inline", "hidden"])("%s mode: a word without a number and a shown code has no link", mode => {
+            const wrapper = mountWord('lemma="l" morph="oshm:HR/Sp3ms"', mode, false);
+            expect(wrapper.find("a").exists()).toBe(false);
+            expect(wrapper.find(".link-style").exists()).toBe(false);
+            expect(wrapper.text()).toBe("word");
+            wrapper.unmount();
+        });
     });
 
     // The numbers of a word are shown and linked in reverse document order, other lemma types in between.

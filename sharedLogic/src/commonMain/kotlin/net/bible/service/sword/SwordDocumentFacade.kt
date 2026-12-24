@@ -91,10 +91,17 @@ object SwordDocumentFacade {
         // selected in effect, so fall back to every installed dictionary of the kind, as for an empty set.
         val selected = bookInitials.mapNotNull { Books.installed().getBook(it) }
         if(selected.isNotEmpty()) return selected
-        val dictionaries = Books.installed().getBooks().filter { it.hasFeature(type) }
-        if(dictionaries.isNotEmpty()) return dictionaries
-        return listOf(fakeBookFactory.giveDoesNotExist(fakeBookName, BookCategory.DICTIONARY))
+        return allDictionaries(fakeBookName, type, fakeBookFactory)
     }
+
+    /** Every installed dictionary of the kind, or a stand-in for [fakeBookName], which offers to download it. */
+    private fun allDictionaries(fakeBookName: String, type: FeatureType, fakeBookFactory: FakeBookFactory): List<Book> =
+        Books.installed().getBooks().filter { it.hasFeature(type) }
+            .ifEmpty { listOf(fakeBookFactory.giveDoesNotExist(fakeBookName, BookCategory.DICTIONARY)) }
+
+    /** There is no setting to choose among them: OSHM is the only one of its kind. */
+    fun hebrewMorphologyDictionaries(fakeBookFactory: FakeBookFactory): List<Book> =
+        allDictionaries("OSHM", FeatureType.HEBREW_PARSE, fakeBookFactory)
 
     fun defaultRobinsonGreekMorphology(fakeBookFactory: FakeBookFactory, settings: AppSettings): List<Book> =
         getDictionaries("robinson_greek_morphology","Robinson", FeatureType.GREEK_PARSE, fakeBookFactory, settings)
@@ -112,6 +119,7 @@ object SwordDocumentFacade {
             !it.hasFeature(FeatureType.GREEK_DEFINITIONS) &&
             !it.hasFeature(FeatureType.HEBREW_DEFINITIONS) &&
             !it.hasFeature(FeatureType.GREEK_PARSE) &&
+            !it.hasFeature(FeatureType.HEBREW_PARSE) &&
             !disabledInitials.contains(it.initials)
         }
     }
