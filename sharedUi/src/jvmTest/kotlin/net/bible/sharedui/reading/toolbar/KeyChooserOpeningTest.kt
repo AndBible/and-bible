@@ -16,14 +16,15 @@
  */
 package net.bible.sharedui.reading.toolbar
 
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import net.bible.sharedcore.reading.KeyChooserKind
 import net.bible.sharedcore.reading.KeyChooserPage
 import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.crosswire.jsword.passage.Key
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** [resolveKeyChooserOpening] is Android's `composeStartKeyChooser` decision: a quick sheet where `KeyChooserRoute` says so. */
 class KeyChooserOpeningTest {
@@ -41,8 +42,25 @@ class KeyChooserOpeningTest {
         val resolved = mutableListOf<KeyChooserKind>()
         val opening = open(KeyChooserPage.BIBLE, keys = emptyList(), resolved = resolved)
         assertEquals(KeyChooserOpening.Sheet(KeyChooserKind.Grid, emptyList()), opening)
-        // The grid has no key list: an empty list must NOT send it to the full screen.
-        assertTrue(resolved.single() == KeyChooserKind.Grid)
+        // The grid has no key list: nothing is resolved for it, and no empty list sends it to the full screen.
+        assertEquals(emptyList(), resolved)
+    }
+
+    /**
+     * #4324: the passage grid must open at once. Resolving keys is a hop to another dispatcher (the desktop host's
+     * `Dispatchers.Default`, shared with its blocking I/O); while that never returns, or the page check fails, a
+     * Bible title tap used to open nothing at all.
+     */
+    @Test
+    fun theGridOpensWithoutWaitingForAKeyResolutionThatNeverEnds() {
+        for (page in listOf(KeyChooserPage.BIBLE, KeyChooserPage.COMMENTARY, KeyChooserPage.MY_NOTE)) {
+            val opening = runBlocking {
+                withTimeout(2_000) {
+                    resolveKeyChooserOpening(page, resolveKeys = { awaitCancellation() }, stillCurrent = { false })
+                }
+            }
+            assertEquals(KeyChooserOpening.Sheet(KeyChooserKind.Grid, emptyList()), opening, "page $page")
+        }
     }
 
     @Test

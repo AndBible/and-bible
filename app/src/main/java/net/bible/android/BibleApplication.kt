@@ -52,6 +52,7 @@ import net.bible.android.control.speak.SpeakTransportServiceImpl
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.util.locale.LocaleHelper
+import net.bible.android.view.util.locale.firstLocale
 import net.bible.service.cloudsync.SYNC_NOTIFICATION_CHANNEL
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
@@ -388,7 +389,7 @@ open class BibleApplication : Application() {
             val res = baseContext.createConfigurationContext(c).resources
             // Self-heal: a cached Resources for an equal override can come back with a locale a configuration
             // update clobbered (Robolectric does this; the platform merges overrides, so it never triggers there).
-            if (res.configuration.locales[0] != locale) {
+            if (res.configuration.firstLocale != locale) {
                 @Suppress("DEPRECATION")
                 res.updateConfiguration(c, res.displayMetrics)
             }

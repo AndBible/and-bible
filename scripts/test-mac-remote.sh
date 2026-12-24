@@ -604,7 +604,7 @@ t_batch_link_and_unknown_step() {
 }
 t_batch_native_then_xcode_sequence() {
     new_env batch-seq
-    out=$(mr batch "native-tests jsword" "xcode-test iphone -only-testing:iosAppUITests/PocUITests" "xcode-test ipad" 2>&1); rc=$?
+    out=$(mr batch "native-tests kotlin-sword" "xcode-test iphone -only-testing:iosAppUITests/PocUITests" "xcode-test ipad" 2>&1); rc=$?
     [ $rc = 0 ] || fail "exit $rc: $out"
     [ "$(grep -c 'build lock acquired' <<<"$out")" = 1 ] || fail "lock more than once"
     grep -q 'xcodebuild test .*-only-testing:iosAppUITests/PocUITests' "$EVENTS" || fail "-only-testing not passed: $(ev)"
@@ -615,15 +615,15 @@ t_batch_native_then_xcode_sequence() {
 # ---------------------------------------------------------------- native-tests --force, gradle warning
 t_native_tests_force_deletes_results() {
     new_env native-force
-    mr native-tests jsword >/dev/null 2>&1 || fail "first native-tests failed"
+    mr native-tests kotlin-sword >/dev/null 2>&1 || fail "first native-tests failed"
     local tree="$FAKE_HOME/work/testbox/and-bible" m
-    for m in jsword kdom sharedLogic; do mkdir -p "$tree/$m/build/test-results/iosSimulatorArm64Test"; echo old > "$tree/$m/build/test-results/iosSimulatorArm64Test/TEST-x.xml"; done
+    for m in kotlin-sword kdom sharedLogic; do mkdir -p "$tree/$m/build/test-results/iosSimulatorArm64Test"; echo old > "$tree/$m/build/test-results/iosSimulatorArm64Test/TEST-x.xml"; done
     : > "$EVENTS"
-    mr native-tests jsword kdom >/dev/null 2>&1 || fail "plain rerun failed"
-    grep -qx "results jsword present=yes" "$EVENTS" && grep -qx "results kdom present=yes" "$EVENTS" || fail "a plain rerun must keep the results (UP-TO-DATE): $(ev)"
+    mr native-tests kotlin-sword kdom >/dev/null 2>&1 || fail "plain rerun failed"
+    grep -qx "results kotlin-sword present=yes" "$EVENTS" && grep -qx "results kdom present=yes" "$EVENTS" || fail "a plain rerun must keep the results (UP-TO-DATE): $(ev)"
     : > "$EVENTS"
-    mr native-tests --force jsword kdom >/dev/null 2>&1 || fail "forced rerun failed"
-    grep -qx "results jsword present=no" "$EVENTS" && grep -qx "results kdom present=no" "$EVENTS" || fail "--force did not delete the results before running: $(ev)"
+    mr native-tests --force kotlin-sword kdom >/dev/null 2>&1 || fail "forced rerun failed"
+    grep -qx "results kotlin-sword present=no" "$EVENTS" && grep -qx "results kdom present=no" "$EVENTS" || fail "--force did not delete the results before running: $(ev)"
     [ -d "$tree/sharedLogic/build/test-results/iosSimulatorArm64Test" ] || fail "--force deleted a module that was not requested"
 }
 t_native_tests_boots_simulator_and_fetches() {
@@ -648,7 +648,7 @@ t_gradle_warns_for_native_test_task() {
     grep -q 'gradlew .*:sharedUi:iosSimulatorArm64Test' "$EVENTS" || fail "the task was not run (it should still run)"
     out=$(mr gradle :sharedUi:linkDebugFrameworkIosSimulatorArm64 2>&1)
     grep -q WARNING <<<"$out" && fail "warned for an unrelated task: $out"
-    out=$(mr native-tests jsword 2>&1)
+    out=$(mr native-tests kotlin-sword 2>&1)
     grep -q WARNING <<<"$out" && fail "native-tests warned: $out"
 }
 
@@ -736,7 +736,7 @@ t_bad_device_in_batch_is_rejected_before_locking() {
 t_idle_guard_releases_lock_when_container_side_stalls() {
     new_env idle-guard
     # the container side stalls in fetches after the step (a dropped network would look the same): the guard frees the lock
-    MAC_TRANSFER_TIMEOUT=1 FAKE_RSYNC_PULL_SLEEP=3 "$SCRIPT" native-tests jsword > /dev/null 2>&1 & local p=$!; bg_pids+=("$p")
+    MAC_TRANSFER_TIMEOUT=1 FAKE_RSYNC_PULL_SLEEP=3 "$SCRIPT" native-tests kotlin-sword > /dev/null 2>&1 & local p=$!; bg_pids+=("$p")
     wait_for '[ -f "$LOCK/owner" ]' || { fail "run did not start"; return; }
     wait "$p"; local rc=$?
     [ "$rc" != 0 ] || fail 'stalled transfer reported success'
@@ -753,7 +753,7 @@ t_timeout_kills_the_whole_process_group() {
 t_step_watchdog_bounds_work_outside_the_inner_timeouts() {
     new_env step-watchdog
     local t0=$SECONDS
-    out=$(MAC_TIMEOUT=1 MAC_STEP_MARGIN=1 XC_BOOT_SLEEP=30 mr native-tests jsword 2>&1); rc=$?
+    out=$(MAC_TIMEOUT=1 MAC_STEP_MARGIN=1 XC_BOOT_SLEEP=30 mr native-tests kotlin-sword 2>&1); rc=$?
     [ $rc = 142 ] || fail "exit $rc, want 142 (simulator boot hang not bounded): $out"
     [ $((SECONDS - t0)) -lt 15 ] || fail "took $((SECONDS - t0)) s"
     [ "$(kv "$(last_run)/exit" reason)" = timeout ] || fail "marker: $(cat "$(last_run)/exit")"
@@ -761,7 +761,7 @@ t_step_watchdog_bounds_work_outside_the_inner_timeouts() {
 }
 t_timeouts_are_142_everywhere() {
     new_env timeout-codes
-    MAC_TIMEOUT=1 GRADLE_SLEEP=5 mr native-tests jsword >/dev/null 2>&1; rc=$?
+    MAC_TIMEOUT=1 GRADLE_SLEEP=5 mr native-tests kotlin-sword >/dev/null 2>&1; rc=$?
     [ $rc = 142 ] || fail "native-tests timeout exit $rc, want 142"
     MAC_TIMEOUT=1 XC_SLEEP=5 mr xcode-build iphone >/dev/null 2>&1; rc=$?
     [ $rc = 142 ] || fail "xcode-build timeout exit $rc, want 142"
@@ -974,8 +974,8 @@ t_warm_cache_environment_and_force() {
     local tree="$FAKE_HOME/work/testbox/and-bible"
     grep -qx 1 "$tree/build-env" && grep -q -- '-Dorg.gradle.caching=true' "$tree/build-env" || fail 'cache env absent'
     cmp "$HERE/mac-build-cache.init.gradle" "$FAKE_HOME/.gradle/init.d/andbible-mac-build-cache.gradle" || fail 'init absent'
-    mr native-tests --force jsword >/dev/null 2>&1 || fail 'forced Native run failed'
-    grep -q ':jsword:iosSimulatorArm64Test --rerun' "$EVENTS" || fail 'no task-scoped rerun'
+    mr native-tests --force kotlin-sword >/dev/null 2>&1 || fail 'forced Native run failed'
+    grep -q ':kotlin-sword:iosSimulatorArm64Test --rerun' "$EVENTS" || fail 'no task-scoped rerun'
     GRADLE_USER_HOME="$FAKE_HOME/custom" mr run true >/dev/null 2>&1 && fail 'custom Gradle home accepted'
     mr gradle -g /tmp/custom help >/dev/null 2>&1 && fail 'custom Gradle home argument accepted'
 }
@@ -983,15 +983,15 @@ t_warm_native_immutable_and_transfer_failure() {
     new_env warm-native
     cat > "$T/repo/gradlew" <<'EOS'
 #!/bin/bash
-mkdir -p jsword/build/test-results/iosSimulatorArm64Test
-echo "${XC_MARK:-A}" > jsword/build/test-results/iosSimulatorArm64Test/TEST-x.xml
+mkdir -p kotlin-sword/build/test-results/iosSimulatorArm64Test
+echo "${XC_MARK:-A}" > kotlin-sword/build/test-results/iosSimulatorArm64Test/TEST-x.xml
 EOS
-    mr native-tests jsword >/dev/null 2>&1 || fail 'first Native run'
+    mr native-tests kotlin-sword >/dev/null 2>&1 || fail 'first Native run'
     local a; a=$(last_run)
-    XC_MARK=B mr native-tests jsword >/dev/null 2>&1 || fail 'second Native run'
-    [ "$(cat "$a/native-tests/step1/jsword/test-results/iosSimulatorArm64Test/TEST-x.xml" 2>/dev/null)" = A ] || fail 'immutable Native evidence missing'
-    [ -L "$T/out/native-tests/jsword" ] || fail 'Native latest not linked'
-    FAKE_RSYNC_FAIL_PULL=1 mr native-tests jsword >/dev/null 2>&1; rc=$?
+    XC_MARK=B mr native-tests kotlin-sword >/dev/null 2>&1 || fail 'second Native run'
+    [ "$(cat "$a/native-tests/step1/kotlin-sword/test-results/iosSimulatorArm64Test/TEST-x.xml" 2>/dev/null)" = A ] || fail 'immutable Native evidence missing'
+    [ -L "$T/out/native-tests/kotlin-sword" ] || fail 'Native latest not linked'
+    FAKE_RSYNC_FAIL_PULL=1 mr native-tests kotlin-sword >/dev/null 2>&1; rc=$?
     [ "$rc" != 0 ] || fail 'Native transport failure ignored'
     FAKE_RSYNC_FAIL_PULL=1 mr xcode-test iphone >/dev/null 2>&1; rc=$?
     [ "$rc" != 0 ] || fail 'Xcode transport failure ignored'
@@ -1067,12 +1067,12 @@ t_warm_failed_and_unattempted_native_not_fresh() {
     new_env warm-native-stale
     mr sync >/dev/null 2>&1 || fail 'sync failed'
     local tree="$FAKE_HOME/work/testbox/and-bible"
-    mkdir -p "$tree/jsword/build/test-results/iosSimulatorArm64Test" "$tree/kdom/build/test-results/iosSimulatorArm64Test"
-    echo old > "$tree/jsword/build/test-results/iosSimulatorArm64Test/TEST-old.xml"
+    mkdir -p "$tree/kotlin-sword/build/test-results/iosSimulatorArm64Test" "$tree/kdom/build/test-results/iosSimulatorArm64Test"
+    echo old > "$tree/kotlin-sword/build/test-results/iosSimulatorArm64Test/TEST-old.xml"
     echo old > "$tree/kdom/build/test-results/iosSimulatorArm64Test/TEST-old.xml"
-    GRADLE_RC=3 mr native-tests jsword >/dev/null 2>&1
-    [ ! -e "$(last_run)/native-tests/step1/jsword/test-results/iosSimulatorArm64Test/TEST-old.xml" ] || fail 'failed invocation reported unchanged XML as fresh'
-    MAC_TIMEOUT=1 MAC_STEP_MARGIN=1 XC_BOOT_SLEEP=5 mr native-tests jsword kdom >/dev/null 2>&1
+    GRADLE_RC=3 mr native-tests kotlin-sword >/dev/null 2>&1
+    [ ! -e "$(last_run)/native-tests/step1/kotlin-sword/test-results/iosSimulatorArm64Test/TEST-old.xml" ] || fail 'failed invocation reported unchanged XML as fresh'
+    MAC_TIMEOUT=1 MAC_STEP_MARGIN=1 XC_BOOT_SLEEP=5 mr native-tests kotlin-sword kdom >/dev/null 2>&1
     [ "$(cat "$(last_run)/native-tests/step1/kdom/status")" = unattempted ] && [ ! -e "$(last_run)/native-tests/step1/kdom/test-results" ] || fail 'unattempted module reported stale results'
 }
 
@@ -1326,12 +1326,12 @@ t_final_crashes_collection_is_current_run_only() {
 t_final_submodule_source_fingerprint_tracks_revision_and_contents() {
     new_env final-submodule
     git -C "$T/repo" init -q
-    mkdir -p "$T/repo/jsword"
-    git -C "$T/repo/jsword" init -q
-    echo base > "$T/repo/jsword/tracked"
-    git -C "$T/repo/jsword" add tracked
-    git -C "$T/repo/jsword" -c user.name=test -c user.email=test@localhost commit -qm base
-    git -C "$T/repo" add jsword
+    mkdir -p "$T/repo/kotlin-sword"
+    git -C "$T/repo/kotlin-sword" init -q
+    echo base > "$T/repo/kotlin-sword/tracked"
+    git -C "$T/repo/kotlin-sword" add tracked
+    git -C "$T/repo/kotlin-sword" -c user.name=test -c user.email=test@localhost commit -qm base
+    git -C "$T/repo" add kotlin-sword
     git -C "$T/repo" -c user.name=test -c user.email=test@localhost commit -qm parent
     mr sync >/dev/null 2>&1; mr sync >/dev/null 2>&1
     local previous current parent
@@ -1340,9 +1340,9 @@ t_final_submodule_source_fingerprint_tracks_revision_and_contents() {
     local action
     for action in headA headB stagedA stagedB untrackedA untrackedB; do
         case "$action" in
-            headA|headB) echo "$action" > "$T/repo/jsword/tracked"; git -C "$T/repo/jsword" add tracked; git -C "$T/repo/jsword" -c user.name=test -c user.email=test@localhost commit -qm "$action" ;;
-            stagedA|stagedB) echo "$action" > "$T/repo/jsword/tracked"; git -C "$T/repo/jsword" add tracked ;;
-            *) echo "$action" > "$T/repo/jsword/untracked" ;;
+            headA|headB) echo "$action" > "$T/repo/kotlin-sword/tracked"; git -C "$T/repo/kotlin-sword" add tracked; git -C "$T/repo/kotlin-sword" -c user.name=test -c user.email=test@localhost commit -qm "$action" ;;
+            stagedA|stagedB) echo "$action" > "$T/repo/kotlin-sword/tracked"; git -C "$T/repo/kotlin-sword" add tracked ;;
+            *) echo "$action" > "$T/repo/kotlin-sword/untracked" ;;
         esac
         mr sync >/dev/null 2>&1 || fail "sync $action"
         current=$(kv "$(last_run)/meta" source_dirty)

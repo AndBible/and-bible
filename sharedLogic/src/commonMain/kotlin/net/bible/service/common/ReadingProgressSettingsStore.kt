@@ -4,6 +4,7 @@ import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.GlobalReadingProgressSettingsDao
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -55,9 +56,10 @@ class ReadingProgressSettingsStore(
             if (!loaded) {
                 loaded = true
                 if (preLoad.isNotEmpty()) {
-                    val applied = preLoad.fold(row ?: GlobalReadingProgressSettings()) { acc, t -> t(acc) }
+                    val stored = row ?: GlobalReadingProgressSettings()
+                    val applied = preLoad.fold(stored) { acc, t -> t(acc) }
                     preLoad.clear()
-                    commit(applied)
+                    commit(applied, persist = applied != stored)
                 } else snapshot = row
             }
         }
@@ -95,12 +97,13 @@ class ReadingProgressSettingsStore(
         job.invokeOnCompletion { restoreSubscription.cancel(); syncSubscription.cancel() }
     }
 
-    private fun reload() {
-        launcher.launch(KEY) {
-            val row = dao().get() ?: GlobalReadingProgressSettings()
-            synchronized(lock) { if (pendingWrites == 0) snapshot = row } // L1-common-ok: atomicfu lock
-        }
+    private fun reload(): Job = launcher.launch(KEY) {
+        val row = dao().get() ?: GlobalReadingProgressSettings()
+        synchronized(lock) { if (pendingWrites == 0) snapshot = row } // L1-common-ok: atomicfu lock
     }
+
+    /** Reloads the snapshot and waits for it: a reader told about a synced row must not see the old one (#4356). */
+    suspend fun reloadAndAwait() = reload().join()
 
     /** The snapshot; [GlobalReadingProgressSettings] is an immutable data class, so no defensive copy is needed. */
     val current: GlobalReadingProgressSettings
@@ -117,11 +120,16 @@ class ReadingProgressSettingsStore(
     /**
      * Applies [transform] to the snapshot and persists the result in submission order. Before [load] the transform is
      * queued and applied to the stored row by [load]; the snapshot meanwhile shows it applied to the defaults.
+     *
+     * A transform that changes nothing writes nothing: the row's trigger would log the write as this device's newest
+     * edit of the whole row, and it would overwrite what another device changed (#4356).
      */
     fun update(transform: GlobalReadingProgressSettings.() -> GlobalReadingProgressSettings) {
         synchronized(lock) { // L1-common-ok: atomicfu lock
             if (!loaded) preLoad.add(transform)
-            commit((snapshot ?: GlobalReadingProgressSettings()).transform(), persist = loaded)
+            val before = snapshot ?: GlobalReadingProgressSettings()
+            val after = before.transform()
+            commit(after, persist = loaded && after != before)
         }
     }
 

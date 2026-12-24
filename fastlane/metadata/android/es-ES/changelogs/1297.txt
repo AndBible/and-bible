@@ -1,0 +1,7 @@
+• Plan de lectura: la lista de días se abre en el día actual
+• El progreso de lectura sincronizado actualiza las vistas abiertas
+• Índice de búsqueda ePub más rápido, enlaces bíblicos más fiables
+• Corregidos un fallo al iniciar y el texto en blanco en dispositivos antiguos
+• Otras correcciones y mejoras
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

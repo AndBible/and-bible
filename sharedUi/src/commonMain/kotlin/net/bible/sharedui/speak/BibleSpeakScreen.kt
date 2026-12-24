@@ -21,7 +21,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -41,6 +40,7 @@ import net.bible.sharedui.components.AbSettingsCategoryHeader
 import net.bible.sharedui.components.AbSettingsRow
 import net.bible.sharedui.components.AbSliderRow
 import net.bible.sharedui.components.AbSwitchRow
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -76,7 +76,7 @@ fun SpeakSettingsContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val strings = LocalStrings.current
-    Column(modifier.fillMaxWidth().verticalScroll(scrollState)) {
+    Column(modifier.fillMaxWidth().sheetScroll(scrollState)) {
         AbSettingsCategoryHeader(strings.playbackSettingsTitle)
         AbSliderRow(
             label = strings.speakSpeedTitle,

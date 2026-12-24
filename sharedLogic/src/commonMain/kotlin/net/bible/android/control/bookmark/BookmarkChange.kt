@@ -11,8 +11,8 @@ import net.bible.android.database.bookmarks.BookmarkEntities.StudyPadTextEntryWi
 /**
  * One change to bookmarks, labels or StudyPads, emitted by [BookmarkControl.changes]. One sealed
  * stream, not one per kind: subscribers rely on
- * the relative order across kinds (a label before the bookmark that refers to it; bookmarks
- * re-sent without a label before the label is deleted).
+ * the relative order across kinds (a label before a bookmark that refers to it; orphaned
+ * bookmarks deleted before their label is deleted).
  */
 sealed interface BookmarkChange {
     data class BookmarksUpserted(val bookmarks: List<BaseBookmarkWithNotes>) : BookmarkChange

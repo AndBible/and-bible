@@ -4,6 +4,9 @@ Android release builds are shrunk, optimised **and obfuscated** by R8 (#4160). G
 obfuscated DEX code ("DEX code optimization", deadline February 2027); until #4160 `app/proguard-rules.pro` had
 `-dontobfuscate` and Play reported 0 %.
 
+iOS release builds are not R8 builds but have the same retention problem: the in-app crash reports need the build's dSYMs.
+See [ios-crash-symbolication.md](ios-crash-symbolication.md) (`scripts/retrace-ios-crash.sh`).
+
 ## Scope
 
 | Code | Obfuscated | Why |

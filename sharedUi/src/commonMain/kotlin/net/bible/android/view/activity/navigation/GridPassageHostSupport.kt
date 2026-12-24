@@ -26,6 +26,7 @@ import net.bible.android.control.progress.ProgressControl
 import net.bible.sharedcore.navigation.BookPick
 import net.bible.sharedcore.navigation.ChapterPick
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import net.bible.sharedcore.navigation.GridButton
 import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridOptions
@@ -57,6 +58,7 @@ fun initialGridOptions(navigationControl: NavigationControl, isScripture: Boolea
     groupByCategory = settings.getBoolean("book_grid_group_by_category", false),
     longNames = settings.getBoolean("book_grid_show_long_name", false),
     showProgress = settings.getBoolean("book_grid_show_progress", true),
+    fullScreen = settings.getBoolean("book_grid_full_screen", false),
 )
 
 // ---- buildStep: ports bibleBookButtonInfo / getBibleChaptersButtonInfo / getBibleVersesButtonInfo ----
@@ -211,6 +213,7 @@ fun persistGridOptions(o: GridOptions, navigationControl: NavigationControl, set
     settings.setBoolean("book_grid_group_by_category", o.groupByCategory)
     settings.setBoolean("book_grid_show_long_name", o.longNames)
     settings.setBoolean("book_grid_show_progress", o.showProgress)
+    settings.setBoolean("book_grid_full_screen", o.fullScreen)
     navigationControl.bibleBookSortOrder = if (o.alphabetical) BibleBookSortOrder.ALPHABETICAL else BibleBookSortOrder.BIBLE_BOOK
     // showScripture is in-memory only (classic isCurrentlyShowingScripture) — not persisted.
 }
@@ -368,6 +371,11 @@ class GridPassageControllerFactory(
                 Verse(v11n, BibleBook.values()[selectedBookNo], selectedChapter, verse).getOsisID()
             },
             onFinish = onFinish,
-        )
+        ).also { controller ->
+            // #4356: progress bars follow a sync from another device. The grid keeps its step and scroll position.
+            scope.launch {
+                ProgressControl.syncedChanges.collect { if (controller.options.value.showProgress) controller.refresh() }
+            }
+        }
     }
 }

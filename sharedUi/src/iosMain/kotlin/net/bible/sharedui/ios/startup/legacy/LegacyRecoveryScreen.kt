@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import net.bible.service.legacymigration.control.LegacyRecoveryModel
 import net.bible.service.legacymigration.control.RecoveryReason
+import net.bible.sharedui.components.SilenceLayerHoverOnClose
+import net.bible.sharedui.components.rememberLayerHoverSnapshot
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -77,6 +79,7 @@ internal fun LegacyRecoveryScreen(
         }
     }
     if (confirmFresh) {
+        val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
         AlertDialog(
             onDismissRequest = { confirmFresh = false },
             text = { Text(strings.legacyMigrationStartFreshConfirm) },
@@ -91,5 +94,6 @@ internal fun LegacyRecoveryScreen(
                 }
             },
         )
+        SilenceLayerHoverOnClose(hoverBefore)
     }
 }

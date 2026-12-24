@@ -124,7 +124,7 @@ mkdir -p "$RUN_DIR/android" "$RUN_DIR/ios"
 exec 3>&1    # branches print their one-line progress here; their full output goes to branch.log
 APID=""; IPID=""
 VOLF="$RUN_DIR/ios/.volume"
-rm -f "$VOLF" "$RUN_DIR"/android/.status "$RUN_DIR"/ios/.status
+rm -f "$VOLF" "$RUN_DIR"/android/.status "$RUN_DIR"/ios/.status "$RUN_DIR"/ios/.dsym-missing
 
 android_branch() {
     local rc
@@ -164,8 +164,12 @@ run_branch() {
     t0=$(date +%s)
     "$fn" > "$RUN_DIR/$name/branch.log" 2>&1
     rc=$?
+    # ios-build.sh rc 5: the build went through (uploaded) but its dSYMs are not kept. That is no failure of the build:
+    # a retry would archive and upload a second one. Recorded as PASS plus a marker the summary turns into a fetch command.
+    if [ "$name" = ios ] && [ "$rc" = 5 ]; then : > "$RUN_DIR/ios/.dsym-missing"; rc=0; fi
     echo "$rc $(( $(date +%s) - t0 ))" > "$RUN_DIR/$name/.status"
-    if [ "$rc" = 0 ]; then echo "[$name] PASS" >&3; else echo "[$name] FAIL (rc $rc); see $RUN_DIR/$name/branch.log" >&3; fi
+    if [ -f "$RUN_DIR/$name/.dsym-missing" ]; then echo "[$name] PASS (dSYMs NOT kept; see the summary)" >&3
+    elif [ "$rc" = 0 ]; then echo "[$name] PASS" >&3; else echo "[$name] FAIL (rc $rc); see $RUN_DIR/$name/branch.log" >&3; fi
     return "$rc"
 }
 
@@ -265,7 +269,11 @@ fi
 {
     echo "release-internal $(date -u +%Y-%m-%dT%H:%M:%SZ) commit $COMMIT versionCode $VC destination $DEST$([ "$DRY" = 1 ] && echo ' (dry run)') total $(( $(date +%s) - T0 ))s"
     echo "android: $A_ST $VN_A ${A_S}s$([ "$A_REUSE" = 1 ] && echo ' reused')  $RUN_DIR/android/ (andbible-$VN_A.aab, branch.log)"
-    echo "ios: $I_ST $VN_I build ${I_BUILD:--} ${I_S}s$([ -n "$I_REUSE" ] && echo ' reused')  $RUN_DIR/ios/branch.log${I_BUILD:+ .local/release/testflight/$I_BUILD/}"
+    echo "ios: $I_ST$([ -f "$RUN_DIR/ios/.dsym-missing" ] && echo ' (dSYMs NOT kept)') $VN_I build ${I_BUILD:--} ${I_S}s$([ -n "$I_REUSE" ] && echo ' reused')  $RUN_DIR/ios/branch.log${I_BUILD:+ .local/release/testflight/$I_BUILD/}"
+    if [ -f "$RUN_DIR/ios/.dsym-missing" ]; then
+        echo "ios: WARNING: build ${I_BUILD:--} went through but its dSYMs are NOT kept; do NOT rerun the release (it would upload another build). Bring them home with:"
+        echo "ios: scripts/mac-remote.sh fetch build/release/testflight-${I_BUILD:--}/dsym-${I_BUILD:--}.tar.gz .local/release/$VC/ios/ && scripts/mac-remote.sh fetch build/release/testflight-${I_BUILD:--}/dsym-${I_BUILD:--}.uuids .local/release/$VC/ios/"
+    fi
     [ "$A_ST" != FAIL ] || echo "retry: make release-internal PLATFORM=android$([ "$DEST" = export ] && echo ' DEST=export')"
     [ "$I_ST" != FAIL ] || echo "retry: make release-internal PLATFORM=ios$([ "$DEST" = export ] && echo ' DEST=export')"
     [ -z "$GH_LINE" ] || echo "$GH_LINE"

@@ -23,8 +23,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class DocumentSelectionControllerTest {
@@ -329,6 +331,56 @@ class DocumentSelectionControllerTest {
         yield()
         c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN)
         assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+    }
+
+    // Issue #4335: the "don't ask again" write happens on the tap, while the question is still showing and before
+    // the asker resumes, so a crash while the dialog is removed cannot lose it. YES and cancel never write.
+    @Test fun askProceed_dontAskAgain_persistsOnTheTapBeforeDismissal() = runTest {
+        val c = controller()
+        val events = mutableListOf<String>()
+        val answer = async { c.askProceed(onDontAskAgain = { events += "saved while ${c.dialog.value}" }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN)
+        assertEquals(listOf("saved while ${DocumentSelectionDialog.ProceedWithDownload}"), events)
+        assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+    }
+
+    @Test fun askProceed_yesOrCancel_doNotPersist() = runTest {
+        val c = controller()
+        var saves = 0
+        val yes = async { c.askProceed(onDontAskAgain = { saves++ }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.YES)
+        assertEquals(ProceedAnswer.YES, yes.await())
+        val cancel = async { c.askProceed(onDontAskAgain = { saves++ }) }
+        yield()
+        c.dismissProceed()
+        assertNull(cancel.await())
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN) // stray answer after the question closed
+        assertEquals(0, saves)
+    }
+
+    // A failing "don't ask again" write is logged and the answer still goes through (only unsaved); a cancellation
+    // or an Error is not swallowed, but the question is still finished first so its asker never hangs.
+    @Test fun askProceed_failingWrite_isNotFatalAndStillAnswers() = runTest {
+        val c = controller()
+        val answer = async { c.askProceed(onDontAskAgain = { throw IllegalStateException("disk full") }) }
+        yield()
+        c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN)
+        assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+        assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+    }
+
+    @Test fun askProceed_cancellationOrErrorInWrite_propagatesAfterAnswering() = runTest {
+        val c = controller()
+        for (failure in listOf<Throwable>(kotlinx.coroutines.CancellationException("cancelled"), AssertionError("bug"))) {
+            val answer = async { c.askProceed(onDontAskAgain = { throw failure }) }
+            yield()
+            val thrown = assertFailsWith<Throwable> { c.confirmProceed(ProceedAnswer.DONT_ASK_AGAIN) }
+            assertSame(failure, thrown)
+            assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+            assertEquals(ProceedAnswer.DONT_ASK_AGAIN, answer.await())
+        }
     }
 
     @Test fun askProceed_dismiss_resolvesNull() = runTest {

@@ -137,9 +137,10 @@ class LabelEditDeps(
 /**
  * [BookmarksScreen]'s platform-supplied slots, ported from classic `BookmarksComposeActivity`.
  *
- * This is the cluster's ROOT destination: nothing inside any graph navigates to it (it is reached
- * only as the host's start destination, through `ScreenLauncher.MIGRATED`), and it is the only one
- * of the three that navigates OUT to a sibling -- twice, both times to [NavRoutes.MANAGE_LABELS_PATTERN].
+ * This is the cluster's entry destination: the reading view's menu navigates to it inside the one
+ * graph, so a host sees it opened many times; it can also be the host's start destination
+ * (`ScreenLauncher.MIGRATED`, a history entry). It is the only one of the three that navigates OUT
+ * to a sibling -- twice, both times to [NavRoutes.MANAGE_LABELS_PATTERN].
  *
  * - [controllerFor] builds the [BookmarksController] around the route's own `labelNo`, already
  *   clamped by the arm. It is a HOST-MEMOISED factory, not a per-entry one, for exactly
@@ -147,7 +148,9 @@ class LabelEditDeps(
  *   navigation-compose disposes this arm's composition while that child is on top, and the
  *   controller holds view state classic's merely-PAUSED Activity kept -- the multi-selection the
  *   user is about to assign labels to, the search query, the expanded rows, the loaded list. A
- *   per-entry factory would clear the user's selection at the exact moment they used it.
+ *   per-composition factory would clear the user's selection at the exact moment they used it.
+ *   The memo is one per VISIT, i.e. per back-stack `entry`: the next opening of the list is a new
+ *   entry and gets a fresh controller, as classic got a fresh Activity (issue #4362).
  *
  *   Its two lambdas are the halves only the graph can supply. `onSelectBookmark` is the channel
  *   delivery -- the host builds the [BookmarkResult] (it needs the Room entity behind the row) and
@@ -177,6 +180,7 @@ class LabelEditDeps(
  */
 class BookmarksDeps(
     val controllerFor: (
+        entry: NavBackStackEntry,
         initialFilterIndex: Int,
         onSelectBookmark: (BookmarkResult) -> Unit,
         navigateToManageLabels: (payload: String) -> Unit,
@@ -288,13 +292,10 @@ class BookmarkNavDeps(
      */
     val setWindowTitle: (String) -> Unit,
     /**
-     * How the bookmark LIST hands back the row the user picked. Only ONE of
-     * [NavResultChannel]'s two branches can ever run for it: `BOOKMARKS_PATTERN` is a root
-     * destination -- nothing in any graph navigates to it -- so there is never a parent entry and
-     * `deliver` always exits the host. It is a channel rather than a plain exit lambda anyway,
-     * because that decision belongs to [NavResultChannel] rather than to a destination's own
-     * knowledge of who opened it, and the bookmark list would otherwise be the only result producer
-     * in these graphs that had to be told.
+     * How the bookmark LIST hands back the row the user picked, in either of the two ways it can be
+     * entered -- see [NavResultChannel]'s own kdoc. Opened from the reading view's menu it publishes
+     * and pops, and the reading destination consumes it; as the host's start destination it exits the
+     * host with the result.
      */
     val bookmarkResults: NavResultChannel<BookmarkResult>,
     /**
@@ -409,11 +410,12 @@ fun NavGraphBuilder.bookmarkNavGraph(navController: NavHostController, deps: Boo
         val initialFilterIndex = if (labelNo >= 0) labelNo else 0
 
         // remember(initialFilterIndex) over a HOST-MEMOISED factory -- see BookmarksDeps.controllerFor.
-        // The remember key and the host's memo key are the same value on purpose: a route with a
-        // different labelNo is a different list, and anything else is the same one being re-composed
-        // after the label manager was closed.
+        // The host's memo key is this entry plus the filter: a new entry is a new visit, a route with
+        // a different labelNo is a different list, and anything else is the same visit being
+        // re-composed after the label manager was closed.
         val controller = remember(initialFilterIndex) {
             d.controllerFor(
+                backStackEntry,
                 initialFilterIndex,
                 { result -> deps.bookmarkResults.deliver(navController, backStackEntry, result) },
                 // The one line the host cannot write: the payload is entirely the host's (Room
@@ -493,22 +495,8 @@ fun NavGraphBuilder.bookmarkNavGraph(navController: NavHostController, deps: Boo
             onManageLabels = controller::manageLabels,
             onExportCsv = controller::exportCsv,
             onImportCsv = controller::importCsv,
-            // Classic's `onUp = { finish() }`: a plain leave with NO result. This destination is the
-            // host's start destination in every live edge, so popOrExit's boolean lands on the exit
-            // branch -- but it is written as popOrExit rather than as `deps.exitHost()` so that a
-            // future in-graph caller pops back to itself instead of killing the host under it.
-            //
-            // That half-readiness is DELIBERATE and INCOMPLETE, and this is the note that says so,
-            // because the other half is not free. `deps.bookmarkResults` has no `pending` consumer
-            // anywhere -- this arm is nobody's child today -- so if bookmarks were ever pushed onto a
-            // non-empty back stack (the host's own `onNewIntent` -> `navigateToRoute` always PUSHES,
-            // it never replaces), `deliver` would publish the picked row to a `pending` nothing reads
-            // and the selection would be silently dropped. Whoever adds the first in-graph edge into
-            // this destination must therefore also add the consuming `LaunchedEffect` in the PARENT
-            // arm, in the shape the `labelEditResults` consumption below uses, and
-            // `NavResultChannelGuardTest` should grow its per-channel line for it. Until then the
-            // safe reading of this line is "pops correctly if it is ever a child", not "is ready to
-            // be one".
+            // Classic's `onUp = { finish() }`: a plain leave with NO result. It pops back to whoever
+            // opened the list (the reading view), or exits the host when the list was its start.
             onUp = { navController.popOrExit(backStackEntry, deps.exitHost) },
             dialog = dialog,
             onConfirmDialog = controller::confirmDialog,

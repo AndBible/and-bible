@@ -1,0 +1,7 @@
+• Nauja: knygos ir skyriaus pasirinkimas per visą ekraną (parinktis jo meniu)
+• Slenkant sąrašą skydelis nebeužsidaro netyčia
+• Biblijos tekstas nejuda redaguojant ilgas pastabas
+• Greitesnis žymių sąrašas
+• Kiti pataisymai ir patobulinimai
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

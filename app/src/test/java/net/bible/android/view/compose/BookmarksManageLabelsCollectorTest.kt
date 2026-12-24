@@ -117,7 +117,7 @@ class BookmarksManageLabelsCollectorTest {
         val method = BookmarkHost::class.java.declaredMethods
             .single { it.name == "bookmarksControllerFor" }
         method.isAccessible = true
-        method.invoke(activity.appHosts.bookmark, 0, { _: Any? -> }, { _: String -> })
+        method.invoke(activity.appHosts.bookmark, null, 0, { _: Any? -> }, { _: String -> })
     }
 
     private fun bookmarksSession(activity: NavHostComposeActivity): Any {
@@ -179,7 +179,7 @@ class BookmarksManageLabelsCollectorTest {
         val method = BookmarkHost::class.java.declaredMethods
             .single { it.name == "bookmarksControllerFor" }
         method.isAccessible = true
-        return method.invoke(activity.appHosts.bookmark, 0, { _: Any? -> }, { payload: String -> navigated += payload })
+        return method.invoke(activity.appHosts.bookmark, null, 0, { _: Any? -> }, { payload: String -> navigated += payload })
             as net.bible.sharedcore.bookmark.BookmarksController
     }
 

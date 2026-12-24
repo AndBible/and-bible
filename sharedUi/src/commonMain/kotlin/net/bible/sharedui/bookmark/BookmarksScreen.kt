@@ -57,6 +57,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,10 +67,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.bookmark.BookmarkFilterLabel
 import net.bible.sharedcore.bookmark.BookmarkRow
 import net.bible.sharedcore.bookmark.BookmarkSortMode
 import net.bible.sharedcore.bookmark.BookmarksDialog
+import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.search.StyledText
 import net.bible.sharedui.components.AbActionIcon
 import net.bible.sharedui.components.AbConfirmDialog
 import net.bible.sharedui.components.AbMenuItem
@@ -314,10 +318,25 @@ private fun BookmarkListRow(
     onToggleExpand: () -> Unit,
 ) {
     val strings = LocalStrings.current
-    // Whether the collapsed text is really clipped. This is MEASURED, not derived: it depends on
-    // the width and the font, which the model cannot know. Keyed by row id so a reused row
-    // re-measures instead of inheriting its predecessor's answer.
-    var contentClipped by remember(row.id) { mutableStateOf(false) }
+    val loadContent = row.loadContent
+    // Row metadata can be rebuilt without changing the preview. Keep the last text visible
+    // while a changed bookmark loads, but do not retain previews outside the lazy row.
+    var loadedContent by remember(row.id) { mutableStateOf<StyledText?>(null) }
+    val content = row.content ?: if (loadContent != null) loadedContent else null
+    if (row.content == null && loadContent != null) {
+        LaunchedEffect(row.id, row.previewRevision, row.previewBookInitials) {
+            loadedContent = try {
+                loadContent()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("BookmarksScreen", "Couldn't load preview for bookmark ${row.id}", e)
+                StyledText.plain(strings.errorOccurred)
+            }
+        }
+    }
+    // Measure clipping at the actual width and font size, and reset it for a new preview.
+    var contentClipped by remember(row.id, content) { mutableStateOf(false) }
     var notesClipped by remember(row.id) { mutableStateOf(false) }
     Column(
         modifier = Modifier
@@ -366,15 +385,19 @@ private fun BookmarkListRow(
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = styledTextToAnnotatedString(row.content),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_CONTENT_LINES,
-            overflow = TextOverflow.Ellipsis,
-            // Guarded on !expanded so an expanded row (which never overflows) cannot clear the
-            // flag and make the collapse affordance vanish.
-            onTextLayout = { if (!expanded) contentClipped = it.hasVisualOverflow },
-        )
+        val preview = content
+        if (preview != null) {
+            Text(
+                text = styledTextToAnnotatedString(preview),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_CONTENT_LINES,
+                overflow = TextOverflow.Ellipsis,
+                // An expanded row never overflows; keep the affordance to collapse it again.
+                onTextLayout = { if (!expanded) contentClipped = it.hasVisualOverflow },
+            )
+        } else if (loadContent != null) {
+            Text("", style = MaterialTheme.typography.bodyMedium, minLines = COLLAPSED_CONTENT_LINES)
+        }
         val notes = row.notes
         if (showNotes && notes != null) {
             Spacer(Modifier.height(4.dp))

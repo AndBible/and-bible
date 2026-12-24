@@ -1,0 +1,7 @@
+• Plano sa Pagbabasa: bumubukas ang listahan sa kasalukuyang araw
+• Ina-update ng na-sync na pag-unlad ang mga bukas na view
+• Mas mabilis na ePub search index, mas maaasahang link
+• Inayos ang crash sa pagbukas at blangkong teksto sa ilang lumang device
+• Iba pang pag-aayos at pagpapahusay
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

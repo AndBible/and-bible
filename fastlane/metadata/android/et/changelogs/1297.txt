@@ -1,0 +1,7 @@
+• Lugemiskava: päevade loend avaneb praeguse päeva juures
+• Sünkroonitud lugemise edenemine uuendab avatud vaateid
+• Kiirem ePubi otsinguindeks, töökindlamad piiblilingid
+• Parandatud käivitusviga ja tühi piiblitekst mõnes vanemas seadmes
+• Muud parandused ja täiustused
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

@@ -225,7 +225,7 @@ class DefaultInstallCommitterTest {
         watcher.startListening()
         // Use checked-in, genuinely encrypted K4 bytes, not plaintext with a locked flag.
         val root = File(requireNotNull(System.getProperty("k5.project.root")))
-        val fixtureRoot = File(root, "jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val fixtureRoot = File(root, "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val conf = File(fixtureRoot, "mods.d/K4Cipher.conf").readText()
             .replace("[K4Cipher]", "[E2Cipher]")
             .replace("./modules/K4Cipher", "./modules/texts/ztext/e2cipher")

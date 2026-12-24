@@ -1,0 +1,7 @@
+• Reading plan: the day list opens at the current day
+• Synced reading progress updates open views
+• Faster ePub search index, more reliable Bible links
+• Fixed a startup crash and blank Bible text on some older devices
+• Other fixes and improvements
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

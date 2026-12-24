@@ -1,0 +1,7 @@
+• Új: teljes képernyős könyv- és fejezetválasztó (a menüjében kapcsolható be)
+• A lista görgetése már nem zárja be véletlenül a panelt
+• A bibliai szöveg nem mozdul el hosszú jegyzetek szerkesztésekor
+• Gyorsabb könyvjelzőlista
+• Egyéb javítások és fejlesztések
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

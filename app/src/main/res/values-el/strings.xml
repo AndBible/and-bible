@@ -1170,6 +1170,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="book_menu_group_by_category">Διάταξη βιβλίων ανα κατηγορία</string>
   <string name="book_menu_show_long_book_name">Εμφάνιση ολόκληρου ονόματος βιβλίου</string>
   <string name="book_menu_show_progress_bars">Εμφάνιση γραμμών προόδου</string>
+  <string name="book_menu_full_screen">Πλήρης οθόνη</string>
   <string name="reset_workspace_labels">Θέλετε να επαναφέρτε τις προκαθορισμένες και προτιμώμενες ρυθμίσεις γι\'αυτόν τον Χώρο Εργασίας?</string>
   <string name="clear_auto_assign_labels">Εκκαθάριση ετικετών αυτόματης ανάθεσης</string>
   <string name="reorder">Αναδιάταξη</string>

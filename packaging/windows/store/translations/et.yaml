@@ -1,0 +1,32 @@
+description: |-
+  AndBible on piibliuuringu rakendus nii igapäevaseks lugemiseks kui ka põhjalikuks uurimiseks. Loe piibleid kõrvuti, vaata Strongi numbrite abil iga sõna taga olevat kreeka ja heebrea algteksti ning järgi ristviiteid ja kommentaare ühe klõpsuga.
+
+  Sama rakendus töötab Windowsis ja Linuxis, iPhone'is, iPadis ja Macis ning Androidi telefonides ja tahvelarvutites. Sinu järjehoidjad, märkmed, uurimismärkmikud, tööalad ja lugemiskavad püsivad nende vahel sünkroonis Google Drive'i, Nextcloudi või WebDAV-i kaudu.
+
+  UURI PÕHJALIKULT
+  - Jagatud aknad: võrdle tõlkeid ja hoia kommentaar teksti kõrval, kerides koos
+  - Strongi numbrid ja morfoloogia: klõpsa sõnal, et näha selle kreeka või heebrea tähendust, ning leia kõik esinemiskohad
+  - Ristviited, allmärkused ja kommentaarid ühe klõpsu kaugusel
+  - Kiire täistekstiotsing ühes või mitmes piiblis
+  - Tööalad: hoia eraldi uurimisseadistusi, igaühel oma aknad ja seaded
+
+  SINU MÄRKMED JA UURIMUSED
+  - Järjehoidjad ja esiletõstud, korrastatud siltide ja värvidega
+  - Märkmed mis tahes salmile ja uurimismärkmikud, mis koondavad märkmed ja piibliviited ühte dokumenti
+  - Lugemiskavad edenemise jälgimisega ja salmide päheõppimise harjutused
+
+  RAAMATUKOGU SINU KEELES
+  - Piiblitõlked, kommentaarid, sõnaraamatud, kaardid ja raamatud paljudes keeltes, tasuta ja seaduslikult levitatud CrossWire'i ja teiste SWORD-hoidlate kaudu
+  - Ava ka oma MyBible'i, MySwordi ja EPUB-faile
+
+  TEHTUD TÖÖLAUA JAOKS
+  - Kiirklahvid otsimiseks, liikumiseks, teksti suuruse muutmiseks ja sünkroonimiseks
+  - Öörežiim, fondid ja värvid, määratud kogu rakendusele, tööalale või ühele aknale
+
+  AndBible on tasuta ja avatud lähtekoodiga, ilma reklaamide ja jälgimiseta.
+
+  Võrguta lugemiseks tuleb ressursid kõigepealt alla laadida. Allalaadimised, sünkroonimine ja valikulised veebifunktsioonid vajavad internetiühendust. Valikuline tehisintellekti abiline kasutab sinu enda API-võtit toetatud välisteenuse jaoks; teenusepakkuja võib kasutuse eest tasu küsida.
+short_description: |-
+  Tõsine piibliuuring arvutis, tasuta ja võrguta: võrdle tõlkeid kõrvuti, vaata Strongi numbrite abil kreeka ja heebrea algteksti, loe kommentaare ja sõnaraamatuid ning hoia märkmed ja uurimismärkmikud telefoni ja tahvelarvutiga sünkroonis. Avatud lähtekood, ilma reklaamide ja jälgimiseta.
+release_notes: |-
+  AndBible 6.0 Windowsile jagab uuendatud liidest telefoni- ja tahvelarvutirakendustega, sünkroonib sinu järjehoidjad, märkmed, uurimismärkmikud ja lugemiskavad Google Drive'i, Nextcloudi või WebDAV-i kaudu ning toob juurde otsingu tiitliribalt, otsitavad seaded ja palju parandusi.

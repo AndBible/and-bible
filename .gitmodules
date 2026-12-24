@@ -1,6 +1,3 @@
-[submodule "jsword"]
-	path = jsword
-	url = https://github.com/AndBible/jsword.git
 [submodule "app/src/test/roborazzi"]
 	path = app/src/test/roborazzi
 	url = https://github.com/AndBible/and-bible-goldens.git
@@ -28,3 +25,7 @@
 	url = https://github.com/AndBible/and-bible-videos.git
 	branch = master
 	update = none
+[submodule "kotlin-sword"]
+	path = kotlin-sword
+	url = https://github.com/AndBible/kotlin-sword.git
+	branch = main

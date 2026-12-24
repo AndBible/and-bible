@@ -1,3 +1,8 @@
+• Plan de lecture : la liste s'ouvre au jour actuel
+• La progression synchronisée actualise les vues ouvertes
+• Index de recherche ePub plus rapide, liens bibliques plus fiables
+• Autres corrections et améliorations
+
 AndBible 6.0 : une seule application d'étude biblique pour votre iPhone, iPad et Mac, désormais aussi sous Windows et Linux.
 
 • Une interface renouvelée, commune à toutes les plateformes, avec des menus et des boîtes de dialogue plus clairs

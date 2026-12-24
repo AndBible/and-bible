@@ -35,7 +35,7 @@ text, bookmarks, notes and StudyPads work the same way everywhere.
 - **iPhone and iPad:** the App Store. See [iPhone and iPad](../getting_started.md#iphone-and-ipad).
 - **Mac:** the same App Store listing, on a Mac with Apple Silicon. See [Mac](../getting_started.md#mac).
 - **Windows:** the [Microsoft Store](https://apps.microsoft.com/detail/9MZ52K1LQRBZ). See [Windows](../getting_started.md#windows).
-- **Linux:** a `.deb` package or an AppImage from the GitHub releases page. See [Linux](../getting_started.md#linux).
+- **Linux:** the [Snap Store](https://snapcraft.io/andbible), the [Flatpak repository](https://flatpak.andbible.org), the [apt repository](https://deb.andbible.org) for Ubuntu and Debian, or an AppImage from the GitHub releases page. See [Linux](../getting_started.md#linux).
 <!-- end -->
 
 Some features depend on the platform, for example which sync services are available.
@@ -45,7 +45,8 @@ See [Platform differences](../platform_differences.md).
 
 - **One app on every platform:** AndBible now runs on Android phones and tablets, iPhone, iPad, Mac, Windows and
     Linux, with the same features and the same screens everywhere. On a Mac it is the iPad app (Apple Silicon); on
-    Windows it installs from the Microsoft Store, on Linux as a `.deb` package or an AppImage. See
+    Windows it installs from the Microsoft Store, on Linux from the Snap Store, as a Flatpak, with apt or as an
+    AppImage. See
     [Windows and Linux](../desktop.md) and [Platform differences](../platform_differences.md).
 - **New interface:** every screen has been rebuilt with Compose Multiplatform, and the same code runs on all
     platforms.

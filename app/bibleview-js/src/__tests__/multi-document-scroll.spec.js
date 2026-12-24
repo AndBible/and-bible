@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {mount, flushPromises} from "@vue/test-utils";
-import {computed, defineComponent, h, reactive, ref} from "vue";
+import {computed, defineComponent, h, ref} from "vue";
 import DocumentBroker from "@/components/documents/DocumentBroker.vue";
 import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useScroll} from "@/composables/scroll";
@@ -21,19 +21,19 @@ function fragment(ref, ordinal, category = "BIBLE") {
     };
 }
 
-function mountReader(doc) {
-    doc = reactive(doc);
+function mountReader(initialDoc, topOffset = 0) {
+    const doc = ref(initialDoc);
     const scrolledToOrdinal = vi.fn();
     const config = ref({fontFamily: "sans-serif"});
-    const appSettings = {hideCompareDocuments: [], disableAnimations: true, topOffset: 0};
-    const calculatedConfig = ref({topOffset: 0, marginLeft: 0, marginRight: 0});
+    const appSettings = {hideCompareDocuments: [], disableAnimations: true, topOffset};
+    const calculatedConfig = ref({topOffset, marginLeft: 0, marginRight: 0});
     const highlight = {isHighlighted: () => false, highlightOrdinal: () => {}, resetHighlights: () => {}};
     let scroll;
     const wrapper = mount(defineComponent({
         setup() {
             scroll = useScroll(config, appSettings, calculatedConfig, highlight, ref(Promise.resolve()));
             useVerseNotifier(calculatedConfig, {scrolledToOrdinal}, scroll, computed(() => 20));
-            return () => h(DocumentBroker, {document: doc});
+            return () => h(DocumentBroker, {key: doc.value.id, document: doc.value});
         },
     }), {
         attachTo: document.body,
@@ -49,7 +49,7 @@ function mountReader(doc) {
         },
     });
     wrappers.push(wrapper);
-    return {wrapper, scrolledToOrdinal, scroll};
+    return {wrapper, scrolledToOrdinal, scroll, doc};
 }
 
 afterEach(() => {
@@ -118,26 +118,30 @@ describe("multi-reference reading position", () => {
         delete document.elementFromPoint;
     });
 
-    it("keeps the compare heading visible on a fresh load (jumpToAnchor 0)", async () => {
-        const doc = {id: "compare0", type: "multi", compare: true, osisFragments: [
-            fragment("John.6.35", 100), {...fragment("John.6.35", 100), bookInitials: "ESV", key: "ESV:John.6.35"},
-        ]};
-        const {wrapper} = mountReader(doc);
-        const heading = wrapper.find("h2").element;
-        const firstFragment = wrapper.find("[data-multi-fragment]").element;
-        for (const el of [heading, firstFragment]) {
-            el.innerText = "x";
-            el.style.lineHeight = "20px";
-            el.style.fontSize = "16px";
-        }
-        vi.spyOn(heading, "getBoundingClientRect").mockReturnValue({top: 0});
-        vi.spyOn(firstFragment, "getBoundingClientRect").mockReturnValue({top: 60});
-        vi.stubGlobal("scrollY", 0);
-        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-        emit("setup_content", {jumpToAnchor: 0, topOffset: 0, bottomOffset: 0});
+    it.each([
+        ["next", "John.6.36", 101],
+        ["previous", "John.6.34", 99],
+    ])("starts the %s verse comparison at the top after a page turn", async (_, verse, ordinal) => {
+        const comparison = (ref, ordinal) => ({id: ref, type: "multi", compare: true, osisFragments: [
+            fragment(ref, ordinal), {...fragment(ref, ordinal), bookInitials: "ESV", key: `ESV:${ref}`},
+        ]});
+        const {wrapper, doc} = mountReader(comparison("John.6.35", 100), 64);
+        doc.value = comparison(verse, ordinal);
         await flushPromises();
-        expect(scrollTo).toHaveBeenCalled();
-        const lastY = scrollTo.mock.calls.at(-1)[1];
-        expect(lastY).toBeLessThanOrEqual(0);
+        const heading = wrapper.get("h2");
+        expect(heading.text()).toBe(verse);
+
+        // jsdom has no layout. The heading begins 24 px below the toolbar at scrollY 0.
+        heading.element.innerText = verse;
+        heading.element.style.lineHeight = "32px";
+        heading.element.style.fontSize = "24px";
+        vi.stubGlobal("scrollY", 50);
+        vi.spyOn(heading.element, "getBoundingClientRect").mockReturnValue({top: 38});
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((_, y) => { window.scrollY = Math.max(0, y); });
+        // Native sends anchor 0 when a different verse replaces the old comparison.
+        emit("setup_content", {jumpToAnchor: 0, topOffset: 64, bottomOffset: 0});
+        await flushPromises();
+        expect(scrollTo).toHaveBeenCalledOnce();
+        expect(window.scrollY).toBe(0);
     });
 });

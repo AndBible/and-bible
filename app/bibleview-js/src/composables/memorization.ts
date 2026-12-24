@@ -135,6 +135,13 @@ export function useMemorization(config: Config) {
         (delta: MemorizationDelta) => applyDelta(delta)
     );
 
+    // The next document brings the marks of its own verses. Updates cover only the shown verses, so a mark removed while
+    // its chapter was not shown would otherwise come back with that chapter (#4356).
+    setupEventBusListener("clear_document", () => {
+        memorized.clear();
+        targets.clear();
+    });
+
     // --- Indicator overlay rendering ---
 
     function renderIndicators(container: HTMLElement, documentId: string) {

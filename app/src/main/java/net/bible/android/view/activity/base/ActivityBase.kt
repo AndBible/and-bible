@@ -446,6 +446,8 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
     override fun onDestroy() {
         super.onDestroy()
         Log.i(TAG, "onDestroy")
+        // An activity that finishes in onCreate may never reach onStop.
+        CurrentActivityHolder.deactivate(this)
     }
 
     override fun onRestart() {

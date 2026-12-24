@@ -1341,6 +1341,7 @@
     <string name="book_menu_group_by_category">Group books by category</string>
     <string name="book_menu_show_long_book_name">Show long book name</string>
     <string name="book_menu_show_progress_bars">Show progress bars</string>
+    <string name="book_menu_full_screen">Full screen</string>
     <string name="reset_workspace_labels">Do you want to reset auto-assign and favorite settings for this workspace?</string>
     <string name="clear_auto_assign_labels">Clear auto-assign labels</string>
     <string name="reorder">Re-order</string>

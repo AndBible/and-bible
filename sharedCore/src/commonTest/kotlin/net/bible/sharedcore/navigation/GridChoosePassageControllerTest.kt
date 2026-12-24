@@ -3,6 +3,7 @@ package net.bible.sharedcore.navigation
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import net.bible.sharedcore.readingplan.ReadingPlanError
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -115,6 +116,28 @@ class GridChoosePassageControllerTest {
         assertEquals(opts.copy(longNames = true), persisted)
         // rebuilt the current (BOOK) step
         assertEquals(GridStep.BOOK, builtSteps.last())
+    }
+
+    @Test fun toggle_full_screen_persists_without_rebuilding() = runTest {
+        val c = make()
+        runCurrent()
+        assertEquals(GridStep.BOOK, c.ui.value?.step)
+        val originalUi = c.ui.value!!
+        val buildCount = builtSteps.size
+
+        c.toggle(GridOption.FULL_SCREEN)
+        runCurrent()
+        assertTrue(c.options.value.fullScreen)
+        assertEquals(true, persisted?.fullScreen)
+        assertEquals(buildCount, builtSteps.size)
+        assertSame(originalUi, c.ui.value)
+
+        c.toggle(GridOption.FULL_SCREEN)
+        runCurrent()
+        assertFalse(c.options.value.fullScreen)
+        assertEquals(false, persisted?.fullScreen)
+        assertEquals(buildCount, builtSteps.size)
+        assertSame(originalUi, c.ui.value)
     }
 
     @Test fun toggle_group_by_category_forces_ltr_and_clears_alphabetical() = runTest {

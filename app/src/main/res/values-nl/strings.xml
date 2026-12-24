@@ -1186,6 +1186,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="book_menu_group_by_category">Groepeer boeken bij categorie</string>
   <string name="book_menu_show_long_book_name">Laat lange boeknaam zien</string>
   <string name="book_menu_show_progress_bars">Voortgangsbalken tonen</string>
+  <string name="book_menu_full_screen">Volledig scherm</string>
   <string name="reset_workspace_labels">Wilt u auto-toewijzen en favouriet instelling resetten voor dit werkblad?</string>
   <string name="clear_auto_assign_labels">Automatisch toegewezen labels wissen</string>
   <string name="reorder">Herschikken</string>

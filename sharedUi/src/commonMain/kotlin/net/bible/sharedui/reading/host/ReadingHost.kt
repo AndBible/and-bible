@@ -387,8 +387,9 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
     // safe drawing area's leading edge, not from under the bar.
     val edgeLeadingInset = drawerEdgeLeadingInset(edgeRtl)
 
+    val drawerActive = md3DrawerState.currentValue == DrawerValue.Open || md3DrawerState.targetValue == DrawerValue.Open
     ReadingOverlayTracking(
-        drawerActive = md3DrawerState.currentValue == DrawerValue.Open || md3DrawerState.targetValue == DrawerValue.Open,
+        drawerActive = drawerActive,
         searchBarOpen = searchBar != null,
     )
 
@@ -410,6 +411,7 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                 state = deps.drawerMenu.value,
                 icon = deps.drawerIcon,
                 scrollState = drawerScrollState,
+                open = drawerActive,
                 onItemClick = { id ->
                     drawerOpen.value = false
                     deps.onDrawerItemClick(id)

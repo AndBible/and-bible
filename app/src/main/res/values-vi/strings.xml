@@ -1107,6 +1107,7 @@
   <string name="book_menu_group_by_category">Nhóm sách theo danh mục</string>
   <string name="book_menu_show_long_book_name">Hiển thị tên sách đầy đủ</string>
   <string name="book_menu_show_progress_bars">Hiển thị thanh tiến trình</string>
+  <string name="book_menu_full_screen">Toàn màn hình</string>
   <string name="reset_workspace_labels">Bạn có muốn đặt lại cài đặt tự động gán và yêu thích cho không gian làm việc này không?</string>
   <string name="clear_auto_assign_labels">Xóa nhãn tự động gán</string>
   <string name="reorder">Sắp xếp lại</string>

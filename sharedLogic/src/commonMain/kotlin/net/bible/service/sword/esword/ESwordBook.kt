@@ -263,7 +263,8 @@ val eSwordBible = object : BookType("ESwordBible", BookCategory.BIBLE, KeyType.V
 }
 
 /**
- * Opens and registers one e-Sword module. A module that cannot be opened is reported to the user (#4293) unless
+ * Opens and registers one e-Sword module. A database that was never a module ([net.bible.service.sword.isForeignDatabase])
+ * is skipped with a log line only. A module that cannot be opened is reported to the user (#4293) unless
  * [reportFailure] is false (the caller shows the failure itself); [deferReport] collects the report for the scan's
  * single [net.bible.service.sword.flushModuleLoadFailures] summary instead of showing it at once.
  * [replaceRegistered] (a module file replaced in place, see [net.bible.service.sword.publishModuleFile]) registers it in
@@ -282,8 +283,12 @@ fun addESwordBook(
     // An open connection keeps the file locked on Windows, so it could not be put back or replaced (#4293).
     try {
         val metadata = try { state.getBookMetaData() } catch (err: SQLiteException) {
-            Log.e(TAG, "Failed to load e-Sword module $file", err)
-            if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            if (net.bible.service.sword.isForeignDatabase { state.sqlDb }) {
+                Log.i(TAG, "Skipping $file: not an e-Sword module")
+            } else {
+                Log.e(TAG, "Failed to load e-Sword module $file", err)
+                if (reportFailure) net.bible.service.sword.reportModuleLoadFailure(file, err, deferReport)
+            }
             state.close()
             return false
         }

@@ -1,3 +1,8 @@
+• Reading plan: the day list opens at the current day
+• Synced reading progress updates open views
+• Faster ePub search index, more reliable Bible links
+• Other fixes and improvements
+
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 
 • A renewed interface, shared by every platform, with clearer menus and dialogs

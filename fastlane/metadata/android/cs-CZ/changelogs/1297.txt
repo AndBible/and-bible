@@ -1,0 +1,7 @@
+• Plán čtení: seznam dnů se otevře na aktuálním dni
+• Synchronizovaný průběh čtení aktualizuje otevřená zobrazení
+• Rychlejší index hledání v ePub, spolehlivější biblické odkazy
+• Opraven pád při spuštění a prázdný text na některých starších zařízeních
+• Další opravy a vylepšení
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

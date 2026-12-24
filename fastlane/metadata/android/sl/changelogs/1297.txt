@@ -1,0 +1,7 @@
+• Načrt branja: seznam dni se odpre pri trenutnem dnevu
+• Sinhroniziran napredek branja posodobi odprte poglede
+• Hitrejši iskalni indeks ePub, zanesljivejše svetopisemske povezave
+• Odpravljena zrušitev ob zagonu in prazno besedilo na starejših napravah
+• Drugi popravki in izboljšave
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

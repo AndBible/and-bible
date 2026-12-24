@@ -114,7 +114,7 @@ class KeyListSheetEntryPointsTest {
 
     /** A K4 corpus module under its own [initials], read as [category] when given. */
     private fun k4Book(module: String, initials: String, category: String? = null): Book {
-        val root = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val conf = root.resolve("mods.d/$module.conf").readText().replace("[$module]", "[$initials]")
         val md = SwordBookMetaData(conf.toByteArray(), "$initials.conf").apply {
             library = root.toURI()

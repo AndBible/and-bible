@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +48,7 @@ import net.bible.sharedcore.ai.PromptListFilter
 import net.bible.sharedcore.ai.PromptType
 import net.bible.sharedui.components.AbSheetHeader
 import net.bible.sharedui.components.AbSheetScrollBound
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.settings.SheetConfirmRow
 import net.bible.sharedui.strings.LocalStrings
 
@@ -100,7 +100,7 @@ fun PromptFilterSheetContent(
     Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         AbSheetHeader(title = strings.promptFilterTitle, onClose = onClose)
         AbSheetScrollBound(canScrollForward = { scrollState.canScrollForward }) {
-            Column(Modifier.verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+            Column(Modifier.sheetScroll(scrollState).padding(horizontal = 16.dp)) {
                 FilterGroupLabel(strings.promptCategoryFavorites)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(

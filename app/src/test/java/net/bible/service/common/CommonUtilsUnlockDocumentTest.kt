@@ -131,7 +131,7 @@ class CommonUtilsUnlockDocumentTest {
         try {
             assertNull("fixture must not replace a globally installed module", Books.installed().getBook(INITIALS))
             val projectRoot = File(requireNotNull(System.getProperty("k5.project.root")))
-            val source = File(projectRoot, "jsword/src/commonTest/resources/k4-modules/space dir/ä")
+            val source = File(projectRoot, "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
             val conf = File(root, "mods.d/E2Cipher.conf").apply { parentFile.mkdirs() }
             conf.writeText(File(source, "mods.d/K4Cipher.conf").readText()
                 .replace("[K4Cipher]", "[$INITIALS]")

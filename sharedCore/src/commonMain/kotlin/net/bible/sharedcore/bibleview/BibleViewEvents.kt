@@ -105,7 +105,7 @@ object BibleViewEvents {
             "styleModuleNames" to strings(styleModuleNames),
         ))
 
-    fun deleteLabels(ids: JsExpr) = emit("delete_labels", ids.js)
+    fun deleteLabels(ids: JsExpr, unlabeledLabelId: String) = emit("delete_labels", ids.js, jsString(unlabeledLabelId))
     fun deleteBookmarks(ids: JsExpr) = emit("delete_bookmarks", ids.js)
     fun updateReadingProgressSettings(settings: JsExpr) = emit("update_reading_progress_settings", settings.js)
 

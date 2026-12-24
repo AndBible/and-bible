@@ -17,10 +17,22 @@
 
 package net.bible.android.view.activity.bookmark
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.page.window.WindowControl
+import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkSortOrder
+import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.bookmark.BookmarkSortMode
+import net.bible.test.DatabaseResetter
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.passage.VerseRangeFactory
+import org.koin.core.context.GlobalContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -81,6 +93,42 @@ class BookmarksServiceImplTest {
         val result = htmlToStyledText("just plain text")
         assertEquals("just plain text", result.plainText())
         assertTrue(result.runs.none { it.bold })
+    }
+
+    @Test
+    fun `loading thousands of bookmark rows does not hydrate verse text`() = withWorkspaceLoading {
+        val service: BookmarksServiceImpl = GlobalContext.get().get()
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        val kjv = Books.installed().getBook("KJV") as SwordBook
+        val range = VerseRangeFactory.fromString(kjv.versification, "Genesis 1:1")
+        val count = 2_000
+        runBlocking {
+            // Seed Room directly: creating bookmarks through BookmarkControl would itself read text.
+            repeat(count) { dao.insert(BibleBookmarkWithNotes(range, null, true, kjv).bookmarkEntity) }
+            val rows = service.loadRows(0, BookmarkSortMode.BIBLE_ORDER, search = null, showNotes = true)
+            assertEquals(count, rows.size)
+            assertEquals("Rows hydrated during list load", 0, service.loadedBookmarks().count { it.text != null })
+
+            val preview = checkNotNull(rows.first().loadContent).invoke()
+            assertEquals("In the beginning God created the heaven and the earth.", preview.plainText())
+            assertTrue(preview.runs.single().bold)
+            assertEquals("Previews must not hydrate retained entities", 0, service.loadedBookmarks().count { it.text != null })
+        }
+    }
+
+    private fun withWorkspaceLoading(block: () -> Unit) {
+        val windowControl: WindowControl = GlobalContext.get().get()
+        val previous = windowControl.windowRepository
+        val midLoad = WindowRepository(CoroutineScope(Dispatchers.Main))
+        WindowRepository::class.java.getDeclaredField("loadingFromDb")
+            .apply { isAccessible = true }.setBoolean(midLoad, true)
+        try {
+            windowControl.windowRepository = midLoad
+            block()
+        } finally {
+            windowControl.windowRepository = previous
+            DatabaseResetter.resetDatabase()
+        }
     }
 
     /**

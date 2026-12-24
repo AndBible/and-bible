@@ -1173,6 +1173,7 @@
   <string name="book_menu_group_by_category">تجميع الأسفار حسب الفئة</string>
   <string name="book_menu_show_long_book_name">إظهار اسم السفر الكامل</string>
   <string name="book_menu_show_progress_bars">إظهار أشرطة التقدم</string>
+  <string name="book_menu_full_screen">ملء الشاشة</string>
   <string name="reset_workspace_labels">هل تريد إعادة تعيين الإعدادات التلقائية والمفضلة لهذه مساحة العمل؟</string>
   <string name="clear_auto_assign_labels">مسح تسميات التعيين التلقائي</string>
   <string name="reorder">إعادة ترتيب</string>

@@ -1,0 +1,6 @@
+Desktop update:
+• Linux: AndBible is now available as a Snap
+• Linux: tapping the Bible title opens the book and chapter chooser at once; problems with it are now written to the app log
+• Windows: Microsoft Store listing in 46 languages
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. All changes: andbible.org

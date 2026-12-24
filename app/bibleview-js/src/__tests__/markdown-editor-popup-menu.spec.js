@@ -15,10 +15,10 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-// Regression guard for #4094: in the compact bookmark panel the Markdown editor lives in a
-// bounded `overflow-y: auto` container (EditableText's constraintDisplayHeight). The toolbar's
-// popup menus (heading, text style, indent) open upwards above the toolbar; positioned
-// absolutely inside that scroll container they were clipped to its few visible lines, so only
+// Regression guard for #4094: in the compact bookmark panel the Markdown textarea scrolls itself
+// (bounded by max-height inside a flex column, #4337) and the page behind it is clipped by the
+// modal. The toolbar's popup menus (heading, text style, indent) open upwards above the toolbar;
+// positioned absolutely they were clipped by the scrolling field and its ancestors, so only
 // H3 showed and a tap on "H2" went to the text behind. The menus must be placed against the
 // viewport (position: fixed, from the toggle button's on-screen rectangle) so no scrolling
 // ancestor clips them.

@@ -625,8 +625,9 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.saveState(JSON.stringify(newState));
     }
 
-    function setReadingProgressSettings(settings: ReadingProgressSettings) {
-        window.android.setReadingProgressSettings(JSON.stringify(settings));
+    /** Sends the changed settings only; native keeps the value of every field that is left out. */
+    function setReadingProgressSettings(changes: Partial<ReadingProgressSettings>) {
+        window.android.setReadingProgressSettings(JSON.stringify(changes));
     }
 
     function goToNextChapter() {

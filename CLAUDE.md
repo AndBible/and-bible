@@ -11,14 +11,14 @@ If `$JAILBEE_BRANCH` is set or `/etc/jailbee` exists, you are in a JailBee conta
 
 ## Project Overview
 
-AndBible is a powerful offline Bible study app for Android built with Kotlin, featuring a hybrid architecture with Vue.js for Bible text rendering and JSword library for Bible data handling.
+AndBible is a powerful offline Bible study app for Android built with Kotlin, featuring a hybrid architecture with Vue.js for Bible text rendering and the kotlin-sword library (derived from JSword) for Bible data handling.
 
 ## Architecture
 
 ### Core Components
 - **Android App** (`app/`): Kotlin/Android application using Room database, Dagger dependency injection
 - **BibleView-JS** (`app/bibleview-js/`): Vue.js 3 + TypeScript frontend for Bible text rendering, built with Vite and embedded in WebView
-- **JSword**: Java library (AndBible fork) for SWORD Bible format handling
+- **kotlin-sword** (`kotlin-sword/`, submodule, module `:kotlin-sword`): Kotlin Multiplatform library for SWORD modules, derived from CrossWire's JSword (packages are still `org.crosswire.*`)
 
 ### Key Patterns
 - **Workspace-Centric Design**: Multiple workspaces contain windows, each with different Bible versions, commentaries, and display settings
@@ -45,7 +45,9 @@ AndBible is a powerful offline Bible study app for Android built with Kotlin, fe
 
 Release builds are R8-obfuscated (all flavours but `fdroid`): keep rules for reflective code, where each release's
 `mapping.txt` goes and how to retrace a crash (`scripts/retrace-crash.sh`) are in [docs/r8-obfuscation.md](docs/r8-obfuscation.md).
-To read a crash, ANR or logcat from a release build, use the `android-crash-retrace` skill.
+To read a crash, ANR or logcat from a release build, use the `android-crash-retrace` skill. An in-app **iOS** crash
+report (`AndBible + <offset>` frames) is symbolicated with `scripts/retrace-ios-crash.sh` from the build's dSYMs, kept by
+every release: use the `ios-crash-symbolicate` skill ([docs/ios-crash-symbolication.md](docs/ios-crash-symbolication.md)).
 
 ### Common Build Commands
 
@@ -122,6 +124,13 @@ Only run Android builds when testing Android-specific integration.
 - Test files: `app/src/test/java/**/*Test.kt`
 - Run: `./gradlew testStandardGoogleplayDebugUnitTest`
 - For specific tests: `./gradlew testStandardGoogleplayDebugUnitTest --tests "*.BookmarkControlTest"`
+
+**API level check (for changes to Android code, `:app` or a shared module's `androidMain`)**
+- Run: `scripts/check-api-level.sh` (Android lint, `NewApi` + `InlinedApi` only; compiles the debug build first)
+- Fails when code calls an API newer than `minSdk` (23) without a version check. The unit tests cannot see this: they
+  run on `TEST_SDK` 33. To test such a branch, use `@Config(sdk = [23])`, where Robolectric has the real API 23 classes.
+- Not covered: pure JVM code (kotlin-sword, kdom, libraries).
+- There is no baseline: fix the finding, or suppress it on the smallest scope with the reason beside it.
 
 ## Key Files
 
@@ -230,8 +239,8 @@ deployed to GitHub Pages from `current-stable`. Authoring rules: `website/conten
   feature, behavior) updates the matching docs page in the same PR. A new page goes into the
   `website/zensical.toml` nav.
 - Docs are edited directly in `website/content/en/docs/*.md`; that Markdown is the source of truth.
-  The migration scripts in `website/sitegen/migrate/` were a one-shot RST-to-Markdown conversion kept
-  for reference only: do not re-run them. The old RST repository (`AndBible/docs`) is deprecated.
+  The old RST repository (`AndBible/docs`) is deprecated; it only serves redirect stubs
+  (`website/sitegen/docs_stubs.py`, see `website/CUTOVER.md`).
 - App deep-link targets are declared once in the `DocsLink` enum catalog
   (`sharedCore/src/commonMain/kotlin/net/bible/sharedcore/docs/DocsLink.kt`), with each entry's
   page literal and optional anchor. Use the catalog entry at app call sites, e.g.

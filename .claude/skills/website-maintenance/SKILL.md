@@ -45,7 +45,7 @@ output to a file if it died. Both need `uv`.
 - Media: commit in `website/media` first, then the gitlink bump; tell the user to run
   `git -C website/media push origin HEAD:master` before `make push`.
 
-**Never.** Push from the container; re-run `sitegen/migrate/` scripts; edit `website/_site` or `_build`;
+**Never.** Push from the container; edit `website/_site` or `_build`;
 do the DNS/Pages cutover (`website/CUTOVER.md` are the user's host steps).
 
 **Tests.** `make site-check` must be green. Playwright scripts (not CI; need site on :8000; setup in `website/README.md` "Browser checks"): `screens.mjs` (overflow + screenshots), `docs-header.mjs` (header, theme

@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import net.bible.sharedui.components.AbAlertDialog
@@ -63,6 +62,7 @@ import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbOverflowMenu
 import net.bible.sharedui.components.AbScaffold
 import net.bible.sharedui.components.TwoLineListItem
+import net.bible.sharedui.components.abVerticalScroll
 import net.bible.sharedui.strings.LocalStrings
 import androidx.compose.foundation.lazy.rememberLazyListState
 import net.bible.sharedui.components.volumeScrollTarget
@@ -221,7 +221,7 @@ private fun ProviderFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (state.id == null) strings.addProvider else strings.providerEditTitle) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.abVerticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = displayName,
                     onValueChange = { displayName = it; onField(AiProvidersController.Field.NAME, it) },

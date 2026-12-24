@@ -1,0 +1,32 @@
+description: |-
+  AndBible adalah aplikasi studi Alkitab untuk bacaan sehari-hari dan penelitian mendalam. Baca Alkitab berdampingan, telusuri kata Yunani dan Ibrani di balik setiap kata lewat nomor Strong's, dan ikuti referensi silang serta tafsiran hanya dengan satu klik.
+
+  Aplikasi yang sama berjalan di Windows dan Linux, di iPhone, iPad, dan Mac, serta di ponsel dan tablet Android. Penanda buku, catatan, Lembar Studi, ruang kerja, dan rencana baca Anda tetap tersinkron di semuanya lewat Google Drive, Nextcloud, atau WebDAV.
+
+  STUDI MENDALAM
+  - Jendela terpisah: bandingkan terjemahan dan letakkan tafsiran di samping teks, dengan pengguliran bersamaan
+  - Nomor Strong's dan morfologi: klik sebuah kata untuk melihat definisinya dalam bahasa Yunani atau Ibrani dan temukan semua kemunculannya
+  - Referensi silang, catatan kaki, dan tafsiran hanya sejauh satu klik
+  - Pencarian teks lengkap yang cepat di satu atau banyak Alkitab
+  - Ruang kerja: simpan pengaturan studi yang terpisah, masing-masing dengan jendela dan pengaturannya sendiri
+
+  CATATAN DAN STUDI ANDA
+  - Penanda buku dan sorotan, diatur dengan label dan warna
+  - Catatan pada ayat mana pun, dan Lembar Studi yang mengumpulkan catatan dan referensi Alkitab dalam satu dokumen
+  - Rencana baca dengan pelacakan kemajuan, dan latihan menghafal ayat
+
+  PERPUSTAKAAN DALAM BAHASA ANDA
+  - Terjemahan Alkitab, tafsiran, kamus, peta, dan buku dalam banyak bahasa, gratis dan didistribusikan secara legal oleh CrossWire dan repositori SWORD lainnya
+  - Buka juga file MyBible, MySword, dan EPUB milik Anda
+
+  DIRANCANG UNTUK DESKTOP
+  - Pintasan keyboard untuk pencarian, navigasi, ukuran teks, dan sinkronisasi
+  - Mode malam, font, dan warna untuk seluruh aplikasi, satu ruang kerja, atau satu jendela
+
+  AndBible gratis dan open source, tanpa iklan dan tanpa pelacakan.
+
+  Membaca secara offline memerlukan sumber daya yang diunduh lebih dulu. Unduhan, sinkronisasi, dan fitur online opsional memerlukan koneksi internet. Asisten AI opsional memakai kunci API Anda sendiri untuk layanan eksternal yang didukung; penyedia dapat menarik biaya penggunaan.
+short_description: |-
+  Studi Alkitab yang serius di PC Anda, gratis dan offline: bandingkan terjemahan berdampingan, telusuri bahasa Yunani dan Ibrani lewat nomor Strong's, baca tafsiran dan kamus, serta jaga catatan dan Lembar Studi Anda tetap tersinkron dengan ponsel dan tablet. Open source, tanpa iklan, tanpa pelacakan.
+release_notes: |-
+  AndBible 6.0 untuk Windows memakai satu antarmuka baru yang sama dengan aplikasi ponsel dan tablet, menyinkronkan penanda buku, catatan, Lembar Studi, dan rencana baca Anda lewat Google Drive, Nextcloud, atau WebDAV, serta menambahkan pencarian dari bilah judul, pengaturan yang bisa dicari, dan banyak perbaikan.

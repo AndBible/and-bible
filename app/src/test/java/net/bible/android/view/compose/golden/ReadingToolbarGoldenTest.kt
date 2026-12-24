@@ -36,9 +36,8 @@ class ReadingToolbarGoldenTest {
     // package, shared with ReadingToolbarSearchGoldenTest. Same values, so these goldens are
     // unchanged.
 
-    // Requests only Bible + Search + Workspace (3 quick buttons) — comfortably fits even at the
-    // default portrait budget (maxButtons=3 at 320dp), so on a wide (land) render every requested
-    // button is visible with room to spare: a clean "nothing truncated" state.
+    // Requests only Bible + Search + Workspace (3 quick buttons): on a wide (land) render every requested
+    // button is visible with room to spare. At the default 320dp only two fit (#4346).
     private val fullState = ToolbarState(
         pageTitle = "Genesis 1:1-3",
         documentTitle = "King James Version (KJV)",
@@ -53,9 +52,8 @@ class ReadingToolbarGoldenTest {
     )
 
     // Requests all 6 possible quick buttons (Bible/Commentary/Strongs/Search/Speak/Workspace).
-    // Rendered at the default (narrow, portrait) viewport this exceeds the width budget
-    // (maxButtons=3), so fitToolbarButtons must drop Search/Speak/Workspace — the overflow
-    // button stays visible regardless, so the row shows exactly 3 quick buttons + overflow.
+    // At the default (narrow, portrait) 320dp viewport only two fit beside the title's reserved width
+    // (#4346), so the row shows Bible + Commentary + the always-present overflow button.
     private val narrowState = ToolbarState(
         pageTitle = "Genesis 1:1-3, a longer page title to exercise ellipsis",
         documentTitle = "King James Version (KJV)",

@@ -6,18 +6,18 @@ To open a bible reference, simply click on the book name at the top of the scree
 
 [![AndBible Header Reference](images/header-reference.png){ height="100" }](images/header-reference.png)
 
-The *Book Chooser* will open as a sheet over the reading view, where you can
-select any book that is available in the current document. The keyboard
+The *Book Chooser* opens by default as a sheet over the reading view, where you can
+select any book available in the current document. You can also choose a full-screen
+chooser (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
 shortcuts (**Ctrl+B**, **Ctrl+L** on the desktop, **Cmd+B** on iOS) and a switch to
-a document that does not contain your current reference open the same sheet. For example, in regular Bible documents you will be able
-to see all 66 books of the Bible, but if you go to the *Book Chooser* when the
-active window is a smaller commentary, it will only show the books that are
-available in that commentary.
+a document that does not contain your current reference open the same chooser.
+A Bible with the standard canon offers 66 books; a smaller commentary shows only
+the books available in that commentary.
 
-After you select the book, the sheet moves on to the chapters, where you can
+After you select the book, the chooser moves on to the chapters, where you can
 select the chapter. When you pick the book you are reading, the chapter you are
 reading (and, at the verse step, the verse) is highlighted and scrolled into
-view, so a long book such as Psalms opens near your place. The sheet slides up over
+view, so a long book such as Psalms opens near your place. The default sheet slides up over
 the lower part of the reading screen, and the book you are reading is outlined:
 
 [![The Choose Book sheet over the reading view](images/book-chapter-chooser.png){ width="200" }](images/book-chapter-chooser.png)
@@ -26,13 +26,19 @@ General books and maps have no books and chapters. Their entries (and the same
 shortcuts and title tap) open the same kind of sheet with the list of the entries
 (keys) of that document, where you tap the one you want.
 
-After selecting a book and then a chapter the sheet closes and the Bible opens
+Swipe inside the grid or list to scroll it. To dismiss the sheet, swipe down
+from the title bar, or from the grid or list itself when all items fit without
+scrolling. Swiping down does not dismiss the full-screen chooser. On desktop,
+**Esc** goes back one step in the full-screen chooser, or closes it from the
+book list.
+
+After selecting a book and then a chapter the chooser closes and the Bible opens
 at the selected reference.
 
 ### Book Chooser Customizations
 
 A few customization options are available in the vertical three-dot menu
-in the header of the *Book Chooser* sheet:
+in the header of the *Book Chooser* at the book step, in both sheet and full-screen modes:
 
 [![The menu of the Book Chooser](images/book-chooser-menu.png){ width="200" }](images/book-chooser-menu.png)
 
@@ -51,6 +57,14 @@ in the header of the *Book Chooser* sheet:
 >     book name under its abbreviation.
 > - **Show progress bars:** Shows the [reading progress](reading_progress.md#progress-indicators)
 >     bars on the book and chapter buttons.
+> - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
+>     instead of in a sheet. The change applies immediately and is remembered; uncheck it to return
+>     to the sheet. On supported portrait screens, all 66 books of the standard canon fit at once.
+>     On Android 15 and later with three-button navigation, the chooser background extends behind
+>     the navigation buttons without the system's shaded overlay. General books and maps still use
+>     their entry sheet.
+
+[![The full-screen Book Chooser](images/book-chooser-full-screen.png){ width="200" }](images/book-chooser-full-screen.png)
 
 ### Opening Deuterocanonical Books
 
@@ -90,7 +104,10 @@ The toolbar at the top of the reading screen has these parts, from left to right
     sheet. Swipe down on it to open the workspace selector, or swipe left or right on it to go to
     the previous or next [workspace](workspaces.md).
 - **Quick buttons**. How many fit depends on the width of the screen (at most about half of the
-    toolbar); on a narrow screen the last ones are left out. They are:
+    toolbar, and always leaving room for the title); on a narrow screen the last ones are left out.
+    What they do is still available from the main menu (*Find*, *Speak*, and *Choose Document* for
+    Bibles and commentaries), the **⋮** menu (*Workspaces*) and the window menu's
+    *Text options* (*Strong's numbers*). They are:
     - **Bible** and **Commentary**: open the document sheets, see
         [Opening Documents](#opening-documents) below.
     - **Strong's numbers**, shown only when the current document has Strong's numbers. Each press
@@ -315,6 +332,8 @@ work while a native text field of the app (for example the search field) has foc
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Go back, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
+| **Up / Down**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
+| **Page Up / Page Down**, **Home / End** in a menu, list or settings page | Scroll it | Desktop |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
 | **Enter** in the search field, with the results of the same query shown | With a hardware keyboard (always on desktop; on Android and iOS when the last key you pressed came from a hardware keyboard): open the first result instead of searching again. Nothing happens while the results still load. After you change the query, or with the on-screen keyboard's search key, it searches | All |
 | **Space** | Pause or resume speaking, while speech is not stopped | All |
@@ -326,7 +345,7 @@ When you tap a verse and its action menu is open, **B** adds a bookmark, **N** a
 
 With the reading view open, **Ctrl+F** opens the in-place search field, including
 on iPhone and iPad with a connected keyboard. On iOS, **Cmd+F** also opens search,
-and **Cmd+B** and **Cmd+L** on iOS open the same *Book Chooser* sheet as **Ctrl+B** does. You can also open
+and **Cmd+B** and **Cmd+L** on iOS open the same *Book Chooser* as **Ctrl+B** does. You can also open
 the same search from **Find** in the main menu. On iOS the Command-key versions of the other shortcuts marked iOS above work too, and the text size keys follow the character printed on your keyboard (**Cmd+Plus** and **Cmd+Minus** on a Finnish or German keyboard too). Other Command-key combinations
 are not reading shortcuts, and none of these act while a text field or the note editor has focus. Press **Ctrl+F** again (**Cmd+F** on iOS) to focus the
 search field and select the whole query; typing replaces the old query without
@@ -366,6 +385,13 @@ system **Back** gesture. Android lets an app take over only a limited part of
 the edge, so the edge swipe opens the menu in the upper part of the screen and
 works as Back elsewhere. With three-button navigation it works along the whole
 edge. In the desktop app, open the menu with ☰.
+
+### Swipe in a Bottom Sheet
+
+If a list or grid in a bottom sheet needs scrolling, swipes inside it stay in
+the list, even when you flick past the top. To close the sheet, swipe down from
+its title bar or drag handle, or tap **×** if shown. If the contents fit without
+scrolling, you can also swipe down on the contents to close the sheet.
 
 ### Swipe Left/Right on Bible Text {#swipe-left-right-on-bible-text}
 
@@ -414,7 +440,9 @@ scrolling`.
 Volume-key scrolling works on Android only; see [Platform differences](platform_differences.md).
 
 By default, the device volume buttons scroll the Bible text up and down instead
-of adjusting the system volume. This is useful for hands-free reading.
+of adjusting the system volume. This is useful for hands-free reading. On
+supported lists and forms, such as Colors settings, each press scrolls by
+about one screenful of the visible content, or stops at the beginning or end.
 
 To disable: `Settings` > `Application behavior` > `Volume keys scroll`.
 

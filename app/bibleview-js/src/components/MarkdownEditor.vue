@@ -233,9 +233,8 @@ function toggleMenu(menu: 'heading' | 'textStyle' | 'indent') {
 }
 
 // Viewport position of the open toolbar popup menu. The menus are position: fixed, not
-// absolute: the editor sits in scrolling containers (the bookmark panel's bounded editor
-// container, overflow-y: auto) that would clip a menu opening above the toolbar to the few
-// visible lines of a short note (#4094).
+// absolute: the editor can be inside scrolling containers that would clip a menu opening
+// above the toolbar (#4094).
 const popupMenuStyle = ref<Record<string, string>>({});
 
 function openMenuWrapper(): HTMLElement | null {
@@ -281,7 +280,10 @@ function autoResize() {
     const ta = textareaEl.value;
     if (ta) {
         // Save scroll positions to prevent a jump when resetting height: the document's, and
-        // the bookmark modal's editor container's, which the collapse clamps to the top (#3870).
+        // that of an inline editor's scrolling ancestor, which the collapse clamps to the top
+        // (#3870). In the bookmark modal the textarea itself scrolls, bounded by its max-height;
+        // Chromium keeps its scrollTop across the height reset (guarded by
+        // tests/note-editor-scroll.browser.mjs), so it needs no save/restore (#4337).
         const scrollY = window.scrollY;
         const container = findScrollContainer(ta);
         const containerScrollTop = container?.scrollTop ?? 0;

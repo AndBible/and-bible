@@ -143,7 +143,7 @@ class BookmarksLabelResultEventTest {
         method.isAccessible = true
         val onSelectBookmark: (Any?) -> Unit = {}
         val navigateToManageLabels: (String) -> Unit = {}
-        method.invoke(activity.appHosts.bookmark, 0, onSelectBookmark, navigateToManageLabels)
+        method.invoke(activity.appHosts.bookmark, null, 0, onSelectBookmark, navigateToManageLabels)
     }
 
     /** The `BookmarksSession` [seedBookmarksSession] just built -- `private class BookmarksSession`,
@@ -166,12 +166,12 @@ class BookmarksLabelResultEventTest {
         field.set(session, bookmarks)
     }
 
-    /** `private fun applyBookmarksManageLabelsResult(result: ManageLabelsResult, writeBookmarkLabels: Boolean = true)`. */
+    /** `private fun applyBookmarksManageLabelsResult(result: ManageLabelsResult, writeBookmarkLabels: Boolean = true, session: BookmarksSession? = <current>)`. */
     private fun applyManageLabelsResult(activity: NavHostComposeActivity, result: ManageLabelsResult) {
         val method = BookmarkHost::class.java.declaredMethods
-            .single { it.name == "applyBookmarksManageLabelsResult" && it.parameterCount == 2 }
+            .single { it.name == "applyBookmarksManageLabelsResult" && it.parameterCount == 3 }
         method.isAccessible = true
-        method.invoke(activity.appHosts.bookmark, result, true)
+        method.invoke(activity.appHosts.bookmark, result, true, currentBookmarksSession(activity))
     }
 
     /**

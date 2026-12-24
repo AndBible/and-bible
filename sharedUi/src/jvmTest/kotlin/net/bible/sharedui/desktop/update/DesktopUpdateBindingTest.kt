@@ -72,6 +72,10 @@ class DesktopUpdateBindingTest {
                 offer.setEnabled(true)
                 assertEquals(true, offer.enabled)
             } finally { production.close() }
+            // The same production package inside a snap: the Snap Store updates it, so neither the check nor the
+            // beta offer is bound (the settings screen hides the switch when the binding is absent).
+            val snap = koinApplication { modules(dependencies, desktopMiscModule(env = mapOf("SNAP_NAME" to "andbible"))) }
+            try { assertNull(snap.koin.getOrNull<DesktopUpdateCheckSetting>()); assertNull(snap.koin.getOrNull<DesktopBetaUpdateSetting>()) } finally { snap.close() }
             System.setProperty("andbible.releaseKind", "dev")
             val dev = koinApplication { modules(desktopMiscModule()) }
             try { assertNull(dev.koin.getOrNull<DesktopUpdateCheckSetting>()); assertNull(dev.koin.getOrNull<DesktopBetaUpdateSetting>()) } finally { dev.close() }

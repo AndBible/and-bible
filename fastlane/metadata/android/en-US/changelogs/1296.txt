@@ -1,0 +1,7 @@
+• New: full-screen book and chapter chooser (option in its menu)
+• Scrolling a list no longer closes its panel by accident
+• The Bible text stays still while you edit long notes
+• Faster bookmark list
+• Other fixes and improvements
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

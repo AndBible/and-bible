@@ -1,0 +1,7 @@
+• Yeni: tam ekran kitap ve bölüm seçici (menüsündeki seçenek)
+• Listeyi kaydırmak artık paneli yanlışlıkla kapatmıyor
+• Uzun notları düzenlerken Kutsal Kitap metni yerinde kalıyor
+• Daha hızlı yer imi listesi
+• Diğer düzeltmeler ve iyileştirmeler
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

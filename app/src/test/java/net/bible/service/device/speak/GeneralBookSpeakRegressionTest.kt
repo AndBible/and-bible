@@ -45,8 +45,8 @@ class GeneralBookSpeakRegressionTest : SpeakIntegrationTestBase() {
     @Before
     fun registerGenBook() {
         val repo = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
-            .first { File(it, "jsword/src/commonTest/resources/k4-modules").isDirectory }
-        val root = File(repo, "jsword/src/commonTest/resources/k4-modules/space dir/ä")
+            .first { File(it, "kotlin-sword/src/commonTest/resources/k4-modules").isDirectory }
+        val root = File(repo, "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val metadata = SwordBookMetaDataJvm.create(File(root, "mods.d/K4GenBook.conf"), root.toURI())
         metadata.setDriver(SwordBookDriver.instance())
         genBook = metadata.bookType!!.createBook(metadata) as SwordGenBook

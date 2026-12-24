@@ -1113,6 +1113,7 @@
   <string name="book_menu_group_by_category">Agrupa els llibres per categoria</string>
   <string name="book_menu_show_long_book_name">Mostra el nom llarg del llibre</string>
   <string name="book_menu_show_progress_bars">Mostra les barres de progrés</string>
+  <string name="book_menu_full_screen">Pantalla completa</string>
   <string name="reset_workspace_labels">Vols restablir la configuració d\'assignació automàtica i preferits per a aquest espai de treball?</string>
   <string name="clear_auto_assign_labels">Esborra les etiquetes d\'assignació automàtica</string>
   <string name="reorder">Reordena</string>

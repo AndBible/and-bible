@@ -1216,6 +1216,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="book_menu_group_by_category">Zoskupiť knihy podľa kategórie</string>
   <string name="book_menu_show_long_book_name">Zobraziť dlhý názov knihy</string>
   <string name="book_menu_show_progress_bars">Zobraziť ukazovatele postupu</string>
+  <string name="book_menu_full_screen">Celá obrazovka</string>
   <string name="reset_workspace_labels">Chcete zresetovať automaticky priraďovanie a obľúbené nastavenia pre túto pracovnú plochu?</string>
   <string name="clear_auto_assign_labels">Vymazať automaticky priraďované štítky</string>
   <string name="reorder">Pre-usporiadať</string>

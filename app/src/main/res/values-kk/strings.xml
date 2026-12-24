@@ -746,6 +746,7 @@ Google Play -ге өтіңіз
   <string name="book_menu_sort_row_opt">Кітаптарды көлденеңінен тапсырыс беру</string>
   <string name="book_menu_group_by_category">Кітаптарды санаттары бойынша топтастыру</string>
   <string name="book_menu_show_long_book_name">Ұзын кітап атын көрсетіңіз</string>
+  <string name="book_menu_full_screen">Толық бейне беті</string>
   <string name="reset_workspace_labels">Осы жұмыс кеңістігі үшін автоматты тағайындау мен таңдаулы параметрлерді қалпына келтіргіңіз келе ме?</string>
   <string name="reorder">Қайта тапсырыс беру</string>
   <string name="system_items">Жүйелік әрекеттер</string>

@@ -293,6 +293,22 @@ class BookmarksControllerTest {
         assertEquals(callsBefore + 1, service.loadCalls.size)
     }
 
+    @Test fun refresh_keepSelection_drops_only_the_rows_that_went_away() = runTest(UnconfinedTestDispatcher()) {
+        var stored = listOf(row("A"), row("B"), row("C"))
+        val service = FakeService(rowsToReturn = { _, _, search, _ -> stored.filter { search == null || it.id != "C" } })
+        val c = controller(service, backgroundScope)
+        listOf("A", "B", "C").forEach { c.enterSelection(it) }
+        c.setSearch("x")
+        assertEquals(setOf("A", "B", "C"), c.selection.value, "a row the search hides stays selected")
+
+        stored = listOf(row("A"), row("C"))
+        c.refresh(keepSelection = true)
+
+        assertEquals(setOf("A", "C"), c.selection.value, "B is gone, C is only hidden")
+        c.setSearch("")
+        assertEquals(setOf("A", "C"), c.selection.value)
+    }
+
     @Test fun refresh_refetches_filterLabels_when_changed() = runTest(UnconfinedTestDispatcher()) {
         val service = FakeService()
         val c = controller(service, backgroundScope)

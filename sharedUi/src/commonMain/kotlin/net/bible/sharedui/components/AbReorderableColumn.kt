@@ -34,7 +34,7 @@ fun <T> AbReorderableColumn(
     }
     val targetIndex = initialScrollKey?.let { k -> items.indexOfFirst { key(it) == k } } ?: -1
     ScrollToItemOnce(listState, targetIndex)
-    LazyColumn(state = listState, modifier = modifier.fillMaxWidth().volumeScrollTarget(listState)) {
+    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth().volumeScrollTarget(listState)) {
         items(items, key = { key(it) }) { item ->
             ReorderableItem(reorderState, key = key(item)) { _ ->
                 val handle = if (longPressToDrag) Modifier.longPressDraggableHandle()

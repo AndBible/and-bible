@@ -50,8 +50,10 @@ class VolumeScrollRegistry {
 /** Provided by the host; null (goldens, previews, iOS) keeps [volumeScrollTarget] inert. */
 val LocalVolumeScrollRegistry = staticCompositionLocalOf<VolumeScrollRegistry?> { null }
 
-/** Marks this scroll container as the one the hardware volume keys page. */
-fun Modifier.volumeScrollTarget(state: ScrollableState): Modifier = composed {
+/** Marks the viewport the hardware volume keys page. For [ScrollState], use [volumeVerticalScroll]
+ * so this measures outside the scroll layout, not its unbounded content. The same viewport gets the desktop scrollbar
+ * ([platformScrollbar]) unless [scrollbar] is false. */
+fun Modifier.volumeScrollTarget(state: ScrollableState, scrollbar: Boolean = true): Modifier = composed {
     val registry = LocalVolumeScrollRegistry.current
     // "Disable animations" (CLAUDE.md): no clock registered means the page jumps (scrollBy) instead of animating.
     val disableAnimations = LocalDisableAnimations.current
@@ -62,7 +64,8 @@ fun Modifier.volumeScrollTarget(state: ScrollableState): Modifier = composed {
         onDispose { unregister?.invoke() }
     }
     onSizeChanged { height = it.height }
-}
+}.let { if (scrollbar) it.platformScrollbar(state) else it }
 
-/** [verticalScroll] plus [volumeScrollTarget] on the same state (F105 follow-up). */
-fun Modifier.volumeVerticalScroll(state: ScrollState): Modifier = verticalScroll(state).volumeScrollTarget(state)
+/** Like [verticalScroll], with volume paging measured outside the scroll layout. */
+fun Modifier.volumeVerticalScroll(state: ScrollState, enabled: Boolean = true): Modifier =
+    volumeScrollTarget(state).verticalScroll(state, enabled = enabled)

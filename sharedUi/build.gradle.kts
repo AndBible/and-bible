@@ -178,6 +178,16 @@ kotlin.sourceSets.configureEach {
     }
 }
 
+// iOS simulator tests: log each test start and the full failure, so a hang can be told from slowness in the CI log.
+tasks.withType<AbstractTestTask>().matching { it.name == "iosSimulatorArm64Test" }.configureEach {
+    testLogging {
+        showStandardStreams = true
+        showStackTraces = true
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        events("started", "passed", "failed", "skipped")
+    }
+}
+
 // Like sharedCore, UIKit/provider tests need a booted simulator's system daemons, not standalone spawn.
 providers.environmentVariable("IOS_TEST_SIMULATOR").orNull?.let { simulator ->
     tasks.withType<KotlinNativeSimulatorTest>().matching { it.name == "iosSimulatorArm64Test" }.configureEach {
@@ -190,6 +200,20 @@ providers.environmentVariable("IOS_TEST_SIMULATOR").orNull?.let { simulator ->
 tasks.matching { it.name == "jvmTest" }.configureEach {
     (this as Test).systemProperty("java.awt.headless", "true")
     systemProperty("repoRoot", rootProject.projectDir.absolutePath)
+}
+
+// Real keyboard routing needs a display with a window manager for AWT focus.
+// With Xvfb, start a window manager such as openbox before running this task.
+// The test skips without a display and reports a focus timeout without a working window manager.
+tasks.register<Test>("jvmChooserWindowTest") {
+    group = "verification"
+    description = "Runs the real-window chooser keyboard regression (needs DISPLAY and a window manager, e.g. openbox)."
+    val testCompilation = kotlin.jvm().compilations.getByName("test")
+    testClassesDirs = testCompilation.output.classesDirs
+    classpath = testCompilation.output.allOutputs + testCompilation.runtimeDependencyFiles!!
+    filter { includeTestsMatching("net.bible.sharedui.reading.host.slots.GridChooserWindowLiveTest") }
+    systemProperty("java.awt.headless", "false")
+    outputs.upToDateWhen { false }
 }
 
 // Live KCEF tests (KcefLiveTest, in the jvmTest source set): a windowed Chromium needs a non-headless AWT, which the

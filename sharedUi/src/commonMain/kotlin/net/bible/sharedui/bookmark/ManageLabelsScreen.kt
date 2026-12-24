@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.bookmark
 
+import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.theme.LocalAbColors
 import net.bible.sharedui.theme.inkBookmarkLabelColors
 import net.bible.sharedui.theme.isPureMonochrome
@@ -90,6 +91,7 @@ import net.bible.sharedui.components.AbSearchImeRequest
 import net.bible.sharedui.components.AbTopBarSearchCallbacks
 import net.bible.sharedui.components.AbTopBarSearchState
 import net.bible.sharedui.components.selectionStateSemantics
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.search.styledTextToAnnotatedString
 import net.bible.sharedui.strings.LocalStrings
@@ -224,7 +226,7 @@ fun ManageLabelsScreen(
                 onToggleAutoAssign = onToggleAutoAssign,
                 iconSlot = iconSlot,
                 listState = listState,
-                modifier = Modifier.volumeScrollTarget(listState),
+                modifier = Modifier.volumeScrollTarget(listState, scrollbar = false), // the list adds its own
                 onRowTogglesShownChange = { shown ->
                     rowTogglesShown = shown
                     onRowTogglesShownChange(shown)
@@ -277,7 +279,7 @@ internal fun ManageLabelsList(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val shown = manageLabelsRowTogglesShown(mode, maxWidth)
         SideEffect { onRowTogglesShownChange(shown) }
-        LazyColumn(state = listState, modifier = modifier.fillMaxWidth()) {
+        LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth().platformScrollbar(listState)) {
             items(rows, key = ::rowKey) { row ->
                 when (row) {
                     is ManageLabelsRow.Header -> CategoryHeaderRow(row.category, strings)

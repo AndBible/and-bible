@@ -100,7 +100,7 @@ and-bible.
    the RST sources from the working tree.
 2. Generate (or refresh) the stubs. The container already produced them in
    `.local/docs-redirect-site/` (shared with the host). To regenerate:
-   `cd website && uv run python -m sitegen.migrate.docs_stubs --out <checkout of AndBible/docs>`.
+   `cd website && uv run python -m sitegen.docs_stubs --out <checkout of AndBible/docs>`.
    The generator deletes everything in `--out` except `.git`, so it refuses a non-empty `--out` unless
    that is a previous generation (a `CNAME` of `docs.andbible.org`) or holds only `.git`. **A fresh
    checkout of `AndBible/docs` on `main` holds `.git` plus the old RST sources, so the first run needs

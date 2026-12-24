@@ -1164,6 +1164,7 @@
   <string name="book_menu_group_by_category">קבץ ספרים לפי קטגוריה</string>
   <string name="book_menu_show_long_book_name">הצגת שם הספר המלא</string>
   <string name="book_menu_show_progress_bars">הצג פסי התקדמות</string>
+  <string name="book_menu_full_screen">מסך מלא</string>
   <string name="reset_workspace_labels">האם לאפס הגדרות העדפות והשמה אוטומטית עבור סביבת עבודה זו?</string>
   <string name="clear_auto_assign_labels">ניקוי תוויות להקצאה אוטומטית</string>
   <string name="reorder">סידור מחדש</string>

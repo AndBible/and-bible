@@ -6,6 +6,11 @@
  */
 package net.bible.sharedui.host.reading
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +43,8 @@ import net.bible.sharedui.host.app.HostNavShell
 import net.bible.sharedui.host.app.HostNavigator
 import net.bible.sharedui.host.app.HostReadingReady
 import net.bible.sharedui.host.app.HostRootLinks
+import net.bible.sharedui.strings.LocalStrings
+import net.bible.sharedui.theme.AbTheme
 import org.crosswire.common.util.PropertyMap
 import org.koin.mp.KoinPlatform
 import kotlin.test.AfterTest
@@ -49,7 +56,7 @@ import kotlin.test.assertSame
 
 /**
  * #4169: every Bible/commentary key-chooser entry point opens the compact passage quick sheet, the same one a title tap
- * opens, never a full-screen book grid. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
+ * opens, never a separate full-screen route. Runs the real desktop reading host: the page's Ctrl+B (desktop Ctrl+L, iOS
  * Cmd+B), the `KeyChooserLauncher` port `CurrentPageManager` uses after a document switch, and a chooser asked for by a
  * window that is not the active one (the sheet answers the active window, so that window is activated first).
  */
@@ -140,7 +147,7 @@ class KeyChooserEntryPointsTest {
         assertEquals(KeyChooserKind.Grid, (sheet as? ReadingQuickSheet.KeyChooser)?.kind, "the passage quick sheet: $sheet")
     }
 
-    @Test fun pageCtrlKeyBOpensThePassageSheet() = withHost { host, control ->
+    private fun pressCtrlKeyB(host: HostReadingHost, control: WindowControl) {
         val engine = DesktopReadingPaneEngine(FakeWebEngine(), {}, koin = { KoinPlatform.getKoin() })
         HostReadingWindows.bind(host, HostReadingReady.scope, KoinPlatform.getKoin(), Day, engine)
         val id = control.activeWindow.id.toString()
@@ -148,7 +155,37 @@ class KeyChooserEntryPointsTest {
         engine.attach(id, false, HostReadingWindows.bridgeFor(id), {}, { session.jsChannel.flush() })
         session.jsChannel.markClientReady()
         HostReadingWindows.bridgeFor(id).onKeyDown("CtrlKeyB")
+    }
+
+    @Test fun pageCtrlKeyBOpensThePassageSheet() = withHost { host, control ->
+        pressCtrlKeyB(host, control)
         assertGridSheet(host, awaitSheet(host))
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun pageCtrlKeyBRendersTheFullScreenChooserWhenTheOptionIsOn() = withHost { host, control ->
+        val settings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.AppSettings>()
+        val previous = settings.getBoolean("book_grid_full_screen", false)
+        settings.setBoolean("book_grid_full_screen", true)
+        try {
+            pressCtrlKeyB(host, control)
+            assertGridSheet(host, awaitSheet(host))
+            // Drive the test scene off the host's Swing EDT.
+            withContext(Dispatchers.Default) {
+                runDesktopComposeUiTest(width = 360, height = 640) {
+                    setContent {
+                        CompositionLocalProvider(LocalStrings provides net.bible.sharedui.strings.iosStrings("en")) {
+                            AbTheme(darkTheme = false, disableAnimations = true) {
+                                host.hostState.quickSheet.value?.let { host.slots.QuickSheet(it) }
+                            }
+                        }
+                    }
+                    onNodeWithTag("gridKeyChooserFullScreen").assertIsDisplayed()
+                }
+            }
+        } finally {
+            settings.setBoolean("book_grid_full_screen", previous)
+        }
     }
 
     @Test fun keyChooserLauncherOpensThePassageSheet() = withHost { host, control ->

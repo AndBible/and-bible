@@ -1,0 +1,32 @@
+description: |-
+  AndBible is een Bijbelstudie-app voor dagelijks lezen en diepgaand onderzoek. Lees Bijbels naast elkaar, zoek het Grieks en Hebreeuws achter elk woord op met Strong's nummers en volg kruisverwijzingen en commentaren met een klik.
+
+  Dezelfde app draait op Windows en Linux, op iPhone, iPad en Mac, en op Android-telefoons en -tablets. Je bladwijzers, notities, studiemappen, werkbladen en leesplannen blijven er via Google Drive, Nextcloud of WebDAV tussen gesynchroniseerd.
+
+  DIEPGAAND STUDEREN
+  - Gesplitste vensters: vergelijk vertalingen en houd een commentaar naast de tekst, met gelijk scrollen
+  - Strong's nummers en morfologie: klik op een woord voor de Griekse of Hebreeuwse definitie en vind elke plaats waar het voorkomt
+  - Kruisverwijzingen, voetnoten en commentaren op één klik afstand
+  - Snel zoeken in de volledige tekst van één of meer Bijbels
+  - Werkbladen: bewaar aparte studie-opstellingen, elk met eigen vensters en instellingen
+
+  JE NOTITIES EN STUDIES
+  - Bladwijzers en markeringen, geordend met labels en kleuren
+  - Notities bij elk vers, en studiemappen die notities en Bijbelverwijzingen in één document verzamelen
+  - Leesplannen met voortgangsbewaking, en oefeningen om verzen uit het hoofd te leren
+
+  EEN BIBLIOTHEEK IN JE EIGEN TAAL
+  - Bijbelvertalingen, commentaren, woordenboeken, kaarten en boeken in veel talen, gratis en legaal verspreid door CrossWire en andere SWORD-repositories
+  - Open ook je eigen MyBible-, MySword- en EPUB-bestanden
+
+  GEMAAKT VOOR DE DESKTOP
+  - Sneltoetsen voor zoeken, navigeren, tekstgrootte en synchronisatie
+  - Nachtmodus, lettertypen en kleuren voor de hele app, een werkblad of één venster
+
+  AndBible is gratis en open source, zonder advertenties en zonder tracking.
+
+  Offline lezen vereist dat je de bronnen eerst downloadt. Downloads, synchronisatie en optionele onlinefuncties vereisen een internetverbinding. De optionele AI-assistent gebruikt je eigen API-sleutel voor een ondersteunde externe dienst; de aanbieder kan kosten in rekening brengen voor het gebruik.
+short_description: |-
+  Serieuze Bijbelstudie op je pc, gratis en offline: vergelijk vertalingen naast elkaar, zoek het Grieks en Hebreeuws op met Strong's nummers, lees commentaren en woordenboeken en houd je notities en studiemappen gesynchroniseerd met je telefoon en tablet. Open source, geen advertenties, geen tracking.
+release_notes: |-
+  AndBible 6.0 voor Windows deelt één vernieuwde interface met de telefoon- en tablet-apps, synchroniseert je bladwijzers, notities, studiemappen en leesplannen via Google Drive, Nextcloud of WebDAV en voegt zoeken vanuit de titelbalk, doorzoekbare instellingen en veel verbeteringen toe.

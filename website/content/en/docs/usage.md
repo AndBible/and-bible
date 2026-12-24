@@ -28,7 +28,8 @@ you find all occurrences of key words across your installed Bible modules.
 ## Word Study
 
 Install a Strong’s dictionary and press the *Strong’s numbers* button in the toolbar until the
-words are underlined or numbered. Tap a word: the definition opens, or a menu appears where you
+words are underlined or numbered (on a narrow screen the button may be left out, see
+[The Reading Toolbar](navigation.md#the-reading-toolbar)). Tap a word: the definition opens, or a menu appears where you
 choose *Definition & Morphology*. In the definition, *Find all occurrences* lists every verse that uses
 the same Strong’s number, which is what turns a lookup into a word study. See
 [Dictionaries](documents.md#dictionaries). Use the

@@ -14,13 +14,13 @@ class SummaryTest(unittest.TestCase):
         spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            results = root / "jsword/build/test-results/jvmTest"
+            results = root / "kotlin-sword/build/test-results/jvmTest"
             results.mkdir(parents=True)
             (results / "TEST-a.xml").write_text('<testsuite tests="5" failures="1" errors="1" skipped="2"/>')
             (results / "TEST-b.xml").write_text('<testsuite tests="3" failures="0" errors="0" skipped="1"/>')
             summary = module.render(root)
-            self.assertIn('| jsword | jvmTest | 8 | 1 | 1 | 3 |', summary)
-            self.assertIn('| jsword | parityTest | unavailable |', summary)
+            self.assertIn('| kotlin-sword | jvmTest | 8 | 1 | 1 | 3 |', summary)
+            self.assertIn('| kotlin-sword | parityTest | unavailable |', summary)
             self.assertIn('| sharedUi | jvmTest | unavailable |', summary)
 
     def test_coverage_reads_root_line_counter_and_handles_missing_data(self):

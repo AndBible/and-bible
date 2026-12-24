@@ -2,11 +2,12 @@ package net.bible.android.platform
 
 import android.content.Context
 import net.bible.android.activity.R
+import net.bible.android.view.util.locale.firstLocale
 import net.bible.sharedcore.platform.CoreStrings
 
 /** Reads the resource on every access so locale changes take effect. */
 class AndroidCoreStrings(private val context: Context) : CoreStrings {
-    override val languageTag get() = context.resources.configuration.locales.get(0).toLanguageTag()
+    override val languageTag get() = context.resources.configuration.firstLocale.toLanguageTag()
     override val documentSyncActivityTitle get() = context.getString(R.string.document_sync_activity_title)
     override val documentSyncEnabled get() = context.getString(R.string.document_sync_enabled)
     override val documentSyncDisabled get() = context.getString(R.string.document_sync_disabled)

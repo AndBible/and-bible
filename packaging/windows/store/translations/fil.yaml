@@ -1,0 +1,32 @@
+description: |-
+  Ang AndBible ay isang app sa pag-aaral ng Bibliya para sa pang-araw-araw na pagbabasa at malalim na pananaliksik. Magbasa ng mga Bibliya nang magkatabi, alamin ang Griyego at Hebreo sa likod ng bawat salita gamit ang mga numero ng Strong's, at sundan ang mga cross-reference at komentaryo sa isang click.
+
+  Ang parehong app ay tumatakbo sa Windows at Linux, sa iPhone, iPad at Mac, at sa mga Android phone at tablet. Ang iyong mga bookmark, tala, Study Pad, workspace at plano sa pagbabasa ay naka-sync sa pagitan ng mga ito sa pamamagitan ng Google Drive, Nextcloud o WebDAV.
+
+  MAG-ARAL NANG MALALIM
+  - Split window: ihambing ang mga salin at magtabi ng komentaryo sa tabi ng teksto, na sabay na nag-i-scroll
+  - Mga numero ng Strong's at morpolohiya: i-click ang salita para sa kahulugan nito sa Griyego o Hebreo at hanapin ang bawat paglitaw
+  - Mga cross-reference, talababa at komentaryo sa isang click
+  - Mabilis na full-text search sa isa o maraming Bibliya
+  - Mga workspace: magtago ng magkakahiwalay na setup sa pag-aaral, bawat isa ay may sariling mga window at setting
+
+  ANG IYONG MGA TALA AT PAG-AARAL
+  - Mga bookmark at highlight, na inayos gamit ang mga label at kulay
+  - Mga tala sa anumang talata, at mga Study Pad na nagtitipon ng mga tala at sanggunian sa Bibliya sa isang dokumento
+  - Mga plano sa pagbabasa na may pagsubaybay sa progreso, at mga ehersisyo sa pagsasaulo ng talata
+
+  ISANG AKLATAN SA IYONG WIKA
+  - Mga salin ng Bibliya, komentaryo, diksyonaryo, mapa at aklat sa maraming wika, na libre at legal na ipinamamahagi ng CrossWire at iba pang SWORD repository
+  - Buksan din ang sarili mong mga file na MyBible, MySword at EPUB
+
+  GAWA PARA SA DESKTOP
+  - Mga keyboard shortcut para sa paghahanap, pag-navigate, laki ng teksto at sync
+  - Night mode, mga font at kulay para sa buong app, isang workspace o isang window lang
+
+  Ang AndBible ay libre at open source, walang ad at walang tracking.
+
+  Kailangang i-download muna ang mga resource para makapagbasa offline. Kailangan ng koneksyon sa internet para sa mga download, sync at opsyonal na online na tampok. Ginagamit ng opsyonal na AI assistant ang sarili mong API key para sa isang sinusuportahang external na serbisyo; maaaring maningil ang provider para sa paggamit.
+short_description: |-
+  Seryosong pag-aaral ng Bibliya sa iyong PC, libre at offline: ihambing ang mga salin nang magkatabi, alamin ang Griyego at Hebreo gamit ang mga numero ng Strong's, magbasa ng mga komentaryo at diksyonaryo, at panatilihing naka-sync ang iyong mga tala at Study Pad sa iyong phone at tablet. Open source, walang ad, walang tracking.
+release_notes: |-
+  Ang AndBible 6.0 para sa Windows ay may iisang bagong-ayos na interface kasama ng mga app sa phone at tablet, nagsi-sync ng iyong mga bookmark, tala, Study Pad at plano sa pagbabasa sa pamamagitan ng Google Drive, Nextcloud o WebDAV, at nagdaragdag ng paghahanap mula sa title bar, mga setting na mahahanap, at maraming pag-aayos.

@@ -163,7 +163,6 @@ defineExpose({editMode});
 </script>
 
 <style lang="scss" scoped>
-@use "@/lib/pell/pell.scss";
 @use "@/common.scss" as *;
 
 .notes-display {
@@ -197,24 +196,24 @@ defineExpose({editMode});
   &.constraintDisplayHeight {
     padding-top: 0;
     padding-bottom: 0;
-    // Bound the editor height and make it scroll within the modal. Without this the
-    // auto-growing textarea overflows the (non-blocking) modal, so touch/scroll gestures
-    // fall through to the Bible document behind it (the note "scrolls the Bible instead").
-    // overscroll-behavior: contain additionally stops scroll chaining to the background.
-    max-height: var(--max-height);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    // Bound the focused field itself, not just its parent. Android WebView can scroll the
+    // Bible document when revealing the caret in a field that extends outside the viewport.
+    // Long text scrolls inside the field, leaving room for the entire formatting toolbar.
+    :deep(.edit-area), :deep(.html-editor) {
+      display: flex;
+      flex-direction: column;
+      max-height: var(--max-height);
+      min-height: 0;
+    }
 
-    // Keep the editor toolbar at the bottom of the bounded container while a long note
-    // scrolls, instead of only after the end of the note (#3870).
-    // The sticky toolbar covers the bottom line of this container; scroll-padding makes the
-    // caret reveal (and scrollIntoView) stop above it.
-    scroll-padding-bottom: pell.$pell-button-height;
+    :deep(.edit-area > .md-content), :deep(.html-editor > .pell-content) {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
 
     :deep(.pell-actionbar) {
-      position: sticky;
-      bottom: 0;
-      z-index: 2;
+      flex-shrink: 0;
     }
   }
 }

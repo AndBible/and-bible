@@ -131,11 +131,11 @@ class BookmarkControlSideEffectsTest {
 
         assertEquals("handler bridge failed: $handlerFailures", emptyList<Throwable>(), handlerFailures)
         assertEquals(
-            listOf(BookmarkChange.BookmarksDeleted::class, BookmarkChange.BookmarksUpserted::class, BookmarkChange.LabelsDeleted::class),
+            listOf(BookmarkChange.BookmarksDeleted::class, BookmarkChange.LabelsDeleted::class),
             seen.map { it::class },
         )
         assertEquals(b.id, (seen[0] as BookmarkChange.BookmarksDeleted).bookmarkIds.single())
-        assertEquals("handlers saw the label before the outermost call finished", listOf<Label?>(null, null, null), labelSeenByHandler)
+        assertEquals("handlers saw the label before the outermost call finished", listOf<Label?>(null, null), labelSeenByHandler)
     }
 
     /**

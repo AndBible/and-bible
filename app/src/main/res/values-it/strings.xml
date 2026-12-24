@@ -1173,6 +1173,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="book_menu_group_by_category">Raggruppa libri per categoria</string>
   <string name="book_menu_show_long_book_name">Mostra nome libro per esteso</string>
   <string name="book_menu_show_progress_bars">Mostra barre di avanzamento</string>
+  <string name="book_menu_full_screen">Schermo intero</string>
   <string name="reset_workspace_labels">Vuoi resettare le impostazioni di assegnamento automatico e dei preferiti per questo spazio di lavoro?</string>
   <string name="clear_auto_assign_labels">Cancella etichette assegnate automaticamente</string>
   <string name="reorder">Riordina</string>

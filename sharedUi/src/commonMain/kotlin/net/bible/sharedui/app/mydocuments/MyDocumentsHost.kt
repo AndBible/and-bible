@@ -3,9 +3,11 @@
 package net.bible.sharedui.app.mydocuments
 
 import net.bible.service.cloudsync.canonical.newMyDocumentId
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,6 +41,7 @@ import net.bible.sharedui.mydocuments.nav.MyDocumentPagesDeps
 import net.bible.sharedui.mydocuments.nav.MyDocumentsDeps
 import net.bible.sharedui.mydocuments.nav.MyDocumentsNavDeps
 import net.bible.sharedui.nav.NavResultChannel
+import net.bible.sharedui.nav.awaitEntryGone
 import net.bible.sharedui.strings.Strings
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -61,8 +64,10 @@ class MyDocumentsHost(
     private val documentPicker: DocumentPicker,
     private val files: MyDocumentFiles,
     private val userNotifierProvider: () -> UserNotifier,
-    /** The documents list search the bookmark recreation state carried, applied by the first load. */
+    /** The documents list search the bookmark recreation state carried, applied by the first load of its visit. */
     private val restoredDocumentsSearch: () -> MyDocumentsSearchValue?,
+    /** Drops [restoredDocumentsSearch] once applied. */
+    private val consumeRestoredDocumentsSearch: () -> Unit,
     /** The pages screen state the bookmark recreation state carried, applied by the first load. */
     private val restoredPages: () -> MyDocumentPagesValue?,
     /** Drops [restoredPages] once applied: later visits to a Pages screen start fresh. */
@@ -109,8 +114,9 @@ class MyDocumentsHost(
 
     /** The documents list's search state, or null when it is not loaded. */
     fun documentsSearchValue(): MyDocumentsSearchValue? =
-        myDocumentsSession?.takeIf { it.loaded }?.controller?.searchSnapshot()?.let {
-            MyDocumentsSearchValue(it.query, it.searchOpen, it.selectedInitials)
+        myDocumentsSession?.takeIf { it.loaded }?.let { session ->
+            val snapshot = session.controller.searchSnapshot()
+            MyDocumentsSearchValue(snapshot.query, snapshot.searchOpen, snapshot.selectedInitials, session.entryId)
         }
 
     /** The pages screen's state; only while that screen is on top ([onPagesRoute]), a stale session is not saved. */
@@ -128,7 +134,6 @@ class MyDocumentsHost(
      * Builds the cluster's deps. The result channels stay with the host: the reading destination's collectors read
      * them. [beforeSwitchDocument] is the pages screen's "switch document" edge, which needs the reading results.
      */
-    @Suppress("UNUSED_PARAMETER")
     fun navDeps(
         navController: NavHostController,
         myDocumentPagesResults: NavResultChannel<MyDocumentPagesResult>,
@@ -167,7 +172,7 @@ class MyDocumentsHost(
                 beforeSwitchDocument = beforeSwitchDocument,
             ),
             myDocuments = MyDocumentsDeps(
-                controllerFor = { onResult -> myDocumentsControllerFor(onResult) },
+                controllerFor = { entry, onResult -> myDocumentsControllerFor(navController, entry, onResult) },
                 title = strings.myDocumentsTitle,
                 onImport = onImportMyDocument,
                 onExport = onExportMyDocument,
@@ -447,16 +452,28 @@ class MyDocumentsHost(
      * [MyDocumentsDeps.controllerFor]'s kdoc for why this whole session must survive `MyDocumentPages` sitting on
      * top of its destination, the same shape the bookmark host's session uses for the label manager.
      */
-    private class MyDocumentsSession {
+    private class MyDocumentsSession(
+        /** The back-stack entry this visit to the list belongs to; null only for a caller with no entry. */
+        val entryId: String?,
+    ) {
         lateinit var controller: MyDocumentsController
         var entityByLong: Map<Long, MyDocument> = emptyMap()
         /** True once the first load ran, i.e. the controller holds real state worth snapshotting. */
         var loaded = false
+        /** The newest load; an older one must not publish over it. */
+        var load: Job? = null
+        private var nextToken = 0L
+
+        /** A list id for one more document. Never one used before in this visit: a dialog may still hold it. */
+        fun newToken(): Long = nextToken++
     }
 
     /**
-     * `MyDocuments` is a root destination with no re-entry: reached only as the host's start destination, so this
-     * is built once and never dropped.
+     * The documents list's memoised session: one VISIT to the list, i.e. one back-stack entry. The list opens inside
+     * the reading view's graph, so this host serves many visits, and each reads the documents afresh, as every
+     * opening of the classic Activity did (issue #4364). The entry stays on the back stack under the pages editor
+     * and across an Activity recreation; the session is dropped when it leaves. The bookmark list works the same way
+     * (`BookmarkHost.bookmarksSession`).
      */
     private var myDocumentsSession: MyDocumentsSession? = null
 
@@ -467,15 +484,18 @@ class MyDocumentsHost(
      *
      * [onResult] is threaded through for shape parity with [myDocumentPagesControllerFor], but nothing below
      * actually calls it: `onOpen` is a no-op here (the arm's own `onOpen`, built from
-     * [MyDocumentsDeps.routeForPages], handles the drill-down instead, since only the arm has the
-     * `NavHostController`), and the `Selected` result reaches the documents channel through the pages child's own
+     * [MyDocumentsDeps.routeForPages], handles the drill-down instead), and the `Selected` result reaches the documents channel through the pages child's own
      * channel rather than through this controller.
      */
     @Suppress("UNUSED_PARAMETER")
-    private fun myDocumentsControllerFor(onResult: (MyDocumentsResult) -> Unit): MyDocumentsController {
-        myDocumentsSession?.let { return it.controller }
+    private fun myDocumentsControllerFor(
+        navController: NavHostController,
+        entry: NavBackStackEntry?,
+        onResult: (MyDocumentsResult) -> Unit,
+    ): MyDocumentsController {
+        myDocumentsSession?.let { if (it.entryId == entry?.id) return it.controller }
 
-        val session = MyDocumentsSession()
+        val session = MyDocumentsSession(entry?.id)
 
         /**
          * Mirror of classic `applyChanges`: delete removed documents (and their pages, CASCADE), persist
@@ -509,6 +529,7 @@ class MyDocumentsHost(
                 if (deletedPageIds.isNotEmpty()) withContext(Dispatchers.Main) {
                     MyDocumentBookManager.notifyAiDocPagesChanged(MyDocumentChange.AiDocPages(deletedPageIds = deletedPageIds))
                 }
+                withContext(Dispatchers.Main) { reloadVisitOpenedAfter(session) }
             }
         }
 
@@ -516,23 +537,40 @@ class MyDocumentsHost(
             // See this function's own kdoc: the real "open" handling lives in the arm, not here.
             onOpen = {},
             onImport = { importMyDocuments() },
-            onExport = { id -> launchMyDocumentsExport(listOf(id), batch = false) },
+            onExport = { id -> launchMyDocumentsExport(listOf(id), batch = false, session) },
             onCreate = { name -> createMyDocument(session, name) },
-            onExportSelected = { ids -> launchMyDocumentsExport(ids, batch = true) },
+            onExportSelected = { ids -> launchMyDocumentsExport(ids, batch = true, session) },
             onSave = { ordered, changed, deleted -> applyMyDocumentsChanges(ordered, changed, deleted) },
         )
         myDocumentsSession = session
+        loadMyDocuments(session)
+        if (entry != null) shell.hostScope.launch {
+            navController.awaitEntryGone(entry.id)
+            if (myDocumentsSession === session) myDocumentsSession = null
+        }
+        return session.controller
+    }
 
-        shell.hostScope.launch {
+    /** Reads the documents into [session]'s list, which keeps its search and selection; the first load restores the saved ones. */
+    private fun loadMyDocuments(session: MyDocumentsSession) {
+        session.load?.cancel()
+        session.load = shell.hostScope.launch {
             // The old composition queues its must-complete autosave on disposal. Re-read only
             // after that ordered work; replaying old changed/deleted tokens would apply it twice.
             MyDocumentBookManager.launcher.join("mydocument-sync")
             val docs = withContext(Dispatchers.IO) { myDocumentDao.allDocuments() }
-            session.entityByLong = docs.mapIndexed { i, d -> i.toLong() to d }.toMap()
+            // A reload never discards edits the user has not saved yet.
+            if (session.loaded && session.controller.dirty.value) return@launch
+            // Only the visit that was saved is resumed; one opened after it starts fresh.
+            val saved = restoredDocumentsSearch()?.takeIf { it.entryId == session.entryId }
+            // A document keeps its token over a reload: an open rename or delete dialog names its row by it.
+            val tokens = session.entityByLong.entries.associate { (token, doc) -> doc.id to token }
+            val byToken = docs.associateBy { tokens[it.id] ?: session.newToken() }
+            session.entityByLong = byToken
             session.controller.setDocuments(
-                docs.mapIndexed { i, d ->
+                byToken.map { (token, d) ->
                     MyDocItem(
-                        id = i.toLong(),
+                        id = token,
                         initials = d.initials,
                         name = d.name,
                         description = d.description ?: "",
@@ -540,12 +578,19 @@ class MyDocumentsHost(
                         canDelete = MyDocumentBookManager.canDeleteDocument(d),
                     )
                 },
-                restored = restoredDocumentsSearch()?.toSnapshot(),
+                restored = if (session.loaded) session.controller.searchSnapshot() else saved?.toSnapshot(),
             )
+            if (saved != null) consumeRestoredDocumentsSearch()
             session.loaded = true
         }
+    }
 
-        return session.controller
+    /**
+     * A write of [session] has ended. When the user has opened the list again meanwhile, that visit may have read the
+     * documents before the write: read them again.
+     */
+    private fun reloadVisitOpenedAfter(session: MyDocumentsSession?) {
+        myDocumentsSession?.takeIf { it !== session && shell.isHostAlive }?.let { loadMyDocuments(it) }
     }
 
     /** Mirror of classic `createNewDocument`: insert + register a fresh empty document, then add it to the session's list. */
@@ -556,8 +601,8 @@ class MyDocumentsHost(
             myDocumentDao.insert(newDoc)
             withContext(Dispatchers.Main) {
                 MyDocumentBookManager.registerDocument(newDoc)
-                if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext
-                val id = (session.entityByLong.keys.maxOrNull() ?: -1L) + 1L
+                if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext reloadVisitOpenedAfter(session)
+                val id = session.newToken()
                 session.entityByLong = session.entityByLong + (id to newDoc)
                 session.controller.addDocument(MyDocItem(id, initials, name, "", isAiGenerated = false, canDelete = true))
             }
@@ -610,9 +655,15 @@ class MyDocumentsHost(
         pendingMyDocumentImportRefs = null
     }
 
-    /** Remember the picked documents by PERSISTENT id (see [PendingMyDocumentExports]) and open the folder picker. */
-    internal fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean) {
-        val ids = tokens.mapNotNull { myDocumentsSession?.entityByLong?.get(it)?.id?.toString() }
+    /**
+     * Remember the picked documents by PERSISTENT id (see [PendingMyDocumentExports]) and open the folder picker.
+     * [tokens] are list ids of [session]: in another visit the same number names another document.
+     */
+    internal fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean) =
+        launchMyDocumentsExport(tokens, batch, myDocumentsSession)
+
+    private fun launchMyDocumentsExport(tokens: List<Long>, batch: Boolean, session: MyDocumentsSession?) {
+        val ids = tokens.mapNotNull { session?.entityByLong?.get(it)?.id?.toString() }
         if (ids.isEmpty()) return reportLostMyDocumentExport()
         pendingExports.restoreFrom(null)
         pendingExports.documentIds = ids
@@ -623,10 +674,11 @@ class MyDocumentsHost(
 
     /**
      * Import selected text files as a new document under the user-entered [documentName]. Ported from classic
-     * `MyDocumentsComposeActivity.importFromFiles` (`Dispatchers.IO` body).
+     * `MyDocumentsComposeActivity.importFromFiles` (`Dispatchers.IO` body). The name dialog can still be confirmed
+     * while the list fades out: with its visit over, the import only lacks a list to add the document to.
      */
     private fun importMyDocumentFromFiles(documentName: String, refs: List<DocumentRef>) {
-        val session = myDocumentsSession ?: return
+        val session = myDocumentsSession
         MyDocumentBookManager.launcher.launch("mydocument-create") {
             try {
                 val entries = files.readDocumentFiles(refs)
@@ -641,7 +693,7 @@ class MyDocumentsHost(
                     id = myDocumentDao.newMyDocumentId(initials),
                     name = documentName,
                     initials = initials,
-                    orderNumber = session.controller.totalCount.value,
+                    orderNumber = session?.controller?.totalCount?.value ?: myDocumentDao.allDocuments().size,
                 )
                 myDocumentDao.insert(newDocument)
 
@@ -669,8 +721,10 @@ class MyDocumentsHost(
 
                 withContext(Dispatchers.Main) {
                     MyDocumentBookManager.registerDocument(newDocument)
-                    if (!shell.isHostAlive || myDocumentsSession !== session) return@withContext
-                    val id = (session.entityByLong.keys.maxOrNull() ?: -1L) + 1L
+                    if (session == null || !shell.isHostAlive || myDocumentsSession !== session) {
+                        return@withContext reloadVisitOpenedAfter(session)
+                    }
+                    val id = session.newToken()
                     session.entityByLong = session.entityByLong + (id to newDocument)
                     session.controller.addDocument(
                         MyDocItem(id, initials, documentName, "", isAiGenerated = false, canDelete = true),

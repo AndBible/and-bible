@@ -14,6 +14,7 @@ from sitegen.i18n import strings
 SITE_YAML = Path(__file__).resolve().parents[1] / "content" / "en" / "site.yaml"
 TESTFLIGHT = "https://testflight.apple.com/join/AbCdEf12"
 MS_STORE = "https://apps.microsoft.com/detail/9MZ52K1LQRBZ"
+SNAP_STORE = "https://snapcraft.io/andbible"
 APP_STORE = "https://apps.apple.com/us/app/andbible-bible-study/id6774904527"
 BETA = Release(channel="beta")
 BETA_TF = Release(channel="beta", ios_beta_link=TESTFLIGHT, ios_beta_enabled=True)
@@ -152,7 +153,7 @@ def test_stable_landing_is_the_plain_store_list():
     assert app["stores"] == site["getapp"]["stores"] and app["others"] == site["getapp"]["others"]
     assert "banner" not in app and "beta" not in app
     stores = _urls(app["stores"])
-    assert stores["Linux"] == RELEASES_LATEST
+    assert stores["Snap Store"] == SNAP_STORE
     assert stores["Microsoft Store"] == MS_STORE and "Windows" not in stores
     assert stores["App Store"] == APP_STORE
     assert "beta" not in yaml.safe_dump(app["stores"]).lower()
@@ -161,14 +162,15 @@ def test_stable_landing_is_the_plain_store_list():
 def test_beta_landing_links_reach_the_beta_assets():
     app = getapp(_site(channel="beta"))
     stores = _urls(app["stores"])
-    assert stores["Linux"] == stores["GitHub"] == RELEASES_PAGE
+    assert stores["Snap Store"] == SNAP_STORE
+    assert stores["GitHub"] == RELEASES_PAGE
     assert stores["Microsoft Store"] == MS_STORE  # every beta tag also updates the public Store version
     assert stores["Google Play"] == PLAY_BETA
     assert "TestFlight" not in stores
     assert stores["App Store"] == APP_STORE
     notes = {e["name"]: e["note"] for e in app["stores"]}
     assert "soon" in notes["App Store"]
-    for name in ("Google Play", "Microsoft Store", "Linux", "GitHub"):
+    for name in ("Google Play", "Microsoft Store", "Snap Store", "GitHub"):
         assert "beta" in notes[name], name
     assert "releases/latest" not in "".join(stores.values())
     assert app["banner"] and "beta" in app["banner"]
@@ -182,7 +184,7 @@ def test_beta_landing_with_testflight_and_a_release_link():
     stores = _urls(app["stores"])
     assert stores["TestFlight"] == TESTFLIGHT and "App Store" not in stores
     assert _urls(app["others"])["App Store"] == APP_STORE
-    assert stores["Linux"] == tag and stores["Microsoft Store"] == MS_STORE
+    assert stores["GitHub"] == tag and stores["Microsoft Store"] == MS_STORE
 
 
 @pytest.fixture

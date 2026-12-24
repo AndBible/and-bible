@@ -206,6 +206,7 @@ class SettingsHost(
             // B2b: a verb on the destructive button (was the system OK / Cancel).
             confirmText = strings.remove,
             dismissText = strings.cancel,
+            syncedChanges = net.bible.android.control.progress.ProgressControl.syncedChanges,
         ),
         readingProgressResults = readingProgressResults,
         readingProgressSettings = ReadingProgressSettingsDeps(

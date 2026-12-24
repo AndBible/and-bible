@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Close
@@ -47,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.bible.sharedui.components.AbSheetHeader
 import net.bible.sharedui.components.AbSheetScrollBound
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 
 /** One row of the read-history dialog. The host pre-formats the two display lines (parity with
@@ -136,7 +136,7 @@ fun AbReadHistorySheetContent(
                 canScrollForward = { scrollState.canScrollForward },
                 maxHeight = ReadHistoryMaxHeight,
             ) {
-                Column(modifier = Modifier.verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+                Column(modifier = Modifier.sheetScroll(scrollState).padding(horizontal = 16.dp)) {
                     for (row in rows) {
                         val isPending = row.id in pendingDelete
                         Row(

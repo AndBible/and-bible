@@ -24,8 +24,37 @@ import {readFileSync} from "fs";
 import {abbreviated} from "@/utils";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {EditActionMode} from "@/types/client-objects";
+import {emit} from "@/eventbus";
 
 window.bibleViewDebug = {}
+
+it("clears deleted bookmark labels without replacing cached text", () => {
+    let globalBookmarks;
+    const wrapper = mount(defineComponent({setup() {
+        globalBookmarks = useGlobalBookmarks({disableBookmarking: false});
+        return () => h("div");
+    }}));
+    try {
+        const fragment = {xml: "<verse>Cached verse text</verse>"};
+        globalBookmarks.updateBookmarks([
+            {id: "b1", type: "bookmark", labels: ["deleted"], primaryLabelId: "deleted",
+                bookmarkToLabels: [{labelId: "deleted"}], text: "Cached verse text", osisFragment: fragment},
+            {id: "b2", type: "generic-bookmark", labels: ["deleted", "kept"], primaryLabelId: "kept",
+                bookmarkToLabels: [{labelId: "deleted"}, {labelId: "kept"}], text: "Cached dictionary text"},
+        ]);
+        emit("delete_labels", ["deleted"], "unlabeled");
+        expect(globalBookmarks.bookmarkMap.get("b1")).toMatchObject({
+            labels: ["unlabeled"], primaryLabelId: null, bookmarkToLabels: [],
+            text: "Cached verse text", osisFragment: fragment,
+        });
+        expect(globalBookmarks.bookmarkMap.get("b2")).toMatchObject({
+            labels: ["kept"], primaryLabelId: "kept", bookmarkToLabels: [{labelId: "kept"}],
+            text: "Cached dictionary text",
+        });
+    } finally {
+        wrapper.unmount();
+    }
+});
 
 describe("verseHighlight tests", () => {
     function test(highlightColors, underlineColors, result) {

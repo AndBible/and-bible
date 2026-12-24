@@ -805,23 +805,13 @@ open class BookmarkControl constructor(
                 deleteBookmarks(bookmarksToDelete)
             }
         }
-        var bookmarks: List<BaseBookmarkWithNotes> =
-            dao.bibleBookmarksWithPrimaryLabel(labelIdList) +
-            dao.genericBookmarksWithPrimaryLabel(labelIdList)
-
+        // Foreign keys clear the primary label and remove its links. The reader can apply the
+        // same deletion to its cached bookmarks without fetching verse text for affected rows.
         dao.deleteLabelsByIds(labelIdList)
         val workspaceDao = DatabaseContainer.instance.workspaceDb.workspaceDao()
         for (labelId in labelIdList) {
             workspaceDao.deleteOverridesByLabelId(labelId)
         }
-        bookmarks =
-            dao.bibleBookmarksByIds(bookmarks.map { it.id }) +
-            dao.genericBookmarksByIds(bookmarks.map { it.id })
-        for (b in bookmarks) {
-            addText(b)
-            addLabels(b)
-        }
-        emitChange(BookmarkChange.BookmarksUpserted(bookmarks))
         emitChange(BookmarkChange.LabelsDeleted(labelIdList))
     }
 

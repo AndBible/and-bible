@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import net.bible.android.control.activity.ActivityKind
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import net.bible.android.control.activity.ActivityItem
 import net.bible.android.control.activity.ActivityState
 import net.bible.sharedui.components.AbLoadingIndicator
+import net.bible.sharedui.components.sheetScroll
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.host.slots.LocalAgentStatusIcon
 import net.bible.sharedui.theme.isPureMonochrome
@@ -77,7 +77,7 @@ fun ActivityListContent(
     val visible = items.filter { it.state != ActivityState.CANCELLED }
     val running = visible.filter { it.state == ActivityState.RUNNING }
     val finished = visible.filter { it.state != ActivityState.RUNNING }
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
+    Column(modifier.fillMaxWidth().sheetScroll(rememberScrollState()).padding(bottom = 8.dp)) {
         if (visible.isEmpty()) {
             Text(
                 strings.activityEmpty, style = MaterialTheme.typography.bodyMedium,

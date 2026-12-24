@@ -1,0 +1,7 @@
+• Kế hoạch đọc: danh sách ngày mở tại ngày hiện tại
+• Tiến độ đọc đã đồng bộ được cập nhật trong các khung đang mở
+• Chỉ mục tìm kiếm ePub nhanh hơn, liên kết Kinh Thánh chính xác hơn
+• Sửa lỗi văng khi khởi động và văn bản trống trên một số thiết bị cũ
+• Các sửa lỗi và cải tiến khác
+
+AndBible 6.0: một ứng dụng học Kinh Thánh trên mọi nền tảng, nay có cả Windows, Mac và Linux, với giao diện mới dùng chung. Hãy sao lưu trước khi cập nhật. Chi tiết: andbible.org

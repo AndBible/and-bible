@@ -44,7 +44,8 @@ In other words, it is possible to use several reading plans simultaneously.
 ## Preview Reading Plans or Go To Specific Day
 
 When in the *Reading Plan* screen, tap the day line (for example *Day 3*) below the plan name.
-You will see a list of daily readings. Clicking on a daily reading
+You will see a list of daily readings. The list opens at your current day, which is highlighted (for a date-based plan,
+today's day). Clicking on a daily reading
 will bring you to *Reading Plan* screen for that specific day. *Back* from that day returns to the list of days.
 Only when you opened the *Reading Plan* screen directly from the menu does *Back* return to the Bible.
 

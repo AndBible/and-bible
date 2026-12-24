@@ -28,6 +28,10 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -276,6 +280,9 @@ class ReadingHostCompositionTest {
         waitForIdle()
 
         onNodeWithText("Drawer Settings Row").assertIsDisplayed()
+        // #4355: the open drawer has the keyboard focus on desktop, so the arrow keys work after a mouse click.
+        onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        onNodeWithText("Drawer Settings Row").assertIsFocused()
 
         state.closeDrawer()
         waitForIdle()

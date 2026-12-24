@@ -114,7 +114,7 @@ class EncipheredReadGateTest {
 
     private fun installLockedFixture(): Book {
         val dir = Files.createTempDirectory("startup-cipher-").toFile().also { root = it }
-        val source = File(requireNotNull(System.getProperty("k5.project.root")), "jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val source = File(requireNotNull(System.getProperty("k5.project.root")), "kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         val conf = File(dir, "mods.d/E2Cipher.conf").apply { parentFile.mkdirs() }
         conf.writeText(File(source, "mods.d/K4Cipher.conf").readText()
             .replace("[K4Cipher]", "[$INITIALS]")

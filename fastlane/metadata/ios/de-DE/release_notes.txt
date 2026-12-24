@@ -1,3 +1,8 @@
+• Leseplan: Die Tagesliste öffnet beim aktuellen Tag
+• Synchronisierter Lesefortschritt aktualisiert offene Ansichten
+• Schnellerer ePub-Suchindex, zuverlässigere Bibellinks
+• Weitere Korrekturen und Verbesserungen
+
 AndBible 6.0: eine Bibelstudien-App für iPhone, iPad und Mac, jetzt auch für Windows und Linux.
 
 • Eine erneuerte Oberfläche, auf allen Plattformen gleich, mit übersichtlicheren Menüs und Dialogen

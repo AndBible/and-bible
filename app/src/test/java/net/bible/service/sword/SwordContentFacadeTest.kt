@@ -19,6 +19,7 @@ package net.bible.service.sword
 
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.misc.elementToString
 import net.bible.service.sword.SwordContentFacade.Companion.bibleRefSplit
 import net.bible.sharedcore.reading.ShareVersesOptions
@@ -27,6 +28,7 @@ import net.bible.test.DatabaseResetter
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
+import fi.sykero.kdom.Element
 import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.passage.VerseRangeFactory
@@ -401,6 +403,122 @@ class BibleRefRegexTest {
     @Test fun testRe2_7() = assertThat(matchesExact("Psalms 2; 22; Job 24; 45; 72"), equalTo(false))
     @Test fun testRe2_8() = assertThat(finds("Acts 1:24; 1 Cor. 4:5"), equalTo(true))
     @Test fun biblesplit1() = assertThat(bibleRefSplit("Acts 1:24; 1 Cor. 4:5").map { it.first }, equalTo(listOf("Acts 1:24", "; ", "1 Cor. 4:5")))
+
+    private fun refs(text: String) = bibleRefSplit(text).filter { it.second }.map { it.first }
+
+    /** #4350: the continuation used to stop inside a number ("Acts 8:18, 1" + "9 when"). */
+    @Test fun numberBeforeAWordIsNotCut() =
+        assertThat(refs("Acts 8:18, 19 when the Samaritan believers"), equalTo(listOf("Acts 8:18, 19")))
+    @Test fun numberBeforeACapitalisedWordContinues() =
+        assertThat(refs("Luke 3:9, 10 Luke is fond of"), equalTo(listOf("Luke 3:9, 10")))
+    @Test fun numberBeforeAFullStopContinues() =
+        assertThat(refs("Acts 8:18, 19. Then"), equalTo(listOf("Acts 8:18, 19")))
+    @Test fun chapterAndVerseBeforeAWordContinues() =
+        assertThat(refs("Acts 8:18, 9:19 when"), equalTo(listOf("Acts 8:18, 9:19")))
+    @Test fun rangeBeforeAWordContinues() =
+        assertThat(refs("Acts 8:18, 19-21 when"), equalTo(listOf("Acts 8:18, 19-21")))
+    @Test fun semicolonContinuationBeforeAWord() =
+        assertThat(refs("Psalms 2; 22 and"), equalTo(listOf("Psalms 2; 22")))
+    @Test fun smallNumberBeforeALowercaseWordContinues() =
+        assertThat(refs("Acts 8:18, 2 when"), equalTo(listOf("Acts 8:18, 2")))
+    @Test fun numberedBookIsNotSwallowed() {
+        assertThat(refs("Acts 1:2, 1 John 3:4"), equalTo(listOf("Acts 1:2", "1 John 3:4")))
+        assertThat(refs("Acts 8:18, 2 Corinthians 1:3"), equalTo(listOf("Acts 8:18", "2 Corinthians 1:3")))
+        assertThat(refs("Acts 8:18; 1. Joh 3:4"), equalTo(listOf("Acts 8:18", "1. Joh 3:4")))
+        assertThat(refs("Matt 1:2, 5. Mose 3:4"), equalTo(listOf("Matt 1:2", "5. Mose 3:4")))
+    }
+    /** "1 and 2 Corinthians": the first number belongs to the book names, not to the reference before it. */
+    @Test fun joinedNumberedBooksAreNotTakenAsVerses() {
+        listOf(
+            "Acts 8:18, 1 and 2 Corinthians",
+            "Acts 8:18, 1 & 2 Corinthians",
+            "Acts 8:18; 1 and 2 Corinthians",
+            "Joh. 3:16, 1. ja 2. Moos.",
+            "Apg 8:18, 1. und 2. Mose",
+            // XHTML text is often hard-wrapped.
+            "Acts 8:18, 1 and\n2 Corinthians",
+            "Acts 8:18, 1\nand 2 Corinthians",
+        ).forEach { text ->
+            assertThat(text, refs(text), equalTo(listOf(text.split(",", ";").first())))
+        }
+    }
+    /** Without a comma or semicolon a following number is more likely running text than a verse. */
+    @Test fun unseparatedNumberBeforeAWordIsNotTaken() {
+        assertThat(refs("John 3:16 40 days later"), equalTo(listOf("John 3:16")))
+        assertThat(refs("John 3:16 10:30 sharp"), equalTo(listOf("John 3:16")))
+    }
+    @Test fun numberWithAttachedLettersOrFourDigitsIsNotTaken() {
+        assertThat(refs("John 3:16, 19th century"), equalTo(listOf("John 3:16")))
+        assertThat(refs("John 3:16, 2000 years ago"), equalTo(listOf("John 3:16")))
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
+class EpubAnchorTest {
+    @Test fun continuationResolvesToTheWholeVerseRange() = assertThat(
+        SwordContentFacade.resolveRef("Acts 8:18, 19", "en", KJVA)?.getOsisRef(),
+        equalTo("Acts.8.18-Acts.8.19")
+    )
+
+    /** Bookmarks in EPUBs are placed by BVA ordinal: reference linking must never move them. */
+    @Test fun referenceLinkingDoesNotChangeOrdinals() {
+        val p = Element("p").addContent(
+            "See Acts 8:18, 19 when the believers came. Then Matt 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; really."
+        )
+        val frag = Element("div").addContent(p)
+        val count = SwordContentFacade.addAnchors(frag, "en", isEpub = true)
+        assertThat(
+            p.children.map { it.getAttributeValue("ordinal") to it.value },
+            equalTo(listOf(
+                "0" to "See Acts 8:18, 19 when the believers came. ",
+                "1" to "Then Matt 1:2, 1 John 3:4. Read Luke 3:9, 10 Luke is fond of it; ",
+                "2" to "really.",
+            ))
+        )
+        assertThat(count, equalTo(3))
+        assertThat(
+            p.children.flatMap { it.children }.map { it.value to it.getAttributeValue("osisRef") },
+            equalTo(listOf(
+                "Acts 8:18, 19" to "Acts.8.18-Acts.8.19",
+                "Matt 1:2" to "Matt.1.2",
+                "1 John 3:4" to "1John.3.4",
+                "Luke 3:9, 10" to "Luke.3.9-Luke.3.10",
+            ))
+        )
+    }
+
+    /** A number past the end of the chapter must not cost the reference before it its link. */
+    @Test fun unresolvableContinuationKeepsTheFirstReferenceLinked() {
+        val p = Element("p").addContent("Matt 5:3, 50 times")
+        SwordContentFacade.addAnchors(Element("div").addContent(p), "en", isEpub = true)
+        val bva = p.children.single()
+        assertThat(bva.value, equalTo("Matt 5:3, 50 times"))
+        assertThat(
+            bva.children.map { it.value to it.getAttributeValue("osisRef") },
+            equalTo(listOf("Matt 5:3" to "Matt.5.3"))
+        )
+    }
+
+    private fun anchored(text: String): Pair<String, List<Pair<String, String?>>> {
+        val p = Element("p").addContent(text)
+        SwordContentFacade.addAnchors(Element("div").addContent(p), "en", isEpub = true)
+        val bva = p.children.single()
+        return bva.value to bva.children.map { it.value to it.getAttributeValue("osisRef") }
+    }
+
+    /** Continuations are dropped from the end only until the rest resolves. */
+    @Test fun onlyTheUnresolvableContinuationIsDroppedAfterAChapterContinuation() {
+        val (text, links) = anchored("Matt 5:3; 6:4, 50 times")
+        assertThat(text, equalTo("Matt 5:3; 6:4, 50 times"))
+        assertThat(links.map { it.first }, equalTo(listOf("Matt 5:3; 6:4")))
+    }
+
+    @Test fun onlyTheUnresolvableContinuationIsDroppedAfterARange() {
+        val (text, links) = anchored("Matt 5:3, 5-7, 50 times")
+        assertThat(text, equalTo("Matt 5:3, 5-7, 50 times"))
+        assertThat(links.map { it.first }, equalTo(listOf("Matt 5:3, 5-7")))
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)

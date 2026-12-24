@@ -309,6 +309,7 @@ object StartupCrashGuard {
         else -> StartupCrashStore.LastExit.Kind.UNCLEAR
     }
 
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
     private fun exitReasonName(reason: Int): String = android.app.ApplicationExitInfo::class.java.fields
         .firstOrNull { it.name.startsWith("REASON_") && it.type == Int::class.javaPrimitiveType && it.getInt(null) == reason }
         ?.name?.removePrefix("REASON_") ?: reason.toString()

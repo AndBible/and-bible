@@ -232,6 +232,7 @@ class AppHosts(
             files = ports.myDocumentFiles,
             userNotifierProvider = { koin.get<UserNotifier>() },
             restoredDocumentsSearch = { bookmark.restoredState?.documentsSearch },
+            consumeRestoredDocumentsSearch = { bookmark.updateRestored { it?.copy(documentsSearch = null) } },
             restoredPages = { bookmark.restoredState?.pages },
             consumeRestoredPages = { bookmark.updateRestored { it?.copy(pages = null) } },
             restored = current.myDocuments,

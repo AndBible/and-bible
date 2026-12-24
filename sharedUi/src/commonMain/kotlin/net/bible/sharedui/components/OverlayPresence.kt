@@ -36,6 +36,9 @@ object OverlayPresence {
     /** Asked by the platform's restore after [onAllClosed]; false vetoes the platform's focus restore (e.g. while the search field keeps the focus). */
     var restoreAllowed: () -> Boolean = { true }
 
+    /** Called after every close with the new [count]. */
+    internal var onCountDropped: ((Int) -> Unit)? = null
+
     var count: Int = 0
         private set
 
@@ -54,7 +57,9 @@ object OverlayPresence {
 
     fun closed() {
         if (count == 0) return
-        if (--count == 0) onAllClosed?.invoke()
+        count--
+        onCountDropped?.invoke(count)
+        if (count == 0) onAllClosed?.invoke()
     }
 }
 

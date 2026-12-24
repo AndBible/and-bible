@@ -34,11 +34,16 @@ class ReadingProgressControllerTest {
         override suspend fun latestCycle() = latest
         override suspend fun setActiveCycle(c: Int) { setCycleTo = c; cycle = c }
         override suspend fun startNewCycle(): Int { startedNew = true; latest += 1; cycle = latest; return cycle }
-        override suspend fun readingSummary(c: Int) = ReadingSummary(10, 3, 100, 10f)
+        var chaptersRead = 10
+        override suspend fun readingSummary(c: Int) = ReadingSummary(chaptersRead, 3, 100, 10f)
         override suspend fun bookReadProgress(c: Int) =
             listOf(BookHeat("GEN", "Gen", false, 0.5f, false), BookHeat("MATT", "Mat", true, 1.0f, true))
-        override suspend fun chapterReadCounts(bookId: String, c: Int) =
-            ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, 2, 1)), 2, listOf(1,2))
+        /** When set, [chapterReadCounts] suspends on it once, to simulate a slow load. */
+        var chapterGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+        override suspend fun chapterReadCounts(bookId: String, c: Int): ChapterDetail {
+            chapterGate.also { chapterGate = null }?.await()
+            return ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, 2, 1)), 2, listOf(1,2))
+        }
         override suspend fun readingCalendarSkeleton() = emptyCal
         override suspend fun dailyReadCounts(c: Int) = emptyMap<Long, Int>()
         override suspend fun readHistoryForBook(bookId: String, c: Int) = emptyList<ReadHistoryEntry>()
@@ -67,8 +72,9 @@ class ReadingProgressControllerTest {
             return value
         }
         override suspend fun bookMemorizationProgress() = books
+        var memChapterCount = 3
         override suspend fun chapterMemorizationProgress(bookId: String) =
-            ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, 3, 2)), 3, listOf(1, 2, 3))
+            ChapterDetail(bookId, "Genesis", listOf(ChapterHeat(1, memChapterCount, 2)), 3, listOf(1, 2, 3))
         override suspend fun dailyMemorizationCounts() = emptyMap<Long, Int>()
         override suspend fun memorizedPassages() = passages
         override suspend fun memorizeTargets() = targets
@@ -265,5 +271,46 @@ class ReadingProgressControllerTest {
         c.selectTab(ReadingTab.MEMORIZE)
         c.openMemChapterDetail("GEN")
         assertEquals("Genesis", c.model.value.memorize?.memChapterDetail?.title)
+    }
+
+    /** #4356: a sync reloads without a user action, so the user can switch the panel while it runs. */
+    @Test fun a_panel_switched_during_a_load_stays_open() = runTest(UnconfinedTestDispatcher()) {
+        val fake = Fake(); val c = controller(fake, backgroundScope); c.load()
+        c.openChapterDetail("GEN")
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        fake.chapterGate = gate
+        fake.chaptersRead = 11
+        c.load() // hangs while re-reading Genesis
+        c.openChapterDetail("EXOD")
+        gate.complete(Unit)
+        assertEquals(11, c.model.value.summary.chaptersRead, "the load must have finished")
+        assertEquals("EXOD", c.model.value.chapterDetail?.bookId)
+    }
+
+    @Test fun overlapping_loads_only_publish_the_latest() = runTest(UnconfinedTestDispatcher()) {
+        val fake = Fake(); val c = controller(fake, backgroundScope); c.load()
+        c.openChapterDetail("GEN")
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        fake.chapterGate = gate
+        c.load() // reads cycle 2, then hangs
+        fake.cycle = 1
+        c.load()
+        assertEquals(1, c.model.value.cycle)
+        gate.complete(Unit)
+        assertEquals(1, c.model.value.cycle)
+    }
+
+    /** #4356: a reload after a sync refreshes the open chapter panel of the Memorize tab too. */
+    @Test fun load_refreshes_the_open_memorize_chapter_panel() = runTest(UnconfinedTestDispatcher()) {
+        val fake = Fake()
+        val c = controller(fake, backgroundScope)
+        c.selectTab(ReadingTab.MEMORIZE)
+        c.openMemChapterDetail("GEN")
+        val before = c.model.value.memorize?.memChapterDetail
+        fake.memChapterCount = 9
+        c.load()
+        val after = c.model.value.memorize?.memChapterDetail
+        assertEquals(fake.chapterMemorizationProgress("GEN"), after)
+        assertTrue(before != after)
     }
 }

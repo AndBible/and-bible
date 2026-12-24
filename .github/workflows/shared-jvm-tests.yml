@@ -3,8 +3,8 @@ name: Shared JVM tests
 on:
   push:
     paths:
-      - 'jsword'
-      - 'jsword/**'
+      - 'kotlin-sword'
+      - 'kotlin-sword/**'
       - 'kdom'
       - 'kdom/**'
       - 'sharedCore/**'
@@ -35,8 +35,8 @@ on:
       - '.github/workflows/shared-jvm-tests.yml'
   pull_request:
     paths:
-      - 'jsword'
-      - 'jsword/**'
+      - 'kotlin-sword'
+      - 'kotlin-sword/**'
       - 'kdom'
       - 'kdom/**'
       - 'sharedCore/**'
@@ -85,7 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Initialize public submodules
-        run: git submodule update --init jsword kdom
+        run: git submodule update --init kotlin-sword kdom
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -117,7 +117,7 @@ jobs:
         id: tests
         run: >-
           ./gradlew --console plain --continue -Pcoverage
-          :jsword:jvmTest :jsword:parityTest :kdom:jvmTest
+          :kotlin-sword:jvmTest :kotlin-sword:parityTest :kdom:jvmTest
           :sharedCore:jvmTest :sharedData:jvmTest :sharedLogic:jvmTest :sharedUi:jvmTest
       - name: Generate JVM coverage reports
         if: always() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure')
@@ -135,7 +135,7 @@ jobs:
         with:
           name: shared-jvm-test-results
           path: |
-            jsword/build/test-results/*/TEST-*.xml
+            kotlin-sword/build/test-results/*/TEST-*.xml
             kdom/build/test-results/*/TEST-*.xml
             sharedCore/build/test-results/*/TEST-*.xml
             sharedData/build/test-results/*/TEST-*.xml

@@ -303,7 +303,8 @@ class ModuleArchiveExtractionTest {
     @Test
     fun restoreRescanReportsUnopenableModulesOnce() = runBlocking {
         val broken = File.createTempFile("broken", ".SQLite3")
-        openSqlite(broken.path).use { it.exec("CREATE TABLE unrelated (x TEXT)") }
+        // A module's table without its info table: damaged, unlike a database that was never a module (#4357).
+        openSqlite(broken.path).use { it.exec("CREATE TABLE verses (x TEXT)") }
         val zip = buildZip("broken-modules.zip", listOf(
             "mybible/BrokenRescanA.SQLite3" to broken.readBytes(),
             "mybible/BrokenRescanB.SQLite3" to broken.readBytes(),

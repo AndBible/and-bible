@@ -1,0 +1,32 @@
+description: |-
+  AndBible je aplikace pro studium Bible, vhodná pro každodenní čtení i podrobné bádání. Čtěte Bibli ve více překladech vedle sebe, zjistěte pomocí Strongových čísel řecký a hebrejský základ každého slova a jedním kliknutím sledujte křížové odkazy a komentáře.
+
+  Stejná aplikace běží na Windows a Linuxu, na iPhonu, iPadu a Macu i na telefonech a tabletech s Androidem. Vaše záložky, poznámky, studijní složky, pracovní plochy a plány čtení zůstávají mezi nimi synchronizované přes Google Drive, Nextcloud nebo WebDAV.
+
+  HLOUBKOVÉ STUDIUM
+  - Rozdělená okna: porovnávejte překlady a mějte komentář vedle textu, oba se posouvají společně
+  - Strongova čísla a morfologie: kliknutím na slovo zobrazíte řeckou či hebrejskou definici a najdete všechny jeho výskyty
+  - Křížové odkazy, poznámky pod čarou a komentáře na jedno kliknutí
+  - Rychlé fulltextové vyhledávání v jedné či více Biblích
+  - Pracovní plochy: mějte oddělené studijní sestavy, každou s vlastními okny a nastavením
+
+  VAŠE POZNÁMKY A STUDIA
+  - Záložky a zvýraznění uspořádané pomocí štítků a barev
+  - Poznámky ke kterémukoli verši a studijní složky, které shromažďují poznámky a biblické odkazy v jednom dokumentu
+  - Plány čtení se sledováním postupu a cvičení pro memorování veršů
+
+  KNIHOVNA VE VAŠEM JAZYCE
+  - Překlady Bible, komentáře, slovníky, mapy a knihy v mnoha jazycích, zdarma a legálně šířené organizací CrossWire a dalšími repozitáři SWORD
+  - Otevřete také vlastní soubory MyBible, MySword a EPUB
+
+  VYTVOŘENO PRO POČÍTAČ
+  - Klávesové zkratky pro vyhledávání, navigaci, velikost textu a synchronizaci
+  - Noční režim, písma a barvy pro celou aplikaci, pracovní plochu nebo jediné okno
+
+  AndBible je zdarma a s otevřeným kódem, bez reklam a bez sledování.
+
+  Čtení offline vyžaduje předchozí stažení zdrojů. Stahování, synchronizace a volitelné online funkce vyžadují připojení k internetu. Volitelný AI asistent používá váš vlastní API klíč k podporované externí službě; poskytovatel může za používání účtovat poplatek.
+short_description: |-
+  Vážné studium Bible na vašem počítači, zdarma a offline: porovnávejte překlady vedle sebe, zjistěte řecký a hebrejský základ slov pomocí Strongových čísel, čtěte komentáře a slovníky a mějte své poznámky a studijní složky synchronizované s telefonem a tabletem. Otevřený kód, bez reklam, bez sledování.
+release_notes: |-
+  AndBible 6.0 pro Windows sdílí jedno obnovené rozhraní s aplikacemi pro telefon a tablet, synchronizuje vaše záložky, poznámky, studijní složky a plány čtení přes Google Drive, Nextcloud nebo WebDAV a přidává vyhledávání z titulního pruhu, prohledávatelné nastavení a mnoho oprav.

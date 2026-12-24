@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +53,7 @@ fun AbColorPickerContent(
     // middle area already scrolls, so a cap here would nest a second scroll.
     maxHeight: Dp = 420.dp,
 ) {
-    val bound = if (maxHeight.isSpecified) Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState()) else Modifier
+    val bound = if (maxHeight.isSpecified) Modifier.heightIn(max = maxHeight).abVerticalScroll(rememberScrollState()) else Modifier
     Box(bound.then(modifier)) {
         if (presetsPage) {
             ColorPickerPresetsPage(

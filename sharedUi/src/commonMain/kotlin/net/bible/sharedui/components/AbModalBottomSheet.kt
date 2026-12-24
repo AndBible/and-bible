@@ -17,9 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -68,6 +71,11 @@ import net.bible.sharedui.theme.monoInk
  * [onDismissRequest] (the sheet's slide is taken over, see [InstantSheetMotion]), and code after that `hide()` in the
  * same coroutine may not run: the takeover cancels the caller's animation.
  *
+ * Set [reopenAfterDismiss] when [onDismissRequest] leaves a parent page open. Material3 has already
+ * hidden the sheet by then, and on Android a completed predictive Back leaves the dialog's gesture
+ * scale set. Start a fresh Material sheet rather than calling `sheetState.show()` on the old dialog.
+ * In-sheet navigation does not go through this callback, so it leaves the dialog in place.
+ *
  * [showDragHandle] only controls the handle, not swipe dismissal. Disable it when the content has an
  * accessible close button and no partial/expanded resize states. Such headers provide their own top spacing.
  */
@@ -84,9 +92,34 @@ fun AbModalBottomSheet(
     showDragHandle: Boolean = true,
     // The floor of the half-window cap ([abSheetHeightCap]); only the label assign sheet raises it (#4215).
     minCapHeight: Dp = AbSheetMinCapHeight,
+    reopenAfterDismiss: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     TrackOverlay()
+    var opening by remember { mutableIntStateOf(0) }
+    key(opening) {
+        AbModalBottomSheetWindow(
+            onDismissRequest = {
+                onDismissRequest()
+                if (reopenAfterDismiss) opening++
+            },
+            modifier, sheetState, properties, dragHandleDescription, showDragHandle, minCapHeight, content,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AbModalBottomSheetWindow(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
+    sheetState: SheetState,
+    properties: ModalBottomSheetProperties,
+    dragHandleDescription: String?,
+    showDragHandle: Boolean,
+    minCapHeight: Dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val instantMotion = LocalDisableAnimations.current
     // With animations off, the library's own dismiss and ours both end in the takeover below; report it once.
     val dismissOnce = rememberDismissOnce(sheetState, onDismissRequest, instantMotion)
@@ -124,6 +157,7 @@ fun AbModalBottomSheet(
             }
         }
     } else Modifier
+    val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
     ModalBottomSheet(
         onDismissRequest = dismiss,
         modifier = modifier.then(outlineModifier),
@@ -142,7 +176,7 @@ fun AbModalBottomSheet(
         // The cap lives HERE, once: every sheet's content (drag handle included) is measured with at most
         // AbSheetMaxHeightFraction of the height the sheet window offers (#4207). Scroll regions inside are flexible
         // (`sheetFlexible`), so the header and footer rows stay and the list takes the rest.
-        Column(Modifier.fillMaxWidth().abSheetHeightCap(minCapHeight = minCapHeight)) {
+        Column(Modifier.fillMaxWidth().abSheetHeightCap(minCapHeight = minCapHeight).keepScrollInSheetBody()) {
             if (showDragHandle) {
                 AbSheetDragHandle(
                     description = handleDescription,
@@ -163,6 +197,7 @@ fun AbModalBottomSheet(
             ) { content() }
         }
     }
+    SilenceLayerHoverOnClose(hoverBefore)
     if (instantMotion) InstantSheetMotion(sheetState, dismissOnce)
     ResettleStrandedSheet(sheetState, instantMotion)
 }

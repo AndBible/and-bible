@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.navigation.KeyRow
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.theme.isPureMonochrome
 
@@ -65,7 +66,7 @@ fun KeyListBody(
         val idx = rows.indexOfFirst { it.keyId == currentKeyId }
         if (idx >= 0) listState.scrollToItem(idx)
     }
-    LazyColumn(state = listState, modifier = modifier.fillMaxWidth().volumeScrollTarget(listState)) {
+    LazyColumn(state = listState, userScrollEnabled = sheetUserScrollEnabled(listState), modifier = modifier.fillMaxWidth().volumeScrollTarget(listState)) {
         items(rows, key = { it.keyId }) { row ->
             val isCurrent = row.keyId == currentKeyId
             val highlight = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent

@@ -48,6 +48,7 @@ import net.bible.sharedui.components.AbConfirmDialog
 import net.bible.sharedui.components.AbLoadingOverlay
 import net.bible.sharedui.components.AbScaffold
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import net.bible.sharedui.components.sheetUserScrollEnabled
 import net.bible.sharedui.components.volumeScrollTarget
 
 /**
@@ -139,6 +140,7 @@ fun BackgroundImageChooserContent(
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             state = gridState,
+            userScrollEnabled = sheetUserScrollEnabled(gridState),
             modifier = Modifier.fillMaxWidth().volumeScrollTarget(gridState),
             contentPadding = PaddingValues(8.dp),
         ) {

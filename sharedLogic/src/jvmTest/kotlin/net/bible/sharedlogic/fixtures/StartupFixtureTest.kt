@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class StartupFixtureTest {
     @Test
     fun embedsTheWholeRawTextModuleByteForByte() {
-        val root = java.io.File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val root = java.io.File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         assertEquals(
             setOf("mods.d/K4RawText.conf", "modules/K4RawText/nt", "modules/K4RawText/nt.vss", "modules/K4RawText/ot", "modules/K4RawText/ot.vss"),
             StartupFixture.files.keys,

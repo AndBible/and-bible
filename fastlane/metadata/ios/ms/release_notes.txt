@@ -1,3 +1,8 @@
+• Rancangan Bacaan: senarai hari dibuka pada hari semasa
+• Kemajuan bacaan yang disegerakkan mengemas kini paparan terbuka
+• Indeks carian ePub lebih pantas, pautan lebih tepat
+• Pembaikan dan penambahbaikan lain
+
 AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
 
 • Antara muka baharu, sama pada semua platform, dengan menu dan dialog yang lebih jelas

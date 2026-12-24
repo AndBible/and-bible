@@ -9,7 +9,7 @@
 # Installs: /opt/uv-tools/ostickethelper (venv), /usr/local/bin/ostickethelper
 set -euo pipefail
 
-OSTICKETHELPER_REV="183437f11249641c0045439a2ba1d44934c4402c"
+OSTICKETHELPER_REV="a3e1f0001cebc58779eb2774e0470393f566125b"
 
 if ! command -v uv >/dev/null 2>&1; then
   echo "98-ostickethelper: uv not found (96-uv missing?), skipping" >&2

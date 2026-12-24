@@ -112,7 +112,7 @@ class KeyListChooserEntryPointsTest {
             Files.createDirectories(target.parent)
             Files.write(target, bytes)
         }
-        val corpus = File("../jsword/src/commonTest/resources/k4-modules/space dir/ä")
+        val corpus = File("../kotlin-sword/src/commonTest/resources/k4-modules/space dir/ä")
         corpus.resolve("modules/$GEN_BOOK").copyRecursively(sword.resolve("modules/$GEN_BOOK").toFile())
         val conf = corpus.resolve("mods.d/$GEN_BOOK.conf").readText()
         Files.writeString(sword.resolve("mods.d/$GEN_BOOK.conf"), conf)

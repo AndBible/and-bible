@@ -1187,6 +1187,7 @@ Si un texte particulier n’est pas disponible dans l’application, %s.
   <string name="book_menu_group_by_category">Groupe de livres par catégories</string>
   <string name="book_menu_show_long_book_name">Montrer le nom long du livre</string>
   <string name="book_menu_show_progress_bars">Afficher les barres de progression</string>
+  <string name="book_menu_full_screen">Plein écran</string>
   <string name="reset_workspace_labels">Voulez-vous réinitialiser les paramètres d’auto-assignation et de favoris pour cet espace de travail ?</string>
   <string name="clear_auto_assign_labels">Effacer les étiquettes à attribution automatique</string>
   <string name="reorder">Réordonner</string>

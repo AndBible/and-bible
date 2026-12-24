@@ -1152,6 +1152,7 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="book_menu_group_by_category">Grupuj wg. kategorii</string>
   <string name="book_menu_show_long_book_name">Wyświetl pełne tytuły</string>
   <string name="book_menu_show_progress_bars">Pokaż paski postępu</string>
+  <string name="book_menu_full_screen">Pełny ekran</string>
   <string name="reset_workspace_labels">Czy chcesz zresetować ustawienia automatycznego przypisywania i ulubionych dla tego obszaru roboczego?</string>
   <string name="clear_auto_assign_labels">Wyczyść etykiety przypisywane automatycznie</string>
   <string name="reorder">Zmień kolejność</string>

@@ -1185,6 +1185,7 @@ por favor comunique qualquer problema à equipe que mantém os textos </string>
   <string name="book_menu_group_by_category">Agrupar livros por categoria</string>
   <string name="book_menu_show_long_book_name">Mostrar nome longo do livro</string>
   <string name="book_menu_show_progress_bars">Exibir barras de progresso</string>
+  <string name="book_menu_full_screen">Tela cheia</string>
   <string name="reset_workspace_labels">Deseja redefinir a atribuição automática e as configurações de favoritos para esta área de trabalho?</string>
   <string name="clear_auto_assign_labels">Limpar etiquetas de atribuição automática</string>
   <string name="reorder">Reordenar</string>

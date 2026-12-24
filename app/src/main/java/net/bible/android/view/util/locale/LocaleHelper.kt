@@ -27,6 +27,15 @@ import org.apache.commons.lang3.StringUtils
 import java.util.Locale
 
 /**
+ * The first (preferred) locale. `Configuration.getLocales()` exists only from API 24 and calling it on Android 6
+ * crashes with NoSuchMethodError (#4354), so read it only through here.
+ */
+val Configuration.firstLocale: Locale
+    get() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) locales[0]
+        else @Suppress("DEPRECATION") locale
+
+/**
  * This class is used to change your application locale.
  * @see [article](http://gunhansancar.com/change-language-programmatically-in-android/)
  */
@@ -61,8 +70,7 @@ object LocaleHelper {
     /** The override, or -- for "" (Default) -- the SYSTEM locale, so switching back really switches back. */
     fun uiLocaleFor(language: String): Locale =
         if (language.isNotEmpty()) Locale.forLanguageTag(language)
-        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) Resources.getSystem().configuration.locales[0]
-        else @Suppress("DEPRECATION") Resources.getSystem().configuration.locale
+        else Resources.getSystem().configuration.firstLocale
 
     private fun isLocaleOverridden(context: Context): Boolean {
         return StringUtils.isNotEmpty(getOverrideLanguage(context))

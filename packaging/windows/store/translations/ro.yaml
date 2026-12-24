@@ -1,0 +1,32 @@
+description: |-
+  AndBible este o aplicație de studiu biblic pentru lectura de zi cu zi și cercetarea aprofundată. Citește Biblii una lîngă alta, descoperă greaca și ebraica din spatele fiecărui cuvînt cu numerele Strong și urmărește trimiterile și comentariile cu un clic.
+
+  Aceeași aplicație rulează pe Windows și Linux, pe iPhone, iPad și Mac, precum și pe telefoane și tablete Android. Semnele de carte, notițele, notițele de studiu, spațiile de studiu și planurile de citire rămân sincronizate între ele prin Google Drive, Nextcloud sau WebDAV.
+
+  STUDIAZĂ ÎN PROFUNZIME
+  - Ferestre împărțite: compară traduceri și ține un comentariu lîngă text, derulînd împreună
+  - Numere Strong și morfologie: fă clic pe un cuvînt pentru definiția lui greacă sau ebraică și găsește toate aparițiile
+  - Trimiteri, note de subsol și comentarii la un clic distanță
+  - Căutare rapidă în tot textul, într-una sau în mai multe Biblii
+  - Spații de studiu: păstrează configurații de studiu separate, fiecare cu propriile ferestre și reglări
+
+  NOTIȚELE ȘI STUDIILE TALE
+  - Semne de carte și evidențieri, organizate cu etichete și culori
+  - Notițe la orice verset și notițe de studiu care adună notițe și trimiteri biblice într-un singur document
+  - Planuri de citire cu urmărirea progresului și exerciții de memorizare a versetelor
+
+  O BIBLIOTECĂ ÎN LIMBA TA
+  - Traduceri ale Bibliei, comentarii, dicționare, hărți și cărți în multe limbi, gratuite și distribuite legal de CrossWire și de alte depozite SWORD
+  - Deschide și propriile fișiere MyBible, MySword și EPUB
+
+  CREATĂ PENTRU DESKTOP
+  - Comenzi rapide de la tastatură pentru căutare, navigare, dimensiunea textului și sincronizare
+  - Mod de noapte, fonturi și culori pentru toată aplicația, pentru un spațiu de studiu sau pentru o singură fereastră
+
+  AndBible este gratuită și open-source, fără reclame și fără urmărire.
+
+  Citirea offline necesită descărcarea prealabilă a resurselor. Descărcările, sincronizarea și funcțiile online opționale necesită o conexiune la internet. Asistentul AI opțional folosește propria ta cheie API pentru un serviciu extern compatibil; furnizorul poate percepe taxe pentru utilizare.
+short_description: |-
+  Studiu biblic serios pe PC-ul tău, gratuit și offline: compară traduceri una lîngă alta, consultă greaca și ebraica cu numerele Strong, citește comentarii și dicționare și păstrează-ți notițele și notițele de studiu sincronizate cu telefonul și tableta. Open-source, fără reclame, fără urmărire.
+release_notes: |-
+  AndBible 6.0 pentru Windows împarte o interfață reînnoită cu aplicațiile pentru telefon și tabletă, îți sincronizează semnele de carte, notițele, notițele de studiu și planurile de citire prin Google Drive, Nextcloud sau WebDAV și aduce căutare din bara de titlu, setări care pot fi căutate și multe remedieri.

@@ -69,6 +69,37 @@ class FlathubWorkflowTest {
     }
 
     @Test
+    fun jobIsParkedBehindTheFlathubEnabledVariable() {
+        // Flathub is parked: unset variable = skipped, never failed (docs/desktop-release.md, "Flathub").
+        val condition = assertNotNull(jobLine(flathub, "if"))
+        assertTrue(condition.startsWith("vars.FLATHUB_ENABLED == 'true' &&"), condition)
+        assertFalse(workflow.contains("secrets.FLATHUB_ENABLED"), "the gate is a variable, not a secret")
+    }
+
+    @Test
+    fun flatpakBuildJobsAreParkedToo() {
+        // Parked Flathub must not spend CI on the flatpak build (up to two hours) for every run and tag.
+        for (name in listOf("flatpak-sources", "flatpak")) {
+            assertEquals("vars.FLATHUB_ENABLED == 'true'", jobLine(job(name), "if"), name)
+        }
+        // Only flathub-update (itself gated) may depend on them: skipping them must not skip a release job.
+        val dependents = Regex("""(?m)^  ([a-z-]+):\n(?:(?!^  [a-z-]+:\n).*\n)*?    needs:\s*(.*)$""").findAll(workflow)
+            .filter { Regex("""\bflatpak(-sources)?\b""").containsMatchIn(it.groupValues[2]) }.map { it.groupValues[1] }.toSet()
+        assertEquals(setOf("flatpak", "flathub-update"), dependents)
+        assertFalse(job("release-assets").contains("flatpak"), "the GitHub release carries no flatpak bundle")
+    }
+
+    @Test
+    fun releaseScriptSkipsFlathubUnlessEnabled() {
+        val script = File("../scripts/github-release.sh").readText()
+        assertTrue(script.contains("variable get FLATHUB_ENABLED"), "reads the repository variable")
+        assertTrue(script.contains("case \"\$FLATHUB_ON:\$TAG_NAME\" in"), "the waiter starts only when enabled")
+        assertTrue(script.contains("true:beta-*|true:production-*)"))
+        assertTrue(script.contains("Flathub: disabled (FLATHUB_ENABLED not true)"), "plain disabled line")
+        assertTrue(Regex("""(?s)FLATHUB_ON" == true \]\]; then\s+report_flathub_result""").containsMatchIn(script), "result report only when enabled")
+    }
+
+    @Test
     fun noJobSkipOnMissingToken() {
         // A missing token must fail the job, never skip it.
         assertFalse(flathub.contains("secrets.$secret != ''") || flathub.contains("secrets.$secret == ''"), "no secret-based condition")

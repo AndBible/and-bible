@@ -1,0 +1,7 @@
+• Novo: odabir knjige i poglavlja preko cijelog zaslona (opcija u izborniku)
+• Pomicanje popisa više slučajno ne zatvara njegovu ploču
+• Biblijski tekst miruje dok uređujete duge bilješke
+• Brži popis straničnika
+• Ostali ispravci i poboljšanja
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

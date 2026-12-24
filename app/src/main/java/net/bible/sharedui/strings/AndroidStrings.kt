@@ -474,6 +474,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val menuGroupByCategory: String get() = context.getString(R.string.book_menu_group_by_category)
     override val menuShowLongName: String get() = context.getString(R.string.book_menu_show_long_book_name)
     override val menuShowProgressBars: String get() = context.getString(R.string.book_menu_show_progress_bars)
+    override val menuFullScreen: String get() = context.getString(R.string.book_menu_full_screen)
 
     // Batch 4 — document selection
     override fun docFilterResults(count: Int): String = context.getString(R.string.document_filter_results, count)

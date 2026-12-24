@@ -1202,6 +1202,7 @@
   <string name="book_menu_group_by_category">Групиши књиге по категоријама</string>
   <string name="book_menu_show_long_book_name">Прикажи дуго име књиге</string>
   <string name="book_menu_show_progress_bars">Прикажи траке напретка</string>
+  <string name="book_menu_full_screen">Цео екран</string>
   <string name="reset_workspace_labels">Да ли желите да ресетује ауто-додељивање и омиљена подешавања за ову радну површ?</string>
   <string name="clear_auto_assign_labels">Обриши ознаке за аутоматско додељивање</string>
   <string name="reorder">Поново преуреди</string>

@@ -1,0 +1,7 @@
+• Nové: výběr knihy a kapitoly na celou obrazovku (volba v jeho nabídce)
+• Posouvání seznamu už omylem nezavře jeho panel
+• Text Bible se při úpravě dlouhých poznámek nehýbe
+• Rychlejší seznam záložek
+• Další opravy a vylepšení
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

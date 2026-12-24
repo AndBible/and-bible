@@ -71,7 +71,7 @@ Category: reference/educational app, not a game. Proposed answers (**confirm** e
   the same file succeeded). Add the screenshots from `store-screenshots/windows/en/` by hand under Store listings ->
   English -> Screenshots -> Desktop, in file-name order, captions empty.
 - Language: English only for now.
-- Short title `AndBible`, voice title `And Bible`, copyright, "Developed by" (AndBible contributors) and the GPLv3
+- Short title `AndBible`, voice title `And Bible`, copyright, "Developed by" (AndBible Open Source Project) and the GPLv3
   additional license terms: values in `listing.csv`. "What's new" stays empty for the first release.
 
 ## Notes for certification

@@ -157,7 +157,7 @@ class MyDocumentsInGraphResultTest {
         // navigating directly to myDocumentPagesRoute(), the same technique the other tests below
         // use, rather than through the arm's own onOpen (which this fake controller never reaches).
         myDocuments = MyDocumentsDeps(
-            controllerFor = {
+            controllerFor = { _, _ ->
                 MyDocumentsController(
                     onOpen = {},
                     onImport = {},

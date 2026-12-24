@@ -121,7 +121,7 @@ describe("StudyPad header follows label edits", () => {
         emit("update_labels", [renamed]);
         await nextTick();
         expect(wrapper.find(".journal-name").text()).toBe("Renamed");
-        emit("delete_labels", [labelId]);
+        emit("delete_labels", [labelId], "unlabeled");
         await nextTick();
         expect(wrapper.find(".journal-name").text()).toBe("Blue");
         expect(wrapper.findComponent(StudyPadRowStub).props("label").name).toBe("Blue");

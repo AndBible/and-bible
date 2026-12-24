@@ -1214,6 +1214,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="book_menu_group_by_category">Seskupit podle kategorie</string>
   <string name="book_menu_show_long_book_name">Zobrazit dlouhý název knihy</string>
   <string name="book_menu_show_progress_bars">Zobrazit ukazatele průběhu</string>
+  <string name="book_menu_full_screen">Celá obrazovka</string>
   <string name="reset_workspace_labels">Vymazat nastavení automaticky přiřazovaných a oblíbených štítků této pracovní plochy?</string>
   <string name="clear_auto_assign_labels">Vymazat automaticky přiřazované štítky</string>
   <string name="reorder">Znovu setřídit</string>

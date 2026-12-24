@@ -45,18 +45,19 @@ describe("WordType.vue", () => {
         { key: "verse2", text: "the world." }
     ];
 
-    const createProgressSettings = () => ({
+    const createProgressSettings = (overrides = {}) => ({
         settings: reactive({
             autoMarkMemorized: true,
             memorizeTypeFullWords: false,
             memorizeWordVisibility: 'light',
             memorizeErrorHeatmap: true,
             memorizeScrambleHideUsed: false,
+            ...overrides,
         }),
         updateSettings: vi.fn(),
     });
 
-    const createWrapper = (props = {}) => {
+    const createWrapper = (props = {}, progressSettings = {}) => {
         return mount(WordType, {
             props: {
                 textItems,
@@ -65,7 +66,7 @@ describe("WordType.vue", () => {
             },
             global: {
                 provide: {
-                    [readingProgressSettingsKey]: createProgressSettings(),
+                    [readingProgressSettingsKey]: createProgressSettings(progressSettings),
                 }
             }
         });
@@ -95,7 +96,7 @@ describe("WordType.vue", () => {
     it("keeps the focused input beside the active word through restore, advance, completion, and reset", async () => {
         const wrapper = createWrapper({
             textItems: [{ key: "verse1", text: "For God so" }],
-            modeConfig: { typeConfig: { currentWordIndex: 1, typeEverything: false } },
+            modeConfig: { typeConfig: { currentWordIndex: 1 } },
         });
         await nextTick();
 
@@ -193,8 +194,8 @@ describe("WordType.vue", () => {
         it.each(['“', '”', '¶', '¶“', '*', '/', '‘'])("skips %s without requiring it to be typed", async (marker) => {
             const wrapper = createWrapper({
                 textItems: [{ key: "verse1", text: `${marker}For God”` }],
-                modeConfig: { typeConfig: { currentWordIndex: 0, typeEverything } },
-            });
+                modeConfig: { typeConfig: { currentWordIndex: 0 } },
+            }, {memorizeTypeFullWords: typeEverything});
             await nextTick();
 
             try {
@@ -270,7 +271,6 @@ describe("WordType.vue", () => {
             modeConfig: {
                 typeConfig: {
                     currentWordIndex: 2, // Skip "For" and "God"
-                    typeEverything: false
                 }
             }
         });
@@ -328,16 +328,10 @@ describe("WordType.vue", () => {
         }
     });
 
-    it("applies visibility class from restored config", async () => {
+    it("applies visibility class from the global settings", async () => {
         const wrapper = createWrapper({
-            modeConfig: {
-                typeConfig: {
-                    currentWordIndex: 0,
-                    typeEverything: false,
-                    wordVisibility: 'hidden'
-                }
-            }
-        });
+            modeConfig: { typeConfig: { currentWordIndex: 0 } },
+        }, {memorizeWordVisibility: 'hidden'});
         await nextTick();
         const unreachedWords = wrapper.findAll(".type-unreached");
         expect(unreachedWords.length).toBeGreaterThan(0);
@@ -388,13 +382,10 @@ describe("WordType.vue", () => {
             modeConfig: {
                 typeConfig: {
                     currentWordIndex: 0,
-                    typeEverything: false,
-                    wordVisibility: 'light',
-                    errorHeatmap: false,
                     errorCounts: {0: 3},
                 }
             }
-        });
+        }, {memorizeErrorHeatmap: false});
         await nextTick();
 
         const currentWord = wrapper.find(".type-current");
@@ -433,9 +424,6 @@ describe("WordType.vue", () => {
             modeConfig: {
                 typeConfig: {
                     currentWordIndex: 0,
-                    typeEverything: false,
-                    wordVisibility: 'light',
-                    errorHeatmap: true,
                     errorCounts: {0: 3, 1: 1},
                 }
             }
@@ -466,9 +454,6 @@ describe("WordType.vue", () => {
             modeConfig: {
                 typeConfig: {
                     currentWordIndex: 0,
-                    typeEverything: false,
-                    wordVisibility: 'light',
-                    errorHeatmap: true,
                     errorCounts: {2: 2},
                 }
             }
@@ -577,17 +562,5 @@ describe("WordType.vue", () => {
         expect(wrapper.find('.type-current').text()).toBe('Lord');
         expect(wrapper.findAll('.type-incorrect')).toHaveLength(0);
         expect(wrapper.findAll('.punctuation').map(w => w.text())).toEqual(['*', '*', '/']);
-    });
-
-    it("saves wordVisibility in config", async () => {
-        const wrapper = createWrapper();
-        // Open settings popup
-        await wrapper.find(".settings-trigger").trigger("click");
-        // Select 'dim' radio
-        const radios = wrapper.findAll('input[type="radio"]');
-        await radios[1].setValue(); // 'dim' is the second option
-        const configs = wrapper.emitted('save-mode-config');
-        const lastConfig = configs.at(-1)[0];
-        expect(lastConfig.typeConfig.wordVisibility).toBe('dim');
     });
 });

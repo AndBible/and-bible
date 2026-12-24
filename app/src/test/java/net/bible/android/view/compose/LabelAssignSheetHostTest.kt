@@ -186,7 +186,7 @@ class LabelAssignSheetHostTest {
     private fun realBookmarksController(activity: NavHostComposeActivity, navigated: MutableList<String>): BookmarksController {
         val method = BookmarkHost::class.java.declaredMethods.single { it.name == "bookmarksControllerFor" }
         method.isAccessible = true
-        return method.invoke(activity.appHosts.bookmark, 0, { _: Any? -> }, { payload: String -> navigated += payload })
+        return method.invoke(activity.appHosts.bookmark, null, 0, { _: Any? -> }, { payload: String -> navigated += payload })
             as BookmarksController
     }
 

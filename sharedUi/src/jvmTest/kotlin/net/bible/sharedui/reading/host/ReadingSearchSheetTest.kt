@@ -3,6 +3,8 @@ package net.bible.sharedui.reading.host
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -10,6 +12,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,12 +20,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import net.bible.sharedui.search.SearchSheetContent
+import net.bible.sharedui.strings.LocalStrings
+import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +41,57 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class, ExperimentalMaterial3Api::class)
 class ReadingSearchSheetTest {
+    @Test
+    fun dragPastTheTopScrollsResultsWithoutMovingTheSheet() = runComposeUiTest {
+        var visible by mutableStateOf(true)
+        lateinit var list: LazyListState
+        lateinit var scaffold: BottomSheetScaffoldState
+        setContent {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+                AbTheme(darkTheme = false, disableAnimations = true) {
+                    list = rememberLazyListState(initialFirstVisibleItemScrollOffset = 32)
+                    scaffold = rememberBottomSheetScaffoldState(
+                        bottomSheetState = rememberStandardBottomSheetState(skipHiddenState = false),
+                    )
+                    DriveSearchSheet(scaffold, visible) { visible = false }
+                    BottomSheetScaffold(
+                        scaffoldState = scaffold, sheetPeekHeight = 0.dp, sheetDragHandle = null,
+                        sheetContent = {
+                            Box(Modifier.height(240.dp)) {
+                                SearchSheetContent(
+                                    countLabel = "50 results", loading = false, error = null, empty = false,
+                                    listState = list, onDismissError = {}, onClose = { visible = false },
+                                    requestResultsFocus = false,
+                                ) {
+                                    items(50) { Text("Result $it", Modifier.height(40.dp)) }
+                                }
+                            }
+                        },
+                    ) { Box(Modifier.fillMaxSize()) }
+                }
+            }
+        }
+        val results = onNode(hasScrollAction())
+        val openOffset = runOnIdle {
+            assertEquals(SheetValue.Expanded, scaffold.bottomSheetState.currentValue)
+            assertTrue(list.canScrollBackward && list.canScrollForward)
+            scaffold.bottomSheetState.requireOffset()
+        }
+        results.performTouchInput {
+            down(Offset(centerX, height * 0.1f))
+            moveTo(Offset(centerX, height * 0.4f))
+            moveTo(Offset(centerX, height * 0.8f))
+        }
+        runOnIdle {
+            assertEquals(0, list.firstVisibleItemScrollOffset, "the results must scroll back to the first row")
+            assertTrue(list.canScrollForward)
+            assertEquals(openOffset, scaffold.bottomSheetState.requireOffset(), "the sheet must not take over the drag")
+        }
+        results.performTouchInput { up() }
+        onNodeWithText("50 results").performTouchInput { swipeDown(endY = bottom + 180f, durationMillis = 250) }
+        runOnIdle { assertEquals(false, visible, "swiping the title must still dismiss the sheet") }
+    }
+
     @Test
     fun newHandoffDuringPreviousSheetHideStaysOpen() {
         for (frames in 0..4) {

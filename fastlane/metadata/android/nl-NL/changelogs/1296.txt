@@ -1,0 +1,7 @@
+• Nieuw: boek- en hoofdstukkiezer op volledig scherm (optie in het menu ervan)
+• Scrollen in een lijst sluit het paneel niet meer per ongeluk
+• De Bijbeltekst blijft stilstaan terwijl je lange notities bewerkt
+• Snellere bladwijzerlijst
+• Andere oplossingen en verbeteringen
+
+AndBible 6.0: één Bijbelstudie-app op elk platform, nu ook op Windows, Mac en Linux, met een vernieuwde interface. Maak een back-up voor je update. Alle wijzigingen: andbible.org

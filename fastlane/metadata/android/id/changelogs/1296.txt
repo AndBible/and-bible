@@ -1,0 +1,7 @@
+• Baru: pemilih kitab dan pasal layar penuh (opsi di menunya)
+• Menggulir daftar tidak lagi menutup panelnya secara tidak sengaja
+• Teks Alkitab tetap diam saat Anda mengedit catatan panjang
+• Daftar penanda buku lebih cepat
+• Perbaikan dan peningkatan lainnya
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

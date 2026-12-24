@@ -19,6 +19,13 @@ class DailyReadingListGoldenTest {
         DayEntry(3, "Day 3", "Genesis 5-7; Matthew 3"),
     )
 
+    /** The current day's mark (#4344), in the middle of the list so its neighbours are unmarked. */
+    @Test fun daylist_current_day() {
+        captureMatrix("DailyReadingList", "current_day") {
+            DailyReadingListScreen("Reading Plan", sample.map { it.copy(isCurrent = it.day == 2) }, null, {}, {}, {})
+        }
+    }
+
     @Test fun daylist_primary() {
         captureMatrix("DailyReadingList", "primary") {
             DailyReadingListScreen("Reading Plan", sample, null, {}, {}, {})

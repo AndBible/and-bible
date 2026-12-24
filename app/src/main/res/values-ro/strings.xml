@@ -1218,6 +1218,7 @@
   <string name="book_menu_group_by_category">Grupează cărțile pe categorii</string>
   <string name="book_menu_show_long_book_name">Arată numele lung al cărții</string>
   <string name="book_menu_show_progress_bars">Afișează bare de progres</string>
+  <string name="book_menu_full_screen">Ecran complet</string>
   <string name="reset_workspace_labels">Vrei să restabilești reglările pentru punere automată și preferate ale acestui spațiu de studiu?</string>
   <string name="clear_auto_assign_labels">Șterge etichetele atribuite automat</string>
   <string name="reorder">Reorganizează</string>

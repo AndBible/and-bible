@@ -149,35 +149,10 @@ def test_catalog_ids_are_in_thumbnail_references(tmp_path):
     assert {"abcDEF12345", "shortID1234"} <= ids
 
 
-def test_yt_seed_parses_channel_page_shapes():
-    from sitegen.migrate.yt_seed import continuations, initial_data, videos_in
-
-    data = {"a": [
-        {"videoId": "aaaaaaaaaaa", "title": {"runs": [{"text": "Old "}, {"text": "style"}]}},
-        {"contentType": "LOCKUP_CONTENT_TYPE_VIDEO", "contentId": "bbbbbbbbbbb",
-         "metadata": {"lockupMetadataViewModel": {"title": {"content": "Lockup"}}}},
-        {"onTap": {"innertubeCommand": {"reelWatchEndpoint": {"videoId": "ccccccccccc"}}},
-         "overlayMetadata": {"primaryText": {"content": "A short"}}},
-        {"videoId": "ddddddddddd", "thumbnail": {}},  # no title: not a video entry
-        {"continuationCommand": {"token": "TOK"}},
-    ]}
-    assert videos_in(data) == [("aaaaaaaaaaa", "Old style"), ("bbbbbbbbbbb", "Lockup"), ("ccccccccccc", "A short")]
-    assert continuations(data) == ["TOK"]
-    page = 'x var ytInitialData = {"k": {"v": 1}};</script>"INNERTUBE_API_KEY":"KEY"'
-    assert initial_data(page)[:2] == ({"k": {"v": 1}}, "KEY")
-
-
 def test_docs_link_on_a_short_is_rejected(tmp_path):
     bad = "- {id: shortID1234, title: S, topic: Getting started, docs: bookmarks, short: true, published: 2025-01-01}\n"
     with pytest.raises(ValueError, match="short"):
         load(write(tmp_path, bad), {"bookmarks"})
-
-
-def test_yt_seed_explains_a_page_without_data():
-    from sitegen.migrate.yt_seed import initial_data
-
-    with pytest.raises(RuntimeError, match="ytInitialData"):
-        initial_data("<html>consent.youtube.com</html>")
 
 
 def test_listing_cards_share_one_shape(tmp_path):

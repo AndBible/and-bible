@@ -153,6 +153,7 @@ fun AbReleaseNoticeCard(
     val density = LocalDensity.current
     var dontShowAgain by rememberSaveable { mutableStateOf(initialDontShowAgain) }
     val shape = RoundedCornerShape(22.dp)
+    val hoverBefore = rememberLayerHoverSnapshot() // issue #4335, see LayerHoverPort
     Dialog(
         onDismissRequest = { onAnswer(null, dontShowAgain) },
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -167,7 +168,7 @@ fun AbReleaseNoticeCard(
                 val scrollState = rememberScrollState()
                 Box(modifier = Modifier.weight(1f, fill = false)) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().verticalScroll(scrollState)
+                        modifier = Modifier.fillMaxWidth().platformScrollbar(scrollState).verticalScroll(scrollState)
                             .padding(start = 16.dp, end = 16.dp, top = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -285,6 +286,7 @@ fun AbReleaseNoticeCard(
             }
         }
     }}
+    SilenceLayerHoverOnClose(hoverBefore)
 }
 
 /**

@@ -34,7 +34,12 @@ import androidx.compose.ui.unit.dp
 import net.bible.sharedui.components.OverlayPresence
 import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
+import net.bible.sharedcore.reading.DrawerGroup
+import net.bible.sharedcore.reading.DrawerItem
+import net.bible.sharedcore.reading.DrawerMenuState
+import net.bible.sharedui.reading.ReadingDrawerContent
 import net.bible.sharedui.reading.host.ReadingOverlayTracking
+import net.bible.sharedui.theme.AbTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -275,6 +280,44 @@ class PaneFocusAfterOverlayTest {
                 runOnIdle { sheet = false }
                 runOnIdle { if (pending) DesktopWebPaneKeys.restoreAfterOverlay() }
                 runOnIdle { assertEquals(listOf(true, false, true), sink.focus) }
+            } finally {
+                pane.release()
+            }
+        }
+    }
+
+    @Test fun paneRegainsFocusWhenTheMainMenuCloses() = runComposeUiTest {
+        val sink = Sink()
+        val pane = OsrFocus(sink)
+        var drawer by mutableStateOf(false)
+        withRestoreListener {
+            // As in production, the restore runs after the composition that closed the menu has settled.
+            var pending = false
+            OverlayPresence.onAllClosed = { pending = true }
+            try {
+                setContent {
+                    AbTheme(darkTheme = false) {
+                        ReadingOverlayTracking(drawerActive = drawer, searchBarOpen = false)
+                        Column {
+                            Box(Modifier.size(20.dp).osrKeyboard(pane))
+                            ReadingDrawerContent(
+                                state = DrawerMenuState("AndBible", listOf(DrawerGroup(null, listOf(DrawerItem("i", "Item", "k")))), "v"),
+                                icon = { null },
+                                onItemClick = {},
+                                open = drawer,
+                            )
+                        }
+                    }
+                }
+                runOnIdle { pane.requester.requestFocus() }
+                runOnIdle { drawer = true }
+                runOnIdle { assertFalse(DesktopWebPaneKeys.ownsKeys, "the open menu takes the focus") }
+                runOnIdle { drawer = false }
+                runOnIdle { if (pending) DesktopWebPaneKeys.restoreAfterOverlay() }
+                runOnIdle {
+                    assertEquals(listOf(true, false, true), sink.focus)
+                    assertTrue(DesktopWebPaneKeys.ownsKeys)
+                }
             } finally {
                 pane.release()
             }

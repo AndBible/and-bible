@@ -27,8 +27,8 @@ export function findScrollContainer(el: Element): HTMLElement | null {
 }
 
 /**
- * True when [el] lives in its own scrolling or fixed box (the bookmark modal's bounded editor
- * container), so scrolling the document cannot move it.
+ * True when [el] lives in its own scrolling or fixed box (such as the bookmark modal), so
+ * scrolling the document cannot move it.
  */
 export function isInsideOwnScrollBox(el: Element): boolean {
     let node = el.parentElement;
@@ -45,8 +45,8 @@ export function isInsideOwnScrollBox(el: Element): boolean {
 /**
  * Scrolls the document so that an inline note editor's toolbar [bar] is above the bottom
  * toolbar / keyboard. Does nothing for an editor inside the bookmark modal: there the toolbar
- * sticks to the bottom of the modal's editor container, and a document scroll would only move
- * the Bible text behind the modal (#3870). Does nothing either when this window is not the
+ * stays visible below the scrolling field, and a document scroll would only move the Bible text
+ * behind the modal (#3870). Does nothing either when this window is not the
  * active one (another window was tapped): the editor keeps its focus, but the IME hiding must
  * not drag this window to the toolbar at the end of the note (#4269). Native sends
  * `hasActiveIndicator` false for an inactive window, so only `activeWindow` is reliable here;

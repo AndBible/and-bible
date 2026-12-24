@@ -9,6 +9,8 @@ FASTLANE = REPO / "fastlane" / "metadata" / "android"
 
 # Locales that have no Play listing folder under fastlane/metadata/android/.
 NO_PLAY_FOLDER = {"b+sr+Latn"}
+# Play code kept in the locale map, but Play has no such listing language: the folder was removed (3479c744eb).
+NO_PLAY_LISTING = {"eo"}
 
 
 def test_android_has_49_entries_incl_en():
@@ -31,7 +33,7 @@ def test_play_codes_exist_in_fastlane():
         if l.play is None:
             assert l.app in NO_PLAY_FOLDER, f"{l.app} has no play folder but is not listed"
         else:
-            assert l.play in folders, f"{l.app}: {l.play} missing under fastlane"
+            assert l.play in folders or l.play in NO_PLAY_LISTING, f"{l.app}: {l.play} missing under fastlane"
     assert {l.app for l in ANDROID_LOCALES if l.play is None} == NO_PLAY_FOLDER
 
 

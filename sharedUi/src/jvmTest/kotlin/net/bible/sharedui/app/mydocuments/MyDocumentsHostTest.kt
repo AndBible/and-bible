@@ -75,6 +75,7 @@ class MyDocumentsHostTest {
             }
         },
         restoredDocumentsSearch = { null },
+        consumeRestoredDocumentsSearch = {},
         restoredPages = { null },
         consumeRestoredPages = {},
         restored = restored,

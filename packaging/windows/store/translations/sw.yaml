@@ -1,0 +1,32 @@
+description: |-
+  AndBible ni programu ya masomo ya Biblia kwa usomaji wa kila siku na utafiti wa kina. Soma Biblia kando kwa kando, tazama Kigiriki na Kiebrania nyuma ya kila neno kwa namba za Strong's, na fuata marejeleo ya msalaba na maoni kwa kubofya mara moja.
+
+  Programu ile ile inafanya kazi kwenye Windows na Linux, kwenye iPhone, iPad na Mac, na kwenye simu na kompyuta kibao za Android. Alamisho, maelezo, Daftari za Masomo, maeneo ya kazi na mipango ya kusoma yako hulingana kati ya vifaa hivyo kupitia Google Drive, Nextcloud au WebDAV.
+
+  SOMA KWA KINA
+  - Madirisha yaliyogawanywa: linganisha tafsiri na uweke maoni kando ya maandishi, vikisogea pamoja
+  - Namba za Strong's na mofolojia: bofya neno uone maana yake ya Kigiriki au Kiebrania na upate kila mahali linapotokea
+  - Marejeleo ya msalaba, maelezo ya chini na maoni kwa kubofya mara moja
+  - Utafutaji wa haraka wa maandishi kamili katika Biblia moja au nyingi
+  - Maeneo ya kazi: weka mipangilio tofauti ya masomo, kila moja ikiwa na madirisha na mipangilio yake
+
+  MAELEZO NA MASOMO YAKO
+  - Alamisho na vimulimuli, vilivyopangwa kwa lebo na rangi
+  - Maelezo kwenye mstari wowote, na Daftari za Masomo zinazokusanya maelezo na marejeleo ya Biblia katika hati moja
+  - Mipango ya kusoma yenye ufuatiliaji wa maendeleo, na mazoezi ya kukariri mistari
+
+  MAKTABA KATIKA LUGHA YAKO
+  - Tafsiri za Biblia, maoni, kamusi, ramani na vitabu katika lugha nyingi, bure na vinavyosambazwa kisheria na CrossWire na hazina nyingine za SWORD
+  - Fungua pia faili zako za MyBible, MySword na EPUB
+
+  IMETENGENEZWA KWA KOMPYUTA
+  - Njia za mkato za kibodi kwa utafutaji, urambazaji, ukubwa wa maandishi na ulinganishaji
+  - Hali ya usiku, fonti na rangi kwa programu nzima, eneo la kazi au dirisha moja
+
+  AndBible ni ya bure na ya chanzo huria, bila matangazo wala ufuatiliaji.
+
+  Kusoma nje ya mtandao kunahitaji rasilimali zipakuliwe kwanza. Upakuaji, ulinganishaji na vipengele vya hiari vya mtandaoni vinahitaji muunganisho wa intaneti. Msaidizi wa AI wa hiari hutumia ufunguo wako mwenyewe wa API kwa huduma ya nje inayotumika; mtoa huduma anaweza kutoza matumizi.
+short_description: |-
+  Masomo makini ya Biblia kwenye kompyuta yako, bure na nje ya mtandao: linganisha tafsiri kando kwa kando, tazama Kigiriki na Kiebrania kwa namba za Strong's, soma maoni na kamusi, na uweke maelezo na Daftari zako za Masomo zikilingana na simu na kompyuta kibao yako. Chanzo huria, bila matangazo, bila ufuatiliaji.
+release_notes: |-
+  AndBible 6.0 kwa Windows inashiriki kiolesura kimoja kipya na programu za simu na kompyuta kibao, inalinganisha alamisho, maelezo, Daftari za Masomo na mipango ya kusoma yako kupitia Google Drive, Nextcloud au WebDAV, na inaongeza utafutaji kutoka upau wa kichwa, mipangilio inayotafutika na marekebisho mengi.

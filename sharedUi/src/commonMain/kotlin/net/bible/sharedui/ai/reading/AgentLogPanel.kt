@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.ai.reading
 
+import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.theme.monoBorder
 import net.bible.sharedui.theme.isPureMonochrome
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -413,7 +415,8 @@ private fun AgentLogBody(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalStrings.current
-    LazyColumn(modifier = modifier.fillMaxWidth()) {
+    val listState = rememberLazyListState()
+    LazyColumn(state = listState, modifier = modifier.fillMaxWidth().platformScrollbar(listState)) {
         item {
             Row(
                 modifier = Modifier

@@ -28,18 +28,18 @@
         </div>
         <div v-if="settingsOpen" class="settings-popup">
           <label class="settings-item">
-            <input type="checkbox" v-model="typeEverything" />
+            <input type="checkbox" v-model="typeEverything" @change="updateSettings({memorizeTypeFullWords: typeEverything})" />
             {{ strings.typeEverything }}
           </label>
           <label class="settings-item">
-            <input type="checkbox" v-model="errorHeatmap" />
+            <input type="checkbox" v-model="errorHeatmap" @change="updateSettings({memorizeErrorHeatmap: errorHeatmap})" />
             {{ strings.errorHeatmap }}
           </label>
           <div class="settings-item settings-group">
             <div class="settings-label">{{ strings.wordVisibility }}</div>
             <div class="visibility-options">
               <label v-for="opt in visibilityOptions" :key="opt.value" class="visibility-option">
-                <input type="radio" :value="opt.value" v-model="wordVisibility" />
+                <input type="radio" :value="opt.value" v-model="wordVisibility" @change="updateSettings({memorizeWordVisibility: opt.value})" />
                 {{ opt.label }}
               </label>
             </div>
@@ -96,9 +96,6 @@ import {isMemorizePunctuation, tokenizeMemorizeText} from "@/utils/memorize-text
 interface WordTypeConfig {
     typeConfig?: {
         currentWordIndex: number;
-        typeEverything: boolean;
-        wordVisibility: WordVisibility;
-        errorHeatmap: boolean;
         errorCounts: Record<number, number>;
     }
 }
@@ -155,20 +152,10 @@ watch(isCompleted, (completed) => {
     if (completed) emit('memorize-completed');
 });
 
-watch(typeEverything, (val) => {
+// typeEverything, wordVisibility and errorHeatmap mirror the global settings, which also change without the user (a sync).
+// So no watcher may call updateSettings: native would store the echo as this device's edit (#4356). The popup's inputs do.
+watch(typeEverything, () => {
     typedBuffer.value = '';
-    saveState();
-    updateSettings({memorizeTypeFullWords: val});
-});
-
-watch(wordVisibility, (val) => {
-    saveState();
-    updateSettings({memorizeWordVisibility: val});
-});
-
-watch(errorHeatmap, (val) => {
-    saveState();
-    updateSettings({memorizeErrorHeatmap: val});
 });
 
 watch(globalSettings, (globals) => {
@@ -391,9 +378,6 @@ function saveState() {
     emit('save-mode-config', {
         typeConfig: {
             currentWordIndex: currentWordIndex.value,
-            typeEverything: typeEverything.value,
-            wordVisibility: wordVisibility.value,
-            errorHeatmap: errorHeatmap.value,
             errorCounts: errorCounts.value,
         }
     });
@@ -402,9 +386,10 @@ function saveState() {
 onMounted(() => {
     const config = props.modeConfig?.typeConfig;
     currentWordIndex.value = config?.currentWordIndex ?? 0;
-    typeEverything.value = config?.typeEverything ?? globalSettings.memorizeTypeFullWords;
-    wordVisibility.value = config?.wordVisibility ?? globalSettings.memorizeWordVisibility;
-    errorHeatmap.value = config?.errorHeatmap ?? globalSettings.memorizeErrorHeatmap;
+    // Not from the saved state: older app versions saved these per document, and those values can be outdated.
+    typeEverything.value = globalSettings.memorizeTypeFullWords;
+    wordVisibility.value = globalSettings.memorizeWordVisibility;
+    errorHeatmap.value = globalSettings.memorizeErrorHeatmap;
     errorCounts.value = config?.errorCounts ?? {};
     skipPunctuationTokens();
     window.addEventListener('click', onClickOutsideSettings);

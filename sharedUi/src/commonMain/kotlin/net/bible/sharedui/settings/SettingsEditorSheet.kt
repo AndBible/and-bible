@@ -68,8 +68,8 @@ import net.bible.sharedui.strings.LocalStrings
  * [onDismiss] is wired to the sheet's single `onDismissRequest`. Material3 gives one callback for
  * back, scrim tap and swipe-down and they cannot be told apart, and `BackHandler` cannot live in
  * commonMain — so a host maps it to `SettingsEditorStack.pop()`, which steps back one page and
- * closes at depth 1. That is deliberate: DO NOT "fix" it into a whole-sheet dismiss, or the page
- * stack becomes unreachable by back. [onClose] is the header ✕, which always closes outright.
+ * closes at depth 1. When [showBack] indicates a parent page, the shell shows the sheet again after
+ * Material hides it. The header back arrow pops without hiding; [onClose] always closes outright.
  *
  * ROBORAZZI: never capture this composable with a non-null [page]. Forcing a `ModalBottomSheet` open
  * in a capture hangs Roborazzi and takes the whole `:app` suite with it. Golden the page's `*Content`
@@ -91,7 +91,12 @@ fun SettingsEditorSheet(
     // height. Setting it HERE covers ColorSettingsEditorSheet, TextSettingRowEditorSheet and
     // GenericSettingsEditorSheet at once — all three reach Material3's sheet only through this shell.
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    AbModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, showDragHandle = false) {
+    AbModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        showDragHandle = false,
+        reopenAfterDismiss = showBack,
+    ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),

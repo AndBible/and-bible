@@ -3426,8 +3426,8 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      * pure packing function cannot express "and the same object again". So this lambda holds the
      * single `val`, the order of the two sinks, and classic's `try`/`catch` around them.
      *
-     * Only [NavResultChannel]'s exit branch can ever run for it: nothing in any graph navigates to
-     * `BOOKMARKS_PATTERN`, so there is never a parent entry to publish to.
+     * This lambda is [NavResultChannel]'s exit branch: it runs when the list is the host's start destination. A list
+     * opened inside the reading graph publishes instead, and the reading destination's collector takes the pick.
      */
     private val bookmarkResults = NavResultChannel<BookmarkResult> { result ->
         // Classic `BookmarksComposeActivity.kt:187-194`, and the ORDER and the OBJECT are both part

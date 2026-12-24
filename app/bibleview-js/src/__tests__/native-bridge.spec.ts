@@ -195,10 +195,12 @@ describe("native bridge", () => {
         expect(JSON.stringify({a: w.android})).toBe('{"a":{}}');
     });
 
-    it("is the first import of main.ts", () => {
-        const main = readFileSync(resolve(__dirname, "../main.ts"), "utf8");
-        const firstImport = main.split("\n").find(l => l.startsWith("import "));
-        expect(firstImport).toBe('import "@/bridge/native-bridge";');
+    it("is the first import of main.ts after the polyfills, which touch no bridge", () => {
+        const imports = readFileSync(resolve(__dirname, "../main.ts"), "utf8").split("\n").filter(l => l.startsWith("import "));
+        expect(imports[0]).toMatch(/^import "@\/polyfills";/);
+        expect(imports[1]).toBe('import "@/bridge/native-bridge";');
+        const polyfills = readFileSync(resolve(__dirname, "../polyfills.ts"), "utf8");
+        expect(polyfills).not.toMatch(/^import |window/m);
     });
 });
 

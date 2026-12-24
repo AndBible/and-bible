@@ -16,7 +16,9 @@ actual fun NoDialogNavigationContrast() {
         val original = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window?.isNavigationBarContrastEnforced
         } else null
-        if (original != null) window?.isNavigationBarContrastEnforced = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && original != null) {
+            window?.isNavigationBarContrastEnforced = false
+        }
         onDispose {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && original != null) {
                 window?.isNavigationBarContrastEnforced = original

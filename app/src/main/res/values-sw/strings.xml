@@ -1137,6 +1137,7 @@ tafadhali ripoti matatizo kwa wadumishaji wa maandishi</string>
   <string name="book_menu_group_by_category">Panga vitabu kwa kitengo</string>
   <string name="book_menu_show_long_book_name">Onyesha jina refu la kitabu</string>
   <string name="book_menu_show_progress_bars">Onyesha mwambaa wa maendeleo</string>
+  <string name="book_menu_full_screen">Skrini nzima</string>
   <string name="reset_workspace_labels">Je, unataka kuweka upya mipangilio ya kugawanya kiotomatiki na ya vipendwa kwa eneo hili la kazi?</string>
   <string name="clear_auto_assign_labels">Futa lebo za kukabidhi kiotomatiki</string>
   <string name="reorder">Panga upya</string>

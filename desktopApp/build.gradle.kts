@@ -628,6 +628,15 @@ tasks.register("verifyDesktopVersion") {
     }
 }
 
+/**
+ * Fails unless the finished package ([listing]: its `tar -tv` / `dpkg-deb -c` lines) has the Linux class path jar,
+ * readable by every user. Catches a dropped [packLinuxClasspath] call (GitHub #4348).
+ */
+fun checkPackedClasspathJar(listing: List<String>, what: String) {
+    val line = listing.singleOrNull { it.endsWith("/lib/app/andbible-classpath.jar") }
+    check(line != null && line.startsWith("-rw-r--r--")) { "andbible-classpath.jar is missing or not -rw-r--r-- in $what: $line" }
+}
+
 // A relocatable tar.gz of the createDistributable app image. eachFile below keeps the executable bits, so jcef_helper
 // stays executable.
 val desktopTarball by tasks.registering(Tar::class) {
@@ -645,6 +654,7 @@ val desktopTarball by tasks.registering(Tar::class) {
             .inputStream.bufferedReader().readLines()
         val helperLine = listing.singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
         check(helperLine != null && helperLine.startsWith("-rwx")) { "jcef_helper is not executable in the tarball: $helperLine" }
+        checkPackedClasspathJar(listing, "the tarball")
     }
     archiveFileName.set("andbible-$desktopVersion-linux-x64.tar.gz")
     destinationDirectory.set(layout.buildDirectory.dir("compose/binaries/main"))
@@ -662,9 +672,23 @@ fun restoreNativeModes(source: File, target: File) {
     }
 }
 
+// GitHub #4348: the Linux launcher crashes on small pipes when the .cfg is big, so the class path goes into one jar's
+// manifest. Why, and when this can go: LinuxClasspathJar.java. The tarball, AppImage, snap and Flatpak are made from
+// the app image; packageDeb runs its own jpackage and needs the same step.
+val linuxClasspathJarSource = layout.projectDirectory.file("packaging/linux/java/net/bible/packaging/LinuxClasspathJar.java")
+sourceSets.test { java.srcDir("packaging/linux/java") }
+fun packLinuxClasspath(appDir: File) {
+    val java = File(System.getProperty("java.home"), "bin/java")
+    val process = ProcessBuilder(java.absolutePath, linuxClasspathJarSource.asFile.absolutePath, "pack", appDir.absolutePath)
+        .redirectErrorStream(true).start()
+    val output = process.inputStream.bufferedReader().use { it.readText() }
+    if (process.waitFor() != 0) throw GradleException("Packing the Linux class path of $appDir failed:\n$output")
+}
+
 // The jpackage app image layout differs per OS: <name>/lib/app on Linux, <name>/app on Windows.
 val appImageAppDir = if (isWindowsHost) "compose/binaries/main/app/AndBible/app" else "compose/binaries/main/app/andbible/lib/app"
 tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }.configureEach {
+    if (!isWindowsHost) inputs.file(linuxClasspathJarSource)
     doLast {
         val release = name == "createReleaseDistributable"
         val appDir = if (release) appImageAppDir.replace("binaries/main/", "binaries/main-release/") else appImageAppDir
@@ -676,6 +700,7 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
             restoreNativeModes(kcefNativesDir.get().asFile, natives)
             val helper = File(natives, "jcef_helper")
             check(helper.isFile && helper.canExecute()) { "jcef_helper is missing or not executable in the app image ($helper)" }
+            packLinuxClasspath(config.parentFile)
         }
         val cfg = config
         check(cfg.isFile) { "No app image .cfg at $cfg" }
@@ -796,8 +821,10 @@ tasks.register("packageAppImage") {
 // packageDeb runs its own jpackage, so its .deb is unpacked, given the executable bits back and rebuilt under the same
 // name. The Version field is then checked against version.properties, so the .deb can never drift from the tarball.
 tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.configureEach {
+    inputs.file(linuxClasspathJarSource)
     doLast {
-        val debDir = layout.buildDirectory.dir("compose/binaries/main/deb").get().asFile
+        val binaries = if (name == "packageReleaseDeb") "main-release" else "main"
+        val debDir = layout.buildDirectory.dir("compose/binaries/$binaries/deb").get().asFile
         val deb = debDir.listFiles { f -> f.name.endsWith(".deb") }?.singleOrNull()
             ?: throw GradleException("Expected exactly one .deb in $debDir")
         fun run(vararg cmd: String): String {
@@ -824,6 +851,7 @@ tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.con
         val natives = File(unpacked, "opt/andbible/lib/app/resources/kcef-natives")
         check(natives.isDirectory) { "No kcef-natives in the .deb ($natives)" }
         restoreNativeModes(kcefNativesDir.get().asFile, natives)
+        packLinuxClasspath(File(unpacked, "opt/andbible/lib/app"))
         // jpackage appends a release to the version ("6.0.1230-1"); the package version is exactly version.properties.
         val control = File(unpacked, "DEBIAN/control")
         control.writeText(control.readText().replace(Regex("(?m)^Version: .*$"), "Version: $desktopVersion"))
@@ -837,7 +865,9 @@ tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.con
         check(version == desktopVersion) { "The .deb Version is $version, expected $desktopVersion" }
         val maintainer = run("dpkg-deb", "-f", finalDeb.absolutePath, "Maintainer")
         check(maintainer == "AndBible <help.andbible@gmail.com>") { "Unexpected .deb Maintainer: $maintainer" }
-        val helperLine = run("dpkg-deb", "-c", finalDeb.absolutePath).lines().singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
+        val listing = run("dpkg-deb", "-c", finalDeb.absolutePath).lines()
+        checkPackedClasspathJar(listing, "the .deb")
+        val helperLine = listing.singleOrNull { it.endsWith("/kcef-natives/jcef_helper") }
         check(helperLine != null && helperLine.startsWith("-rwxr-xr-x")) { "jcef_helper is not executable in the .deb: $helperLine" }
     }
 }
@@ -873,10 +903,20 @@ val packageWindowsZip by tasks.registering(Zip::class) {
 
 
 val windowsMsixStage = layout.buildDirectory.dir("windows-msix/staging")
+// The MSIX declares every language of the Microsoft Store listing (scripts/release/ms_store_locales.json, shared with
+// ms_store_listing.py), en-us first as the default; Partner Center shows a language's listing only if the package declares it.
+val windowsStoreLanguagesFile = rootProject.layout.projectDirectory.file("scripts/release/ms_store_locales.json")
+val windowsPackageLanguages: List<String> by lazy {
+    @Suppress("UNCHECKED_CAST")
+    val table = groovy.json.JsonSlurper().parse(windowsStoreLanguagesFile.asFile) as Map<String, List<Any>>
+    val keys = table.values.map { it[0] as String }
+    check(keys.size == keys.toSet().size && "en-us" in keys) { "Invalid ${windowsStoreLanguagesFile.asFile}" }
+    listOf("en-us") + keys.filter { it != "en-us" }.sorted()
+}
 val generateWindowsManifest by tasks.registering {
     val template = layout.projectDirectory.file("packaging/windows/AppxManifest.xml.template")
     val icon = layout.projectDirectory.file("packaging/linux/andbible.png")
-    inputs.files(template, icon)
+    inputs.files(template, icon, windowsStoreLanguagesFile)
     inputs.property("identity", windowsIdentity)
     inputs.property("version", windowsPackageVersion)
     inputs.property("associations", windowsAssociations)
@@ -892,6 +932,8 @@ val generateWindowsManifest by tasks.registering {
             val escaped = value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;")
             manifest = manifest.replace("@$key@", escaped)
         }
+        manifest = manifest.replace("@RESOURCE_LANGUAGES@",
+            windowsPackageLanguages.joinToString("") { "<Resource Language=\"$it\" />" })
         File(stage, "AppxManifest.xml").writeText(manifest)
         val policy = File(stage.parentFile, "packaging-policy.properties")
         Properties().apply {
@@ -915,6 +957,7 @@ val generateWindowsManifest by tasks.registering {
 tasks.named<Test>("test") {
     dependsOn(generateWindowsManifest)
     systemProperty("windowsPackageVersion", windowsPackageVersion)
+    systemProperty("storeLocalesJson", windowsStoreLanguagesFile.asFile.absolutePath)
     systemProperty("expectedTimestamp", windowsTimestampUrl)
     systemProperty("expectedTestSigning", windowsTestSigning.toString())
     systemProperty("expectedPublisher", windowsPublisher)

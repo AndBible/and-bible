@@ -84,9 +84,10 @@ data class GridOptions(
     val groupByCategory: Boolean,
     val longNames: Boolean,
     val showProgress: Boolean,
+    val fullScreen: Boolean = false,
 )
 
-enum class GridOption { DEUTEROCANONICAL, ALPHABETICAL, LTR, GROUP_BY_CATEGORY, LONG_NAMES, SHOW_PROGRESS }
+enum class GridOption { DEUTEROCANONICAL, ALPHABETICAL, LTR, GROUP_BY_CATEGORY, LONG_NAMES, SHOW_PROGRESS, FULL_SCREEN }
 
 sealed class BookPick {
     data class Finish(val osisId: String) : BookPick()
@@ -200,9 +201,11 @@ class GridChoosePassageController(
             GridOption.GROUP_BY_CATEGORY -> o.copy(groupByCategory = !o.groupByCategory, alphabetical = false, ltr = true)
             GridOption.LONG_NAMES -> o.copy(longNames = !o.longNames)
             GridOption.SHOW_PROGRESS -> o.copy(showProgress = !o.showProgress)
+            GridOption.FULL_SCREEN -> o.copy(fullScreen = !o.fullScreen)
         }
         _options.value = n
         onPersistOptions(n)
+        if (option == GridOption.FULL_SCREEN) return
         rebuild()
     }
 }

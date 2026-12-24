@@ -1206,6 +1206,7 @@
   <string name="book_menu_group_by_category">Групувати книги за категоріями</string>
   <string name="book_menu_show_long_book_name">Показати довгу назву книги</string>
   <string name="book_menu_show_progress_bars">Показати смуги прогресу</string>
+  <string name="book_menu_full_screen">На весь екран</string>
   <string name="reset_workspace_labels">Скинути налаштування автоматичного призначення та налаштування улюблених для цієї робочої області?</string>
   <string name="clear_auto_assign_labels">Очистити мітки автопризначення</string>
   <string name="reorder">Змінити порядок</string>

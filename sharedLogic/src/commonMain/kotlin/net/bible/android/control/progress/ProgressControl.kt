@@ -22,6 +22,7 @@ import net.bible.sharedlogic.util.currentTimeMillis
 import net.bible.android.common.toV11n
 import net.bible.android.control.versification.Scripture
 import net.bible.android.database.IdType
+import net.bible.android.database.LogEntry
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.service.common.ReadingProgressSettings
 import net.bible.android.database.progress.ChapterReadHistory
@@ -33,6 +34,8 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.sharedlogic.platform.LocalCalendar
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterIsInstance
 import org.koin.mp.KoinPlatform
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
@@ -88,6 +91,11 @@ sealed interface ProgressChange {
         val addedTargets: List<Int> = emptyList(),
         val removedTargets: List<Int> = emptyList(),
     ) : ProgressChange
+    /**
+     * A cloud sync applied rows from another device (#4356). One change per sync pass, whatever its size: it names
+     * what may differ, and the receiver re-reads the part it shows.
+     */
+    data class Synced(val readStatus: Boolean, val memorization: Boolean, val settings: Boolean) : ProgressChange
 }
 
 object ProgressControl {
@@ -96,6 +104,25 @@ object ProgressControl {
     private val _changes = EventSource<ProgressChange>()
     /** Every read-status, active-cycle and memorization change, in the order it happened (replaces three bus events). */
     val changes: Events<ProgressChange> get() = _changes
+
+    /** The [ProgressChange.Synced] part of [changes], for screens that reload what they show. */
+    val syncedChanges: Flow<ProgressChange.Synced> get() = changes.asFlow().filterIsInstance()
+
+    /**
+     * Tells the open views about the rows a sync pass [applied] (the PROGRESS accessor's reaction). The settings row holds
+     * the active cycle, so its snapshot is reloaded before anyone re-reads.
+     */
+    suspend fun onSynced(applied: List<LogEntry>) {
+        val tables = applied.mapTo(HashSet()) { it.tableName }
+        val settings = "GlobalReadingProgressSettings" in tables
+        if (settings) ReadingProgressSettings.reloadAfterSync()
+        _changes.emit(ProgressChange.Synced(
+            // The settings row can change the cycle, and with it every read count.
+            readStatus = settings || "ChapterReadHistory" in tables,
+            memorization = "MemorizedVerse" in tables || "MemorizationTarget" in tables,
+            settings = settings,
+        ))
+    }
 
     private val dao get() = DatabaseContainer.instance.progressDb.progressDao()
 

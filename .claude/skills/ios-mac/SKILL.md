@@ -1,10 +1,10 @@
 ---
 name: ios-mac
 description: >
-  Use when AndBible iOS work needs real macOS: iosSimulatorArm64Test runs (jsword, kdom, sharedCore,
+  Use when AndBible iOS work needs real macOS: iosSimulatorArm64Test runs (kotlin-sword, kdom, sharedCore,
   sharedData, sharedLogic), linking the iOS framework, xcodebuild / XCUITest runs of iosApp,
   simulator screenshots, an iOS app crash, hang or blank WebView, Swift compilation, or any
-  "verify on iOS" step that would otherwise wait for the macOS CI (`ios.yml`, `jsword-ios-tests`).
+  "verify on iOS" step that would otherwise wait for the macOS CI (`ios.yml`, `kotlin-sword-ios-tests`).
   Triggers: "aja iOS-testit", "testaa simulaattorilla", "aja macilla", "run the iOS tests",
   "check it on the simulator", "iOS runtime verification".
 ---
@@ -36,8 +36,8 @@ is missing from egress: ask for `jailbee net egress add <mac-ip>:22 --repo`. Nev
 
 | Goal | Command | Measured |
 |------|---------|-----------|
-| CI `jsword-ios-tests` job (Native tests on the simulator) | `native-tests` | seconds if nothing changed; 3 min for the four small modules; +4 min when jsword recompiles |
-| Only some modules | `native-tests jsword sharedCore` | |
+| CI `kotlin-sword-ios-tests` job (Native tests on the simulator) | `native-tests` | seconds if nothing changed; 3 min for the four small modules; +4 min when kotlin-sword recompiles |
+| Only some modules | `native-tests kotlin-sword sharedCore` | |
 | A real rerun on an unchanged tree (not `UP-TO-DATE`) | `native-tests --force sharedLogic sharedUi` | test-scoped rerun; compilation stays incremental |
 | A whole checkpoint under one lock and one sync | `batch link native-tests "xcode-test iphone" "xcode-test ipad"` | stops at the first red step |
 | Survey: every step runs even after a red (one UI class per step) | `batch --keep-going "xcode-test iphone -only-testing:iosAppUITests/A" "xcode-test iphone -only-testing:iosAppUITests/B"` | exit and marker name the first red; a lost session or a failed `link`/`gradle` step still stops it |

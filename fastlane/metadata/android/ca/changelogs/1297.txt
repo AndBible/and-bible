@@ -1,0 +1,7 @@
+• Pla de lectura: la llista de dies s'obre al dia actual
+• El progrés de lectura sincronitzat actualitza les vistes obertes
+• Índex de cerca ePub més ràpid, enllaços bíblics més fiables
+• Corregits un error en iniciar i el text en blanc en alguns dispositius antics
+• Altres correccions i millores
+
+AndBible 6.0: una app d'estudi bíblic per a totes les plataformes, ara també a Windows, Mac i Linux. Fes una còpia de seguretat abans d'actualitzar. Tots els canvis: andbible.org

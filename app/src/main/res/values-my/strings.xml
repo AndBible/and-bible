@@ -672,6 +672,7 @@ open context menu သို့မဟုတ် action mode ကိုကြာက�
   <string name="recent_labels">မကြာမီက လေဘယ်လ်များ</string>
   <string name="other_labels">အခြား လေဘယ်လ်များ</string>
   <string name="book_menu_sort_row_opt">စာအုပ်များကို အလျားလိုက်စီပါ</string>
+  <string name="book_menu_full_screen">မျက်နှာပြင်အပြည့်</string>
   <string name="reset_workspace_labels">ဤဝင်းဒိုးအတွက် အလိုအလျောက်စေခိုင်းချက်နှင့် အနှစ်သက်ဆုံးဆက်တင်များကို မူလနေရာသို့ ပြန်လည်ထားရှိလိုပါသလား။ </string>
   <string name="reorder">ထပ်ပြီး ညွှန်ကြားပါ</string>
   <string name="system_items">စနစ် လုပ်ဆောင်ချက်များ</string>

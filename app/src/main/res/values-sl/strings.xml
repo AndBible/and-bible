@@ -1205,6 +1205,7 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="book_menu_group_by_category">Razvrsti knjige po kategorijah</string>
   <string name="book_menu_show_long_book_name">Prikaži dolgo ime knjige</string>
   <string name="book_menu_show_progress_bars">Prikaži potek napredka</string>
+  <string name="book_menu_full_screen">Celoten zaslon</string>
   <string name="reset_workspace_labels">Ali želite ponastaviti nastavitve za ta delovni prostor?</string>
   <string name="clear_auto_assign_labels">Počisti samodejno dodeljene oznake</string>
   <string name="reorder">Prerazporeditev</string>

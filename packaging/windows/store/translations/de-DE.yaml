@@ -1,0 +1,32 @@
+description: |-
+  AndBible ist eine Bibelstudien-App für das tägliche Lesen und die vertiefte Forschung. Lies Bibeln nebeneinander, schlage mit den Strong-Nummern das Griechische und Hebräische hinter jedem Wort nach und folge Querverweisen und Kommentaren mit einem Klick.
+
+  Dieselbe App läuft unter Windows und Linux, auf iPhone, iPad und Mac sowie auf Android-Handys und -Tablets. Deine Lesezeichen, Notizen, Studienmappen, Arbeitsbereiche und Lesepläne bleiben dazwischen über Google Drive, Nextcloud oder WebDAV synchron.
+
+  GRÜNDLICH STUDIEREN
+  - Geteilte Fenster: Übersetzungen vergleichen und einen Kommentar neben dem Text behalten, mit gemeinsamem Scrollen
+  - Strong-Nummern und Morphologie: Klicke auf ein Wort für seine griechische oder hebräische Definition und finde alle Vorkommen
+  - Querverweise, Fußnoten und Kommentare mit einem Klick erreichbar
+  - Schnelle Volltextsuche in einer oder mehreren Bibeln
+  - Arbeitsbereiche: getrennte Studienumgebungen mit eigenen Fenstern und Einstellungen
+
+  DEINE NOTIZEN UND STUDIEN
+  - Lesezeichen und Hervorhebungen, geordnet mit Labels und Farben
+  - Notizen zu jedem Vers und Studienmappen, die Notizen und Bibelstellen in einem Dokument sammeln
+  - Lesepläne mit Fortschrittsanzeige und Übungen zum Auswendiglernen von Versen
+
+  EINE BIBLIOTHEK IN DEINER SPRACHE
+  - Bibelübersetzungen, Kommentare, Wörterbücher, Karten und Bücher in vielen Sprachen, kostenlos und legal verbreitet von CrossWire und anderen SWORD-Quellen
+  - Öffne auch deine eigenen MyBible-, MySword- und EPUB-Dateien
+
+  FÜR DEN DESKTOP GEMACHT
+  - Tastenkürzel für Suche, Navigation, Textgröße und Sync
+  - Nachtmodus, Schriften und Farben, einstellbar für die ganze App, einen Arbeitsbereich oder ein einzelnes Fenster
+
+  AndBible ist kostenlos und Open Source, ohne Werbung und ohne Tracking.
+
+  Zum Lesen offline müssen die Inhalte zuerst heruntergeladen werden. Downloads, Sync und optionale Online-Funktionen erfordern eine Internetverbindung. Der optionale KI-Assistent nutzt deinen eigenen API-Schlüssel für einen unterstützten externen Dienst; der Anbieter kann die Nutzung berechnen.
+short_description: |-
+  Ernsthaftes Bibelstudium am PC, kostenlos und offline: Übersetzungen nebeneinander vergleichen, mit den Strong-Nummern das Griechische und Hebräische nachschlagen, Kommentare und Wörterbücher lesen und Notizen und Studienmappen mit Handy und Tablet synchron halten. Open Source, ohne Werbung, ohne Tracking.
+release_notes: |-
+  AndBible 6.0 für Windows teilt sich eine erneuerte Oberfläche mit den Handy- und Tablet-Apps, synchronisiert deine Lesezeichen, Notizen, Studienmappen und Lesepläne über Google Drive, Nextcloud oder WebDAV und bringt die Suche aus der Titelleiste, durchsuchbare Einstellungen und viele Korrekturen.

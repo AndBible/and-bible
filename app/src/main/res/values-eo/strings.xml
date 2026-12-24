@@ -1154,6 +1154,7 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="book_menu_group_by_category">Grupigi laŭ kategorioj</string>
   <string name="book_menu_show_long_book_name">Montri longajn nomojn</string>
   <string name="book_menu_show_progress_bars">Montri progres-striojn</string>
+  <string name="book_menu_full_screen">Plenekrano</string>
   <string name="reset_workspace_labels">Ĉu vi volas nuligi agordojn pri aŭtomata atribuo kaj ŝatataj etikedoj por tiu ĉi laborspaco?</string>
   <string name="clear_auto_assign_labels">Forigi aŭtomate asignatajn etikedojn</string>
   <string name="reorder">Reordigi</string>

@@ -164,11 +164,13 @@ class DailyReadingDeps(
  * returns the unsubscribe, so the host never needs a reference to the controller the graph owns.
  * [title] is both the screen's own top-bar title and its window title (classic's
  * `getString(R.string.rdg_plan_title)` plus the identical `android:label`).
+ * [consumeReturnToCurrentDay] is true once after Done sent the user to the list.
  */
 class DayListDeps(
     val controllerFor: (scope: kotlinx.coroutines.CoroutineScope, onSelect: (day: Int) -> Unit) -> DailyReadingListController,
     val subscribeEvents: (onReadingPlansChanged: () -> Unit) -> () -> Unit,
     val title: String,
+    val consumeReturnToCurrentDay: () -> Boolean = { false },
 )
 
 /**
@@ -475,6 +477,7 @@ fun NavGraphBuilder.readingPlanNavGraph(navController: NavHostController, deps: 
             onSelect = controller::select,
             onDismissError = controller::dismissError,
             onNavigateUp = { navController.popOrExit(entry, deps.exitHost) },
+            consumeReturnToCurrentDay = d.consumeReturnToCurrentDay,
         )
     }
     composable(NavRoutes.READING_PLAN_SELECTOR) { entry ->

@@ -89,7 +89,12 @@ h3.isSubTitle {
 
 .title-scroll-btn {
   position: absolute;
-  inset-inline-end: 0;
+  // At the inline end. `inset-inline-end` needs WebView 87, and the build would replace it with a guess from :lang().
+  left: 0;
+  right: 0;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+  width: max-content; // current engines stretch the button between left and right
   top: 50%;
   transform: translateY(-50%);
   background: none;

@@ -6,7 +6,7 @@ The **Shared JVM tests** workflow (`.github/workflows/shared-jvm-tests.yml`) run
 pushes and pull requests affecting shared modules, their build configuration, or
 the workflow itself. Its `shared-jvm-tests` job runs these complete suites:
 
-- `:jsword:jvmTest` and `:jsword:parityTest`
+- `:kotlin-sword:jvmTest` and `:kotlin-sword:parityTest`
 - `:kdom:jvmTest`
 - `:sharedCore:jvmTest`, `:sharedData:jvmTest`, and `:sharedLogic:jvmTest`
 - `:sharedUi:jvmTest`
@@ -60,7 +60,7 @@ A compilation failure can leave reports partial or unavailable.
 
 ```bash
 ./gradlew --console plain --continue -Pcoverage \
-  :jsword:jvmTest :jsword:parityTest :kdom:jvmTest \
+  :kotlin-sword:jvmTest :kotlin-sword:parityTest :kdom:jvmTest \
   :sharedCore:jvmTest :sharedData:jvmTest :sharedLogic:jvmTest :sharedUi:jvmTest
 
 ./gradlew --console plain -Pcoverage \
@@ -79,7 +79,7 @@ to generate these reports.
 ## Native PR validation
 
 For relevant pull requests, `ios.yml` runs only its Kotlin simulator-test job
-(`jsword-ios-tests`); the WebKit shim job is push/manual-only to bound macOS usage.
+(`kotlin-sword-ios-tests`); the WebKit shim job is push/manual-only to bound macOS usage.
 The iOS app build and its XCUITest suites are not in CI (removed 2026-11-11: the
 hosted runner made the UI smoke set fail intermittently on almost every run). Run
 them on the remote Mac (`scripts/mac-remote.sh xcode-test iphone --smoke`, see

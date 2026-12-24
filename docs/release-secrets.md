@@ -5,7 +5,7 @@ Design: `docs/superpowers/specs/2026-11-10-release-internal-one-touch-design.md`
 
 ## The bundle
 
-All release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
+The internal-release secrets live in one GPG file, `andbible-release-secrets.tar.gpg`, encrypted to the maintainer's card key
 (the same key `keystore.properties.gpg` is encrypted to). The host keeps it in `~/.config/andbible-release/`; JailBee
 mounts that directory read-only as `~/.release-secrets/` only when asked (`jailbee mount release-secrets <container>
 --for 2h`).
@@ -69,6 +69,40 @@ artifacts are unsigned. Task names containing `Release` (Android, desktop or iOS
 Android signing; desktop and iOS signing are configured separately.
 `ANDBIBLE_RELEASE_KEYSTORE` only overrides the keystore path after credentials are loaded;
 it does not enable signing on its own.
+
+## Flatpak repository signing key
+
+The official Flatpak repository has a dedicated OpenPGP key, created on 2026-12-23 in the orchestrator container at the
+maintainer's request. It does not expire; its fingerprint is `BEB7 E4E9 CA49 66F0 A374 900A A468 93EF 80D4 8B45`.
+The unencrypted private key existed only in a RAM directory and is not in the internal-release bundle. The public half
+is `keys/andbible-flatpak.asc` in `AndBible/flatpak`.
+
+The maintainer keeps the encrypted private key, `andbible-flatpak-signing-key.asc.gpg`, in their own backup, outside this
+checkout. It is encrypted to the maintainer's OpenPGP key: decryption requires the YubiKey, and there is no backup
+passphrase. **It is the only readable copy**, because GitHub never shows a stored secret. The GitHub Actions environment
+secret is `FLATPAK_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/flatpak`, restricted to `main`; only the
+signing step receives it. Restore the same key from the offline backup if the secret is lost. Replacing the key forces
+every user to add the Flatpak repository again. See the
+[one-time host setup](desktop-release.md#flatpak-repository-flatpakandbibleorg).
+
+## Apt repository signing key
+
+The official apt repository (`deb.andbible.org`) has its own dedicated OpenPGP key, so that one leak does not affect the
+Flatpak too. It was created on 2026-12-23 in a JailBee container at the maintainer's request. It does not expire; its
+fingerprint is `3208 A9A5 2979 FDDE B32B 4E8D B02F 4458 2311 D0B3`. The unencrypted private key existed only in a RAM
+directory and is not in the internal-release bundle. The public half is `keys/andbible-apt.asc` in `AndBible/deb`.
+
+The encrypted private key was written to `.local/release/andbible-apt-signing-key.asc.gpg`; the maintainer moves it to
+their own backup, outside this checkout. It is encrypted to the maintainer's OpenPGP key: decryption requires the YubiKey,
+and there is no backup passphrase. **It is the only readable copy**, because GitHub never shows a stored secret. The GitHub
+Actions environment secret is `APT_GPG_PRIVATE_KEY` in the `signing` environment of `AndBible/deb`, restricted to `main`;
+only the signing step receives it. Restore the same key from the backup if the secret is lost. Replacing the key forces
+every user to download the new `andbible.asc`; until then their `apt update` rejects the repository. See the
+[one-time host setup](desktop-release.md#apt-repository-debandbibleorg).
+
+Before signing, the publisher requires GitHub's attestation that `desktop.yml` built the package at the release tag. That
+stops a package uploaded by hand, but not someone who can push a `production-*` tag to `and-bible` with an edited workflow.
+Limit who can create those tags with a repository ruleset.
 
 ## Host commands
 
