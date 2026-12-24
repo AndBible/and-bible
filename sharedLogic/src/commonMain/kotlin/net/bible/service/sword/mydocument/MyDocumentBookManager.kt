@@ -118,7 +118,7 @@ object MyDocumentBookManager {
 
     init {
         DatabaseContainer.myDocumentsSynced.subscribe { updated ->
-            launcher.launch("mydocument-sync") { handleSyncEvent(updated) }
+            launcher.launch("mydocument-sync") { handleSyncEvent(updated.entries, updated.complete) }
         }
     }
 
@@ -133,10 +133,13 @@ object MyDocumentBookManager {
      * the main thread sees a newly registered book whose internal key map hasn't
      * been activated yet, leading to NPE in getKey().
      *
+     * While a "Copy from cloud" is not [complete], a document without a row stays registered: it may be in a change file
+     * not applied yet, and a window showing it would fall back to the default book (#4370).
+     *
      * Internal rather than a lambda body so tests can drive it directly instead
      * of going through the ordered `myDocumentsSynced` subscription.
      */
-    @VisibleForTesting suspend fun handleSyncEvent(updated: List<LogEntry>) {
+    @VisibleForTesting suspend fun handleSyncEvent(updated: List<LogEntry>, complete: Boolean = true) {
         val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
         val affectedInitials = mutableSetOf<String>()
         var refreshAll = false
@@ -179,10 +182,11 @@ object MyDocumentBookManager {
             }
         }
 
-        refreshRegistrations()
+        refreshRegistrations(unregisterMissing = complete)
 
         withContext(mainDispatcher) {
-            val initialsToRefresh = if (refreshAll) registeredInitials else affectedInitials
+            // An incomplete copy lists every document that has a row; the others have nothing to show yet.
+            val initialsToRefresh = if (refreshAll && complete) registeredInitials else affectedInitials
             for (initials in initialsToRefresh) {
                 SwordContentFacade.evictBook(initials)
                 changeSource.emit(MyDocumentChange.DocumentUpdated(initials))
@@ -190,7 +194,7 @@ object MyDocumentBookManager {
             if (aiDocChange.markers.isNotEmpty() || aiDocChange.deletedPageIds.isNotEmpty()) {
                 changeSource.emit(aiDocChange)
             }
-            Log.i(TAG, "Sync update: refreshed ${initialsToRefresh.size} MyDocuments (refreshAll=$refreshAll)")
+            Log.i(TAG, "Sync update: refreshed ${initialsToRefresh.size} MyDocuments (refreshAll=$refreshAll, complete=$complete)")
         }
     }
 
@@ -223,16 +227,18 @@ object MyDocumentBookManager {
      * the instance and refreshing its key map keeps every existing reference
      * valid. This mirrors what [refreshDocument] does for local edits.
      *
+     * A registered document without a row is removed only when [unregisterMissing].
+     *
      * A document whose name changed cannot be refreshed in place because the
      * name is baked into the SWORD conf, so those are re-created.
      */
-    private suspend fun refreshRegistrations() {
+    private suspend fun refreshRegistrations(unregisterMissing: Boolean) {
         val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
         val documents = dao.allDocuments()
         withContext(mainDispatcher) {
             val currentInitials = documents.map { it.initials }.toSet()
 
-            for (initials in registeredBooks.keys.toList()) {
+            if (unregisterMissing) for (initials in registeredBooks.keys.toList()) {
                 if (initials !in currentInitials) {
                     unregisterDocument(initials)
                 }

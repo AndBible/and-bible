@@ -15,9 +15,14 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.page.CurrentGeneralBookPage
+import net.bible.android.control.page.CurrentPageManager
+import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.progress.ProgressChange
 import net.bible.android.control.progress.ProgressControl
 import net.bible.android.control.readingplan.CurrentReadingPlan
+import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.DbDate
 import net.bible.android.database.IdType
@@ -40,6 +45,7 @@ import net.bible.service.cloudsync.ios.StubCoreStrings
 import net.bible.service.common.ArchiveUtils
 import net.bible.service.common.ReadingProgressSettings
 import net.bible.service.common.ReadingProgressSettingsStore
+import net.bible.service.common.RecentDocumentsStore
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.exec
@@ -48,6 +54,7 @@ import net.bible.service.db.openSqlite
 import net.bible.service.db.queryLong
 import net.bible.service.db.readingplan.ReadingPlanRepository
 import net.bible.service.db.useWriterConnectionMarked
+import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
 import net.bible.service.sword.mydocument.myDocumentId
@@ -55,6 +62,7 @@ import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.event.Subscription
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedcore.platform.cloud.CloudFile
 import net.bible.sharedcore.platform.cloud.DownloadProgressListener
@@ -76,6 +84,7 @@ import okio.Path.Companion.toPath
 import okio.Sink
 import okio.buffer
 import org.crosswire.jsword.book.Books
+import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -124,7 +133,7 @@ class CloudSyncMergeReactionTest {
         val clouds: MutableMap<String, Cloud> = java.util.concurrent.ConcurrentHashMap()
         val corruptIds = mutableSetOf<String>()
         val hiddenIds = mutableSetOf<String>()
-        var onDownload: () -> Unit = {}
+        var onListFolders: () -> Unit = {}
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
@@ -136,9 +145,11 @@ class CloudSyncMergeReactionTest {
                 it.id !in hiddenIds && (parentsIds == null || it.parentId in parentsIds) && (createdTimeAtLeast == null || it.createdTime > createdTimeAtLeast)
             }
         }
-        override suspend fun getFolders(parentId: String) = listOf(CloudFile("remote-$parentId", "remote-device", 0L, 1L, parentId))
+        override suspend fun getFolders(parentId: String): List<CloudFile> {
+            onListFolders()
+            return listOf(CloudFile("remote-$parentId", "remote-device", 0L, 1L, parentId))
+        }
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
-            onDownload()
             sink.buffer().use { out ->
                 if (id in corruptIds) out.writeUtf8("not a gzip patch")
                 else {
@@ -535,7 +546,7 @@ class CloudSyncMergeReactionTest {
 
     // --- The cloud has only its initial file (#4370) ---
 
-    private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials) = MyDocument(name = name, initials = initials).also {
+    private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials, id: IdType = IdType()) = MyDocument(id = id, name = name, initials = initials).also {
         f.documents.insert(it)
         f.documents.insertPageWithContent(
             MyDocumentPage(documentId = it.id, title = "Page", pageKey = "page", contentType = MyDocumentContentType.OSIS, orderNumber = 0), content)
@@ -632,17 +643,17 @@ class CloudSyncMergeReactionTest {
 
     /** The app is left during the first download after a copy: the next pass tells of the copy, also without any patch. */
     @Test fun aCopyWhoseFirstDownloadWasCancelledIsToldByTheNextPass() = withFixture { f ->
-        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_patched", "patched text") })
+        documentsOnBothSides(f)
         f.join(documents, InitialOperation.FETCH_INITIAL)
         lateinit var pass: Job
-        f.adapter.onDownload = { pass.cancel() }
+        f.adapter.onListFolders = { pass.cancel() }
         val seen = CopyOnWriteArrayList<Any>()
         collecting(f, documents, seen, { it }) {
             pass = CoroutineScope(currentCoroutineContext() + SupervisorJob()).launch { f.cloud.synchronize() }
             pass.join()
             assertTrue(pass.isCancelled)
             assertEquals(emptyList<Any>(), seen, "a cancelled pass tells nobody")
-            f.adapter.onDownload = {}
+            f.adapter.onListFolders = {}
             f.cloud.synchronize()
         }
         assertEquals("cloud text", shownContent("MyDoc_cloud"))
@@ -701,7 +712,7 @@ class CloudSyncMergeReactionTest {
             f.join(readingPlans, InitialOperation.FETCH_INITIAL)
             f.cloud.synchronize()
             assertEquals("cloud text", shownContent("MyDoc_cloud"))
-            assertNull(shownContent("MyDoc_local"))
+            assertTrue(isOffered("MyDoc_local"), "it may be in a change file still to come")
             assertEquals(PLAN, f.selection.code)
             f.cloud.synchronize()
             assertEquals(1, told.size, "a pass that is still held back tells nothing new")
@@ -709,8 +720,75 @@ class CloudSyncMergeReactionTest {
             f.cloud.synchronize()
         }
         assertEquals("two", shownContent("MyDoc_2"))
+        assertNull(shownContent("MyDoc_local"), "the cloud does not have it")
         assertEquals("", f.selection.code)
         assertEquals(2, told.size)
+    }
+
+    private suspend fun isOffered(initials: String): Boolean {
+        MyDocumentBookManager.launcher.join(DOCUMENT_KEY)
+        return Books.installed().getBook(initials) != null
+    }
+
+    /**
+     * MyDoc_late is on this device, open in a window, and in the cloud only in a change file: after the copy it has no
+     * row until that file is applied. [incompletePasses] runs the passes that leave the copy incomplete, then ends the obstacle.
+     */
+    private suspend fun aDocumentOfAChangeFileStays(f: Fixture, incompletePasses: suspend () -> Unit) {
+        val id = IdType()
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_late", "late cloud text", id = id) }, 2000L to { addDocument(f, "MyDoc_2", "two") })
+        addDocument(f, "MyDoc_late", "late local text", id = id)
+        MyDocumentBookManager.registerAllDocuments()
+        val book = checkNotNull(Books.installed().getBook("MyDoc_late"))
+        val page = windowPage(f)
+        page.setCurrentDocumentAndKey(book, book.getKey("page"))
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        incompletePasses()
+        assertEquals("cloud text", shownContent("MyDoc_cloud"), "sanity: told of the initial file")
+        assertNull(f.documents.documentByInitials("MyDoc_late"), "sanity: its change file is not applied")
+        assertTrue(isOffered("MyDoc_late"))
+        assertEquals("MyDoc_late", page.pageEntity.document, "what a workspace save stores")
+        f.adapter.corruptIds.clear()
+        f.adapter.hiddenIds.clear()
+        f.cloud.synchronize()
+
+        assertEquals("late cloud text", shownContent("MyDoc_late"))
+        assertEquals("two", shownContent("MyDoc_2"))
+        assertSame(book, page.currentDocument)
+        assertEquals("page", page.pageEntity.key)
+        assertNull(shownContent("MyDoc_local"), "the cloud does not have it")
+        assertEquals(setOf("MyDoc_cloud", "MyDoc_shared", "MyDoc_late", "MyDoc_2"), MyDocumentBookManager.registeredInitials)
+    }
+
+    /** An instance whose constructor did not run: never called by the page under test. */
+    private inline fun <reified T : Any> blank(): T {
+        val unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
+        return unsafe.allocateInstance(T::class.java) as T
+    }
+
+    /** The general book page of a window, as a workspace save reads it. */
+    private fun windowPage(f: Fixture): CurrentGeneralBookPage {
+        loadKoinModules(module {
+            single<AppSettings> { f.settings }
+            single { RecentDocumentsStore(f.settings) }
+            single { FakeBookFactory(StubCoreStrings()) }
+        })
+        return CurrentPageManager(blank<BibleTraverser>(), blank<BookmarkControl>(), WindowControl()).currentGeneralBook
+    }
+
+    @Test fun aDocumentOfAChangeFileStaysThroughAFailedFirstDownload() = withFixture { f ->
+        aDocumentOfAChangeFileStays(f) {
+            f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+            f.cloud.synchronize()
+        }
+    }
+
+    @Test fun aDocumentOfAChangeFileStaysThroughAGapHold() = withFixture { f ->
+        aDocumentOfAChangeFileStays(f) {
+            f.adapter.hiddenIds += "MYDOCUMENTS-patch-1"
+            f.cloud.synchronize()
+            f.cloud.synchronize()
+        }
     }
 
     /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */

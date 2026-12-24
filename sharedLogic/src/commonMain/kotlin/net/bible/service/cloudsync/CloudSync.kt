@@ -217,7 +217,8 @@ const val JOIN_WAIT_NOTIFIED_KEY = "joinWaitNotified"
  * told only when the cloud's change files are applied too, which may be a later pass (the download failed, a patch gap
  * holds it, the app was closed), so the mark is stored: [COPY_UNTOLD], or [COPY_HELD_TOLD] when they know of the initial
  * file only. This device's own: stripped from an uploaded or downloaded initial file. Kept by a reset of the sync state,
- * as the copied data stays too; the next finished download tells.
+ * as the copied data stays too; the next finished download tells. Signing out clears it with the whole sync configuration
+ * ([net.bible.android.database.SyncDao.clearSyncConfiguration]).
  */
 const val COPY_UNTOLD_KEY = "copyUntold"
 private const val COPY_UNTOLD = 1L
