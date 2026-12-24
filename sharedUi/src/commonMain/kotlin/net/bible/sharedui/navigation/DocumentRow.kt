@@ -213,8 +213,8 @@ private fun buildSubtitle(
         append(" · ")
     }
     // The titles of a Bible's sub-rows are the same, so where it has several this is what tells them apart: it goes first.
-    if (row.oneOfSeveralAddons) {
-        append(row.abbreviation)
+    row.addonLabel?.let { label ->
+        append(label)
         append(" · ")
     }
     val sizeMb = row.installSizeMb

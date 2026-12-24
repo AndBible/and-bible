@@ -205,7 +205,7 @@ class DocumentRowMarkersTest {
     }
 
     @Test fun one_of_several_strongs_sub_rows_names_its_addon_first() {
-        setRow(addonRow().copy(abbreviation = "TestStrongs", oneOfSeveralAddons = true))
+        setRow(addonRow().copy(addonLabel = "TestStrongs"))
         compose.onNodeWithText("+ Strong's numbers").assertIsDisplayed()
         compose.onNodeWithText("TestStrongs · 2.0 MB · R2").assertIsDisplayed()
     }
