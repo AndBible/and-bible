@@ -152,8 +152,8 @@ There are two kinds of progress in the Memorize view:
     reflected in the progress indicators on the book and chapter grids,
     and shown as the green border the next time you view the passage.
     Only finishing the exercise yourself does this: reopening an exercise that
-    you finished earlier does not mark the verses again, so a mark you have
-    removed stays removed until you restart the exercise and complete it.
+    you finished earlier does not mark the verses again, even if you have
+    removed the mark.
 
     This automatic marking can be turned off (`Application preferences` > `Features` >
     `Progress & memorization` > *Auto-mark as memorized*) if you prefer to mark verses
