@@ -36,13 +36,13 @@ class StrongsBasesTest {
         Triple("strong:g2258", "robinson:V-PAI-1S", "strong:g2258 strong.base:G1510"),
     )
 
-    @Test fun theBaseFollowsTheNumberAndItsDetails() = assertLemmas(
+    @Test fun theBaseDirectlyFollowsItsNumber() = assertLemmas(
         Triple("strong:G2258 lemma.TR:\u03b7\u03bd", null, "strong:G2258 strong.base:G1510 lemma.TR:\u03b7\u03bd"),
         Triple("lemma.TR:a b  strong:G2258  x:y ", null, "lemma.TR:a b  strong:G2258 strong.base:G1510  x:y "),
         Triple("strong:G2258 ", null, "strong:G2258 strong.base:G1510 "),
         Triple(
             "strong:G2258 strong.unsure:G2258 strong.alt:G26 strong.alt:G27 strong:G26", null,
-            "strong:G2258 strong.unsure:G2258 strong.alt:G26 strong.alt:G27 strong.base:G1510 strong:G26",
+            "strong:G2258 strong.base:G1510 strong.unsure:G2258 strong.alt:G26 strong.alt:G27 strong:G26",
         ),
     )
 
@@ -86,6 +86,7 @@ class StrongsBasesTest {
         "" to null,
         "strong:G2258 strong.base:G1510" to null,
         "strong:G2258 lemma.TR:x strong.base:G1510" to null,
+        "strong:G2258 strong.unsure:G2258 strong.alt:G26 strong.base:G1510" to null,
         "strong:G1492 strong.base:G1492" to "robinson:V-2AAI-3S",
         "strong:G1510" to null,
         "strong:G26  lemma.TR:x " to null,

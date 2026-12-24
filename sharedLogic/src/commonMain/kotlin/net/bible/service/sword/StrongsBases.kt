@@ -19,8 +19,6 @@ package net.bible.service.sword
 import fi.sykero.kdom.Element
 import net.bible.service.common.XmlQueries
 
-private val baseDetails = setOf("strong.base", "strong.unsure", "strong.alt")
-
 /** One `type:value` part of a lemma or morph attribute; [end] is the index after the value without trailing spaces. */
 private class AttributePart(val type: String, val value: String, val end: Int)
 
@@ -45,7 +43,7 @@ private fun attributeParts(attribute: String): List<AttributePart> {
 
 /**
  * [lemma] with `strong.base:` added to each Greek `strong:` number that has none and whose dictionary form is known,
- * after the number and its other details. The Robinson codes of [morph] belong to the numbers by position when there
+ * directly after the number. The Robinson codes of [morph] belong to the numbers by position when there
  * are equally many; otherwise they are not used, and a number with several possible bases gets none.
  */
 internal fun lemmaWithBases(lemma: String, morph: String?, forms: StrongsForms): String {
@@ -58,8 +56,7 @@ internal fun lemmaWithBases(lemma: String, morph: String?, forms: StrongsForms):
         val following = parts.subList(numbers[n] + 1, numbers.getOrElse(n + 1) { parts.size })
         if (following.any { it.type == "strong.base" }) continue
         val base = forms.base(number.value, if (codes.size == numbers.size) codes[n] else null) ?: continue
-        val last = following.takeWhile { it.type in baseDetails }.lastOrNull() ?: number
-        result.insert(last.end, " strong.base:$base")
+        result.insert(number.end, " strong.base:$base")
     }
     return result.toString()
 }
