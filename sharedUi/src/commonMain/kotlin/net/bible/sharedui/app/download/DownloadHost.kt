@@ -15,6 +15,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import net.bible.android.control.document.DocumentChanges
@@ -187,6 +189,9 @@ class DownloadHost(
         lateinit var repoFactory: RepoFactory
         lateinit var genericFileDownloader: GenericFileDownloader
         val bridge = DownloadProgressBridge()
+
+        /** Held while a loaded catalogue is mapped to rows and published ([showCatalogue]), and for a row's final refresh. */
+        val catalogueLock = Mutex()
 
         /** Network-fetched configs (parity with classic `Ref<…>` fields). */
         var recommendedDocuments: DocumentConfiguration? = null
@@ -566,9 +571,17 @@ class DownloadHost(
         }
     }
 
-    /** Maps the loaded catalogue [books] to rows off-main and publishes them. */
+    /**
+     * Maps the loaded catalogue [books] to rows off-main and publishes them. One at a time: the mapping reads what is
+     * installed, so of two overlapping reloads the one published last must also have read last. Only this part is
+     * serialised, so a deletion does not wait for a slow repository refresh to show.
+     */
     internal suspend fun showCatalogue(books: List<Book>, grouping: LanguageGrouping) {
         val session = session ?: return
+        session.catalogueLock.withLock { showCatalogue(session, books, grouping) }
+    }
+
+    private suspend fun showCatalogue(session: DownloadSession, books: List<Book>, grouping: LanguageGrouping) {
         val rows = withContext(Dispatchers.Default) {
             // Progress events carry the repoIdentity, which is also the docId, so the bridge's map is the identity.
             session.bridge.startCatalogue(books.associate { it.repoIdentity to it.repoIdentity })
@@ -844,7 +857,13 @@ class DownloadHost(
         }
         try {
             downloadControl.downloadDocument(session.repoFactory, document)
-            refreshDownloadRowStatus(session, document)
+            // The last event can differ from the row's final status (a cancelled update is still available), and every
+            // later event of another transfer delivers it again. Not during a reload: its rows can be older than the
+            // transfer, and are published after this.
+            session.catalogueLock.withLock {
+                session.bridge.forgetStatus(document.repoIdentity)
+                refreshDownloadRowStatus(session, document)
+            }
             DocumentChanges.notifyInstalledChanged()
         } catch (e: Exception) {
             Log.e(TAG_DOWNLOAD, "Error on attempt to download", e)

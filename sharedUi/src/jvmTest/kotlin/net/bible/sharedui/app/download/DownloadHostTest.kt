@@ -738,6 +738,33 @@ class DownloadHostTest {
             return queue.javaClass.getDeclaredField("beingQueued").apply { isAccessible = true }.get(queue) as MutableSet<String>
         }
 
+        /** The documents whose last download failed, as the queue of [control] knows them. */
+        @Suppress("UNCHECKED_CAST")
+        val failedTransfers: MutableSet<String> get() {
+            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
+            return queue.javaClass.getDeclaredField("downloadError").apply { isAccessible = true }.get(queue) as MutableSet<String>
+        }
+
+        /**
+         * What happens during the transfer of a document, by docId: it runs once, between the request of the download and
+         * its return. A document without one fails, for no repository is reachable.
+         */
+        val scriptedTransfers = mutableMapOf<String, () -> Unit>()
+
+        /** Lets [scriptedTransfers] run: the queue finds a requested document in itself, once. */
+        fun runScriptedTransfers() {
+            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
+            queue.javaClass.getDeclaredField("beingQueued").apply { isAccessible = true }.set(queue, object : HashSet<String>() {
+                override fun contains(element: String): Boolean {
+                    val transfer = (if (element in requested) scriptedTransfers.remove(element) else null)
+                        ?: return super.contains(element)
+                    // On its own thread, like a real one: the page then hears of each event before the next.
+                    kotlin.concurrent.thread { transfer() }.join()
+                    return true
+                }
+            })
+        }
+
         val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
     }
 
@@ -781,6 +808,7 @@ class DownloadHostTest {
             val controller = host.downloadControllerFor(DocTypeFilter.ALL)
             val catalogue = books.toList()
             page = DownloadPage(controller, host, control, catalogue, grouping(catalogue), toasts, requested)
+            page.runScriptedTransfers()
             page.reload()
             val stopProgress = host.subscribeDownloadProgress()
             page.start()
@@ -977,6 +1005,107 @@ class DownloadHostTest {
                 assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestBible").installStatus)
             }
         }
+
+    /** Every progress event delivers all the statuses the page knows, also those of the transfers that are over. */
+    @Test
+    fun aCancelledUpdateStaysAvailableWhenAnotherDocumentIsDownloaded() = withInstalled(bibleBook("R1", "Version=1.0")) {
+        downloadPage(bibleBook("R1", "Version=2.0"), bibleBook("R1", initials = "Other")) {
+            var lastShown: DocInstallStatus? = null
+            scriptedTransfers["R1--TestBible"] = {
+                event("R1--TestBible", DocumentInstallStatus.BEING_INSTALLED, 10)
+                event("R1--TestBible", DocumentInstallStatus.INSTALL_CANCELLED)
+                lastShown = rowOf("R1--TestBible").installStatus
+            }
+            controller.select("R1--TestBible")
+            controller.confirmDialog()
+            assertEquals(DocInstallStatus.INSTALL_CANCELLED, lastShown, "the transfer ran")
+            assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, rowOf("R1--TestBible").installStatus)
+
+            event("R1--Other", DocumentInstallStatus.BEING_INSTALLED, 5)
+
+            assertEquals(DocInstallStatus.BEING_INSTALLED, rowOf("R1--Other").installStatus)
+            assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, rowOf("R1--TestBible").installStatus)
+        }
+    }
+
+    /** Two deletions, one right after the other: the catalogue is loaded again after each. */
+    @Test
+    fun anOlderReloadThatFinishesLastDoesNotBringADeletedBibleBack() {
+        val bible = bibleBook("R1", "Version=1.0")
+        downloadPage(bible, addonBook("R1", "AndBibleMinimumVersion=1")) {
+            val installed = org.crosswire.jsword.book.Books.installed()
+            installed.addBook(bible)
+            try {
+                lateinit var newer: Thread
+                // The older reload has mapped the Bible's row, as installed, when the Bible is deleted.
+                duringReload = {
+                    installed.removeBook(bible)
+                    newer = kotlin.concurrent.thread { reload() }
+                    // It must not get past the older one; give it the time to do so.
+                    newer.join(1000)
+                }
+                reload()
+                newer.join()
+                assertEquals(DocInstallStatus.NOT_INSTALLED to false, rowOf("R1--TestBible").let { it.installStatus to it.installed })
+            } finally {
+                if (installed.getBook("TestBible") != null) installed.removeBook(bible)
+            }
+        }
+    }
+
+    @Test
+    fun aDownloadThatStartsAndFinishesWhileTheCatalogueReloadsIsShown() {
+        val bible = bibleBook("R1", "Version=1.0")
+        val installed = org.crosswire.jsword.book.Books.installed()
+        downloadPage(bible, addonBook("R1", "AndBibleMinimumVersion=1")) {
+            scriptedTransfers["R1--TestBible"] = {
+                installed.addBook(bible)
+                event("R1--TestBible", DocumentInstallStatus.INSTALLED, 100)
+            }
+            // The Bible's row is mapped before the add-on's, so it does not know of the install yet.
+            duringReload = {
+                controller.requestDownloadConfirm("R1--TestBible", "confirm")
+                controller.confirmDialog()
+            }
+            try {
+                reload()
+                assertEquals(emptyMap(), scriptedTransfers, "the transfer ran")
+                assertEquals(DocInstallStatus.INSTALLED to true, rowOf("R1--TestBible").let { it.installStatus to it.installed })
+            } finally {
+                if (installed.getBook("TestBible") != null) installed.removeBook(bible)
+            }
+        }
+    }
+
+    @Test
+    fun aBibleWhoseDownloadFailedIsRetriedWithoutTheAddonThatWasInstalled() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        val addon = addonBook("R1")
+        scriptedTransfers["R1--TestBible"] = {
+            event("R1--TestBible", DocumentInstallStatus.ERROR_DOWNLOADING)
+            failedTransfers += "R1--TestBible"
+        }
+        scriptedTransfers["R1--TestStrongs"] = {
+            org.crosswire.jsword.book.Books.installed().addBook(addon)
+            event("R1--TestStrongs", DocumentInstallStatus.INSTALLED, 100)
+        }
+        try {
+            controller.select("R1--TestBible")
+            controller.confirmDialog()
+            assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+            assertEquals(
+                listOf("R1--TestBible" to DocInstallStatus.ERROR_DOWNLOADING, "R1--TestStrongs" to DocInstallStatus.INSTALLED),
+                controller.documents.value.map { it.docId to it.installStatus },
+            )
+
+            controller.select("R1--TestBible")
+            assertEquals("Download “Orchard &lt;Bible&gt;”?", question.message)
+            assertNull(question.extra, "the add-on is there already")
+            controller.confirmDialog()
+            assertEquals(listOf("R1--TestBible", "R1--TestStrongs", "R1--TestBible"), requested)
+        } finally {
+            org.crosswire.jsword.book.Books.installed().removeBook(addon)
+        }
+    }
 
     @Test
     fun anInstalledAddonWithoutItsBibleAsksTheOrdinaryQuestion() = withInstalled(addonBook("R1", "Version=1.0")) {
