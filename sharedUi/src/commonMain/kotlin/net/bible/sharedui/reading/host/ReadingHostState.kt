@@ -355,11 +355,13 @@ class ReadingHostState(
 
     /**
      * The last tab the user picked, as a tab ID, never an index (an empty tab is HIDDEN, so a stored
-     * index would restore a different tab). An id naming no visible tab falls back to the first visible.
+     * index would restore a different tab). With no pick, or a picked tab that is not visible, the Bible sheet
+     * opens on [DocumentQuickTab.ALL], so every installed Bible is seen; the others on their first visible tab.
      */
     fun restoreQuickDocTab(scope: DocumentSheetScope, visible: List<DocumentQuickTab>): String? {
         val saved = settings.getString(scope.tabSettingKey, null)
-        return visible.firstOrNull { it.name == saved }?.name ?: visible.firstOrNull()?.name
+        val default = DocumentQuickTab.ALL.takeIf { scope == DocumentSheetScope.BIBLE && it in visible }
+        return (visible.firstOrNull { it.name == saved } ?: default ?: visible.firstOrNull())?.name
     }
 
     fun persistQuickDocTab(scope: DocumentSheetScope, tabId: String) =
