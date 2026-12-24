@@ -65,7 +65,7 @@ class StrongsAddonProvider(
         private val usable: List<SqliteStrongsOverlay> =
             if (books.isEmpty()) emptyList() else refs.mapNotNull(SqliteStrongsOverlay::open)
 
-        val overlay: StrongsOverlay? get() = usable.firstOrNull { !it.failed }
+        val overlay: StrongsOverlay? = usable.firstOrNull()
 
         init {
             if (usable.size > 1) Log.i(TAG, "Strong's add-ons for ${refs.first().target}: ${usable.map { it.id }}, the first is used")
