@@ -17,6 +17,7 @@ class EpubSearchQueryTest {
         "god said let there be light",
         "don’t stop the blessing",
         "he said \"yes\" - to god",
+        "a smile \uD83D\uDE42 here",
     )
 
     private fun withIndex(block: (EpubSearch) -> Unit) {
@@ -46,6 +47,10 @@ class EpubSearchQueryTest {
         assertEquals(listOf(1, 3), it.hits(EpubSearchMode.ALL_WORDS, "god said"))
         assertEquals(listOf(0), it.hits(EpubSearchMode.ALL_WORDS, "8:18 don't"))
         assertEquals(listOf(0, 1, 3), it.hits(EpubSearchMode.ANY_WORD, "8:18 god"))
+    }
+
+    @Test fun anIndexedEmojiIsFoundAlone() = withIndex {
+        assertEquals(listOf(4), it.hits(EpubSearchMode.ALL_WORDS, "\uD83D\uDE42"))
     }
 
     @Test fun phraseModeAcceptsQuotes() = withIndex {

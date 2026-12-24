@@ -92,5 +92,14 @@ class EpubSearchModelsTest {
         assertEquals("\"god\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "god \uD83D\uDE42"))
         assertEquals("\"\uD840\uDC0B\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "\uD840\uDC0B"))
     }
-
+    @Test
+    fun emojiAloneIsLeftToTheTokenizer() {
+        assertEquals("\"\uD83D\uDE42\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "- \uD83D\uDE42"))
+    }
+    @Test
+    fun nonAsciiSpacesSeparateWords() {
+        for (space in listOf('\u00A0', '\u3000', '\u2003', '\u202F')) {
+            assertEquals("\"god\" AND \"said\"", adjustSearchText(EpubSearchMode.ALL_WORDS, "god${space}said"), "U+${space.code.toString(16)}")
+        }
+    }
 }
