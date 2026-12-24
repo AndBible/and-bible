@@ -227,6 +227,14 @@ describe("OsisSegment.vue", () => {
             wrapper.unmount();
         });
 
+        it("links a code that two words share once, and only an identical one", () => {
+            const wrapper = mountWord('lemma="strong:H01 strong:H02 strong:H03" morph="oshm:HVqp3ms oshm:HVQp3ms oshm:HVqp3ms"');
+            expect(wrapper.get("a.morph").text()).toBe("HVqp3ms,HVQp3ms,HVqp3ms");
+            expect(wrapper.get("a.morph").attributes("href")).toBe(
+                "ab-w://?strong=H03&strong=H02&strong=H01&oshm=HVqp3ms&oshm=HVQp3ms");
+            wrapper.unmount();
+        });
+
         it("shows no code when the setting is off", () => {
             const wrapper = mountWord('lemma="strong:H0559" morph="oshm:HC/Vqw3ms"', "links", false);
             expect(wrapper.find("a.morph").exists()).toBe(false);
