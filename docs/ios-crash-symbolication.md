@@ -26,8 +26,10 @@ dSYM covers all of it. Other images in the report (UIKitCore, QuartzCore, ...) a
   Size: about 28 MB per build (the app's dSYM is ~125 MB unpacked).
 - App Store Connect also receives the symbols (`uploadSymbols` in the export options), which serves Apple's own crash
   reports (Xcode Organizer); the in-app reports of this project need the local copy.
-- A build older than this retention (before 2026-12-21; e.g. 6.0.1294, build 2026.1218.075621) has no dSYM here. A rebuild
-  of the same commit is **not** the same binary (different UUID, other offsets); do not symbolicate against it.
+- The dSYMs of 48 builds from before this retention (2026-11-03 to 2026-12-21, 6.0.1294 = build 2026.1218.075621 included)
+  were recovered from old xcarchives on the Mac on 2026-12-24: `.local/ios-dsyms/dsym-<build>.tar.gz`, which the script
+  searches first. They are the only copies: never delete them. A build missing from both places cannot be symbolicated; a
+  rebuild of the same commit is **not** the same binary (different UUID, other offsets).
 
 ## Symbolicating a report
 
