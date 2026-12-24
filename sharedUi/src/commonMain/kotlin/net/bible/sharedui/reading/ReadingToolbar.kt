@@ -519,7 +519,7 @@ fun ReadingToolbar(
                                     shadowElevation = if (mono) 0.dp else MenuDefaults.ShadowElevation,
                                     border = if (mono) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
                                 ) {
-                                    if (searchBar.submitVisible && searchBar.resultsAvailable) {
+                                    if (searchBar.resultsAvailable && searchBar.leadingAction != SearchFieldLeadingAction.ShowResults) {
                                         AbMenuItem(
                                             text = strings.searchShowResults,
                                             onClick = { searchMenuOpen = false; searchBarCallbacks.onShowResults() },

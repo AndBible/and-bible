@@ -387,7 +387,8 @@ internal class ReadingSearchSession(
             core?.copy(
                 resultsAvailable = info.resultsAvailable,
                 forEpub = info.forEpub,
-                submitPending = core.query.isNotBlank() && core.query.trim() != searched,
+                // Without a Results phase (an index prompt for the same text) there is nothing to go back to either.
+                submitPending = core.query.isNotBlank() && (!info.resultsAvailable || core.query.trim() != searched),
             )
         }.stateIn(scope, SharingStarted.Eagerly, null)
 

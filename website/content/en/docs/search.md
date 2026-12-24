@@ -65,7 +65,7 @@ Tap the sliders button (**Search settings**) in the search bar to choose:
 - **Translations**: the Bible translations to search; see [Translation selection](#translation-selection).
 
 Tap **Show search results** (the list icon at the left of the search field) to return to the results of your last search.
-After you edit the text, the same command is in the search bar's ⋮ menu until you search again.
+After you edit or clear the text, the same command is in the search bar's ⋮ menu until you search again.
 Tap **Close search** (the back arrow at the left of the search bar) to leave search mode.
 
 The search bar's ⋮ menu has **Rebuild index**, which creates the search index of the document again, and **Help**.

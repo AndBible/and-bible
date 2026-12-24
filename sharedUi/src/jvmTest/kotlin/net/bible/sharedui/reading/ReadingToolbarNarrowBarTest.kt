@@ -120,11 +120,17 @@ class ReadingToolbarNarrowBarTest {
     }
 
     @Test
-    fun earlierResultsStayReachableFromTheMenuWhileNewTextIsPending() = runComposeUiTest {
-        show(1f, ReadingSearchBarState("lights", resultsAvailable = true, submitPending = true))
-        onNodeWithContentDescription(strings.menu).performClick()
-        onNodeWithText(strings.searchShowResults).performClick()
-        assertEquals(1, resultsShown)
+    fun earlierResultsStayReachableFromTheMenuWhileTheRowHasNoButtonForThem() {
+        for (bar in listOf(
+            ReadingSearchBarState("lights", resultsAvailable = true, submitPending = true),
+            ReadingSearchBarState("", resultsAvailable = true),
+        )) runComposeUiTest {
+            resultsShown = 0
+            show(1f, bar)
+            onNodeWithContentDescription(strings.menu).performClick()
+            onNodeWithText(strings.searchShowResults).performClick()
+            assertEquals(1, resultsShown)
+        }
     }
 
     @Composable
