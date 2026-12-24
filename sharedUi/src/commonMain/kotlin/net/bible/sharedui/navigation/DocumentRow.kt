@@ -73,8 +73,9 @@ private val RECOMMENDED_STAR_ARGB: Int = 0xFFFDD835.toInt()
  * Modernization note: the classic red/green lock and status colours are intentionally dropped in
  * favour of [MaterialTheme.colorScheme] tints, so black-and-white / e-ink themes degrade automatically.
  *
- * A Strong's add-on sub-row ([DocRow.parentDocId]) has no icon: its text starts at the text column of the Bible above
- * it, and in selection mode its checkbox is indented.
+ * A Strong's add-on sub-row ([DocRow.parentDocId]) has no icon and is indented under its Bible, by the same amount with
+ * and without the checkbox of selection mode. [joinedBelow] says that the next row is a sub-row of the same Bible: the two
+ * are then drawn close together, so that they read as one group.
  *
  * Built on the shared [AbDocumentListRow] anatomy (extracted round 17e-2); this function supplies
  * only the document-specific leading/trailing content.
@@ -89,6 +90,7 @@ fun DocumentRow(
     onLongClick: () -> Unit,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
+    joinedBelow: Boolean = false,
 ) {
     val strings = LocalStrings.current
     val isSubRow = row.parentDocId != null
@@ -102,6 +104,9 @@ fun DocumentRow(
         // the one number a download decision needs, missing on exactly the documents the
         // user is most likely to choose. A non-recommended row still fits one line.
         subtitleMaxLines = 2,
+        // The 48dp status slot keeps both rows at least that high.
+        topPadding = if (isSubRow) 0.dp else 12.dp,
+        bottomPadding = if (joinedBelow) 4.dp else 12.dp,
         leading = {
             // Leading: checkbox in selection mode, else the classic per-category icon (via the host
             // seam) with the "recommended" star as a BADGE in its bottom-right corner.
@@ -122,7 +127,7 @@ fun DocumentRow(
             // this extraction doesn't shift it.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Not the full 40dp to the text column: on a 320dp screen a downloading row has no width to spare.
-                if (isSubRow && selectionMode) Spacer(Modifier.width(24.dp))
+                if (isSubRow) Spacer(Modifier.width(24.dp))
                 Box(contentAlignment = Alignment.Center) {
                     if (selectionMode) {
                         Checkbox(checked = selected, onCheckedChange = null)

@@ -242,6 +242,49 @@ class DocumentRowMarkersTest {
         compose.onNodeWithText("48 kB · R2").assertIsDisplayed()
     }
 
+    /** The Bible and its sub-row, as the page draws them; the sub-row's text starts at the same place in both modes. */
+    private fun assertGrouped(rtl: Boolean) {
+        var selectionMode by mutableStateOf(false)
+        val bible = row()
+        compose.setContent {
+            ProvideAppLocals {
+                AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
+                    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                        Column(Modifier.width(320.dp)) {
+                            for (r in listOf(bible, addonRow())) Box(Modifier.testTag(r.docId)) {
+                                DocumentRow(
+                                    row = r, downloadMode = true, selectionMode = selectionMode, selected = false,
+                                    onClick = {}, onLongClick = {}, onDownload = {}, onCancel = {},
+                                    joinedBelow = r === bible,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fun text(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        fun indent(): Dp {
+            val (parent, sub) = text("KJV King James Version") to text("+ Strong's numbers")
+            return if (rtl) parent.right - sub.right else sub.left - parent.left
+        }
+        val before = text("+ Strong's numbers")
+        assertEquals(24f, indent().value, 0.5f)
+        val gap = before.top - text("4.2 MB · English · CrossWire").bottom
+        assertTrue(gap in 4.dp..16.dp, "the gap to the Bible's text is $gap")
+        val height = compose.onNodeWithTag("R2--TestStrongs").getUnclippedBoundsInRoot().height
+        assertTrue(height >= 48.dp, "the touch target is $height high")
+
+        selectionMode = true
+        compose.waitForIdle()
+        assertEquals(24f, indent().value, 0.5f)
+        assertEquals(before, text("+ Strong's numbers"), "nothing moves when selection mode starts")
+    }
+
+    @Test fun a_strongs_sub_row_is_indented_close_to_its_bible_in_both_modes() = assertGrouped(rtl = false)
+
+    @Test fun a_strongs_sub_row_is_indented_from_the_right_in_rtl() = assertGrouped(rtl = true)
+
     @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
         setRow(addonRow().copy(badWarn = true))
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()

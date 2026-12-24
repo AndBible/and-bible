@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import net.bible.sharedcore.navigation.ChooserError
 import net.bible.sharedcore.navigation.DocArrangement
 import net.bible.sharedcore.navigation.DocCategory
@@ -119,6 +120,7 @@ fun DocumentSelectionScreen(
     bottomBar: @Composable () -> Unit = {},
 ) {
     val strings = LocalStrings.current
+    val joinedBelow = remember(grouped) { rowsAboveSubRows(grouped) }
 
     AbDocumentListScaffold(
         title = title,
@@ -204,6 +206,7 @@ fun DocumentSelectionScreen(
             onLongClick = { onRowLongClick(row) },
             onDownload = { onDownload(row) },
             onCancel = { onCancel(row) },
+            joinedBelow = row.listKey in joinedBelow,
         )
     }
 
@@ -292,6 +295,11 @@ fun DocumentSelectionScreen(
         )
         DocumentSelectionDialog.None -> {}
     }
+}
+
+/** The [DocRow.listKey]s of the rows directly above a Strong's add-on sub-row. */
+private fun rowsAboveSubRows(groups: List<DocGroup<DocRow>>): Set<String> = buildSet {
+    for (group in groups) group.rows.zipWithNext { row, next -> if (next.parentDocId != null) add(row.listKey) }
 }
 
 /**

@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Widths, in px, of the left and right system-gesture edges of the window (the back gesture's zones). */
@@ -75,6 +76,8 @@ fun isInHorizontalGestureEdge(windowX: Float, windowWidth: Float, edges: Horizon
  * The leading slot is a `BoxScope` so a caller can `align(Alignment.BottomEnd)` a badge inside it
  * without the row having to know what the badge is.
  *
+ * [topPadding] and [bottomPadding] are smaller only between rows that belong together.
+ *
  * [gestureEdges] is a test seam; null reads `WindowInsets.systemGestures`.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -86,6 +89,8 @@ fun AbDocumentListRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitleMaxLines: Int = 1,
+    topPadding: Dp = 12.dp,
+    bottomPadding: Dp = 12.dp,
     leading: @Composable BoxScope.() -> Unit,
     trailing: @Composable RowScope.() -> Unit,
     gestureEdges: HorizontalGestureEdges? = null,
@@ -126,7 +131,7 @@ fun AbDocumentListRow(
                 }
             }
             .combinedClickable(onClick = { if (!pressStartedInEdge) onClick() }, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = bottomPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center, content = leading)
