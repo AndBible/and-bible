@@ -29,7 +29,7 @@ AndBibleProvides...=...                     ; one or more keys, see the kinds be
   `..` (fonts and collections are rejected otherwise).
 - **`AndBibleMinimumVersion`** is the app *build number* (the last digits of the version, e.g. 5.0.1278 ->
   1278). An app older than that neither offers nor installs the module. Use the first build that supports
-  the kind (collections: the build that contains #4162; Strong's numbers: 1297).
+  the kind (collections: the build that contains #4162; Strong's numbers: 1298).
 - **`Version`** is how an installed module is recognised as updated. Always bump it when you re-publish
   (see below).
 
@@ -150,9 +150,9 @@ The file format, with the word-counting rules your tool has to follow, is in
 3. Name the database and the Bible in the conf:
 
 ```
-AndBibleMinimumVersion=1297
+AndBibleMinimumVersion=1298
 AndBibleProvidesStrongs=and-bible/strongs.sqlite3
-AndBibleStrongsFor=FinSTLK2017
+AndBibleStrongsFor=ExampleBible
 AndBibleStrongsForVersion=1.3
 AndBibleStrongsMethod=manual
 ```

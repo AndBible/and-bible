@@ -18,21 +18,21 @@ check below. Look through your database for this before you publish it.
 ## conf
 
 ```
-[FinSTLK2017Strongs]
-DataPath=./modules/genbook/rawgenbook/finstlk2017strongs/
+[ExampleBibleStrongs]
+DataPath=./modules/genbook/rawgenbook/examplebiblestrongs/
 ModDrv=RawGenBook
 Category=And Bible
 Lang=fi
 Version=1.0
-Description=Strong's numbers for FinSTLK2017
+Description=Strong's numbers for ExampleBible
 About=...method, coverage, "not produced or endorsed by the translation's publisher"...
 DistributionLicense=Creative Commons: BY 4.0
 TextSource=...source credits, see below...
 AndBibleMinimumVersion=<first app build that supports the format>
 AndBibleProvidesStrongs=and-bible/strongs.sqlite3
-AndBibleStrongsFor=FinSTLK2017
+AndBibleStrongsFor=ExampleBible
 AndBibleStrongsForVersion=1.3
-AndBibleStrongsMethod=ai
+AndBibleStrongsMethod=manual
 ```
 
 - `AndBibleStrongsFor`: initials of the target module, compared case-insensitively. The two modules may come from
@@ -56,6 +56,8 @@ CREATE TABLE verse (osisId TEXT PRIMARY KEY, chk INTEGER NOT NULL, tags TEXT NOT
 - `meta`: `format` = `1` (a reader ignores a file with any other value), `target`, `targetVersion`, `tokenizer` = `1`,
   `createdBy`. Unknown keys are ignored.
 - `verse.osisId`: verse id in the **target module's own versification**, e.g. `Gen.1.3`. Verses without tags are absent.
+  Two linked verses, stored in the module as two consecutive verses with the same text, need the same row under both ids: a
+  chapter shows the text once, under the first id, but a passage that starts at the second verse shows it under that one.
 - `verse.chk`: first 4 bytes of SHA-256, as an unsigned big-endian integer, over the verse's tokens encoded as UTF-8 and
   joined with U+001F. If it does not match the installed text, the reader shows that verse **without** numbers.
   It catches text updates and any tokenizer difference alike.
@@ -84,16 +86,16 @@ Example, "Lamppu syttyi, ja valo tuli taloon.":
 
 ## Tokenizer 1
 
-Input: the OSIS content of one verse, after the module's source filter and before AndBible adds anything.
+Input: the OSIS content of one verse, after the module's source filter and before AndBible adds anything. For a module with
+`SourceType=OSIS` this description is enough. The text of any other source type (ThML, GBF, TEI, plain text) is first converted
+to OSIS by the app's filter for that type, and the words are counted in the result, which is not described here.
 
-1. Walk text nodes in document order. Skip everything inside `note`, `reference` outside of running text, `rdg`,
-   `figure`, and `title` unless `canonical="true"`.
-2. Each text node is tokenized **on its own**; a token never crosses an element boundary.
+1. Walk text nodes in document order. Skip everything inside `note`, `rdg`, `figure`, and `title` unless
+   `canonical="true"`. Every other element is read, also `reference`.
+2. Each text node is tokenized **on its own**; a token never crosses an element boundary. An XML comment ends a text node in
+   the same way: `sun<!-- -->flower` is two tokens.
 3. A token is a maximal match of `[\p{L}\p{M}\p{N}]+(['’\-‐‑][\p{L}\p{M}\p{N}]+)*`.
 4. No case folding and no Unicode normalization.
-
-"`reference` outside of running text" means: a `reference` whose ancestor is a skipped element. A `reference` directly in
-the verse text is read like any other element.
 
 ## OSIS produced in memory
 
@@ -132,7 +134,7 @@ one token with several numbers, uncertain numbers with and without alternatives,
 1. The tag parser is strict and all-or-nothing per verse: indexes ascend strictly within an entry, entries ascend by their first index,
    numbers and indexes have no leading zeros, and the count of morph codes equals the count of numbers.
 2. Each alternative gives its own `strong.alt:` item, and each morph code its own `robinson:` prefix, separated by spaces.
-3. Skipping is inherited: a canonical title or a reference inside a skipped element is skipped too.
+3. Skipping is inherited: a canonical title or a `reference` inside a skipped element is skipped too.
 4. A verse is shown without the add-on's numbers if an index is past its last token, or if the Bible gives that verse Strong's
    numbers of its own.
 

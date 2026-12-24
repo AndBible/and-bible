@@ -166,8 +166,8 @@ Bible with Strong’s numbers:
 | Choice | Shown | Search and *Find all occurrences* |
 |---|---|---|
 | *As in the Bible* (default) | `2258` | that number only |
-| *Dictionary form* | `1510` | every number of the same word |
-| *Both* | `2258/1510` | every number of the same word |
+| *Dictionary form* | `1510`, or the Bible’s own number where the dictionary form is not known | every number of the same word |
+| *Both* | `2258/1510`, or only the Bible’s own number where the dictionary form is not known | every number of the same word |
 
 With *Dictionary form* or *Both*, one search finds the word in KJV, ESV and NASB alike. A search for a phrase of several
 numbers always looks for exactly the numbers you gave. Bibles in the MyBible format show their numbers as they are in the
