@@ -1787,10 +1787,9 @@ class CloudSync(
      * has only its initial file, #4370), as they are after the merge: where
      * the device's own row won ([deviceEntries]) its entry replaces the cloud's, so a row the cloud deleted and the device
      * kept is not reported as deleted. The last step of a merge: it never throws, or the finished merge would be undone
-     * after the listeners heard of it. A cancelled pass notifies nobody, as in [applyPatchesForDatabase].
+     * after the listeners heard of it. Also when the pass was cancelled meanwhile: the merge stands.
      */
     private suspend fun reactToMerge(dbDef: SyncableDatabaseAccessor<*>, cloudEntries: List<LogEntry>, deviceEntries: List<LogEntry>) {
-        if (!currentCoroutineContext().isActive) return
         fun key(e: LogEntry) = Triple(e.tableName, e.entityId1, e.entityId2)
         val deviceWon = deviceEntries.associateBy(::key)
         withContext(NonCancellable) {

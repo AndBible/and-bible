@@ -512,6 +512,21 @@ class CloudSyncMergeReactionTest {
         assertEquals("", f.selection.code)
     }
 
+    /** The pass is cancelled between the finished merge and the notification: the merge stands, so the listeners must hear. */
+    @Test fun aPassCancelledRightAfterTheMergeStillTellsTheListeners() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        lateinit var pass: Job
+        f.cloud.mergeStageHookForTest = { if (it == "afterMerge") pass.cancel() }
+        val seen = CopyOnWriteArrayList<Any>()
+        collecting(f, readingPlans, seen, { it }) {
+            pass = CoroutineScope(currentCoroutineContext() + SupervisorJob()).launch { f.join(readingPlans, InitialOperation.MERGE) }
+            pass.join()
+        }
+        assertTrue(pass.isCancelled)
+        assertMerged(f)
+        assertEquals(1, seen.size)
+    }
+
     // --- The cloud has only its initial file (#4370) ---
 
     private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials) = MyDocument(name = name, initials = initials).also {
