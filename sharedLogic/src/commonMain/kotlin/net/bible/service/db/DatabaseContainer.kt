@@ -26,7 +26,9 @@ import androidx.room3.RoomDatabase
 import androidx.room3.useWriterConnection
 import net.bible.android.database.BookmarkDatabase
 import net.bible.android.database.DocumentSyncDatabase
+import net.bible.android.database.IdType
 import net.bible.android.database.LogEntry
+import net.bible.android.database.LogEntryTypes
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.android.database.OldMonolithicAppDatabase
@@ -705,6 +707,12 @@ class DatabaseContainer private constructor() {
 
         val databaseAccessorsByCategory get() = databaseAccessors.associateBy { it.category }
         fun getDatabaseAccessorFactories(container: DatabaseContainer): List<() -> SyncableDatabaseAccessor<*>> = container.run {
+            val reactToPlans: suspend (List<LogEntry>) -> Unit = {
+                CurrentReadingPlan(
+                    DatabaseAppSettings({ settingsStore }, { true }),
+                ).reconcile(readingPlanDb.readingPlanDao())
+                _readingPlansSynced.emit(it)
+            }
             listOf(
                 { SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,
@@ -733,12 +741,9 @@ class DatabaseContainer private constructor() {
                     _resetLocalDb = { resetReadingPlanDb() },
                     localDbPath = host.databasePath(ReadingPlanDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.READINGPLANS,
-                    _reactToUpdates = {
-                        CurrentReadingPlan(
-                            DatabaseAppSettings({ settingsStore }, { true }),
-                        ).reconcile(readingPlanDb.readingPlanDao())
-                        _readingPlansSynced.emit(it)
-                    },
+                    _reactToUpdates = reactToPlans,
+                    // The selected plan may be in a change file not applied yet: checked (and told) only when all are.
+                    _reactToJoin = { applied, complete -> if (complete) reactToPlans(applied) },
                 )
                 },
                 { SyncableDatabaseAccessor(
@@ -749,6 +754,13 @@ class DatabaseContainer private constructor() {
                     localDbPath = host.databasePath(MyDocumentDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.MYDOCUMENTS,
                     _reactToUpdates = { _myDocumentsSynced.emit(it) },
+                    // Every document counts as changed: the initial file's rows are not in the applied list.
+                    _reactToJoin = { applied, _ ->
+                        val listed = applied.filter { it.tableName == "MyDocument" }.mapTo(HashSet()) { it.entityId1 }
+                        _myDocumentsSynced.emit(applied + myDocumentDb.myDocumentDao().allDocuments().filter { it.id !in listed }.map {
+                            LogEntry("MyDocument", it.id, IdType.empty(), LogEntryTypes.UPSERT, 0L, host.deviceIdentifier)
+                        })
+                    },
                 ) },
                 { SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,
@@ -767,6 +779,7 @@ class DatabaseContainer private constructor() {
                     localDbPath = host.databasePath(ProgressDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.PROGRESS,
                     _reactToUpdates = { ProgressControl.onSynced(it) },
+                    _reactToJoin = { applied, _ -> ProgressControl.onSynced(applied, joined = true) },
                 ) },
             )
         }

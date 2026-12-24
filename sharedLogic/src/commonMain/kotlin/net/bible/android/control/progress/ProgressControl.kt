@@ -110,16 +110,17 @@ object ProgressControl {
 
     /**
      * Tells the open views about the rows a sync pass [applied] (the PROGRESS accessor's reaction). The settings row holds
-     * the active cycle, so its snapshot is reloaded before anyone re-reads.
+     * the active cycle, so its snapshot is reloaded before anyone re-reads. After a join ([joined]) any row may have
+     * changed, whatever [applied] holds; the settings store itself follows the database swap.
      */
-    suspend fun onSynced(applied: List<LogEntry>) {
+    suspend fun onSynced(applied: List<LogEntry>, joined: Boolean = false) {
         val tables = applied.mapTo(HashSet()) { it.tableName }
         val settings = "GlobalReadingProgressSettings" in tables
         if (settings) ReadingProgressSettings.reloadAfterSync()
         _changes.emit(ProgressChange.Synced(
             // The settings row can change the cycle, and with it every read count.
-            readStatus = settings || "ChapterReadHistory" in tables,
-            memorization = "MemorizedVerse" in tables || "MemorizationTarget" in tables,
+            readStatus = joined || settings || "ChapterReadHistory" in tables,
+            memorization = joined || "MemorizedVerse" in tables || "MemorizationTarget" in tables,
             settings = settings,
         ))
     }
