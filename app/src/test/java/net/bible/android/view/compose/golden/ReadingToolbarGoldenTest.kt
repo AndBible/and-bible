@@ -18,6 +18,8 @@
 package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.reading.ToolbarState
 import net.bible.sharedui.reading.ReadingToolbar
@@ -156,6 +158,25 @@ class ReadingToolbarGoldenTest {
     fun workspace_color_mono() {
         MONO_MODES.forEach { mode -> captureGolden("ReadingToolbar", "workspace_color", mode, seedArgb = workspaceColorSeed, content = screen(fullState)) }
     }
+
+    // #4369: both title rows stay whole in the fixed-height bar at large system fonts.
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun largeFont(state: String, scale: Float, mode: GoldenMode) = captureGolden(
+        "ReadingToolbar", state, mode, heightDp = 56,
+        captureOptions = listOf(RoborazziComposeFontScaleOption(scale)), content = screen(fullState),
+    )
+
+    @Test
+    fun largeFont16() = largeFont("font16", 1.6f, EDGE_MODE)
+
+    @Test
+    fun largeFont20() = largeFont("font20", 2f, EDGE_MODE)
+
+    @Test
+    fun largeFont20_dark() = largeFont("font20", 2f, GoldenMode.DARK)
+
+    @Test
+    fun largeFont20_mono() = MONO_MODES.forEach { mode -> largeFont("font20", 2f, mode) }
 
     @Test
     fun shortTitle() = captureGolden("ReadingToolbar", "shortTitle", EDGE_MODE, content = screen(shortTitleState))

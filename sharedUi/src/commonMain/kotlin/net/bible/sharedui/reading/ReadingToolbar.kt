@@ -61,6 +61,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.text.BasicTextField
 import net.bible.sharedui.components.CappedBarFontScale
+import net.bible.sharedui.components.TWO_ROW_BAR_FONT_SCALE_CAP
 import net.bible.sharedui.components.UncappedFontScale
 import net.bible.sharedui.components.rememberControllerText
 import androidx.compose.foundation.text.KeyboardActions
@@ -592,10 +593,15 @@ fun ReadingToolbar(
                         contentDescription = strings.menu,
                         onClick = callbacks.onHome,
                     )
-                    ReadingToolbarTitle(
-                        state, callbacks, documentTitleColor, icons.sync, Modifier.weight(1f).fillMaxHeight(),
-                        showSyncGlyph = activity == null,
-                    )
+                    val titleModifier = Modifier.weight(1f).fillMaxHeight()
+                    // Two rows of text in a fixed-height bar: capped on every platform, or the document name is cut
+                    // off (#4369).
+                    CappedBarFontScale(maxScale = TWO_ROW_BAR_FONT_SCALE_CAP) {
+                        ReadingToolbarTitle(
+                            state, callbacks, documentTitleColor, icons.sync, titleModifier,
+                            showSyncGlyph = activity == null,
+                        )
+                    }
                     buttons.forEach { button ->
                         QuickToolbarButton(
                             button = button,

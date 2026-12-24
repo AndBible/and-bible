@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.reading.ReadingSearchBarState
@@ -43,7 +45,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The reading toolbar on a 320 dp wide window with large system fonts (#4368). No host font cap, as on Android. */
+/** The reading toolbar on a 320 dp wide window with large system fonts (#4368, #4369). No host font cap, as on Android. */
 @OptIn(ExperimentalTestApi::class)
 class ReadingToolbarNarrowBarTest {
     private val strings = iosStrings("en")
@@ -66,6 +68,25 @@ class ReadingToolbarNarrowBarTest {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun bothTitleRowsFitTheBarAtLargeFontScales() {
+        for (scale in listOf(1f, 1.4f, 1.6f, 2f, 3.1f)) runComposeUiTest {
+            show(scale)
+            waitForIdle()
+            for (text in listOf("Col 3:22", "Version 1933/1953")) {
+                val node = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+                // The Column squeezes a row that does not fit, so its bounds never leave the bar: compare the height
+                // the text needs with the height it got.
+                val layouts = mutableListOf<TextLayoutResult>()
+                node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+                val needed = layouts.single().multiParagraph.height
+                assertTrue(needed <= node.size.height + 0.5f, "'$text' needs $needed, got ${node.size.height} at font scale $scale")
+                assertTrue(node.positionInRoot.y >= 0f, "'$text' starts above the bar at $scale")
+                assertTrue(node.positionInRoot.y + node.size.height <= 56f, "'$text' ends below the bar at $scale")
             }
         }
     }
