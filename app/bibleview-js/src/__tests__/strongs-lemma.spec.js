@@ -79,13 +79,13 @@ describe("numbering of a Strong's number", () => {
     });
 
     it.each([
-        ["AS_IN_BIBLE", "2258?", ["strong=G2258"], "G2258"],
-        ["DICTIONARY_FORM", "1510?", ["strong=G1510"], "G1510"],
-        ["BOTH", "2258/1510?", ["strong=G2258", "strong=G1510"], "G2258"],
-    ])("%s names a linked number as the uncertain one", (numbering, text, args, named) => {
+        ["AS_IN_BIBLE", "2258?", ["strong=G2258"], ["G2258"]],
+        ["DICTIONARY_FORM", "1510?", ["strong=G1510"], ["G1510"]],
+        ["BOTH", "2258/1510?", ["strong=G2258", "strong=G1510"], ["G2258", "G1510"]],
+    ])("%s names every linked number as uncertain", (numbering, text, args, named) => {
         expect(strongsText(uncertain, numbering)).toBe(text);
         expect(strongsLinkArgs(uncertain, numbering)).toEqual([
-            ...args, `strong-unsure=${named}`, `strong-alt=${named}.G1096`, `strong-alt=${named}.G5225`,
+            ...args, ...named.flatMap(n => [`strong-unsure=${n}`, `strong-alt=${n}.G1096`, `strong-alt=${n}.G5225`]),
         ]);
     });
 

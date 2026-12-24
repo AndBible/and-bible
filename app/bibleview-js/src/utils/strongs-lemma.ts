@@ -99,14 +99,16 @@ export function strongsText(strongs: StrongsNumber, numbering?: StrongsNumbering
 }
 
 /**
- * The `ab-w` link parameters of a number. `strong-unsure` and `strong-alt` name the first linked number, so that
- * the uncertainty always belongs to a dictionary entry which the link opens.
+ * The `ab-w` link parameters of a number. `strong-unsure` and `strong-alt` are given for every linked number, because
+ * the dictionary may have only one of them, and its entry must not look certain.
  */
 export function strongsLinkArgs(strongs: StrongsNumber, numbering?: StrongsNumbering | null): string[] {
     const numbers = selectNumbers(strongs, numbering);
     const args = numbers.map(n => `strong=${n}`);
     if (strongs.unsure) {
-        args.push(`strong-unsure=${numbers[0]}`, ...strongs.alternatives.map(alt => `strong-alt=${numbers[0]}.${alt}`));
+        for (const n of numbers) {
+            args.push(`strong-unsure=${n}`, ...strongs.alternatives.map(alt => `strong-alt=${n}.${alt}`));
+        }
     }
     return args;
 }

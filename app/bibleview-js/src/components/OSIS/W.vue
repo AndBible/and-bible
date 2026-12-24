@@ -91,7 +91,7 @@ function formatLink(first?: string, second?: string): string {
     // Link format:
     // ab-w://?robinson=x&strong=y&strong=z, x and y have ' ' replaced to '_'.
     // appSettings.strongsNumbering selects the number, its dictionary form (strong.base:) or both.
-    // An uncertain number y adds strong-unsure=y and, for each alternative a, strong-alt=y.a
+    // An uncertain number adds, for each of its linked numbers y, strong-unsure=y and strong-alt=y.a for each alternative a.
     // Each of these strong parameters is there only once, also when the word repeats a number.
     return "ab-w://?" + linkBodies.join("&")
 }

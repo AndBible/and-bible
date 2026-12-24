@@ -290,18 +290,22 @@ describe("OsisSegment.vue", () => {
                 '<w lemma="strong:G3588 strong:G2258 strong.base:G1510 strong.unsure:G2258 strong.alt:G1096" ' +
                 'morph="robinson:V-IAI-3S">was</w>', {strongsMode: strongsModes.links, strongsNumbering: "BOTH"});
             expect(shown(wrapper)).toEqual(["2258/1510?,3588",
-                "ab-w://?strong=G2258&strong=G1510&strong-unsure=G2258&strong-alt=G2258.G1096&strong=G3588&robinson=V-IAI-3S"]);
+                "ab-w://?strong=G2258&strong=G1510&strong-unsure=G2258&strong-alt=G2258.G1096" +
+                "&strong-unsure=G1510&strong-alt=G1510.G1096&strong=G3588&robinson=V-IAI-3S"]);
             wrapper.unmount();
         });
 
         const modes = ["AS_IN_BIBLE", "DICTIONARY_FORM", "BOTH"];
         const family = "strong:G2258 strong.base:G1510 strong:G1510";
+        const unsureForm = "strong:G2258 strong.base:G1510 strong.unsure:G2258 strong.alt:G26";
         const unsure = "strong:H0853 strong.unsure:H0853 strong.alt:H0935";
         it.each([
             ["AS_IN_BIBLE", family, "1510,2258", "strong=G1510&strong=G2258"],
             ["DICTIONARY_FORM", family, "1510,1510", "strong=G1510"],
             ["BOTH", family, "1510,2258/1510", "strong=G1510&strong=G2258"],
             ["BOTH", "strong:G1510 strong:G2258 strong.base:G1510", "2258/1510,1510", "strong=G2258&strong=G1510"],
+            ["BOTH", `${unsureForm} ${unsureForm}`, "2258/1510?,2258/1510?",
+                "strong=G2258&strong=G1510&strong-unsure=G2258&strong-alt=G2258.G26&strong-unsure=G1510&strong-alt=G1510.G26"],
             ...modes.flatMap(mode => [
                 [mode, "strong:H0853 strong:H0853", "853,853", "strong=H0853"],
                 [mode, "strong:h853 strong:H0853", "853,h853", "strong=H0853"],
