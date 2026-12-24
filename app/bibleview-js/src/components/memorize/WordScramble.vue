@@ -32,7 +32,7 @@
         <div class="settings-trigger" @click="toggleSettings">
           <FontAwesomeIcon :icon="faGear"/>
         </div>
-        <div v-if="settingsOpen" class="settings-popup">
+        <div v-if="settingsOpen" class="settings-popup document-popup">
           <div class="settings-item" @click="toggleHideUsedButtons">
             <FontAwesomeIcon :icon="hideUsedButtons ? faSquareCheck : faSquare"/>
             {{ strings.hideUsedButtons }}

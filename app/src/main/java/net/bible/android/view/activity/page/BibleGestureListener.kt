@@ -214,8 +214,8 @@ class BibleGestureListener(
     private val doubleTapToFullscreen get() = CommonUtils.settings.doubleTapToFullscreen()
 
     /**
-     * Toggles full screen. When it does, the page is told (`double_tap`): both taps also reach it as clicks, and a
-     * page turn they made in a margin must not move the text (#4083).
+     * Toggles full screen. When it does, the page is told (`double_tap`): the first tap also reached it as a click, and a
+     * page turn it made in a margin must not move the text (#4083).
      *
      * While text is edited, or inside an open modal, both taps are the page's own and nothing happens here (#4367): full
      * screen would move the modal away from under the finger, and the page would miss the second tap. The first press

@@ -27,20 +27,21 @@ let wrapper;
 afterEach(() => wrapper.unmount());
 
 describe("reporting where a press landed", () => {
-    it("tells a press in a dialog, whose own handler stops it, from one on the text", () => {
+    it("tells a press in a dialog, whose own handler stops it, or in a popup of the document from one on the text", () => {
         const android = {reportModalState: vi.fn(), reportPressInModal: vi.fn()};
         wrapper = mount(defineComponent({
             setup() {
                 useModal(android);
                 return () => h("div", [
-                    h("div", {id: "modals"}, [h("button", {onTouchstart: e => e.stopPropagation()}, [h("i")])]),
+                    h("div", {id: "modals"}, [h("button", {onPointerdown: e => e.stopPropagation()}, [h("i")])]),
                     h("p"),
+                    h("ul", {class: "document-popup"}, [h("li")]),
                 ]);
             },
         }), {attachTo: document.body});
-        for (const selector of ["i", "p", "p", "button"]) {
-            wrapper.find(selector).element.dispatchEvent(new Event("touchstart", {bubbles: true}));
+        for (const selector of ["i", "p", "p", "button", "li"]) {
+            wrapper.find(selector).element.dispatchEvent(new Event("pointerdown", {bubbles: true}));
         }
-        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true]]);
+        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true], [true]]);
     });
 });

@@ -26,7 +26,7 @@
         <div class="settings-trigger" @click="toggleSettings">
           <FontAwesomeIcon :icon="faGear"/>
         </div>
-        <div v-if="settingsOpen" class="settings-popup">
+        <div v-if="settingsOpen" class="settings-popup document-popup">
           <label class="settings-item">
             <input type="checkbox" v-model="typeEverything" @change="updateSettings({memorizeTypeFullWords: typeEverything})" />
             {{ strings.typeEverything }}
