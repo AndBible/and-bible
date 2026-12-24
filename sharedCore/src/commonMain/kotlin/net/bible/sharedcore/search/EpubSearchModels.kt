@@ -19,12 +19,38 @@ data class EpubResultRow(
     val rowId: String get() = "$keyId#$ordinal"
 }
 
-/** Port of classic EpubSearchResults.adjustSearchText — mode → FTS5 query syntax. */
+/**
+ * Mode → FTS5 query syntax. Outside [EpubSearchMode.FTS] the typed text is data, not query syntax: it goes
+ * into FTS5 string literals, or FTS5 reads `8:18` as a column filter and `don't` as a syntax error (#4353).
+ *
+ * In the word modes a trailing `*` still means a prefix search, and words with nothing the tokenizer indexes
+ * are dropped: an empty string literal matches nothing, so `god -` would find nothing under `AND`.
+ */
 fun adjustSearchText(mode: EpubSearchMode, text: String): String = when (mode) {
-    EpubSearchMode.PHRASE -> "\"$text\""
-    EpubSearchMode.ALL_WORDS -> text.split(' ').joinToString(" AND ")
-    EpubSearchMode.ANY_WORD -> text.split(' ').joinToString(" OR ")
+    EpubSearchMode.PHRASE -> ftsString(text)
+    EpubSearchMode.ALL_WORDS -> ftsWords(text, " AND ")
+    EpubSearchMode.ANY_WORD -> ftsWords(text, " OR ")
     EpubSearchMode.FTS -> text
+}
+
+private val WHITESPACE = Regex("\\s+")
+
+private fun ftsString(text: String) = "\"" + text.replace("\"", "\"\"") + "\""
+
+private fun ftsWords(text: String, operator: String): String =
+    text.split(WHITESPACE).mapNotNull { typed ->
+        val word = typed.trimEnd('*')
+        when {
+            word.none(::isTokenChar) -> null
+            word.length < typed.length -> ftsString(word) + "*"
+            else -> ftsString(word)
+        }
+    }.joinToString(operator).ifEmpty { ftsString("") } // MATCH '' is a syntax error; MATCH '""' finds nothing
+
+/** Whether FTS5's default `unicode61` tokenizer indexes [c] (letters, numbers, private use). */
+private fun isTokenChar(c: Char): Boolean = c.isLetterOrDigit() || when (c.category) {
+    CharCategory.LETTER_NUMBER, CharCategory.OTHER_NUMBER, CharCategory.PRIVATE_USE, CharCategory.SURROGATE -> true
+    else -> false
 }
 
 /**
