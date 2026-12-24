@@ -23,9 +23,15 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.fail
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import net.bible.android.control.navigation.DocumentBibleBooksFactory
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.database.IdType
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.CoreStrings
@@ -33,10 +39,18 @@ import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchRequest
 import net.bible.sharedcore.search.SearchType
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.service.llm.agent.AgentContext
+import net.bible.service.llm.tools.Tool
+import net.bible.service.llm.tools.ToolResult
+import net.bible.service.llm.tools.read.SearchBibleTool
+import net.bible.service.llm.tools.read.SearchByStrongsNumberTool
 import net.bible.service.sword.RawTextTestBible
 import net.bible.sharedlogic.search.CommonSearchHighlighter
 import org.crosswire.jsword.index.IndexManagerFactory
 import org.crosswire.jsword.index.search.SearchType as ClassicSearchType
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 
 /**
  * The Greek numbering setting in search, with the embedded form table and a real index over a small on-disk Bible
@@ -185,6 +199,41 @@ class StrongsNumberingSearchTest {
         val seed = control.decorateSearchString("strong:g2258", ClassicSearchType.PHRASE, SearchControl.SearchBibleSection.ALL, "", expandStrongs = false)
         assertEquals(" \"strong:g2258\"", seed)
         assertEquals(listOf(1, 2, 3, 8), find(StrongsNumbering.BOTH, seed.trim(), SearchType.ANY_WORDS))
+    }
+
+    /** The verses in John 1 that [tool] finds for the assistant. */
+    private fun ask(tool: Tool, numbering: StrongsNumbering, vararg arguments: Pair<String, JsonElement>): List<Int> {
+        stopKoin() // a stale Koin left by another test in this JVM would make startKoin throw
+        startKoin { modules(module { single<AppSettings> { settings(numbering) } }) }
+        try {
+            val result = runBlocking { tool.execute(JsonObject(mapOf(*arguments)), AgentContext(promptId = IdType())) }
+            return when (val data = (result as? ToolResult.Success ?: fail("$result")).data) {
+                is SearchByStrongsNumberTool.Result -> data.results.map { it.verseRef }
+                is SearchBibleTool.Result -> data.results.map { it.verseRef }
+                else -> fail("$data")
+            }.map { it.substringAfter("John.1.").toInt() }
+        } finally {
+            stopKoin()
+        }
+    }
+
+    /** The same search is repeated with the setting changed, so an answer kept from the call before is wrong. */
+    @Test fun theAssistantsSearchesFollowTheSetting() {
+        fun byNumber(numbering: StrongsNumbering, number: String) =
+            ask(SearchByStrongsNumberTool, numbering, "strongsNumber" to JsonPrimitive(number), "book" to JsonPrimitive(BIBLE))
+        fun byQuery(numbering: StrongsNumbering, query: String) =
+            ask(SearchBibleTool, numbering, "query" to JsonPrimitive(query), "books" to JsonArray(listOf(JsonPrimitive(BIBLE))))
+        val family = listOf(1, 2, 3, 8)
+        fun check(exact: List<Int>, widened: List<Int>, find: (StrongsNumbering) -> List<Int>) {
+            for (numbering in StrongsNumbering.entries + StrongsNumbering.AS_IN_BIBLE) {
+                assertEquals(if (numbering == StrongsNumbering.AS_IN_BIBLE) exact else widened, find(numbering), "$numbering")
+            }
+        }
+        check(listOf(1, 8), family) { byNumber(it, "G02258") }
+        check(listOf(7), listOf(7)) { byNumber(it, "H1961") }
+        check(listOf(1, 8), family) { byQuery(it, "strong:g2258") }
+        check(emptyList(), listOf(8)) { byQuery(it, "strong:g1510 AND friend") }
+        check(listOf(1), listOf(1)) { byQuery(it, "\"burned lamp\"") }
     }
 
     private companion object {

@@ -18,8 +18,6 @@ package net.bible.android.control.search
 
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.AppSettings
-import net.bible.sharedcore.settings.StrongsNumbering
-import net.bible.sharedcore.settings.strongsGreekNumbering
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -33,9 +31,8 @@ import net.bible.android.control.navigation.DocumentBibleBooksFactory
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.versification.Scripture
 import net.bible.service.sword.SwordContentFacade.Companion.search
-import net.bible.service.sword.StrongsForms
 import net.bible.service.sword.SwordDocumentFacade
-import net.bible.service.sword.expandStrongs
+import net.bible.service.sword.withStrongsFamilies
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.BookException
@@ -158,8 +155,7 @@ class SearchControl constructor(
     fun highlightSearchString(searchString: String, searchType: SearchType): String {
         val decorated = decorateSearchWords(cleanSearchString(searchString), searchType)
         // After the decoration: the decorators split at spaces and would take a group apart.
-        return if (settings.strongsGreekNumbering() == StrongsNumbering.AS_IN_BIBLE) decorated
-        else expandStrongs(decorated, StrongsForms.shared)
+        return settings.withStrongsFamilies(decorated)
     }
 
     /** Search translations and group results by verse
