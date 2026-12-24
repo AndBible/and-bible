@@ -257,10 +257,10 @@ describe("OsisSegment.vue", () => {
             ["inline", `${unsure} strong:H0776`, true],
             ["inline", "strong:H01961", false],
             ["hidden", unsure, false],
-        ])("%s mode, %s: dashed underline class %s", (mode, lemma, dashed) => {
+        ])("%s mode, %s: underline of an uncertain word %s", (mode, lemma, uncertain) => {
             const wrapper = mountWord(lemma, mode);
             const word = wrapper.get(".has-strongs");
-            expect(word.classes("strongs-unsure")).toBe(dashed);
+            expect(word.classes("strongs-unsure")).toBe(uncertain);
             expect(word.classes("link-style")).toBe(mode === "inline");
             expect(word.text()).toBe("word");
             wrapper.unmount();

@@ -123,13 +123,16 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
     text-decoration-style: solid;
     text-decoration-color: hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5);
   }
+
+  .monochrome & {
+    text-decoration-color: gray;
+  }
 }
 
-// Uncertain Strong's number: a thicker dashed line, on colour themes in the colour of the Strong's numbers. The dashes alone
-// tell it apart in monochrome, and in an old WebView, which ignores the thickness.
+// Uncertain Strong's number. On colour themes only the colour of the dots tells it apart, in monochrome longer, darker dashes.
+// An old WebView ignores the thickness: the dashes are then shorter.
 .strongs-unsure.link-style {
-  text-decoration-style: dashed;
-  text-decoration-thickness: 2px;
+  text-decoration-style: dotted;
   // A darker coral: coral itself is too pale for a thin line on a light page.
   text-decoration-color: #d2491e;
 
@@ -138,7 +141,9 @@ const showStrongsSeparately = computed(() => !exportMode.value && config.strongs
   }
 
   .monochrome & {
+    text-decoration-style: dashed;
     text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
   }
 }
 

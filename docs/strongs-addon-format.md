@@ -87,8 +87,10 @@ Example, "Lamppu syttyi, ja valo tuli taloon.":
 ## Tokenizer 1
 
 Input: the OSIS content of one verse, after the module's source filter and before AndBible adds anything. For a module with
-`SourceType=OSIS` this description is enough. The text of any other source type (ThML, GBF, TEI, plain text) is first converted
-to OSIS by the app's filter for that type, and the words are counted in the result, which is not described here.
+`SourceType=OSIS` and well-formed verses this description is enough: the app repairs a verse that is not well-formed XML, or
+drops its markup, before it counts the words. Avoid CDATA sections, whose end also ends a text node. The text of any other
+source type (ThML, GBF, TEI, plain text) is first converted to OSIS by the app's filter for that type, and the words are
+counted in the result, which is not described here.
 
 1. Walk text nodes in document order. Skip everything inside `note`, `rdg`, `figure`, and `title` unless
    `canonical="true"`. Every other element is read, also `reference`.

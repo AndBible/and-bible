@@ -232,36 +232,32 @@ describe("pure monochrome compiled styles", () => {
 });
 
 describe("Strong's underline compiled styles", () => {
-    it.each([null, "he", "hbo", "fi"])("uncertain words are dashed in every language (%s)", lang => {
-        const css = rules("../components/OSIS/W.vue");
-        const element = classes => {
-            const el = stateElement("", classes);
-            if (lang) el.parentElement.setAttribute("lang", lang);
-            return el;
-        };
-        expect(cascaded(css, element("link-style strongs-unsure"), "text-decoration-style")).toBe("dashed");
-        expect(cascaded(css, element("link-style"), "text-decoration-style")).not.toBe("dashed");
-        // The shorthand would reset the style if it won over the dashed rule.
-        expect(cascaded(css, element("link-style"), "text-decoration")).toBe("underline dotted");
-        expect(cascaded(css, element("link-style"), "text-decoration-thickness")).toBeUndefined();
-    });
-
-    it.each([["he", "solid"], ["hbo", "solid"], ["fi", undefined]])("certain words with lang=%s have the line style %s", (lang, style) => {
-        const el = stateElement("", "link-style");
+    const css = rules("../components/OSIS/W.vue");
+    const line = (theme, lang, classes) => {
+        const el = stateElement(theme, classes);
         el.parentElement.setAttribute("lang", lang);
-        expect(cascaded(rules("../components/OSIS/W.vue"), el, "text-decoration-style")).toBe(style);
+        // The shorthand would reset the longhands if a rule stronger than theirs had it.
+        expect(cascaded(css, el, "text-decoration")).toBe("underline dotted");
+        return ["style", "color", "thickness"].map(p => cascaded(css, el, `text-decoration-${p}`));
+    };
+    const halfText = "hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5)";
+    const colour = ["", "night"];
+    const monochrome = ["monochrome", "monochrome night", "monochrome pureMonochrome", "monochrome colorEink pureMonochrome night"];
+
+    it.each(colour)("colour theme '%s': an uncertain word differs by the coral colour of its dots", theme => {
+        const coral = theme ? "coral" : "#d2491e";
+        expect(line(theme, "fi", "link-style")).toEqual([undefined, undefined, undefined]);
+        expect(line(theme, "fi", "link-style strongs-unsure")).toEqual(["dotted", coral, undefined]);
+        for (const lang of ["he", "hbo"]) {
+            expect(line(theme, lang, "link-style")).toEqual(["solid", halfText, undefined]);
+            expect(line(theme, lang, "link-style strongs-unsure")).toEqual(["dotted", coral, undefined]);
+        }
     });
 
-    it.each([
-        ["", "#d2491e"], ["night", "coral"],
-        ...["monochrome", "monochrome night", "monochrome pureMonochrome", "monochrome pureMonochrome night"].map(t => [t, "currentColor"]),
-    ])("the line of an uncertain word in theme '%s' is %s, also in Hebrew", (theme, color) => {
-        const css = rules("../components/OSIS/W.vue");
-        for (const lang of ["fi", "he", "hbo"]) {
-            const el = stateElement(theme, "link-style strongs-unsure");
-            el.parentElement.setAttribute("lang", lang);
-            expect(cascaded(css, el, "text-decoration-color")).toBe(color);
-            expect(cascaded(css, el, "text-decoration-thickness")).toBe("2px");
+    it.each(monochrome)("theme '%s': grey line for certain words, long dashes in the text colour for uncertain ones", theme => {
+        for (const [lang, certain] of [["fi", undefined], ["he", "solid"], ["hbo", "solid"]]) {
+            expect(line(theme, lang, "link-style")).toEqual([certain, "gray", undefined]);
+            expect(line(theme, lang, "link-style strongs-unsure")).toEqual(["dashed", "currentColor", "2px"]);
         }
     });
 });

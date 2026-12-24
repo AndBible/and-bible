@@ -141,9 +141,9 @@ definition, search by number, and use *Find all occurrences*.
     *AndBible* offers to download the Bible as well.
 - **Searching.** The numbers are part of the search index. After you install, update or remove an
     add-on, *AndBible* asks to index the Bible again when you next search it.
-- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the word then has a thicker, dashed underline
-    instead of a dotted one (reddish on colour screens), and in `Text and Links` mode the number is followed by a question mark
-    (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
+- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the dotted underline of
+    the word is then reddish; in monochrome mode it is dashed, and darker than the others. In `Text and Links` mode the
+    number is followed by a question mark (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
     the alternative number if the add-on gives one. Searches include uncertain numbers and do not mark them.
 - **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown
     without numbers until the add-on is updated.
