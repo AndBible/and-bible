@@ -90,7 +90,8 @@ window display, one-tap actions and the Study Pad option are all in the
 
 The `Dictionaries` category (shown once you have dictionaries installed) lets you choose
 which documents are used for `Strongs Greek dictionary`, `Strongs Hebrew dictionary`
-and `Robinson Greek morphology` definitions, and which `Word lookup dictionaries`
+and `Robinson Greek morphology` definitions, how Greek words are numbered (`Greek Strong's numbering`,
+see [Greek numbering](documents.md#greek-strongs-numbering)), and which `Word lookup dictionaries`
 are searched by `Look up in dictionaries` in the text selection menu.
 
 ### Language, notes and theme

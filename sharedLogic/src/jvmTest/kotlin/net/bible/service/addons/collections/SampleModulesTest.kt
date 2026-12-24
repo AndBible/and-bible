@@ -1,14 +1,21 @@
 package net.bible.service.addons.collections
 
+import fi.sykero.kdom.Element
 import kotlinx.coroutines.test.runTest
 import net.bible.android.database.bookmarks.PARAGRAPH_BREAK_LABEL_ID
 import net.bible.android.database.bookmarks.PARAGRAH_BREAK_LABEL_NAME
 import net.bible.service.llm.PromptCsvUtils
 import net.bible.sharedlogic.addons.SharedAddonScanner
+import net.bible.sharedlogic.addons.StrongsAddonProvider
 import net.bible.sharedlogic.addons.fakeAddonBook
 import okio.FileSystem
 import okio.Path
+import okio.Path.Companion.toOkioPath
 import okio.Path.Companion.toPath
+import org.crosswire.jsword.book.BookData
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.strongs.StrongsOverlays
+import org.crosswire.jsword.book.sword.SwordBookPath
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +23,8 @@ import kotlin.test.assertTrue
 
 /**
  * The sample add-on modules under `docs/addon-samples/` (author guide: `docs/addon-modules.md`) are loaded through the
- * same code a user's device runs: the add-on scanner, then the collection importer or the prompt CSV parser.
+ * same code a user's device runs: the add-on scanner, then the collection importer, the prompt CSV parser or the reader of
+ * Strong's numbers.
  */
 class SampleModulesTest {
     private val samples: File = generateSequence(File("").absoluteFile) { it.parentFile }
@@ -89,4 +97,34 @@ class SampleModulesTest {
         assertTrue(prompts.all { it.promptTemplate.isNotBlank() })
         assertEquals(setOf(net.bible.service.llm.PromptContext.VERSE_SELECTION), prompts[0].showIn)
     }
+
+    @Test
+    fun theStrongsSampleGivesNumbersToEveryVerseOfItsMiniBible() {
+        val savedPath = SwordBookPath.getAugmentPath()
+        val savedProvider = StrongsOverlays.provider
+        val initials = listOf("MiniBibleSample", "MiniBibleSampleStrongs")
+        try {
+            SwordBookPath.setAugmentPath(arrayOf(File(samples, "strongs-bible-sample").toOkioPath(), File(samples, "strongs-sample").toOkioPath()))
+            val (bible, addon) = initials.map { checkNotNull(Books.installed().getBook(it)) { "$it is not installed" } }
+            StrongsOverlays.provider = StrongsAddonProvider({ SharedAddonScanner({ listOf(addon) }).strongsAddons() }, { listOf(bible) })
+
+            fun words(verse: String): List<Pair<String, String?>> = numberedWords(BookData(bible, bible.getKey(verse)).osisFragment)
+            // A verse whose check does not match has no numbers at all.
+            val without = ((1..22).map { "Gen.1.$it" } + (1..5).map { "John.1.$it" }).filter { words(it).isEmpty() }
+            assertEquals(emptyList(), without)
+            assertEquals(
+                listOf("gate" to "strong:G4439", "was" to "strong:G2258 strong.base:G1510", "open" to "strong:G455"),
+                (1..5).map { words("John.1.$it") }.single { it.first().first == "gate" },
+            )
+        } finally {
+            StrongsOverlays.provider = savedProvider
+            initials.forEach { name -> Books.installed().getBook(name)?.let { Books.installed().removeBook(it) } }
+            SwordBookPath.setAugmentPath(savedPath)
+        }
+    }
+
+    /** The text and the lemma of every `<w>` in reading order. */
+    private fun numberedWords(element: Element): List<Pair<String, String?>> =
+        if (element.name == "w") listOf(element.text to element.getAttributeValue("lemma"))
+        else element.children.flatMap { numberedWords(it) }
 }

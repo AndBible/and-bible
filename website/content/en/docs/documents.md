@@ -20,6 +20,8 @@ row, also gets you to the document list; see [Opening Documents](navigation.md#o
 ## Bibles
 
 Many Bible modules contain Strong’s numbers, footnotes, cross-references, and study notes.
+For some Bibles without Strong’s numbers you can install the numbers separately, see
+[Strong’s numbers as an add-on](#strongs-add-ons).
 
 With **Footnotes** enabled in the text options, tap a note marker to read its
 contents. Notes at the end of a chapter or book work the same way as other notes;
@@ -125,6 +127,51 @@ same window you tapped it in, replacing what that window shows. To change it:
 
 > - From the top left main menu (☰) click on *Application preferences* and
 >     check the *Links window* option.
+
+### Strong’s numbers as an add-on {#strongs-add-ons}
+
+A Bible that has no Strong’s numbers of its own can get them from an add-on made for that Bible. The add-on
+contains only the numbers, not the text of the Bible, so you need both. With the add-on installed, the Bible works like any Bible with
+Strong’s numbers: the *Strong’s numbers* button appears in the toolbar, you can tap a word to open its
+definition, search by number, and use *Find all occurrences*.
+
+- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *+ Strong’s numbers*,
+    directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
+    *Also download Strong’s numbers*, which is on by default. If you download the add-on before its Bible,
+    *AndBible* offers to download the Bible as well.
+- **Searching.** The numbers are part of the search index. After you install, update or remove an
+    add-on, *AndBible* asks to index the Bible again when you next search it.
+- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the word then has a dashed underline
+    instead of a dotted one, and in `Text and Links` mode the number is followed by a question mark
+    (`1961?`). When you tap the word, the line *Uncertain alignment.* is shown above the definition, with a link to
+    the alternative number if the add-on gives one. Searches include uncertain numbers and do not mark them.
+- **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown
+    without numbers until the add-on is updated.
+- **How the numbers were made** is told in the add-on’s *About* text: press and hold its row on the download page
+    and tap the information (*About*) icon.
+- **Removing.** On the download page, press and hold the add-on’s row and tap the trash can. You can also do this in
+    *Choose Document*, where the add-on is listed when you choose the document type *Add-ons* (*All types* leaves
+    add-ons out). The Bible stays, without the numbers.
+
+If you want to make such an add-on, see the
+[author’s guide](https://github.com/AndBible/and-bible/blob/current-stable/docs/addon-modules.md#strongs-numbers).
+
+### Greek numbering {#greek-strongs-numbering}
+
+Bibles number some common Greek words in different ways. KJV and ESV give many inflected forms a number of their
+own (“was” is G2258), while NASB uses the number of the dictionary form (“to be”, G1510). With *Greek Strong’s
+numbering* in *Application preferences*, in the *Dictionaries* section, you choose what is shown and searched in every
+Bible with Strong’s numbers:
+
+| Choice | Shown | Search and *Find all occurrences* |
+|---|---|---|
+| *As in the Bible* (default) | `2258` | that number only |
+| *Dictionary form* | `1510` | every number of the same word |
+| *Both* | `2258/1510` | every number of the same word |
+
+With *Dictionary form* or *Both*, one search finds the word in KJV, ESV and NASB alike. A search for a phrase of several
+numbers always looks for exactly the numbers you gave. Bibles in the MyBible format show their numbers as they are in the
+Bible, whatever you choose here.
 
 ### Word lookup dictionaries {#word-lookup-dictionaries}
 
@@ -331,7 +378,8 @@ To delete any of the above module types:
 
 1. From the top left main menu (☰), click on “Choose Document”.
     (Alternatively, long-press the title at the top of the screen and choose *All documents…*.)
-2. Search for the document you want to delete, or filter by the document type.
+2. Search for the document you want to delete, or filter by the document type. *All types* leaves out add-ons: choose the
+    type *Add-ons* or search by name.
 3. Click and hold on the document you want to delete.
 4. Once highlighted, click on the trash can icon in the top menu.
 5. Click *Delete* to confirm deletion (the question reads *Delete <name>?*, or *Delete

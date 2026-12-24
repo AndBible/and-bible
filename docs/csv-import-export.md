@@ -63,7 +63,7 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 | `lastUpdatedOn` | Last modification timestamp                     | `2025-01-15T10:30:00Z`         |
 | `startOffset`   | Text selection start position                   | `0`                            |
 | `endOffset`     | Text selection end position                     | `25`                           |
-| `labels`        | Comma-separated label names                     | `Favorite,Study Notes`         |
+| `labels`        | Label names separated by `;`, the field in quotes | `"Favorite;Study Notes"`     |
 | `notes`         | Bookmark notes/comments                         | `Important passage for prayer` |
 | `customIcon`    | Custom icon identifier                          | `star`                         |
 
@@ -102,10 +102,13 @@ Genesis 1:1-3
 ## Labels and Categories
 
 ### Exporting Labels
-- Labels are exported as comma-separated values in the `labels` column
-- Example: `Favorite,Prayer,Study Notes`
+- Labels are exported in the `labels` column, separated by semicolons (`;`). The semicolon also separates the columns, so a
+  field with several labels is in double quotes
+- Example: `"Favorite;Prayer;Study Notes"`
 
 ### Importing Labels
+- Separate several labels with `;` and put the field in double quotes. A comma does not separate labels:
+  `Favorite,Prayer` is one label with that name
 - Labels that don't exist will be created automatically
 - Label names are case-sensitive
 - Empty or whitespace-only labels are ignored
@@ -117,8 +120,8 @@ Here's an example of a complete CSV file:
 
 ```csv
 osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon
-Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;1;1;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;Creation,Favorite;In the beginning God created;
-John.3.16;John 3:16;ESV;John;3;16;3;16;2;26137;26137;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;Salvation,Love;For God so loved the world;
+Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;1;1;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";In the beginning God created;
+John.3.16;John 3:16;ESV;John;3;16;3;16;2;26137;26137;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";For God so loved the world;
 ```
 
 ## Tips and Best Practices
