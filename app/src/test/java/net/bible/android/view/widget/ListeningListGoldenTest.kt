@@ -2,7 +2,9 @@ package net.bible.android.view.widget
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
 import net.bible.android.TEST_SDK
+import net.bible.android.control.widget.ListeningRow
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,15 +26,19 @@ class ListeningListGoldenTest {
         row("Romans 8:1", "FinRK", 12, repeats = true),
     )
 
+    private fun capture(name: String, w: Int, h: Int, mode: WidgetMode, rows: List<ListeningRow>) {
+        renderAsLauncher(context, w, h, listeningViews(context, rows, w, mode)) { it.captureRoboImage(widgetGoldenPath(name, mode)) }
+    }
+
     @Test fun listeningList_allModes() {
         for (mode in WidgetMode.entries) {
             val full = rows
-            captureWidget(context, "listening_2x2", 162, 162, mode) { listeningContent(context, full, 162, mode)() }
-            captureWidget(context, "listening_4x3", 334, 278, mode) { listeningContent(context, full, 334, mode)() }
+            capture("listening_2x2", 162, 162, mode, full)
+            capture("listening_4x3", 334, 278, mode, full)
             val stopped = rows.map { it.copy(current = false) }
-            captureWidget(context, "listening_4x3_stopped", 334, 278, mode) { listeningContent(context, stopped, 334, mode)() }
-            captureWidget(context, "listening_minimum", 110, 110, mode) { listeningContent(context, stopped, 110, mode)() }
-            captureWidget(context, "listening_4x2_empty", 334, 182, mode) { listeningContent(context, emptyList(), 334, mode)() }
+            capture("listening_4x3_stopped", 334, 278, mode, stopped)
+            capture("listening_minimum", 110, 110, mode, stopped)
+            capture("listening_4x2_empty", 334, 182, mode, emptyList())
         }
     }
 }

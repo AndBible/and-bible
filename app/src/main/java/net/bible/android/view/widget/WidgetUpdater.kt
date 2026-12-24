@@ -22,14 +22,12 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.bible.android.activity.SpeakWidgetManager
@@ -86,9 +84,6 @@ object WidgetUpdater {
      * again, so a value captured there would stay stale.
      */
     internal val mono = MutableStateFlow(false)
-
-    /** Counts the language changes; read inside a composition whose state does not carry the texts. */
-    internal val locale = MutableStateFlow(0)
 
     /** The Listening list rows as last sent; null until this process has sent any. */
     @Volatile private var sentRows: List<ListeningRow>? = null
@@ -169,7 +164,6 @@ object WidgetUpdater {
         val app = context.applicationContext
         val koin = KoinPlatform.getKoin()
         koin.get<SpeakWidgetStateProducer>().refreshForLocale()
-        locale.update { it + 1 }
         koin.get<AppCoroutineScope>().launch { runCatching { refreshAll(app) } }
     }
 
@@ -199,7 +193,7 @@ object WidgetUpdater {
 
     /** Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has. */
     private suspend fun refreshListeningList(context: Context, hasRows: Boolean) {
-        ListeningListGlanceWidget().updateAll(context)
+        ListeningListWidget.updateAll(context)
         if (hasRows) ListeningListRows.refresh(context)
     }
 

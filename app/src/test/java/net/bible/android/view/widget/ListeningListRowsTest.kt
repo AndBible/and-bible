@@ -104,7 +104,9 @@ class ListeningListRowsTest {
 
     /** What the update itself carries before Android 15: the frame, whatever the number of bookmarks. */
     @Test fun theUpdateDoesNotCarryTheRows() {
-        val size = parcelSize(ListeningListRows.list(context, 1, compact = false))
+        val views = ListeningListWidget.frame(context, net.bible.android.platform.AndroidWidgetStrings(context), false, false, null)
+        ListeningListRows.attach(views, context, 1, compact = false)
+        val size = parcelSize(views)
         assertTrue("$size bytes", size < 10_000)
     }
 
@@ -133,6 +135,13 @@ class ListeningListRowsTest {
         assertTrue("$shown", shown in 60..999)
         assertEquals("$shown/1000", f.getViewAt(shown).inflate().text(R.id.listening_row_reference))
         assertEquals("nothing is cut from a list that fits", 60, factory(context, rows(60)).count)
+    }
+
+    /** An update with a portrait and a landscape list holds both in one budget. */
+    @Test fun twoListsInOneUpdateShareTheBudget() {
+        val (whole, half) = listOf(false, true).map { ListeningListRows.budget(ListeningListRows.serviceIntent(context, 1, true, it)) }
+        assertEquals(ROWS_BYTE_BUDGET, whole)
+        assertEquals(ROWS_BYTE_BUDGET, 2 * half)
     }
 
     /** Android 6 to 11 have no launcher-side colours: the row carries the palette of the current night mode. */

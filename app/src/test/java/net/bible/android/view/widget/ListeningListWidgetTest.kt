@@ -13,7 +13,6 @@ import net.bible.android.platform.AndroidWidgetStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,12 +23,12 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [TEST_SDK], application = Application::class)
-class ListeningListGlanceWidgetTest {
+class ListeningListWidgetTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
     private val strings get() = AndroidWidgetStrings(context)
 
     private fun list(w: Int, h: Int, rows: List<ListeningRow>) =
-        renderWidget(context, w, h, content = listeningContent(context, rows, w))
+        renderAsLauncher(context, w, h, listeningViews(context, rows, w))
 
     /** The visible progress bars of the rows; their window x and width. */
     private fun bars(v: View): List<Pair<Int, Int>> = v.allViews().filterIsInstance<ImageView>()
@@ -74,7 +73,7 @@ class ListeningListGlanceWidgetTest {
     @Test fun stoppedListRowsFitWithoutClipping() {
         val rows = (1..5).map { row("Genesis $it:1", "KJV", id = "r$it") }
         for (mode in WidgetMode.entries) {
-            val v = renderWidget(context, 250, 278, mode, listeningContent(context, rows, 250, mode))
+            val v = renderAsLauncher(context, 250, 278, listeningViews(context, rows, 250, mode))
             for (row in rows) {
                 val reference = v.allViews().filterIsInstance<TextView>()
                     .single { it.text.toString() == row.reference }
@@ -113,7 +112,7 @@ class ListeningListGlanceWidgetTest {
     }
 
     @Test fun emptyListHasNoScrollingList() {
-        assertNull(list(334, 278, emptyList()).allViews().filterIsInstance<ListView>().firstOrNull())
+        assertEquals(View.GONE, list(334, 278, emptyList()).allViews().filterIsInstance<ListView>().single().visibility)
     }
 
     /** The scroll bar has a strip of its own beside the rows, clear of the pause icon. */
@@ -121,6 +120,59 @@ class ListeningListGlanceWidgetTest {
         val v = list(162, 162, (1..30).map { row("Psalm $it:1", "WEB", current = it == 1, id = "r$it") })
         val listView = v.allViews().filterIsInstance<ListView>().single()
         assertTrue(listView.width - listView.getChildAt(0).right >= listView.verticalScrollbarWidth)
+    }
+
+    /**
+     * The launcher's background drawing drops the adapter of a list in nested RemoteViews: header, but no rows. This is
+     * why the widget is not a Glance widget; it also shows that the other tests here would see that defect.
+     */
+    @Test fun aNestedListWouldStayEmptyInTheLauncher() {
+        val rows = listOf(row("Psalm 23:1", "WEB"))
+        assertEquals(1, list(334, 278, rows).allViews().filterIsInstance<ListView>().single().adapter?.count)
+        val nested = android.widget.RemoteViews(context.packageName, R.layout.listening_attention).apply {
+            removeAllViews(android.R.id.background)
+            addView(android.R.id.background, listeningViews(context, rows, 334))
+        }
+        val list = renderAsLauncher(context, 334, 278, nested).allViews().filterIsInstance<ListView>().single()
+        assertEquals(0, list.adapter?.count ?: 0)
+    }
+
+    /** What the provider sends: the service's list, in the widget's own layout and not in views nested in it. */
+    @Test fun theProviderDrawingHasTheServiceListAtItsRoot() {
+        fun drawing(min: Int, max: Int, isEmpty: Boolean = false) = ListeningListWidget.views(
+            context, 7, android.os.Bundle().apply { putInt("appWidgetMinWidth", min); putInt("appWidgetMaxWidth", max) }, isEmpty, strings, WidgetColors.light,
+        )
+        fun serviceUris(views: android.widget.RemoteViews): List<String> {
+            val host = renderAsLauncher(context, 334, 278, views)
+            val list = host.allViews().filterIsInstance<ListView>().single()
+            val adapter = org.robolectric.util.ReflectionHelpers.getField<Any?>(list, "mRemoteAdapter") ?: return emptyList()
+            return listOf(org.robolectric.util.ReflectionHelpers.getField<android.content.Intent>(adapter, "mIntent").dataString!!)
+        }
+        assertEquals(listOf("listening://7/compact/full"), serviceUris(drawing(162, 162)))
+        assertEquals(listOf("listening://7/wide/full"), serviceUris(drawing(334, 334)))
+        assertEquals("a compact portrait and a wide landscape", listOf("listening://7/compact/half"), serviceUris(drawing(162, 334)))
+        org.robolectric.RuntimeEnvironment.setQualifiers("+land")
+        assertEquals(listOf("listening://7/wide/half"), serviceUris(drawing(162, 334)))
+        assertEquals(emptyList<String>(), serviceUris(drawing(334, 334, isEmpty = true)))
+    }
+
+    /** The bookmarks go away and come back in one placed widget: nothing of the other state may stay visible. */
+    @Test fun aPlacedWidgetSwitchesBetweenRowsAndExplanation() {
+        val rows = listOf(row("Psalm 23:1", "WEB"))
+        val host = renderAsLauncher(context, 334, 278, listeningViews(context, rows, 334))
+        fun visible() = host.allViews().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }
+        for (shown in listOf(emptyList(), rows)) {
+            host.updateLikeLauncher(listeningViews(context, shown, 334))
+            assertEquals(shown.isEmpty(), strings.listeningListEmptyText in visible())
+            assertEquals(if (shown.isEmpty()) View.GONE else View.VISIBLE, host.findViewById<View>(R.id.listening_rows).visibility)
+        }
+    }
+
+    @Test fun anAppThatCannotOpenShowsTheAttentionCard() {
+        val v = renderAsLauncher(context, 162, 162, ListeningListWidget.attention(context, WidgetColors.light))
+        assertEquals(listOf(context.getString(R.string.damaged_data_needs_attention)), v.texts())
+        assertTrue(v.rootClickable()!!.performClick())
+        assertEquals("net.bible.android.view.activity.StartupActivity", org.robolectric.Shadows.shadowOf(context).nextStartedActivity.component!!.className)
     }
 
     @Test fun largeFontGrowsTheRowInsteadOfClippingIt() {
