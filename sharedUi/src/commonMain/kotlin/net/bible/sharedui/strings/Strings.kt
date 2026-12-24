@@ -41,6 +41,7 @@ interface Strings {
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
     val strongsGreekNumberingTitle: String
+    /** The raw template: `%s` is the chosen value, which the row draws bold. */
     val strongsGreekNumberingSummary: String
     val strongsGreekNumberingAsInBible: String
     val strongsGreekNumberingDictionaryForm: String

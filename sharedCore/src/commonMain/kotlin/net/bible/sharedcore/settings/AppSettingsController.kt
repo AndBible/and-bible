@@ -51,6 +51,9 @@ sealed interface AppSettingsDialog {
 /** The app settings row (and [AppSettingsService.setStringSet] key) of the trusted link hosts, #4155. */
 const val TRUSTED_LINK_DOMAINS_KEY = TrustedLinkDomains.KEY
 
+/** The string argument of an Android string resource, as `%s` or `%1\$s`. */
+private val STRING_PLACEHOLDER = Regex("%(1\\\$)?s")
+
 class AppSettingsController(
     private val service: AppSettingsService,
     private val scope: CoroutineScope,
@@ -114,6 +117,24 @@ class AppSettingsController(
         StrongsNumbering.BOTH -> labels.strongsGreekNumberingBoth
     }
 
+    /** Its summary explains the setting and ends in the choice: a translation can place the choice elsewhere. */
+    private fun strongsNumberingRow(s: AppSettingsSnapshot): SettingsItem.ListChoiceRow {
+        val chosen = strongsNumberingLabel(s.strongsNumbering)
+        val template = labels.strongsGreekNumberingSummary
+        val placeholder = STRING_PLACEHOLDER.find(template)?.range
+        return SettingsItem.ListChoiceRow(
+            key = STRONGS_GREEK_NUMBERING_KEY,
+            title = labels.strongsGreekNumberingTitle,
+            summary = if (placeholder == null) template else template.replaceRange(placeholder, chosen),
+            entries = StrongsNumbering.entries.map { SettingsItem.Choice(it.name, strongsNumberingLabel(it)) },
+            selectedValue = s.strongsNumbering.name,
+            selectedInSummary = placeholder?.let { it.first until it.first + chosen.length },
+            summaryMaxLines = Int.MAX_VALUE,
+            visible = s.hasAnyDictionary,
+            iconKey = STRONGS_GREEK_NUMBERING_KEY,
+        )
+    }
+
     private fun build(s: AppSettingsSnapshot): SettingsScreenState {
         // Round 14b: each row's `iconKey` is its own classic preference key (`:app`'s
         // `settingsDrawableRes` owns the actual drawable lookup); `request_sdcard_permission_pref`
@@ -153,16 +174,7 @@ class AppSettingsController(
                 visible = s.hasAnyDictionary,
                 iconKey = "robinson_greek_morphology",
             ),
-            SettingsItem.ListChoiceRow(
-                key = STRONGS_GREEK_NUMBERING_KEY,
-                title = labels.strongsGreekNumberingTitle,
-                summary = labels.strongsGreekNumberingSummary,
-                entries = StrongsNumbering.entries.map { SettingsItem.Choice(it.name, strongsNumberingLabel(it)) },
-                selectedValue = s.strongsNumbering.name,
-                summaryInDialog = true,
-                visible = s.hasAnyDictionary,
-                iconKey = STRONGS_GREEK_NUMBERING_KEY,
-            ),
+            strongsNumberingRow(s),
             SettingsItem.MultiSelectRow(
                 key = "disabled_word_lookup_dictionaries",
                 title = labels.disabledWordLookupDictionariesTitle,

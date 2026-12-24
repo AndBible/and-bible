@@ -75,9 +75,9 @@ class AppSettingsControllerTest {
         strongsNumbering = strongsNumbering,
     )
 
-    private fun controller(s: AppSettingsService) =
+    private fun controller(s: AppSettingsService, labels: AppSettingsLabels = AppSettingsLabels.forTest()) =
         AppSettingsController(s, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
-            AppSettingsLabels.forTest(), onNavigate = {})
+            labels, onNavigate = {})
 
     /** Material You: first row of Display (right after Night mode's Behavior block), hidden unless the platform offers it. */
     @Test fun useSystemColorsRowOpensDisplayAndIsHiddenWhereUnsupported() {
@@ -175,19 +175,36 @@ class AppSettingsControllerTest {
             val row = items[index] as SettingsItem.ListChoiceRow
             assertTrue(row.visible)
             assertEquals("Greek Strong's numbering", row.title)
-            assertEquals("Bibles number some Greek words by inflected form, others by dictionary form.", row.summary)
             assertEquals(
                 listOf("AS_IN_BIBLE" to "As in the Bible", "DICTIONARY_FORM" to "Dictionary form", "BOTH" to "Both"),
                 row.entries.map { it.value to it.label },
             )
             assertEquals(chosen.name, row.selectedValue)
-            assertEquals(null, row.selectedValueSummary, "$chosen: the row shows only the choice")
-            assertTrue(row.summaryInDialog, "the explanation is above the choices")
+            val label = row.entries.single { it.value == chosen.name }.label
+            assertEquals("Some Bibles number Greek words by inflected form, others by dictionary form. Numbers shown: $label", row.summary)
+            assertEquals(label, row.summary!!.substring(row.selectedInSummary!!), "the bold part")
+            assertTrue(row.summaryMaxLines > 1)
+            assertEquals(listOf(row), filterSettingsItems(listOf(row), "inflected"))
+            assertEquals(listOf(row), filterSettingsItems(listOf(row), "numbers shown: $label"))
             c.onListChoice(row.key, "BOTH")
             assertEquals("strongs_greek_numbering" to "BOTH", svc.lastStringWrite)
         }
         val hidden = controller(FakeAppSettingsService(snap(hasAnyDictionary = false))).state.value.items
         assertEquals(false, hidden.single { it.key == "strongs_greek_numbering" }.visible)
+    }
+
+    @Test fun aTranslationPlacesTheStrongsNumberingChoiceAnywhere() {
+        for ((template, summary) in listOf(
+            "Both or one: %1\$s, always" to "Both or one: Both, always", "%s is shown" to "Both is shown", "Nothing" to "Nothing",
+        )) {
+            val c = controller(
+                FakeAppSettingsService(snap(strongsNumbering = StrongsNumbering.BOTH)),
+                AppSettingsLabels.forTest().copy(strongsGreekNumberingSummary = template),
+            )
+            val row = c.state.value.items.single { it.key == "strongs_greek_numbering" } as SettingsItem.ListChoiceRow
+            assertEquals(summary, row.summary)
+            assertEquals(template.indexOf('%').takeIf { it >= 0 }, row.selectedInSummary?.first)
+        }
     }
 
     @Test fun persecutionCategoryHelpAndPinAlwaysVisible_evenWhenDiscreteTogglesHidden() {

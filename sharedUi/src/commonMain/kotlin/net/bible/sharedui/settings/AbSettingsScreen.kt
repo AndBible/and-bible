@@ -303,7 +303,9 @@ private fun RenderSettingsItem(
             AbSettingsRow(
                 title = item.title,
                 // Disabled choices explain their restriction instead of hiding it behind the value.
-                summary = if (item.enabled) selectedLabel ?: item.summary else item.summary ?: selectedLabel,
+                summary = if (item.enabled && item.selectedInSummary == null) selectedLabel ?: item.summary
+                    else item.summary ?: selectedLabel,
+                boldInSummary = item.selectedInSummary,
                 enabled = item.enabled,
                 onClick = { openListChoice(item.key) },
                 iconKey = item.iconKey,

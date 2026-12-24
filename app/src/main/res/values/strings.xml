@@ -256,7 +256,7 @@
     <string name="prefs_show_footnotes_inline_summary">Show footnotes inline with the text instead of as clickable handles</string>
     <string name="prefs_show_xrefs_summary">Show cross references, if they are available in the document</string>
 
-    <string name="prefs_show_strongs_title">Strong\'s numbers</string>
+    <string name="prefs_show_strongs_title">+ Strong\'s numbers</string>
     <string name="prefs_show_morphology_title">Morphological codes</string>
     <string name="prefs_non_strongs_word_italic_title">Italicize added words</string>
     <string name="prefs_non_strongs_word_italic_summary">Italicize words without Strong\'s numbers</string>
@@ -414,7 +414,7 @@
     <string name="choose_strongs_greek_morphology_title">Robinson Greek morphology</string>
     <string name="choose_strongs_greek_morphology_summary">Choose dictionary for Robinson Greek morphology definitions</string>
     <string name="strongs_greek_numbering_title">Greek Strong\'s numbering</string>
-    <string name="strongs_greek_numbering_summary">Bibles number some Greek words by inflected form, others by dictionary form.</string>
+    <string name="strongs_greek_numbering_summary">Some Bibles number Greek words by inflected form, others by dictionary form. Numbers shown: %s</string>
     <string name="strongs_greek_numbering_as_in_bible">As in the Bible</string>
     <string name="strongs_greek_numbering_dictionary_form">Dictionary form</string>
     <string name="strongs_greek_numbering_both">Both</string>
