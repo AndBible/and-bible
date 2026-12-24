@@ -23,4 +23,14 @@ class Slf4jLoggingTest {
         assertTrue("nothing in logcat", logged.isNotEmpty())
         assertTrue("the exception is missing", logged.any { it.throwable?.message == "boom" || it.msg.contains("boom") })
     }
+
+    /** Bug reports attach logcat: the library's routine messages (one per odd module config entry) stay out of it. */
+    @Test fun libraryInfoStaysOutOfLogcat() {
+        val log = LoggerFactory.getLogger("org.crosswire.jsword.Slf4jLoggingTest")
+        log.info("quiet marker")
+        log.warn("loud marker")
+        val logged = ShadowLog.getLogs().map { it.msg }
+        assertTrue("info reached logcat", logged.none { "quiet marker" in it })
+        assertTrue("warnings are lost", logged.any { "loud marker" in it })
+    }
 }
