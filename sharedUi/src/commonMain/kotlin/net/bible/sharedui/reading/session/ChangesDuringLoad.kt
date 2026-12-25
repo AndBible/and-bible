@@ -1,3 +1,20 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
 package net.bible.sharedui.reading.session
 
 import net.bible.sharedcore.bibleview.SessionLock
@@ -29,13 +46,23 @@ internal class ChangesDuringLoad(private val awaitingDelivery: () -> Boolean) {
         if (loads.isEmpty() && !awaitingDelivery()) changes.clear()
     }
 
-    /** A change is about to be sent to the page; [resend] sends it again. Not kept when nothing is loading. */
-    fun record(resend: () -> Unit) = lock.withLock {
-        if (loads.isNotEmpty() || awaitingDelivery()) changes += resend
+    /**
+     * Sends a change to the page with [queue], and again after the document if one is loading.
+     *
+     * [queue] runs under this class's lock, so that a change made during [resend] goes after the older ones. It may
+     * therefore only queue the sending: a page start holds the JS channel's lock when it gets here, so sending
+     * directly from another thread could deadlock.
+     */
+    fun send(queue: () -> Unit) = lock.withLock {
+        if (loads.isNotEmpty() || awaitingDelivery()) changes += queue
+        queue()
     }
 
     /** A document was just sent to the page. */
-    fun resend() = lock.withLock { changes.toList() }.forEach { it() }
+    fun resend() = lock.withLock { changes.toList().forEach { it() } }
+
+    /** The page is handed to another window, whose documents these changes do not concern. */
+    fun forget() = lock.withLock { changes.clear() }
 
     inline fun <T> during(block: () -> T): T {
         val load = Any()

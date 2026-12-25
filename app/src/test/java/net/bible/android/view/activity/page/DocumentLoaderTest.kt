@@ -28,6 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -187,7 +189,7 @@ class DocumentLoaderTest {
     }
 
     private suspend fun awaitEvaluated(predicate: (List<String>) -> Boolean) = withContext(Dispatchers.IO) {
-        withTimeout(10_000) { while (!predicate(synchronized(host.evaluated) { host.evaluated.toList() })) Thread.sleep(10) }
+        withTimeout(10_000) { while (!predicate(calls())) delay(10) }
     }
 
     @Test
@@ -288,8 +290,25 @@ class DocumentLoaderTest {
             loader.loadDocument(doc("A"), false, null, null, null, null)
             withContext(Dispatchers.IO) { withTimeout(10_000) { while (session.firstDocument == null) Thread.sleep(10) } }
             changeNote("typed")
+            // Its own sending is over (and lost, the page is not ready) before the document goes out.
+            withTimeout(10_000) { session.scope.coroutineContext.job.children.forEach { it.join() } }
             loader.setClientReady()
             awaitEvaluated { sentAfter("A").any { "typed" in it } }
+        }
+    }
+
+    /** #4376: a page handed to another window does not get the old window's changes after the new one's document. */
+    @Test
+    fun changesOfTheOldWindowDoNotFollowTheNextWindowsDocument() = runBlocking {
+        withRelay {
+            loader.documentRequested()
+            changeNote("old window")
+            awaitEvaluated { js -> js.any { "old window" in it } }
+            loader.forgetDocument()
+            loader.loadDocument(doc("B"), false, null, null, null, null)
+            changeNote("new window")
+            awaitEvaluated { sentAfter("B").any { "new window" in it } }
+            assertFalse(sentAfter("B").toString(), sentAfter("B").any { "old window" in it })
         }
     }
 

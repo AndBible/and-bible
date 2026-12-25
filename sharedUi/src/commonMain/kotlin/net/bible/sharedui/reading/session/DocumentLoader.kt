@@ -320,6 +320,7 @@ class DocumentLoader(
             initialHtmlId = null
         }
         admission.forget()
+        changesDuringLoad.forget()
         labelsUploaded = false
         session.firstDocument = null
         session.initialKey = null
