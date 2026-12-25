@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.bookmark.BookmarkChange
 import net.bible.android.control.page.Document
 import net.bible.android.control.page.window.Window
 import net.bible.android.control.page.window.WindowControl
@@ -53,6 +54,8 @@ import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.ConfigInputs
 import net.bible.sharedui.reading.session.DocumentLoader
 import net.bible.sharedui.reading.session.DocumentLoaderPlatform
+import net.bible.sharedui.reading.session.SessionEventRelay
+import net.bible.sharedui.reading.session.SessionEventRelayPlatform
 import net.bible.sharedcore.bibleview.NO_DOCUMENT_GENERATION
 import net.bible.test.DatabaseResetter
 import net.bible.test.testCoreStrings
@@ -212,6 +215,82 @@ class DocumentLoaderTest {
         awaitEvaluated { calls -> calls.any { it.contains("setup_content") } }
         val setup = host.evaluated.first { it.contains("setup_content") }
         assertTrue(setup, setup.contains("\"jumpToAnchor\": 5"))
+    }
+
+    private val bookmarkEvents = net.bible.sharedcore.event.EventSource<BookmarkChange>()
+
+    /** Follows [bookmarkEvents] like a live window's relay, for one test. */
+    private suspend fun withRelay(test: suspend () -> Unit) {
+        val relay = SessionEventRelay(session, loader, object : SessionEventRelayPlatform {
+            override fun onActiveWindowChanged(isThisWindowActive: Boolean) {}
+            override fun updateOffsets(immediate: Boolean) {}
+            override fun markWindowsCheckNeeded() {}
+            override fun updateConfig() {}
+        }, bookmarkChangeEvents = { bookmarkEvents })
+        relay.start()
+        try { test() } finally { relay.stop() }
+    }
+
+    private fun changeNote(text: String) = bookmarkEvents.emit(BookmarkChange.NoteModified(IdType(), text, 1L))
+
+    private fun calls() = synchronized(host.evaluated) { host.evaluated.toList() }
+
+    /** What the page got after the document [id]. */
+    private fun sentAfter(id: String) = calls().let { it.drop(it.indexOfLast { js -> "'$id'" in js } + 1) }
+
+    /** #4376: the outgoing page got these changes, but the document was read before them: the new page needs them too. */
+    @Test
+    fun changesMadeWhileADocumentIsReadFollowItToThePageInOrder() = runBlocking {
+        withRelay {
+            loader.loadDocument(doc("A"), false, null, null, null, null)
+            val request = loader.documentRequested()
+            changeNote("first")
+            bookmarkEvents.emit(BookmarkChange.BookmarksDeleted(listOf(IdType())))
+            awaitEvaluated { js -> js.any { "delete_bookmarks" in it } }
+            loader.loadDocument(doc("B"), false, null, null, null, null)
+            loader.documentRequestEnded(request)
+            awaitEvaluated { sentAfter("B").any { "delete_bookmarks" in it } }
+            val names = sentAfter("B").filter { "bookmark" in it }
+            assertEquals(names.toString(), 2, names.size)
+            assertTrue(names[0], "first" in names[0])
+        }
+    }
+
+    /** #4376: a newer request that began before the change is still to be delivered; a later one has read the change. */
+    @Test
+    fun aChangeIsSentAgainUntilTheLastLoadThatMayHaveMissedItEnds() = runBlocking {
+        withRelay {
+            val first = loader.documentRequested()
+            val second = loader.documentRequested()
+            changeNote("typed")
+            loader.loadDocument(doc("A"), false, null, null, null, null)
+            loader.documentRequestEnded(first)
+            awaitEvaluated { sentAfter("A").any { "typed" in it } }
+            loader.loadDocument(doc("B"), false, null, null, null, null)
+            loader.documentRequestEnded(second)
+            awaitEvaluated { sentAfter("B").any { "typed" in it } }
+
+            changeNote("while nothing loads")
+            awaitEvaluated { js -> js.any { "while nothing loads" in it } }
+            loader.loadDocument(doc("C"), false, null, null, null, null)
+            changeNote("after C")
+            awaitEvaluated { sentAfter("C").any { "after C" in it } }
+            assertEquals(1, sentAfter("C").count { "bookmark_note_modified" in it })
+        }
+    }
+
+    /** #4376: a page that is still starting gets the document later, long after its load ended. */
+    @Test
+    fun changesMadeBeforeAStartingPageGetsItsDocumentFollowIt() = runBlocking {
+        session.dispose()
+        setUpReloadedSession(clientReady = false)
+        withRelay {
+            loader.loadDocument(doc("A"), false, null, null, null, null)
+            withContext(Dispatchers.IO) { withTimeout(10_000) { while (session.firstDocument == null) Thread.sleep(10) } }
+            changeNote("typed")
+            loader.setClientReady()
+            awaitEvaluated { sentAfter("A").any { "typed" in it } }
+        }
     }
 
     /**

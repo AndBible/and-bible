@@ -153,19 +153,14 @@ describe("a note changed while its window reloads (#4376)", () => {
         expect(field().element.value).toBe("typed");
     });
 
-    it("shows a text saved to the old page just before it was cleared", async () => {
-        await show(myNotes(bookmark("a", "old", 100)));
-        noteModified("a", "typed", 200);
-        await show(myNotes(bookmark("a", "old", 100)));
-        expect(shownNotes()).toEqual(["typed"]);
-    });
-
-    it("keeps the change when a second reload overtakes the first", async () => {
-        replaceWith(myNotes(bookmark("a", "old", 100)));
+    it("applies only the changes that follow the document shown in the end", async () => {
+        replaceWith(myNotes(bookmark("a", "old", 100), bookmark("b", "b old", 100)));
         await flushPromises();
-        noteModified("a", "typed", 200);
-        await show(myNotes(bookmark("a", "old", 100)));
-        expect(shownNotes()).toEqual(["typed"]);
+        emit("add_or_update_bookmarks", [bookmark("other", "for the overtaken document", 200)]);
+        replaceWith(myNotes(bookmark("a", "old", 100), bookmark("b", "b old", 100)));
+        noteModified("a", "typed", 200); // Native sends the changes made since it read the document again.
+        await finishLoading();
+        expect(shownNotes()).toEqual(["typed", "b old"]);
     });
 
     it("does not replace a newer text of the document with an older change", async () => {
@@ -195,14 +190,6 @@ describe("other bookmark and StudyPad changes while a document loads (#4376)", (
         noteModified("gone", "late", 300);
         await finishLoading();
         expect(shownNotes()).toEqual(["changed", "added"]);
-    });
-
-    it("keeps a bookmark deleted during an overtaken load away", async () => {
-        replaceWith(myNotes(bookmark("gone", "deleted", 100)));
-        await flushPromises();
-        emit("delete_bookmarks", ["gone"]);
-        await show(myNotes(bookmark("gone", "deleted", 100)));
-        expect(shownNotes()).toEqual([]);
     });
 
     it("shows the StudyPad text typed before the reload", async () => {

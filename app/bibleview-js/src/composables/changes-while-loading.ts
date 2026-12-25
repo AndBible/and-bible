@@ -19,7 +19,6 @@ import {onUnmounted} from "vue";
 import {deliver, EventTypeNames, interceptEvents} from "@/eventbus";
 import {BaseBookmark} from "@/types/client-objects";
 
-type NoteChange = {id: IdType, notes: string | null, lastUpdatedOn: number}
 type HeldEvent = {eventId: EventTypeNames, args: any[]}
 
 /** Changes of what a document holds. A document being loaded was built before them, and would overwrite or miss them. */
@@ -36,61 +35,30 @@ const CONTENT_CHANGES: ReadonlySet<EventTypeNames> = new Set<EventTypeNames>([
 ]);
 
 /**
- * The changes that also hold for another document. The others are made for the one being loaded: bookmark ordinals are
- * in its versification, and StudyPad changes are for its label.
- */
-const DOCUMENT_INDEPENDENT_CHANGES: ReadonlySet<EventTypeNames> = new Set<EventTypeNames>([
-    "bookmark_note_modified", "delete_bookmarks", "delete_labels", "delete_ai_doc_markers",
-]);
-
-/**
  * Holds content changes back while a document loads, and delivers them in their order once it is mounted (#4376).
  *
  * Native builds a document before it clears the page, so a note saved meanwhile (an editor also saves when the page is
- * cleared) is in neither the document nor, without this, the page: it showed the old text, and the next edit wrote
- * that over the newer one.
+ * cleared) is not in the document. Without this the page showed the old text, and the next edit wrote that over the
+ * newer one. Changes the outgoing page got before the clear, native sends again (`ChangesDuringLoad`).
  */
 export function useChangesWhileLoading(bookmarkMap: Map<IdType, BaseBookmark>) {
     let loads = 0;
     let held: HeldEvent[] = [];
-    /** Bookmarks of the shown document whose note has changed since it was built. */
-    const changedNotes = new Set<IdType>();
 
     const isOlderThanShown = ({id, lastUpdatedOn}: {id: IdType, lastUpdatedOn: number}) => {
         const shown = bookmarkMap.get(id);
         return shown !== undefined && lastUpdatedOn < shown.lastUpdatedOn;
     };
 
-    function noteChanged(eventId: EventTypeNames, args: any[]) {
-        if (eventId !== "bookmark_note_modified") return;
-        const {id} = args[0] as NoteChange;
-        if (bookmarkMap.has(id)) changedNotes.add(id);
-    }
+    onUnmounted(interceptEvents((eventId, args) => {
+        if (loads === 0 || !CONTENT_CHANGES.has(eventId)) return false;
+        held.push({eventId, args});
+        return true;
+    }));
 
-    const stopIntercepting = interceptEvents((eventId, args) => {
-        if (loads > 0 && CONTENT_CHANGES.has(eventId)) {
-            held.push({eventId, args});
-            return true;
-        }
-        noteChanged(eventId, args);
-        return false;
-    });
-    onUnmounted(stopIntercepting);
-
-    /**
-     * The page is being cleared; call before its bookmarks are. The next document may have been built before the
-     * latest changes of this one, so those that still hold are kept for it.
-     */
+    /** Changes held for a document that never got shown go with it: they were made for its versification or label. */
     function documentsCleared() {
-        const notes: HeldEvent[] = [];
-        for (const id of changedNotes) {
-            const bookmark = bookmarkMap.get(id);
-            if (!bookmark) continue;
-            const change: NoteChange = {id, notes: bookmark.notes, lastUpdatedOn: bookmark.lastUpdatedOn};
-            notes.push({eventId: "bookmark_note_modified", args: [change]});
-        }
-        changedNotes.clear();
-        held = [...notes, ...held.filter(({eventId}) => DOCUMENT_INDEPENDENT_CHANGES.has(eventId))];
+        held = [];
         loads = 0;
     }
 
@@ -109,7 +77,6 @@ export function useChangesWhileLoading(bookmarkMap: Map<IdType, BaseBookmark>) {
             if (eventId === "add_or_update_bookmarks") {
                 current = [(args[0] as BaseBookmark[]).filter(b => !isOlderThanShown(b))];
             }
-            noteChanged(eventId, current);
             try {
                 deliver(eventId, current);
             } catch (e) {
