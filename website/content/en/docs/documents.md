@@ -323,7 +323,8 @@ or notes for that document, *AndBible* warns you (*There are bookmarks and/or no
 this document.*) and recommends a backup before you continue.
 
 An add-on that needs a newer version of *AndBible* than yours is not in the list. Update
-the app to see it.
+the app to see it. If you already have the add-on, its row stays, but no update that needs
+a newer *AndBible* is offered.
 
 The language filter starts with your last picked language when it is available in
 the catalogue, otherwise your system language. If neither is available, it shows

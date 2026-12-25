@@ -49,4 +49,4 @@ Put your fonts in the `and-bible/` subfolder of your module folder, i.e.
 
 `AndBibleMinimumVersion` refers to the build number (the last three digits
 in the version, i.e. 3.3.506 -> 506). An older *AndBible* does not show the
-module on its download page.
+module on its download page (the first 6.0 releases still do, but do not use it).
