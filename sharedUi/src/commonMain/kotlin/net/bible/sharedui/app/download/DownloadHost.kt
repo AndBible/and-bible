@@ -1120,9 +1120,9 @@ class DownloadHost(
     private fun warnUserBooksNotDownloaded(session: DownloadSession) {
         val books = session.booksNotFound.toTypedArray()
         shell.hostScope.launch {
-            val notInstalled: List<String> = books.mapNotNull { swordDocumentInfoDao.getBook(it)?.name }
+            val names = books.map { notDownloadedName(it, swordDocumentInfoDao.getBook(it)?.name, session.allBooks) }
             withContext(Dispatchers.Main) {
-                val message = strings.downloadDialogMessage + "\n\n" + notInstalled.joinToString("\n")
+                val message = strings.downloadDialogMessage + "\n\n" + names.joinToString("\n")
                 session.controller.showBooksNotDownloaded(plainTextToHtml(message))
             }
         }
@@ -1290,3 +1290,7 @@ internal fun DocRow.withStrongsAddon(
 internal fun deleteQuestion(strings: Strings, documents: List<Book>): String =
     documents.singleOrNull()?.let { strings.deleteDoc(it.name) }
         ?: (strings.deleteDocumentsConfirmation + "\n\n" + documents.joinToString("\n") { it.name })
+
+/** The name of a requested document in the notice that it was not downloaded: [installedName] is that of an earlier install. */
+internal fun notDownloadedName(initials: String, installedName: String?, catalogue: Collection<Book>?): String =
+    installedName ?: catalogue?.firstOrNull { it.initials == initials }?.name ?: initials

@@ -51,6 +51,8 @@ class DownloadQueue(
     // Every access holds the set's own monitor, as Collections.synchronizedSet did.
     private val beingQueued = HashSet<String>()
     private val downloadError = HashSet<String>()
+    /** The documents whose latest transfer has not installed them: it runs, failed or was cancelled. */
+    private val notCompleted = HashSet<String>()
     /** The Strong's add-ons that wait for their Bible ([startWaiting]), by repoIdentity. */
     private val waiting = HashSet<String>()
     /** Changes whenever a transfer has left [beingQueued]. */
@@ -67,6 +69,7 @@ class DownloadQueue(
         // the first one's pending record.
         if (withMonitor(beingQueued) { beingQueued.add(repoIdentity) }) {
             withMonitor(downloadError) { downloadError.remove(repoIdentity) }
+            withMonitor(notCompleted) { notCompleted.add(repoIdentity) }
             withContext(Dispatchers.IO) {
                 Log.i(TAG, "Downloading " + document.osisID + " from repo " + repoName)
                 val request = PendingRepoInstall(repoName, document.initials)
@@ -80,6 +83,7 @@ class DownloadQueue(
                     release = keepAlive.hold("download ${document.initials}")
                     transfer()
                     settled = true
+                    withMonitor(notCompleted) { notCompleted.remove(repoIdentity) }
                     onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALLED, 100))
                 } catch (e: DownloadCancelledException) {
                     settled = true
@@ -144,20 +148,22 @@ class DownloadQueue(
     }
 
     /**
-     * Ends the wait of [document]; a download that follows records the request anew. False when it does not wait any more:
-     * the other side, a cancel or the end of the Bible's transfer, was first.
+     * Ends the wait of [document]. With [downloadFollows] it stays recorded as pending, for the transfer to settle. False when
+     * it does not wait any more: the other side, a cancel or the end of the Bible's transfer, was first.
      */
-    fun stopWaiting(document: Book): Boolean {
+    fun stopWaiting(document: Book, downloadFollows: Boolean = false): Boolean {
         if (!withMonitor(waiting) { waiting.remove(document.repoIdentity) }) return false
+        if (downloadFollows) return true
         try { pending?.forget(listOf(document.request)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
         return true
     }
 
     fun isWaiting(document: Book): Boolean = withMonitor(waiting) { waiting.contains(document.repoIdentity) }
 
-    /** Suspends while a transfer of [document] is running. */
-    suspend fun awaitEnd(document: Book) {
+    /** Suspends while a transfer of [document] is running. False when its latest transfer failed or was cancelled. */
+    suspend fun awaitEnd(document: Book): Boolean {
         finished.first { !isInQueue(document) }
+        return withMonitor(notCompleted) { document.repoIdentity !in notCompleted }
     }
 
     private val Book.request get() = PendingRepoInstall(repo ?: "", initials)

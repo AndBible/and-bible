@@ -1005,6 +1005,16 @@ class DownloadHostTest {
             }
         }
 
+    /** The database knows only what has been installed once. */
+    @Test
+    fun aDocumentThatWasNotDownloadedIsAlwaysNamed() {
+        val catalogue = listOf(addonBook("R1", "Description=Numbers"))
+        val names = listOf("Known", "TestStrongs", "Gone").map { initials ->
+            notDownloadedName(initials, installedName = "Known Bible".takeIf { initials == "Known" }, catalogue)
+        }
+        assertEquals(listOf("Known Bible", catalogue.single().name, "Gone"), names)
+    }
+
     @Test
     fun uncheckingDownloadsOnlyTheBible() = downloadPage(bibleBook("R1"), addonBook("R1")) {
         controller.select("R1--TestBible")

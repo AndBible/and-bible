@@ -1280,6 +1280,15 @@ class DocumentSelectionControllerTest {
         assertFalse(seededSearchFoundNothing("BetaStrongs", loading = false, catalogue = c.documents.value))
     }
 
+    /** The language filter looks at the Bible, so the language of a sub-row alone would give an empty list. */
+    @Test fun the_language_of_an_addon_is_offered_only_when_it_has_a_row_of_its_own() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", lang = fi)))
+        assertEquals(listOf(en), c.languages.value)
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta").copy(language = fi)))
+        assertEquals(setOf(en, fi), c.languages.value.toSet())
+    }
+
     @Test fun a_repository_that_holds_only_the_addon_shows_its_bible() {
         val c = allGroupingsController()
         c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta", repo = "R2")))

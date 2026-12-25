@@ -159,19 +159,18 @@ class DownloadControl(
     }
 
     /**
-     * Suspends until no transfer of [bible] is running and answers whether to download the waiting [addon] now. No when the
-     * Bible is not installed after it (it failed or was cancelled), or when the user has cancelled the add-on meanwhile; the
-     * add-on then is what it was before [waitForBible].
+     * Suspends until no transfer of [bible] is running and answers whether to download the waiting [addon] now. No when that
+     * transfer failed or was cancelled (also an update, which leaves the old version installed), when the Bible is not
+     * installed, or when the user has cancelled the add-on meanwhile; the add-on then is what it was before [waitForBible].
      */
     suspend fun bibleArrived(addon: Book, bible: Book): Boolean {
-        downloadQueue.awaitEnd(bible)
-        val installed = isBibleInstalled(bible.initials)
-        if (!downloadQueue.stopWaiting(addon)) return false
-        if (!installed) {
+        val arrived = downloadQueue.awaitEnd(bible) && isBibleInstalled(bible.initials)
+        if (!downloadQueue.stopWaiting(addon, downloadFollows = arrived)) return false
+        if (!arrived) {
             Log.i(TAG, "${addon.initials} is not downloaded: its Bible ${bible.initials} was not installed")
             _progress.emit(getDocumentStatus(addon))
         }
-        return installed
+        return arrived
     }
 
     /**

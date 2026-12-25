@@ -89,6 +89,7 @@ class AddonAfterBibleTest {
             assertFalse(control.waitForBible(addon), "a second tap")
         }) { install(bible) }
         assertTrue(arrived)
+        assertEquals(listOf("WaitStrongs"), pendingAtTheNextLaunch(), "the app can be stopped before the add-on's transfer")
     }
 
     @Test fun withoutItsBibleTheAddonReturnsToNotInstalled() {
@@ -105,10 +106,14 @@ class AddonAfterBibleTest {
         }
     }
 
-    /** The old version is still there, and the numbers work with it. */
-    @Test fun aFailedUpdateOfAnInstalledBibleDoesNotStopTheAddon() {
+    /** The old version is still there, but what was asked for with the add-on did not happen. */
+    @Test fun aFailedOrCancelledUpdateOfAnInstalledBibleStopsTheAddonToo() {
         install(bible)
-        assertTrue(arrivesAfter { throw InstallException("broken zip") })
+        assertFalse(arrivesAfter { throw InstallException("broken zip") }, "failed")
+        assertFalse(arrivesAfter { throw DownloadCancelledException(java.net.URI("https://example.org/a.zip")) }, "cancelled")
+        assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon())
+        assertEquals(emptyList(), pendingAtTheNextLaunch())
+        assertTrue(arrivesAfter { }, "the next update succeeds")
     }
 
     @Test fun theWaitingAddonCanBeCancelledByItself() {

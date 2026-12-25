@@ -207,7 +207,7 @@ internal class StrongsListing(private val all: List<DocRow>) {
 
     private fun biblesOf(addon: DocRow): List<DocRow> = bibles[addon.addonFor?.lowercase()].orEmpty()
 
-    private fun hasRowOfItsOwn(addon: DocRow): Boolean {
+    fun hasRowOfItsOwn(addon: DocRow): Boolean {
         val copies = biblesOf(addon)
         // The rows are newer than bibleInstalled: they follow the downloads made on the page.
         val bibleInstalled = if (copies.isEmpty()) addon.bibleInstalled else copies.any { it.isInstalledCopy || it.installed || it.installedFromOtherRepo }

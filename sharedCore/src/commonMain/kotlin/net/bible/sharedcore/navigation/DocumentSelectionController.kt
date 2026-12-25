@@ -340,7 +340,8 @@ class DocumentSelectionController(
         val strongs = StrongsListing(all)
         val listed = all.filter(strongs::isEverListed)
         // dedupe languages by groupingKey (representative = first seen), sort by host comparator
-        _languages.value = listed.map { it.language }
+        // The language filter looks at the Bible of a sub-row, never at the sub-row.
+        _languages.value = listed.filter { it.addonFor == null || strongs.hasRowOfItsOwn(it) }.map { it.language }
             .associateBy { it.groupingKey }.values
             .sortedWith(langComparator)
         _repositories.value = listed.map { it.repository }.filter { it.isNotEmpty() }.distinct().sortedBy { it.lowercase() }
@@ -393,8 +394,8 @@ class DocumentSelectionController(
         _grouped.value = _grouped.value.map { g -> g.copy(rows = g.rows.updatedInPlace()) }
         // Another copy can have taken the place of a selected sub-row.
         dropHiddenFromSelection()
-        // resultCount is deliberately NOT recomputed: no predicate in computeDisplayed reads
-        // installStatus, so a status change can never add or remove a row from the displayed set.
+        // resultCount is deliberately NOT recomputed: no row is added or removed here. A Strong's add-on that gets or loses
+        // a row of its own with this status does so at the next refilter, like the sort order.
     }
 
     /**
