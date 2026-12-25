@@ -618,32 +618,24 @@ class SpeakControl constructor(
     }
 
     fun speakFromBookmark(dto: BookmarkEntities.BaseBookmarkWithNotes) {
-        // Before the stop, which announces that speech goes on from another place.
-        if (dto is BookmarkEntities.GenericBookmarkWithNotes && dto.ordinalStart == null) return
-        if (isSpeaking || isPaused) {
-            stop(true)
-        }
-        when(dto) {
+        // Found before the stop, which announces that speech goes on from another place: a failure here leaves speech as it is.
+        val start: () -> Unit = when(dto) {
             is BibleBookmarkWithNotes -> {
-                val book = dto.speakBook as SwordBook?;
-                if (book != null) {
-                    speakBible(book, dto.verseRange.start)
-                } else {
-                    speakBible(dto.verseRange.start)
-                }
+                val book = dto.speakBook as SwordBook? ?: currentBook as SwordBook
+                val verse = dto.verseRange.start
+                fun() = speakBible(book, verse)
             }
             is BookmarkEntities.GenericBookmarkWithNotes -> {
                 val ordinalStart = dto.ordinalStart ?: return
-                speakGeneric(
-                    BookAndKey(
-                        dto.bookKey?: dto.originalKey!!,
-                        dto.book,
-                        OrdinalRange(ordinalStart)
-                    )
-
-                )
+                val bookAndKey = BookAndKey(dto.bookKey ?: dto.originalKey!!, dto.book, OrdinalRange(ordinalStart))
+                fun() = speakGeneric(bookAndKey)
             }
+            else -> return
         }
+        if (isSpeaking || isPaused) {
+            stop(true)
+        }
+        start()
     }
 
     companion object {

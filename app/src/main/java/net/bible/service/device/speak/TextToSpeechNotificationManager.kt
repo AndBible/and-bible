@@ -111,7 +111,7 @@ class TextToSpeechNotificationManager : KoinComponent {
         private val preparingLimit = Runnable {
             if (!preparing) return@Runnable
             val control = if (CommonUtils.initialized) instance?.speakControl else null
-            if (control?.isSpeaking == true) {
+            if (control?.isStartingOrSpeaking == true && !control.isStarting) {
                 endPreparing() // the event that says so is on its way
                 return@Runnable
             }
@@ -297,6 +297,7 @@ class TextToSpeechNotificationManager : KoinComponent {
             if (!serviceRunning) {
                 // Stopped meanwhile, or a start that the system delivers again to a new process: nothing speaks.
                 stop(true)
+                if (CommonUtils.initialized) instance?.run { if (speakControl.isPaused) buildNotification(false) } // the same notification id
                 return
             }
             wakeLock.acquire()
@@ -324,6 +325,7 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         override fun onTaskRemoved(rootIntent: Intent?) {
             Log.i(TAG, "Task removed")
+            serviceRunning = false // the next speech has to start it again
             stopSelf()
             super.onTaskRemoved(rootIntent)
         }

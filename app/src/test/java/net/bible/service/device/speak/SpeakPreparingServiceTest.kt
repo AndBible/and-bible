@@ -18,6 +18,7 @@ package net.bible.service.device.speak
 
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.Intent
 import android.os.Looper
 import android.view.KeyEvent
@@ -388,5 +389,27 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         shownByTheService()
         ShadowLooper.idleMainLooper()
         assertTrue(CommonUtils.initialized)
+    }
+
+    /** Swiped away from Recents: the service is gone, although the process may live on. */
+    @Test fun speechAfterTheServiceWasSwipedAwayStartsItAgain() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        Robolectric.buildService(ForegroundService::class.java).create().get().onTaskRemoved(null)
+        speakControl.stop(willContinueAfter = true)
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        settle()
+        assertEquals(2, starts.size)
+    }
+
+    @Test fun aLateStartCommandKeepsThePausedNotification() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.pause()
+        settle()
+        val service = Robolectric.buildService(ForegroundService::class.java).create().get()
+        service.onStartCommand(Intent(app, ForegroundService::class.java).setAction(ForegroundService.START_SERVICE), 0, 1)
+        val shown = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
+        assertTrue(shown.any { n -> n.actions?.any { it.title == "Speak" } == true })
     }
 }
