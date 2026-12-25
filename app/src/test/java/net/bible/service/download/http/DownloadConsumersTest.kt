@@ -100,7 +100,7 @@ class DownloadConsumersTest {
     @Test fun theDataOfADocumentFileIsReportedToTheDownloadQueue() = withKtorTransport { server, http, scope ->
         server.route("/m.zip") { it.reply(200, ByteArray(100_000)) }
         val dir = kotlin.io.path.createTempDirectory("received-data").toFile()
-        ShadowStatFs.registerStats(dir.path, 100, 20, 10)
+        ShadowStatFs.registerStats(dir.path, 1000, 500, 500)
         val received = java.util.concurrent.atomic.AtomicInteger()
         try {
             val target = File(dir, "m.zip")
