@@ -35,6 +35,7 @@ import net.bible.android.control.speak.SpeakControl
 import net.bible.android.control.speak.SpeakSettingsChanges
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.device.speak.TextCommand
 import net.bible.service.format.SaxTextPolicy
 import net.bible.service.sword.SwordContentFacade
@@ -212,7 +213,9 @@ class ControlSpeakWidgetSource(
             }.getOrNull()
         }
 
-        val speakBookmarks = bookmarkControl.speakLabel().let { label ->
+        // This runs on the app scope at any time (a language change, an event): a restore must not close the database under it.
+        val speakBookmarks = DatabaseContainer.aiLifetime.use {
+            val label = bookmarkControl.speakLabel()
             bookmarkControl.getBibleBookmarksWithLabel(label)
                 .sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) } +
                 bookmarkControl.getGenericBookmarksWithLabel(label)
