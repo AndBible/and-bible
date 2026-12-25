@@ -125,12 +125,18 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         assertTrue(CommonUtils.initialized)
     }
 
+    /** The stop commands sent to the service. */
+    private fun stops(): List<String?> =
+        generateSequence { shadowOf(app).nextStartedService }.map { it.action }
+            .filter { it == ForegroundService.STOP_FOREGROUND || it == ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION }.toList()
+
     @Test fun playReachesTheSpeechControlThroughTheSessionThatTheReceiverCreated() {
         pressPlay()
         assertNotNull("the media session", AndroidMediaSession.current)
         assertEquals("speech was asked for once", 1, enginesCreated)
         assertTrue(GlobalContext.get().get<SpeakControl>().isStarting)
         assertEquals("the early service is kept for it", listOf(ForegroundService.START_SERVICE), starts)
+        assertEquals("and not stopped", emptyList<String>(), stops())
     }
 
     @Test fun withMediaButtonsOffPlayStartsNoService() {
@@ -147,7 +153,7 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         pressPlay()
         assertEquals("the copy said that the buttons are on", 1, starts.size)
         assertEquals(false, MediaButtonsStartCopy.enabled)
-        val stops = generateSequence { shadowOf(app).nextStartedService }.map { it.action }.toList()
+        val stops = stops()
         assertTrue("the service is removed again: $stops", ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION in stops)
     }
 }

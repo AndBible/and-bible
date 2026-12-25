@@ -142,6 +142,11 @@ class TextToSpeechNotificationManager : KoinComponent {
             limitPreparing(PREPARING_LIMIT_MS)
         }
 
+        /** [prepareStart] for a tap that asks for nothing new: a time limit that runs is not started again. */
+        fun prepareStartUnlessPreparing() {
+            if (!preparing) prepareStart()
+        }
+
         private fun limitPreparing(ms: Long) {
             mainHandler.removeCallbacks(preparingLimit)
             mainHandler.postDelayed(preparingLimit, ms)
@@ -457,7 +462,8 @@ class TextToSpeechNotificationManager : KoinComponent {
                 }
                 is SpeakChange.Progress -> {
                     // Late progress of the speech before the start that is now under way, or of speech that was stopped.
-                    val nothingUp = !serviceRunning && mediaNotification == null && !startRefused
+                    // Paused speech has none after a restart of the process: rewind and forward bring it up.
+                    val nothingUp = !serviceRunning && mediaNotification == null && !startRefused && !speakControl.isPaused
                     if ((preparing || nothingUp) && !speakControl.isSpeaking) return@subscribeOnMain
                     val ev = change
                     val speakCommand = ev.speakCommand

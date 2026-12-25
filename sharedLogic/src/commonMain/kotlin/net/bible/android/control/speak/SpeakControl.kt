@@ -518,6 +518,7 @@ class SpeakControl constructor(
     fun continueLastPosition() {
         if (isStarting) {
             Log.i(TAG, "Speech is already starting")
+            platform.onPlayIgnoredWhileStarting()
             return
         }
         val bookRef = settings.getString("lastSpeakBook")
