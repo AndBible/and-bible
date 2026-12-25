@@ -31,9 +31,10 @@ AndBibleProvides...=...                     ; one or more keys, see the kinds be
   `..` (fonts and collections are rejected otherwise).
 - **`AndBibleMinimumVersion`** is the app *build number* (the last digits of the version, e.g. 5.0.1278 ->
   1278). An app older than that does not offer the module on the download page, nor as an update of an
-  installed older version, and does not use it if it gets installed another way (*Install from zip*, document sync). A
-  value that is not a whole number hides the module from every app. The first 6.0 releases (up to build 1297) do list
-  such a module; installed there, it does nothing until the app is updated. Use the first build that supports
+  installed older version, and does not use it if it gets installed another way (*Install from zip*, document sync). The first 6.0
+  releases (up to build 1297) do list such a module; installed there, it does nothing until the app is updated.
+  **The value must be a whole number.** From build 1300 on, any other value hides the module; in older apps an installed
+  module with such a value can stop every add-on from working. Use the first build that supports
   the kind (collections: the build that contains #4162; Strong's numbers: 1300).
 - **`Version`** is how an installed module is recognised as updated. Always bump it when you re-publish
   (see below).
