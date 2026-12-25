@@ -61,3 +61,15 @@ internal fun BroadcastReceiver.startSpeechInNewProcess(asksLater: Boolean = fals
     }
     scope.finishAfter(job) { pending?.finish() }
 }
+
+/**
+ * A copy of the "media buttons" setting for a process that has yet to open the app: the setting itself is in a database,
+ * which is not open then, and a Play button must not bring up the speech service when it is off (#4378). Written whenever
+ * the setting is, and corrected when the media controls are attached.
+ */
+internal object MediaButtonsStartCopy {
+    private const val KEY = "media_buttons_enabled_copy"
+    var enabled: Boolean
+        get() = CommonUtils.realSharedPreferences.getBoolean(KEY, true)
+        set(value) { if (value != enabled) CommonUtils.realSharedPreferences.edit().putBoolean(KEY, value).apply() }
+}

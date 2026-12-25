@@ -375,6 +375,9 @@ object CommonUtils : CommonUtilsBase() {
         override fun setBoolean(key: String, value: Boolean?) {
             store.setBoolean(key, value)
             // The Compose motion scale is observable state; tell it so frozen infinite transitions resume (osTicket 3499).
+            if (key == net.bible.service.device.speak.MediaButtonHandler.ENABLE_PREF) {
+                net.bible.service.device.speak.MediaButtonsStartCopy.enabled = value ?: true
+            }
             if (key == "disable_animations") net.bible.android.view.compose.AppWindowRecomposer.motionDurationScale.refresh()
         }
         override fun setDouble(key: String, value: Double?) = store.setDouble(key, value)

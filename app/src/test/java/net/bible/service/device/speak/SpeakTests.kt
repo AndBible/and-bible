@@ -127,15 +127,20 @@ open class SpeakIntegrationTestBase {
             single { TextToSpeechServiceManager(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), { net.bible.service.db.DatabaseContainer.instance.myDocumentDb.myDocumentDao() }, net.bible.test.testSwordContentFacade(), Dispatchers.Unconfined) }
         })
         configureSpeakPlatform()
-        speakControl = koin.get()
+        if (createSpeakControl) {
+            speakControl = koin.get()
+            speakSettingsService = koin.get()
+        }
         windowControl = koin.get()
-        speakSettingsService = koin.get()
         windowControl.windowRepository = net.bible.test.testWindowRepository()
         windowControl.windowRepository.initializeAtEdge()
         book = Books.installed().getBook("FinRK") as SwordBook
     }
 
     protected open fun configureSpeakPlatform() {}
+
+    /** False for a test of what has to create the speech control itself; [speakControl] is then not set. */
+    protected open val createSpeakControl: Boolean = true
 
     @After
     fun tearDown() {

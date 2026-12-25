@@ -23,7 +23,9 @@ import android.content.Intent
 import android.os.Looper
 import android.view.KeyEvent
 import androidx.glance.GlanceId
+import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
+import androidx.glance.appwidget.action.ActionCallback
 import java.time.Duration
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -33,11 +35,13 @@ import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.speak.SPEAK_KEY
+import net.bible.android.control.speak.SpeakChange
 import net.bible.android.control.speak.SpeakChanges
 import net.bible.android.control.speak.SpeakPlatform
 import net.bible.android.control.speak.SpeakPlaybackState
 import net.bible.android.platform.AndroidSpeakPlatform
 import net.bible.android.view.widget.PlayPauseAction
+import net.bible.android.view.widget.VerseSpeakAction
 import net.bible.android.view.widget.WidgetCommands
 import net.bible.android.view.widget.WidgetSpeakCommands
 import net.bible.service.common.CommonUtils
@@ -237,10 +241,12 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
             override fun toggleSleepTimer() {}
             override fun speakFromBookmark(id: String) {}
         }
+        tap(PlayPauseAction())
+    }
+
+    private fun tap(action: ActionCallback, parameters: ActionParameters = actionParametersOf()) {
         // Not runBlocking: the action waits for the service, and the time limit of that wait needs the main looper.
-        val tap = CoroutineScope(Dispatchers.Main.immediate).launch {
-            PlayPauseAction().onAction(app, object : GlanceId {}, actionParametersOf())
-        }
+        val tap = CoroutineScope(Dispatchers.Main.immediate).launch { action.onAction(app, object : GlanceId {}, parameters) }
         repeat(10) { if (!tap.isCompleted) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) }
         assertTrue("the tap was handled", tap.isCompleted)
     }
@@ -389,6 +395,87 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         shownByTheService()
         ShadowLooper.idleMainLooper()
         assertTrue(CommonUtils.initialized)
+    }
+
+    /** Android 8-11 set no limit on the start, but crash an app whose service is slow, and opening the app blocks the main thread. */
+    @Config(sdk = [30])
+    @Test fun beforeAndroid12TheAppIsOpenedBeforeTheServiceStarts() {
+        val initializedAtStart = recordInitializedAtStart()
+        tapPlay { speakControl.speakBible(book, verse()) }
+        assertEquals(listOf(true), initializedAtStart)
+        settle()
+        assertTrue(speakControl.isStarting)
+        assertEquals(emptyList<String>(), stops())
+    }
+
+    /** The Speak button of the verse widget. */
+    @Test fun theVerseWidgetInANewProcessStartsTheServiceBeforeTheAppIsOpened() {
+        val initializedAtStart = recordInitializedAtStart()
+        tap(VerseSpeakAction(), VerseSpeakAction.parameters(1, book.initials, book.versification.name, verse().ordinal))
+        assertEquals(listOf(false), initializedAtStart)
+        settle()
+        assertTrue(speakControl.isStarting)
+        engineReady()
+        assertTrue(speakControl.isSpeaking)
+        assertEquals(1, starts.size)
+        assertEquals(emptyList<String>(), stops())
+    }
+
+    /** The Bible of the drawn verse was removed meanwhile. */
+    @Test fun theVerseWidgetThatSpeaksNothingRemovesTheService() {
+        CommonUtils.initialized = false
+        tap(VerseSpeakAction(), VerseSpeakAction.parameters(1, "NoSuchBible", book.versification.name, verse().ordinal))
+        assertEquals(1, starts.size)
+        assertStoppedAndRemoved()
+    }
+
+    private fun shown(): Notification = shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(1)
+    private fun Notification.buttons() = actions.map { it.title.toString() }
+
+    /** Another notification without the media session would take the player card of Android 13+ away for that time. */
+    @Test fun resumingKeepsTheMediaNotificationUntilSpeechBegins() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.pause()
+        settle()
+        val paused = shown().buttons()
+        assertEquals(5, paused.size)
+        speakControl.toggleSpeak(preferLast = true)
+        assertEquals("the service starts at once", 2, starts.size)
+        assertEquals(paused, shownByTheService().buttons())
+        settle()
+        assertEquals(paused, shown().buttons())
+        engineReady()
+        assertTrue("Pause" in shown().buttons())
+    }
+
+    @Test fun speechThatGoesOnFromAnotherPlaceKeepsTheMediaNotification() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.stop(willContinueAfter = true)
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        settle()
+        assertTrue(speakControl.isStarting)
+        assertEquals(5, shown().buttons().size)
+    }
+
+    @Test fun speechAfterAStopIsPreparedWithItsOwnNotification() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.stop()
+        settle()
+        speakControl.speakBible(book, verse())
+        assertEquals(listOf("Stop"), shownByTheService().buttons())
+    }
+
+    /** The events of the old speech can arrive after a new start was asked for. */
+    @Test fun lateProgressOfTheOldSpeechDoesNotReplaceThePreparingNotification() {
+        speakControl.speakBible(book, verse())
+        TextToSpeechNotificationManager.refreshInstanceForLocale() // posts it, as the service would
+        assertEquals(listOf("Stop"), shown().buttons())
+        SpeakChanges.notifyProgress(SpeakChange.Progress(book, verse(), TextCommand("old text")))
+        ShadowLooper.idleMainLooper()
+        assertEquals(listOf("Stop"), shown().buttons())
     }
 
     /** Swiped away from Recents: the service is gone, although the process may live on. */

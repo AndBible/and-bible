@@ -86,6 +86,9 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         private var foregroundNotification: Notification? = null
 
+        /** The notification with the media controls, while one is up (speech goes on or is paused). */
+        private var mediaNotification: Notification? = null
+
         private var instance: TextToSpeechNotificationManager? = null
         private var serviceRunning = false
 
@@ -122,7 +125,8 @@ class TextToSpeechNotificationManager : KoinComponent {
         }
 
         /**
-         * Speech was asked for: takes the service to the foreground at once, with a notification that says so. Android 12+
+         * Speech was asked for: takes the service to the foreground at once, with a notification that says so, or with the
+         * media notification when that is up: replacing it for a moment would take Android's player card away. Android 12+
          * allows that only for about 10 s after the user's tap, and the speech engine alone can take that long (#4378).
          * Does nothing when the service already runs. Main thread.
          *
@@ -131,7 +135,7 @@ class TextToSpeechNotificationManager : KoinComponent {
          */
         fun prepareStart() {
             if (serviceRunning && !preparing) return
-            foregroundNotification = preparingNotification()
+            foregroundNotification = mediaNotification ?: preparingNotification()
             startForeground()
             if (!serviceRunning) return // refused: tried again when speech begins
             preparing = true
@@ -143,19 +147,25 @@ class TextToSpeechNotificationManager : KoinComponent {
             mainHandler.postDelayed(preparingLimit, ms)
         }
 
-        /** Speech stopped only to start again from another place: the running service waits for that, as [prepareStart] does. */
+        /**
+         * Speech stopped only to start again from another place: the running service waits for that with the notification it
+         * has, as [prepareStart] does.
+         */
         private fun prepareRestart() {
             preparing = true
             limitPreparing(PREPARING_LIMIT_MS)
-            showPreparing()
         }
 
         /**
          * [prepareStart] for a process that has yet to open the app, which blocks the main thread for seconds. The service
          * needs that thread to reach the foreground, and the system crashes an app whose service does not get there soon, so
          * this waits for it first. Needs nothing of the opened app (no databases, no Koin).
+         *
+         * Does nothing before Android 12: a start is allowed there at any time, so the service can wait for the opened app
+         * and not risk that crash.
          */
         suspend fun prepareStartBeforeAppOpens() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
             prepareStart()
             if (preparing) withTimeoutOrNull(SERVICE_UP_LIMIT_MS) { serviceUp.await() }
         }
@@ -262,6 +272,7 @@ class TextToSpeechNotificationManager : KoinComponent {
         {
            if(!serviceRunning) return
            serviceRunning = false
+           if (removeNotification) mediaNotification = null
            val intent = Intent(application, ForegroundService::class.java)
            intent.action = if(removeNotification) ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION
                            else ForegroundService.STOP_FOREGROUND
@@ -326,6 +337,7 @@ class TextToSpeechNotificationManager : KoinComponent {
         override fun onTaskRemoved(rootIntent: Intent?) {
             Log.i(TAG, "Task removed")
             serviceRunning = false // the next speech has to start it again
+            mediaNotification = null // goes with the service; onDestroy brings it back for paused speech
             stopSelf()
             super.onTaskRemoved(rootIntent)
         }
@@ -442,6 +454,8 @@ class TextToSpeechNotificationManager : KoinComponent {
                     }
                 }
                 is SpeakChange.Progress -> {
+                    // Late progress of the speech before the start that is now under way.
+                    if (preparing && !speakControl.isSpeaking) return@subscribeOnMain
                     val ev = change
                     val speakCommand = ev.speakCommand
                     if(speakCommand is TextCommand) {
@@ -466,7 +480,7 @@ class TextToSpeechNotificationManager : KoinComponent {
     fun refreshForLocale() {
         when {
             !serviceRunning -> Unit
-            preparing && !speakControl.isSpeaking -> showPreparing()
+            preparing && mediaNotification == null -> showPreparing()
             else -> buildNotification(speakControl.isSpeaking)
         }
     }
@@ -489,6 +503,7 @@ class TextToSpeechNotificationManager : KoinComponent {
             stopForeground(true)
         }
         else {
+            mediaNotification = null
             notificationManager.cancel(TTS_NOTIFICATION_ID)
         }
     }
@@ -533,6 +548,7 @@ class TextToSpeechNotificationManager : KoinComponent {
         }
 
         val notification = builder.build()
+        mediaNotification = notification
         Log.i(TAG, "Updating notification, isSpeaking: $isSpeaking")
         if(isSpeaking) {
             endPreparing()
