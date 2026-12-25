@@ -16,7 +16,8 @@
  */
 
 // Bold text in the window's own font. That font may have no visible bold (composables/bold-shadow.ts); --bold-shadow
-// then thickens it, and is set only where that font is used. Without it these rules change nothing.
+// then thickens it, and is set only where that font is used. Without it bold
+// text inherits its shadow as usual; only un-bolded text inside bold text has none.
 //
 // It must be text-shadow and not -webkit-text-stroke: when the editor of the notes joins or replaces text, Chromium
 // writes the inherited styles that it counts as text formatting (font, color, -webkit-text-stroke, ...) into the HTML,
