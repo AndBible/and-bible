@@ -525,6 +525,17 @@ class DatabaseContainer private constructor() {
          */
         val replaceEpoch: Long get() = replaceEpochCounter.value
 
+        private val myDocumentsCopyCounter = atomic(0L)
+
+        /**
+         * Grows when a "Copy from cloud" puts the cloud's My Documents in place of this device's, in this process: a text
+         * from before it is not an edit of the pages there now ([net.bible.service.sword.mydocument.MyDocumentBookManager]).
+         * It grows twice, before the old database closes and after the new one is open, so nothing read or written in
+         * between counts as current afterwards. A merge does not count: it puts this device's rows back.
+         */
+        val myDocumentsCopies: Long get() = myDocumentsCopyCounter.value
+        internal fun countMyDocumentsCopy() { myDocumentsCopyCounter.incrementAndGet() }
+
         /** Every BackupControl path that closes, copies over or deletes database files runs inside this. */
         suspend fun <T> replacingDatabases(block: suspend (net.bible.service.llm.AiDatabaseLifetime.Replacement) -> T): T {
             // #4101: the epoch bump of the replace freezes workspace saves and the replace ends in a workspace reload
@@ -586,7 +597,7 @@ class DatabaseContainer private constructor() {
 
         /** Tests share one JVM: `DatabaseResetter.resetDatabase()` calls this so no epoch leaks into the next class (C1). */
         @VisibleForTesting
-        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; containerFactory = { host.openContainer() } }
+        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
 
         /** Test seam: lets a test make opening the container throw (a migration failing after a restore). */
         @VisibleForTesting
