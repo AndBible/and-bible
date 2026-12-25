@@ -464,6 +464,33 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         assertEquals(5, shown().buttons().size)
     }
 
+    /** The media notification that stays up has Play, and the last position is still the one of the old speech. */
+    @Test fun playWhileOtherSpeechStartsDoesNotReplaceIt() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.pause()
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        speakControl.toggleSpeak(preferLast = true) // the notification
+        speakControl.continueLastPosition() // the media session
+        settle()
+        engineReady()
+        assertTrue(speakControl.isSpeaking)
+        speakControl.pause()
+        assertEquals("Rom.2.1", CommonUtils.settings.getString("lastSpeakRef", null))
+    }
+
+    /** It would be taken for the notification of paused speech by the next start. */
+    @Test fun lateProgressAfterAStopPostsNoNotification() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.stop()
+        settle()
+        SpeakChanges.notifyProgress(SpeakChange.Progress(book, verse(), TextCommand("old text")))
+        ShadowLooper.idleMainLooper()
+        speakControl.speakBible(book, verse())
+        assertEquals(listOf("Stop"), shownByTheService().buttons())
+    }
+
     @Test fun speechAfterAStopIsPreparedWithItsOwnNotification() {
         speakControl.speakBible(book, verse())
         engineReady()

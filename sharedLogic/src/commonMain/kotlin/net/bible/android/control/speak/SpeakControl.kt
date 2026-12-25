@@ -511,7 +511,15 @@ class SpeakControl constructor(
         continueAfterPause(false)
     }
 
+    /**
+     * Goes on from where speech last stopped. Does nothing while other speech is starting: the last position is still that
+     * of the speech before it, and a Play button may be in view meanwhile.
+     */
     fun continueLastPosition() {
+        if (isStarting) {
+            Log.i(TAG, "Speech is already starting")
+            return
+        }
         val bookRef = settings.getString("lastSpeakBook")
         val osisRef = settings.getString("lastSpeakRef")
         Log.i(TAG, "continueLastPosition $bookRef $osisRef")

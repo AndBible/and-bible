@@ -147,5 +147,7 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         pressPlay()
         assertEquals("the copy said that the buttons are on", 1, starts.size)
         assertEquals(false, MediaButtonsStartCopy.enabled)
+        val stops = generateSequence { shadowOf(app).nextStartedService }.map { it.action }.toList()
+        assertTrue("the service is removed again: $stops", ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION in stops)
     }
 }
