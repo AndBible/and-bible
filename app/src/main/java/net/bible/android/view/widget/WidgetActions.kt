@@ -27,7 +27,9 @@ import net.bible.android.control.speak.SpeakControl
 import net.bible.android.control.speak.load
 import net.bible.android.control.speak.save
 import net.bible.android.database.IdType
+import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
 import net.bible.android.database.bookmarks.SpeakSettings
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.common.CommonUtils
 import org.koin.mp.KoinPlatform
 
@@ -122,6 +124,11 @@ internal suspend fun speakFromBookmark(id: String) {
     val override = WidgetCommands.override
     if (override != null) { override.speakFromBookmark(id); return }
     val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
-    val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id)) ?: return
+    val dto = bookmarkToSpeak(bookmarks, id) ?: return
     withContext(Dispatchers.Main.immediate) { KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto) }
+}
+
+/** The tap comes at any time, on Main: a restore must not close the database under this read. */
+internal suspend fun bookmarkToSpeak(bookmarks: BookmarkControl, id: String): BaseBookmarkWithNotes? = DatabaseContainer.aiLifetime.useOffCaller {
+    bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id))
 }
