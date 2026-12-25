@@ -751,6 +751,7 @@ class DownloadInGraphArmTest {
             langComparator = { _, _ -> 0 },
             onSelect = { selected += it to null }, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
             onConfirmDownload = { downloaded += it },
+            onConfirmDownloadWithAddon = { bible, addon -> downloaded += "$bible then $addon" },
             onSelectSubRow = { docId, parentDocId -> selected += docId to parentDocId },
         )
         controller = c
@@ -767,7 +768,7 @@ class DownloadInGraphArmTest {
         assertEquals(listOf("R1--ORB"), downloaded)
         compose.runOnIdle { c.requestDownloadConfirm("R1--ORB", "Question", "Extra") }
         compose.onNodeWithTag("dialog-confirm").performClick()
-        assertEquals(listOf("R1--ORB", "R1--ORB", "R2--ORBStrongs"), downloaded)
+        assertEquals(listOf("R1--ORB", "R1--ORB then R2--ORBStrongs"), downloaded)
     }
 
     private companion object { const val OTHER_DESTINATION = "test/other" }

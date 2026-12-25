@@ -41,6 +41,8 @@ import kotlinx.coroutines.test.setMain
 import net.bible.sharedui.app.download.DownloadHostPlatform
 import net.bible.android.control.download.DocumentStatus
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.android.control.download.PendingRepoInstall
+import net.bible.android.control.download.PendingRepoInstalls
 import net.bible.android.control.download.repoIdentity
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.sword.NullBackend
@@ -646,46 +648,49 @@ class DownloadHostTest {
         assertEquals(false, mapped(copy, installed = confBook("TestStrongs", repo = null)).installedFromOtherRepo)
     }
 
-    /** The mapped row's `addonFor` when the conf asks for [minimum] and the app is version 1000. */
-    private fun addonForWithMinimum(minimum: String) = mapped(addonBook("R1", "AndBibleMinimumVersion=$minimum")).addonFor
+    /** The mapped row's `needsNewerApp` when the conf asks for [minimum] and the app is version 1000. */
+    private fun needsNewerApp(minimum: String) = mapped(addonBook("R1", "AndBibleMinimumVersion=$minimum")).needsNewerApp
 
+    /** The catalogue leaves such an add-on out unless it is installed. */
     @Test
-    fun anAddonForANewerAppGetsNoSubRowButKeepsItsOrdinaryRow() {
+    fun aCopyForANewerAppIsMarkedAndBelongsToItsBible() {
         val row = mapped(addonBook("R1", "AndBibleMinimumVersion=1001"))
-        assertNull(row.addonFor)
-        assertEquals(row(row.docId, english).copy(initials = "TestStrongs"), row)
+        assertEquals("TestBible" to true, row.addonFor to row.needsNewerApp)
+        assertEquals(false, mapped(addonBook("R1", "AndBibleMinimumVersion=1000")).needsNewerApp)
     }
 
     @Test
-    fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsAttached() {
-        assertEquals("TestBible", addonForWithMinimum("1000"))
-        assertEquals("TestBible", addonForWithMinimum("999"))
-        assertEquals("TestBible", mapped(addonBook("R1")).addonFor)
+    fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsSupported() {
+        assertEquals(false, needsNewerApp("1000"))
+        assertEquals(false, needsNewerApp("999"))
+        assertEquals(false, mapped(addonBook("R1")).needsNewerApp)
     }
 
     @Test
     fun aMalformedMinimumVersionDoesNotPassAndDoesNotThrow() {
-        for (minimum in listOf("beta", "1.5", "99999999999999999999")) assertNull(addonForWithMinimum(minimum), minimum)
+        for (minimum in listOf("beta", "1.5", "99999999999999999999")) assertEquals(true, needsNewerApp(minimum), minimum)
     }
 
     /** The catalogue mapping reads the version from the app's environment, not a constant. */
     @Test
     fun theCatalogueRowComparesWithTheAppsOwnVersion() {
         val book = addonBook("R1", "AndBibleMinimumVersion=1000")
-        assertNull(catalogueRow(book, appVersion = 999).addonFor)
+        assertEquals(emptyList(), catalogueRows(book, appVersion = 999))
         assertEquals("TestBible", catalogueRow(book, appVersion = 1000).addonFor)
     }
 
+    private fun catalogueRow(book: Book, appVersion: Long): DocRow = catalogueRows(book, appVersion).single()
+
     /** The mapping the catalogue load runs. */
-    private fun catalogueRow(book: Book, appVersion: Long): DocRow {
-        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+    private fun catalogueRows(book: Book, appVersion: Long): List<DocRow> {
         val environment = Proxy.newProxyInstance(
             javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
         ) { _, m, _ -> if (m.name == "getVersionNumber") appVersion else error("unexpected ${m.name}") }
             as net.bible.sharedcore.platform.AppEnvironment
+        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment)
         val host = host(IntSettings(), downloadControlProvider = { control }, environment = environment)
         host.downloadControllerFor(DocTypeFilter.ALL)
-        return host.catalogueRows(listOf(book), grouping(listOf(book))).single()
+        return host.catalogueRows(listOf(book), grouping(listOf(book)))
     }
 
     private fun grouping(books: List<Book>) =
@@ -720,13 +725,13 @@ class DownloadHostTest {
 
     private class DownloadPage(
         val controller: net.bible.sharedcore.navigation.DocumentSelectionController,
-        private val host: DownloadHost,
+        val host: DownloadHost,
         private val control: net.bible.android.control.download.DownloadControl,
         private val books: List<Book>,
         private val grouping: net.bible.android.control.download.LanguageGrouping,
-        val toasts: List<String?>,
+        val toasts: MutableList<String?>,
         /** The documents whose download was started, in the order of the requests. */
-        val requested: List<String>,
+        val requested: MutableList<String>,
     ) {
         /** Runs once while the next [reload] maps the catalogue: when it reaches an add-on with a minimum app version. */
         var duringReload: () -> Unit = {}
@@ -737,10 +742,16 @@ class DownloadHostTest {
         /** The catalogue is loaded again, as after a deletion. */
         fun reload() = kotlinx.coroutines.runBlocking { host.showCatalogue(books, grouping) }
 
+        /** The page is left for good: its subscriptions and its scope end. */
+        var leave: () -> Unit = {}
+
         /** The page comes to the foreground; until [stop] it hears of the transfers. */
         fun start() { stop = host.subscribeDownloadMonitoring(firstDownload = false) }
         var stop: () -> Unit = {}
             private set
+
+        /** What the activity list hears. */
+        val progress get() = control.progress
 
         /** A progress event of a transfer, through the page's own subscriptions. */
         @Suppress("UNCHECKED_CAST")
@@ -793,6 +804,59 @@ class DownloadHostTest {
             })
         }
 
+        /** The transfer of [book] succeeds: it is installed. */
+        fun installs(book: Book) {
+            scriptedTransfers[book.repoIdentity] = {
+                org.crosswire.jsword.book.Books.installed().addBook(book)
+                event(book.repoIdentity, DocumentInstallStatus.INSTALLED, 100)
+            }
+        }
+
+        /**
+         * An automatic run (Easy start, "Download again", interrupted installs) for (initials, repository) pairs. Answers the
+         * add-ons it skipped for want of their Bible.
+         */
+        fun request(vararg documents: Pair<String, String>): List<String> = host.downloadRequestedBooks(
+            documents.map { (initials, repository) ->
+                net.bible.android.database.SwordDocumentInfo(
+                    initials = initials, repository = repository, language = "en", abbreviation = "", name = "",
+                )
+            },
+        ).map { it.initials }
+
+        /** The arm's own entry for an automatic run, with its bookkeeping. The test thread is Main. */
+        fun autoDownload(initials: String, repository: String) {
+            val documentIds = net.bible.sharedcore.platform.AppJson.encodeToString(
+                kotlinx.serialization.builtins.ListSerializer(net.bible.android.database.SwordDocumentInfo.serializer()),
+                listOf(
+                    net.bible.android.database.SwordDocumentInfo(
+                        initials = initials, repository = repository, language = "en", abbreviation = "", name = "",
+                    ),
+                ),
+            )
+            val run = DownloadHost::class.java.declaredMethods.single { it.name == "handleAutoDownloadExtras" }
+                .apply { isAccessible = true }
+            kotlinx.coroutines.runBlocking {
+                kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn<Unit> { run.invoke(host, documentIds, false, it) }
+            }
+        }
+
+        /** A transfer that another request started is running; [endTransfer] ends it. */
+        fun startTransfer(docId: String) {
+            transfers += docId
+            event(docId, DocumentInstallStatus.BEING_INSTALLED, 10)
+        }
+
+        /** A transfer in [transfers], started elsewhere, is over; [installed] is what it installed. */
+        @Suppress("UNCHECKED_CAST")
+        fun endTransfer(docId: String, installed: Book? = null) {
+            installed?.let { org.crosswire.jsword.book.Books.installed().addBook(it) }
+            transfers -= docId
+            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
+            val finished = queue.javaClass.getDeclaredField("finished").apply { isAccessible = true }.get(queue)
+            (finished as kotlinx.coroutines.flow.MutableStateFlow<Int>).value++
+        }
+
         val question get() = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.ConfirmDownload
     }
 
@@ -801,20 +865,19 @@ class DownloadHostTest {
      * right after it was requested, unless [DownloadPage.scriptedTransfers] has it.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun downloadPage(vararg books: Book, test: DownloadPage.() -> Unit) {
+    private fun downloadPage(
+        vararg books: Book,
+        pendingInstalls: PendingRepoInstalls? = null,
+        test: DownloadPage.() -> Unit,
+    ) {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val toasts = java.util.concurrent.CopyOnWriteArrayList<String?>()
         val subscription = net.bible.android.control.event.UserMessages.messages.subscribe {
             if (it is net.bible.android.control.event.UserMessage.Toast) toasts += it.text
         }
         try {
-            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
             val requested = mutableListOf<String>()
-            // The host has no seam that sees a request; DownloadControl itself records the name of each one.
-            control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
-                .set(control, object : HashMap<String, String>() {
-                    override fun put(key: String, value: String): String? { requested += key; return super.put(key, value) }
-                })
+            val installedBefore = org.crosswire.jsword.book.Books.installed().getBooks().toSet()
             lateinit var page: DownloadPage
             val environment = Proxy.newProxyInstance(
                 javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
@@ -829,6 +892,12 @@ class DownloadHostTest {
                     else -> error("no repository in this test (${m.name})")
                 }
             } as net.bible.sharedcore.platform.AppEnvironment
+            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment, pendingInstalls)
+            // The host has no seam that sees a request; DownloadControl itself records the name of each one.
+            control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
+                .set(control, object : HashMap<String, String>() {
+                    override fun put(key: String, value: String): String? { requested += key; return super.put(key, value) }
+                })
             val testShell = object : HostShell by shell {
                 override val hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
             }
@@ -840,7 +909,13 @@ class DownloadHostTest {
             page.reload()
             val stopProgress = host.subscribeDownloadProgress()
             page.start()
-            try { page.test() } finally { page.stop(); stopProgress() }
+            page.leave = { page.stop(); stopProgress(); testShell.hostScope.coroutineContext[Job]?.cancel() }
+            try { page.test() } finally {
+                page.stop(); stopProgress()
+                // What the scripted transfers installed.
+                val installed = org.crosswire.jsword.book.Books.installed()
+                installed.getBooks().filter { it !in installedBefore }.forEach { installed.removeBook(it) }
+            }
         } finally {
             subscription.cancel()
             Dispatchers.resetMain()
@@ -855,8 +930,175 @@ class DownloadHostTest {
             net.bible.sharedcore.navigation.DownloadExtra("R1--TestStrongs", "Also download Strong's numbers", checked = true),
             question.extra,
         )
+        installs(bibleBook("R1"))
+        installs(addonBook("R1"))
         controller.confirmDialog()
         assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+        assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestStrongs").installStatus)
+    }
+
+    /** The Bible is installed, and then no repository is reachable. */
+    @Test
+    fun anAddonWhoseOwnDownloadCannotStartDoesNotStayWaiting() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        controller.select("R1--TestBible")
+        installs(bibleBook("R1"))
+        val heard = mutableListOf<DocumentInstallStatus>()
+        val subscription = progress.subscribe { if (it.id == "R1--TestStrongs") heard += it.documentInstallStatus }
+        controller.confirmDialog()
+        subscription.cancel()
+        assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+        assertEquals(
+            listOf(DocumentInstallStatus.BEING_INSTALLED, DocumentInstallStatus.INSTALL_CANCELLED, DocumentInstallStatus.NOT_INSTALLED),
+            heard, "the activity list drops its row at the cancel",
+        )
+        assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        assertEquals(listOf<String?>(iosStrings("en").errorDownloading), toasts)
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        assertEquals("Download “TestStrongs”?", question.message, "it can be tried again")
+    }
+
+    /** No repository is reachable, so the Bible fails. */
+    @Test
+    fun whenTheBiblesDownloadFailsTheAddonIsNotDownloaded() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        for (ask in listOf({ controller.select("R1--TestBible") }, { controller.select("R1--TestStrongs", "R1--TestBible") })) {
+            requested.clear()
+            toasts.clear()
+            ask()
+            controller.confirmDialog()
+            assertEquals(listOf("R1--TestBible"), requested)
+            assertEquals(listOf<String?>(iosStrings("en").errorDownloading), toasts, "one error")
+            assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        }
+    }
+
+    @Test
+    fun aCancelledBibleTakesItsAddonWithIt() = downloadPage(bibleBook("R1"), addonBook("R1"), bibleBook("R1", initials = "Other")) {
+        startTransfer("R1--TestBible")
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        controller.confirmDialog()
+        assertEquals(DocInstallStatus.BEING_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        event("R1--TestBible", DocumentInstallStatus.INSTALL_CANCELLED)
+        endTransfer("R1--TestBible")
+        assertEquals(emptyList(), requested)
+        event("R1--Other", DocumentInstallStatus.BEING_INSTALLED, 5)
+        assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+    }
+
+    @Test
+    fun anAddonTappedWhileItsBibleIsBeingDownloadedWaitsForIt() =
+        downloadPage(bibleBook("R1"), bibleBook("R2"), addonBook("R1")) {
+            startTransfer("R2--TestBible")
+            controller.select("R1--TestStrongs", "R1--TestBible")
+            assertEquals("Download “TestStrongs”?", question.message, "the Bible is on its way: nothing to ask about it")
+            controller.confirmDialog()
+            assertEquals(emptyList(), requested)
+            assertEquals(DocInstallStatus.BEING_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+            installs(addonBook("R1"))
+            endTransfer("R2--TestBible", installed = bibleBook("R2"))
+            assertEquals(listOf("R1--TestStrongs"), requested)
+            assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        }
+
+    /** The Bible's transfer fails while the question about the add-on alone is open. */
+    @Test
+    fun anAddonWhoseBibleFailedDuringTheQuestionAsksForBoth() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        startTransfer("R1--TestBible")
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        event("R1--TestBible", DocumentInstallStatus.INSTALL_CANCELLED)
+        endTransfer("R1--TestBible")
+        controller.confirmDialog()
+        assertEquals("Download “Orchard &lt;Bible&gt;” as well?", question.message)
+        assertEquals(emptyList(), requested)
+    }
+
+    @Test
+    fun leavingThePageDoesNotBreakTheChain() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        startTransfer("R1--TestBible")
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        controller.confirmDialog()
+        leave()
+        endTransfer("R1--TestBible", installed = bibleBook("R1"))
+        assertEquals(listOf("R1--TestStrongs"), requested)
+    }
+
+    @Test
+    fun theWaitingAddonIsCancelledFromItsRow() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        startTransfer("R1--TestBible")
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        controller.confirmDialog()
+        host.cancelDownload("R1--TestStrongs")
+        assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        endTransfer("R1--TestBible", installed = bibleBook("R1"))
+        assertEquals(emptyList(), requested)
+    }
+
+    @Test
+    fun anAutomaticRunDownloadsTheAddonAfterItsBibleWhateverTheOrder() =
+        downloadPage(bibleBook("R1"), addonBook("R1"), bibleBook("R1", initials = "Other")) {
+            installs(bibleBook("R1"))
+            request("TestStrongs" to "R1", "Other" to "", "TestBible" to "R1")
+            assertEquals(listOf("R1--Other", "R1--TestBible", "R1--TestStrongs"), requested)
+        }
+
+    @Test
+    fun anAutomaticRunSkipsTheAddonWhenItsBibleFails() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        request("TestStrongs" to "R1", "TestBible" to "R1")
+        assertEquals(listOf("R1--TestBible"), requested)
+    }
+
+    @Test
+    fun anAutomaticRunSkipsAnAddonWithoutItsBibleAndTakesItWhenTheBibleIsInstalled() =
+        downloadPage(bibleBook("R1"), addonBook("R1")) {
+            assertEquals(listOf("TestStrongs"), request("TestStrongs" to "R1"))
+            assertEquals(emptyList(), requested)
+            withInstalled(bibleBook("R1")) {
+                assertEquals(emptyList(), request("TestStrongs" to "R1"))
+                assertEquals(listOf("R1--TestStrongs"), requested)
+            }
+        }
+
+    /** Remembered requests, and the threads that touched them. */
+    private class PendingPrefs : net.bible.sharedcore.settings.DeviceLocalPrefs {
+        private val values = java.util.concurrent.ConcurrentHashMap<String, String>()
+        val threads = java.util.concurrent.CopyOnWriteArrayList<Thread>()
+        override fun getString(key: String, default: String?): String? { threads += Thread.currentThread(); return values[key] ?: default }
+        override fun setString(key: String, value: String) { threads += Thread.currentThread(); values[key] = value }
+        override fun setStringDurably(key: String, value: String) = setString(key, value)
+        override fun remove(key: String) { threads += Thread.currentThread(); values.remove(key) }
+        override fun getBoolean(key: String, default: Boolean) = default
+        override fun setBoolean(key: String, value: Boolean) = Unit
+    }
+
+    /**
+     * On iOS a thread that writes there waits for Main while it holds the store's lock, so Main must not enter the store
+     * (#3973). The two ways to forget a request are run one by one: after the first the coroutine is on another thread anyway.
+     */
+    @Test
+    fun anAutomaticRunForgetsRequestsOffTheMainThread() {
+        val touchedByMain = mutableListOf<String>()
+        for ((why, initials) in listOf("its Bible is not requested" to "TestStrongs", "no repository offers it" to "Gone")) {
+            val prefs = PendingPrefs()
+            val pending = PendingRepoInstalls(prefs)
+            downloadPage(addonBook("R1"), bibleBook("R1", initials = "Other"), pendingInstalls = pending) {
+                pending.add(PendingRepoInstall("R1", initials))
+                prefs.threads.clear()
+                leave() // the notice about it needs the database
+                autoDownload(initials, "R1")
+                if (Thread.currentThread() in prefs.threads) touchedByMain += why
+                assertEquals(emptyList(), pending.interrupted { false }, why)
+            }
+        }
+        assertEquals(emptyList(), touchedByMain)
+    }
+
+    /** The database knows only what has been installed once. */
+    @Test
+    fun aDocumentThatWasNotDownloadedIsAlwaysNamed() {
+        val catalogue = listOf(addonBook("R1", "Description=Numbers"))
+        val names = listOf("Known", "TestStrongs", "Gone").map { initials ->
+            notDownloadedName(initials, installedName = "Known Bible".takeIf { initials == "Known" }, catalogue)
+        }
+        assertEquals(listOf("Known Bible", catalogue.single().name, "Gone"), names)
     }
 
     @Test
@@ -885,38 +1127,29 @@ class DownloadHostTest {
             controller.dismissDialog()
             assertEquals(emptyList(), requested, "Cancel downloads nothing")
             controller.select("R1--TestStrongs", parentDocId = "R2--TestBible")
+            installs(bibleBook("R2", "Version=1.0"))
             controller.confirmDialog()
             assertEquals(listOf("R2--TestBible", "R1--TestStrongs"), requested)
         }
 
     @Test
-    fun fromTheAddonFilterTheNewestBibleIsTakenWhenTheAddonsRepositoryHasNone() =
+    fun withoutATappedBibleTheNewestIsTakenWhenTheAddonsRepositoryHasNone() =
         downloadPage(bibleBook("R1", "Version=1.9"), bibleBook("R2", "Version=1.10"), addonBook("R3")) {
             controller.select("R3--TestStrongs")
+            installs(bibleBook("R2", "Version=1.10"))
             controller.confirmDialog()
             assertEquals(listOf("R2--TestBible", "R3--TestStrongs"), requested)
         }
 
     @Test
-    fun anAddonWhoseBibleIsInNoRepositoryDownloadsAlone() =
+    fun anAddonWhoseBibleIsInNoRepositoryIsNotListed() =
         // A pseudo book is only a notice that the translation is not available.
         downloadPage(bibleBook("Not Available", "AndBiblePseudoBook=1"), bibleBook("R1", initials = "Other"), addonBook("R1")) {
-            for (parent in listOf(null, "Not Available--TestBible")) {
-                controller.select("R1--TestStrongs", parent)
-                assertEquals("Download “TestStrongs”?", question.message)
-                assertNull(question.extra)
+            for (type in listOf(DocTypeFilter.ALL, DocTypeFilter.BIBLE, DocTypeFilter.ADDON)) {
+                controller.setTypeFilter(type)
+                assertEquals(emptyList(), controller.displayed.value.filter { it.initials == "TestStrongs" }, "$type")
             }
-            controller.confirmDialog()
-            assertEquals(listOf("R1--TestStrongs"), requested)
         }
-
-    @Test
-    fun whenTheBiblesDownloadFailsTheAddonIsStillTriedAndEachErrorIsReported() = downloadPage(bibleBook("R1"), addonBook("R1")) {
-        controller.select("R1--TestBible")
-        controller.confirmDialog()
-        assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
-        assertEquals(List(2) { iosStrings("en").errorDownloading }, toasts)
-    }
 
     @Test
     fun aBibleRowCarriesWhatItsAddonNeedsToKnow() {
@@ -1121,42 +1354,121 @@ class DownloadHostTest {
     }
 
     @Test
-    fun aBibleWhoseDownloadFailedIsRetriedWithoutTheAddonThatWasInstalled() = downloadPage(bibleBook("R1"), addonBook("R1")) {
-        val addon = addonBook("R1")
-        scriptedTransfers["R1--TestBible"] = {
-            event("R1--TestBible", DocumentInstallStatus.ERROR_DOWNLOADING)
-            failedTransfers += "R1--TestBible"
-        }
-        scriptedTransfers["R1--TestStrongs"] = {
-            org.crosswire.jsword.book.Books.installed().addBook(addon)
-            event("R1--TestStrongs", DocumentInstallStatus.INSTALLED, 100)
-        }
-        try {
-            controller.select("R1--TestBible")
-            controller.confirmDialog()
-            assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
-            assertEquals(
-                listOf("R1--TestBible" to DocInstallStatus.ERROR_DOWNLOADING, "R1--TestStrongs" to DocInstallStatus.INSTALLED),
-                controller.documents.value.map { it.docId to it.installStatus },
-            )
-
-            controller.select("R1--TestBible")
-            assertEquals("Download “Orchard &lt;Bible&gt;”?", question.message)
-            assertNull(question.extra, "the add-on is there already")
-            controller.confirmDialog()
-            assertEquals(listOf("R1--TestBible", "R1--TestStrongs", "R1--TestBible"), requested)
-        } finally {
-            org.crosswire.jsword.book.Books.installed().removeBook(addon)
-        }
-    }
-
-    @Test
     fun anInstalledAddonWithoutItsBibleAsksTheOrdinaryQuestion() = withInstalled(addonBook("R1", "Version=1.0")) {
         downloadPage(bibleBook("R1"), addonBook("R1", "Version=1.1")) {
             controller.select("R1--TestStrongs", parentDocId = "R1--TestBible")
             assertEquals("Download “TestStrongs”?", question.message)
             controller.confirmDialog()
             assertEquals(listOf("R1--TestStrongs"), requested)
+        }
+    }
+
+    // --- Add-ons that need a newer app than this one, 1000 (#3576) ---
+
+    private fun fontBook(minimum: String?, repo: String = "R1", version: String = "1.0") = confBook(
+        "TestFont", "Version=$version",
+        *listOfNotNull(minimum?.let { "AndBibleMinimumVersion=$it" }).toTypedArray(), repo = repo,
+    )
+
+    /** The whole catalogue, whatever the filters. */
+    private val DownloadPage.catalogueIds get() = controller.documents.value.map { it.docId }
+
+    /** The supported add-on shows that the filter or search would have found the other ones too. */
+    @Test
+    fun anAddonForANewerAppIsNotListedWhateverTheFilter() = downloadPage(
+        fontBook("1001"), addonBook("R1", "AndBibleMinimumVersion=1001"), bibleBook("R1"),
+        confBook("TestSupported", "AndBibleMinimumVersion=1000"),
+    ) {
+        val listed = { controller.displayed.value.map { it.docId }.toSet() }
+        for (filter in DocTypeFilter.entries) {
+            controller.setTypeFilter(filter)
+            assertEquals(emptySet(), listed() - setOf("R1--TestBible", "R1--TestSupported"), "$filter")
+        }
+        controller.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(setOf("R1--TestSupported"), listed())
+        controller.setQuery("Test")
+        assertEquals(setOf("R1--TestBible", "R1--TestSupported"), listed())
+        controller.setQuery("")
+        controller.setLanguage(english)
+        assertEquals(setOf("R1--TestSupported"), listed())
+    }
+
+    @Test
+    fun anInstalledStrongsAddonForANewerAppIsUnderItsBibleAndGetsNoUpdate() =
+        withInstalled(addonBook("R1", "Version=1.0")) {
+            downloadPage(bibleBook("R1"), addonBook("R1", "Version=2.0", "AndBibleMinimumVersion=1001")) {
+                assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), controller.displayed.value.map { it.docId })
+                val sub = controller.displayed.value.last()
+                assertEquals("R1--TestBible" to DocInstallStatus.INSTALLED, sub.parentDocId to sub.installStatus)
+                controller.select(sub.docId, sub.parentDocId)
+                assertEquals(listOf<String?>(iosStrings("en").addonNeedsNewerApp), toasts)
+                assertEquals(emptyList(), requested)
+            }
+        }
+
+    @Test
+    fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsListed() {
+        for (minimum in listOf("1000", "999", null)) downloadPage(fontBook(minimum)) {
+            assertEquals(listOf("R1--TestFont"), catalogueIds, "$minimum")
+        }
+    }
+
+    @Test
+    fun anAddonWithAMalformedMinimumIsNotListed() {
+        for (minimum in listOf("beta", "1.5", "99999999999999999999")) downloadPage(bibleBook("R1"), fontBook(minimum)) {
+            assertEquals(listOf("R1--TestBible"), catalogueIds, minimum)
+        }
+    }
+
+    /** The key means nothing in a document that is not an add-on. */
+    @Test
+    fun aBibleWithAMinimumIsListed() = downloadPage(bibleBook("R1", "AndBibleMinimumVersion=1001")) {
+        assertEquals(listOf("R1--TestBible"), catalogueIds)
+    }
+
+    @Test
+    fun anInstalledAddonKeepsItsRowButIsOfferedNoVersionForANewerApp() {
+        for (minimum in listOf("1001", "beta")) withInstalled(fontBook("999")) {
+            downloadPage(fontBook(minimum, version = "2.0")) {
+                assertEquals(DocInstallStatus.INSTALLED to true, rowOf("R1--TestFont").let { it.installStatus to it.installed })
+                controller.select("R1--TestFont")
+                assertEquals(net.bible.sharedcore.navigation.DocumentSelectionDialog.None, controller.dialog.value)
+                assertEquals(emptyList(), requested)
+                assertEquals(listOf<String?>(iosStrings("en").addonNeedsNewerApp), toasts)
+            }
+        }
+    }
+
+    @Test
+    fun anotherRepositorysCopyForANewerAppIsNotOfferedOverTheInstalledOne() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1001", repo = "R2", version = "2.0")) {
+            assertEquals(DocInstallStatus.INSTALLED, rowOf("R2--TestFont").installStatus)
+        }
+    }
+
+    @Test
+    fun anInstalledAddonIsOfferedAnUpdateThisAppSupports() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1000", version = "2.0")) {
+            assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, rowOf("R1--TestFont").installStatus)
+        }
+    }
+
+    @Test
+    fun theRowOfADeletedAddonForANewerAppGoesAway() = downloadPage(bibleBook("R1"), fontBook("1001")) {
+        withInstalled(fontBook("1001")) {
+            reload()
+            assertEquals(setOf("R1--TestBible", "R1--TestFont"), catalogueIds.toSet())
+        }
+        reload()
+        assertEquals(listOf("R1--TestBible"), catalogueIds)
+    }
+
+    /** Easy start, downloading earlier documents again and continuing interrupted installs ask by initials. */
+    @Test
+    fun anAutomaticDownloadDoesNotFindAnAddonForANewerApp() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1001", version = "2.0"), fontBook("1000", repo = "R2")) {
+            assertNull(host.findBookByInitials("TestFont", "R1"))
+            assertEquals("R2--TestFont", host.findBookByInitials("TestFont", null)?.repoIdentity)
         }
     }
 }

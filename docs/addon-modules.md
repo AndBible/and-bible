@@ -24,11 +24,17 @@ AndBibleMinimumVersion=1278                 ; app build number, see below
 AndBibleProvides...=...                     ; one or more keys, see the kinds below
 ```
 
+- The `; ...` texts above only explain the template: leave them out of your conf. A comment there has to be a line of its
+  own; after a value it becomes part of the value.
 - The module is a zip: `mods.d/MyAddon.conf` plus the `DataPath` folder with the files it provides.
   The files an add-on key names are relative to `DataPath`; keep them relative and without
   `..` (fonts and collections are rejected otherwise).
 - **`AndBibleMinimumVersion`** is the app *build number* (the last digits of the version, e.g. 5.0.1278 ->
-  1278). An app older than that neither offers nor installs the module. Use the first build that supports
+  1278). An app older than that does not offer the module on the download page, nor as an update of an
+  installed older version, and does not use it if it gets installed another way (*Install from zip*, document sync). The first 6.0
+  releases (up to build 1297) do list such a module; installed there, it does nothing until the app is updated.
+  **The value must be a whole number.** From build 1300 on, any other value hides the module; in older apps an installed
+  module with such a value can stop every add-on from working. Use the first build that supports
   the kind (collections: the build that contains #4162; Strong's numbers: 1300).
 - **`Version`** is how an installed module is recognised as updated. Always bump it when you re-publish
   (see below).
@@ -167,9 +173,14 @@ Notes:
   others keep theirs. Publish a new version of the add-on for the new text.
 - A Bible that has Strong's numbers of its own never uses an add-on. If several add-ons for one Bible are installed, the one
   whose initials sort first is used.
-- On the download page the add-on is a row of its own under its Bible, and the question *Download "…"?* for the Bible has a
-  checkbox for it. If its Bible is in no enabled repository, it is listed only with the *Add-ons* filter
-  or when you search for its name.
+- On the download page and in *Choose Document* the add-on is a row under its Bible, not a module of its own under the type
+  *Add-ons*. A search for its name, or the filter of a repository that has only the add-on, shows the Bible with the add-on under
+  it. **If its Bible is in no enabled repository, an add-on that is not installed is not listed on the download page**, so publish
+  it where the readers have the Bible's repository too. Only an installed add-on is ever listed under *Add-ons*, as an ordinary row
+  that can be updated and removed: when its Bible is not installed, or on the download page when the Bible is installed but in no
+  enabled repository.
+- The question *Download "…"?* for the Bible has a checkbox for the add-on. The app downloads the Bible first, and the add-on only when
+  the Bible is installed. Deleting the Bible deletes the add-on.
 - Uncertain numbers are shown as uncertain (a coloured underline, dashed in monochrome mode, or `1961?`), and the alternatives are named above the dictionary
   entry. The app does not say how the numbers were made. **Tell it in `About`**: the method, what is covered, what is known about the
   accuracy, the sources and their licences.

@@ -456,6 +456,37 @@ class DocumentSelectionGoldenTest {
         }
     }
 
+    /** Choose Document (#3576): the installed add-on under its Bible, beside a Bible without one. */
+    private val chosenStrongsRows: List<DocRow> = run {
+        val bible = strongsRows.single { it.initials == "HTB" }
+        val addon = strongsRows.single { it.initials == "HTBStrongs" }.copy(parentDocId = null)
+        val other = bible.copy(docId = "ORB", initials = "ORB", abbreviation = "ORB", name = "Orchard Bible")
+        attachAddons(listOf(bible, other), listOf(bible, other, addon))
+    }
+
+    @Test fun chooseDocument_strongsAddon() {
+        captureMatrix("ChooseDocument", "strongsAddon") { screen(displayed = chosenStrongsRows, count = "2 documents") }
+    }
+
+    @Test fun chooseDocument_strongsAddonSelection() {
+        captureGolden("ChooseDocument", "strongsAddonSelection", EDGE_MODE) {
+            screen(
+                displayed = chosenStrongsRows, count = "2 documents",
+                selectionMode = true, selectedIds = setOf("AndBible--HTBStrongs"), deleteVisible = true,
+            )
+        }
+    }
+
+    /** Deleting a Bible names the add-on that goes with it (#3576). */
+    @Test fun chooseDocument_confirmDeleteStrongs() = captureMatrix("ChooseDocument", "confirmDeleteStrongs") {
+        screen(
+            displayed = chosenStrongsRows, count = "2 documents",
+            dialog = DocumentSelectionDialog.ConfirmDelete(
+                LocalStrings.current.deleteDocumentsConfirmation + "\n\nHilltop Bible\nStrong's numbers for Hilltop Bible",
+            ),
+        )
+    }
+
     /** Two different add-ons of one Bible name themselves; the other sub-rows do not (#3576). */
     @Test fun download_strongsAddonSeveral() = captureGolden("Download", "strongsAddonSeveral", EDGE_MODE) {
         val bible = strongsRows.first { it.parentDocId == null }

@@ -347,7 +347,7 @@ fun buildSharedBindings() = module {
     singleOf(::BibleSearchServiceImpl) { bind<BibleSearchService>() }
     // F26: shared across SearchResultsComposeActivity recreations (history-revert Back) so returning
     // to results doesn't re-run the Lucene search.
-    single { SearchResultsCache(get<AppSettings>()::strongsGreekNumbering) }
+    single { SearchResultsCache(get<AppSettings>()::strongsGreekNumbering) { SwordDocumentFacade.searchIndexesOf(it.translationIds) } }
     singleOf(::SearchIndexServiceImpl) { bind<SearchIndexService>() }
     singleOf(::SpeakSettingsServiceImpl) { bind<SpeakSettingsService>() } onClose { it?.close() }
     singleOf(::SpeakTransportServiceImpl) { bind<SpeakTransportService>() } onClose { it?.close() }

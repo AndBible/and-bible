@@ -1,5 +1,9 @@
 package net.bible.sharedcore.search
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import net.bible.sharedcore.settings.StrongsNumbering
 
 /**
@@ -16,27 +20,37 @@ import net.bible.sharedcore.settings.StrongsNumbering
  *
  * The Greek Strong's numbering also decides what a search finds, but it is a setting and not part of the request. The
  * entry therefore keeps the numbering that was in force when its search started, and misses when [currentNumbering]
- * gives another one. This holds however the setting changed, also when a restored backup replaced it.
+ * gives another one. This holds however the setting changed, also when a restored backup replaced it. The same goes for
+ * the search indexes: [currentIndexes] tells which ones a request would be searched in now, as a value to compare.
  */
 class SearchResultsCache(
     private val currentNumbering: () -> StrongsNumbering = { StrongsNumbering.AS_IN_BIBLE },
+    private val currentIndexes: (SearchRequest) -> Any? = { null },
 ) {
     private var request: SearchRequest? = null
     private var results: MultiSearchResults? = null
-    private var numbering: StrongsNumbering? = null
+    private var basis: Basis? = null
 
-    /** The numbering in force now. A search reads it before it starts and gives it to [put]. */
-    val numberingNow: StrongsNumbering get() = currentNumbering()
+    private val _cleared = MutableStateFlow(0)
 
-    /** The cached results for [forRequest], or null if the last cached request or its numbering differs. */
+    /** Counts the calls of [clear]: each means that results found before it, also those on screen, are out of date. */
+    val cleared: StateFlow<Int> = _cleared.asStateFlow()
+
+    /** What decides the results of a request beside the request itself. */
+    data class Basis internal constructor(private val numbering: StrongsNumbering, private val indexes: Any?)
+
+    /** The basis of a search for [forRequest] now. A search reads it before it starts and gives it to [put]. */
+    fun basisNow(forRequest: SearchRequest) = Basis(currentNumbering(), currentIndexes(forRequest))
+
+    /** The cached results for [forRequest], or null if the last cached request or its basis differs. */
     fun get(forRequest: SearchRequest): MultiSearchResults? =
-        if (request == forRequest && numbering == numberingNow) results else null
+        if (request == forRequest && basis == basisNow(forRequest)) results else null
 
-    /** Caches [value], found by a search that started when [searchedWith] was in force. */
-    fun put(forRequest: SearchRequest, value: MultiSearchResults, searchedWith: StrongsNumbering = numberingNow) {
+    /** Caches [value], found by a search that started on the basis [searchedOn]. */
+    fun put(forRequest: SearchRequest, value: MultiSearchResults, searchedOn: Basis = basisNow(forRequest)) {
         request = forRequest
         results = value
-        numbering = searchedWith
+        basis = searchedOn
     }
 
     /**
@@ -51,6 +65,7 @@ class SearchResultsCache(
     fun clear() {
         request = null
         results = null
-        numbering = null
+        basis = null
+        _cleared.update { it + 1 }
     }
 }

@@ -28,6 +28,8 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.hideFromSelector
 import net.bible.service.sword.SwordDocumentFacade
 
+import net.bible.sharedlogic.platform.installedStrongsAddonsOf
+import net.bible.sharedlogic.platform.isBibleInstalled
 import org.crosswire.common.util.Filter
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
@@ -245,24 +247,49 @@ class DocumentControl constructor(
     }
 
     /**
-     * Delete [documents] in order, re-checking [canDelete] for each (deleting one of two installed Bibles flips the
-     * other's flag). The whole loop, the per-document tidy-up and the installed-changed notification run in the app
-     * scope: a screen going away mid-way (cancelling the caller) cannot leave the remaining documents installed or
-     * other observers of the installed list stale. The per-document tidy-up and the notification run on the main
-     * thread (their observers are UI state), still inside the app-scope block. Per-document failures are collected in
-     * the result, not thrown.
+     * What [deleteDocuments] removes for [documents], for the question before it: each Bible is followed by the installed
+     * Strong's add-ons made for it, which are useless without it. Each module once.
      */
-    suspend fun deleteDocuments(documents: List<Book?>): DeleteDocumentsResult = withContext(appScope.coroutineContext) {
+    fun withStrongsAddons(documents: List<Book>): List<Book> =
+        documents.flatMap { listOf(it) + deletableStrongsAddonsOf(it) }.distinctBy { it.initials.lowercase() }
+
+    private fun deletableStrongsAddonsOf(document: Book): List<Book> =
+        if (document.bookCategory != BookCategory.BIBLE) emptyList()
+        else installedStrongsAddonsOf(document.initials).filter { canDelete(it) }
+
+    /**
+     * Delete [documents] in order, each Bible followed by those of its Strong's add-ons that the question before it [named]
+     * (the answer of [withStrongsAddons] then): one installed since stays. The add-ons of a Bible that was not deleted stay too,
+     * unless they are in [documents] themselves. [canDelete] is re-checked for each (deleting one
+     * of two installed Bibles flips the other's flag). The whole loop, the per-document tidy-up and the installed-changed
+     * notification run in the app scope: a screen going away mid-way (cancelling the caller) cannot leave the remaining
+     * documents installed or other observers of the installed list stale. The per-document tidy-up and the notification run
+     * on the main thread (their observers are UI state), still inside the app-scope block. Per-document failures are
+     * collected in the result, not thrown.
+     */
+    suspend fun deleteDocuments(documents: List<Book?>, named: List<Book>): DeleteDocumentsResult = withContext(appScope.coroutineContext) {
+        val namedInitials = named.mapTo(mutableSetOf()) { it.initials.lowercase() }
         var skipped = false
         val failures = mutableListOf<Pair<Book, Exception>>()
+        val deleted = mutableSetOf<String>()
+        suspend fun delete(document: Book): Boolean = try {
+            deleteDocument(document)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failures += document to e
+            false
+        } finally {
+            deleted += document.initials.lowercase()
+        }
         for (document in documents) {
+            // Selected together with its Bible, or as the copies of two repositories.
+            if (document != null && document.initials.lowercase() in deleted) continue
             if (document == null || !canDelete(document)) { skipped = true; continue }
-            try {
-                deleteDocument(document)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failures += document to e
+            val addons = deletableStrongsAddonsOf(document).filter { it.initials.lowercase() in namedInitials }
+            if (delete(document) || !isBibleInstalled(document.initials)) {
+                addons.filter { it.initials.lowercase() !in deleted }.forEach { delete(it) }
             }
         }
         withContext(Dispatchers.Main) { DocumentChanges.notifyInstalledChanged() }

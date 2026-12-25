@@ -127,6 +127,15 @@ class SharedAddonScannerTest {
         assertEquals(listOf("Ok", "Newer"), SharedAddonScanner({ listOf(ok, newer).filter { updated.test(it) } }, fs).collections().map { it.moduleInitials })
     }
 
+    /** One broken conf must not take the other installed add-ons down with it. */
+    @Test fun anAddonWithAMalformedMinimumVersionIsHiddenWithoutAnException() {
+        val filter = net.bible.service.sword.AndBibleAddonFilter { 1000 }
+        for (minimum in listOf("beta", "1.5", "", "99999999999999999999")) {
+            val broken = FakeAddonBook(FakeAddonMetaData("Broken", "/mods/b", emptyMap(), mapOf("AndBibleMinimumVersion" to minimum)))
+            assertEquals(false, filter.test(broken), minimum)
+        }
+    }
+
     @Test fun collectionSourceReadsLiveAndFiresReloadedFromCatalogClearCaches() {
         touch("/mods/ok/m.db")
         val scanner = SharedAddonScanner({ listOf(fakeAddonBook("M", "/mods/ok", labels = listOf("m.db"))) }, fs)

@@ -366,7 +366,7 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onRememberChange = controller::setRememberArrangement,
             onResetArrangement = controller::resetArrangement,
             onRowClick = { row ->
-                if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId)
+                if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId, row.parentDocId)
             },
             onRowLongClick = { row ->
                 controller.enterSelection()

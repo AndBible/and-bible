@@ -532,6 +532,7 @@ interface Strings {
     fun deleteDoc(name: String): String
     val downloadAgain: String
     val cantDeleteDocument: String
+    val addonNeedsNewerApp: String
     val downloadDocuments: String
 
     // Batch 4b — download
