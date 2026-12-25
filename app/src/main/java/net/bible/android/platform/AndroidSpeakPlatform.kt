@@ -78,6 +78,7 @@ class AndroidSpeakPlatform(private val context: Context) : SpeakPlatform {
         CurrentActivityHolder.currentActivity?.volumeControlStream = AudioManager.STREAM_MUSIC
         TextToSpeechNotificationManager.prepareStart()
     }
+    override fun onPlayIgnoredWhileStarting() = TextToSpeechNotificationManager.prepareStartUnlessPreparing()
     override fun attachMediaControls(control: SpeakControl) {
         // Until the app is initialized the setting answers its default.
         if (CommonUtils.initialized) MediaButtonsStartCopy.enabled = CommonUtils.settings.getBoolean(MediaButtonHandler.ENABLE_PREF, true)

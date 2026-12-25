@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.database.bookmarks.SpeakSettings
 import net.bible.android.control.speak.SPEAK_KEY
 import net.bible.android.control.speak.SpeakChange
 import net.bible.android.control.speak.SpeakChanges
@@ -92,6 +93,7 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
                         return fake.createEngine(listener)
                     }
                     override fun onPrepareForSpeaking() = real.onPrepareForSpeaking()
+                    override fun onPlayIgnoredWhileStarting() = real.onPlayIgnoredWhileStarting()
                 }
             }
         })
@@ -228,6 +230,69 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         refuse = false
         engineReady()
         assertEquals(listOf(ForegroundService.START_SERVICE), starts)
+    }
+
+    /** As after an automatic resume, or a start that the system refused: speech starts and there is no service. */
+    private fun startWithoutService() {
+        CommonUtils.settings.setString("lastSpeakBook", book.initials)
+        CommonUtils.settings.setString("lastSpeakRef", "Rom.1.1")
+        refuse = true
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        settle()
+        refuse = false
+        assertEquals(emptyList<String>(), starts)
+        assertTrue(speakControl.isStarting)
+    }
+
+    /** The tap allows the start of the service, so it must not be wasted. */
+    @Test fun playWhileSpeechStartsWithoutTheServiceAsksForIt() {
+        startWithoutService()
+        speakControl.continueLastPosition()
+        assertEquals(listOf(ForegroundService.START_SERVICE), starts)
+        engineReady()
+        assertTrue(speakControl.isSpeaking)
+        speakControl.pause()
+        assertEquals("the old place was not started", "Rom.2.1", CommonUtils.settings.getString("lastSpeakRef", null))
+    }
+
+    @Test fun playWhileSpeechStartsWithoutTheServiceLimitsAnEngineThatNeverAnswers() {
+        startWithoutService()
+        speakControl.continueLastPosition()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61))
+        assertFalse(speakControl.isStarting)
+        assertStoppedAndRemoved()
+    }
+
+    @Test fun playWhileSpeechStartsDoesNotRestartTheTimeLimit() {
+        speakControl.speakBible(book, verse())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(40))
+        speakControl.continueLastPosition()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(21))
+        assertFalse(speakControl.isStarting)
+        assertStoppedAndRemoved()
+    }
+
+    /** A pause that was restored in a new process has no notification; rewind and forward bring it up. */
+    @Test fun progressOfPausedSpeechWithoutANotificationPostsIt() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.pause()
+        settle()
+        SpeakChanges.notifyState(SpeakPlaybackState.SILENT) // takes the notification and the service down, not the pause
+        ShadowLooper.idleMainLooper()
+        assertTrue(speakControl.isPaused)
+        val notifications = shadowOf(app.getSystemService(NotificationManager::class.java))
+        assertEquals(null, notifications.getNotification(1))
+        speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE, toast = false)
+        settle()
+        assertTrue("Speak" in shown().buttons())
+    }
+
+    @Test fun playAfterTheServiceWasSwipedAwayWhileSpeechStartsAsksForIt() {
+        speakControl.speakBible(book, verse())
+        Robolectric.buildService(ForegroundService::class.java).create().get().onTaskRemoved(null)
+        speakControl.continueLastPosition()
+        assertEquals(2, starts.size)
     }
 
     private fun tapPlay(onCommand: () -> Unit) {
