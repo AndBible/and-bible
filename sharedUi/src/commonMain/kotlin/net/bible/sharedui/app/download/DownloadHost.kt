@@ -9,6 +9,7 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -23,6 +24,7 @@ import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.document.DocumentControl
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.android.control.download.BibleWait
 import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.download.PendingRepoInstall
 import net.bible.android.control.download.LanguageGrouping
@@ -47,7 +49,6 @@ import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.PseudoBook
 import net.bible.service.download.RepoFactory
 import net.bible.service.download.isPseudoBook
-import net.bible.service.sword.AndBibleAddonFilter
 import net.bible.service.sword.isSupportedByApp
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.download.CustomRepositoryController
@@ -73,6 +74,8 @@ import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.ui.dialog.plainTextToHtml
 import net.bible.sharedlogic.platform.PlatformLocales
+import net.bible.sharedlogic.platform.isBibleInstalled
+import net.bible.sharedlogic.platform.strongsTarget
 import net.bible.sharedlogic.util.currentTimeMillis
 import net.bible.sharedui.app.HostShell
 import net.bible.sharedui.app.installzip.InstallZipOpener
@@ -125,9 +128,6 @@ private const val RECOMMENDED_JSON = "recommended_documents_v2.json"
 private const val BAD_DOCS_JSON = "bad_documents.json"
 private const val DEFAULT_JSON = "default_documents_v2.json"
 private const val PSEUDO_BOOKS_JSON = "pseudo_books.json"
-
-/** Conf key of a Strong's add-on module: the initials of its Bible. */
-private const val STRONGS_FOR_KEY = "AndBibleStrongsFor"
 
 /**
  * The download cluster's deps builder and host baggage: the Download destination, the custom repository list and
@@ -224,6 +224,9 @@ class DownloadHost(
          * non-deletable documents a second time).
          */
         var pendingDelete: List<Book> = emptyList()
+
+        /** All that the question about [pendingDelete] named: also the Strong's add-ons that go with their Bible. */
+        var namedForDelete: List<Book> = emptyList()
     }
 
     /**
@@ -402,7 +405,10 @@ class DownloadHost(
             onSelect = { docId -> handleDownloadSelection(docId) },
             onSelectSubRow = { docId, parentDocId -> handleDownloadSelection(docId, parentDocId) },
             onDelete = { ids -> handleDownloadDelete(ids) },
-            onConfirmDownload = { docId -> session.booksById[docId]?.let { doDownload(session, it) } },
+            onConfirmDownload = { docId -> handleDownloadConfirmed(session, docId) },
+            onConfirmDownloadWithAddon = { bibleDocId, addonDocId ->
+                handleDownloadWithAddonConfirmed(session, bibleDocId, addonDocId)
+            },
             onConfirmDelete = { handleDownloadDeleteConfirmed(session) },
             onConfirmDeleteIndex = { docId -> handleDownloadDeleteIndexConfirmed(session, docId) },
             onAbout = { docId -> handleDownloadAbout(docId) },
@@ -854,10 +860,60 @@ class DownloadHost(
     }
 
     /**
-     * Classic `doDownload` (`:656-665`). Returns at once: documents requested one after the other are transferred in
-     * parallel and can finish in any order.
+     * The confirmed download of one document. A Strong's add-on waits for its Bible if that is being downloaded. If the Bible
+     * went missing since the question (its transfer failed), the question for both is asked instead.
      */
-    private fun doDownload(session: DownloadSession, document: Book) = downloadScope.launch(Dispatchers.Main) {
+    private fun handleDownloadConfirmed(session: DownloadSession, docId: String) {
+        val document = session.booksById[docId] ?: return
+        val runningBible = document.strongsTarget?.let { runningBible(session, it) }
+        when {
+            runningBible != null -> downloadAfterBible(session, document, runningBible, bibleDownload = null)
+            session.controller.missingBibleOf(docId, null) != null -> handleDownloadSelection(docId)
+            else -> doDownload(session, document)
+        }
+    }
+
+    private fun handleDownloadWithAddonConfirmed(session: DownloadSession, bibleDocId: String, addonDocId: String) {
+        val bible = session.booksById[bibleDocId] ?: return
+        val bibleDownload = doDownload(session, bible)
+        session.booksById[addonDocId]?.let { downloadAfterBible(session, it, bible, bibleDownload) }
+    }
+
+    /** The copy of the Bible [initials] that is being downloaded, or null. */
+    private fun runningBible(session: DownloadSession, initials: String): Book? = session.booksById.values.firstOrNull {
+        it.bookCategory == BookCategory.BIBLE && it.initials.equals(initials, ignoreCase = true) &&
+            downloadControl.getDocumentStatus(it).documentInstallStatus == DocumentInstallStatus.BEING_INSTALLED
+    }
+
+    /**
+     * Downloads the Strong's add-on [addon] when [bible] is installed: after [bibleDownload], or null when the transfer was
+     * started by another request. Without its Bible the add-on is not downloaded. Runs in [downloadScope] like every
+     * download, so that leaving the page does not break the chain.
+     */
+    private fun downloadAfterBible(session: DownloadSession, addon: Book, bible: Book, bibleDownload: Job?) {
+        val wait = downloadControl.waitForBible(addon) ?: return
+        downloadScope.launch(Dispatchers.Main) {
+            if (downloadControl.bibleArrived(wait, bible, bibleDownload)) doDownload(session, addon, wait) else showFinalStatus(session, addon)
+        }
+    }
+
+    /**
+     * The row of [document] after its download, or its wait, is over. The last event can differ from the row's final status (a
+     * cancelled update is still available), and every later event of another transfer delivers it again. Not during a reload:
+     * its rows can be older than the transfer, and are published after this.
+     */
+    private suspend fun showFinalStatus(session: DownloadSession, document: Book) = session.catalogueLock.withLock {
+        // Still running: a second request returned at once, and the transfer's last event may be here already.
+        val running = downloadControl.getDocumentStatus(document).documentInstallStatus == DocumentInstallStatus.BEING_INSTALLED
+        if (!running) session.bridge.forgetStatus(document.repoIdentity)
+        refreshDownloadRowStatus(session, document)
+    }
+
+    /**
+     * Classic `doDownload` (`:656-665`). Returns at once: documents requested one after the other are transferred in
+     * parallel and can finish in any order. [wait] is that of a Strong's add-on whose Bible has arrived.
+     */
+    private fun doDownload(session: DownloadSession, document: Book, wait: BibleWait? = null) = downloadScope.launch(Dispatchers.Main) {
         backgroundNotificationPermission?.let { permission ->
             downloadScope.launch(Dispatchers.Main) {
                 try {
@@ -870,16 +926,8 @@ class DownloadHost(
             }
         }
         try {
-            downloadControl.downloadDocument(session.repoFactory, document)
-            // The last event can differ from the row's final status (a cancelled update is still available), and every
-            // later event of another transfer delivers it again. Not during a reload: its rows can be older than the
-            // transfer, and are published after this.
-            session.catalogueLock.withLock {
-                // Still running: a second request returned at once, and the transfer's last event may be here already.
-                val running = downloadControl.getDocumentStatus(document).documentInstallStatus == DocumentInstallStatus.BEING_INSTALLED
-                if (!running) session.bridge.forgetStatus(document.repoIdentity)
-                refreshDownloadRowStatus(session, document)
-            }
+            downloadControl.downloadDocument(session.repoFactory, document, wait)
+            showFinalStatus(session, document)
             DocumentChanges.notifyInstalledChanged()
         } catch (e: Exception) {
             Log.e(TAG_DOWNLOAD, "Error on attempt to download", e)
@@ -888,14 +936,14 @@ class DownloadHost(
     }
 
     /** Classic `onCancel` (`:344`): the per-row cancel button, resolved through the session's map. */
-    private fun cancelDownload(docId: String) {
+    internal fun cancelDownload(docId: String) {
         val session = session ?: return
         session.booksById[docId]?.let { downloadControl.cancelDownload(it) }
     }
 
     /**
      * Classic `handleDelete` (`:673-707`): ONE dialog listing every document that will be deleted, with the
-     * non-deletable remainder reported once rather than once per document.
+     * non-deletable remainder reported once rather than once per document. The Strong's add-ons of a Bible go with it.
      */
     private fun handleDownloadDelete(ids: Set<String>) {
         val session = session ?: return
@@ -903,13 +951,9 @@ class DownloadHost(
         val (deletable, rest) = selected.partition { documentControl.canDelete(it.installedDocument) }
         if (rest.isNotEmpty()) UserMessages.toast(strings.cantDeleteDocument)
         if (deletable.isEmpty()) return
-        val msg: String = if (deletable.size == 1) {
-            strings.deleteDoc(deletable.single().name)
-        } else {
-            strings.deleteDocumentsConfirmation + "\n\n" + deletable.joinToString("\n") { it.name }
-        }
         session.pendingDelete = deletable
-        session.controller.requestDeleteConfirm(msg)
+        session.namedForDelete = documentControl.withStrongsAddons(deletable)
+        session.controller.requestDeleteConfirm(deleteQuestion(strings, session.namedForDelete))
     }
 
     /**
@@ -921,10 +965,11 @@ class DownloadHost(
      */
     private fun handleDownloadDeleteConfirmed(session: DownloadSession) {
         val deletable = session.pendingDelete
+        val named = session.namedForDelete
         // deleteDocument suspends (it clears the backup row); launch, and keep the tail in order after it.
         shell.hostScope.launch {
             // The loop, the per-document tidy-up and the installed-changed notification complete in the app scope.
-            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument })
+            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument }, named)
             for ((_, e) in result.failures) {
                 Log.e(TAG_DOWNLOAD, "Deleting document crashed", e)
                 userNotifier.showError(strings.errorOccurred, e)
@@ -997,12 +1042,19 @@ class DownloadHost(
             if (documentIds != null) {
                 val booksToDownload: List<SwordDocumentInfo> =
                     AppJson.decodeFromString(ListSerializer(SwordDocumentInfo.serializer()), documentIds)
-                downloadRequestedBooks(session, booksToDownload)
+                val withoutBible = downloadRequestedBooks(booksToDownload)
+                // Reported below, and of no use until its Bible is requested: not an interrupted install any more.
+                // Not on Main, see PendingRepoInstalls.
+                if (withoutBible.isNotEmpty()) withContext(Dispatchers.IO) {
+                    downloadControl.forgetInterruptedInstalls(withoutBible.map { PendingRepoInstall(it.repo ?: "", it.initials) })
+                }
                 // A request the loaded catalogue no longer offers can never succeed: stop reporting it (#3973). With
                 // no catalogue (offline) it stays, to be retried later or cancelled from the notice.
                 val missing = booksToDownload.filter { it.initials in session.booksNotFound }
                     .map { PendingRepoInstall(it.repository, it.initials) }
-                if (missing.isNotEmpty()) downloadControl.forgetInterruptedInstallsMissingFrom(missing, session.allBooks)
+                if (missing.isNotEmpty()) withContext(Dispatchers.IO) {
+                    downloadControl.forgetInterruptedInstallsMissingFrom(missing, session.allBooks)
+                }
                 if (session.booksNotFound.size > 0) {
                     warnUserBooksNotDownloaded(session)
                 }
@@ -1010,34 +1062,51 @@ class DownloadHost(
             if (!downloadRecommended) return@withContext
             loadDefaultDocuments(session)
             val defaults = session.defaultDocuments ?: return@withContext
-            for (l in listOf(
-                defaults.bibles["en"], defaults.commentaries["en"], defaults.addons["en"],
-                defaults.books["en"], defaults.dictionaries["en"], defaults.maps["en"],
-            )) {
-                val l2 = l?.map {
+            // One run, so that an add-on finds its Bible in it.
+            downloadRequestedBooks(
+                listOfNotNull(
+                    defaults.bibles["en"], defaults.commentaries["en"], defaults.addons["en"],
+                    defaults.books["en"], defaults.dictionaries["en"], defaults.maps["en"],
+                ).flatten().map {
                     if (it.contains("::")) {
                         val (initials, repository) = it.split("::")
                         SwordDocumentInfo(initials = initials, repository = repository, language = "en", abbreviation = "", name = "")
                     } else {
                         SwordDocumentInfo(initials = it, repository = "", language = "en", abbreviation = "", name = "")
                     }
-                }
-                downloadRequestedBooks(session, l2)
-            }
+                },
+            )
         }
     }
 
-    /** Classic `downloadRequestedBooks` (`:789-800`). */
-    private fun downloadRequestedBooks(session: DownloadSession, osisIds: List<SwordDocumentInfo>?) {
-        osisIds ?: return
-        for (it in osisIds) {
+    /**
+     * Classic `downloadRequestedBooks` (`:789-800`). A Strong's add-on is downloaded after its Bible, when that is among
+     * [requested] or being downloaded already; without it and without an installed Bible the add-on is skipped, counted as not
+     * found and returned.
+     */
+    internal fun downloadRequestedBooks(requested: List<SwordDocumentInfo>): List<Book> {
+        val session = session ?: return emptyList()
+        val books = requested.mapNotNull {
             Log.i(TAG_DOWNLOAD, "User request to download $it")
-            val book: Book? = findBookByInitials(it.initials, if (it.repository == "") null else it.repository)
-            if (book != null) {
-                doDownload(session, book)
-            } else {
-                session.booksNotFound.add(it.initials)
+            val book = findBookByInitials(it.initials, if (it.repository == "") null else it.repository)
+            if (book == null) session.booksNotFound.add(it.initials)
+            book
+        }
+        val (addons, others) = books.partition { it.strongsTarget != null }
+        val downloads = others.map { it to doDownload(session, it) }
+        return addons.filter { addon ->
+            val target = addon.strongsTarget ?: return@filter false
+            val requestedBible = downloads.firstOrNull { (book, _) ->
+                book.bookCategory == BookCategory.BIBLE && !book.isPseudoBook && book.initials.equals(target, ignoreCase = true)
             }
+            val bible = requestedBible?.first ?: runningBible(session, target)
+            val skipped = bible == null && !isBibleInstalled(target)
+            when {
+                bible != null -> downloadAfterBible(session, addon, bible, requestedBible?.second)
+                skipped -> session.booksNotFound.add(addon.initials)
+                else -> doDownload(session, addon)
+            }
+            skipped
         }
     }
 
@@ -1061,9 +1130,9 @@ class DownloadHost(
     private fun warnUserBooksNotDownloaded(session: DownloadSession) {
         val books = session.booksNotFound.toTypedArray()
         shell.hostScope.launch {
-            val notInstalled: List<String> = books.mapNotNull { swordDocumentInfoDao.getBook(it)?.name }
+            val names = books.map { notDownloadedName(it, swordDocumentInfoDao.getBook(it)?.name, session.allBooks) }
             withContext(Dispatchers.Main) {
-                val message = strings.downloadDialogMessage + "\n\n" + notInstalled.joinToString("\n")
+                val message = strings.downloadDialogMessage + "\n\n" + names.joinToString("\n")
                 session.controller.showBooksNotDownloaded(plainTextToHtml(message))
             }
         }
@@ -1172,10 +1241,6 @@ internal fun downloadErrorsMessage(
     return message
 }
 
-/** The initials of the Bible this Strong's add-on serves, or null when the book is not one. */
-private val Book.strongsTarget: String?
-    get() = bookMetaData.getProperty(STRONGS_FOR_KEY)?.trim()?.ifEmpty { null }
-
 /**
  * `Book.repoIdentity` -> the rank of the version of a Strong's add-on, or of a Bible that has one, among the copies of
  * the same module (initials ignoring case) in [books], for [DocRow.addonVersionRank]: `:sharedCore` cannot see JSword's
@@ -1204,7 +1269,7 @@ internal fun addonVersionRanks(books: List<Book>): Map<String, Int> {
  * Bible gets those that tell whether an add-on's download needs it, and which copy.
  * [installed] is the installed module of the same initials. One without a repository on record is not "from another
  * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
- * An installed add-on whose repository copy needs a newer app than [appVersion] stays an ordinary row.
+ * A copy that needs a newer app than [appVersion] is marked: it is there only because the add-on is installed.
  */
 internal fun DocRow.withStrongsAddon(
     book: Book,
@@ -1220,11 +1285,21 @@ internal fun DocRow.withStrongsAddon(
         placeholder = book.isPseudoBook,
     )
     val target = book.strongsTarget
-    if (target == null || !AndBibleAddonFilter(appVersion).test(book)) return copy(initials = book.initials)
+    if (target == null || book.bookCategory != BookCategory.AND_BIBLE) return copy(initials = book.initials)
     return copy(
         initials = book.initials,
         addonFor = target,
         addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
         installedFromOtherRepo = installedFromOtherRepo,
+        needsNewerApp = !book.isSupportedByApp(appVersion),
     )
 }
+
+/** The question before a deletion: [documents] are the ones that go, by name when there are several. */
+internal fun deleteQuestion(strings: Strings, documents: List<Book>): String =
+    documents.singleOrNull()?.let { strings.deleteDoc(it.name) }
+        ?: (strings.deleteDocumentsConfirmation + "\n\n" + documents.joinToString("\n") { it.name })
+
+/** The name of a requested document in the notice that it was not downloaded: [installedName] is that of an earlier install. */
+internal fun notDownloadedName(initials: String, installedName: String?, catalogue: Collection<Book>?): String =
+    installedName ?: catalogue?.firstOrNull { it.initials == initials }?.name ?: initials

@@ -173,9 +173,14 @@ Notes:
   others keep theirs. Publish a new version of the add-on for the new text.
 - A Bible that has Strong's numbers of its own never uses an add-on. If several add-ons for one Bible are installed, the one
   whose initials sort first is used.
-- On the download page the add-on is a row of its own under its Bible, and the question *Download "…"?* for the Bible has a
-  checkbox for it. If its Bible is in no enabled repository, it is listed only with the *Add-ons* filter
-  or when you search for its name.
+- On the download page and in *Choose Document* the add-on is a row under its Bible, not a module of its own under the type
+  *Add-ons*. A search for its name, or the filter of a repository that has only the add-on, shows the Bible with the add-on under
+  it. **If its Bible is in no enabled repository, an add-on that is not installed is not listed on the download page**, so publish
+  it where the readers have the Bible's repository too. Only an installed add-on is ever listed under *Add-ons*, as an ordinary row
+  that can be updated and removed: when its Bible is not installed, or on the download page when the Bible is installed but in no
+  enabled repository.
+- The question *Download "…"?* for the Bible has a checkbox for the add-on. The app downloads the Bible first, and the add-on only when
+  the Bible is installed. Deleting the Bible deletes the add-on.
 - Uncertain numbers are shown as uncertain (a coloured underline, dashed in monochrome mode, or `1961?`), and the alternatives are named above the dictionary
   entry. The app does not say how the numbers were made. **Tell it in `About`**: the method, what is covered, what is known about the
   accuracy, the sources and their licences.

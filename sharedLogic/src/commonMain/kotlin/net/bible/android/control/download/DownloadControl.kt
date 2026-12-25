@@ -18,14 +18,18 @@ package net.bible.android.control.download
 
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import net.bible.sharedcore.log.Log
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.RepoFactory
+import net.bible.service.download.Repository
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.isSupportedByApp
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
+import net.bible.sharedlogic.platform.isBibleInstalled
 import org.crosswire.common.progress.JobManager
 import org.crosswire.common.progress.Progress.Companion.INSTALL_BOOK
 import org.crosswire.common.util.Language
@@ -56,7 +60,7 @@ class DownloadControl(
     /** Every per-document install status change: progress from JSword jobs and the queue's outcome (replaces `DocumentDownloadEvent`). */
     val progress: Events<DocumentStatus> get() = _progress
 
-    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
+    internal val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
     private val documentDownloadProgressCache = DocumentDownloadProgressCache(_progress::emit)
 
     /** pre-download document checks
@@ -122,10 +126,37 @@ class DownloadControl(
     private val namesLock = SynchronizedObject()
     private val documentNames = HashMap<String, String>()
 
-    /** The display name of a document whose download was requested through [downloadDocument], by repoIdentity; null if unknown. */
-    fun documentName(repoIdentity: String): String? = synchronized(namesLock) { documentNames[repoIdentity] }
+    /** The display name of a document whose download was requested ([downloadDocument], [waitForBible]), by repoIdentity; null if unknown. */
+    fun documentName(repoIdentity: String): String? =
+        synchronized(namesLock) { documentNames[repoIdentity] } ?: downloadQueue.waitingName(repoIdentity)
 
-    suspend fun downloadDocument(repoFactory: RepoFactory, document: Book) {
+    /**
+     * With [wait] this is the download after a successful [bibleArrived]; it does nothing when the user cancelled the wait. The
+     * wait ends here in any case: the transfer takes it over, or whatever is thrown before that ends it.
+     */
+    suspend fun downloadDocument(repoFactory: RepoFactory, document: Book, wait: BibleWait? = null) {
+        val repo = try {
+            repoForDownload(repoFactory, document)
+        } catch (e: CancellationException) {
+            // As when a transfer is cancelled with its caller: the request stays remembered for the next launch. Nothing
+            // may suspend here.
+            wait?.let { endWaitWithoutTransfer(it) }
+            throw e
+        } catch (e: Throwable) {
+            wait?.let { giveUp(it) }
+            throw e
+        }
+        if (repo == null) {
+            // Another request transfers it already, and reports it.
+            wait?.let { downloadQueue.endWait(it) }
+            return
+        }
+        // the download happens in another thread
+        downloadQueue.addDocumentToDownloadQueue(document, repo, wait)
+    }
+
+    /** The repository to download [document] from, its metadata fully loaded; null when it is being transferred already. */
+    private suspend fun repoForDownload(repoFactory: RepoFactory, document: Book): Repository? {
         Log.i(TAG, "Download requested")
         synchronized(namesLock) { documentNames[document.repoIdentity] = document.name }
 
@@ -139,14 +170,52 @@ class DownloadControl(
             }
             bmd.setProperty(DownloadManager.REPOSITORY_KEY, repoKey)
         }
-        if (!downloadQueue.isInQueue(document)) {
-
-            // the download happens in another thread
-            val repo = repoFactory.getRepoForBook(document)
-            downloadQueue.addDocumentToDownloadQueue(document, repo)
-        }
+        return if (downloadQueue.isInQueue(document)) null else repoFactory.getRepoForBook(document)
     }
 
+    /**
+     * Notes that the Strong's add-on [addon] is to be downloaded once its Bible is installed: until its own transfer starts, or
+     * the wait ends without one, it counts as being installed, at 0 %. The caller goes on with [bibleArrived]. Null when it
+     * waits already, or is being transferred.
+     */
+    fun waitForBible(addon: Book): BibleWait? {
+        if (downloadQueue.isInQueue(addon)) return null
+        val wait = downloadQueue.startWaiting(addon) ?: return null
+        _progress.emit(getDocumentStatus(addon))
+        return wait
+    }
+
+    /**
+     * Suspends until no transfer of [bible] is running and answers whether to download the waiting add-on now, with
+     * [downloadDocument]; until then the wait goes on, and can be cancelled. No when that transfer failed or was cancelled (also
+     * an update, which leaves the old version installed), when the Bible is not installed, or when the user has cancelled the
+     * add-on meanwhile; the add-on then is what it was before [waitForBible]. [bibleDownload] is the job that requested the
+     * Bible, null when another request did.
+     */
+    suspend fun bibleArrived(wait: BibleWait, bible: Book, bibleDownload: Job? = null): Boolean {
+        downloadQueue.recordWait(wait.addon)
+        val arrived = downloadQueue.awaitEnd(wait, bible, bibleDownload) && isBibleInstalled(bible.initials)
+        if (!arrived) {
+            Log.i(TAG, "${wait.addon.initials} is not downloaded: cancelled, or its Bible ${bible.initials} was not installed")
+            giveUp(wait)
+        }
+        return arrived
+    }
+
+    private suspend fun giveUp(wait: BibleWait) {
+        endWaitWithoutTransfer(wait)
+        downloadQueue.recordWait(wait.addon)
+    }
+
+    private fun endWaitWithoutTransfer(wait: BibleWait) {
+        if (downloadQueue.endWait(wait)) emitWaitCancelled(wait.addon)
+    }
+
+    /** The activity list drops its row at the cancel, and ignores the status that the document's own row needs. */
+    private fun emitWaitCancelled(addon: Book) {
+        _progress.emit(DocumentStatus(addon.repoIdentity, DocumentInstallStatus.INSTALL_CANCELLED, 0))
+        _progress.emit(getDocumentStatus(addon))
+    }
 
     /**
      * Repository installs requested in an earlier run that were stopped with the app before they finished (#3973),
@@ -155,7 +224,7 @@ class DownloadControl(
     fun interruptedInstalls(): List<PendingRepoInstall> {
         val store = pendingInstalls ?: return emptyList()
         return store.interrupted { initials -> SwordDocumentFacade.getDocumentByInitials(initials) != null }
-            .filterNot { downloadQueue.isInQueue(it) }
+            .filterNot { downloadQueue.isRequested(it) }
     }
 
     /** Stops reporting [requests] (the user declined to download them again). */
@@ -173,6 +242,11 @@ class DownloadControl(
     }
 
     fun cancelDownload(document: Book) {
+        if (downloadQueue.cancelWait(document)) {
+            // Who waits in bibleArrived, or starts the transfer, forgets the request: not on this thread.
+            emitWaitCancelled(document)
+            return
+        }
         val job = JobManager.findJob(INSTALL_BOOK.replace("%s", document.repoIdentity))
         job?.cancel()
     }
@@ -185,6 +259,9 @@ class DownloadControl(
         val id = document.repoIdentity
         if (downloadQueue.isInQueue(document)) {
             return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, documentDownloadProgressCache.getPercentDone(document))
+        }
+        if (downloadQueue.isWaiting(document)) {
+            return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, 0)
         }
         if (downloadQueue.isErrorDownloading(document)) {
             return DocumentStatus(id, DocumentInstallStatus.ERROR_DOWNLOADING, 0)
