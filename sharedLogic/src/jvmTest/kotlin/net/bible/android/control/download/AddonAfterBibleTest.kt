@@ -1,11 +1,14 @@
 package net.bible.android.control.download
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -14,11 +17,13 @@ import net.bible.android.control.activity.ActivityState
 import net.bible.android.control.activity.DownloadActivitySource
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.RepoFactory
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.settings.DeviceLocalPrefs
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookMetaData
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.InstallException
@@ -33,6 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** A Strong's add-on waits for its Bible (#3576): the part of the chain that outlives the download page. */
@@ -236,6 +242,47 @@ class AddonAfterBibleTest {
         assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon())
         assertEquals(emptyList(), rowsOfAddon())
         assertEquals(emptyList(), pendingAtTheNextLaunch())
+    }
+
+    /** Never asked: [downloadThatFails] fails before. */
+    private fun unusedRepoFactory(): RepoFactory {
+        val unsafe = Class.forName("sun.misc.Unsafe")
+        val instance = unsafe.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+        return unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, RepoFactory::class.java) as RepoFactory
+    }
+
+    /** The add-on's own download after its Bible has arrived; [failure] is thrown where its metadata is reloaded. */
+    private suspend fun downloadThatFails(failure: () -> Throwable) {
+        val unreadable = object : Book by addon {
+            override var bookMetaData: BookMetaData
+                get() = throw failure()
+                set(value) = Unit
+        }
+        control.downloadDocument(unusedRepoFactory(), unreadable, latestWait)
+    }
+
+    @Test fun anyExceptionBeforeTheTransferEndsTheWait() {
+        for (failure in listOf(NullPointerException("metadata"), NoClassDefFoundError("driver"))) {
+            assertTrue(arrivesAfter { install(bible) })
+            assertEquals(waitingRow, rowsOfAddon())
+            assertSame(failure, runBlocking { runCatching { downloadThatFails { failure } }.exceptionOrNull() })
+            assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon(), "$failure")
+            assertEquals(emptyList(), rowsOfAddon(), "$failure")
+            assertEquals(emptyList(), pendingAtTheNextLaunch(), "$failure")
+        }
+    }
+
+    /** As when a transfer is cancelled with its caller: over here, and the next launch reports the request. */
+    @Test fun aCancelledCallerEndsTheWaitAndKeepsTheRequest() = runBlocking {
+        assertTrue(withContext(Dispatchers.IO) { arrivesAfter { install(bible) } })
+        val caller = launch(Dispatchers.Default) {
+            downloadThatFails { coroutineContext.cancel(); CancellationException("caller gone") }
+        }
+        withTimeout(10_000) { caller.join() }
+        assertTrue(caller.isCancelled)
+        assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon())
+        assertEquals(emptyList(), rowsOfAddon())
+        assertEquals(listOf("WaitStrongs"), pendingAtTheNextLaunch())
     }
 
     /** Main must never write there: on iOS another thread's write waits for Main while it holds the store's lock (#3973). */

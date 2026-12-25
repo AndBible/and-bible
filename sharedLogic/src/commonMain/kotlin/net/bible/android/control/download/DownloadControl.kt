@@ -18,11 +18,13 @@ package net.bible.android.control.download
 
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import net.bible.sharedcore.log.Log
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.RepoFactory
+import net.bible.service.download.Repository
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.isSupportedByApp
 import net.bible.sharedcore.event.EventSource
@@ -128,8 +130,33 @@ class DownloadControl(
     fun documentName(repoIdentity: String): String? =
         synchronized(namesLock) { documentNames[repoIdentity] } ?: downloadQueue.waitingName(repoIdentity)
 
-    /** With [wait] this is the download after a successful [bibleArrived]; it does nothing when the user cancelled the wait. */
+    /**
+     * With [wait] this is the download after a successful [bibleArrived]; it does nothing when the user cancelled the wait. The
+     * wait ends here in any case: the transfer takes it over, or whatever is thrown before that ends it.
+     */
     suspend fun downloadDocument(repoFactory: RepoFactory, document: Book, wait: BibleWait? = null) {
+        val repo = try {
+            repoForDownload(repoFactory, document)
+        } catch (e: CancellationException) {
+            // As when a transfer is cancelled with its caller: the request stays remembered for the next launch. Nothing
+            // may suspend here.
+            wait?.let { endWaitWithoutTransfer(it) }
+            throw e
+        } catch (e: Throwable) {
+            wait?.let { giveUp(it) }
+            throw e
+        }
+        if (repo == null) {
+            // Another request transfers it already, and reports it.
+            wait?.let { downloadQueue.endWait(it) }
+            return
+        }
+        // the download happens in another thread
+        downloadQueue.addDocumentToDownloadQueue(document, repo, wait)
+    }
+
+    /** The repository to download [document] from, its metadata fully loaded; null when it is being transferred already. */
+    private suspend fun repoForDownload(repoFactory: RepoFactory, document: Book): Repository? {
         Log.i(TAG, "Download requested")
         synchronized(namesLock) { documentNames[document.repoIdentity] = document.name }
 
@@ -143,19 +170,7 @@ class DownloadControl(
             }
             bmd.setProperty(DownloadManager.REPOSITORY_KEY, repoKey)
         }
-        if (downloadQueue.isInQueue(document)) {
-            // Another request transfers it already, and reports it.
-            wait?.let { downloadQueue.endWait(it) }
-            return
-        }
-        val repo = try {
-            repoFactory.getRepoForBook(document)
-        } catch (e: Exception) {
-            wait?.let { giveUp(it) }
-            throw e
-        }
-        // the download happens in another thread
-        downloadQueue.addDocumentToDownloadQueue(document, repo, wait)
+        return if (downloadQueue.isInQueue(document)) null else repoFactory.getRepoForBook(document)
     }
 
     /**
@@ -188,8 +203,12 @@ class DownloadControl(
     }
 
     private suspend fun giveUp(wait: BibleWait) {
-        if (downloadQueue.endWait(wait)) emitWaitCancelled(wait.addon)
+        endWaitWithoutTransfer(wait)
         downloadQueue.recordWait(wait.addon)
+    }
+
+    private fun endWaitWithoutTransfer(wait: BibleWait) {
+        if (downloadQueue.endWait(wait)) emitWaitCancelled(wait.addon)
     }
 
     /** The activity list drops its row at the cancel, and ignores the status that the document's own row needs. */
