@@ -151,6 +151,7 @@ import {useKeyboard} from "@/composables/keyboard";
 import {useMemorization} from "@/composables/memorization";
 import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useAddonFonts} from "@/composables/addon-fonts";
+import {useBoldStroke} from "@/composables/bold-stroke";
 import {useFontAwesome} from "@/composables/fontawesome";
 import {bibleViewRootClasses, black, useConfig, white} from "@/composables/config";
 import {
@@ -395,6 +396,8 @@ const backgroundImageStyle = computed(() => {
     return `background-image: url('${layer.url}'); opacity: ${layer.opacity};`;
 });
 
+const boldStroke = useBoldStroke(config);
+
 const contentStyle = computed(() => {
     const nightColor = appSettings.monochromeMode? white: config.colors.nightTextColor;
     const dayColor = appSettings.monochromeMode ? black: config.colors.dayTextColor;
@@ -410,6 +413,8 @@ const contentStyle = computed(() => {
           line-height: ${config.lineSpacing / 10}em;
           text-align: ${config.justifyText ? "justify" : "start"};
           font-family: ${cssFontFamily(config.fontFamily)};
+          --font-bold-stroke: ${boldStroke.value};
+          --bold-stroke: ${boldStroke.value};
           font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           --font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           `;
@@ -427,7 +432,8 @@ const modalStyle = computed(() => {
           --bottom-offset: ${appSettings.bottomOffset}px;
           --top-offset: ${appSettings.topOffset}px;
           --font-size:${config.fontSize*appSettings.fontSizeMultiplier}px;
-          --font-family:${cssFontFamily(config.fontFamily)};`
+          --font-family:${cssFontFamily(config.fontFamily)};
+          --font-bold-stroke:${boldStroke.value};`
 });
 
 const topStyle = computed(() => {
@@ -545,6 +551,14 @@ const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");
 </script>
 <style lang="scss">
 @use "@/common.scss" as *;
+
+// Everything that is bold in the window's own font. That font may have no visible bold (composables/bold-stroke.ts);
+// --bold-stroke is then the outline that makes it, and is set only where that font is used.
+b, strong, h1, h2, h3, h4, h5, h6, th,
+.hi-bold, .rend-italic, .catchWord, .translation-note, .highlight, .journal-name,
+.strongs-header, .morph-header, .ref-link, .mono-bold {
+  -webkit-text-stroke-width: var(--bold-stroke, 0);
+}
 
 .loading {
   position: fixed;

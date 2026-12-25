@@ -17,7 +17,8 @@
 
 <template>
   <div :id="`frag-${uniqueId}`" :lang="fragment.language" :dir="fragment.direction"
-       :style="{fontFamily: config.fontFamily === 'sans-serif' ? undefined : cssFontFamily(config.fontFamily)}">
+       :style="config.fontFamily === 'sans-serif' ? undefined
+         : {fontFamily: cssFontFamily(config.fontFamily), '--bold-stroke': 'var(--font-bold-stroke)'}">
     <div :class="[`sword-${fragment.bookInitials}`, {'italic-non-strongs': fragment.hasStrongs && config.nonStrongsWordItalic}]">
       <OsisSegment :is-native-html="isNativeHtml" :osis-template="template"/>
     </div>
