@@ -16,6 +16,7 @@
  */
 package net.bible.service.db
 
+import kotlinx.coroutines.runBlocking
 import android.app.Notification
 import android.app.NotificationManager
 import java.time.Duration
@@ -74,7 +75,7 @@ class CorruptDatabaseEntryRoutingTest {
     }
 
     @After fun tearDown() {
-        DatabaseContainer.forgetReplacesForTest()
+        runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
         DatabaseContainer.ready = wasReady
         CommonUtils.initialized = wasInitialized
         DatabaseResetter.resetDatabase()

@@ -17,6 +17,7 @@
 
 package net.bible.service.db
 
+import kotlinx.coroutines.runBlocking
 import kotlinx.atomicfu.locks.synchronized
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
@@ -52,7 +53,7 @@ class ContainerLockTest {
     }
 
     @Test fun aThreadHoldingTheCompanionMonitorBlocksInstancePublication() {
-        DatabaseContainer.forgetReplacesForTest()
+        runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
         DatabaseContainer.dropInstanceWithoutOpening()
         val held = CountDownLatch(1)
         val release = CountDownLatch(1)

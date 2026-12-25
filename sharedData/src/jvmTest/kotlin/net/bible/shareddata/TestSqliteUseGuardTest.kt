@@ -5,6 +5,7 @@ import androidx.sqlite.SQLiteException
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import net.bible.service.db.TestSqliteUseGuard
 import net.bible.service.db.openSqlite
+import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -87,6 +88,31 @@ class TestSqliteUseGuardTest {
         }
         TestSqliteUseGuard.takeViolations()
         assertEquals(0, readsAfterClose, "rounds in which the reader's next call ran before the waiting close")
+    }
+
+    /**
+     * The user's call may return between the close finding the lock taken and reading who holds it: the report then
+     * said "User 'null'", which names no job. A reader making many short calls hits that window in some rounds.
+     */
+    @Test fun aViolationAlwaysNamesTheUserAlsoWhenItsCallJustReturned() {
+        val unnamed = mutableListOf<String>()
+        repeat(400) {
+            val connection = TestSqliteUseGuard.guard(":memory:", BundledSQLiteDriver().open(":memory:"))
+            val statement = connection.prepare("SELECT 1")
+            val started = CountDownLatch(1)
+            val reader = thread(name = "guard-test-short-calls") {
+                runCatching { while (true) { statement.step(); started.countDown(); statement.reset() } }
+            }
+            started.await()
+            statement.close()
+            connection.close()
+            reader.join(60_000)
+            assertTrue(!reader.isAlive, "reader must finish")
+            unnamed += TestSqliteUseGuard.takeViolations().filter {
+                "while thread 'guard-test-short-calls'" !in it || "User 'guard-test-short-calls'" !in it || "(null)" in it
+            }
+        }
+        assertEquals(0, unnamed.size, "violations that do not name the reader; the first:\n${unnamed.firstOrNull()}")
     }
 
     @Test fun sequentialUseAfterCloseIsLeftToTheDriverAndIsNoViolation() {
