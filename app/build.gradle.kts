@@ -555,7 +555,7 @@ androidComponents {
         tasks.matching { it.name == "package$cap" || it.name == "package${cap}Bundle" || it.name == "bundle$cap" }.configureEach { dependsOn(check) }
     }
     // Every minified variant can check its code, libraries included, for calls newer than minSdk (#3856;
-    // docs/r8-obfuscation.md). It runs by itself only in the GitHub builds: the other channels ship nearly the same code, and
+    // docs/r8-obfuscation.md). It is a gate of the GitHub builds only: the other channels ship nearly the same code, and
     // a false alarm must not stop a store release.
     onVariants(selector().all()) { variant ->
         if (!variant.isMinifyEnabled) return@onVariants
@@ -577,7 +577,8 @@ androidComponents {
                 "--api-versions", apiVersions.get().asFile.absolutePath, "--min-sdk", variant.minSdk.apiLevel)
         }
         if (variant.productFlavors.any { (_, flavor) -> flavor == "github" }) {
-            tasks.matching { it.name == minifyTask }.configureEach { finalizedBy(check) }
+            // As above: a failing check must not leave a fresh APK/AAB in the outputs folders.
+            tasks.matching { it.name == "package$cap" || it.name == "package${cap}Bundle" || it.name == "bundle$cap" }.configureEach { dependsOn(check) }
         }
     }
     val discreteSelector = selector().withFlavor(dimAppearanceName to discreteFlavorName )

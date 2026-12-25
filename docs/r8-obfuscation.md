@@ -88,7 +88,8 @@ Android lint (`scripts/check-api-level.sh`) reads our sources, not the libraries
 `Objects.requireNonNullElseGet` (API 30), so no Markdown document opened on Android 10 and older (#3856).
 `scripts/check-dex-api-level.py` finds such calls: it compares every platform method and field that the DEX code uses with
 the SDK's `api-versions.xml`, after D8 and R8 replaced the calls they can. The task `checkDexApiLevel<Variant>` runs it on
-the R8 output; for the GitHub variants it follows `minify<Variant>WithR8` by itself. The check takes about ten seconds,
+the R8 output; packaging a GitHub variant (APK or AAB) depends on it, so a failed check leaves no fresh output, and the
+other channels do not run it. The check takes about ten seconds,
 the R8 build before it several minutes. Run it after every new or updated dependency:
 
 ```bash
@@ -99,7 +100,9 @@ It reads the R8 output because R8 drops the library code that the app cannot rea
 findings in such code. An `android.*` call counts as guarded when its method also reads `SDK_INT`, or its class has an API
 level in its name (`Api26Impl`). Every other call that cannot run on an old Android, and every `java.*` call, is listed
 with the reason in `scripts/dex-api-level-allow.txt`. For a real finding, replace the library version instead. R8 merges and moves code, so the
-reported caller can be an unrelated class; "contains code of" names the classes that the code came from.
+reported caller can be an unrelated class; "contains code of" lists, by package, every class that the code came from, and an
+allow-list entry must cover all of them (the `java.`, `kotlin.` and `kotlinx.` ones excepted).
+"API ?" means that no Android SDK lists the method or class.
 
 Not seen: reflection, casts to a missing class, `android.*` calls that the SDK does not list (hidden API), and an
 `android.*` call in a method that R8 merged with a guarded one. Tests: `python3 -m unittest discover -s scripts/tests -p test_check_dex_api_level.py`.

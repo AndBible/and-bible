@@ -158,7 +158,8 @@ class MyDocumentBackend(
 
     /**
      * The rendered page, or its escaped source text when the renderer fails, so that the text stays readable. Catches
-     * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856), deep nesting a StackOverflowError.
+     * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856). On the JVM that includes the
+     * StackOverflowError of deep nesting; Kotlin/Native cannot catch a stack overflow.
      */
     private fun markdownToXhtml(markdown: String): String {
         val renderer = KoinPlatform.getKoin().get<MarkdownRenderer>()

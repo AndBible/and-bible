@@ -52,6 +52,13 @@ SOURCES = {
         static Object b(Object o) { return java.util.Objects.requireNonNullElseGet(o, () -> "x"); }
         static Object c(Object o) { return o; } }""",
     "moved/d.java": """package moved; public class d { static Object e(Object o) { return a.b(o); } }""",
+    # java.* classes that no Android has, so api-versions.xml does not list them.
+    "unlisted/U.java": """package unlisted; public class U {
+        static long pid() { return ProcessHandle.current().pid(); }
+        static Object bean() { return java.lang.management.ManagementFactory.getRuntimeMXBean(); }
+        static Object http() { return java.net.http.HttpClient.newHttpClient(); }
+        static Object color() { return java.awt.Color.RED; }
+        static int length(StringBuilder b) { return b.length(); } }""",
     # Switch and array payloads and wide constants before the call must not derail the instruction walk.
     "walk/W.java": """package walk; public class W {
         static long f(int i, Object o) {
@@ -144,11 +151,35 @@ class DexApiLevelCheckTest(unittest.TestCase):
             "    1:1:java.lang.Object build(java.lang.Object):9 -> e\n")
         code, out = self.check("moved", "", "--mapping", str(mapping))
         self.assertEqual(1, code)
-        self.assertIn("requireNonNullElseGet\n    called by lib.Parser.build  (contains code of lib.Helper)\n", out)
+        self.assertIn("requireNonNullElseGet\n    called by lib.Parser.build, which contains code of\n        lib: Helper\n", out)
         self.assertNotIn("okio.Unrelated", out)
         # An allow-list entry must cover the merged code too, not only the class it ended up in.
         for globs, expected in (("lib.Parser", 1), ("lib.Parser,lib.Help*", 0)):
             self.assertEqual(expected, self.check("moved", f"{globs} java.*  # test\n", "--mapping", str(mapping))[0])
+
+    def test_every_class_that_an_allow_list_entry_must_cover_is_printed(self):
+        holders = [f"androidx.work.Dao{i}" for i in range(7)] + ["org.commonmark.parser.Parser$Builder", "org.other.Z"]
+        mapping = self.tmp / "mapping.txt"
+        mapping.write_text("lib.Merged -> moved.a:\n" + "".join(
+            f"    1:1:java.lang.Object {h}.inlined{i}(java.lang.Object):7:7 -> b\n"
+            f"    1:1:java.lang.Object build(java.lang.Object):9 -> b\n" for i, h in enumerate(holders)))
+        expected = ("    called by lib.Merged.build, which contains code of\n"
+                    f"        androidx.work: {', '.join(f'Dao{i}' for i in range(7))}\n"
+                    "        org.commonmark.parser: Parser$Builder\n"
+                    "        org.other: Z\n")
+        for args in ((), ("--all",)):
+            code, out = self.check("moved", "", "--mapping", str(mapping), *args)
+            self.assertEqual(1, code)
+            self.assertIn(expected, out)
+
+    def test_java_classes_that_the_sdk_does_not_list_are_unknown_api(self):
+        code, out = self.check("unlisted")
+        self.assertEqual(1, code, out)
+        for target in ("java.lang.ProcessHandle.current", "java.lang.management.ManagementFactory.getRuntimeMXBean",
+                       "java.net.http.HttpClient.newHttpClient", "java.awt.Color.RED"):
+            self.assertIn(f"API ?  {target}\n", out)
+        self.assertNotIn("StringBuilder", out)
+        self.assertEqual(0, self.check("unlisted", "unlisted.U java.*  # test\n")[0])
 
     def test_every_instruction_is_walked(self):
         code, out = self.check("walk")
