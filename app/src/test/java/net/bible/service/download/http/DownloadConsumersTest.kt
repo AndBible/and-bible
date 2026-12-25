@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -94,6 +96,31 @@ class DownloadConsumersTest {
             }
         }
         assertTrue(server.requests.all { it.method == "GET" })
+    }
+
+    /** #4387: the date of the file is what makes the next request skip it, so it is stored only with the file. */
+    @Test fun aCancelledDownloadIsDoneAgain() = withKtorTransport { server, http, scope ->
+        val date = mapOf("Last-Modified" to "Sun, 13 Sep 2020 12:26:40 GMT")
+        server.route("/list.json") { it.reply(200, "new".toByteArray(), date) }
+        val transport = net.bible.service.download.StallingTransport(WebResource.transport!!)
+        WebResource.transport = transport
+        val dir = kotlin.io.path.createTempDirectory("cancelled-download").toFile()
+        ShadowStatFs.registerStats(dir.path, 1000, 500, 500)
+        try {
+            val target = File(dir, "list.json").apply { writeText("old") }
+            val source = KUri("${server.base}/list.json")
+            val downloader = downloader(http, scope)
+            kotlinx.coroutines.withContext(Dispatchers.Default) {
+                val job = launch { downloader.downloadFile(source, target.toOkioPath(), "list") }
+                withTimeout(20_000) { transport.started.await() }
+                job.cancelAndJoin()
+                transport.stalled = false
+                downloader.downloadFile(source, target.toOkioPath(), "list")
+            }
+            assertEquals("new", target.readText())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     /** #4379: a MyBible document is downloaded this way. */

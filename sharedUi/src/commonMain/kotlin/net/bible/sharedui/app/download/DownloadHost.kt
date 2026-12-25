@@ -2,6 +2,8 @@
 
 package net.bible.sharedui.app.download
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import net.bible.sharedcore.docs.DocsLink
 import net.bible.sharedui.components.AbHelpMenuItem
 import androidx.compose.runtime.Composable
@@ -482,9 +484,16 @@ class DownloadHost(
      */
     private suspend fun reloadDownloadCatalogueIfRequested() {
         if (!pendingDownloadCatalogueReload) return
-        pendingDownloadCatalogueReload = false
         val session = session ?: return
-        loadDownloadDocuments(session, refresh = true)
+        pendingDownloadCatalogueReload = false
+        var loaded = false
+        try {
+            loadDownloadDocuments(session, refresh = true)
+            loaded = true
+        } finally {
+            // Cancelled by leaving the page again: still to be done at the next return.
+            if (!loaded) pendingDownloadCatalogueReload = true
+        }
     }
 
     /** Classic `downloadDocJson()` (`:406-414`), minus the defaults list -- see [handleAutoDownloadExtras]. */
@@ -566,6 +575,8 @@ class DownloadHost(
             }
             showCatalogue(books, grouping)
         } catch (e: Exception) {
+            // Leaving the page cancels the load, which is no error (#4387); a timeout inside it is one.
+            currentCoroutineContext().ensureActive()
             Log.e(TAG_DOWNLOAD, "Error loading download documents", e)
             session.controller.showError()
         }

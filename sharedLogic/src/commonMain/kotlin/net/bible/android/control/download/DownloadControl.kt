@@ -16,6 +16,8 @@
  */
 package net.bible.android.control.download
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import net.bible.sharedcore.log.Log
@@ -105,6 +107,8 @@ class DownloadControl(
         availableDocs.sort()
         availableDocs
     } catch (e: Exception) {
+        // The caller was cancelled: not a failure, and not an empty list. A timeout inside the load is one.
+        currentCoroutineContext().ensureActive()
         Log.e(TAG, "Error downloading document list", e)
         ArrayList()
     }
