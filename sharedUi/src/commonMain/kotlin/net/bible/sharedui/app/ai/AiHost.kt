@@ -2,6 +2,7 @@
 
 package net.bible.sharedui.app.ai
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import androidx.compose.foundation.layout.RowScope
@@ -459,9 +460,9 @@ class AiHost(
                 notifier.showInfo(strings.promptsCsvExportSuccess(userPrompts.size))
             }
         } catch (e: Exception) {
-            // The host going away while this waits is no failure (#4387).
+            // A real failure is logged even if the host is gone; the cancellation that brings is none (#4387).
+            if (e !is CancellationException) Log.e(TAG_AI_PROMPTS, "Error exporting prompts to CSV", e)
             currentCoroutineContext().ensureActive()
-            Log.e(TAG_AI_PROMPTS, "Error exporting prompts to CSV", e)
             // The Activity's own message when nothing could show a picker, as the intent launch threw it before.
             val message = (e as? NoDocumentPickerException)?.cause?.message ?: e.message
             platform.showErrorDialog(strings.csvExportFailed(message.toString()), e)
@@ -492,9 +493,9 @@ class AiHost(
                 }
             }
         } catch (e: Exception) {
-            // The host going away while this waits is no failure (#4387).
+            // A real failure is logged even if the host is gone; the cancellation that brings is none (#4387).
+            if (e !is CancellationException) Log.e(TAG_AI_PROMPTS, "Error importing prompts from CSV", e)
             currentCoroutineContext().ensureActive()
-            Log.e(TAG_AI_PROMPTS, "Error importing prompts from CSV", e)
             // The Activity's own message when nothing could show a picker, as the intent launch threw it before.
             val message = (e as? NoDocumentPickerException)?.cause?.message ?: e.message
             platform.showErrorDialog(strings.csvImportFailed(message.toString()), e)

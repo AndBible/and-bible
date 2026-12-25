@@ -1,5 +1,15 @@
 package net.bible.sharedui.app.ai
 
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedui.app.ports.DocumentRef
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
+import net.bible.sharedcore.log.LogLevel
+import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.serialization.json.JsonObject
@@ -69,6 +79,8 @@ class AiHostTest {
         tools: List<Tool> = emptyList(),
         documentPicker: DocumentPicker = unused(),
         platform: AiHostPlatform = unused(),
+        promptFiles: PromptFiles = unused(),
+        appScope: AppCoroutineScope? = null,
     ) = AiHost(
         shell = shell,
         strings = strings,
@@ -81,7 +93,7 @@ class AiHostTest {
         },
         helpDialogs = unused(),
         documentPicker = documentPicker,
-        promptFiles = unused(),
+        promptFiles = promptFiles,
         bugReport = unused(),
         platform = platform,
         userNotifierProvider = {
@@ -90,7 +102,7 @@ class AiHostTest {
                 override fun showError(message: String, cause: Throwable?) = error("unused")
             }
         },
-        appScopeProvider = { error("unused") },
+        appScopeProvider = { appScope ?: error("unused") },
         aiSettingsProvider = { error("unused") },
         aiSettingsServiceProvider = { error("unused") },
         llmModelServiceProvider = { error("unused") },
@@ -158,5 +170,59 @@ class AiHostTest {
         job.cancelAndJoin()
 
         assertEquals(0, dialogs)
+    }
+
+    /** #4387: an import runs on in the app scope; a real failure after the host is gone must still be logged. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun anImportFailingAfterTheHostIsGoneIsLoggedWithoutADialog() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val logged = mutableListOf<String?>()
+        val previousSink = Log.sinkOverride
+        Log.sinkOverride = { level, _, _, tr -> if (level == LogLevel.ERROR) logged += tr?.message }
+        try {
+            var dialogs = 0
+            val platform = Proxy.newProxyInstance(
+                AiHostPlatform::class.java.classLoader, arrayOf(AiHostPlatform::class.java),
+            ) { _, _, _ -> dialogs++ } as AiHostPlatform
+            val picker = Proxy.newProxyInstance(
+                DocumentPicker::class.java.classLoader, arrayOf(DocumentPicker::class.java),
+            ) { _, _, _ ->
+                listOf(DocumentRef("file:///prompts.csv"))
+            } as DocumentPicker
+            val install = CompletableDeferred<Unit>()
+            var installStarted = false
+            val files = Proxy.newProxyInstance(
+                PromptFiles::class.java.classLoader, arrayOf(PromptFiles::class.java),
+            ) { _, _, args ->
+                @Suppress("UNCHECKED_CAST")
+                val caller = args.last() as Continuation<Any?>
+                suspend { installStarted = true; install.await() }.startCoroutineUninterceptedOrReturn(caller)
+            } as PromptFiles
+            val appScope = AppCoroutineScope(SupervisorJob())
+            val host = host(documentPicker = picker, platform = platform, promptFiles = files, appScope = appScope)
+
+            val service = Proxy.newProxyInstance(
+                PromptService::class.java.classLoader, arrayOf(PromptService::class.java),
+            ) { _, _, _ -> MutableStateFlow(false) } as PromptService
+            val controller = AiPromptsController(service, this, {}, {}, {})
+            AiHost::class.java.getDeclaredField("liveAiPromptsController").apply { isAccessible = true }
+                .set(host, controller)
+
+            val job = launch { host.importPrompts() }
+            runCurrent()
+            controller.confirmImportMode(ImportMode.ADDON)
+            runCurrent()
+            assertTrue(installStarted, "the import never reached the install")
+            job.cancel()
+            install.completeExceptionally(IllegalStateException("broken file"))
+            job.join()
+
+            assertEquals(listOf<String?>("broken file"), logged)
+            assertEquals(0, dialogs)
+        } finally {
+            Log.sinkOverride = previousSink
+            Dispatchers.resetMain()
+        }
     }
 }
