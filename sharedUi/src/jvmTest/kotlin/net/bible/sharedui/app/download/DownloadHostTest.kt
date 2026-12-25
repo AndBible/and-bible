@@ -658,12 +658,6 @@ class DownloadHostTest {
     }
 
     @Test
-    fun theAddonsRowTellsWhetherItsBibleIsInstalled() {
-        assertEquals(false, mapped(addonBook("R1")).bibleInstalled)
-        withInstalled(bibleBook("R9", initials = "TESTBIBLE")) { assertEquals(true, mapped(addonBook("R1")).bibleInstalled) }
-    }
-
-    @Test
     fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsSupported() {
         assertEquals(false, needsNewerApp("1000"))
         assertEquals(false, needsNewerApp("999"))

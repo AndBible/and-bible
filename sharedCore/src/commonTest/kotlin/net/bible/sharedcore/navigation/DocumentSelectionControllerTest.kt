@@ -1254,12 +1254,29 @@ class DocumentSelectionControllerTest {
         assertEquals(listOf("R1--BetaStrongs"), c.keys())
     }
 
-    /** The host tells of an installed Bible that no repository offers. */
-    @Test fun an_installed_addon_whose_installed_bible_is_not_in_the_list_is_not_an_orphan() {
+    /** No enabled repository offers the Bible: there is no row to be under, installed or not. */
+    @Test fun an_installed_addon_whose_installed_bible_is_not_in_the_list_has_a_row_of_its_own() {
         val c = controller()
         c.setTypeFilter(DocTypeFilter.ADDON)
-        c.setDocuments(listOf(installedAddon("Beta").copy(bibleInstalled = true)))
-        assertEquals(emptyList(), c.keys())
+        c.setDocuments(listOf(installedAddon("Beta").copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE)))
+        val row = c.displayed.value.single()
+        assertEquals("R1--BetaStrongs", row.listKey)
+        assertTrue(row.canDelete)
+        assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, row.installStatus)
+    }
+
+    /** Each way in which a copy in the list tells that the Bible is installed. */
+    @Test fun an_addon_whose_installed_bible_is_in_the_list_is_only_a_sub_row() {
+        val copies = listOf(
+            bible("Beta", status = DocInstallStatus.INSTALLED), bible("Beta").copy(installed = true),
+            bible("Beta").copy(installedFromOtherRepo = true),
+        )
+        for (copy in copies) {
+            val c = controller()
+            c.setTypeFilter(DocTypeFilter.ADDON)
+            c.setDocuments(listOf(bible("Beta", repo = "R2"), copy, installedAddon("Beta")))
+            assertEquals(emptyList(), c.keys(), "$copy")
+        }
     }
 
     @Test fun an_addon_not_installed_and_without_its_bible_is_not_listed_anywhere() {

@@ -1281,7 +1281,6 @@ internal fun DocRow.withStrongsAddon(
         addonFor = target,
         addonVersionRank = versionRanks[book.repoIdentity] ?: -1,
         installedFromOtherRepo = installedFromOtherRepo,
-        bibleInstalled = isBibleInstalled(target),
         needsNewerApp = !book.isSupportedByApp(appVersion),
     )
 }

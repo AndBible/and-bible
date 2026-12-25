@@ -140,7 +140,8 @@ definition, search by number, and use *Find all occurrences*.
     *Also download Strong’s numbers*, which is on by default. If you tap the add-on and its Bible is not installed,
     *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it; if the
     Bible’s download fails or you cancel it, the add-on is not downloaded either.
-- **Finding it.** The add-on is always listed with its Bible, not under the document type *Add-ons*. If you search for
+- **Finding it.** The add-on is listed with its Bible, not under the document type *Add-ons* (for the exceptions, see
+    *Removing* below). If you search for
     the add-on’s name, or choose a repository that has only the add-on, you see its Bible with the add-on under it.
 - **Searching.** The numbers are part of the search index. After you install, update or remove an
     add-on, *AndBible* asks to index the Bible again when you next search it.
@@ -156,8 +157,9 @@ definition, search by number, and use *Find all occurrences*.
     under its Bible. On the download page, press and hold the row and tap the information (*About*) icon.
 - **Removing.** On the download page or in *Choose Document*, press and hold the add-on’s row and tap the trash can. The
     Bible stays, without the numbers. If you delete the Bible, its add-on is deleted too; the question before it names
-    both. An add-on that is installed without its Bible is listed under the document type *Add-ons*, where you can
-    remove it.
+    both. An installed add-on is listed under the document type *Add-ons*, where you can update and remove it, in two
+    cases: its Bible is not installed, or, on the download page, its Bible is installed but none of your repositories
+    has it.
 
 If you want to make such an add-on, see the
 [author’s guide](https://github.com/AndBible/and-bible/blob/current-stable/docs/addon-modules.md#strongs-numbers).

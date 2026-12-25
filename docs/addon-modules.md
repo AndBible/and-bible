@@ -175,8 +175,10 @@ Notes:
   whose initials sort first is used.
 - On the download page and in *Choose Document* the add-on is a row under its Bible, not a module of its own under the type
   *Add-ons*. A search for its name, or the filter of a repository that has only the add-on, shows the Bible with the add-on under
-  it. **If its Bible is in no enabled repository, the add-on is not listed on the download page**, so publish it where the readers
-  have the Bible's repository too. Only an add-on that is installed without its Bible is listed under *Add-ons*, to be removed.
+  it. **If its Bible is in no enabled repository, an add-on that is not installed is not listed on the download page**, so publish
+  it where the readers have the Bible's repository too. Only an installed add-on is ever listed under *Add-ons*, as an ordinary row
+  that can be updated and removed: when its Bible is not installed, or on the download page when the Bible is installed but in no
+  enabled repository.
 - The question *Download "…"?* for the Bible has a checkbox for the add-on. The app downloads the Bible first, and the add-on only when
   the Bible is installed. Deleting the Bible deletes the add-on.
 - Uncertain numbers are shown as uncertain (a coloured underline, dashed in monochrome mode, or `1961?`), and the alternatives are named above the dictionary

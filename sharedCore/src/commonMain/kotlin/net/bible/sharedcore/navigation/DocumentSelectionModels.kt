@@ -69,8 +69,6 @@ val DocTypeFilter.iconCategory: DocCategory?
  *   installed Bible, and unlike [installStatus] also after a failed update
  * @property installedFromOtherRepo the module is installed, but from another repository than this copy's
  * @property placeholder the row only tells that the translation is not available; it cannot be downloaded
- * @property bibleInstalled of a Strong's add-on: its Bible is installed. Only needed where the installed Bible can be missing
- *   from the list, as on the download page
  * @property needsNewerApp a Strong's add-on's copy that this app version does not support; there only because the module is
  *   installed, and never an update
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
@@ -99,7 +97,6 @@ data class DocRow(
     val installed: Boolean = false,
     val installedFromOtherRepo: Boolean = false,
     val placeholder: Boolean = false,
-    val bibleInstalled: Boolean = false,
     val needsNewerApp: Boolean = false,
     val parentDocId: String? = null,
     val addonLabel: String? = null,
@@ -198,7 +195,8 @@ private val DocRow.isInstalledCopy: Boolean
 
 /**
  * How the Strong's add-ons of the list [all] are listed (#3576). An add-on is shown only as a sub-row of its Bible, with one
- * exception: an installed one whose Bible is not installed has a row of its own, so that it can be removed.
+ * exception: an installed one has a row of its own when no copy of its Bible in the list is installed, so that it can be
+ * updated and removed. The Bible is then not installed, or installed but in no enabled repository.
  */
 internal class StrongsListing(private val all: List<DocRow>) {
     private val addons = addonsByTarget(all)
@@ -207,12 +205,8 @@ internal class StrongsListing(private val all: List<DocRow>) {
 
     private fun biblesOf(addon: DocRow): List<DocRow> = bibles[addon.addonFor?.lowercase()].orEmpty()
 
-    fun hasRowOfItsOwn(addon: DocRow): Boolean {
-        val copies = biblesOf(addon)
-        // The rows are newer than bibleInstalled: they follow the downloads made on the page.
-        val bibleInstalled = if (copies.isEmpty()) addon.bibleInstalled else copies.any { it.isInstalledCopy || it.installed || it.installedFromOtherRepo }
-        return addon.installed && !bibleInstalled
-    }
+    fun hasRowOfItsOwn(addon: DocRow): Boolean =
+        addon.installed && biblesOf(addon).none { it.isInstalledCopy || it.installed || it.installedFromOtherRepo }
 
     /** False for a Strong's add-on that is in no list at all: neither a row of its own nor a Bible to be under. */
     fun isEverListed(row: DocRow): Boolean = row.addonFor == null || biblesOf(row).isNotEmpty() || hasRowOfItsOwn(row)
