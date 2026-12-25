@@ -92,6 +92,19 @@ class BibleSearchServiceImplSyntaxTest {
         assertEquals(listOf("KJV"), service.unindexedStrongsAmong(listOf("KJV")))
     }
 
+    /** Unlike an index without numbers, a damaged one is repaired by building it again, so it is asked for. */
+    @Test fun aDamagedIndexIsReportedAlsoWhenAnotherBibleCanBeSearched() {
+        val finRk = org.crosswire.jsword.book.Books.installed().getBook("FinRK")!!
+        try {
+            FtsTestSupport.ensureIndexed(finRk)
+            openSqlite(FtsTestSupport.indexFile(finRk).path).use { it.execSQL("DROP TABLE strongs") }
+            val service = GlobalContext.get().get<BibleSearchServiceImpl>()
+            assertEquals(listOf("FinRK"), service.unindexedStrongsAmong(listOf("KJV", "FinRK")))
+        } finally {
+            FtsTestSupport.dropIndex(finRk)
+        }
+    }
+
     private fun deleteStrongs(where: String) =
         openSqlite(FtsTestSupport.indexFile(kjv).path).use { it.execSQL("DELETE FROM strongs WHERE $where") }
 

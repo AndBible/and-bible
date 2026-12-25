@@ -154,8 +154,11 @@ class FakeBibleSearch(var unindexed: Set<String> = emptySet()) : BibleSearchServ
     /** Every argument [unindexedAmong] (the full index validation) was asked about. */
     val unindexedQueries = mutableListOf<List<String>>()
     val strongsQueries = mutableListOf<List<String>>()
+    /** Bibles with a usable index that holds no Strong's numbers: reported only when no other one is left to search. */
+    var withoutNumbers: Set<String> = emptySet()
     override fun unindexedStrongsAmong(translationIds: List<String>): List<String> {
         strongsQueries += translationIds
+        if (translationIds.all { it in withoutNumbers }) return translationIds
         return translationIds.filter { it in unindexed }
     }
     override fun validateIndex(request: SearchRequest) = true

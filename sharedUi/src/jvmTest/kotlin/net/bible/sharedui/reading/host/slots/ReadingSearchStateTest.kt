@@ -369,6 +369,24 @@ class ReadingSearchStateTest {
     }
 
     @Test
+    fun rebuildingTheIndexOfABibleWithoutNumbersStillSearchesTheOthers() {
+        val f = strongsFixture()
+        f.bible.withoutNumbers = setOf("KJV")
+        try {
+            assertTrue(f.state.openSearchStrongs("H430", listOf("KJV", "ESV")))
+            assertEquals(ReadingSearchPhase.Results("KJV", false), f.state.controller.phase.value)
+            f.state.searchBarCallbacks.onRebuildIndex()
+            f.state.controller.acceptIndexing()
+            assertEquals(listOf("KJV"), f.index.created)
+            f.jobs.emit(Any(), finished = true)
+            assertEquals(ReadingSearchPhase.Results("KJV", false), f.state.controller.phase.value)
+            assertNull(f.state.searchIndexProgress.error.value)
+        } finally {
+            f.state.dispose()
+        }
+    }
+
+    @Test
     fun cancellingStrongsIndexPromptLeavesSearchWithoutStartingBuild() {
         val f = strongsFixture()
         f.bible.unindexed = setOf("KJV")

@@ -192,18 +192,19 @@ class BibleSearchServiceImpl(
         }
 
     override fun unindexedStrongsAmong(translationIds: List<String>): List<String> {
-        val (usable, unindexed) = translationIds.partition(::isUsable)
-        val withoutNumbers = usable.filterNot(::hasStrongsNumbers)
+        val hasNumbers = translationIds.associateWith { if (isUsable(it)) hasStrongsNumbers(it) else null }
+        val withoutNumbers = translationIds.filter { hasNumbers[it] == false }
         // A usable index without numbers would be built the same way again. Such a Bible only has no hits, so it must
         // not hold up the others; it is reported when there is nothing else to search.
-        return if (withoutNumbers.size == translationIds.size) withoutNumbers else unindexed
+        return if (withoutNumbers.size == translationIds.size) withoutNumbers else translationIds.filter { hasNumbers[it] == null }
     }
 
-    private fun hasStrongsNumbers(docId: String): Boolean = try {
-        SwordDocumentFacade.getDocumentByInitials(docId)?.let { ftsIndexManager()?.hasStrongsNumbers(it) } == true
+    /** Null when the index cannot be read: a new one can help, unlike when it just holds no numbers. */
+    private fun hasStrongsNumbers(docId: String): Boolean? = try {
+        SwordDocumentFacade.getDocumentByInitials(docId)?.let { ftsIndexManager()?.hasStrongsNumbers(it) }
     } catch (e: Exception) {
         Log.e(TAG, "Error checking Strong's index", e)
-        false
+        null
     }
 
     /** DONE status and an index the current engine can open (an index of an older schema needs a rebuild). */

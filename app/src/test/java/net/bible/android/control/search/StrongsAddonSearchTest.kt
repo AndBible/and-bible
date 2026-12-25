@@ -54,6 +54,7 @@ import org.robolectric.annotation.Config
 class StrongsAddonSearchTest {
     /** A Bible without Strong's numbers of its own. */
     private val bible: Book get() = Books.installed().getBook("FinRK")!!
+    private val kjv: Book get() = Books.installed().getBook("KJV")!!
     private val service get() = GlobalContext.get().get<BibleSearchServiceImpl>()
     private var savedProvider: StrongsOverlayProvider? = null
 
@@ -67,6 +68,7 @@ class StrongsAddonSearchTest {
         StrongsOverlays.provider = savedProvider
         SwordContentFacade.clearCaches()
         FtsTestSupport.dropIndex(bible)
+        FtsTestSupport.dropIndex(kjv) // other tests of this JVM expect it unindexed
     }
 
     /** Gives a number to the first word of Exodus 3:14 and to nothing else; with [tagged] false, to nothing at all. */
@@ -100,7 +102,6 @@ class StrongsAddonSearchTest {
 
     /** An unreadable add-on, or one that fits no verse: building the index again cannot help, so it must not be asked for. */
     @Test fun aBibleWhoseAddonGivesNoNumbersIsLeftOutOfASearchInSeveralBibles() {
-        val kjv = Books.installed().getBook("KJV")!!
         installAddon(tagged = false)
         FtsTestSupport.ensureIndexed(bible)
         FtsTestSupport.ensureIndexed(kjv)

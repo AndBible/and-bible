@@ -946,10 +946,10 @@ internal class ReadingSearchSession(
             )
             val selection = searchSelectorPendingIds
             val indexDone = if (statusDone && strongsOrigin) {
-                val remaining = withContext(indexValidationDispatcher) {
-                    bibleSearchService.unindexedStrongsAmong(selection ?: listOfNotNull(searchIndexDocument?.initials))
-                }
-                strongsValidation = StrongsValidation(queries.query.value.trim(), selection ?: searchTranslations.value, remaining)
+                // The whole selection, also after a plain rebuild: a Bible without numbers matters only when it is alone.
+                val searched = selection ?: searchTranslations.value.ifEmpty { listOfNotNull(searchIndexDocument?.initials) }
+                val remaining = withContext(indexValidationDispatcher) { bibleSearchService.unindexedStrongsAmong(searched) }
+                strongsValidation = StrongsValidation(queries.query.value.trim(), searched, remaining)
                 searchIndexDocument?.initials !in remaining
             } else statusDone
             // Re-read rather than reuse the gate's answer: the poll may have straddled a new job's start.
