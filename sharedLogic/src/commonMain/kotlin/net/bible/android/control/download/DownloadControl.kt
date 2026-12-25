@@ -49,13 +49,14 @@ class DownloadControl(
     /** Requested repository installs not yet settled (#3973); null where the host keeps no device-local prefs. */
     private val pendingInstalls: PendingRepoInstalls? = null,
     keepAlive: DownloadKeepAlive = DownloadKeepAlive.None,
+    retryDelaysMs: List<Long> = DownloadQueue.RETRY_DELAYS_MS,
 )
 {
     private val _progress = EventSource<DocumentStatus>()
     /** Every per-document install status change: progress from JSword jobs and the queue's outcome (replaces `DocumentDownloadEvent`). */
     val progress: Events<DocumentStatus> get() = _progress
 
-    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
+    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive, retryDelaysMs = retryDelaysMs)
     private val documentDownloadProgressCache = DocumentDownloadProgressCache(_progress::emit)
 
     /** pre-download document checks

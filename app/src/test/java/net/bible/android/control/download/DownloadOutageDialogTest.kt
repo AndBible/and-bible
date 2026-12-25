@@ -80,7 +80,7 @@ class DownloadOutageDialogTest {
         runCatching { activity.pause().stop().destroy() }
     }
 
-    private fun control() = DownloadControl(AndroidUserNotifier(), koin.get<CoreStrings>(), koin.get<AppEnvironment>())
+    private fun control() = DownloadControl(AndroidUserNotifier(), koin.get<CoreStrings>(), koin.get<AppEnvironment>(), retryDelaysMs = listOf(1L, 1L))
 
     private fun books(count: Int) = (1..count).map { n ->
         mock<Book> {

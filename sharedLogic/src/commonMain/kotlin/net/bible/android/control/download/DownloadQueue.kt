@@ -52,7 +52,7 @@ import net.bible.sharedlogic.sync.withMonitor
  *
  * When a download gives up because of the connection, an outage begins for every document that is in the queue then.
  * The user gets one dialog for it, not one for each document; the others are only marked as failed. The outage ends
- * when a transfer that started during it succeeds. A document requested after the dialog does not belong to the outage,
+ * when a transfer that started during it succeeds, or a server answers it with an error. A document requested after the dialog does not belong to the outage,
  * so the user who tries again is told again.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
@@ -202,7 +202,10 @@ class DownloadQueue(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (!e.isLostConnection()) throw e
+                if (!e.isLostConnection()) {
+                    if (e is DownloadException) endOutage(request) // the server answered
+                    throw e
+                }
                 throwIfCancelled(request)
                 // A server that stalls costs the whole timeout each time. Once one document has used all its attempts, the
                 // others get one each. A failure without a timeout costs only the pauses, in which the connection can return.
@@ -226,7 +229,7 @@ class DownloadQueue(
         }
     }
 
-    /** The transfer of [request] has succeeded. One that was running before the outage began tells nothing about it. */
+    /** The transfer of [request] has reached the server. One that was running before the outage began tells nothing about it. */
     private fun endOutage(request: Request) = withMonitor(requests) {
         if (!request.inOutage || request.startedInOutage) requests.values.forEach { it.inOutage = false }
     }

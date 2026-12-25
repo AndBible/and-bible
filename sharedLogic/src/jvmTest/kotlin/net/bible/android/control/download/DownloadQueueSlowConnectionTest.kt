@@ -333,6 +333,15 @@ class DownloadQueueSlowConnectionTest {
     }
 
     @Test
+    fun anAnswerOfAServerEndsTheOutageToo() = runBlocking {
+        val turn = AtomicInteger()
+        requestAll(queue(maxTransfers = 1, retryDelaysMs = emptyList()), books(3)) {
+            throw if (turn.incrementAndGet() == 2) DownloadException(URI("https://example.org/m.zip"), 404) else noAnswer()
+        }
+        assertEquals(2, errors.count { it == "errorDownloadingConnection" })
+    }
+
+    @Test
     fun aTransferFromBeforeTheOutageDoesNotEndIt() = runBlocking {
         val queue = queue(maxTransfers = 2, retryDelaysMs = emptyList())
         val books = books(3)

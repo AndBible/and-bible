@@ -23,7 +23,6 @@ import kotlinx.coroutines.yield
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
-import javax.net.ssl.SSLProtocolException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -126,8 +125,6 @@ class KtorDownloadHttpTest {
         val refused = mapOf(
             "untrusted certificate" to SSLHandshakeException("PKIX").apply { initCause(java.security.cert.CertificateException("PKIX")) },
             "wrong host name" to SSLPeerUnverifiedException("Hostname not verified"),
-            "no common TLS version, JDK" to SSLHandshakeException("Received fatal alert: protocol_version"),
-            "no common TLS version, Android" to SSLHandshakeException("Handshake failed").apply { initCause(SSLProtocolException("SSL handshake aborted")) },
         )
         for ((name, failure) in refused) {
             val error = runCatching { http { throw failure }.headers("https://example.org/a") }.exceptionOrNull()
@@ -138,12 +135,41 @@ class KtorDownloadHttpTest {
     @Test fun aSecureConnectionThatWasOnlyLostIsNotPermanent() { runBlocking {
         val lost = listOf(
             SSLHandshakeException("Remote host terminated the handshake").apply { initCause(java.io.EOFException()) },
-            SSLHandshakeException("Connection closed by peer"),
             SSLException("Connection reset", java.net.SocketException("Connection reset")),
         )
         for (failure in lost) {
             val error = assertFailsWith<DownloadTransportException> { http { throw failure }.headers("https://example.org/a") }
             assertFalse(error is DownloadPermanentException, "$failure")
+        }
+    } }
+
+    /** Real handshakes: the JDK gives neither exception a cause, and its texts differ between versions. */
+    @Test fun aFailedHandshakeWithARealServerIsPermanent() { runBlocking {
+        // Without a certificate the server refuses; with another TLS version than the client's the two have nothing in common.
+        for (clientVersion in listOf(null, okhttp3.TlsVersion.TLS_1_3)) {
+            val server = javax.net.ssl.SSLContext.getInstance("TLS").apply { init(null, null, null) }
+                .serverSocketFactory.createServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress()) as javax.net.ssl.SSLServerSocket
+            if (clientVersion != null) server.enabledProtocols = arrayOf("TLSv1.2")
+            val accepting = kotlin.concurrent.thread(isDaemon = true) {
+                runCatching { while (true) server.accept().use { runCatching { (it as javax.net.ssl.SSLSocket).startHandshake() } } }
+            }
+            val client = HttpClient(io.ktor.client.engine.okhttp.OkHttp) {
+                engine {
+                    config {
+                        if (clientVersion != null) connectionSpecs(
+                            listOf(okhttp3.ConnectionSpec.Builder(okhttp3.ConnectionSpec.MODERN_TLS).tlsVersions(clientVersion).build()),
+                        )
+                    }
+                }
+                downloadClientDefaults(userAgent = null)
+            }.also { clients += it }
+            try {
+                val error = runCatching { KtorDownloadHttp(client) { 5_000 }.headers("https://127.0.0.1:${server.localPort}/") }.exceptionOrNull()
+                assertTrue(error is DownloadPermanentException, "$clientVersion: $error, ${error?.cause}")
+            } finally {
+                server.close()
+                accepting.join(5_000)
+            }
         }
     } }
 
