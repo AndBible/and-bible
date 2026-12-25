@@ -10,7 +10,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 
 /** [read] waits while the databases are replaced (closing one under a read crashes the process) and goes on afterwards. */
 fun assertWaitsForADatabaseReplacement(read: suspend () -> Unit) = runBlocking {
@@ -40,20 +39,21 @@ fun assertWaitsForADatabaseReplacement(read: suspend () -> Unit) = runBlocking {
 fun assertReleasesAdmissionWithoutTheCallersThread(read: suspend () -> Unit) {
     newSingleThreadContext("blocked-caller").use { caller ->
         runBlocking {
-            var finished = false
-            var suspended = false
+            // Another holder first, so the read always suspends, also when its work would be done at once.
+            val held = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            launch(Dispatchers.Default) { DatabaseContainer.aiLifetime.use { held.complete(Unit); release.await() } }
+            held.await()
             var admitted: Unit? = null
             val reading = launch(caller) {
-                // Queued behind this coroutine: runs when the read first suspends, and keeps the thread.
+                // Queued behind this coroutine: runs when the read has suspended, and keeps the thread.
                 launch {
-                    suspended = !finished
+                    release.complete(Unit)
                     admitted = runBlocking { withTimeoutOrNull(5_000) { DatabaseContainer.aiLifetime.use { } } }
                 }
                 read()
-                finished = true
             }
             assertNotNull("the read finishes", withTimeoutOrNull(20_000) { reading.join() })
-            assertTrue("sanity: the read suspended", suspended)
             assertNotNull("the read held the admission while it waited for its caller's thread", admitted)
         }
     }
