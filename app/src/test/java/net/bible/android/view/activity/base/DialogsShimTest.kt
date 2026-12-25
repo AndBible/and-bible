@@ -118,6 +118,26 @@ class DialogsShimTest {
     }
 
     @Test
+    fun anErrorThatIsStillUnansweredIsNotQueuedAgain() {
+        activity()
+        repeat(2) { Dialogs.showErrorMsg("same", RuntimeException("$it")) }
+        dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.Ok)
+        assertNull(dialogs.pending.value)
+        Dialogs.showErrorMsg("same", RuntimeException("later"))
+        assertNotNull("answered, so it is told again", dialogs.pending.value)
+    }
+
+    @Test
+    fun everyOkayCallbackKeepsItsOwnMessage() {
+        activity()
+        var calls = 0
+        repeat(2) { Dialogs.showErrorMsg("same") { calls++ } }
+        repeat(2) { dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.Ok) }
+        idle()
+        assertEquals(2, calls)
+    }
+
+    @Test
     fun okayCallbackRunsOnceOnOk() {
         activity()
         var calls = 0
