@@ -24,8 +24,10 @@ import android.view.KeyEvent
 import androidx.core.content.IntentCompat
 import androidx.media.session.MediaButtonReceiver
 import net.bible.android.platform.AndroidMediaSession
+import net.bible.android.control.speak.SpeakControl
 import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.log.Log
+import org.koin.mp.KoinPlatform
 
 class AndBibleMediaButtonReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -39,6 +41,8 @@ class AndBibleMediaButtonReceiver: BroadcastReceiver() {
 
     private fun handle(intent: Intent?) {
         Log.i("MediaButtons", "MediaButtonReceiver onReceive")
+        // The media session comes with the speech control, which nothing else may have created yet in a new process.
+        KoinPlatform.getKoin().get<SpeakControl>()
         AndroidMediaSession.current?.let { MediaButtonReceiver.handleIntent(it.ms, intent) }
     }
 
