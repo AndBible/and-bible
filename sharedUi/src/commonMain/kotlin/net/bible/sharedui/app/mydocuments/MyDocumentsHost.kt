@@ -214,12 +214,19 @@ class MyDocumentsHost(
     }
     private var myDocumentPagesSession: MyDocumentPagesSession? = null
 
+    /** Where the imported pages of one pages session go. */
+    private class PageImportTarget(
+        /** Stores and lists a page without refreshing the book; false when the document takes no pages now. */
+        val addPage: (title: String, contentType: MyDocumentContentType, content: String) -> Deferred<Boolean>,
+        /** Refreshes the book after the pages added so far, if there are any; it outlives the screen. */
+        val refreshBook: () -> Unit,
+    )
+
     /**
-     * The current session's own `addPage`, captured so an imported page, which arrives from a picker coroutine
-     * outside the arm's own closures, can be added to the right controller. Refreshed by every
-     * [myDocumentPagesControllerFor] call.
+     * The current session's own, captured so an imported page, which arrives from a picker coroutine outside the arm's own
+     * closures, can be added to the right controller. Refreshed by every [myDocumentPagesControllerFor] call.
      */
-    private var addMyDocumentPageToList: ((title: String, contentType: MyDocumentContentType, content: String) -> Deferred<Boolean>)? = null
+    private var pageImportTarget: PageImportTarget? = null
 
     /**
      * Tells the user that a change to a document or its pages did not reach the database: after an unfinished "Copy from
@@ -283,22 +290,23 @@ class MyDocumentsHost(
         shell.hostScope.launch {
             val refs = documentPicker.openDocuments(MY_DOCUMENT_IMPORT_MIME_TYPES, multiple = true)
             if (refs.isEmpty()) return@launch
-            val addPage = addMyDocumentPageToList
-            for (ref in refs.sortedBy { files.displayName(it) ?: "" }) {
-                // Refused, and the user told: the other files would be refused the same way.
-                if (!importMyDocumentPageFile(ref, addPage)) break
+            val target = pageImportTarget ?: return@launch
+            try {
+                for (ref in refs.sortedBy { files.displayName(it) ?: "" }) {
+                    // Refused, and the user told: the other files would be refused the same way.
+                    if (!importMyDocumentPageFile(ref, target)) break
+                }
+            } finally {
+                target.refreshBook()
             }
         }
     }
 
     /** Import a single text file as a new page. False when the document takes no pages now. */
-    private suspend fun importMyDocumentPageFile(
-        ref: DocumentRef,
-        addPage: ((title: String, contentType: MyDocumentContentType, content: String) -> Deferred<Boolean>)?,
-    ): Boolean {
+    private suspend fun importMyDocumentPageFile(ref: DocumentRef, target: PageImportTarget): Boolean {
         try {
             val page = files.importPageFile(ref) ?: return true
-            return addPage?.invoke(page.title, page.contentType, page.content)?.await() ?: true
+            return target.addPage(page.title, page.contentType, page.content).await()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -372,12 +380,16 @@ class MyDocumentsHost(
             }
         }
 
+        /** Imported pages are stored that the book does not show yet. Used only in the document's queue. */
+        var bookIsBehind = false
+
         /**
          * Stores a new page, then lists it: never the other way round, or a page the database refuses (its document has no
          * row while a "Copy from cloud" is unfinished, #4375) would be on the list and lost; the user is told. Answers
-         * whether the document takes pages, false when it has no row.
+         * whether the document takes pages, false when it has no row. Without [refresh] the caller refreshes the book: that
+         * rebuilds its key map and reloads every window that shows it.
          */
-        fun addPageToList(title: String, contentType: MyDocumentContentType, content: String): Deferred<Boolean> {
+        fun addPageToList(title: String, contentType: MyDocumentContentType, content: String, refresh: Boolean = true): Deferred<Boolean> {
             val takesPages = CompletableDeferred<Boolean>()
             MyDocumentBookManager.launcher.launch("mydocument-pages-$docId") {
                 reportingFailure {
@@ -396,6 +408,7 @@ class MyDocumentsHost(
                         orderNumber = maxOf(withContext(Dispatchers.Main) { controller.totalCount.value }, (myDocumentDao.maxOrderNumber(docId) ?: -1) + 1),
                     )
                     myDocumentDao.insertPageWithContent(page, content)
+                    if (!refresh) bookIsBehind = true
                     takesPages.complete(true)
                     withContext(Dispatchers.Main) {
                         // The list's own load may have read the stored page already.
@@ -406,12 +419,22 @@ class MyDocumentsHost(
                         controller.addPage(MyDocPageItem(id, title, ct, isAiGenerated = false))
                     }
                     // The screen may have been left, and its save run, before the page was listed.
-                    refreshBook()
+                    if (refresh) refreshBook()
                 }
             }.invokeOnCompletion { takesPages.complete(true) } // no-op when answered; a failure is of this page only
             return takesPages
         }
-        addMyDocumentPageToList = ::addPageToList
+        pageImportTarget = PageImportTarget(
+            addPage = { title, contentType, content -> addPageToList(title, contentType, content, refresh = false) },
+            refreshBook = {
+                MyDocumentBookManager.launcher.launch("mydocument-pages-$docId") {
+                    if (bookIsBehind) {
+                        bookIsBehind = false
+                        refreshBook()
+                    }
+                }
+            },
+        )
 
         /**
          * Mirror of classic `applyChanges`: delete removed pages, persist reorders/renames, always refresh the

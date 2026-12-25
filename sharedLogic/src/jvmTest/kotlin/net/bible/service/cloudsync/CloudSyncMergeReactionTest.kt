@@ -32,6 +32,11 @@ import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncableRoomDatabase
 import net.bible.android.database.WorkspaceEntities
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.android.database.mydocument.MyDocumentDao
+import net.bible.android.database.mydocument.MyDocumentDatabase
+import net.bible.service.llm.agent.AgentContext
+import net.bible.service.llm.agent.AgentExecutor
+import net.bible.service.llm.agent.NoteEditorEntityType
 import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
@@ -951,6 +956,70 @@ class CloudSyncMergeReactionTest {
         MyDocumentBookManager.refreshDocument("MyDoc_late")
         assertEquals("edited", shownContent("MyDoc_late"))
         assertEquals(1, allPageTexts(f).count { it == "typed text, more" })
+    }
+
+    /**
+     * This device is offline and keeps texts in "Unsaved pages" after another device has deleted that document: the user
+     * was told that they are safe, so the older delete must not take them away.
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun aKeptTextSurvivesAnOlderDeleteOfItsDocumentOnAnotherDevice() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        val here = f.db(documents) as SyncableDatabaseAccessor<SyncableRoomDatabase>
+        createTriggers(here)
+        val otherPath = f.env.databasePath("other-device.sqlite3")
+        val otherDb = here.dbFactory(otherPath) as MyDocumentDatabase
+        try {
+            val other = SyncableDatabaseAccessor<SyncableRoomDatabase>(otherDb, here.dbFactory, { error("unused") }, otherPath, documents, deviceId = "other-device")
+            createTriggers(other)
+            suspend fun sync() {
+                Thread.sleep(5) // log times are milliseconds
+                val (fromHere, fromOther) = createPatchForDatabase(here, f.env) to createPatchForDatabase(other, f.env)
+                applyPatchesForDatabase(here, f.env, fromOther)
+                applyPatchesForDatabase(other, f.env, fromHere)
+                Thread.sleep(5)
+            }
+            suspend fun textsOf(dao: MyDocumentDao) = dao.allDocuments().flatMap { dao.pagesWithContentForDocument(it.id) }.map { it.content }
+            suspend fun deleteOnTheOther() {
+                otherDb.myDocumentDao().let { it.delete(checkNotNull(it.documentByInitials(MyDocumentBookManager.UNSAVED_PAGES_INITIALS))) }
+                Thread.sleep(5)
+            }
+            val page = IdType()
+            assertNotNull(MyDocumentBookManager.savePageContent(IdType(), "first", "One", editor = "a"))
+            sync()
+            assertEquals(listOf<String?>("first"), textsOf(otherDb.myDocumentDao()), "sanity: both devices have the document")
+
+            deleteOnTheOther()
+            assertNotNull(MyDocumentBookManager.savePageContent(page, "second", "Two", editor = "b"))
+            sync()
+            for (dao in listOf(f.documents, otherDb.myDocumentDao())) assertTrue("second" in textsOf(dao), "a new kept page")
+
+            // The same editor goes on writing: its text goes to the kept page.
+            deleteOnTheOther()
+            MyDocumentBookManager.savePageContent(page, "second, more", null, editor = "b")
+            sync()
+            for (dao in listOf(f.documents, otherDb.myDocumentDao())) assertTrue("second, more" in textsOf(dao), "a later save")
+        } finally { otherDb.close() }
+    }
+
+    /** The AI rewrites the text of an open editor whose page has no row: kept like the editor's own text, and told. */
+    @Test fun anAiResultForAPageWithoutARowIsKeptAndTold() = withFixture { f ->
+        loadKoinModules(module {
+            single<CoreStrings> { StubCoreStrings() }
+            single { f.dialogs }
+        })
+        suspend fun save(pageId: IdType, content: String) = AgentExecutor().saveNoteContent(
+            AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.MY_DOCUMENT_PAGE, noteEditorEntityId = pageId.toString()), content)
+
+        val arrived = f.documents.pagesForDocument(addDocument(f, "MyDoc_here", "old").id).single()
+        save(arrived.id, "rewritten")
+        assertEquals("rewritten", storedText(f, arrived.id))
+        assertNull(f.dialogs.pending.value, "nothing to tell")
+
+        save(IdType(), "AI text")
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        val told = assertNotNull(f.dialogs.pending.value).request as AppDialogRequest.Message
+        assertTrue(StubCoreStrings().unsavedPagesName in told.message, told.message)
     }
 
     private suspend fun storedText(f: Fixture, pageId: IdType) = f.documents.pageByIdWithContent(pageId)?.content

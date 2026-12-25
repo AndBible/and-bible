@@ -218,6 +218,20 @@ interface MyDocumentDao {
         insertOrUpdateContent(MyDocumentPageContent(pageId = page.id, content = content))
     }
 
+    /** Changes nothing, but logs the document [id] as edited now: older deletes of it on other devices lose to that. */
+    @Query("UPDATE MyDocument SET orderNumber = orderNumber WHERE id = :id")
+    suspend fun renewDocument(id: IdType)
+
+    /**
+     * Inserts a page that must survive also when another device has deleted its document before now: only the page would
+     * have a log entry, and a page without its document is removed.
+     */
+    @Transaction
+    suspend fun insertPageRenewingDocument(page: MyDocumentPage, content: String) {
+        renewDocument(page.documentId)
+        insertPageWithContent(page, content)
+    }
+
     @Transaction
     suspend fun insertPageWithCacheEntry(page: MyDocumentPage, content: String, cacheEntry: AiPageCacheEntry) {
         insert(page)

@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.test.runTest
@@ -99,10 +100,10 @@ class MyDocumentPagesMissingDocumentTest {
         }
     }
 
-    private val hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
+    private var hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
 
     private val shell = object : HostShell {
-        override val hostScope: CoroutineScope = this@MyDocumentPagesMissingDocumentTest.hostScope
+        override val hostScope: CoroutineScope get() = this@MyDocumentPagesMissingDocumentTest.hostScope
         override fun exitHost() = Unit
         override fun setWindowTitle(title: String) = Unit
         override fun recreateHost() = Unit
@@ -122,7 +123,7 @@ class MyDocumentPagesMissingDocumentTest {
     }
 
     private val files = object : MyDocumentFiles {
-        override suspend fun importPageFile(ref: DocumentRef): ImportedPage? = ImportedPage(ref.uri, MyDocumentContentType.MARKDOWN, "text of ${ref.uri}")
+        override suspend fun importPageFile(ref: DocumentRef): ImportedPage? = if (ref.uri == "stop") { hostScope.cancel(); awaitCancellation() } else ImportedPage(ref.uri, MyDocumentContentType.MARKDOWN, "text of ${ref.uri}")
         override suspend fun readDocumentFiles(refs: List<DocumentRef>) = emptyList<ImportedFile>()
         override suspend fun exportPage(page: net.bible.android.database.mydocument.MyDocumentPageWithContent) = Unit
         override suspend fun exportPagesToFolder(pages: List<net.bible.android.database.mydocument.MyDocumentPageWithContent>, tree: DocumentRef) = true
@@ -201,6 +202,41 @@ class MyDocumentPagesMissingDocumentTest {
         settle()
         assertEquals(listOf("a", "b"), controller.pages.value.map { it.name })
         assertEquals(listOf<Pair<String, String?>>("a" to "text of a", "b" to "text of b"), stored())
+    }
+
+    /** Each refresh reloads every window that shows the document: one for the whole import, also when it stops half-way. */
+    @Test
+    fun anImportRefreshesTheDocumentOnce() = runTest {
+        dao.insert(document)
+        val refreshes = java.util.concurrent.CopyOnWriteArrayList<MyDocumentChange>()
+        val subscription = MyDocumentBookManager.changes.subscribe { refreshes += it }
+        try {
+            val controller = pagesController()
+            picked = listOf(DocumentRef("a"), DocumentRef("b"), DocumentRef("c"))
+            controller.importPage()
+            settle()
+            assertEquals(3, stored().size)
+            assertEquals(listOf<MyDocumentChange>(MyDocumentChange.DocumentUpdated(document.initials)), refreshes)
+
+            // The screen is closed while the third file is read.
+            refreshes.clear()
+            picked = listOf(DocumentRef("d"), DocumentRef("e"), DocumentRef("stop"))
+            controller.importPage()
+            settle()
+            assertEquals(5, stored().size)
+            assertEquals(1, refreshes.size)
+
+            // Nothing was imported: nothing to refresh.
+            refreshes.clear()
+            dao.delete(document)
+            picked = listOf(DocumentRef("f"))
+            hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
+            pagesController().importPage()
+            settle()
+            assertEquals(emptyList<MyDocumentChange>(), refreshes)
+        } finally {
+            subscription.cancel()
+        }
     }
 
     /** The page list was open when the copy replaced the database: its rows are gone until the copy is finished. */

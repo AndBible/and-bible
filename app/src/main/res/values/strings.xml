@@ -2197,7 +2197,7 @@
     <string name="my_document_import_empty_selection">No importable files selected</string>
     <string name="my_document_export_success">Pages exported successfully</string>
     <string name="my_document_awaits_sync">This document is still waiting for sync, so the change was not saved. Try again after the next complete sync.</string>
-    <string name="my_document_page_text_kept">This page is not in the document now; it may still be waiting for sync. Your text is kept as a page in “%s” in My Documents.</string>
+    <string name="my_document_text_kept_in">The text could not be saved to its own page. It is kept as a page in “%s” in My Documents.</string>
     <string name="unsaved_pages_name">Unsaved pages</string>
     <string name="ai_doc_choose_page">Choose AI document page</string>
     <string name="prefs_show_ai_doc_markers_title">Show AI document markers</string>
