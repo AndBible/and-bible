@@ -356,6 +356,14 @@ change its start date or current day, *AndBible* asks first: cancel to keep the
 progress of your other devices, or tap **Continue anyway** to use this device's
 progress on all of them. It asks once for each plan.
 
+A document of My Documents may also be missing until then, although it is still
+listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were
+writing a page that is not on the device after the copy, your text is kept in a
+document named *Unsaved pages*; copy it from there to the right page when sync
+has finished. Other documents may show older text until then. Wait for the sync
+before you edit them: your change is the newest one and replaces later text from
+your other devices.
+
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.
 *AndBible* puts this device's data back as it was and asks whether to skip

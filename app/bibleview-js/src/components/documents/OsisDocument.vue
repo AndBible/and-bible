@@ -159,7 +159,10 @@ onBeforeUnmount(flushTaskSave);
 
 async function startEditing() {
     const info = await android.getMyDocumentPageRawContent(bookInitials, osisRef);
-    if (!info) return;
+    if (!info) {
+        android.toast(strings.myDocumentPageUnavailable);
+        return;
+    }
     editPageId.value = info.pageId;
     editContent.value = info.content;
     editContentType.value = info.contentType as TextContentType;

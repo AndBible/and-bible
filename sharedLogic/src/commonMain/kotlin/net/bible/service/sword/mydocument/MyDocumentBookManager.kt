@@ -17,6 +17,7 @@
 
 package net.bible.service.sword.mydocument
 
+import net.bible.service.cloudsync.COPY_UNTOLD_KEY
 import net.bible.service.cloudsync.canonical.newMyDocumentId
 import net.bible.sharedcore.log.Log
 import androidx.annotation.VisibleForTesting
@@ -40,8 +41,14 @@ import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordGenBook
 import net.bible.sharedlogic.util.currentTimeMillis
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.OrderedLauncher
@@ -97,6 +104,13 @@ object MyDocumentBookManager {
 
     /** Special initials for the AI Documents default document */
     const val AI_DOCUMENTS_INITIALS = "AIDocuments"
+
+    /** Initials of the document that keeps the texts [savePageContent] could not store in their own page. */
+    const val UNSAVED_PAGES_INITIALS = "UnsavedPages"
+
+    /** Key of the [launcher] queue of the saves that met a database being replaced, see [savePageContent]. */
+    @VisibleForTesting const val LATE_SAVES_KEY = "mydocument-late-saves"
+    private const val REPLACE_POLL_MS = 200L
 
     /** Page ids per `IN (...)` query, below SQLite's bound-variable limit. */
     private const val SQL_VARIABLE_CHUNK = 500
@@ -433,11 +447,7 @@ object MyDocumentBookManager {
             initials = AI_DOCUMENTS_INITIALS,
             orderNumber = 0  // Always first in the list
         )
-        dao.insert(aiDocument)
-        withContext(mainDispatcher) {
-            // One without a row may still be registered (an incomplete copy, see [handleSyncEvent]), with another id.
-            if (registeredBooks[AI_DOCUMENTS_INITIALS]?.myDocumentId != aiDocument.id) replaceRegistration(aiDocument)
-        }
+        insertAndRegister(aiDocument)
 
         // Shift other documents' order numbers
         val otherDocs = dao.allDocuments().filter { it.id != aiDocument.id }
@@ -447,6 +457,21 @@ object MyDocumentBookManager {
         Log.i(TAG, "Created AI Documents: $AI_DOCUMENTS_INITIALS")
         return aiDocument
     }
+
+    private suspend fun insertAndRegister(document: MyDocument) {
+        DatabaseContainer.instance.myDocumentDb.myDocumentDao().insert(document)
+        withContext(mainDispatcher) {
+            // One without a row may still be registered (an incomplete copy, see [handleSyncEvent]), with another id.
+            if (registeredBooks[document.initials]?.myDocumentId != document.id) replaceRegistration(document)
+        }
+    }
+
+    /**
+     * Whether a "Copy from cloud" of the documents is unfinished ([COPY_UNTOLD_KEY]): a document or page without a row
+     * may still arrive.
+     */
+    suspend fun isCopyIncomplete(): Boolean =
+        DatabaseContainer.instance.myDocumentDb.syncDao().getLong(COPY_UNTOLD_KEY) != null
 
     /**
      * Check if a document can be deleted.
@@ -498,33 +523,189 @@ object MyDocumentBookManager {
 
     /**
      * Get raw content for a page (for editing in WebView).
+     *
+     * @param editor the window the content is read for when it may be edited there, as in [savePageContent]; null for a
+     *   reader that never saves (share, copy).
      */
-    suspend fun getPageRawContent(initials: String, pageKey: String): PageRawContent? {
+    suspend fun getPageRawContent(initials: String, pageKey: String, editor: String? = null): PageRawContent? {
         val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
         val page = dao.documentByInitials(initials)?.let { dao.pageByKeyWithContent(it.id, pageKey) }
             ?: return null
+        pageOrigins.update { it + (page.id to PageOrigin(page.documentId, page.title, page.contentType)) }
+        val key = EditorKey(editor, page.id)
+        val late = lateSaves.value[key]
+        // Read again: an editor opened now edits the page itself. Only this window's: another one's editor may still be open.
+        if (editor != null && late == null) keptPages.update { it - key }
         return PageRawContent(
             pageId = page.id.toString(),
             contentType = page.contentType.name,
-            content = page.content ?: "",
+            content = late?.takeIf { key !in keptPages.value }?.content ?: page.content ?: "",
             title = page.title,
             sourcePromptId = page.sourcePromptId?.toString()
         )
     }
 
+    /** What a page was when its content was handed to an editor. */
+    private class PageOrigin(val documentId: IdType, val title: String, val contentType: MyDocumentContentType)
+
+    /** The pages handed out by [getPageRawContent] in this process: an open editor may outlive its page's row. */
+    private val pageOrigins = MutableStateFlow<Map<IdType, PageOrigin>>(emptyMap())
+
+    /** The [editor] (window) that has the page [pageId] open. */
+    private data class EditorKey(val editor: String?, val pageId: IdType)
+
+    /** The page an editor's text went to when its own page had no row; that editor's later saves go there too. */
+    private val keptPages = MutableStateFlow<Map<EditorKey, IdType>>(emptyMap())
+
+    private class LateSave(val content: String, val title: String?, val whenLate: suspend (Result<String?>) -> Unit)
+
+    /** Each editor's last text that met a database being replaced, until it is stored for good. */
+    private val lateSaves = MutableStateFlow<Map<EditorKey, LateSave>>(emptyMap())
+
+    /** Saves of several windows go one at a time: only one makes the document of [keepTextOfMissingPage]. */
+    private val savesLock = Mutex()
+
     /**
      * Save page content without refreshing the document registration.
      * Call refreshDocument separately after editing is complete.
+     *
+     * An editor can be open on a page that has no row: a "Copy from cloud" replaced the database meanwhile, and the page is
+     * in a change file still to come, or not in the cloud at all (#4375). The text is then kept as a page of its own in
+     * [UNSAVED_PAGES_INITIALS], a document like any other: it survives a restart and is there however the copy ends, and the
+     * page that arrives later is not overwritten by it. That editor's later saves go to the same kept page, also when its own
+     * page has arrived meanwhile, until the same [editor] reads the page again. A page deleted on this device stays deleted.
+     *
+     * While a copy, merge or restore of any database runs, the text is written to its page at once when the page is there,
+     * and again after it: a merge that fails puts the old database back, without what was written meanwhile. The caller is
+     * not held up by that (a merge lasts as long as its downloads).
+     *
+     * @param editor the window the text was edited in, as in [getPageRawContent].
+     * @param whenLate hears how the save after a replace went; it is not called for a save superseded by a later one.
+     * @return the name of the document the text is kept in, the first time only: the user must be told. Null otherwise.
      */
-    suspend fun savePageContent(pageId: IdType, content: String, title: String?) {
-        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
-        val page = dao.pageById(pageId) ?: return
-        if (title != null) {
-            page.title = title
-            page.updatedAt = currentTimeMillis()
-            dao.update(page)
+    suspend fun savePageContent(
+        pageId: IdType, content: String, title: String?, editor: String? = null, whenLate: suspend (Result<String?>) -> Unit = {},
+    ): String? {
+        val key = EditorKey(editor, pageId)
+        val keptIn = savesLock.withLock {
+            val epoch = DatabaseContainer.replaceEpoch
+            val replacing = DatabaseContainer.replacing
+            val save = LateSave(content, title ?: lateSaves.value[key]?.title, whenLate)
+            lateSaves.update { it + (key to save) }
+            val result = try {
+                storeText(key, save, mayKeep = !replacing)
+            } catch (e: Throwable) {
+                if (e is CancellationException || e !is Exception || !replacing && noReplaceSince(epoch)) {
+                    lateSaves.update { it - key }
+                    throw e
+                }
+                Log.w(TAG, "The database was replaced during a write: trying again", e)
+                null
+            }
+            if (!replacing && noReplaceSince(epoch)) {
+                lateSaves.update { it - key }
+                return result
+            }
+            launcher.launch(LATE_SAVES_KEY) { storeLate(key, save) }
+            result
         }
-        dao.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = content))
+        return keptIn
+    }
+
+    private fun noReplaceSince(epoch: Long) = !DatabaseContainer.replacing && DatabaseContainer.replaceEpoch == epoch
+
+    private suspend fun storeLate(key: EditorKey, save: LateSave) {
+        while (true) {
+            while (DatabaseContainer.replacing) delay(REPLACE_POLL_MS)
+            val result = savesLock.withLock {
+                if (lateSaves.value[key] !== save) return // a later save took over
+                val epoch = DatabaseContainer.replaceEpoch
+                val stored = try {
+                    Result.success(storeText(key, save, mayKeep = true))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Result.failure(e)
+                }
+                if (noReplaceSince(epoch)) stored.also { lateSaves.update { it - key } } else null
+            }
+            if (result != null) return save.whenLate(result)
+            delay(REPLACE_POLL_MS)
+        }
+    }
+
+    /**
+     * Writes the text to its page, or to the page it is kept in. Without a row it is kept only when [mayKeep]: while the
+     * database is being replaced, the row may be back in a moment.
+     */
+    private suspend fun storeText(key: EditorKey, save: LateSave, mayKeep: Boolean): String? {
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        val pageId = key.pageId
+        val keptId = keptPages.value[key]
+        if (keptId != null) {
+            if (dao.pageById(keptId) != null) dao.insertOrUpdateContent(MyDocumentPageContent(pageId = keptId, content = save.content))
+            // The kept page was deleted or went with another copy: never to the page that arrived meanwhile.
+            else if (mayKeep) return keepTextOfMissingPage(key, save)
+            return null
+        }
+        val page = dao.pageByIdWithContent(pageId) ?: return if (mayKeep) keepTextOfMissingPage(key, save) else null
+        // The page now has this text: an older one of another window must not come after it.
+        lateSaves.update { late -> late.filter { (other, _) -> other == key || other.pageId != pageId || other in keptPages.value } }
+        if (save.title != null) dao.pageById(pageId)?.let {
+            it.title = save.title
+            it.updatedAt = currentTimeMillis()
+            dao.update(it)
+        }
+        if (page.content != save.content) dao.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = save.content))
+        return null
+    }
+
+    private suspend fun keepTextOfMissingPage(key: EditorKey, save: LateSave): String? {
+        val pageId = key.pageId
+        val origin = pageOrigins.value[pageId]
+        if (wasDeletedHere("MyDocumentPage", pageId) || origin != null && wasDeletedHere("MyDocument", origin.documentId)) {
+            Log.i(TAG, "Not saving the content of page $pageId: it was deleted")
+            return null
+        }
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        val document = getOrCreateUnsavedPagesDocument()
+        // An id and key of its own: a text kept earlier, or on another device, is never replaced.
+        val keptId = IdType()
+        dao.insertPageWithContent(MyDocumentPage(
+            id = keptId,
+            documentId = document.id,
+            title = save.title ?: origin?.title ?: document.name,
+            pageKey = "unsaved_$keptId",
+            contentType = origin?.contentType ?: MyDocumentContentType.MARKDOWN,
+            orderNumber = (dao.maxOrderNumber(document.id) ?: -1) + 1,
+        ), save.content)
+        Log.w(TAG, "Page $pageId has no row: its content is kept in ${document.initials}")
+        keptPages.update { it + (key to keptId) }
+        try {
+            refreshDocument(document.initials)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Refreshing ${document.initials} failed", e) // the text is stored: the user must hear where
+        }
+        return document.name
+    }
+
+    private suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean =
+        DatabaseContainer.instance.myDocumentDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
+            .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
+
+    private suspend fun getOrCreateUnsavedPagesDocument(): MyDocument {
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        dao.documentByInitials(UNSAVED_PAGES_INITIALS)?.let { return it }
+        val document = MyDocument(
+            id = dao.newMyDocumentId(UNSAVED_PAGES_INITIALS),
+            name = KoinPlatform.getKoin().get<CoreStrings>().unsavedPagesName,
+            initials = UNSAVED_PAGES_INITIALS,
+            orderNumber = (dao.maxDocumentOrderNumber() ?: -1) + 1,
+        )
+        insertAndRegister(document)
+        return document
     }
 
     /**

@@ -2190,6 +2190,9 @@
     <string name="my_document_import_document">Import files as document</string>
     <string name="my_document_import_empty_selection">No importable files selected</string>
     <string name="my_document_export_success">Pages exported successfully</string>
+    <string name="my_document_awaits_sync">This document is still waiting for sync, so the change was not saved. Try again after the next complete sync.</string>
+    <string name="my_document_page_text_kept">This page is not in the document now; it may still be waiting for sync. Your text is kept as a page in “%s” in My Documents.</string>
+    <string name="unsaved_pages_name">Unsaved pages</string>
     <string name="ai_doc_choose_page">Choose AI document page</string>
     <string name="prefs_show_ai_doc_markers_title">Show AI document markers</string>
     <string name="prefs_show_ai_doc_markers_summary">Show marker icons for AI-generated document pages linked to verses</string>
@@ -2650,13 +2653,13 @@
     <string name="sync_fetch_skip_gap_lead">Changes are missing in %s. Skip them?</string>
     <string name="sync_fetch_skip_gap_detail">The cloud’s data was copied, but changes from another device are missing on the server, so newer changes from all your devices are paused until they arrive. Skipped changes never arrive on this device, and later changes that depend on them may be dropped. You can also wait, and skip them later in the sync settings.</string>
     <string name="sync_skip_gap_not_now">Not now</string>
-    <string name="sync_patch_gap_row_title">Missing changes: %s</string>
-    <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so incoming changes from all your devices are paused. Tap to skip the missing changes on this device.</string>
-    <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>
     <string name="reading_plan_awaits_copy_title">Reading plan not fully copied</string>
     <string name="reading_plan_awaits_copy_message">The copy from the cloud is not finished, so this plan’s progress from your other devices may be missing here.</string>
     <string name="reading_plan_awaits_copy_detail">To keep that progress, cancel and try again after the next complete sync. If you continue, the start date and current day of this device may replace those on all your devices.</string>
     <string name="reading_plan_awaits_copy_continue">Continue anyway</string>
+    <string name="sync_patch_gap_row_title">Missing changes: %s</string>
+    <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so incoming changes from all your devices are paused. Tap to skip the missing changes on this device.</string>
+    <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>
     <string name="sync_skip_gap_detail">The missing changes from that device will never arrive on this device, and later changes that depend on them may be dropped. This affects only this device: each of your other devices must decide for itself.</string>
     <string name="sync_skip_gap_confirm">Skip</string>
     <string name="sync_skip_gap_changed">Nothing was skipped in “%s”: the missing changes are no longer the ones you were shown, or could not all be listed. If changes are still missing, tap them again.</string>
