@@ -24,8 +24,9 @@ import {createServer} from 'vite';
 // with the glyphs of normal text. A web font that claims every weight with one face makes desktop Chromium do the same.
 // Run: CHROMIUM_PATH=/opt/google/chrome/chrome node --test tests/note-bold.browser.mjs
 const ONE_WEIGHT = 'sans-serif-medium';
-const FACE = `@font-face { font-family: "${ONE_WEIGHT}"; font-weight: 100 900;
-    src: local("DejaVu Sans"), local("Liberation Sans"), local("Noto Sans"), local("Arial"); }`;
+const ONE_WEIGHT_FAMILIES = [ONE_WEIGHT, 'sans-serif-thin', 'sans-serif-black', 'sans-serif-condensed-medium'];
+const FACE = ONE_WEIGHT_FAMILIES.map(family => `@font-face { font-family: "${family}"; font-weight: 100 900;
+    src: local("DejaVu Sans"), local("Liberation Sans"), local("Noto Sans"), local("Arial"); }`).join('\n');
 const WORD = 'Hamburgefonstiv';
 
 let server;
@@ -49,7 +50,7 @@ after(async () => {
     await server?.close();
 });
 
-/** Opens a page in [fontFamily] with [notes] in the bookmark's window ('modal') or in My Notes ('myNotes'). */
+/** Opens a page in [fontFamily] with [notes] in the bookmark's window ('modal'), in My Notes ('myNotes') or as a text of a StudyPad ('studyPad'). */
 async function withNote({fontFamily, notes, place = 'modal', format = 'HTML', theme = {}}, run) {
     const page = await context.newPage();
     try {
@@ -80,6 +81,13 @@ async function withNote({fontFamily, notes, place = 'modal', format = 'HTML', th
             Object.assign(appSettings, theme);
             if (place === 'myNotes') {
                 documents.splice(0, Infinity, {id: 'd', type: 'notes', bookmarks: [bookmark], verseRange: 'Luke 1', ordinalRange: [1, 80]});
+            } else if (place === 'studyPad') {
+                const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+                    displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+                window.bibleView.emit('update_labels', [label]);
+                documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [], genericBookmarks: [],
+                    bookmarkToLabels: [], genericBookmarkToLabels: [],
+                    journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', text: notes, contentType: format, orderNumber: 0, indentLevel: 0}]});
             } else {
                 window.bibleView.emit('add_or_update_bookmarks', [bookmark]);
                 window.bibleView.emit('bookmark_clicked', bookmark.id, {openNotes: true});
@@ -113,6 +121,36 @@ async function ink(page, locator) {
     }, png);
 }
 
+/** What the native side is asked to save when [edit] has run in the editor of [options.place]. */
+async function savedAfter(options, edit) {
+    let result;
+    await withNote({place: 'myNotes', ...options}, async (page, shown) => {
+        await shown.click();
+        const editor = page.locator('.pell-content');
+        await editor.waitFor();
+        await edit(page, editor);
+        const caret = await editor.evaluate(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.setEnd(getSelection().focusNode, getSelection().focusOffset);
+            return range.toString().length;
+        });
+        await page.locator('.pell-button.end').click();
+        const saved = await page.evaluate(() => window.calls.filter(c => c[0] === 'saveBookmarkNote').at(-1)[2]);
+        result = {saved, caret};
+    });
+    return result;
+}
+
+/** Selects from offset [from] of the text node that starts with [start] to offset [to] of the one that starts with [end]. */
+const select = (editor, start, from, end = start, to = from) => editor.evaluate((el, [start, from, end, to]) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const node = text => nodes.find(node => node.data.startsWith(text));
+    getSelection().setBaseAndExtent(node(start), from, node(end), to);
+}, [start, from, end, to]);
+
 async function assertBoldVisible(page, normal, bold) {
     const ratio = await ink(page, bold) / await ink(page, normal);
     assert.ok(ratio > 1.2, `bold / normal ink = ${ratio.toFixed(3)}`);
@@ -127,9 +165,9 @@ const THEMES = {
     'dark monochrome': {monochromeMode: true, nightMode: true},
 };
 
-describe('bold in a font family of one weight', {concurrency: 3}, () => {
+describe('bold in a font family of one weight', {concurrency: 4}, () => {
     test('the test font draws bold with the glyphs of normal text', () => withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
-        await page.addStyleTag({content: 'b { -webkit-text-stroke-width: 0 !important }'});
+        await page.addStyleTag({content: 'b { -webkit-text-stroke-width: 0 !important; text-shadow: none !important }'});
         assert.equal(await ink(page, shown.locator('b')), await ink(page, shown.locator('span')));
     }));
 
@@ -177,28 +215,207 @@ describe('bold in a font family of one weight', {concurrency: 3}, () => {
             const verse = page.locator('.modal-content .info [id^="frag-"]');
             await verse.locator('.hi-bold').waitFor();
             await assertBoldVisible(page, verse.locator('.hi-italic').last(), verse.locator('.hi-bold'));
-            const strokes = await page.evaluate(() => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>'].map(html => {
+            const effects = await page.evaluate(() => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>', '<span class="read-count">x</span>', '<span class="type-buffer">x</span>', '<b style="font-weight: normal">x</b>'].map(html => {
                 const host = document.querySelector('#content').appendChild(document.createElement('div'));
                 host.innerHTML = html;
-                return parseFloat(getComputedStyle(host.firstChild).webkitTextStrokeWidth) > 0;
+                return getComputedStyle(host.firstChild).textShadow !== 'none';
             }));
-            assert.deepEqual(strokes, [true, true, false]);
+            assert.deepEqual(effects, [true, true, false, true, true, false]);
         }));
 
-    test('a family with a real bold gets no outline, nor does the sans-serif title of the window', async () => {
-        const stroke = locator => locator.evaluate(el => getComputedStyle(el).webkitTextStrokeWidth);
+    test('a family with a real bold gets no effect, nor does the sans-serif title of the window', async () => {
+        const shadow = locator => locator.evaluate(el => getComputedStyle(el).textShadow);
         await withNote({fontFamily: 'sans-serif', notes: HTML}, async (page, shown) => {
-            assert.equal(await stroke(shown.locator('b')), '0px');
+            assert.equal(await shadow(shown.locator('b')), 'none');
         });
         await withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
-            assert.notEqual(await stroke(shown.locator('b')), '0px');
+            assert.notEqual(await shadow(shown.locator('b')), 'none');
             const outside = await page.locator('.modal-content').first().evaluate(modal => {
                 const b = modal.appendChild(document.createElement('b'));
-                return getComputedStyle(b).webkitTextStrokeWidth;
+                return getComputedStyle(b).textShadow;
             });
-            assert.equal(outside, '0px');
+            assert.equal(outside, 'none');
             await shown.click();
-            assert.equal(await stroke(page.locator('.pell-button[title="Bold"] b')), '0px');
+            assert.equal(await shadow(page.locator('.pell-button[title="Bold"] b')), 'none');
         });
     });
+
+    // Chromium's editor writes some styles of a stylesheet into the note's HTML when it joins, splits or replaces text.
+    // The same edits in a font with a real bold, where there is no effect, tell what the note should be.
+    const EDITS = {
+        'Backspace joins a heading to the line above': ['<div>aaa</div><h1>bbb</h1>', async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            await page.keyboard.press('Backspace');
+        }],
+        'Delete joins a line to a heading': ['<h1>aaa</h1><div>bbb</div>', async (page, editor) => {
+            await select(editor, 'aaa', 3);
+            await page.keyboard.press('Delete');
+        }],
+        'joining a line with a bold word to a heading': ['<h2>aaa</h2><div><b>bbb</b> ccc</div>', async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            await page.keyboard.press('Backspace');
+        }],
+        'typing over text from a line into a heading': ['<div>aaa</div><h1>bbb ccc</h1>', async (page, editor) => {
+            await select(editor, 'aaa', 1, 'bbb', 2);
+            await page.keyboard.type('zz');
+        }],
+        'typing over text that ends in bold': ['<div>aaa <b>bbb</b> ccc</div><div><b>ddd</b> eee</div>', async (page, editor) => {
+            await select(editor, 'bbb', 1, 'ddd', 2);
+            await page.keyboard.type('zz');
+        }],
+        'splitting a heading and joining it again': ['<div>aaa</div><h1>bbb ccc</h1>', async (page, editor) => {
+            await select(editor, 'bbb', 4);
+            await page.keyboard.press('Enter');
+            await page.keyboard.press('Backspace');
+            await select(editor, 'bbb', 0);
+            await page.keyboard.press('Backspace');
+        }],
+        'undo and redo of a join': ['<div>aaa</div><h1>bbb</h1>', async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            for (const key of ['Backspace', 'Control+z', 'Control+Shift+z']) await page.keyboard.press(key);
+            await page.keyboard.type('x');
+        }],
+        'copying and pasting a heading': ['<div>aaa</div><h1>bbb</h1>', async (page, editor) => {
+            await select(editor, 'bbb', 0, 'bbb', 3);
+            await page.keyboard.press('Control+c');
+            await select(editor, 'aaa', 1);
+            await page.keyboard.press('Control+v');
+        }],
+        'editing around styles that the note already has': [
+            '<div>aaa</div><h1><span style="text-shadow: red 1px 1px 2px; -webkit-text-stroke-width: 1px;">bbb</span> ccc</h1>', async (page, editor) => {
+                await select(editor, 'bbb', 0);
+                await page.keyboard.press('Backspace');
+            }],
+    };
+    for (const [name, [notes, edit]] of Object.entries(EDITS)) {
+        test(`leaves no trace in the saved note: ${name}`, async () => {
+            const [expected, actual] = await Promise.all(['sans-serif', ONE_WEIGHT].map(fontFamily => savedAfter({fontFamily, notes}, edit)));
+            assert.deepEqual(actual, expected);
+            assert.notEqual(actual.saved, notes);
+        });
+    }
+
+    test('B in a heading makes the selected word visibly normal, and typing in it too', () =>
+        withNote({fontFamily: ONE_WEIGHT, notes: `<h1>${WORD}</h1><h1>${WORD}</h1>`, place: 'myNotes'}, async (page, shown) => {
+            await shown.click();
+            const editor = page.locator('.pell-content');
+            await editor.evaluate(el => getSelection().selectAllChildren(el.firstChild));
+            await page.locator('.pell-button[title="Bold"]').click();
+            await editor.evaluate(el => {
+                getSelection().collapse(el, 0);
+                const text = el.lastChild.firstChild;
+                text.replaceWith(Object.assign(document.createElement('i'), {style: 'font-style: normal', textContent: text.data}));
+            });
+            await assertBoldVisible(page, editor.locator('h1 > span'), editor.locator('h1 > i'));
+            await select(editor, WORD, 3);
+            await page.keyboard.type('x');
+            assert.equal(await editor.locator('h1 > span').evaluate(el => getComputedStyle(el).textShadow), 'none');
+        }));
+
+    test('a font that was removed leaves no effect behind', () => withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
+        await assertBoldVisible(page, shown.locator('span'), shown.locator('b'));
+        await page.evaluate(() => {
+            [...document.querySelectorAll('style')].find(el => el.textContent.includes('sans-serif-condensed-medium')).remove();
+            window.bibleView.emit('reload_addons', {fontModuleNames: [], featureModuleNames: [], styleModuleNames: []});
+        });
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.modal-content .notes-display b')).textShadow === 'none', null, {timeout: 5000});
+    }));
+
+    // Every kind of edit that the editor offers, in an order that only the session's number decides.
+    const SESSIONS = 150;
+    for (const [i, family] of ONE_WEIGHT_FAMILIES.entries()) {
+        const place = ['modal', 'myNotes', 'studyPad'][i % 3];
+        test(`random edits save the same note as with a real bold: ${family}, ${place}`, async () => {
+            const [expected, actual] = await Promise.all(['sans-serif', family].map(async fontFamily => {
+                let result;
+                await withNote({fontFamily, notes: HTML, place}, async (page, shown) => {
+                    await shown.click();
+                    await page.locator('.pell-content').waitFor();
+                    result = await page.evaluate(randomSessions, [i * SESSIONS, SESSIONS]);
+                });
+                return result;
+            }));
+            const changed = actual.saved.findIndex((html, i) => html !== expected.saved[i]);
+            assert.equal(actual.saved[changed], expected.saved[changed], `session ${changed}`);
+            assert.ok(new Set(actual.saved).size > SESSIONS / 2, 'the sessions differ from each other');
+            // The effect is on the bold text, all of it, and on nothing else.
+            assert.deepEqual(actual.wrongEffect, []);
+            assert.ok(actual.boldTexts > SESSIONS / 2, `${actual.boldTexts} bold texts`);
+        });
+    }
 });
+
+/** Runs in the page: [count] editing sessions from number [first] on, each in an editor of its own beside the open one. */
+async function randomSessions([first, count]) {
+    const {init} = await import('/src/lib/pell/pell.js');
+    const NOTES = [
+        '<div>aaa bbb</div><h1>ccc ddd</h1><div>eee <b>fff ggg</b> hhh</div>',
+        '<h2>one <span style="font-weight: normal;">two</span></h2><ul><li>x <b>y</b></li><li>z</li></ul>',
+        'plain <b>bold <i>both</i></b> end',
+        '<div><b>aa</b></div><blockquote>q <strong>s</strong></blockquote><div><span style="font-weight:bold">b</span><br></div>',
+    ];
+    const EDITS = [
+        ['delete'], ['delete'], ['forwardDelete'], ['insertText', 'zz'], ['insertText', 'q'], ['insertParagraph'],
+        ['bold'], ['bold'], ['italic'], ['underline'], ['formatBlock', '<h1>'], ['formatBlock', '<div>'],
+        ['insertOrderedList'], ['insertUnorderedList'], ['indent'], ['outdent'], ['undo'], ['redo'],
+        ['createLink', 'osis://?osis=Gen.1'], ['insertHTML', '<a href="osis://?osis=Gen.2">Gen 2</a>'], ['paste'], ['drop'],
+    ];
+    const saved = [];
+    const wrongEffect = [];
+    let boldTexts = 0;
+    const container = document.querySelector('.html-editor');
+    for (let session = first; session < first + count; session++) {
+        let state = session + 1;
+        const random = n => {
+            state = Math.imul(state ^ state >>> 15, 2246822519) + 0x9e3779b9 >>> 0;
+            return (state >>> 8) % n;
+        };
+        const host = container.appendChild(document.createElement('div'));
+        let html = NOTES[session % NOTES.length];
+        const {content} = init({element: host, onChange: changed => { html = changed; }, actions: ['bold']});
+        content.innerHTML = html;
+        content.focus();
+        const texts = () => {
+            const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            return nodes;
+        };
+        // The undo history belongs to the page; do not go back into the previous session.
+        let undoable = 0;
+        for (let step = 0; step < 14; step++) {
+            const nodes = texts();
+            if (nodes.length && random(3)) {
+                const place = () => {
+                    const node = nodes[random(nodes.length)];
+                    return [node, [0, node.length, random(node.length + 1)][random(3)]];
+                };
+                const start = place();
+                if (random(2)) getSelection().collapse(...start);
+                else getSelection().setBaseAndExtent(...start, ...place());
+            }
+            const [command, value] = EDITS[random(EDITS.length)];
+            if (command === 'undo') {
+                if (!undoable) continue;
+                undoable--;
+            } else undoable++;
+            if (command === 'paste' || command === 'drop') {
+                const data = new DataTransfer();
+                data.setData('text/plain', 'p1\np2');
+                data.setData('text/html', '<h1>p1</h1><b>p2</b>');
+                content.dispatchEvent(command === 'paste'
+                    ? new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true})
+                    : new DragEvent('drop', {dataTransfer: data, bubbles: true, cancelable: true}));
+            } else document.execCommand(command, false, value);
+        }
+        saved.push(html);
+        for (const node of texts().filter(node => node.data.trim())) {
+            const style = getComputedStyle(node.parentElement);
+            const bold = style.fontWeight >= 600;
+            if (bold) boldTexts++;
+            if (bold !== (style.textShadow !== 'none' || parseFloat(style.webkitTextStrokeWidth) > 0)) wrongEffect.push([session, node.data, html]);
+        }
+        host.remove();
+    }
+    return {saved, wrongEffect: wrongEffect.slice(0, 3), boldTexts};
+}

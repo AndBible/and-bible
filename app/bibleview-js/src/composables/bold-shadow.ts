@@ -15,12 +15,14 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-import {computed, onScopeDispose, Ref, ref} from "vue";
+import {computed, nextTick, onScopeDispose, Ref, ref} from "vue";
 import {Config} from "@/composables/config";
+import {eventBus} from "@/eventbus";
+import "@/bold-shadow.scss";
 import {cssFontFamily} from "@/utils";
 
-/** Outline that makes text about as much heavier as the real bold of Roboto does. */
-export const BOLD_STROKE = "0.04em";
+/** Copies beside the text that make its stems about as much heavier as the real bold of Roboto does. */
+export const BOLD_SHADOW = "0.02em 0, -0.02em 0";
 
 /** Bold with less ink than this, relative to normal text, is not told apart from it in running text. */
 const MIN_BOLD_RATIO = 1.2;
@@ -29,25 +31,28 @@ const SAMPLE = "Hamburgefonstiv";
 const SAMPLE_SIZE = 32;
 
 /**
- * The `-webkit-text-stroke-width` that bold text needs in [fontFamily]: `0` when the engine's own bold is visible.
+ * The `text-shadow` that bold text needs in [fontFamily]: `none` when the engine's own bold is visible.
  *
  * Android's `sans-serif-medium`, `-black`, `-thin` and `-condensed-medium` are families of one weight, and the WebView
  * draws their bold with the very same glyphs as normal text: it makes an artificial bold only when the face is much
  * lighter than the weight asked for. Which families are like that depends on the device's fonts, and an add-on font can
  * be too, so the drawn text is measured instead of looking at the name.
+ *
+ * The sample is Latin: text of a script that the font lacks is drawn in a fallback font, which may have a real bold, and
+ * then gets both.
  */
-export function boldStrokeFor(fontFamily: string): string {
+export function boldShadowFor(fontFamily: string): string {
     const canvas = document.createElement("canvas");
     canvas.width = SAMPLE_SIZE * SAMPLE.length;
     canvas.height = SAMPLE_SIZE * 2;
     const context = canvas.getContext("2d", {willReadFrequently: true});
-    if (!context) return "0";
+    if (!context) return "none";
 
     const font = (weight: number) => `${weight} ${SAMPLE_SIZE}px ${cssFontFamily(fontFamily) || "sans-serif"}`;
     // The canvas ignores a font it cannot parse, and would then draw both weights alike.
     const before = context.font;
     context.font = font(700);
-    if (context.font === before) return "0";
+    if (context.font === before) return "none";
 
     const ink = (weight: number) => {
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -59,18 +64,30 @@ export function boldStrokeFor(fontFamily: string): string {
         return sum;
     };
     const normal = ink(400);
-    return normal > 0 && ink(700) / normal < MIN_BOLD_RATIO ? BOLD_STROKE : "0";
+    return normal > 0 && ink(700) / normal < MIN_BOLD_RATIO ? BOLD_SHADOW : "none";
 }
 
-/** [boldStrokeFor] the window's font; measured again when a font (of an add-on) has loaded. */
-export function useBoldStroke(config: Config): Ref<string> {
-    const fontsLoaded = ref(0);
-    const onLoaded = () => { fontsLoaded.value++; };
-    document.fonts?.addEventListener("loadingdone", onLoaded);
-    onScopeDispose(() => document.fonts?.removeEventListener("loadingdone", onLoaded));
+/** [boldShadowFor] the window's font; measured again when a font (of an add-on) has loaded or was removed. */
+export function useBoldShadow(config: Config): Ref<string> {
+    const fontChanges = ref(0);
+    const onChange = () => { fontChanges.value++; };
+    document.fonts?.addEventListener("loadingdone", onChange);
+    // The browser has no event for a font that is gone. addon-fonts.ts removes it while it handles this same event, and
+    // the canvas goes on drawing it until the styles of the page are computed again.
+    const onReload = () => {
+        nextTick(() => {
+            void getComputedStyle(document.body).color;
+            onChange();
+        });
+    };
+    eventBus.on("reload_addons", onReload);
+    onScopeDispose(() => {
+        document.fonts?.removeEventListener("loadingdone", onChange);
+        eventBus.off("reload_addons", onReload);
+    });
 
     return computed(() => {
-        fontsLoaded.value;
-        return boldStrokeFor(config.fontFamily);
+        fontChanges.value;
+        return boldShadowFor(config.fontFamily);
     });
 }

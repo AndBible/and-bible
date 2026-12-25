@@ -25,7 +25,7 @@ $end-gap: 14px;
 
 .pell-actionbar {
   // Buttons are not in the font of the text.
-  --bold-stroke: 0;
+  --bold-shadow: none;
 
   position: relative;
   display: flex;

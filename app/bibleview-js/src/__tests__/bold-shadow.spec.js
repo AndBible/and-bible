@@ -17,7 +17,8 @@
 
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {effectScope, nextTick, reactive} from "vue";
-import {BOLD_STROKE, boldStrokeFor, useBoldStroke} from "@/composables/bold-stroke";
+import {BOLD_SHADOW, boldShadowFor, useBoldShadow} from "@/composables/bold-shadow";
+import {emit} from "@/eventbus";
 
 /** A canvas that draws `ink[family][weight]` black pixels for a text; an unknown family falls back to `sans-serif`. */
 function fakeCanvas(ink) {
@@ -47,7 +48,7 @@ const ANDROID = {
     "cursive": {400: 249, 700: 325},
 };
 
-describe("bold stroke", () => {
+describe("bold shadow", () => {
     let scope;
     afterEach(() => {
         scope?.stop();
@@ -58,38 +59,38 @@ describe("bold stroke", () => {
 
     it("is needed only by families whose bold looks like their normal text", () => {
         fakeCanvas(ANDROID);
-        expect(boldStrokeFor("sans-serif-medium")).toBe(BOLD_STROKE);
-        expect(boldStrokeFor("sans-serif-black")).toBe(BOLD_STROKE);
-        expect(boldStrokeFor("sans-serif")).toBe("0");
-        expect(boldStrokeFor("cursive")).toBe("0");
+        expect(boldShadowFor("sans-serif-medium")).toBe(BOLD_SHADOW);
+        expect(boldShadowFor("sans-serif-black")).toBe(BOLD_SHADOW);
+        expect(boldShadowFor("sans-serif")).toBe("none");
+        expect(boldShadowFor("cursive")).toBe("none");
     });
 
     it("is needed when bold is only a trace heavier", () => {
         fakeCanvas({"sans-serif": {400: 600, 700: 640}});
-        expect(boldStrokeFor("sans-serif")).toBe(BOLD_STROKE);
+        expect(boldShadowFor("sans-serif")).toBe(BOLD_SHADOW);
     });
 
     it("is left out when nothing can be measured", () => {
         vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => null);
-        expect(boldStrokeFor("sans-serif-medium")).toBe("0");
+        expect(boldShadowFor("sans-serif-medium")).toBe("none");
         fakeCanvas({"sans-serif": {400: 0, 700: 0}});
-        expect(boldStrokeFor("sans-serif-medium")).toBe("0");
+        expect(boldShadowFor("sans-serif-medium")).toBe("none");
     });
 
     it("is left out for a font value that the canvas rejects", () => {
         fakeCanvas(ANDROID);
-        expect(boldStrokeFor("sans-serif-medium,,serif")).toBe("0");
+        expect(boldShadowFor("sans-serif-medium,,serif")).toBe("none");
     });
 
     it("follows the font of the window", async () => {
         fakeCanvas(ANDROID);
         const config = reactive({fontFamily: "sans-serif"});
         scope = effectScope();
-        const stroke = scope.run(() => useBoldStroke(config));
-        expect(stroke.value).toBe("0");
+        const shadow = scope.run(() => useBoldShadow(config));
+        expect(shadow.value).toBe("none");
         config.fontFamily = "sans-serif-medium";
         await nextTick();
-        expect(stroke.value).toBe(BOLD_STROKE);
+        expect(shadow.value).toBe(BOLD_SHADOW);
     });
 
     it("measures again when an add-on font has loaded", () => {
@@ -97,10 +98,21 @@ describe("bold stroke", () => {
         const ink = {...ANDROID};
         fakeCanvas(ink);
         scope = effectScope();
-        const stroke = scope.run(() => useBoldStroke(reactive({fontFamily: "Study Font"})));
-        expect(stroke.value).toBe("0");
+        const shadow = scope.run(() => useBoldShadow(reactive({fontFamily: "Study Font"})));
+        expect(shadow.value).toBe("none");
         ink["Study Font"] = {400: 500, 700: 500};
         document.fonts.dispatchEvent(new Event("loadingdone"));
-        expect(stroke.value).toBe(BOLD_STROKE);
+        expect(shadow.value).toBe(BOLD_SHADOW);
+    });
+
+    it("measures again when an add-on font was removed", async () => {
+        const ink = {...ANDROID, "Study Font": {400: 500, 700: 500}};
+        fakeCanvas(ink);
+        scope = effectScope();
+        const shadow = scope.run(() => useBoldShadow(reactive({fontFamily: "Study Font"})));
+        expect(shadow.value).toBe(BOLD_SHADOW);
+        delete ink["Study Font"];
+        emit("reload_addons", {fontModuleNames: []});
+        await vi.waitFor(() => expect(shadow.value).toBe("none"));
     });
 });

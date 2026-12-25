@@ -96,7 +96,7 @@ const displayHtml = computed(() => {
 });
 
 const editMode = ref<boolean>(props.editDirectly);
-const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-stroke: var(--font-bold-stroke); font-size: var(--font-size);`);
+const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
 
