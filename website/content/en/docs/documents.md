@@ -135,10 +135,13 @@ contains only the numbers, not the text of the Bible, so you need both. With the
 Strong’s numbers: the *Strong’s numbers* button appears in the toolbar, you can tap a word to open its
 definition, search by number, and use *Find all occurrences*.
 
-- **Installing.** On the [download page](#download-documents) the add-on is a row of its own, *Strong’s numbers*,
+- **Installing.** On the [download page](#download-documents) the add-on is the row *Strong’s numbers*,
     indented directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
-    *Also download Strong’s numbers*, which is on by default. If you download the add-on before its Bible,
-    *AndBible* offers to download the Bible as well.
+    *Also download Strong’s numbers*, which is on by default. If you tap the add-on and its Bible is not installed,
+    *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it; if the
+    Bible’s download fails or you cancel it, the add-on is not downloaded either.
+- **Finding it.** The add-on is always listed with its Bible, not under the document type *Add-ons*. If you search for
+    the add-on’s name, or choose a repository that has only the add-on, you see its Bible with the add-on under it.
 - **Searching.** The numbers are part of the search index. After you install, update or remove an
     add-on, *AndBible* asks to index the Bible again when you next search it.
 - **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the dotted underline of
@@ -149,11 +152,12 @@ definition, search by number, and use *Find all occurrences*.
     gives one. Searches include uncertain numbers and do not mark them.
 - **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown
     without numbers until the add-on is updated.
-- **How the numbers were made** is told in the add-on’s *About* text: press and hold its row on the download page
-    and tap the information (*About*) icon.
-- **Removing.** On the download page, press and hold the add-on’s row and tap the trash can. You can also do this in
-    *Choose Document*, where the add-on is listed when you choose the document type *Add-ons* (*All types* leaves
-    add-ons out). The Bible stays, without the numbers.
+- **How the numbers were made** is told in the add-on’s *About* text. In *Choose Document*, tap the add-on’s row
+    under its Bible. On the download page, press and hold the row and tap the information (*About*) icon.
+- **Removing.** On the download page or in *Choose Document*, press and hold the add-on’s row and tap the trash can. The
+    Bible stays, without the numbers. If you delete the Bible, its add-on is deleted too; the question before it names
+    both. An add-on that is installed without its Bible is listed under the document type *Add-ons*, where you can
+    remove it.
 
 If you want to make such an add-on, see the
 [author’s guide](https://github.com/AndBible/and-bible/blob/current-stable/docs/addon-modules.md#strongs-numbers).
