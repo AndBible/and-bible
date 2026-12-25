@@ -649,8 +649,9 @@ class DownloadHostTest {
     /** The mapped row's `addonFor` when the conf asks for [minimum] and the app is version 1000. */
     private fun addonForWithMinimum(minimum: String) = mapped(addonBook("R1", "AndBibleMinimumVersion=$minimum")).addonFor
 
+    /** The catalogue leaves such an add-on out unless it is installed; an installed one is no sub-row of its Bible. */
     @Test
-    fun anAddonForANewerAppGetsNoSubRowButKeepsItsOrdinaryRow() {
+    fun anInstalledAddonForANewerAppGetsNoSubRowButKeepsItsOrdinaryRow() {
         val row = mapped(addonBook("R1", "AndBibleMinimumVersion=1001"))
         assertNull(row.addonFor)
         assertEquals(row(row.docId, english).copy(initials = "TestStrongs"), row)
@@ -672,20 +673,22 @@ class DownloadHostTest {
     @Test
     fun theCatalogueRowComparesWithTheAppsOwnVersion() {
         val book = addonBook("R1", "AndBibleMinimumVersion=1000")
-        assertNull(catalogueRow(book, appVersion = 999).addonFor)
+        assertEquals(emptyList(), catalogueRows(book, appVersion = 999))
         assertEquals("TestBible", catalogueRow(book, appVersion = 1000).addonFor)
     }
 
+    private fun catalogueRow(book: Book, appVersion: Long): DocRow = catalogueRows(book, appVersion).single()
+
     /** The mapping the catalogue load runs. */
-    private fun catalogueRow(book: Book, appVersion: Long): DocRow {
-        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+    private fun catalogueRows(book: Book, appVersion: Long): List<DocRow> {
         val environment = Proxy.newProxyInstance(
             javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
         ) { _, m, _ -> if (m.name == "getVersionNumber") appVersion else error("unexpected ${m.name}") }
             as net.bible.sharedcore.platform.AppEnvironment
+        val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment)
         val host = host(IntSettings(), downloadControlProvider = { control }, environment = environment)
         host.downloadControllerFor(DocTypeFilter.ALL)
-        return host.catalogueRows(listOf(book), grouping(listOf(book))).single()
+        return host.catalogueRows(listOf(book), grouping(listOf(book)))
     }
 
     private fun grouping(books: List<Book>) =
@@ -720,7 +723,7 @@ class DownloadHostTest {
 
     private class DownloadPage(
         val controller: net.bible.sharedcore.navigation.DocumentSelectionController,
-        private val host: DownloadHost,
+        val host: DownloadHost,
         private val control: net.bible.android.control.download.DownloadControl,
         private val books: List<Book>,
         private val grouping: net.bible.android.control.download.LanguageGrouping,
@@ -796,13 +799,7 @@ class DownloadHostTest {
             if (it is net.bible.android.control.event.UserMessage.Toast) toasts += it.text
         }
         try {
-            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
             val requested = mutableListOf<String>()
-            // The host has no seam that sees a request; DownloadControl itself records the name of each one.
-            control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
-                .set(control, object : HashMap<String, String>() {
-                    override fun put(key: String, value: String): String? { requested += key; return super.put(key, value) }
-                })
             lateinit var page: DownloadPage
             val environment = Proxy.newProxyInstance(
                 javaClass.classLoader, arrayOf(net.bible.sharedcore.platform.AppEnvironment::class.java),
@@ -817,6 +814,12 @@ class DownloadHostTest {
                     else -> error("no repository in this test (${m.name})")
                 }
             } as net.bible.sharedcore.platform.AppEnvironment
+            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment)
+            // The host has no seam that sees a request; DownloadControl itself records the name of each one.
+            control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
+                .set(control, object : HashMap<String, String>() {
+                    override fun put(key: String, value: String): String? { requested += key; return super.put(key, value) }
+                })
             val testShell = object : HostShell by shell {
                 override val hostScope = CoroutineScope(Job() + Dispatchers.Unconfined)
             }
@@ -1145,6 +1148,102 @@ class DownloadHostTest {
             assertEquals("Download “TestStrongs”?", question.message)
             controller.confirmDialog()
             assertEquals(listOf("R1--TestStrongs"), requested)
+        }
+    }
+
+    // --- Add-ons that need a newer app than this one, 1000 (#3576) ---
+
+    private fun fontBook(minimum: String?, repo: String = "R1", version: String = "1.0") = confBook(
+        "TestFont", "Version=$version",
+        *listOfNotNull(minimum?.let { "AndBibleMinimumVersion=$it" }).toTypedArray(), repo = repo,
+    )
+
+    /** The whole catalogue, whatever the filters. */
+    private val DownloadPage.catalogueIds get() = controller.documents.value.map { it.docId }
+
+    /** The supported add-on shows that the filter or search would have found the other ones too. */
+    @Test
+    fun anAddonForANewerAppIsNotListedWhateverTheFilter() = downloadPage(
+        fontBook("1001"), addonBook("R1", "AndBibleMinimumVersion=1001"), bibleBook("R1"),
+        confBook("TestSupported", "AndBibleMinimumVersion=1000"),
+    ) {
+        val listed = { controller.displayed.value.map { it.docId }.toSet() }
+        for (filter in DocTypeFilter.entries) {
+            controller.setTypeFilter(filter)
+            assertEquals(emptySet(), listed() - setOf("R1--TestBible", "R1--TestSupported"), "$filter")
+        }
+        controller.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(setOf("R1--TestSupported"), listed())
+        controller.setQuery("Test")
+        assertEquals(setOf("R1--TestBible", "R1--TestSupported"), listed())
+        controller.setQuery("")
+        controller.setLanguage(english)
+        assertEquals(setOf("R1--TestSupported"), listed())
+    }
+
+    @Test
+    fun anAddonForThisOrAnOlderAppOrWithoutAMinimumIsListed() {
+        for (minimum in listOf("1000", "999", null)) downloadPage(fontBook(minimum)) {
+            assertEquals(listOf("R1--TestFont"), catalogueIds, "$minimum")
+        }
+    }
+
+    @Test
+    fun anAddonWithAMalformedMinimumIsNotListed() {
+        for (minimum in listOf("beta", "1.5", "99999999999999999999")) downloadPage(bibleBook("R1"), fontBook(minimum)) {
+            assertEquals(listOf("R1--TestBible"), catalogueIds, minimum)
+        }
+    }
+
+    /** The key means nothing in a document that is not an add-on. */
+    @Test
+    fun aBibleWithAMinimumIsListed() = downloadPage(bibleBook("R1", "AndBibleMinimumVersion=1001")) {
+        assertEquals(listOf("R1--TestBible"), catalogueIds)
+    }
+
+    @Test
+    fun anInstalledAddonKeepsItsRowButIsOfferedNoVersionForANewerApp() {
+        for (minimum in listOf("1001", "beta")) withInstalled(fontBook("999")) {
+            downloadPage(fontBook(minimum, version = "2.0")) {
+                assertEquals(DocInstallStatus.INSTALLED to true, rowOf("R1--TestFont").let { it.installStatus to it.installed })
+                controller.select("R1--TestFont")
+                assertEquals(net.bible.sharedcore.navigation.DocumentSelectionDialog.None, controller.dialog.value)
+                assertEquals(emptyList(), requested)
+                assertEquals(listOf<String?>(iosStrings("en").addonNeedsNewerApp), toasts)
+            }
+        }
+    }
+
+    @Test
+    fun anotherRepositorysCopyForANewerAppIsNotOfferedOverTheInstalledOne() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1001", repo = "R2", version = "2.0")) {
+            assertEquals(DocInstallStatus.INSTALLED, rowOf("R2--TestFont").installStatus)
+        }
+    }
+
+    @Test
+    fun anInstalledAddonIsOfferedAnUpdateThisAppSupports() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1000", version = "2.0")) {
+            assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, rowOf("R1--TestFont").installStatus)
+        }
+    }
+
+    @Test
+    fun theRowOfADeletedAddonForANewerAppGoesAway() = downloadPage(bibleBook("R1"), fontBook("1001")) {
+        withInstalled(fontBook("1001")) {
+            reload()
+            assertEquals(setOf("R1--TestBible", "R1--TestFont"), catalogueIds.toSet())
+        }
+        reload()
+        assertEquals(listOf("R1--TestBible"), catalogueIds)
+    }
+
+    /** Easy start, downloading earlier documents again and continuing interrupted installs ask by initials. */
+    @Test
+    fun anAutomaticDownloadDoesNotFindAnAddonForANewerApp() = withInstalled(fontBook("999")) {
+        downloadPage(fontBook("1001", version = "2.0"), fontBook("1000", repo = "R2")) {
+            assertNull(host.findBookByInitials("TestFont", "R1"))
+            assertEquals("R2--TestFont", host.findBookByInitials("TestFont", null)?.repoIdentity)
         }
     }
 }

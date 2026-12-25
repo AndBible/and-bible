@@ -48,6 +48,7 @@ import net.bible.service.download.PseudoBook
 import net.bible.service.download.RepoFactory
 import net.bible.service.download.isPseudoBook
 import net.bible.service.sword.AndBibleAddonFilter
+import net.bible.service.sword.isSupportedByApp
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.download.CustomRepositoryController
 import net.bible.sharedcore.download.CustomRepositoryEditorController
@@ -202,7 +203,7 @@ class DownloadHost(
         /** docId (`Book.repoIdentity`) -> Book, rebuilt on every (re)load. */
         var booksById: Map<String, Book> = emptyMap()
 
-        /** The full loaded book list (for `findBookByInitials` in the auto-download extras). */
+        /** The loaded books this app version supports (for `findBookByInitials` in the auto-download extras). */
         var allBooks: List<Book> = emptyList()
 
         /** Current `DocRow`s host-side so progress updates can rebuild only the affected rows. */
@@ -596,7 +597,8 @@ class DownloadHost(
 
     /**
      * The list rows of the catalogue [books]. Bad documents flagged HIDE are excluded (classic filterDocuments);
-     * WARN -> badWarn.
+     * WARN -> badWarn. An add-on that needs a newer app is left out, unless its module is installed: that row stays, so
+     * that the module can be seen and deleted.
      */
     internal fun catalogueRows(books: List<Book>, grouping: LanguageGrouping): List<DocRow> {
         val session = session ?: return emptyList()
@@ -606,13 +608,20 @@ class DownloadHost(
         }.toMap()
         val addonVersionRanks = addonVersionRanks(books)
         return books.filterNot { it.isBadDocument(session.badDocuments, BadDocumentAction.HIDE) }
-            .map { it.toDocRow(session, grouping, langByKey, addonVersionRanks) }
+            .mapNotNull { book ->
+                if (book.worksInThisApp || book.installedDocument != null) {
+                    book.toDocRow(session, grouping, langByKey, addonVersionRanks)
+                } else null
+            }
     }
+
+    /** Whether this app version supports the document; false only for an add-on that needs a newer one. */
+    private val Book.worksInThisApp: Boolean get() = isSupportedByApp { environment.versionNumber }
 
     /** Publishes a loaded catalogue: the [books] behind the commands and their [rows] for the list. */
     private fun setDownloadCatalogue(books: List<Book>, rows: List<DocRow>) {
         val session = session ?: return
-        session.allBooks = books
+        session.allBooks = books.filter { it.worksInThisApp }
         // docId is the opaque repoIdentity ("repo--initials"), unique per repo+initials.
         session.booksById = books.associateBy { it.repoIdentity }
         session.currentRows = rows
@@ -812,6 +821,11 @@ class DownloadHost(
             downloadControl.getDocumentStatus(documentToDownload).documentInstallStatus != DocumentInstallStatus.BEING_INSTALLED &&
             !documentToDownload.isPseudoBook
         ) {
+            // The row is there because the module is installed; downloading this copy would break it.
+            if (!documentToDownload.worksInThisApp) {
+                UserMessages.toast(strings.addonNeedsNewerApp)
+                return
+            }
             if (documentToDownload.isInstalled && DatabaseContainer.ready &&
                 downloadBookmarksDao.genericBookmarkCountFor(documentToDownload) > 0
             ) {
@@ -1018,7 +1032,7 @@ class DownloadHost(
         osisIds ?: return
         for (it in osisIds) {
             Log.i(TAG_DOWNLOAD, "User request to download $it")
-            val book: Book? = findBookByInitials(session, it.initials, if (it.repository == "") null else it.repository)
+            val book: Book? = findBookByInitials(it.initials, if (it.repository == "") null else it.repository)
             if (book != null) {
                 doDownload(session, book)
             } else {
@@ -1027,8 +1041,8 @@ class DownloadHost(
         }
     }
 
-    private fun findBookByInitials(session: DownloadSession, initials: String, repository: String?): Book? =
-        session.allBooks.find {
+    internal fun findBookByInitials(initials: String, repository: String?): Book? =
+        session?.allBooks?.find {
             if (repository != null) {
                 it.initials == initials && it.getProperty(DownloadManager.REPOSITORY_KEY) == repository
             } else {
@@ -1185,20 +1199,12 @@ internal fun addonVersionRanks(books: List<Book>): Map<String, Int> {
     }.toMap()
 }
 
-/** Whether this add-on works in this app version; the catalogue itself lists too new ones as well. */
-private fun Book.isAddonSupported(appVersion: () -> Long): Boolean = try {
-    AndBibleAddonFilter(appVersion).test(this)
-} catch (e: NumberFormatException) {
-    Log.w(TAG_DOWNLOAD, "Malformed AndBibleMinimumVersion in $initials")
-    false
-}
-
 /**
  * This row of the repository copy [book] with its initials and, for a Strong's add-on, the fields its sub-rows need. A
  * Bible gets those that tell whether an add-on's download needs it, and which copy.
  * [installed] is the installed module of the same initials. One without a repository on record is not "from another
  * repository": `DownloadControl.getDocumentStatus` then compares versions and reports the copy itself as installed.
- * An add-on that needs a newer app than [appVersion] stays an ordinary row of the add-on filter.
+ * An installed add-on whose repository copy needs a newer app than [appVersion] stays an ordinary row.
  */
 internal fun DocRow.withStrongsAddon(
     book: Book,
@@ -1214,7 +1220,7 @@ internal fun DocRow.withStrongsAddon(
         placeholder = book.isPseudoBook,
     )
     val target = book.strongsTarget
-    if (target == null || !book.isAddonSupported(appVersion)) return copy(initials = book.initials)
+    if (target == null || !AndBibleAddonFilter(appVersion).test(book)) return copy(initials = book.initials)
     return copy(
         initials = book.initials,
         addonFor = target,
