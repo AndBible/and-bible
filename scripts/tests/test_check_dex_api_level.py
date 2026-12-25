@@ -22,6 +22,9 @@ JARS = [p for p in sorted(SDK.glob("platforms/android-*/android.jar")) if (p.par
 # One package per case, compiled together (one javac and one d8 run) and checked separately.
 SOURCES = {
     # The call of commonmark 0.24.0's Parser$Builder.
+    "guarded/J.java": """package guarded; public class J {
+        static void f(Object o) {
+            if (android.os.Build.VERSION.SDK_INT >= 30) java.util.Objects.requireNonNullElseGet(o, () -> "x"); } }""",
     "commonmark/Parser.java": """package commonmark; public class Parser {
         static Object f(Object o) { return java.util.Objects.requireNonNullElseGet(o, () -> "x"); } }""",
     "replaced/A.java": """package replaced; public class A {
@@ -113,8 +116,9 @@ class DexApiLevelCheckTest(unittest.TestCase):
 
     def test_guard_in_the_same_method_is_accepted_but_shown_with_all(self):
         code, out = self.check("guarded")
-        self.assertEqual(0, code, out)
         self.assertNotIn("isInMultiWindowMode", out)
+        self.assertEqual(1, code, "a java.* call needs an allow-list entry even with a version check")
+        self.assertIn("called by guarded.J.f\n", out)
         self.assertIn("isInMultiWindowMode [guarded]", self.check("guarded", "", "--all")[1])
 
     def test_allow_list(self):
@@ -142,6 +146,9 @@ class DexApiLevelCheckTest(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("requireNonNullElseGet\n    called by lib.Parser.build  (contains code of lib.Helper)\n", out)
         self.assertNotIn("okio.Unrelated", out)
+        # An allow-list entry must cover the merged code too, not only the class it ended up in.
+        for globs, expected in (("lib.Parser", 1), ("lib.Parser,lib.Help*", 0)):
+            self.assertEqual(expected, self.check("moved", f"{globs} java.*  # test\n", "--mapping", str(mapping))[0])
 
     def test_every_instruction_is_walked(self):
         code, out = self.check("walk")

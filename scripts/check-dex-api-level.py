@@ -8,12 +8,15 @@ or R8 replaced the calls it can backport, and compares every referenced method a
 api-versions.xml. commonmark 0.24.0 called `Objects.requireNonNullElseGet` (API 30), so no Markdown document opened on
 Android 10 and older.
 
-A finding is not reported when it looks guarded: the calling method itself reads `Build.VERSION.SDK_INT`, or the calling
-class has an API level in its name (androidx `Api26Impl`). --all prints those too. D8 and R8 move many new calls into
+An android.* call is not reported when it looks guarded: the calling method itself reads `Build.VERSION.SDK_INT`, or the
+calling class has an API level in its name (androidx `Api26Impl`). --all prints those too. java.* calls are always
+reported, also (as "API ?") a method that no Android SDK lists. D8 and R8 move many new calls into
 helper methods (`$$ExternalSyntheticApiModelOutline0`, in R8 output often moved into an unrelated class); the callers of the helper are reported, not the helper. Guards in
 another method cannot be seen; those calls go to the allow list (default: scripts/dex-api-level-allow.txt), one per line:
 
-    <caller class glob> <class.member glob>   # reason
+    <caller class glob>[,<glob>...] <class.member glob>   # reason
+
+R8 merges methods, so all classes whose code the calling method contains must match a caller glob.
 
 An entry that matches nothing is reported as a note. Meant for the output of R8, which has dropped the library code that
 the app cannot reach (a debug APK gives more than a thousand findings in such code). Not seen: reflection, class references without a member (casts), and overridden methods
@@ -35,7 +38,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 NO_INDEX = 0xFFFFFFFF
 PLATFORM = ("java/", "javax/", "android/", "dalvik/", "org/json/", "org/w3c/", "org/xml/", "org/xmlpull/")
+JAVA = ("java/", "javax/")
+UNKNOWN = 99  # "API level" of a java.* method that the SDK does not list, e.g. ConcurrentHashMap.keySet() of a newer JDK
+UNLISTED = ("java/lang/StringBuilder", "java/lang/StringBuffer")  # methods of the hidden AbstractStringBuilder are missing
 OUTLINE = "ApiModelOutline"
+LANGUAGE = ("java.", "kotlin.", "kotlinx.")  # their inlined code does not decide whether an allow-list entry applies
 GUARDED_CLASS = re.compile(r"(Api|Impl|Sdk|V)\d\d")
 
 # Instruction length in 16-bit code units per opcode (Dalvik bytecode format table).
@@ -94,7 +101,8 @@ class Dex:
         self.fields = []
         for i in range(field_n):
             cls, _type, n = struct.unpack_from("<HHI", data, field_off + 8 * i)
-            self.fields.append((self.types[cls].strip("L;"), name(n)))
+            t = self.types[cls]
+            self.fields.append((t[1:-1] if t[0] == "L" else t, name(n)))
         self.methods = []
         for i in range(method_n):
             cls, proto, n = struct.unpack_from("<HHI", data, method_off + 8 * i)
@@ -231,7 +239,9 @@ def new_members(dex):
             if defined_in_app(cls, member, _defs):
                 continue
             levels = [(lvl, o) for o in platform_owners(cls, member, _defs) if (lvl := _api.since(o, member))]
-            if levels and min(levels)[0] > _min_sdk:
+            if not levels and kind == "m" and cls.startswith(JAVA) and cls in _api.classes and cls not in UNLISTED:
+                new[kind, i] = [(cls, member, UNKNOWN)]
+            elif levels and min(levels)[0] > _min_sdk:
                 new[kind, i] = [(min(levels)[1], member, min(levels)[0])]
     return new
 
@@ -377,10 +387,10 @@ def main():
 
     used, calls, skipped = set(), {}, 0
     for caller, method, cls, member, level, guarded in sorted(found):
-        caller, method = caller.replace("/", "."), method.split("(")[0]
+        caller, method, sources = caller.replace("/", "."), method.split("(")[0], ()
         if caller in mapping:
             caller, methods, holders = mapping[caller]
-            inlined = holders.get(method, set())
+            inlined = {h for h in holders.get(method, ()) if "." in h}
             guarded = guarded or any(map(GUARDED_CLASS.search, [caller, *inlined]))
             names = list(dict.fromkeys(methods.get(method, [method])))
             origins = {n.rpartition(".")[0] for n in names} - {""}
@@ -388,10 +398,15 @@ def main():
             if len(origins) == 1 and all("." in n for n in names) and "." in min(origins):
                 caller = origins.pop()
             method = "|".join(dict.fromkeys(n.rpartition(".")[2] for n in names))
+            sources = {s for s in inlined if not s.startswith(LANGUAGE)}
             if others := sorted(inlined - {caller}):
                 method += f"  (contains code of {', '.join(others[:6])}{', ...' if len(others) > 6 else ''})"
         target = f"{cls}.{member.split('(')[0]}".replace("/", ".")
-        match = [a for a in allow if fnmatchcase(caller, a[0]) and fnmatchcase(target, a[1])]
+        # R8 merges unrelated methods, so a version check or an Api26Impl in the same method says little about who makes the
+        # call. Good enough for android.*, which libraries for Android guard; java.* calls need an allow-list entry.
+        guarded = guarded and not cls.startswith(JAVA)
+        match = [a for a in allow if fnmatchcase(target, a[1])
+                 and all(any(fnmatchcase(c, glob) for glob in a[0].split(",")) for c in {caller, *sources})]
         if not guarded:
             used.update(match)
         if guarded or match:
@@ -401,7 +416,7 @@ def main():
         note = " [guarded]" if guarded else " [allowed]" if match else ""
         calls.setdefault((level, target + note), []).append(f"{caller}.{method}")
     for (level, target), callers in sorted(calls.items(), key=lambda c: c[0][1]):
-        print(f"API {level}  {target}")
+        print(f"API {'?' if level == UNKNOWN else level}  {target}")
         for c in sorted(set(callers)):
             print(f"    called by {c}")
     for a in allow:

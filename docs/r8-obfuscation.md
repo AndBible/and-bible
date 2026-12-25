@@ -96,13 +96,13 @@ the R8 build before it several minutes. Run it after every new or updated depend
 ```
 
 It reads the R8 output because R8 drops the library code that the app cannot reach; a debug APK gives about a thousand
-findings in such code. A call counts as guarded when its method also reads `SDK_INT`, or its class has an API level in
-its name (`Api26Impl`). Other calls that cannot run on an old Android are listed with the reason in
-`scripts/dex-api-level-allow.txt`. For a real finding, replace the library version instead. R8 merges and moves code, so the
+findings in such code. An `android.*` call counts as guarded when its method also reads `SDK_INT`, or its class has an API
+level in its name (`Api26Impl`). Every other call that cannot run on an old Android, and every `java.*` call, is listed
+with the reason in `scripts/dex-api-level-allow.txt`. For a real finding, replace the library version instead. R8 merges and moves code, so the
 reported caller can be an unrelated class; "contains code of" names the classes that the code came from.
 
-Not seen: reflection, casts to a missing class, and calls hidden by an allow-list entry or by an unrelated `SDK_INT`
-check in the same method. Tests: `python3 -m unittest discover -s scripts/tests -p test_check_dex_api_level.py`.
+Not seen: reflection, casts to a missing class, `android.*` calls that the SDK does not list (hidden API), and an
+`android.*` call in a method that R8 merged with a guarded one. Tests: `python3 -m unittest discover -s scripts/tests -p test_check_dex_api_level.py`.
 
 ## Reading obfuscated stack traces
 
