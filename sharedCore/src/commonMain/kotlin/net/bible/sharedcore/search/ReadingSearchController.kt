@@ -82,7 +82,7 @@ class ReadingSearchController(
     private val onObserveIndexing: (docId: String) -> Unit = {},
     /** Return true when validation will resume this action asynchronously. */
     private val deferSearch: (resume: () -> Unit) -> Boolean = { false },
-    /** Whether the last search of the given kind ended without a result (an error or a cancellation). */
+    /** Whether the last search of the given kind ended without a result (an error, a cancellation, or a missing index). */
     private val searchFailed: (forEpub: Boolean) -> Boolean = { false },
 ) {
     private val _phase = MutableStateFlow<ReadingSearchPhase>(ReadingSearchPhase.Closed)
