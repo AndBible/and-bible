@@ -117,6 +117,7 @@ internal class StubCoreStrings : CoreStrings {
     override val pleaseWait = "pleaseWait"
     override val synchronizing = "synchronizing"
     override val notificationFinished = "notificationFinished"
+    override val downloadWaiting = "downloadWaiting"
     override val restoreBackupSections = "restoreBackupSections"
     override val backupModulesTitle = "backupModulesTitle"
     override val backupModulesSuccess = "backupModulesSuccess"

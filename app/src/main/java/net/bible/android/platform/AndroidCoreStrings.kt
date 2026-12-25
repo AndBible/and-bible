@@ -171,6 +171,7 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override val pleaseWait: String get() = context.getString(R.string.please_wait)
     override val synchronizing: String get() = context.getString(R.string.synchronizing)
     override val notificationFinished: String get() = context.getString(R.string.notification_finished)
+    override val downloadWaiting: String get() = context.getString(R.string.download_waiting)
     override val restoreBackupSections: String get() = context.getString(R.string.restore_backup_sections)
     override val backupModulesTitle: String get() = context.getString(R.string.backup_modules_title)
     override val backupModulesSuccess: String get() = context.getString(R.string.backup_modules_success)

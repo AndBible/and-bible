@@ -81,14 +81,14 @@ class ActivityCenter(scope: CoroutineScope, private val clock: () -> Long) {
     /**
      * Atomically: if [id] is RUNNING, set its [progress], [cancel] and [waiting] (the work may become cancelable or stop
      * being so); otherwise start it with them. One lock hold, so a concurrent [cancelled]/[dismiss] cannot
-     * leave a RUNNING row behind that nobody will finish.
+     * leave a RUNNING row behind that nobody will finish. Work that is [waiting] has no progress.
      */
     fun startOrUpdate(id: String, kind: ActivityKind, title: String, progress: Int?, cancel: (() -> Unit)?, waiting: Boolean = false) = change { recs ->
         val rec = recs[id]
         if (rec != null && rec.item.state == ActivityState.RUNNING) {
-            recs + (id to Rec(rec.seq, rec.item.copy(progress = progress, cancel = cancel, waiting = waiting)))
+            recs + (id to Rec(rec.seq, rec.item.copy(progress = progress.takeUnless { waiting }, cancel = cancel, waiting = waiting)))
         } else {
-            recs + (id to Rec(nextSeq(), ActivityItem(id, kind, title, ActivityState.RUNNING, progress, null, cancel, clock(), null, true, waiting = waiting)))
+            recs + (id to Rec(nextSeq(), ActivityItem(id, kind, title, ActivityState.RUNNING, progress.takeUnless { waiting }, null, cancel, clock(), null, true, waiting = waiting)))
         }
     }
 
