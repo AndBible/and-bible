@@ -106,7 +106,6 @@ class ReadingPlanResetOrderTest {
 
         override suspend fun isMarkedWithoutExemption(markKey: String, exemptionKey: String) = false
         override suspend fun addExemption(exemptionKey: String) = Unit
-        override suspend fun rememberReset(exemptionKey: String, resetAt: Long) = Unit
 
         override suspend fun getPlan(planCode: String) = plans[planCode]?.copy()
         override suspend fun getStatus(planCode: String, planDay: Int) = statuses[planCode to planDay]?.copy()

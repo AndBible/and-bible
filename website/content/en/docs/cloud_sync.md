@@ -356,8 +356,10 @@ plan, or change its start date or current day, *AndBible* asks first:
 
 - **Cancel** keeps the progress of your other devices and changes nothing here.
   *AndBible* asks again the next time you change the plan.
-- **Continue anyway** uses this device's progress on all of your devices; a reset
-  clears the plan on all of them. *AndBible* does not ask again about that plan.
+- **Continue anyway** uses this device's progress on all of your devices.
+  *AndBible* does not ask again about that plan. After a reset, the plan or some
+  old reading ticks can come back when the rest of the copy arrives: reset the
+  plan again after the copy is complete.
 
 You can still tick single readings without being asked, but the rest of the copy
 can replace those ticks.

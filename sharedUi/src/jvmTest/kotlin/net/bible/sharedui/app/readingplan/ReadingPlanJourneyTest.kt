@@ -557,7 +557,6 @@ class ReadingPlanJourneyTest {
         val config = mutableSetOf<String>()
         override suspend fun isMarkedWithoutExemption(markKey: String, exemptionKey: String) = markKey in config && exemptionKey !in config
         override suspend fun addExemption(exemptionKey: String) { config += exemptionKey }
-        override suspend fun rememberReset(exemptionKey: String, resetAt: Long) = Unit
         private val plans = mutableMapOf<String, ReadingPlan>()
         private val statuses = mutableMapOf<Pair<String, Int>, ReadingPlanStatus>()
         override suspend fun getPlan(planCode: String) = plans[planCode]?.copy()

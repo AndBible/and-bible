@@ -226,8 +226,7 @@ private const val COPY_HELD_TOLD = 2L
 
 /**
  * Reading plans config: followed by a plan code, the user's decision to go on with that plan although the copy is
- * unfinished ([COPY_UNTOLD_KEY], #4372). The long value, if any, is when the user reset the plan after that: its rows from
- * before are deleted when they arrive ([deletePlansResetDuringCopy]). This device's own, stripped like it. The next copy replaces the database, and so
+ * unfinished ([COPY_UNTOLD_KEY], #4372). This device's own, stripped like it. The next copy replaces the database, and so
  * asks again.
  */
 const val COPY_CONTINUED_KEY_PREFIX = "copyContinued:"
