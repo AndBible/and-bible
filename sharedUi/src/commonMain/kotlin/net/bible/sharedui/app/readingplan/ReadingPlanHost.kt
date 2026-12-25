@@ -251,9 +251,11 @@ class ReadingPlanHost(
                                 if (dto != null) {
                                     // the start write must land even if the screen goes away; the next
                                     // screen reads it, so report the selection only after it
-                                    askingWhenCopyIncomplete(planCode) {
+                                    // Starting keeps a plan that has progress: also right once the copy has finished.
+                                    val start: suspend () -> Unit = {
                                         withContext(appScopeProvider().coroutineContext) { readingPlanControl.startReadingPlan(dto) }
-                                    } ?: return@launch
+                                    }
+                                    askingWhenCopyIncomplete(planCode, whenFinished = start, write = start) ?: return@launch
                                     resetReadingPlanCodes.remove(planCode) // chosen again: loadable again
                                     onSelect(planCode)
                                 }
@@ -484,8 +486,15 @@ class ReadingPlanHost(
     /**
      * Runs [write], which refuses to change the progress of [planCode] while a "Copy from cloud" is unfinished (#4372):
      * the user is then asked, and it runs again if they continue without the copy. Null when they do not.
+     *
+     * The copy can finish while the question is open. The answer was then given about progress that is no longer on the
+     * screen: [whenFinished] runs instead, by default showing the plan's real day and changing nothing.
      */
-    private suspend fun <T : Any> askingWhenCopyIncomplete(planCode: String, write: suspend () -> T): T? {
+    private suspend fun <T : Any> askingWhenCopyIncomplete(
+        planCode: String,
+        whenFinished: suspend () -> T? = { loadReadingPlanDay(planCode, null); null },
+        write: suspend () -> T,
+    ): T? {
         while (true) {
             try {
                 return write()
@@ -501,6 +510,7 @@ class ReadingPlanHost(
                 destructive = true,
             ))
             if (answer != AppDialogResult.Ok) return null
+            if (!readingPlanControl.awaitsCopy(planCode)) return whenFinished()
             withContext(appScopeProvider().coroutineContext) { readingPlanControl.continueWithoutCopy(planCode) }
         }
     }
@@ -508,10 +518,11 @@ class ReadingPlanHost(
     private fun onReadingPlanDone() {
         val dto = readingsDto ?: return
         val donePlanCode = planCodeLoaded
+        val day = dayLoaded // a sync may move the screen to another day meanwhile
         shell.hostScope.launch {
             try {
                 val nextDayToShow = askingWhenCopyIncomplete(dto.readingPlanInfo.planCode) {
-                    readingPlanWrites.done(dto.readingPlanInfo, dayLoaded)
+                    readingPlanWrites.done(dto.readingPlanInfo, day)
                 } ?: return@launch
                 if (nextDayToShow > 0) loadReadingPlanDay(planCodeLoaded, nextDayToShow)
                 // -1: plan finished or user up to date. Classic finish()ed its own Activity back to the
@@ -533,12 +544,13 @@ class ReadingPlanHost(
 
     private fun setReadingPlanCurrentDay() {
         val dto = readingsDto ?: return
+        val day = dayLoaded // the day the user confirmed
         shell.hostScope.launch {
             try {
                 askingWhenCopyIncomplete(dto.readingPlanInfo.planCode) {
-                    readingPlanWrites.setCurrentDay(dto.readingPlanInfo, dayLoaded)
+                    readingPlanWrites.setCurrentDay(dto.readingPlanInfo, day)
                 } ?: return@launch
-                loadReadingPlanDay(planCodeLoaded, dayLoaded)
+                loadReadingPlanDay(planCodeLoaded, day)
             } catch (e: Exception) {
                 Log.e(TAG_READING_PLAN, "Error setting current day", e)
                 dailyReadingController?.showError()

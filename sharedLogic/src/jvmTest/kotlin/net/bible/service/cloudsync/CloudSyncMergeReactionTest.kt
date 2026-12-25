@@ -742,6 +742,21 @@ class CloudSyncMergeReactionTest {
         assertCloudPlanKept(f)
     }
 
+    /** The user's "Continue anyway": the plan can be used, for that plan only, and this device's progress wins. */
+    @Test fun aPlanContinuedWithoutTheCopyKeepsThisDevicesProgress() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) {
+            it.continueWithoutCopy(PLAN)
+            it.startPlan(PLAN)
+            it.setCurrentDay(PLAN, 2).join()
+            assertTrue(it.awaitsCopy("other plan"))
+            f.cloud.uploadInitialForTest(f.db(readingPlans))
+            assertEquals(0L, checkNotNull(f.adapter.uploadedInitialConfig)(COPY_CONTINUED_KEY_PREFIX + PLAN), "this device's own")
+            // The upload cleared the log: change the day again, as after it.
+            it.setCurrentDay(PLAN, 3).join()
+        }
+        assertEquals(3, f.plans.getPlan(PLAN)?.planCurrentDay)
+    }
+
     /** Choosing the plan in the selector starts one that has no row. */
     @Test fun startingAPlanInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
         planOfAnIncompleteCopy(f, initial = null) { runCatching { it.startPlan(PLAN) } }
@@ -877,6 +892,15 @@ class CloudSyncMergeReactionTest {
         try { MyDocumentBookManager.handleSyncEvent(deletion, complete = false) } finally { changes.cancel() }
         assertEquals(emptyList<String>(), updated)
         assertTrue(isOffered("MyDoc_late"))
+    }
+
+    /** The user can write as soon as the copied file is open: the copy must already show as unfinished then. */
+    @Test fun aCopyIsMarkedUnfinishedFromTheMomentItsFileIsOpen() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) })
+        var mark: Long? = null
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") mark = f.db(readingPlans).dao.getLong(COPY_UNTOLD_KEY) }
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        assertNotNull(mark)
     }
 
     /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */

@@ -374,6 +374,26 @@ class ReadingPlanJourneyTest {
         }
     }
 
+    /** The copy finishes while the question is open: the answer was about the old day, so nothing is marked. */
+    @Test fun continuingAfterTheCopyHasFinishedChangesNothing() = runJourney(currentDay = 1) { journey ->
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("1-Year through Bible").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 1 }
+        journey.plans.config += net.bible.service.cloudsync.COPY_UNTOLD_KEY
+        onNodeWithContentDescription("Gen 1").performClick()
+        onNodeWithContentDescription("Mat 1").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+        onNodeWithText(iosStrings("en").done).performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.dialogs.pending.value != null }
+        runBlocking { journey.plans.getPlan("plan")!!.let { journey.plans.updatePlan(it.planCode, it.planStartDate, 3, it.id) } }
+        journey.plans.config.clear()
+        runOnUiThread { journey.dialogs.respond(journey.dialogs.pending.value!!.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok) }
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 3 }
+        waitForIdle()
+        assertEquals(3, runBlocking { journey.plans.getPlan("plan") }?.planCurrentDay)
+        assertEquals(emptySet<String>(), journey.plans.config, "no decision is stored")
+    }
+
     @Test fun doneWithoutANextUnreadDayShowsTheDayList() = runJourney(withReading = true) { journey ->
         openPlanFromReading(journey)
         openDayFromList(journey, 3) // the last day, not the plan's current day: Done has no next day

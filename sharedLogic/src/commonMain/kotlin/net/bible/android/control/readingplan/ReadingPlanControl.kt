@@ -114,6 +114,9 @@ class ReadingPlanControl constructor(
         if (readingPlanRepo.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
     }
 
+    /** See [ReadingPlanRepository.awaitsCopy]. */
+    suspend fun awaitsCopy(planCode: String): Boolean = readingPlanRepo.awaitsCopy(planCode)
+
     /** The user goes on with [planCode] although the copy from the cloud is unfinished. */
     suspend fun continueWithoutCopy(planCode: String) = readingPlanRepo.continueWithoutCopy(planCode)
 
@@ -209,7 +212,8 @@ class ReadingPlanControl constructor(
      * cloud is unfinished.
      */
     suspend fun done(planInfo: ReadingPlanInfoDto, day: Int, force: Boolean): Int {
-        requireCopied(planInfo.planCode)
+        // A date-based plan has no current day to move: Done changes it only by resetting it after its last day.
+        if (!planInfo.isDateBasedPlan || day >= planInfo.numberOfPlanDays) requireCopied(planInfo.planCode)
         // which day to show next -1 means the user is up to date and can close Reading Plan
         var nextDayToShow = -1
 

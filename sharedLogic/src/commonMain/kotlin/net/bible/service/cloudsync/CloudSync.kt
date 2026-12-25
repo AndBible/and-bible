@@ -222,6 +222,7 @@ const val JOIN_WAIT_NOTIFIED_KEY = "joinWaitNotified"
  */
 const val COPY_UNTOLD_KEY = "copyUntold"
 private const val COPY_UNTOLD = 1L
+private const val COPY_HELD_TOLD = 2L
 
 /**
  * Reading plans config: followed by a plan code, the user's decision to go on with that plan although the copy is
@@ -229,7 +230,6 @@ private const val COPY_UNTOLD = 1L
  * asks again.
  */
 const val COPY_CONTINUED_KEY_PREFIX = "copyContinued:"
-private const val COPY_HELD_TOLD = 2L
 
 /**
  * How long a patch of this install's own must stay missing from its folder's listing before it counts as lost (#4300),
@@ -1538,6 +1538,9 @@ class CloudSync(
             // An initial file from a version that did not strip them carries its creator's folder keys: a swap whose
             // reset failed half-way must not leave this device Ready with the creator's folder.
             stripDeviceFolderKeysFromFile(tmpFile)
+            // Already in the file: a write of the user right after the reopen must see the copy as unfinished (#4372).
+            // A merge puts this device's rows back itself.
+            if (replacement == null) markCopyUntoldInFile(tmpFile)
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
@@ -1604,6 +1607,7 @@ class CloudSync(
                     runCatching { FileSystem.SYSTEM.delete(downloaded) } // best-effort: must not leave the local db closed
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
+                    mergeStageHookForTest?.invoke("swapped")
                     afterReset()
                 }
             }
@@ -1619,6 +1623,13 @@ class CloudSync(
         openSqlite(file.toString()).use { conn ->
             stripAddonRows(conn, SyncableDatabaseDefinition.BOOKMARKS)
             conn.exec("VACUUM")
+        }
+    }
+
+    private fun markCopyUntoldInFile(file: Path) {
+        openSqlite(file.toString()).use { conn ->
+            if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
+            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, longValue) VALUES (?, $COPY_UNTOLD)", COPY_UNTOLD_KEY)
         }
     }
 
