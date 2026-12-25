@@ -24,7 +24,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.bible.android.control.bookmark.BookmarkJsActions
 import net.bible.android.control.bookmark.shareableBookmark
-import net.bible.android.control.event.UserMessages
 import net.bible.android.control.page.MultiFragmentDocument
 import net.bible.android.control.page.MyNotesDocument
 import net.bible.android.control.page.StudyPadDocument
@@ -35,6 +34,7 @@ import net.bible.service.llm.PromptContext
 import net.bible.service.llm.agent.NoteEditorEntityType
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.service.sword.mydocument.reportPageSave
 import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.positiveOrNull
 import net.bible.sharedcore.bibleview.BibleViewEvents
@@ -311,26 +311,16 @@ internal class ContentBridgeFamily(
         }
     }
 
-    /** Tells the user when the text went to another document than its own ([result] has its name), or nowhere. */
-    private suspend fun reportPageSave(result: Result<String?>) {
-        result.exceptionOrNull()?.let {
-            Log.e(TAG, "saveMyDocumentPageContent failed", it)
-            UserMessages.errorNotification(strings().errorOccurred, cause = it)
-        }
-        // A dialog, also when the window is gone: the user must know where the text went.
-        result.getOrNull()?.let { dialogs().post(AppDialogRequest.Message(null, strings().myDocumentPageTextKept(it), strings().okay)) }
-    }
-
     fun saveMyDocumentPageContent(pageId: String, content: String, title: String?) {
         MyDocumentBookManager.launcher.launch(documentQueue()) {
             val result = try {
-                Result.success(MyDocumentBookManager.savePageContent(IdType(pageId), content, title, editor = documentQueue(), whenLate = ::reportPageSave))
+                Result.success(MyDocumentBookManager.savePageContent(IdType(pageId), content, title, editor = documentQueue(), whenLate = { reportPageSave(it, strings, dialogs) }))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Result.failure(e)
             }
-            reportPageSave(result)
+            reportPageSave(result, strings, dialogs)
         }
     }
 

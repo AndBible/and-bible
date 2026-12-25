@@ -1514,9 +1514,9 @@ interface Strings {
     val webdavForgetCertificateLead: String                // R.string.webdav_forget_certificate_lead
     val webdavForgetCertificateDetail: String              // R.string.webdav_forget_certificate_detail
     val webdavForgetCertificateConfirm: String             // R.string.webdav_forget_certificate_confirm
-    val readingPlanAwaitsCopyTitle: String                 // R.string.reading_plan_awaits_copy_title
-    val readingPlanAwaitsCopyMessage: String               // R.string.reading_plan_awaits_copy_message
-    val readingPlanAwaitsCopyDetail: String                // R.string.reading_plan_awaits_copy_detail
+    val readingPlanUnfinishedCopyChangeLead: String        // R.string.reading_plan_unfinished_copy_change_lead
+    val readingPlanUnfinishedCopyResetLead: String         // R.string.reading_plan_unfinished_copy_reset_lead
+    val readingPlanUnfinishedCopyDetail: String            // R.string.reading_plan_unfinished_copy_detail
     val readingPlanAwaitsCopyContinue: String              // R.string.reading_plan_awaits_copy_continue
     fun syncPatchGapRowTitle(category: String): String     // R.string.sync_patch_gap_row_title
     val syncPatchGapRowSummary: String                     // R.string.sync_patch_gap_row_summary

@@ -678,6 +678,8 @@ object MyDocumentBookManager {
         val page = dao.pageByIdWithContent(target)
         val storedAs = when {
             page != null -> {
+                // A kept page: see insertPageRenewingDocument. First, so that no sync comes between.
+                if (target != save.key.pageId && page.content != save.content) dao.renewDocument(page.documentId)
                 if (save.title != null) dao.pageById(target)?.let {
                     it.title = save.title
                     it.updatedAt = currentTimeMillis()
@@ -705,7 +707,7 @@ object MyDocumentBookManager {
         val document = getOrCreateUnsavedPagesDocument()
         // An id and key of its own: a text kept earlier, or on another device, is never replaced.
         val keptId = IdType()
-        dao.insertPageWithContent(MyDocumentPage(
+        dao.insertPageRenewingDocument(MyDocumentPage(
             id = keptId,
             documentId = document.id,
             title = save.title ?: origin?.title ?: document.name,

@@ -17,7 +17,6 @@
 
 package net.bible.service.llm.agent
 
-import net.bible.sharedlogic.util.currentTimeMillis
 import androidx.annotation.VisibleForTesting
 import net.bible.service.llm.AiSettings
 import org.koin.core.component.KoinComponent
@@ -58,9 +57,9 @@ import net.bible.service.llm.tools.write.FinishWithStudyPadTool
 import net.bible.service.llm.tools.write.FinishWithoutDocumentTool
 import net.bible.service.llm.tools.ToolDefinition
 import net.bible.android.database.bookmarks.TextContentType
-import net.bible.android.database.mydocument.MyDocumentPageContent
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
+import net.bible.service.sword.mydocument.reportPageSave
 import net.bible.service.db.DatabaseContainer
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
@@ -984,9 +983,9 @@ class AgentExecutor(
     /**
      * Routes transformed text back to the appropriate note entity based on [AgentContext.noteEditorEntityType].
      */
-    private suspend fun saveNoteContent(context: AgentContext, content: String) {
+    internal suspend fun saveNoteContent(context: AgentContext, content: String) {
         val entityId = context.noteEditorEntityId ?: return
-        val bookmarkControl = KoinPlatform.getKoin().get<net.bible.android.control.bookmark.BookmarkControl>()
+        val bookmarkControl by lazy { KoinPlatform.getKoin().get<net.bible.android.control.bookmark.BookmarkControl>() }
 
         when (context.noteEditorEntityType) {
             NoteEditorEntityType.BOOKMARK_NOTE -> {
@@ -1001,12 +1000,12 @@ class AgentExecutor(
             NoteEditorEntityType.MY_DOCUMENT_PAGE -> {
                 val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
                 val pageId = IdType(entityId)
-                val page = dao.pageById(pageId) ?: return
-                page.updatedAt = currentTimeMillis()
-                dao.update(page)
-                dao.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = content))
+                // Like the open editor's own text: kept elsewhere when the page has no row, and the user is told. The
+                // page's own title only renews its edit time.
+                val kept = MyDocumentBookManager.savePageContent(pageId, content, dao.pageById(pageId)?.title, whenLate = { reportPageSave(it) })
+                reportPageSave(Result.success(kept))
 
-                val document = dao.documentById(page.documentId)
+                val document = dao.pageById(pageId)?.let { dao.documentById(it.documentId) }
                 if (document != null) {
                     MyDocumentBookManager.refreshDocument(document.initials)
                     val cacheEntry = dao.getCacheEntry(pageId)

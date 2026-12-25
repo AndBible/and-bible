@@ -88,7 +88,7 @@ interface CoreStrings {
     val aiDocumentsName: String // R.string.ai_documents_name
     val aiDocumentsDescription: String // R.string.ai_documents_description
     val unsavedPagesName: String // R.string.unsaved_pages_name
-    fun myDocumentPageTextKept(documentName: String): String // R.string.my_document_page_text_kept
+    fun myDocumentPageTextKept(documentName: String): String // R.string.my_document_text_kept_in
     fun sleepTimerStarted(minutes: Int): String // R.string.sleep_timer_started
     val webDavUntrustedCertificateTitle: String
     val webDavTrustCertificate: String

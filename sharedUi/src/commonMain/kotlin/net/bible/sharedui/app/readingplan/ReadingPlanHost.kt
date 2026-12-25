@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.readingplan.ReadingPlanControl
 import net.bible.android.control.readingplan.ReadingPlanDayWrites
 import net.bible.android.control.readingplan.ReadingStatus
@@ -108,8 +109,10 @@ class ReadingPlanHost(
     private val appScopeProvider: () -> AppCoroutineScope,
     private val dialogsProvider: () -> AppDialogController,
     restored: ReadingPlanRecreationState? = null,
-    /** Seam for tests: clears a plan's progress. Defaults to [ReadingPlanControl.reset]. */
-    private val resetPlan: (String) -> Unit = { readingPlanControlProvider().reset(it) },
+    /** Seam for tests: clears a plan's progress. Defaults to [ReadingPlanControl.reset], which outlives the screen. */
+    private val resetPlan: suspend (String) -> Unit = { code ->
+        withContext(appScopeProvider().coroutineContext) { readingPlanControlProvider().reset(code) }
+    },
 ) {
     private val readingPlanControl: ReadingPlanControl by lazy(readingPlanControlProvider)
     private val speakControl: SpeakControl by lazy(speakControlProvider)
@@ -271,11 +274,30 @@ class ReadingPlanHost(
     }
 
     /** The selector's Reset of [planCode]: clears its progress, then forgets it (see [forgetResetReadingPlan]). */
-    internal fun onSelectorReset(planCode: String) {
-        resetPlan(planCode)
+    internal fun onSelectorReset(planCode: String) = resetReadingPlan(planCode) { wasLoaded ->
         // the selector is already on screen: the day view that Back reveals, now
         // plan-less, goes to the reader instead of offering the selector again
-        if (forgetResetReadingPlan(planCode)) readingPlanSelectorOffered = true
+        if (wasLoaded) readingPlanSelectorOffered = true
+    }
+
+    /**
+     * Resets [planCode], which the user has confirmed, and forgets it; [onReset] hears whether it was the loaded plan. While
+     * a "Copy from cloud" is unfinished the user is asked first. A copy that finishes meanwhile changes nothing about the
+     * answer: they want the progress gone, whatever it is.
+     */
+    private fun resetReadingPlan(planCode: String, onReset: (wasLoaded: Boolean) -> Unit) {
+        shell.hostScope.launch {
+            try {
+                val reset: suspend () -> Unit = { resetPlan(planCode) }
+                askingWhenCopyIncomplete(planCode, strings.readingPlanUnfinishedCopyResetLead, whenFinished = reset, write = reset) ?: return@launch
+                onReset(forgetResetReadingPlan(planCode))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG_READING_PLAN, "Error resetting plan $planCode", e)
+                UserMessages.errorNotification(strings.errorOccurred, cause = e)
+            }
+        }
     }
 
     /**
@@ -347,7 +369,7 @@ class ReadingPlanHost(
         onReset = {
             val code = planCodeLoaded
             if (code.isNullOrEmpty()) dailyReadingController?.showError()
-            else { readingPlanControl.reset(code); forgetResetReadingPlan(code); returnToReadingOrFinish() }
+            else resetReadingPlan(code) { returnToReadingOrFinish() }
         },
         onSetStartDate = { showReadingPlanStartDatePicker() },
         onConfirmStartDate = { year, month1to12, day -> confirmReadingPlanStartDate(year, month1to12, day) },
@@ -485,13 +507,14 @@ class ReadingPlanHost(
 
     /**
      * Runs [write], which refuses to change the progress of [planCode] while a "Copy from cloud" is unfinished (#4372):
-     * the user is then asked, and it runs again if they continue without the copy. Null when they do not.
+     * the user is then asked with [lead], and it runs again if they continue without the copy. Null when they do not.
      *
      * The copy can finish while the question is open. The answer was then given about progress that is no longer on the
      * screen: [whenFinished] runs instead, by default showing the plan's real day and changing nothing.
      */
     private suspend fun <T : Any> askingWhenCopyIncomplete(
         planCode: String,
+        lead: String = strings.readingPlanUnfinishedCopyChangeLead,
         whenFinished: suspend () -> T? = { loadReadingPlanDay(planCode, null); null },
         write: suspend () -> T,
     ): T? {
@@ -502,9 +525,9 @@ class ReadingPlanHost(
                 Log.i(TAG_READING_PLAN, "Asking before changing a plan of an incomplete copy: ${e.message}")
             }
             val answer = dialogsProvider().await(AppDialogRequest.Confirm(
-                title = strings.readingPlanAwaitsCopyTitle,
-                message = strings.readingPlanAwaitsCopyMessage,
-                detail = strings.readingPlanAwaitsCopyDetail,
+                title = null,
+                message = lead,
+                detail = strings.readingPlanUnfinishedCopyDetail,
                 confirmText = strings.readingPlanAwaitsCopyContinue,
                 dismissText = strings.cancel,
                 destructive = true,

@@ -41,6 +41,16 @@ import net.bible.android.control.page.MyNotesDocument
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.control.progress.ProgressJsActions
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.exec
+import net.bible.service.db.useWriterConnectionMarked
+import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import org.koin.core.context.GlobalContext
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.view.activity.nav.ports.AndroidTextShare
@@ -174,6 +184,8 @@ class ReadingBridgeContentFamilyTest {
     @After fun tearDown() {
         try {
             session.dispose()
+            dialogs.cancelAll()
+            MyDocumentBookManager.clear()
             appScope.cancel()
             hostScope.cancel()
             // Joins the cancelled scopes, so queued MyDocument work has finished before the database is reset.
@@ -411,6 +423,61 @@ class ReadingBridgeContentFamilyTest {
         val drained = launcher.launch("mydocument-window-${extra.id}") {}
         awaitMain { drained.isCompleted }
         assertEquals("a disposed session closes no window", before, repo.sortedWindows.size)
+    }
+
+    private val dialogs get() = GlobalContext.get().get<AppDialogController>()
+
+    /** Answers the open dialog, which must be the message that a text was kept in "Unsaved pages". */
+    private fun acknowledgeKeptText() {
+        awaitMain { dialogs.pending.value != null }
+        val shown = dialogs.pending.value!!
+        dialogs.respond(shown.id, AppDialogResult.Ok)
+        val strings = GlobalContext.get().get<CoreStrings>()
+        assertEquals(strings.myDocumentPageTextKept(strings.unsavedPagesName), (shown.request as AppDialogRequest.Message).message)
+    }
+
+    private fun joinSaves() {
+        val saved = launcher.launch("mydocument-window-${session.window.id}") {}
+        awaitMain { saved.isCompleted }
+    }
+
+    /** #4375: the page of the open editor has no row. The user is told where the text went, once, also with the window gone. */
+    @Test fun aSaveOfAPageWithoutARowTellsWhereTheTextIsKept() {
+        val pageId = IdType().toString()
+        session.dispose()
+        bridge.saveMyDocumentPageContent("MyDoc_Test", pageId, "typed", null)
+        acknowledgeKeptText()
+        bridge.saveMyDocumentPageContent("MyDoc_Test", pageId, "typed text", null)
+        joinSaves()
+        assertNull(dialogs.pending.value)
+    }
+
+    /** The text met a database being replaced: only the save repeated afterwards knows that the page has no row. */
+    @Test fun aLateSaveTellsWhereTheTextIsKept() {
+        runBlocking {
+            DatabaseContainer.replacingDatabases {
+                bridge.saveMyDocumentPageContent("MyDoc_Test", IdType().toString(), "typed", null)
+                launcher.join("mydocument-window-${session.window.id}")
+                assertNull("the row may still be back", dialogs.pending.value)
+            }
+        }
+        acknowledgeKeptText()
+    }
+
+    @Test fun aFailedPageSaveIsReported() {
+        val messages = CopyOnWriteArrayList<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { messages += it }
+        fun onDatabase(sql: String) = runBlocking { DatabaseContainer.instance.myDocumentDb.useWriterConnectionMarked { it.exec(sql) } }
+        onDatabase("CREATE TRIGGER refuse BEFORE INSERT ON MyDocumentPage BEGIN SELECT RAISE(ABORT, 'refused'); END")
+        try {
+            bridge.saveMyDocumentPageContent("MyDoc_Test", IdType().toString(), "typed", null)
+            joinSaves()
+        } finally {
+            subscription.cancel()
+            onDatabase("DROP TRIGGER refuse")
+        }
+        assertEquals(testCoreStrings().errorOccurred, (messages.single() as UserMessage.ErrorNotification).text)
+        assertNull(dialogs.pending.value)
     }
 
     @Test fun llmActionAfterDisposeIsIgnored() {
