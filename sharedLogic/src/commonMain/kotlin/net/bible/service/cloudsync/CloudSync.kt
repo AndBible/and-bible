@@ -1576,6 +1576,7 @@ class CloudSync(
      * The initial-download swap: close, copy the downloaded file over the local one, reopen. A [downloaded] file that is
      * not an intact database ([requireIntactDatabase]) is refused with [net.bible.service.db.DamagedDatabaseFileException]
      * before the local database is touched (#4112: damage in a download must never replace the local data).
+     * Without a [replacement] it is a "Copy from cloud"; a merge, and the undoing of one, holds its own.
      */
     @VisibleForTesting suspend fun swapInInitialDb(
         dbDef: SyncableDatabaseAccessor<*>,
@@ -1583,6 +1584,7 @@ class CloudSync(
         replacement: AiDatabaseLifetime.Replacement? = null,
         afterReset: suspend () -> Unit,
     ) {
+        val copiesDocuments = replacement == null && dbDef.category == SyncableDatabaseDefinition.MYDOCUMENTS
         try {
             withContext(Dispatchers.IO) { requireIntactDatabase(downloaded.toString()) }
         } catch (e: Exception) {
@@ -1601,6 +1603,7 @@ class CloudSync(
                 withContext(NonCancellable) {
                     // This device's own add-on state (favourites, StudyPad expand state) is not in the file: carry it.
                     val addonState = readAddonLocalState(dbDef)
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     dbDef.localDb.close()
                     FileSystem.SYSTEM.delete(dbDef.localDbPath.toPath(), mustExist = false) // replace the file, not rewrite it in place
                     FileSystem.SYSTEM.copy(downloaded, dbDef.localDbPath.toPath())
@@ -1608,6 +1611,7 @@ class CloudSync(
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
                     mergeStageHookForTest?.invoke("swapped")
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     afterReset()
                 }
             }

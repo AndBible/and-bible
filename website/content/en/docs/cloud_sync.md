@@ -356,17 +356,19 @@ plan, or change its start date or current day, *AndBible* asks first:
 
 - **Cancel** keeps the progress of your other devices and changes nothing here.
   *AndBible* asks again the next time you change the plan.
-- **Continue anyway** uses this device's progress on all of your devices; a reset
-  clears the plan on all of them. *AndBible* does not ask again about that plan.
+- **Continue anyway** uses this device's progress on all of your devices.
+  *AndBible* does not ask again about that plan. After a reset, the plan or some
+  old reading ticks can come back when the rest of the copy arrives: reset the
+  plan again after the copy is complete.
 
 You can still tick single readings without being asked, but the rest of the copy
 can replace those ticks.
 
 A document of My Documents may also be missing until then, although it is still
 listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were
-writing a page that is not on the device after the copy, your text is kept in a
-document named *Unsaved pages*; copy it from there to the right page when sync
-has finished. Other documents may show older text until then. Wait for the sync
+writing a page during the copy, and the page is not on the device after it or has
+another text there, your text is kept in a document named *Unsaved pages*; copy
+it from there to the right page when sync has finished. Other documents may show older text until then. Wait for the sync
 before you edit them: your change is the newest one and replaces later text from
 your other devices.
 

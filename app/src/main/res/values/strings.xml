@@ -1922,6 +1922,7 @@
     <string name="prompt_is_text_transformation">Text transformation</string>
     <string name="prompt_is_text_transformation_description">Uses a simplified system prompt that preserves formatting (links, headings, bold/italic) while transforming text content. No tools are used. Ideal for translation and editing prompts.</string>
     <string name="llm_no_document_creation_intercepted">Task completed (document creation disabled)</string>
+    <string name="llm_note_page_deleted">The page has been deleted, so the text was not saved.</string>
     <string name="llm_note_updated">Note updated</string>
     <string name="specify_before_run_title">Specify task</string>
     <string name="specify_before_run_hint">Describe the specific task…</string>

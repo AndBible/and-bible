@@ -137,6 +137,7 @@ class AndroidLlmStringsTest {
             "llmErrorMaxIterations" to R.string.llm_error_max_iterations,
             "llmErrorUnknown" to R.string.llm_error_unknown,
             "llmNoDocumentCreationIntercepted" to R.string.llm_no_document_creation_intercepted,
+            "llmNotePageDeleted" to R.string.llm_note_page_deleted,
             "llmNoteUpdated" to R.string.llm_note_updated,
             "llmParseError" to R.string.llm_parse_error,
             "llmParseErrorAnthropic" to R.string.llm_parse_error_anthropic,

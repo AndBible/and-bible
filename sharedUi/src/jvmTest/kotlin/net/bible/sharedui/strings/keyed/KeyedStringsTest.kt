@@ -482,6 +482,7 @@ class KeyedStringsTest {
         assertText("llmErrorMaxIterations", llm.llmErrorMaxIterations(3))
         assertText("llmErrorUnknown", llm.llmErrorUnknown, filled = false)
         assertText("llmNoDocumentCreationIntercepted", llm.llmNoDocumentCreationIntercepted, filled = false)
+        assertText("llmNotePageDeleted", llm.llmNotePageDeleted, filled = false)
         assertText("llmNoteUpdated", llm.llmNoteUpdated, filled = false)
         assertText("llmParseError", llm.llmParseError("x"))
         assertText("llmParseErrorAnthropic", llm.llmParseErrorAnthropic("x"))

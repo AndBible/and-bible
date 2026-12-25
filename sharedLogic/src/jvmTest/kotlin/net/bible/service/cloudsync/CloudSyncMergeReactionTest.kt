@@ -1012,17 +1012,187 @@ class CloudSyncMergeReactionTest {
             AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.MY_DOCUMENT_PAGE, noteEditorEntityId = pageId.toString()), content)
 
         val arrived = f.documents.pagesForDocument(addDocument(f, "MyDoc_here", "old").id).single()
-        save(arrived.id, "rewritten")
+        assertEquals<Any>(AgentExecutor.NoteSave.Updated, save(arrived.id, "rewritten"))
         assertEquals("rewritten", storedText(f, arrived.id))
         assertNull(f.dialogs.pending.value, "nothing to tell")
 
-        save(IdType(), "AI text")
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), save(IdType(), "AI text"))
         assertEquals(1, allPageTexts(f).count { it == "AI text" })
         val told = assertNotNull(f.dialogs.pending.value).request as AppDialogRequest.Message
         assertTrue(StubCoreStrings().unsavedPagesName in told.message, told.message)
     }
 
     private suspend fun storedText(f: Fixture, pageId: IdType) = f.documents.pageByIdWithContent(pageId)?.content
+
+    private fun loadPageSaveKoin(f: Fixture) = loadKoinModules(module {
+        single<CoreStrings> { StubCoreStrings() }
+        single { f.dialogs }
+    })
+
+    private fun aiRun(pageId: IdType, madeFrom: String?) =
+        AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.MY_DOCUMENT_PAGE, noteEditorEntityId = pageId.toString(), noteEditorContent = madeFrom)
+
+    private suspend fun saveAiText(pageId: IdType, content: String, madeFrom: String?) = AgentExecutor().saveNoteContent(aiRun(pageId, madeFrom), content)
+
+    /** MyDoc_late is open in window "a" and in the cloud only in a change file, which the copy could not apply: its page has no row. */
+    private suspend fun aPageStillToArrive(f: Fixture): IdType {
+        loadPageSaveKoin(f)
+        val id = IdType()
+        val pageId = IdType()
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_late", "late cloud text", id = id, pageId = pageId) })
+        addDocument(f, "MyDoc_late", "late local text", id = id, pageId = pageId)
+        MyDocumentBookManager.registerAllDocuments()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a"))
+        f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(f.documents.pageById(pageId), "sanity: the copy took the row away")
+        return pageId
+    }
+
+    private suspend fun finishCopy(f: Fixture) {
+        f.adapter.corruptIds.clear()
+        f.cloud.synchronize()
+    }
+
+    /** The first result was kept elsewhere; run on the page that arrived, the next one is that page's. */
+    @Test fun anAiResultForAPageThatArrivedGoesToThePage() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        saveAiText(pageId, "first AI text", madeFrom = "late local text")
+        finishCopy(f)
+        assertEquals("late cloud text", storedText(f, pageId), "sanity")
+        saveAiText(pageId, "second AI text", madeFrom = "late cloud text")
+        assertEquals("second AI text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "first AI text" }, "kept")
+    }
+
+    /** The page arrives while the AI works on the text of an editor opened before: that is not the page's text. */
+    @Test fun anAiResultMadeFromAnOlderTextDoesNotReplaceTheArrivedPage() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+        finishCopy(f)
+        MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a") // the window shows the arrived page
+        saveAiText(pageId, "AI text", madeFrom = "typed")
+        assertEquals("late cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        assertEquals(1, allPageTexts(f).count { it == "typed" })
+    }
+
+    /** The agent must not say that the note was updated when its page was deleted meanwhile, or say it too early. */
+    @Test fun theAgentHearsWhereItsTextWent() = withFixture { f ->
+        loadPageSaveKoin(f)
+        createTriggers(f.db(documents))
+        val page = f.documents.pagesForDocument(addDocument(f, "MyDoc_here", "old").id).single()
+        DatabaseContainer.replacingDatabases {
+            assertEquals<Any>(AgentExecutor.NoteSave.Pending, saveAiText(page.id, "new", madeFrom = "old"))
+            assertEquals("new", storedText(f, page.id))
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        f.documents.deletePageWithContent(page)
+        assertEquals<Any>(AgentExecutor.NoteSave.PageDeleted, saveAiText(page.id, "newer", madeFrom = "new"))
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** The editor saved nothing while its page was missing, so there is no kept page yet when the page arrives. */
+    @Test fun anEditorOpenedBeforeItsPageArrivedDoesNotReplaceIt() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        finishCopy(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a"))
+        assertEquals("late cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text" }, "one page for one editor")
+        assertEquals(0, allPageTexts(f).count { it == "typed" })
+    }
+
+    /** MyDoc_both has the same page on this device ("local text") and in the cloud's initial file ([cloudText]). */
+    private suspend fun aPageOnBothSides(f: Fixture, cloudText: String): IdType {
+        loadPageSaveKoin(f)
+        val id = IdType()
+        val pageId = IdType()
+        f.cloudHas(documents, { addDocument(f, "MyDoc_both", cloudText, id = id, pageId = pageId) })
+        addDocument(f, "MyDoc_both", "local text", id = id, pageId = pageId)
+        MyDocumentBookManager.registerAllDocuments()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_both", "page", editor = "a"))
+        return pageId
+    }
+
+    private suspend fun assertTypedTextKeptBesideTheCloudsPage(f: Fixture, pageId: IdType) {
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text" })
+        assertEquals(emptyList<LogEntry>(), f.db(documents).dao.allLogEntries().filter { it.entityId1 == pageId }, "nothing to upload over the cloud's page")
+    }
+
+    /** "Copy from cloud" means the cloud's data: a text saved just before the swap must not be written over it. */
+    @Test fun aSaveDuringACopyDoesNotReplaceTheCloudsPage() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        val told = CopyOnWriteArrayList<Result<String?>>()
+        DatabaseContainer.onWorkspaceDrainEntered = {
+            DatabaseContainer.onWorkspaceDrainEntered = null
+            runBlocking {
+                assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a", whenLate = { told += it }))
+                assertEquals("typed text", storedText(f, pageId), "sanity: written to the old database")
+            }
+        }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+        assertEquals(listOf(Result.success<String?>(StubCoreStrings().unsavedPagesName)), told.toList(), "the user is told")
+        // The same editor goes on in the kept page.
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text, more", null, editor = "a"))
+        assertEquals("cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text, more" })
+    }
+
+    /** The copied database is open, but the swap has not ended. The window may even read the page again there. */
+    @Test fun aSaveIntoTheJustCopiedDatabaseDoesNotReplaceTheCloudsPage() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        var saved = false
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") {
+            MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+            assertEquals("typed", MyDocumentBookManager.getPageRawContent("MyDoc_both", "page", editor = "a")?.content, "not stored yet, not lost")
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            assertEquals("cloud text", storedText(f, pageId))
+            saved = true
+        } }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertTrue(saved, "sanity")
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+    }
+
+    /** The cloud has the very text the editor was opened with: once the copy is finished, going on with it is an ordinary edit. */
+    @Test fun anEditorWhosePageIsTheSameInTheCloudGoesOnAfterTheCopy() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "local text")
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a"))
+        assertEquals("typed text", storedText(f, pageId))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** The initial file has the text the AI started from, but a change file with a newer one may still come. */
+    @Test fun anAiRunOverACopyDoesNotReplaceThePageBeforeTheCopyIsFinished() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "local text")
+        val run = aiRun(pageId, madeFrom = "local text")
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text"))
+        assertEquals("local text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+    }
+
+    /** The AI's text is kept in a page of its own; it must not take the place of another window's text still to be stored. */
+    @Test fun aKeptTextLeavesAnotherWindowsLateTextAlone() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a") }
+        val launcher = MyDocumentBookManager.launcher
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        launcher.launch(MyDocumentBookManager.LATE_SAVES_KEY) { gate.await() }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        saveAiText(pageId, "AI text", madeFrom = "typed")
+        gate.complete(Unit)
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+    }
 
     /** What a failed merge puts back does not have what was written meanwhile: a save is repeated after the merge. */
     @Test fun aSaveDuringAFailingMergeIsKept() = withFixture { f ->

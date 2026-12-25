@@ -143,8 +143,8 @@ class ReadingPlanRepository(
         val dao = readingPlanDao
         if (dao.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
         Log.i(TAG, "Now resetting plan $planCode in database. Removing start date, current day, and read statuses")
-        // The user goes on without the copy: deleting a row that has not arrived would log nothing, and the plan would
-        // come back with the rest of the copy.
+        // The user goes on without the copy: deleting a row that has not arrived would log nothing, so the plan's row is
+        // written first. A plan with an older, random id, and ticks that have not arrived, can still come back (#4372).
         if (dao.isCopyUnfinished() && dao.getPlan(planCode) == null)
             dao.updatePlan(ReadingPlan(planCode, today(), id = canonicalReadingPlanId(planCode)))
         dao.deleteStatusesForPlan(planCode)
