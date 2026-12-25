@@ -554,6 +554,14 @@ class ReadingSearchController(
         if (_phase.value is ReadingSearchPhase.Results) refreshSearchedQuery()
     }
 
+    /**
+     * The same Bible search would find something else now (the Greek Strong's numbering changed): the loaded results stay
+     * on screen, but their text counts as unsearched, so the next search runs. An EPUB search does not depend on it.
+     */
+    fun bibleResultsOutdated() {
+        if (lastResults?.forEpub == false) lastResults = null
+    }
+
     /** The loaded results count as those of [docId] too: one of them opened there, or their target moved to it. */
     fun resultsCover(docId: String) {
         searchedDocIds = searchedDocIds + docId

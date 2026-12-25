@@ -16,6 +16,7 @@
  */
 package net.bible.service.sword
 
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.platform.AppCoroutineScope
@@ -197,6 +198,17 @@ object SwordDocumentFacade {
         return IndexManagerFactory.getIndexManager().hasUsableIndex(realDocument)
     }
 
+    /** How many index builds this process has asked for; see [searchIndexesOf]. */
+    private val indexBuilds = atomic(0)
+
+    /**
+     * Tells apart the search indexes that the documents [initials] have at different times: a value that is equal only
+     * while no index was built and the same documents are searchable. Cheap, it opens no index. It changes when a build
+     * is asked for and not when it ends, because the document is not searchable in between.
+     */
+    fun searchIndexesOf(initials: List<String>): Any =
+        indexBuilds.value to initials.map { getDocumentByInitials(it)?.indexStatus == IndexStatus.DONE }
+
     /** this custom index creation has been optimised for slow, low memory devices
      * If an index is in progress then nothing will happen
      */
@@ -206,6 +218,7 @@ object SwordDocumentFacade {
         withMonitor(book) {
             if (!book.indexStatus.isInProgress) {
                 book.indexStatus = IndexStatus.SCHEDULED
+                indexBuilds.incrementAndGet()
                 scheduleIndexCreation(book, appScope)
             }
         }

@@ -20,8 +20,12 @@ import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.SwordDocumentFacade
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedcore.search.MultiSearchResults
 import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchRequest
+import net.bible.sharedcore.search.SearchResultsCache
 import net.bible.sharedcore.search.SearchType
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
@@ -35,6 +39,8 @@ import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.index.IndexStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +54,7 @@ import org.robolectric.annotation.Config
 class StrongsAddonSearchTest {
     /** A Bible without Strong's numbers of its own. */
     private val bible: Book get() = Books.installed().getBook("FinRK")!!
+    private val kjv: Book get() = Books.installed().getBook("KJV")!!
     private val service get() = GlobalContext.get().get<BibleSearchServiceImpl>()
     private var savedProvider: StrongsOverlayProvider? = null
 
@@ -61,10 +68,11 @@ class StrongsAddonSearchTest {
         StrongsOverlays.provider = savedProvider
         SwordContentFacade.clearCaches()
         FtsTestSupport.dropIndex(bible)
+        FtsTestSupport.dropIndex(kjv) // other tests of this JVM expect it unindexed
     }
 
-    /** Gives a number to the first word of Exodus 3:14 and to nothing else. */
-    private fun installAddon() {
+    /** Gives a number to the first word of Exodus 3:14 and to nothing else; with [tagged] false, to nothing at all. */
+    private fun installAddon(tagged: Boolean = true) {
         val target = bible
         val verse = target.getKey("Exod.3.14").first()
         val osis = (target.bookMetaData as SwordBookMetaData).filter.toOSIS(target, verse, target.getRawText(verse))
@@ -72,7 +80,7 @@ class StrongsAddonSearchTest {
         val overlay = object : StrongsOverlay {
             override val id = "Addon"
             override val version = "1.0"
-            override fun tags(osisId: String) = stored.takeIf { osisId == verse.getOsisID() }
+            override fun tags(osisId: String) = stored.takeIf { tagged && osisId == verse.getOsisID() }
         }
         StrongsOverlays.provider = StrongsOverlayProvider { book -> overlay.takeIf { book === target } }
     }
@@ -90,6 +98,56 @@ class StrongsAddonSearchTest {
         assertEquals(1, results.total)
         val reference = results.main.single().referenceName
         assertEquals(reference, true, reference.contains("3:14"))
+    }
+
+    /** An unreadable add-on, or one that fits no verse: building the index again cannot help, so it must not be asked for. */
+    @Test fun aBibleWhoseAddonGivesNoNumbersIsLeftOutOfASearchInSeveralBibles() {
+        installAddon(tagged = false)
+        FtsTestSupport.ensureIndexed(bible)
+        FtsTestSupport.ensureIndexed(kjv)
+        val both = listOf(bible.initials, kjv.initials)
+        assertEquals("the other Bible can be searched", emptyList<String>(), service.unindexedStrongsAmong(both))
+        assertEquals("nothing else to search", listOf(bible.initials), service.unindexedStrongsAmong(listOf(bible.initials)))
+        val results = runBlocking {
+            service.searchMulti(SearchRequest(
+                query = "strong:H430", searchType = SearchType.ANY_WORDS, bibleSection = SearchBibleSection.ALL,
+                currentBookName = "Genesis", translationIds = both, isStrongsSearch = true,
+            ))
+        }
+        assertEquals(setOf(kjv.initials), results.main.flatMap { row -> row.matches.map { it.translationId } }.toSet())
+    }
+
+    /** The other Bible is not searchable yet: its index is asked for, and only its. */
+    @Test fun aBibleWithoutNumbersDoesNotHideAnotherOneWithoutAnIndex() {
+        installAddon(tagged = false)
+        FtsTestSupport.ensureIndexed(bible)
+        assertEquals(listOf("MISSING"), service.unindexedStrongsAmong(listOf(bible.initials, "MISSING")))
+    }
+
+    @Test fun aCachedResultEndsWithTheIndexItCameFrom() {
+        FtsTestSupport.ensureIndexed(bible)
+        val cache = GlobalContext.get().get<SearchResultsCache>()
+        val request = SearchRequest(
+            query = "strong:H1", searchType = SearchType.ANY_WORDS, bibleSection = SearchBibleSection.ALL,
+            currentBookName = "Genesis", translationIds = listOf(bible.initials), isStrongsSearch = true,
+        )
+        try {
+            cache.put(request, MultiSearchResults.EMPTY)
+            assertNotNull("the same index", cache.get(request))
+            bible.indexStatus = IndexStatus.UNDONE // as when its add-on has changed
+            assertNull("the index is out of date", cache.get(request))
+            bible.indexStatus = IndexStatus.DONE
+
+            // As SearchIndexService.createIndex, whose SearchControl may hold the cancelled scope of an earlier test.
+            SwordDocumentFacade.deleteDocumentIndex(bible)
+            SwordDocumentFacade.ensureIndexCreation(bible, GlobalContext.get().get<AppCoroutineScope>())
+            val end = System.nanoTime() + 120_000_000_000L
+            while (bible.indexStatus != IndexStatus.DONE && System.nanoTime() < end) Thread.sleep(20)
+            assertEquals(IndexStatus.DONE, bible.indexStatus)
+            assertNull("a new index", cache.get(request))
+        } finally {
+            cache.clear()
+        }
     }
 
     @Test fun anIndexFromBeforeTheAddonIsReportedAsMissing() {

@@ -273,7 +273,7 @@ class SearchResultsControllerTest {
         )
         for ((what, start) in starts) {
             var numbering = StrongsNumbering.AS_IN_BIBLE
-            val cache = SearchResultsCache { numbering }
+            val cache = SearchResultsCache(currentNumbering = { numbering })
             val gate = CompletableDeferred<Unit>()
             val old = MultiSearchResults(listOf(row("Gen 1:1")), emptyList(), 1)
             val service = object : BibleSearchService by fake {
@@ -290,6 +290,25 @@ class SearchResultsControllerTest {
             assertEquals(before + 1, fake.searchCount, "$what: searched again")
             assertNotNull(cache.get(request), "$what: the new result is cached")
         }
+    }
+
+    @Test fun aSearchDuringWhichAnIndexWasBuiltIsNotServedAgain() = runTest(UnconfinedTestDispatcher()) {
+        val request = SearchRequest("x", SearchType.ALL_WORDS, SearchBibleSection.ALL, listOf("KJV"), "")
+        var builds = 0
+        val cache = SearchResultsCache(currentIndexes = { r -> r.translationIds.map { "$it$builds" } })
+        val gate = CompletableDeferred<Unit>()
+        val service = object : BibleSearchService by fake {
+            override suspend fun searchMulti(request: SearchRequest): MultiSearchResults { gate.await(); return MultiSearchResults.EMPTY }
+        }
+        SearchResultsController(service, backgroundScope, cache).run(request)
+        builds++
+        gate.complete(Unit)
+
+        assertNull(cache.get(request), "found in the old index")
+        SearchResultsController(fake, backgroundScope, cache).run(request)
+        assertNotNull(cache.get(request), "found in the new one")
+        builds++
+        assertNull(cache.get(request), "built again")
     }
 
     /**

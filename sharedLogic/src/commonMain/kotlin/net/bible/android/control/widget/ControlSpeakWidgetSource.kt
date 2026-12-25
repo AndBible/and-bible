@@ -212,11 +212,7 @@ class ControlSpeakWidgetSource(
             }.getOrNull()
         }
 
-        val speakBookmarks = bookmarkControl.speakLabel().let { label ->
-            bookmarkControl.getBibleBookmarksWithLabel(label)
-                .sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) } +
-                bookmarkControl.getGenericBookmarksWithLabel(label)
-        }
+        val speakBookmarks = bookmarkControl.speakBookmarks()
         var currentId: String? = null
         val rows = speakBookmarks.map { b ->
             when (b) {

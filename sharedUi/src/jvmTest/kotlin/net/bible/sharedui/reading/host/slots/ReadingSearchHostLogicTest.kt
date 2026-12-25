@@ -35,6 +35,8 @@ import net.bible.sharedcore.search.ReadingSearchController
 import net.bible.sharedcore.search.ReadingSearchPhase
 import net.bible.sharedcore.search.SearchDocumentCategory
 import net.bible.sharedcore.search.SearchDocumentInfo
+import net.bible.sharedcore.search.SearchResultsCache
+import net.bible.sharedcore.settings.StrongsNumbering
 import org.crosswire.jsword.index.IndexStatus
 
 /**
@@ -519,6 +521,28 @@ class ReadingSearchHostLogicTest {
         f.state.openSearch()
         f.state.searchBarCallbacks.onQueryChange("light")
         assertEquals(true, pending(), "a new session has searched nothing")
+        f.state.dispose()
+    }
+
+    /** The setting is changed on another screen, with the search still open behind it. */
+    @Test
+    fun aChangeOfTheGreekNumberingMakesTheSearchPendingAgain() {
+        var numbering = StrongsNumbering.AS_IN_BIBLE
+        val cache = SearchResultsCache(currentNumbering = { numbering })
+        val f = SearchFixture(resultsCache = cache)
+        var searches = 0
+        f.bible.search = { searches++; MultiSearchResults.EMPTY }
+        f.state.openSearch("strong:g2258")
+        assertEquals(1, searches)
+        assertEquals(false, f.state.searchBar.value?.submitPending)
+
+        numbering = StrongsNumbering.BOTH
+        cache.clear()
+        assertEquals(true, f.state.searchBar.value?.submitPending, "the results belong to the old numbering")
+
+        f.state.searchBarCallbacks.onSubmit()
+        assertEquals(2, searches)
+        assertEquals(false, f.state.searchBar.value?.submitPending)
         f.state.dispose()
     }
 
