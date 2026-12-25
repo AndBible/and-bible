@@ -60,6 +60,11 @@ class ActivitySourcesTest {
         events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
         advance(1000)
         assertEquals(listOf(ActivityState.RUNNING to 0), c.items.value.map { it.state to it.progress })
+        assertTrue(c.items.value.single().waiting)
+        events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 40))
+        assertEquals(listOf(false to 40), c.items.value.map { it.waiting to it.progress }, "its turn came")
+        events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
+        assertTrue(c.items.value.single().waiting, "waits to be tried again")
         events.emit(DocumentStatus("d", DocumentInstallStatus.ERROR_DOWNLOADING, 0, errorText = "connection lost"))
         assertEquals(listOf("connection lost"), c.items.value.map { it.message })
     }

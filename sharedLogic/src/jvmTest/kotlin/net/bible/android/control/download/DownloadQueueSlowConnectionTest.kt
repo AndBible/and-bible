@@ -11,12 +11,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.sharedcore.http.DownloadPermanentException
 import net.bible.sharedcore.http.DownloadTimeoutException
 import net.bible.sharedcore.http.DownloadTransportException
 import net.bible.sharedcore.http.InsecureUrlException
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.settings.DeviceLocalPrefs
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import net.bible.sharedlogic.platform.host.HostUserNotifier
 import net.bible.sharedlogic.addons.fakeAddonBook
 import org.crosswire.common.util.LucidException
 import org.crosswire.jsword.book.Book
@@ -51,7 +56,7 @@ class DownloadQueueSlowConnectionTest {
         override fun showError(message: String, cause: Throwable?) { errors.add(message) }
     }
     private val strings = Proxy.newProxyInstance(CoreStrings::class.java.classLoader, arrayOf(CoreStrings::class.java)) { _, method, args ->
-        if (method.returnType == String::class.java) (listOf(method.name) + args.orEmpty()).joinToString(" ") else null
+        if (method.returnType == String::class.java) (listOf(method.name.removePrefix("get").replaceFirstChar(Char::lowercase)) + args.orEmpty()).joinToString(" ") else null
     } as CoreStrings
     private val prefs = MapPrefs()
     private val statuses = CopyOnWriteArrayList<DocumentStatus>()
@@ -103,14 +108,14 @@ class DownloadQueueSlowConnectionTest {
     }
 
     @Test
-    fun retriesEndWithOneErrorThatNamesTheConnection() = runBlocking {
+    fun retriesEndWithOneErrorThatTellsOfTheConnection() = runBlocking {
         val attempts = AtomicInteger()
         val queue = queue()
         queue.addDocumentToDownloadQueue(book, "R") { attempts.incrementAndGet(); throw timeout() }
         assertEquals(3, attempts.get())
         assertEquals(listOf(DocumentInstallStatus.ERROR_DOWNLOADING), outcomes(book))
-        assertEquals(listOf("errorDownloadingConnection ${book.name}"), errors.toList())
-        assertEquals("errorDownloadingConnection ${book.name}", statuses.last().errorText, "the activity list tells the same reason")
+        assertEquals(listOf("errorDownloadingConnection"), errors.toList())
+        assertEquals("errorDownloadingConnection", statuses.last().errorText, "the activity list tells the same reason")
         assertTrue(queue.isErrorDownloading(book))
         assertFalse(queue.isInQueue(book))
         assertEquals(emptyList(), pending(), "the user has seen the error")
@@ -120,7 +125,7 @@ class DownloadQueueSlowConnectionTest {
     @Test
     fun aConnectionThatNeverAnsweredIsAlsoReportedAsTheConnection() = runBlocking {
         queue().addDocumentToDownloadQueue(book, "R") { throw noAnswer() }
-        assertEquals(listOf("errorDownloadingConnection ${book.name}"), errors.toList())
+        assertEquals(listOf("errorDownloadingConnection"), errors.toList())
     }
 
     @Test
@@ -130,6 +135,7 @@ class DownloadQueueSlowConnectionTest {
             "broken module" to InstallException("broken zip"),
             "disk" to InstallException("disk", okio.IOException("No space left on device")),
             "insecure redirect" to InstallException("x", InsecureUrlException("http://example.org/m.zip")),
+            "bad certificate" to InstallException("x", LucidException("x", DownloadPermanentException(Exception("PKIX")))),
             "user cancel" to DownloadCancelledException(URI("https://example.org/m.zip")),
             "programming error" to IllegalStateException("x"),
         )
@@ -259,5 +265,118 @@ class DownloadQueueSlowConnectionTest {
         assertFalse(queue.isInQueue(r.books[index]))
         r.gate.complete(Unit)
         r.jobs.joinSoon()
+    }
+
+    /** Downloads that were all requested before the first of them fails; [transfer] gets the initials. */
+    private suspend fun CoroutineScope.requestAll(queue: DownloadQueue, books: List<Book>, transfer: suspend (String) -> Unit) {
+        val allRequested = CompletableDeferred<Unit>()
+        val jobs = books.map { b ->
+            launch(Dispatchers.Default) { queue.addDocumentToDownloadQueue(b, "R") { allRequested.await(); transfer(b.initials) } }
+        }
+        until("all are requested") { books.all(queue::isInQueue) }
+        allRequested.complete(Unit)
+        jobs.joinSoon()
+    }
+
+    private fun books(count: Int) = (1..count).map { fakeAddonBook("B$it", null) }
+
+    @Test
+    fun oneOutageIsToldOnceAndEveryFailedDocumentIsMarked() = runBlocking {
+        val queue = queue()
+        val books = books(20)
+        requestAll(queue, books) { throw noAnswer() }
+        assertEquals(listOf("errorDownloadingConnection"), errors.toList())
+        assertTrue(books.all(queue::isErrorDownloading))
+        assertEquals(books.map { it.repoIdentity }.toSet(), statuses.filter { it.errorText == "errorDownloadingConnection" }.map { it.id }.toSet())
+        assertEquals(emptyList(), pending())
+    }
+
+    /** iOS and desktop: the user answers the dialog while the other downloads are still failing. */
+    @Test
+    fun oneOutageGivesOneDialogOnIosAndDesktopEvenWhenItIsAnsweredAtOnce() = runBlocking {
+        val dialogs = AppDialogController()
+        val shown = AtomicInteger()
+        val host = HostUserNotifier(dialogs)
+        val answering = object : UserNotifier by host {
+            override fun showError(message: String, cause: Throwable?) {
+                host.showError(message, cause)
+                dialogs.pending.value?.let {
+                    assertEquals("errorDownloadingConnection", (it.request as AppDialogRequest.Message).message)
+                    shown.incrementAndGet()
+                    dialogs.respond(it.id, AppDialogResult.Ok)
+                }
+            }
+        }
+        val queue = DownloadQueue({}, answering, strings, retryDelaysMs = listOf(1L))
+        requestAll(queue, books(6)) { throw noAnswer() }
+        assertEquals(1, shown.get())
+        queue.addDocumentToDownloadQueue(book, "R") { throw noAnswer() }
+        assertEquals(2, shown.get(), "the user asked again after the dialog, and is told again")
+    }
+
+    @Test
+    fun aDocumentRequestedAfterTheDialogIsToldAgain() = runBlocking {
+        val queue = queue()
+        repeat(2) { queue.addDocumentToDownloadQueue(book, "R") { throw noAnswer() } }
+        assertEquals(2, errors.size)
+    }
+
+    @Test
+    fun anotherOutageAfterTheConnectionWorkedIsToldAgain() = runBlocking {
+        // One at a time: fails, fails, succeeds, fails, fails.
+        val turn = AtomicInteger()
+        requestAll(queue(maxTransfers = 1, retryDelaysMs = emptyList()), books(5)) {
+            if (turn.incrementAndGet() != 3) throw noAnswer()
+        }
+        assertEquals(5, turn.get())
+        assertEquals(2, errors.size, "one for each outage")
+    }
+
+    @Test
+    fun aTransferFromBeforeTheOutageDoesNotEndIt() = runBlocking {
+        val queue = queue(maxTransfers = 2, retryDelaysMs = emptyList())
+        val books = books(3)
+        val lastBytes = CompletableDeferred<Unit>()
+        val order = AtomicInteger()
+        requestAll(queue, books) {
+            when (order.incrementAndGet()) {
+                1 -> lastBytes.await() // had received nearly everything when the connection was lost
+                2 -> throw noAnswer()
+                else -> {
+                    lastBytes.complete(Unit)
+                    until("the old transfer is installed") { statuses.any { it.documentInstallStatus == DocumentInstallStatus.INSTALLED } }
+                    throw noAnswer()
+                }
+            }
+        }
+        assertEquals(1, errors.size)
+    }
+
+    @Test
+    fun otherErrorsAreToldDuringAnOutageToo() = runBlocking {
+        val turn = AtomicInteger()
+        requestAll(queue(maxTransfers = 1, retryDelaysMs = emptyList()), books(3)) {
+            throw if (turn.incrementAndGet() == 2) InstallException("broken zip") else noAnswer()
+        }
+        assertEquals(listOf("errorDownloading", "errorDownloadingConnection"), errors.sorted())
+    }
+
+    /** A server that stalls costs 30 s for each attempt; after one document has used them all, the others get one. */
+    @Test
+    fun afterADocumentHasGivenUpATimeoutOfTheOthersIsNotTriedAgain() = runBlocking {
+        val attempts = ConcurrentHashMap<String, AtomicInteger>()
+        requestAll(queue(maxTransfers = 1), books(4)) { initials ->
+            attempts.getOrPut(initials) { AtomicInteger() }.incrementAndGet()
+            throw timeout()
+        }
+        assertEquals(listOf(1, 1, 1, 3), attempts.values.map { it.get() }.sorted())
+    }
+
+    /** No connection at all fails at once: the pauses are what gives the connection time to come back. */
+    @Test
+    fun aConnectionThatFailsAtOnceIsStillTriedAgainDuringAnOutage() = runBlocking {
+        val attempts = AtomicInteger()
+        requestAll(queue(maxTransfers = 1), books(4)) { attempts.incrementAndGet(); throw noAnswer() }
+        assertEquals(12, attempts.get())
     }
 }

@@ -62,7 +62,7 @@ class DownloadActivitySource(
         val id = "download:${status.id}"
         when (status.documentInstallStatus) {
             DocumentInstallStatus.BEING_INSTALLED ->
-                center.startOrUpdate(id, ActivityKind.DOWNLOAD, titleOf(status.id), status.percentDone, stableCancel(status.id))
+                center.startOrUpdate(id, ActivityKind.DOWNLOAD, titleOf(status.id), status.percentDone, stableCancel(status.id), status.waiting)
             DocumentInstallStatus.INSTALLED -> { forget(status.id); center.succeed(id) }
             DocumentInstallStatus.ERROR_DOWNLOADING -> {
                 forget(status.id)

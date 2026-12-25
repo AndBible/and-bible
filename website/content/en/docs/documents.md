@@ -341,7 +341,9 @@ secure download to an insecure HTTP address.
 A slow connection does not end a download as long as data keeps arriving; a pause of up
 to 30 seconds is allowed. If the connection is lost, *AndBible* starts the download again
 by itself, at most twice. If that does not help either, it tells you that the connection
-was too slow or was lost: check your internet connection and download the document again.
+was too slow or was lost. You get this message once, even when several documents fail
+together; each of them is marked with an error in the list. Check your internet connection
+and download them again.
 
 If the app is closed, or the system stops it, before a download has finished, the
 document is not installed. The next time you open the app it tells you which

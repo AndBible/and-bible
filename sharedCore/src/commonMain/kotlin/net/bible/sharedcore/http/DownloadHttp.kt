@@ -41,6 +41,11 @@ interface DownloadHttp {
 
 open class DownloadTransportException(message: String?, cause: Throwable? = null) : okio.IOException(message, cause)
 class DownloadTimeoutException(cause: Throwable?) : DownloadTransportException("Download timed out", cause)
+/**
+ * The secure connection was refused (an invalid certificate, no common TLS version) or the server redirects endlessly:
+ * trying again gives the same result, and the speed of the connection has nothing to do with it.
+ */
+class DownloadPermanentException(cause: Throwable) : DownloadTransportException(cause.message, cause)
 class InsecureUrlException(val url: String) : DownloadTransportException("Only https is allowed: $url")
 /** Thrown by adapters that must turn an error status into a failure (JSword prepareRead parity). */
 class HttpStatusException(val status: Int, val reason: String?) : okio.IOException("HTTP $status ${reason.orEmpty()}")

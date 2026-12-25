@@ -130,6 +130,11 @@ private fun ListRow(item: ActivityItem, onOpen: (ActivityItem) -> Unit, onDismis
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             when {
+                // Text, not an empty bar, as on the document's row in the download list.
+                item.state == ActivityState.RUNNING && item.waiting -> Text(
+                    strings.downloadWaiting, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 item.state == ActivityState.RUNNING -> {
                     if (message != null && item.kind in setOf(ActivityKind.AI_AGENT, ActivityKind.DOCUMENT_SYNC)) Text(message, style = MaterialTheme.typography.bodySmall, maxLines = messageMaxLines, overflow = TextOverflow.Ellipsis)
                     val barColor = LocalContentColor.current

@@ -6,6 +6,7 @@ import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.SendCountExceedException
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
@@ -115,6 +116,7 @@ class KtorDownloadHttp(private val client: HttpClient, private val timeoutMs: ()
             generateSequence(e) { it.cause }.any {
                 it is SocketTimeoutException || it is ConnectTimeoutException || it is HttpRequestTimeoutException
             } -> DownloadTimeoutException(e)
+            e.isSecureConnectionRefused() || e is SendCountExceedException -> DownloadPermanentException(e)
             e is Exception -> DownloadTransportException(e.message, e)
             else -> e
         }
@@ -131,3 +133,9 @@ class KtorDownloadHttp(private val client: HttpClient, private val timeoutMs: ()
         return HttpHeaders(status, length, modified, if (status == 200) null else this.status.description)
     }
 }
+
+/**
+ * The engine refused the secure connection for good: the certificate is not valid for the server, or the two have no TLS
+ * version or cipher in common. False for a connection that was only lost during the handshake.
+ */
+internal expect fun Throwable.isSecureConnectionRefused(): Boolean

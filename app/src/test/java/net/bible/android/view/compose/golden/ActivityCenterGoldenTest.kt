@@ -157,6 +157,19 @@ class ActivityCenterGoldenTest {
     )
 
     @Test
+    fun menu_section_waiting_download() = capture("menu_section_waiting_download") {
+        Column(Modifier.width(280.dp)) {
+            ActivityMenuSection(activity(listOf(item("Download KJV", progress = 70), item("Download ESV", progress = 0).copy(waiting = true))))
+        }
+    }
+
+    @Test
+    fun list_waiting_download() = capture(
+        "list_waiting_download",
+        list(listOf(item("Download KJV", progress = 35), item("Download ESV", progress = 0).copy(waiting = true)).map { it.copy(cancel = {}) }),
+    )
+
+    @Test
     fun activityList_reportableFailure() = capture("activityList_reportableFailure") {
         Column(Modifier.width(360.dp)) {
             ActivityListContent(

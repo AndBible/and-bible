@@ -25,6 +25,7 @@ import org.crosswire.common.progress.Progress
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.install.DownloadCancelledException
+import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.sword.SwordBookPath
 import org.junit.After
 import net.bible.android.control.download.DocumentDownloadProgressCache
@@ -203,7 +204,7 @@ class InstallCancelTest {
             queue.addDocumentToDownloadQueue(book, fixture.repository)
             assertEquals(listOf(DocumentInstallStatus.ERROR_DOWNLOADING), statuses.map { it.documentInstallStatus }.filter { it != DocumentInstallStatus.BEING_INSTALLED })
             assertEquals("tried twice, reported once", 1, messages.size)
-            assertEquals("the user is told about the connection, not about HTTP 200", strings.errorDownloadingConnection(book.name), messages.single().first)
+            assertEquals("the user is told about the connection, not about HTTP 200", strings.errorDownloadingConnection, messages.single().first)
             val error = messages.single().second
             assertTrue("notifier must retain the timeout cause: $error", error?.cause is net.bible.sharedcore.http.DownloadTimeoutException)
             assertTrue("notifier must retain the provider cause", error!!.cause!!.cause != null)
@@ -293,10 +294,54 @@ class InstallCancelTest {
             assertTrue("progress stays within 0..100: $percents", percents.all { it in 0..100 })
             assertEquals("each retry starts from the beginning", 2, statuses.count { it.waiting && it.percentDone == 0 })
             assertWholeModuleUnpacked()
+            assertTrue("the first attempt showed progress", statuses.any { it.percentDone in 1..99 })
+            assertEquals("no failed attempt looked finished", emptyList<Int>(),
+                statuses.dropLastWhile { !it.waiting }.map { it.percentDone }.filter { it == 100 })
         } finally {
             progress.stopMonitoringDownloads()
             removeModule()
             release.countDown()
+            fixture.close()
+        }
+    }
+
+    /** #4379: the user deletes or renames a custom repository while one of its documents waits for its turn. */
+    @Test fun aRepositoryRemovedWhileItsDocumentWaitsIsAnInstallError() = runBlocking {
+        val removed = CountDownLatch(1)
+        val requested = CountDownLatch(1)
+        val fixture = RepoServerFixture.create { server ->
+            server.route("/pkg/K4Latin1.zip") { exchange ->
+                requested.countDown()
+                removed.await(20, TimeUnit.SECONDS)
+                exchange.sendResponseHeaders(404, -1)
+            }
+        }
+        try {
+            val books = withContext(Dispatchers.IO) { fixture.repository.getRepoBooks(refresh = false) }
+            val waiting = books.first { it.initials != "K4Latin1" }
+            val errors = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val notifier = object : UserNotifier {
+                override fun showInfo(message: String, long: Boolean) = Unit
+                override fun showError(message: String, cause: Throwable?) { errors.add(message) }
+            }
+            val strings = get<CoreStrings>(CoreStrings::class.java)
+            val queue = DownloadQueue({}, notifier, strings, maxTransfers = 1)
+            val first = launch { queue.addDocumentToDownloadQueue(books.single { it.initials == "K4Latin1" }, fixture.repository) }
+            await(requested)
+            val second = launch { queue.addDocumentToDownloadQueue(waiting, fixture.repository) }
+            withTimeout(20_000) { while (!queue.isWaiting(waiting.repoIdentity)) kotlinx.coroutines.delay(5) }
+
+            DatabaseContainer.instance.repoDb.customRepositoryDao().run { all().forEach { delete(it) } }
+            fixture.manager.refreshInstallManager()
+            removed.countDown()
+            withTimeout(20_000) { first.join(); second.join() }
+
+            assertEquals(2, errors.size)
+            assertTrue("a download error, not an unexpected one: $errors", strings.errorDownloading in errors)
+            val failure = runCatching { fixture.manager.installBook(fixture.repoName, waiting) }.exceptionOrNull()
+            assertTrue("$failure", failure is InstallException && fixture.repoName in failure.message.orEmpty())
+        } finally {
+            removed.countDown()
             fixture.close()
         }
     }

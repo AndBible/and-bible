@@ -20,6 +20,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
+import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
+import javax.net.ssl.SSLProtocolException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -116,6 +120,38 @@ class KtorDownloadHttpTest {
         val error = assertFailsWith<DownloadTransportException> { http { throw java.net.ConnectException("refused") }.headers("https://example.org/a") }
         assertTrue(error.cause is java.net.ConnectException)
     }
+
+    /** #4379: what would fail the same way again is not reported as a lost connection. */
+    @Test fun aRefusedSecureConnectionIsPermanent() { runBlocking {
+        val refused = mapOf(
+            "untrusted certificate" to SSLHandshakeException("PKIX").apply { initCause(java.security.cert.CertificateException("PKIX")) },
+            "wrong host name" to SSLPeerUnverifiedException("Hostname not verified"),
+            "no common TLS version, JDK" to SSLHandshakeException("Received fatal alert: protocol_version"),
+            "no common TLS version, Android" to SSLHandshakeException("Handshake failed").apply { initCause(SSLProtocolException("SSL handshake aborted")) },
+        )
+        for ((name, failure) in refused) {
+            val error = runCatching { http { throw failure }.headers("https://example.org/a") }.exceptionOrNull()
+            assertTrue(error is DownloadPermanentException, "$name: $error")
+        }
+    } }
+
+    @Test fun aSecureConnectionThatWasOnlyLostIsNotPermanent() { runBlocking {
+        val lost = listOf(
+            SSLHandshakeException("Remote host terminated the handshake").apply { initCause(java.io.EOFException()) },
+            SSLHandshakeException("Connection closed by peer"),
+            SSLException("Connection reset", java.net.SocketException("Connection reset")),
+        )
+        for (failure in lost) {
+            val error = assertFailsWith<DownloadTransportException> { http { throw failure }.headers("https://example.org/a") }
+            assertFalse(error is DownloadPermanentException, "$failure")
+        }
+    } }
+
+    @Test fun anEndlessRedirectIsPermanent() { runBlocking {
+        assertFailsWith<DownloadPermanentException> {
+            http { respond("", HttpStatusCode.Found, headersOf(KtorHeaders.Location, "https://example.org/a")) }.headers("https://example.org/a")
+        }
+    } }
 
     @Test fun exceptionsFromTheCallerBlockPassThroughUnchanged() { runBlocking {
         class Mine : RuntimeException()

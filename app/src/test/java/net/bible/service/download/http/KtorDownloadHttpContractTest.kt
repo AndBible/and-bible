@@ -10,6 +10,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -25,6 +26,15 @@ class KtorDownloadHttpContractTest : DownloadHttpContract() {
             .build().also { bases += it }
         val client = AndroidHttpClients(base).downloadClient.also { clients += it }
         return KtorDownloadHttp(client) { timeoutMs }
+    }
+
+    /** #4379: a real handshake with a certificate that the device does not trust. */
+    @Test fun anUntrustedCertificateIsAPermanentFailure() = TestHttpsServer().use { server ->
+        server.route("/ok") { it.reply(200, ByteArray(0)) }
+        val base = OkHttpClient().also { bases += it }
+        val client = AndroidHttpClients(base).downloadClient.also { clients += it }
+        val error = runCatching { runBlocking { KtorDownloadHttp(client) { 5_000 }.headers("${server.base}/ok") } }.exceptionOrNull()
+        assertTrue("$error", error is net.bible.sharedcore.http.DownloadPermanentException)
     }
 
     // A default OkHttp or app-specific agent would disclose the wrong identity on the wire.

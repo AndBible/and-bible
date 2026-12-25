@@ -31,6 +31,8 @@ import kotlinx.coroutines.withContext
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.Repository
 import net.bible.service.sword.ModuleOpenFailedException
+import net.bible.sharedcore.http.DownloadPermanentException
+import net.bible.sharedcore.http.DownloadTimeoutException
 import net.bible.sharedcore.http.DownloadTransportException
 import net.bible.sharedcore.http.InsecureUrlException
 import org.crosswire.jsword.book.Book
@@ -47,6 +49,11 @@ import net.bible.sharedlogic.sync.withMonitor
  * A download whose connection was too slow or was lost is started again from the beginning after each pause of
  * [retryDelaysMs]. It keeps its turn meanwhile. No other failure is tried again: the server's answer, a broken module
  * or a full disk would be the same the next time.
+ *
+ * When a download gives up because of the connection, an outage begins for every document that is in the queue then.
+ * The user gets one dialog for it, not one for each document; the others are only marked as failed. The outage ends
+ * when a transfer that started during it succeeds. A document requested after the dialog does not belong to the outage,
+ * so the user who tries again is told again.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -69,6 +76,12 @@ class DownloadQueue(
         var cancelled = false
         /** The scope that the waiting and the transfers run in; never the caller's own job. */
         var job: Job? = null
+        /** It belongs to an outage that the user has been told about. */
+        var inOutage = false
+        /** The value of [inOutage] when its last transfer started. */
+        var startedInOutage = false
+        /** Its own failure began the outage, so the dialog is shown for this one. */
+        var beganOutage = false
     }
 
     /** By repoIdentity. Every access holds the map's own monitor. */
@@ -94,7 +107,7 @@ class DownloadQueue(
         withContext(Dispatchers.IO) {
             Log.i(TAG, "Downloading " + document.osisID + " from repo " + repoName)
             val pendingInstall = PendingRepoInstall(repoName, document.initials)
-            // Settled = an outcome the user saw: installed, an error shown or their own cancel. Only an install
+            // Settled = an outcome the user saw: installed, an error (a dialog or the mark on the row) or their own cancel. Only an install
             // stopped with the app (scope cancelled, process suspended or killed) stays pending for the next launch.
             var settled = false
             var release: (() -> Unit)? = null
@@ -118,10 +131,11 @@ class DownloadQueue(
             } catch (e: Exception) {
                 settled = true
                 Log.e(TAG, "Error downloading $document", e)
-                val connectionText = if (e.isLostConnection()) strings.errorDownloadingConnection(document.name) else null
+                val connectionText = if (e.isLostConnection()) strings.errorDownloadingConnection else null
                 withMonitor(downloadError) { downloadError.add(repoIdentity) }
                 onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0, errorText = connectionText))
-                if (connectionText != null) notifier.showError(connectionText, e) else showError(e)
+                if (connectionText == null) showError(e)
+                else if (withMonitor(requests) { request.beganOutage }) notifier.showError(connectionText, e)
             } finally {
                 if (settled) {
                     try { pending?.forget(listOf(pendingInstall)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
@@ -182,18 +196,39 @@ class DownloadQueue(
         while (true) {
             startTransfer(request, document)
             try {
-                return transfer()
+                transfer()
+                endOutage(request)
+                return
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (!e.isLostConnection()) throw e
                 throwIfCancelled(request)
-                if (!delays.hasNext()) throw e
+                // A server that stalls costs the whole timeout each time. Once one document has used all its attempts, the
+                // others get one each. A failure without a timeout costs only the pauses, in which the connection can return.
+                val attemptsUsed = !delays.hasNext() || e.isTimeout() && withMonitor(requests) { request.inOutage }
+                if (attemptsUsed) {
+                    // Before the turn is given to the next document.
+                    beginOutage(request)
+                    throw e
+                }
                 Log.w(TAG, "The connection was lost while downloading $document, trying again", e)
             }
             startWaiting(request, document)
             delay(delays.next())
         }
+    }
+
+    private fun beginOutage(request: Request) = withMonitor(requests) {
+        if (!request.inOutage) {
+            request.beganOutage = true
+            requests.values.forEach { it.inOutage = true }
+        }
+    }
+
+    /** The transfer of [request] has succeeded. One that was running before the outage began tells nothing about it. */
+    private fun endOutage(request: Request) = withMonitor(requests) {
+        if (!request.inOutage || request.startedInOutage) requests.values.forEach { it.inOutage = false }
     }
 
     private fun throwIfCancelled(request: Request) {
@@ -208,7 +243,10 @@ class DownloadQueue(
     }
 
     private fun startTransfer(request: Request, document: Book) {
-        val hasWaited = withMonitor(requests) { request.waiting.also { request.waiting = false } }
+        val hasWaited = withMonitor(requests) {
+            request.startedInOutage = request.inOutage
+            request.waiting.also { request.waiting = false }
+        }
         // From here on a cancel leaves the scope alone; one that came earlier is seen here.
         throwIfCancelled(request)
         if (hasWaited) onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0))
@@ -243,9 +281,16 @@ class DownloadQueue(
     }
 }
 
-/** True when no server answered or a transfer stopped half-way, including a timeout; false when a server refused. */
+private fun Throwable.causes(): Sequence<Throwable> = generateSequence(this) { it.cause }.take(16)
+
+/**
+ * True when no server answered or a transfer stopped half-way, including a timeout; false when a server refused or its
+ * secure connection cannot be trusted.
+ */
 private fun Throwable.isLostConnection(): Boolean =
-    generateSequence(this) { it.cause }.take(16).any { it is DownloadTransportException && it !is InsecureUrlException }
+    causes().any { it is DownloadTransportException } && causes().none { it is InsecureUrlException || it is DownloadPermanentException }
+
+private fun Throwable.isTimeout(): Boolean = causes().any { it is DownloadTimeoutException }
 
 val Book.repo: String? get() {
     val repo = getProperty(DownloadManager.REPOSITORY_KEY)

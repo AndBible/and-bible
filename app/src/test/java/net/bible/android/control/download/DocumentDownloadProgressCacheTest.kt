@@ -73,6 +73,20 @@ class DocumentDownloadProgressCacheTest {
         }
     }
 
+    /** #4379: a job ends at 100 % also when it failed; what became of the download is told by the queue. */
+    @Test
+    fun theEndOfAJobIsNotReportedAsProgress() {
+        val cache = documentDownloadProgressCache!!
+        cache.startMonitoringDownloads()
+        try {
+            testData!!.progress.workDone = 50
+            testData!!.progress.cancel()
+            MatcherAssert.assertThat(received.map { it.percentDone }, Matchers.`is`(listOf(50)))
+        } finally {
+            cache.stopMonitoringDownloads()
+        }
+    }
+
     @After
     fun tearDown() {
         DatabaseResetter.resetDatabase()
