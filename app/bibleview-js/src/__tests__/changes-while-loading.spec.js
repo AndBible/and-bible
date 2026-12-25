@@ -176,6 +176,9 @@ describe("a note changed while its window reloads (#4376)", () => {
 
     // This used to expect that a note event older than the document is dropped. Order decides now: native sends every
     // change since it began to read the document, so if a sync put "newer" there after the save, its event follows.
+    // The document here still holds "old". The known limit: if it already held both the save and the newer synced note,
+    // the held events would look the same as a stale sync copy, and the saved text would be shown until the next reload
+    // although the database has the synced one. The page cannot tell the two apart.
     it("ends with a synced text that is newer than the save before it", async () => {
         await show(myNotes(bookmark("a", "old", 100)));
         noteModified("a", "typ", 150);
@@ -203,6 +206,24 @@ describe("a note changed while its window reloads (#4376)", () => {
             expect(shownNotes()).toEqual(["typed"]);
             expect(window.bibleViewDebug.bookmarks.get("a").customIcon).toBe("star");
         });
+    });
+
+    // A note written by the AI tools does not raise the time, so its copy is as new as the save before it.
+    it("shows a note written by an AI tool after a save, with the same time", async () => {
+        replaceWith(myNotes(bookmark("a", "ai note", 200)));
+        noteModified("a", "t1", 200);
+        emit("add_or_update_bookmarks", [bookmark("a", "ai note", 200)]);
+        await finishLoading();
+        expect(shownNotes()).toEqual(["ai note"]);
+    });
+
+    // Deleting a note does not raise the time either.
+    it("keeps a deleted note deleted when a stale copy follows", async () => {
+        replaceWith(myNotes(bookmark("a", "old", 100)));
+        noteModified("a", null, 100);
+        emit("add_or_update_bookmarks", [bookmark("a", "old", 100)]);
+        await finishLoading();
+        expect(shownNotes()).toEqual([""]);
     });
 
     it("forgets a change of a bookmark that the document does not hold", async () => {
