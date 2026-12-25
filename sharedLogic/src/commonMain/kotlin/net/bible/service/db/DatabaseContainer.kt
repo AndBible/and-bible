@@ -60,6 +60,7 @@ import net.bible.android.database.migrations.workspacesMigrations
 import net.bible.android.database.temporaryMigrations
 import net.bible.android.control.readingplan.CurrentReadingPlan
 import net.bible.sharedlogic.settings.DatabaseAppSettings
+import net.bible.service.cloudsync.deletePlansResetDuringCopy
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.createTriggers
@@ -740,7 +741,7 @@ class DatabaseContainer private constructor() {
                         _workspacesSynced.emit(it)
                     },
                 ) },
-                { SyncableDatabaseAccessor(
+                { lateinit var accessor: SyncableDatabaseAccessor<*>; accessor = SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,
                     localDb = readingPlanDb,
                     dbFactory = { n -> getReadingPlanDb(n) },
@@ -749,8 +750,13 @@ class DatabaseContainer private constructor() {
                     category = SyncableDatabaseDefinition.READINGPLANS,
                     _reactToUpdates = reactToPlans,
                     // The selected plan may be in a change file not applied yet: checked (and told) only when all are.
-                    _reactToJoin = { applied, complete -> if (complete) reactToPlans(applied) },
+                    _reactToJoin = { applied, complete ->
+                        // Also in between: a plan the user has reset must not show, and be started on, with its old day.
+                        deletePlansResetDuringCopy(accessor)
+                        if (complete) reactToPlans(applied)
+                    },
                 )
+                accessor
                 },
                 { SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,

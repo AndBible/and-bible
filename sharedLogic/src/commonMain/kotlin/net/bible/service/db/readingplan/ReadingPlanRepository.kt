@@ -30,6 +30,7 @@ import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlanStatus
 import net.bible.android.database.DbDate
 import net.bible.sharedlogic.platform.LocalCalendar
+import net.bible.sharedlogic.util.currentTimeMillis
 import net.bible.service.readingplan.ReadingPlanInfoDto
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.OrderedLauncher
@@ -143,10 +144,13 @@ class ReadingPlanRepository(
         val dao = readingPlanDao
         if (dao.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
         Log.i(TAG, "Now resetting plan $planCode in database. Removing start date, current day, and read statuses")
-        // The user goes on without the copy: deleting a row that has not arrived would log nothing, and the plan would
-        // come back with the rest of the copy.
-        if (dao.isCopyUnfinished() && dao.getPlan(planCode) == null)
-            dao.updatePlan(ReadingPlan(planCode, today(), id = canonicalReadingPlanId(planCode)))
+        if (dao.isCopyUnfinished()) {
+            // The user goes on without the copy. Its rows that have not arrived cannot be deleted yet: remembered until they have.
+            dao.rememberReset(COPY_CONTINUED_KEY_PREFIX + planCode, currentTimeMillis())
+            // The other devices need not wait for that: deleting a row that has not arrived would log nothing.
+            if (dao.getPlan(planCode) == null)
+                dao.updatePlan(ReadingPlan(planCode, today(), id = canonicalReadingPlanId(planCode)))
+        }
         dao.deleteStatusesForPlan(planCode)
         dao.deletePlanInfo(planCode)
     }

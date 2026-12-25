@@ -99,8 +99,12 @@ interface ReadingPlanDao {
         """)
     suspend fun isMarkedWithoutExemption(markKey: String, exemptionKey: String): Boolean
 
-    @Query("INSERT OR REPLACE INTO SyncConfiguration (keyName, booleanValue) VALUES (:exemptionKey, 1)")
+    @Query("INSERT OR IGNORE INTO SyncConfiguration (keyName, booleanValue) VALUES (:exemptionKey, 1)")
     suspend fun addExemption(exemptionKey: String)
+
+    /** Stores in the plan's exemption when it was reset: what arrives later from before that is deleted. */
+    @Query("UPDATE SyncConfiguration SET longValue = :resetAt WHERE keyName = :exemptionKey")
+    suspend fun rememberReset(exemptionKey: String, resetAt: Long)
     //endregion
 
 }

@@ -44,6 +44,7 @@ import net.bible.android.database.mydocument.MyDocumentPageContent
 import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.MemorizedVerse
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
+import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlanStatus
 import net.bible.service.cloudsync.CloudSync.InitialOperation
 import net.bible.service.cloudsync.canonical.canonicalReadingPlanId
 import net.bible.service.cloudsync.documents.DocumentSync
@@ -172,7 +173,14 @@ class CloudSyncMergeReactionTest {
         override suspend fun get(id: String) = CloudFile(id, id.removePrefix("new-"), 0L, 1L, "parent")
         /** Counts the rows of a sync configuration key in the last uploaded initial file. */
         var uploadedInitialConfig: ((key: String) -> Long?)? = null
+        /** How many deletions each uploaded patch has. */
+        val uploadedDeletions = CopyOnWriteArrayList<Long>()
         override suspend fun upload(name: String, file: Path, parentId: String): CloudFile {
+            if (name != INITIAL_BACKUP_FILENAME) {
+                val copy = "$file.uploaded-patch".toPath()
+                ArchiveUtils.gunzipFile(file, copy)
+                openSqlite(copy.toString()).use { db -> uploadedDeletions += checkNotNull(db.queryLong("SELECT COUNT(*) FROM LogEntry WHERE type = 'DELETE'")) }
+            }
             if (name == INITIAL_BACKUP_FILENAME) {
                 val copy = "$file.uploaded".toPath()
                 ArchiveUtils.gunzipFile(file, copy)
@@ -714,11 +722,16 @@ class CloudSyncMergeReactionTest {
     private suspend fun planOfAnIncompleteCopy(f: Fixture, initial: ReadingPlan?, whileIncomplete: suspend (ReadingPlanRepository) -> Unit) {
         f.cloudHas(readingPlans, { f.plans.updatePlan(initial ?: ReadingPlan("initial", started)) },
             1000L to { f.plans.updatePlan(devicePlan.copy(id = canonicalReadingPlanId(PLAN))) })
+        planOfAnIncompleteCopy(f, whileIncomplete)
+    }
+
+    /** The same with the cloud filled by the caller. */
+    private suspend fun planOfAnIncompleteCopy(f: Fixture, whileIncomplete: suspend (ReadingPlanRepository) -> Unit) {
         f.selection.select(PLAN)
         f.adapter.corruptIds += "READINGPLANS-patch-1"
         f.join(readingPlans, InitialOperation.FETCH_INITIAL)
         f.cloud.synchronize()
-        assertEquals(initial?.planCurrentDay, f.plans.getPlan(PLAN)?.planCurrentDay, "sanity: the change file is not applied")
+        assertTrue(f.plans.getPlan(PLAN)?.planCurrentDay != devicePlan.planCurrentDay, "sanity: the change file is not applied")
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             val calendar = Proxy.newProxyInstance(LocalCalendar::class.java.classLoader, arrayOf(LocalCalendar::class.java)) { _, method, args ->
@@ -778,6 +791,69 @@ class CloudSyncMergeReactionTest {
         }
         assertNull(f.plans.getPlan(PLAN))
         assertEquals(LogEntryTypes.DELETE, f.db(readingPlans).dao.allLogEntries().single { it.tableName == "ReadingPlan" && it.entityId1 == canonicalReadingPlanId(PLAN) }.type)
+    }
+
+    /** The rows of a plan started before canonical ids have random ids: the reset cannot name them before they arrive. */
+    private suspend fun aPlanWithRandomIdsArrivesAfter(f: Fixture, whileIncomplete: suspend (ReadingPlanRepository) -> Unit) {
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(devicePlan); f.plans.updatePlan(ReadingPlan("other", started, 9)) },
+            2000L to { f.plans.addPlanStatus(ReadingPlanStatus(PLAN, 250, "old")); f.plans.addPlanStatus(ReadingPlanStatus(PLAN, 1, "old")); f.plans.addPlanStatus(ReadingPlanStatus("other", 9, "other")) })
+        planOfAnIncompleteCopy(f, whileIncomplete)
+    }
+
+    @Test fun aPlanWithRandomIdsResetInAnIncompleteCopyStaysGone() = withFixture { f ->
+        var afterReset = 0L
+        aPlanWithRandomIdsArrivesAfter(f) {
+            it.continueWithoutCopy(PLAN)
+            it.resetPlan(PLAN).join()
+            afterReset = System.currentTimeMillis()
+            Thread.sleep(5) // log times are milliseconds
+            f.cloud.synchronize() // still incomplete: uploads the reset itself, and so moves the upload watermark past it
+            f.adapter.uploadedDeletions.clear()
+            Thread.sleep(5)
+        }
+        assertNull(f.plans.getPlan(PLAN))
+        assertNull(f.plans.getStatus(PLAN, 250))
+        assertEquals(9, f.plans.getPlan("other")?.planCurrentDay)
+        assertEquals("other", f.plans.getStatus("other", 9)?.readingStatus)
+        val deleted = f.db(readingPlans).dao.allLogEntries().filter { it.type == LogEntryTypes.DELETE && it.sourceDevice == "test-device" }
+        assertTrue(deleted.any { it.tableName == "ReadingPlan" && it.entityId1 == devicePlan.id }, "the other devices delete it too")
+        assertEquals(2, deleted.count { it.tableName == "ReadingPlanStatus" })
+        assertTrue(deleted.all { it.lastUpdated <= afterReset }, "progress made elsewhere after the reset is newer")
+        assertTrue(f.db(readingPlans).hasChanges(), "the next pass is due")
+        f.cloud.synchronize() // a pass uploads before it downloads
+        assertTrue(f.adapter.uploadedDeletions.any { it >= 3 }, "sent to the other devices: ${f.adapter.uploadedDeletions}")
+        assertEquals(false, f.db(readingPlans).dao.getBoolean(TRIGGERS_DISABLED_KEY))
+    }
+
+    /** The first change file applies and the next one fails: starting the plan again must not take up its old day. */
+    @Test fun aResetPlanThatArrivesInAPartOfTheCopyDoesNotComeBack() = withFixture { f ->
+        aPlanWithRandomIdsArrivesAfter(f) {
+            it.continueWithoutCopy(PLAN)
+            it.resetPlan(PLAN).join()
+            Thread.sleep(5)
+            f.adapter.corruptIds += "READINGPLANS-patch-2"
+            f.adapter.corruptIds -= "READINGPLANS-patch-1"
+            f.cloud.synchronize()
+            assertEquals(9, f.plans.getPlan("other")?.planCurrentDay, "sanity: the first change file is applied")
+            it.startPlan(PLAN)
+        }
+        assertEquals(1, f.plans.getPlan(PLAN)?.planCurrentDay)
+    }
+
+    /** What the user does with the plan after the reset is newer than it, and stays. */
+    @Test fun aPlanStartedAgainAfterAResetInAnIncompleteCopyIsKept() = withFixture { f ->
+        aPlanWithRandomIdsArrivesAfter(f) {
+            it.continueWithoutCopy(PLAN)
+            it.resetPlan(PLAN).join()
+            Thread.sleep(5) // log times are milliseconds
+            it.startPlan(PLAN)
+            it.setCurrentDay(PLAN, 2).join()
+            it.setReadingStatus(PLAN, 1, "new").join()
+        }
+        assertEquals(2, f.plans.getPlan(PLAN)?.planCurrentDay)
+        assertEquals("new", f.plans.getStatus(PLAN, 1)?.readingStatus)
+        assertNull(f.plans.getStatus(PLAN, 250), "the progress from before the reset")
     }
 
     /** Choosing the plan in the selector starts one that has no row. */
