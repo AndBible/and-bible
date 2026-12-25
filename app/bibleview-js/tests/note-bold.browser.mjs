@@ -331,6 +331,20 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
         await page.waitForFunction(() => getComputedStyle(document.querySelector('.modal-content .notes-display b')).textShadow === 'none', null, {timeout: 5000});
     }));
 
+    test('an add-on font that set_config removed leaves no effect behind', () => withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
+        // The face moves into the style sheet of an add-on, which the host then takes off its list.
+        await page.route('**/fonts/OneWeight/fonts.css', route => route.fulfill({contentType: 'text/css', body: FACE}));
+        const shadow = value => page.waitForFunction(value => (getComputedStyle(document.querySelector('.modal-content .notes-display b')).textShadow === 'none') === value,
+            value, {timeout: 5000});
+        await page.evaluate(() => window.bibleView.emit('set_config', {config: {}, appSettings: {fontModuleNames: ['OneWeight']}}));
+        await page.waitForFunction(() => document.querySelector('link[href="/fonts/OneWeight/fonts.css"]')?.sheet);
+        await page.evaluate(() => [...document.querySelectorAll('style')].find(el => el.textContent.includes('sans-serif-condensed-medium')).remove());
+        await shadow(false);
+        await assertBoldVisible(page, shown.locator('span'), shown.locator('b'));
+        await page.evaluate(() => window.bibleView.emit('set_config', {config: {}, appSettings: {fontModuleNames: []}}));
+        await shadow(true);
+    }));
+
     // Every kind of edit that the editor offers, in an order that only the session's number decides.
     const SESSIONS = 150;
     for (const [i, family] of ONE_WEIGHT_FAMILIES.entries()) {
