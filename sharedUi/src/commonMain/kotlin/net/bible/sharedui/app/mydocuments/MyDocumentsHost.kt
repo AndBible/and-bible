@@ -5,6 +5,8 @@ package net.bible.sharedui.app.mydocuments
 import net.bible.service.cloudsync.canonical.newMyDocumentId
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
@@ -217,7 +219,30 @@ class MyDocumentsHost(
      * outside the arm's own closures, can be added to the right controller. Refreshed by every
      * [myDocumentPagesControllerFor] call.
      */
-    private var addMyDocumentPageToList: ((title: String, contentType: MyDocumentContentType, content: String) -> Unit)? = null
+    private var addMyDocumentPageToList: ((title: String, contentType: MyDocumentContentType, content: String) -> Deferred<Boolean>)? = null
+
+    /**
+     * Tells the user that a change to a document or its pages did not reach the database: after an unfinished "Copy from
+     * cloud" their rows may still be on their way (#4375).
+     */
+    private suspend fun reportNotSaved() {
+        val waiting = try { MyDocumentBookManager.isCopyIncomplete() } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+        withContext(Dispatchers.Main) {
+            userNotifier.showInfo(if (waiting) strings.myDocumentAwaitsSync else strings.errorOccurred, long = true)
+        }
+    }
+
+    /** Runs a queued write of the My Documents screens; a failure is told to the user, not only logged. */
+    private suspend fun reportingFailure(write: suspend () -> Unit) {
+        try {
+            write()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG_MY_DOCUMENTS, "Saving failed", e)
+            reportNotSaved()
+        }
+    }
 
     /** Remember the picked pages by PERSISTENT id (see [PendingMyDocumentExports]) and open the folder picker. */
     internal fun launchMyDocumentPagesExport(tokens: List<Long>) {
@@ -259,23 +284,27 @@ class MyDocumentsHost(
             val refs = documentPicker.openDocuments(MY_DOCUMENT_IMPORT_MIME_TYPES, multiple = true)
             if (refs.isEmpty()) return@launch
             val addPage = addMyDocumentPageToList
-            for (ref in refs.sortedBy { files.displayName(it) ?: "" }) importMyDocumentPageFile(ref, addPage)
+            for (ref in refs.sortedBy { files.displayName(it) ?: "" }) {
+                // Refused, and the user told: the other files would be refused the same way.
+                if (!importMyDocumentPageFile(ref, addPage)) break
+            }
         }
     }
 
-    /** Import a single text file as a new page. */
+    /** Import a single text file as a new page. False when the document takes no pages now. */
     private suspend fun importMyDocumentPageFile(
         ref: DocumentRef,
-        addPage: ((title: String, contentType: MyDocumentContentType, content: String) -> Unit)?,
-    ) {
+        addPage: ((title: String, contentType: MyDocumentContentType, content: String) -> Deferred<Boolean>)?,
+    ): Boolean {
         try {
-            val page = files.importPageFile(ref) ?: return
-            addPage?.invoke(page.title, page.contentType, page.content)
+            val page = files.importPageFile(ref) ?: return true
+            return addPage?.invoke(page.title, page.contentType, page.content)?.await() ?: true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG_MY_DOCUMENT_PAGES, "Failed to import file", e)
             userNotifier.showInfo(strings.errorOccurred)
+            return true
         }
     }
 
@@ -332,24 +361,55 @@ class MyDocumentsHost(
 
         fun nextLongId(): Long = (myDocumentPagesEntityByLong.keys.maxOrNull() ?: -1L) + 1L
 
-        /** Mirror of classic `addPageToList`: insert, assign the next stable Long id, notify the controller. */
-        fun addPageToList(title: String, contentType: MyDocumentContentType, content: String) {
-            val pageId = IdType()
-            val page = MyDocumentPage(
-                id = pageId,
-                documentId = docId,
-                title = title,
-                pageKey = "page_$pageId",
-                contentType = contentType,
-                orderNumber = controller.totalCount.value,
-            )
-            MyDocumentBookManager.launcher.launch("mydocument-pages-$docId") {
-                myDocumentDao.insertPageWithContent(page, content)
+        /** The changes are stored already: a book that fails to refresh must not read as "not saved". */
+        suspend fun refreshBook() {
+            try {
+                MyDocumentBookManager.refreshDocument(documentInitials)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG_MY_DOCUMENT_PAGES, "Refreshing the document failed", e)
             }
-            val id = nextLongId()
-            myDocumentPagesEntityByLong = myDocumentPagesEntityByLong + (id to page)
-            val ct = if (contentType == MyDocumentContentType.HTML) ContentType.HTML else ContentType.MARKDOWN
-            controller.addPage(MyDocPageItem(id, title, ct, isAiGenerated = false))
+        }
+
+        /**
+         * Stores a new page, then lists it: never the other way round, or a page the database refuses (its document has no
+         * row while a "Copy from cloud" is unfinished, #4375) would be on the list and lost; the user is told. Answers
+         * whether the document takes pages, false when it has no row.
+         */
+        fun addPageToList(title: String, contentType: MyDocumentContentType, content: String): Deferred<Boolean> {
+            val takesPages = CompletableDeferred<Boolean>()
+            MyDocumentBookManager.launcher.launch("mydocument-pages-$docId") {
+                reportingFailure {
+                    if (myDocumentDao.documentById(docId) == null) {
+                        takesPages.complete(false)
+                        return@reportingFailure reportNotSaved()
+                    }
+                    val pageId = IdType()
+                    val page = MyDocumentPage(
+                        id = pageId,
+                        documentId = docId,
+                        title = title,
+                        pageKey = "page_$pageId",
+                        contentType = contentType,
+                        // The list's count, unless it no longer gets the new pages (left during an import of several files).
+                        orderNumber = maxOf(withContext(Dispatchers.Main) { controller.totalCount.value }, (myDocumentDao.maxOrderNumber(docId) ?: -1) + 1),
+                    )
+                    myDocumentDao.insertPageWithContent(page, content)
+                    takesPages.complete(true)
+                    withContext(Dispatchers.Main) {
+                        // The list's own load may have read the stored page already.
+                        if (myDocumentPagesSession !== session || myDocumentPagesEntityByLong.values.any { it.id == pageId }) return@withContext
+                        val id = nextLongId()
+                        myDocumentPagesEntityByLong = myDocumentPagesEntityByLong + (id to page)
+                        val ct = if (contentType == MyDocumentContentType.HTML) ContentType.HTML else ContentType.MARKDOWN
+                        controller.addPage(MyDocPageItem(id, title, ct, isAiGenerated = false))
+                    }
+                    // The screen may have been left, and its save run, before the page was listed.
+                    refreshBook()
+                }
+            }.invokeOnCompletion { takesPages.complete(true) } // no-op when answered; a failure is of this page only
+            return takesPages
         }
         addMyDocumentPageToList = ::addPageToList
 
@@ -359,11 +419,8 @@ class MyDocumentsHost(
          */
         suspend fun applyChanges(ordered: List<MyDocPageItem>, changed: Set<Long>, deleted: Set<Long>, pages: Map<Long, MyDocumentPage>) {
             val removedPages = deleted.mapNotNull { pages[it] }
-            run {
-                removedPages.forEach { p ->
-                    myDocumentDao.pageById(p.id)?.let { myDocumentDao.deletePageWithContent(it) }
-                }
-            }
+            val storedRemoved = removedPages.mapNotNull { myDocumentDao.pageById(it.id) }
+            storedRemoved.forEach { myDocumentDao.deletePageWithContent(it) }
             val toUpdate = ArrayList<MyDocumentPage>()
             ordered.forEachIndexed { index, item ->
                 val p = pages[item.id]?.copy() ?: return@forEachIndexed
@@ -371,13 +428,15 @@ class MyDocumentsHost(
                 p.title = item.name
                 if (item.id in changed) { p.updatedAt = currentTimeMillis(); toUpdate.add(p) }
             }
-            if (toUpdate.isNotEmpty()) myDocumentDao.updatePages(toUpdate)
+            val updated = if (toUpdate.isEmpty()) 0 else myDocumentDao.updatePages(toUpdate)
             // Classic always refreshes: new pages are inserted directly to the DB in
             // addPageToList() without going through `changed`, so the SWORD book would otherwise be
             // stale.
-            MyDocumentBookManager.refreshDocument(documentInitials)
+            refreshBook()
             val deletedIds = deleted.mapNotNull { pages[it]?.id }
             if (deletedIds.isNotEmpty()) MyDocumentBookManager.notifyAiDocPagesChanged(MyDocumentChange.AiDocPages(deletedPageIds = deletedIds))
+            // A page without a row took no change; a deleted one comes back when the rest of the copy arrives.
+            if (updated < toUpdate.size || storedRemoved.size < removedPages.size && MyDocumentBookManager.isCopyIncomplete()) reportNotSaved()
         }
 
         controller = MyDocumentPagesController(
@@ -407,7 +466,7 @@ class MyDocumentsHost(
             onSave = { ordered, changed, deleted ->
                 val pages = myDocumentPagesEntityByLong.mapValues { it.value.copy() }
                 MyDocumentBookManager.launcher.launch("mydocument-pages-$docId") {
-                    applyChanges(ordered, changed, deleted, pages)
+                    reportingFailure { applyChanges(ordered, changed, deleted, pages) }
                 }
             },
         )
@@ -515,14 +574,15 @@ class MyDocumentsHost(
             // Must-complete: the user's Save must reach the database even if this host is destroyed
             // right after it, so it runs in the application scope rather than the host scope.
             // The ordered "mydocument-sync" key keeps two quick Saves in order, and keeps them behind a sync's own writes.
-            MyDocumentBookManager.launcher.launch("mydocument-sync") {
+            MyDocumentBookManager.launcher.launch("mydocument-sync") { reportingFailure {
                 val deletedPageIds = removedDocs.flatMap { doc -> myDocumentDao.pagesForDocument(doc.id).map { it.id } }
                 val freshDocs = removedDocs.mapNotNull { myDocumentDao.documentById(it.id) }
                 // JSword's Activator and SwordGenBook are not thread-safe: registration changes stay on Main.
                 withContext(Dispatchers.Main) { freshDocs.forEach { MyDocumentBookManager.unregisterDocument(it.initials) } }
                 freshDocs.forEach { myDocumentDao.delete(it) }
+                var updated = 0
                 if (toUpdate.isNotEmpty()) {
-                    myDocumentDao.updateDocuments(toUpdate)
+                    updated = myDocumentDao.updateDocuments(toUpdate)
                     // A rename must reach the registered books (document chooser, pages title), not just the database.
                     MyDocumentBookManager.refreshRegisteredNames(toUpdate)
                 }
@@ -530,7 +590,8 @@ class MyDocumentsHost(
                     MyDocumentBookManager.notifyAiDocPagesChanged(MyDocumentChange.AiDocPages(deletedPageIds = deletedPageIds))
                 }
                 withContext(Dispatchers.Main) { reloadVisitOpenedAfter(session) }
-            }
+                if (updated < toUpdate.size || freshDocs.size < removedDocs.size && MyDocumentBookManager.isCopyIncomplete()) reportNotSaved()
+            } }
         }
 
         session.controller = MyDocumentsController(

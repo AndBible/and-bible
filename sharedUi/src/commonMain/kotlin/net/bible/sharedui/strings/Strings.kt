@@ -337,6 +337,7 @@ interface Strings {
     val deleteLabelOnly: String               // R.string.delete_label_only
     fun myDocumentPagesTitle(documentName: String): String    // R.string.my_document_pages_title
     val myDocumentExportSuccess: String       // R.string.my_document_export_success
+    val myDocumentAwaitsSync: String                       // R.string.my_document_awaits_sync
     val myDocumentImportEmptySelection: String  // R.string.my_document_import_empty_selection
     val installZipModule: String              // R.string.install_zip_module
     val installZipModuleDiscrete: String      // R.string.install_zip_module_discrete
@@ -1513,6 +1514,10 @@ interface Strings {
     val webdavForgetCertificateLead: String                // R.string.webdav_forget_certificate_lead
     val webdavForgetCertificateDetail: String              // R.string.webdav_forget_certificate_detail
     val webdavForgetCertificateConfirm: String             // R.string.webdav_forget_certificate_confirm
+    val readingPlanAwaitsCopyTitle: String                 // R.string.reading_plan_awaits_copy_title
+    val readingPlanAwaitsCopyMessage: String               // R.string.reading_plan_awaits_copy_message
+    val readingPlanAwaitsCopyDetail: String                // R.string.reading_plan_awaits_copy_detail
+    val readingPlanAwaitsCopyContinue: String              // R.string.reading_plan_awaits_copy_continue
     fun syncPatchGapRowTitle(category: String): String     // R.string.sync_patch_gap_row_title
     val syncPatchGapRowSummary: String                     // R.string.sync_patch_gap_row_summary
     fun syncSkipGapLead(category: String): String          // R.string.sync_skip_gap_lead

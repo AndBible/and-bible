@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.bible.android.control.bookmark.BookmarkJsActions
 import net.bible.android.control.bookmark.shareableBookmark
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.page.MultiFragmentDocument
 import net.bible.android.control.page.MyNotesDocument
 import net.bible.android.control.page.StudyPadDocument
@@ -276,7 +277,8 @@ internal class ContentBridgeFamily(
     fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String) {
         session.scope.launch {
             val result = try {
-                MyDocumentBookManager.getPageRawContent(bookInitials, pageKey)
+                MyDocumentBookManager.launcher.join(documentQueue()) // the closing editor's last save comes first
+                MyDocumentBookManager.getPageRawContent(bookInitials, pageKey, editor = documentQueue())
             } catch (e: CancellationException) {
                 session.jsChannel.execute(BibleViewEvents.response(callId, null))
                 throw e
@@ -309,9 +311,26 @@ internal class ContentBridgeFamily(
         }
     }
 
+    /** Tells the user when the text went to another document than its own ([result] has its name), or nowhere. */
+    private suspend fun reportPageSave(result: Result<String?>) {
+        result.exceptionOrNull()?.let {
+            Log.e(TAG, "saveMyDocumentPageContent failed", it)
+            UserMessages.errorNotification(strings().errorOccurred, cause = it)
+        }
+        // A dialog, also when the window is gone: the user must know where the text went.
+        result.getOrNull()?.let { dialogs().post(AppDialogRequest.Message(null, strings().myDocumentPageTextKept(it), strings().okay)) }
+    }
+
     fun saveMyDocumentPageContent(pageId: String, content: String, title: String?) {
         MyDocumentBookManager.launcher.launch(documentQueue()) {
-            MyDocumentBookManager.savePageContent(IdType(pageId), content, title)
+            val result = try {
+                Result.success(MyDocumentBookManager.savePageContent(IdType(pageId), content, title, editor = documentQueue(), whenLate = ::reportPageSave))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            reportPageSave(result)
         }
     }
 

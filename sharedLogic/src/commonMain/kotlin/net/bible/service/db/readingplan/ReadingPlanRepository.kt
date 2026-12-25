@@ -17,6 +17,8 @@
 
 package net.bible.service.db.readingplan
 
+import net.bible.service.cloudsync.COPY_CONTINUED_KEY_PREFIX
+import net.bible.service.cloudsync.COPY_UNTOLD_KEY
 import net.bible.service.cloudsync.canonical.canonicalReadingPlanStatusId
 import net.bible.service.cloudsync.canonical.canonicalReadingPlanId
 import net.bible.sharedcore.log.Log
@@ -32,6 +34,12 @@ import net.bible.service.readingplan.ReadingPlanInfoDto
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.OrderedLauncher
 import kotlin.math.max
+
+/**
+ * The progress of the plan was not changed: a "Copy from cloud" is unfinished ([ReadingPlanRepository.awaitsCopy]).
+ * Thrown before anything is written; the user decides ([ReadingPlanRepository.continueWithoutCopy]).
+ */
+class ReadingPlanAwaitsCopyException(planCode: String) : Exception("The copy from the cloud is not finished: $planCode")
 
 /**
  * The fire-and-forget writes ([deleteOldStatuses], [setReadingStatus], [resetPlan], [setCurrentDay]) run in the
@@ -50,6 +58,34 @@ class ReadingPlanRepository(
     /** Serialises the read-modify-write of a plan row (start date, current day). */
     private val planMutex = Mutex()
 
+    /**
+     * True while a "Copy from cloud" of the reading plans is unfinished ([COPY_UNTOLD_KEY]) and the user has not chosen to
+     * go on without it. The plan's row is then missing or as old as the cloud's initial file, and a change made on it
+     * would be newer than the real progress and replace it on every device (#4372). So [startPlan] and [setCurrentDay]
+     * write nothing. It holds whatever the state of the sync is (offline, switched off, after a restart) until the copy
+     * is finished, the user signs out, or [continueWithoutCopy].
+     */
+    suspend fun awaitsCopy(planCode: String): Boolean = readingPlanDao.awaitsCopy(planCode)
+
+    /** The user's decision to go on with [planCode] without the rest of the copy; it holds for this copy, over restarts. */
+    suspend fun continueWithoutCopy(planCode: String) {
+        Log.i(TAG, "Continuing plan $planCode without the rest of the copy from the cloud, at the user's request")
+        readingPlanDao.addExemption(COPY_CONTINUED_KEY_PREFIX + planCode)
+    }
+
+    private suspend fun ReadingPlanDao.awaitsCopy(planCode: String) =
+        isMarkedWithoutExemption(COPY_UNTOLD_KEY, COPY_CONTINUED_KEY_PREFIX + planCode)
+
+    /**
+     * Writes a plan row, unless the plan [awaitsCopy]. [change] and the check use one database: a copy that swaps it
+     * meanwhile closes it, so a row based on the old one never lands in the new one.
+     */
+    private suspend fun writePlan(planCode: String, change: (ReadingPlan?) -> ReadingPlan) = planMutex.withLock {
+        val dao = readingPlanDao
+        if (dao.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
+        dao.updatePlan(change(dao.getPlan(planCode)))
+    }
+
     /** The stored status, after the queued writes landed: a status reloaded right after a tick still has the tick. */
     suspend fun getReadingStatus(planCode: String, planDay: Int): String? {
         writes.join(WRITE_KEY)
@@ -59,17 +95,19 @@ class ReadingPlanRepository(
     /**
      * The plan's start date, healing a row the pre-fix INSERT corrupted (it stored the day number
      * as the start date: see ReadingPlanDao.updatePlan). Healed to "today is the day you are on",
-     * written back once; progress is untouched.
+     * written back once; progress is untouched. While the plan [awaitsCopy] it is healed only for the caller.
      */
     suspend fun getStartDate(planCode: String): DbDate? {
         // A queued reset must land before deciding whether this plan is already started.
         writes.join(WRITE_KEY)
-        val plan = readingPlanDao.getPlan(planCode) ?: return null
+        val dao = readingPlanDao
+        val plan = dao.getPlan(planCode) ?: return null
         if (plan.planStartDate.getTime() >= CORRUPT_START_DATE_LIMIT_MS) return plan.planStartDate
         val healed = healedStartDate(calendar, today(), plan.planCurrentDay)
+        if (dao.awaitsCopy(planCode)) return healed
         Log.i(TAG, "Healing corrupt start date ${plan.planStartDate.getTime()} of plan $planCode -> $healed")
         plan.planStartDate = healed
-        readingPlanDao.updatePlan(plan)
+        dao.updatePlan(plan)
         return healed
     }
 
@@ -89,14 +127,12 @@ class ReadingPlanRepository(
         )
     }
 
+    /** @throws ReadingPlanAwaitsCopyException when the plan [awaitsCopy]; nothing is written. */
     suspend fun startPlan(planCode: String, date: DbDate = today()) {
         // Join before taking the mutex: queued current-day writes also acquire it.
         writes.join(WRITE_KEY)
-        planMutex.withLock {
-            var readPlan = readingPlanDao.getPlan(planCode)
-            readPlan = readPlan?.apply { planStartDate = date } ?: ReadingPlan(planCode, date, id = canonicalReadingPlanId(planCode))
-
-            readingPlanDao.updatePlan(readPlan)
+        writePlan(planCode) { plan ->
+            plan?.apply { planStartDate = date } ?: ReadingPlan(planCode, date, id = canonicalReadingPlanId(planCode))
         }
     }
 
@@ -109,14 +145,13 @@ class ReadingPlanRepository(
     suspend fun getCurrentDay(planCode: String): Int =
         max(readingPlanDao.getPlan(planCode)?.planCurrentDay ?: 0,1)
 
-    /** The write is launched; a caller that reads the day back afterwards must join the returned [Job]. */
+    /**
+     * The write is launched; a caller that reads the day back afterwards must join the returned [Job]. Nothing is
+     * written when the plan [awaitsCopy]: the caller checks that first.
+     */
     fun setCurrentDay(planCode: String, dayNo: Int): Job = writes.launch(WRITE_KEY) {
-        planMutex.withLock {
-            var readPlan = readingPlanDao.getPlan(planCode)
-            readPlan = readPlan?.apply { planCurrentDay = dayNo } ?:
-                ReadingPlan(planCode, today(), dayNo, canonicalReadingPlanId(planCode))
-
-            readingPlanDao.updatePlan(readPlan)
+        writePlan(planCode) { plan ->
+            plan?.apply { planCurrentDay = dayNo } ?: ReadingPlan(planCode, today(), dayNo, canonicalReadingPlanId(planCode))
         }
     }
 

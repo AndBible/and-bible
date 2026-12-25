@@ -222,6 +222,8 @@ class KeyedStringsTest {
         assertText("speakStatusStopped", core.speakStatusStopped, filled = false)
         assertText("aiDocumentsName", core.aiDocumentsName, filled = false)
         assertText("aiDocumentsDescription", core.aiDocumentsDescription, filled = false)
+        assertText("unsavedPagesName", core.unsavedPagesName, filled = false)
+        assertText("myDocumentPageTextKept", core.myDocumentPageTextKept("X"))
         assertText("sleepTimerStarted", core.sleepTimerStarted(3))
         assertText("syncError", core.syncError, filled = false)
         assertText("okay", core.okay, filled = false)

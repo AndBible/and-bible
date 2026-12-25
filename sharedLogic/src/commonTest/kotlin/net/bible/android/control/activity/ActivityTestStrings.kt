@@ -89,6 +89,8 @@ internal class ActivityTestStrings : CoreStrings {
     override val speakStatusStopped = "speakStatusStopped"
     override val aiDocumentsName = "aiDocumentsName"
     override val aiDocumentsDescription = "aiDocumentsDescription"
+    override val unsavedPagesName = "unsavedPagesName"
+    override fun myDocumentPageTextKept(documentName: String) = "myDocumentPageTextKept $documentName"
     override fun sleepTimerStarted(minutes: Int): String = "sleepTimerStarted ${minutes}"
     override val webDavUntrustedCertificateTitle = "webDavUntrustedCertificateTitle"
     override val webDavTrustCertificate = "webDavTrustCertificate"

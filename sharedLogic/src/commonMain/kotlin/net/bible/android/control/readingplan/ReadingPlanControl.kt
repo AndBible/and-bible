@@ -23,6 +23,7 @@ import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.speak.SpeakControl
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.service.db.readingplan.ReadingPlanAwaitsCopyException
 import net.bible.service.db.readingplan.ReadingPlanRepository
 import net.bible.service.history.HistoryManager
 import net.bible.service.readingplan.OneDaysReadingsDto
@@ -108,10 +109,22 @@ class ReadingPlanControl constructor(
             readingPlanRepo.getCurrentDay(planCode)
         }
 
+    /** Throws [ReadingPlanAwaitsCopyException] while the plan's progress must not change (#4372). */
+    private suspend fun requireCopied(planCode: String) {
+        if (readingPlanRepo.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
+    }
+
+    /** See [ReadingPlanRepository.awaitsCopy]. */
+    suspend fun awaitsCopy(planCode: String): Boolean = readingPlanRepo.awaitsCopy(planCode)
+
+    /** The user goes on with [planCode] although the copy from the cloud is unfinished. */
+    suspend fun continueWithoutCopy(planCode: String) = readingPlanRepo.continueWithoutCopy(planCode)
+
     /** Stores the current day (not for date-based plans) and returns once the write has landed, so a read after it sees it. */
     private suspend fun setCurrentPlanDay(day: Int) {
         val planCode = currentPlanCode
         if (readingPlanTextDao.getReading(planCode, 1).isDateBasedPlan) return
+        requireCopied(planCode) // a refused launched write is only logged
         readingPlanRepo.setCurrentDay(planCode, day).join()
     }
 
@@ -132,7 +145,8 @@ class ReadingPlanControl constructor(
 
     val currentPageManager: CurrentPageManager get() = windowControl.activeWindowPageManager
 
-    /** User has chosen to start a plan
+    /** User has chosen to start a plan. Throws [ReadingPlanAwaitsCopyException], with nothing selected, when it has no
+     * progress here and an unfinished copy may still bring it.
      */
     suspend fun startReadingPlan(plan: ReadingPlanInfoDto) {
         // Create the row first: a sync reconcile treats "selected but no row" as a synced reset and deselects.
@@ -142,7 +156,7 @@ class ReadingPlanControl constructor(
         setReadingPlan(plan.planCode)
     }
 
-    /** Adjust the plan start date
+    /** Adjust the plan start date. Throws [ReadingPlanAwaitsCopyException] while a copy from the cloud is unfinished.
      */
     suspend fun setStartDate(plan: ReadingPlanInfoDto, startDate: DbDate) {
         // tell the plan to set a start date
@@ -194,9 +208,12 @@ class ReadingPlanControl constructor(
     }
 
     /** mark this day as complete unless it is in the future
-     * if last day then reset plan
+     * if last day then reset plan. Throws [ReadingPlanAwaitsCopyException], with nothing changed, while a copy from the
+     * cloud is unfinished.
      */
     suspend fun done(planInfo: ReadingPlanInfoDto, day: Int, force: Boolean): Int {
+        // A date-based plan has no current day to move: Done changes it only by resetting it after its last day.
+        if (!planInfo.isDateBasedPlan || day >= planInfo.numberOfPlanDays) requireCopied(planInfo.planCode)
         // which day to show next -1 means the user is up to date and can close Reading Plan
         var nextDayToShow = -1
 

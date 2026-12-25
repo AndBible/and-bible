@@ -71,6 +71,7 @@ type TranslatedStrings = {
     editTextPlaceholder: string
     myDocumentEdit: string
     myDocumentEmptyPlaceholder: string
+    myDocumentPageUnavailable: string
     inputPlaceholder: string
     inputReference: string
     invalidReference: string

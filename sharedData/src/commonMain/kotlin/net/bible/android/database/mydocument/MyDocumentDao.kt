@@ -42,8 +42,9 @@ interface MyDocumentDao {
     @Query("SELECT * FROM MyDocument ORDER BY orderNumber ASC")
     suspend fun allDocuments(): List<MyDocument>
 
+    /** Returns how many of [documents] had a row. */
     @Update
-    suspend fun updateDocuments(documents: List<MyDocument>)
+    suspend fun updateDocuments(documents: List<MyDocument>): Int
 
     @Query("SELECT * FROM MyDocument WHERE id = :id")
     suspend fun documentById(id: IdType): MyDocument?
@@ -75,8 +76,9 @@ interface MyDocumentDao {
     @Update
     suspend fun update(page: MyDocumentPage)
 
+    /** Returns how many of [pages] had a row. */
     @Update
-    suspend fun updatePages(pages: List<MyDocumentPage>)
+    suspend fun updatePages(pages: List<MyDocumentPage>): Int
 
     @Delete
     suspend fun delete(page: MyDocumentPage)

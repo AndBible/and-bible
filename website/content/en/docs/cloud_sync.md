@@ -347,6 +347,23 @@ missing, *AndBible* asks right away whether to skip them; otherwise the device
 shows the cloud's data without any of the waiting changes until the gap closes
 or you skip it.
 
+### When Copy from cloud is not finished {#unfinished-copy}
+
+**Copy from cloud** can stop part-way, for example when the connection breaks or
+changes are missing. The next complete sync finishes it. Until then a reading
+plan may show an old day or day 1. If you mark a day done, start a plan, or
+change its start date or current day, *AndBible* asks first: cancel to keep the
+progress of your other devices, or tap **Continue anyway** to use this device's
+progress on all of them. It asks once for each plan.
+
+A document of My Documents may also be missing until then, although it is still
+listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were
+writing a page that is not on the device after the copy, your text is kept in a
+document named *Unsaved pages*; copy it from there to the right page when sync
+has finished. Other documents may show older text until then. Wait for the sync
+before you edit them: your change is the newest one and replaces later text from
+your other devices.
+
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.
 *AndBible* puts this device's data back as it was and asks whether to skip
