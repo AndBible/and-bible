@@ -41,7 +41,7 @@ class ListeningRowReceiver : BroadcastReceiver() {
         val pending = goAsync()
         val job = scope.launch {
             try {
-                if (toggle) runWhenAppOpens { WidgetCommands.current.togglePlayPause() } else speakFromBookmark(bookmarkId!!)
+                if (toggle) runSpeechStart { WidgetCommands.current.togglePlayPause() } else speakFromBookmark(bookmarkId!!)
             } catch (e: Exception) {
                 Log.e(TAG, "Row tap failed", e)
             }

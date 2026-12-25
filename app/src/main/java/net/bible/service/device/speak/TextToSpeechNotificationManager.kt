@@ -30,11 +30,15 @@ import android.graphics.Bitmap
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 import net.bible.sharedcore.log.Log
 import androidx.core.app.NotificationCompat
 import androidx.media.app.NotificationCompat.MediaStyle
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.BibleApplication
 import net.bible.android.BibleApplication.Companion.application
 import net.bible.android.activity.R
@@ -67,7 +71,16 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         private const val WAKELOCK_TAG = "andbible:speak-wakelock"
         private const val TAG = "Speak/TTSService"
-        private var wakeLock: PowerManager.WakeLock? = null
+        /** How long the service waits in the foreground for speech that was asked for (a slow engine can take 10 s and more). */
+        private const val PREPARING_LIMIT_MS = 60_000L
+        /** How long a cold widget tap waits for the service before it goes on to open the app. */
+        private const val SERVICE_UP_LIMIT_MS = 3_000L
+
+        /** Created on first use: the service can run before the app is opened and this manager exists. Never replaced, the service may hold it. */
+        private val wakeLock: PowerManager.WakeLock by lazy {
+            (application.getSystemService(Context.POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG)
+        }
 
         private var foregroundNotification: Notification? = null
 
@@ -83,7 +96,148 @@ class TextToSpeechNotificationManager : KoinComponent {
         }
 
         /** [refreshForLocale] on the live instance, if one exists (F114). */
-        fun refreshInstanceForLocale() { instance?.refreshForLocale() }
+        fun refreshInstanceForLocale() {
+            instance?.refreshForLocale() ?: showPreparing()
+        }
+
+        /** The service is in the foreground, or on its way there, for speech that has not begun yet. */
+        private var preparing = false
+        /** Completed when the service of the latest start is in the foreground. */
+        private var serviceUp = CompletableDeferred<Unit>()
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private val preparingLimit = Runnable {
+            if (!preparing) return@Runnable
+            Log.w(TAG, "Speech did not start in time")
+            stopPreparing()
+        }
+
+        /**
+         * Speech was asked for: takes the service to the foreground at once, with a notification that says so. Android 12+
+         * allows that only for about 10 s after the user's tap, and the speech engine alone can take that long (#4378).
+         * Does nothing when the service already runs. Main thread.
+         *
+         * The service goes on when speech begins, and is taken down when the start fails or is stopped (the
+         * [SpeakChange.State] that follows), or after [PREPARING_LIMIT_MS].
+         */
+        fun prepareStart() {
+            if (serviceRunning && !preparing) return
+            foregroundNotification = preparingNotification()
+            startForeground()
+            if (!serviceRunning) return // refused: tried again when speech begins
+            preparing = true
+            mainHandler.removeCallbacks(preparingLimit)
+            mainHandler.postDelayed(preparingLimit, PREPARING_LIMIT_MS)
+        }
+
+        /**
+         * [prepareStart] for a process that has yet to open the app, which blocks the main thread for seconds. The service
+         * needs that thread to reach the foreground, and the system crashes an app whose service does not get there soon, so
+         * this waits for it first. Needs nothing of the opened app (no databases, no Koin).
+         */
+        suspend fun prepareStartBeforeAppOpens() {
+            prepareStart()
+            if (preparing) withTimeoutOrNull(SERVICE_UP_LIMIT_MS) { serviceUp.await() }
+        }
+
+        /** After an entry point that called [prepareStartBeforeAppOpens]: ends it when nothing is going to speak. */
+        fun stopPreparingUnlessStarting() {
+            if (!preparing) return
+            val starting = CommonUtils.initialized && instance?.speakControl?.isStartingOrSpeaking == true
+            if (!starting) stopPreparing()
+        }
+
+        private fun stopPreparing() {
+            endPreparing()
+            startRefused = false
+            stopForeground(true)
+        }
+
+        private fun endPreparing() {
+            preparing = false
+            mainHandler.removeCallbacks(preparingLimit)
+        }
+
+        /** Posts the preparing notification again (another language). */
+        private fun showPreparing() {
+            if (!preparing) return
+            val notification = preparingNotification()
+            foregroundNotification = notification
+            (application.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(TTS_NOTIFICATION_ID, notification)
+        }
+
+        /** Only Stop: the other commands do nothing until speech begins. */
+        private fun preparingNotification(): Notification =
+            baseNotification()
+                .setStyle(mediaStyle().setShowActionsInCompactView(0))
+                .addAction(generateAction(android.R.drawable.ic_menu_close_clear_cancel, application.getString(R.string.stop), ACTION_STOP))
+                .setContentTitle(application.getString(if (CommonUtils.isDiscrete) R.string.speak else R.string.app_name_medium))
+                .setContentText(application.getString(R.string.speak_preparing))
+                .build()
+
+        private fun mediaStyle() = MediaStyle().also { style ->
+            if (!CommonUtils.isDiscrete) {
+                net.bible.android.platform.AndroidMediaSession.current?.ms?.sessionToken?.let { style.setMediaSession(it) }
+            }
+        }
+
+        /** What every notification of speech has: channel, icons and the intents of a tap and a swipe. */
+        private fun baseNotification(): NotificationCompat.Builder {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            val deletePendingIntent = PendingIntent.getBroadcast(application, 0,
+                Intent(application, NotificationReceiver::class.java).apply { action = ACTION_STOP }, flags)
+            val contentIntent = application.packageManager.getLaunchIntentForPackage(application.packageName)
+            val contentPendingIntent = PendingIntent.getActivity(application, 0, contentIntent, flags)
+            return NotificationCompat.Builder(application, if (BuildVariant.Appearance.isDiscrete) CALC_NOTIFICATION_CHANNEL else SPEAK_NOTIFICATIONS_CHANNEL)
+                .setShowWhen(false)
+                .setDeleteIntent(deletePendingIntent)
+                .setContentIntent(contentPendingIntent)
+                .setOnlyAlertOnce(true)
+                .setSmallIcon(if (CommonUtils.isDiscrete) R.drawable.ic_baseline_headphones_24 else R.drawable.ic_ichtys)
+                .setLargeIcon(artworkBitmap)
+        }
+
+        private val artworkBitmap by lazy { mediaNotificationArtwork(application) }
+
+        private fun generateAction(icon: Int, title: String, command: String): NotificationCompat.Action {
+            val intent = Intent(application, NotificationReceiver::class.java).apply {
+                action = command
+             }
+            val pendingIntent = PendingIntent.getBroadcast(application, 0, intent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            return NotificationCompat.Action.Builder(icon, title, pendingIntent).build()
+        }
+
+        private fun startForeground()
+        {
+            if (serviceRunning) {
+                Log.i(TAG, "Already foreground")
+                return
+            }
+            val intent = Intent(application, ForegroundService::class.java)
+            intent.action = ForegroundService.START_SERVICE
+            serviceUp = CompletableDeferred()
+            try {
+                startService(application, intent)
+            } catch (e: IllegalStateException) {
+                // Android 12+ refuses it (ForegroundServiceStartNotAllowedException) when nothing the user did lets a
+                // background app start one. Speech goes on; the next start has to try again, so the service is not running.
+                if (startRefused) Log.w(TAG, "Foreground service start refused again") else Log.e(TAG, "Foreground service start refused", e)
+                startRefused = true
+                return
+            }
+            startRefused = false
+            serviceRunning = true
+            Log.i(TAG, "Foreground service started")
+        }
+
+        private fun stopForeground(removeNotification: Boolean = false)
+        {
+           if(!serviceRunning) return
+           serviceRunning = false
+           val intent = Intent(application, ForegroundService::class.java)
+           intent.action = if(removeNotification) ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION
+                           else ForegroundService.STOP_FOREGROUND
+           application.startService(intent)
+        }
     }
 
     class ForegroundService: Service() {
@@ -110,7 +264,8 @@ class TextToSpeechNotificationManager : KoinComponent {
         private fun start() {
             Log.i(TAG, "START_SERVICE")
             startForeground(TTS_NOTIFICATION_ID, foregroundNotification!!)
-            wakeLock?.acquire()
+            wakeLock.acquire()
+            serviceUp.complete(Unit)
         }
 
         override fun onDestroy() {
@@ -138,8 +293,8 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         private fun stop(removeNotification: Boolean = false) {
             Log.i(TAG, "STOP_SERVICE")
-            if(wakeLock?.isHeld == true) {
-                wakeLock?.release()
+            if(wakeLock.isHeld) {
+                wakeLock.release()
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(if(removeNotification) STOP_FOREGROUND_REMOVE else STOP_FOREGROUND_DETACH)
@@ -209,17 +364,17 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         instance = this
 
-        val powerManager = app.getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG)
-
         app.registerReceiver(headsetReceiver, IntentFilter(Intent.ACTION_HEADSET_PLUG))
 
         subscriptions.add(SpeakChanges.changes.subscribeOnMain { change ->
             when (change) {
-                SpeakChange.Status -> if (serviceRunning) buildNotification(speakControl.isSpeaking)
+                SpeakChange.Status -> refreshForLocale()
                 is SpeakChange.State -> {
                     val ev = change
                     Log.i(TAG, "Speak state ${ev.speakState}")
+                    // Events arrive late: a pause or stop from before the start that is now under way must not end its service.
+                    if (!ev.isSpeaking && speakControl.isStarting) return@subscribeOnMain
+                    endPreparing()
                     if (!ev.isSpeaking) startRefused = false
                     if(!ev.isSpeaking && ev.isPaused) {
                         Log.i(TAG, "Stop foreground (pause)")
@@ -257,7 +412,11 @@ class TextToSpeechNotificationManager : KoinComponent {
 
     /** Re-posts the notification in the current language, only while it is showing (F114). */
     fun refreshForLocale() {
-        if (serviceRunning) buildNotification(speakControl.isSpeaking)
+        when {
+            !serviceRunning -> Unit
+            preparing && !speakControl.isSpeaking -> showPreparing()
+            else -> buildNotification(speakControl.isSpeaking)
+        }
     }
 
     fun destroy() {
@@ -269,6 +428,7 @@ class TextToSpeechNotificationManager : KoinComponent {
 
     private fun shutdown() {
         Log.i(TAG, "Shutdown")
+        endPreparing()
         currentTitle = null
         currentText = ""
 
@@ -279,14 +439,6 @@ class TextToSpeechNotificationManager : KoinComponent {
         else {
             notificationManager.cancel(TTS_NOTIFICATION_ID)
         }
-    }
-
-    private fun generateAction(icon: Int, title: String, command: String): NotificationCompat.Action {
-        val intent = Intent(app, NotificationReceiver::class.java).apply {
-            action = command
-         }
-        val pendingIntent = PendingIntent.getBroadcast(app, 0, intent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        return NotificationCompat.Action.Builder(icon, title, pendingIntent).build()
     }
 
     private val rewindAction get() = generateAction(android.R.drawable.ic_media_rew, getString(R.string.rewind), ACTION_REWIND)
@@ -301,47 +453,20 @@ class TextToSpeechNotificationManager : KoinComponent {
     }
     private val nextAction get() = generateAction(android.R.drawable.ic_media_next, getString(R.string.next), ACTION_NEXT)
     private val forwardAction get() = generateAction(android.R.drawable.ic_media_ff, getString(R.string.forward), ACTION_FAST_FORWARD)
-    private val artworkBitmap = mediaNotificationArtwork(app)
 
     private fun buildNotification(isSpeaking: Boolean) {
-        val deletePendingIntent = PendingIntent.getBroadcast(app, 0,
-                Intent(app, NotificationReceiver::class.java).apply {
-                    action = ACTION_STOP
-                }, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-
-        val contentIntent = application.packageManager.getLaunchIntentForPackage(application.packageName)
-        val contentPendingIntent = PendingIntent.getActivity(app, 0, contentIntent, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val style = MediaStyle()
-            .setShowActionsInCompactView(2)
-
-        if(!CommonUtils.isDiscrete) {
-            net.bible.android.platform.AndroidMediaSession.current?.ms?.sessionToken?.apply { style.setMediaSession(this) }
-        }
-
-        val builder = NotificationCompat.Builder(app, if(BuildVariant.Appearance.isDiscrete) CALC_NOTIFICATION_CHANNEL else SPEAK_NOTIFICATIONS_CHANNEL)
-
-        builder
-                .setShowWhen(false)
-                .setDeleteIntent(deletePendingIntent)
-                .setContentIntent(contentPendingIntent)
-                .setStyle(style)
+        val builder = baseNotification()
+                .setStyle(mediaStyle().setShowActionsInCompactView(2))
                 .addAction(rewindAction)
                 .addAction(prevAction)
                 .addAction(if(isSpeaking) pauseAction else playAction)
                 .addAction(nextAction)
                 .addAction(forwardAction)
-                .setOnlyAlertOnce(true)
-
 
         if(CommonUtils.isDiscrete) {
-            builder
-                .setSmallIcon(R.drawable.ic_baseline_headphones_24)
-                .setLargeIcon(artworkBitmap)
-                .setContentTitle(getString(R.string.speak))
+            builder.setContentTitle(getString(R.string.speak))
         } else {
             builder
-                .setSmallIcon(R.drawable.ic_ichtys)
-                .setLargeIcon(artworkBitmap)
                 .setContentTitle(currentTitle ?: getString(R.string.app_name_medium))
                 .setSubText(speakControl.getStatusText(FLAG_SHOW_ALL))
         }
@@ -358,42 +483,12 @@ class TextToSpeechNotificationManager : KoinComponent {
         val notification = builder.build()
         Log.i(TAG, "Updating notification, isSpeaking: $isSpeaking")
         if(isSpeaking) {
+            endPreparing()
             foregroundNotification = notification
         }
         notificationManager.notify(TTS_NOTIFICATION_ID, notification)
     }
 
-    private fun startForeground()
-    {
-        if (serviceRunning) {
-            Log.i(TAG, "Already foreground")
-            return
-        }
-        val intent = Intent(app, ForegroundService::class.java)
-        intent.action = ForegroundService.START_SERVICE
-        try {
-            startService(app, intent)
-        } catch (e: IllegalStateException) {
-            // Android 12+ refuses it (ForegroundServiceStartNotAllowedException) when nothing the user did lets a
-            // background app start one. Speech goes on; the next start has to try again, so the service is not running.
-            if (startRefused) Log.w(TAG, "Foreground service start refused again") else Log.e(TAG, "Foreground service start refused", e)
-            startRefused = true
-            return
-        }
-        startRefused = false
-        serviceRunning = true
-        Log.i(TAG, "Foreground service started")
-    }
-
-    private fun stopForeground(removeNotification: Boolean = false)
-    {
-       if(!serviceRunning) return
-       serviceRunning = false
-       val intent = Intent(app, ForegroundService::class.java)
-       intent.action = if(removeNotification) ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION
-                       else ForegroundService.STOP_FOREGROUND
-       app.startService(intent)
-    }
 }
 
 /** Side length in pixels of the media notification artwork. */

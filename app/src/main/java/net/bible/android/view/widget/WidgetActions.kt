@@ -23,12 +23,14 @@ import androidx.glance.appwidget.action.ActionCallback
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.report.StartupCrashGuard
 import net.bible.android.control.speak.SpeakControl
 import net.bible.android.control.speak.load
 import net.bible.android.control.speak.save
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.SpeakSettings
 import net.bible.service.common.CommonUtils
+import net.bible.service.device.speak.TextToSpeechNotificationManager
 import org.koin.mp.KoinPlatform
 
 /** What the widget buttons do; a seam so tests can record the calls without a speech engine. */
@@ -80,9 +82,23 @@ internal suspend fun runWhenAppOpens(block: suspend () -> Unit) {
     withContext(Dispatchers.Main.immediate) { block() }
 }
 
+/**
+ * [runWhenAppOpens] for a tap that can start speech. In a new process the app opens for seconds before [block] can ask for
+ * speech, and Android allows the speech foreground service only for about 10 s after the tap (#4378): the service comes up
+ * first, and goes away again when nothing is going to speak. In an open app [block] itself brings it up at once.
+ */
+internal suspend fun runSpeechStart(block: suspend () -> Unit) = withContext(Dispatchers.Main.immediate) {
+    try {
+        if (!CommonUtils.initialized && !StartupCrashGuard.safeMode) TextToSpeechNotificationManager.prepareStartBeforeAppOpens()
+        runWhenAppOpens(block)
+    } finally {
+        TextToSpeechNotificationManager.stopPreparingUnlessStarting()
+    }
+}
+
 class PlayPauseAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        runWhenAppOpens { WidgetCommands.current.togglePlayPause() }
+        runSpeechStart { WidgetCommands.current.togglePlayPause() }
 }
 
 class PrevVerseAction : ActionCallback {
@@ -116,12 +132,10 @@ class ToggleSleepTimerAction : ActionCallback {
 }
 
 /** Speaks from the speak bookmark whose id is [id], when the app could be opened. */
-internal suspend fun speakFromBookmark(id: String) {
-    val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
-    if (!ok) return
+internal suspend fun speakFromBookmark(id: String) = runSpeechStart {
     val override = WidgetCommands.override
-    if (override != null) { override.speakFromBookmark(id); return }
+    if (override != null) { override.speakFromBookmark(id); return@runSpeechStart }
     val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
-    val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id)) ?: return
-    withContext(Dispatchers.Main.immediate) { KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto) }
+    val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id))
+    if (dto != null) KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto)
 }
