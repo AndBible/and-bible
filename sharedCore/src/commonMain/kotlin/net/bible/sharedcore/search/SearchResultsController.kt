@@ -18,7 +18,10 @@ class SearchResultsController(
     private val _error = MutableStateFlow<String?>(null); val error = _error.asStateFlow()
     private val _failed = MutableStateFlow(false)
 
-    /** The last search ended without a result: an error (also after [dismissError]) or a cancellation. */
+    /**
+     * The rows are not the result of a search: it ended in an error (also after [dismissError]) or a
+     * cancellation, or the chosen translations still wait for an index and none was run.
+     */
     val failed = _failed.asStateFlow()
     private val _selectedTranslations = MutableStateFlow<List<String>>(emptyList())
     val selectedTranslations = _selectedTranslations.asStateFlow()
@@ -108,7 +111,8 @@ class SearchResultsController(
     /**
      * Apply a new translation selection from the results document selector.
      * Persists the choice; if any selected translation lacks an index, defers to
-     * [onNeedIndex] (indexing must complete first) and does NOT re-run the search.
+     * [onNeedIndex] (indexing must complete first), does NOT re-run the search and marks it [failed], so
+     * that the emptied rows are not taken for its result when the question is dismissed.
      * Otherwise re-runs the stored request with the new translations.
      */
     fun selectTranslations(ids: List<String>, onNeedIndex: (unindexed: List<String>, ids: List<String>) -> Unit) {
@@ -121,6 +125,7 @@ class SearchResultsController(
         service.persistSelection(ids, isStrongsSearch)
         val unindexed = service.unindexedAmong(ids, storedRequest?.isRegex == true)
         if (unindexed.isNotEmpty()) {
+            _failed.value = true
             onNeedIndex(unindexed, ids)
             return
         }
