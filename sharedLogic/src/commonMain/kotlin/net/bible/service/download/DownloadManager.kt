@@ -63,8 +63,10 @@ class DownloadManager(
 
     private lateinit var installManager: InstallManager
     suspend fun refreshInstallManager() {
-        installManager = InstallManager()
-        for(r in customRepositoryDao.all()) {
+        // Published only when complete: a cancelled caller must not leave the queue without the custom repositories.
+        val repositories = customRepositoryDao.all()
+        val manager = InstallManager()
+        for(r in repositories) {
             val installer = when(r.type) {
                 "sword-https" -> {
                     HttpsSwordInstaller().apply {
@@ -78,8 +80,9 @@ class DownloadManager(
                 }
                 else -> throw RuntimeException("Invalid repository specification")
             }
-            installManager.addInstaller(r.name, installer)
+            manager.addInstaller(r.name, installer)
         }
+        installManager = manager
         withMonitor(failedRepoSet) { failedRepoSet.clear() }
         withMonitor(insecureRepoSet) { insecureRepoSet.clear() }
         onFailedReposChange?.invoke()

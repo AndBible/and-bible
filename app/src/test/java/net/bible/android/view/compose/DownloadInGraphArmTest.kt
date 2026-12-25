@@ -129,6 +129,9 @@ class DownloadInGraphArmTest {
 
     private val hasBible = MutableStateFlow(false)
 
+    /** Set to keep the catalogue load running until the test completes it. */
+    private var loadInProgress: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     private fun deps() = DownloadNavDeps(
         exitHost = { exitHostCalls++ },
         setWindowTitle = { windowTitle = it },
@@ -161,7 +164,10 @@ class DownloadInGraphArmTest {
             topBarActions = {},
             askIfWantToProceed = { calls.add("gate"); gateAnswer },
             requestNotificationPermission = { calls.add("permission") },
-            refreshCatalogue = { refresh -> calls.add("refresh=$refresh") },
+            refreshCatalogue = { refresh ->
+                calls.add("refresh=$refresh")
+                loadInProgress?.await()
+            },
             onAutoDownload = { documentIds, downloadRecommended ->
                 calls.add("autoDownload")
                 autoDownloadArgs = documentIds to downloadRecommended
@@ -490,6 +496,24 @@ class DownloadInGraphArmTest {
         assertEquals("mine", c.query.value, "the route's search seed was re-applied over the user's query")
         assertTrue(c.searchModeActive.value, "the search bar the user left open was re-seeded shut")
         assertEquals(2, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
+    }
+
+    /** #4387: leaving for a child destination cancels the load, so the way back has to load what never arrived. */
+    @Test
+    fun aLoadCancelledByAChildDestinationRunsAgainOnTheWayBack() {
+        loadInProgress = kotlinx.coroutines.CompletableDeferred()
+        setGraph(NavRoutes.download(downloadRecommended = true))
+
+        compose.runOnIdle { navController.navigate(OTHER_DESTINATION) }
+        compose.waitForIdle()
+        loadInProgress = null
+        compose.runOnIdle { navController.popBackStack() }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "refresh=false", "autoDownload"),
+            calls.filterNot { it.endsWith("+") },
+        )
     }
 
     /**

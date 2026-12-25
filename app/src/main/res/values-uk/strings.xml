@@ -76,7 +76,7 @@
   <string name="help_watch_in_order">Переглядайте навчальні відео по черзі</string>
   <string name="help_play_video">Відтворити відео: %1$s</string>
   <string name="administration">Адміністрування</string>
-  <string name="rate_application">Оцінка та огдяд</string>
+  <string name="rate_application">Оцінка та огляд</string>
   <string name="chooce_document">Вибрати ресурс</string>
   <!--Passage navigation-->
   <string name="choosePassageBookName">Вибрати книгу</string>

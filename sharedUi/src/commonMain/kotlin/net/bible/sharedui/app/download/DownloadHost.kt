@@ -2,6 +2,8 @@
 
 package net.bible.sharedui.app.download
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import net.bible.sharedcore.docs.DocsLink
 import net.bible.sharedui.components.AbHelpMenuItem
 import androidx.compose.runtime.Composable
@@ -468,10 +470,29 @@ class DownloadHost(
      */
     private suspend fun refreshDownloadCatalogue(refresh: Boolean) {
         val session = session ?: return
-        downloadDocJson(session)
-        val doRefresh = refresh || isRepoBookListOld
-        loadDownloadDocuments(session, doRefresh)
-        if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        withPendingReload { reload ->
+            downloadDocJson(session)
+            val doRefresh = refresh || reload || isRepoBookListOld
+            loadDownloadDocuments(session, doRefresh)
+            if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        }
+    }
+
+    /**
+     * Takes over the pending reload, if there is one, before [load] first suspends: whatever loads the catalogue does
+     * that reload too, and a second load must not write the same cache files beside it. A load that is cancelled by
+     * leaving the page gives it back, to be done at the next return.
+     */
+    private suspend fun withPendingReload(load: suspend (reload: Boolean) -> Unit) {
+        val reload = pendingDownloadCatalogueReload
+        pendingDownloadCatalogueReload = false
+        var finished = false
+        try {
+            load(reload)
+            finished = true
+        } finally {
+            if (reload && !finished) pendingDownloadCatalogueReload = true
+        }
     }
 
     /**
@@ -482,9 +503,8 @@ class DownloadHost(
      */
     private suspend fun reloadDownloadCatalogueIfRequested() {
         if (!pendingDownloadCatalogueReload) return
-        pendingDownloadCatalogueReload = false
         val session = session ?: return
-        loadDownloadDocuments(session, refresh = true)
+        withPendingReload { loadDownloadDocuments(session, refresh = true) }
     }
 
     /** Classic `downloadDocJson()` (`:406-414`), minus the defaults list -- see [handleAutoDownloadExtras]. */
@@ -566,6 +586,8 @@ class DownloadHost(
             }
             showCatalogue(books, grouping)
         } catch (e: Exception) {
+            // Leaving the page cancels the load, which is no error (#4387); a timeout inside it is one.
+            currentCoroutineContext().ensureActive()
             Log.e(TAG_DOWNLOAD, "Error loading download documents", e)
             session.controller.showError()
         }

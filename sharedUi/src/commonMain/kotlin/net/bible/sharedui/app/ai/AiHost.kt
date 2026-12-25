@@ -2,6 +2,8 @@
 
 package net.bible.sharedui.app.ai
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
@@ -457,6 +459,8 @@ class AiHost(
                 notifier.showInfo(strings.promptsCsvExportSuccess(userPrompts.size))
             }
         } catch (e: Exception) {
+            // The host going away while this waits is no failure (#4387).
+            currentCoroutineContext().ensureActive()
             Log.e(TAG_AI_PROMPTS, "Error exporting prompts to CSV", e)
             // The Activity's own message when nothing could show a picker, as the intent launch threw it before.
             val message = (e as? NoDocumentPickerException)?.cause?.message ?: e.message
@@ -470,7 +474,7 @@ class AiHost(
      * in production -- the button that invokes [importPrompts] lives on that same screen), in which case there is
      * nothing to ask and this just leaves.
      */
-    private suspend fun importPrompts() {
+    internal suspend fun importPrompts() {
         val controller = liveAiPromptsController ?: return
         val installAsAddon = controller.chooseImportMode() == ImportMode.ADDON
 
@@ -488,6 +492,8 @@ class AiHost(
                 }
             }
         } catch (e: Exception) {
+            // The host going away while this waits is no failure (#4387).
+            currentCoroutineContext().ensureActive()
             Log.e(TAG_AI_PROMPTS, "Error importing prompts from CSV", e)
             // The Activity's own message when nothing could show a picker, as the intent launch threw it before.
             val message = (e as? NoDocumentPickerException)?.cause?.message ?: e.message

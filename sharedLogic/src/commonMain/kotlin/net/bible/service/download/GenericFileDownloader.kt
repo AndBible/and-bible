@@ -130,7 +130,6 @@ class GenericFileDownloader(
             val lastChecked = settings.getLong("last-downloaded-${source}", 0)
             if (lastUpdated != null && lastUpdated <= lastChecked) return true
         }
-        settings.setLong("last-downloaded-${source}", lastUpdated)
 
         val jobName = strings.downloadingJob(target.name + " " + description)
         val job = JobManager.createJob(jobName)
@@ -155,6 +154,9 @@ class GenericFileDownloader(
                     Log.e(TAG, "Download Error renaming temp file $tempFile to:$target")
                     notifier.showError(strings.errorOccurred)
                     job.cancel()
+                } else {
+                    // Only now: the stored date skips the next download, so it is stored with the file only.
+                    settings.setLong("last-downloaded-${source}", lastUpdated)
                 }
             }
             removeError(source)

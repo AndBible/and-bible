@@ -15,8 +15,22 @@ import net.bible.sharedui.app.ports.ClipboardText
 import net.bible.sharedui.app.ports.TextShare
 import net.bible.sharedui.strings.iosStrings
 import java.lang.reflect.Proxy
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import net.bible.sharedui.app.ports.DocumentPicker
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableStateFlow
+import net.bible.sharedcore.ai.AiPromptsController
+import net.bible.sharedcore.ai.ImportMode
+import net.bible.sharedcore.ai.PromptService
 
 class AiHostTest {
     private val shell = object : HostShell {
@@ -51,7 +65,11 @@ class AiHostTest {
     private val written = mutableListOf<Pair<String, String>>()
     private val infos = mutableListOf<String>()
 
-    private fun host(tools: List<Tool> = emptyList()) = AiHost(
+    private fun host(
+        tools: List<Tool> = emptyList(),
+        documentPicker: DocumentPicker = unused(),
+        platform: AiHostPlatform = unused(),
+    ) = AiHost(
         shell = shell,
         strings = strings,
         textShare = object : TextShare {
@@ -62,10 +80,10 @@ class AiHostTest {
             override fun write(label: String, text: String) { written += label to text }
         },
         helpDialogs = unused(),
-        documentPicker = unused(),
+        documentPicker = documentPicker,
         promptFiles = unused(),
         bugReport = unused(),
-        platform = unused(),
+        platform = platform,
         userNotifierProvider = {
             object : UserNotifier {
                 override fun showInfo(message: String, long: Boolean) { infos += message }
@@ -105,5 +123,40 @@ class AiHostTest {
         val host = host(listOf(read, write))
         assertEquals(listOf(read.agentTool.name), host.readTools.map { it.id })
         assertEquals(listOf(write.agentTool.name), host.writeTools.map { it.id })
+    }
+
+    /** #4387: the host can be destroyed while the picker is open; the cancellation is no import error. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun aCancelledImportShowsNoErrorDialog() = runTest {
+        var dialogs = 0
+        var pickerOpened = false
+        val platform = Proxy.newProxyInstance(
+            AiHostPlatform::class.java.classLoader, arrayOf(AiHostPlatform::class.java),
+        ) { _, _, _ -> dialogs++ } as AiHostPlatform
+        val picker = Proxy.newProxyInstance(
+            DocumentPicker::class.java.classLoader, arrayOf(DocumentPicker::class.java),
+        ) { _, _, args ->
+            pickerOpened = true
+            @Suppress("UNCHECKED_CAST")
+            val caller = args.last() as Continuation<Any?>
+            suspend { awaitCancellation() }.startCoroutineUninterceptedOrReturn(caller)
+        } as DocumentPicker
+        val host = host(documentPicker = picker, platform = platform)
+
+        val service = Proxy.newProxyInstance(
+            PromptService::class.java.classLoader, arrayOf(PromptService::class.java),
+        ) { _, _, _ -> MutableStateFlow(false) } as PromptService
+        val controller = AiPromptsController(service, this, {}, {}, {})
+        AiHost::class.java.getDeclaredField("liveAiPromptsController").apply { isAccessible = true }.set(host, controller)
+
+        val job = launch { host.importPrompts() }
+        runCurrent()
+        controller.confirmImportMode(ImportMode.EDITABLE)
+        runCurrent()
+        assertTrue(pickerOpened, "the import never reached the picker")
+        job.cancelAndJoin()
+
+        assertEquals(0, dialogs)
     }
 }

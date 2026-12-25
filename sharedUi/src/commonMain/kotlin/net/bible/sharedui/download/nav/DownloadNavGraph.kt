@@ -760,9 +760,9 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         // it on every return would re-ask the download question, re-fire the permission request,
         // re-fetch the catalogue -- and re-enqueue every requested/recommended book, since
         // onAutoDownload's downloadRequestedBooks has no BEING_INSTALLED guard of its own. The key
-        // is stamped BEFORE the first suspension point on purpose: the gate is a modal dialog, so
-        // nothing can navigate away underneath it, and a flag set only on success would re-ask after
-        // a refusal.
+        // does not repeat: the gate and the permission request have a stamp of their own. The load and
+        // the auto-download are stamped only when they have FINISHED: leaving for a child destination
+        // cancels them, and the way back has to run them again (#4387).
         //
         // The session half of the key matters MOST here: a recreation rebuilds the session empty and
         // this block is what fills it (`refreshCatalogue`, and on onboarding `onAutoDownload`), so a
@@ -776,22 +776,26 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         val gateKey = downloadGateKey(firstDownload, downloadRecommended, search, addons, documentIds)
         var gateAnsweredFor by rememberSaveable { mutableStateOf<String?>(null) }
         var ranEntrySetupFor by rememberSaveable { mutableStateOf<String?>(null) }
+        var finishedEntrySetupFor by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(seedKey) {
-            if (ranEntrySetupFor == seedKey) return@LaunchedEffect
-            ranEntrySetupFor = seedKey
-            if (gateAnsweredFor != gateKey) {
-                if (!d.askIfWantToProceed()) {
-                    navController.popOrExit(backStackEntry, deps.exitHost)
-                    return@LaunchedEffect
+            if (finishedEntrySetupFor == seedKey) return@LaunchedEffect
+            if (ranEntrySetupFor != seedKey) {
+                if (gateAnsweredFor != gateKey) {
+                    if (!d.askIfWantToProceed()) {
+                        navController.popOrExit(backStackEntry, deps.exitHost)
+                        return@LaunchedEffect
+                    }
+                    gateAnsweredFor = gateKey
                 }
-                gateAnsweredFor = gateKey
+                d.requestNotificationPermission()
+                ranEntrySetupFor = seedKey
             }
-            d.requestNotificationPermission()
             // false = do not FORCE a repository re-fetch; the host still honours its own
             // isRepoBookListOld staleness cache (classic :241-243). Positional because Kotlin
             // forbids named arguments on function types.
             d.refreshCatalogue(false)
             d.onAutoDownload(documentIds, downloadRecommended)
+            finishedEntrySetupFor = seedKey
         }
 
         // Classic onCustomRepositories()'s `loadDocuments(true)` follow-up (:899-905), re-armed on
