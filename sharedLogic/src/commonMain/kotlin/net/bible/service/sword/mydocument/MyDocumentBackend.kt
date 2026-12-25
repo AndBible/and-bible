@@ -148,14 +148,24 @@ class MyDocumentBackend(
         // OSIS: returned as-is
         // AI footer is rendered by Vue.js OsisDocument component, not embedded in content.
         return when (page.contentType) {
-            MyDocumentContentType.MARKDOWN -> {
-                val xhtml = KoinPlatform.getKoin().get<MarkdownRenderer>().toXhtml(content)
-                "<div class=\"mydoc-markdown\">$xhtml</div>"
-            }
+            MyDocumentContentType.MARKDOWN ->
+                "<div class=\"mydoc-markdown\">${markdownToXhtml(content)}</div>"
             MyDocumentContentType.HTML ->
                 "<div class=\"mydoc-html\"><html>${escapeXml11(content)}</html></div>"
             MyDocumentContentType.OSIS -> content
         }
+    }
+
+    /**
+     * The rendered page, or its escaped source text when the renderer fails, so that the text stays readable. Catches
+     * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856), deep nesting a StackOverflowError.
+     */
+    private fun markdownToXhtml(markdown: String): String = try {
+        KoinPlatform.getKoin().get<MarkdownRenderer>().toXhtml(markdown)
+    } catch (e: Throwable) {
+        Log.e(TAG, "Markdown rendering failed in document $documentId, showing plain text", e)
+        escapeXml11(markdown).trim().split(Regex("(\\r?\\n[ \\t]*){2,}"))
+            .joinToString("") { "<p>${it.replace(Regex("\\r?\\n"), "<br />")}</p>" }
     }
 
     override fun getGlobalKeyList(): Key {
