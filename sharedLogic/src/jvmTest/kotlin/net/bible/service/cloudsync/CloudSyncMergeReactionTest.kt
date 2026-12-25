@@ -35,6 +35,7 @@ import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
+import net.bible.android.database.mydocument.MyDocumentPageContent
 import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.MemorizedVerse
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
@@ -965,6 +966,60 @@ class CloudSyncMergeReactionTest {
         MyDocumentBookManager.savePageContent(pageId, "later text", null, editor = "b")
         MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
         assertEquals("later text", storedText(f, pageId))
+    }
+
+    /** The kept text's repeated save is still to come when its editor opens the arrived page: each goes to its own page. */
+    @Test fun aPageReadWhileAKeptTextIsSavedLateIsEditedItself() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        val document = addDocument(f, "MyDoc_late", "local text")
+        val page = f.documents.pagesForDocument(document.id).single()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a"))
+        f.db(documents).localDb.useWriterConnectionMarked { it.exec("DELETE FROM MyDocument") }
+        f.db(documents).dao.clearLog()
+        assertNotNull(MyDocumentBookManager.savePageContent(page.id, "typed", null, editor = "a"))
+        f.documents.insert(document)
+        f.documents.insertPageWithContent(page, "cloud text")
+        DatabaseContainer.replacingDatabases {
+            MyDocumentBookManager.savePageContent(page.id, "typed text", null, editor = "a")
+            assertEquals("cloud text", MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a")?.content)
+            MyDocumentBookManager.savePageContent(page.id, "cloud text, edited", null, editor = "a")
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("cloud text, edited", storedText(f, page.id))
+        assertEquals(listOf<String?>("cloud text, edited", "typed text"), allPageTexts(f).sortedBy { it })
+    }
+
+    /** Two windows save a page whose row a merge has not put back yet: the last one counts, and any reader gets it. */
+    @Test fun theLastOfTwoWindowsSavesDuringAMergeIsKept() = withFixture { f ->
+        documentsOnBothSides(f)
+        val pageId = IdType(checkNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_local", "page", editor = "a")).pageId)
+        var saved = false
+        f.cloud.mergeStageHookForTest = {
+            if (it == "swapped") {
+                assertNull(f.documents.pageById(pageId), "sanity")
+                MyDocumentBookManager.savePageContent(pageId, "from a", null, editor = "a")
+                MyDocumentBookManager.savePageContent(pageId, "from b", null, editor = "b")
+                saved = true
+            }
+            if (it == "afterMerge") assertEquals("from b", MyDocumentBookManager.getPageRawContent("MyDoc_local", "page")?.content)
+        }
+        f.join(documents, InitialOperation.MERGE)
+        assertTrue(saved, "sanity")
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("from b", storedText(f, pageId))
+        assertEquals("from b", shownContent("MyDoc_local"))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** Only a swap of the documents themselves undoes a save: after any other one, a newer change stays. */
+    @Test fun aSaveDuringAnotherCategorysMergeIsNotRepeatedOverANewerChange() = withFixture { f ->
+        val pageId = f.documents.pagesForDocument(addDocument(f, "MyDoc_kept", "kept").id).single().id
+        DatabaseContainer.replacingDatabases {
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            f.documents.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = "from another device"))
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("from another device", storedText(f, pageId))
     }
 
     /** The user can write as soon as the copied file is open: the copy must already show as unfinished then. */

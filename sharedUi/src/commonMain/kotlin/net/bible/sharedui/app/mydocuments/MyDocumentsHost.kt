@@ -398,7 +398,8 @@ class MyDocumentsHost(
                     myDocumentDao.insertPageWithContent(page, content)
                     takesPages.complete(true)
                     withContext(Dispatchers.Main) {
-                        if (myDocumentPagesSession !== session) return@withContext
+                        // The list's own load may have read the stored page already.
+                        if (myDocumentPagesSession !== session || myDocumentPagesEntityByLong.values.any { it.id == pageId }) return@withContext
                         val id = nextLongId()
                         myDocumentPagesEntityByLong = myDocumentPagesEntityByLong + (id to page)
                         val ct = if (contentType == MyDocumentContentType.HTML) ContentType.HTML else ContentType.MARKDOWN
