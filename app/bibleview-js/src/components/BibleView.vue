@@ -151,6 +151,7 @@ import {useKeyboard} from "@/composables/keyboard";
 import {useMemorization} from "@/composables/memorization";
 import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useAddonFonts} from "@/composables/addon-fonts";
+import {useBoldShadow} from "@/composables/bold-shadow";
 import {useFontAwesome} from "@/composables/fontawesome";
 import {bibleViewRootClasses, black, useConfig, white} from "@/composables/config";
 import {
@@ -395,6 +396,8 @@ const backgroundImageStyle = computed(() => {
     return `background-image: url('${layer.url}'); opacity: ${layer.opacity};`;
 });
 
+const boldShadow = useBoldShadow(config);
+
 const contentStyle = computed(() => {
     const nightColor = appSettings.monochromeMode? white: config.colors.nightTextColor;
     const dayColor = appSettings.monochromeMode ? black: config.colors.dayTextColor;
@@ -410,6 +413,8 @@ const contentStyle = computed(() => {
           line-height: ${config.lineSpacing / 10}em;
           text-align: ${config.justifyText ? "justify" : "start"};
           font-family: ${cssFontFamily(config.fontFamily)};
+          --font-bold-shadow: ${boldShadow.value};
+          --bold-shadow: ${boldShadow.value};
           font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           --font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           `;
@@ -427,7 +432,8 @@ const modalStyle = computed(() => {
           --bottom-offset: ${appSettings.bottomOffset}px;
           --top-offset: ${appSettings.topOffset}px;
           --font-size:${config.fontSize*appSettings.fontSizeMultiplier}px;
-          --font-family:${cssFontFamily(config.fontFamily)};`
+          --font-family:${cssFontFamily(config.fontFamily)};
+          --font-bold-shadow:${boldShadow.value};`
 });
 
 const topStyle = computed(() => {
