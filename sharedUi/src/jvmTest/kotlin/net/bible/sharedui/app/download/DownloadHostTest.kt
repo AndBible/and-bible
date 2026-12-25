@@ -41,6 +41,8 @@ import kotlinx.coroutines.test.setMain
 import net.bible.sharedui.app.download.DownloadHostPlatform
 import net.bible.android.control.download.DocumentStatus
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.android.control.download.PendingRepoInstall
+import net.bible.android.control.download.PendingRepoInstalls
 import net.bible.android.control.download.repoIdentity
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.sword.NullBackend
@@ -810,6 +812,23 @@ class DownloadHostTest {
             },
         ).map { it.initials }
 
+        /** The arm's own entry for an automatic run, with its bookkeeping. The test thread is Main. */
+        fun autoDownload(initials: String, repository: String) {
+            val documentIds = net.bible.sharedcore.platform.AppJson.encodeToString(
+                kotlinx.serialization.builtins.ListSerializer(net.bible.android.database.SwordDocumentInfo.serializer()),
+                listOf(
+                    net.bible.android.database.SwordDocumentInfo(
+                        initials = initials, repository = repository, language = "en", abbreviation = "", name = "",
+                    ),
+                ),
+            )
+            val run = DownloadHost::class.java.declaredMethods.single { it.name == "handleAutoDownloadExtras" }
+                .apply { isAccessible = true }
+            kotlinx.coroutines.runBlocking {
+                kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn<Unit> { run.invoke(host, documentIds, false, it) }
+            }
+        }
+
         /** A transfer that another request started is running; [endTransfer] ends it. */
         fun startTransfer(docId: String) {
             transfers += docId
@@ -834,7 +853,11 @@ class DownloadHostTest {
      * right after it was requested, unless [DownloadPage.scriptedTransfers] has it.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun downloadPage(vararg books: Book, test: DownloadPage.() -> Unit) {
+    private fun downloadPage(
+        vararg books: Book,
+        pendingInstalls: PendingRepoInstalls? = null,
+        test: DownloadPage.() -> Unit,
+    ) {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val toasts = java.util.concurrent.CopyOnWriteArrayList<String?>()
         val subscription = net.bible.android.control.event.UserMessages.messages.subscribe {
@@ -857,7 +880,7 @@ class DownloadHostTest {
                     else -> error("no repository in this test (${m.name})")
                 }
             } as net.bible.sharedcore.platform.AppEnvironment
-            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment)
+            val control = net.bible.android.control.download.DownloadControl(unused(), unused(), environment, pendingInstalls)
             // The host has no seam that sees a request; DownloadControl itself records the name of each one.
             control.javaClass.getDeclaredField("documentNames").apply { isAccessible = true }
                 .set(control, object : HashMap<String, String>() {
@@ -1021,6 +1044,40 @@ class DownloadHostTest {
                 assertEquals(listOf("R1--TestStrongs"), requested)
             }
         }
+
+    /** Remembered requests, and the threads that touched them. */
+    private class PendingPrefs : net.bible.sharedcore.settings.DeviceLocalPrefs {
+        private val values = java.util.concurrent.ConcurrentHashMap<String, String>()
+        val threads = java.util.concurrent.CopyOnWriteArrayList<Thread>()
+        override fun getString(key: String, default: String?): String? { threads += Thread.currentThread(); return values[key] ?: default }
+        override fun setString(key: String, value: String) { threads += Thread.currentThread(); values[key] = value }
+        override fun setStringDurably(key: String, value: String) = setString(key, value)
+        override fun remove(key: String) { threads += Thread.currentThread(); values.remove(key) }
+        override fun getBoolean(key: String, default: Boolean) = default
+        override fun setBoolean(key: String, value: Boolean) = Unit
+    }
+
+    /**
+     * On iOS a thread that writes there waits for Main while it holds the store's lock, so Main must not enter the store
+     * (#3973). The two ways to forget a request are run one by one: after the first the coroutine is on another thread anyway.
+     */
+    @Test
+    fun anAutomaticRunForgetsRequestsOffTheMainThread() {
+        val touchedByMain = mutableListOf<String>()
+        for ((why, initials) in listOf("its Bible is not requested" to "TestStrongs", "no repository offers it" to "Gone")) {
+            val prefs = PendingPrefs()
+            val pending = PendingRepoInstalls(prefs)
+            downloadPage(addonBook("R1"), bibleBook("R1", initials = "Other"), pendingInstalls = pending) {
+                pending.add(PendingRepoInstall("R1", initials))
+                prefs.threads.clear()
+                leave() // the notice about it needs the database
+                autoDownload(initials, "R1")
+                if (Thread.currentThread() in prefs.threads) touchedByMain += why
+                assertEquals(emptyList(), pending.interrupted { false }, why)
+            }
+        }
+        assertEquals(emptyList(), touchedByMain)
+    }
 
     /** The database knows only what has been installed once. */
     @Test
