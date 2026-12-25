@@ -84,6 +84,10 @@ Calls of such a page must not act on the window that now owns the view (osTicket
   `clear_document` also drops everything still pending for the old content: infinite scroll's buffered chapters,
   queued requests and the scroll correction of a top insert, and a `setup_content` still awaiting the old document's
   render (`documentEpoch()`), so no old work acts on the new DOM under the new generation.
+- A document is built before its `clear_document` is sent, so bookmark, note and StudyPad changes made meanwhile are not
+  in it. `src/composables/changes-while-loading.ts` holds those events from `add_documents` until the document is
+  mounted and then delivers them in order; a bookmark change with an older `lastUpdatedOn` than the document's is
+  dropped (#4376). A new event that changes what a document holds belongs in its `CONTENT_CHANGES` list.
 - Every call is in exactly one `BridgeGenerationPolicy` set (`BridgeGenerationPolicyTest`); `BridgeDispatcher` routes
   by it through the bridge's `DocumentGenerationGate`:
   - `guarded` (default for anything that navigates or acts on the current or active window): dropped at once when
