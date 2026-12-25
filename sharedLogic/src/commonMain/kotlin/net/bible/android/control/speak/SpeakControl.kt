@@ -122,6 +122,14 @@ class SpeakControl constructor(
     val isStopped: Boolean
         get() = !isSpeaking && !isPaused
 
+    /** Speech goes on, or was asked for and is still starting ([TextToSpeechServiceManager.startPending]). */
+    val isStartingOrSpeaking: Boolean
+        get() = isStarting || (ttsInitialized && ttsServiceManager.isSpeaking)
+
+    /** Speech was asked for but has not begun yet. Never creates the TTS service manager. */
+    val isStarting: Boolean
+        get() = ttsInitialized && ttsServiceManager.startPending
+
     private val currentBook: Book?
         get() = speakPageManager.currentPage.currentDocument
 
@@ -328,9 +336,7 @@ class SpeakControl constructor(
             stop(willContinueAfter = true)
         }
 
-        prepareForSpeaking()
-
-        ttsServiceManager.speakGeneric(bookAndKey)
+        startSpeech { ttsServiceManager.speakGeneric(bookAndKey) }
     }
 
     fun speakBible(book: SwordBook, verse: Verse, force: Boolean = false) {
@@ -339,17 +345,17 @@ class SpeakControl constructor(
             stop(willContinueAfter = true)
         }
 
-        prepareForSpeaking()
-        if(advancedSpeakSettings.synchronize || force) {
-            speakPageManager.setCurrentDocumentAndKey(book, verse,false)
+        startSpeech {
+            if(advancedSpeakSettings.synchronize || force) {
+                speakPageManager.setCurrentDocumentAndKey(book, verse,false)
+            }
+            try {
+                ttsServiceManager.speakBible(book, verse)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error getting chapters to speak", e)
+                throw AndRuntimeException("Error preparing Speech", e)
+            }
         }
-        try {
-            ttsServiceManager.speakBible(book, verse)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting chapters to speak", e)
-            throw AndRuntimeException("Error preparing Speech", e)
-        }
-
     }
 
     val isMemorizationLoop: Boolean get() = originalSettingsBeforeMemLoop != null
@@ -372,15 +378,16 @@ class SpeakControl constructor(
         )
         memSettings.save()
 
-        prepareForSpeaking()
-        // Don't synchronize page — stay in memorize view
-        try {
-            ttsServiceManager.speakBible(book, startVerse)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error starting memorization loop speak", e)
-            originalSettingsBeforeMemLoop?.save()
-            originalSettingsBeforeMemLoop = null
-            throw AndRuntimeException("Error preparing memorization loop speech", e)
+        startSpeech {
+            // Don't synchronize page — stay in memorize view
+            try {
+                ttsServiceManager.speakBible(book, startVerse)
+            } catch (e: Exception) {
+                Log.e(TAG, "Error starting memorization loop speak", e)
+                originalSettingsBeforeMemLoop?.save()
+                originalSettingsBeforeMemLoop = null
+                throw AndRuntimeException("Error preparing memorization loop speech", e)
+            }
         }
     }
 
@@ -424,11 +431,11 @@ class SpeakControl constructor(
     }
 
     fun speakKeyListLegacy(book: Book, keyList: List<Key>, queue: Boolean) {
-        prepareForSpeaking()
-
-        // speak current chapter or stop speech if already speaking
-        Log.i(TAG, "Tell TTS to speak")
-        ttsServiceManager.speakTextLegacy(book, keyList, queue)
+        startSpeech {
+            // speak current chapter or stop speech if already speaking
+            Log.i(TAG, "Tell TTS to speak")
+            ttsServiceManager.speakTextLegacy(book, keyList, queue)
+        }
     }
 
     /**
@@ -514,9 +521,10 @@ class SpeakControl constructor(
 
     private fun continueAfterPause(automated: Boolean) {
         Log.i(TAG, "Continue TTS speaking after pause")
-        if (!automated) {
-            prepareForSpeaking()
-        }
+        if (automated) resume(automated = true) else startSpeech { resume(automated = false) }
+    }
+
+    private fun resume(automated: Boolean) {
         if(!ttsServiceManager.initialized) {
             continueLastPosition()
         } else {
@@ -546,6 +554,21 @@ class SpeakControl constructor(
         }
         if(toast && !force && !wasStopped) {
             notifier.showInfo(strings.stop)
+        }
+    }
+
+    /**
+     * Prepares the platform and runs [start]. The platform may already show that speech is coming (Android's foreground
+     * service), so a [start] that led to nothing (an error, nothing to speak) is announced with the current state.
+     */
+    private inline fun startSpeech(start: () -> Unit) {
+        prepareForSpeaking()
+        try {
+            start()
+        } finally {
+            if (!isStartingOrSpeaking) {
+                SpeakChanges.notifyState(if (isPaused) SpeakPlaybackState.PAUSED else SpeakPlaybackState.SILENT)
+            }
         }
     }
 
@@ -595,30 +618,24 @@ class SpeakControl constructor(
     }
 
     fun speakFromBookmark(dto: BookmarkEntities.BaseBookmarkWithNotes) {
-        if (isSpeaking || isPaused) {
-            stop(true)
-        }
-        when(dto) {
+        // Found before the stop, which announces that speech goes on from another place: a failure here leaves speech as it is.
+        val start: () -> Unit = when(dto) {
             is BibleBookmarkWithNotes -> {
-                val book = dto.speakBook as SwordBook?;
-                if (book != null) {
-                    speakBible(book, dto.verseRange.start)
-                } else {
-                    speakBible(dto.verseRange.start)
-                }
+                val book = dto.speakBook as SwordBook? ?: currentBook as SwordBook
+                val verse = dto.verseRange.start
+                fun() = speakBible(book, verse)
             }
             is BookmarkEntities.GenericBookmarkWithNotes -> {
                 val ordinalStart = dto.ordinalStart ?: return
-                speakGeneric(
-                    BookAndKey(
-                        dto.bookKey?: dto.originalKey!!,
-                        dto.book,
-                        OrdinalRange(ordinalStart)
-                    )
-
-                )
+                val bookAndKey = BookAndKey(dto.bookKey ?: dto.originalKey!!, dto.book, OrdinalRange(ordinalStart))
+                fun() = speakGeneric(bookAndKey)
             }
+            else -> return
         }
+        if (isSpeaking || isPaused) {
+            stop(true)
+        }
+        start()
     }
 
     companion object {
