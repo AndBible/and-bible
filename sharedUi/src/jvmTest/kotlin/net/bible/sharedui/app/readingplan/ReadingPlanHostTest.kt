@@ -1,6 +1,7 @@
 package net.bible.sharedui.app.readingplan
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import net.bible.sharedui.app.HostShell
 import net.bible.sharedui.app.ports.DocumentPicker
@@ -13,7 +14,7 @@ import kotlin.test.assertTrue
 
 class ReadingPlanHostTest {
     private val shell = object : HostShell {
-        override val hostScope: CoroutineScope = CoroutineScope(Job())
+        override val hostScope: CoroutineScope = CoroutineScope(Job() + Dispatchers.Unconfined)
         override fun exitHost() = Unit
         override fun setWindowTitle(title: String) = Unit
         override fun recreateHost() = Unit

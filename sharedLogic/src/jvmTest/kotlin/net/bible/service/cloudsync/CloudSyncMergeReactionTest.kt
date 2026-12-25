@@ -759,6 +759,22 @@ class CloudSyncMergeReactionTest {
         assertEquals(3, f.plans.getPlan(PLAN)?.planCurrentDay)
     }
 
+    /** The initial file's row is here: a reset would delete the real progress on every device. */
+    @Test fun aResetInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, started, 3, canonicalReadingPlanId(PLAN))) { it.resetPlan(PLAN).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** "Continue anyway" on a reset: the plan stays gone, also when its row had not arrived and there was nothing to delete. */
+    @Test fun aResetContinuedWithoutTheCopyIsNotUndoneByTheRestOfIt() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) {
+            it.continueWithoutCopy(PLAN)
+            it.resetPlan(PLAN).join()
+        }
+        assertNull(f.plans.getPlan(PLAN))
+        assertEquals(LogEntryTypes.DELETE, f.db(readingPlans).dao.allLogEntries().single { it.tableName == "ReadingPlan" && it.entityId1 == canonicalReadingPlanId(PLAN) }.type)
+    }
+
     /** Choosing the plan in the selector starts one that has no row. */
     @Test fun startingAPlanInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
         planOfAnIncompleteCopy(f, initial = null) { runCatching { it.startPlan(PLAN) } }

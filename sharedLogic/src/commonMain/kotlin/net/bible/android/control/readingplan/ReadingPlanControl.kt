@@ -337,7 +337,11 @@ class ReadingPlanControl constructor(
         }
     }
 
-    fun reset(planCode: String) {
+    /** Clears the plan's progress. Throws [ReadingPlanAwaitsCopyException], with nothing changed, while a copy from the
+     * cloud is unfinished.
+     */
+    suspend fun reset(planCode: String) {
+        requireCopied(planCode) // a refused launched write is only logged
         currentPlan.forgetReset(planCode)
         readingPlanRepo.resetPlan(planCode)
     }

@@ -351,10 +351,16 @@ or you skip it.
 
 **Copy from cloud** can stop part-way, for example when the connection breaks or
 changes are missing. The next complete sync finishes it. Until then a reading
-plan may show an old day or day 1. If you mark a day done, start a plan, or
-change its start date or current day, *AndBible* asks first: cancel to keep the
-progress of your other devices, or tap **Continue anyway** to use this device's
-progress on all of them. It asks once for each plan.
+plan may show an old day or day 1. If you mark a day done, start or reset a
+plan, or change its start date or current day, *AndBible* asks first:
+
+- **Cancel** keeps the progress of your other devices and changes nothing here.
+  *AndBible* asks again the next time you change the plan.
+- **Continue anyway** uses this device's progress on all of your devices; a reset
+  clears the plan on all of them. *AndBible* does not ask again about that plan.
+
+You can still tick single readings without being asked, but the rest of the copy
+can replace those ticks.
 
 A document of My Documents may also be missing until then, although it is still
 listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were

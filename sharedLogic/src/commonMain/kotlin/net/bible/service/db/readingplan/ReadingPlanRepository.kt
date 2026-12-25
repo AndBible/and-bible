@@ -61,8 +61,8 @@ class ReadingPlanRepository(
     /**
      * True while a "Copy from cloud" of the reading plans is unfinished ([COPY_UNTOLD_KEY]) and the user has not chosen to
      * go on without it. The plan's row is then missing or as old as the cloud's initial file, and a change made on it
-     * would be newer than the real progress and replace it on every device (#4372). So [startPlan] and [setCurrentDay]
-     * write nothing. It holds whatever the state of the sync is (offline, switched off, after a restart) until the copy
+     * would be newer than the real progress and replace it on every device (#4372). So [startPlan], [setCurrentDay] and
+     * [resetPlan] write nothing. It holds whatever the state of the sync is (offline, switched off, after a restart) until the copy
      * is finished, the user signs out, or [continueWithoutCopy].
      */
     suspend fun awaitsCopy(planCode: String): Boolean = readingPlanDao.awaitsCopy(planCode)
@@ -72,6 +72,8 @@ class ReadingPlanRepository(
         Log.i(TAG, "Continuing plan $planCode without the rest of the copy from the cloud, at the user's request")
         readingPlanDao.addExemption(COPY_CONTINUED_KEY_PREFIX + planCode)
     }
+
+    private suspend fun ReadingPlanDao.isCopyUnfinished() = isMarkedWithoutExemption(COPY_UNTOLD_KEY, exemptionKey = "")
 
     private suspend fun ReadingPlanDao.awaitsCopy(planCode: String) =
         isMarkedWithoutExemption(COPY_UNTOLD_KEY, COPY_CONTINUED_KEY_PREFIX + planCode)
@@ -136,10 +138,17 @@ class ReadingPlanRepository(
         }
     }
 
-    fun resetPlan(planCode: String) = writes.launch(WRITE_KEY) {
+    /** Nothing is deleted when the plan [awaitsCopy]: the caller checks that first. */
+    fun resetPlan(planCode: String): Job = writes.launch(WRITE_KEY) {
+        val dao = readingPlanDao
+        if (dao.awaitsCopy(planCode)) throw ReadingPlanAwaitsCopyException(planCode)
         Log.i(TAG, "Now resetting plan $planCode in database. Removing start date, current day, and read statuses")
-        readingPlanDao.deleteStatusesForPlan(planCode)
-        readingPlanDao.deletePlanInfo(planCode)
+        // The user goes on without the copy: deleting a row that has not arrived would log nothing, and the plan would
+        // come back with the rest of the copy.
+        if (dao.isCopyUnfinished() && dao.getPlan(planCode) == null)
+            dao.updatePlan(ReadingPlan(planCode, today(), id = canonicalReadingPlanId(planCode)))
+        dao.deleteStatusesForPlan(planCode)
+        dao.deletePlanInfo(planCode)
     }
 
     suspend fun getCurrentDay(planCode: String): Int =
