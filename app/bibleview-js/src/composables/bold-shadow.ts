@@ -21,8 +21,8 @@ import {eventBus} from "@/eventbus";
 import "@/bold-shadow.scss";
 import {cssFontFamily} from "@/utils";
 
-/** Copies beside the text that make its stems about as much heavier as the real bold of Roboto does. */
-export const BOLD_SHADOW = "0.02em 0, -0.02em 0";
+/** Copies around the text that make its strokes about as much heavier as the real bold of Roboto does. */
+export const BOLD_SHADOW = "0.02em 0, -0.02em 0, 0 0.02em, 0 -0.02em";
 
 /** Unsets the custom property that it is the value of, so that bold keeps the shadow it would have anyway. */
 export const NO_SHADOW = "initial";
