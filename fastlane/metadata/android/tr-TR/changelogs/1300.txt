@@ -1,0 +1,8 @@
+• Görünür bir arama düğmesi ve daha az başarısız arama
+• Notun araç çubuğuna dokunmak artık notu kapatmıyor
+• Dinleme listesi widget'ı tüm yer imlerini gösterir
+• Yeni yer imleri listede hemen görünür
+• Belgelerim güncel kalır
+• Diğer düzeltmeler ve iyileştirmeler
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

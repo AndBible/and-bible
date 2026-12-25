@@ -1,0 +1,8 @@
+• Un botón de búsqueda visible y menos búsquedas fallidas
+• Tocar la barra de la nota ya no la cierra
+• El widget Lista de escucha muestra todos sus marcadores
+• Los marcadores nuevos aparecen al instante
+• Mis Documentos se mantiene al día
+• Otras correcciones y mejoras
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

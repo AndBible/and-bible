@@ -1,6 +1,8 @@
-• Uudet kirjanmerkit näkyvät luettelossa heti, ilman uudelleenkäynnistystä
-• Suodattimen piilottamat kirjanmerkit eivät enää kuulu valintaan
-• Omat dokumentit on aina ajan tasalla, ja kukin näkyy vain kerran
+• Näkyvä hakupainike ja vähemmän epäonnistuneita hakuja
+• Muistiinpanon työkalurivin napautus ei enää sulje muistiinpanoa
+• Kuuntelulista-widget näyttää kaikki kirjanmerkkinsä
+• Uudet kirjanmerkit näkyvät luettelossa heti
+• Omat dokumentit pysyy ajan tasalla
 • Muita korjauksia ja parannuksia
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.

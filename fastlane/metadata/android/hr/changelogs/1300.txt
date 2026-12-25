@@ -1,0 +1,8 @@
+• Vidljiv gumb za pretraživanje i manje neuspjelih pretraga
+• Dodir alatne trake bilješke više je ne zatvara
+• Widget Popis za slušanje prikazuje sve svoje straničnike
+• Novi straničnici odmah se pojavljuju na popisu
+• Moji dokumenti ostaju ažurni
+• Ostali ispravci i poboljšanja
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

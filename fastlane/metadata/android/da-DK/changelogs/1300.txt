@@ -1,0 +1,8 @@
+• En synlig søgeknap og færre mislykkede søgninger
+• Et tryk på notens værktøjslinje lukker ikke længere noten
+• Widgetten Lyttelisten viser alle sine bogmærker
+• Nye bogmærker vises straks på listen
+• Mine dokumenter holdes opdateret
+• Andre rettelser og forbedringer
+
+AndBible 6.0: én bibelstudieapp på alle platforme, nu også på Windows, Mac og Linux. Lav en sikkerhedskopi, før du opdaterer. Alle ændringer: andbible.org

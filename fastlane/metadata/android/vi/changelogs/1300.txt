@@ -1,0 +1,8 @@
+• Nút tìm kiếm hiển thị rõ và ít lần tìm kiếm thất bại hơn
+• Chạm vào thanh công cụ của ghi chú không còn đóng ghi chú
+• Tiện ích Danh sách nghe hiện tất cả đánh dấu của nó
+• Đánh dấu mới hiện ngay trong danh sách
+• Tài liệu của tôi luôn cập nhật
+• Các sửa lỗi và cải tiến khác
+
+AndBible 6.0: một ứng dụng học Kinh Thánh trên mọi nền tảng, nay có cả Windows, Mac và Linux, với giao diện mới dùng chung. Hãy sao lưu trước khi cập nhật. Chi tiết: andbible.org

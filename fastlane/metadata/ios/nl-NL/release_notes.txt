@@ -1,6 +1,8 @@
-• De bladwijzerlijst toont nieuwe bladwijzers meteen, zonder herstart
-• Bladwijzers die een filter verbergt, horen niet meer bij de selectie
-• Mijn documenten is altijd actueel, met elk document één keer
+• Een zichtbare zoekknop en minder mislukte zoekopdrachten
+• Tikken op de werkbalk van een notitie sluit de notitie niet meer
+• De widget Luisterlijst toont al zijn bladwijzers
+• Nieuwe bladwijzers staan meteen in de lijst
+• Mijn documenten blijft actueel
 • Andere oplossingen en verbeteringen
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.

@@ -1,0 +1,8 @@
+• Viditeľné tlačidlo hľadania a menej neúspešných hľadaní
+• Ťuknutie na lištu poznámky už poznámku nezavrie
+• Miniaplikácia Zoznam počúvania ukazuje všetky svoje záložky
+• Nové záložky sa v zozname objavia hneď
+• Moje dokumenty zostávajú aktuálne
+• Ďalšie opravy a vylepšenia
+
+AndBible 6.0: jedna aplikácia na štúdium Biblie teraz aj na Windows, Mac a Linux, s obnoveným rozhraním. Pred aktualizáciou urobte zálohu. Zmeny: andbible.org

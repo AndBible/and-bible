@@ -1,6 +1,8 @@
-• Daftar penanda buku langsung menampilkan yang baru, tanpa mulai ulang
-• Penanda buku yang disembunyikan filter tidak lagi ikut terpilih
-• Dokumenku selalu terbaru, setiap dokumen tampil sekali
+• Tombol pencarian yang terlihat, dan lebih sedikit pencarian gagal
+• Mengetuk bilah alat catatan tidak lagi menutup catatan
+• Widget Daftar dengar menampilkan semua penanda bukunya
+• Penanda buku baru langsung muncul di daftar
+• Dokumenku selalu terbaru
 • Perbaikan dan peningkatan lainnya
 
 AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.

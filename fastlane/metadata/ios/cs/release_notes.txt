@@ -1,6 +1,8 @@
-• Seznam záložek ukazuje nové záložky hned, bez restartu
-• Záložky skryté filtrem už nejsou součástí výběru
-• Moje dokumenty jsou vždy aktuální, každý dokument je uveden jednou
+• Viditelné tlačítko hledání a méně neúspěšných hledání
+• Klepnutí na lištu poznámky už poznámku nezavře
+• Widget Seznam poslechu ukazuje všechny své záložky
+• Nové záložky se v seznamu objeví hned
+• Moje dokumenty zůstávají aktuální
 • Další opravy a vylepšení
 
 AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.

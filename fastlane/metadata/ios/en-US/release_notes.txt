@@ -1,6 +1,8 @@
-• The bookmark list shows new bookmarks right away, without a restart
-• Bookmarks hidden by a filter are no longer part of the selection
-• My Documents always opens with up-to-date content, each document listed once
+• A visible search button, and fewer failed searches
+• Tapping the note toolbar no longer closes the note
+• The Listening list widget shows all its bookmarks
+• New bookmarks appear in the list right away
+• My Documents stays up to date
 • Other fixes and improvements
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.

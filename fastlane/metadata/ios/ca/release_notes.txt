@@ -1,6 +1,8 @@
-• La llista de marcadors mostra els nous a l'instant, sense reiniciar
-• Els marcadors amagats per un filtre ja no formen part de la selecció
-• Els meus documents sempre està al dia, amb cada document un sol cop
+• Un botó de cerca visible i menys cerques fallides
+• Tocar la barra d'eines de la nota ja no la tanca
+• El giny Llista d'escolta mostra tots els seus marcadors
+• Els marcadors nous apareixen a l'instant
+• Els meus documents es manté al dia
 • Altres correccions i millores
 
 AndBible 6.0: una sola aplicació d'estudi bíblic per a l'iPhone, l'iPad i el Mac, ara també a Windows i Linux.

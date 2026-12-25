@@ -1,6 +1,8 @@
-• Bogmærkelisten viser nye bogmærker med det samme, uden genstart
-• Bogmærker skjult af et filter er ikke længere med i markeringen
-• Mine dokumenter er altid opdateret, og hvert dokument vises én gang
+• En synlig søgeknap og færre mislykkede søgninger
+• Et tryk på notens værktøjslinje lukker ikke længere noten
+• Widgetten Lyttelisten viser alle sine bogmærker
+• Nye bogmærker vises straks på listen
+• Mine dokumenter holdes opdateret
 • Andre rettelser og forbedringer
 
 AndBible 6.0: én bibelstudieapp til din iPhone, iPad og Mac, nu også på Windows og Linux.

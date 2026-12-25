@@ -1,6 +1,8 @@
-• Yer imi listesi yenileri yeniden başlatmadan hemen gösterir
-• Filtrenin gizlediği yer imleri artık seçime dahil değil
-• Belgelerim her zaman güncel, her belge bir kez listelenir
+• Görünür bir arama düğmesi ve daha az başarısız arama
+• Notun araç çubuğuna dokunmak artık notu kapatmıyor
+• Dinleme listesi widget'ı tüm yer imlerini gösterir
+• Yeni yer imleri listede hemen görünür
+• Belgelerim güncel kalır
 • Diğer düzeltmeler ve iyileştirmeler
 
 AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
