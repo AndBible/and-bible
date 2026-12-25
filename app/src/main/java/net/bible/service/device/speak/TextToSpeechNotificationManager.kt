@@ -144,7 +144,8 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         /** [prepareStart] for a tap that asks for nothing new: a time limit that runs is not started again. */
         fun prepareStartUnlessPreparing() {
-            if (!preparing) prepareStart()
+            // Not running: the app was swiped from Recents while preparing, so the limit that runs is for nothing.
+            if (!preparing || !serviceRunning) prepareStart()
         }
 
         private fun limitPreparing(ms: Long) {

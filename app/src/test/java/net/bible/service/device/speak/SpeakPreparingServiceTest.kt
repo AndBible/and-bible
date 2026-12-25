@@ -288,6 +288,13 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         assertTrue("Speak" in shown().buttons())
     }
 
+    @Test fun playAfterTheServiceWasSwipedAwayWhileSpeechStartsAsksForIt() {
+        speakControl.speakBible(book, verse())
+        Robolectric.buildService(ForegroundService::class.java).create().get().onTaskRemoved(null)
+        speakControl.continueLastPosition()
+        assertEquals(2, starts.size)
+    }
+
     private fun tapPlay(onCommand: () -> Unit) {
         WidgetCommands.override = object : WidgetSpeakCommands {
             override fun togglePlayPause() = onCommand()
