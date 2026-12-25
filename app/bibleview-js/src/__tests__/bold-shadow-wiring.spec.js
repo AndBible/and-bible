@@ -26,14 +26,14 @@ import {ref} from "vue";
 import {compile} from "sass";
 import BibleView from "@/components/BibleView.vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
-import {BOLD_SHADOW} from "@/composables/bold-shadow";
+import {BOLD_SHADOW, NO_SHADOW} from "@/composables/bold-shadow";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey, modalKey, stringsKey} from "@/types/constants";
 
 const FONT_WITHOUT_BOLD = "sans-serif-medium";
 vi.mock("@/composables/bold-shadow", async importOriginal => {
     const original = await importOriginal();
     const {computed} = await import("vue");
-    return {...original, useBoldShadow: config => computed(() => config.fontFamily === "sans-serif-medium" ? original.BOLD_SHADOW : "none")};
+    return {...original, useBoldShadow: config => computed(() => config.fontFamily === "sans-serif-medium" ? original.BOLD_SHADOW : original.NO_SHADOW)};
 });
 vi.mock("@/composables/addon-fonts", () => ({useAddonFonts: () => {}}));
 vi.mock("@/composables/fontawesome", () => ({useFontAwesome: () => {}}));
@@ -90,7 +90,7 @@ describe("wiring of the bold shadow", () => {
         expect(variables()).toEqual([[BOLD_SHADOW, BOLD_SHADOW], [BOLD_SHADOW, ""]]);
         window.bibleViewDebug.config.fontFamily = "serif";
         await flushPromises();
-        expect(variables()).toEqual([["none", "none"], ["none", ""]]);
+        expect(variables()).toEqual([[NO_SHADOW, NO_SHADOW], [NO_SHADOW, ""]]);
     });
 
     it("has its style sheet loaded, and is turned on by the notes and verses in windows", () => {
@@ -121,7 +121,7 @@ describe("a saved note", () => {
 
     it("cannot get the effect from the editor of the browser", () => {
         const properties = [...css.replace(/\/\*[^]*?\*\//g, "").matchAll(/[{;]\s*([\w-]+)\s*:/g)].map(match => match[1]);
-        expect(new Set(properties)).toEqual(new Set(["text-shadow"]));
+        expect(new Set(properties)).toEqual(new Set(["text-shadow", "--normal-shadow"]));
         expect(properties.filter(property => COPIED.test(property))).toEqual([]);
         expect(sources.filter(([, text]) => /-webkit-text-stroke/.test(text)).map(([name]) => name)).toEqual([]);
     });

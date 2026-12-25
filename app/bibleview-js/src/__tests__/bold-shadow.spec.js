@@ -17,7 +17,7 @@
 
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {effectScope, nextTick, reactive} from "vue";
-import {BOLD_SHADOW, boldShadowFor, useBoldShadow} from "@/composables/bold-shadow";
+import {BOLD_SHADOW, NO_SHADOW, boldShadowFor, useBoldShadow} from "@/composables/bold-shadow";
 import {emit} from "@/eventbus";
 
 /** A canvas that draws `ink[family][weight]` black pixels for a text; an unknown family falls back to `sans-serif`. */
@@ -61,8 +61,8 @@ describe("bold shadow", () => {
         fakeCanvas(ANDROID);
         expect(boldShadowFor("sans-serif-medium")).toBe(BOLD_SHADOW);
         expect(boldShadowFor("sans-serif-black")).toBe(BOLD_SHADOW);
-        expect(boldShadowFor("sans-serif")).toBe("none");
-        expect(boldShadowFor("cursive")).toBe("none");
+        expect(boldShadowFor("sans-serif")).toBe(NO_SHADOW);
+        expect(boldShadowFor("cursive")).toBe(NO_SHADOW);
     });
 
     it("is needed when bold is only a trace heavier", () => {
@@ -72,14 +72,14 @@ describe("bold shadow", () => {
 
     it("is left out when nothing can be measured", () => {
         vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => null);
-        expect(boldShadowFor("sans-serif-medium")).toBe("none");
+        expect(boldShadowFor("sans-serif-medium")).toBe(NO_SHADOW);
         fakeCanvas({"sans-serif": {400: 0, 700: 0}});
-        expect(boldShadowFor("sans-serif-medium")).toBe("none");
+        expect(boldShadowFor("sans-serif-medium")).toBe(NO_SHADOW);
     });
 
     it("is left out for a font value that the canvas rejects", () => {
         fakeCanvas(ANDROID);
-        expect(boldShadowFor("sans-serif-medium,,serif")).toBe("none");
+        expect(boldShadowFor("sans-serif-medium,,serif")).toBe(NO_SHADOW);
     });
 
     it("follows the font of the window", async () => {
@@ -87,7 +87,7 @@ describe("bold shadow", () => {
         const config = reactive({fontFamily: "sans-serif"});
         scope = effectScope();
         const shadow = scope.run(() => useBoldShadow(config));
-        expect(shadow.value).toBe("none");
+        expect(shadow.value).toBe(NO_SHADOW);
         config.fontFamily = "sans-serif-medium";
         await nextTick();
         expect(shadow.value).toBe(BOLD_SHADOW);
@@ -99,7 +99,7 @@ describe("bold shadow", () => {
         fakeCanvas(ink);
         scope = effectScope();
         const shadow = scope.run(() => useBoldShadow(reactive({fontFamily: "Study Font"})));
-        expect(shadow.value).toBe("none");
+        expect(shadow.value).toBe(NO_SHADOW);
         ink["Study Font"] = {400: 500, 700: 500};
         document.fonts.dispatchEvent(new Event("loadingdone"));
         expect(shadow.value).toBe(BOLD_SHADOW);
@@ -113,6 +113,6 @@ describe("bold shadow", () => {
         expect(shadow.value).toBe(BOLD_SHADOW);
         delete ink["Study Font"];
         emit("reload_addons", {fontModuleNames: []});
-        await vi.waitFor(() => expect(shadow.value).toBe("none"));
+        await vi.waitFor(() => expect(shadow.value).toBe(NO_SHADOW));
     });
 });

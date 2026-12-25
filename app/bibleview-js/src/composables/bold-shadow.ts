@@ -24,6 +24,9 @@ import {cssFontFamily} from "@/utils";
 /** Copies beside the text that make its stems about as much heavier as the real bold of Roboto does. */
 export const BOLD_SHADOW = "0.02em 0, -0.02em 0";
 
+/** Unsets the custom property that it is the value of, so that bold keeps the shadow it would have anyway. */
+export const NO_SHADOW = "initial";
+
 /** Bold with less ink than this, relative to normal text, is not told apart from it in running text. */
 const MIN_BOLD_RATIO = 1.2;
 
@@ -31,7 +34,7 @@ const SAMPLE = "Hamburgefonstiv";
 const SAMPLE_SIZE = 32;
 
 /**
- * The `text-shadow` that bold text needs in [fontFamily]: `none` when the engine's own bold is visible.
+ * The `text-shadow` that bold text needs in [fontFamily]: [NO_SHADOW] when the engine's own bold is visible.
  *
  * Android's `sans-serif-medium`, `-black`, `-thin` and `-condensed-medium` are families of one weight, and the WebView
  * draws their bold with the very same glyphs as normal text: it makes an artificial bold only when the face is much
@@ -46,13 +49,13 @@ export function boldShadowFor(fontFamily: string): string {
     canvas.width = SAMPLE_SIZE * SAMPLE.length;
     canvas.height = SAMPLE_SIZE * 2;
     const context = canvas.getContext("2d", {willReadFrequently: true});
-    if (!context) return "none";
+    if (!context) return NO_SHADOW;
 
     const font = (weight: number) => `${weight} ${SAMPLE_SIZE}px ${cssFontFamily(fontFamily) || "sans-serif"}`;
     // The canvas ignores a font it cannot parse, and would then draw both weights alike.
     const before = context.font;
     context.font = font(700);
-    if (context.font === before) return "none";
+    if (context.font === before) return NO_SHADOW;
 
     const ink = (weight: number) => {
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -64,7 +67,7 @@ export function boldShadowFor(fontFamily: string): string {
         return sum;
     };
     const normal = ink(400);
-    return normal > 0 && ink(700) / normal < MIN_BOLD_RATIO ? BOLD_SHADOW : "none";
+    return normal > 0 && ink(700) / normal < MIN_BOLD_RATIO ? BOLD_SHADOW : NO_SHADOW;
 }
 
 /** [boldShadowFor] the window's font; measured again when a font (of an add-on) has loaded or was removed. */

@@ -215,12 +215,12 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
             const verse = page.locator('.modal-content .info [id^="frag-"]');
             await verse.locator('.hi-bold').waitFor();
             await assertBoldVisible(page, verse.locator('.hi-italic').last(), verse.locator('.hi-bold'));
-            const effects = await page.evaluate(() => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>', '<span class="read-count">x</span>', '<span class="type-buffer">x</span>', '<b style="font-weight: normal">x</b>'].map(html => {
+            const effects = await page.evaluate(() => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>', '<span class="read-count">x</span>', '<span class="type-buffer">x</span>', '<b style="font-weight: normal">x</b>', '<b style="FONT-WEIGHT: 400">x</b>'].map(html => {
                 const host = document.querySelector('#content').appendChild(document.createElement('div'));
                 host.innerHTML = html;
                 return getComputedStyle(host.firstChild).textShadow !== 'none';
             }));
-            assert.deepEqual(effects, [true, true, false, true, true, false]);
+            assert.deepEqual(effects, [true, true, false, true, true, false, false]);
         }));
 
     test('a family with a real bold gets no effect, nor does the sans-serif title of the window', async () => {
@@ -292,6 +292,8 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
             const [expected, actual] = await Promise.all(['sans-serif', ONE_WEIGHT].map(fontFamily => savedAfter({fontFamily, notes}, edit)));
             assert.deepEqual(actual, expected);
             assert.notEqual(actual.saved, notes);
+            // Something that both fonts save would not differ.
+            if (!/shadow|stroke/.test(notes)) assert.doesNotMatch(actual.saved, /shadow|stroke/);
         });
     }
 
@@ -311,6 +313,14 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
             await page.keyboard.type('x');
             assert.equal(await editor.locator('h1 > span').evaluate(el => getComputedStyle(el).textShadow), 'none');
         }));
+
+    test('a shadow that the note has of its own is drawn as before in a family with a real bold', () => {
+        const notes = '<div style="text-shadow: red 2px 2px 2px">a <b>b</b> <span style="font-weight: normal">c</span></div>';
+        return withNote({fontFamily: 'sans-serif', notes}, async (page, shown) => {
+            const shadows = await shown.locator('b, span').evaluateAll(els => els.map(el => getComputedStyle(el).textShadow));
+            assert.deepEqual(shadows, Array(2).fill('rgb(255, 0, 0) 2px 2px 2px'));
+        });
+    });
 
     test('a font that was removed leaves no effect behind', () => withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
         await assertBoldVisible(page, shown.locator('span'), shown.locator('b'));
@@ -337,6 +347,7 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
             }));
             const changed = actual.saved.findIndex((html, i) => html !== expected.saved[i]);
             assert.equal(actual.saved[changed], expected.saved[changed], `session ${changed}`);
+            assert.deepEqual(actual.saved.filter(html => /shadow|stroke/.test(html)), []);
             assert.ok(new Set(actual.saved).size > SESSIONS / 2, 'the sessions differ from each other');
             // The effect is on the bold text, all of it, and on nothing else.
             assert.deepEqual(actual.wrongEffect, []);
