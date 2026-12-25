@@ -760,8 +760,9 @@ class DownloadHostTest {
             private val requests get() = requestsField.get(queue) as MutableMap<String, Any>
 
             operator fun plusAssign(docId: String) {
-                requests[docId] = Class.forName(queue.javaClass.name + "\$Request").getDeclaredConstructor()
-                    .apply { isAccessible = true }.newInstance()
+                requests[docId] = Class.forName(queue.javaClass.name + "\$Request").declaredConstructors
+                    .single { it.parameterCount == 2 }
+                    .apply { isAccessible = true }.newInstance("server", kotlin.time.TimeSource.Monotonic.markNow() as Any)
             }
 
             operator fun minusAssign(docId: String) { requests.remove(docId) }
