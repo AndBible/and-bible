@@ -20,6 +20,7 @@ import {deliver, EventTypeNames, interceptEvents} from "@/eventbus";
 import {BaseBookmark} from "@/types/client-objects";
 
 type HeldEvent = {eventId: EventTypeNames, args: any[]}
+type NoteVersion = Pick<BaseBookmark, "notes" | "lastUpdatedOn">
 
 /** Changes of what a document holds. A document being loaded was built before them, and would overwrite or miss them. */
 const CONTENT_CHANGES: ReadonlySet<EventTypeNames> = new Set<EventTypeNames>([
@@ -45,10 +46,28 @@ export function useChangesWhileLoading(bookmarkMap: Map<IdType, BaseBookmark>) {
     let loads = 0;
     let held: HeldEvent[] = [];
 
-    const isOlderThanShown = ({id, lastUpdatedOn}: {id: IdType, lastUpdatedOn: number}) => {
-        const shown = bookmarkMap.get(id);
-        return shown !== undefined && lastUpdatedOn < shown.lastUpdatedOn;
-    };
+    /**
+     * [changed] with the note already shown, if its own note is an older copy.
+     *
+     * The order of arrival decides everything else, but not this: a sync reads its bookmarks first and sends them when it
+     * is done, so a note saved in between arrives before the sync's older copy of it. Only the note is kept back, as
+     * bookmark changes such as a new label do not raise [lastUpdatedOn].
+     *
+     * The copy is known to be old if it is the very note that a held save replaced ([replacedNotes]). Otherwise the times
+     * are all there is to go by, and they can come from two devices' clocks. That is safe for the changes made here: a
+     * copy read after a save has the time of that save or a later one, so it is taken. What remains is a synced note that
+     * the page has not seen, from a device whose clock is ahead, read just before a save: it looks newer than the save.
+     */
+    function withoutOlderNote(changed: BaseBookmark, replacedNotes: Map<IdType, NoteVersion>): BaseBookmark {
+        const shown = bookmarkMap.get(changed.id);
+        if (!shown) return changed;
+        const replaced = replacedNotes.get(changed.id);
+        const isReplacedNote = replaced !== undefined
+            && changed.notes === replaced.notes && changed.lastUpdatedOn === replaced.lastUpdatedOn;
+        if (!isReplacedNote && !(changed.lastUpdatedOn < shown.lastUpdatedOn)) return changed;
+        const {notes, notesContentType, hasNote, lastUpdatedOn} = shown;
+        return {...changed, notes, notesContentType, hasNote, lastUpdatedOn};
+    }
 
     onUnmounted(interceptEvents((eventId, args) => {
         if (loads === 0 || !CONTENT_CHANGES.has(eventId)) return false;
@@ -71,11 +90,19 @@ export function useChangesWhileLoading(bookmarkMap: Map<IdType, BaseBookmark>) {
         if (loads === 0 || --loads > 0) return;
         const changes = held;
         held = [];
+        // The note each bookmark had when the first held save replaced it.
+        const replacedNotes = new Map<IdType, NoteVersion>();
         for (const {eventId, args} of changes) {
             let current = args;
-            if (eventId === "bookmark_note_modified" && isOlderThanShown(args[0])) continue;
-            if (eventId === "add_or_update_bookmarks") {
-                current = [(args[0] as BaseBookmark[]).filter(b => !isOlderThanShown(b))];
+            if (eventId === "bookmark_note_modified") {
+                // Always applied: it follows a save made here, and native sends what changed after that save after it.
+                const {id} = args[0] as {id: IdType};
+                const shown = bookmarkMap.get(id);
+                if (shown && !replacedNotes.has(id)) {
+                    replacedNotes.set(id, {notes: shown.notes, lastUpdatedOn: shown.lastUpdatedOn});
+                }
+            } else if (eventId === "add_or_update_bookmarks") {
+                current = [(args[0] as BaseBookmark[]).map(b => withoutOlderNote(b, replacedNotes))];
             }
             try {
                 deliver(eventId, current);

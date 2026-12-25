@@ -60,7 +60,9 @@ beforeEach(() => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => frames.push(callback));
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    Object.defineProperty(document, "fonts", {configurable: true, value: {ready: Promise.resolve()}});
+    Object.defineProperty(document, "fonts", {configurable: true, value: {
+        ready: Promise.resolve(), addEventListener() {}, removeEventListener() {},
+    }});
     wrapper = mount(BibleView, {attachTo: document.body, global: {stubs: {
         BookmarkModal: true, DevelopmentMode: true, AmbiguousSelection: true, LabelList: true, BookmarkText: true,
         ButtonRow: true, AreYouSure: true, FontAwesomeIcon: true, draggable: DraggableStub,
@@ -163,14 +165,44 @@ describe("a note changed while its window reloads (#4376)", () => {
         expect(shownNotes()).toEqual(["typed", "b old"]);
     });
 
-    it("does not replace a newer text of the document with an older change", async () => {
+    // The clock of another device can be ahead, so its edit in the document can have a later time than the save that
+    // followed it here.
+    it("shows a text saved after an edit from a device whose clock is ahead", async () => {
+        replaceWith(myNotes(bookmark("a", "old", 100_000)));
+        noteModified("a", "typed", 99_000);
+        await finishLoading();
+        expect(shownNotes()).toEqual(["typed"]);
+    });
+
+    // This used to expect that a note event older than the document is dropped. Order decides now: native sends every
+    // change since it began to read the document, so if a sync put "newer" there after the save, its event follows.
+    it("ends with a synced text that is newer than the save before it", async () => {
         await show(myNotes(bookmark("a", "old", 100)));
         noteModified("a", "typ", 150);
-        replaceWith(myNotes(bookmark("a", "newer", 300)));
+        replaceWith(myNotes(bookmark("a", "old", 100)));
         noteModified("a", "typed", 200);
-        emit("add_or_update_bookmarks", [bookmark("a", "typed", 200)]);
+        emit("add_or_update_bookmarks", [bookmark("a", "newer", 300)]);
+        // Changes still queued when the document was sent come twice.
+        noteModified("a", "typed", 200);
+        emit("add_or_update_bookmarks", [bookmark("a", "newer", 300)]);
         await finishLoading();
         expect(shownNotes()).toEqual(["newer"]);
+    });
+
+    describe("a sync read the bookmark before the save, and sends its copy after it", () => {
+        it.each([
+            ["the save is in the document", bookmark("a", "typed", 200), null, bookmark("a", "old", 100)],
+            ["the save follows the document", bookmark("a", "old", 100), 200, bookmark("a", "old", 100)],
+            ["the copy is newer than the document", bookmark("a", "old", 100), 200, bookmark("a", "synced", 150)],
+            ["the other device's clock is ahead", bookmark("a", "old", 100_000), 99_000, bookmark("a", "old", 100_000)],
+        ])("keeps the saved text and takes the rest: %s", async (_, inDocument, savedOn, copy) => {
+            replaceWith(myNotes(inDocument));
+            if (savedOn !== null) noteModified("a", "typed", savedOn);
+            emit("add_or_update_bookmarks", [{...copy, customIcon: "star"}]);
+            await finishLoading();
+            expect(shownNotes()).toEqual(["typed"]);
+            expect(window.bibleViewDebug.bookmarks.get("a").customIcon).toBe("star");
+        });
     });
 
     it("forgets a change of a bookmark that the document does not hold", async () => {
@@ -190,6 +222,16 @@ describe("other bookmark and StudyPad changes while a document loads (#4376)", (
         noteModified("gone", "late", 300);
         await finishLoading();
         expect(shownNotes()).toEqual(["changed", "added"]);
+    });
+
+    // A label change writes the bookmark back with the time it had when it was read.
+    it.each([["older", 50], ["equal", 100]])("applies a label change with an %s time", async (_, lastUpdatedOn) => {
+        emit("update_labels", [{id: "label-2", name: "Other", isRealLabel: true, style: {color: 0xFF00FF00}}]);
+        replaceWith(myNotes(bookmark("a", "note", 100)));
+        emit("add_or_update_bookmarks", [bookmark("a", "note", lastUpdatedOn, {labels: [LABEL, "label-2"]})]);
+        await finishLoading();
+        expect(window.bibleViewDebug.bookmarks.get("a").labels).toEqual([LABEL, "label-2"]);
+        expect(shownNotes()).toEqual(["note"]);
     });
 
     it("shows the StudyPad text typed before the reload", async () => {
