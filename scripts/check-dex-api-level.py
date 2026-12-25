@@ -10,7 +10,7 @@ Android 10 and older.
 
 An android.* call is not reported when it looks guarded: the calling method itself reads `Build.VERSION.SDK_INT`, or the
 calling class has an API level in its name (androidx `Api26Impl`). --all prints those too. java.* calls are always
-reported, also (as "API ?") a method that no Android SDK lists. D8 and R8 move many new calls into
+reported, also (as "API ?") a method, or any member of a class, that no Android SDK lists. D8 and R8 move many new calls into
 helper methods (`$$ExternalSyntheticApiModelOutline0`, in R8 output often moved into an unrelated class); the callers of the helper are reported, not the helper. Guards in
 another method cannot be seen; those calls go to the allow list (default: scripts/dex-api-level-allow.txt), one per line:
 
@@ -39,7 +39,9 @@ ROOT = Path(__file__).resolve().parents[1]
 NO_INDEX = 0xFFFFFFFF
 PLATFORM = ("java/", "javax/", "android/", "dalvik/", "org/json/", "org/w3c/", "org/xml/", "org/xmlpull/")
 JAVA = ("java/", "javax/")
-UNKNOWN = 99  # "API level" of a java.* method that the SDK does not list, e.g. ConcurrentHashMap.keySet() of a newer JDK
+# "API level" of what the SDK does not list: a java.* method of a newer JDK, e.g. ConcurrentHashMap.keySet(), or any member of
+# a java.* class that no Android has, e.g. ProcessHandle
+UNKNOWN = 99
 UNLISTED = ("java/lang/StringBuilder", "java/lang/StringBuffer")  # methods of the hidden AbstractStringBuilder are missing
 OUTLINE = "ApiModelOutline"
 LANGUAGE = ("java.", "kotlin.", "kotlinx.")  # their inlined code does not decide whether an allow-list entry applies
@@ -239,7 +241,8 @@ def new_members(dex):
             if defined_in_app(cls, member, _defs):
                 continue
             levels = [(lvl, o) for o in platform_owners(cls, member, _defs) if (lvl := _api.since(o, member))]
-            if not levels and kind == "m" and cls.startswith(JAVA) and cls in _api.classes and cls not in UNLISTED:
+            unlisted = not levels and cls.startswith(JAVA) and cls not in _defs and cls not in UNLISTED
+            if unlisted and (kind == "m" or cls not in _api.classes):  # a whole class, or a method, that no SDK lists
                 new[kind, i] = [(cls, member, UNKNOWN)]
             elif levels and min(levels)[0] > _min_sdk:
                 new[kind, i] = [(min(levels)[1], member, min(levels)[0])]
@@ -315,6 +318,18 @@ def read_mapping(path):
                 if holder:
                     holders.setdefault(new, set()).add(holder)
     return mapping
+
+
+def merged_code(holders):
+    """The classes whose code R8 put in a method, one package per line.
+
+    All of them: an allow-list entry must cover each, LANGUAGE ones excepted.
+    """
+    packages = {}
+    for package, _, cls in (h.rpartition(".") for h in sorted(holders)):
+        packages.setdefault(package, []).append(cls)
+    lines = "".join(f"\n        {p}: {', '.join(classes)}" for p, classes in sorted(packages.items()))
+    return f", which contains code of{lines}" if lines else ""
 
 
 def dex_files(paths):
@@ -399,8 +414,7 @@ def main():
                 caller = origins.pop()
             method = "|".join(dict.fromkeys(n.rpartition(".")[2] for n in names))
             sources = {s for s in inlined if not s.startswith(LANGUAGE)}
-            if others := sorted(inlined - {caller}):
-                method += f"  (contains code of {', '.join(others[:6])}{', ...' if len(others) > 6 else ''})"
+            method += merged_code(inlined - {caller})
         target = f"{cls}.{member.split('(')[0]}".replace("/", ".")
         # R8 merges unrelated methods, so a version check or an Api26Impl in the same method says little about who makes the
         # call. Good enough for android.*, which libraries for Android guard; java.* calls need an allow-list entry.
