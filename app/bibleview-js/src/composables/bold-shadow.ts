@@ -75,18 +75,18 @@ export function useBoldShadow(config: Config): Ref<string> {
     const fontChanges = ref(0);
     const onChange = () => { fontChanges.value++; };
     document.fonts?.addEventListener("loadingdone", onChange);
-    // The browser has no event for a font that is gone. addon-fonts.ts removes it while it handles this same event, and
-    // the canvas goes on drawing it until the styles of the page are computed again.
-    const onReload = () => {
+    // The browser has no event for a font that is gone, so addon-fonts.ts tells when it has replaced its style sheets.
+    // The canvas goes on drawing a removed font until the styles of the page are computed again.
+    const onAddonFonts = () => {
         nextTick(() => {
             void getComputedStyle(document.body).color;
             onChange();
         });
     };
-    eventBus.on("reload_addons", onReload);
+    eventBus.on("addon_fonts_changed", onAddonFonts);
     onScopeDispose(() => {
         document.fonts?.removeEventListener("loadingdone", onChange);
-        eventBus.off("reload_addons", onReload);
+        eventBus.off("addon_fonts_changed", onAddonFonts);
     });
 
     return computed(() => {

@@ -16,7 +16,9 @@
  */
 
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {flushPromises, mount} from "@vue/test-utils";
 import {effectScope, nextTick, reactive} from "vue";
+import {useAddonFonts} from "@/composables/addon-fonts";
 import {BOLD_SHADOW, NO_SHADOW, boldShadowFor, useBoldShadow} from "@/composables/bold-shadow";
 import {emit} from "@/eventbus";
 
@@ -50,9 +52,13 @@ const ANDROID = {
 
 describe("bold shadow", () => {
     let scope;
+    let wrapper;
     afterEach(() => {
         scope?.stop();
         scope = undefined;
+        wrapper?.unmount();
+        wrapper = undefined;
+        document.querySelectorAll("link[href^='/fonts/']").forEach(link => link.remove());
         delete document.fonts;
         vi.restoreAllMocks();
     });
@@ -105,14 +111,43 @@ describe("bold shadow", () => {
         expect(shadow.value).toBe(BOLD_SHADOW);
     });
 
-    it("measures again when an add-on font was removed", async () => {
-        const ink = {...ANDROID, "Study Font": {400: 500, 700: 500}};
+    /** A window in the font "Study Font" of an add-on, which has one weight for as long as its style sheet is there. */
+    function addonFontWindow() {
+        const ink = {...ANDROID, get "Study Font"() {
+            return document.querySelector("link[href^='/fonts/']") ? {400: 500, 700: 500} : undefined;
+        }};
         fakeCanvas(ink);
-        scope = effectScope();
-        const shadow = scope.run(() => useBoldShadow(reactive({fontFamily: "Study Font"})));
-        expect(shadow.value).toBe(BOLD_SHADOW);
-        delete ink["Study Font"];
-        emit("reload_addons", {fontModuleNames: []});
-        await vi.waitFor(() => expect(shadow.value).toBe(NO_SHADOW));
+        let shadow;
+        // In the order of BibleView.vue.
+        wrapper = mount({setup() {
+            useAddonFonts();
+            shadow = useBoldShadow(reactive({fontFamily: "Study Font"}));
+        }, template: "<div />"});
+        return () => shadow.value;
+    }
+
+    for (const event of ["reload_addons", "set_config"]) {
+        const payload = fontModuleNames => event === "set_config" ? {appSettings: {fontModuleNames}} : {fontModuleNames};
+
+        it(`measures again when ${event} has removed an add-on font`, async () => {
+            const shadow = addonFontWindow();
+            emit(event, payload(["Study"]));
+            await vi.waitFor(() => expect(shadow()).toBe(BOLD_SHADOW));
+            emit(event, payload([]));
+            await vi.waitFor(() => expect(shadow()).toBe(NO_SHADOW));
+        });
+    }
+
+    it("does not measure again for a set_config that leaves the fonts as they were", async () => {
+        const shadow = addonFontWindow();
+        emit("set_config", {appSettings: {fontModuleNames: ["Study"]}});
+        await flushPromises();
+        expect(shadow()).toBe(BOLD_SHADOW);
+        HTMLCanvasElement.prototype.getContext.mockClear();
+        emit("set_config", {appSettings: {fontModuleNames: ["Study"]}});
+        emit("set_config", {appSettings: {}});
+        await flushPromises();
+        expect(shadow()).toBe(BOLD_SHADOW);
+        expect(HTMLCanvasElement.prototype.getContext).not.toHaveBeenCalled();
     });
 });

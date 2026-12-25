@@ -41,6 +41,7 @@ type EventTypeNames =
     | "delete_study_pad_text_entry"
     | "config_changed"
     | "reload_addons"
+    | "addon_fonts_changed"
     | "bookmark_note_modified"
     | "scroll_up"
     | "scroll_down"
