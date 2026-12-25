@@ -27,6 +27,9 @@ class PendingRepoInstalls(private val prefs: DeviceLocalPrefs) {
      * the prefs write (NSUserDefaults posts synchronous change notifications) deadlocked Main waiting in
      * `DownloadQueue.isInQueue` (#3973). Native monitors now respect target identity (#3978); do not reintroduce
      * shared queue/render locks here.
+     *
+     * On iOS those notifications are delivered on Main while the writer, holding this lock, waits for them. So Main must
+     * never call this class: it would wait for the lock, and the writer for Main.
      */
     private val lock = reentrantLock()
 
@@ -34,6 +37,18 @@ class PendingRepoInstalls(private val prefs: DeviceLocalPrefs) {
     fun add(request: PendingRepoInstall) = update(durable = true) { if (request in it) it else it + request }
 
     fun forget(requests: Collection<PendingRepoInstall>) = update { it - requests.toSet() }
+
+    /**
+     * Remembers [request] when [isWanted] answers true, forgets it when false and leaves it alone when null. It is asked under
+     * this store's lock, so of several calls in any order the last write follows the latest answer.
+     */
+    fun follow(request: PendingRepoInstall, isWanted: () -> Boolean?) = update(durable = true) {
+        when (isWanted()) {
+            true -> if (request in it) it else it + request
+            false -> it - request
+            null -> it
+        }
+    }
 
     /**
      * Forgets the [requested] installs that a successfully loaded [catalogue] no longer offers (module removed, or its

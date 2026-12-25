@@ -21,6 +21,7 @@ import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -54,17 +55,24 @@ class DownloadQueue(
     /** The documents whose latest transfer has not installed them: it runs, failed or was cancelled. */
     private val notCompleted = HashSet<String>()
     /** The Strong's add-ons that wait for their Bible ([startWaiting]), by repoIdentity. */
-    private val waiting = HashSet<String>()
-    /** Changes whenever a transfer has left [beingQueued]. */
+    private val waiting = HashMap<String, BibleWait>()
+    /** Changes whenever a transfer has left [beingQueued], or an add-on [waiting]. */
     private val finished = MutableStateFlow(0)
     private val TAG = this::class.simpleName ?: "DownloadQueue"
 
-    suspend fun addDocumentToDownloadQueue(document: Book, repo: Repository) =
-        addDocumentToDownloadQueue(document, repo.repoName) { repo.downloadDocument(document) }
+    suspend fun addDocumentToDownloadQueue(document: Book, repo: Repository, wait: BibleWait? = null) =
+        addDocumentToDownloadQueue(document, repo.repoName, wait) { repo.downloadDocument(document) }
 
-    /** [transfer] downloads and installs [document] from the repository named [repoName]. */
-    internal suspend fun addDocumentToDownloadQueue(document: Book, repoName: String, transfer: suspend () -> Unit) {
+    /**
+     * [transfer] downloads and installs [document] from the repository named [repoName]. With [wait] it takes over from that
+     * wait, and does nothing when the user has cancelled it.
+     */
+    internal suspend fun addDocumentToDownloadQueue(document: Book, repoName: String, wait: BibleWait? = null, transfer: suspend () -> Unit) {
         val repoIdentity = document.repoIdentity
+        if (wait != null && !endWait(wait)) {
+            recordWait(document)
+            return
+        }
         // One atomic test-and-set: a racing duplicate must not start a second transfer, whose finisher would forget
         // the first one's pending record.
         if (withMonitor(beingQueued) { beingQueued.add(repoIdentity) }) {
@@ -137,33 +145,61 @@ class DownloadQueue(
     }
 
     /**
-     * Notes that the download of [document] is requested but must wait for another one. Remembered like a transfer, so
-     * that the next launch reports it if the app stops meanwhile. False when it waits already.
+     * Notes that the download of [document] is requested but must wait for another one; null when it waits already. Only in
+     * memory, so that Main can call it: [recordWait] remembers the request for the next launch.
      */
-    fun startWaiting(document: Book): Boolean {
-        if (!withMonitor(waiting) { waiting.add(document.repoIdentity) }) return false
+    fun startWaiting(document: Book): BibleWait? {
+        val wait = BibleWait(document)
+        val isNew = withMonitor(waiting) {
+            if (document.repoIdentity in waiting) false else { waiting[document.repoIdentity] = wait; true }
+        }
+        if (!isNew) return null
         withMonitor(downloadError) { downloadError.remove(document.repoIdentity) }
-        try { pending?.add(document.request) } catch (e: Exception) { Log.e(TAG, "Could not record the pending install of $document", e) }
-        return true
+        return wait
     }
+
+    /** Ends [wait]. False when it was over already: the other side, a cancel or the end of the Bible's transfer, was first. */
+    fun endWait(wait: BibleWait): Boolean {
+        val id = wait.addon.repoIdentity
+        val ended = withMonitor(waiting) { if (waiting[id] === wait) { waiting.remove(id); true } else false }
+        if (ended) finished.update { it + 1 }
+        return ended
+    }
+
+    /** Ends the wait of [document], if it waits. */
+    fun cancelWait(document: Book): Boolean = waitOf(document.repoIdentity)?.let { endWait(it) } ?: false
 
     /**
-     * Ends the wait of [document]. With [downloadFollows] it stays recorded as pending, for the transfer to settle. False when
-     * it does not wait any more: the other side, a cancel or the end of the Bible's transfer, was first.
+     * Brings the remembered requests in line with whether [document] waits now: a waiting one is reported by the next launch if
+     * the app stops meanwhile. A transfer keeps its own record. Never on the calling thread, see [PendingRepoInstalls].
      */
-    fun stopWaiting(document: Book, downloadFollows: Boolean = false): Boolean {
-        if (!withMonitor(waiting) { waiting.remove(document.repoIdentity) }) return false
-        if (downloadFollows) return true
-        try { pending?.forget(listOf(document.request)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
-        return true
+    suspend fun recordWait(document: Book) {
+        val pending = pending ?: return
+        withContext(Dispatchers.IO) {
+            try {
+                pending.follow(document.request) { if (isWaiting(document)) true else if (isInQueue(document)) null else false }
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not record the pending install of $document", e)
+            }
+        }
     }
 
-    fun isWaiting(document: Book): Boolean = withMonitor(waiting) { waiting.contains(document.repoIdentity) }
+    private fun waitOf(repoIdentity: String): BibleWait? = withMonitor(waiting) { waiting[repoIdentity] }
 
-    /** Suspends while a transfer of [document] is running. False when its latest transfer failed or was cancelled. */
-    suspend fun awaitEnd(document: Book): Boolean {
-        finished.first { !isInQueue(document) }
-        return withMonitor(notCompleted) { document.repoIdentity !in notCompleted }
+    fun isWaiting(document: Book): Boolean = waitOf(document.repoIdentity) != null
+
+    /** The name of the waiting document [repoIdentity], or null. */
+    fun waitingName(repoIdentity: String): String? = waitOf(repoIdentity)?.addon?.name
+
+    /**
+     * Suspends until [bibleDownload], the request that transfers [bible] (null: another one does), is over and no transfer of
+     * [bible] is running, or [wait] has ended. True when [wait] goes on and the latest transfer neither failed nor was cancelled.
+     */
+    suspend fun awaitEnd(wait: BibleWait, bible: Book, bibleDownload: Job?): Boolean {
+        fun goesOn() = waitOf(wait.addon.repoIdentity) === wait
+        bibleDownload?.invokeOnCompletion { finished.update { it + 1 } }
+        finished.first { !goesOn() || bibleDownload?.isCompleted != false && !isInQueue(bible) }
+        return goesOn() && withMonitor(notCompleted) { bible.repoIdentity !in notCompleted }
     }
 
     private val Book.request get() = PendingRepoInstall(repo ?: "", initials)
@@ -173,11 +209,14 @@ class DownloadQueue(
     /** Running, or waiting for its Bible. */
     fun isRequested(request: PendingRepoInstall): Boolean {
         val repoIdentity = "${request.repository}--${request.initials}"
-        return withMonitor(beingQueued) { beingQueued.contains(repoIdentity) } || withMonitor(waiting) { waiting.contains(repoIdentity) }
+        return withMonitor(beingQueued) { beingQueued.contains(repoIdentity) } || withMonitor(waiting) { repoIdentity in waiting }
     }
     fun isErrorDownloading(document: Book): Boolean = withMonitor(downloadError) { downloadError.contains(document.repoIdentity) }
 
 }
+
+/** One wait of the Strong's add-on [addon] for its Bible. It ends once: by a cancel, with the Bible, or as [addon]'s transfer starts. */
+class BibleWait internal constructor(val addon: Book)
 
 val Book.repo: String? get() {
     val repo = getProperty(DownloadManager.REPOSITORY_KEY)

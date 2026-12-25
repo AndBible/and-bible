@@ -899,6 +899,19 @@ class DownloadHostTest {
         assertEquals(DocInstallStatus.INSTALLED, rowOf("R1--TestStrongs").installStatus)
     }
 
+    /** The Bible is installed, and then no repository is reachable. */
+    @Test
+    fun anAddonWhoseOwnDownloadCannotStartDoesNotStayWaiting() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        controller.select("R1--TestBible")
+        installs(bibleBook("R1"))
+        controller.confirmDialog()
+        assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+        assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        assertEquals(listOf<String?>(iosStrings("en").errorDownloading), toasts)
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        assertEquals("Download “TestStrongs”?", question.message, "it can be tried again")
+    }
+
     /** No repository is reachable, so the Bible fails. */
     @Test
     fun whenTheBiblesDownloadFailsTheAddonIsNotDownloaded() = downloadPage(bibleBook("R1"), addonBook("R1")) {

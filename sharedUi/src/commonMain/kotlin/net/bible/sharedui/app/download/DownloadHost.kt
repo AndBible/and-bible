@@ -9,6 +9,7 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
@@ -24,6 +25,7 @@ import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.document.DocumentControl
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.android.control.download.BibleWait
 import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.download.PendingRepoInstall
 import net.bible.android.control.download.LanguageGrouping
@@ -890,10 +892,9 @@ class DownloadHost(
      * download, so that leaving the page does not break the chain.
      */
     private fun downloadAfterBible(session: DownloadSession, addon: Book, bible: Book, bibleDownload: Job?) {
-        if (!downloadControl.waitForBible(addon)) return
+        val wait = downloadControl.waitForBible(addon) ?: return
         downloadScope.launch(Dispatchers.Main) {
-            bibleDownload?.join()
-            if (downloadControl.bibleArrived(addon, bible)) doDownload(session, addon) else showFinalStatus(session, addon)
+            if (downloadControl.bibleArrived(wait, bible, bibleDownload)) doDownload(session, addon, wait) else showFinalStatus(session, addon)
         }
     }
 
@@ -911,9 +912,9 @@ class DownloadHost(
 
     /**
      * Classic `doDownload` (`:656-665`). Returns at once: documents requested one after the other are transferred in
-     * parallel and can finish in any order.
+     * parallel and can finish in any order. [wait] is that of a Strong's add-on whose Bible has arrived.
      */
-    private fun doDownload(session: DownloadSession, document: Book) = downloadScope.launch(Dispatchers.Main) {
+    private fun doDownload(session: DownloadSession, document: Book, wait: BibleWait? = null) = downloadScope.launch(Dispatchers.Main) {
         backgroundNotificationPermission?.let { permission ->
             downloadScope.launch(Dispatchers.Main) {
                 try {
@@ -926,7 +927,7 @@ class DownloadHost(
             }
         }
         try {
-            downloadControl.downloadDocument(session.repoFactory, document)
+            downloadControl.downloadDocument(session.repoFactory, document, wait)
             showFinalStatus(session, document)
             DocumentChanges.notifyInstalledChanged()
         } catch (e: Exception) {
@@ -1044,12 +1045,17 @@ class DownloadHost(
                     AppJson.decodeFromString(ListSerializer(SwordDocumentInfo.serializer()), documentIds)
                 val withoutBible = downloadRequestedBooks(booksToDownload)
                 // Reported below, and of no use until its Bible is requested: not an interrupted install any more.
-                downloadControl.forgetInterruptedInstalls(withoutBible.map { PendingRepoInstall(it.repo ?: "", it.initials) })
+                // Not on Main, see PendingRepoInstalls.
+                if (withoutBible.isNotEmpty()) withContext(Dispatchers.IO) {
+                    downloadControl.forgetInterruptedInstalls(withoutBible.map { PendingRepoInstall(it.repo ?: "", it.initials) })
+                }
                 // A request the loaded catalogue no longer offers can never succeed: stop reporting it (#3973). With
                 // no catalogue (offline) it stays, to be retried later or cancelled from the notice.
                 val missing = booksToDownload.filter { it.initials in session.booksNotFound }
                     .map { PendingRepoInstall(it.repository, it.initials) }
-                if (missing.isNotEmpty()) downloadControl.forgetInterruptedInstallsMissingFrom(missing, session.allBooks)
+                if (missing.isNotEmpty()) withContext(Dispatchers.IO) {
+                    downloadControl.forgetInterruptedInstallsMissingFrom(missing, session.allBooks)
+                }
                 if (session.booksNotFound.size > 0) {
                     warnUserBooksNotDownloaded(session)
                 }
