@@ -23,6 +23,7 @@ import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.RepoFactory
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.isSupportedByApp
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import org.crosswire.common.progress.JobManager
@@ -176,7 +177,10 @@ class DownloadControl(
         job?.cancel()
     }
 
-    /** return install status - installed, not inst, or upgrade  */
+    /**
+     * return install status - installed, not inst, or upgrade. Of an installed add-on, a copy that needs a newer app is
+     * reported as installed: it is no update, and no other repository's offer either.
+     */
     fun getDocumentStatus(document: Book): DocumentStatus {
         val id = document.repoIdentity
         if (downloadQueue.isInQueue(document)) {
@@ -186,6 +190,9 @@ class DownloadControl(
             return DocumentStatus(id, DocumentInstallStatus.ERROR_DOWNLOADING, 0)
         }
         val installedBook = SwordDocumentFacade.getDocumentByInitials(document.initials)
+        if (installedBook != null && !document.isSupportedByApp { env.versionNumber }) {
+            return DocumentStatus(id, DocumentInstallStatus.INSTALLED, 100)
+        }
         val differentRepo = installedBook?.repo != null && installedBook.repo != document.repo
         return if (installedBook != null && !differentRepo) {
             // see if the new document is a later version

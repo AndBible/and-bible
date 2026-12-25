@@ -517,6 +517,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override fun deleteDoc(name: String): String = context.getString(R.string.delete_doc, name)
     override val downloadAgain: String get() = context.getString(R.string.download_again)
     override val cantDeleteDocument: String get() = context.getString(R.string.cant_delete_document)
+    override val addonNeedsNewerApp: String get() = context.getString(R.string.addon_needs_newer_app)
     override val downloadDocuments: String get() = context.getString(R.string.download)
 
     // Batch 4b — download

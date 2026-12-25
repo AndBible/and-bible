@@ -28,7 +28,9 @@ AndBibleProvides...=...                     ; one or more keys, see the kinds be
   The files an add-on key names are relative to `DataPath`; keep them relative and without
   `..` (fonts and collections are rejected otherwise).
 - **`AndBibleMinimumVersion`** is the app *build number* (the last digits of the version, e.g. 5.0.1278 ->
-  1278). An app older than that neither offers nor installs the module. Use the first build that supports
+  1278). An app older than that does not offer the module on the download page, nor as an update of an
+  installed older version, and does not use it if it gets installed another way (*Install from zip*, document sync). A
+  value that is not a whole number hides the module from every app. Use the first build that supports
   the kind (collections: the build that contains #4162; Strong's numbers: 1300).
 - **`Version`** is how an installed module is recognised as updated. Always bump it when you re-publish
   (see below).

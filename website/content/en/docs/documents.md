@@ -322,6 +322,9 @@ catalogue the row shows an upward arrow, and with the default sort the status
 or notes for that document, *AndBible* warns you (*There are bookmarks and/or notes for
 this document.*) and recommends a backup before you continue.
 
+An add-on that needs a newer version of *AndBible* than yours is not in the list. Update
+the app to see it.
+
 The language filter starts with your last picked language when it is available in
 the catalogue, otherwise your system language. If neither is available, it shows
 *All*. This also applies after *Easy Start* and when downloading your first Bible.
