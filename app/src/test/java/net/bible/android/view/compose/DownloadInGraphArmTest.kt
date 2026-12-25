@@ -108,8 +108,14 @@ class DownloadInGraphArmTest {
     private var progressStops = 0
     private var monitoringStops = 0
 
-    /** How often the arm asked the host whether a catalogue reload was armed -- once per (re)composition. */
+    /** How often the arm asked the host whether a catalogue reload was armed. */
     private var reloadChecks = 0
+
+    /** The host's armed repository reload: taken over by whichever catalogue load runs next, as the host does. */
+    private var reloadPending = false
+
+    /** Set to keep the download question unanswered until the test completes it. */
+    private var gateInProgress: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
 
     /**
      * Host-memoised the way `NavHostComposeActivity.downloadControllerFor` memoises it -- and, like
@@ -128,6 +134,9 @@ class DownloadInGraphArmTest {
     private var sessionBuilds = 0
 
     private val hasBible = MutableStateFlow(false)
+
+    /** Set to keep the catalogue load running until the test completes it. */
+    private var loadInProgress: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
     private fun deps() = DownloadNavDeps(
         exitHost = { exitHostCalls++ },
@@ -159,14 +168,27 @@ class DownloadInGraphArmTest {
             sessionToken = { sessionToken },
             title = "Download",
             topBarActions = {},
-            askIfWantToProceed = { calls.add("gate"); gateAnswer },
+            askIfWantToProceed = { calls.add("gate"); gateInProgress?.await() ?: gateAnswer },
             requestNotificationPermission = { calls.add("permission") },
-            refreshCatalogue = { refresh -> calls.add("refresh=$refresh") },
+            refreshCatalogue = { refresh ->
+                calls.add("refresh=$refresh")
+                if (reloadPending) {
+                    reloadPending = false
+                    calls.add("reload")
+                }
+                loadInProgress?.await()
+            },
             onAutoDownload = { documentIds, downloadRecommended ->
                 calls.add("autoDownload")
                 autoDownloadArgs = documentIds to downloadRecommended
             },
-            reloadCatalogueIfRequested = { reloadChecks++ },
+            reloadCatalogueIfRequested = {
+                reloadChecks++
+                if (reloadPending) {
+                    reloadPending = false
+                    calls.add("reload")
+                }
+            },
             onCancelDownload = {},
             hasBible = hasBible,
             subscribeDownloadProgress = {
@@ -473,7 +495,7 @@ class DownloadInGraphArmTest {
     fun aRoundTripToAChildDestinationRerunsNothingButTheReloadCheck() {
         setGraph(NavRoutes.download(search = "ESV", documentIds = """[]"""))
         val c = assertNotNull(controller)
-        assertEquals(1, reloadChecks)
+        assertEquals(0, reloadChecks, "a first entry has its own load and nothing to re-check")
 
         // The user moves off what the route seeded; coming back must not undo either.
         compose.runOnIdle { c.setQuery("mine") }
@@ -489,7 +511,60 @@ class DownloadInGraphArmTest {
         )
         assertEquals("mine", c.query.value, "the route's search seed was re-applied over the user's query")
         assertTrue(c.searchModeActive.value, "the search bar the user left open was re-seeded shut")
-        assertEquals(2, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
+        assertEquals(1, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
+    }
+
+    /** #4387: a reload given back by a cancelled load must not start while the download question is still open. */
+    @Test
+    fun aPendingReloadWaitsForTheDownloadQuestionAndLoadsOnce() {
+        reloadPending = true
+        val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+        gateInProgress = answer
+        setGraph(NavRoutes.download())
+
+        assertEquals(listOf("gate"), calls.filterNot { it.endsWith("+") }, "loaded before the user answered")
+
+        compose.runOnIdle { answer.complete(true) }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "reload", "autoDownload"),
+            calls.filterNot { it.endsWith("+") },
+        )
+    }
+
+    /** The way back from Custom repositories: the reload armed there runs exactly once, without a new question. */
+    @Test
+    fun aReloadArmedInAChildDestinationRunsOnceOnTheWayBack() {
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { navController.navigate(OTHER_DESTINATION) }
+        compose.waitForIdle()
+        reloadPending = true
+        compose.runOnIdle { navController.popBackStack() }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "autoDownload", "reload"),
+            calls.filterNot { it.endsWith("+") },
+        )
+    }
+
+    /** #4387: leaving for a child destination cancels the load, so the way back has to load what never arrived. */
+    @Test
+    fun aLoadCancelledByAChildDestinationRunsAgainOnTheWayBack() {
+        loadInProgress = kotlinx.coroutines.CompletableDeferred()
+        setGraph(NavRoutes.download(downloadRecommended = true))
+
+        compose.runOnIdle { navController.navigate(OTHER_DESTINATION) }
+        compose.waitForIdle()
+        loadInProgress = null
+        compose.runOnIdle { navController.popBackStack() }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "refresh=false", "autoDownload"),
+            calls.filterNot { it.endsWith("+") },
+        )
     }
 
     /**

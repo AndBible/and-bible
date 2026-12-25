@@ -95,7 +95,7 @@ class DocumentSelectionGoldenTest {
     /**
      * Download-mode fixture: install sizes on every row, a variety of install states including
      * a NOT_INSTALLED row (renders the download affordance) and a BEING_INSTALLED row
-     * (determinate progress bar + cancel at [downloadInstallingRows]).
+     * (determinate progress bar + cancel, and one that waits for its turn, at [downloadInstallingRows]).
      */
     private val downloadRows = listOf(
         DocRow(
@@ -144,7 +144,11 @@ class DocumentSelectionGoldenTest {
 
     /** Same as [downloadRows] but with the first NOT_INSTALLED row switched to a mid-download state. */
     private val downloadInstallingRows = downloadRows.mapIndexed { index, row ->
-        if (index == 0) row.copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45) else row
+        when (index) {
+            0 -> row.copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45)
+            1 -> row.copy(installStatus = DocInstallStatus.BEING_INSTALLED, waiting = true)
+            else -> row
+        }
     }
 
     private val downloadResultCount = "7 documents"

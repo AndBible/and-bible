@@ -74,6 +74,19 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+describe("MyDocument page editing", () => {
+    it("says so when the page to edit is not in the database (unfinished copy, #4375)", async () => {
+        const {wrapper, android} = mountPage({html: "<div></div>"});
+        android.toast = vi.fn();
+        android.getMyDocumentPageRawContent.mockResolvedValue(null);
+        await wrapper.find(".mydoc-placeholder").trigger("click");
+        await flushPromises();
+        expect(android.toast).toHaveBeenCalledOnce();
+        expect(wrapper.find(".mydoc-edit-container").exists()).toBe(false);
+        wrapper.unmount();
+    });
+});
+
 describe("MyDocument Markdown task lists", () => {
     it("renders checkboxes for nested and numbered tasks but not fenced code", async () => {
         const {wrapper} = mountPage();

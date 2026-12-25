@@ -118,7 +118,7 @@ of `{year, text}` entries (validated by `sitegen/reviews.py`; the English string
 - It is a one-at-a-time carousel (`assets/js/reviews-carousel.js`): auto-advance every 10 s, pausing on
   hover, keyboard focus and a hidden tab, and stopping for good after prev/next; none under reduced
   motion. Without JS the cards are a plain list. **Display order = file order**, so interleave years
-  and topics and put a short, strong one first. Aim for about 15-25 entries (20 today).
+  and topics and put a short, strong one first. Aim for about 15-25 entries (22 today).
 - After touching it run `node tests/reviews-carousel.mjs` (see its header; needs the site served).
 
 ## Galleries

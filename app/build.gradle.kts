@@ -554,6 +554,33 @@ androidComponents {
         // A failing check must not leave a fresh APK/AAB in the outputs folders.
         tasks.matching { it.name == "package$cap" || it.name == "package${cap}Bundle" || it.name == "bundle$cap" }.configureEach { dependsOn(check) }
     }
+    // Every minified variant can check its code, libraries included, for calls newer than minSdk (#3856;
+    // docs/r8-obfuscation.md). It is a gate of the GitHub builds only: the other channels ship nearly the same code, and
+    // a false alarm must not stop a store release.
+    onVariants(selector().all()) { variant ->
+        if (!variant.isMinifyEnabled) return@onVariants
+        val cap = variant.name.replaceFirstChar { it.uppercase() }
+        val minifyTask = "minify${cap}WithR8"
+        val mapping = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.OBFUSCATION_MAPPING_FILE)
+        val dexDir = layout.buildDirectory.dir("intermediates/dex/${variant.name}/$minifyTask")
+        val apiVersions = sdkComponents.sdkDirectory.map { it.file("platforms/android-${android.compileSdk}/data/api-versions.xml") }
+        val check = tasks.register<Exec>("checkDexApiLevel$cap") {
+            group = "verification"
+            description = "Fails when the app or a library calls an Android or Java API newer than minSdk (#3856)."
+            val script = rootProject.file("scripts/check-dex-api-level.py")
+            val allowList = rootProject.file("scripts/dex-api-level-allow.txt")
+            inputs.files(script, allowList, mapping)
+            inputs.dir(dexDir)
+            dependsOn(minifyTask) // dexDir has no producer wiring of its own
+            commandLine("python3", "-I", script.absolutePath, dexDir.get().asFile.absolutePath,
+                "--mapping", mapping.get().asFile.absolutePath, "--allow", allowList.absolutePath,
+                "--api-versions", apiVersions.get().asFile.absolutePath, "--min-sdk", variant.minSdk.apiLevel)
+        }
+        if (variant.productFlavors.any { (_, flavor) -> flavor == "github" }) {
+            // As above: a failing check must not leave a fresh APK/AAB in the outputs folders.
+            tasks.matching { it.name == "package$cap" || it.name == "package${cap}Bundle" || it.name == "bundle$cap" }.configureEach { dependsOn(check) }
+        }
+    }
     val discreteSelector = selector().withFlavor(dimAppearanceName to discreteFlavorName )
     // Set the applicationId to a more discrete alternative.
     // Replace only the "standard" prefix, in order to preserve any
@@ -670,8 +697,10 @@ dependencies {
     testImplementation("org.jdom:jdom2:2.0.6.1")
     testImplementation("jaxen:jaxen:2.0.0")
 
-    implementation("org.commonmark:commonmark:0.24.0")
-    implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
+    // Keep 0.22.0 while minSdk is 23: 0.23.0-0.24.0 need API 30 (Objects.requireNonNullElseGet, #3856) and later versions
+    // API 24 (Map.putIfAbsent, List.forEach). scripts/check-dex-api-level.py checks a release build for such calls.
+    implementation("org.commonmark:commonmark:0.22.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.22.0")
 
     // Next cloud related dependencies
     implementation("com.github.nextcloud:android-library:2.20.0") {

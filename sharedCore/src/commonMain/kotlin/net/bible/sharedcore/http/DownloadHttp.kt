@@ -28,14 +28,24 @@ interface DownloadHttp {
     suspend fun head(url: String): HttpHeaders
     /** GET, read the headers, discard the body (URLConnection.lastModified/contentLength parity). */
     suspend fun headers(url: String): HttpHeaders
-    /** GET and stream the body inside [block]; the connection is released when [block] returns. */
-    suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T
+    /**
+     * GET and stream the body inside [block]; the connection is released when [block] returns. [idleTimeoutMs] is how
+     * long the server may send nothing before the request times out; null uses the client's own timeout. The time
+     * allowed for making the connection stays the client's own. Except on iOS, whose engine has one timeout for both:
+     * there a host that never answers takes [idleTimeoutMs] too (a device without any connection still fails at once).
+     */
+    suspend fun <T> open(url: String, idleTimeoutMs: Int? = null, block: suspend (DownloadResponse) -> T): T
     /** GET a small text body (UTF-8). */
     suspend fun text(url: String): HttpTextResult
 }
 
 open class DownloadTransportException(message: String?, cause: Throwable? = null) : okio.IOException(message, cause)
 class DownloadTimeoutException(cause: Throwable?) : DownloadTransportException("Download timed out", cause)
+/**
+ * The secure connection was refused (an invalid certificate, no common TLS version) or the server redirects endlessly:
+ * trying again gives the same result, and the speed of the connection has nothing to do with it.
+ */
+class DownloadPermanentException(cause: Throwable) : DownloadTransportException(cause.message, cause)
 class InsecureUrlException(val url: String) : DownloadTransportException("Only https is allowed: $url")
 /** Thrown by adapters that must turn an error status into a failure (JSword prepareRead parity). */
 class HttpStatusException(val status: Int, val reason: String?) : okio.IOException("HTTP $status ${reason.orEmpty()}")

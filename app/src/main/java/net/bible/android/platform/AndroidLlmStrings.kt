@@ -110,6 +110,7 @@ class AndroidLlmStrings(private val context: Context) : LlmStrings {
     override fun llmErrorMaxIterations(a1: Int): String = context.getString(R.string.llm_error_max_iterations, a1)
     override val llmErrorUnknown: String get() = context.getString(R.string.llm_error_unknown)
     override val llmNoDocumentCreationIntercepted: String get() = context.getString(R.string.llm_no_document_creation_intercepted)
+    override val llmNotePageDeleted: String get() = context.getString(R.string.llm_note_page_deleted)
     override val llmNoteUpdated: String get() = context.getString(R.string.llm_note_updated)
     override fun llmParseError(a1: String): String = context.getString(R.string.llm_parse_error, a1)
     override fun llmParseErrorAnthropic(a1: String): String = context.getString(R.string.llm_parse_error_anthropic, a1)

@@ -20,7 +20,7 @@ def _write(tmp_path: Path, body: str) -> Path:
 
 def test_real_catalog_loads():
     reviews = load(paths.DATA / "reviews.yaml")
-    assert len(reviews) == 20
+    assert 15 <= len(reviews) <= 25
     assert all(r.text and isinstance(r.year, int) for r in reviews)
 
 
@@ -93,7 +93,7 @@ def test_carousel_markup_and_strings(tmp_path):
     for n in range(1, total + 1):
         label = strings["reviews_slide"].format(n=n, total=total)
         assert (f'<figure class="review" role="group" aria-roledescription="slide" aria-label="{label}">') in raw
-    assert "20 of 20" in raw
+    assert f"{total} of {total}" in raw
 
 
 def test_no_js_list_structure_and_script_hook(tmp_path):

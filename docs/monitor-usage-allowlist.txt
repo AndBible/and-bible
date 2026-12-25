@@ -1,7 +1,7 @@
 # path | monitor call count | audit reason
 # Count includes expect/actual declarations; imports/comments are excluded. New or moved sites need an audit.
 sharedLogic/src/androidMain/kotlin/net/bible/sharedlogic/sync/Monitors.android.kt | 3 | JVM object-monitor identity and wait/notify compatibility; unchanged.
-sharedLogic/src/commonMain/kotlin/net/bible/android/control/download/DownloadQueue.kt | 9 | Short operations on per-set queue/error membership; transfers, prefs and notifications outside.
+sharedLogic/src/commonMain/kotlin/net/bible/android/control/download/DownloadQueue.kt | 19 | Short operations on the request map, its flags (waiting, cancelled, transfer start, first and latest data, told) and the troubles of the servers, and on error membership; transfers, waiting, job cancellation, prefs and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/ClientPageObjects.kt | 1 | BookName formatting flag must be restored atomically with reference formatting.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/CurrentPageBase.kt | 1 | Per-document render exclusion; same Book target as SwordContentFacade, no process-wide mutex.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/window/WindowRepository.kt | 1 | BookName formatting flag; page/document snapshot outside, only names formatted inside.

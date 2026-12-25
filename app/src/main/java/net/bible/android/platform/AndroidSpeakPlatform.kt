@@ -21,6 +21,8 @@ import net.bible.android.view.activity.base.Dialogs
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.service.common.CommonUtils
 import net.bible.service.device.speak.MediaButtonHandler
+import net.bible.service.device.speak.MediaButtonsStartCopy
+import net.bible.service.device.speak.TextToSpeechNotificationManager
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.nav.NavRoutes
 
@@ -74,8 +76,12 @@ class AndroidSpeakPlatform(private val context: Context) : SpeakPlatform {
         // Discrete speech must not open system permission UI; playback works without notifications.
         CommonUtils.settings.setLong("speak-last-used", System.currentTimeMillis())
         CurrentActivityHolder.currentActivity?.volumeControlStream = AudioManager.STREAM_MUSIC
+        TextToSpeechNotificationManager.prepareStart()
     }
+    override fun onPlayIgnoredWhileStarting() = TextToSpeechNotificationManager.prepareStartUnlessPreparing()
     override fun attachMediaControls(control: SpeakControl) {
+        // Until the app is initialized the setting answers its default.
+        if (CommonUtils.initialized) MediaButtonsStartCopy.enabled = CommonUtils.settings.getBoolean(MediaButtonHandler.ENABLE_PREF, true)
         val session = AndroidMediaSession(context) { control.isSpeaking }
         // The test guard lives here (not in the common MediaButtonHandler): only the app knows it is under test.
         if (!BibleApplication.application.isRunningTests) MediaButtonHandler.initialize(control, session)

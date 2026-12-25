@@ -491,6 +491,10 @@
     <string name="download_refreshing_book_list">Refreshing list of available documents from document servers…</string>
     <string name="download_source_message1">Documents are downloaded from the following sources:</string>
     <string name="error_downloading">An error occurred while downloading.  Please check your internet connection.</string>
+    <!-- Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document. -->
+    <string name="error_downloading_connection">Downloading failed, because the connection was too slow or was lost. Check your internet connection and try again.</string>
+    <!-- Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short. -->
+    <string name="download_waiting">Waiting</string>
     <string name="error_downloading_status">The server which hosts %1$s returned an error due to %2$s (%3$d).</string>
     <string name="storage_space_warning">Insufficient local storage space.</string>
     <string name="too_many_jobs">Too many tasks are running.  Please wait for some to finish and try again.</string>
@@ -659,6 +663,8 @@
     <string name="forward">Forward</string>
     <string name="tts_lang_not_available">Language is not available.</string>
     <string name="tts_engine_not_available">Text-to-speech is not working on this device. Check that a speech engine is installed and enabled in the system\'s text-to-speech settings.</string>
+    <!-- Shown in the speech notification between the tap that starts speech and the first words -->
+    <string name="speak_preparing">Preparing to speak…</string>
     <string name="tts_audio_focus_denied">Speech could not start because another app is using the audio.</string>
 
     <!-- Speak - Bible -->
@@ -1916,6 +1922,7 @@
     <string name="prompt_is_text_transformation">Text transformation</string>
     <string name="prompt_is_text_transformation_description">Uses a simplified system prompt that preserves formatting (links, headings, bold/italic) while transforming text content. No tools are used. Ideal for translation and editing prompts.</string>
     <string name="llm_no_document_creation_intercepted">Task completed (document creation disabled)</string>
+    <string name="llm_note_page_deleted">The page has been deleted, so the text was not saved.</string>
     <string name="llm_note_updated">Note updated</string>
     <string name="specify_before_run_title">Specify task</string>
     <string name="specify_before_run_hint">Describe the specific task…</string>
@@ -2190,6 +2197,9 @@
     <string name="my_document_import_document">Import files as document</string>
     <string name="my_document_import_empty_selection">No importable files selected</string>
     <string name="my_document_export_success">Pages exported successfully</string>
+    <string name="my_document_awaits_sync">This document is still waiting for sync, so the change was not saved. Try again after the next complete sync.</string>
+    <string name="my_document_text_kept_in">The text could not be saved to its own page. It is kept as a page in “%s” in My Documents.</string>
+    <string name="unsaved_pages_name">Unsaved pages</string>
     <string name="ai_doc_choose_page">Choose AI document page</string>
     <string name="prefs_show_ai_doc_markers_title">Show AI document markers</string>
     <string name="prefs_show_ai_doc_markers_summary">Show marker icons for AI-generated document pages linked to verses</string>
@@ -2650,6 +2660,10 @@
     <string name="sync_fetch_skip_gap_lead">Changes are missing in %s. Skip them?</string>
     <string name="sync_fetch_skip_gap_detail">The cloud’s data was copied, but changes from another device are missing on the server, so newer changes from all your devices are paused until they arrive. Skipped changes never arrive on this device, and later changes that depend on them may be dropped. You can also wait, and skip them later in the sync settings.</string>
     <string name="sync_skip_gap_not_now">Not now</string>
+    <string name="reading_plan_unfinished_copy_change_lead">Change this plan before the cloud copy is finished?</string>
+    <string name="reading_plan_unfinished_copy_reset_lead">Reset this plan before the cloud copy is finished?</string>
+    <string name="reading_plan_unfinished_copy_detail">This plan’s progress from your other devices may still be missing here. If you continue, it may be replaced or deleted on all your devices. To keep it, cancel and try again after the next complete sync.</string>
+    <string name="reading_plan_awaits_copy_continue">Continue anyway</string>
     <string name="sync_patch_gap_row_title">Missing changes: %s</string>
     <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so incoming changes from all your devices are paused. Tap to skip the missing changes on this device.</string>
     <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>

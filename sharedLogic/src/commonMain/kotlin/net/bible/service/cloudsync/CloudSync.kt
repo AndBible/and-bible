@@ -225,6 +225,13 @@ private const val COPY_UNTOLD = 1L
 private const val COPY_HELD_TOLD = 2L
 
 /**
+ * Reading plans config: followed by a plan code, the user's decision to go on with that plan although the copy is
+ * unfinished ([COPY_UNTOLD_KEY], #4372). This device's own, stripped like it. The next copy replaces the database, and so
+ * asks again.
+ */
+const val COPY_CONTINUED_KEY_PREFIX = "copyContinued:"
+
+/**
  * How long a patch of this install's own must stay missing from its folder's listing before it counts as lost (#4300),
  * from the pass that first missed it ([OWN_PATCH_SUSPECTED_LOST_KEY]): a listing can miss files that are there. Meanwhile
  * the upload waits (numbering past it would leave a gap for the other devices if it is really lost).
@@ -1531,6 +1538,9 @@ class CloudSync(
             // An initial file from a version that did not strip them carries its creator's folder keys: a swap whose
             // reset failed half-way must not leave this device Ready with the creator's folder.
             stripDeviceFolderKeysFromFile(tmpFile)
+            // Already in the file: a write of the user right after the reopen must see the copy as unfinished (#4372).
+            // A merge puts this device's rows back itself.
+            if (replacement == null) markCopyUntoldInFile(tmpFile)
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
@@ -1566,6 +1576,7 @@ class CloudSync(
      * The initial-download swap: close, copy the downloaded file over the local one, reopen. A [downloaded] file that is
      * not an intact database ([requireIntactDatabase]) is refused with [net.bible.service.db.DamagedDatabaseFileException]
      * before the local database is touched (#4112: damage in a download must never replace the local data).
+     * Without a [replacement] it is a "Copy from cloud"; a merge, and the undoing of one, holds its own.
      */
     @VisibleForTesting suspend fun swapInInitialDb(
         dbDef: SyncableDatabaseAccessor<*>,
@@ -1573,6 +1584,7 @@ class CloudSync(
         replacement: AiDatabaseLifetime.Replacement? = null,
         afterReset: suspend () -> Unit,
     ) {
+        val copiesDocuments = replacement == null && dbDef.category == SyncableDatabaseDefinition.MYDOCUMENTS
         try {
             withContext(Dispatchers.IO) { requireIntactDatabase(downloaded.toString()) }
         } catch (e: Exception) {
@@ -1591,12 +1603,15 @@ class CloudSync(
                 withContext(NonCancellable) {
                     // This device's own add-on state (favourites, StudyPad expand state) is not in the file: carry it.
                     val addonState = readAddonLocalState(dbDef)
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     dbDef.localDb.close()
                     FileSystem.SYSTEM.delete(dbDef.localDbPath.toPath(), mustExist = false) // replace the file, not rewrite it in place
                     FileSystem.SYSTEM.copy(downloaded, dbDef.localDbPath.toPath())
                     runCatching { FileSystem.SYSTEM.delete(downloaded) } // best-effort: must not leave the local db closed
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
+                    mergeStageHookForTest?.invoke("swapped")
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     afterReset()
                 }
             }
@@ -1615,6 +1630,13 @@ class CloudSync(
         }
     }
 
+    private fun markCopyUntoldInFile(file: Path) {
+        openSqlite(file.toString()).use { conn ->
+            if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
+            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, longValue) VALUES (?, $COPY_UNTOLD)", COPY_UNTOLD_KEY)
+        }
+    }
+
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
@@ -1625,6 +1647,7 @@ class CloudSync(
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
                 PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY)
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName LIKE '$COPY_CONTINUED_KEY_PREFIX%'")
         }
     }
 

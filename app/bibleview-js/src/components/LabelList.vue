@@ -180,6 +180,7 @@ defineExpose({openActions});
   margin-top: 3px;
   margin-right: 3px;
   font-weight: normal;
+  text-shadow: none;
   color: #e8e8e8;
   font-size: 11px;
   border-radius: 6pt;

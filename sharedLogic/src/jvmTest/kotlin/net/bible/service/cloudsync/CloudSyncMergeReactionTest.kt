@@ -32,13 +32,20 @@ import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncableRoomDatabase
 import net.bible.android.database.WorkspaceEntities
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.android.database.mydocument.MyDocumentDao
+import net.bible.android.database.mydocument.MyDocumentDatabase
+import net.bible.service.llm.agent.AgentContext
+import net.bible.service.llm.agent.AgentExecutor
+import net.bible.service.llm.agent.NoteEditorEntityType
 import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
+import net.bible.android.database.mydocument.MyDocumentPageContent
 import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.MemorizedVerse
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
 import net.bible.service.cloudsync.CloudSync.InitialOperation
+import net.bible.service.cloudsync.canonical.canonicalReadingPlanId
 import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.ios.StubCoreStrings
@@ -94,6 +101,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -548,10 +556,10 @@ class CloudSyncMergeReactionTest {
 
     // --- The cloud has only its initial file (#4370) ---
 
-    private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials, id: IdType = IdType()) = MyDocument(id = id, name = name, initials = initials).also {
+    private suspend fun addDocument(f: Fixture, initials: String, content: String, name: String = initials, id: IdType = IdType(), pageId: IdType = IdType()) = MyDocument(id = id, name = name, initials = initials).also {
         f.documents.insert(it)
         f.documents.insertPageWithContent(
-            MyDocumentPage(documentId = it.id, title = "Page", pageKey = "page", contentType = MyDocumentContentType.OSIS, orderNumber = 0), content)
+            MyDocumentPage(id = pageId, documentId = it.id, title = "Page", pageKey = "page", contentType = MyDocumentContentType.OSIS, orderNumber = 0), content)
     }
 
     /** What the document chooser offers and what opening the document's page shows; null when it is not registered. */
@@ -699,6 +707,93 @@ class CloudSyncMergeReactionTest {
         assertEquals(1, seen.size)
     }
 
+    /**
+     * [PLAN] is in the cloud on day 251: only in a change file, or also in the initial file with an older day. The copy's first
+     * download fails, [whileIncomplete] runs, then the copy is finished.
+     */
+    private suspend fun planOfAnIncompleteCopy(f: Fixture, initial: ReadingPlan?, whileIncomplete: suspend (ReadingPlanRepository) -> Unit) {
+        f.cloudHas(readingPlans, { f.plans.updatePlan(initial ?: ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(devicePlan.copy(id = canonicalReadingPlanId(PLAN))) })
+        f.selection.select(PLAN)
+        f.adapter.corruptIds += "READINGPLANS-patch-1"
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertEquals(initial?.planCurrentDay, f.plans.getPlan(PLAN)?.planCurrentDay, "sanity: the change file is not applied")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val calendar = Proxy.newProxyInstance(LocalCalendar::class.java.classLoader, arrayOf(LocalCalendar::class.java)) { _, method, args ->
+                check(method.name == "addDays") { method.name }
+                (args[0] as Long) + (args[1] as Int) * 24L * 60 * 60 * 1000
+            } as LocalCalendar
+            whileIncomplete(ReadingPlanRepository({ f.plans }, AppCoroutineScope(scope.coroutineContext), calendar, today = { DbDate(1_800_000_000_000L) }))
+        } finally { scope.cancel() }
+        f.adapter.corruptIds.clear()
+        f.cloud.synchronize()
+    }
+
+    /** The cloud's plan is here, and this device has no change of its own to send the other devices. */
+    private suspend fun assertCloudPlanKept(f: Fixture) {
+        assertEquals(devicePlan.copy(id = canonicalReadingPlanId(PLAN)), f.plans.getPlan(PLAN))
+        assertEquals(listOf("remote-device"), f.db(readingPlans).dao.allLogEntries().filter { it.tableName == "ReadingPlan" }.map { it.sourceDevice })
+    }
+
+    /** #4372: the screen shows day 1 of a plan whose row has not arrived; marking it read made a new plan from today. */
+    @Test fun aDayMarkedInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) { it.setCurrentDay(PLAN, 2).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** The initial file's row is as old as the file: a day marked on it is no progress either. */
+    @Test fun aDayMarkedOnTheInitialFilesPlanKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, started, 3, canonicalReadingPlanId(PLAN))) { it.setCurrentDay(PLAN, 4).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** The user's "Continue anyway": the plan can be used, for that plan only, and this device's progress wins. */
+    @Test fun aPlanContinuedWithoutTheCopyKeepsThisDevicesProgress() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) {
+            it.continueWithoutCopy(PLAN)
+            it.startPlan(PLAN)
+            it.setCurrentDay(PLAN, 2).join()
+            assertTrue(it.awaitsCopy("other plan"))
+            f.cloud.uploadInitialForTest(f.db(readingPlans))
+            assertEquals(0L, checkNotNull(f.adapter.uploadedInitialConfig)(COPY_CONTINUED_KEY_PREFIX + PLAN), "this device's own")
+            // The upload cleared the log: change the day again, as after it.
+            it.setCurrentDay(PLAN, 3).join()
+        }
+        assertEquals(3, f.plans.getPlan(PLAN)?.planCurrentDay)
+    }
+
+    /** The initial file's row is here: a reset would delete the real progress on every device. */
+    @Test fun aResetInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, started, 3, canonicalReadingPlanId(PLAN))) { it.resetPlan(PLAN).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** "Continue anyway" on a reset: the plan stays gone, also when its row had not arrived and there was nothing to delete. */
+    @Test fun aResetContinuedWithoutTheCopyIsNotUndoneByTheRestOfIt() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) {
+            it.continueWithoutCopy(PLAN)
+            it.resetPlan(PLAN).join()
+        }
+        assertNull(f.plans.getPlan(PLAN))
+        assertEquals(LogEntryTypes.DELETE, f.db(readingPlans).dao.allLogEntries().single { it.tableName == "ReadingPlan" && it.entityId1 == canonicalReadingPlanId(PLAN) }.type)
+    }
+
+    /** Choosing the plan in the selector starts one that has no row. */
+    @Test fun startingAPlanInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) { runCatching { it.startPlan(PLAN) } }
+        assertCloudPlanKept(f)
+    }
+
+    /** Listing the plans heals a corrupt start date (1 ms): nobody asked for that write, so it waits for the copy. */
+    @Test fun healingAStartDateInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, DbDate(1L), 1, canonicalReadingPlanId(PLAN))) {
+            assertEquals(DbDate(1_800_000_000_000L), it.getStartDate(PLAN))
+        }
+        assertCloudPlanKept(f)
+    }
+
     /** A missing patch holds the change files back, perhaps for long: the documents show at once, the plan check waits. */
     @Test fun aHeldBackCopyShowsTheDocumentsButChecksThePlanOnlyWhenTheHoldEnds() = withFixture { f ->
         documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_1", "one") }, 2000L to { addDocument(f, "MyDoc_2", "two") })
@@ -820,6 +915,394 @@ class CloudSyncMergeReactionTest {
         try { MyDocumentBookManager.handleSyncEvent(deletion, complete = false) } finally { changes.cancel() }
         assertEquals(emptyList<String>(), updated)
         assertTrue(isOffered("MyDoc_late"))
+    }
+
+    private suspend fun allPageTexts(f: Fixture) = f.documents.allDocuments().flatMap { f.documents.pagesWithContentForDocument(it.id) }.map { it.content }
+
+    /** #4375: an editor stays open over the copy, and its page is in a change file not applied yet. */
+    @Test fun textOfAnOpenEditorIsKeptWhenItsPageHasNotArrived() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        val id = IdType()
+        val pageId = IdType()
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_late", "late cloud text", id = id, pageId = pageId) })
+        addDocument(f, "MyDoc_late", "late local text", id = id, pageId = pageId)
+        MyDocumentBookManager.registerAllDocuments()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a")) // the editor opens
+        f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(f.documents.pageById(pageId), "sanity: the copy took the row away")
+
+        MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+        MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+        assertEquals(1, allPageTexts(f).count { it == "typed text" })
+        assertEquals(0, allPageTexts(f).count { it == "typed" }, "one page for one editor")
+
+        f.adapter.corruptIds.clear()
+        f.cloud.synchronize()
+        assertEquals("late cloud text", shownContent("MyDoc_late"))
+        assertEquals(1, allPageTexts(f).count { it == "typed text" }, "kept after the copy is finished")
+
+        // Another window shows the arrived page, and somebody shares it, before the editor's last save.
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "b"))
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page"))
+        MyDocumentBookManager.savePageContent(pageId, "typed text, more", null, editor = "a")
+        MyDocumentBookManager.refreshDocument("MyDoc_late") // a save leaves this to the caller
+        assertEquals("late cloud text", shownContent("MyDoc_late"))
+        assertEquals(1, allPageTexts(f).count { it == "typed text, more" })
+        // The arrived page is opened and edited like any other.
+        assertEquals(pageId.toString(), MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a")?.pageId)
+        MyDocumentBookManager.savePageContent(pageId, "edited", null, editor = "a")
+        MyDocumentBookManager.refreshDocument("MyDoc_late")
+        assertEquals("edited", shownContent("MyDoc_late"))
+        assertEquals(1, allPageTexts(f).count { it == "typed text, more" })
+    }
+
+    /**
+     * This device is offline and keeps texts in "Unsaved pages" after another device has deleted that document: the user
+     * was told that they are safe, so the older delete must not take them away.
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun aKeptTextSurvivesAnOlderDeleteOfItsDocumentOnAnotherDevice() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        val here = f.db(documents) as SyncableDatabaseAccessor<SyncableRoomDatabase>
+        createTriggers(here)
+        val otherPath = f.env.databasePath("other-device.sqlite3")
+        val otherDb = here.dbFactory(otherPath) as MyDocumentDatabase
+        try {
+            val other = SyncableDatabaseAccessor<SyncableRoomDatabase>(otherDb, here.dbFactory, { error("unused") }, otherPath, documents, deviceId = "other-device")
+            createTriggers(other)
+            suspend fun sync() {
+                Thread.sleep(5) // log times are milliseconds
+                val (fromHere, fromOther) = createPatchForDatabase(here, f.env) to createPatchForDatabase(other, f.env)
+                applyPatchesForDatabase(here, f.env, fromOther)
+                applyPatchesForDatabase(other, f.env, fromHere)
+                Thread.sleep(5)
+            }
+            suspend fun textsOf(dao: MyDocumentDao) = dao.allDocuments().flatMap { dao.pagesWithContentForDocument(it.id) }.map { it.content }
+            suspend fun deleteOnTheOther() {
+                otherDb.myDocumentDao().let { it.delete(checkNotNull(it.documentByInitials(MyDocumentBookManager.UNSAVED_PAGES_INITIALS))) }
+                Thread.sleep(5)
+            }
+            val page = IdType()
+            assertNotNull(MyDocumentBookManager.savePageContent(IdType(), "first", "One", editor = "a"))
+            sync()
+            assertEquals(listOf<String?>("first"), textsOf(otherDb.myDocumentDao()), "sanity: both devices have the document")
+
+            deleteOnTheOther()
+            assertNotNull(MyDocumentBookManager.savePageContent(page, "second", "Two", editor = "b"))
+            sync()
+            for (dao in listOf(f.documents, otherDb.myDocumentDao())) assertTrue("second" in textsOf(dao), "a new kept page")
+
+            // The same editor goes on writing: its text goes to the kept page.
+            deleteOnTheOther()
+            MyDocumentBookManager.savePageContent(page, "second, more", null, editor = "b")
+            sync()
+            for (dao in listOf(f.documents, otherDb.myDocumentDao())) assertTrue("second, more" in textsOf(dao), "a later save")
+        } finally { otherDb.close() }
+    }
+
+    /** The AI rewrites the text of an open editor whose page has no row: kept like the editor's own text, and told. */
+    @Test fun anAiResultForAPageWithoutARowIsKeptAndTold() = withFixture { f ->
+        loadKoinModules(module {
+            single<CoreStrings> { StubCoreStrings() }
+            single { f.dialogs }
+        })
+        suspend fun save(pageId: IdType, content: String) = AgentExecutor().saveNoteContent(
+            AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.MY_DOCUMENT_PAGE, noteEditorEntityId = pageId.toString()), content)
+
+        val arrived = f.documents.pagesForDocument(addDocument(f, "MyDoc_here", "old").id).single()
+        assertEquals<Any>(AgentExecutor.NoteSave.Updated, save(arrived.id, "rewritten"))
+        assertEquals("rewritten", storedText(f, arrived.id))
+        assertNull(f.dialogs.pending.value, "nothing to tell")
+
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), save(IdType(), "AI text"))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        val told = assertNotNull(f.dialogs.pending.value).request as AppDialogRequest.Message
+        assertTrue(StubCoreStrings().unsavedPagesName in told.message, told.message)
+    }
+
+    private suspend fun storedText(f: Fixture, pageId: IdType) = f.documents.pageByIdWithContent(pageId)?.content
+
+    private fun loadPageSaveKoin(f: Fixture) = loadKoinModules(module {
+        single<CoreStrings> { StubCoreStrings() }
+        single { f.dialogs }
+    })
+
+    private fun aiRun(pageId: IdType, madeFrom: String?) =
+        AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.MY_DOCUMENT_PAGE, noteEditorEntityId = pageId.toString(), noteEditorContent = madeFrom)
+
+    private suspend fun saveAiText(pageId: IdType, content: String, madeFrom: String?) = AgentExecutor().saveNoteContent(aiRun(pageId, madeFrom), content)
+
+    /** MyDoc_late is open in window "a" and in the cloud only in a change file, which the copy could not apply: its page has no row. */
+    private suspend fun aPageStillToArrive(f: Fixture): IdType {
+        loadPageSaveKoin(f)
+        val id = IdType()
+        val pageId = IdType()
+        documentsOnBothSides(f, 1000L to { addDocument(f, "MyDoc_late", "late cloud text", id = id, pageId = pageId) })
+        addDocument(f, "MyDoc_late", "late local text", id = id, pageId = pageId)
+        MyDocumentBookManager.registerAllDocuments()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a"))
+        f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(f.documents.pageById(pageId), "sanity: the copy took the row away")
+        return pageId
+    }
+
+    private suspend fun finishCopy(f: Fixture) {
+        f.adapter.corruptIds.clear()
+        f.cloud.synchronize()
+    }
+
+    /** The first result was kept elsewhere; run on the page that arrived, the next one is that page's. */
+    @Test fun anAiResultForAPageThatArrivedGoesToThePage() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        saveAiText(pageId, "first AI text", madeFrom = "late local text")
+        finishCopy(f)
+        assertEquals("late cloud text", storedText(f, pageId), "sanity")
+        saveAiText(pageId, "second AI text", madeFrom = "late cloud text")
+        assertEquals("second AI text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "first AI text" }, "kept")
+    }
+
+    /** The page arrives while the AI works on the text of an editor opened before: that is not the page's text. */
+    @Test fun anAiResultMadeFromAnOlderTextDoesNotReplaceTheArrivedPage() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+        finishCopy(f)
+        MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a") // the window shows the arrived page
+        saveAiText(pageId, "AI text", madeFrom = "typed")
+        assertEquals("late cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        assertEquals(1, allPageTexts(f).count { it == "typed" })
+    }
+
+    /** The agent must not say that the note was updated when its page was deleted meanwhile, or say it too early. */
+    @Test fun theAgentHearsWhereItsTextWent() = withFixture { f ->
+        loadPageSaveKoin(f)
+        createTriggers(f.db(documents))
+        val page = f.documents.pagesForDocument(addDocument(f, "MyDoc_here", "old").id).single()
+        DatabaseContainer.replacingDatabases {
+            assertEquals<Any>(AgentExecutor.NoteSave.Pending, saveAiText(page.id, "new", madeFrom = "old"))
+            assertEquals("new", storedText(f, page.id))
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        f.documents.deletePageWithContent(page)
+        assertEquals<Any>(AgentExecutor.NoteSave.PageDeleted, saveAiText(page.id, "newer", madeFrom = "new"))
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** The editor saved nothing while its page was missing, so there is no kept page yet when the page arrives. */
+    @Test fun anEditorOpenedBeforeItsPageArrivedDoesNotReplaceIt() = withFixture { f ->
+        val pageId = aPageStillToArrive(f)
+        finishCopy(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a"))
+        assertEquals("late cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text" }, "one page for one editor")
+        assertEquals(0, allPageTexts(f).count { it == "typed" })
+    }
+
+    /** MyDoc_both has the same page on this device ("local text") and in the cloud's initial file ([cloudText]). */
+    private suspend fun aPageOnBothSides(f: Fixture, cloudText: String): IdType {
+        loadPageSaveKoin(f)
+        val id = IdType()
+        val pageId = IdType()
+        f.cloudHas(documents, { addDocument(f, "MyDoc_both", cloudText, id = id, pageId = pageId) })
+        addDocument(f, "MyDoc_both", "local text", id = id, pageId = pageId)
+        MyDocumentBookManager.registerAllDocuments()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_both", "page", editor = "a"))
+        return pageId
+    }
+
+    private suspend fun assertTypedTextKeptBesideTheCloudsPage(f: Fixture, pageId: IdType) {
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text" })
+        assertEquals(emptyList<LogEntry>(), f.db(documents).dao.allLogEntries().filter { it.entityId1 == pageId }, "nothing to upload over the cloud's page")
+    }
+
+    /** "Copy from cloud" means the cloud's data: a text saved just before the swap must not be written over it. */
+    @Test fun aSaveDuringACopyDoesNotReplaceTheCloudsPage() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        val told = CopyOnWriteArrayList<Result<String?>>()
+        DatabaseContainer.onWorkspaceDrainEntered = {
+            DatabaseContainer.onWorkspaceDrainEntered = null
+            runBlocking {
+                assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a", whenLate = { told += it }))
+                assertEquals("typed text", storedText(f, pageId), "sanity: written to the old database")
+            }
+        }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+        assertEquals(listOf(Result.success<String?>(StubCoreStrings().unsavedPagesName)), told.toList(), "the user is told")
+        // The same editor goes on in the kept page.
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text, more", null, editor = "a"))
+        assertEquals("cloud text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "typed text, more" })
+    }
+
+    /** The copied database is open, but the swap has not ended. The window may even read the page again there. */
+    @Test fun aSaveIntoTheJustCopiedDatabaseDoesNotReplaceTheCloudsPage() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        var saved = false
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") {
+            MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+            assertEquals("typed", MyDocumentBookManager.getPageRawContent("MyDoc_both", "page", editor = "a")?.content, "not stored yet, not lost")
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            assertEquals("cloud text", storedText(f, pageId))
+            saved = true
+        } }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertTrue(saved, "sanity")
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+    }
+
+    /** The cloud has the very text the editor was opened with: once the copy is finished, going on with it is an ordinary edit. */
+    @Test fun anEditorWhosePageIsTheSameInTheCloudGoesOnAfterTheCopy() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "local text")
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a"))
+        assertEquals("typed text", storedText(f, pageId))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** The initial file has the text the AI started from, but a change file with a newer one may still come. */
+    @Test fun anAiRunOverACopyDoesNotReplaceThePageBeforeTheCopyIsFinished() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "local text")
+        val run = aiRun(pageId, madeFrom = "local text")
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text"))
+        assertEquals("local text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+    }
+
+    /** The AI's text is kept in a page of its own; it must not take the place of another window's text still to be stored. */
+    @Test fun aKeptTextLeavesAnotherWindowsLateTextAlone() = withFixture { f ->
+        val pageId = aPageOnBothSides(f, "cloud text")
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a") }
+        val launcher = MyDocumentBookManager.launcher
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        launcher.launch(MyDocumentBookManager.LATE_SAVES_KEY) { gate.await() }
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        saveAiText(pageId, "AI text", madeFrom = "typed")
+        gate.complete(Unit)
+        assertTypedTextKeptBesideTheCloudsPage(f, pageId)
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+    }
+
+    /** What a failed merge puts back does not have what was written meanwhile: a save is repeated after the merge. */
+    @Test fun aSaveDuringAFailingMergeIsKept() = withFixture { f ->
+        documentsOnBothSides(f)
+        val pageId = IdType(checkNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_local", "page", editor = "a")).pageId)
+        f.cloud.mergeStageHookForTest = { if (it == "afterMerge") {
+            MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a")
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            throw IOException("network down")
+        } }
+        assertFailsWith<CancelStartedSync> { f.join(documents, InitialOperation.MERGE) }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("typed text", storedText(f, pageId))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** A merge of another category lasts as long as its downloads: the text must not wait for it only in memory. */
+    @Test fun aSaveDuringAnotherCategorysMergeIsStoredAtOnce() = withFixture { f ->
+        val document = addDocument(f, "MyDoc_kept", "kept")
+        val pageId = f.documents.pagesForDocument(document.id).single().id
+        DatabaseContainer.replacingDatabases {
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            assertEquals("typed text", storedText(f, pageId))
+        }
+        // A later save of another window is not undone by the repeated one.
+        MyDocumentBookManager.savePageContent(pageId, "later text", null, editor = "b")
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("later text", storedText(f, pageId))
+    }
+
+    /** The kept text's repeated save is still to come when its editor opens the arrived page: each goes to its own page. */
+    @Test fun aPageReadWhileAKeptTextIsSavedLateIsEditedItself() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        val document = addDocument(f, "MyDoc_late", "local text")
+        val page = f.documents.pagesForDocument(document.id).single()
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a"))
+        f.db(documents).localDb.useWriterConnectionMarked { it.exec("DELETE FROM MyDocument") }
+        f.db(documents).dao.clearLog()
+        assertNotNull(MyDocumentBookManager.savePageContent(page.id, "typed", null, editor = "a"))
+        f.documents.insert(document)
+        f.documents.insertPageWithContent(page, "cloud text")
+        DatabaseContainer.replacingDatabases {
+            MyDocumentBookManager.savePageContent(page.id, "typed text", null, editor = "a")
+            assertEquals("cloud text", MyDocumentBookManager.getPageRawContent("MyDoc_late", "page", editor = "a")?.content)
+            MyDocumentBookManager.savePageContent(page.id, "cloud text, edited", null, editor = "a")
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("cloud text, edited", storedText(f, page.id))
+        assertEquals(listOf<String?>("cloud text, edited", "typed text"), allPageTexts(f).sortedBy { it })
+    }
+
+    /** Two windows save a page whose row a merge has not put back yet: the last one counts, and any reader gets it. */
+    @Test fun theLastOfTwoWindowsSavesDuringAMergeIsKept() = withFixture { f ->
+        documentsOnBothSides(f)
+        val pageId = IdType(checkNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_local", "page", editor = "a")).pageId)
+        var saved = false
+        f.cloud.mergeStageHookForTest = {
+            if (it == "swapped") {
+                assertNull(f.documents.pageById(pageId), "sanity")
+                MyDocumentBookManager.savePageContent(pageId, "from a", null, editor = "a")
+                MyDocumentBookManager.savePageContent(pageId, "from b", null, editor = "b")
+                saved = true
+            }
+            if (it == "afterMerge") assertEquals("from b", MyDocumentBookManager.getPageRawContent("MyDoc_local", "page")?.content)
+        }
+        f.join(documents, InitialOperation.MERGE)
+        assertTrue(saved, "sanity")
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("from b", storedText(f, pageId))
+        assertEquals("from b", shownContent("MyDoc_local"))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** Only a swap of the documents themselves undoes a save: after any other one, a newer change stays. */
+    @Test fun aSaveDuringAnotherCategorysMergeIsNotRepeatedOverANewerChange() = withFixture { f ->
+        val pageId = f.documents.pagesForDocument(addDocument(f, "MyDoc_kept", "kept").id).single().id
+        DatabaseContainer.replacingDatabases {
+            MyDocumentBookManager.savePageContent(pageId, "typed text", null, editor = "a")
+            f.documents.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = "from another device"))
+        }
+        MyDocumentBookManager.launcher.join(MyDocumentBookManager.LATE_SAVES_KEY)
+        assertEquals("from another device", storedText(f, pageId))
+    }
+
+    /** The user can write as soon as the copied file is open: the copy must already show as unfinished then. */
+    @Test fun aCopyIsMarkedUnfinishedFromTheMomentItsFileIsOpen() = withFixture { f ->
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) })
+        var mark: Long? = null
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") mark = f.db(readingPlans).dao.getLong(COPY_UNTOLD_KEY) }
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        assertNotNull(mark)
+    }
+
+    /** The editor's last save can come after the page was deleted here on purpose: that brings nothing back. */
+    @Test fun aSaveAfterThePageWasDeletedHereKeepsNothing() = withFixture { f ->
+        loadKoinModules(module { single<CoreStrings> { StubCoreStrings() } })
+        createTriggers(f.db(documents))
+        val kept = addDocument(f, "MyDoc_kept", "kept")
+        val gone = addDocument(f, "MyDoc_gone", "gone")
+        MyDocumentBookManager.registerAllDocuments()
+        val page = f.documents.pagesForDocument(kept.id).single()
+        MyDocumentBookManager.getPageRawContent(kept.initials, "page")
+        MyDocumentBookManager.getPageRawContent(gone.initials, "page")
+        val pageOfDeletedDocument = f.documents.pagesForDocument(gone.id).single()
+        f.documents.deletePageWithContent(page)
+        MyDocumentBookManager.unregisterDocument(gone.initials)
+        f.documents.delete(gone)
+        MyDocumentBookManager.savePageContent(page.id, "typed text", null)
+        MyDocumentBookManager.savePageContent(pageOfDeletedDocument.id, "typed text", null)
+        assertEquals(emptyList<String?>(), allPageTexts(f))
     }
 
     /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */

@@ -148,14 +148,42 @@ class MyDocumentBackend(
         // OSIS: returned as-is
         // AI footer is rendered by Vue.js OsisDocument component, not embedded in content.
         return when (page.contentType) {
-            MyDocumentContentType.MARKDOWN -> {
-                val xhtml = KoinPlatform.getKoin().get<MarkdownRenderer>().toXhtml(content)
-                "<div class=\"mydoc-markdown\">$xhtml</div>"
-            }
+            MyDocumentContentType.MARKDOWN ->
+                "<div class=\"mydoc-markdown\">${markdownToXhtml(content)}</div>"
             MyDocumentContentType.HTML ->
                 "<div class=\"mydoc-html\"><html>${escapeXml11(content)}</html></div>"
             MyDocumentContentType.OSIS -> content
         }
+    }
+
+    /**
+     * The rendered page, or its escaped source text when the renderer fails, so that the text stays readable. Catches
+     * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856). On the JVM that includes the
+     * StackOverflowError of deep nesting; Kotlin/Native cannot catch a stack overflow.
+     */
+    private fun markdownToXhtml(markdown: String): String {
+        val renderer = KoinPlatform.getKoin().get<MarkdownRenderer>()
+        return try {
+            renderer.toXhtml(markdown)
+        } catch (e: Throwable) {
+            Log.e(TAG, "Markdown rendering failed in document $documentId, showing plain text", e)
+            plainTextToXhtml(markdown)
+        }
+    }
+
+    /** Paragraphs at blank lines and line breaks as in the text. No regular expression: it must not fail on odd input. */
+    private fun plainTextToXhtml(text: String): String = buildString {
+        var inParagraph = false
+        for (line in escapeXml11(text).lineSequence()) {
+            if (line.isBlank()) {
+                if (inParagraph) append("</p>")
+                inParagraph = false
+            } else {
+                append(if (inParagraph) "<br />" else "<p>").append(line)
+                inParagraph = true
+            }
+        }
+        if (inParagraph) append("</p>")
     }
 
     override fun getGlobalKeyList(): Key {

@@ -19,20 +19,48 @@ package net.bible.android.control.download
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.log.Log
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.ReceivedData
 import net.bible.service.download.Repository
+import net.bible.service.sword.ModuleOpenFailedException
+import net.bible.sharedcore.http.DownloadPermanentException
+import net.bible.sharedcore.http.DownloadTimeoutException
+import net.bible.sharedcore.http.DownloadTransportException
+import net.bible.sharedcore.http.InsecureUrlException
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.DownloadException
 import org.crosswire.jsword.book.install.InstallException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import net.bible.sharedlogic.sync.withMonitor
 
 /**
- * Download a single document at a time.
+ * Downloads and installs documents, at most [maxTransfers] at a time; the others wait for their turn in the order they
+ * were requested, so that they do not starve each other on a slow connection (#4379).
+ *
+ * A download whose connection was too slow or was lost is started again from the beginning after each pause of
+ * [retryDelaysMs]. It keeps its turn meanwhile. No other failure is tried again: the server's answer, a broken module
+ * or a full disk would be the same the next time.
+ *
+ * When a download gives up because of the connection, its server has a [Trouble]. The user is told about it once, not
+ * once for each document; the others are only marked as failed. While the trouble lasts, a transfer from that server that
+ * times out is not tried again, unless the server is sending data to one of its transfers. Other servers are not
+ * affected. The trouble is over when the server has worked since: it answered a transfer that started later, or has kept
+ * sending data to one for longer than [PROOF_OF_DATA]. A document requested after it began does not belong to it, so the
+ * user who tries again is told again.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -42,94 +70,279 @@ class DownloadQueue(
     private val strings: CoreStrings,
     /** Remembers each request until it reaches an outcome the user has seen (#3973); null keeps nothing. */
     private val pending: PendingRepoInstalls? = null,
-    /** Keeps the process running while a transfer is in flight (iOS: a UIKit background task); none elsewhere. */
+    /** Keeps the process running while a request waits or is transferred (iOS: a UIKit background task); none elsewhere. */
     private val keepAlive: DownloadKeepAlive = DownloadKeepAlive.None,
+    maxTransfers: Int = MAX_TRANSFERS,
+    private val retryDelaysMs: List<Long> = RETRY_DELAYS_MS,
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    // Every access holds the set's own monitor, as Collections.synchronizedSet did.
-    private val beingQueued = HashSet<String>()
+    /** One requested download. The fields are guarded by the monitor of [requests]. */
+    private class Request(val server: String, val requested: ComparableTimeMark) {
+        /** Waits for its turn or for the next attempt: no transfer runs, and [job] may be cancelled. */
+        var waiting = false
+        /** The user has cancelled it. */
+        var cancelled = false
+        /** The scope that the waiting and the transfers run in; never the caller's own job. */
+        var job: Job? = null
+        /** When the transfer that now runs was started; null while none runs. */
+        var transferStarted: ComparableTimeMark? = null
+        /** When the transfer that now runs received its first and its latest data; null while it has received nothing. */
+        var firstData: ComparableTimeMark? = null
+        var latestData: ComparableTimeMark? = null
+        /** The user knows already why it failed, from another document of the same server. */
+        var alreadyTold = false
+    }
+
+    /** Why nothing can be downloaded from [server]; [permanent]: it is reached, but the connection is refused (a certificate). */
+    private data class Trouble(val server: String, val permanent: Boolean)
+
+    /** By repoIdentity. Every access holds the map's own monitor. */
+    private val requests = HashMap<String, Request>()
+    /** The troubles the user has been told about, and since when. Guarded by the monitor of [requests]. */
+    private val troubles = HashMap<Trouble, ComparableTimeMark>()
     private val downloadError = HashSet<String>()
+    private val turns = Semaphore(maxTransfers)
     private val TAG = this::class.simpleName ?: "DownloadQueue"
 
     suspend fun addDocumentToDownloadQueue(document: Book, repo: Repository) =
-        addDocumentToDownloadQueue(document, repo.repoName) { repo.downloadDocument(document) }
+        addDocumentToDownloadQueue(document, repo.repoName, repo.server) { repo.downloadDocument(document) }
 
-    /** [transfer] downloads and installs [document] from the repository named [repoName]. */
-    internal suspend fun addDocumentToDownloadQueue(document: Book, repoName: String, transfer: suspend () -> Unit) {
+    /** [transfer] downloads and installs [document] from the repository named [repoName], which is on [server]. */
+    internal suspend fun addDocumentToDownloadQueue(
+        document: Book, repoName: String, server: String = repoName, transfer: suspend () -> Unit,
+    ) {
         val repoIdentity = document.repoIdentity
+        val request = Request(server, timeSource.markNow())
         // One atomic test-and-set: a racing duplicate must not start a second transfer, whose finisher would forget
         // the first one's pending record.
-        if (withMonitor(beingQueued) { beingQueued.add(repoIdentity) }) {
-            withMonitor(downloadError) { downloadError.remove(repoIdentity) }
-            withContext(Dispatchers.IO) {
-                Log.i(TAG, "Downloading " + document.osisID + " from repo " + repoName)
-                val request = PendingRepoInstall(repoName, document.initials)
-                // Settled = an outcome the user saw: installed, an error shown or their own cancel. Only an install
-                // stopped with the app (scope cancelled, process suspended or killed) stays pending for the next launch.
-                var settled = false
-                var release: (() -> Unit)? = null
-                try {
-                    // Bookkeeping must never stop the download itself.
-                    try { pending?.add(request) } catch (e: Exception) { Log.e(TAG, "Could not record the pending install of $document", e) }
-                    release = keepAlive.hold("download ${document.initials}")
-                    transfer()
-                    settled = true
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALLED, 100))
-                } catch (e: DownloadCancelledException) {
-                    settled = true
-                    Log.e(TAG, "Cancelled downloading $document", e)
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALL_CANCELLED, 0))
-                } catch (e: CancellationException) {
-                    // the caller's own coroutine was cancelled (a user cancel arrives as DownloadCancelledException above)
-                    Log.i(TAG, "Download of $document was cancelled with its caller")
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALL_CANCELLED, 0))
-                    throw e
-                } catch (e: DownloadException) {
-                    settled = true
-                    Log.e(TAG, "Error downloading $document", e)
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0))
-                    withMonitor(downloadError) { downloadError.add(repoIdentity) }
-                    if (e.statusCode in 200..299) {
-                        // A successful response followed by a broken transfer is not an HTTP status error.
-                        notifier.showError(strings.errorDownloading, e)
-                    } else {
-                        val downloadStatusStr = strings.httpStatusText(e.statusCode)
-                        val errorMessage = strings.errorDownloadingStatus(e.uri.toString(), downloadStatusStr, e.statusCode)
-                        notifier.showError(errorMessage)
-                    }
-                } catch (e: InstallException) {
-                    settled = true
-                    Log.e(TAG, "Error downloading $document", e)
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0))
-                    withMonitor(downloadError) { downloadError.add(repoIdentity) }
-                    // A module that downloaded fine but cannot be opened is named as such, not as a download error (#4293).
-                    notifier.showError(
-                        if (e is net.bible.service.sword.ModuleOpenFailedException) strings.moduleOpenFailed(e.moduleName)
-                        else strings.errorDownloading
-                    )
-                } catch (e: Exception) {
-                    settled = true
-                    Log.e(TAG, "Error downloading $document", e)
-                    notifier.showError(strings.errorOccurred, e)
-                    onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0))
-                    withMonitor(downloadError) { downloadError.add(repoIdentity) }
+        val isNew = withMonitor(requests) {
+            if (repoIdentity in requests) false else { requests[repoIdentity] = request; true }
+        }
+        if (!isNew) return
+        withMonitor(downloadError) { downloadError.remove(repoIdentity) }
+        withContext(dispatcher + ReceivedData { dataReceived(request) }) {
+            Log.i(TAG, "Downloading " + document.osisID + " from repo " + repoName)
+            val pendingInstall = PendingRepoInstall(repoName, document.initials)
+            // Settled = an outcome the user saw: installed, an error (a dialog or the mark on the row) or their own cancel. Only an install
+            // stopped with the app (scope cancelled, process suspended or killed) stays pending for the next launch.
+            var settled = false
+            var release: (() -> Unit)? = null
+            try {
+                // Bookkeeping must never stop the download itself.
+                try { pending?.add(pendingInstall) } catch (e: Exception) { Log.e(TAG, "Could not record the pending install of $document", e) }
+                // Held from the start: were it taken at each turn, iOS could suspend the app between two transfers.
+                release = keepAlive.hold("download ${document.initials}")
+                transferInTurn(request, document, transfer)
+                settled = true
+                onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALLED, 100))
+            } catch (e: DownloadCancelledException) {
+                settled = true
+                Log.e(TAG, "Cancelled downloading $document", e)
+                onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALL_CANCELLED, 0))
+            } catch (e: CancellationException) {
+                // the caller's own coroutine was cancelled (a user cancel arrives as DownloadCancelledException above)
+                Log.i(TAG, "Download of $document was cancelled with its caller")
+                onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.INSTALL_CANCELLED, 0))
+                throw e
+            } catch (e: Exception) {
+                settled = true
+                Log.e(TAG, "Error downloading $document", e)
+                val connectionText = if (e.trouble(server)?.permanent == false) strings.errorDownloadingConnection else null
+                withMonitor(downloadError) { downloadError.add(repoIdentity) }
+                onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0, errorText = connectionText))
+                if (!withMonitor(requests) { request.alreadyTold }) {
+                    if (connectionText == null) showError(e) else notifier.showError(connectionText, e)
                 }
-                finally {
-                    if (settled) {
-                        try { pending?.forget(listOf(request)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
-                    }
-                    release?.invoke()
-                    withMonitor(beingQueued) { beingQueued.remove(repoIdentity) }
+            } finally {
+                if (settled) {
+                    try { pending?.forget(listOf(pendingInstall)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
                 }
+                release?.invoke()
+                withMonitor(requests) { requests.remove(repoIdentity) }
             }
         }
     }
 
-    fun isInQueue(document: Book): Boolean = withMonitor(beingQueued) { beingQueued.contains(document.repoIdentity) }
+    /**
+     * The trouble with the connection to [server] that this failure shows: no server answered or a transfer stopped
+     * half-way, including a timeout, or its secure connection cannot be trusted (permanent). Null for any other failure.
+     */
+    private fun Throwable.trouble(server: String): Trouble? =
+        if (causes().none { it is DownloadTransportException }) null
+        else Trouble(server, permanent = causes().any { it is InsecureUrlException || it is DownloadPermanentException })
+
+    private fun showError(e: Exception) = when (e) {
+        is DownloadException ->
+            // A successful response followed by a broken transfer is not an HTTP status error.
+            if (e.statusCode in 200..299) notifier.showError(strings.errorDownloading, e)
+            else notifier.showError(strings.errorDownloadingStatus(e.uri.toString(), strings.httpStatusText(e.statusCode), e.statusCode))
+        // A module that downloaded fine but cannot be opened is named as such, not as a download error (#4293).
+        is ModuleOpenFailedException -> notifier.showError(strings.moduleOpenFailed(e.moduleName))
+        is InstallException -> notifier.showError(strings.errorDownloading)
+        else -> notifier.showError(strings.errorOccurred, e)
+    }
+
+    /**
+     * Waits for a turn, then runs [transfer] until it succeeds or fails for good. A [cancel] of the user ends it with
+     * [DownloadCancelledException], a cancelled caller with that caller's own [CancellationException].
+     */
+    private suspend fun transferInTurn(request: Request, document: Book, transfer: suspend () -> Unit) {
+        // Carried out of the scope as is: the coroutines' stack-trace recovery would hand out a copy of the exception.
+        var failure: Exception? = null
+        try {
+            coroutineScope {
+                withMonitor(requests) { request.job = coroutineContext[Job] }
+                try {
+                    if (!turns.tryAcquire()) {
+                        startWaiting(request, document)
+                        turns.acquire()
+                    }
+                    try {
+                        transferWithRetries(request, document, transfer)
+                    } finally {
+                        turns.release()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failure = e
+                }
+            }
+        } catch (e: CancellationException) {
+            // Only the inner scope was cancelled and the caller is still active: that is the user's cancel.
+            if (withMonitor(requests) { request.cancelled } && currentCoroutineContext().isActive) throw DownloadCancelledException(null)
+            throw e
+        }
+        failure?.let { throw it }
+    }
+
+    private suspend fun transferWithRetries(request: Request, document: Book, transfer: suspend () -> Unit) {
+        val delays = retryDelaysMs.iterator()
+        while (true) {
+            startTransfer(request, document)
+            try {
+                transfer()
+                transferEnded(request, answered = true)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val trouble = e.trouble(request.server)
+                // A module that was downloaded but cannot be opened has reached the server too.
+                val sendsData = transferEnded(request, answered = trouble == null && (e is DownloadException || e is ModuleOpenFailedException))
+                if (trouble == null) throw e
+                throwIfCancelled(request)
+                // A server that stalls costs the whole timeout each time. Once one document has used all its attempts, the
+                // others get one each. A failure without a timeout costs only the pauses, in which the connection can return.
+                val hopeless = e.isTimeout() && !sendsData && withMonitor(requests) { request.belongsTo(trouble) }
+                if (trouble.permanent || hopeless || !delays.hasNext()) {
+                    // Before the turn is given to the next document.
+                    withMonitor(requests) {
+                        if (request.belongsTo(trouble)) request.alreadyTold = true else troubles[trouble] = timeSource.markNow()
+                    }
+                    throw e
+                }
+                Log.w(TAG, "The connection was lost while downloading $document, trying again", e)
+            }
+            startWaiting(request, document)
+            delay(delays.next())
+        }
+    }
+
+    /** The user has been told about [trouble] since this document was requested. The caller holds the monitor of [requests]. */
+    private fun Request.belongsTo(trouble: Trouble): Boolean = troubles[trouble]?.let { it >= requested } == true
+
+    private fun dataReceived(request: Request) = withMonitor(requests) {
+        val now = timeSource.markNow()
+        if (request.firstData == null) request.firstData = now
+        request.latestData = now
+    }
+
+    /** Data has kept coming to the transfer that runs for longer than [PROOF_OF_DATA], counted from [since] at the earliest. */
+    private fun Request.provesData(since: ComparableTimeMark? = null): Boolean {
+        val first = firstData ?: return false
+        val latest = latestData ?: return false
+        return latest - (if (since == null) first else maxOf(first, since)) > PROOF_OF_DATA
+    }
+
+    /**
+     * The transfer of [request] is over; [answered] when it succeeded or the server refused it. Forgets the troubles of
+     * its server that are over by now. What was received before a trouble began tells nothing about it.
+     *
+     * @return true if the server sends data: this transfer or another one that still runs [provesData]
+     */
+    private fun transferEnded(request: Request, answered: Boolean): Boolean = withMonitor(requests) {
+        val started = request.transferStarted ?: timeSource.markNow()
+        val running = requests.values.filter { it.server == request.server && it.transferStarted != null }
+        troubles.entries.removeAll { (trouble, since) ->
+            trouble.server == request.server &&
+                (answered && started >= since || running.any { it.provesData(since) })
+        }
+        running.any { it.provesData() }.also { request.transferStarted = null }
+    }
+
+    private fun throwIfCancelled(request: Request) {
+        if (withMonitor(requests) { request.cancelled }) throw DownloadCancelledException(null)
+    }
+
+    private fun startWaiting(request: Request, document: Book) {
+        withMonitor(requests) { request.waiting = true }
+        // After the flag is set: a cancel that came before it did not cancel the scope.
+        throwIfCancelled(request)
+        onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
+    }
+
+    private fun startTransfer(request: Request, document: Book) {
+        val hasWaited = withMonitor(requests) {
+            request.transferStarted = timeSource.markNow()
+            request.firstData = null
+            request.latestData = null
+            request.waiting.also { request.waiting = false }
+        }
+        // From here on a cancel leaves the scope alone; one that came earlier is seen here.
+        throwIfCancelled(request)
+        if (hasWaited) onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0))
+    }
+
+    /**
+     * The user no longer wants the document with this [repoIdentity]. A waiting download ends at once. A running
+     * transfer is not stopped here, the installer's own job does that; it is only not tried again.
+     */
+    fun cancel(repoIdentity: String) {
+        val job = withMonitor(requests) {
+            val request = requests[repoIdentity] ?: return
+            request.cancelled = true
+            if (request.waiting) request.job else null
+        }
+        job?.cancel()
+    }
+
+    /** True while the requested document waits for its turn, or to be tried again after its connection was lost. */
+    fun isWaiting(repoIdentity: String): Boolean = withMonitor(requests) { requests[repoIdentity]?.waiting == true }
+
+    fun isInQueue(document: Book): Boolean = withMonitor(requests) { document.repoIdentity in requests }
     fun isInQueue(request: PendingRepoInstall): Boolean =
-        withMonitor(beingQueued) { beingQueued.contains("${request.repository}--${request.initials}") }
+        withMonitor(requests) { "${request.repository}--${request.initials}" in requests }
     fun isErrorDownloading(document: Book): Boolean = withMonitor(downloadError) { downloadError.contains(document.repoIdentity) }
 
+    companion object {
+        /** A large document must not hold up all the small ones, but every transfer more makes each of them slower. */
+        const val MAX_TRANSFERS = 3
+        /** Two more attempts. */
+        val RETRY_DELAYS_MS = listOf(2_000L, 5_000L)
+        /**
+         * From the first data of a transfer to its latest. As long as the timeout (`WebResource.getTransferTimeout`), so that
+         * a few bytes before a stall are not enough. The time a transfer has lasted proves nothing: when a host has several
+         * addresses, each of them can take the whole timeout before any data has come.
+         */
+        private val PROOF_OF_DATA = 30.seconds
+    }
 }
+
+private fun Throwable.causes(): Sequence<Throwable> = generateSequence(this) { it.cause }.take(16)
+
+private fun Throwable.isTimeout(): Boolean = causes().any { it is DownloadTimeoutException }
 
 val Book.repo: String? get() {
     val repo = getProperty(DownloadManager.REPOSITORY_KEY)

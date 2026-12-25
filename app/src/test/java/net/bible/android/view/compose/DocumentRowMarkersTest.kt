@@ -307,6 +307,24 @@ class DocumentRowMarkersTest {
         assertEquals(1, cancels)
     }
 
+    /** #4379: a download that waits for its turn says so in place of the bar, and can be cancelled. */
+    @Test fun a_waiting_download_says_so_and_can_be_cancelled() {
+        var cancels = 0
+        setRow(row().copy(installStatus = DocInstallStatus.BEING_INSTALLED, waiting = true), onCancel = { cancels++ })
+        compose.onNodeWithText(context.getString(R.string.download_waiting)).assertIsDisplayed()
+        compose.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0f, 0f..1f))).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
+        assertEquals(1, cancels)
+    }
+
+    @Test fun the_ring_of_a_waiting_strongs_sub_row_is_empty_and_says_why() {
+        setRow(addonRow().copy(installStatus = DocInstallStatus.BEING_INSTALLED, waiting = true))
+        compose.onNode(
+            hasProgressBarRangeInfo(ProgressBarRangeInfo(0f, 0f..1f)) and
+                androidx.compose.ui.test.hasStateDescription(context.getString(R.string.download_waiting)),
+        ).assertIsDisplayed()
+    }
+
     @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
         setRow(addonRow().copy(badWarn = true))
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()

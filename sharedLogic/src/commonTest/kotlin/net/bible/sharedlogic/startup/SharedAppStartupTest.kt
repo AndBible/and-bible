@@ -51,7 +51,7 @@ class SharedAppStartupTest {
     private class FakeHttp : DownloadHttp {
         override suspend fun head(url: String): HttpHeaders = error("unused")
         override suspend fun headers(url: String): HttpHeaders = error("unused")
-        override suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T = error("unused")
+        override suspend fun <T> open(url: String, idleTimeoutMs: Int?, block: suspend (DownloadResponse) -> T): T = error("unused")
         override suspend fun text(url: String): HttpTextResult = error("unused")
     }
 

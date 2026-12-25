@@ -16,7 +16,11 @@
  */
 package net.bible.service.common
 
-import net.bible.service.db.reset
+import net.bible.service.db.LongRunningQuery
+import net.bible.service.db.TestSqliteUseGuard
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.test.DatabaseResetter
+import org.koin.core.context.GlobalContext
 import net.bible.android.AppDialogControllerResetRule
 import android.Manifest
 import android.os.Looper
@@ -157,8 +161,30 @@ class CommonUtilsDialogsTest {
         CommonUtils.settings.removeString("poor-translations-dismissed-version")
         // The settings calls above build a DatabaseContainer in THIS test's Robolectric data dir; left in
         // place it outlives that dir and the next class (SettingsStoreIntegrationTest) wrote into the dead one.
-        DatabaseContainer.reset()
+        closeFixtureDatabase()
+    }
+
+    /**
+     * Removing `locale_pref` above makes the application refresh its widgets, as an in-app language change does: a job
+     * on the application scope reads the speak bookmarks. It must end before the close. Main is given back first,
+     * because that job may need it to end and the drain pumps only the real one.
+     */
+    private fun closeFixtureDatabase() {
+        testDispatcher.scheduler.advanceUntilIdle()
         Dispatchers.resetMain()
+        DatabaseResetter.resetAfterAppScopeWork(application as TestBibleApplication)
+    }
+
+    @Test
+    fun theFixtureWaitsForApplicationScopeWorkBeforeItClosesTheDatabase() {
+        TestSqliteUseGuard.takeViolations()
+        val database = DatabaseContainer.instance.bookmarkDb
+        val job = GlobalContext.get().get<AppCoroutineScope>().launch { LongRunningQuery.run(database) }
+        LongRunningQuery.awaitStepping { job.isActive }
+        closeFixtureDatabase()
+        val violations = TestSqliteUseGuard.takeViolations()
+        assertEquals("closed under application work:\n${violations.joinToString("\n\n")}", 0, violations.size)
+        assertTrue(job.isCompleted)
     }
 
     private fun activity() =

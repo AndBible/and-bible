@@ -30,7 +30,6 @@ import net.bible.service.download.GenericFileDownloader
 import org.crosswire.common.util.NetUtil
 import org.crosswire.jsword.book.AbstractBookList
 import org.crosswire.jsword.book.Book
-import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.install.Installer
 import org.crosswire.jsword.book.sword.NullBackend
@@ -164,84 +163,76 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
         val url = book.myBibleDownloadUrl
         val moduleSpec = moduleSpecs.find { it.download_url == url } ?: throw InstallException("Spec error")
         val tmpFile = tmpDir.child(moduleSpec.file_name)
-        val success = downloader.downloadFileWithProgress(KUri(url), tmpFile,
-            jobId = jobId,
-            description = "MyBible manifest",
-            notifyUser = true
-        )
-        if(success && KFiles.isFile(tmpFile)) {
-            val staging = tmpDir.child("install-${currentTimeMillis()}-${kotlin.random.Random.nextLong().toULong()}")
-            try { KFiles.createDirectories(staging) } catch (e: IOException) { throw InstallException("Unable to stage MyBible module", e) }
-            try {
-                prepareModuleFiles(tmpFile, staging, moduleSpec.file_name)
-                val modules = FileSystem.SYSTEM.listRecursively(staging)
-                    .filter { KFiles.isFile(it) && it.name.substringAfterLast('.', "").equals("SQLite3", true) }.toList()
-                if (modules.isEmpty()) throw InstallException("No supported MyBible module in download")
-                modules.forEach { file ->
-                    val state = SqliteVerseBackendState(file)
-                    try {
-                        val tables = state.rows("select name from sqlite_master where type = 'table'") { it.getText(0) }
-                        // Match the reader's category precedence and validate columns even for empty tables.
-                        val contentQuery = when {
-                            "verses" in tables -> "select _rowid_, book_number, chapter, verse, text from verses limit 0"
-                            "commentaries" in tables -> "select _rowid_, book_number, chapter_number_from, verse_number_from, chapter_number_to, verse_number_to, text from commentaries limit 0"
-                            "dictionary" in tables -> "select _rowid_, topic, definition from dictionary limit 0"
-                            else -> throw InstallException("Unsupported MyBible module")
-                        }
-                        state.rows(contentQuery) { Unit }
-                        state.getBookMetaData()
-                    } catch (e: SQLiteException) {
-                        throw InstallException("Invalid MyBible module", e)
-                    } finally {
-                        state.close()
-                        // Validation uses a temporary path, not the installed module's identity.
-                        try {
-                            MyBibleVersificationStore.remove(file)
-                        } catch (e: IOException) {
-                            Log.w(TAG, "Could not remove temporary MyBible versification state for $file", e)
-                        }
+        downloader.downloadDocumentFile(KUri(url), tmpFile, jobId)
+        val staging = tmpDir.child("install-${currentTimeMillis()}-${kotlin.random.Random.nextLong().toULong()}")
+        try { KFiles.createDirectories(staging) } catch (e: IOException) { throw InstallException("Unable to stage MyBible module", e) }
+        try {
+            prepareModuleFiles(tmpFile, staging, moduleSpec.file_name)
+            val modules = FileSystem.SYSTEM.listRecursively(staging)
+                .filter { KFiles.isFile(it) && it.name.substringAfterLast('.', "").equals("SQLite3", true) }.toList()
+            if (modules.isEmpty()) throw InstallException("No supported MyBible module in download")
+            modules.forEach { file ->
+                val state = SqliteVerseBackendState(file)
+                try {
+                    val tables = state.rows("select name from sqlite_master where type = 'table'") { it.getText(0) }
+                    // Match the reader's category precedence and validate columns even for empty tables.
+                    val contentQuery = when {
+                        "verses" in tables -> "select _rowid_, book_number, chapter, verse, text from verses limit 0"
+                        "commentaries" in tables -> "select _rowid_, book_number, chapter_number_from, verse_number_from, chapter_number_to, verse_number_to, text from commentaries limit 0"
+                        "dictionary" in tables -> "select _rowid_, topic, definition from dictionary limit 0"
+                        else -> throw InstallException("Unsupported MyBible module")
                     }
-                }
-                // Validate the complete payload before exposing any files to the installed-book scan.
-                currentCoroutineContext().ensureActive()
-                // Migrate the old tree before exposing this genuinely new download to discovery.
-                val migrated = migrateLegacyMyBibleModules()
-                val dir = myBibleDir.child(book.initials)
-                KFiles.createDirectories(dir)
-                modules.forEach { file ->
-                    val target = dir.child(file.relativeTo(staging).toString())
-                    KFiles.createDirectories(target.parent!!)
-                    // Copied under a name no scan matches, then swapped in: a module file it replaces comes back if
-                    // the new one cannot be opened where it is installed (#4293).
-                    val newFile = net.bible.service.sword.installingPath(target)
+                    state.rows(contentQuery) { Unit }
+                    state.getBookMetaData()
+                } catch (e: SQLiteException) {
+                    throw InstallException("Invalid MyBible module", e)
+                } finally {
+                    state.close()
+                    // Validation uses a temporary path, not the installed module's identity.
                     try {
-                        FileSystem.SYSTEM.copy(file, newFile)
+                        MyBibleVersificationStore.remove(file)
                     } catch (e: IOException) {
-                        net.bible.service.sword.discardInstallingPath(newFile)
-                        throw e
+                        Log.w(TAG, "Could not remove temporary MyBible versification state for $file", e)
                     }
-                    val loaded = net.bible.service.sword.publishModuleFile(
-                        newFile, target, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
-                    ) {
-                        // Registered one by one first, so a failure is reported as this download's.
-                        addMyBibleBook(it, allowVersificationDetection = migrated, reportFailure = false, replaceRegistered = true)
-                    }
-                    // Files of this download published before a failing one stay installed and usable; the error names
-                    // the file that could not be opened.
-                    if (!loaded) throw net.bible.service.sword.ModuleOpenFailedException(target.name)
                 }
-                // Modules already in the folder but not yet registered (e.g. before the first startup scan); failures
-                // there are summarised once, they are not this download's (#4293).
-                addManuallyInstalledMyBibleBooks()
-                net.bible.service.sword.flushModuleLoadFailures()
-            } catch (e: IOException) {
-                throw InstallException("Unable to install MyBible module", e)
-            } finally {
-                KFiles.deleteRecursively(staging)
-                KFiles.delete(tmpFile)
             }
-        } else {
-            throw DownloadCancelledException(KUri(url))
+            // Validate the complete payload before exposing any files to the installed-book scan.
+            currentCoroutineContext().ensureActive()
+            // Migrate the old tree before exposing this genuinely new download to discovery.
+            val migrated = migrateLegacyMyBibleModules()
+            val dir = myBibleDir.child(book.initials)
+            KFiles.createDirectories(dir)
+            modules.forEach { file ->
+                val target = dir.child(file.relativeTo(staging).toString())
+                KFiles.createDirectories(target.parent!!)
+                // Copied under a name no scan matches, then swapped in: a module file it replaces comes back if
+                // the new one cannot be opened where it is installed (#4293).
+                val newFile = net.bible.service.sword.installingPath(target)
+                try {
+                    FileSystem.SYSTEM.copy(file, newFile)
+                } catch (e: IOException) {
+                    net.bible.service.sword.discardInstallingPath(newFile)
+                    throw e
+                }
+                val loaded = net.bible.service.sword.publishModuleFile(
+                    newFile, target, release = { net.bible.service.sword.releaseInstalledModuleFile(it) },
+                ) {
+                    // Registered one by one first, so a failure is reported as this download's.
+                    addMyBibleBook(it, allowVersificationDetection = migrated, reportFailure = false, replaceRegistered = true)
+                }
+                // Files of this download published before a failing one stay installed and usable; the error names
+                // the file that could not be opened.
+                if (!loaded) throw net.bible.service.sword.ModuleOpenFailedException(target.name)
+            }
+            // Modules already in the folder but not yet registered (e.g. before the first startup scan); failures
+            // there are summarised once, they are not this download's (#4293).
+            addManuallyInstalledMyBibleBooks()
+            net.bible.service.sword.flushModuleLoadFailures()
+        } catch (e: IOException) {
+            throw InstallException("Unable to install MyBible module", e)
+        } finally {
+            KFiles.deleteRecursively(staging)
+            KFiles.delete(tmpFile)
         }
     }
 

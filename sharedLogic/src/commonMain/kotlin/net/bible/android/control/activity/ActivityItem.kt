@@ -13,6 +13,7 @@ enum class ActivityState { RUNNING, SUCCEEDED, FAILED, CANCELLED, INTERRUPTED }
  * @param cancel action to cancel the work, or null when it cannot be cancelled
  * @param startedAt clock value (ms) when the work started
  * @param finishedAt clock value (ms) when it finished, null while running
+ * @param waiting while RUNNING: the work has not started, or waits to be tried again; it has no progress to show
  * @param read false for a failure the user has not yet acknowledged
  */
 data class ActivityItem(
@@ -35,4 +36,5 @@ data class ActivityItem(
     val notificationMessage: String? = null,
     /** Localized menu summary, separate from full transfer details and system notifications. */
     val compactMessage: String? = null,
+    val waiting: Boolean = false,
 )

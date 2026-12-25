@@ -68,6 +68,7 @@ import net.bible.android.control.widget.WidgetStrings
 import net.bible.android.control.speak.SpeakControl
 import net.bible.android.common.toV11n
 import net.bible.service.common.CommonUtils
+import net.bible.service.device.speak.runSpeechStart
 import net.bible.sharedui.reading.bridge.asReadingSpeaker
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.Verse
@@ -260,11 +261,8 @@ fun VerseWidgetBody(
                         if (config.showButtons) {
                             WidgetIconButton(
                                 R.drawable.ic_widget_speaker, str(R.string.widget_speak_verse), 32.dp,
-                                actionRunCallback<VerseSpeakAction>(androidx.glance.action.actionParametersOf(
-                                    VERSE_ID to appWidgetId,
-                                    SPEAK_BIBLE to (content.ref.bookInitials ?: ""),
-                                    SPEAK_V11N to content.ref.v11nName,
-                                    SPEAK_ORDINAL to content.ref.startOrdinal,
+                                actionRunCallback<VerseSpeakAction>(VerseSpeakAction.parameters(
+                                    appWidgetId, content.ref.bookInitials ?: "", content.ref.v11nName, content.ref.startOrdinal,
                                 )),
                             )
                             WidgetIconButton(
@@ -297,16 +295,20 @@ class VerseSpeakAction : ActionCallback {
         val initials = parameters[SPEAK_BIBLE]?.takeIf { it.isNotEmpty() } ?: return
         val v11nName = parameters[SPEAK_V11N] ?: return
         val ordinal = parameters[SPEAK_ORDINAL] ?: return
-        val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
-        if (!ok) return
-        val koin = KoinPlatform.getKoin()
-        val book = Books.installed().getBook(initials) as? SwordBook ?: return
-        val v11n = Versifications.instance().getVersification(v11nName)
-        withContext(Dispatchers.Main) {
-            val speak = koin.get<SpeakControl>().asReadingSpeaker()
+        runSpeechStart {
+            val book = Books.installed().getBook(initials) as? SwordBook ?: return@runSpeechStart
+            val v11n = Versifications.instance().getVersification(v11nName)
+            val speak = KoinPlatform.getKoin().get<SpeakControl>().asReadingSpeaker()
             if (speak.isSpeaking) speak.pauseForNextSpeech()
             speak.speakBible(book, Verse(v11n, ordinal).toV11n(book.versification))
         }
+    }
+
+    companion object {
+        internal fun parameters(appWidgetId: Int, bookInitials: String, v11nName: String, ordinal: Int): ActionParameters =
+            androidx.glance.action.actionParametersOf(
+                VERSE_ID to appWidgetId, SPEAK_BIBLE to bookInitials, SPEAK_V11N to v11nName, SPEAK_ORDINAL to ordinal,
+            )
     }
 }
 

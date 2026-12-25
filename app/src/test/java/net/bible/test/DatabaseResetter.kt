@@ -17,6 +17,8 @@
 
 package net.bible.test
 
+import net.bible.service.db.closeAndDrainWriteGateForTest
+import net.bible.service.db.drainWriteGateAndForgetReplacesForTest
 import net.bible.service.db.reset
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CoroutineScope
@@ -114,32 +116,53 @@ object DatabaseResetter {
             if (windowRepo != null) windowControl.forgetWindowRepositoryIfCurrent(windowRepo)
             ReadingFixtureOwners.drain()
             checkpoint("producers-joined")
-            // Open the write gate first: a test that ended with it closed would otherwise hang the join below.
-            DatabaseContainer.forgetReplacesForTest()
+            // Open the write gate first: a test that ended with it closed would otherwise hang the join below. Its running
+            // passes finish before it forgets them, else the reset below would close the databases under them.
+            checkpoint("write-gate")
+            DatabaseContainer.drainWriteGateAndForgetReplacesForTest()
             // Koin outlives the test, and singletons resolved in BibleApplication.onCreate (the BookInstallWatcher)
             // keep the startup launcher, which no fixture scope owns: its queued writes must finish before the close.
             (net.bible.android.BibleApplication.application as? net.bible.android.TestBibleApplication)
                 ?.startupLauncher?.let { joinEveryTail(it) }
-            // The shared WindowControl outlives the test, and its repository now holds windows the fresh
-            // DB lacks. A host taking ownership flushes the previous owner (CR-1 I1), which would hit
-            // foreign-key errors on that stale copy, so drop it the way a new process would.
+            // Held closed until the reset is over. The reset drains the gate while it holds the document sync settings' lock,
+            // and an auto-upload pass of the BookInstallWatcher takes that lock inside the gate: one that entered in
+            // between would wait for the reset and the reset for it. Closes nest, so reset() still works.
+            DatabaseContainer.closeAndDrainWriteGateForTest()
             try {
-                CommonUtils.windowControl.windowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
-            } catch (e: Exception) {
-                // No Koin / app in this test: there is no shared repository to drop.
+                // The shared WindowControl outlives the test, and its repository now holds windows the fresh
+                // DB lacks. A host taking ownership flushes the previous owner (CR-1 I1), which would hit
+                // foreign-key errors on that stale copy, so drop it the way a new process would.
+                try {
+                    CommonUtils.windowControl.windowRepository = WindowRepository(CoroutineScope(Dispatchers.Main))
+                } catch (e: Exception) {
+                    // No Koin / app in this test: there is no shared repository to drop.
+                }
+                val settings = koin?.getOrNull<net.bible.service.cloudsync.documents.DocumentSyncSettings>()
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                if (settings == null) commitReset { DatabaseContainer.reset() }
+                else {
+                    // The settings object keeps the launcher it was constructed with. After the first test
+                    // that is the production launcher, not the Koin override the fixture later drains.
+                    val ownedLauncher = settings.fixtureLauncher()
+                    resetDocumentSyncFixture(settings, ownedLauncher) { DatabaseContainer.reset() }
+                }
+            } finally {
+                DatabaseContainer.writeGate.open()
             }
-            val settings = koin?.getOrNull<net.bible.service.cloudsync.documents.DocumentSyncSettings>()
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (settings == null) commitReset { DatabaseContainer.reset() }
-            else {
-                // The settings object keeps the launcher it was constructed with. After the first test
-                // that is the production launcher, not the Koin override the fixture later drains.
-                val ownedLauncher = settings.fixtureLauncher()
-                resetDocumentSyncFixture(settings, ownedLauncher) { DatabaseContainer.reset() }
-            }
+            // A pass that waited for the reset runs now, on a new container: the next close must still know about it.
+            DatabaseContainer.drainWriteGateAndForgetReplacesForTest()
         }
-        DatabaseContainer.forgetReplacesForTest()
         //resetSingleton(DatabaseContainer::class.java, "instance")
+    }
+
+    /**
+     * [DatabaseContainer.reset] for a fixture that does not use [resetDatabase]: first cancels and joins the work the test
+     * left on the application scope. The reset itself waits only for the write gate and for the jobs `aiLifetime` owns.
+     * Call it with the real Main dispatcher restored: cancelled work may need Main to end, and only the looper is pumped.
+     */
+    fun resetAfterAppScopeWork(app: net.bible.android.TestBibleApplication) {
+        runResetBlocking { app.drainAiSettingsFixture() }
+        DatabaseContainer.reset()
     }
 
     /**

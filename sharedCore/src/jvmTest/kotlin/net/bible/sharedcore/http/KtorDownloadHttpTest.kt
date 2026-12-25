@@ -20,6 +20,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
+import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -117,6 +120,65 @@ class KtorDownloadHttpTest {
         assertTrue(error.cause is java.net.ConnectException)
     }
 
+    /** #4379: what would fail the same way again is not reported as a lost connection. */
+    @Test fun aRefusedSecureConnectionIsPermanent() { runBlocking {
+        val refused = mapOf(
+            "untrusted certificate" to SSLHandshakeException("PKIX").apply { initCause(java.security.cert.CertificateException("PKIX")) },
+            "wrong host name" to SSLPeerUnverifiedException("Hostname not verified"),
+        )
+        for ((name, failure) in refused) {
+            val error = runCatching { http { throw failure }.headers("https://example.org/a") }.exceptionOrNull()
+            assertTrue(error is DownloadPermanentException, "$name: $error")
+        }
+    } }
+
+    @Test fun aSecureConnectionThatWasOnlyLostIsNotPermanent() { runBlocking {
+        val lost = listOf(
+            SSLHandshakeException("Remote host terminated the handshake").apply { initCause(java.io.EOFException()) },
+            SSLException("Connection reset", java.net.SocketException("Connection reset")),
+        )
+        for (failure in lost) {
+            val error = assertFailsWith<DownloadTransportException> { http { throw failure }.headers("https://example.org/a") }
+            assertFalse(error is DownloadPermanentException, "$failure")
+        }
+    } }
+
+    /** Real handshakes: the JDK gives neither exception a cause, and its texts differ between versions. */
+    @Test fun aFailedHandshakeWithARealServerIsPermanent() { runBlocking {
+        // Without a certificate the server refuses; with another TLS version than the client's the two have nothing in common.
+        for (clientVersion in listOf(null, okhttp3.TlsVersion.TLS_1_3)) {
+            val server = javax.net.ssl.SSLContext.getInstance("TLS").apply { init(null, null, null) }
+                .serverSocketFactory.createServerSocket(0, 5, java.net.InetAddress.getLoopbackAddress()) as javax.net.ssl.SSLServerSocket
+            if (clientVersion != null) server.enabledProtocols = arrayOf("TLSv1.2")
+            val accepting = kotlin.concurrent.thread(isDaemon = true) {
+                runCatching { while (true) server.accept().use { runCatching { (it as javax.net.ssl.SSLSocket).startHandshake() } } }
+            }
+            val client = HttpClient(io.ktor.client.engine.okhttp.OkHttp) {
+                engine {
+                    config {
+                        if (clientVersion != null) connectionSpecs(
+                            listOf(okhttp3.ConnectionSpec.Builder(okhttp3.ConnectionSpec.MODERN_TLS).tlsVersions(clientVersion).build()),
+                        )
+                    }
+                }
+                downloadClientDefaults(userAgent = null)
+            }.also { clients += it }
+            try {
+                val error = runCatching { KtorDownloadHttp(client) { 5_000 }.headers("https://127.0.0.1:${server.localPort}/") }.exceptionOrNull()
+                assertTrue(error is DownloadPermanentException, "$clientVersion: $error, ${error?.cause}")
+            } finally {
+                server.close()
+                accepting.join(5_000)
+            }
+        }
+    } }
+
+    @Test fun anEndlessRedirectIsPermanent() { runBlocking {
+        assertFailsWith<DownloadPermanentException> {
+            http { respond("", HttpStatusCode.Found, headersOf(KtorHeaders.Location, "https://example.org/a")) }.headers("https://example.org/a")
+        }
+    } }
+
     @Test fun exceptionsFromTheCallerBlockPassThroughUnchanged() { runBlocking {
         class Mine : RuntimeException()
         assertFailsWith<Mine> { http { respond("x") }.open("https://example.org/a") { throw Mine() } }
@@ -201,5 +263,31 @@ class KtorDownloadHttpTest {
         call.cancel()
         assertFailsWith<CancellationException> { call.await() }
         requestStopped.await()
+    } }
+
+    /** #4379: a slow transfer may pause for longer than it may take to connect. */
+    @Test fun anIdleTimeoutOfItsOwnLeavesTheConnectTimeoutAlone() = runBlocking {
+        http { respond(ByteArray(0)) }.open("https://example.org/a", idleTimeoutMs = 30_000) { }
+        assertEquals(listOf(Triple<Long?, Long?, Long?>(5_000L, 30_000L, null)), timeouts)
+    }
+
+    private suspend fun readAll(http: KtorDownloadHttp) = http.open("https://example.org/a") { r ->
+        val buf = ByteArray(4096)
+        var total = 0
+        while (true) { val n = r.read(buf); if (n < 0) break; total += n }
+        total
+    }
+
+    /** #4379: otherwise half a module looks like a whole one, and fails later as a broken file. */
+    @Test fun aBodyShorterThanItsLengthIsALostConnection() { runBlocking {
+        val short = http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength, "10")) }
+        assertFailsWith<DownloadTransportException> { readAll(short) }
+        assertEquals(10, readAll(http { respond(ByteReadChannel(ByteArray(10)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength, "10")) }))
+        assertEquals(5, readAll(http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK) }))
+    } }
+
+    @Test fun theLengthOfAnEncodedBodyIsNotThatOfTheDecodedOne() { runBlocking {
+        val encoded = http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength to listOf("10"), KtorHeaders.ContentEncoding to listOf("gzip"))) }
+        assertEquals(5, readAll(encoded))
     } }
 }

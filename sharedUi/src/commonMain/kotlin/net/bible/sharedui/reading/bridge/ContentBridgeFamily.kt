@@ -34,6 +34,7 @@ import net.bible.service.llm.PromptContext
 import net.bible.service.llm.agent.NoteEditorEntityType
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.service.sword.mydocument.reportPageSave
 import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.positiveOrNull
 import net.bible.sharedcore.bibleview.BibleViewEvents
@@ -276,7 +277,8 @@ internal class ContentBridgeFamily(
     fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String) {
         session.scope.launch {
             val result = try {
-                MyDocumentBookManager.getPageRawContent(bookInitials, pageKey)
+                MyDocumentBookManager.launcher.join(documentQueue()) // the closing editor's last save comes first
+                MyDocumentBookManager.getPageRawContent(bookInitials, pageKey, editor = documentQueue())
             } catch (e: CancellationException) {
                 session.jsChannel.execute(BibleViewEvents.response(callId, null))
                 throw e
@@ -311,7 +313,14 @@ internal class ContentBridgeFamily(
 
     fun saveMyDocumentPageContent(pageId: String, content: String, title: String?) {
         MyDocumentBookManager.launcher.launch(documentQueue()) {
-            MyDocumentBookManager.savePageContent(IdType(pageId), content, title)
+            val result = try {
+                Result.success(MyDocumentBookManager.savePageContent(IdType(pageId), content, title, editor = documentQueue(), whenLate = { reportPageSave(it, strings, dialogs) }))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+            reportPageSave(result, strings, dialogs)
         }
     }
 

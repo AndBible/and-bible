@@ -330,7 +330,8 @@ export function useGlobalBookmarks(config: Config) {
 
     setupEventBusListener("delete_bookmarks", function deleteBookmarks(bookmarkIds: IdType[]) {
         for (const bId of bookmarkIds) {
-            const bookmark = bookmarks.get(bId)!;
+            const bookmark = bookmarks.get(bId);
+            if (!bookmark) continue;
             removeBookmarkFromOrdinalMap(bookmark);
             bookmarks.delete(bId)
         }

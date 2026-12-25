@@ -38,11 +38,12 @@ const visibleCount = page => page.$$eval(`${SEL} .review`, els => els.filter(e =
 
 // 1. basics: one visible slide, controls, wrapping
 let page = await open();
-check('one active slide initially', (await active(page)).length === 1 && await label(page) === '1 of 20', await label(page));
+const total = await page.$$eval(`${SEL} .review`, els => els.length); // the catalog may grow
+check('one active slide initially', (await active(page)).length === 1 && await label(page) === `1 of ${total}`, await label(page));
 check('only one slide visible/accessible', await visibleCount(page) === 1);
-check('others are aria-hidden and inert', await page.$$eval(`${SEL} .review:not(.is-active)`, els => els.length === 19 && els.every(e => e.getAttribute('aria-hidden') === 'true' && e.inert)));
+check('others are aria-hidden and inert', await page.$$eval(`${SEL} .review:not(.is-active)`, (els, n) => els.length === n && els.every(e => e.getAttribute('aria-hidden') === 'true' && e.inert), total - 1));
 check('region roledescription + label', await page.$eval(SEL, e => e.getAttribute('aria-roledescription') === 'carousel' && !!e.getAttribute('aria-label')));
-check('indicator reads 1 / 20', (await page.textContent('.review-position')) === '1 / 20');
+check(`indicator reads 1 / ${total}`, (await page.textContent('.review-position')) === `1 / ${total}`);
 const sizes = await page.$$eval('.review-controls button', bs => bs.map(b => [b.offsetWidth, b.offsetHeight]));
 check('buttons are >= 44px', sizes.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(sizes));
 async function clipOf(p) {
@@ -51,56 +52,56 @@ async function clipOf(p) {
   return {x: 0, y: Math.max(0, b.y + scrollY - 90), width: p.viewportSize().width, height: b.height + 190};
 }
 await page.click('[aria-label="Next review"]');
-check('next -> 2 of 20', await label(page) === '2 of 20');
-check('live region announced on user action', (await page.textContent(`${SEL} [aria-live=polite]`)) === '2 / 20');
+check(`next -> 2 of ${total}`, await label(page) === `2 of ${total}`);
+check('live region announced on user action', (await page.textContent(`${SEL} [aria-live=polite]`)) === `2 / ${total}`);
 await page.click('[aria-label="Previous review"]');
 await page.click('[aria-label="Previous review"]');
-check('prev wraps to 20 of 20', await label(page) === '20 of 20');
+check(`prev wraps to ${total} of ${total}`, await label(page) === `${total} of ${total}`);
 await page.click('[aria-label="Next review"]');
-check('next wraps to 1 of 20', await label(page) === '1 of 20');
+check(`next wraps to 1 of ${total}`, await label(page) === `1 of ${total}`);
 await page.focus(SEL);
 await page.keyboard.press('ArrowRight');
-check('ArrowRight moves', await label(page) === '2 of 20');
+check('ArrowRight moves', await label(page) === `2 of ${total}`);
 await page.keyboard.press('ArrowLeft');
-check('ArrowLeft moves back', await label(page) === '1 of 20');
+check('ArrowLeft moves back', await label(page) === `1 of ${total}`);
 await page.context().close();
 
 // 1b. random start: the stubbed Math.random decides the first slide, order stays cyclic
-for (const [r, expected] of [[0, '1 of 20'], [0.5, '11 of 20'], [0.999, '20 of 20']]) {
+for (const [r, expected] of [[0, `1 of ${total}`], [0.5, `${Math.floor(total / 2) + 1} of ${total}`], [0.999, `${total} of ${total}`]]) {
   page = await open({}, r);
   check(`Math.random=${r} starts at ${expected}`, await label(page) === expected && (await page.textContent('.review-position')) === expected.replace(' of ', ' / '), await label(page));
   await page.click('[aria-label="Next review"]');
-  check(`next after ${expected} follows cyclic order`, await label(page) === `${(parseInt(expected) % 20) + 1} of 20`, await label(page));
+  check(`next after ${expected} follows cyclic order`, await label(page) === `${(parseInt(expected) % total) + 1} of ${total}`, await label(page));
   await page.context().close();
 }
 
 // 2. auto-advance, hover, user stop
 page = await open();
 await page.clock.runFor(10100);
-check('auto-advances after 10 s', await label(page) === '2 of 20', await label(page));
+check('auto-advances after 10 s', await label(page) === `2 of ${total}`, await label(page));
 check('no announcement on auto-advance', (await page.textContent(`${SEL} [aria-live=polite]`)) === '');
 await page.hover(`${SEL} .review-list`);
 await page.clock.runFor(35000);
-check('hover pauses', await label(page) === '2 of 20', await label(page));
+check('hover pauses', await label(page) === `2 of ${total}`, await label(page));
 await page.mouse.move(5, 5);
 await page.clock.runFor(10100);
-check('leaving hover resumes', await label(page) === '3 of 20', await label(page));
+check('leaving hover resumes', await label(page) === `3 of ${total}`, await label(page));
 check('pause toggle visible while rotating', await page.isVisible('.review-toggle') && (await page.getAttribute('.review-toggle', 'aria-label')).startsWith('Pause'));
 await page.click('.review-toggle');
 await page.mouse.move(5, 5);
 await page.clock.runFor(35000);
-check('pause button stops rotation', await label(page) === '3 of 20', await label(page));
+check('pause button stops rotation', await label(page) === `3 of ${total}`, await label(page));
 await page.click('.review-toggle');
 await page.mouse.move(5, 5);
 await page.clock.runFor(10100);
-check('play button resumes rotation', await label(page) === '4 of 20', await label(page));
+check('play button resumes rotation', await label(page) === `4 of ${total}`, await label(page));
 await page.context().close();
 
 page = await open();
 await page.click('[aria-label="Next review"]');
 await page.mouse.move(5, 5);
 await page.clock.runFor(60000);
-check('clicking next stops auto-advance for good', await label(page) === '2 of 20', await label(page));
+check('clicking next stops auto-advance for good', await label(page) === `2 of ${total}`, await label(page));
 check('toggle shows the play state after user stop', (await page.getAttribute('.review-toggle', 'aria-label')).startsWith('Start'));
 await page.context().close();
 
@@ -108,25 +109,25 @@ page = await open();
 await page.focus(`${SEL} [aria-label="Next review"]`);
 await page.keyboard.press('Tab'); // keyboard focus inside the carousel
 await page.clock.runFor(35000);
-check('keyboard focus within pauses', await label(page) === '1 of 20', await label(page));
+check('keyboard focus within pauses', await label(page) === `1 of ${total}`, await label(page));
 await page.context().close();
 
 // 3. reduced motion: no auto-advance, no toggle, no transition
 page = await open({reducedMotion: 'reduce'});
 await page.clock.runFor(60000);
-check('reduced motion: no auto-advance', await label(page) === '1 of 20');
+check('reduced motion: no auto-advance', await label(page) === `1 of ${total}`);
 check('reduced motion: no pause toggle', !(await page.$('.review-toggle')));
 check('reduced motion: no transition', await page.$eval(`${SEL} .review`, e => parseFloat(getComputedStyle(e).transitionDuration) === 0));
 await page.click('[aria-label="Next review"]');
-check('reduced motion: buttons still work', await label(page) === '2 of 20');
+check('reduced motion: buttons still work', await label(page) === `2 of ${total}`);
 await page.context().close();
 
-// 4. JS disabled: plain list of all 20
+// 4. JS disabled: plain list of all reviews
 {
   const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 1280, height: 900}});
   page = await context.newPage();
   await page.goto(`${base}/`);
-  check('no JS: all 20 visible, no enhancement', await visibleCount(page) === 20 && !(await page.$('.is-carousel')) && !(await page.$('.review-controls')));
+  check('no JS: all visible, no enhancement', await visibleCount(page) === total && !(await page.$('.is-carousel')) && !(await page.$('.review-controls')));
   await context.close();
 }
 
@@ -147,7 +148,7 @@ for (const width of [1280, 768, 360]) {
   page = await open({viewport: {width, height: 900}});
   const seen = new Set();
   let longest = [0, 0], shortest = [1e9, 0];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < total; i++) {
     const m = await page.evaluate(SEL => {
       const r = e => e.getBoundingClientRect();
       const card = document.querySelector('.review.is-active');
@@ -161,7 +162,7 @@ for (const width of [1280, 768, 360]) {
     if (m[3] < shortest[0]) shortest = [m[3], i];
     await page.click('[aria-label="Next review"]');
   }
-  check(`frame height/y, controls y and slide height identical on all 20 slides, controls inside the frame at ${width}px`, seen.size === 1 && [...seen][0].endsWith('true'), [...seen].join(' | '));
+  check(`frame height/y, controls y and slide height identical on all slides, controls inside the frame at ${width}px`, seen.size === 1 && [...seen][0].endsWith('true'), [...seen].join(' | '));
   if (out && width !== 768) {
     for (const [kind, [, idx]] of [['longest', longest], ['shortest', shortest]]) {
       while (parseInt((await label(page)).split(' ')[0]) - 1 !== idx) await page.click('[aria-label="Next review"]');

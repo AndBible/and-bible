@@ -180,6 +180,9 @@ class DatabaseContainerCloseTest {
         val allowed = java.util.concurrent.ConcurrentHashMap.newKeySet<Thread>().apply { add(Thread.currentThread()) }
         var opener: Thread? = null
         var resetter: Thread? = null
+        // Held for the whole experiment: a background gate pass waiting for the constructor monitor would make the
+        // resetter wait at the gate, before the monitor this test is about. Closes nest, so reset() still works.
+        runBlocking { DatabaseContainer.closeAndDrainWriteGateForTest() }
         try {
             DatabaseContainer.ready = true
             DatabaseContainer.containerFactory = onlyBuildsOn(allowed) {
@@ -212,6 +215,7 @@ class DatabaseContainerCloseTest {
             release.countDown()
             opener?.join(5_000); resetter?.join(5_000)
             applicationField.set(null, originalApp)
+            DatabaseContainer.writeGate.open()
             DatabaseContainer.ready = originalReady
             DatabaseContainer.containerFactory = originalFactory
         }

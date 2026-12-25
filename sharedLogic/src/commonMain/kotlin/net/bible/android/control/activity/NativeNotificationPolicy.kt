@@ -62,6 +62,8 @@ class NativeNotificationPolicy(
     private val documentSyncNoticeText: ((DocumentSyncProgress) -> String)? = null,
     private val documentSyncNoticeTitle: (() -> String)? = null,
     private val notificationPreference: SystemNotificationsPreference? = null,
+    /** Shown for work that waits for its turn or to be tried again. */
+    private val waitingText: (() -> String)? = null,
 ) {
     constructor(items: StateFlow<List<ActivityItem>>, notifier: NativeNotifier, foreground: AppForeground,
                 enabled: StateFlow<Boolean>, clock: () -> Long, scope: CoroutineScope, finishedText: () -> String) :
@@ -412,7 +414,7 @@ class NativeNotificationPolicy(
                             showProgress(item, now)
                             wakeAt = minOf(wakeAt, now + PROGRESS_REFRESH_MS)
                         }
-                        last.progress != item.progress || last.message != item.message -> {
+                        last.progress != item.progress || last.message != item.progressText() -> {
                             val next = last.at + PROGRESS_THROTTLE_MS
                             if (now >= next) {
                                 showProgress(item, now)
@@ -438,10 +440,13 @@ class NativeNotificationPolicy(
         return true
     }
 
+    private fun ActivityItem.progressText(): String? = if (waiting) waitingText?.invoke() ?: message else message
+
     private fun showProgress(item: ActivityItem, now: Long) {
         val p = item.progress
-        progressShown[item.id] = ProgressShown(p, item.message, now)
-        showNotification(item, item.message ?: "", p, urgent = false, Shown.PROGRESS)
+        val text = item.progressText()
+        progressShown[item.id] = ProgressShown(p, text, now)
+        showNotification(item, text ?: "", p, urgent = false, Shown.PROGRESS)
     }
 
     private fun showNotification(item: ActivityItem, body: String, progress: Int?, urgent: Boolean, kind: Shown) {

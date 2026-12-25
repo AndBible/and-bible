@@ -42,8 +42,9 @@ interface MyDocumentDao {
     @Query("SELECT * FROM MyDocument ORDER BY orderNumber ASC")
     suspend fun allDocuments(): List<MyDocument>
 
+    /** Returns how many of [documents] had a row. */
     @Update
-    suspend fun updateDocuments(documents: List<MyDocument>)
+    suspend fun updateDocuments(documents: List<MyDocument>): Int
 
     @Query("SELECT * FROM MyDocument WHERE id = :id")
     suspend fun documentById(id: IdType): MyDocument?
@@ -75,8 +76,9 @@ interface MyDocumentDao {
     @Update
     suspend fun update(page: MyDocumentPage)
 
+    /** Returns how many of [pages] had a row. */
     @Update
-    suspend fun updatePages(pages: List<MyDocumentPage>)
+    suspend fun updatePages(pages: List<MyDocumentPage>): Int
 
     @Delete
     suspend fun delete(page: MyDocumentPage)
@@ -214,6 +216,20 @@ interface MyDocumentDao {
     suspend fun insertPageWithContent(page: MyDocumentPage, content: String) {
         insert(page)
         insertOrUpdateContent(MyDocumentPageContent(pageId = page.id, content = content))
+    }
+
+    /** Changes nothing, but logs the document [id] as edited now: older deletes of it on other devices lose to that. */
+    @Query("UPDATE MyDocument SET orderNumber = orderNumber WHERE id = :id")
+    suspend fun renewDocument(id: IdType)
+
+    /**
+     * Inserts a page that must survive also when another device has deleted its document before now: only the page would
+     * have a log entry, and a page without its document is removed.
+     */
+    @Transaction
+    suspend fun insertPageRenewingDocument(page: MyDocumentPage, content: String) {
+        renewDocument(page.documentId)
+        insertPageWithContent(page, content)
     }
 
     @Transaction

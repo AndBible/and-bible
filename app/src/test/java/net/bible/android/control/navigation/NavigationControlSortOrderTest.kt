@@ -29,6 +29,7 @@ class NavigationControlSortOrderTest {
     private val strings = object : CoreStrings by net.bible.test.testCoreStrings() {
         override val storageSpaceWarning = "storageSpaceWarning"
         override val errorDownloading = "errorDownloading"
+        override val errorDownloadingConnection = "errorDownloadingConnection"
         override val journalDescription = "journalDescription"
         override val studypads = "studypads"
         override val compareDescription = "compareDescription"

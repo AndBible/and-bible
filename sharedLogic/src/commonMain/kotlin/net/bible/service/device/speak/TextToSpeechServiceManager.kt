@@ -132,6 +132,13 @@ class TextToSpeechServiceManager constructor(
     var isPaused = false
         private set
 
+    /**
+     * Speech was asked for and has neither begun nor been given up: the engine is starting or the text is being read.
+     * On a slow device this takes many seconds.
+     */
+    @Volatile var startPending = false
+        private set
+
     private var pauseDueCall = false
 
     private var temporary = false
@@ -492,6 +499,7 @@ class TextToSpeechServiceManager constructor(
 
     private fun initializeTtsOrStartSpeaking(forceQueue: Boolean = false) {
         forceQueueAfterEngineRestart = forceQueue
+        startPending = true
         val preferredEnginePackage = platform.preferredEnginePackage
         if (mTts == null) {
             Log.i(TAG, "mTts was null so initialising Tts")
@@ -550,6 +558,8 @@ class TextToSpeechServiceManager constructor(
         } catch (e: Exception) {
             Log.e(TAG, "Error initialising Tts", e)
             platform.reportProblem(SpeakSetupProblem.ENGINE_NOT_AVAILABLE)
+            // As when the engine reports a failed start: nothing will speak, and the listeners have to know.
+            speakControl.stop(willContinueAfter = false, force = true)
         }
     }
 
@@ -601,6 +611,7 @@ class TextToSpeechServiceManager constructor(
         lock.withLock {
             val activeMovement = movement?.let { it.wasSpeaking && valid(it.request) } == true
             startGeneration.incrementAndGet()
+            startPending = false
             movement = null
             Log.i(TAG, "Pause TTS")
 
@@ -692,6 +703,7 @@ class TextToSpeechServiceManager constructor(
                 if (!valid(request) || !engineReady) return@withLock false
                 movement = null
                 initialized = true
+                startPending = false
                 if (!platform.requestAudioFocus { gained ->
                         pauseDueCall = !gained
                         callStateChanged(!gained)
@@ -763,17 +775,25 @@ class TextToSpeechServiceManager constructor(
         notifier.showError(message)
     }
 
+    /** Gives up a start that has not led to speech yet, and tells the listeners when there was one. */
     fun invalidatePendingStart() {
         lock.withLock {
+            val wasPending = startPending
+            startPending = false
             movement = null
             startGeneration.incrementAndGet()
             // A real init callback belongs to this engine, not a request generation. Cancel both.
             shutdownTtsEngine()
+            if (wasPending) {
+                temporary = false
+                fireStateChangeEvent()
+            }
         }
     }
 
     fun shutdown(willContinueAfter: Boolean = false) {
         lock.withLock {
+            startPending = false
             movement = null
             startGeneration.incrementAndGet()
             statusTexts = emptyMap()

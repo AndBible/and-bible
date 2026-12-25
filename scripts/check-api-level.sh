@@ -7,7 +7,8 @@
 # Exit 0: no findings. Exit 1: findings (printed), a failed build, or a shared module that lint did not analyse.
 # There is no baseline on purpose. Fix a finding with a version check that lint can follow, or @RequiresApi on a function
 # whose callers check; use @Suppress("NewApi") only on the smallest scope, with the reason beside it.
-# Pure JVM code (kotlin-sword, kdom, third-party libraries) is not covered.
+# Pure JVM code (kotlin-sword, kdom, third-party libraries) is not covered: scripts/check-dex-api-level.py checks that in
+# the R8 output of a release build (./gradlew :app:checkDexApiLevelStandardGithubRelease).
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 

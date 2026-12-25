@@ -116,6 +116,7 @@ a {
   &.clicked {
     color: #8b00ee;
     font-weight: normal;
+    text-shadow: none;
   }
 
   .night & {

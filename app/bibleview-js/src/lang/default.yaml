@@ -21,6 +21,7 @@ clearLog: Clear error log
 editTextPlaceholder: Tap to edit text
 myDocumentEdit: Edit page
 myDocumentEmptyPlaceholder: Tap to start editing this page
+myDocumentPageUnavailable: This page cannot be edited now. It may still be waiting for sync.
 inputPlaceholder: Write here
 inputReference: Enter Bible reference
 invalidReference: Verse not found

@@ -16,8 +16,10 @@
  */
 package net.bible.service.db
 
+import kotlinx.coroutines.runBlocking
 import android.app.Notification
 import android.app.NotificationManager
+import java.time.Duration
 import net.bible.android.view.widget.descriptions
 import net.bible.android.view.widget.rootClickable
 import net.bible.android.view.widget.texts
@@ -73,7 +75,7 @@ class CorruptDatabaseEntryRoutingTest {
     }
 
     @After fun tearDown() {
-        DatabaseContainer.forgetReplacesForTest()
+        runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
         DatabaseContainer.ready = wasReady
         CommonUtils.initialized = wasInitialized
         DatabaseResetter.resetDatabase()
@@ -82,6 +84,7 @@ class CorruptDatabaseEntryRoutingTest {
     @Test fun headlessEntriesEndQuietlyAndCheckTheFilesOnce() {
         repeat(2) { AndBibleMediaButtonReceiver().onReceive(app, Intent(Intent.ACTION_MEDIA_BUTTON)) }
         TextToSpeechNotificationManager.NotificationReceiver().onReceive(app, Intent("action_speak_or_pause"))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10)) // it waits for its foreground service before it opens the app
 
         assertEquals("the damage is remembered, not re-checked per broadcast", 1, opens)
         assertFalse(CommonUtils.initialized)

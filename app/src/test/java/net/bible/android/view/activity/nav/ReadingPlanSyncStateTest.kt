@@ -97,6 +97,7 @@ class ReadingPlanSyncStateTest {
         readingPlanControlProvider = { control },
         speakControlProvider = { GlobalContext.get().get() },
         appScopeProvider = { net.bible.sharedcore.platform.AppCoroutineScope(scope.coroutineContext) },
+        dialogsProvider = { net.bible.sharedcore.ui.dialog.AppDialogController() },
     )
 
     @Test fun syncCompletionRepushesTheOpenDayBeforeTheNextTick() {

@@ -121,6 +121,7 @@ import {computed, nextTick, onMounted, onUnmounted, provide, reactive, ref, Ref,
 import {testBookmarkLabels, testData} from "@/testdata";
 import {useInfiniteScroll} from "@/composables/infinite-scroll";
 import {useGlobalBookmarks} from "@/composables/bookmarks";
+import {useChangesWhileLoading} from "@/composables/changes-while-loading";
 import {setupEventBusListener} from "@/eventbus";
 import {useScroll} from "@/composables/scroll";
 import {useTapPageTurns} from "@/composables/tap-page-turns";
@@ -151,6 +152,7 @@ import {useKeyboard} from "@/composables/keyboard";
 import {useMemorization} from "@/composables/memorization";
 import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useAddonFonts} from "@/composables/addon-fonts";
+import {useBoldShadow} from "@/composables/bold-shadow";
 import {useFontAwesome} from "@/composables/fontawesome";
 import {bibleViewRootClasses, black, useConfig, white} from "@/composables/config";
 import {
@@ -213,6 +215,7 @@ const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, 
 const {doScrolling, scrollY} = scroll;
 provide(scrollKey, scroll);
 const globalBookmarks = useGlobalBookmarks(config);
+const changesWhileLoading = useChangesWhileLoading(globalBookmarks.bookmarkMap);
 const android = useAndroid(globalBookmarks, config);
 const modal = useModal(android);
 provide(modalKey, modal);
@@ -288,7 +291,8 @@ let documentGeneration = 0;
 
 function addDocuments(...docs: AnyDocument[]) {
     const generation = documentGeneration;
-    async function doAddDocuments() {
+    changesWhileLoading.loadStarted();
+    async function insertDocuments() {
         console.log("doAddDocuments, start")
         loadingCount.value++;
         await document.fonts.ready;
@@ -300,6 +304,14 @@ function addDocuments(...docs: AnyDocument[]) {
         if (generation !== documentGeneration) return;
         documents.push(...docs);
         await nextTick();
+    }
+    async function doAddDocuments() {
+        try {
+            await insertDocuments();
+        } finally {
+            if (generation === documentGeneration) changesWhileLoading.loadFinished();
+        }
+        if (generation !== documentGeneration) return;
         await Promise.all(customCss.customCssPromises);
         await waitNextAnimationFrame();
         if (generation !== documentGeneration) return;
@@ -340,6 +352,7 @@ setupEventBusListener("clear_document", function clearDocument(nativeDocumentGen
     resetHighlights();
     closeModals();
     clearLog();
+    changesWhileLoading.documentsCleared();
     globalBookmarks.clearBookmarks();
     documents.splice(0)
     // Calls about the old content keep its generation until it has left the DOM (#3975). Then native learns that the
@@ -395,6 +408,8 @@ const backgroundImageStyle = computed(() => {
     return `background-image: url('${layer.url}'); opacity: ${layer.opacity};`;
 });
 
+const boldShadow = useBoldShadow(config);
+
 const contentStyle = computed(() => {
     const nightColor = appSettings.monochromeMode? white: config.colors.nightTextColor;
     const dayColor = appSettings.monochromeMode ? black: config.colors.dayTextColor;
@@ -410,6 +425,8 @@ const contentStyle = computed(() => {
           line-height: ${config.lineSpacing / 10}em;
           text-align: ${config.justifyText ? "justify" : "start"};
           font-family: ${cssFontFamily(config.fontFamily)};
+          --font-bold-shadow: ${boldShadow.value};
+          --bold-shadow: ${boldShadow.value};
           font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           --font-size: ${config.fontSize*appSettings.fontSizeMultiplier}px;
           `;
@@ -427,7 +444,8 @@ const modalStyle = computed(() => {
           --bottom-offset: ${appSettings.bottomOffset}px;
           --top-offset: ${appSettings.topOffset}px;
           --font-size:${config.fontSize*appSettings.fontSizeMultiplier}px;
-          --font-family:${cssFontFamily(config.fontFamily)};`
+          --font-family:${cssFontFamily(config.fontFamily)};
+          --font-bold-shadow:${boldShadow.value};`
 });
 
 const topStyle = computed(() => {
