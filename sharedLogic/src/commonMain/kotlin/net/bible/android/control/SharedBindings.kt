@@ -264,6 +264,7 @@ fun buildSharedBindings() = module {
             // The activity center needs progress without the download screen; DownloadActivitySource.close() releases it.
             startMonitoring = downloads::startMonitoringDownloads,
             stopMonitoring = downloads::stopMonitoringDownloads,
+            cancelFor = downloads::cancelActionFor,
         )
     }.onClose { it?.close() }
     single { net.bible.android.control.activity.DocumentSyncActivitySource(get(), get()) { get() } }.onClose { it?.close() }

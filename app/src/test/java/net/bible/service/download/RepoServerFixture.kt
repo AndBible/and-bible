@@ -75,6 +75,7 @@ class RepoServerFixture private constructor(
             catalogBytes: ByteArray = catalogFile.readBytes(),
             headStatus: Int = 200,
             timeoutMs: Int = 5_000,
+            transferTimeoutMs: Int = timeoutMs,
             routes: (TestHttpsServer) -> Unit = {},
         ): RepoServerFixture {
             check(catalogFile.canRead()) { "K5b catalog fixture missing: ${catalogFile.absolutePath}" }
@@ -91,6 +92,9 @@ class RepoServerFixture private constructor(
             val client = AndroidHttpClients(base).downloadClient
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val previous = WebResource.transport
+            val previousTimeouts = WebResource.getTimeout() to WebResource.getTransferTimeout()
+            WebResource.setTimeout(timeoutMs)
+            WebResource.setTransferTimeout(transferTimeoutMs)
             // KUri(scheme, host, path) cannot carry a port, so the repository uses a unique fake host that the
             // transport maps to the loopback server; the unique host also gives each fixture its own empty catalog cache
             val fakeHost = "k5b-${System.nanoTime()}.test"
@@ -113,6 +117,8 @@ class RepoServerFixture private constructor(
             val repository = Repository(repoName, BookFilter { true }, manager)
             return RepoServerFixture(server, repoName, manager, repository) {
                 WebResource.transport = previous
+                WebResource.setTimeout(previousTimeouts.first)
+                WebResource.setTransferTimeout(previousTimeouts.second)
                 scope.cancel()
                 client.close()
                 try {

@@ -779,7 +779,7 @@ class NativeNotificationPolicyTest {
     fun downloadFailureNotifiesOnlyWhenAppIsAway() = runTest {
         val center = ActivityCenter(backgroundScope) { currentTime }
         val events = EventSource<net.bible.android.control.download.DocumentStatus>()
-        val source = DownloadActivitySource(center, events, { it }, { "$it failed" })
+        val source = DownloadActivitySource(center, events, { it }, { "$it failed" }, cancelFor = { null })
         val notifier = FakeNotifier()
         val policy = NativeNotificationPolicy(center.items, notifier, { true }, MutableStateFlow(true), { currentTime }, backgroundScope, { "Finished" })
         policy.start(); runCurrent()

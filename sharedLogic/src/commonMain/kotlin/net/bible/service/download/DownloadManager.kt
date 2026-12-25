@@ -170,7 +170,9 @@ class DownloadManager(
     suspend fun installBook(repositoryName: String, book: Book) {
         val bookInitials = book.initials
 
-        val installer = installManager.getInstaller(repositoryName)!!
+        val installer = installManager.getInstaller(repositoryName)
+            // Deleted or renamed by the user while the document waited for its turn.
+            ?: throw InstallException("Repository $repositoryName is no longer available")
         val jobId = Progress.INSTALL_BOOK.replace("%s", book.repoIdentity)
         installer.install(book, jobId)
         // Make sure it refreshes existing doc

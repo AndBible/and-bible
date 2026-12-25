@@ -31,7 +31,7 @@ import kotlin.concurrent.Volatile
 
 /** Live per-row download status for one document, as consumed by the Compose Download screen. */
 @kotlin.native.HiddenFromObjC
-data class RowDownloadStatus(val status: DocInstallStatus, val percentDone: Int)
+data class RowDownloadStatus(val status: DocInstallStatus, val percentDone: Int, val waiting: Boolean = false)
 
 /**
  * Bridges `DownloadControl.progress` into a [StateFlow] the Compose Download screen observes for
@@ -83,7 +83,7 @@ class DownloadProgressBridge {
 
     private fun handle(status: DocumentStatus) {
         val docId = repoIdentityToDocId[status.id] ?: return
-        val row = RowDownloadStatus(translate(status.documentInstallStatus), status.percentDone)
+        val row = RowDownloadStatus(translate(status.documentInstallStatus), status.percentDone, status.waiting)
         // Atomic: several transfers run at once, each reporting on its own thread.
         _statuses.update { it + (docId to row) }
     }

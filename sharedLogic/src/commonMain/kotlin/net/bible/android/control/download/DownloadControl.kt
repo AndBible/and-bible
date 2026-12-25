@@ -49,13 +49,14 @@ class DownloadControl(
     /** Requested repository installs not yet settled (#3973); null where the host keeps no device-local prefs. */
     private val pendingInstalls: PendingRepoInstalls? = null,
     keepAlive: DownloadKeepAlive = DownloadKeepAlive.None,
+    retryDelaysMs: List<Long> = DownloadQueue.RETRY_DELAYS_MS,
 )
 {
     private val _progress = EventSource<DocumentStatus>()
     /** Every per-document install status change: progress from JSword jobs and the queue's outcome (replaces `DocumentDownloadEvent`). */
     val progress: Events<DocumentStatus> get() = _progress
 
-    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
+    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive, retryDelaysMs = retryDelaysMs)
     private val documentDownloadProgressCache = DocumentDownloadProgressCache(_progress::emit)
 
     /** pre-download document checks
@@ -171,14 +172,28 @@ class DownloadControl(
         pendingInstalls?.forgetNotInCatalogue(requests, catalogue.map { PendingRepoInstall(it.repo ?: "", it.initials) })
     }
 
-    fun cancelDownload(document: Book) {
-        val job = JobManager.findJob(INSTALL_BOOK.replace("%s", document.repoIdentity))
-        job?.cancel()
+    fun cancelDownload(document: Book) = cancelDownload(document.repoIdentity)
+
+    private fun cancelDownload(repoIdentity: String) {
+        // The queue first: a transfer that fails while it is being cancelled must not be tried again.
+        downloadQueue.cancel(repoIdentity)
+        JobManager.findJob(INSTALL_BOOK.replace("%s", repoIdentity))?.cancel()
+    }
+
+    /** Cancels the download of the document with this repoIdentity; null while it cannot be cancelled. */
+    fun cancelActionFor(repoIdentity: String): (() -> Unit)? {
+        val cancelable = downloadQueue.isWaiting(repoIdentity) ||
+            JobManager.findJob(INSTALL_BOOK.replace("%s", repoIdentity))?.isCancelable == true
+        return if (cancelable) ({ cancelDownload(repoIdentity) }) else null
     }
 
     /** return install status - installed, not inst, or upgrade  */
     fun getDocumentStatus(document: Book): DocumentStatus {
         val id = document.repoIdentity
+        if (downloadQueue.isWaiting(id)) {
+            // Not the cached percentage: it is the one of the last attempt, or of an earlier download.
+            return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true)
+        }
         if (downloadQueue.isInQueue(document)) {
             return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, documentDownloadProgressCache.getPercentDone(document))
         }

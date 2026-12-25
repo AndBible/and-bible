@@ -60,6 +60,8 @@ class MyBibleInstallerTest {
     private val bodies = mutableMapOf<String, ByteArray>()
     private var cancelled: CancellationException? = null
     private var downloadCancelled = false
+    private var readFailure: java.io.IOException? = null
+    private var beforeRead: suspend () -> Unit = {}
 
     @Before fun setUp() {
         temp = Files.createTempDirectory("dl15").toFile()
@@ -81,6 +83,8 @@ class MyBibleInstallerTest {
                     override suspend fun read(buf: ByteArray): Int {
                         if (uri.path == "/module") {
                             cancelled?.let { throw it }
+                            readFailure?.let { throw it }
+                            beforeRead()
                             if (downloadCancelled) throw org.crosswire.common.util.TransportCancelledException()
                         }
                         return input.read(buf)
@@ -270,6 +274,31 @@ class MyBibleInstallerTest {
         }
     }
 
+    /** #4379: the queue must see the reason, to try again and to tell it; it was reported as the user's cancel. */
+    @Test fun aLostConnectionIsAnErrorWithItsReasonAndNotACancel() = runBlocking {
+        val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
+        readFailure = net.bible.sharedcore.http.DownloadTimeoutException(null)
+        val error = runCatching { installer.install(book, "INSTALL_BOOK-lost-$id") }.exceptionOrNull()
+        assertTrue("got $error", error is InstallException && error !is org.crosswire.jsword.book.install.DownloadCancelledException)
+        assertTrue(generateSequence(error) { it.cause }.any { it is net.bible.sharedcore.http.DownloadTimeoutException })
+        // The next attempt starts clean.
+        readFailure = null
+        installer.install(book, "INSTALL_BOOK-lost-$id")
+        assertInstalledDictionary()
+    }
+
+    @Test fun cancellingTheJobStopsTheTransfer() = runBlocking {
+        val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
+        val jobId = "INSTALL_BOOK-cancel-$id"
+        beforeRead = {
+            org.crosswire.common.progress.JobManager.findJob(jobId)!!.cancel()
+            kotlinx.coroutines.awaitCancellation()
+        }
+        val error = runCatching { kotlinx.coroutines.withTimeout(10_000) { installer.install(book, jobId) } }.exceptionOrNull()
+        assertTrue("got $error", error is org.crosswire.jsword.book.install.DownloadCancelledException)
+        assertEquals(null, Books.installed().getBook("MyBible-${id}_dictionary"))
+    }
+
     @Test fun rawSqliteDownloadRegistersReadableDictionary() = runBlocking {
         val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
         installer.install(book)
@@ -385,7 +414,8 @@ class MyBibleInstallerTest {
             installer.install(book)
             fail("Cancellation must propagate")
         } catch (actual: CancellationException) {
-            assertSame(cancellation, actual)
+            // Not the same instance: the scope that the user's cancel ends hands out a copy.
+            assertEquals(cancellation.message, actual.message)
         }
         assertNull(Books.installed().getBook("MyBible-${id}_dictionary"))
         assertFalse(root.walkTopDown().any { it.isFile && it.name.contains(id) })

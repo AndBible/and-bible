@@ -25,8 +25,12 @@ import org.crosswire.common.progress.Progress
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.install.DownloadCancelledException
+import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.sword.SwordBookPath
 import org.junit.After
+import net.bible.android.control.download.DocumentDownloadProgressCache
+import org.crosswire.common.util.NetUtil
+import org.crosswire.common.util.WebResource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -42,6 +46,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Cancelling a module download must stop the transfer, leave no partial module installed and surface the way the
@@ -195,11 +200,11 @@ class InstallCancelTest {
                 override fun showInfo(message: String, long: Boolean) = Unit
                 override fun showError(message: String, cause: Throwable?) { messages.add(message to cause) }
             }
-            val queue = DownloadQueue(statuses::add, notifier, strings)
+            val queue = DownloadQueue(statuses::add, notifier, strings, retryDelaysMs = listOf(1))
             queue.addDocumentToDownloadQueue(book, fixture.repository)
-            assertEquals(listOf(DocumentInstallStatus.ERROR_DOWNLOADING), statuses.map { it.documentInstallStatus })
-            assertEquals(1, messages.size)
-            assertEquals("transport failure must not be described as HTTP 200", strings.errorDownloading, messages.single().first)
+            assertEquals(listOf(DocumentInstallStatus.ERROR_DOWNLOADING), statuses.map { it.documentInstallStatus }.filter { it != DocumentInstallStatus.BEING_INSTALLED })
+            assertEquals("tried twice, reported once", 1, messages.size)
+            assertEquals("the user is told about the connection, not about HTTP 200", strings.errorDownloadingConnection, messages.single().first)
             val error = messages.single().second
             assertTrue("notifier must retain the timeout cause: $error", error?.cause is net.bible.sharedcore.http.DownloadTimeoutException)
             assertTrue("notifier must retain the provider cause", error!!.cause!!.cause != null)
@@ -212,6 +217,139 @@ class InstallCancelTest {
             fixture.close()
         }
     }
+
+    private val noNotifier = object : UserNotifier {
+        override fun showInfo(message: String, long: Boolean) = Unit
+        override fun showError(message: String, cause: Throwable?) = fail("unexpected error: $message $cause")
+    }
+
+    /** The fixture's module is not a readable book, so its files tell that the whole archive arrived. */
+    private fun assertWholeModuleUnpacked() {
+        assertTrue("conf unpacked", confFile.isFile)
+        assertEquals(8 * 1024 * 1024L, File(moduleDir, "ot").length())
+    }
+
+    private fun removeModule() {
+        moduleDir.deleteRecursively()
+        confFile.delete()
+    }
+
+    /** #4379: a server that sends nothing for longer than the default timeout, but not longer than a transfer may pause. */
+    @Test fun aPauseWithinTheTransferTimeoutDoesNotFailTheDownload() = runBlocking {
+        assertTrue("the time in the app", WebResource.getTransferTimeout() >= 30_000)
+        val requests = AtomicInteger()
+        val fixture = RepoServerFixture.create(timeoutMs = 500, transferTimeoutMs = 20_000) { server ->
+            server.route("/pkg/K4Latin1.zip") { exchange ->
+                requests.incrementAndGet()
+                Thread.sleep(1_500) // before the headers
+                exchange.sendResponseHeaders(200, zip.size.toLong())
+                exchange.responseBody.write(zip, 0, chunk)
+                exchange.responseBody.flush()
+                Thread.sleep(1_500) // and in the middle of the file
+                exchange.responseBody.write(zip, chunk, zip.size - chunk)
+                exchange.close()
+            }
+        }
+        try {
+            val book = book(fixture)
+            DownloadQueue({}, noNotifier, get(CoreStrings::class.java)).addDocumentToDownloadQueue(book, fixture.repository)
+            assertEquals("the pause did not cost an attempt", 1, requests.get())
+            assertWholeModuleUnpacked()
+        } finally {
+            removeModule()
+            fixture.close()
+        }
+    }
+
+    /** #4379: the first connection stalls half-way, the second one breaks, the third one delivers the whole file. */
+    @Test fun aLostConnectionIsTriedAgainAndInstallsTheWholeModule() = runBlocking {
+        val release = CountDownLatch(1)
+        val requests = AtomicInteger()
+        val fixture = RepoServerFixture.create(timeoutMs = 1_000) { server ->
+            server.route("/pkg/K4Latin1.zip") { exchange ->
+                val request = requests.incrementAndGet()
+                exchange.sendResponseHeaders(200, zip.size.toLong())
+                if (request < 3) {
+                    exchange.responseBody.write(zip, 0, zip.size / 2)
+                    exchange.responseBody.flush()
+                    if (request == 1) release.await(10, TimeUnit.SECONDS)
+                } else {
+                    exchange.responseBody.write(zip)
+                }
+                exchange.close()
+            }
+        }
+        val statuses = java.util.Collections.synchronizedList(mutableListOf<DocumentStatus>())
+        val progress = DocumentDownloadProgressCache { statuses.add(it) }
+        progress.startMonitoringDownloads()
+        try {
+            val book = book(fixture)
+            val temporaryBefore = temporaryDownloads()
+            val queue = DownloadQueue({ statuses.add(it) }, noNotifier, get(CoreStrings::class.java), retryDelaysMs = listOf(1, 1))
+            queue.addDocumentToDownloadQueue(book, fixture.repository)
+            assertEquals(3, requests.get())
+            assertEquals("no partial file is left behind", emptySet<String>(), temporaryDownloads() - temporaryBefore)
+            assertEquals(DocumentInstallStatus.INSTALLED, statuses.last().documentInstallStatus)
+            val percents = statuses.map { it.percentDone }
+            assertTrue("progress stays within 0..100: $percents", percents.all { it in 0..100 })
+            assertEquals("each retry starts from the beginning", 2, statuses.count { it.waiting && it.percentDone == 0 })
+            assertWholeModuleUnpacked()
+            assertTrue("the first attempt showed progress", statuses.any { it.percentDone in 1..99 })
+            assertEquals("no failed attempt looked finished", emptyList<Int>(),
+                statuses.dropLastWhile { !it.waiting }.map { it.percentDone }.filter { it == 100 })
+        } finally {
+            progress.stopMonitoringDownloads()
+            removeModule()
+            release.countDown()
+            fixture.close()
+        }
+    }
+
+    /** #4379: the user deletes or renames a custom repository while one of its documents waits for its turn. */
+    @Test fun aRepositoryRemovedWhileItsDocumentWaitsIsAnInstallError() = runBlocking {
+        val removed = CountDownLatch(1)
+        val requested = CountDownLatch(1)
+        val fixture = RepoServerFixture.create { server ->
+            server.route("/pkg/K4Latin1.zip") { exchange ->
+                requested.countDown()
+                removed.await(20, TimeUnit.SECONDS)
+                exchange.sendResponseHeaders(404, -1)
+            }
+        }
+        try {
+            val books = withContext(Dispatchers.IO) { fixture.repository.getRepoBooks(refresh = false) }
+            val waiting = books.first { it.initials != "K4Latin1" }
+            val errors = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val notifier = object : UserNotifier {
+                override fun showInfo(message: String, long: Boolean) = Unit
+                override fun showError(message: String, cause: Throwable?) { errors.add(message) }
+            }
+            val strings = get<CoreStrings>(CoreStrings::class.java)
+            val queue = DownloadQueue({}, notifier, strings, maxTransfers = 1)
+            val first = launch { queue.addDocumentToDownloadQueue(books.single { it.initials == "K4Latin1" }, fixture.repository) }
+            await(requested)
+            val second = launch { queue.addDocumentToDownloadQueue(waiting, fixture.repository) }
+            withTimeout(20_000) { while (!queue.isWaiting(waiting.repoIdentity)) kotlinx.coroutines.delay(5) }
+
+            DatabaseContainer.instance.repoDb.customRepositoryDao().run { all().forEach { delete(it) } }
+            fixture.manager.refreshInstallManager()
+            removed.countDown()
+            withTimeout(20_000) { first.join(); second.join() }
+
+            assertEquals(2, errors.size)
+            assertTrue("a download error, not an unexpected one: $errors", strings.errorDownloading in errors)
+            val failure = runCatching { fixture.manager.installBook(fixture.repoName, waiting) }.exceptionOrNull()
+            assertTrue("$failure", failure is InstallException && fixture.repoName in failure.message.orEmpty())
+        } finally {
+            removed.countDown()
+            fixture.close()
+        }
+    }
+
+    /** Large ones only, as this class makes them: other test processes use the same folder. */
+    private fun temporaryDownloads(): Set<String> =
+        File(NetUtil.getTemporaryURI("swd", ".probe").also { NetUtil.delete(it) }.path).parentFile!!.listFiles().orEmpty()
+            .filter { it.name.startsWith("swd") && it.length() > 1024 * 1024 }.map { it.name }.toSet()
 
     private suspend fun slowZipFixture() = SuspendFixture(RepoServerFixture.create { slowZip(it) })
 

@@ -28,8 +28,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * DownloadHttp streams a body only inside a callback, so a pull-style [HttpBody] needs a producer: the owner
  * scope lives for the app lifetime and each body owns and cancels its own producer.
  * Metadata starts the request but does not consume body bytes. Reading uses a bounded queue,
- * so a module's size never determines memory use. Timeouts come from DownloadHttp's provider;
- * the port's timeoutMs arguments always equal that provider's WebResource timeout.
+ * so a module's size never determines memory use. The timeoutMs of [get] is the time a body may pause;
+ * the connect timeout and the timeout of [head] come from DownloadHttp's provider.
  */
 class SuspendHttpTransport(
     private val http: DownloadHttp,
@@ -41,9 +41,9 @@ class SuspendHttpTransport(
         else HttpHead(h.status, h.reason, 0, 0)
     }
 
-    override suspend fun get(uri: KUri, timeoutMs: Int): HttpBody = StreamingBody(uri.toString())
+    override suspend fun get(uri: KUri, timeoutMs: Int): HttpBody = StreamingBody(uri.toString(), timeoutMs)
 
-    private inner class StreamingBody(url: String) : HttpBody {
+    private inner class StreamingBody(url: String, idleTimeoutMs: Int) : HttpBody {
         private val headers = CompletableDeferred<HttpHeaders>()
         private val readRequested = CompletableDeferred<Unit>()
         private val chunks = Channel<ByteArray>(capacity = 16)
@@ -52,7 +52,7 @@ class SuspendHttpTransport(
         private var pendingOffset = 0
         private val producer = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                http.open(url) { response ->
+                http.open(url, idleTimeoutMs) { response ->
                     headers.complete(response.headers)
                     readRequested.await()
                     val buf = ByteArray(8192)

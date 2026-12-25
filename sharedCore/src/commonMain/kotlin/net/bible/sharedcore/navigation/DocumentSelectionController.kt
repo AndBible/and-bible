@@ -349,15 +349,15 @@ class DocumentSelectionController(
      * a status and percentage the row already shows, and that is exactly the update that matters.
      * [installed] travels for the same reasons.
      */
-    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean, installed: Boolean) {
+    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean, installed: Boolean, waiting: Boolean = false) {
         val cur = all.firstOrNull { it.docId == docId } ?: return
         if (
             cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete &&
-            cur.installed == installed
+            cur.installed == installed && cur.waiting == waiting
         ) return
         fun List<DocRow>.updated() = map {
             if (it.docId == docId) {
-                it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete, installed = installed)
+                it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete, installed = installed, waiting = waiting)
             } else it
         }
         all = all.updated()

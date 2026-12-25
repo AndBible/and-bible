@@ -81,6 +81,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val documentSyncWifiWaiting: String get() = t.text("cloud_doc_wifi_waiting")
     override val storageSpaceWarning: String get() = t.text("storage_space_warning")
     override val errorDownloading: String get() = t.text("error_downloading")
+    override val errorDownloadingConnection: String get() = t.text("error_downloading_connection")
     override val journalDescription: String get() = t.text("journal_description")
     override val studypads: String get() = t.text("studypads")
     override val compareDescription: String get() = t.text("compare_description")

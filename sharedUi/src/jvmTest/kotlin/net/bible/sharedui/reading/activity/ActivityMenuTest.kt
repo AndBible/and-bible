@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
@@ -92,6 +93,16 @@ class ActivityMenuTest {
 
     private fun ring(t: androidx.compose.ui.test.ComposeUiTest) = t.onNodeWithTag(ACTIVITY_RING_TAG, useUnmergedTree = true)
     private fun rangeOf(n: SemanticsNodeInteraction) = n.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)
+
+    /** #4379: a download that waits for its turn is not shown as running at 0 %. */
+    @Test fun aWaitingDownloadSaysSoInsteadOfABar() = runComposeUiTest {
+        val items = listOf(item("a").copy(progress = 0, waiting = true))
+        setContent {
+            AbTheme(disableAnimations = true) { CompositionLocalProvider(LocalStrings provides strings) { ActivityMenuSection(menu(items)) } }
+        }
+        onNodeWithText(strings.downloadWaiting).assertIsDisplayed()
+        onAllNodes(androidx.compose.ui.test.hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(0f, 0f..1f))).assertCountEquals(0)
+    }
 
     @Test fun nullActivityRendersTodaysToolbar() {
         fun tree(withArgument: Boolean): String {
