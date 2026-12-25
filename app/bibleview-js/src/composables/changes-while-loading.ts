@@ -53,17 +53,23 @@ export function useChangesWhileLoading(bookmarkMap: Map<IdType, BaseBookmark>) {
      * is done, so a note saved in between arrives before the sync's older copy of it. Only the note is kept back, as
      * bookmark changes such as a new label do not raise [lastUpdatedOn].
      *
-     * The copy is known to be old if it is the very note that a held save replaced ([replacedNotes]). Otherwise the times
-     * are all there is to go by, and they can come from two devices' clocks. That is safe for the changes made here: a
-     * copy read after a save has the time of that save or a later one, so it is taken. What remains is a synced note that
-     * the page has not seen, from a device whose clock is ahead, read just before a save: it looks newer than the save.
+     * The copy is known to be old if it is the very note that a held save replaced ([replacedNotes]), unless it has the
+     * same time as the note shown: the AI tools write a note without raising the time, so such a copy can be the newer
+     * one. Otherwise the times are all there is to go by, and they can come from two devices' clocks. That is safe for the
+     * changes made here: a copy read after a save has the time of that save or a later one, so it is taken. What remains
+     * is a synced note that the page has not seen, from a device whose clock is ahead, read just before a save: it looks
+     * newer than the save.
+     * Also, when a save and then a newer synced note are both already in the document, the held events look the same as a
+     * stale sync copy: the saved text is shown until the next reload, although the database has the synced one. The page
+     * cannot tell the two apart.
      */
     function withoutOlderNote(changed: BaseBookmark, replacedNotes: Map<IdType, NoteVersion>): BaseBookmark {
         const shown = bookmarkMap.get(changed.id);
         if (!shown) return changed;
         const replaced = replacedNotes.get(changed.id);
         const isReplacedNote = replaced !== undefined
-            && changed.notes === replaced.notes && changed.lastUpdatedOn === replaced.lastUpdatedOn;
+            && changed.notes === replaced.notes && changed.lastUpdatedOn === replaced.lastUpdatedOn
+            && !(shown.notes && changed.lastUpdatedOn === shown.lastUpdatedOn);
         if (!isReplacedNote && !(changed.lastUpdatedOn < shown.lastUpdatedOn)) return changed;
         const {notes, notesContentType, hasNote, lastUpdatedOn} = shown;
         return {...changed, notes, notesContentType, hasNote, lastUpdatedOn};
