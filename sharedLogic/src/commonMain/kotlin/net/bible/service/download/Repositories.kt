@@ -19,6 +19,7 @@ package net.bible.service.download
 
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookFilter
+import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 
@@ -27,6 +28,8 @@ class Repository(
     private val supportedDocumentsFilter: BookFilter,
     private val downloadManager: DownloadManager,
 ) {
+    /** The host that the documents come from, which several repositories can share; the name if there is no such host. */
+    val server: String get() = (downloadManager.getInstallerFor(this) as? AbstractSwordInstaller)?.getHost() ?: repoName
 
     suspend fun getRepoBooks(refresh: Boolean): List<Book> {
         val bookList = getBookList(supportedDocumentsFilter, refresh)

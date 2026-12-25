@@ -238,6 +238,7 @@ class KeyedStringsTest {
         assertText("pleaseWait", core.pleaseWait, filled = false)
         assertText("synchronizing", core.synchronizing, filled = false)
         assertText("notificationFinished", core.notificationFinished, filled = false)
+        assertText("downloadWaiting", core.downloadWaiting, filled = false)
         assertText("restoreBackupSections", core.restoreBackupSections, filled = false)
         assertText("backupModulesTitle", core.backupModulesTitle, filled = false)
         assertText("backupModulesSuccess", core.backupModulesSuccess, filled = false)

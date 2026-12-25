@@ -119,6 +119,7 @@ interface CoreStrings {
     val synchronizing: String
     /** R.string.notification_finished: body of the native notification for a long background job that finished (#4012). */
     val notificationFinished: String
+    val downloadWaiting: String
     val restoreBackupSections: String
     val backupModulesTitle: String
     val backupModulesSuccess: String

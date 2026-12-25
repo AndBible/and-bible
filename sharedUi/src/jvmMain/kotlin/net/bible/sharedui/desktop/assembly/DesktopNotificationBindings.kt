@@ -80,6 +80,7 @@ fun desktopNotificationModule(
             scope = runtime.scope,
             attentionText = { get<net.bible.service.llm.LlmStrings>().agentActivityAttentionNeeded },
             finishedText = { get<CoreStrings>().notificationFinished },
+            waitingText = { get<CoreStrings>().downloadWaiting },
         )
         get<DesktopLifecycleEvents>().observe { policy.onForegroundChanged(it == DesktopLifecycleEvent.Active) }
         runtime.onShutdown { policy.close() }

@@ -20,8 +20,10 @@ import net.bible.android.view.activity.discrete.CalculatorComposeActivity
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.RepoFactory
+import net.bible.service.download.Repository
 import net.bible.service.download.testCopyFile
 import net.bible.service.download.testDownloadHttp
+import net.bible.sharedcore.http.DownloadPermanentException
 import net.bible.sharedcore.http.DownloadTransportException
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.CoreStrings
@@ -33,6 +35,7 @@ import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.install.InstallManager
 import org.crosswire.jsword.book.install.Installer
+import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,15 +101,19 @@ class DownloadOutageDialogTest {
             // Each transfer blocks one of the IO threads that the queue runs them on.
             runBlocking { transfer() }
         }
+        return RepoFactory(manager(mapOf(REPOSITORY to installer)), koin.get())
+    }
+
+    private fun manager(installers: Map<String, Installer>): DownloadManager {
         val downloader = GenericFileDownloader(
             settings = koin.get(), notifier = koin.get(), strings = koin.get(), http = testDownloadHttp(), copyFile = testCopyFile,
         )
         val manager = DownloadManager(koin.get(), koin.get(), downloader, koin.get())
         DownloadManager::class.java.getDeclaredField("installManager").apply {
             isAccessible = true
-            set(manager, InstallManager().apply { addInstaller(REPOSITORY, installer) })
+            set(manager, InstallManager().apply { installers.forEach { (name, installer) -> addInstaller(name, installer) } })
         }
-        return RepoFactory(manager, koin.get())
+        return manager
     }
 
     private fun CoroutineScope.request(control: DownloadControl, factory: RepoFactory, books: List<Book>): List<Job> =
@@ -144,6 +151,34 @@ class DownloadOutageDialogTest {
 
         withTimeout(60_000) { control.downloadDocument(factory, books.first()) }
         assertEquals("a new attempt is told again", listOf(text), answerDialogs())
+    }
+
+    /** Each request is later than the last dialog, so its failure is a new one; the open dialog tells it already. */
+    @Test fun aNewFailureIsNotStackedBehindTheUnansweredDialog() = runBlocking {
+        val control = control()
+        val factory = factory { throw InstallException("x", DownloadTransportException("no route")) }
+        for (book in books(4)) withTimeout(60_000) { control.downloadDocument(factory, book) }
+        assertEquals(listOf(RuntimeEnvironment.getApplication().getString(R.string.error_downloading_connection)), answerDialogs())
+    }
+
+    @Test fun manyCertificateFailuresGiveOneDialog() = runBlocking {
+        val control = control()
+        val books = books(5)
+        val jobs = request(control, factory {
+            until { books.all { control.getDocumentStatus(it).documentInstallStatus != DocumentStatus.DocumentInstallStatus.NOT_INSTALLED } }
+            throw InstallException("x", DownloadPermanentException(Exception("PKIX")))
+        }, books)
+        withTimeout(60_000) { jobs.joinAll() }
+        assertEquals(listOf(RuntimeEnvironment.getApplication().getString(R.string.error_downloading)), answerDialogs())
+        assertTrue(books.all { control.getDocumentStatus(it).documentInstallStatus == DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING })
+    }
+
+    @Test fun repositoriesOnOneHostHaveTheSameServer() {
+        val installers = listOf("One", "Two").associateWith {
+            HttpsSwordInstaller().apply { setHost("example.org"); setPackageDirectory("/$it/zip"); setCatalogDirectory("/$it") }
+        }
+        val manager = manager(installers)
+        assertEquals(listOf("example.org", "example.org", "Three"), listOf("One", "Two", "Three").map { Repository(it, { true }, manager).server })
     }
 
     @Test fun aWaitingDocumentCanBeCancelled() = runBlocking {
