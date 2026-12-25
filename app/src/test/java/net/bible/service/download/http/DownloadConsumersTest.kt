@@ -96,6 +96,25 @@ class DownloadConsumersTest {
         assertTrue(server.requests.all { it.method == "GET" })
     }
 
+    /** #4379: a MyBible document is downloaded this way. */
+    @Test fun theDataOfADocumentFileIsReportedToTheDownloadQueue() = withKtorTransport { server, http, scope ->
+        server.route("/m.zip") { it.reply(200, ByteArray(100_000)) }
+        val dir = kotlin.io.path.createTempDirectory("received-data").toFile()
+        ShadowStatFs.registerStats(dir.path, 100, 20, 10)
+        val received = java.util.concurrent.atomic.AtomicInteger()
+        try {
+            val target = File(dir, "m.zip")
+            kotlinx.coroutines.withContext(net.bible.service.download.ReceivedData { received.incrementAndGet() }) {
+                downloader(http, scope).downloadDocumentFile(KUri("${server.base}/m.zip"), target.toOkioPath(), null)
+            }
+            assertEquals(100_000L, target.length())
+            assertTrue("${received.get()} pieces", received.get() >= 100_000 / 8192)
+        } finally {
+            ShadowStatFs.unregisterStats(dir.path)
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun unchangedFileIsSkippedAcrossInstancesAndChangedFileIsInstalled() = withKtorTransport { server, http, scope ->
         var modified = "Sun, 13 Sep 2020 12:26:40 GMT"
         var body = "first"

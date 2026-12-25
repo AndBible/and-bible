@@ -5,12 +5,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.service.download.ReceivedData
 import net.bible.sharedcore.http.DownloadPermanentException
 import net.bible.sharedcore.http.DownloadTimeoutException
 import net.bible.sharedcore.http.DownloadTransportException
@@ -68,9 +71,12 @@ class DownloadQueueSlowConnectionTest {
     private val held = AtomicInteger()
     private val released = AtomicInteger()
 
+    /** Runs one piece of code at a time, in the order they came, which [requestAll] needs. */
+    private val oneAtATime = Dispatchers.IO.limitedParallelism(1)
+
     private fun queue(maxTransfers: Int = 3, retryDelaysMs: List<Long> = listOf(1L, 1L), time: TimeSource.WithComparableMarks = TimeSource.Monotonic) = DownloadQueue(
         statuses::add, notifier, strings, PendingRepoInstalls(prefs),
-        { held.incrementAndGet(); { released.incrementAndGet() } }, maxTransfers, retryDelaysMs, time,
+        { held.incrementAndGet(); { released.incrementAndGet() } }, maxTransfers, retryDelaysMs, time, oneAtATime,
     )
 
     private fun pending() = PendingRepoInstalls(prefs).interrupted(isInstalled = { false }).map { it.initials }
@@ -274,7 +280,7 @@ class DownloadQueueSlowConnectionTest {
 
     /**
      * Downloads that were all requested, in this order, before the first of them fails; [transfer] gets the initials and
-     * [server] the repository of each.
+     * [server] the repository of each. The [queue] runs on [oneAtATime].
      */
     private suspend fun CoroutineScope.requestAll(
         queue: DownloadQueue, books: List<Book>, server: (String) -> String = { "R" }, transfer: suspend (String) -> Unit,
@@ -290,7 +296,8 @@ class DownloadQueueSlowConnectionTest {
                 }
             }.also {
                 until("${b.initials} has its place in the queue") { b.initials in started || queue.waits(b) }
-                delay(10) // it is marked as waiting just before it takes its place
+                // It is marked as waiting just before it takes its place, without giving up the thread between them.
+                withContext(oneAtATime) {}
             }
         }
         allRequested.complete(Unit)
@@ -326,7 +333,7 @@ class DownloadQueueSlowConnectionTest {
                 }
             }
         }
-        val queue = DownloadQueue({}, answering, strings, retryDelaysMs = listOf(1L))
+        val queue = DownloadQueue({}, answering, strings, retryDelaysMs = listOf(1L), dispatcher = oneAtATime)
         requestAll(queue, books(6)) { throw noAnswer() }
         assertEquals(1, shown.get())
         queue.addDocumentToDownloadQueue(book, "R") { throw noAnswer() }
@@ -415,9 +422,20 @@ class DownloadQueueSlowConnectionTest {
         val all get() = counts.mapValues { it.value.get() }
     }
 
-    /** A transfer that receives data for [flow] and then nothing until the timeout. */
-    private fun TestTimeSource.stallAfter(flow: Duration): Nothing {
-        this += flow + 30.seconds
+    /** Where the transport reports the data of the transfer that calls this. */
+    private suspend fun receivedData() = currentCoroutineContext()[ReceivedData]!!
+
+    /**
+     * A transfer that receives data for [flow] (none at all if zero) and then nothing until the timeout. [meanwhile] is
+     * another transfer, which receives data all that time.
+     */
+    private suspend fun TestTimeSource.stallAfter(flow: Duration, meanwhile: ReceivedData? = null): Nothing {
+        val own = receivedData().takeIf { flow > Duration.ZERO }
+        own?.received()
+        this += flow
+        own?.received()
+        this += 30.seconds
+        meanwhile?.received()
         throw timeout()
     }
 
@@ -439,14 +457,17 @@ class DownloadQueueSlowConnectionTest {
         val attempts = Attempts()
         val queue = queue(maxTransfers = 2, time = time)
         val books = books(2)
+        val dataOfB2 = CompletableDeferred<ReceivedData>()
         requestAll(queue, books) { initials ->
             val attempt = attempts.next(initials)
             if (initials == "B2" && attempt == 1) {
+                dataOfB2.complete(receivedData().also { it.received() })
                 until("B1 gives up") { queue.isErrorDownloading(books[0]) }
                 time += 20.seconds // the rest of its own timeout: the last data came before B1 gave up
                 throw timeout()
             }
-            time.stallAfter(if (attempt == 1) 5.minutes else Duration.ZERO)
+            if (attempt == 1) time.stallAfter(5.minutes, meanwhile = dataOfB2.await())
+            time.stallAfter(Duration.ZERO)
         }
         assertEquals(mapOf("B1" to 3, "B2" to 2), attempts.all)
         assertEquals(1, errors.size)
@@ -459,11 +480,17 @@ class DownloadQueueSlowConnectionTest {
         val queue = queue(maxTransfers = 2, time = time)
         val books = books(3)
         val lastBytes = CompletableDeferred<Unit>()
+        val dataOfB1 = CompletableDeferred<ReceivedData>()
         requestAll(queue, books) { initials ->
             val attempt = attempts.next(initials)
-            if (initials == "B1") lastBytes.await()
-            else {
-                if (initials == "B3" && attempt == 1) time += 2.minutes // B1 keeps receiving
+            if (initials == "B1") {
+                dataOfB1.complete(receivedData().also { it.received() })
+                lastBytes.await()
+            } else {
+                if (initials == "B3" && attempt == 1) {
+                    time += 2.minutes
+                    dataOfB1.await().received()
+                }
                 if (initials == "B3" && attempt == 3) lastBytes.complete(Unit) else time.stallAfter(Duration.ZERO)
             }
         }
@@ -533,9 +560,13 @@ class DownloadQueueSlowConnectionTest {
         val time = TestTimeSource()
         val attempts = Attempts()
         val lastBytes = CompletableDeferred<Unit>()
+        val dataOfB1 = CompletableDeferred<ReceivedData>()
         requestAll(queue(maxTransfers = 2, time = time), books(3)) { initials ->
             if (attempts.next(initials) == 3 && initials == "B3") lastBytes.complete(Unit)
-            if (initials == "B1") lastBytes.await() else time.stallAfter(Duration.ZERO)
+            if (initials == "B1") {
+                dataOfB1.complete(receivedData().also { it.received() })
+                lastBytes.await()
+            } else time.stallAfter(Duration.ZERO, meanwhile = dataOfB1.await())
         }
         assertEquals(mapOf("B1" to 1, "B2" to 3, "B3" to 3), attempts.all)
     }
@@ -560,5 +591,43 @@ class DownloadQueueSlowConnectionTest {
         listOf(again.await()).joinSoon()
         assertEquals(mapOf("B1" to 3, "B2" to 1, "B3" to 1, "B4" to 3), attempts.all)
         assertEquals(2, errors.size, "B1, and B4 that was requested after it")
+    }
+
+    /** A host with several addresses that all accept the connection and then stall: each address costs the whole timeout. */
+    @Test
+    fun aLongTransferThatReceivedNothingIsNoProofThatTheServerWorks() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1, time = time), books(20)) { initials ->
+            attempts.next(initials)
+            time += 90.seconds
+            throw timeout()
+        }
+        assertEquals(1, errors.size)
+        assertEquals(22, attempts.all.values.sum(), "3 for the first document and 1 for each of the others")
+    }
+
+    @Test
+    fun aFewBytesAfterALongConnectAreNoProofEither() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1, time = time), books(4)) { initials ->
+            attempts.next(initials)
+            time += 60.seconds
+            time.stallAfter(5.seconds)
+        }
+        assertEquals(mapOf("B1" to 3, "B2" to 1, "B3" to 1, "B4" to 1), attempts.all)
+        assertEquals(1, errors.size)
+    }
+
+    @Test
+    fun dataThatKeptComingForAMinuteIsProof() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1, time = time), books(2)) { initials ->
+            time.stallAfter(if (attempts.next(initials) == 1 && initials == "B2") 61.seconds else Duration.ZERO)
+        }
+        assertEquals(mapOf("B1" to 3, "B2" to 3), attempts.all)
+        assertEquals(2, errors.size)
     }
 }

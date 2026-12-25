@@ -29,7 +29,7 @@ class Repository(
     private val downloadManager: DownloadManager,
 ) {
     /** The host that the documents come from, which several repositories can share; the name if there is no such host. */
-    val server: String get() = (downloadManager.getInstallerFor(this) as? AbstractSwordInstaller)?.getHost() ?: repoName
+    val server: String get() = (downloadManager.getInstallerFor(this) as? AbstractSwordInstaller)?.getHost()?.ifEmpty { null } ?: repoName
 
     suspend fun getRepoBooks(refresh: Boolean): List<Book> {
         val bookList = getBookList(supportedDocumentsFilter, refresh)
