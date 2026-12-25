@@ -430,10 +430,12 @@ class TextToSpeechNotificationManager : KoinComponent {
                 is SpeakChange.State -> {
                     val ev = change
                     Log.i(TAG, "Speak state ${ev.speakState}")
-                    if (ev.isTemporarilyStopped && serviceRunning) {
+                    // New speech is asked for right after this (or a stop is announced), so what is up now stays: the
+                    // running service, or the media notification of paused speech.
+                    if (ev.isTemporarilyStopped && (serviceRunning || mediaNotification != null)) {
                         currentTitle = null
                         currentText = ""
-                        prepareRestart()
+                        if (serviceRunning) prepareRestart()
                         return@subscribeOnMain
                     }
                     // Events arrive late: a pause or stop from before the start that is now under way must not end its service.

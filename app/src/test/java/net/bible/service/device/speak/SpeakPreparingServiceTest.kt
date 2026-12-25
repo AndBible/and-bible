@@ -433,14 +433,19 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
     private fun Notification.buttons() = actions.map { it.title.toString() }
 
     /** Another notification without the media session would take the player card of Android 13+ away for that time. */
-    @Test fun resumingKeepsTheMediaNotificationUntilSpeechBegins() {
+    @Test fun resumingKeepsTheMediaNotificationUntilSpeechBegins() = resume { speakControl.toggleSpeak(preferLast = true) }
+
+    /** Play of the player card and of a media button: it stops the paused speech and asks for new speech. */
+    @Test fun resumingFromTheMediaSessionKeepsTheMediaNotificationUntilSpeechBegins() = resume { speakControl.continueLastPosition() }
+
+    private fun resume(play: () -> Unit) {
         speakControl.speakBible(book, verse())
         engineReady()
         speakControl.pause()
         settle()
         val paused = shown().buttons()
         assertEquals(5, paused.size)
-        speakControl.toggleSpeak(preferLast = true)
+        play()
         assertEquals("the service starts at once", 2, starts.size)
         assertEquals(paused, shownByTheService().buttons())
         settle()
