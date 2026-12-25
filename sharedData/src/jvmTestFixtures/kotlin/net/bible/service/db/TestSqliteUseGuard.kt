@@ -60,6 +60,13 @@ object TestSqliteUseGuard {
         @Volatile var inside: Thread? = null
         @Volatile private var insideCall: String? = null
 
+        /**
+         * The last thread that held [lock] and its call; kept after the call returned, so that a close which found the
+         * lock taken can still name the user when [inside] is already cleared.
+         */
+        @Volatile private var lastUser: Thread? = null
+        @Volatile private var lastCall: String? = null
+
         /** Closes that have started on this connection and do not hold the lock yet; ordinary calls wait for them. */
         private val pendingCloses = AtomicInteger()
 
@@ -79,6 +86,8 @@ object TestSqliteUseGuard {
             val previousCall = insideCall
             inside = Thread.currentThread()
             insideCall = what
+            lastUser = inside
+            lastCall = what
             try {
                 return block()
             } finally {
@@ -122,11 +131,19 @@ object TestSqliteUseGuard {
         /** A close found the lock taken: name the user, wait for its call to return, then let the close proceed. */
         private fun awaitUserBeforeClose(what: String) {
             val closer = Thread.currentThread()
-            val user = inside
-            val userCall = insideCall
-            val userStack = user?.stackTrace?.joinToString("\n") { "\tat $it" } ?: "\t(the call returned before its stack was read)"
+            var user = inside
+            var userCall = insideCall
+            var userStack = user?.stackTrace?.joinToString("\n") { "\tat $it" }
             val closerStack = closer.stackTrace.drop(1).joinToString("\n") { "\tat $it" }
             val acquired = tryLockUninterruptibly(CLOSE_WAIT_SECONDS)
+            if (user == null || userCall == null) {
+                // The call was just returning (or starting) when it was looked up. New calls wait for this close, so the
+                // last holder of the lock is that user; where it is now still tells which job it runs.
+                user = lastUser
+                userCall = lastCall
+                userStack = "\t(the call returned before its stack was read; the thread is now at)\n" +
+                    user?.stackTrace?.joinToString("\n") { "\tat $it" }
+            }
             record(
                 "SQLite $what on $path by thread '${closer.name}' while thread '${user?.name}' was inside " +
                     "SQLite ($userCall) on the same connection" +
