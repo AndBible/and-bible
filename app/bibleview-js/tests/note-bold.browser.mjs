@@ -63,11 +63,17 @@ async function withNote({fontFamily, notes, place = 'modal', format = 'HTML', th
         await page.goto(`${origin}?lang=en-US`);
         await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.documents);
         await page.addStyleTag({content: FACE});
-        await page.evaluate(([notes, place, format, fontFamily, theme]) => {
+        await page.evaluate(([notes, place, format, fontFamily, theme, word]) => {
             const bookmark = {
                 id: 'note', type: 'bookmark', labels: [], bookmarkToLabels: [], hasNote: true, notes, notesContentType: format,
                 ordinalRange: [1, 1], originalOrdinalRange: [1, 1], verseRangeAbbreviated: 'Luke 1:46', verseRangeOnlyNumber: '1:46',
                 osisRef: 'Luke.1.46', v11n: 'KJVA', text: 'My soul', fullText: 'My soul', bookInitials: 'KJV', wholeVerse: true,
+                osisFragment: {
+                    xml: `<div><hi type="bold"><hi type="italic">${word}</hi></hi> <hi type="italic">${word}</hi></div>`, originalXml: null,
+                    key: 'KJV--Luke.1.46', keyName: 'Luke 1:46', v11n: 'KJVA', bookCategory: 'BIBLE', bookInitials: 'KJV',
+                    bookAbbreviation: 'KJV', osisRef: 'Luke.1.46', isNewTestament: true, features: {}, ordinalRange: [1, 1],
+                    language: 'en', direction: 'ltr', hasStrongs: false,
+                },
             };
             const {config, appSettings, documents} = window.bibleViewDebug;
             config.fontFamily = fontFamily;
@@ -78,7 +84,7 @@ async function withNote({fontFamily, notes, place = 'modal', format = 'HTML', th
                 window.bibleView.emit('add_or_update_bookmarks', [bookmark]);
                 window.bibleView.emit('bookmark_clicked', bookmark.id, {openNotes: true});
             }
-        }, [notes, place, format, fontFamily, theme]);
+        }, [notes, place, format, fontFamily, theme, WORD]);
         const shown = page.locator(place === 'modal' ? '.modal-content .notes-display' : '.notes-display').first();
         await shown.waitFor();
         await page.evaluate(() => document.fonts.ready);
@@ -165,17 +171,18 @@ describe('bold in a font family of one weight', {concurrency: 3}, () => {
         await assertBoldVisible(page, shown.locator('p:first-child em'), shown.locator('p:last-child em'));
     }));
 
-    test('titles and bold words of the Bible text get the outline too, also in the bookmark window', () =>
+    test('titles and bold words of the Bible text are visible too, also in the bookmark window', () =>
         withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async page => {
-            const strokes = await page.evaluate(() => {
-                const fragment = document.querySelector('.modal-content .fragment, .modal-content [style*="--bold-stroke"]');
-                return [document.querySelector('#content'), fragment].map(parent => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>'].map(html => {
-                    const host = parent.appendChild(document.createElement('div'));
-                    host.innerHTML = html;
-                    return parseFloat(getComputedStyle(host.firstChild).webkitTextStrokeWidth) > 0;
-                }));
-            });
-            assert.deepEqual(strokes, [[true, true, false], [true, true, false]]);
+            await page.locator('.modal-content .modal-action-button', {has: page.locator('[data-icon="circle-info"], [data-icon="info-circle"]')}).click();
+            const verse = page.locator('.modal-content .info [id^="frag-"]');
+            await verse.locator('.hi-bold').waitFor();
+            await assertBoldVisible(page, verse.locator('.hi-italic').last(), verse.locator('.hi-bold'));
+            const strokes = await page.evaluate(() => ['<h3>x</h3>', '<span class="hi-bold">x</span>', '<i>x</i>'].map(html => {
+                const host = document.querySelector('#content').appendChild(document.createElement('div'));
+                host.innerHTML = html;
+                return parseFloat(getComputedStyle(host.firstChild).webkitTextStrokeWidth) > 0;
+            }));
+            assert.deepEqual(strokes, [true, true, false]);
         }));
 
     test('a family with a real bold gets no outline, nor does the sans-serif title of the window', async () => {
@@ -190,6 +197,8 @@ describe('bold in a font family of one weight', {concurrency: 3}, () => {
                 return getComputedStyle(b).webkitTextStrokeWidth;
             });
             assert.equal(outside, '0px');
+            await shown.click();
+            assert.equal(await stroke(page.locator('.pell-button[title="Bold"] b')), '0px');
         });
     });
 });

@@ -21,17 +21,22 @@ import {BOLD_STROKE, boldStrokeFor, useBoldStroke} from "@/composables/bold-stro
 
 /** A canvas that draws `ink[family][weight]` black pixels for a text; an unknown family falls back to `sans-serif`. */
 function fakeCanvas(ink) {
-    let pixels = 0;
-    const context = {
-        font: "10px sans-serif",
-        clearRect: () => { pixels = 0; },
-        fillText: () => {
-            const [, weight, family] = context.font.match(/^(\d+) \S+ (.*)$/);
-            pixels = (ink[family] ?? ink["sans-serif"])[weight];
-        },
-        getImageData: () => ({data: Uint8ClampedArray.from({length: 4000}, (_, i) => i % 4 === 3 && i < pixels * 4 ? 255 : 0)}),
+    const newContext = () => {
+        let pixels = 0;
+        const context = {
+            _font: "10px sans-serif",
+            get font() { return this._font; },
+            set font(value) { if (!value.includes(",,")) this._font = value; },
+            clearRect: () => { pixels = 0; },
+            fillText: () => {
+                const [, weight, family] = context.font.match(/^(\d+) \S+ (.*)$/);
+                pixels = (ink[family] ?? ink["sans-serif"])[weight];
+            },
+            getImageData: () => ({data: Uint8ClampedArray.from({length: 4000}, (_, i) => i % 4 === 3 && i < pixels * 4 ? 255 : 0)}),
+        };
+        return context;
     };
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => context);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(newContext);
 }
 
 // Shares of what Android 16 / WebView 133 draws.
@@ -69,6 +74,11 @@ describe("bold stroke", () => {
         expect(boldStrokeFor("sans-serif-medium")).toBe("0");
         fakeCanvas({"sans-serif": {400: 0, 700: 0}});
         expect(boldStrokeFor("sans-serif-medium")).toBe("0");
+    });
+
+    it("is left out for a font value that the canvas rejects", () => {
+        fakeCanvas(ANDROID);
+        expect(boldStrokeFor("sans-serif-medium,,serif")).toBe("0");
     });
 
     it("follows the font of the window", async () => {

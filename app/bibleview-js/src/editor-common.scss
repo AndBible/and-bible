@@ -24,6 +24,9 @@ $button-size: pell.$pell-button-height * 0.9;
 $end-gap: 14px;
 
 .pell-actionbar {
+  // Buttons are not in the font of the text.
+  --bold-stroke: 0;
+
   position: relative;
   display: flex;
   flex-wrap: wrap;

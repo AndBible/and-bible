@@ -43,9 +43,15 @@ export function boldStrokeFor(fontFamily: string): string {
     const context = canvas.getContext("2d", {willReadFrequently: true});
     if (!context) return "0";
 
+    const font = (weight: number) => `${weight} ${SAMPLE_SIZE}px ${cssFontFamily(fontFamily) || "sans-serif"}`;
+    // The canvas ignores a font it cannot parse, and would then draw both weights alike.
+    const before = context.font;
+    context.font = font(700);
+    if (context.font === before) return "0";
+
     const ink = (weight: number) => {
         context.clearRect(0, 0, canvas.width, canvas.height);
-        context.font = `${weight} ${SAMPLE_SIZE}px ${cssFontFamily(fontFamily) || "sans-serif"}`;
+        context.font = font(weight);
         context.fillText(SAMPLE, 0, SAMPLE_SIZE * 1.4);
         const {data} = context.getImageData(0, 0, canvas.width, canvas.height);
         let sum = 0;
