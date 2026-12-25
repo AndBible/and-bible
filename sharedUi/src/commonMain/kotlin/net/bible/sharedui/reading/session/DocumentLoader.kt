@@ -131,6 +131,7 @@ class DocumentLoader(
         private set
     private var needsDocument: Boolean = false
     private var labelsUploaded = false
+    internal val changesDuringLoad = ChangesDuringLoad(awaitingDelivery = { needsDocument })
     var initialAnchorOrdinal: OrdinalRange? = null
         private set
     var initialHtmlId: String? = null
@@ -160,6 +161,17 @@ class DocumentLoader(
     }
 
     suspend fun loadDocument(
+        document: Document,
+        updateLocation: Boolean,
+        key: Key?,
+        anchorOrdinal: OrdinalRange?,
+        htmlId: String?,
+        windowContentGeneration: Long?,
+    ) = changesDuringLoad.during {
+        admitAndDeliver(document, updateLocation, key, anchorOrdinal, htmlId, windowContentGeneration)
+    }
+
+    private suspend fun admitAndDeliver(
         document: Document,
         updateLocation: Boolean,
         key: Key?,
@@ -308,6 +320,7 @@ class DocumentLoader(
             initialHtmlId = null
         }
         admission.forget()
+        changesDuringLoad.forget()
         labelsUploaded = false
         session.firstDocument = null
         session.initialKey = null
@@ -322,11 +335,13 @@ class DocumentLoader(
      * the page still shows the outgoing document; see [DocumentAdmission.request]. Returns the token for
      * [documentRequestEnded].
      */
-    fun documentRequested(): Long = admission.request()
+    fun documentRequested(): Long = admission.request().also { changesDuringLoad.started(it) }
 
     /** The request [request] ended; see [DocumentAdmission.requestEnded]. */
-    fun documentRequestEnded(request: Long, unchanged: Boolean = false, failure: Throwable? = null) =
+    fun documentRequestEnded(request: Long, unchanged: Boolean = false, failure: Throwable? = null) {
         admission.requestEnded(request, unchanged, failure)
+        changesDuringLoad.ended(request)
+    }
 
     /**
      * Runs the page's chapter request [call] on the main thread if [generation] is the document the page holds and the
@@ -359,7 +374,10 @@ class DocumentLoader(
     fun updateActive() =
         emit(BibleViewEvents.setActive(isActive, platform.hasActiveIndicator))
 
-    private fun replaceDocument(onDeliveryFailure: ((Exception) -> Unit)? = null) {
+    private fun replaceDocument(onDeliveryFailure: ((Exception) -> Unit)? = null) =
+        changesDuringLoad.during { sendDocument(onDeliveryFailure) }
+
+    private fun sendDocument(onDeliveryFailure: ((Exception) -> Unit)?) {
         Log.i(TAG, "replaceDocument")
         val startingGeneration = admission.admittedGeneration
         cancelPendingChapterLoads(onDeliveryFailure)
@@ -406,6 +424,7 @@ class DocumentLoader(
                     osisRef = window.pageManager.currentPage.key?.getOsisRef(),
                 )) + BibleViewEvents.setTitle("BibleView-${window.displayId}")
         if (!session.isDisposed) session.jsChannel.execute(call, onDeliveryFailure)
+        changesDuringLoad.resend()
     }
 
     fun scrollOrJumpToVerse(key: Key, forceNow: Boolean) {

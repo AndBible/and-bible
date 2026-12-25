@@ -80,8 +80,8 @@ interface SessionEventRelayPlatform {
  * read status, memorization, reading-progress settings, AI document pages, workspace-settings edits) to JS. Moved out of
  * Android's `BibleView`; [start] and [stop] are called where `BibleView.listenEvents` flips.
  *
- * Handlers run on the emitter's thread like the subscribers they replace; bookmark changes are
- * handled in order on [BibleWindowSession.scope]. [stop] cancels the subscriptions only: bookmark-change
+ * Handlers run on the emitter's thread like the subscribers they replace; bookmark and AI document page changes
+ * are handled in order on [BibleWindowSession.scope]. [stop] cancels the subscriptions only: their
  * jobs already queued keep running until the session is disposed ([BibleWindowSession.dispose] cancels its scope).
  */
 @kotlin.native.HiddenFromObjC
@@ -101,6 +101,7 @@ class SessionEventRelay(
 ) {
     private val subscriptions = Subscriptions()
     private val bookmarkChanges by lazy { OrderedLauncher(session.scope) }
+    private val aiDocPageChanges by lazy { OrderedLauncher(session.scope) }
     private val syncedProgress by lazy { OrderedLauncher(session.scope) }
     @Volatile private var started = false
 
@@ -130,15 +131,20 @@ class SessionEventRelay(
         subscriptions.add(readingProgressSettingsChanged.subscribe { onReadingProgressSettingsChanged() })
         subscriptions.add(bookmarkChangeEvents().subscribe { change ->
             documentLoader.favouriteLabels.apply(change)
-            bookmarkChanges.launch("bibleview-bookmarks-${window.id}") { onBookmarkChange(change) }
+            sendNowAndAfterLoad { bookmarkChanges.launch("bibleview-bookmarks-${window.id}") { onBookmarkChange(change) } }
         })
         subscriptions.add(aiDocChanges.subscribe {
-            if (it is MyDocumentChange.AiDocPages) onAiDocPagesChanged(it)
+            if (it is MyDocumentChange.AiDocPages) {
+                sendNowAndAfterLoad { aiDocPageChanges.launch("bibleview-ai-docs-${window.id}") { onAiDocPagesChanged(it) } }
+            }
         })
         // The config carries workspace settings (StudyPad cursors, recent and auto-assign labels, compare hiding):
         // re-send it after an edit. Until #4285 only Android's BibleView listened, so iOS/desktop never moved the cursor.
         subscriptions.add(workspaceChanges().subscribe { if (it == WorkspaceChange.SettingsEdited) platform.updateConfig() })
     }
+
+    /** A document being loaded may have been read before the change: it is sent again after it ([ChangesDuringLoad]). */
+    private fun sendNowAndAfterLoad(queue: () -> Unit) = documentLoader.changesDuringLoad.send(queue)
 
     fun stop() {
         if (!started) return
