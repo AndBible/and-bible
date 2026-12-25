@@ -160,12 +160,29 @@ class MyDocumentBackend(
      * The rendered page, or its escaped source text when the renderer fails, so that the text stays readable. Catches
      * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856), deep nesting a StackOverflowError.
      */
-    private fun markdownToXhtml(markdown: String): String = try {
-        KoinPlatform.getKoin().get<MarkdownRenderer>().toXhtml(markdown)
-    } catch (e: Throwable) {
-        Log.e(TAG, "Markdown rendering failed in document $documentId, showing plain text", e)
-        escapeXml11(markdown).trim().split(Regex("(\\r?\\n[ \\t]*){2,}"))
-            .joinToString("") { "<p>${it.replace(Regex("\\r?\\n"), "<br />")}</p>" }
+    private fun markdownToXhtml(markdown: String): String {
+        val renderer = KoinPlatform.getKoin().get<MarkdownRenderer>()
+        return try {
+            renderer.toXhtml(markdown)
+        } catch (e: Throwable) {
+            Log.e(TAG, "Markdown rendering failed in document $documentId, showing plain text", e)
+            plainTextToXhtml(markdown)
+        }
+    }
+
+    /** Paragraphs at blank lines and line breaks as in the text. No regular expression: it must not fail on odd input. */
+    private fun plainTextToXhtml(text: String): String = buildString {
+        var inParagraph = false
+        for (line in escapeXml11(text).lineSequence()) {
+            if (line.isBlank()) {
+                if (inParagraph) append("</p>")
+                inParagraph = false
+            } else {
+                append(if (inParagraph) "<br />" else "<p>").append(line)
+                inParagraph = true
+            }
+        }
+        if (inParagraph) append("</p>")
     }
 
     override fun getGlobalKeyList(): Key {

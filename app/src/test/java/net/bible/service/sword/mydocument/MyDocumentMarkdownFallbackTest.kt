@@ -75,6 +75,12 @@ class MyDocumentMarkdownFallbackTest {
     }
 
     @Test
+    fun plainTextWithManyBlankLinesIsShown() = runTest {
+        loadKoinModules(module { single<MarkdownRenderer> { BrokenRenderer } })
+        assertEquals("<div class=\"mydoc-markdown\"><p>a</p><p>b</p></div>", render("a" + "\n".repeat(20_000) + "b"))
+    }
+
+    @Test
     fun workingRendererIsUsed() = runTest {
         assertEquals("<div class=\"mydoc-markdown\"><h1>T</h1>\n</div>", render("# T"))
     }
