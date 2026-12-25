@@ -748,6 +748,9 @@ class DownloadHostTest {
         var stop: () -> Unit = {}
             private set
 
+        /** What the activity list hears. */
+        val progress get() = control.progress
+
         /** A progress event of a transfer, through the page's own subscriptions. */
         @Suppress("UNCHECKED_CAST")
         fun event(docId: String, status: DocumentInstallStatus, percent: Int = 0) =
@@ -904,8 +907,15 @@ class DownloadHostTest {
     fun anAddonWhoseOwnDownloadCannotStartDoesNotStayWaiting() = downloadPage(bibleBook("R1"), addonBook("R1")) {
         controller.select("R1--TestBible")
         installs(bibleBook("R1"))
+        val heard = mutableListOf<DocumentInstallStatus>()
+        val subscription = progress.subscribe { if (it.id == "R1--TestStrongs") heard += it.documentInstallStatus }
         controller.confirmDialog()
+        subscription.cancel()
         assertEquals(listOf("R1--TestBible", "R1--TestStrongs"), requested)
+        assertEquals(
+            listOf(DocumentInstallStatus.BEING_INSTALLED, DocumentInstallStatus.INSTALL_CANCELLED, DocumentInstallStatus.NOT_INSTALLED),
+            heard, "the activity list drops its row at the cancel",
+        )
         assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
         assertEquals(listOf<String?>(iosStrings("en").errorDownloading), toasts)
         controller.select("R1--TestStrongs", "R1--TestBible")
