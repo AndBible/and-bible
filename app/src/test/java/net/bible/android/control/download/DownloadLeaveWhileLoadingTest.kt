@@ -150,6 +150,26 @@ class DownloadLeaveWhileLoadingTest {
         controller.assertListLoaded()
     }
 
+    /** On the way back the page's setup and the pending reload both ask: two loads would write the same files. */
+    @Test fun aPendingReloadIsPartOfALoadThatStartsFirst() {
+        val deps = deps()
+        val download = deps.download
+        val controller = download.controllerFor(DocTypeFilter.ALL)
+        deps.customRepositories.controllerFor { }.onChanged()
+
+        runBlocking {
+            val load = launch(Dispatchers.Default) { download.refreshCatalogue(false) }
+            withTimeout(30_000) { transport.started.await() }
+            // Nothing left to do: a second load would hang on the stalled request.
+            withTimeout(5_000) { launch(Dispatchers.Default) { download.reloadCatalogueIfRequested() }.join() }
+            load.cancelAndJoin()
+        }
+
+        transport.stalled = false
+        run { download.reloadCatalogueIfRequested() }
+        controller.assertListLoaded()
+    }
+
     @Test fun aRealFailureStillShowsTheError() {
         runBlocking {
             DatabaseContainer.instance.repoDb.customRepositoryDao().insert(

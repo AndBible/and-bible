@@ -470,10 +470,29 @@ class DownloadHost(
      */
     private suspend fun refreshDownloadCatalogue(refresh: Boolean) {
         val session = session ?: return
-        downloadDocJson(session)
-        val doRefresh = refresh || isRepoBookListOld
-        loadDownloadDocuments(session, doRefresh)
-        if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        withPendingReload { reload ->
+            downloadDocJson(session)
+            val doRefresh = refresh || reload || isRepoBookListOld
+            loadDownloadDocuments(session, doRefresh)
+            if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        }
+    }
+
+    /**
+     * Takes over the pending reload, if there is one, before [load] first suspends: whatever loads the catalogue does
+     * that reload too, and a second load must not write the same cache files beside it. A load that is cancelled by
+     * leaving the page gives it back, to be done at the next return.
+     */
+    private suspend fun withPendingReload(load: suspend (reload: Boolean) -> Unit) {
+        val reload = pendingDownloadCatalogueReload
+        pendingDownloadCatalogueReload = false
+        var finished = false
+        try {
+            load(reload)
+            finished = true
+        } finally {
+            if (reload && !finished) pendingDownloadCatalogueReload = true
+        }
     }
 
     /**
@@ -485,15 +504,7 @@ class DownloadHost(
     private suspend fun reloadDownloadCatalogueIfRequested() {
         if (!pendingDownloadCatalogueReload) return
         val session = session ?: return
-        pendingDownloadCatalogueReload = false
-        var loaded = false
-        try {
-            loadDownloadDocuments(session, refresh = true)
-            loaded = true
-        } finally {
-            // Cancelled by leaving the page again: still to be done at the next return.
-            if (!loaded) pendingDownloadCatalogueReload = true
-        }
+        withPendingReload { loadDownloadDocuments(session, refresh = true) }
     }
 
     /** Classic `downloadDocJson()` (`:406-414`), minus the defaults list -- see [handleAutoDownloadExtras]. */
