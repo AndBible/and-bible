@@ -197,13 +197,17 @@ class GenericFileDownloader(
         val bridge = DownloadCancelBridge()
         val job = JobManager.createJob(jobId ?: Progress.INSTALL_BOOK.replace("%s", target.name), jobName, bridge.canceller)
         job.beginJob(jobName)
-        val temp = NetUtil.getTemporaryURI("swd", ".tmp")
+        var temp: KUri? = null
         try {
+            temp = NetUtil.getTemporaryURI("swd", ".tmp")
             bridge.download(source) { copy(job, source, temp, WebResource.getTransferTimeout()) }
             job.isCancelable = false
             // Cancelled when the last bytes had arrived already.
             if (job.isFinished) throw DownloadCancelledException(source)
-            if (!copyFile(NetUtil.toPath(temp), target)) throw InstallException("Could not write $target")
+            if (!copyFile(NetUtil.toPath(temp), target)) {
+                KFiles.delete(target) // a part of it may be there
+                throw InstallException("Could not write $target")
+            }
         } catch (e: Exception) {
             // Before the job's own cancel, which would otherwise count as the user's.
             bridge.disarm()
@@ -212,7 +216,7 @@ class GenericFileDownloader(
         } finally {
             job.done()
             try {
-                NetUtil.delete(temp)
+                temp?.let { NetUtil.delete(it) }
             } catch (e: IOException) {
                 Log.w(TAG, "Error deleting temp download file:" + e.message)
             }

@@ -30,8 +30,9 @@ interface DownloadHttp {
     suspend fun headers(url: String): HttpHeaders
     /**
      * GET and stream the body inside [block]; the connection is released when [block] returns. [idleTimeoutMs] is how
-     * long the server may send nothing before the request times out; null uses the client's own timeout. It never
-     * changes the time allowed for making the connection, so a device without a connection still fails quickly.
+     * long the server may send nothing before the request times out; null uses the client's own timeout. The time
+     * allowed for making the connection stays the client's own. Except on iOS, whose engine has one timeout for both:
+     * there a host that never answers takes [idleTimeoutMs] too (a device without any connection still fails at once).
      */
     suspend fun <T> open(url: String, idleTimeoutMs: Int? = null, block: suspend (DownloadResponse) -> T): T
     /** GET a small text body (UTF-8). */

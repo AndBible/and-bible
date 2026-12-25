@@ -60,6 +60,19 @@ class DocumentDownloadProgressCacheTest {
         MatcherAssert.assertThat(received.any { it.documentInstallStatus == DocumentStatus.DocumentInstallStatus.BEING_INSTALLED }, Matchers.`is`(true))
     }
 
+    /** #4379: a server that does not tell the size of the file makes the job's total -1. */
+    @Test
+    fun progressStaysWithinRangeWhenTheSizeIsUnknown() {
+        documentDownloadProgressCache!!.startMonitoringDownloads()
+        try {
+            testData!!.progress.totalWork = -1
+            testData!!.progress.incrementWorkDone(4096)
+            MatcherAssert.assertThat(received.map { it.percentDone }.distinct(), Matchers.`is`(listOf(0)))
+        } finally {
+            documentDownloadProgressCache!!.stopMonitoringDownloads()
+        }
+    }
+
     @After
     fun tearDown() {
         DatabaseResetter.resetDatabase()

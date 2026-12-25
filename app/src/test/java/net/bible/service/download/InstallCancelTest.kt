@@ -287,7 +287,7 @@ class InstallCancelTest {
             val queue = DownloadQueue({ statuses.add(it) }, noNotifier, get(CoreStrings::class.java), retryDelaysMs = listOf(1, 1))
             queue.addDocumentToDownloadQueue(book, fixture.repository)
             assertEquals(3, requests.get())
-            assertEquals("no partial file is left behind", temporaryBefore, temporaryDownloads())
+            assertEquals("no partial file is left behind", emptySet<String>(), temporaryDownloads() - temporaryBefore)
             assertEquals(DocumentInstallStatus.INSTALLED, statuses.last().documentInstallStatus)
             val percents = statuses.map { it.percentDone }
             assertTrue("progress stays within 0..100: $percents", percents.all { it in 0..100 })
@@ -301,9 +301,10 @@ class InstallCancelTest {
         }
     }
 
+    /** Large ones only, as this class makes them: other test processes use the same folder. */
     private fun temporaryDownloads(): Set<String> =
-        File(NetUtil.getTemporaryURI("swd", ".probe").also { NetUtil.delete(it) }.path).parentFile!!.list().orEmpty()
-            .filter { it.startsWith("swd") }.toSet()
+        File(NetUtil.getTemporaryURI("swd", ".probe").also { NetUtil.delete(it) }.path).parentFile!!.listFiles().orEmpty()
+            .filter { it.name.startsWith("swd") && it.length() > 1024 * 1024 }.map { it.name }.toSet()
 
     private suspend fun slowZipFixture() = SuspendFixture(RepoServerFixture.create { slowZip(it) })
 
