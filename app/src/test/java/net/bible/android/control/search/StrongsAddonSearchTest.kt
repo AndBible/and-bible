@@ -20,8 +20,12 @@ import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.SwordDocumentFacade
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedcore.search.MultiSearchResults
 import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchRequest
+import net.bible.sharedcore.search.SearchResultsCache
 import net.bible.sharedcore.search.SearchType
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
@@ -35,6 +39,8 @@ import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.index.IndexStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,6 +121,32 @@ class StrongsAddonSearchTest {
         installAddon(tagged = false)
         FtsTestSupport.ensureIndexed(bible)
         assertEquals(listOf("MISSING"), service.unindexedStrongsAmong(listOf(bible.initials, "MISSING")))
+    }
+
+    @Test fun aCachedResultEndsWithTheIndexItCameFrom() {
+        FtsTestSupport.ensureIndexed(bible)
+        val cache = GlobalContext.get().get<SearchResultsCache>()
+        val request = SearchRequest(
+            query = "strong:H1", searchType = SearchType.ANY_WORDS, bibleSection = SearchBibleSection.ALL,
+            currentBookName = "Genesis", translationIds = listOf(bible.initials), isStrongsSearch = true,
+        )
+        try {
+            cache.put(request, MultiSearchResults.EMPTY)
+            assertNotNull("the same index", cache.get(request))
+            bible.indexStatus = IndexStatus.UNDONE // as when its add-on has changed
+            assertNull("the index is out of date", cache.get(request))
+            bible.indexStatus = IndexStatus.DONE
+
+            // As SearchIndexService.createIndex, whose SearchControl may hold the cancelled scope of an earlier test.
+            SwordDocumentFacade.deleteDocumentIndex(bible)
+            SwordDocumentFacade.ensureIndexCreation(bible, GlobalContext.get().get<AppCoroutineScope>())
+            val end = System.nanoTime() + 120_000_000_000L
+            while (bible.indexStatus != IndexStatus.DONE && System.nanoTime() < end) Thread.sleep(20)
+            assertEquals(IndexStatus.DONE, bible.indexStatus)
+            assertNull("a new index", cache.get(request))
+        } finally {
+            cache.clear()
+        }
     }
 
     @Test fun anIndexFromBeforeTheAddonIsReportedAsMissing() {

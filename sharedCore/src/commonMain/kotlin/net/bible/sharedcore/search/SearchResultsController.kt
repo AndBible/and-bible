@@ -43,7 +43,7 @@ class SearchResultsController(
         _results.value = MultiSearchResults.EMPTY
         _error.value = null
         _loading.value = true
-        val numbering = cache.numberingNow // read before the search: the setting may change while it runs
+        val basis = cache.basisNow(request) // read before the search: the setting or an index may change while it runs
         searchJob = scope.launch {
             var completed = false
             try {
@@ -51,7 +51,7 @@ class SearchResultsController(
                 completed = true
                 if (owner == generation) {
                     _results.value = result
-                    cache.put(request, result, numbering)
+                    cache.put(request, result, basis)
                 }
             } catch (e: CancellationException) {
                 throw e

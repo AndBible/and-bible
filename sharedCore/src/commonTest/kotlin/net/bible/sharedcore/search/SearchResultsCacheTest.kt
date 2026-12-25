@@ -32,7 +32,7 @@ class SearchResultsCacheTest {
     /** #3576: nothing announces the change here, as when a backup with another setting is restored. */
     @Test fun miss_when_the_strongs_numbering_has_changed() {
         var numbering = StrongsNumbering.AS_IN_BIBLE
-        val c = SearchResultsCache { numbering }
+        val c = SearchResultsCache(currentNumbering = { numbering })
         val r = req("strong:g2258", listOf("KJV"))
         c.put(r, results("Gen 1:1"))
         assertNotNull(c.get(r), "same numbering")
