@@ -218,6 +218,31 @@ class InstallCancelTest {
         }
     }
 
+    /** #4379: the queue learns from the transport that the server sends data; headers and a stall are not data. */
+    @Test fun theDataOfAnInstallIsReportedButNotItsHeaders() = runBlocking {
+        val received = AtomicInteger()
+        val receivedAtHeaders = AtomicInteger(-1)
+        val fixture = RepoServerFixture.create(timeoutMs = 500) { server ->
+            server.route("/pkg/K4Latin1.zip") { exchange ->
+                exchange.sendResponseHeaders(200, zip.size.toLong())
+                exchange.responseBody.flush()
+                Thread.sleep(200)
+                receivedAtHeaders.set(received.get())
+                exchange.responseBody.write(zip)
+                exchange.close()
+            }
+        }
+        try {
+            val book = book(fixture)
+            withContext(ReceivedData { received.incrementAndGet() }) { fixture.manager.installBook(fixture.repoName, book) }
+            assertEquals(0, receivedAtHeaders.get())
+            assertTrue("each piece of the file: ${received.get()}", received.get() > 100)
+        } finally {
+            removeModule()
+            fixture.close()
+        }
+    }
+
     private val noNotifier = object : UserNotifier {
         override fun showInfo(message: String, long: Boolean) = Unit
         override fun showError(message: String, cause: Throwable?) = fail("unexpected error: $message $cause")

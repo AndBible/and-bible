@@ -19,6 +19,7 @@ package net.bible.android.control.download
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.log.Log
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
@@ -29,6 +30,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.ReceivedData
 import net.bible.service.download.Repository
 import net.bible.service.sword.ModuleOpenFailedException
 import net.bible.sharedcore.http.DownloadPermanentException
@@ -57,8 +59,8 @@ import net.bible.sharedlogic.sync.withMonitor
  * once for each document; the others are only marked as failed. While the trouble lasts, a transfer from that server that
  * times out is not tried again, unless the server is sending data to one of its transfers. Other servers are not
  * affected. The trouble is over when the server has worked since: it answered a transfer that started later, or has kept
- * one running for longer than [PROOF_OF_DATA]. A document requested after it began does not belong to it, so the user who
- * tries again is told again.
+ * sending data to one for longer than [PROOF_OF_DATA]. A document requested after it began does not belong to it, so the
+ * user who tries again is told again.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -73,6 +75,7 @@ class DownloadQueue(
     maxTransfers: Int = MAX_TRANSFERS,
     private val retryDelaysMs: List<Long> = RETRY_DELAYS_MS,
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /** One requested download. The fields are guarded by the monitor of [requests]. */
     private class Request(val server: String, val requested: ComparableTimeMark) {
@@ -84,6 +87,9 @@ class DownloadQueue(
         var job: Job? = null
         /** When the transfer that now runs was started; null while none runs. */
         var transferStarted: ComparableTimeMark? = null
+        /** When the transfer that now runs received its first and its latest data; null while it has received nothing. */
+        var firstData: ComparableTimeMark? = null
+        var latestData: ComparableTimeMark? = null
         /** The user knows already why it failed, from another document of the same server. */
         var alreadyTold = false
     }
@@ -115,7 +121,7 @@ class DownloadQueue(
         }
         if (!isNew) return
         withMonitor(downloadError) { downloadError.remove(repoIdentity) }
-        withContext(Dispatchers.IO) {
+        withContext(dispatcher + ReceivedData { dataReceived(request) }) {
             Log.i(TAG, "Downloading " + document.osisID + " from repo " + repoName)
             val pendingInstall = PendingRepoInstall(repoName, document.initials)
             // Settled = an outcome the user saw: installed, an error (a dialog or the mark on the row) or their own cancel. Only an install
@@ -247,23 +253,33 @@ class DownloadQueue(
     /** The user has been told about [trouble] since this document was requested. The caller holds the monitor of [requests]. */
     private fun Request.belongsTo(trouble: Trouble): Boolean = troubles[trouble]?.let { it >= requested } == true
 
+    private fun dataReceived(request: Request) = withMonitor(requests) {
+        val now = timeSource.markNow()
+        if (request.firstData == null) request.firstData = now
+        request.latestData = now
+    }
+
+    /** Data has kept coming to the transfer that runs for longer than [PROOF_OF_DATA], counted from [since] at the earliest. */
+    private fun Request.provesData(since: ComparableTimeMark? = null): Boolean {
+        val first = firstData ?: return false
+        val latest = latestData ?: return false
+        return latest - (if (since == null) first else maxOf(first, since)) > PROOF_OF_DATA
+    }
+
     /**
      * The transfer of [request] is over; [answered] when it succeeded or the server refused it. Forgets the troubles of
      * its server that are over by now. What was received before a trouble began tells nothing about it.
      *
-     * @return true if the server sends data: this transfer or another one that still runs has lasted for longer than
-     * [PROOF_OF_DATA]
+     * @return true if the server sends data: this transfer or another one that still runs [provesData]
      */
     private fun transferEnded(request: Request, answered: Boolean): Boolean = withMonitor(requests) {
-        val now = timeSource.markNow()
-        val started = request.transferStarted ?: now
-        val running = requests.values.filter { it.server == request.server }.mapNotNull { it.transferStarted }
+        val started = request.transferStarted ?: timeSource.markNow()
+        val running = requests.values.filter { it.server == request.server && it.transferStarted != null }
         troubles.entries.removeAll { (trouble, since) ->
             trouble.server == request.server &&
-                (answered && started >= since || running.any { now - maxOf(it, since) > PROOF_OF_DATA })
+                (answered && started >= since || running.any { it.provesData(since) })
         }
-        request.transferStarted = null
-        running.any { now - it > PROOF_OF_DATA }
+        running.any { it.provesData() }.also { request.transferStarted = null }
     }
 
     private fun throwIfCancelled(request: Request) {
@@ -280,6 +296,8 @@ class DownloadQueue(
     private fun startTransfer(request: Request, document: Book) {
         val hasWaited = withMonitor(requests) {
             request.transferStarted = timeSource.markNow()
+            request.firstData = null
+            request.latestData = null
             request.waiting.also { request.waiting = false }
         }
         // From here on a cancel leaves the scope alone; one that came earlier is seen here.
@@ -314,10 +332,11 @@ class DownloadQueue(
         /** Two more attempts. */
         val RETRY_DELAYS_MS = listOf(2_000L, 5_000L)
         /**
-         * A transfer that receives nothing ends at the timeout of 30 s (`WebResource.getTransferTimeout`), so one that has
-         * run for this long has received data for about as long as that. A few bytes before a stall are not enough.
+         * From the first data of a transfer to its latest. As long as the timeout (`WebResource.getTransferTimeout`), so that
+         * a few bytes before a stall are not enough. The time a transfer has lasted proves nothing: when a host has several
+         * addresses, each of them can take the whole timeout before any data has come.
          */
-        private val PROOF_OF_DATA = 60.seconds
+        private val PROOF_OF_DATA = 30.seconds
     }
 }
 

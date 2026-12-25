@@ -14,6 +14,7 @@ import net.bible.sharedcore.http.DownloadHttp
 import net.bible.sharedcore.http.DownloadTimeoutException
 import net.bible.sharedcore.http.HttpHeaders
 import net.bible.sharedcore.http.HttpStatusException
+import net.bible.service.download.ReceivedData
 import net.bible.sharedlogic.util.isThreadInterrupt
 import org.crosswire.common.util.HttpBody
 import org.crosswire.common.util.HttpHead
@@ -125,7 +126,7 @@ class SuspendHttpTransport(
             val chunk = pending ?: bodyCall {
                 val result = chunks.receiveCatching()
                 result.exceptionOrNull()?.let { throw it }
-                result.getOrNull()
+                result.getOrNull()?.also { currentCoroutineContext()[ReceivedData]?.received() }
             } ?: return -1
             val n = minOf(buf.size, chunk.size - pendingOffset)
             chunk.copyInto(buf, 0, pendingOffset, pendingOffset + n)

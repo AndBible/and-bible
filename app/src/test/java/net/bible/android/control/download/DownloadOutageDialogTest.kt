@@ -177,8 +177,8 @@ class DownloadOutageDialogTest {
         val installers = listOf("One", "Two").associateWith {
             HttpsSwordInstaller().apply { setHost("example.org"); setPackageDirectory("/$it/zip"); setCatalogDirectory("/$it") }
         }
-        val manager = manager(installers)
-        assertEquals(listOf("example.org", "example.org", "Three"), listOf("One", "Two", "Three").map { Repository(it, { true }, manager).server })
+        val manager = manager(installers + ("No host" to HttpsSwordInstaller().apply { setHost("") }))
+        assertEquals(listOf("example.org", "example.org", "Three", "No host"), listOf("One", "Two", "Three", "No host").map { Repository(it, { true }, manager).server })
     }
 
     @Test fun aWaitingDocumentCanBeCancelled() = runBlocking {
