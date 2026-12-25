@@ -618,6 +618,8 @@ class SpeakControl constructor(
     }
 
     fun speakFromBookmark(dto: BookmarkEntities.BaseBookmarkWithNotes) {
+        // Before the stop, which announces that speech goes on from another place.
+        if (dto is BookmarkEntities.GenericBookmarkWithNotes && dto.ordinalStart == null) return
         if (isSpeaking || isPaused) {
             stop(true)
         }

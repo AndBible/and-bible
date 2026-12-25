@@ -20,6 +20,7 @@ import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.content.Intent
 import android.os.Looper
+import android.view.KeyEvent
 import androidx.glance.GlanceId
 import androidx.glance.action.actionParametersOf
 import java.time.Duration
@@ -274,5 +275,118 @@ class SpeakPreparingServiceTest : SpeakIntegrationTestBase() {
         settle()
         assertEquals(1, starts.size)
         assertEquals(listOf(ForegroundService.STOP_FOREGROUND), stops())
+    }
+
+    /** A tap on another row of the Listening list. */
+    @Test fun speechThatGoesOnFromAnotherPlaceKeepsTheService() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.stop(willContinueAfter = true)
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        settle()
+        assertTrue(speakControl.isStarting)
+        engineReady()
+        assertTrue(speakControl.isSpeaking)
+        assertEquals(1, starts.size)
+        assertEquals(emptyList<String>(), stops())
+    }
+
+    @Test fun speechThatDoesNotGoOnFromAnotherPlaceLosesTheService() {
+        speakControl.speakBible(book, verse())
+        engineReady()
+        speakControl.stop(willContinueAfter = true)
+        speakControl.speakBible(book, verse("Rom.2.1"))
+        settle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(120))
+        assertStoppedAndRemoved()
+    }
+
+    /** Speech that began then would run in the background without the service. */
+    @Test fun anEngineThatAnswersAfterTheTimeLimitDoesNotSpeak() {
+        speakControl.speakBible(book, verse())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(120))
+        assertFalse(speakControl.isStarting)
+        engineReady()
+        assertFalse(speakControl.isSpeaking)
+        assertEquals(1, starts.size)
+    }
+
+    /** The service command has to return soon, and opening the app takes seconds. */
+    @Test fun theAppIsOpenedAfterTheServiceCommandNotInsideIt() {
+        CommonUtils.initialized = false
+        WidgetCommands.override = null
+        val tap = CoroutineScope(Dispatchers.Main.immediate).launch { runSpeechStart { speakControl.speakBible(book, verse()) } }
+        assertEquals(1, starts.size)
+        ShadowLooper.idleMainLooper()
+        assertFalse("waits for the service", CommonUtils.initialized)
+        // Called directly: Robolectric's startCommand also runs what the command posted.
+        val service = Robolectric.buildService(ForegroundService::class.java).create().get()
+        service.onStartCommand(Intent(app, ForegroundService::class.java).setAction(starts.last()), 0, 1)
+        assertFalse("not inside the command", CommonUtils.initialized)
+        ShadowLooper.idleMainLooper()
+        assertTrue(CommonUtils.initialized && tap.isCompleted)
+        assertTrue(speakControl.isStarting)
+    }
+
+    /** Android crashes the app when a start is not answered with startForeground, also when it was stopped meanwhile. */
+    @Test fun aStartThatWasStoppedMeanwhileGoesToTheForegroundAndLeavesIt() {
+        speakControl.speakBible(book, verse())
+        speakControl.stop()
+        settle()
+        val service = Robolectric.buildService(ForegroundService::class.java, Intent(app, ForegroundService::class.java).setAction(starts.last()))
+        service.create().startCommand(0, 1)
+        shadowOf(service.get()).run {
+            assertEquals("was in the foreground", 1, lastForegroundNotificationId)
+            assertTrue(isForegroundStopped && notificationShouldRemoved)
+        }
+    }
+
+    private fun pressMediaKey(code: Int) = AndBibleMediaButtonReceiver().onReceive(
+        app, Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code)))
+
+    private fun recordInitializedAtStart() = mutableListOf<Boolean>().also { initialized ->
+        CommonUtils.initialized = false
+        TextToSpeechNotificationManager.startService = { _, intent ->
+            initialized += CommonUtils.initialized
+            starts += intent.action
+        }
+    }
+
+    @Test fun aPlayButtonInANewProcessStartsTheServiceBeforeTheAppIsOpened() {
+        val initializedAtStart = recordInitializedAtStart()
+        pressMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+        assertEquals(listOf(false), initializedAtStart)
+        shownByTheService()
+        ShadowLooper.idleMainLooper()
+        assertTrue(CommonUtils.initialized)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        speakControl.speakBible(book, verse()) // the media session calls back a moment later
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertEquals(1, starts.size)
+        assertEquals(emptyList<String>(), stops())
+    }
+
+    @Test fun aPlayButtonThatSpeaksNothingRemovesTheService() {
+        CommonUtils.initialized = false
+        pressMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertEquals(1, starts.size)
+        assertStoppedAndRemoved()
+    }
+
+    @Test fun anotherMediaButtonInANewProcessStartsNoService() {
+        CommonUtils.initialized = false
+        pressMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+        settle()
+        assertEquals(emptyList<String>(), starts)
+    }
+
+    @Test fun playInTheNotificationInANewProcessStartsTheServiceBeforeTheAppIsOpened() {
+        val initializedAtStart = recordInitializedAtStart()
+        TextToSpeechNotificationManager.NotificationReceiver().onReceive(app, Intent("action_speak_or_pause"))
+        assertEquals(false, initializedAtStart.firstOrNull())
+        shownByTheService()
+        ShadowLooper.idleMainLooper()
+        assertTrue(CommonUtils.initialized)
     }
 }

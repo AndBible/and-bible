@@ -20,6 +20,8 @@ package net.bible.service.device.speak
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.view.KeyEvent
+import androidx.core.content.IntentCompat
 import androidx.media.session.MediaButtonReceiver
 import net.bible.android.platform.AndroidMediaSession
 import net.bible.service.common.CommonUtils
@@ -27,8 +29,25 @@ import net.bible.sharedcore.log.Log
 
 class AndBibleMediaButtonReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-        if (!CommonUtils.initializeAppForHeadlessEntry()) return
+        // The release of the button follows its press at once, while the service of the press may still be on its way up.
+        if (!CommonUtils.initialized && (intent.canStartSpeech || TextToSpeechNotificationManager.isPreparing)) {
+            startSpeechInNewProcess(asksLater = true) { handle(intent) } // the session calls back a moment later
+        } else if (CommonUtils.initializeAppForHeadlessEntry()) {
+            handle(intent)
+        }
+    }
+
+    private fun handle(intent: Intent?) {
         Log.i("MediaButtons", "MediaButtonReceiver onReceive")
         AndroidMediaSession.current?.let { MediaButtonReceiver.handleIntent(it.ms, intent) }
+    }
+
+    private val Intent?.canStartSpeech: Boolean get() {
+        val event = this?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) } ?: return false
+        return event.action == KeyEvent.ACTION_DOWN && event.keyCode in START_KEYS
+    }
+
+    private companion object {
+        val START_KEYS = setOf(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
     }
 }

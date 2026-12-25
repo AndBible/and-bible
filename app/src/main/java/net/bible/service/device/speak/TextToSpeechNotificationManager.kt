@@ -75,6 +75,8 @@ class TextToSpeechNotificationManager : KoinComponent {
         private const val PREPARING_LIMIT_MS = 60_000L
         /** How long a cold widget tap waits for the service before it goes on to open the app. */
         private const val SERVICE_UP_LIMIT_MS = 3_000L
+        /** How long the service waits for a request that was passed on through the media session (which waits for a double press). */
+        private const val PASSED_ON_LIMIT_MS = 3_000L
 
         /** Created on first use: the service can run before the app is opened and this manager exists. Never replaced, the service may hold it. */
         private val wakeLock: PowerManager.WakeLock by lazy {
@@ -102,13 +104,21 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         /** The service is in the foreground, or on its way there, for speech that has not begun yet. */
         private var preparing = false
+        internal val isPreparing get() = preparing
         /** Completed when the service of the latest start is in the foreground. */
         private var serviceUp = CompletableDeferred<Unit>()
         private val mainHandler = Handler(Looper.getMainLooper())
         private val preparingLimit = Runnable {
             if (!preparing) return@Runnable
+            val control = if (CommonUtils.initialized) instance?.speakControl else null
+            if (control?.isSpeaking == true) {
+                endPreparing() // the event that says so is on its way
+                return@Runnable
+            }
             Log.w(TAG, "Speech did not start in time")
-            stopPreparing()
+            // Gives up the request as well: an engine that answers later would speak in the background without the service.
+            if (control?.isStarting == true) control.stop()
+            if (preparing) stopPreparing()
         }
 
         /**
@@ -125,8 +135,19 @@ class TextToSpeechNotificationManager : KoinComponent {
             startForeground()
             if (!serviceRunning) return // refused: tried again when speech begins
             preparing = true
+            limitPreparing(PREPARING_LIMIT_MS)
+        }
+
+        private fun limitPreparing(ms: Long) {
             mainHandler.removeCallbacks(preparingLimit)
-            mainHandler.postDelayed(preparingLimit, PREPARING_LIMIT_MS)
+            mainHandler.postDelayed(preparingLimit, ms)
+        }
+
+        /** Speech stopped only to start again from another place: the running service waits for that, as [prepareStart] does. */
+        private fun prepareRestart() {
+            preparing = true
+            limitPreparing(PREPARING_LIMIT_MS)
+            showPreparing()
         }
 
         /**
@@ -141,9 +162,14 @@ class TextToSpeechNotificationManager : KoinComponent {
 
         /** After an entry point that called [prepareStartBeforeAppOpens]: ends it when nothing is going to speak. */
         fun stopPreparingUnlessStarting() {
-            if (!preparing) return
-            val starting = CommonUtils.initialized && instance?.speakControl?.isStartingOrSpeaking == true
-            if (!starting) stopPreparing()
+            if (CommonUtils.initialized && instance?.speakControl?.isStartingOrSpeaking == true) return
+            if (preparing) stopPreparing()
+            else if (!serviceRunning) startRefused = false // nothing speaks, so there is nothing to try again for
+        }
+
+        /** [stopPreparingUnlessStarting] after a moment, for a request that is still on its way; the request itself prolongs the time. */
+        fun stopPreparingSoon() {
+            if (preparing && instance?.speakControl?.isStartingOrSpeaking != true) limitPreparing(PASSED_ON_LIMIT_MS)
         }
 
         private fun stopPreparing() {
@@ -165,10 +191,13 @@ class TextToSpeechNotificationManager : KoinComponent {
             (application.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(TTS_NOTIFICATION_ID, notification)
         }
 
-        /** Only Stop: the other commands do nothing until speech begins. */
+        /**
+         * Only Stop: the other commands do nothing until speech begins. Without the media session, because Android 13+ takes
+         * the buttons of a session's notification from the session's state, which has no Stop button.
+         */
         private fun preparingNotification(): Notification =
             baseNotification()
-                .setStyle(mediaStyle().setShowActionsInCompactView(0))
+                .setStyle(MediaStyle().setShowActionsInCompactView(0))
                 .addAction(generateAction(android.R.drawable.ic_menu_close_clear_cancel, application.getString(R.string.stop), ACTION_STOP))
                 .setContentTitle(application.getString(if (CommonUtils.isDiscrete) R.string.speak else R.string.app_name_medium))
                 .setContentText(application.getString(R.string.speak_preparing))
@@ -263,9 +292,17 @@ class TextToSpeechNotificationManager : KoinComponent {
         @SuppressLint("WakelockTimeout")
         private fun start() {
             Log.i(TAG, "START_SERVICE")
-            startForeground(TTS_NOTIFICATION_ID, foregroundNotification!!)
+            // The system crashes the app when a start is not answered with this, whatever has happened since the start.
+            startForeground(TTS_NOTIFICATION_ID, foregroundNotification ?: preparingNotification())
+            if (!serviceRunning) {
+                // Stopped meanwhile, or a start that the system delivers again to a new process: nothing speaks.
+                stop(true)
+                return
+            }
             wakeLock.acquire()
-            serviceUp.complete(Unit)
+            // Posted: the tap that waits for this opens the app, which must not count as the run time of this command.
+            val up = serviceUp
+            mainHandler.post { up.complete(Unit) }
         }
 
         override fun onDestroy() {
@@ -314,7 +351,11 @@ class TextToSpeechNotificationManager : KoinComponent {
         val speakControl: SpeakControl by lazy { instance!!.speakControl }
 
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (!CommonUtils.initializeAppForHeadlessEntry()) return
+            if (!CommonUtils.initialized && intent?.action == ACTION_SPEAK_OR_PAUSE) startSpeechInNewProcess { handle(intent) }
+            else if (CommonUtils.initializeAppForHeadlessEntry()) handle(intent)
+        }
+
+        private fun handle(intent: Intent?) {
             val action = intent?.action
             Log.i(TAG, "NotificationReceiver onReceive $intent $action")
             when (action) {
@@ -323,7 +364,10 @@ class TextToSpeechNotificationManager : KoinComponent {
                 ACTION_REWIND -> speakControl.rewind()
                 ACTION_PREVIOUS -> speakControl.rewind(SpeakSettings.RewindAmount.ONE_VERSE, toast = false)
                 ACTION_NEXT -> speakControl.forward(SpeakSettings.RewindAmount.ONE_VERSE, toast = false)
-                ACTION_STOP -> speakControl.stop()
+                ACTION_STOP -> {
+                    speakControl.stop()
+                    stopPreparingUnlessStarting()
+                }
                 ACTION_UPDATE_NOTIFICATION -> {
                     if(speakControl.isPaused) {
                         instance!!.buildNotification(false)
@@ -372,6 +416,12 @@ class TextToSpeechNotificationManager : KoinComponent {
                 is SpeakChange.State -> {
                     val ev = change
                     Log.i(TAG, "Speak state ${ev.speakState}")
+                    if (ev.isTemporarilyStopped && serviceRunning) {
+                        currentTitle = null
+                        currentText = ""
+                        prepareRestart()
+                        return@subscribeOnMain
+                    }
                     // Events arrive late: a pause or stop from before the start that is now under way must not end its service.
                     if (!ev.isSpeaking && speakControl.isStarting) return@subscribeOnMain
                     endPreparing()
