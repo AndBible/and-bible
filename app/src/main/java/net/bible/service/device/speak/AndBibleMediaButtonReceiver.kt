@@ -48,7 +48,8 @@ class AndBibleMediaButtonReceiver: BroadcastReceiver() {
 
     private val Intent?.canStartSpeech: Boolean get() {
         val event = this?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) } ?: return false
-        return event.action == KeyEvent.ACTION_DOWN && event.keyCode in START_KEYS
+        // With the media buttons switched off the press does nothing, so no service either.
+        return event.action == KeyEvent.ACTION_DOWN && event.keyCode in START_KEYS && MediaButtonsStartCopy.enabled
     }
 
     private companion object {
