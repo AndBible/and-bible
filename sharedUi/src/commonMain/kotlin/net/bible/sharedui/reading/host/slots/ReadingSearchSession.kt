@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -350,6 +351,11 @@ internal class ReadingSearchSession(
         },
         searchFailed = { forEpub -> (if (forEpub) epubSearchResults.failed else searchResults.failed).value },
     )
+
+    /** The cache lives as long as the process, so [dispose] ends this. */
+    private val outdatedResults: Job = scope.launch {
+        services.resultsCache.cleared.drop(1).collect { controller.bibleResultsOutdated() }
+    }
 
     /** Phase-derived inputs for [searchBar], pre-combined so [searchBarCore] stays inside `combine`'s typed overload. */
     private data class SearchBarPhaseInfo(val resultsAvailable: Boolean, val forEpub: Boolean)
@@ -900,6 +906,7 @@ internal class ReadingSearchSession(
      */
     fun dispose() {
         strongsValidationJob?.cancel()
+        outdatedResults.cancel()
         stopSearchIndexFeed()
     }
 

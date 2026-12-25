@@ -1,5 +1,9 @@
 package net.bible.sharedcore.search
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import net.bible.sharedcore.settings.StrongsNumbering
 
 /**
@@ -26,6 +30,11 @@ class SearchResultsCache(
     private var request: SearchRequest? = null
     private var results: MultiSearchResults? = null
     private var basis: Basis? = null
+
+    private val _cleared = MutableStateFlow(0)
+
+    /** Counts the calls of [clear]: each means that results found before it, also those on screen, are out of date. */
+    val cleared: StateFlow<Int> = _cleared.asStateFlow()
 
     /** What decides the results of a request beside the request itself. */
     data class Basis internal constructor(private val numbering: StrongsNumbering, private val indexes: Any?)
@@ -57,5 +66,6 @@ class SearchResultsCache(
         request = null
         results = null
         basis = null
+        _cleared.update { it + 1 }
     }
 }

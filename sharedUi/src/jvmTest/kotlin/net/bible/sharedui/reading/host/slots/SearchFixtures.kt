@@ -196,6 +196,7 @@ class SearchFixture(
     indexValidationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
     indexJobs: SearchIndexJobs = jobs,
     epub: EpubSearchService = FakeEpubSearch(),
+    resultsCache: SearchResultsCache = SearchResultsCache(),
 ) {
     var leftFullScreen = 0
     val state = ReadingSearchState(
@@ -203,7 +204,7 @@ class SearchFixture(
         scope = scope,
         platform = platform,
         indexJobs = indexJobs,
-        services = ReadingSearchServices(bible, epub, SearchResultsCache(), index),
+        services = ReadingSearchServices(bible, epub, resultsCache, index),
         onLeaveFullScreen = { leftFullScreen++ },
         pollPause = pollPause,
         indexValidationDispatcher = indexValidationDispatcher,
