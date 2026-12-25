@@ -24,11 +24,14 @@ import net.bible.android.control.download.LanguageGrouping
 import net.bible.android.control.document.canDelete
 import net.bible.android.view.activity.download.installedDocument
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.isPseudoBook
 import net.bible.sharedcore.navigation.DocInstallStatus
 import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.LangOption
+import net.bible.sharedlogic.platform.strongsTarget
 import net.bible.sharedui.docCategoryOf
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
 
 /**
  * The one `Book` -> [DocRow] mapping, shared by the full ChooseDocument screen
@@ -66,6 +69,7 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
 
     fun toDocRow(book: Book): DocRow = with(book) {
         val status = downloadControl.getDocumentStatus(this)
+        val installedCopy = installedDocument
         val key = grouping.key(language) ?: (language.code ?: "")
         // ChooseDocument never loads the recommended/bad-document configs (only DownloadActivity does),
         // so classic isRecommended(null)/isBadDocument(null,…) are always false here.
@@ -86,8 +90,12 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
             enciphered = isEnciphered,
             // From the INSTALLED copy, so both document screens derive this flag from the same
             // object handleDelete acts on (here they are the same Book, so the value is unchanged).
-            canDelete = runCatching { installedDocument?.canDelete ?: false }.getOrDefault(false),
+            canDelete = runCatching { installedCopy?.canDelete ?: false }.getOrDefault(false),
             installSizeMb = null, // ChooseDocument does not show install size (download-only)
+            // The list holds every installed Bible, so it tells by itself whether a Strong's add-on has its Bible.
+            addonFor = strongsTarget.takeIf { bookCategory == BookCategory.AND_BIBLE },
+            installed = installedCopy != null,
+            placeholder = isPseudoBook,
         )
     }
 

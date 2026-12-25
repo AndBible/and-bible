@@ -1,0 +1,131 @@
+package net.bible.android.control.download
+
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
+import net.bible.service.download.DownloadManager
+import net.bible.sharedcore.platform.AppEnvironment
+import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedcore.platform.UserNotifier
+import net.bible.sharedcore.settings.DeviceLocalPrefs
+import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.install.DownloadCancelledException
+import org.crosswire.jsword.book.install.InstallException
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import java.lang.reflect.Proxy
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** A Strong's add-on waits for its Bible (#3576): the part of the chain that outlives the download page. */
+class AddonAfterBibleTest {
+    private val prefs = object : DeviceLocalPrefs {
+        val map = mutableMapOf<String, Any>()
+        override fun getString(key: String, default: String?) = map[key] as? String ?: default
+        override fun getBoolean(key: String, default: Boolean) = map[key] as? Boolean ?: default
+        override fun setString(key: String, value: String) { map[key] = value }
+        override fun setStringDurably(key: String, value: String) = setString(key, value)
+        override fun setBoolean(key: String, value: Boolean) { map[key] = value }
+        override fun remove(key: String) { map.remove(key) }
+    }
+    private inline fun <reified T : Any> stub(): T =
+        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, m, _ ->
+            when (m.returnType) { String::class.java -> m.name; java.lang.Long.TYPE -> 1000L; else -> null }
+        } as T
+
+    private val control = DownloadControl(stub<UserNotifier>(), stub<CoreStrings>(), stub<AppEnvironment>(), PendingRepoInstalls(prefs))
+
+    private fun book(initials: String, vararg conf: String) = SwordBook(
+        SwordBookMetaData(
+            (listOf("[$initials]", "Description=$initials", "Lang=en", "Version=1.0") + conf).joinToString("\n").encodeToByteArray(), initials,
+        ).apply { setProperty(DownloadManager.REPOSITORY_KEY, "R1") },
+        NullBackend(),
+    )
+    private val bible = book("WaitBible", "ModDrv=RawText", "Versification=KJV")
+    private val addon = book("WaitStrongs", "ModDrv=RawGenBook", "Category=And Bible", "AndBibleStrongsFor=waitbible")
+
+    private fun install(book: Book) = Books.installed().addBook(book)
+
+    @AfterTest fun uninstall() {
+        for (book in listOf(bible, addon)) if (Books.installed().getBook(book.initials) != null) Books.installed().removeBook(book)
+    }
+
+    private val events = mutableListOf<Pair<String, DocumentInstallStatus>>().also { list ->
+        control.progress.subscribe { synchronized(list) { list += it.id to it.documentInstallStatus } }
+    }
+    private fun statusOfAddon() = control.getDocumentStatus(addon).documentInstallStatus
+    private fun pendingAtTheNextLaunch() = PendingRepoInstalls(prefs).interrupted { false }.map { it.initials }
+
+    /** What [DownloadControl.bibleArrived] answers when the Bible's transfer, running when it is asked, ends with [end]. */
+    private fun arrivesAfter(duringTransfer: () -> Unit = {}, end: () -> Unit): Boolean = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val transfer = async(Dispatchers.Default) {
+            control.downloadQueue.addDocumentToDownloadQueue(bible, "R1") { started.complete(Unit); gate.await(); end() }
+        }
+        withTimeout(10_000) { started.await() }
+        assertTrue(control.waitForBible(addon))
+        val arrived = async(Dispatchers.Default) { control.bibleArrived(addon, bible) }
+        duringTransfer()
+        assertFalse(arrived.isCompleted, "the Bible is still being transferred")
+        gate.complete(Unit)
+        withTimeout(10_000) { transfer.await(); arrived.await() }
+    }
+
+    @Test fun theAddonIsDownloadedOnceTheBibleIsInstalled() {
+        val arrived = arrivesAfter(duringTransfer = {
+            assertEquals(DocumentInstallStatus.BEING_INSTALLED, statusOfAddon())
+            assertTrue("R1--WaitStrongs" to DocumentInstallStatus.BEING_INSTALLED in events)
+            assertEquals(setOf("WaitBible", "WaitStrongs"), pendingAtTheNextLaunch().toSet(), "the app can be stopped now")
+            assertEquals(emptyList(), control.interruptedInstalls(), "but they are not interrupted yet")
+            assertFalse(control.waitForBible(addon), "a second tap")
+        }) { install(bible) }
+        assertTrue(arrived)
+    }
+
+    @Test fun withoutItsBibleTheAddonReturnsToNotInstalled() {
+        val ends = mapOf<String, () -> Unit>(
+            "failed" to { throw InstallException("broken zip") },
+            "cancelled" to { throw DownloadCancelledException(java.net.URI("https://example.org/a.zip")) },
+        )
+        for ((name, end) in ends) {
+            events.clear()
+            assertFalse(arrivesAfter(end = end), name)
+            assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon(), name)
+            assertEquals(DocumentInstallStatus.NOT_INSTALLED, events.last { it.first == "R1--WaitStrongs" }.second, name)
+            assertEquals(emptyList(), pendingAtTheNextLaunch(), name)
+        }
+    }
+
+    /** The old version is still there, and the numbers work with it. */
+    @Test fun aFailedUpdateOfAnInstalledBibleDoesNotStopTheAddon() {
+        install(bible)
+        assertTrue(arrivesAfter { throw InstallException("broken zip") })
+    }
+
+    @Test fun theWaitingAddonCanBeCancelledByItself() {
+        val arrived = arrivesAfter(duringTransfer = {
+            control.cancelDownload(addon)
+            assertEquals(DocumentInstallStatus.NOT_INSTALLED, statusOfAddon())
+            assertEquals("R1--WaitStrongs" to DocumentInstallStatus.NOT_INSTALLED, events.last())
+            assertEquals(listOf("WaitBible"), pendingAtTheNextLaunch())
+        }) { install(bible) }
+        assertFalse(arrived)
+    }
+
+    @Test fun aBibleThatIsNotBeingTransferredIsNotWaitedFor() = runBlocking {
+        control.waitForBible(addon)
+        assertFalse(withTimeout(10_000) { control.bibleArrived(addon, bible) })
+        install(bible)
+        control.waitForBible(addon)
+        assertTrue(withTimeout(10_000) { control.bibleArrived(addon, bible) })
+    }
+}

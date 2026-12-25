@@ -26,6 +26,7 @@ import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.isSupportedByApp
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
+import net.bible.sharedlogic.platform.isBibleInstalled
 import org.crosswire.common.progress.JobManager
 import org.crosswire.common.progress.Progress.Companion.INSTALL_BOOK
 import org.crosswire.common.util.Language
@@ -56,7 +57,7 @@ class DownloadControl(
     /** Every per-document install status change: progress from JSword jobs and the queue's outcome (replaces `DocumentDownloadEvent`). */
     val progress: Events<DocumentStatus> get() = _progress
 
-    private val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
+    internal val downloadQueue = DownloadQueue(_progress::emit, notifier, strings, pendingInstalls, keepAlive)
     private val documentDownloadProgressCache = DocumentDownloadProgressCache(_progress::emit)
 
     /** pre-download document checks
@@ -147,6 +148,31 @@ class DownloadControl(
         }
     }
 
+    /**
+     * Notes that the Strong's add-on [addon] is to be downloaded once its Bible is installed: until [bibleArrived] or a
+     * cancel it counts as being installed, at 0 %. False when it waits already, or is being transferred.
+     */
+    fun waitForBible(addon: Book): Boolean {
+        if (downloadQueue.isInQueue(addon) || !downloadQueue.startWaiting(addon)) return false
+        _progress.emit(getDocumentStatus(addon))
+        return true
+    }
+
+    /**
+     * Suspends until no transfer of [bible] is running and answers whether to download the waiting [addon] now. No when the
+     * Bible is not installed after it (it failed or was cancelled), or when the user has cancelled the add-on meanwhile; the
+     * add-on then is what it was before [waitForBible].
+     */
+    suspend fun bibleArrived(addon: Book, bible: Book): Boolean {
+        downloadQueue.awaitEnd(bible)
+        val installed = isBibleInstalled(bible.initials)
+        if (!downloadQueue.stopWaiting(addon)) return false
+        if (!installed) {
+            Log.i(TAG, "${addon.initials} is not downloaded: its Bible ${bible.initials} was not installed")
+            _progress.emit(getDocumentStatus(addon))
+        }
+        return installed
+    }
 
     /**
      * Repository installs requested in an earlier run that were stopped with the app before they finished (#3973),
@@ -155,7 +181,7 @@ class DownloadControl(
     fun interruptedInstalls(): List<PendingRepoInstall> {
         val store = pendingInstalls ?: return emptyList()
         return store.interrupted { initials -> SwordDocumentFacade.getDocumentByInitials(initials) != null }
-            .filterNot { downloadQueue.isInQueue(it) }
+            .filterNot { downloadQueue.isRequested(it) }
     }
 
     /** Stops reporting [requests] (the user declined to download them again). */
@@ -173,6 +199,10 @@ class DownloadControl(
     }
 
     fun cancelDownload(document: Book) {
+        if (downloadQueue.stopWaiting(document)) {
+            _progress.emit(getDocumentStatus(document))
+            return
+        }
         val job = JobManager.findJob(INSTALL_BOOK.replace("%s", document.repoIdentity))
         job?.cancel()
     }
@@ -185,6 +215,9 @@ class DownloadControl(
         val id = document.repoIdentity
         if (downloadQueue.isInQueue(document)) {
             return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, documentDownloadProgressCache.getPercentDone(document))
+        }
+        if (downloadQueue.isWaiting(document)) {
+            return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, 0)
         }
         if (downloadQueue.isErrorDownloading(document)) {
             return DocumentStatus(id, DocumentInstallStatus.ERROR_DOWNLOADING, 0)

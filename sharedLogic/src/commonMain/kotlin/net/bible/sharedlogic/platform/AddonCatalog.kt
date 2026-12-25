@@ -19,6 +19,8 @@ package net.bible.sharedlogic.platform
 
 import okio.Path
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.Books
 
 /** A reading plan provided by an installed add-on module; [path] is the plan file inside the module. */
 class AddonReadingPlan(val book: Book, val fileName: String, val isDateBased: Boolean, val path: Path)
@@ -41,6 +43,18 @@ interface BackgroundImageCatalog {
 
 /** The conf key by which a Strong's add-on names the initials of its Bible. */
 const val STRONGS_TARGET_KEY = "AndBibleStrongsFor"
+
+/** The initials of the Bible this Strong's add-on serves (compared ignoring case), or null when the book is not one. */
+val Book.strongsTarget: String?
+    get() = bookMetaData.getProperty(STRONGS_TARGET_KEY)?.trim()?.ifEmpty { null }
+
+/** Whether a Bible with these [initials], from any repository, is installed. */
+fun isBibleInstalled(initials: String): Boolean =
+    Books.installed().getBooks().any { it.bookCategory == BookCategory.BIBLE && it.initials.equals(initials, ignoreCase = true) }
+
+/** The installed Strong's add-ons made for the Bible [initials], also those that this app version does not support. */
+fun installedStrongsAddonsOf(initials: String): List<Book> = Books.installed().getBooks()
+    .filter { it.bookCategory == BookCategory.AND_BIBLE && it.strongsTarget.equals(initials, ignoreCase = true) }
 
 /**
  * An add-on that gives Strong's numbers to the Bible [target] (compared ignoring case). [path] is its database, which

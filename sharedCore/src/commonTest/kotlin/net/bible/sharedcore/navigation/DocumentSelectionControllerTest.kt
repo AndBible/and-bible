@@ -1173,14 +1173,11 @@ class DocumentSelectionControllerTest {
         }
     }
 
-    @Test fun an_addon_installed_from_a_repository_outside_the_catalogue_shows_as_installed_in_the_sub_row_only() {
+    @Test fun an_addon_installed_from_a_repository_outside_the_catalogue_shows_as_installed() {
         val c = controller()
         c.setDocuments(listOf(bible("Beta"), addon("Beta").copy(installedFromOtherRepo = true)))
         assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
-        c.setTypeFilter(DocTypeFilter.ADDON)
-        assertEquals(DocInstallStatus.NOT_INSTALLED, c.sub("R1--BetaStrongs").installStatus)
         // A download or its failure is still visible.
-        c.setTypeFilter(DocTypeFilter.ALL)
         c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 20, canDelete = true, installed = true)
         assertEquals(DocInstallStatus.BEING_INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
         c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = true, installed = true)
@@ -1215,13 +1212,168 @@ class DocumentSelectionControllerTest {
         assertEquals(listOf("Old", "New", "B1", "B2"), c.displayed.value.mapNotNull { it.addonLabel })
     }
 
-    @Test fun the_addon_filter_shows_an_ordinary_row_per_copy() {
+    @Test fun the_addon_type_does_not_list_an_addon_that_has_its_bible() {
+        val bibles = listOf(bible("Beta"), bible("Alpha", status = DocInstallStatus.INSTALLED).copy(installed = true))
+        val addons = listOf(
+            addon("Beta", repo = "R1"), addon("Beta", repo = "R2"),
+            addon("Alpha", status = DocInstallStatus.INSTALLED).copy(installed = true),
+        )
         val c = controller()
-        c.setDocuments(listOf(bible("Beta"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+        c.setDocuments(bibles + addons + row("font", DocCategory.AND_BIBLE))
         c.setTypeFilter(DocTypeFilter.ADDON)
-        assertEquals(setOf("R1--BetaStrongs", "R2--BetaStrongs"), c.keys().toSet())
-        assertTrue(c.displayed.value.all { it.parentDocId == null })
-        assertEquals(2, c.resultCount.value)
+        assertEquals(listOf("font"), c.keys())
+        assertEquals(1, c.resultCount.value)
+    }
+
+    private fun installedAddon(target: String, repo: String = "R1") =
+        addon(target, repo = repo, status = DocInstallStatus.INSTALLED).copy(installed = true, canDelete = true)
+
+    @Test fun an_addon_installed_without_its_bible_is_listed_under_the_addon_type() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+        assertTrue(c.displayed.value.single().let { it.canDelete && it.parentDocId == null })
+        assertEquals(1, c.resultCount.value)
+        // Its Bible is installed: no longer an orphan.
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), installedAddon("Beta")))
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun an_addon_installed_without_its_bible_is_found_by_search_also_when_the_bible_is_nowhere() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Alpha"), c.keys(), "All types leaves add-ons out")
+        c.setQuery("BetaStrongs")
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+        // When the Bible is in the list, the search shows the add-on under it, and once.
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        c.pickTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+    }
+
+    /** The host tells of an installed Bible that no repository offers. */
+    @Test fun an_installed_addon_whose_installed_bible_is_not_in_the_list_is_not_an_orphan() {
+        val c = controller()
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        c.setDocuments(listOf(installedAddon("Beta").copy(bibleInstalled = true)))
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun an_addon_not_installed_and_without_its_bible_is_not_listed_anywhere() {
+        val c = controller()
+        // A placeholder only tells that the translation cannot be had.
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta").copy(placeholder = true), addon("Beta", repo = "R7", lang = fi)))
+        assertEquals(setOf("R1--Alpha", "R1--Beta"), c.keys().toSet())
+        for (type in DocTypeFilter.entries) {
+            c.setTypeFilter(type)
+            assertTrue(c.keys().none { "BetaStrongs" in it }, "$type")
+        }
+        c.setQuery("BetaStrongs")
+        assertEquals(emptyList(), c.keys())
+        assertEquals(listOf("R1"), c.repositories.value)
+        assertEquals(listOf(en), c.languages.value)
+        assertTrue(seededSearchFoundNothing("BetaStrongs", loading = false, catalogue = c.documents.value), "the link says so")
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        assertFalse(seededSearchFoundNothing("BetaStrongs", loading = false, catalogue = c.documents.value))
+    }
+
+    @Test fun a_repository_that_holds_only_the_addon_shows_its_bible() {
+        val c = allGroupingsController()
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta", repo = "R2")))
+        for (groupBy in DocGroupBy.entries) {
+            c.setGroupBy(groupBy)
+            c.setRepositoryFilter("R2")
+            assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys(), "$groupBy")
+            assertEquals(listOf(c.keys()), c.groupedKeys(), "$groupBy")
+            assertEquals(1, c.resultCount.value, "$groupBy")
+        }
+        // The Bible that is shown can be searched for by its own name.
+        c.setQuery("Bible Beta")
+        assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys())
+        c.setQuery("Bible Alpha")
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun language_and_type_look_at_the_bible_that_an_addon_brings_in() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta", lang = fi), addon("Beta", repo = "R2", lang = en)))
+        c.setRepositoryFilter("R2")
+        c.setLanguage(en)
+        assertEquals(emptyList(), c.keys())
+        c.setLanguage(fi)
+        assertEquals(2, c.keys().size)
+        c.setTypeFilter(DocTypeFilter.BIBLE)
+        assertEquals(2, c.keys().size)
+        for (type in listOf(DocTypeFilter.COMMENTARY, DocTypeFilter.ADDON)) {
+            c.setTypeFilter(type)
+            assertEquals(emptyList(), c.keys(), "$type")
+        }
+    }
+
+    @Test fun of_several_copies_the_installed_bible_is_brought_in_else_the_newest() {
+        val r1 = bible("Beta", repo = "R1").copy(addonVersionRank = 1)
+        val r2 = bible("Beta", repo = "R2").copy(addonVersionRank = 2)
+        val r3 = bible("Beta", repo = "R3").copy(addonVersionRank = 0)
+        fun found(vararg bibles: DocRow, repo: String? = null): List<String> {
+            val c = controller()
+            c.setDocuments(bibles.toList() + addon("Beta", repo = "R9") + addon("Beta", repo = "R1"))
+            c.setQuery("BetaStrongs")
+            c.setRepositoryFilter(repo)
+            return c.displayed.value.filter { it.parentDocId == null }.map { it.docId }
+        }
+        assertEquals(listOf("R2--Beta"), found(r1, r2, r3))
+        // The other repositories' rows tell that the module is installed from elsewhere.
+        fun DocRow.elsewhere() = copy(installed = true, installedFromOtherRepo = true)
+        assertEquals(
+            listOf("R3--Beta"),
+            found(r1.elsewhere(), r2.elsewhere(), r3.copy(installStatus = DocInstallStatus.INSTALLED, installed = true)),
+        )
+        assertEquals(listOf("R1--Beta"), found(r1, r2, r3, repo = "R1"), "the filtered repository's own copy")
+    }
+
+    @Test fun a_copy_for_a_newer_app_is_a_sub_row_but_gives_way_to_any_other_copy() {
+        val newer = installedAddon("Beta").copy(needsNewerApp = true)
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), newer))
+        assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
+        assertTrue(c.sub("R1--Beta>R1--BetaStrongs").canDelete)
+        val update = installedAddon("Beta", repo = "R2").copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE)
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), newer, update))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys())
+    }
+
+    @Test fun a_download_leaves_the_rows_in_place_whatever_brought_them_in() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), addon("Alpha", repo = "R2"), bible("Beta"), addon("Beta", repo = "R2")))
+        c.setRepositoryFilter("R2")
+        val order = listOf("R1--Alpha", "R1--Alpha>R2--AlphaStrongs", "R1--Beta", "R1--Beta>R2--BetaStrongs")
+        assertEquals(order, c.keys())
+        for (docId in listOf("R1--Beta", "R2--BetaStrongs")) for (status in listOf(DocInstallStatus.BEING_INSTALLED, DocInstallStatus.INSTALLED)) {
+            c.updateDownloadStatus(docId, status, 50, canDelete = true, installed = status == DocInstallStatus.INSTALLED)
+            assertEquals(order, c.keys(), "$docId $status")
+            assertEquals(listOf(order), c.groupedKeys(), "$docId $status")
+        }
+        // An add-on without its Bible: the row stays, under the type Add-ons, while the Bible is installed.
+        c.setRepositoryFilter(null)
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+    }
+
+    @Test fun an_ordinary_addon_is_listed_as_before() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), row("font", DocCategory.AND_BIBLE).copy(repository = "R2")))
+        assertEquals(listOf("R1--Beta"), c.keys())
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("font"), c.keys())
+        c.setRepositoryFilter("R2")
+        assertEquals(listOf("font"), c.keys())
+        c.setQuery("font")
+        assertEquals(listOf("font"), c.keys())
     }
 
     @Test fun a_hidden_bible_brings_no_sub_row() {
@@ -1255,11 +1407,11 @@ class DocumentSelectionControllerTest {
         }
     }
 
-    @Test fun a_search_matching_only_the_addon_keeps_its_ordinary_row() {
+    @Test fun a_search_for_the_addons_name_shows_its_bible_with_the_addon() {
         val c = controller()
-        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.setDocuments(listOf(bible("Beta"), bible("Alpha"), addon("Beta")))
         c.seedSearch("BetaStrongs")
-        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
         assertEquals(1, c.resultCount.value)
     }
 
@@ -1392,21 +1544,29 @@ class DocumentSelectionControllerTest {
         assertEquals("R3--BetaStrongs", question(bible("Beta", repo = "R9"), *copies, docId = "R9--Beta").extra?.docId)
     }
 
+    /** [confirmed] gets "a" for a document, and "a then b" for a Bible with the add-on that waits for it. */
+    private fun downloading(confirmed: MutableList<String>) = DocumentSelectionController(
+        langComparator = compareBy { it.displayName },
+        onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+        onConfirmDownload = { confirmed += it },
+        onConfirmDownloadWithAddon = { bible, addon -> confirmed += "$bible then $addon" },
+    )
+
     @Test fun confirming_downloads_the_bible_and_then_the_addon() {
         val confirmed = mutableListOf<String>()
-        val c = controller(onConfirmDownload = { confirmed += it })
+        val c = downloading(confirmed)
         c.setDocuments(listOf(addon("Beta"), bible("Beta")))
         c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
         c.confirmDialog()
-        assertEquals(listOf("R1--Beta", "R1--BetaStrongs"), confirmed)
+        assertEquals(listOf("R1--Beta then R1--BetaStrongs"), confirmed)
         assertEquals(DocumentSelectionDialog.None, c.dialog.value)
         c.confirmDialog()
-        assertEquals(2, confirmed.size)
+        assertEquals(1, confirmed.size)
     }
 
     @Test fun confirming_unchecked_downloads_only_the_bible() {
         val confirmed = mutableListOf<String>()
-        val c = controller(onConfirmDownload = { confirmed += it })
+        val c = downloading(confirmed)
         c.setDocuments(listOf(bible("Beta"), addon("Beta")))
         c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
         c.setDownloadExtra(false)
@@ -1418,12 +1578,12 @@ class DocumentSelectionControllerTest {
         c.setDownloadExtra(false)
         c.setDownloadExtra(true)
         c.confirmDialog()
-        assertEquals(listOf("R1--Beta", "R1--Beta", "R1--BetaStrongs"), confirmed)
+        assertEquals(listOf("R1--Beta", "R1--Beta then R1--BetaStrongs"), confirmed)
     }
 
     @Test fun cancelling_the_question_downloads_neither() {
         val confirmed = mutableListOf<String>()
-        val c = controller(onConfirmDownload = { confirmed += it })
+        val c = downloading(confirmed)
         c.setDocuments(listOf(bible("Beta"), addon("Beta")))
         c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
         c.dismissDialog()
@@ -1507,16 +1667,16 @@ class DocumentSelectionControllerTest {
 
     @Test fun confirming_the_bible_question_downloads_the_bible_and_then_the_addon() {
         val confirmed = mutableListOf<String>()
-        val c = controller(onConfirmDownload = { confirmed += it })
+        val c = downloading(confirmed)
         c.setDocuments(listOf(bible("Beta"), addon("Beta")))
         c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?", "Why")
         assertEquals(DocumentSelectionDialog.ConfirmDownload("As well?", detail = "Why"), c.dialog.value)
         c.confirmDialog()
-        assertEquals(listOf("R1--Beta", "R1--BetaStrongs"), confirmed)
+        assertEquals(listOf("R1--Beta then R1--BetaStrongs"), confirmed)
         c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?")
         c.dismissDialog()
         c.confirmDialog()
-        assertEquals(2, confirmed.size, "Cancel downloads nothing")
+        assertEquals(1, confirmed.size, "Cancel downloads nothing")
     }
 
     @Test fun selecting_a_sub_row_names_its_bible_row() {

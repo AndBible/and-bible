@@ -36,6 +36,7 @@ import net.bible.sharedcore.navigation.DocumentSelectionController
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedui.app.HostShell
+import net.bible.sharedui.app.download.deleteQuestion
 import net.bible.sharedui.app.installzip.InstallZipOpener
 import net.bible.sharedui.app.ports.DocumentDialogs
 import net.bible.sharedui.components.AbMenuItem
@@ -273,6 +274,8 @@ class ChooserHost(
             // Classic ChooseDocument.sortLanguages: alphabetical by display name.
             langComparator = compareBy { it.displayName },
             onSelect = { docId -> handleChooseDocumentSelection(docId, onResult) },
+            // Strong's numbers cannot be opened as a document; their About tells what they are.
+            onSelectSubRow = { docId, _ -> handleChooseDocumentAbout(docId) },
             onDelete = { ids -> handleChooseDocumentDelete(ids) },
             onConfirmDelete = { handleChooseDocumentDeleteConfirmed(session) },
             onConfirmDeleteIndex = { docId -> handleChooseDocumentDeleteIndexConfirmed(session, docId) },
@@ -344,20 +347,15 @@ class ChooserHost(
     }
 
     /** Classic `handleDelete` (`:287-321`), including its one-dialog-for-the-whole-selection shape and the
-     *  per-document `canDelete` re-check inside the loop (the lastBible guard). */
+     *  per-document `canDelete` re-check inside the loop (the lastBible guard). The Strong's add-ons of a Bible go with it. */
     private fun handleChooseDocumentDelete(ids: Set<String>) {
         val session = chooseDocumentSession ?: return
         val selected = ids.mapNotNull { session.booksById[it] }
         val (deletable, rest) = selected.partition { documentControl.canDelete(it.installedDocument) }
         if (rest.isNotEmpty()) UserMessages.toast(strings.cantDeleteDocument)
         if (deletable.isEmpty()) return
-        val msg: String = if (deletable.size == 1) {
-            strings.deleteDoc(deletable.single().name)
-        } else {
-            strings.deleteDocumentsConfirmation + "\n\n" + deletable.joinToString("\n") { it.name }
-        }
         session.pendingDelete = deletable
-        session.controller.requestDeleteConfirm(msg)
+        session.controller.requestDeleteConfirm(deleteQuestion(strings, documentControl.withStrongsAddons(deletable)))
     }
 
     /** The confirmed delete: the loop, the per-document tidy-up and the installed-changed notification complete in
