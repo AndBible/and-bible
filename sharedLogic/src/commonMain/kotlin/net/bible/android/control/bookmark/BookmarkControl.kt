@@ -668,10 +668,11 @@ open class BookmarkControl constructor(
     }
 
     /**
-     * The bookmarks with the Speak label: those in Bibles in canonical order, then the others. For reads on the app scope,
-     * which can come at any time: a restore waits for this read, because closing a database under it crashes the process.
+     * The bookmarks with the Speak label: those in Bibles in canonical order, then the others. For reads on the app scope
+     * or a tap, which can come at any time: a restore waits for this read, because closing a database under it crashes
+     * the process.
      */
-    suspend fun speakBookmarks(): List<BaseBookmarkWithNotes> = DatabaseContainer.aiLifetime.use {
+    suspend fun speakBookmarks(): List<BaseBookmarkWithNotes> = DatabaseContainer.aiLifetime.useOffCaller {
         val label = speakLabel()
         getBibleBookmarksWithLabel(label).sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) } +
             getGenericBookmarksWithLabel(label)

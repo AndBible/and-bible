@@ -14,12 +14,8 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import net.bible.service.db.DatabaseContainer
-import org.junit.Assert.assertNull
+import net.bible.service.db.assertReleasesAdmissionWithoutTheCallersThread
+import net.bible.service.db.assertWaitsForADatabaseReplacement
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
@@ -148,25 +144,20 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
 
     /** As for the widgets: closing a database under the read, which runs on the app scope, crashes the process. */
     @Test
-    fun theBookmarksAreNotReadWhileTheDatabasesAreReplaced() = runBlocking {
+    fun theBookmarksAreNotReadWhileTheDatabasesAreReplaced() {
         val transport = SpeakTransportServiceImpl(transportScope, fakePlatform, GlobalContext.get().get<AdvancedSpeakSettings>(), speakControl, bookmarkControl)
-        this@SpeakTransportBookmarkVisibilityTest.transport = transport
+        this.transport = transport
         awaitTransport()
-        val replacing = CompletableDeferred<Unit>()
-        val release = CompletableDeferred<Unit>()
-        val replacement = launch(Dispatchers.Default) {
-            DatabaseContainer.aiLifetime.replace { replacing.complete(Unit); release.await() }
-        }
-        replacing.await()
-        val read = async(Dispatchers.Default) { transport.speakBookmarks() }
-        try {
-            assertNull("read the bookmarks during the replacement", withTimeoutOrNull(1_000) { read.join() })
-        } finally {
-            release.complete(Unit)
-        }
-        replacement.join()
-        assertNotNull("the read goes on afterwards", withTimeoutOrNull(10_000) { read.await() })
-        Unit
+        assertWaitsForADatabaseReplacement { transport.speakBookmarks() }
+    }
+
+    /** The Speak bar's bookmark button reads on Main. */
+    @Test
+    fun theBookmarkReadNeverHoldsTheDatabasesForABlockedCaller() {
+        val transport = SpeakTransportServiceImpl(transportScope, fakePlatform, GlobalContext.get().get<AdvancedSpeakSettings>(), speakControl, bookmarkControl)
+        this.transport = transport
+        awaitTransport()
+        assertReleasesAdmissionWithoutTheCallersThread { transport.speakBookmarks() }
     }
 
     @Test
