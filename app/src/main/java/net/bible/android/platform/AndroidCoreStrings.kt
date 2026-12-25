@@ -84,6 +84,7 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override val documentSyncWifiWaiting: String get() = context.getString(R.string.cloud_doc_wifi_waiting)
     override val storageSpaceWarning: String get() = context.getString(R.string.storage_space_warning)
     override val errorDownloading: String get() = context.getString(R.string.error_downloading)
+    override fun errorDownloadingConnection(name: String): String = context.getString(R.string.error_downloading_connection, name)
     override val journalDescription: String get() = context.getString(R.string.journal_description)
     override val studypads: String get() = context.getString(R.string.studypads)
     override val compareDescription: String get() = context.getString(R.string.compare_description)

@@ -747,17 +747,29 @@ class DownloadHostTest {
         fun event(docId: String, status: DocumentInstallStatus, percent: Int = 0) =
             (control.progress as net.bible.sharedcore.event.EventSource<DocumentStatus>).emit(DocumentStatus(docId, status, percent))
 
+        private val queue: Any
+            get() = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
+
+        private val requestsField get() = queue.javaClass.getDeclaredField("requests").apply { isAccessible = true }
+
         /** The documents whose transfer is running, as the queue of [control] knows them. */
+        val transfers = Transfers()
+
         @Suppress("UNCHECKED_CAST")
-        val transfers: MutableSet<String> get() {
-            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
-            return queue.javaClass.getDeclaredField("beingQueued").apply { isAccessible = true }.get(queue) as MutableSet<String>
+        inner class Transfers {
+            private val requests get() = requestsField.get(queue) as MutableMap<String, Any>
+
+            operator fun plusAssign(docId: String) {
+                requests[docId] = Class.forName(queue.javaClass.name + "\$Request").getDeclaredConstructor()
+                    .apply { isAccessible = true }.newInstance()
+            }
+
+            operator fun minusAssign(docId: String) { requests.remove(docId) }
         }
 
         /** The documents whose last download failed, as the queue of [control] knows them. */
         @Suppress("UNCHECKED_CAST")
         val failedTransfers: MutableSet<String> get() {
-            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
             return queue.javaClass.getDeclaredField("downloadError").apply { isAccessible = true }.get(queue) as MutableSet<String>
         }
 
@@ -769,11 +781,10 @@ class DownloadHostTest {
 
         /** Lets [scriptedTransfers] run: the queue finds a requested document in itself, once. */
         fun runScriptedTransfers() {
-            val queue = control.javaClass.getDeclaredField("downloadQueue").apply { isAccessible = true }.get(control)
-            queue.javaClass.getDeclaredField("beingQueued").apply { isAccessible = true }.set(queue, object : HashSet<String>() {
-                override fun contains(element: String): Boolean {
-                    val transfer = (if (element in requested) scriptedTransfers.remove(element) else null)
-                        ?: return super.contains(element)
+            requestsField.set(queue, object : HashMap<String, Any>() {
+                override fun containsKey(key: String): Boolean {
+                    val transfer = (if (key in requested) scriptedTransfers.remove(key) else null)
+                        ?: return super.containsKey(key)
                     // On its own thread, like a real one: the page then hears of each event before the next.
                     kotlin.concurrent.thread { transfer() }.join()
                     return true

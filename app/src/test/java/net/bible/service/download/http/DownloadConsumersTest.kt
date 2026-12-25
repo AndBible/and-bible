@@ -53,11 +53,14 @@ class DownloadConsumersTest {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             val http = KtorDownloadHttp(client) { 5_000 }
             val previous = WebResource.transport
+            val previousTimeout = WebResource.getTimeout()
             try {
+                WebResource.setTimeout(5_000)
                 WebResource.transport = SuspendHttpTransport(http, scope)
                 block(server, http, scope)
             } finally {
                 WebResource.transport = previous
+                WebResource.setTimeout(previousTimeout)
                 scope.cancel()
                 client.close()
                 try {

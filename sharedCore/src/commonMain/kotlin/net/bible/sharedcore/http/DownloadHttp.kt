@@ -28,8 +28,12 @@ interface DownloadHttp {
     suspend fun head(url: String): HttpHeaders
     /** GET, read the headers, discard the body (URLConnection.lastModified/contentLength parity). */
     suspend fun headers(url: String): HttpHeaders
-    /** GET and stream the body inside [block]; the connection is released when [block] returns. */
-    suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T
+    /**
+     * GET and stream the body inside [block]; the connection is released when [block] returns. [idleTimeoutMs] is how
+     * long the server may send nothing before the request times out; null uses the client's own timeout. It never
+     * changes the time allowed for making the connection, so a device without a connection still fails quickly.
+     */
+    suspend fun <T> open(url: String, idleTimeoutMs: Int? = null, block: suspend (DownloadResponse) -> T): T
     /** GET a small text body (UTF-8). */
     suspend fun text(url: String): HttpTextResult
 }

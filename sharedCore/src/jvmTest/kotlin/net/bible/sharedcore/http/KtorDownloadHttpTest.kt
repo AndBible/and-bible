@@ -202,4 +202,30 @@ class KtorDownloadHttpTest {
         assertFailsWith<CancellationException> { call.await() }
         requestStopped.await()
     } }
+
+    /** #4379: a slow transfer may pause for longer than it may take to connect. */
+    @Test fun anIdleTimeoutOfItsOwnLeavesTheConnectTimeoutAlone() = runBlocking {
+        http { respond(ByteArray(0)) }.open("https://example.org/a", idleTimeoutMs = 30_000) { }
+        assertEquals(listOf(Triple<Long?, Long?, Long?>(5_000L, 30_000L, null)), timeouts)
+    }
+
+    private suspend fun readAll(http: KtorDownloadHttp) = http.open("https://example.org/a") { r ->
+        val buf = ByteArray(4096)
+        var total = 0
+        while (true) { val n = r.read(buf); if (n < 0) break; total += n }
+        total
+    }
+
+    /** #4379: otherwise half a module looks like a whole one, and fails later as a broken file. */
+    @Test fun aBodyShorterThanItsLengthIsALostConnection() { runBlocking {
+        val short = http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength, "10")) }
+        assertFailsWith<DownloadTransportException> { readAll(short) }
+        assertEquals(10, readAll(http { respond(ByteReadChannel(ByteArray(10)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength, "10")) }))
+        assertEquals(5, readAll(http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK) }))
+    } }
+
+    @Test fun theLengthOfAnEncodedBodyIsNotThatOfTheDecodedOne() { runBlocking {
+        val encoded = http { respond(ByteReadChannel(ByteArray(5)), HttpStatusCode.OK, headersOf(KtorHeaders.ContentLength to listOf("10"), KtorHeaders.ContentEncoding to listOf("gzip"))) }
+        assertEquals(5, readAll(encoded))
+    } }
 }

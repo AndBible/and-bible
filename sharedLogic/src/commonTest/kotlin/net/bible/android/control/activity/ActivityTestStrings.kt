@@ -46,6 +46,7 @@ internal class ActivityTestStrings : CoreStrings {
     override val documentSyncWifiWaiting = "documentSyncWifiWaiting"
     override val storageSpaceWarning = "storageSpaceWarning"
     override val errorDownloading = "errorDownloading"
+    override fun errorDownloadingConnection(name: String): String = "errorDownloadingConnection $name"
     override val journalDescription = "journalDescription"
     override val studypads = "studypads"
     override val compareDescription = "compareDescription"

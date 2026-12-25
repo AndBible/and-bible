@@ -30,9 +30,10 @@ fun HttpClientConfig<*>.downloadClientDefaults(userAgent: String?) {
 
 /** ktor implementation of [DownloadHttp] (spec D3 §4.1). The client must be built with [downloadClientDefaults]. */
 class KtorDownloadHttp(private val client: HttpClient, private val timeoutMs: () -> Int) : DownloadHttp {
-    private fun HttpRequestBuilder.idleTimeouts() {
+    /** [idleMs] replaces the time without data only; making the connection always has the client's own timeout. */
+    private fun HttpRequestBuilder.idleTimeouts(idleMs: Int? = null) {
         val t = timeoutMs().toLong()
-        timeout { connectTimeoutMillis = t; socketTimeoutMillis = t }
+        timeout { connectTimeoutMillis = t; socketTimeoutMillis = idleMs?.toLong() ?: t }
     }
 
     override suspend fun head(url: String): HttpHeaders {
@@ -52,19 +53,28 @@ class KtorDownloadHttp(private val client: HttpClient, private val timeoutMs: ()
         }
     }
 
-    override suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T {
+    override suspend fun <T> open(url: String, idleTimeoutMs: Int?, block: suspend (DownloadResponse) -> T): T {
         requireHttps(url)
         var callerFailure: Throwable? = null
         val result = try {
             transport {
-                client.prepareGet(url) { idleTimeouts() }.execute { r ->
+                client.prepareGet(url) { idleTimeouts(idleTimeoutMs) }.execute { r ->
                     val h = r.checkedHeaders()
                     val channel = r.bodyAsChannel()
                     val response = object : DownloadResponse {
                         override val headers = h
+                        // An encoded body has another length than the decoded bytes read here.
+                        private val expected = if (r.headers[KtorHeaders.ContentEncoding] == null) h.contentLength else -1L
+                        private var received = 0L
                         override suspend fun read(buf: ByteArray): Int = transport {
                             val count = channel.readAvailable(buf, 0, buf.size)
-                            if (count == 0 && channel.isClosedForRead) -1 else count
+                            if (count > 0) received += count
+                            val ended = count < 0 || count == 0 && channel.isClosedForRead
+                            // A connection that is closed half-way can look like a normal end of the body.
+                            if (ended && received < expected) {
+                                throw DownloadTransportException("The connection was closed after $received of $expected bytes")
+                            }
+                            if (ended) -1 else count
                         }
                     }
                     try {

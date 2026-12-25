@@ -299,6 +299,8 @@ To download a document from the provided repositories:
 4. Search for a document and tap it, or tap the download arrow on its row. *AndBible*
     asks *Download “<name>”?*; confirm with *Download*. A progress bar
     with a cross appears on the row while the download runs; the cross cancels it.
+    You can start several downloads one after the other: three run at the same time, and the
+    others show *Waiting* until it is their turn. The cross cancels a waiting download too.
 
 The list has two chips at the top: the language chip (the globe) and the document type
 chip (*All types*, *Bible*, *Commentary*, *Dictionary*, *Book*, *Map*, *Add-ons*). A line
@@ -334,10 +336,12 @@ bar that appears. Version history is listed newest first, using
 numeric version order (for example, 1.10 comes before 1.9).
 
 Repository and module downloads require HTTPS. A repository must not redirect a
-secure download to an insecure HTTP address. If a connection cannot be established
-or stops sending data for five seconds, the download times out; a large download
-can continue for longer as long as data keeps arriving. If a download fails, check
-your connection and try again.
+secure download to an insecure HTTP address.
+
+A slow connection does not end a download as long as data keeps arriving; a pause of up
+to 30 seconds is allowed. If the connection is lost, *AndBible* starts the download again
+by itself, at most twice. If that does not help either, it tells you that the connection
+was too slow or was lost: check your internet connection and download the document again.
 
 If the app is closed, or the system stops it, before a download has finished, the
 document is not installed. The next time you open the app it tells you which

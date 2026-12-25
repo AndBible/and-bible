@@ -40,12 +40,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -255,8 +258,9 @@ private val RING_WIDTH = 3.dp
  *
  * Every single-mark state renders inside a fixed 48dp slot (the same footprint as the download
  * [IconButton]'s touch target) so the trailing marks line up down the list regardless of state.
- * BEING_INSTALLED is the exception: it shows a progress bar plus a cancel button. A Strong's sub-row is too narrow for the
- * bar: its progress is a ring around the cancel button, inside the slot, so its text does not wrap when a download starts.
+ * BEING_INSTALLED is the exception: it shows a progress bar, or a text while the download waits, plus a cancel button.
+ * A Strong's sub-row is too narrow for the bar: its progress is a ring around the cancel button, inside the slot, so its
+ * text does not wrap when a download starts.
  */
 @Composable
 private fun InstallAffordance(
@@ -271,10 +275,11 @@ private fun InstallAffordance(
             // allowed there, so the track is a thin ink circle under the thicker progress arc.
             val mono = isPureMonochrome()
             val ink = MaterialTheme.colorScheme.onSurface
+            val waitingText = LocalStrings.current.downloadWaiting
             Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { row.percentDone / 100f },
-                    modifier = Modifier.size(36.dp).drawBehind {
+                    modifier = Modifier.size(36.dp).semantics { if (row.waiting) stateDescription = waitingText }.drawBehind {
                         if (mono) {
                             val radius = (size.minDimension - RING_WIDTH.toPx()) / 2
                             drawCircle(ink, radius, style = Stroke(1.dp.toPx()))
@@ -290,10 +295,15 @@ private fun InstallAffordance(
             return
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LinearProgressIndicator(
-                progress = { row.percentDone / 100f },
-                modifier = Modifier.width(64.dp),
-            )
+            if (row.waiting) {
+                // Text, not an indeterminate bar: that would be an animation, and look like a running transfer.
+                Text(LocalStrings.current.downloadWaiting, style = MaterialTheme.typography.bodySmall)
+            } else {
+                LinearProgressIndicator(
+                    progress = { row.percentDone / 100f },
+                    modifier = Modifier.width(64.dp),
+                )
+            }
             IconButton(onClick = onCancel) {
                 Icon(Icons.Filled.Close, contentDescription = LocalStrings.current.cancel)
             }

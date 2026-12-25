@@ -180,6 +180,7 @@ class KeyedStringsTest {
         assertText("documentSyncWifiWaiting", core.documentSyncWifiWaiting, filled = false)
         assertText("storageSpaceWarning", core.storageSpaceWarning, filled = false)
         assertText("errorDownloading", core.errorDownloading, filled = false)
+        assertText("errorDownloadingConnection", core.errorDownloadingConnection("x"))
         assertText("journalDescription", core.journalDescription, filled = false)
         assertText("studypads", core.studypads, filled = false)
         assertText("compareDescription", core.compareDescription, filled = false)

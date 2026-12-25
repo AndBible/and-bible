@@ -80,6 +80,7 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
             category = docCategoryOf(bookCategory),
             installStatus = status.documentInstallStatus.toDocInstallStatus(),
             percentDone = status.percentDone,
+            waiting = status.waiting,
             recommended = false,
             badWarn = false,
             locked = isLocked,

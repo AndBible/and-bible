@@ -491,6 +491,10 @@
     <string name="download_refreshing_book_list">Refreshing list of available documents from document servers…</string>
     <string name="download_source_message1">Documents are downloaded from the following sources:</string>
     <string name="error_downloading">An error occurred while downloading.  Please check your internet connection.</string>
+    <!-- %s is the name of the document that could not be downloaded. -->
+    <string name="error_downloading_connection">“%s” could not be downloaded, because the connection was too slow or was lost. Check your internet connection and try again.</string>
+    <!-- Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short. -->
+    <string name="download_waiting">Waiting</string>
     <string name="error_downloading_status">The server which hosts %1$s returned an error due to %2$s (%3$d).</string>
     <string name="storage_space_warning">Insufficient local storage space.</string>
     <string name="too_many_jobs">Too many tasks are running.  Please wait for some to finish and try again.</string>

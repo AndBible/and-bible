@@ -667,6 +667,7 @@ class DownloadHost(
             category = docCategoryOf(bookCategory),
             installStatus = status.documentInstallStatus.toDocInstallStatus(),
             percentDone = status.percentDone,
+            waiting = status.waiting,
             recommended = isRecommended(session.recommendedDocuments),
             badWarn = isBadDocument(session.badDocuments, BadDocumentAction.WARN),
             locked = isLocked,
@@ -735,13 +736,16 @@ class DownloadHost(
             val installedCopy = session.booksById[docId]?.installedDocument
             val canDelete = canDeleteNow(installedCopy)
             val installed = installedCopy != null
-            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete, installed)
+            session.controller.updateDownloadStatus(docId, s.status, s.percentDone, canDelete, installed, s.waiting)
             mirror = mirror.map { row ->
                 if (row.docId == docId &&
                     (row.installStatus != s.status || row.percentDone != s.percentDone || row.canDelete != canDelete ||
-                        row.installed != installed)
+                        row.installed != installed || row.waiting != s.waiting)
                 ) {
-                    row.copy(installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete, installed = installed)
+                    row.copy(
+                        installStatus = s.status, percentDone = s.percentDone, canDelete = canDelete, installed = installed,
+                        waiting = s.waiting,
+                    )
                 } else row
             }
         }
@@ -768,6 +772,7 @@ class DownloadHost(
                 row.copy(
                     installStatus = status.documentInstallStatus.toDocInstallStatus(),
                     percentDone = status.percentDone,
+                    waiting = status.waiting,
                     canDelete = canDelete,
                     installed = installed,
                 )
@@ -782,6 +787,7 @@ class DownloadHost(
                 status.percentDone,
                 canDelete,
                 installed,
+                status.waiting,
             )
         }
     }
@@ -840,8 +846,8 @@ class DownloadHost(
     }
 
     /**
-     * Classic `doDownload` (`:656-665`). Returns at once: documents requested one after the other are transferred in
-     * parallel and can finish in any order.
+     * Classic `doDownload` (`:656-665`). Returns at once: of the documents requested one after the other a few are
+     * transferred in parallel, the rest wait in the queue, and they can finish in any order.
      */
     private fun doDownload(session: DownloadSession, document: Book) = downloadScope.launch(Dispatchers.Main) {
         backgroundNotificationPermission?.let { permission ->

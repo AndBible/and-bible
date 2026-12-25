@@ -26,7 +26,7 @@ class LegacyUrlConnectionDownloadHttp : DownloadHttp {
         } catch (e: IOException) { throw DownloadTransportException(e.message, e) }
     }
 
-    override suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T = throw UnsupportedOperationException("not used by :app today")
+    override suspend fun <T> open(url: String, idleTimeoutMs: Int?, block: suspend (DownloadResponse) -> T): T = throw UnsupportedOperationException("not used by :app today")
 
     override suspend fun text(url: String): HttpTextResult = withContext(Dispatchers.IO) {
         try {

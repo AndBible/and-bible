@@ -72,6 +72,7 @@ val DocTypeFilter.iconCategory: DocCategory?
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
  * @property addonLabel set on a sub-row only, and only when its Bible has several Strong's add-ons: what tells this one from
  *   the others
+ * @property waiting with [DocInstallStatus.BEING_INSTALLED]: the download waits for its turn, nothing is transferred yet
  */
 data class DocRow(
     val docId: String,
@@ -97,6 +98,7 @@ data class DocRow(
     val placeholder: Boolean = false,
     val parentDocId: String? = null,
     val addonLabel: String? = null,
+    val waiting: Boolean = false,
 ) : DocSortable {
     /** Unique in a displayed list, unlike [docId]: one add-on can be a sub-row of several Bible rows. */
     val listKey: String get() = if (parentDocId == null) docId else "$parentDocId>$docId"

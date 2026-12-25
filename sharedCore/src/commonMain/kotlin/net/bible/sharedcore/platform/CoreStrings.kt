@@ -44,6 +44,7 @@ interface CoreStrings {
     val documentSyncWifiWaiting: String
     val storageSpaceWarning: String
     val errorDownloading: String
+    fun errorDownloadingConnection(name: String): String // R.string.error_downloading_connection
     val journalDescription: String
     val studypads: String
     val compareDescription: String

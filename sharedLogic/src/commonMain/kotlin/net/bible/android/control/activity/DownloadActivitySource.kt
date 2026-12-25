@@ -6,8 +6,6 @@ import net.bible.android.control.download.DocumentStatus
 import net.bible.android.control.download.DocumentStatus.DocumentInstallStatus
 import net.bible.sharedcore.event.Events
 import net.bible.sharedcore.event.Subscription
-import org.crosswire.common.progress.JobManager
-import org.crosswire.common.progress.Progress
 
 /**
  * Feeds document downloads and installs into the [ActivityCenter]; the canonical source for them
@@ -27,8 +25,8 @@ class DownloadActivitySource(
     /** Takes the download progress feed (it only flows while something monitors it); undone by [close]. */
     private val startMonitoring: () -> Unit = {},
     private val stopMonitoring: () -> Unit = {},
-    /** Offers cancel for a document only while JSword still allows it. */
-    private val cancelFor: (docId: String) -> (() -> Unit)? = ::jswordCancelFor,
+    /** Offers cancel for a document only while it is possible (`DownloadControl.cancelActionFor`). */
+    private val cancelFor: (docId: String) -> (() -> Unit)?,
 ) {
     private val subscription: Subscription
     private var closed = false
@@ -69,15 +67,10 @@ class DownloadActivitySource(
             DocumentInstallStatus.ERROR_DOWNLOADING -> {
                 forget(status.id)
                 val title = titleOf(status.id)
-                center.startOrFail(id, ActivityKind.DOWNLOAD, title, failedText(title), backgroundFailure = false, reportable = true)
+                center.startOrFail(id, ActivityKind.DOWNLOAD, title, status.errorText ?: failedText(title), backgroundFailure = false, reportable = true)
             }
             DocumentInstallStatus.INSTALL_CANCELLED -> { forget(status.id); center.cancelled(id) }
             DocumentInstallStatus.NOT_INSTALLED, DocumentInstallStatus.UPGRADE_AVAILABLE -> Unit
         }
     }
-}
-
-internal fun jswordCancelFor(docId: String): (() -> Unit)? {
-    val job = JobManager.findJob(Progress.INSTALL_BOOK.replace("%s", docId)) ?: return null
-    return if (job.isCancelable) ({ JobManager.findJob(Progress.INSTALL_BOOK.replace("%s", docId))?.cancel() }) else null
 }
