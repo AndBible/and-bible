@@ -123,7 +123,7 @@ class DocumentControlDeleteTest {
         val callerDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
         val callerScope = CoroutineScope(Job() + callerDispatcher)
         try {
-            val caller = callerScope.launch { control().deleteDocuments(books) }
+            val caller = callerScope.launch { control().deleteDocuments(books, books) }
             withTimeout(10_000) { daoEntered.await() } // first document: files gone, its row delete parked
             caller.cancel()                             // the screen went away mid-loop
             daoGate.complete(Unit)

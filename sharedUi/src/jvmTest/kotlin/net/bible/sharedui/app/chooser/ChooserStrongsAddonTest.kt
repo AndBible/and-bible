@@ -138,6 +138,9 @@ class ChooserStrongsAddonTest {
         assertEquals(setOf("OakStrongs"), c.keys())
     }
 
+    /** The answer to a question asked just before. */
+    private suspend fun delete(documents: List<Book?>) = control.deleteDocuments(documents, control.withStrongsAddons(documents.filterNotNull()))
+
     private fun DocumentSelectionController.askToDelete(vararg ids: String): String {
         enterSelection()
         ids.forEach { toggle(it) }
@@ -149,10 +152,20 @@ class ChooserStrongsAddonTest {
         bible("Oak"); bible("Elm"); addon("OakStrongs", "OAK"); addon("OakOther", "Oak"); addon("ElmStrongs", "Elm"); font("Font")
         val c = chooser()
         assertEquals("Delete these documents?\n\nName of Oak\nName of OakOther\nName of OakStrongs", c.askToDelete("Oak").sorted())
-        runBlocking { control.deleteDocuments(listOf(installed.getBook("Oak"))) }
+        runBlocking { delete(listOf(installed.getBook("Oak"))) }
         assertEquals("Oak", deleted.first(), "the Bible goes first")
         assertEquals(setOf("Oak", "OakOther", "OakStrongs"), deleted.toSet())
         assertEquals(3, deleted.size)
+    }
+
+    /** Its download ended, or a sync brought it, after the question had named what goes. */
+    @Test fun anAddonInstalledWhileTheQuestionWasOpenIsNotDeleted() {
+        bible("Oak"); bible("Elm"); addon("OakStrongs", "Oak")
+        val c = chooser()
+        assertEquals("Delete these documents?\n\nName of Oak\nName of OakStrongs", c.askToDelete("Oak"))
+        addon("OakOther", "Oak")
+        c.confirmDialog()
+        assertEquals(listOf("Oak", "OakStrongs"), deleted)
     }
 
     /** The names after the first in alphabetical order: which add-on comes first is not promised. */
@@ -164,7 +177,7 @@ class ChooserStrongsAddonTest {
             bible("Oak"); bible("Elm"); addon("OakStrongs", "Oak")
             val message = chooser().askToDelete(*order.toTypedArray())
             assertEquals(listOf("Name of Oak", "Name of OakStrongs"), message.lines().drop(2).sorted(), "$order")
-            val result = runBlocking { control.deleteDocuments(order.map { installed.getBook(it) }) }
+            val result = runBlocking { delete(order.map { installed.getBook(it) }) }
             assertEquals(order, deleted)
             assertEquals(false, result.skipped, "$order")
         }
@@ -173,29 +186,29 @@ class ChooserStrongsAddonTest {
     @Test fun deletingOnlyTheAddonAsksAsBefore() {
         bible("Oak"); addon("OakStrongs", "Oak")
         assertEquals("Delete Name of OakStrongs?", chooser().askToDelete("OakStrongs"))
-        runBlocking { control.deleteDocuments(listOf(installed.getBook("OakStrongs"))) }
+        runBlocking { delete(listOf(installed.getBook("OakStrongs"))) }
         assertEquals(listOf("OakStrongs"), deleted)
     }
 
     @Test fun theAddonOfTheLastBibleStaysUnlessItWasSelectedItself() {
         bible("Oak"); addon("OakStrongs", "Oak")
-        assertEquals(true, runBlocking { control.deleteDocuments(listOf(installed.getBook("Oak"))) }.skipped)
+        assertEquals(true, runBlocking { delete(listOf(installed.getBook("Oak"))) }.skipped)
         assertEquals(emptyList(), deleted)
-        runBlocking { control.deleteDocuments(listOf(installed.getBook("Oak"), installed.getBook("OakStrongs"))) }
+        runBlocking { delete(listOf(installed.getBook("Oak"), installed.getBook("OakStrongs"))) }
         assertEquals(listOf("OakStrongs"), deleted)
     }
 
     /** Deleting one of two Bibles makes the other one the last. */
     @Test fun ofTwoSelectedBiblesTheOneThatStaysKeepsItsAddon() {
         bible("Oak"); bible("Elm"); addon("OakStrongs", "Oak"); addon("ElmStrongs", "Elm")
-        runBlocking { control.deleteDocuments(listOf(installed.getBook("Oak"), installed.getBook("Elm"))) }
+        runBlocking { delete(listOf(installed.getBook("Oak"), installed.getBook("Elm"))) }
         assertEquals(listOf("Oak", "OakStrongs"), deleted)
     }
 
     @Test fun anotherDocumentWithTheInitialsOfTheTargetDeletesNoAddon() {
         bible("Elm"); book("Oak", "ModDrv=RawCom", "Versification=KJV"); addon("OakStrongs", "Oak")
         assertEquals(BookCategory.COMMENTARY, installed.getBook("Oak")!!.bookCategory)
-        runBlocking { control.deleteDocuments(listOf(installed.getBook("Oak"))) }
+        runBlocking { delete(listOf(installed.getBook("Oak"))) }
         assertEquals(listOf("Oak"), deleted)
     }
 }

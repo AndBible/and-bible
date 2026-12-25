@@ -223,6 +223,9 @@ class DownloadHost(
          * non-deletable documents a second time).
          */
         var pendingDelete: List<Book> = emptyList()
+
+        /** All that the question about [pendingDelete] named: also the Strong's add-ons that go with their Bible. */
+        var namedForDelete: List<Book> = emptyList()
     }
 
     /**
@@ -949,7 +952,8 @@ class DownloadHost(
         if (rest.isNotEmpty()) UserMessages.toast(strings.cantDeleteDocument)
         if (deletable.isEmpty()) return
         session.pendingDelete = deletable
-        session.controller.requestDeleteConfirm(deleteQuestion(strings, documentControl.withStrongsAddons(deletable)))
+        session.namedForDelete = documentControl.withStrongsAddons(deletable)
+        session.controller.requestDeleteConfirm(deleteQuestion(strings, session.namedForDelete))
     }
 
     /**
@@ -961,10 +965,11 @@ class DownloadHost(
      */
     private fun handleDownloadDeleteConfirmed(session: DownloadSession) {
         val deletable = session.pendingDelete
+        val named = session.namedForDelete
         // deleteDocument suspends (it clears the backup row); launch, and keep the tail in order after it.
         shell.hostScope.launch {
             // The loop, the per-document tidy-up and the installed-changed notification complete in the app scope.
-            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument })
+            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument }, named)
             for ((_, e) in result.failures) {
                 Log.e(TAG_DOWNLOAD, "Deleting document crashed", e)
                 userNotifier.showError(strings.errorOccurred, e)

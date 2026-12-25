@@ -258,15 +258,17 @@ class DocumentControl constructor(
         else installedStrongsAddonsOf(document.initials).filter { canDelete(it) }
 
     /**
-     * Delete [documents] in order, each Bible followed by its Strong's add-ons ([withStrongsAddons]); the add-ons of a Bible
-     * that was not deleted stay, unless they are in [documents] themselves. [canDelete] is re-checked for each (deleting one
+     * Delete [documents] in order, each Bible followed by those of its Strong's add-ons that the question before it [named]
+     * (the answer of [withStrongsAddons] then): one installed since stays. The add-ons of a Bible that was not deleted stay too,
+     * unless they are in [documents] themselves. [canDelete] is re-checked for each (deleting one
      * of two installed Bibles flips the other's flag). The whole loop, the per-document tidy-up and the installed-changed
      * notification run in the app scope: a screen going away mid-way (cancelling the caller) cannot leave the remaining
      * documents installed or other observers of the installed list stale. The per-document tidy-up and the notification run
      * on the main thread (their observers are UI state), still inside the app-scope block. Per-document failures are
      * collected in the result, not thrown.
      */
-    suspend fun deleteDocuments(documents: List<Book?>): DeleteDocumentsResult = withContext(appScope.coroutineContext) {
+    suspend fun deleteDocuments(documents: List<Book?>, named: List<Book>): DeleteDocumentsResult = withContext(appScope.coroutineContext) {
+        val namedInitials = named.mapTo(mutableSetOf()) { it.initials.lowercase() }
         var skipped = false
         val failures = mutableListOf<Pair<Book, Exception>>()
         val deleted = mutableSetOf<String>()
@@ -285,7 +287,7 @@ class DocumentControl constructor(
             // Selected together with its Bible, or as the copies of two repositories.
             if (document != null && document.initials.lowercase() in deleted) continue
             if (document == null || !canDelete(document)) { skipped = true; continue }
-            val addons = deletableStrongsAddonsOf(document)
+            val addons = deletableStrongsAddonsOf(document).filter { it.initials.lowercase() in namedInitials }
             if (delete(document) || !isBibleInstalled(document.initials)) {
                 addons.filter { it.initials.lowercase() !in deleted }.forEach { delete(it) }
             }

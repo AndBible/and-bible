@@ -258,6 +258,9 @@ class ChooserHost(
 
         /** The documents a delete confirmation is waiting on. */
         var pendingDelete: List<Book> = emptyList()
+
+        /** All that the question about [pendingDelete] named: also the Strong's add-ons that go with their Bible. */
+        var namedForDelete: List<Book> = emptyList()
     }
 
     /** The CURRENT entry's session. Reassigned by [chooseDocumentControllerFor], read by every seam below. */
@@ -355,16 +358,18 @@ class ChooserHost(
         if (rest.isNotEmpty()) UserMessages.toast(strings.cantDeleteDocument)
         if (deletable.isEmpty()) return
         session.pendingDelete = deletable
-        session.controller.requestDeleteConfirm(deleteQuestion(strings, documentControl.withStrongsAddons(deletable)))
+        session.namedForDelete = documentControl.withStrongsAddons(deletable)
+        session.controller.requestDeleteConfirm(deleteQuestion(strings, session.namedForDelete))
     }
 
     /** The confirmed delete: the loop, the per-document tidy-up and the installed-changed notification complete in
      *  the app scope; this keeps the tail in order after them. */
     private fun handleChooseDocumentDeleteConfirmed(session: ChooseDocumentSession) {
         val deletable = session.pendingDelete
+        val named = session.namedForDelete
         // deleteDocument suspends (it clears the backup row); launch, and keep the tail in order after it.
         shell.hostScope.launch {
-            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument })
+            val result = documentControl.deleteDocuments(deletable.map { it.installedDocument }, named)
             for ((_, e) in result.failures) {
                 Log.e(TAG_CHOOSE_DOCUMENT, "Deleting document crashed", e)
                 platform.showError(e)
