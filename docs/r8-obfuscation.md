@@ -82,6 +82,28 @@ That was not what made widgets show "Can't show content" after an update, though
 Test a widget change with a real update (`adb install -r` of a build with a higher versionCode, widgets already placed),
 not only with a fresh install; place widgets with the app process alive.
 
+## Calls newer than minSdk
+
+Android lint (`scripts/check-api-level.sh`) reads our sources, not the libraries. commonmark 0.24.0 calls
+`Objects.requireNonNullElseGet` (API 30), so no Markdown document opened on Android 10 and older (#3856).
+`scripts/check-dex-api-level.py` finds such calls: it compares every platform method and field that the DEX code uses with
+the SDK's `api-versions.xml`, after D8 and R8 replaced the calls they can. The task `checkDexApiLevel<Variant>` runs it on
+the R8 output; for the GitHub variants it follows `minify<Variant>WithR8` by itself. The check takes about ten seconds,
+the R8 build before it several minutes. Run it after every new or updated dependency:
+
+```bash
+./gradlew :app:checkDexApiLevelStandardGithubRelease
+```
+
+It reads the R8 output because R8 drops the library code that the app cannot reach; a debug APK gives about a thousand
+findings in such code. A call counts as guarded when its method also reads `SDK_INT`, or its class has an API level in
+its name (`Api26Impl`). Other calls that cannot run on an old Android are listed with the reason in
+`scripts/dex-api-level-allow.txt`. For a real finding, replace the library version instead. R8 merges and moves code, so the
+reported caller can be an unrelated class; "contains code of" names the classes that the code came from.
+
+Not seen: reflection, casts to a missing class, and calls hidden by an allow-list entry or by an unrelated `SDK_INT`
+check in the same method. Tests: `python3 -m unittest discover -s scripts/tests -p test_check_dex_api_level.py`.
+
 ## Reading obfuscated stack traces
 
 See also: the `android-crash-retrace` skill (`.claude/skills/android-crash-retrace/`).
