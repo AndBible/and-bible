@@ -18,7 +18,7 @@
 import mitt, {Emitter} from "mitt";
 import {onMounted, onUnmounted} from "vue";
 
-type EventTypeNames =
+export type EventTypeNames =
     "update_labels"
     | "delete_labels"
     | "clear_document"
@@ -59,8 +59,26 @@ type EventTypeNames =
 
 export const eventBus: Emitter<Record<EventTypeNames, any[]>> = mitt()
 
+/** Returns true when it has taken the event, which then does not reach the listeners. */
+type EventInterceptor = (eventId: EventTypeNames, args: any[]) => boolean;
+let interceptor: EventInterceptor | null = null;
+
+/** Lets [newInterceptor] see every emitted event before the listeners do. Returns a function that ends it. */
+export function interceptEvents(newInterceptor: EventInterceptor): () => void {
+    interceptor = newInterceptor;
+    return () => {
+        if (interceptor === newInterceptor) interceptor = null;
+    };
+}
+
 export function emit(eventId: EventTypeNames, ...args: any[]) {
     console.log(`Emitting ${eventId}`);
+    if (interceptor?.(eventId, args)) return;
+    deliver(eventId, args);
+}
+
+/** Hands an event straight to its listeners, past the interceptor. */
+export function deliver(eventId: EventTypeNames, args: any[]) {
     eventBus.emit(eventId, args)
 }
 

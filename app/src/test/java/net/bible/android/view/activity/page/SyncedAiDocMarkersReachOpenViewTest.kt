@@ -23,7 +23,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkChange
@@ -174,13 +176,15 @@ class SyncedAiDocMarkersReachOpenViewTest {
         lastUpdated = 0L, sourceDevice = "other-device",
     )
 
-    /** Hands [entries] to the MyDocuments sync hook, as `CloudSync` does after applying a patch, and waits for it. */
+    /** Hands [entries] to the MyDocuments sync hook, as `CloudSync` does after applying a patch, and waits until the view has got them. */
     private fun syncApplied(entries: List<LogEntry>) {
         val accessor = DatabaseContainer.getDatabaseAccessorFactories(DatabaseContainer.instance)
             .map { it() }
             .single { it.category == SyncableDatabaseDefinition.MYDOCUMENTS }
         runBlocking { accessor._reactToUpdates!!.invoke(entries) }
         DatabaseResetter.runResetBlocking { MyDocumentBookManager.launcher.join("mydocument-sync") }
+        // The relay sends the changes to the page from its own queue.
+        runBlocking { withTimeout(10_000) { session.scope.coroutineContext.job.children.forEach { it.join() } } }
     }
 
     /** Writes an AI document page as a remote device's patch would leave it in the local database. */
