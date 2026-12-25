@@ -20,10 +20,17 @@ internal actual fun Throwable.isSecureConnectionRefused(): Boolean =
 
 private fun NSError.isSecureConnectionRefused(): Boolean = domain == NSURLErrorDomain && when (code) {
     in BAD_CERTIFICATE -> true
-    // Also reported when the connection was closed during the handshake; only the code of Secure Transport tells it.
-    NSURLErrorSecureConnectionFailed -> (userInfo["_kCFStreamErrorCodeKey"] as? Number)?.toInt() !in HANDSHAKE_CLOSED
+    // Also reported when the connection was lost during the handshake; only an error of Secure Transport tells a refusal.
+    NSURLErrorSecureConnectionFailed -> {
+        val secureTransportError = (userInfo["_kCFStreamErrorCodeKey"] as? Number)?.toInt()
+            ?.takeIf { (userInfo["_kCFStreamErrorDomainKey"] as? Number)?.toInt() == STREAM_ERROR_DOMAIN_SSL }
+        secureTransportError != null && secureTransportError !in HANDSHAKE_CLOSED
+    }
     else -> false
 }
+
+/** kCFStreamErrorDomainSSL. */
+private const val STREAM_ERROR_DOMAIN_SSL = 3
 
 /** errSSLClosedGraceful, errSSLClosedAbort and errSSLClosedNoNotify. */
 private val HANDSHAKE_CLOSED = setOf(-9805, -9806, -9816)
