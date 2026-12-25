@@ -91,4 +91,16 @@ interface ReadingPlanDao {
 
     //endregion
 
+    //region Unfinished copy from the cloud
+    /** Whether this database's sync configuration has [markKey] and not [exemptionKey]. */
+    @Query("""
+        SELECT EXISTS (SELECT 1 FROM SyncConfiguration WHERE keyName = :markKey)
+        AND NOT EXISTS (SELECT 1 FROM SyncConfiguration WHERE keyName = :exemptionKey)
+        """)
+    suspend fun isMarkedWithoutExemption(markKey: String, exemptionKey: String): Boolean
+
+    @Query("INSERT OR REPLACE INTO SyncConfiguration (keyName, booleanValue) VALUES (:exemptionKey, 1)")
+    suspend fun addExemption(exemptionKey: String)
+    //endregion
+
 }

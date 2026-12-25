@@ -2653,6 +2653,10 @@
     <string name="sync_patch_gap_row_title">Missing changes: %s</string>
     <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so incoming changes from all your devices are paused. Tap to skip the missing changes on this device.</string>
     <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>
+    <string name="reading_plan_awaits_copy_title">Reading plan not fully copied</string>
+    <string name="reading_plan_awaits_copy_message">The copy from the cloud is not finished, so this plan’s progress from your other devices may be missing here.</string>
+    <string name="reading_plan_awaits_copy_detail">To keep that progress, cancel and try again after the next complete sync. If you continue, the start date and current day of this device may replace those on all your devices.</string>
+    <string name="reading_plan_awaits_copy_continue">Continue anyway</string>
     <string name="sync_skip_gap_detail">The missing changes from that device will never arrive on this device, and later changes that depend on them may be dropped. This affects only this device: each of your other devices must decide for itself.</string>
     <string name="sync_skip_gap_confirm">Skip</string>
     <string name="sync_skip_gap_changed">Nothing was skipped in “%s”: the missing changes are no longer the ones you were shown, or could not all be listed. If changes are still missing, tap them again.</string>

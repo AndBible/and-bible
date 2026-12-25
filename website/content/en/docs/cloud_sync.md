@@ -347,6 +347,15 @@ missing, *AndBible* asks right away whether to skip them; otherwise the device
 shows the cloud's data without any of the waiting changes until the gap closes
 or you skip it.
 
+### When Copy from cloud is not finished {#unfinished-copy}
+
+**Copy from cloud** can stop part-way, for example when the connection breaks or
+changes are missing. The next complete sync finishes it. Until then a reading
+plan may show an old day or day 1. If you mark a day done, start a plan, or
+change its start date or current day, *AndBible* asks first: cancel to keep the
+progress of your other devices, or tap **Continue anyway** to use this device's
+progress on all of them. It asks once for each plan.
+
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.
 *AndBible* puts this device's data back as it was and asks whether to skip

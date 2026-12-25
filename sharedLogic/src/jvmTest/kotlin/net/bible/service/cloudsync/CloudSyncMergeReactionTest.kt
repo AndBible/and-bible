@@ -39,6 +39,7 @@ import net.bible.android.database.progress.GlobalReadingProgressSettings
 import net.bible.android.database.progress.MemorizedVerse
 import net.bible.android.database.readingplan.ReadingPlanEntities.ReadingPlan
 import net.bible.service.cloudsync.CloudSync.InitialOperation
+import net.bible.service.cloudsync.canonical.canonicalReadingPlanId
 import net.bible.service.cloudsync.documents.DocumentSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.ios.StubCoreStrings
@@ -697,6 +698,62 @@ class CloudSyncMergeReactionTest {
         assertEquals(12, f.plans.getPlan(PLAN)?.planCurrentDay)
         assertEquals(PLAN, f.selection.code)
         assertEquals(1, seen.size)
+    }
+
+    /**
+     * [PLAN] is in the cloud on day 251: only in a change file, or also in the initial file with an older day. The copy's first
+     * download fails, [whileIncomplete] runs, then the copy is finished.
+     */
+    private suspend fun planOfAnIncompleteCopy(f: Fixture, initial: ReadingPlan?, whileIncomplete: suspend (ReadingPlanRepository) -> Unit) {
+        f.cloudHas(readingPlans, { f.plans.updatePlan(initial ?: ReadingPlan("initial", started)) },
+            1000L to { f.plans.updatePlan(devicePlan.copy(id = canonicalReadingPlanId(PLAN))) })
+        f.selection.select(PLAN)
+        f.adapter.corruptIds += "READINGPLANS-patch-1"
+        f.join(readingPlans, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertEquals(initial?.planCurrentDay, f.plans.getPlan(PLAN)?.planCurrentDay, "sanity: the change file is not applied")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val calendar = Proxy.newProxyInstance(LocalCalendar::class.java.classLoader, arrayOf(LocalCalendar::class.java)) { _, method, args ->
+                check(method.name == "addDays") { method.name }
+                (args[0] as Long) + (args[1] as Int) * 24L * 60 * 60 * 1000
+            } as LocalCalendar
+            whileIncomplete(ReadingPlanRepository({ f.plans }, AppCoroutineScope(scope.coroutineContext), calendar, today = { DbDate(1_800_000_000_000L) }))
+        } finally { scope.cancel() }
+        f.adapter.corruptIds.clear()
+        f.cloud.synchronize()
+    }
+
+    /** The cloud's plan is here, and this device has no change of its own to send the other devices. */
+    private suspend fun assertCloudPlanKept(f: Fixture) {
+        assertEquals(devicePlan.copy(id = canonicalReadingPlanId(PLAN)), f.plans.getPlan(PLAN))
+        assertEquals(listOf("remote-device"), f.db(readingPlans).dao.allLogEntries().filter { it.tableName == "ReadingPlan" }.map { it.sourceDevice })
+    }
+
+    /** #4372: the screen shows day 1 of a plan whose row has not arrived; marking it read made a new plan from today. */
+    @Test fun aDayMarkedInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) { it.setCurrentDay(PLAN, 2).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** The initial file's row is as old as the file: a day marked on it is no progress either. */
+    @Test fun aDayMarkedOnTheInitialFilesPlanKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, started, 3, canonicalReadingPlanId(PLAN))) { it.setCurrentDay(PLAN, 4).join() }
+        assertCloudPlanKept(f)
+    }
+
+    /** Choosing the plan in the selector starts one that has no row. */
+    @Test fun startingAPlanInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = null) { runCatching { it.startPlan(PLAN) } }
+        assertCloudPlanKept(f)
+    }
+
+    /** Listing the plans heals a corrupt start date (1 ms): nobody asked for that write, so it waits for the copy. */
+    @Test fun healingAStartDateInAnIncompleteCopyKeepsTheCloudsPlan() = withFixture { f ->
+        planOfAnIncompleteCopy(f, initial = ReadingPlan(PLAN, DbDate(1L), 1, canonicalReadingPlanId(PLAN))) {
+            assertEquals(DbDate(1_800_000_000_000L), it.getStartDate(PLAN))
+        }
+        assertCloudPlanKept(f)
     }
 
     /** A missing patch holds the change files back, perhaps for long: the documents show at once, the plan check waits. */

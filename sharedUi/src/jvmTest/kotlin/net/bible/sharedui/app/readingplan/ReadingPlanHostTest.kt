@@ -45,6 +45,7 @@ class ReadingPlanHostTest {
         readingPlanControlProvider = { error("readingPlanControl must stay lazy") },
         speakControlProvider = { error("speakControl must stay lazy") },
         appScopeProvider = { error("appScope must stay lazy") },
+        dialogsProvider = { error("dialogs must stay lazy") },
         restored = restored,
         resetPlan = { resets += it },
     )

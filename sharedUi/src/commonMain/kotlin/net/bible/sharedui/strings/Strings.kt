@@ -1513,6 +1513,10 @@ interface Strings {
     val webdavForgetCertificateDetail: String              // R.string.webdav_forget_certificate_detail
     val webdavForgetCertificateConfirm: String             // R.string.webdav_forget_certificate_confirm
     fun syncPatchGapRowTitle(category: String): String     // R.string.sync_patch_gap_row_title
+    val readingPlanAwaitsCopyTitle: String                 // R.string.reading_plan_awaits_copy_title
+    val readingPlanAwaitsCopyMessage: String               // R.string.reading_plan_awaits_copy_message
+    val readingPlanAwaitsCopyDetail: String                // R.string.reading_plan_awaits_copy_detail
+    val readingPlanAwaitsCopyContinue: String              // R.string.reading_plan_awaits_copy_continue
     val syncPatchGapRowSummary: String                     // R.string.sync_patch_gap_row_summary
     fun syncSkipGapLead(category: String): String          // R.string.sync_skip_gap_lead
     val syncSkipGapDetail: String                          // R.string.sync_skip_gap_detail
