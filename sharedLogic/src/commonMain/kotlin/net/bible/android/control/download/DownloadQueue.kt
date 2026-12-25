@@ -40,6 +40,9 @@ import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.DownloadException
 import org.crosswire.jsword.book.install.InstallException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import net.bible.sharedlogic.sync.withMonitor
 
 /**
@@ -50,10 +53,12 @@ import net.bible.sharedlogic.sync.withMonitor
  * [retryDelaysMs]. It keeps its turn meanwhile. No other failure is tried again: the server's answer, a broken module
  * or a full disk would be the same the next time.
  *
- * When a download gives up because of the connection, an outage begins for every document that is in the queue then.
- * The user gets one dialog for it, not one for each document; the others are only marked as failed. The outage ends
- * when a transfer that started during it succeeds, or a server answers it with an error. A document requested after the dialog does not belong to the outage,
- * so the user who tries again is told again.
+ * When a download gives up because of the connection, its server has a [Trouble]. The user is told about it once, not
+ * once for each document; the others are only marked as failed. While the trouble lasts, a transfer from that server that
+ * times out is not tried again, unless the server is sending data to one of its transfers. Other servers are not
+ * affected. The trouble is over when the server has worked since: it answered a transfer that started later, or has kept
+ * one running for longer than [PROOF_OF_DATA]. A document requested after it began does not belong to it, so the user who
+ * tries again is told again.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -67,36 +72,42 @@ class DownloadQueue(
     private val keepAlive: DownloadKeepAlive = DownloadKeepAlive.None,
     maxTransfers: Int = MAX_TRANSFERS,
     private val retryDelaysMs: List<Long> = RETRY_DELAYS_MS,
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) {
     /** One requested download. The fields are guarded by the monitor of [requests]. */
-    private class Request {
+    private class Request(val server: String, val requested: ComparableTimeMark) {
         /** Waits for its turn or for the next attempt: no transfer runs, and [job] may be cancelled. */
         var waiting = false
         /** The user has cancelled it. */
         var cancelled = false
         /** The scope that the waiting and the transfers run in; never the caller's own job. */
         var job: Job? = null
-        /** It belongs to an outage that the user has been told about. */
-        var inOutage = false
-        /** The value of [inOutage] when its last transfer started. */
-        var startedInOutage = false
-        /** Its own failure began the outage, so the dialog is shown for this one. */
-        var beganOutage = false
+        /** When the transfer that now runs was started; null while none runs. */
+        var transferStarted: ComparableTimeMark? = null
+        /** The user knows already why it failed, from another document of the same server. */
+        var alreadyTold = false
     }
+
+    /** Why nothing can be downloaded from [server]; [permanent]: it is reached, but the connection is refused (a certificate). */
+    private data class Trouble(val server: String, val permanent: Boolean)
 
     /** By repoIdentity. Every access holds the map's own monitor. */
     private val requests = HashMap<String, Request>()
+    /** The troubles the user has been told about, and since when. Guarded by the monitor of [requests]. */
+    private val troubles = HashMap<Trouble, ComparableTimeMark>()
     private val downloadError = HashSet<String>()
     private val turns = Semaphore(maxTransfers)
     private val TAG = this::class.simpleName ?: "DownloadQueue"
 
     suspend fun addDocumentToDownloadQueue(document: Book, repo: Repository) =
-        addDocumentToDownloadQueue(document, repo.repoName) { repo.downloadDocument(document) }
+        addDocumentToDownloadQueue(document, repo.repoName, repo.server) { repo.downloadDocument(document) }
 
-    /** [transfer] downloads and installs [document] from the repository named [repoName]. */
-    internal suspend fun addDocumentToDownloadQueue(document: Book, repoName: String, transfer: suspend () -> Unit) {
+    /** [transfer] downloads and installs [document] from the repository named [repoName], which is on [server]. */
+    internal suspend fun addDocumentToDownloadQueue(
+        document: Book, repoName: String, server: String = repoName, transfer: suspend () -> Unit,
+    ) {
         val repoIdentity = document.repoIdentity
-        val request = Request()
+        val request = Request(server, timeSource.markNow())
         // One atomic test-and-set: a racing duplicate must not start a second transfer, whose finisher would forget
         // the first one's pending record.
         val isNew = withMonitor(requests) {
@@ -131,11 +142,12 @@ class DownloadQueue(
             } catch (e: Exception) {
                 settled = true
                 Log.e(TAG, "Error downloading $document", e)
-                val connectionText = if (e.isLostConnection()) strings.errorDownloadingConnection else null
+                val connectionText = if (e.trouble(server)?.permanent == false) strings.errorDownloadingConnection else null
                 withMonitor(downloadError) { downloadError.add(repoIdentity) }
                 onProgress(DocumentStatus(repoIdentity, DocumentStatus.DocumentInstallStatus.ERROR_DOWNLOADING, 0, errorText = connectionText))
-                if (connectionText == null) showError(e)
-                else if (withMonitor(requests) { request.beganOutage }) notifier.showError(connectionText, e)
+                if (!withMonitor(requests) { request.alreadyTold }) {
+                    if (connectionText == null) showError(e) else notifier.showError(connectionText, e)
+                }
             } finally {
                 if (settled) {
                     try { pending?.forget(listOf(pendingInstall)) } catch (e: Exception) { Log.e(TAG, "Could not clear the pending install of $document", e) }
@@ -145,6 +157,14 @@ class DownloadQueue(
             }
         }
     }
+
+    /**
+     * The trouble with the connection to [server] that this failure shows: no server answered or a transfer stopped
+     * half-way, including a timeout, or its secure connection cannot be trusted (permanent). Null for any other failure.
+     */
+    private fun Throwable.trouble(server: String): Trouble? =
+        if (causes().none { it is DownloadTransportException }) null
+        else Trouble(server, permanent = causes().any { it is InsecureUrlException || it is DownloadPermanentException })
 
     private fun showError(e: Exception) = when (e) {
         is DownloadException ->
@@ -197,22 +217,24 @@ class DownloadQueue(
             startTransfer(request, document)
             try {
                 transfer()
-                endOutage(request)
+                transferEnded(request, answered = true)
                 return
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (!e.isLostConnection()) {
-                    if (e is DownloadException) endOutage(request) // the server answered
-                    throw e
-                }
+                val trouble = e.trouble(request.server)
+                // A module that was downloaded but cannot be opened has reached the server too.
+                val sendsData = transferEnded(request, answered = trouble == null && (e is DownloadException || e is ModuleOpenFailedException))
+                if (trouble == null) throw e
                 throwIfCancelled(request)
                 // A server that stalls costs the whole timeout each time. Once one document has used all its attempts, the
                 // others get one each. A failure without a timeout costs only the pauses, in which the connection can return.
-                val attemptsUsed = !delays.hasNext() || e.isTimeout() && withMonitor(requests) { request.inOutage }
-                if (attemptsUsed) {
+                val hopeless = e.isTimeout() && !sendsData && withMonitor(requests) { request.belongsTo(trouble) }
+                if (trouble.permanent || hopeless || !delays.hasNext()) {
                     // Before the turn is given to the next document.
-                    beginOutage(request)
+                    withMonitor(requests) {
+                        if (request.belongsTo(trouble)) request.alreadyTold = true else troubles[trouble] = timeSource.markNow()
+                    }
                     throw e
                 }
                 Log.w(TAG, "The connection was lost while downloading $document, trying again", e)
@@ -222,16 +244,26 @@ class DownloadQueue(
         }
     }
 
-    private fun beginOutage(request: Request) = withMonitor(requests) {
-        if (!request.inOutage) {
-            request.beganOutage = true
-            requests.values.forEach { it.inOutage = true }
-        }
-    }
+    /** The user has been told about [trouble] since this document was requested. The caller holds the monitor of [requests]. */
+    private fun Request.belongsTo(trouble: Trouble): Boolean = troubles[trouble]?.let { it >= requested } == true
 
-    /** The transfer of [request] has reached the server. One that was running before the outage began tells nothing about it. */
-    private fun endOutage(request: Request) = withMonitor(requests) {
-        if (!request.inOutage || request.startedInOutage) requests.values.forEach { it.inOutage = false }
+    /**
+     * The transfer of [request] is over; [answered] when it succeeded or the server refused it. Forgets the troubles of
+     * its server that are over by now. What was received before a trouble began tells nothing about it.
+     *
+     * @return true if the server sends data: this transfer or another one that still runs has lasted for longer than
+     * [PROOF_OF_DATA]
+     */
+    private fun transferEnded(request: Request, answered: Boolean): Boolean = withMonitor(requests) {
+        val now = timeSource.markNow()
+        val started = request.transferStarted ?: now
+        val running = requests.values.filter { it.server == request.server }.mapNotNull { it.transferStarted }
+        troubles.entries.removeAll { (trouble, since) ->
+            trouble.server == request.server &&
+                (answered && started >= since || running.any { now - maxOf(it, since) > PROOF_OF_DATA })
+        }
+        request.transferStarted = null
+        running.any { now - it > PROOF_OF_DATA }
     }
 
     private fun throwIfCancelled(request: Request) {
@@ -247,7 +279,7 @@ class DownloadQueue(
 
     private fun startTransfer(request: Request, document: Book) {
         val hasWaited = withMonitor(requests) {
-            request.startedInOutage = request.inOutage
+            request.transferStarted = timeSource.markNow()
             request.waiting.also { request.waiting = false }
         }
         // From here on a cancel leaves the scope alone; one that came earlier is seen here.
@@ -281,17 +313,15 @@ class DownloadQueue(
         const val MAX_TRANSFERS = 3
         /** Two more attempts. */
         val RETRY_DELAYS_MS = listOf(2_000L, 5_000L)
+        /**
+         * A transfer that receives nothing ends at the timeout of 30 s (`WebResource.getTransferTimeout`), so one that has
+         * run for this long has received data for about as long as that. A few bytes before a stall are not enough.
+         */
+        private val PROOF_OF_DATA = 60.seconds
     }
 }
 
 private fun Throwable.causes(): Sequence<Throwable> = generateSequence(this) { it.cause }.take(16)
-
-/**
- * True when no server answered or a transfer stopped half-way, including a timeout; false when a server refused or its
- * secure connection cannot be trusted.
- */
-private fun Throwable.isLostConnection(): Boolean =
-    causes().any { it is DownloadTransportException } && causes().none { it is InsecureUrlException || it is DownloadPermanentException }
 
 private fun Throwable.isTimeout(): Boolean = causes().any { it is DownloadTimeoutException }
 

@@ -37,6 +37,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 
 /** Issue #4379: downloads on a slow connection wait for their turn, are tried again, and can be cancelled meanwhile. */
 class DownloadQueueSlowConnectionTest {
@@ -63,9 +68,9 @@ class DownloadQueueSlowConnectionTest {
     private val held = AtomicInteger()
     private val released = AtomicInteger()
 
-    private fun queue(maxTransfers: Int = 3, retryDelaysMs: List<Long> = listOf(1L, 1L)) = DownloadQueue(
+    private fun queue(maxTransfers: Int = 3, retryDelaysMs: List<Long> = listOf(1L, 1L), time: TimeSource.WithComparableMarks = TimeSource.Monotonic) = DownloadQueue(
         statuses::add, notifier, strings, PendingRepoInstalls(prefs),
-        { held.incrementAndGet(); { released.incrementAndGet() } }, maxTransfers, retryDelaysMs,
+        { held.incrementAndGet(); { released.incrementAndGet() } }, maxTransfers, retryDelaysMs, time,
     )
 
     private fun pending() = PendingRepoInstalls(prefs).interrupted(isInstalled = { false }).map { it.initials }
@@ -267,13 +272,27 @@ class DownloadQueueSlowConnectionTest {
         r.jobs.joinSoon()
     }
 
-    /** Downloads that were all requested before the first of them fails; [transfer] gets the initials. */
-    private suspend fun CoroutineScope.requestAll(queue: DownloadQueue, books: List<Book>, transfer: suspend (String) -> Unit) {
+    /**
+     * Downloads that were all requested, in this order, before the first of them fails; [transfer] gets the initials and
+     * [server] the repository of each.
+     */
+    private suspend fun CoroutineScope.requestAll(
+        queue: DownloadQueue, books: List<Book>, server: (String) -> String = { "R" }, transfer: suspend (String) -> Unit,
+    ) {
         val allRequested = CompletableDeferred<Unit>()
+        val started = ConcurrentHashMap.newKeySet<String>()
         val jobs = books.map { b ->
-            launch(Dispatchers.Default) { queue.addDocumentToDownloadQueue(b, "R") { allRequested.await(); transfer(b.initials) } }
+            launch(Dispatchers.Default) {
+                queue.addDocumentToDownloadQueue(b, server(b.initials)) {
+                    started.add(b.initials)
+                    allRequested.await()
+                    transfer(b.initials)
+                }
+            }.also {
+                until("${b.initials} has its place in the queue") { b.initials in started || queue.waits(b) }
+                delay(10) // it is marked as waiting just before it takes its place
+            }
         }
-        until("all are requested") { books.all(queue::isInQueue) }
         allRequested.complete(Unit)
         jobs.joinSoon()
     }
@@ -387,5 +406,159 @@ class DownloadQueueSlowConnectionTest {
         val attempts = AtomicInteger()
         requestAll(queue(maxTransfers = 1), books(4)) { attempts.incrementAndGet(); throw noAnswer() }
         assertEquals(12, attempts.get())
+    }
+
+    /** Counts the attempts of each document. */
+    private class Attempts {
+        private val counts = ConcurrentHashMap<String, AtomicInteger>()
+        fun next(initials: String) = counts.getOrPut(initials) { AtomicInteger() }.incrementAndGet()
+        val all get() = counts.mapValues { it.value.get() }
+    }
+
+    /** A transfer that receives data for [flow] and then nothing until the timeout. */
+    private fun TestTimeSource.stallAfter(flow: Duration): Nothing {
+        this += flow + 30.seconds
+        throw timeout()
+    }
+
+    @Test
+    fun aFailureAfterDataFlowedAgainIsTriedAgainAndToldAgain() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1, time = time), books(3)) { initials ->
+            val attempt = attempts.next(initials)
+            time.stallAfter(if (initials == "B2" && attempt == 1) 10.minutes else Duration.ZERO)
+        }
+        assertEquals(mapOf("B1" to 3, "B2" to 3, "B3" to 1), attempts.all)
+        assertEquals(2, errors.size, "B1 and B2; B3 failed in the same trouble as B2")
+    }
+
+    @Test
+    fun aTransferThatWasRunningWhenAnotherGaveUpIsTriedAgainButNotToldAgain() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        val queue = queue(maxTransfers = 2, time = time)
+        val books = books(2)
+        requestAll(queue, books) { initials ->
+            val attempt = attempts.next(initials)
+            if (initials == "B2" && attempt == 1) {
+                until("B1 gives up") { queue.isErrorDownloading(books[0]) }
+                time += 20.seconds // the rest of its own timeout: the last data came before B1 gave up
+                throw timeout()
+            }
+            time.stallAfter(if (attempt == 1) 5.minutes else Duration.ZERO)
+        }
+        assertEquals(mapOf("B1" to 3, "B2" to 2), attempts.all)
+        assertEquals(1, errors.size)
+    }
+
+    @Test
+    fun aRunningTransferShowsThatItsServerWorks() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        val queue = queue(maxTransfers = 2, time = time)
+        val books = books(3)
+        val lastBytes = CompletableDeferred<Unit>()
+        requestAll(queue, books) { initials ->
+            val attempt = attempts.next(initials)
+            if (initials == "B1") lastBytes.await()
+            else {
+                if (initials == "B3" && attempt == 1) time += 2.minutes // B1 keeps receiving
+                if (initials == "B3" && attempt == 3) lastBytes.complete(Unit) else time.stallAfter(Duration.ZERO)
+            }
+        }
+        assertEquals(mapOf("B1" to 1, "B2" to 3, "B3" to 3), attempts.all)
+        assertFalse(queue.isErrorDownloading(books[2]))
+    }
+
+    /** Documents of a dead server X and a working but unsteady server Y take turns. */
+    @Test
+    fun aDeadServerAndAWorkingOneDoNotAffectEachOther() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        val queue = queue(maxTransfers = 1, time = time)
+        val books = books(10)
+        val dead = books.map { it.initials }.filterIndexed { i, _ -> i % 2 == 0 }
+        requestAll(queue, books, server = { if (it in dead) "X" else "Y" }) { initials ->
+            if (attempts.next(initials) == 1 || initials in dead) time.stallAfter(Duration.ZERO)
+        }
+        assertEquals(1, errors.size, "only X has a trouble to tell about")
+        assertEquals(dead.toSet(), books.filter(queue::isErrorDownloading).map { it.initials }.toSet())
+        assertEquals(listOf(3, 1, 1, 1, 1), dead.map { attempts.all[it] })
+        assertEquals(List(5) { 2 }, books.map { it.initials }.minus(dead.toSet()).map { attempts.all[it] })
+    }
+
+    @Test
+    fun aFewBytesBeforeEachStallDoNotBringTheDialogBack() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1, time = time), books(20)) { initials ->
+            attempts.next(initials)
+            time.stallAfter(5.seconds)
+        }
+        assertEquals(1, errors.size)
+        assertEquals(22, attempts.all.values.sum(), "3 for the first document and 1 for each of the others")
+    }
+
+    @Test
+    fun manyCertificateFailuresOfOneServerAreToldOnce() = runBlocking {
+        val queue = queue()
+        val books = books(20)
+        val attempts = Attempts()
+        val refused = InstallException("x", LucidException("x", DownloadPermanentException(Exception("PKIX"))))
+        requestAll(queue, books) { attempts.next(it); throw refused }
+        assertEquals(listOf("errorDownloading"), errors.toList())
+        assertEquals(20, attempts.all.values.sum())
+        assertTrue(books.all(queue::isErrorDownloading))
+        assertTrue(books.all { outcomes(it) == listOf(DocumentInstallStatus.ERROR_DOWNLOADING) })
+        queue.addDocumentToDownloadQueue(books[0], "R") { throw refused }
+        assertEquals(2, errors.size, "the user tried again")
+    }
+
+    /** A captive portal refuses, and once the user is through it the connection is lost: another trouble. */
+    @Test
+    fun aLostConnectionAfterACertificateFailureIsToldAndTriedAgain() = runBlocking {
+        val attempts = Attempts()
+        requestAll(queue(maxTransfers = 1), books(2)) { initials ->
+            attempts.next(initials)
+            throw if (initials == "B1") InstallException("x", DownloadPermanentException(Exception("PKIX"))) else timeout()
+        }
+        assertEquals(mapOf("B1" to 1, "B2" to 3), attempts.all)
+        assertEquals(listOf("errorDownloading", "errorDownloadingConnection"), errors.toList())
+    }
+
+    /** The running transfer proves it at once, not only a minute after the trouble began. */
+    @Test
+    fun whileOneTransferReceivesDataTheOthersKeepTheirRetries() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        val lastBytes = CompletableDeferred<Unit>()
+        requestAll(queue(maxTransfers = 2, time = time), books(3)) { initials ->
+            if (attempts.next(initials) == 3 && initials == "B3") lastBytes.complete(Unit)
+            if (initials == "B1") lastBytes.await() else time.stallAfter(Duration.ZERO)
+        }
+        assertEquals(mapOf("B1" to 1, "B2" to 3, "B3" to 3), attempts.all)
+    }
+
+    @Test
+    fun aNewRequestDoesNotGiveTheOlderOnesTheirRetriesAndDialogBack() = runBlocking {
+        val time = TestTimeSource()
+        val attempts = Attempts()
+        val queue = queue(maxTransfers = 1, time = time)
+        val books = books(4)
+        val again = CompletableDeferred<Job>()
+        requestAll(queue, books.take(3)) { initials ->
+            if (attempts.next(initials) == 1 && initials == "B2") {
+                time += 1.seconds
+                again.complete(this@runBlocking.launch(Dispatchers.Default) {
+                    queue.addDocumentToDownloadQueue(books[3], "R") { attempts.next("B4"); time.stallAfter(Duration.ZERO) }
+                })
+                until("the new request waits") { queue.waits(books[3]) }
+            }
+            time.stallAfter(Duration.ZERO)
+        }
+        listOf(again.await()).joinSoon()
+        assertEquals(mapOf("B1" to 3, "B2" to 1, "B3" to 1, "B4" to 3), attempts.all)
+        assertEquals(2, errors.size, "B1, and B4 that was requested after it")
     }
 }
