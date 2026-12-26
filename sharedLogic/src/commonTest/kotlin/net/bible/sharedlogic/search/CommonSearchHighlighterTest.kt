@@ -282,6 +282,38 @@ class CommonSearchHighlighterTest {
         assertEquals("one two", plainResult(osis, emptyList()))
     }
 
+    private fun twoLines(first: String, second: String) =
+        plainResult(osisWith(element("l", Text(first)), element("l", Text(second))), emptyList())
+
+    @Test fun quoteMarksAndEllipsesAroundABlock() {
+        for (mark in listOf("”", "’", "»")) {
+            assertEquals("said$mark", twoLines("said", mark), mark)
+            assertEquals("said$mark he", twoLines("said", "$mark he"), mark)
+            // The same mark opens a quotation in some languages (Finnish ”, German and Danish »).
+            assertEquals("said ${mark}Next", twoLines("said", "${mark}Next"), mark)
+        }
+        assertEquals("(one", twoLines("(", "one"))
+        assertEquals("one ...two", twoLines("one", "...two"))
+    }
+
+    @Test fun unspacedScriptsStayUnspacedAcrossABlock() {
+        val osis = osisWith(element("l", Text("神爱世人，")), element("l", Text("上帝")), element("l", Text("的话")))
+        val result = CommonSearchHighlighter.highlight(osis, listOf("上帝的话"), emptyList())
+        assertEquals(StyledText(listOf(StyledRun("神爱世人，"), StyledRun("上帝的话", highlight = true))), result)
+        assertEquals("神 God", twoLines("神", "God"))
+    }
+
+    @Test fun htmlAndOsisBlocksAndParagraphMilestones() {
+        for (name in listOf("section", "dt", "dd", "pre", "hr", "figcaption", "caption", "closer", "salute", "speaker")) {
+            val osis = osisWith(Text("one"), element(name, Text("two")))
+            assertEquals("one two", plainResult(osis, emptyList()), name)
+        }
+        for (type in listOf("paragraph", "x-end-paragraph")) {
+            val osis = osisWith(Text("one"), element("milestone", type = type), Text("two"))
+            assertEquals("one two", plainResult(osis, emptyList()), type)
+        }
+    }
+
     @Test fun phraseIsHighlightedAcrossAPoetryLine() {
         val osis = osisWith(element("l", Text("the true")), element("l", Text("vine")))
         val result = CommonSearchHighlighter.highlight(osis, listOf("true vine"), emptyList())
