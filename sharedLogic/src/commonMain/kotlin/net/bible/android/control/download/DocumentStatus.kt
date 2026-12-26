@@ -23,7 +23,7 @@ class DocumentStatus(
     val id: String,
     val documentInstallStatus: DocumentInstallStatus,
     val percentDone: Int,
-    /** With [DocumentInstallStatus.BEING_INSTALLED]: nothing is transferred now, the download waits for its turn or to be tried again. */
+    /** With [DocumentInstallStatus.BEING_INSTALLED]: nothing is transferred now, the download waits for its turn, to be tried again, or for its Bible. */
     val waiting: Boolean = false,
     /** With [DocumentInstallStatus.ERROR_DOWNLOADING]: what went wrong, for the user; null when only a general text applies. */
     val errorText: String? = null)

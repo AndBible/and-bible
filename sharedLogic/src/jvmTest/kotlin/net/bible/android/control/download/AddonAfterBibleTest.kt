@@ -102,7 +102,7 @@ class AddonAfterBibleTest {
         val arrived = async(Dispatchers.Default) { control.bibleArrived(wait, bible) }
         eventually { "WaitStrongs" in pendingAtTheNextLaunch() }
         duringTransfer()
-        if (control.downloadQueue.isWaiting(addon)) assertFalse(arrived.isCompleted, "the Bible is still being transferred")
+        if (control.downloadQueue.isBibleWaiting(addon.repoIdentity)) assertFalse(arrived.isCompleted, "the Bible is still being transferred")
         gate.complete(Unit)
         withTimeout(10_000) { transfer.await(); arrived.await() }
     }
@@ -232,6 +232,30 @@ class AddonAfterBibleTest {
 
     private fun transferAddon(transfer: () -> Unit) = runBlocking {
         control.downloadQueue.addDocumentToDownloadQueue(addon, "R1", latestWait) { transfer() }
+    }
+
+    /** Whether the status and the activity row of the add-on say that it waits, and the percentage of that row. */
+    private fun waitingOfAddon(): Triple<Boolean, Boolean, Int?> {
+        rowsOfAddon()
+        val row = center.items.value.single { it.id == "download:R1--WaitStrongs" }
+        return Triple(control.getDocumentStatus(addon).waiting, row.waiting, row.progress)
+    }
+
+    /** The mark of any download that waits for its turn. A turn is free here, so the add-on's own transfer never waits for one. */
+    @Test fun theAddonIsMarkedAsWaitingUntilItsTransferStarts() {
+        val waits = Triple(true, true, null)
+        assertTrue(arrivesAfter(duringTransfer = {
+            assertEquals(waits, waitingOfAddon())
+            assertNotNull(control.cancelActionFor(addon.repoIdentity), "it can be cancelled")
+            assertNotNull(center.items.value.single { it.id == "download:R1--WaitStrongs" }.cancel, "also from the activity list")
+        }) { install(bible) })
+        assertEquals(waits, waitingOfAddon(), "its transfer has not started yet")
+        var transferred = false
+        transferAddon {
+            assertEquals(Triple(false, false, 0), waitingOfAddon(), "before the transfer reports any progress")
+            transferred = true
+        }
+        assertTrue(transferred)
     }
 
     @Test fun aCancelBetweenTheBiblesArrivalAndTheAddonsTransferIsNotLost() {

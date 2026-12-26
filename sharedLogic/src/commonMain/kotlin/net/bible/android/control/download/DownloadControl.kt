@@ -180,8 +180,8 @@ class DownloadControl(
 
     /**
      * Notes that the Strong's add-on [addon] is to be downloaded once its Bible is installed: until its own transfer starts, or
-     * the wait ends without one, it counts as being installed, at 0 %. The caller goes on with [bibleArrived]. Null when it
-     * waits already, or is being transferred.
+     * the wait ends without one, it counts as being installed, and is marked as waiting like a download that waits for its
+     * turn. The caller goes on with [bibleArrived]. Null when it waits already, or is being transferred.
      */
     fun waitForBible(addon: Book): BibleWait? {
         if (downloadQueue.isInQueue(addon)) return null
@@ -277,7 +277,7 @@ class DownloadControl(
             return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, documentDownloadProgressCache.getPercentDone(document))
         }
         if (downloadQueue.isBibleWaiting(id)) {
-            return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, 0)
+            return DocumentStatus(id, DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true)
         }
         if (downloadQueue.isErrorDownloading(document)) {
             return DocumentStatus(id, DocumentInstallStatus.ERROR_DOWNLOADING, 0)

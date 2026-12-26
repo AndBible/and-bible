@@ -241,6 +241,11 @@ private fun buildSubtitle(
         append(label)
         append(" · ")
     }
+    // The ring of a waiting sub-row looks like one at 0 %. In place of the size and the repository, so that no line is added.
+    if (row.parentDocId != null && row.installStatus == DocInstallStatus.BEING_INSTALLED && row.waiting) {
+        append(strings.downloadWaiting)
+        return@buildAnnotatedString
+    }
     val sizeMb = row.installSizeMb
     if (downloadMode && sizeMb != null) {
         append(documentSizeText(sizeMb, strings))
@@ -260,7 +265,7 @@ private val RING_WIDTH = 3.dp
  * [IconButton]'s touch target) so the trailing marks line up down the list regardless of state.
  * BEING_INSTALLED is the exception: it shows a progress bar, or a text while the download waits, plus a cancel button.
  * A Strong's sub-row is too narrow for the bar: its progress is a ring around the cancel button, inside the slot, so its
- * text does not wrap when a download starts.
+ * text does not wrap when a download starts. While it waits the ring is empty and the subtitle says so ([buildSubtitle]).
  */
 @Composable
 private fun InstallAffordance(
