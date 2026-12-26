@@ -23,6 +23,7 @@ import net.bible.test.testCoreStrings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -100,13 +101,17 @@ class BookmarkJsActionsTest {
         ))
     }
 
+    private fun genericBookmark(id: IdType) = BookmarkEntities.GenericBookmark(
+        id = id, key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null,
+    )
+
     private fun note(b: BibleBookmarkWithNotes) = runBlocking { dao.bibleBookmarkById(b.id) }?.notes
 
     @Test fun `later note save for the same window wins even when the earlier one is slow`() {
         val b = bookmark()
         val gate = CompletableDeferred<Unit>()
         val first = actions.launch("w") { gate.await(); control.saveBibleBookmarkNote(b.id, "a") }
-        val second = actions.saveBibleBookmarkNote("w", b.id, "b")
+        val second = actions.saveBibleBookmarkNote("w", b.id, "b", null)
         runBlocking {
             delay(300) // a launch-per-call implementation has applied "b" by now
             gate.complete(Unit)
@@ -139,7 +144,7 @@ class BookmarkJsActionsTest {
         runBlocking {
             // As at every start of the app, but not in tests: the log tells that the rows were deleted here.
             createTriggers(DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.BOOKMARKS))
-            dao.insert(BookmarkEntities.GenericBookmark(id = generic, key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null))
+            dao.insert(genericBookmark(generic))
             dao.insert(label)
             dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 0))
             dao.insert(BookmarkEntities.StudyPadTextEntryText(entry, "text"))
@@ -148,10 +153,10 @@ class BookmarkJsActionsTest {
             actions.deleteBibleBookmarks("w", listOf(b.id)),
             actions.deleteGenericBookmarks("w", listOf(generic)),
             actions.deleteStudyPadEntry("w", entry),
-            actions.saveBibleBookmarkNote("w", b.id, "late"),
-            actions.saveBibleBookmarkNote("w", b.id, null),
-            actions.saveGenericBookmarkNote("w", generic, "late"),
-            actions.updateStudyPadTextEntryText("w", entry, "late"),
+            actions.saveBibleBookmarkNote("w", b.id, "late", null),
+            actions.saveBibleBookmarkNote("w", b.id, null, null),
+            actions.saveGenericBookmarkNote("w", generic, "late", null),
+            actions.updateStudyPadTextEntryText("w", entry, "late", null),
         )
         runBlocking { withTimeout(10_000) { jobs.forEach { it.join() } } }
         assertNull(runBlocking { dao.bibleBookmarkById(b.id) })
@@ -160,11 +165,62 @@ class BookmarkJsActionsTest {
         assertEquals(warnings.toString(), 4, warnings.count { "no longer exists" in it })
     }
 
+    /** Without sync or a copy, a text written on this device is replaced, also from a window that has an older one. */
+    private fun assertEditedInPlace(save: (window: String, text: String, madeFrom: String) -> Job, stored: suspend () -> String?) {
+        fun saveAndWait(window: String, text: String, madeFrom: String) = runBlocking {
+            withTimeout(10_000) { save(window, text, madeFrom).join() }
+            assertEquals(text, stored())
+        }
+        saveAndWait("a", "a", "")
+        saveAndWait("a", "ab", "a")
+        saveAndWait("a", "abc", "ab")
+        saveAndWait("b", "from b", "a")
+        val documents = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        assertEquals("nothing in Unsaved pages", emptyList<String>(), runBlocking { documents.allDocuments() }.map { it.name })
+        assertTrue("no ERROR expected, got $errors", errors.isEmpty())
+    }
+
+    /** As at every start of the app, but not in tests: the log tells that this device wrote a text. */
+    private fun createSyncTriggers() = runBlocking {
+        createTriggers(DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.BOOKMARKS))
+    }
+
+    @Test fun `a Bible note is edited in place`() {
+        createSyncTriggers()
+        val b = bookmark()
+        assertEditedInPlace({ window, text, madeFrom -> actions.saveBibleBookmarkNote(window, b.id, text, madeFrom) }) {
+            dao.bibleBookmarkById(b.id)?.notes
+        }
+    }
+
+    @Test fun `a generic bookmark note is edited in place`() {
+        createSyncTriggers()
+        val id = IdType()
+        runBlocking { dao.insert(genericBookmark(id)) }
+        assertEditedInPlace({ window, text, madeFrom -> actions.saveGenericBookmarkNote(window, id, text, madeFrom) }) {
+            dao.genericBookmarkById(id)?.notes
+        }
+    }
+
+    @Test fun `a study pad text is edited in place`() {
+        createSyncTriggers()
+        val label = BookmarkEntities.Label(name = "pad")
+        val entry = IdType()
+        runBlocking {
+            dao.insert(label)
+            dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 0))
+            dao.insert(BookmarkEntities.StudyPadTextEntryText(entry, ""))
+        }
+        assertEditedInPlace({ window, text, madeFrom -> actions.updateStudyPadTextEntryText(window, entry, text, madeFrom) }) {
+            dao.studyPadTextEntryById(entry)?.text
+        }
+    }
+
     @Test fun `a different window does not wait for a stuck one`() {
         val b = bookmark()
         val gate = CompletableDeferred<Unit>()
         val stuck = actions.launch("w") { gate.await() }
-        val other = actions.saveBibleBookmarkNote("w2", b.id, "x")
+        val other = actions.saveBibleBookmarkNote("w2", b.id, "x", null)
         runBlocking { withTimeout(10_000) { other.join() } }
         assertFalse("window w is still gated", stuck.isCompleted)
         assertEquals("x", note(b))
@@ -201,7 +257,7 @@ class BookmarkJsActionsTest {
         val callerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             val open = actions.afterQueuedWrites("w", callerScope, Dispatchers.Default) {
-                actions.saveBibleBookmarkNote("w", b.id, "inner").join()
+                actions.saveBibleBookmarkNote("w", b.id, "inner", null).join()
             }
             runBlocking { withTimeout(10_000) { open.join() } }
             assertEquals("inner", note(b))

@@ -1306,13 +1306,14 @@ class CloudSyncMergeReactionTest {
         assertEquals(emptyList<String?>(), allPageTexts(f))
     }
 
-    /** The mark of a copy whose listeners are still to be told is this device's own: it never reaches the cloud. */
+    /** The mark of a copy whose listeners are still to be told, and the copy's time, are this device's own: they never reach the cloud. */
     @Test fun theMarkOfAnUntoldCopyIsNotUploaded() = withFixture { f ->
         f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("initial", started)) })
         f.join(readingPlans, InitialOperation.FETCH_INITIAL)
         assertNotNull(f.db(readingPlans).dao.getLong(COPY_UNTOLD_KEY), "sanity")
+        assertNotNull(f.db(readingPlans).dao.getLong(COPY_TIME_KEY), "sanity")
         f.cloud.uploadInitialForTest(f.db(readingPlans))
-        assertEquals(0L, checkNotNull(f.adapter.uploadedInitialConfig)(COPY_UNTOLD_KEY))
+        for (key in listOf(COPY_UNTOLD_KEY, COPY_TIME_KEY)) assertEquals(0L, checkNotNull(f.adapter.uploadedInitialConfig)(key), key)
     }
 
     @Test fun categoriesJoiningInOnePassAreEachToldOnce() = withFixture { f ->
@@ -1620,7 +1621,7 @@ class CloudSyncMergeReactionTest {
         finishCopy(f)
         val dao = f.container.bookmarkDb.bookmarkDao()
         dao.deleteBookmarksById(listOf(late.bible))
-        late.actions.saveBibleBookmarkNote("w", late.bible, "typed").join()
+        late.actions.saveBibleBookmarkNote("w", late.bible, "typed", null).join()
         assertEquals(emptyList<String?>(), allPageTexts(f))
     }
 

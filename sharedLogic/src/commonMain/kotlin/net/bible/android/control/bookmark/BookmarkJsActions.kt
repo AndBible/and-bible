@@ -155,13 +155,13 @@ class BookmarkJsActions(
         false
     }
 
-    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String? = null) = launch(windowId) {
+    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?) = launch(windowId) {
         saveText(windowId, "BibleBookmark", "BibleBookmarkNotes", id, normalize(note), madeFrom, { bookmarkControl.bibleBookmarkById(id)?.let { Result.success(it.notes) } }) {
             bookmarkControl.saveBibleBookmarkNote(id, normalize(note))
         }
     }
 
-    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String? = null) = launch(windowId) {
+    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?) = launch(windowId) {
         saveText(windowId, "GenericBookmark", "GenericBookmarkNotes", id, normalize(note), madeFrom, { bookmarkControl.genericBookmarkById(id)?.let { Result.success(it.notes) } }) {
             bookmarkControl.saveGenericBookmarkNote(id, normalize(note))
         }
@@ -229,7 +229,7 @@ class BookmarkJsActions(
     fun updateStudyPadTextEntry(windowId: Any, entry: BookmarkEntities.StudyPadTextEntryWithText) =
         launch(windowId) { bookmarkControl.updateStudyPadTextEntry(entry.studyPadTextEntryEntity) }
 
-    fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String, madeFrom: String? = null) =
+    fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String, madeFrom: String?) =
         launch(windowId) {
             saveText(windowId, "StudyPadTextEntry", "StudyPadTextEntryText", id, text, madeFrom, { bookmarkControl.getStudyPadById(id)?.let { Result.success(it.text) } }) {
                 bookmarkControl.updateStudyPadTextEntryText(id, text)
