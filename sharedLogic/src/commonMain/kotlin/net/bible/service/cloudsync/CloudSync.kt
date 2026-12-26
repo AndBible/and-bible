@@ -227,7 +227,9 @@ private const val COPY_HELD_TOLD = 2L
 /**
  * When the file of the last "Copy from cloud" was taken into use, by this device's clock: an own log entry from before it
  * is of an earlier membership of the folder, and came with a change file (#4383). This device's own, stripped like
- * [COPY_UNTOLD_KEY]. It stays after the copy is finished, and is read only while it is not.
+ * [COPY_UNTOLD_KEY], and stays after the copy is finished. A page of My Documents reads it only while the copy is
+ * unfinished; a note or StudyPad text reads it at every save that changes another text
+ * ([net.bible.android.control.bookmark.BookmarkControl.isUnseenText]).
  */
 const val COPY_TIME_KEY = "copyTime"
 

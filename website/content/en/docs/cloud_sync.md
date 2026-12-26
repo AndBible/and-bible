@@ -241,7 +241,7 @@ independently.
 - If two devices change the same item, the most recent change wins automatically
     (based on timestamps).
 
-## Multi-Device Usage
+## Multi-Device Usage {#multi-device-usage}
 
 Each device is identified separately. When multiple devices are synced:
 
@@ -249,6 +249,10 @@ Each device is identified separately. When multiple devices are synced:
 - If the same bookmark or workspace is modified on two devices between syncs,
     the last change (by timestamp) takes precedence.
 - There is no manual conflict resolution — the process is fully automatic.
+
+If sync brings a newer text of a note or StudyPad entry while you are writing it,
+your text does not replace it. *AndBible* keeps yours in a document of My Documents
+named *Unsaved pages* and tells you; copy it from there to where you want it.
 
 If another device replaces the cloud data (**Copy to cloud**), each of your
 other devices asks what to do the next time it syncs while the app is open:
@@ -377,9 +381,9 @@ after the copy are saved as usual. The pages can be edited again when a sync has
 the copy, or you skip the missing changes, or sign out.
 
 A note or StudyPad text you write is also kept in *Unsaved pages* when its bookmark
-or StudyPad entry is not on the device, or when a text from another device arrived there
-while you were writing. Otherwise a note or StudyPad text that is on the device
-is saved as usual and can replace later text from your other devices, so wait
+or StudyPad entry is not on the device, or when [a text from another device arrived
+there](#multi-device-usage) while you were writing. Otherwise a note or StudyPad text
+that is on the device is saved as usual and can replace later text from your other devices, so wait
 for the sync before you edit it. You cannot add an entry to a StudyPad that
 has not arrived yet, and *AndBible* tells you so.
 
