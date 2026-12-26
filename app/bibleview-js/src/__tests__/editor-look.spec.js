@@ -198,10 +198,20 @@ describe("editorLook with a color that the note names", () => {
             .toBe("<div>aaaddd</div>");
     });
 
-    it("removes it from text in a block that has more than that text", () => {
-        const block = '<div style="background-color: yellow; color: black;">';
-        expect(look("light", `${block}a</div><div>b</div>`).remove(`${block}a<font color="#000000">b</font></div>`))
-            .toBe(`${block}ab</div>`);
+    it("keeps it on a word in a block that the note had highlighted", () => {
+        const note = '<div style="background-color: yellow;"><span style="color: black;">bbb</span> ccc</div>';
+        const typed = '<div style="background-color: yellow;"><font color="#000000">zz</font> ccc</div>';
+        expect(look("light", note).remove(typed)).toBe(typed);
+    });
+
+    // A transparent background hides nothing, so the color would not be readable in the other theme.
+    it("removes it with a transparent background", () => {
+        const span = '<span style="color: black; background-color: transparent;">bbb</span>';
+        expect(look("light", `<div>aaa ${span}</div>`).remove('<div>aaa <font color="#000000">zz</font></div>'))
+            .toBe("<div>aaa zz</div>");
+        const added = 'style="color: rgb(0, 0, 0); background-color: transparent;"';
+        expect(look("light", `<div>aaa ${span}</div>`).remove(`<div>aaa ${span}<span ${added}>ddd</span></div>`))
+            .toBe(`<div>aaa ${span}<span style="background-color: transparent;">ddd</span></div>`);
     });
 });
 

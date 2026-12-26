@@ -454,6 +454,19 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
         });
     }
 
+    test('typing over a colored word in a highlighted block keeps the color, so that it stays readable', async () => {
+        const notes = '<div style="background-color: yellow;"><span style="color: black;">bbb</span> ccc</div>';
+        const {saved} = await savedAfter({fontFamily: 'sans-serif', notes}, async (page, editor) => {
+            await select(editor, 'bbb', 0, 'bbb', 3);
+            await page.keyboard.press('Backspace');
+            await page.keyboard.type('zz');
+        });
+        for (const [shownIn, theme] of LIGHT_AND_DARK) {
+            const ratio = await contrast(saved, 'zz', theme);
+            assert.ok(ratio > 4.5, `${shownIn}: ${ratio.toFixed(1)} in ${saved}`);
+        }
+    });
+
     const SAVES = {
         'by itself after a while': async page => page.waitForFunction(() => window.calls.some(c => c[0] === 'saveBookmarkNote'), null, {timeout: 8000}),
         'on Esc': async page => page.keyboard.press('Escape'),

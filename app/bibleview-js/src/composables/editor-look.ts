@@ -95,32 +95,38 @@ function onlyTextHolder(element: Element): HTMLElement | null {
     return holder?.nodeType === Node.ELEMENT_NODE ? holder as HTMLElement : null;
 }
 
-/** The elements that cover exactly the same text as [element], itself first: wrappers around it and inside it. */
-function sameText(element: HTMLElement): HTMLElement[] {
-    const elements = [element];
-    let outer = element;
-    while (outer.parentElement && onlyTextHolder(outer.parentElement) === outer) {
-        outer = outer.parentElement;
-        elements.push(outer);
-    }
-    for (let inner = onlyTextHolder(element); inner; inner = onlyTextHolder(inner)) elements.push(inner);
-    return elements;
+/**
+ * What may be behind the text of [element], the nearest first: itself, elements inside it that have all of its text
+ * (the background of typed text can be inside its `<font>`), and its ancestors.
+ */
+function* behindText(element: HTMLElement) {
+    yield element;
+    for (let inner = onlyTextHolder(element); inner; inner = onlyTextHolder(inner)) yield inner;
+    yield* lineage(element.parentElement);
 }
 
 /**
- * Each color and background that [elements] put on the same text, as computed. A word that is deleted and typed again
- * gets them back in that form, whatever the note calls them.
+ * Each color of [elements] with the background of the note that it is seen on, as computed. A word that is deleted and
+ * typed again gets them back in that form, whatever the note calls them.
  */
 function* colorPairs(elements: HTMLElement[]) {
+    const computed = new Map<string, string>();
+    const compute = (color: string) => {
+        if (!computed.has(color)) computed.set(color, computedColor(color));
+        return computed.get(color)!;
+    };
     for (const element of elements) {
         const color = colorOf(element);
-        if (!color) continue;
-        for (const other of sameText(element)) {
+        // `var()` cannot be computed away from where it is.
+        if (!color || color.includes("var(")) continue;
+        for (const other of behindText(element)) {
             const background = backgroundOf(other);
             if (!background) continue;
-            // `var()` cannot be computed away from where it is.
-            if (color.includes("var(") || background.includes("var(")) continue;
-            yield {element, other, pair: `${computedColor(color)} on ${computedColor(background)}`};
+            if (!background.includes("var(")) {
+                if (isTransparent(compute(background))) continue;
+                yield {element, other, pair: `${compute(color)} on ${compute(background)}`};
+            }
+            break;
         }
     }
 }
@@ -231,7 +237,7 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
         const isLookBackground = (element: HTMLElement) => isLook("background-color", backgroundOf(element));
         const staysColor = (element: HTMLElement) => colorOf(element) !== "" && (keptColors.has(element) || !isLookColor(element));
         // A color that the note had on this background stays. A background of the editor's own look does not count.
-        for (const {element, other, pair} of colorPairs([...styled, ...fonts])) {
+        for (const {element, other, pair} of openedPairs.size ? colorPairs([...styled, ...fonts]) : []) {
             if (openedPairs.has(pair) && !isLookBackground(other)) keptColors.add(element);
         }
         for (const element of styled) {
