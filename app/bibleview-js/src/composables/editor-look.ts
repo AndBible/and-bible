@@ -70,8 +70,8 @@ function hasBackground(element: HTMLElement) {
     return (color !== "" && !isTransparent(color)) || (image !== "" && image !== "none" && image !== "initial");
 }
 
-/** [color] as the browser writes it when it computes it from the note: `#eee` and `lightgrey` as `rgb()`. */
-function computedBackground(color: string): string {
+/** [color] of the note, of text or background, as the browser writes it when it computes it: `#eee` as `rgb()`. */
+function computedColor(color: string): string {
     const probe = document.body.appendChild(document.createElement("span"));
     probe.style.setProperty("background-color", color);
     const computed = getComputedStyle(probe).getPropertyValue("background-color");
@@ -82,6 +82,47 @@ function computedBackground(color: string): string {
 /** [element] and its ancestors, the nearest first. */
 function* lineage(element: HTMLElement | null) {
     for (; element; element = element.parentElement) yield element;
+}
+
+/** The one child of [element] that has its text, if all of it is in one element. */
+function onlyTextHolder(element: Element): HTMLElement | null {
+    let holder: Node | null = null;
+    for (const child of element.childNodes) {
+        if (!child.textContent) continue;
+        if (holder) return null;
+        holder = child;
+    }
+    return holder?.nodeType === Node.ELEMENT_NODE ? holder as HTMLElement : null;
+}
+
+/** The elements that cover exactly the same text as [element], itself first: wrappers around it and inside it. */
+function sameText(element: HTMLElement): HTMLElement[] {
+    const elements = [element];
+    let outer = element;
+    while (outer.parentElement && onlyTextHolder(outer.parentElement) === outer) {
+        outer = outer.parentElement;
+        elements.push(outer);
+    }
+    for (let inner = onlyTextHolder(element); inner; inner = onlyTextHolder(inner)) elements.push(inner);
+    return elements;
+}
+
+/**
+ * Each color and background that [elements] put on the same text, as computed. A word that is deleted and typed again
+ * gets them back in that form, whatever the note calls them.
+ */
+function* colorPairs(elements: HTMLElement[]) {
+    for (const element of elements) {
+        const color = colorOf(element);
+        if (!color) continue;
+        for (const other of sameText(element)) {
+            const background = backgroundOf(other);
+            if (!background) continue;
+            // `var()` cannot be computed away from where it is.
+            if (color.includes("var(") || background.includes("var(")) continue;
+            yield {element, other, pair: `${computedColor(color)} on ${computedColor(background)}`};
+        }
+    }
 }
 
 /** Removes an element that nothing is left of but its content. */
@@ -110,6 +151,8 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
     const opened = new Set<string>();
     /** The backgrounds of the opened note, as computed. */
     const openedBackgrounds = new Set<string>();
+    /** The [colorPairs] of the opened note. */
+    const openedPairs = new Set<string>();
     /** The answers to [repeatsLook]. One that was yes stays so. */
     const repeated = new Set<string>();
     const seen = new Set<string>();
@@ -130,10 +173,19 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
         }
     }
 
-    declarations(parse(openedHtml), (property, value) => {
-        opened.add(`${property}:${value}`);
-        if (property === "background-color") openedBackgrounds.add(computedBackground(value));
-    });
+    let openedRead = false;
+
+    /** Reads the opened note: at the first edit, as a big one takes a while, and nothing here depends on the time. */
+    function readOpened() {
+        if (openedRead) return;
+        openedRead = true;
+        const parsed = parse(openedHtml);
+        declarations(parsed, (property, value) => {
+            opened.add(`${property}:${value}`);
+            if (property === "background-color") openedBackgrounds.add(computedColor(value));
+        });
+        for (const {pair} of colorPairs([...parsed.styled, ...parsed.fonts])) openedPairs.add(pair);
+    }
 
     /** Whether [value] is the look of the editor, or was it earlier; [answers] has what was asked of the present one. */
     function matchesLook(property: string, value: string, answers: Map<string, boolean>) {
@@ -153,6 +205,7 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
             added.push(tag.startsWith("<") ? tag : `<span${tag}>`);
         }
         if (!added.length) return;
+        readOpened();
         const answers = new Map<string, boolean>();
         declarations(parse(added.join("")), (property, value) => {
             const declaration = `${property}:${value}`;
@@ -164,6 +217,7 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
 
     function remove(html: string) {
         if (!html.includes("style=") && !html.includes("<font")) return html;
+        readOpened();
         const {template, styled, fonts} = parse(html);
         const answers = new Map<string, boolean>();
         const isLook = (property: string, value: string) =>
@@ -176,6 +230,10 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
         const isLookColor = (element: HTMLElement) => isLook("color", colorOf(element));
         const isLookBackground = (element: HTMLElement) => isLook("background-color", backgroundOf(element));
         const staysColor = (element: HTMLElement) => colorOf(element) !== "" && (keptColors.has(element) || !isLookColor(element));
+        // A color that the note had on this background stays. A background of the editor's own look does not count.
+        for (const {element, other, pair} of colorPairs([...styled, ...fonts])) {
+            if (openedPairs.has(pair) && !isLookBackground(other)) keptColors.add(element);
+        }
         for (const element of styled) {
             if (!isLookBackground(element)) continue;
             // What would be behind the text instead: nothing but the theme's background, or that of a block.
@@ -198,7 +256,7 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
             if (!hasBackground(element) || !isLookColor(element) || isLookBackground(element)) continue;
             // The note's own background goes back to being without a color, as it was in the note.
             const background = backgroundOf(element);
-            if (openedBackgrounds.has(computedBackground(background)) && !matchesLook("background-color", background, answers)) continue;
+            if (openedBackgrounds.has(computedColor(background)) && !matchesLook("background-color", background, answers)) continue;
             keptColors.add(element);
         }
 
@@ -238,6 +296,8 @@ export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): Editor
  * look when that comes out as the text does anyway. This covers `var()`, units and the theme.
  */
 export function looksLike(content: HTMLElement, property: string, value: string): boolean {
+    // Nothing is computed outside the page, and two empty values would look the same.
+    if (!content.isConnected) return false;
     const computed = (element: HTMLElement) => getComputedStyle(element).getPropertyValue(property);
     const probe = content.parentElement!.appendChild(document.createElement("span"));
     probe.style.setProperty(property, value);

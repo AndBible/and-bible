@@ -15,8 +15,8 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-import {describe, expect, it} from "vitest";
-import {editorLook} from "@/composables/editor-look";
+import {afterEach, describe, expect, it, vi} from "vitest";
+import {editorLook, looksLike} from "@/composables/editor-look";
 
 // What the browser writes when lines are joined is tested in a real browser, tests/note-bold.browser.mjs: jsdom has no
 // editing commands. Here the look of the editor is given by hand.
@@ -159,5 +159,60 @@ describe("editorLook with a color and a background", () => {
         const opened = '<span style="background-color: rgb(0, 0, 0);">a</span>';
         const html = `${opened}<span ${LOOK}>b</span>`;
         expect(remove(html, opened)).toBe(html);
+    });
+});
+
+// A word that is deleted and typed again gets its look back in the form that the browser computes, so a color that the
+// note names comes back as numbers: `<font color="#000000">` around the background for `color: black`.
+describe("editorLook with a color that the note names", () => {
+    const THEMES = {
+        light: {color: "rgb(0, 0, 0)", "background-color": "rgb(255, 255, 255)"},
+        dark: {color: "rgb(255, 255, 255)", "background-color": "rgb(0, 0, 0)"},
+    };
+    const look = (theme, opened) => editorLook(opened, (property, value) => THEMES[theme][property] === value);
+    const note = (color, background) => `<div>aaa <span style="background-color: ${background}; color: ${color};">bbb</span> ccc</div>`;
+
+    it.each([
+        ["light", "black", "yellow", "#000000", "rgb(255, 255, 0)"],
+        ["dark", "white", "navy", "#ffffff", "rgb(0, 0, 128)"],
+    ])("keeps it on text typed with its background, %s theme: %s on %s", (theme, color, background, font, computed) => {
+        const span = `<span style="background-color: ${computed};">zz</span>`;
+        for (const typed of [`<font color="${font}">${span}</font>`,
+            `<span style="background-color: ${computed};"><font color="${font}">zz</font></span>`]) {
+            const html = `<div>aaa ${typed} ccc</div>`;
+            expect(look(theme, note(color, background)).remove(html)).toBe(html);
+        }
+    });
+
+    // What a join writes: the look of the theme, which must not be saved because the note names the same color.
+    it("still removes the look of the theme from other text", () => {
+        const added = 'style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255);"';
+        expect(look("light", note("black", "yellow")).remove(`<div>aaa<span ${added}>ddd</span></div>`))
+            .toBe("<div>aaaddd</div>");
+    });
+
+    // A join into a note with such a highlight would otherwise leave it on the moved text.
+    it("removes it with a background that is the theme's too", () => {
+        const added = 'style="color: rgb(0, 0, 0); background-color: rgb(255, 255, 255);"';
+        expect(look("light", note("black", "white")).remove(`<div>aaa<span ${added}>ddd</span></div>`))
+            .toBe("<div>aaaddd</div>");
+    });
+
+    it("removes it from text in a block that has more than that text", () => {
+        const block = '<div style="background-color: yellow; color: black;">';
+        expect(look("light", `${block}a</div><div>b</div>`).remove(`${block}a<font color="#000000">b</font></div>`))
+            .toBe(`${block}ab</div>`);
+    });
+});
+
+describe("looksLike", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    // A browser computes nothing for an element that is not in the page; jsdom does, so it is stood in for.
+    it("says no when the editor is not in the page, where there is nothing to compare with", () => {
+        vi.spyOn(window, "getComputedStyle").mockReturnValue({getPropertyValue: () => ""});
+        const content = document.createElement("div").appendChild(document.createElement("div"));
+        expect(looksLike(content, "color", "red")).toBe(false);
+        expect(looksLike(content, "background-color", "red")).toBe(false);
     });
 });

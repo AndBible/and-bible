@@ -433,6 +433,27 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
         }
     }
 
+    // Text that is typed where a word was gets its look back with the color in numbers (#4381). A background that is the
+    // theme's own is not written, and then neither may the color be saved: it could not be read in the other theme.
+    const RETYPED = [['light', 'black', 'yellow', true], ['dark', 'white', 'navy', true],
+        ['light', 'black', 'white', false], ['dark', 'white', 'black', false]];
+    for (const [themeName, color, background, kept] of RETYPED) {
+        test(`typing over a colored word saves readable text, ${themeName}: ${color} on ${background}`, async () => {
+            const notes = `<div>aaa <span style="background-color: ${background}; color: ${color};">bbb</span> ccc</div>`;
+            const {saved} = await savedAfter({fontFamily: 'sans-serif', notes, theme: THEMES[themeName]}, async (page, editor) => {
+                await select(editor, 'bbb', 0, 'bbb', 3);
+                await page.keyboard.press('Backspace');
+                await page.keyboard.type('zz');
+            });
+            if (kept) assert.match(saved, /<font color="#(000000|ffffff)">/);
+            else assert.equal(saved, '<div>aaa zz&nbsp;ccc</div>');
+            for (const [shownIn, theme] of LIGHT_AND_DARK) {
+                const ratio = await contrast(saved, 'zz', theme);
+                assert.ok(ratio > 4.5, `${shownIn}: ${ratio.toFixed(1)} in ${saved}`);
+            }
+        });
+    }
+
     const SAVES = {
         'by itself after a while': async page => page.waitForFunction(() => window.calls.some(c => c[0] === 'saveBookmarkNote'), null, {timeout: 8000}),
         'on Esc': async page => page.keyboard.press('Escape'),
