@@ -250,7 +250,7 @@ Each device is identified separately. When multiple devices are synced:
     the last change (by timestamp) takes precedence.
 - There is no manual conflict resolution — the process is fully automatic.
 
-If sync brings a newer text of a note or StudyPad entry while you are writing it,
+One exception: if sync brings a newer text of a note or StudyPad entry while you are writing it,
 your text does not replace it. *AndBible* keeps yours in a document of My Documents
 named *Unsaved pages* and tells you; copy it from there to where you want it.
 
