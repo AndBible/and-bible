@@ -34,35 +34,69 @@ const LOOK_PROPERTIES = [
 /** Whether [value] of [property] is what the text of the editor looks like without it. */
 export type RepeatsLook = (property: string, value: string) => boolean;
 
-function styledElements(html: string): {template: HTMLTemplateElement, elements: HTMLElement[]} {
+/** The attributes of `<font>`, which the editor writes too when it types with a look, and their properties. */
+const FONT_ATTRIBUTES = {color: "color", face: "font-family"};
+
+function parse(html: string): {template: HTMLTemplateElement, styled: HTMLElement[], fonts: HTMLElement[]} {
     // The content of a template is inert: nothing in it is loaded or run.
     const template = document.createElement("template");
     template.innerHTML = html;
-    return {template, elements: Array.from(template.content.querySelectorAll<HTMLElement>("[style]"))};
+    const all = (selector: string) => Array.from(template.content.querySelectorAll<HTMLElement>(selector));
+    return {template, styled: all("[style]"), fonts: all("font")};
+}
+
+/** The declaration that the attribute of a `<font>` stands for, in the form that a `style` attribute gives it. */
+function fontDeclaration(font: HTMLElement, attribute: string, property: string): [string, string] | null {
+    const value = font.getAttribute(attribute);
+    if (value === null) return null;
+    const {style} = document.createElement("span");
+    style.setProperty(property, value);
+    return style.getPropertyValue(property) ? [property, style.getPropertyValue(property)] : null;
+}
+
+/** Removes an element that nothing is left of but its content. */
+function unwrapIfBare(element: HTMLElement) {
+    if ((element.tagName === "SPAN" || element.tagName === "FONT") && !element.attributes.length) {
+        element.replaceWith(...element.childNodes);
+    }
 }
 
 /**
  * A function that returns the HTML of the editor without the look that only repeats the editor's own. What the note
  * had when it was opened ([openedHtml]) stays, also where it looks no different.
+ *
+ * What has once repeated the look is remembered: the theme or the settings can change while the editor is open, and
+ * the editor itself still has what was written under the earlier ones.
  */
 export function editorLookRemover(openedHtml: string): (html: string, repeatsLook: RepeatsLook) => string {
     const opened = new Set<string>();
-    for (const {style} of styledElements(openedHtml).elements) {
+    const {styled, fonts} = parse(openedHtml);
+    for (const {style} of styled) {
         for (const property of LOOK_PROPERTIES) opened.add(`${property}:${style.getPropertyValue(property)}`);
     }
+    for (const font of fonts) {
+        for (const [attribute, property] of Object.entries(FONT_ATTRIBUTES)) {
+            const declaration = fontDeclaration(font, attribute, property);
+            if (declaration) opened.add(declaration.join(":"));
+        }
+    }
+    const repeated = new Set<string>();
 
     return (html, repeatsLook) => {
-        if (!html.includes("style=")) return html;
-        const {template, elements} = styledElements(html);
-        // The same few declarations are repeated on every piece of the moved text.
+        if (!html.includes("style=") && !html.includes("<font")) return html;
+        const {template, styled, fonts} = parse(html);
+        // The same few declarations are on every piece of the moved text.
         const answers = new Map<string, boolean>();
         const repeats = (property: string, value: string) => {
             const declaration = `${property}:${value}`;
-            if (!answers.has(declaration)) answers.set(declaration, !opened.has(declaration) && repeatsLook(property, value));
+            if (opened.has(declaration)) return false;
+            if (repeated.has(declaration)) return true;
+            if (!answers.has(declaration)) answers.set(declaration, repeatsLook(property, value));
+            if (answers.get(declaration)) repeated.add(declaration);
             return answers.get(declaration)!;
         };
         let changed = false;
-        for (const element of elements) {
+        for (const element of styled) {
             let removed = false;
             for (const property of LOOK_PROPERTIES) {
                 const value = element.style.getPropertyValue(property);
@@ -75,8 +109,17 @@ export function editorLookRemover(openedHtml: string): (html: string, repeatsLoo
             changed = true;
             if (element.getAttribute("style")) continue;
             element.removeAttribute("style");
-            // A span that only carried the look.
-            if (element.tagName === "SPAN" && !element.attributes.length) element.replaceWith(...element.childNodes);
+            unwrapIfBare(element);
+        }
+        for (const font of fonts) {
+            for (const [attribute, property] of Object.entries(FONT_ATTRIBUTES)) {
+                const declaration = fontDeclaration(font, attribute, property);
+                if (declaration && repeats(...declaration)) {
+                    font.removeAttribute(attribute);
+                    changed = true;
+                    unwrapIfBare(font);
+                }
+            }
         }
         return changed ? template.innerHTML : html;
     };

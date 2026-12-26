@@ -54,4 +54,18 @@ describe("editorLookRemover", () => {
         const html = '<div>a<br></div><span>b</span><span style="">c</span><font color=red>d</font>';
         expect(remove(html)).toBe(html);
     });
+
+    it("removes a font element that only carried the look, but not one that the note had", () => {
+        expect(remove('<div><font color="#000000">a</font><font color="#ff0000">b</font></div>'))
+            .toBe('<div>a<font color="#ff0000">b</font></div>');
+        const own = '<font color="#000000">a</font>';
+        expect(remove(own, own)).toBe(own);
+    });
+
+    it("goes on removing what repeated the look before the theme changed", () => {
+        const removeLook = editorLookRemover("");
+        const html = '<span style="color: rgb(0, 0, 0);">a</span>';
+        expect(removeLook(html, repeatsLook)).toBe("a");
+        expect(removeLook(`${html}<font color="#000000">b</font>`, () => false)).toBe("ab");
+    });
 });

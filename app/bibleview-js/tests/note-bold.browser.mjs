@@ -342,6 +342,18 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
         assert.equal(caret, 4);
     });
 
+    test('joining lines saves no look of the editor when the theme changes while it is open', async () => {
+        const {saved} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1>bbb</h1>'}, async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            await page.keyboard.press('Backspace');
+            const color = await editor.evaluate(el => getComputedStyle(el).color);
+            await page.evaluate(() => { window.bibleViewDebug.appSettings.nightMode = true; });
+            await page.waitForFunction(color => getComputedStyle(document.querySelector('.pell-content')).color !== color, color);
+            await page.keyboard.type('z');
+        });
+        assert.equal(saved, '<div>aaazbbb</div>');
+    });
+
     test('B in a heading makes the selected word visibly normal, and typing in it too', () =>
         withNote({fontFamily: ONE_WEIGHT, notes: `<h1>${WORD}</h1><h1>${WORD}</h1>`, place: 'myNotes'}, async (page, shown) => {
             await shown.click();
