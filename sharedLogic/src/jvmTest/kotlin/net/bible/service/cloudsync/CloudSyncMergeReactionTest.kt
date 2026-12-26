@@ -1590,6 +1590,31 @@ class CloudSyncMergeReactionTest {
         assertEquals("AI text of it", late.stored(f, "generic"))
     }
 
+    /** The web view turns CR LF of a note into LF ([net.bible.android.misc.wrapString]): the user has seen the text. */
+    @Test fun aNoteWithOtherLineEndsIsEditedInPlace() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        f.db(bookmarks).localDb.useWriterConnectionMarked { it.exec("UPDATE BibleBookmarkNotes SET notes = 'one' || char(13) || char(10) || 'two'") }
+        f.db(bookmarks).dao.clearLog()
+        assertEquals("one\r\ntwo", late.stored(f, "bible"), "sanity")
+        late.save("bible", "one\ntwo, edited", madeFrom = "one\ntwo")
+        assertEquals("one\ntwo, edited", late.stored(f, "bible"))
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** The user opened the kept page and edited it there, while the first editor was still open. */
+    @Test fun aKeptPageEditedElsewhereIsNotReplaced() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.save("bible", "typed", madeFrom = "shown")
+        val document = checkNotNull(f.documents.documentByInitials(MyDocumentBookManager.UNSAVED_PAGES_INITIALS))
+        val page = f.documents.pagesForDocument(document.id).single()
+        MyDocumentBookManager.getPageRawContent(document.initials, page.pageKey, editor = "b")
+        assertNull(MyDocumentBookManager.savePageContent(page.id, "typed, edited there", null, editor = "b"))
+        late.save("bible", "typed on", madeFrom = "typed")
+        late.save("bible", "typed on and on", madeFrom = "typed on")
+        assertEquals(listOf<String?>("typed on and on", "typed, edited there"), allPageTexts(f).sortedBy { it })
+    }
+
     @Test fun aTextOfABookmarkDeletedHereIsNotKept() = withFixture { f ->
         val late = bookmarksStillToArrive(f)
         finishCopy(f)

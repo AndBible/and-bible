@@ -93,6 +93,11 @@ import net.bible.sharedcore.platform.OrderedLauncher
 
 val LABEL_ALL_ID = IdType.empty()
 
+/** Whether two texts are the same for the web view, which turns every line end of a note into LF. */
+internal fun isSameNoteText(a: String?, b: String?): Boolean = a?.withLf() == b?.withLf()
+
+private fun String.withLf() = replace("\r\n", "\n").replace('\r', '\n')
+
 /**
  * Side effects queued while a [BookmarkControl] bridge runs, flushed by the bridge in order once it
  * has returned. Carried in the coroutine context so the suspend twins need no extra parameter.
@@ -312,7 +317,7 @@ open class BookmarkControl constructor(
      * device after the last "Copy from cloud" is one that this device's edits may replace, from whichever window.
      */
     suspend fun isUnseenText(textTable: String, id: IdType, stored: String?, madeFrom: String?): Boolean {
-        if (madeFrom == null || stored.isNullOrBlank() || stored == madeFrom) return false
+        if (madeFrom == null || stored.isNullOrBlank() || isSameNoteText(stored, madeFrom)) return false
         val syncDao = bookmarkDb.syncDao()
         val copiedAt = syncDao.getLong(COPY_TIME_KEY) ?: 0L
         return syncDao.findLogEntries(textTable, LogEntryTypes.UPSERT.name)

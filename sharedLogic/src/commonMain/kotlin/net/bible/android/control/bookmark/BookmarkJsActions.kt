@@ -109,7 +109,7 @@ class BookmarkJsActions(
             val row = current()
             if (row != null) {
                 val stored = row.getOrNull()
-                val belongsToKept = kept != null && !stored.isNullOrBlank() && stored != madeFrom
+                val belongsToKept = kept != null && !stored.isNullOrBlank() && !isSameNoteText(stored, madeFrom)
                 if (!belongsToKept && !bookmarkControl.isUnseenText(textTable, id, stored, madeFrom)) return save()
             }
         } catch (e: CancellationException) {

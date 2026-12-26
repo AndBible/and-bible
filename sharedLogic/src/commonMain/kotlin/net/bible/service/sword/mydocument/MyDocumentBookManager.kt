@@ -769,6 +769,8 @@ object MyDocumentBookManager {
     private suspend fun isOfAnotherText(db: MyDocumentDatabase, save: LateSave, target: IdType, unfinished: Boolean, pageText: String, copies: Long): Boolean {
         val differs = pageText.hash() != save.madeFrom
         if (save.copies < copies) return differs || unfinished
+        // The user opened the page of a kept text in My Documents and changed it there.
+        if (save.key?.editor == KEPT_TEXT_EDITOR && differs) return true
         // Also for an editor this process does not know. A kept page is this device's own.
         if (unfinished && target == save.pageId && !isWrittenHere(db, target)) return true
         // An editor has read the page since; another caller may have worked on an editor's text from before.
