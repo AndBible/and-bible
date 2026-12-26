@@ -325,6 +325,18 @@ class DocumentRowMarkersTest {
         ).assertIsDisplayed()
     }
 
+    /** #3576: an empty ring alone looks like a transfer at 0 %. The text takes the place of the size and the repository. */
+    @Test fun a_waiting_strongs_sub_row_says_so_and_can_be_cancelled() {
+        var cancels = 0
+        setRow(
+            addonRow().copy(addonLabel = "TestStrongs", installStatus = DocInstallStatus.BEING_INSTALLED, waiting = true),
+            onCancel = { cancels++ },
+        )
+        compose.onNodeWithText("TestStrongs · " + context.getString(R.string.download_waiting)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.cancel)).performClick()
+        assertEquals(1, cancels)
+    }
+
     @Test fun a_strongs_sub_row_keeps_the_bad_document_warning() {
         setRow(addonRow().copy(badWarn = true))
         compose.onNodeWithContentDescription(badWarnText).assertIsDisplayed()

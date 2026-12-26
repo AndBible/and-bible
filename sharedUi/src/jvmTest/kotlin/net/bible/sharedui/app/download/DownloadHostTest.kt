@@ -1021,6 +1021,26 @@ class DownloadHostTest {
         assertEquals(listOf("R1--TestStrongs"), requested)
     }
 
+    /** The add-on's row under its Bible: what the list draws, unlike [rowOf]. */
+    private fun DownloadPage.subRow() = controller.displayed.value.single { it.parentDocId != null }
+
+    @Test
+    fun theSubRowIsMarkedAsWaitingUntilItsOwnTransferStarts() = downloadPage(bibleBook("R1"), addonBook("R1")) {
+        startTransfer("R1--TestBible")
+        controller.select("R1--TestStrongs", "R1--TestBible")
+        controller.confirmDialog()
+        assertEquals(DocInstallStatus.BEING_INSTALLED to true, subRow().let { it.installStatus to it.waiting })
+        reload()
+        assertEquals(DocInstallStatus.BEING_INSTALLED to true, subRow().let { it.installStatus to it.waiting }, "read from the catalogue")
+        var transferring: Pair<DocInstallStatus, Boolean>? = null
+        scriptedTransfers["R1--TestStrongs"] = {
+            event("R1--TestStrongs", DocumentInstallStatus.BEING_INSTALLED)
+            transferring = subRow().let { it.installStatus to it.waiting }
+        }
+        endTransfer("R1--TestBible", installed = bibleBook("R1"))
+        assertEquals(DocInstallStatus.BEING_INSTALLED to false, transferring)
+    }
+
     @Test
     fun theWaitingAddonIsCancelledFromItsRow() = downloadPage(bibleBook("R1"), addonBook("R1")) {
         startTransfer("R1--TestBible")
@@ -1028,6 +1048,7 @@ class DownloadHostTest {
         controller.confirmDialog()
         host.cancelDownload("R1--TestStrongs")
         assertEquals(DocInstallStatus.NOT_INSTALLED, rowOf("R1--TestStrongs").installStatus)
+        assertEquals(false, subRow().waiting)
         endTransfer("R1--TestBible", installed = bibleBook("R1"))
         assertEquals(emptyList(), requested)
     }
