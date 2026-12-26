@@ -18,11 +18,14 @@
 import assert from 'node:assert/strict';
 import {after, before, describe, test} from 'node:test';
 import {chromium} from 'playwright';
-import {createServer} from 'vite';
+import {createServer, preview} from 'vite';
 
 // Android's sans-serif-medium (and -black, -thin, -condensed-medium) has one weight, and the WebView draws bold in it
 // with the glyphs of normal text. A web font that claims every weight with one face makes desktop Chromium do the same.
 // Run: CHROMIUM_PATH=/opt/google/chrome/chrome node --test tests/note-bold.browser.mjs
+// An old Chromium, such as that of an old WebView, cannot run the modules of the development server. Build for it with
+// `npx vite build --mode debug --outDir <dir>` (NODE_ENV=debug) and add BIBLEVIEW_DIST=<dir>; the random edits need the
+// development server, so leave them out with --test-name-pattern='joining lines'.
 const ONE_WEIGHT = 'sans-serif-medium';
 const ONE_WEIGHT_FAMILIES = [ONE_WEIGHT, 'sans-serif-thin', 'sans-serif-black', 'sans-serif-condensed-medium'];
 const FACE = ONE_WEIGHT_FAMILIES.map(family => `@font-face { font-family: "${family}"; font-weight: 100 900;
@@ -34,8 +37,13 @@ let browser;
 let context;
 let origin;
 before(async () => {
-    server = await createServer({define: {'process.env.NODE_ENV': JSON.stringify('debug')}, server: {port: 0}});
-    await server.listen();
+    const outDir = process.env.BIBLEVIEW_DIST;
+    if (outDir) {
+        server = await preview({build: {outDir}, preview: {port: 0}});
+    } else {
+        server = await createServer({define: {'process.env.NODE_ENV': JSON.stringify('debug')}, server: {port: 0}});
+        await server.listen();
+    }
     origin = server.resolvedUrls.local[0];
     browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox']});
     context = await browser.newContext({viewport: {width: 360, height: 640}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
@@ -136,8 +144,33 @@ async function savedAfter(options, edit) {
             return range.toString().length;
         });
         await page.locator('.pell-button.end').click();
-        const saved = await page.evaluate(() => window.calls.filter(c => c[0] === 'saveBookmarkNote').at(-1)[2]);
-        result = {saved, caret};
+        result = {saved: await lastSaved(page), caret};
+    });
+    return result;
+}
+
+/** The text that the native side was last asked to save, of a bookmark's note or of a StudyPad. */
+const lastSaved = page => page.evaluate(() =>
+    window.calls.filter(([method]) => ['saveBookmarkNote', 'updateStudyPadTextEntryText'].includes(method)).at(-1)?.[2]);
+
+/** The contrast between the text of the element or text that has [word] in the note [notes] and what is behind it. */
+async function contrast(notes, word, theme) {
+    let result;
+    await withNote({fontFamily: 'sans-serif', notes, theme, place: 'myNotes'}, async (page, shown) => {
+        result = await shown.evaluate((el, word) => {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode() && !walker.currentNode.data.includes(word));
+            const luminance = color => {
+                const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3)
+                    .map(c => c / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const text = walker.currentNode.parentElement;
+            let behind = text;
+            while (/^rgba\(.*, 0\)$/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement;
+            const [light, dark] = [getComputedStyle(text).color, getComputedStyle(behind).backgroundColor].map(luminance).sort((a, b) => b - a);
+            return (light + 0.05) / (dark + 0.05);
+        }, word);
     });
     return result;
 }
@@ -164,6 +197,8 @@ const THEMES = {
     monochrome: {monochromeMode: true},
     'dark monochrome': {monochromeMode: true, nightMode: true},
 };
+
+const LIGHT_AND_DARK = [['light', THEMES.light], ['dark', THEMES.dark]];
 
 describe('bold in a font family of one weight', {concurrency: 4}, () => {
     test('the test font draws bold with the glyphs of normal text', () => withNote({fontFamily: ONE_WEIGHT, notes: HTML}, async (page, shown) => {
@@ -296,6 +331,188 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
             if (!/shadow|stroke/.test(notes)) assert.doesNotMatch(actual.saved, /shadow|stroke/);
         });
     }
+
+    // The editor joins lines by moving text, and Chromium then writes the look of the surroundings onto the moved text (#4381).
+    const JOINS = {
+        'Backspace at the start of a heading': ['<div>aaa</div><h1>bbb</h1>', 'bbb', 0, 'Backspace', '<div>aaabbb</div>'],
+        'Delete at the end of a heading': ['<h1>aaa</h1><div>bbb</div>', 'aaa', 3, 'Delete', '<h1>aaabbb</h1>'],
+        'keeps bold, italic, underline and links': [
+            '<h2>aaa</h2><div><b>bbb</b> <i>ccc</i> <u>ddd</u> <a href="osis://?osis=Gen.1">eee</a></div>', 'bbb', 0, 'Backspace',
+            '<h2>aaa<b>bbb</b> <i>ccc</i> <u>ddd</u> <a href="osis://?osis=Gen.1">eee</a></h2>'],
+        'Backspace at the start of the first list item': ['<div>aaa</div><ul><li>bbb</li><li>ccc</li></ul>', 'bbb', 0, 'Backspace',
+            '<div>aaabbb</div><ul><li>ccc</li></ul>'],
+        'Delete at the end of the line before a list': ['<div>aaa</div><ul><li><b>bbb</b></li></ul>', 'aaa', 3, 'Delete', '<div>aaa<b>bbb</b></div>'],
+        'Backspace between list items': ['<ol><li>aaa</li><li><i>bbb</i></li></ol>', 'bbb', 0, 'Backspace', '<ol><li>aaa<i>bbb</i></li></ol>'],
+        'Backspace after an indented block': [
+            '<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div>aaa</div></blockquote><div>bbb</div>', 'bbb', 0, 'Backspace',
+            '<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div>aaabbb</div></blockquote>'],
+        'keeps colours and fonts that the note already had': [
+            '<div>aaa</div><h1><span style="color: red; font-size: 20px;">bbb</span> <span style="font-family: serif; background-color: yellow;">ccc</span></h1>',
+            'bbb', 0, 'Backspace',
+            '<div>aaa<span style="color: red; font-size: 20px;">bbb</span> <span style="font-family: serif; background-color: yellow;">ccc</span></div>'],
+        // Saved by an earlier version: left as it is.
+        'does not clean up what was saved before': [
+            '<div>aaa <span style="font-size: var(--font-size);">zzz</span></div><h1>bbb</h1>', 'bbb', 0, 'Backspace',
+            '<div>aaa <span style="font-size: var(--font-size);">zzz</span><span style="font-size: var(--font-size);">bbb</span></div>'],
+    };
+    for (const [name, [notes, start, offset, key, expected]] of Object.entries(JOINS)) {
+        for (const [themeName, theme] of LIGHT_AND_DARK) {
+            test(`joining lines saves no look of the editor, ${themeName}: ${name}`, async () => {
+                const {saved} = await savedAfter({fontFamily: 'sans-serif', notes, theme}, async (page, editor) => {
+                    await select(editor, start, offset);
+                    await page.keyboard.press(key);
+                });
+                assert.equal(saved, expected);
+            });
+        }
+    }
+
+    for (const place of ['modal', 'studyPad']) {
+        test(`joining lines saves no look of the editor, ${place}`, async () => {
+            const {saved} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1><a href="x">bbb</a> <b>c</b></h1>', place}, async (page, editor) => {
+                await select(editor, 'bbb', 0);
+                await page.keyboard.press('Backspace');
+            });
+            assert.equal(saved, '<div>aaa<a href="x">bbb</a> <b>c</b></div>');
+        });
+    }
+
+    // What the WebViews 83 and 133 write; the newer browsers write the values that these have.
+    for (const place of ['modal', 'myNotes', 'studyPad']) {
+        for (const [themeName, theme] of LIGHT_AND_DARK) {
+            test(`joining lines saves no look of the editor when it is in variables, ${place}, ${themeName}`, async () => {
+                const {saved} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaabbb<a href="x">c</a></div>', place, theme}, async (page, editor) => {
+                    await editor.evaluate(el => {
+                        const look = 'background-color: var(--background-color); font-family: var(--font-family); font-size: var(--font-size);';
+                        el.innerHTML = `<div>aaa<span style="color: var(--text-color); ${look}">bbb</span><a href="x" style="${look}">c</a></div>`;
+                        getSelection().selectAllChildren(el);
+                        getSelection().collapseToEnd();
+                    });
+                    await page.keyboard.type('z');
+                });
+                assert.match(saved, /^<div>aaabbb<a href="x">c(z<\/a>|<\/a>z)<\/div>$/);
+            });
+        }
+    }
+
+    test('joining lines saves none of what only WebKit writes, but keeps what the note had', async () => {
+        const own = '<span style="-webkit-tap-highlight-color: rgb(1, 2, 3);">aaa</span>';
+        const {saved} = await savedAfter({fontFamily: 'sans-serif', notes: own}, async (page, editor) => {
+            await editor.evaluate(el => {
+                el.insertAdjacentHTML('beforeend', '<i style="-webkit-tap-highlight-color: rgba(0, 0, 0, 0.4); -webkit-text-size-adjust: 80%;">bbb</i>');
+                getSelection().collapse(el.lastChild.firstChild, 1);
+            });
+            await page.keyboard.type('z');
+        });
+        assert.equal(saved, `${own}<i>bzbb</i>`);
+    });
+
+    const YELLOW = '<div style="background-color: yellow; color: black;">';
+    const GREY = '<blockquote style="background: #eee">';
+    const BLOCKS = {
+        'into a block with a color and a background': [`${YELLOW}aaa</div><div>bbb</div>`, `${YELLOW}aaabbb</div>`],
+        'into a block with only a background': [`${GREY}aaa</blockquote><div>bbb</div>`, null],
+        'a heading into a block with only a background': [`${GREY}aaa</blockquote><h1>bbb</h1>`, null],
+        'out of a block with a color and a background': [`<div>aaa</div>${YELLOW}bbb</div>`,
+            '<div>aaa<span style="background-color: yellow; color: black;">bbb</span></div>'],
+    };
+    for (const [name, [notes, expected]] of Object.entries(BLOCKS)) {
+        for (const [themeName, theme] of LIGHT_AND_DARK) {
+            test(`joining lines saves text that is readable in every theme, ${themeName}: ${name}`, async () => {
+                const {saved} = await savedAfter({fontFamily: 'sans-serif', notes, theme}, async (page, editor) => {
+                    await select(editor, 'bbb', 0);
+                    await page.keyboard.press('Backspace');
+                });
+                if (expected) assert.equal(saved, expected);
+                assert.doesNotMatch(saved, /font|indent/);
+                for (const [shownIn, theme] of LIGHT_AND_DARK) {
+                    const ratio = await contrast(saved, 'bbb', theme);
+                    assert.ok(ratio > 4.5, `${shownIn}: ${ratio.toFixed(1)} in ${saved}`);
+                }
+            });
+        }
+    }
+
+    // Text that is typed where a word was gets its look back with the color in numbers (#4381). A background that is the
+    // theme's own is not written, and then neither may the color be saved: it could not be read in the other theme.
+    const RETYPED = [['light', 'black', 'yellow', true], ['dark', 'white', 'navy', true],
+        ['light', 'black', 'white', false], ['dark', 'white', 'black', false]];
+    for (const [themeName, color, background, kept] of RETYPED) {
+        test(`typing over a colored word saves readable text, ${themeName}: ${color} on ${background}`, async () => {
+            const notes = `<div>aaa <span style="background-color: ${background}; color: ${color};">bbb</span> ccc</div>`;
+            const {saved} = await savedAfter({fontFamily: 'sans-serif', notes, theme: THEMES[themeName]}, async (page, editor) => {
+                await select(editor, 'bbb', 0, 'bbb', 3);
+                await page.keyboard.press('Backspace');
+                await page.keyboard.type('zz');
+            });
+            if (kept) assert.match(saved, /<font color="#(000000|ffffff)">/);
+            else assert.equal(saved, '<div>aaa zz&nbsp;ccc</div>');
+            for (const [shownIn, theme] of LIGHT_AND_DARK) {
+                const ratio = await contrast(saved, 'zz', theme);
+                assert.ok(ratio > 4.5, `${shownIn}: ${ratio.toFixed(1)} in ${saved}`);
+            }
+        });
+    }
+
+    test('typing over a colored word in a highlighted block keeps the color, so that it stays readable', async () => {
+        const notes = '<div style="background-color: yellow;"><span style="color: black;">bbb</span> ccc</div>';
+        const {saved} = await savedAfter({fontFamily: 'sans-serif', notes}, async (page, editor) => {
+            await select(editor, 'bbb', 0, 'bbb', 3);
+            await page.keyboard.press('Backspace');
+            await page.keyboard.type('zz');
+        });
+        for (const [shownIn, theme] of LIGHT_AND_DARK) {
+            const ratio = await contrast(saved, 'zz', theme);
+            assert.ok(ratio > 4.5, `${shownIn}: ${ratio.toFixed(1)} in ${saved}`);
+        }
+    });
+
+    const SAVES = {
+        'by itself after a while': async page => page.waitForFunction(() => window.calls.some(c => c[0] === 'saveBookmarkNote'), null, {timeout: 8000}),
+        'on Esc': async page => page.keyboard.press('Escape'),
+        'when the document goes away': async page => page.evaluate(() => { window.bibleViewDebug.documents.splice(0, Infinity); }),
+        'when the AI is asked after that': async page => {
+            await page.waitForFunction(() => window.calls.some(c => c[0] === 'saveBookmarkNote'), null, {timeout: 8000});
+            await page.locator('.pell-button[title="AI"]').click();
+        },
+        'when the AI is asked': async page => page.locator('.pell-button[title="AI"]').click(),
+    };
+    for (const [name, leave] of Object.entries(SAVES)) {
+        test(`joining lines saves no look of the editor, saved ${name}`, () =>
+            withNote({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1>bbb</h1>', place: 'myNotes', theme: {llmConfigured: true}}, async (page, shown) => {
+                await shown.click();
+                const editor = page.locator('.pell-content');
+                await select(editor, 'bbb', 0);
+                await page.keyboard.press('Backspace');
+                await leave(page);
+                await page.waitForFunction(() => window.calls.some(c => c[0] === 'saveBookmarkNote'), null, {timeout: 5000});
+                assert.equal(await lastSaved(page), '<div>aaabbb</div>');
+                const asked = await page.evaluate(() => window.calls.find(c => c[0] === 'noteEditorLlmAction'));
+                assert.equal(asked && JSON.parse(asked[1]).currentText, name.startsWith('when the AI') ? '<div>aaabbb</div>' : undefined);
+            }));
+    }
+
+    test('joining lines saves no look of the editor after undo, redo and more typing', async () => {
+        const {saved, caret} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1>bbb</h1>'}, async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            for (const key of ['Backspace', 'Control+z', 'Control+Shift+z']) await page.keyboard.press(key);
+            await page.keyboard.type('x');
+        });
+        assert.equal(saved, '<div>aaaxbbb</div>');
+        assert.equal(caret, 4);
+    });
+
+    test('joining lines saves no look of the editor when the theme changes while it is open', async () => {
+        const {saved} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1>bbb</h1>'}, async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            await page.keyboard.press('Backspace');
+            const color = await editor.evaluate(el => getComputedStyle(el).color);
+            await page.evaluate(() => { window.bibleViewDebug.appSettings.nightMode = true; });
+            await page.waitForFunction(color => getComputedStyle(document.querySelector('.pell-content')).color !== color, color);
+            await page.keyboard.type('z');
+        });
+        assert.equal(saved, '<div>aaazbbb</div>');
+    });
 
     test('B in a heading makes the selected word visibly normal, and typing in it too', () =>
         withNote({fontFamily: ONE_WEIGHT, notes: `<h1>${WORD}</h1><h1>${WORD}</h1>`, place: 'myNotes'}, async (page, shown) => {
