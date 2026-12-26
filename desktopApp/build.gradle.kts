@@ -291,6 +291,9 @@ compose.desktop {
             // jlink module set: the suggestRuntimeModules result plus what TLS (jdk.crypto.ec) and HTTP clients
             // (java.net.http) need at run time, and jdk.localedata the non-English locales, which static analysis cannot see.
             modules("java.instrument", "java.management", "jdk.unsupported", "jdk.crypto.ec", "java.net.http", "jdk.localedata", "jdk.security.auth")
+            // Windows screen readers enable Java Access Bridge via %USERPROFILE%\.accessibility.properties; without
+            // jdk.accessibility in the jlink runtime, AWT fails at startup ("Failed to launch JVM").
+            if (isWindowsHost) modules("jdk.accessibility")
             if (isWindowsHost) windowsMsiAssociations.forEach { (ext, mime) ->
                 fileAssociation(mimeType = mime, extension = ext, description = "AndBible $ext file")
             }
