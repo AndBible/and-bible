@@ -7,6 +7,7 @@ import net.bible.sharedcore.search.StyledRun
 import net.bible.sharedcore.search.StyledText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Fixtures mirror the Android `SearchHighlighterTest` cases; expected values are the exact `StyledText` output. */
 class CommonSearchHighlighterTest {
@@ -318,6 +319,79 @@ class CommonSearchHighlighterTest {
         val osis = osisWith(element("l", Text("the true")), element("l", Text("vine")))
         val result = CommonSearchHighlighter.highlight(osis, listOf("true vine"), emptyList())
         assertEquals(StyledText(listOf(StyledRun("the "), StyledRun("true vine", highlight = true))), result)
+    }
+
+    private fun lines(vararg texts: String) =
+        plainResult(osisWith(*texts.map { element("l", Text(it)) }.toTypedArray()), emptyList())
+
+    @Test fun neutralPunctuationInChineseAndJapaneseStaysUnspaced() {
+        assertEquals("他说：“我是”耶稣", lines("他说：", "“我是”", "耶稣"))
+        assertEquals("他说‘我是’耶稣", lines("他说", "‘我是’", "耶稣"))
+        for (mark in listOf("—", "——", "…", "……", "”", "’")) {
+            assertEquals("我是${mark}耶稣", lines("我是$mark", "耶稣"), "after $mark")
+            assertEquals("我是${mark}耶稣", lines("我是", "${mark}耶稣"), "before $mark")
+        }
+        assertEquals("イエスは“道”です", lines("イエスは", "“道”", "です"))
+        // The nearest letter decides, also with tags of a bold run in between.
+        val osis = osisWith(element("l", lemmaWord("strong:H0430", "神")), element("l", Text("“爱")))
+        assertEquals("神“爱", plainResult(osis, listOf("strong:h0*430")))
+        // The letter after the mark is inside a bold run: the tag is not the letter.
+        val boldAfter = osisWith(element("l", Text("神")), element("l", Text("“"), lemmaWord("strong:H0430", "爱")))
+        assertEquals("神“爱", plainResult(boldAfter, listOf("strong:h0*430")))
+    }
+
+    @Test fun japaneseIterationMarkAndHalfWidthKanaCountAsLetters() {
+        for (word in listOf("人々", "ｲｴｽ")) assertEquals("$word”と", lines("$word”", "と"), word)
+    }
+
+    @Test fun trailingDashInChineseStaysUnspaced() {
+        assertEquals("耶稣——", lines("耶稣", "——"))
+        assertEquals("Jesus ——", lines("Jesus", "——"))
+    }
+
+    @Test fun anEllipsisThatOpensAQuotedOrBracketedWordKeepsItsSpace() {
+        for (next in listOf("…“Behold", "……and", "…(and)", "…’twas")) {
+            assertEquals("said $next", lines("said", next), next)
+        }
+        assertEquals("said…” he", lines("said", "…” he"))
+    }
+
+    @Test fun neutralPunctuationInOtherScriptsKeepsTheSpace() {
+        assertEquals("said: “I am” Jesus", lines("said:", "“I am”", "Jesus"))
+        assertEquals("one— two", lines("one—", "two"))
+        assertEquals("ข้า” พระ", lines("ข้า”", "พระ"))
+        assertEquals("神” God", lines("神”", "God"))
+    }
+
+    @Test fun noSpaceBeforeRightToLeftPunctuationOrALoneEllipsis() {
+        for (mark in listOf("،", "؛", "؟", "׃", "…")) {
+            assertEquals("word$mark", lines("word", mark), mark)
+            assertEquals("word$mark next", lines("word", "$mark next"), mark)
+        }
+        assertEquals("word… next", lines("word", "…", "next"))
+        assertEquals("one …two", lines("one", "…two"))
+    }
+
+    @Test fun noSpaceAfterAHebrewMaqafAtTheEndOfALine() {
+        assertEquals("על־פני", lines("על־", "פני"))
+    }
+
+    @Test fun blockBoundaryIsSpacedInAnExcerpt() {
+        val filler = "word ".repeat(40)
+        val words = osisWith(element("p", Text(filler + "the true")), element("p", Text("vine " + filler)))
+        val result = CommonSearchHighlighter.highlight(words, listOf("true vine"), emptyList(), excerptLength = 60)
+        assertEquals(listOf("true vine"), result.runs.filter { it.highlight }.map { it.text })
+        assertTrue(result.plainText().length < 100, result.plainText())
+
+        val strongs = osisWith(
+            element("p", Text(filler + "the")),
+            element("p", lemmaWord("strong:H0430", "vine")),
+            element("p", Text(filler)),
+        )
+        val excerpt = CommonSearchHighlighter.highlight(strongs, emptyList(), listOf("strong:h0*430"), excerptLength = 60)
+        assertEquals(listOf("vine"), excerpt.runs.filter { it.bold }.map { it.text })
+        assertTrue("the vine word" in excerpt.plainText(), excerpt.plainText())
+        assertTrue(excerpt.plainText().length < 100, excerpt.plainText())
     }
 }
 
