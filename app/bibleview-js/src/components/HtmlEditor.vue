@@ -57,6 +57,7 @@ import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {editorLookRemover, looksLike} from "@/composables/editor-look";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -166,6 +167,7 @@ const bibleLink = {
 }
 
 const editText = ref(props.text);
+const removeEditorLook = editorLookRemover(props.text);
 const dirty = ref(false);
 
 function save() {
@@ -223,7 +225,8 @@ onMounted(() => {
     editor.value = init({
         element: editorElement.value!,
         onChange: (html: string) => {
-            editText.value = html;
+            const content = editor.value!.content;
+            editText.value = removeEditorLook(html, (property, value) => looksLike(content, property, value));
             dirty.value = true;
         },
         actions: [

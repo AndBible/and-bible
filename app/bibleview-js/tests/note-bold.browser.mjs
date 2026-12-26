@@ -297,6 +297,51 @@ describe('bold in a font family of one weight', {concurrency: 4}, () => {
         });
     }
 
+    // The editor joins lines by moving text, and Chromium then writes the look of the surroundings onto the moved text (#4381).
+    const JOINS = {
+        'Backspace at the start of a heading': ['<div>aaa</div><h1>bbb</h1>', 'bbb', 0, 'Backspace', '<div>aaabbb</div>'],
+        'Delete at the end of a heading': ['<h1>aaa</h1><div>bbb</div>', 'aaa', 3, 'Delete', '<h1>aaabbb</h1>'],
+        'keeps bold, italic, underline and links': [
+            '<h2>aaa</h2><div><b>bbb</b> <i>ccc</i> <u>ddd</u> <a href="osis://?osis=Gen.1">eee</a></div>', 'bbb', 0, 'Backspace',
+            '<h2>aaa<b>bbb</b> <i>ccc</i> <u>ddd</u> <a href="osis://?osis=Gen.1">eee</a></h2>'],
+        'Backspace at the start of the first list item': ['<div>aaa</div><ul><li>bbb</li><li>ccc</li></ul>', 'bbb', 0, 'Backspace',
+            '<div>aaabbb</div><ul><li>ccc</li></ul>'],
+        'Delete at the end of the line before a list': ['<div>aaa</div><ul><li><b>bbb</b></li></ul>', 'aaa', 3, 'Delete', '<div>aaa<b>bbb</b></div>'],
+        'Backspace between list items': ['<ol><li>aaa</li><li><i>bbb</i></li></ol>', 'bbb', 0, 'Backspace', '<ol><li>aaa<i>bbb</i></li></ol>'],
+        'Backspace after an indented block': [
+            '<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div>aaa</div></blockquote><div>bbb</div>', 'bbb', 0, 'Backspace',
+            '<blockquote style="margin: 0 0 0 40px; border: none; padding: 0px;"><div>aaabbb</div></blockquote>'],
+        'keeps colours and fonts that the note already had': [
+            '<div>aaa</div><h1><span style="color: red; font-size: 20px;">bbb</span> <span style="font-family: serif; background-color: yellow;">ccc</span></h1>',
+            'bbb', 0, 'Backspace',
+            '<div>aaa<span style="color: red; font-size: 20px;">bbb</span> <span style="font-family: serif; background-color: yellow;">ccc</span></div>'],
+        // Saved by an earlier version: left as it is.
+        'does not clean up what was saved before': [
+            '<div>aaa <span style="font-size: var(--font-size);">zzz</span></div><h1>bbb</h1>', 'bbb', 0, 'Backspace',
+            '<div>aaa <span style="font-size: var(--font-size);">zzz</span><span style="font-size: var(--font-size);">bbb</span></div>'],
+    };
+    for (const [name, [notes, start, offset, key, expected]] of Object.entries(JOINS)) {
+        for (const [themeName, theme] of [['light', THEMES.light], ['dark', THEMES.dark]]) {
+            test(`joining lines saves no look of the editor, ${themeName}: ${name}`, async () => {
+                const {saved} = await savedAfter({fontFamily: 'sans-serif', notes, theme}, async (page, editor) => {
+                    await select(editor, start, offset);
+                    await page.keyboard.press(key);
+                });
+                assert.equal(saved, expected);
+            });
+        }
+    }
+
+    test('joining lines saves no look of the editor after undo, redo and more typing', async () => {
+        const {saved, caret} = await savedAfter({fontFamily: 'sans-serif', notes: '<div>aaa</div><h1>bbb</h1>'}, async (page, editor) => {
+            await select(editor, 'bbb', 0);
+            for (const key of ['Backspace', 'Control+z', 'Control+Shift+z']) await page.keyboard.press(key);
+            await page.keyboard.type('x');
+        });
+        assert.equal(saved, '<div>aaaxbbb</div>');
+        assert.equal(caret, 4);
+    });
+
     test('B in a heading makes the selected word visibly normal, and typing in it too', () =>
         withNote({fontFamily: ONE_WEIGHT, notes: `<h1>${WORD}</h1><h1>${WORD}</h1>`, place: 'myNotes'}, async (page, shown) => {
             await shown.click();
