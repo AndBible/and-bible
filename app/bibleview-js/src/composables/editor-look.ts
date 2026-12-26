@@ -31,13 +31,18 @@ const LOOK_PROPERTIES = [
     "caret-color", "-webkit-text-fill-color", "-webkit-text-stroke-color", "-webkit-text-stroke-width",
 ];
 
+/** What only WebKit writes. It has no effect that a note could want, so its value does not matter. */
+const WEBKIT_PROPERTIES = ["-webkit-text-size-adjust", "-webkit-tap-highlight-color"];
+
 /** Whether [value] of [property] is what the text of the editor looks like without it. */
 export type RepeatsLook = (property: string, value: string) => boolean;
 
 /** The attributes of `<font>`, which the editor writes too when it types with a look, and their properties. */
 const FONT_ATTRIBUTES = {color: "color", face: "font-family"};
 
-function parse(html: string): {template: HTMLTemplateElement, styled: HTMLElement[], fonts: HTMLElement[]} {
+type Parsed = {template: HTMLTemplateElement, styled: HTMLElement[], fonts: HTMLElement[]};
+
+function parse(html: string): Parsed {
     // The content of a template is inert: nothing in it is loaded or run.
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -45,13 +50,37 @@ function parse(html: string): {template: HTMLTemplateElement, styled: HTMLElemen
     return {template, styled: all("[style]"), fonts: all("font")};
 }
 
-/** The declaration that the attribute of a `<font>` stands for, in the form that a `style` attribute gives it. */
-function fontDeclaration(font: HTMLElement, attribute: string, property: string): [string, string] | null {
-    const value = font.getAttribute(attribute);
-    if (value === null) return null;
+/** The value of [property] that the attribute of a `<font>` stands for, in the form that a `style` attribute gives it. */
+function fontValue(font: HTMLElement, attribute: string, property: string): string {
     const {style} = document.createElement("span");
-    style.setProperty(property, value);
-    return style.getPropertyValue(property) ? [property, style.getPropertyValue(property)] : null;
+    style.setProperty(property, font.getAttribute(attribute) ?? "");
+    return style.getPropertyValue(property);
+}
+
+const colorOf = (element: HTMLElement) =>
+    element.style.getPropertyValue("color") || (element.tagName === "FONT" ? fontValue(element, "color", "color") : "");
+const backgroundOf = (element: HTMLElement) => element.style.getPropertyValue("background-color");
+
+const isTransparent = (color: string) => color === "transparent" || /^rgba\(.*, 0\)$/.test(color);
+
+function hasBackground(element: HTMLElement) {
+    const color = backgroundOf(element);
+    const image = element.style.getPropertyValue("background-image");
+    return (color !== "" && !isTransparent(color)) || (image !== "" && image !== "none" && image !== "initial");
+}
+
+/** [color] as the browser writes it when it computes it from the note: `#eee` and `lightgrey` as `rgb()`. */
+function computedBackground(color: string): string {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.setProperty("background-color", color);
+    const computed = getComputedStyle(probe).getPropertyValue("background-color");
+    probe.remove();
+    return computed;
+}
+
+/** [element] and its ancestors, the nearest first. */
+function* lineage(element: HTMLElement | null) {
+    for (; element; element = element.parentElement) yield element;
 }
 
 /** Removes an element that nothing is left of but its content. */
@@ -61,68 +90,146 @@ function unwrapIfBare(element: HTMLElement) {
     }
 }
 
-/**
- * A function that returns the HTML of the editor without the look that only repeats the editor's own. What the note
- * had when it was opened ([openedHtml]) stays, also where it looks no different.
- *
- * What has once repeated the look is remembered: the theme or the settings can change while the editor is open, and
- * the editor itself still has what was written under the earlier ones.
- */
-export function editorLookRemover(openedHtml: string): (html: string, repeatsLook: RepeatsLook) => string {
-    const opened = new Set<string>();
-    const {styled, fonts} = parse(openedHtml);
-    for (const {style} of styled) {
-        for (const property of LOOK_PROPERTIES) opened.add(`${property}:${style.getPropertyValue(property)}`);
-    }
-    for (const font of fonts) {
-        for (const [attribute, property] of Object.entries(FONT_ATTRIBUTES)) {
-            const declaration = fontDeclaration(font, attribute, property);
-            if (declaration) opened.add(declaration.join(":"));
-        }
-    }
-    const repeated = new Set<string>();
+export interface EditorLook {
+    /**
+     * Takes note of the look in the [html] of the editor as it is now. To be called on every edit: the theme or the
+     * settings can change before the next save, and the editor itself still has what was written under the earlier ones.
+     * Cheap, as it asks only about what it has not seen before.
+     */
+    remember(html: string): void;
+    /** The [html] of the editor without the look that only repeats the editor's own; the same string if there is none. */
+    remove(html: string): string;
+}
 
-    return (html, repeatsLook) => {
-        if (!html.includes("style=") && !html.includes("<font")) return html;
-        const {template, styled, fonts} = parse(html);
-        // The same few declarations are on every piece of the moved text.
-        const answers = new Map<string, boolean>();
-        const repeats = (property: string, value: string) => {
-            const declaration = `${property}:${value}`;
-            if (opened.has(declaration)) return false;
-            if (repeated.has(declaration)) return true;
-            if (!answers.has(declaration)) answers.set(declaration, repeatsLook(property, value));
-            if (answers.get(declaration)) repeated.add(declaration);
-            return answers.get(declaration)!;
-        };
-        let changed = false;
-        for (const element of styled) {
-            let removed = false;
-            for (const property of LOOK_PROPERTIES) {
-                const value = element.style.getPropertyValue(property);
-                if (value && repeats(property, value)) {
-                    element.style.removeProperty(property);
-                    removed = true;
-                }
+/**
+ * Tells the look that the editor of a note wrote by itself from what the note had when it was opened ([openedHtml]),
+ * which stays, also where it looks no different.
+ */
+export function editorLook(openedHtml: string, repeatsLook: RepeatsLook): EditorLook {
+    const opened = new Set<string>();
+    /** The backgrounds of the opened note, as computed. */
+    const openedBackgrounds = new Set<string>();
+    /** The answers to [repeatsLook]. One that was yes stays so. */
+    const repeated = new Set<string>();
+    const seen = new Set<string>();
+
+    /** Calls [visit] with each declaration of a look in [html]. */
+    function declarations({styled, fonts}: Parsed, visit: (property: string, value: string) => void) {
+        for (const {style} of styled) {
+            for (const property of [...LOOK_PROPERTIES, ...WEBKIT_PROPERTIES]) {
+                const value = style.getPropertyValue(property);
+                if (value) visit(property, value);
             }
-            if (!removed) continue;
-            changed = true;
-            if (element.getAttribute("style")) continue;
-            element.removeAttribute("style");
-            unwrapIfBare(element);
         }
         for (const font of fonts) {
             for (const [attribute, property] of Object.entries(FONT_ATTRIBUTES)) {
-                const declaration = fontDeclaration(font, attribute, property);
-                if (declaration && repeats(...declaration)) {
-                    font.removeAttribute(attribute);
-                    changed = true;
-                    unwrapIfBare(font);
+                const value = fontValue(font, attribute, property);
+                if (value) visit(property, value);
+            }
+        }
+    }
+
+    declarations(parse(openedHtml), (property, value) => {
+        opened.add(`${property}:${value}`);
+        if (property === "background-color") openedBackgrounds.add(computedBackground(value));
+    });
+
+    /** Whether [value] is the look of the editor, or was it earlier; [answers] has what was asked of the present one. */
+    function matchesLook(property: string, value: string, answers: Map<string, boolean>) {
+        const declaration = `${property}:${value}`;
+        if (WEBKIT_PROPERTIES.includes(property) || repeated.has(declaration)) return true;
+        if (!answers.has(declaration)) answers.set(declaration, repeatsLook(property, value));
+        if (answers.get(declaration)) repeated.add(declaration);
+        return answers.get(declaration)!;
+    }
+
+    function remember(html: string) {
+        const added: string[] = [];
+        // The HTML that the browser writes has all attributes in double quotes.
+        for (const [tag] of html.matchAll(/ style="[^"]*"|<font [^>]*>/g)) {
+            if (seen.has(tag)) continue;
+            seen.add(tag);
+            added.push(tag.startsWith("<") ? tag : `<span${tag}>`);
+        }
+        if (!added.length) return;
+        const answers = new Map<string, boolean>();
+        declarations(parse(added.join("")), (property, value) => {
+            const declaration = `${property}:${value}`;
+            if (seen.has(declaration)) return;
+            seen.add(declaration);
+            if (!opened.has(declaration)) matchesLook(property, value, answers);
+        });
+    }
+
+    function remove(html: string) {
+        if (!html.includes("style=") && !html.includes("<font")) return html;
+        const {template, styled, fonts} = parse(html);
+        const answers = new Map<string, boolean>();
+        const isLook = (property: string, value: string) =>
+            value !== "" && !opened.has(`${property}:${value}`) && matchesLook(property, value, answers);
+        const keptColors = new Set<HTMLElement>();
+        const keptBackgrounds = new Set<HTMLElement>();
+
+        // A color of the theme on a background that is written in the note, or the reverse, cannot be read in the other
+        // theme. So where one of the two has to stay, the other does too. The outer elements come first.
+        const isLookColor = (element: HTMLElement) => isLook("color", colorOf(element));
+        const isLookBackground = (element: HTMLElement) => isLook("background-color", backgroundOf(element));
+        const staysColor = (element: HTMLElement) => colorOf(element) !== "" && (keptColors.has(element) || !isLookColor(element));
+        for (const element of styled) {
+            if (!isLookBackground(element)) continue;
+            // What would be behind the text instead: nothing but the theme's background, or that of a block.
+            const block = [...lineage(element.parentElement)]
+                .find(outer => hasBackground(outer) && (keptBackgrounds.has(outer) || !isLookBackground(outer)));
+            if (!block) continue;
+            let colored: HTMLElement | null = null;
+            for (const inner of lineage(element)) {
+                if (inner === block) break;
+                if (colorOf(inner)) { colored = inner; break; }
+            }
+            // Text without a color of its own takes that of the block.
+            if (!colored) continue;
+            const blockHasColor = [...lineage(block)].some(staysColor);
+            if (blockHasColor && !staysColor(colored)) continue;
+            keptBackgrounds.add(element);
+            if (isLookColor(colored)) keptColors.add(colored);
+        }
+        for (const element of styled) {
+            if (!hasBackground(element) || !isLookColor(element) || isLookBackground(element)) continue;
+            // The note's own background goes back to being without a color, as it was in the note.
+            const background = backgroundOf(element);
+            if (openedBackgrounds.has(computedBackground(background)) && !matchesLook("background-color", background, answers)) continue;
+            keptColors.add(element);
+        }
+
+        const goes = (element: HTMLElement, property: string, value: string) => isLook(property, value)
+            && !(property === "color" && keptColors.has(element))
+            && !(property === "background-color" && keptBackgrounds.has(element));
+        // Decided for all before any is removed: the decisions look at the surroundings.
+        const removals: [HTMLElement, () => void][] = [];
+        for (const element of styled) {
+            for (const property of [...LOOK_PROPERTIES, ...WEBKIT_PROPERTIES]) {
+                if (goes(element, property, element.style.getPropertyValue(property))) {
+                    removals.push([element, () => element.style.removeProperty(property)]);
                 }
             }
         }
-        return changed ? template.innerHTML : html;
-    };
+        for (const font of fonts) {
+            for (const [attribute, property] of Object.entries(FONT_ATTRIBUTES)) {
+                if (goes(font, property, fontValue(font, attribute, property))) {
+                    removals.push([font, () => font.removeAttribute(attribute)]);
+                }
+            }
+        }
+        if (!removals.length) return html;
+        for (const [, removal] of removals) removal();
+        for (const element of new Set(removals.map(([element]) => element))) {
+            if (element.hasAttribute("style") && !element.getAttribute("style")) element.removeAttribute("style");
+            unwrapIfBare(element);
+        }
+        return template.innerHTML;
+    }
+
+    return {remember, remove};
 }
 
 /**
@@ -130,9 +237,14 @@ export function editorLookRemover(openedHtml: string): (html: string, repeatsLoo
  * look when that comes out as the text does anyway. This covers `var()`, units and the theme.
  */
 export function looksLike(content: HTMLElement, property: string, value: string): boolean {
+    const computed = (element: HTMLElement) => getComputedStyle(element).getPropertyValue(property);
     const probe = content.parentElement!.appendChild(document.createElement("span"));
     probe.style.setProperty(property, value);
-    const same = getComputedStyle(probe).getPropertyValue(property) === getComputedStyle(content).getPropertyValue(property);
+    const tried = computed(probe);
     probe.remove();
-    return same;
+    if (tried === computed(content)) return true;
+    if (property !== "background-color") return false;
+    // A background is not inherited: what is seen behind the text is that of the nearest element that has one.
+    const behind = [...lineage(content)].map(computed).find(color => !isTransparent(color));
+    return tried === behind;
 }

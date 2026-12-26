@@ -16,16 +16,16 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {editorLookRemover} from "@/composables/editor-look";
+import {editorLook} from "@/composables/editor-look";
 
 // What the browser writes when lines are joined is tested in a real browser, tests/note-bold.browser.mjs: jsdom has no
 // editing commands. Here the look of the editor is given by hand.
 const LOOK = {color: "rgb(0, 0, 0)", "font-size": "var(--font-size)", "text-indent": "2pt"};
 const repeatsLook = (property, value) => LOOK[property] === value;
 const ADDED = 'style="color: rgb(0, 0, 0); font-size: var(--font-size); text-indent: 2pt;"';
-const remove = (html, opened = "") => editorLookRemover(opened)(html, repeatsLook);
+const remove = (html, opened = "") => editorLook(opened, repeatsLook).remove(html);
 
-describe("editorLookRemover", () => {
+describe("editorLook", () => {
     it("unwraps spans that only carried the look", () => {
         expect(remove(`<div>aaa<span ${ADDED}>bbb <b>c</b></span></div>`)).toBe("<div>aaabbb <b>c</b></div>");
     });
@@ -63,9 +63,95 @@ describe("editorLookRemover", () => {
     });
 
     it("goes on removing what repeated the look before the theme changed", () => {
-        const removeLook = editorLookRemover("");
+        let theme = repeatsLook;
+        const look = editorLook("", (property, value) => theme(property, value));
         const html = '<span style="color: rgb(0, 0, 0);">a</span>';
-        expect(removeLook(html, repeatsLook)).toBe("a");
-        expect(removeLook(`${html}<font color="#000000">b</font>`, () => false)).toBe("ab");
+        look.remember(html);
+        theme = () => false;
+        expect(look.remove(`${html}<font color="#000000">b</font>`)).toBe("ab");
+    });
+
+    it("asks only about what an edit brought when it remembers", () => {
+        const asked = [];
+        const look = editorLook("", (property, value) => { asked.push([property, value]); return false; });
+        look.remember('<span style="color: red;">a</span>');
+        expect(asked).toEqual([["color", "red"]]);
+        look.remember('<span style="color: red;">ab</span><font color="#00ff00">c</font>');
+        expect(asked).toEqual([["color", "red"], ["color", "rgb(0, 255, 0)"]]);
+    });
+
+    // Its -webkit-tap-highlight-color is in the browser test: jsdom does not know it.
+    it("removes what only WebKit writes, unless the note had it", () => {
+        const html = '<div>a<span style="-webkit-text-size-adjust: auto;">b</span></div>';
+        expect(remove(html)).toBe("<div>ab</div>");
+        expect(remove(html, html)).toBe(html);
+    });
+});
+
+// The dark theme: white on black. A background that stays without its color, or the reverse, is unreadable in one of the
+// themes.
+describe("editorLook with a color and a background", () => {
+    const DARK = {color: "rgb(255, 255, 255)", "background-color": "rgb(0, 0, 0)"};
+    const LOOK = 'style="background-color: rgb(0, 0, 0); color: rgb(255, 255, 255);"';
+    const remove = (html, opened) => editorLook(opened, (property, value) => DARK[property] === value).remove(html);
+    const YELLOW = '<div style="background-color: yellow; color: black;">';
+    const GREY = '<blockquote style="background: #eee">';
+
+    it("removes both on the background of the theme", () => {
+        expect(remove(`<div>a<span ${LOOK}>b</span></div>`, "<div>a</div><div>b</div>")).toBe("<div>ab</div>");
+    });
+
+    it("removes both in a block that has a color and a background", () => {
+        expect(remove(`${YELLOW}a<span ${LOOK}>b</span></div>`, `${YELLOW}a</div><div>b</div>`)).toBe(`${YELLOW}ab</div>`);
+    });
+
+    it("removes both in a block with a background whose color comes from further out", () => {
+        const opened = `<div style="color: black;">${GREY}a</blockquote></div>`;
+        expect(remove(opened.replace("a<", `a<span ${LOOK}>b</span><`), opened)).toBe(opened.replace("a<", "ab<"));
+    });
+
+    it("keeps both in a block that has only a background", () => {
+        const html = `${GREY}a<span ${LOOK}>b</span></blockquote>`;
+        expect(remove(html, `${GREY}a</blockquote><div>b</div>`)).toBe(html);
+    });
+
+    it("keeps both also when they are on two elements", () => {
+        const html = `${GREY}a<font color="#ffffff"><span style="background-color: rgb(0, 0, 0);">b</span></font></blockquote>`;
+        expect(remove(html, `${GREY}a</blockquote><div>b</div>`)).toBe(html);
+    });
+
+    it("keeps the background under a color of the note itself in a block with another background", () => {
+        const html = `${YELLOW}a<span style="color: red; background-color: rgb(0, 0, 0);">b</span></div>`;
+        expect(remove(html, `${YELLOW}a</div><div style="color: red;">b</div>`)).toBe(html);
+    });
+
+    it("removes the other declarations also where it keeps these two", () => {
+        const look = editorLook(`${GREY}a</blockquote>`, (property, value) => DARK[property] === value || property === "font-size");
+        expect(look.remove(`${GREY}a<span style="background-color: rgb(0, 0, 0); color: rgb(255, 255, 255); font-size: 1px;">b</span></blockquote>`))
+            .toBe(`${GREY}a<span ${LOOK}>b</span></blockquote>`);
+    });
+
+    it("removes a background alone, which would stay under the color of the other theme", () => {
+        expect(remove(`${GREY}a<b style="background-color: rgb(0, 0, 0);">b</b></blockquote>`, `${GREY}a</blockquote>`))
+            .toBe(`${GREY}a<b>b</b></blockquote>`);
+    });
+
+    // The browser writes the background of the block that the text came from as it computes it.
+    it.each(["#eee", "lightgrey"])("removes only the color from text with a background of the note: %s", background => {
+        const computed = {"#eee": "rgb(238, 238, 238)", lightgrey: "rgb(211, 211, 211)"}[background];
+        expect(remove(`<div>a<span style="background-color: ${computed}; color: rgb(255, 255, 255);">b</span></div>`,
+            `<div>a</div><blockquote style="background: ${background}">b</blockquote>`))
+            .toBe(`<div>a<span style="background-color: ${computed};">b</span></div>`);
+    });
+
+    it("keeps both when the background is neither the theme's nor the note's", () => {
+        const html = '<div>a<span style="background-color: rgb(1, 2, 3); color: rgb(255, 255, 255);">b</span></div>';
+        expect(remove(html, "<div>a</div>")).toBe(html);
+    });
+
+    it("keeps both when the note's own background is also the theme's", () => {
+        const opened = '<span style="background-color: rgb(0, 0, 0);">a</span>';
+        const html = `${opened}<span ${LOOK}>b</span>`;
+        expect(remove(html, opened)).toBe(html);
     });
 });

@@ -57,7 +57,7 @@ import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
-import {editorLookRemover, looksLike} from "@/composables/editor-look";
+import {editorLook, looksLike} from "@/composables/editor-look";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -167,12 +167,15 @@ const bibleLink = {
 }
 
 const editText = ref(props.text);
-const removeEditorLook = editorLookRemover(props.text);
+const look = editorLook(props.text, (property, value) => looksLike(editor.value!.content, property, value));
 const dirty = ref(false);
+/** The text as it last left the editor: [editText] itself can have a look that the browser added. */
+let savedText = props.text;
 
 function save() {
     if (dirty.value) {
-        emit('save', editText.value)
+        savedText = look.remove(editText.value);
+        emit('save', savedText);
         dirty.value = false;
     }
 }
@@ -189,7 +192,7 @@ const aiAction = {
         android.noteEditorLlmAction(
             props.noteEditorContext.entityType,
             props.noteEditorContext.entityId,
-            editText.value,
+            savedText,
             props.contentTypeName
         );
         emit('close');
@@ -225,8 +228,8 @@ onMounted(() => {
     editor.value = init({
         element: editorElement.value!,
         onChange: (html: string) => {
-            const content = editor.value!.content;
-            editText.value = removeEditorLook(html, (property, value) => looksLike(content, property, value));
+            look.remember(html);
+            editText.value = html;
             dirty.value = true;
         },
         actions: [
