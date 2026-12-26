@@ -57,6 +57,7 @@ import net.bible.service.llm.tools.write.FinishWithMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithStudyPadTool
 import net.bible.service.llm.tools.write.FinishWithoutDocumentTool
 import net.bible.service.llm.tools.ToolDefinition
+import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.TextContentType
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
@@ -999,7 +1000,7 @@ class AgentExecutor(
         NoteSave.Pending -> strings.llmDefaultTaskCompleted
     }
 
-    /** The bookmark or StudyPad entry is not here (deleted, or still to come from the cloud): the text must not be lost (#4384). */
+    /** The bookmark or StudyPad entry is not here (deleted, or still to come from the cloud), or its text came during the run: the new one must not be lost (#4384). */
     private suspend fun keepText(content: String): NoteSave {
         val kept = MyDocumentBookManager.keepText(IdType(), content, MyDocumentContentType.MARKDOWN, whenLate = { reportPageSave(it) })
         reportPageSave(Result.success(kept))
@@ -1019,12 +1020,15 @@ class AgentExecutor(
                 val bookmark = bookmarkControl.bibleBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
                     ?: bookmarkControl.genericBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
                     ?: return keepText(content)
+                val table = if (bookmark is BookmarkEntities.BibleBookmarkWithNotes) "BibleBookmarkNotes" else "GenericBookmarkNotes"
+                if (bookmarkControl.isUnseenText(table, id, bookmark.notes, context.noteEditorContent)) return keepText(content)
                 bookmark.notes = content
                 bookmarkControl.addOrUpdateBookmark(bookmark, updateNotes = true)
             }
             NoteEditorEntityType.STUDYPAD_TEXT -> {
                 val id = IdType(entityId)
-                if (bookmarkControl.getStudyPadById(id) == null) return keepText(content)
+                val entry = bookmarkControl.getStudyPadById(id) ?: return keepText(content)
+                if (bookmarkControl.isUnseenText("StudyPadTextEntryText", id, entry.text, context.noteEditorContent)) return keepText(content)
                 bookmarkControl.updateStudyPadTextEntryText(id, content)
             }
             NoteEditorEntityType.MY_DOCUMENT_PAGE -> {

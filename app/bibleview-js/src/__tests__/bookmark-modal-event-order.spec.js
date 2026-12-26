@@ -242,7 +242,7 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
             expect(pageClicked).not.toHaveBeenCalled();
             expect(document.querySelector("textarea.md-content")).toBeNull();
             expect(document.querySelector(".modal-content")).not.toBeNull();
-            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.objectContaining({id: "a"}), "typed");
+            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.objectContaining({id: "a"}), "typed", "");
             await tapOutside();
             expect(pageClicked).toHaveBeenCalledTimes(1);
         }));
@@ -296,5 +296,27 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
             await flushPromises();
             expect(document.querySelector(".modal-content")).toBeNull();
             expect(saveBookmarkNote.mock.calls.map(([, text]) => text)).toEqual(["typed"]);
+        }));
+
+    // #4384: the note arrives from the cloud while its editor is open. Native needs the text the editor started from.
+    it("saves with the text the editor started from, not one that came meanwhile", () => editing(
+        async ({wrapper, saveBookmarkNote}) => {
+            const texts = () => saveBookmarkNote.mock.calls.map(([, text, madeFrom]) => [text, madeFrom]);
+            emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), notes: "cloud note"}]);
+            await flushPromises();
+            document.querySelector(".pell-button.end").click();
+            await flushPromises();
+            expect(texts()).toEqual([["typed", ""]]);
+            // Opened again, the editor shows what was typed.
+            wrapper.findComponent({name: "EditableText"}).vm.editMode = true;
+            await flushPromises();
+            const textarea = document.querySelector("textarea.md-content");
+            expect(textarea.value).toBe("typed");
+            textarea.value = "typed more";
+            textarea.dispatchEvent(new Event("input"));
+            await flushPromises();
+            document.querySelector(".pell-button.end").click();
+            await flushPromises();
+            expect(texts()).toEqual([["typed", ""], ["typed more", "typed"]]);
         }));
 });

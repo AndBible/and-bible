@@ -18,6 +18,8 @@ package net.bible.android.control.bookmark
 
 import androidx.annotation.VisibleForTesting
 import net.bible.sharedcore.log.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -65,6 +67,7 @@ import net.bible.android.database.bookmarks.AI_LABEL_ID
 import net.bible.android.database.bookmarks.AI_LABEL_NAME
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.misc.OsisFragment
+import net.bible.service.cloudsync.COPY_TIME_KEY
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.inTransaction
 import net.bible.service.db.useWriterConnectionMarked
@@ -303,8 +306,29 @@ open class BookmarkControl constructor(
 
     suspend fun allBibleBookmarks(): List<BibleBookmarkWithNotes> = dao.allBookmarks()
 
+    /**
+     * Whether [stored], the text that the row [id] has in [textTable], came from another device and is not the one that a
+     * new text was [madeFrom]: the user has not seen it, and the new text must not replace it. A text written on this
+     * device after the last "Copy from cloud" is one that this device's edits may replace, from whichever window.
+     */
+    suspend fun isUnseenText(textTable: String, id: IdType, stored: String?, madeFrom: String?): Boolean {
+        if (madeFrom == null || stored.isNullOrBlank() || stored == madeFrom) return false
+        val syncDao = bookmarkDb.syncDao()
+        val copiedAt = syncDao.getLong(COPY_TIME_KEY) ?: 0L
+        return syncDao.findLogEntries(textTable, LogEntryTypes.UPSERT.name)
+            .none { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier && it.lastUpdated >= copiedAt }
+    }
+
+    /** StudyPad entries deleted with their label in this process: the sync log names only the label. */
+    private val entriesDeletedWithLabels = MutableStateFlow(emptySet<IdType>())
+
+    private suspend fun rememberEntriesOf(labelIds: List<IdType>) {
+        val ids = labelIds.flatMap { labelId -> dao.studyPadTextEntriesByLabelId(labelId).map { it.id } }
+        entriesDeletedWithLabels.update { it + ids }
+    }
+
     /** Whether the row [id] of [tableName] was deleted on this device: a late text of it is not wanted any more. */
-    suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean =
+    suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean = id in entriesDeletedWithLabels.value ||
         bookmarkDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
             .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
 
@@ -634,7 +658,7 @@ open class BookmarkControl constructor(
         label
     }
 
-    suspend fun deleteLabel(label: Label) { requireOwn(label.id); dao.delete(label) }
+    suspend fun deleteLabel(label: Label) { requireOwn(label.id); rememberEntriesOf(listOf(label.id)); dao.delete(label) }
 
     // add special label that is automatically associated with all-bookmarks
     suspend fun allLabels(): List<Label> = deferringEffects {
@@ -836,6 +860,7 @@ open class BookmarkControl constructor(
         }
         // Foreign keys clear the primary label and remove its links. The reader can apply the
         // same deletion to its cached bookmarks without fetching verse text for affected rows.
+        rememberEntriesOf(labelIdList)
         dao.deleteLabelsByIds(labelIdList)
         val workspaceDao = DatabaseContainer.instance.workspaceDb.workspaceDao()
         for (labelId in labelIdList) {

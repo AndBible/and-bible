@@ -143,11 +143,11 @@ function isBookmark(item: StudyPadItem): item is BaseStudyPadBookmarkItem {
     return ["bookmark", "generic-bookmark"].includes(item.type)
 }
 
-function journalTextChanged(newText: string) {
+function journalTextChanged(newText: string, madeFrom: string) {
     if (isBookmark(props.journalEntry)) {
-        android.saveBookmarkNote(props.journalEntry, newText);
+        android.saveBookmarkNote(props.journalEntry, newText, madeFrom);
     } else if (props.journalEntry.type === "journal") {
-        android.updateStudyPadEntry(props.journalEntry, {text: newText});
+        android.updateStudyPadEntry(props.journalEntry, {text: newText}, madeFrom);
     }
 }
 

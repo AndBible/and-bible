@@ -82,8 +82,8 @@ function editBookmark(event: MouseEvent) {
     ebEmit("bookmark_clicked", props.bookmark.id, {locateTop: isBottomHalfClicked(event)})
 }
 
-function save(newText: string) {
-    android.saveBookmarkNote(props.bookmark, newText);
+function save(newText: string, madeFrom: string) {
+    android.saveBookmarkNote(props.bookmark, newText, madeFrom);
 }
 
 const editor = ref<InstanceType<typeof EditableText> | null>(null);

@@ -373,10 +373,12 @@ it from there to the right page when sync has finished.
 Pages that came with the copy may show older text until then. If you edit such a
 page, the page does not change: your text is kept in *Unsaved pages* too, so that
 it does not replace later text from your other devices. Pages you add on this device
-after the copy are saved as usual.
+after the copy are saved as usual. The pages can be edited again when a sync has finished
+the copy, or you skip the missing changes, or sign out.
 
 A note or StudyPad text you write is also kept in *Unsaved pages* when its bookmark
-or StudyPad entry is not on the device. A note or StudyPad text that is on the device
+or StudyPad entry is not on the device, or when a text from another device arrived there
+while you were writing. Otherwise a note or StudyPad text that is on the device
 is saved as usual and can replace later text from your other devices, so wait
 for the sync before you edit it. You cannot add an entry to a StudyPad that
 has not arrived yet, and *AndBible* tells you so.
