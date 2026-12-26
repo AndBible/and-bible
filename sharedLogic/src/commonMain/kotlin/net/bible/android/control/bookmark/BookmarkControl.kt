@@ -63,6 +63,7 @@ import net.bible.android.database.bookmarks.UNLABELED_LABEL_ID
 import net.bible.android.database.bookmarks.UNLABELED_NAME
 import net.bible.android.database.bookmarks.AI_LABEL_ID
 import net.bible.android.database.bookmarks.AI_LABEL_NAME
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.misc.OsisFragment
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.inTransaction
@@ -301,6 +302,18 @@ open class BookmarkControl constructor(
     }
 
     suspend fun allBibleBookmarks(): List<BibleBookmarkWithNotes> = dao.allBookmarks()
+
+    /** Whether the row [id] of [tableName] was deleted on this device: a late text of it is not wanted any more. */
+    suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean =
+        bookmarkDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
+            .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
+
+    /** The content type of a new note or StudyPad entry, as a page of My Documents. */
+    val newTextPageType: MyDocumentContentType
+        get() = if (notesContentType == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
+
+    /** Tells the user that a StudyPad entry was not made: its label, or the entry it goes after, is not here. */
+    fun reportStudyPadEntryNotAdded() = net.bible.android.control.event.UserMessages.toast(strings.studyPadEntryNotAdded, long = true)
 
     suspend fun isBookmarkPersisted(id: IdType): Boolean =
         dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null

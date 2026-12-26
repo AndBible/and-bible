@@ -18,14 +18,20 @@
 package net.bible.android.control.bookmark
 
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import net.bible.sharedcore.log.Log
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.EditAction
+import net.bible.android.database.bookmarks.isAddonId
 import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.service.sword.mydocument.reportPageSave
 
 /**
  * Fire-and-forget bookmark writes from BibleView JS, serialized per window (spec L1a §4): two calls for
@@ -69,17 +75,88 @@ class BookmarkJsActions(
 
     private fun normalize(note: String?) = if (note?.trim()?.isEmpty() == true) null else note
 
-    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?) =
-        launch(windowId) {
-            bookmarkControl.bibleBookmarkById(id).orSkip("bookmark", id) ?: return@launch
+    /** A text of a row, being edited in a window. */
+    private data class EditedText(val windowId: Any, val id: IdType)
+
+    /** The texts kept in My Documents ([MyDocumentBookManager.keepText]) while their editor is open, with the id of each there. */
+    private val keptTexts = HashMap<EditedText, IdType>()
+    private val keptTextsLock = Mutex()
+
+    /** An editor was opened in the window, and it shows what the rows have now: its texts go to them again. */
+    fun editingStarted(windowId: Any): Job = launch(windowId) {
+        keptTextsLock.withLock { keptTexts.keys.removeAll { it.windowId == windowId } }
+    }
+
+    /**
+     * Saves a [text] the user wrote for the row [id] of [tableName] with [save]. When the row is not there ([current] is
+     * null), or the save fails, the text is kept in My Documents and the user is told (#4384): the row can be in a change
+     * file of a "Copy from cloud" still to come, or was deleted on another device. The later texts of the same editor go
+     * there too, also when the row has arrived: the editor does not know its text. A row deleted on this device takes its
+     * text with it.
+     *
+     * @param current the row's text, as `Result`; null without a row.
+     */
+    private suspend fun saveText(
+        windowId: Any, tableName: String, id: IdType, text: String?, current: suspend () -> Result<String?>?, save: suspend () -> Unit,
+    ) {
+        val edited = EditedText(windowId, id)
+        if (keptTextsLock.withLock { edited !in keptTexts }) {
+            try {
+                if (current() != null) return save()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AddonReadOnlyException) {
+                throw e
+            } catch (e: Exception) {
+                if (text == null || isStored(text, current)) throw e
+                Log.e(TAG, "Saving a text of $tableName $id failed", e)
+            }
+        }
+        if (text.isNullOrBlank() || id.isAddonId || wasDeletedHere(tableName, id)) {
+            Log.w(TAG, "Skipping JS write: $tableName $id no longer exists")
+            return
+        }
+        val keptId = keptTextsLock.withLock { keptTexts.getOrPut(edited) { IdType() } }
+        Log.w(TAG, "$tableName $id is not here: its text is kept in My Documents")
+        val result = try {
+            Result.success(MyDocumentBookManager.keepText(keptId, text, bookmarkControl.newTextPageType, whenLate = { reportPageSave(it) }))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+        reportPageSave(result)
+    }
+
+    /** Whether the row got [text] although the save failed, in what follows the write. */
+    private suspend fun isStored(text: String, current: suspend () -> Result<String?>?): Boolean = try {
+        current()?.getOrNull() == text
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
+    private suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean = try {
+        bookmarkControl.wasDeletedHere(tableName, id)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "Reading the deletions of $tableName failed", e)
+        false
+    }
+
+    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?) = launch(windowId) {
+        saveText(windowId, "BibleBookmark", id, normalize(note), { bookmarkControl.bibleBookmarkById(id)?.let { Result.success(it.notes) } }) {
             bookmarkControl.saveBibleBookmarkNote(id, normalize(note))
         }
+    }
 
-    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?) =
-        launch(windowId) {
-            bookmarkControl.genericBookmarkById(id).orSkip("generic bookmark", id) ?: return@launch
+    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?) = launch(windowId) {
+        saveText(windowId, "GenericBookmark", id, normalize(note), { bookmarkControl.genericBookmarkById(id)?.let { Result.success(it.notes) } }) {
             bookmarkControl.saveGenericBookmarkNote(id, normalize(note))
         }
+    }
 
     fun deleteBibleBookmarks(windowId: Any, ids: List<IdType>) =
         launch(windowId) { bookmarkControl.deleteBibleBookmarksById(ids) }
@@ -93,15 +170,19 @@ class BookmarkJsActions(
     /** [entryType] is the JS entry type of the entry the new one goes after ("none" puts it first). */
     fun createStudyPadEntry(windowId: Any, labelId: IdType, entryType: String, afterEntryId: IdType?) =
         launch(windowId) {
-            val orderNumber: Int = when (entryType) {
+            val orderNumber: Int? = when (entryType) {
                 "bookmark" -> bookmarkControl.getBibleBookmarkToLabel(afterEntryId!!, labelId)
-                    .orSkip("bookmark-to-label", afterEntryId)?.orderNumber ?: return@launch
+                    .orSkip("bookmark-to-label", afterEntryId)?.orderNumber
                 "generic-bookmark" -> bookmarkControl.getGenericBookmarkToLabel(afterEntryId!!, labelId)
-                    .orSkip("generic-bookmark-to-label", afterEntryId)?.orderNumber ?: return@launch
+                    .orSkip("generic-bookmark-to-label", afterEntryId)?.orderNumber
                 "journal" -> bookmarkControl.getStudyPadById(afterEntryId!!)
-                    .orSkip("study pad entry", afterEntryId)?.orderNumber ?: return@launch
+                    .orSkip("study pad entry", afterEntryId)?.orderNumber
                 "none" -> -1
                 else -> throw RuntimeException("Illegal entry type")
+            }
+            // Not made silently: the user is about to write into it. The label can be in a change file still to come.
+            if (orderNumber == null || bookmarkControl.labelById(labelId).orSkip("label", labelId) == null) {
+                return@launch bookmarkControl.reportStudyPadEntryNotAdded()
             }
             bookmarkControl.createStudyPadEntry(labelId, orderNumber)
         }
@@ -141,8 +222,9 @@ class BookmarkJsActions(
 
     fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String) =
         launch(windowId) {
-            bookmarkControl.getStudyPadById(id).orSkip("study pad entry", id) ?: return@launch
-            bookmarkControl.updateStudyPadTextEntryText(id, text)
+            saveText(windowId, "StudyPadTextEntry", id, text, { bookmarkControl.getStudyPadById(id)?.let { Result.success(it.text) } }) {
+                bookmarkControl.updateStudyPadTextEntryText(id, text)
+            }
         }
 
     fun updateBibleBookmarkToLabel(windowId: Any, entry: BookmarkEntities.BibleBookmarkToLabel) = launch(windowId) {

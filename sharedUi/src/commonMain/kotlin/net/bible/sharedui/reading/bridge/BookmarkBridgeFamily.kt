@@ -54,6 +54,10 @@ internal class BookmarkBridgeFamily(
     private val json get() = AppJson
     private val strings: CoreStrings by lazy { KoinPlatform.getKoin().get() }
 
+    fun editingStarted() {
+        bookmarkJsActions.editingStarted(windowId)
+    }
+
     fun saveBookmarkNote(bookmarkId: String, note: String?) {
         bookmarkJsActions.saveBibleBookmarkNote(windowId, IdType(bookmarkId), note)
     }

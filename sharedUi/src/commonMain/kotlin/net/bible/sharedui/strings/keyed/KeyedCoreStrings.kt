@@ -132,6 +132,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val aiDocumentsName: String get() = t.text("ai_documents_name")
     override val aiDocumentsDescription: String get() = t.text("ai_documents_description")
     override val unsavedPagesName: String get() = t.text("unsaved_pages_name")
+    override val studyPadEntryNotAdded: String get() = t.text("study_pad_entry_not_added")
     override fun myDocumentPageTextKept(documentName: String): String = t.fmt("my_document_text_kept_in", documentName)
     override fun sleepTimerStarted(minutes: Int): String = t.fmt("sleep_timer_started", minutes)
     override val webDavUntrustedCertificateTitle: String get() = t.text("webdav_untrusted_certificate_title")

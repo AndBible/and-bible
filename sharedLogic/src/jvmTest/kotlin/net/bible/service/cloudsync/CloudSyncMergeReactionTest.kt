@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.bookmark.BookmarkJsActions
 import net.bible.android.control.page.CurrentGeneralBookPage
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.window.WindowControl
@@ -1342,7 +1343,7 @@ class CloudSyncMergeReactionTest {
         }
     }
 
-    // --- Texts edited while a "Copy from cloud" is unfinished (#4383) ---
+    // --- Texts edited while a "Copy from cloud" is unfinished (#4383, #4384) ---
 
     /** The initial file has an old text of the page of MyDoc_old; the change file with the newer one is not applied yet. */
     private suspend fun aPageWithANewerTextToCome(f: Fixture): IdType {
@@ -1454,6 +1455,110 @@ class CloudSyncMergeReactionTest {
         }
         assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
         assertEquals("old text", storedText(f, pageId))
+    }
+
+    private class LateBookmarks(val bible: IdType, val generic: IdType, val label: IdType, val entry: IdType, val control: BookmarkControl, val actions: BookmarkJsActions)
+
+    /** Bookmarks with notes, and a StudyPad with an entry, are in a change file not applied yet; the window still shows them. */
+    private suspend fun bookmarksStillToArrive(f: Fixture): LateBookmarks {
+        loadPageSaveKoin(f)
+        val dao = { f.container.bookmarkDb.bookmarkDao() }
+        val label = BookmarkEntities.Label(name = "late")
+        val bible = BookmarkEntities.BibleBookmark(kjvOrdinalStart = 5, kjvOrdinalEnd = 5, ordinalStart = 5, ordinalEnd = 5, startOffset = null, endOffset = null, playbackSettings = null, customIcon = null,
+            v11n = checkNotNull(org.crosswire.jsword.versification.system.Versifications.instance().getVersification("KJVA")))
+        val generic = BookmarkEntities.GenericBookmark(key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null)
+        val entry = BookmarkEntities.StudyPadTextEntry(labelId = label.id, orderNumber = 0)
+        f.cloudHas(bookmarks, {}, 1000L to {
+            dao().insert(label)
+            dao().insert(bible)
+            dao().saveBookmarkNote(bible.id, "cloud note", "HTML")
+            dao().insert(generic)
+            dao().saveGenericBookmarkNote(generic.id, "cloud note", "HTML")
+            dao().insert(entry)
+            dao().insert(BookmarkEntities.StudyPadTextEntryText(entry.id, "cloud entry"))
+        })
+        f.adapter.corruptIds += "BOOKMARKS-patch-1"
+        f.join(bookmarks, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(dao().bibleBookmarkById(bible.id), "sanity: the change file is not applied")
+        val launcher = OrderedLauncher(f.scope)
+        val control = BookmarkControl(WindowControl(), f.settings, StubCoreStrings(), launcher, net.bible.service.format.SaxTextPolicy.entries.first())
+        return LateBookmarks(bible.id, generic.id, label.id, entry.id, control, BookmarkJsActions(launcher, control))
+    }
+
+    private fun toldTexts(f: Fixture) = listOfNotNull((f.dialogs.pending.value?.request as? AppDialogRequest.Message)?.message)
+
+    /** #4384: these texts were dropped with a log line only. */
+    @Test fun textsOfBookmarksAndEntriesThatHaveNotArrivedAreKeptAndTold() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.actions.editingStarted("w").join()
+        for (text in listOf("typed", "typed text")) {
+            late.actions.saveBibleBookmarkNote("w", late.bible, "$text of a bookmark").join()
+            late.actions.saveGenericBookmarkNote("w", late.generic, "$text of a generic one").join()
+            late.actions.updateStudyPadTextEntryText("w", late.entry, "$text of an entry").join()
+        }
+        val kept = listOf<String?>("typed text of a bookmark", "typed text of a generic one", "typed text of an entry")
+        assertEquals(kept, allPageTexts(f).sortedBy { it }, "one page for each text")
+        assertEquals(listOf(StubCoreStrings().myDocumentPageTextKept(StubCoreStrings().unsavedPagesName)), toldTexts(f))
+        assertEquals(setOf(MyDocumentContentType.HTML), f.documents.allDocuments().flatMap { f.documents.pagesForDocument(it.id) }.map { it.contentType }.toSet())
+
+        // The rows arrive while the editor is still open: it does not know their texts.
+        finishCopy(f)
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        late.actions.saveBibleBookmarkNote("w", late.bible, "typed text of a bookmark, more").join()
+        late.actions.saveGenericBookmarkNote("w", late.generic, "typed text of a generic one, more").join()
+        late.actions.updateStudyPadTextEntryText("w", late.entry, "typed text of an entry, more").join()
+        assertEquals("cloud note", dao.bibleBookmarkById(late.bible)?.notes)
+        assertEquals("cloud note", dao.genericBookmarkById(late.generic)?.notes)
+        assertEquals("cloud entry", dao.studyPadTextEntryById(late.entry)?.text)
+        assertEquals(kept.map { "$it, more" }, allPageTexts(f).sortedBy { it })
+
+        // A new editor shows the arrived text, and edits it.
+        late.actions.editingStarted("w").join()
+        late.actions.updateStudyPadTextEntryText("w", late.entry, "cloud entry, edited").join()
+        assertEquals("cloud entry, edited", dao.studyPadTextEntryById(late.entry)?.text)
+        assertEquals(kept.map { "$it, more" }, allPageTexts(f).sortedBy { it })
+    }
+
+    /** Opened again on the same missing row, the editor starts from what the window shows: the first text stays. */
+    @Test fun aSecondEditorOfAMissingBookmarkKeepsTheFirstText() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.actions.saveBibleBookmarkNote("w", late.bible, "first").join()
+        late.actions.editingStarted("w").join()
+        late.actions.saveBibleBookmarkNote("w", late.bible, "second").join()
+        late.actions.saveBibleBookmarkNote("other window", late.bible, "third").join()
+        late.actions.saveBibleBookmarkNote("w", late.bible, " ").join()
+        assertEquals(listOf<String?>("first", "second", "third"), allPageTexts(f).sortedBy { it })
+    }
+
+    @Test fun aTextOfABookmarkDeletedHereIsNotKept() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        dao.deleteBookmarksById(listOf(late.bible))
+        late.actions.saveBibleBookmarkNote("w", late.bible, "typed").join()
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    @Test fun anAiResultForABookmarkOrEntryThatHasNotArrivedIsKept() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        loadKoinModules(module { single { late.control } })
+        for ((type, id) in listOf(NoteEditorEntityType.BOOKMARK_NOTE to late.bible, NoteEditorEntityType.STUDYPAD_TEXT to late.entry)) {
+            val run = AgentContext(promptId = IdType(), noteEditorEntityType = type, noteEditorEntityId = id.toString(), noteEditorContent = "shown")
+            assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text for $type"))
+        }
+        assertEquals(listOf<String?>("AI text for BOOKMARK_NOTE", "AI text for STUDYPAD_TEXT"), allPageTexts(f).sortedBy { it })
+    }
+
+    @Test fun anEntryForAStudyPadThatHasNotArrivedIsRefusedAloud() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        val told = CopyOnWriteArrayList<String>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { told += it.toString() }
+        try {
+            late.actions.createStudyPadEntry("w", late.label, "none", null).join()
+            late.actions.createStudyPadEntry("w", late.label, "journal", late.entry).join()
+        } finally { subscription.cancel() }
+        assertEquals(2, told.count { StubCoreStrings().studyPadEntryNotAdded in it }, "$told")
     }
 
     private companion object {

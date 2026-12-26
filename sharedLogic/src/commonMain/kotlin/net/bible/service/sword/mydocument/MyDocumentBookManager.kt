@@ -112,6 +112,8 @@ object MyDocumentBookManager {
 
     /** Key of the [launcher] queue of the saves that met a database being replaced, see [savePageContent]. */
     @VisibleForTesting const val LATE_SAVES_KEY = "mydocument-late-saves"
+    /** The editor of the texts of [keepText]: each has an id of its own. */
+    private const val KEPT_TEXT_EDITOR = "kept-text"
     private const val REPLACE_POLL_MS = 200L
 
     /** Page ids per `IN (...)` query, below SQLite's bound-variable limit. */
@@ -655,6 +657,17 @@ object MyDocumentBookManager {
             launcher.launch(LATE_SAVES_KEY) { storeLate(save) }
         }
         save.keptIn.also { save.keptIn = null }
+    }
+
+    /**
+     * Keeps a text that is not a page's and has no place to go (a note of a bookmark without a row, #4384) as
+     * [savePageContent] keeps a page's. [id] stands for the text: the next one with the same id replaces it.
+     */
+    suspend fun keepText(
+        id: IdType, content: String, contentType: MyDocumentContentType, whenLate: suspend (Result<String?>) -> Unit = {},
+    ): String? {
+        savesLock.withLock { pageOrigins[id] = PageOrigin(null, null, contentType) }
+        return savePageContent(id, content, null, editor = KEPT_TEXT_EDITOR, whenLate = whenLate)
     }
 
     private fun noReplaceSince(epoch: Long) = !DatabaseContainer.replacing && DatabaseContainer.replaceEpoch == epoch

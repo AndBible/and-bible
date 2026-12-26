@@ -132,9 +132,18 @@ class BookmarkJsActionsTest {
     @Test fun `a note saved after its bookmark was deleted is skipped and does not bring it back`() {
         val b = bookmark()
         val generic = IdType()
+        val label = BookmarkEntities.Label(name = "pad")
         val entry = IdType()
+        runBlocking {
+            dao.insert(BookmarkEntities.GenericBookmark(id = generic, key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null))
+            dao.insert(label)
+            dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 0))
+            dao.insert(BookmarkEntities.StudyPadTextEntryText(entry, "text"))
+        }
         val jobs = listOf(
             actions.deleteBibleBookmarks("w", listOf(b.id)),
+            actions.deleteGenericBookmarks("w", listOf(generic)),
+            actions.deleteStudyPadEntry("w", entry),
             actions.saveBibleBookmarkNote("w", b.id, "late"),
             actions.saveBibleBookmarkNote("w", b.id, null),
             actions.saveGenericBookmarkNote("w", generic, "late"),

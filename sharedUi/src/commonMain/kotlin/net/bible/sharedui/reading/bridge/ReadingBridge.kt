@@ -301,6 +301,7 @@ class ReadingBridge(
     override fun setEditing(enabled: Boolean) {
         if (session.isDisposed) return
         session.editingTextInJs = enabled
+        if (enabled) bookmarks.editingStarted()
     }
 
     override fun toast(text: String) {
