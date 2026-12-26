@@ -1342,6 +1342,120 @@ class CloudSyncMergeReactionTest {
         }
     }
 
+    // --- Texts edited while a "Copy from cloud" is unfinished (#4383) ---
+
+    /** The initial file has an old text of the page of MyDoc_old; the change file with the newer one is not applied yet. */
+    private suspend fun aPageWithANewerTextToCome(f: Fixture): IdType {
+        loadPageSaveKoin(f)
+        val pageId = IdType()
+        f.cloudHas(documents, { addDocument(f, "MyDoc_old", "old text", pageId = pageId) },
+            1000L to { f.documents.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = "newer text")) })
+        f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertEquals("old text", storedText(f, pageId), "sanity: the change file is not applied")
+        return pageId
+    }
+
+    /** Another device that has the newer text gets the changes of this one. Returns all its page texts. */
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun textsOfAnotherDeviceAfterSync(f: Fixture, pageId: IdType): List<String?> {
+        val here = f.db(documents) as SyncableDatabaseAccessor<SyncableRoomDatabase>
+        val path = f.env.databasePath("other-device.sqlite3")
+        val otherDb = here.dbFactory(path) as MyDocumentDatabase
+        try {
+            val other = SyncableDatabaseAccessor<SyncableRoomDatabase>(otherDb, here.dbFactory, { error("unused") }, path, documents, deviceId = "remote-device")
+            val dao = otherDb.myDocumentDao()
+            val page = checkNotNull(f.documents.pageById(pageId))
+            dao.insert(checkNotNull(f.documents.documentById(page.documentId)))
+            dao.insertPageWithContent(page, "newer text")
+            otherDb.syncDao().clearLog()
+            otherDb.useWriterConnectionMarked {
+                it.exec("INSERT INTO LogEntry (tableName, entityId1, entityId2, type, lastUpdated, sourceDevice) SELECT 'MyDocumentPageContent', pageId, '', 'UPSERT', 1000, 'remote-device' FROM MyDocumentPageContent")
+            }
+            f.db(documents).dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+            createPatchForDatabase(here, f.env, false)?.let { applyPatchesForDatabase(other, f.env, it) }
+            return dao.allDocuments().flatMap { dao.pagesWithContentForDocument(it.id) }.map { it.content }
+        } finally { otherDb.close() }
+    }
+
+    private suspend fun assertNewerTextKept(f: Fixture, pageId: IdType, typed: String) {
+        assertEquals("newer text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == typed })
+        assertEquals(listOf<String?>("newer text", typed).sortedBy { it }, textsOfAnotherDeviceAfterSync(f, pageId).sortedBy { it })
+    }
+
+    /** #4383: the edit of the old text was the newest one, so it replaced the newer text on every device. */
+    @Test fun anEditInAnUnfinishedCopyDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertEquals("old text", MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a")?.content)
+        assertEquals(StubCoreStrings().unsavedPagesName, MyDocumentBookManager.savePageContent(pageId, "old text, typed", null, editor = "a"), "the user is told")
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "old text, typed more", null, editor = "a"), "once")
+        assertEquals("old text", storedText(f, pageId))
+        finishCopy(f)
+        assertEquals("newer text", storedText(f, pageId))
+        MyDocumentBookManager.savePageContent(pageId, "old text, typed even more", null, editor = "a")
+        assertNewerTextKept(f, pageId, "old text, typed even more")
+        // Opened again, the page is edited like any other.
+        assertEquals("newer text", MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a")?.content)
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "newer text, edited", null, editor = "a"))
+        assertEquals("newer text, edited", storedText(f, pageId))
+    }
+
+    /** After a restart nothing is known of the editor that the window has open. */
+    @Test fun anEditorTheAppDoesNotRememberDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        finishCopy(f)
+        assertNewerTextKept(f, pageId, "typed")
+    }
+
+    /** The late row: the editor was opened on the old text, and the first save comes after the newer one has arrived. */
+    @Test fun anEditorOpenedInAnUnfinishedCopyDoesNotReplaceTheTextThatArrived() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a"))
+        finishCopy(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "old text, typed", null, editor = "a"))
+        assertNewerTextKept(f, pageId, "old text, typed")
+    }
+
+    @Test fun anAiResultInAnUnfinishedCopyDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a"))
+        val run = aiRun(pageId, madeFrom = "old text")
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text"))
+        finishCopy(f)
+        // The run that ends after the copy started from the old text too.
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "late AI text"))
+        assertEquals("newer text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        assertEquals(1, allPageTexts(f).count { it == "late AI text" })
+    }
+
+    /** No newer text can come for a page made on this device after the copy, and none did for a page that is the same. */
+    @Test fun pagesWithoutANewerTextAreEditedInPlace() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        val own = f.documents.pagesForDocument(addDocument(f, "MyDoc_own", "own text").id).single().id
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_own", "page", editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(own, "own text, edited", null, editor = "a"))
+        assertEquals("own text, edited", storedText(f, own))
+        finishCopy(f)
+        assertNull(MyDocumentBookManager.savePageContent(own, "own text, edited again", null, editor = "a"))
+        assertEquals("own text, edited again", storedText(f, own))
+        assertEquals("newer text", storedText(f, pageId))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** This device shared the folder before: its old change says nothing about the ones still to come. */
+    @Test fun anOldChangeOfThisDeviceDoesNotMakeThePageItsOwn() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        f.db(documents).localDb.useWriterConnectionMarked {
+            it.exec("INSERT INTO LogEntry (tableName, entityId1, entityId2, type, lastUpdated, sourceDevice) SELECT 'MyDocumentPageContent', pageId, '', 'UPSERT', 500, 'test-device' FROM MyDocumentPageContent")
+        }
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertEquals("old text", storedText(f, pageId))
+    }
+
     private companion object {
         const val PLAN = "y1ntpspr"
         const val DOCUMENT_KEY = "mydocument-sync"

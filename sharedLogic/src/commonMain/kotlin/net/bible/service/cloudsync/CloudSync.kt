@@ -225,6 +225,13 @@ private const val COPY_UNTOLD = 1L
 private const val COPY_HELD_TOLD = 2L
 
 /**
+ * When the file of the last "Copy from cloud" was taken into use, by this device's clock: an own log entry from before it
+ * is of an earlier membership of the folder, and came with a change file (#4383). This device's own, stripped like
+ * [COPY_UNTOLD_KEY]. It stays after the copy is finished, and is read only while it is not.
+ */
+const val COPY_TIME_KEY = "copyTime"
+
+/**
  * Reading plans config: followed by a plan code, the user's decision to go on with that plan although the copy is
  * unfinished ([COPY_UNTOLD_KEY], #4372). This device's own, stripped like it. The next copy replaces the database, and so
  * asks again.
@@ -1540,7 +1547,8 @@ class CloudSync(
             stripDeviceFolderKeysFromFile(tmpFile)
             // Already in the file: a write of the user right after the reopen must see the copy as unfinished (#4372).
             // A merge puts this device's rows back itself.
-            if (replacement == null) markCopyUntoldInFile(tmpFile)
+            val copiedAt = patchClockNow()
+            if (replacement == null) markCopyUntoldInFile(tmpFile, copiedAt)
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
@@ -1548,6 +1556,7 @@ class CloudSync(
                 ) + deviceFolder.configs() + listOfNotNull(
                     // A merge ([replacement]) tells its listeners itself ([reactToMerge]).
                     if (replacement == null) SyncConfiguration(COPY_UNTOLD_KEY, longValue = COPY_UNTOLD) else null,
+                    if (replacement == null) SyncConfiguration(COPY_TIME_KEY, longValue = copiedAt) else null,
                     // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
                     // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
                     SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = patchClockNow() - 1),
@@ -1630,10 +1639,10 @@ class CloudSync(
         }
     }
 
-    private fun markCopyUntoldInFile(file: Path) {
+    private fun markCopyUntoldInFile(file: Path, copiedAt: Long) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
-            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, longValue) VALUES (?, $COPY_UNTOLD)", COPY_UNTOLD_KEY)
+            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, longValue) VALUES (?, $COPY_UNTOLD), (?, $copiedAt)", COPY_UNTOLD_KEY, COPY_TIME_KEY)
         }
     }
 
@@ -1643,10 +1652,10 @@ class CloudSync(
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
-                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY)
+                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY, COPY_TIME_KEY)
             conn.exec("DELETE FROM SyncConfiguration WHERE keyName LIKE '$COPY_CONTINUED_KEY_PREFIX%'")
         }
     }

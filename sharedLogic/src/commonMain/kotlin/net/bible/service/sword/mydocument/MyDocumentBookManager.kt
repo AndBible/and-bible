@@ -17,6 +17,7 @@
 
 package net.bible.service.sword.mydocument
 
+import net.bible.service.cloudsync.COPY_TIME_KEY
 import net.bible.service.cloudsync.COPY_UNTOLD_KEY
 import net.bible.service.cloudsync.canonical.newMyDocumentId
 import net.bible.sharedcore.log.Log
@@ -538,9 +539,13 @@ object MyDocumentBookManager {
         val late = lateSaves[page.id]?.takeIf { it.storedIn !== db }
         val content = late?.content ?: page.content ?: ""
         // Read again: an editor opened now edits the page itself. Only this window's: another one's editor may still be open.
-        // A text still to be stored is no newer than what it was made from.
-        if (editor != null) openPages[EditorKey(editor, page.id)] =
-            if (late != null) OpenPage(page.id, late.copies, late.madeFrom) else OpenPage(page.id, copies, content.hash())
+        // A text still to be stored is no newer than what it was made from. One that may get a newer text from an
+        // unfinished copy counts as read before the copy, also when that text has arrived by the first save.
+        if (editor != null) openPages[EditorKey(editor, page.id)] = when {
+            late != null -> OpenPage(page.id, late.copies, late.madeFrom)
+            mayGetNewerText(db, page.id) -> OpenPage(page.id, copies - 1, content.hash())
+            else -> OpenPage(page.id, copies, content.hash())
+        }
         PageRawContent(
             pageId = page.id.toString(),
             contentType = page.contentType.name,
@@ -551,7 +556,7 @@ object MyDocumentBookManager {
     }
 
     /** What a page was when its content was handed to an editor. */
-    private class PageOrigin(val documentId: IdType, val title: String, val contentType: MyDocumentContentType)
+    private class PageOrigin(val documentId: IdType?, val title: String?, val contentType: MyDocumentContentType)
 
     /**
      * Saves and reads of pages go one at a time: a reader never misses a text on its way to the database, and only one save
@@ -602,6 +607,9 @@ object MyDocumentBookManager {
      * The text is kept there also when the page has a row, but with another text than the one the new text was made from,
      * since a "Copy from cloud" or the page's arrival put it there ([isOfAnotherText]): the cloud's text is neither
      * overwritten nor is the user's lost. So an editor opened before the copy, or a save that met it, never replaces it.
+     *
+     * While a copy is unfinished, the same goes for every page that came with it, whatever text it has ([mayGetNewerText]):
+     * an edit of it would be newer than the text still to come, and replace that on all devices (#4383).
      *
      * While a copy, merge or restore of any database runs, the text is written to its page at once when the page is there.
      * It is written again afterwards if the documents were swapped or opened again: a merge that fails puts the old database back, without
@@ -712,7 +720,7 @@ object MyDocumentBookManager {
         val page = dao.pageByIdWithContent(target)
         val open = openPages[save.key]
         val storedAs = when {
-            page != null && !isOfAnotherText(db, save, page.content ?: "", copies) -> {
+            page != null && !isOfAnotherText(db, save, target, page.content ?: "", copies) -> {
                 // A kept page: see insertPageRenewingDocument. First, so that no sync comes between.
                 if (target != save.pageId && page.content != save.content) dao.renewDocument(page.documentId)
                 if (save.title != null) dao.pageById(target)?.let {
@@ -742,12 +750,27 @@ object MyDocumentBookManager {
      * there have been now) or because it arrived later. While the copy is unfinished, a page that has the same text may
      * still get a newer one from a change file.
      */
-    private suspend fun isOfAnotherText(db: MyDocumentDatabase, save: LateSave, pageText: String, copies: Long): Boolean {
+    private suspend fun isOfAnotherText(db: MyDocumentDatabase, save: LateSave, target: IdType, pageText: String, copies: Long): Boolean {
         val differs = pageText.hash() != save.madeFrom
         if (save.copies < copies) return differs || db.syncDao().getLong(COPY_UNTOLD_KEY) != null
+        // Also for an editor this process does not know. A kept page is this device's own.
+        if (target == save.pageId && mayGetNewerText(db, target)) return true
         // An editor has read the page since; another caller may have worked on an editor's text from before.
         if (save.key != null || !differs) return false
+        if (save.madeFrom != null && openPages.any { (key, open) -> key.pageId == save.pageId && open.copies < copies }) return true
         return save.madeFrom != null && copies > 0 || openPages.any { (key, open) -> key.pageId == save.pageId && open.pageId != save.pageId }
+    }
+
+    /**
+     * Whether a "Copy from cloud" is unfinished and a change file still to come may have a newer text for the page: always,
+     * unless its text was written on this device after the copy.
+     */
+    private suspend fun mayGetNewerText(db: MyDocumentDatabase, pageId: IdType): Boolean {
+        val dao = db.syncDao()
+        if (dao.getLong(COPY_UNTOLD_KEY) == null) return false
+        val copiedAt = dao.getLong(COPY_TIME_KEY) ?: 0L // none: copied by an older version of the app
+        return dao.findLogEntries("MyDocumentPageContent", LogEntryTypes.UPSERT.name)
+            .none { it.entityId1 == pageId && it.sourceDevice == DatabaseContainer.host.deviceIdentifier && it.lastUpdated >= copiedAt }
     }
 
     private suspend fun keepTextElsewhere(save: LateSave, target: IdType, copies: Long): IdType {
@@ -780,7 +803,7 @@ object MyDocumentBookManager {
 
     /** Whether the page, or the document it was in, was deleted on this device: [savePageContent] stores nothing then. */
     suspend fun wasPageDeletedHere(pageId: IdType): Boolean =
-        wasDeletedHere("MyDocumentPage", pageId) || pageOrigins[pageId]?.let { wasDeletedHere("MyDocument", it.documentId) } == true
+        wasDeletedHere("MyDocumentPage", pageId) || pageOrigins[pageId]?.documentId?.let { wasDeletedHere("MyDocument", it) } == true
 
     private suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean =
         DatabaseContainer.instance.myDocumentDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
