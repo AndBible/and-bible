@@ -47,7 +47,7 @@ function parse(html: string): Parsed {
     const template = document.createElement("template");
     template.innerHTML = html;
     const all = (selector: string) => Array.from(template.content.querySelectorAll<HTMLElement>(selector));
-    return {template, styled: all("[style]"), fonts: all("font")};
+    return {template, styled: all("[style]").filter(element => element.style), fonts: all("font")};
 }
 
 /** The value of [property] that the attribute of a `<font>` stands for, in the form that a `style` attribute gives it. */
@@ -57,15 +57,16 @@ function fontValue(font: HTMLElement, attribute: string, property: string): stri
     return style.getPropertyValue(property);
 }
 
+// MathML elements, which can be around the text, have no `style` in old browsers.
 const colorOf = (element: HTMLElement) =>
-    element.style.getPropertyValue("color") || (element.tagName === "FONT" ? fontValue(element, "color", "color") : "");
-const backgroundOf = (element: HTMLElement) => element.style.getPropertyValue("background-color");
+    element.style?.getPropertyValue("color") || (element.tagName === "FONT" ? fontValue(element, "color", "color") : "");
+const backgroundOf = (element: HTMLElement) => element.style?.getPropertyValue("background-color") ?? "";
 
 const isTransparent = (color: string) => color === "transparent" || /^rgba\(.*, 0\)$/.test(color);
 
 function hasBackground(element: HTMLElement) {
     const color = backgroundOf(element);
-    const image = element.style.getPropertyValue("background-image");
+    const image = element.style?.getPropertyValue("background-image") ?? "";
     return (color !== "" && !isTransparent(color)) || (image !== "" && image !== "none" && image !== "initial");
 }
 

@@ -62,6 +62,12 @@ describe("editorLook", () => {
         expect(remove(own, own)).toBe(own);
     });
 
+    // MathML elements have no style object in jsdom, nor in old browsers.
+    it("leaves alone an element whose style cannot be read", () => {
+        const math = '<math style="color: rgb(0, 0, 0);"><mi>x</mi></math>';
+        expect(remove(`${math}<span ${ADDED}>a</span>`, math)).toBe(`${math}a`);
+    });
+
     it("goes on removing what repeated the look before the theme changed", () => {
         let theme = repeatsLook;
         const look = editorLook("", (property, value) => theme(property, value));
