@@ -321,7 +321,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
     }
 
     /** [madeFrom]: the text the editor started from, or saved last. Native never replaces a synced text it has not shown. */
-    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string> = null) {
+    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string>) {
         if(isBibleBookmark(bookmark)) {
             window.android.saveBookmarkNote(bookmark.id, noteText, madeFrom);
         } else if(isGenericBookmark(bookmark)) {
@@ -536,6 +536,9 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.toast(text);
     }
 
+    /** A new text of an entry comes with [madeFrom], as in [saveBookmarkNote]; other changes have none. */
+    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem> & {text?: never}): void;
+    function updateStudyPadEntry(entry: StudyPadItem, changes: {text: string}, madeFrom: Nullable<string>): void;
     function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem>, madeFrom: Nullable<string> = null) {
         const changedEntry = {...entry, ...changes}
         if (entry.type === "journal") {
