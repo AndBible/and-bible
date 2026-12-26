@@ -214,4 +214,110 @@ class CommonSearchHighlighterTest {
             result,
         )
     }
+
+    // #4393: a paragraph, poetry line or line break inside a verse separates words even without whitespace.
+
+    private fun element(name: String, vararg content: Content, type: String? = null) = Element(name).apply {
+        type?.let { setAttribute("type", it) }
+        content.forEach { addContent(it) }
+    }
+
+    /** Container, empty (`<lb/>`) and milestone (`sID`/`eID`) forms; each gives "one two". */
+    private fun blockBoundaries(word: (String) -> Content): List<Pair<String, Array<Content>>> = listOf(
+        "p" to arrayOf(element("p", word("one")), element("p", word("two"))),
+        "l" to arrayOf(element("lg", element("l", word("one")), element("l", word("two")))),
+        "lb" to arrayOf(word("one"), element("lb"), word("two")),
+        "milestone l" to arrayOf(element("l"), word("one"), element("l"), element("l"), word("two"), element("l")),
+        "milestone div" to arrayOf(word("one"), element("div", type = "paragraph"), word("two")),
+        "line milestone" to arrayOf(word("one"), element("milestone", type = "line"), word("two")),
+        "x-p milestone" to arrayOf(word("one"), element("milestone", type = "x-p"), word("two")),
+        "title" to arrayOf(element("title", word("one")), word("two")),
+        "html br" to arrayOf(word("one"), element("br"), word("two")),
+    )
+
+    private fun plainResult(osis: Element, lemmaTerms: List<String>) =
+        CommonSearchHighlighter.highlight(osis, emptyList(), lemmaTerms).plainText()
+
+    @Test fun blockBoundariesSeparateWordsInTheWordWalk() {
+        for ((name, content) in blockBoundaries { Text(it) }) {
+            assertEquals("one two", plainResult(osisWith(*content), emptyList()), name)
+        }
+    }
+
+    @Test fun blockBoundariesSeparateWordsInTheStrongsWalk() {
+        for ((name, content) in blockBoundaries { lemmaWord("strong:H0430", it) }) {
+            val result = CommonSearchHighlighter.highlight(osisWith(*content), emptyList(), listOf("strong:h0*430"))
+            assertEquals(
+                StyledText(listOf(StyledRun("one", bold = true), StyledRun(" "), StyledRun("two", bold = true))),
+                result, name,
+            )
+        }
+    }
+
+    @Test fun separateVersesAreSeparated() {
+        val osis = Element("div").addContent(element("verse", Text("one"))).addContent(element("verse", Text("two")))
+        assertEquals("one two", plainResult(osis, emptyList()))
+    }
+
+    @Test fun inlineMarkupDoesNotSplitAWord() {
+        for (name in listOf("divineName", "hi", "seg", "w", "transChange", "q", "BVA")) {
+            val osis = osisWith(Text("be"), element(name, Text("fo")), Text("re"))
+            assertEquals("before", plainResult(osis, emptyList()), name)
+            assertEquals("before", plainResult(osis, listOf("strong:h0*430")), name)
+        }
+        val quoteMark = osisWith(Text("be"), element("milestone", type = "cQuote"), Text("fore"))
+        assertEquals("before", plainResult(quoteMark, emptyList()))
+    }
+
+    @Test fun noSpaceBeforePunctuationAfterABlock() {
+        for (mark in listOf(",", ".", ";", ":", "!", "?", ")", "。", "，")) {
+            val osis = osisWith(element("l", lemmaWord("strong:H0430", "holy")), element("lb"), Text(mark))
+            assertEquals("holy$mark", plainResult(osis, emptyList()), mark)
+            assertEquals("holy$mark", plainResult(osis, listOf("strong:h0*430")), mark)
+        }
+    }
+
+    @Test fun existingWhitespaceIsNotDoubledAndNothingLeadsOrTrails() {
+        val osis = osisWith(element("p", Text("one ")), Text("\n"), element("p", Text(" two")))
+        assertEquals("one two", plainResult(osis, emptyList()))
+    }
+
+    private fun twoLines(first: String, second: String) =
+        plainResult(osisWith(element("l", Text(first)), element("l", Text(second))), emptyList())
+
+    @Test fun quoteMarksAndEllipsesAroundABlock() {
+        for (mark in listOf("”", "’", "»")) {
+            assertEquals("said$mark", twoLines("said", mark), mark)
+            assertEquals("said$mark he", twoLines("said", "$mark he"), mark)
+            // The same mark opens a quotation in some languages (Finnish ”, German and Danish »).
+            assertEquals("said ${mark}Next", twoLines("said", "${mark}Next"), mark)
+        }
+        assertEquals("(one", twoLines("(", "one"))
+        assertEquals("one ...two", twoLines("one", "...two"))
+    }
+
+    @Test fun unspacedScriptsStayUnspacedAcrossABlock() {
+        val osis = osisWith(element("l", Text("神爱世人，")), element("l", Text("上帝")), element("l", Text("的话")))
+        val result = CommonSearchHighlighter.highlight(osis, listOf("上帝的话"), emptyList())
+        assertEquals(StyledText(listOf(StyledRun("神爱世人，"), StyledRun("上帝的话", highlight = true))), result)
+        assertEquals("神 God", twoLines("神", "God"))
+    }
+
+    @Test fun htmlAndOsisBlocksAndParagraphMilestones() {
+        for (name in listOf("section", "dt", "dd", "pre", "hr", "figcaption", "caption", "closer", "salute", "speaker")) {
+            val osis = osisWith(Text("one"), element(name, Text("two")))
+            assertEquals("one two", plainResult(osis, emptyList()), name)
+        }
+        for (type in listOf("paragraph", "x-end-paragraph")) {
+            val osis = osisWith(Text("one"), element("milestone", type = type), Text("two"))
+            assertEquals("one two", plainResult(osis, emptyList()), type)
+        }
+    }
+
+    @Test fun phraseIsHighlightedAcrossAPoetryLine() {
+        val osis = osisWith(element("l", Text("the true")), element("l", Text("vine")))
+        val result = CommonSearchHighlighter.highlight(osis, listOf("true vine"), emptyList())
+        assertEquals(StyledText(listOf(StyledRun("the "), StyledRun("true vine", highlight = true))), result)
+    }
 }
+

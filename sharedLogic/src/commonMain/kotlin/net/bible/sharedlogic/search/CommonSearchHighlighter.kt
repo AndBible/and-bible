@@ -6,6 +6,9 @@ import net.bible.android.control.search.SearchTextHighlighter
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.search.StyledRun
 import net.bible.sharedcore.search.StyledText
+import net.bible.sharedcore.search.TEXT_BREAK
+import net.bible.sharedcore.search.isTextBreakElement
+import net.bible.sharedcore.search.resolveTextBreaks
 import net.bible.sharedcore.search.strongsHighlightPatterns
 import net.bible.sharedcore.search.searchExcerpt
 import net.bible.sharedcore.search.searchExcerptAtBold
@@ -33,6 +36,7 @@ object CommonSearchHighlighter : SearchTextHighlighter {
             .map { Regex(it, RegexOption.IGNORE_CASE) }
         val verseString = StringBuilder()
         for (verse in osis.getChildren("verse").ifEmpty { listOf(osis) }) {
+            verseString.append(TEXT_BREAK)
             if (isStrongsSearch) {
                 verseString.append(processElementChildrenWithLemmaHighlight(verse, strongsPatterns, false))
             } else {
@@ -41,7 +45,7 @@ object CommonSearchHighlighter : SearchTextHighlighter {
         }
 
         // Strip our own bold markers, recording the bold ranges in plain-text coordinates.
-        val marked = verseString.toString().let {
+        val marked = resolveTextBreaks(verseString.toString()).let {
             when {
                 excerptLength == null -> it
                 isStrongsSearch -> searchExcerptAtBold(it, excerptLength)
@@ -101,7 +105,10 @@ object CommonSearchHighlighter : SearchTextHighlighter {
         for (o in parentElement.content) {
             when (o) {
                 is Element -> if (!elementsToExclude.contains(o.name)) {
+                    val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
+                    if (isBreak) verseString.append(TEXT_BREAK)
                     verseString.append(if (o.children.isEmpty()) o.text else processElementChildren(o))
+                    if (isBreak) verseString.append(TEXT_BREAK)
                 }
                 is Text -> verseString.append(o.text)
                 else -> verseString.append(o.toString())
@@ -119,6 +126,8 @@ object CommonSearchHighlighter : SearchTextHighlighter {
         for (o in parentElement.content) {
             when (o) {
                 is Element -> if (!elementsToExclude.contains(o.name)) {
+                    val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
+                    if (isBreak) verseString.append(TEXT_BREAK)
                     val currentIsBold = isBold || try {
                         val lemma = o.getAttributeValue("lemma")
                         lemma != null && strongsPatterns.any { it.containsMatchIn(lemma.trim()) }
@@ -131,6 +140,7 @@ object CommonSearchHighlighter : SearchTextHighlighter {
                     } else {
                         verseString.append(processElementChildrenWithLemmaHighlight(o, strongsPatterns, currentIsBold))
                     }
+                    if (isBreak) verseString.append(TEXT_BREAK)
                 }
                 is Text -> verseString.append(if (isBold) "$OPEN${o.text}$CLOSE" else o.text)
                 else -> verseString.append(o.toString())
