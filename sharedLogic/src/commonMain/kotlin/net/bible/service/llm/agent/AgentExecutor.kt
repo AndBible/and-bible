@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import net.bible.service.llm.AgentTool
 import net.bible.android.database.IdType
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.common.useKdomBuilder
 import net.bible.service.llm.tools.AiDocumentFilter
 import net.bible.service.sword.OsisToPlainText
@@ -56,6 +57,7 @@ import net.bible.service.llm.tools.write.FinishWithMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithStudyPadTool
 import net.bible.service.llm.tools.write.FinishWithoutDocumentTool
 import net.bible.service.llm.tools.ToolDefinition
+import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.TextContentType
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
@@ -998,6 +1000,13 @@ class AgentExecutor(
         NoteSave.Pending -> strings.llmDefaultTaskCompleted
     }
 
+    /** The bookmark or StudyPad entry is not here (deleted, or still to come from the cloud), or its text came during the run: the new one must not be lost (#4384). */
+    private suspend fun keepText(content: String): NoteSave {
+        val kept = MyDocumentBookManager.keepText(IdType(), content, MyDocumentContentType.MARKDOWN, whenLate = { reportPageSave(it) })
+        reportPageSave(Result.success(kept))
+        return if (kept != null) NoteSave.KeptIn(kept) else NoteSave.Pending
+    }
+
     /**
      * Routes transformed text back to the appropriate note entity based on [AgentContext.noteEditorEntityType].
      */
@@ -1007,13 +1016,20 @@ class AgentExecutor(
 
         when (context.noteEditorEntityType) {
             NoteEditorEntityType.BOOKMARK_NOTE -> {
-                val bookmark = bookmarkControl.bibleBookmarkById(IdType(entityId)) ?: return NoteSave.Updated
+                val id = IdType(entityId)
+                val bookmark = bookmarkControl.bibleBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
+                    ?: bookmarkControl.genericBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
+                    ?: return keepText(content)
+                val table = if (bookmark is BookmarkEntities.BibleBookmarkWithNotes) "BibleBookmarkNotes" else "GenericBookmarkNotes"
+                if (bookmarkControl.isUnseenText(table, id, bookmark.notes, context.noteEditorContent)) return keepText(content)
                 bookmark.notes = content
-                bookmark.notesContentType = TextContentType.MARKDOWN
-                bookmarkControl.addOrUpdateBibleBookmark(bookmark, updateNotes = true)
+                bookmarkControl.addOrUpdateBookmark(bookmark, updateNotes = true)
             }
             NoteEditorEntityType.STUDYPAD_TEXT -> {
-                bookmarkControl.updateStudyPadTextEntryText(IdType(entityId), content)
+                val id = IdType(entityId)
+                val entry = bookmarkControl.getStudyPadById(id) ?: return keepText(content)
+                if (bookmarkControl.isUnseenText("StudyPadTextEntryText", id, entry.text, context.noteEditorContent)) return keepText(content)
+                bookmarkControl.updateStudyPadTextEntryText(id, content)
             }
             NoteEditorEntityType.MY_DOCUMENT_PAGE -> {
                 val pageId = IdType(entityId)

@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.bookmark.BookmarkJsActions
 import net.bible.android.control.page.CurrentGeneralBookPage
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.window.WindowControl
@@ -1340,6 +1341,308 @@ class CloudSyncMergeReactionTest {
                 assertEquals(1, seen.getValue(c).size, "${c.name} ($operation)")
             }
         }
+    }
+
+    // --- Texts edited while a "Copy from cloud" is unfinished (#4383, #4384) ---
+
+    /** The initial file has an old text of the page of MyDoc_old; the change file with the newer one is not applied yet. */
+    private suspend fun aPageWithANewerTextToCome(f: Fixture): IdType {
+        loadPageSaveKoin(f)
+        val pageId = IdType()
+        f.cloudHas(documents, { addDocument(f, "MyDoc_old", "old text", pageId = pageId) },
+            1000L to { f.documents.insertOrUpdateContent(MyDocumentPageContent(pageId = pageId, content = "newer text")) })
+        f.adapter.corruptIds += "MYDOCUMENTS-patch-1"
+        f.join(documents, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertEquals("old text", storedText(f, pageId), "sanity: the change file is not applied")
+        return pageId
+    }
+
+    /** Another device that has the newer text gets the changes of this one. Returns all its page texts. */
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun textsOfAnotherDeviceAfterSync(f: Fixture, pageId: IdType): List<String?> {
+        val here = f.db(documents) as SyncableDatabaseAccessor<SyncableRoomDatabase>
+        val path = f.env.databasePath("other-device.sqlite3")
+        val otherDb = here.dbFactory(path) as MyDocumentDatabase
+        try {
+            val other = SyncableDatabaseAccessor<SyncableRoomDatabase>(otherDb, here.dbFactory, { error("unused") }, path, documents, deviceId = "remote-device")
+            val dao = otherDb.myDocumentDao()
+            val page = checkNotNull(f.documents.pageById(pageId))
+            dao.insert(checkNotNull(f.documents.documentById(page.documentId)))
+            dao.insertPageWithContent(page, "newer text")
+            otherDb.syncDao().clearLog()
+            otherDb.useWriterConnectionMarked {
+                it.exec("INSERT INTO LogEntry (tableName, entityId1, entityId2, type, lastUpdated, sourceDevice) SELECT 'MyDocumentPageContent', pageId, '', 'UPSERT', 1000, 'remote-device' FROM MyDocumentPageContent")
+            }
+            f.db(documents).dao.setConfig(LAST_PATCH_WRITTEN_KEY, 0L)
+            createPatchForDatabase(here, f.env, false)?.let { applyPatchesForDatabase(other, f.env, it) }
+            return dao.allDocuments().flatMap { dao.pagesWithContentForDocument(it.id) }.map { it.content }
+        } finally { otherDb.close() }
+    }
+
+    private suspend fun assertNewerTextKept(f: Fixture, pageId: IdType, typed: String) {
+        assertEquals("newer text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == typed })
+        assertEquals(listOf<String?>("newer text", typed).sortedBy { it }, textsOfAnotherDeviceAfterSync(f, pageId).sortedBy { it })
+    }
+
+    /** #4383: the edit of the old text was the newest one, so it replaced the newer text on every device. */
+    @Test fun anEditInAnUnfinishedCopyDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertEquals("old text", MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a")?.content)
+        assertEquals(StubCoreStrings().unsavedPagesName, MyDocumentBookManager.savePageContent(pageId, "old text, typed", null, editor = "a"), "the user is told")
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "old text, typed more", null, editor = "a"), "once")
+        assertEquals("old text", storedText(f, pageId))
+        finishCopy(f)
+        assertEquals("newer text", storedText(f, pageId))
+        MyDocumentBookManager.savePageContent(pageId, "old text, typed even more", null, editor = "a")
+        assertNewerTextKept(f, pageId, "old text, typed even more")
+        // Opened again, the page is edited like any other.
+        assertEquals("newer text", MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a")?.content)
+        assertNull(MyDocumentBookManager.savePageContent(pageId, "newer text, edited", null, editor = "a"))
+        assertEquals("newer text, edited", storedText(f, pageId))
+    }
+
+    /** After a restart nothing is known of the editor that the window has open. */
+    @Test fun anEditorTheAppDoesNotRememberDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        finishCopy(f)
+        assertNewerTextKept(f, pageId, "typed")
+    }
+
+    /** The late row: the editor was opened on the old text, and the first save comes after the newer one has arrived. */
+    @Test fun anEditorOpenedInAnUnfinishedCopyDoesNotReplaceTheTextThatArrived() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a"))
+        finishCopy(f)
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "old text, typed", null, editor = "a"))
+        assertNewerTextKept(f, pageId, "old text, typed")
+    }
+
+    @Test fun anAiResultInAnUnfinishedCopyDoesNotReplaceTheNewerText() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_old", "page", editor = "a"))
+        val run = aiRun(pageId, madeFrom = "old text")
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text"))
+        finishCopy(f)
+        // The run that ends after the copy started from the old text too.
+        assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "late AI text"))
+        assertEquals("newer text", storedText(f, pageId))
+        assertEquals(1, allPageTexts(f).count { it == "AI text" })
+        assertEquals(1, allPageTexts(f).count { it == "late AI text" })
+    }
+
+    /** No newer text can come for a page made on this device after the copy, and none did for a page that is the same. */
+    @Test fun pagesWithoutANewerTextAreEditedInPlace() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        val own = f.documents.pagesForDocument(addDocument(f, "MyDoc_own", "own text").id).single().id
+        assertNotNull(MyDocumentBookManager.getPageRawContent("MyDoc_own", "page", editor = "a"))
+        assertNull(MyDocumentBookManager.savePageContent(own, "own text, edited", null, editor = "a"))
+        assertEquals("own text, edited", storedText(f, own))
+        finishCopy(f)
+        assertNull(MyDocumentBookManager.savePageContent(own, "own text, edited again", null, editor = "a"))
+        assertEquals("own text, edited again", storedText(f, own))
+        assertEquals("newer text", storedText(f, pageId))
+        assertFalse("UnsavedPages" in MyDocumentBookManager.registeredInitials)
+    }
+
+    /** This device shared the folder before: its old change says nothing about the ones still to come. */
+    @Test fun anOldChangeOfThisDeviceDoesNotMakeThePageItsOwn() = withFixture { f ->
+        val pageId = aPageWithANewerTextToCome(f)
+        f.db(documents).localDb.useWriterConnectionMarked {
+            it.exec("INSERT INTO LogEntry (tableName, entityId1, entityId2, type, lastUpdated, sourceDevice) SELECT 'MyDocumentPageContent', pageId, '', 'UPSERT', 500, 'test-device' FROM MyDocumentPageContent")
+        }
+        assertNotNull(MyDocumentBookManager.savePageContent(pageId, "typed", null, editor = "a"))
+        assertEquals("old text", storedText(f, pageId))
+    }
+
+    private class LateBookmarks(val bible: IdType, val generic: IdType, val label: IdType, val entry: IdType, val control: BookmarkControl, val actions: BookmarkJsActions)
+
+    /** Bookmarks with notes, and a StudyPad with an entry, are in a change file not applied yet; the window still shows them. */
+    private suspend fun bookmarksStillToArrive(f: Fixture): LateBookmarks {
+        loadPageSaveKoin(f)
+        val dao = { f.container.bookmarkDb.bookmarkDao() }
+        val label = BookmarkEntities.Label(name = "late")
+        val bible = BookmarkEntities.BibleBookmark(kjvOrdinalStart = 5, kjvOrdinalEnd = 5, ordinalStart = 5, ordinalEnd = 5, startOffset = null, endOffset = null, playbackSettings = null, customIcon = null,
+            v11n = checkNotNull(org.crosswire.jsword.versification.system.Versifications.instance().getVersification("KJVA")))
+        val generic = BookmarkEntities.GenericBookmark(key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null)
+        val entry = BookmarkEntities.StudyPadTextEntry(labelId = label.id, orderNumber = 0)
+        f.cloudHas(bookmarks, {}, 1000L to {
+            dao().insert(label)
+            dao().insert(bible)
+            dao().saveBookmarkNote(bible.id, "cloud bible", "HTML")
+            dao().insert(generic)
+            dao().saveGenericBookmarkNote(generic.id, "cloud generic", "HTML")
+            dao().insert(entry)
+            dao().insert(BookmarkEntities.StudyPadTextEntryText(entry.id, "cloud entry"))
+        })
+        f.adapter.corruptIds += "BOOKMARKS-patch-1"
+        f.join(bookmarks, InitialOperation.FETCH_INITIAL)
+        f.cloud.synchronize()
+        assertNull(dao().bibleBookmarkById(bible.id), "sanity: the change file is not applied")
+        val launcher = OrderedLauncher(f.scope)
+        val control = BookmarkControl(WindowControl(), f.settings, StubCoreStrings(), launcher, net.bible.service.format.SaxTextPolicy.entries.first())
+        return LateBookmarks(bible.id, generic.id, label.id, entry.id, control, BookmarkJsActions(launcher, control))
+    }
+
+    private fun toldTexts(f: Fixture) = listOfNotNull((f.dialogs.pending.value?.request as? AppDialogRequest.Message)?.message)
+
+    private suspend fun LateBookmarks.save(kind: String, text: String, madeFrom: String?, window: String = "w") = when (kind) {
+        "bible" -> actions.saveBibleBookmarkNote(window, bible, text, madeFrom)
+        "generic" -> actions.saveGenericBookmarkNote(window, generic, text, madeFrom)
+        else -> actions.updateStudyPadTextEntryText(window, entry, text, madeFrom)
+    }.join()
+
+    private suspend fun LateBookmarks.stored(f: Fixture, kind: String) = f.container.bookmarkDb.bookmarkDao().let {
+        when (kind) {
+            "bible" -> it.bibleBookmarkById(bible)?.notes
+            "generic" -> it.genericBookmarkById(generic)?.notes
+            else -> it.studyPadTextEntryById(entry)?.text
+        }
+    }
+
+    private val kinds = listOf("bible", "entry", "generic")
+
+    /** #4384: these texts were dropped with a log line only. */
+    @Test fun textsOfBookmarksAndEntriesThatHaveNotArrivedAreKeptAndTold() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        for (kind in kinds) {
+            late.save(kind, "$kind typed", madeFrom = "shown")
+            late.save(kind, "$kind typed text", madeFrom = "$kind typed")
+        }
+        assertEquals(kinds.map { "$it typed text" as String? }, allPageTexts(f).sortedBy { it }, "one page for each text")
+        assertEquals(listOf(StubCoreStrings().myDocumentPageTextKept(StubCoreStrings().unsavedPagesName)), toldTexts(f))
+        assertEquals(setOf(MyDocumentContentType.HTML), f.documents.allDocuments().flatMap { f.documents.pagesForDocument(it.id) }.map { it.contentType }.toSet())
+
+        // The rows arrive while the editor is open. Closed and opened again, it still starts from what was typed.
+        finishCopy(f)
+        for (kind in kinds) {
+            late.save(kind, "$kind typed text, more", madeFrom = "$kind typed text")
+            assertEquals("cloud $kind", late.stored(f, kind))
+        }
+        assertEquals(kinds.map { "$it typed text, more" as String? }, allPageTexts(f).sortedBy { it })
+
+        // An editor that shows the arrived text edits it, also when it is opened right after the other one.
+        for (kind in kinds) {
+            late.save(kind, "cloud $kind, edited", madeFrom = "cloud $kind")
+            assertEquals("cloud $kind, edited", late.stored(f, kind))
+        }
+        assertEquals(kinds.map { "$it typed text, more" as String? }, allPageTexts(f).sortedBy { it })
+    }
+
+    /** The editor was opened on a missing row and saves nothing before the row arrives. */
+    @Test fun anEditorOpenedBeforeItsBookmarkArrivedDoesNotReplaceTheNote() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        for (kind in kinds) {
+            late.save(kind, "$kind typed", madeFrom = "shown")
+            late.save(kind, "$kind typed text", madeFrom = "$kind typed")
+            assertEquals("cloud $kind", late.stored(f, kind))
+        }
+        assertEquals(kinds.map { "$it typed text" as String? }, allPageTexts(f).sortedBy { it })
+    }
+
+    /** Another window of this device changed the text: the last save counts, as always. */
+    @Test fun aTextWrittenOnThisDeviceIsReplacedByAnotherWindow() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        for (kind in kinds) {
+            late.save(kind, "from a", madeFrom = "cloud $kind", window = "a")
+            late.save(kind, "from b", madeFrom = "cloud $kind", window = "b")
+            assertEquals("from b", late.stored(f, kind))
+        }
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** Opened again on the same missing row, the editor may start from what the window shows: the first text stays. */
+    @Test fun aSecondEditorOfAMissingBookmarkKeepsTheFirstText() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.save("bible", "first", madeFrom = "shown")
+        late.save("bible", "second", madeFrom = "shown")
+        late.save("bible", "third", madeFrom = "shown", window = "other window")
+        late.save("bible", " ", madeFrom = "second")
+        assertEquals(listOf<String?>("first", "second", "third"), allPageTexts(f).sortedBy { it })
+    }
+
+    /** The sync log names only the deleted label. */
+    @Test fun aTextOfAnEntryDeletedWithItsLabelIsNotKept() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        late.control.deleteLabel(checkNotNull(f.container.bookmarkDb.bookmarkDao().labelById(late.label)))
+        late.save("entry", "typed", madeFrom = "cloud entry")
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** The run started from what the editor showed, and the rows arrived before it ended. */
+    @Test fun anAiResultDoesNotReplaceANoteThatArrivedDuringTheRun() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        loadKoinModules(module { single { late.control } })
+        finishCopy(f)
+        for ((type, id) in listOf(NoteEditorEntityType.BOOKMARK_NOTE to late.bible, NoteEditorEntityType.BOOKMARK_NOTE to late.generic, NoteEditorEntityType.STUDYPAD_TEXT to late.entry)) {
+            val run = AgentContext(promptId = IdType(), noteEditorEntityType = type, noteEditorEntityId = id.toString(), noteEditorContent = "shown")
+            assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text"))
+        }
+        for (kind in kinds) assertEquals("cloud $kind", late.stored(f, kind))
+        assertEquals(3, allPageTexts(f).count { it == "AI text" })
+        val seen = AgentContext(promptId = IdType(), noteEditorEntityType = NoteEditorEntityType.BOOKMARK_NOTE, noteEditorEntityId = late.generic.toString(), noteEditorContent = "cloud generic")
+        assertEquals<Any>(AgentExecutor.NoteSave.Updated, AgentExecutor().saveNoteContent(seen, "AI text of it"))
+        assertEquals("AI text of it", late.stored(f, "generic"))
+    }
+
+    /** The web view turns CR LF of a note into LF ([net.bible.android.misc.wrapString]): the user has seen the text. */
+    @Test fun aNoteWithOtherLineEndsIsEditedInPlace() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        f.db(bookmarks).localDb.useWriterConnectionMarked { it.exec("UPDATE BibleBookmarkNotes SET notes = 'one' || char(13) || char(10) || 'two'") }
+        f.db(bookmarks).dao.clearLog()
+        assertEquals("one\r\ntwo", late.stored(f, "bible"), "sanity")
+        late.save("bible", "one\ntwo, edited", madeFrom = "one\ntwo")
+        assertEquals("one\ntwo, edited", late.stored(f, "bible"))
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    /** The user opened the kept page and edited it there, while the first editor was still open. */
+    @Test fun aKeptPageEditedElsewhereIsNotReplaced() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.save("bible", "typed", madeFrom = "shown")
+        val document = checkNotNull(f.documents.documentByInitials(MyDocumentBookManager.UNSAVED_PAGES_INITIALS))
+        val page = f.documents.pagesForDocument(document.id).single()
+        MyDocumentBookManager.getPageRawContent(document.initials, page.pageKey, editor = "b")
+        assertNull(MyDocumentBookManager.savePageContent(page.id, "typed, edited there", null, editor = "b"))
+        late.save("bible", "typed on", madeFrom = "typed")
+        late.save("bible", "typed on and on", madeFrom = "typed on")
+        assertEquals(listOf<String?>("typed on and on", "typed, edited there"), allPageTexts(f).sortedBy { it })
+    }
+
+    @Test fun aTextOfABookmarkDeletedHereIsNotKept() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        finishCopy(f)
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        dao.deleteBookmarksById(listOf(late.bible))
+        late.actions.saveBibleBookmarkNote("w", late.bible, "typed").join()
+        assertEquals(emptyList<String?>(), allPageTexts(f))
+    }
+
+    @Test fun anAiResultForABookmarkOrEntryThatHasNotArrivedIsKept() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        loadKoinModules(module { single { late.control } })
+        for ((type, id) in listOf(NoteEditorEntityType.BOOKMARK_NOTE to late.bible, NoteEditorEntityType.STUDYPAD_TEXT to late.entry)) {
+            val run = AgentContext(promptId = IdType(), noteEditorEntityType = type, noteEditorEntityId = id.toString(), noteEditorContent = "shown")
+            assertEquals<Any>(AgentExecutor.NoteSave.KeptIn(StubCoreStrings().unsavedPagesName), AgentExecutor().saveNoteContent(run, "AI text for $type"))
+        }
+        assertEquals(listOf<String?>("AI text for BOOKMARK_NOTE", "AI text for STUDYPAD_TEXT"), allPageTexts(f).sortedBy { it })
+    }
+
+    @Test fun anEntryForAStudyPadThatHasNotArrivedIsRefusedAloud() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        val told = CopyOnWriteArrayList<String>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe { told += it.toString() }
+        try {
+            late.actions.createStudyPadEntry("w", late.label, "none", null).join()
+            late.actions.createStudyPadEntry("w", late.label, "journal", late.entry).join()
+        } finally { subscription.cancel() }
+        assertEquals(2, told.count { StubCoreStrings().studyPadEntryNotAdded in it }, "$told")
     }
 
     private companion object {

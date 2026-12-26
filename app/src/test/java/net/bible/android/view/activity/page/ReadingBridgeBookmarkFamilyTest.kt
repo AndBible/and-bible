@@ -165,10 +165,10 @@ class ReadingBridgeBookmarkFamilyTest {
         val gate = CompletableDeferred<Unit>()
         val stuck = jsActions.launch(session.window.id) { gate.await() }
         try {
-            bridge.saveBookmarkNote(removed.id.toString(), "note")
+            bridge.saveBookmarkNote(removed.id.toString(), "note", null)
             bridge.removeBookmark(removed.id.toString())
-            bridge.saveBookmarkNote(renoted.id.toString(), "first")
-            bridge.saveBookmarkNote(renoted.id.toString(), "second")
+            bridge.saveBookmarkNote(renoted.id.toString(), "first", null)
+            bridge.saveBookmarkNote(renoted.id.toString(), "second", null)
             runBlocking { delay(200) }
             assertEquals("writes must wait behind the window's queue", removed.id,
                 runBlocking { dao.bibleBookmarkById(removed.id) }?.id)

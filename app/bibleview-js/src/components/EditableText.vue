@@ -99,6 +99,8 @@ const editMode = ref<boolean>(props.editDirectly);
 const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
+/** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
+let madeFrom = "";
 
 function cancelFunc() {
     editMode.value = false;
@@ -109,6 +111,7 @@ watch(editMode, (mode, oldValue) => {
         emit("closed", editText.value);
     }
     else {
+        madeFrom = editText.value || "";
         emit("opened")
         if (cancelFunc !== cancelOpen) {
             cancelOpen()
@@ -128,7 +131,8 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
-    emit("save", newText);
+    emit("save", newText, madeFrom);
+    madeFrom = newText;
 }
 
 // AndBible internal URLs in "scheme://..." form — routed through the WebView's

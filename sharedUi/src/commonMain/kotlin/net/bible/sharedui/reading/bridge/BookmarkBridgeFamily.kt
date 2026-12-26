@@ -54,12 +54,12 @@ internal class BookmarkBridgeFamily(
     private val json get() = AppJson
     private val strings: CoreStrings by lazy { KoinPlatform.getKoin().get() }
 
-    fun saveBookmarkNote(bookmarkId: String, note: String?) {
-        bookmarkJsActions.saveBibleBookmarkNote(windowId, IdType(bookmarkId), note)
+    fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) {
+        bookmarkJsActions.saveBibleBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom)
     }
 
-    fun saveGenericBookmarkNote(bookmarkId: String, note: String?) {
-        bookmarkJsActions.saveGenericBookmarkNote(windowId, IdType(bookmarkId), note)
+    fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) {
+        bookmarkJsActions.saveGenericBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom)
     }
 
     fun removeBookmark(bookmarkId: String) {
@@ -136,8 +136,8 @@ internal class BookmarkBridgeFamily(
         bookmarkJsActions.updateStudyPadTextEntry(windowId, entry)
     }
 
-    fun updateStudyPadTextEntryText(id: String, text: String) {
-        bookmarkJsActions.updateStudyPadTextEntryText(windowId, IdType(id), text)
+    fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?) {
+        bookmarkJsActions.updateStudyPadTextEntryText(windowId, IdType(id), text, madeFrom)
     }
 
     fun updateBookmarkToLabel(data: String) {

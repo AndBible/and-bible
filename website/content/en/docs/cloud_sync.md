@@ -368,9 +368,20 @@ A document of My Documents may also be missing until then, although it is still
 listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were
 writing a page during the copy, and the page is not on the device after it or has
 another text there, your text is kept in a document named *Unsaved pages*; copy
-it from there to the right page when sync has finished. Other documents may show older text until then. Wait for the sync
-before you edit them: your change is the newest one and replaces later text from
-your other devices.
+it from there to the right page when sync has finished.
+
+Pages that came with the copy may show older text until then. If you edit such a
+page, the page does not change: your text is kept in *Unsaved pages* too, so that
+it does not replace later text from your other devices. Pages you add on this device
+after the copy are saved as usual. The pages can be edited again when a sync has finished
+the copy, or you skip the missing changes, or sign out.
+
+A note or StudyPad text you write is also kept in *Unsaved pages* when its bookmark
+or StudyPad entry is not on the device, or when a text from another device arrived there
+while you were writing. Otherwise a note or StudyPad text that is on the device
+is saved as usual and can replace later text from your other devices, so wait
+for the sync before you edit it. You cannot add an entry to a StudyPad that
+has not arrived yet, and *AndBible* tells you so.
 
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.
