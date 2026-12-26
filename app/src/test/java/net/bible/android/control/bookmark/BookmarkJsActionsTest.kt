@@ -34,6 +34,8 @@ import net.bible.android.control.page.window.WindowControl
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
+import net.bible.service.cloudsync.SyncableDatabaseDefinition
+import net.bible.service.cloudsync.createTriggers
 import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.log.LogLevel
@@ -135,6 +137,8 @@ class BookmarkJsActionsTest {
         val label = BookmarkEntities.Label(name = "pad")
         val entry = IdType()
         runBlocking {
+            // As at every start of the app, but not in tests: the log tells that the rows were deleted here.
+            createTriggers(DatabaseContainer.databaseAccessorsByCategory.getValue(SyncableDatabaseDefinition.BOOKMARKS))
             dao.insert(BookmarkEntities.GenericBookmark(id = generic, key = "key", bookInitials = "Book", ordinalStart = 1, ordinalEnd = 1, startOffset = null, endOffset = null, customIcon = null))
             dao.insert(label)
             dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 0))

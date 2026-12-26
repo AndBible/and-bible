@@ -43,7 +43,6 @@ export type BibleJavascriptInterface = {
     requestMoreToEnd: AsyncFunc,
     refChooserDialog: AsyncFunc,
     parseRef: (callId: number, s: String) => void,
-    /** madeFrom: the text the editor started from, or saved last. Native never replaces a synced text nobody has seen. */
     saveBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
     saveGenericBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
     removeBookmark: (bookmarkId: IdType) => void,
@@ -321,6 +320,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.scrolledToOrdinal(key, ordinal)
     }
 
+    /** [madeFrom]: the text the editor started from, or saved last. Native never replaces a synced text it has not shown. */
     function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string> = null) {
         if(isBibleBookmark(bookmark)) {
             window.android.saveBookmarkNote(bookmark.id, noteText, madeFrom);
