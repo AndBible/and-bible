@@ -60,10 +60,11 @@ If AndBible stopped while it was starting, the next start does not load your doc
 It opens a short screen, *The app stopped while starting*, with three choices:
 
 - **Send Report** prepares an email to the developers with the error details, your app version and
-  your device model. If a start ended without an error message, the report also tells which step of the
-  start was running and for how long, the free memory and storage, the processor type, when the app was
-  installed and last updated, and whether it was started for the screen or in the background. When the app saved them at this crash, a screenshot of the app and its log are
-  attached too. Nothing is sent automatically: your email app opens and you can review the message
+  your device model. If a start ended without an error message, the report also tells which part of the
+  start was running and how long the start had lasted at least, the free memory and storage when the app
+  was started, the processor type, when the app was installed and last updated, and whether it was started
+  for the screen or in the background. When the app saved them at this crash, a screenshot of the app and
+  its log are attached too. Nothing is sent automatically: your email app opens and you can review the message
   and its attachments before sending.
 - **Backup & Restore** starts the app again straight into [Backup & Restore](backup_restore.md), before
   your databases are opened, so you can save or restore your data.

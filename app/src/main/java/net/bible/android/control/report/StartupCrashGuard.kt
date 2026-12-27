@@ -157,8 +157,9 @@ class StartupCrashStore(
         output = FileOutputStream(breadcrumbFile)
         try {
             write("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
-        } catch (e: IOException) {
-            closeOutput() // A full disk: no later step may become the first line, the phase's.
+        } catch (e: Throwable) {
+            // e.g. a full disk. No phase is in progress then: a later step must not become the first line, the phase's.
+            closeOutput()
             throw e
         }
         phaseUptime = begin
@@ -260,6 +261,10 @@ class StartupCrashStore(
 
     /** What the breadcrumb tells about the dead start; empty for the breadcrumb of an older version. */
     private fun describe(breadcrumb: Breadcrumb, exit: LastExit): String = buildString {
+        if (breadcrumb.facts.isNotEmpty()) {
+            // Later phases carry them too: they may be much older than the phase that died.
+            append("Noted once, when the process started (not when phase '").append(breadcrumb.phase).append("' began or ended):\n")
+        }
         breadcrumb.facts.forEach { append(it).append('\n') }
         val startedAt = breadcrumb.startedAt
         if (startedAt != null) {
@@ -298,7 +303,11 @@ class StartupCrashStore(
             // updated): not a crash.
             if (exit.kind != LastExit.Kind.NOT_A_CRASH) {
                 val text = try { details(leftover) } catch (e: Throwable) { "Details not available: ${e.javaClass.name}" }
-                recordUnfinishedStart(leftover, text, exit)
+                try {
+                    recordUnfinishedStart(leftover, text, exit)
+                } catch (e: Throwable) { // e.g. a full disk: that record is lost, but this start is still guarded
+                    Log.e(TAG, "Could not record the unfinished start", e)
+                }
             }
             clearPhase()
         }
@@ -325,6 +334,7 @@ class StartupCrashStore(
 
     companion object {
         const val DIR_NAME = "crash"
+        private const val TAG = "StartupCrashStore"
         private const val MAX_PENDING_CHARS = 200_000
         private const val MAX_BREADCRUMB_LINES = 100
         private const val MAX_LINE_CHARS = 200
@@ -410,7 +420,7 @@ object StartupCrashGuard {
             try {
                 store.markPhase(PHASE_APPLICATION, sinceProcessStart())
                 store.addFacts(startFacts(context))
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.e(TAG, "Could not write the breadcrumb", e) // e.g. a full disk: the start goes on without it
             }
             markStep("check-providers")
@@ -551,9 +561,9 @@ object StartupCrashGuard {
         if (context != null && safeModeAllowed) failedProviderClass(e)?.let { disableProvider(context, it) }
     }
 
-    /** Marks the start of a risky startup phase (the breadcrumb); [clearPhase] ends it. */
+    /** Marks the start of a risky startup phase (the breadcrumb); [clearPhase] ends it. Neither ever throws. */
     fun markPhase(name: String) {
-        try { store?.markPhase(name, sinceProcessStart()) } catch (_: Exception) {}
+        try { store?.markPhase(name, sinceProcessStart()) } catch (_: Throwable) {}
     }
 
     /**
@@ -561,11 +571,11 @@ object StartupCrashGuard {
      * to a file; does nothing outside a phase and never throws.
      */
     fun markStep(name: String) {
-        try { store?.markStep(name) } catch (_: Exception) {}
+        try { store?.markStep(name) } catch (_: Throwable) {}
     }
 
     fun clearPhase() {
-        try { store?.clearPhase() } catch (_: Exception) {}
+        try { store?.clearPhase() } catch (_: Throwable) {}
     }
 
     /**

@@ -533,12 +533,95 @@ class StartupCrashGuardTest {
 
     @Test fun afterAFailedFirstWriteNoStepTakesThePlaceOfThePhase() {
         // The file opens, but writing fails: a full disk. Space freed later must not let a step become the first line.
+        org.junit.Assume.assumeTrue("Needs a device file on which every write fails", File("/dev/full").exists())
         val dir = tmp.newFolder("crash")
         java.nio.file.Files.createSymbolicLink(File(dir, "breadcrumb.txt").toPath(), File("/dev/full").toPath())
         val store = timedStore(dir)
         assertTrue(runCatching { store.markPhase("application") }.exceptionOrNull() is java.io.IOException)
-        store.markStep("koin") // would throw again if the file were still open
+        // No phase is in progress, so neither writes anything (a write would throw here).
+        store.markStep("koin")
         store.addFacts(listOf("fact"))
+    }
+
+    /** Starts the guard with its handler, as a device does; gives the JVM's handler back. True when it was installed. */
+    private fun startInstallsTheHandler(store: StartupCrashStore): Boolean {
+        val original = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler(null)
+        return try {
+            StartupCrashGuard.start(app, store, installHandler = true)
+            Thread.getDefaultUncaughtExceptionHandler() is StartupCrashGuard.Handler
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(original)
+        }
+    }
+
+    @Test fun anErrorWhileWritingTheBreadcrumbNeitherStopsTheStartNorTheHandler() {
+        var outOfMemory = true
+        val store = StartupCrashStore(tmp.newFolder("crash"), { wall }, { if (outOfMemory) throw OutOfMemoryError("test") else uptime })
+        assertTrue("The crash handler must be installed all the same", startInstallsTheHandler(store))
+        StartupCrashGuard.markPhase(StartupCrashGuard.PHASE_DATABASES)
+        outOfMemory = false
+        StartupCrashGuard.markPhase(StartupCrashGuard.PHASE_DATABASES)
+        outOfMemory = true
+        StartupCrashGuard.markStep("koin")
+        assertEquals(StartupCrashGuard.PHASE_DATABASES, store.phase)
+    }
+
+    @Test fun anUnfinishedStartThatCannotBeRecordedLeavesTheGuardWorkingForThisStart() {
+        for (unwritable in listOf("pending.txt", "state.txt")) {
+            val dir = tmp.newFolder()
+            timedStore(dir).apply { markPhase("startup-databases"); markStep("old") }
+            File(dir, unwritable).mkdir() // Every write to it fails, as on a full disk.
+            val store = timedStore(dir)
+            assertTrue("$unwritable: the crash handler must be installed", startInstallsTheHandler(store))
+            assertEquals("$unwritable: this start has its own breadcrumb", StartupCrashGuard.PHASE_APPLICATION, store.phase)
+        }
+    }
+
+    @Test fun theRecordSaysThatTheFactsAreOfTheProcessStartNotOfThePhaseThatDied() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply {
+            markPhase("application")
+            addFacts(listOf("Process started for: the background"))
+            clearPhase()
+            markPhase("startup-databases")
+        }
+        val record = nextStartsRecord(dir)
+        assertTrue(record, record.contains(
+            "Noted once, when the process started (not when phase 'startup-databases' began or ended):\nProcess started for: the background\n",
+        ))
+    }
+
+    /** Starts the guard as a device does, and keeps what the start writes into the breadcrumb after it is cleared. */
+    class GuardedStartApplication : TestBibleApplication() {
+        lateinit var keptBreadcrumb: File
+        override fun attachBaseContext(newBase: Context) {
+            val dir = File(newBase.filesDir, StartupCrashStore.DIR_NAME).apply { mkdirs() }
+            keptBreadcrumb = File(dir, "kept.txt")
+            java.nio.file.Files.createSymbolicLink(File(dir, "breadcrumb.txt").toPath(), keptBreadcrumb.toPath())
+            StartupCrashGuard.start(newBase, StartupCrashStore(dir), installHandler = false)
+            super.attachBaseContext(newBase)
+        }
+    }
+
+    /** A step missing here would make a report name the step before it: a new part of the start gets its own step. */
+    @Config(application = GuardedStartApplication::class)
+    @Test fun theApplicationsStartMarksEachOfItsSteps() {
+        val kept = ApplicationProvider.getApplicationContext<GuardedStartApplication>().keptBreadcrumb
+        val dir = tmp.newFolder("crash")
+        kept.copyTo(File(dir, "breadcrumb.txt"))
+        val breadcrumb = StartupCrashStore(dir).breadcrumb!!
+        assertEquals(StartupCrashGuard.PHASE_APPLICATION, breadcrumb.phase)
+        assertEquals(
+            listOf(
+                "check-providers", "ui-locale", "content-providers", "reenabled-providers", "database-host", "compose",
+                "temporary-files", "user-messages", "jsword-environment", "sqlite", "folders", "koin", "koin-services",
+                "install-watcher", "activity-center", "upgrade-preferences", "progress-notifications", "night-mode",
+                "notification-channels",
+            ),
+            breadcrumb.steps.map { it.name },
+        )
+        assertFalse("The finished start leaves no breadcrumb", File(kept.parentFile, "breadcrumb.txt").exists())
     }
 
     @Test fun theUnfinishedStartOfARealProcessTellsAboutTheDevice() {
