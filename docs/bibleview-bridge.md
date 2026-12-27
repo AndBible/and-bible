@@ -185,8 +185,12 @@ admission state on main too. WebKit invokes the iOS message handler on main.
 - Calls submitted while loading are dropped, not buffered. Client readiness is marked
   through `runOnMain` before normal event delivery resumes.
 - On main, attached, and with an empty queue, work runs immediately. Off-main, detached,
-  or behind queued work, it is queued FIFO under the channel lock. The first queued item
-  posts a flush when attached; Android's attach callback also flushes queued work.
+  or behind queued work, it is queued FIFO. The first queued item posts a flush when
+  attached; the attach callback also flushes queued work.
+- The channel lock guards only the queue, never running work: work may wait for a lock
+  whose holder calls the channel (`Books` calls its listeners under its lock, #4404).
+  A call made from another thread while main runs work comes after that run.
+- When queued work throws, the calls behind it stay queued in order and get a new flush.
 - `executeNow` bypasses the queue but still checks loading; its caller must ensure main.
 - Suspending `evaluate` runs on the host's main dispatcher and awaits the callback without
   the loading gate (used for selection queries). It is not the normal event path.

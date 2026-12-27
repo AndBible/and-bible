@@ -90,6 +90,7 @@ internal class StubCoreStrings : CoreStrings {
     override val aiDocumentsName = "aiDocumentsName"
     override val aiDocumentsDescription = "aiDocumentsDescription"
     override val unsavedPagesName = "unsavedPagesName"
+    override val studyPadEntryNotAdded = "studyPadEntryNotAdded"
     override fun myDocumentPageTextKept(documentName: String) = "myDocumentPageTextKept $documentName"
     override fun sleepTimerStarted(minutes: Int): String = "sleepTimerStarted ${minutes}"
     override val webDavUntrustedCertificateTitle = "webDavUntrustedCertificateTitle"

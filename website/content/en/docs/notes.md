@@ -153,7 +153,7 @@ The editor also supports these conveniences:
 
 - **Auto-list continuation**: pressing Enter on a list item creates the next
     item automatically.
-- **Auto-save**: changes are saved automatically after a short delay.
+- **Auto-save**: changes are saved automatically after a short delay, and on phones and tablets also when the app goes to the background.
 - **Keyboard shortcuts**: Ctrl+Z for undo, Ctrl+Y (or Ctrl+Shift+Z) for redo,
     Escape to close the editor.
 

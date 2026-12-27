@@ -117,5 +117,5 @@ export function useKeyboard(
         handleReadingKey(new KeyboardEvent("keydown", {...detail, key}));
     });
 
-    return {editorMode, setupKeyboardListener};
+    return {editorMode, isEditing, setupKeyboardListener};
 }

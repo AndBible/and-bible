@@ -33,7 +33,7 @@ vi.mock("@/composables/addon-fonts", () => ({useAddonFonts: () => {}}));
 vi.mock("@/composables/fontawesome", () => ({useFontAwesome: () => {}}));
 vi.mock("@/composables/android", () => ({useAndroid: () => android, clearLog: () => {}}));
 vi.mock("@/composables/scroll", () => ({useScroll: () => ({scrollY: ref(0), scrollToId: () => {}})}));
-vi.mock("@/composables/keyboard", () => ({useKeyboard: () => ({editorMode: ref(0)})}));
+vi.mock("@/composables/keyboard", () => ({useKeyboard: () => ({editorMode: ref(0), isEditing: ref(false)})}));
 vi.mock("@/composables/verse-notifier", () => ({useVerseNotifier: () => ({currentVerse: ref(null), currentKey: ref(null)})}));
 vi.mock("@/composables/use-reading-progress", () => ({useReadingProgress: () => ({progressText: ref("")})}));
 vi.mock("@/composables/sharing", () => ({useSharing: () => {}}));
