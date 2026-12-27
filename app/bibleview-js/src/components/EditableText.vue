@@ -194,27 +194,31 @@ defineExpose({editMode});
   }
 }
 
-// From the centre of a 27 px button to the end of this space is 25.5 px: the lower half of a 48 px touch target.
-$below-toolbar-height: 12px;
-
 .below-toolbar {
-  height: $below-toolbar-height;
+  height: var(--below-toolbar-height);
 }
 
 .editor-container {
+  // From the centre of a 27 px button to the end of this space is 25.5 px: the lower half of a 48 px touch target.
+  --below-toolbar-height: 12px;
   max-width: 100%;
   padding-top: 8pt;
   padding-inline-start: 0;
 
   &.constraintDisplayHeight {
     padding-top: 0;
+    // Here the space is taken from the text, and a very low view (landscape with the keyboard) has none to spare.
+    // The same limit as for the space above the buttons in editor-common.scss.
+    @media not all and (min-height: 260px) {
+      --below-toolbar-height: 0px;
+    }
     // Bound the focused field itself, not just its parent. Android WebView can scroll the
     // Bible document when revealing the caret in a field that extends outside the viewport.
     // Long text scrolls inside the field, leaving room for the entire formatting toolbar.
     :deep(.edit-area), :deep(.html-editor) {
       display: flex;
       flex-direction: column;
-      max-height: calc(var(--max-height) - #{$below-toolbar-height});
+      max-height: calc(var(--max-height) - var(--below-toolbar-height));
       min-height: 0;
     }
 

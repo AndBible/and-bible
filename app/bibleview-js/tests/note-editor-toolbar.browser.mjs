@@ -94,6 +94,20 @@ async function withEditor(format, run, {notes = 'one', place = 'modal'} = {}) {
     }
 }
 
+/** Shows a bottom bar of 48 px, with the lower edge of the toolbar [gap] px above it when the page is [height] px high. */
+async function aboveBottomBar(page, gap, height) {
+    await page.evaluate(() => window.bibleView.emit('set_config',
+        {config: {}, appSettings: {isBottomWindow: true, bottomOffset: 48, disableAnimations: true}, initial: true}));
+    await page.waitForTimeout(300);
+    const actual = await page.evaluate(([gap, height]) => {
+        document.querySelector('#content').style.paddingTop = '700px';
+        const space = () => height - 48 - document.querySelector('.pell-actionbar').getBoundingClientRect().bottom;
+        window.scrollBy({top: gap - space(), behavior: 'instant'});
+        return space();
+    }, [gap, height]);
+    assert.ok(Math.abs(actual - gap) <= 1, `the toolbar is ${actual} px above the bar`);
+}
+
 const focusLosses = page => page.evaluate(() => window.focusLosses);
 /** Longer than the pause within which two taps are a double click, which does not close the note. */
 const DOUBLE_TAP = 500;
@@ -233,6 +247,44 @@ describe('note editor toolbar', {concurrency: 3}, () => {
                 }, {place}));
             }
 
+            // The opaque bar below the text (window buttons, system insets) lies on top of the page, also while editing.
+            if (place !== 'modal') {
+                for (const gap of [-6, 0, 4, 8]) {
+                    test(`${format} ${place}: a resize brings the space below the toolbar above the bottom bar, from ${gap}px (#4398)`, () => withEditor(format, async page => {
+                        await aboveBottomBar(page, gap, 600);
+                        await page.setViewportSize({width: 360, height: 600});
+                        await page.waitForTimeout(300);
+                        const count = await page.locator('.pell-actionbar .pell-button').count();
+                        for (let i = 0; i < count; i++) for (const below of [2, 6, 10]) {
+                            const box = await page.locator('.pell-actionbar .pell-button').nth(i).boundingBox();
+                            const point = [box.x + box.width / 2, box.y + box.height + below];
+                            const at = `button ${i}, ${below} px below`;
+                            assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).className, point), 'below-toolbar', at);
+                            await page.mouse.click(...point);
+                            assert.equal(await focusLosses(page), 0, at);
+                        }
+                    }, {place}));
+                }
+
+                test(`${format} ${place}: a press on the bottom bar does not interrupt the writing (#4398)`, () => withEditor(format, async (page, field) => {
+                    // As after a scroll by hand: nothing has moved the toolbar away from the bar.
+                    await aboveBottomBar(page, 0, 640);
+                    await page.evaluate(() => { window.calls = []; });
+                    const {x, width} = await page.locator('.pell-actionbar').boundingBox();
+                    for (const y of [594, 598, 602, 630]) {
+                        await page.mouse.click(x + width / 2, y);
+                        await page.touchscreen.tap(x + width / 2, y);
+                        assert.equal(await focusLosses(page), 0, `at ${y}`);
+                    }
+                    assert.equal(await field.evaluate(el => el === document.activeElement), true);
+                    // Nothing is being edited: the bar leaves a press alone, as before.
+                    await page.locator('.pell-button.end').click();
+                    await field.waitFor({state: 'detached'});
+                    assert.equal(await page.evaluate(() => document.querySelector('.bottom-touch-block')
+                        .dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))), true);
+                }, {place}));
+            }
+
             test(`${format} ${place}: replacing the document keeps the unsaved text`, () => withEditor(format, async (page, field) => {
                 await page.keyboard.press('End');
                 await page.keyboard.type(' typed');
@@ -294,6 +346,24 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             // Android's handles are about 22 px high and start at the bottom of the text; the field has 5 px of padding.
             assert.ok(button.y - (text.y + text.height - 5) >= 24, JSON.stringify({text, button}));
         }));
+    }
+
+    for (const format of FORMATS) {
+        test(`${format}: a very low view leaves its room to the text, not to the space below the toolbar (#4398, #3870)`, () => withEditor(format, async (page, field) => {
+            await page.evaluate(() => window.bibleView.emit('set_config',
+                {config: {}, appSettings: {isBottomWindow: true, topOffset: 0, bottomOffset: 0}, initial: true}));
+            const space = async height => {
+                await page.setViewportSize({width: 640, height});
+                await page.waitForTimeout(200);
+                const [text, below] = await Promise.all([field, page.locator('.below-toolbar')].map(l => l.evaluate(el => el.getBoundingClientRect().height)));
+                return {text, below};
+            };
+            const low = await space(160);
+            assert.equal(low.below, 0, JSON.stringify(low));
+            assert.ok(low.text >= 27, JSON.stringify(low));
+            assert.equal((await space(259)).below, 0);
+            assert.equal((await space(260)).below, 12);
+        }, {notes: Array.from({length: 30}, (_, i) => `line ${i}`).join(format === 'HTML' ? '<br>' : '\n')}));
     }
 
     for (const [name, title] of [['numbered', 'Ordered List'], ['bullet', 'Unordered List']]) {
