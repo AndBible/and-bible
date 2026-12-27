@@ -87,7 +87,9 @@ describe("while the keyboard composes a word, the Markdown editor", () => {
         startWord();
         await keyboard("old w");
         await keyboard("old wo");
-        await vi.advanceTimersByTimeAsync(2100); // saved: the saved notice comes
+        expect(wrapper.find(".saved-notice").exists()).toBe(false);
+        await vi.advanceTimersByTimeAsync(2100);
+        expect(wrapper.emitted("save")).toEqual([["old wo"]]);
         expect(wrapper.find(".saved-notice").exists()).toBe(true);
         await wrapper.setProps({text: "old wo"});
         await keyboard("old wor");
@@ -149,5 +151,13 @@ describe("while the keyboard composes a word, the Markdown editor", () => {
         endWord();
         expect((await key("Enter")).defaultPrevented).toBe(true);
         expect(field.value).toBe("- wor\n- ");
+    });
+
+    it("leaves the Enter that accepts the word to the keyboard in WebKit, where the word ends before the key", async () => {
+        startWord();
+        await keyboard("- wor");
+        endWord();
+        expect((await key("Enter", {keyCode: 229})).defaultPrevented).toBe(false);
+        expect(field.value).toBe("- wor");
     });
 });

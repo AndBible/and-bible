@@ -526,8 +526,9 @@ function handleKeyDown(e: KeyboardEvent) {
         return;
     }
 
-    // While a word is composed, Enter accepts it and is no new line.
-    if (e.key === "Enter" && !e.isComposing) {
+    // While a word is composed, Enter accepts it and is no new line. WebKit ends the composition before this key and
+    // marks it with the key code 229 only.
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
         const ta = textareaEl.value;
         if (!ta) return;
         const pos = ta.selectionStart;
