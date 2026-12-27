@@ -269,7 +269,6 @@ describe('note editor toolbar', {concurrency: 3}, () => {
                 test(`${format} ${place}: a press on the bottom bar does not interrupt the writing (#4398)`, () => withEditor(format, async (page, field) => {
                     // As after a scroll by hand: nothing has moved the toolbar away from the bar.
                     await aboveBottomBar(page, 0, 640);
-                    await page.evaluate(() => { window.calls = []; });
                     const {x, width} = await page.locator('.pell-actionbar').boundingBox();
                     for (const y of [594, 598, 602, 630]) {
                         await page.mouse.click(x + width / 2, y);
@@ -364,6 +363,13 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             assert.equal((await space(259)).below, 0);
             assert.equal((await space(260)).below, 12);
         }, {notes: Array.from({length: 30}, (_, i) => `line ${i}`).join(format === 'HTML' ? '<br>' : '\n')}));
+    }
+
+    for (const format of FORMATS) for (const place of ['myNotes', 'studyPad']) {
+        test(`${format} ${place}: a very low view keeps the space below the toolbar, which takes nothing from the text here (#4398)`, () => withEditor(format, async page => {
+            await page.setViewportSize({width: 640, height: 160});
+            assert.equal((await page.locator('.below-toolbar').boundingBox()).height, 12);
+        }, {place}));
     }
 
     for (const [name, title] of [['numbered', 'Ordered List'], ['bullet', 'Unordered List']]) {

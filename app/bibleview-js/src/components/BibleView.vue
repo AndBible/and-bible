@@ -96,7 +96,6 @@
         v-if="appSettings.isBottomWindow"
         @touchmove.stop.prevent
         @mousedown="isEditing && $event.preventDefault()"
-        @click="isEditing && $event.stopPropagation()"
         :style="{height: `${appSettings.bottomOffset}px`}"
         class="bottom-touch-block"
     />
