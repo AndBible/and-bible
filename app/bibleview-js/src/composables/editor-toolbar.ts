@@ -43,14 +43,15 @@ export function isInsideOwnScrollBox(el: Element): boolean {
 }
 
 /**
- * Scrolls the document so that an inline note editor's toolbar [bar], with the space below it that
- * takes near misses of its buttons (`.below-toolbar`, #4398), is above the bottom toolbar / keyboard. Does nothing for an editor inside the bookmark modal: there the toolbar
- * stays visible below the scrolling field, and a document scroll would only move the Bible text
- * behind the modal (#3870). Does nothing either when this window is not the
- * active one (another window was tapped): the editor keeps its focus, but the IME hiding must
- * not drag this window to the toolbar at the end of the note (#4269). Native sends
- * `hasActiveIndicator` false for an inactive window, so only `activeWindow` is reliable here;
- * a single-window layout gets `activeWindow` true after every load.
+ * Scrolls the document so that an inline note editor's toolbar [bar], with the space below it
+ * that takes near misses of its buttons (`.below-toolbar`, #4398), is above the bottom toolbar
+ * / keyboard. Does nothing for an editor inside the bookmark modal: there the toolbar stays
+ * visible below the scrolling field, and a document scroll would only move the Bible text
+ * behind the modal (#3870). Does nothing either when this window is not the active one (another
+ * window was tapped): the editor keeps its focus, but the IME hiding must not drag this window
+ * to the toolbar at the end of the note (#4269). Native sends `hasActiveIndicator` false for an
+ * inactive window, so only `activeWindow` is reliable here; a single-window layout gets
+ * `activeWindow` true after every load.
  */
 export function scrollEditorToolbarIntoView(
     bar: Element,
