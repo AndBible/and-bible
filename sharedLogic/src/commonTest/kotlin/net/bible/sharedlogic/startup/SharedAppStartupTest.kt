@@ -231,6 +231,23 @@ class SharedAppStartupTest {
         assertEquals(1, modules)
     }
 
+    /** Android writes these into the crash guard's breadcrumb (#4403): each must be named before its work begins. */
+    @Test
+    fun start_names_each_step_before_it_runs() {
+        val events = mutableListOf<String>()
+        SharedAppStartup.start(StartupHooks(
+            initialiseJSwordFolders = { events += "(folders)" },
+            koinModules = { events += "(koin)"; listOf(testModule) },
+            reportJSwordError = {},
+            isSwordLoaded = { events += "(watcher)"; false },
+            onStep = { events += it },
+        ))
+        assertEquals(
+            listOf("folders", "(folders)", "koin", "(koin)", "koin-services", "install-watcher", "(watcher)", "activity-center"),
+            events,
+        )
+    }
+
     @Test
     fun start_runs_hooks_in_order_and_starts_koin_once() {
         SharedAppStartup.start(hooks())
