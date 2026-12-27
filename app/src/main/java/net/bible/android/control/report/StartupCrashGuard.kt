@@ -150,11 +150,18 @@ class StartupCrashStore(
 
     @Synchronized
     fun markPhase(name: String, sinceProcessStart: Long? = null) {
-        phaseUptime = uptime()
+        phaseUptime = null
         closeOutput()
+        val begin = uptime()
         dir.mkdirs()
         output = FileOutputStream(breadcrumbFile)
-        write("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
+        try {
+            write("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
+        } catch (e: IOException) {
+            closeOutput() // A full disk: no later step may become the first line, the phase's.
+            throw e
+        }
+        phaseUptime = begin
     }
 
     /** The phase in progress has come to its step [name]. Nothing outside a phase. One small write. */
@@ -546,7 +553,7 @@ object StartupCrashGuard {
 
     /** Marks the start of a risky startup phase (the breadcrumb); [clearPhase] ends it. */
     fun markPhase(name: String) {
-        try { store?.markPhase(name) } catch (_: Exception) {}
+        try { store?.markPhase(name, sinceProcessStart()) } catch (_: Exception) {}
     }
 
     /**
@@ -652,10 +659,10 @@ object StartupCrashGuard {
      * what it was started for. Three calls to the system, no personal data.
      */
     private fun startFacts(context: Context): List<String> = listOf(
-        "At that start: version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-        "Memory at that start: " + known { memoryText(context) },
-        "Free storage at that start: " + known { storageText(context) },
-        "Started for: " + known {
+        "At the process start: version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        "Memory at the process start: " + known { memoryText(context) },
+        "Free storage at the process start: " + known { storageText(context) },
+        "Process started for: " + known {
             startedFor(android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState).importance)
         },
     )

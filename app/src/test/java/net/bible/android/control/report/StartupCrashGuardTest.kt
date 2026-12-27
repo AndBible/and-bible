@@ -531,6 +531,16 @@ class StartupCrashGuardTest {
         assertNotNull(StartupCrashGuard.store)
     }
 
+    @Test fun afterAFailedFirstWriteNoStepTakesThePlaceOfThePhase() {
+        // The file opens, but writing fails: a full disk. Space freed later must not let a step become the first line.
+        val dir = tmp.newFolder("crash")
+        java.nio.file.Files.createSymbolicLink(File(dir, "breadcrumb.txt").toPath(), File("/dev/full").toPath())
+        val store = timedStore(dir)
+        assertTrue(runCatching { store.markPhase("application") }.exceptionOrNull() is java.io.IOException)
+        store.markStep("koin") // would throw again if the file were still open
+        store.addFacts(listOf("fact"))
+    }
+
     @Test fun theUnfinishedStartOfARealProcessTellsAboutTheDevice() {
         val dir = tmp.newFolder("crash")
         startProcess(dir)
@@ -538,8 +548,11 @@ class StartupCrashGuardTest {
         StartupCrashGuard.resetForTest()
         startProcess(dir)
         val record = File(dir, "pending.txt").readText()
-        listOf("Last step: 'koin'", "ABIs: ", "-bit", "Installed: ", "At that start: version ", "memory", "storage", "Started for: ")
-            .forEach { assertTrue("$it missing in: $record", record.contains(it)) }
+        listOf(
+            "Last step: 'koin'", "ABIs: \\w", "process: (32|64)-bit", "Installed: first at \\d", "At the process start: version \\d",
+            "Memory at the process start: \\d+ MB free of \\d+ MB", "Free storage at the process start: \\d+ MB",
+            "Process started for: .*\\(process importance \\d+\\)",
+        ).forEach { assertTrue("$it missing in: $record", Regex(it).containsMatchIn(record)) }
         assertFalse("No paths", record.contains(app.filesDir.path))
     }
 
