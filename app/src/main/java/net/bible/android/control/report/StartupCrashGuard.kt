@@ -41,8 +41,8 @@ import java.util.Locale
  * and read before anything else of the app exists (no Koin, no databases, no settings store).
  *
  * - [pendingFile]: the stack traces (and unfinished starts) not yet reported, newest last.
- * - the state file: the crash count, the time of the first counted crash and whether one of them happened while the
- *   app was starting.
+ * - the state file: the crash count, the time of the first counted crash (of the first record while none is counted)
+ *   and whether one of them happened while the app was starting.
  * - the breadcrumb: the startup phase in progress. One left over at the next start means the last run died in that
  *   phase without the uncaught-exception handler seeing it (a native crash, the system killing it, a hang). It also holds
  *   the steps of the phase with their times and some facts of the process's start (#4403), for the record of that death.
@@ -80,7 +80,8 @@ class StartupCrashStore(
 
     /**
      * The content of the breadcrumb file: the phase on the first line (all that versions before #4403 wrote), then
-     * lines `start <time> <ms since the process was created, or ?>`, `fact <text>` and `step <ms since start> <name>`.
+     * lines `start <time> <ms since the process was created, or ?>`, `origin background|screen` (missing when not
+     * known), `fact <text>` and `step <ms since start> <name>`.
      */
     data class Breadcrumb(
         val phase: String,
@@ -89,6 +90,8 @@ class StartupCrashStore(
         val sinceProcessStart: Long? = null,
         val facts: List<String> = emptyList(),
         val steps: List<Step> = emptyList(),
+        /** Whether the process was started in the background (true) or for the screen; null when not known. */
+        val startedInBackground: Boolean? = null,
     ) {
         /** A step of the phase, begun [atMs] after the phase. */
         data class Step(val name: String, val atMs: Long)
@@ -110,6 +113,13 @@ class StartupCrashStore(
                 "start" -> if (values.size == 3) {
                     result = result.copy(startedAt = values[1].toLongOrNull(), sinceProcessStart = values[2].toLongOrNull())
                 }
+                "origin" -> result = result.copy(
+                    startedInBackground = when (values.getOrNull(1)) {
+                        ORIGIN_BACKGROUND -> true
+                        ORIGIN_SCREEN -> false
+                        else -> null
+                    },
+                )
                 "fact" -> result = result.copy(facts = result.facts + line.removePrefix("fact").trim())
                 "step" -> {
                     val at = values.getOrNull(1)?.toLongOrNull()
@@ -172,13 +182,17 @@ class StartupCrashStore(
         write("step ${uptime() - begin} ${name.oneLine()}\n")
     }
 
-    /** Adds [newFacts] about this process's start to the breadcrumb. Nothing outside a phase. */
+    /**
+     * Adds [newFacts] about this process's start to the breadcrumb, and [startedInBackground] when it is known (that
+     * one for the phase in progress only: nothing asks a later phase for it). Nothing outside a phase.
+     */
     @Synchronized
-    fun addFacts(newFacts: List<String>) {
+    fun addFacts(newFacts: List<String>, startedInBackground: Boolean? = null) {
         if (phaseUptime == null) return
         val added = newFacts.map { it.oneLine() }
         facts = facts + added
-        write(factLines(added))
+        val origin = startedInBackground?.let { "origin ${if (it) ORIGIN_BACKGROUND else ORIGIN_SCREEN}\n" }.orEmpty()
+        write(origin + factLines(added))
     }
 
     private fun factLines(facts: List<String>) = facts.joinToString("") { "fact $it\n" }
@@ -203,9 +217,25 @@ class StartupCrashStore(
         )
     }
 
+    /** A record that is not counted: only its time is noted (unless an earlier one's is), so that it expires too. */
+    private fun noteUncounted() {
+        val state = readState()
+        if (state.firstTime == 0L) writeState(state.copy(firstTime = clock()))
+    }
+
+    /** Forgets records older than an hour of which none is counted, before a new record joins them. */
+    private fun forgetExpiredUncounted() {
+        val state = readState()
+        if (state.count == 0 && state.firstTime != 0L && clock() - state.firstTime > ONE_HOUR) {
+            stateFile.delete()
+            pendingFile.delete()
+        }
+    }
+
     @Synchronized
     private fun append(header: String, body: String) {
         dir.mkdirs()
+        forgetExpiredUncounted()
         val time = timeText(clock())
         val old = pendingFile.takeIf { it.exists() }?.readText().orEmpty()
         val entry = "=== $header at $time ===\n$body\n"
@@ -234,30 +264,47 @@ class StartupCrashStore(
      * How the last process ended, as far as Android tells ([description] names the exit reason):
      * - [Kind.NOT_A_CRASH]: the user or the system closed it (swiped away, low memory, update);
      * - [Kind.CRASH]: a crash Android saw (native crash, a Java crash the handler missed);
-     * - [Kind.UNCLEAR]: an ANR, anything else, or nothing known (Android before 11): it might have been a crash.
+     * - [Kind.UNCLEAR]: an ANR or anything else Android names: it might have been a crash;
+     * - [Kind.UNKNOWN]: Android has no record of it (always so before Android 11): it might have been a crash.
      *
      * [time] is when Android saw it end, or null.
      */
     data class LastExit(val kind: Kind, val description: String, val time: Long? = null) {
-        enum class Kind { NOT_A_CRASH, CRASH, UNCLEAR }
+        enum class Kind { NOT_A_CRASH, CRASH, UNCLEAR, UNKNOWN }
     }
 
     /**
      * A [breadcrumb] was left over: the last run died in its phase without a recorded exception. It is a startup crash
      * (the safe mode at once) only when Android says it crashed; otherwise it counts like one ordinary crash, so the
      * safe mode needs a second one within the hour (one low-memory kill during a long migration is not a crash loop).
+     *
+     * One kind is recorded but not counted ([countsForSafeMode]), so that widget updates the system killed do not open
+     * the safe mode when no start for the screen has failed.
      */
     @Synchronized
     fun recordUnfinishedStart(breadcrumb: Breadcrumb, details: String, exit: LastExit) {
+        val counts = countsForSafeMode(breadcrumb, exit)
         append(
             "Unfinished start",
             "$details\n${describe(breadcrumb, exit)}" +
                 "The previous start did not finish startup phase '${breadcrumb.phase}' and left no stack trace " +
                 "(exit reason: ${exit.description}): a native crash, the system stopped the app (for example out of " +
-                "memory) or it hung and was closed.",
+                "memory) or it hung and was closed." +
+                if (counts) "" else "\nNot counted for the safe mode: a start in the background that ended for an unknown reason.",
         )
-        count(startup = exit.kind == LastExit.Kind.CRASH)
+        if (counts) count(startup = exit.kind == LastExit.Kind.CRASH) else noteUncounted()
     }
+
+    /**
+     * False for a start in the background that died in the application phase when Android does not tell why: before
+     * Android 11 a process the system killed for memory looks the same as one that crashed. All three must be known;
+     * a crash that also hits the starts for the screen is counted there.
+     */
+    private fun countsForSafeMode(breadcrumb: Breadcrumb, exit: LastExit): Boolean = !(
+        breadcrumb.phase == StartupCrashGuard.PHASE_APPLICATION &&
+            breadcrumb.startedInBackground == true &&
+            exit.kind == LastExit.Kind.UNKNOWN
+    )
 
     /** What the breadcrumb tells about the dead start; empty for the breadcrumb of an older version. */
     private fun describe(breadcrumb: Breadcrumb, exit: LastExit): String = buildString {
@@ -290,14 +337,14 @@ class StartupCrashStore(
      */
     fun onProcessStart(
         details: (Breadcrumb) -> String,
-        lastExit: (since: Long) -> LastExit = { LastExit(LastExit.Kind.UNCLEAR, "unknown") },
+        lastExit: (since: Long) -> LastExit = { LastExit(LastExit.Kind.UNKNOWN, "unknown") },
     ): Boolean {
         breadcrumb?.let { leftover ->
             // The death came after the breadcrumb was written: an exit record from before it is another run's.
             val exit = try {
                 lastExit(breadcrumbFile.lastModified())
             } catch (_: Throwable) {
-                LastExit(LastExit.Kind.UNCLEAR, "unknown")
+                LastExit(LastExit.Kind.UNKNOWN, "unknown")
             }
             // Closed by the user or the system (swiped away, force-stopped, killed for memory in the background,
             // updated): not a crash.
@@ -322,8 +369,8 @@ class StartupCrashStore(
 
     fun needsReport(): Boolean = readState().let { it.startupCrash || it.count >= 2 }
 
-    /** The time of the first crash not yet acted on, or null. */
-    fun firstCrashTime(): Long? = readState().firstTime.takeIf { it != 0L }
+    /** The time of the first (counted) crash not yet acted on, or null. */
+    fun firstCrashTime(): Long? = readState().takeIf { it.count > 0 }?.firstTime?.takeIf { it != 0L }
 
     /** The user acted on the report (sent it, tried again, opened Backup & Restore): forget the crashes. */
     fun resolve() {
@@ -335,6 +382,8 @@ class StartupCrashStore(
     companion object {
         const val DIR_NAME = "crash"
         private const val TAG = "StartupCrashStore"
+        private const val ORIGIN_BACKGROUND = "background"
+        private const val ORIGIN_SCREEN = "screen"
         private const val MAX_PENDING_CHARS = 200_000
         private const val MAX_BREADCRUMB_LINES = 100
         private const val MAX_LINE_CHARS = 200
@@ -419,7 +468,8 @@ object StartupCrashGuard {
         if (!safeMode) {
             try {
                 store.markPhase(PHASE_APPLICATION, sinceProcessStart())
-                store.addFacts(startFacts(context))
+                val importance = processImportance()
+                store.addFacts(startFacts(context, importance), importance?.let(::startedInBackground))
             } catch (e: Throwable) {
                 Log.e(TAG, "Could not write the breadcrumb", e) // e.g. a full disk: the start goes on without it
             }
@@ -434,19 +484,19 @@ object StartupCrashGuard {
     /**
      * How the previous process of the app ended, where Android tells (API 30+). Older Android, no record, or a newest
      * record from before [since] (the run that died left none: power loss, a reboot) is
-     * [StartupCrashStore.LastExit.Kind.UNCLEAR].
+     * [StartupCrashStore.LastExit.Kind.UNKNOWN].
      */
     private fun lastExit(context: Context, since: Long): StartupCrashStore.LastExit {
-        val unclear = StartupCrashStore.LastExit(StartupCrashStore.LastExit.Kind.UNCLEAR, "unknown")
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return unclear.copy(description = "unknown (Android ${Build.VERSION.RELEASE})")
+        val unknown = StartupCrashStore.LastExit(StartupCrashStore.LastExit.Kind.UNKNOWN, "unknown")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return unknown.copy(description = "unknown (Android ${Build.VERSION.RELEASE})")
         return try {
-            val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return unclear
-            val info = am.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull() ?: return unclear
+            val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return unknown
+            val info = am.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull() ?: return unknown
             val described = exitReasonName(info.reason) + (info.description?.let { " ($it)" } ?: "")
-            if (info.timestamp < since - EXIT_RECORD_MARGIN_MS) return unclear.copy(description = "unknown (newest record, $described, is older)")
+            if (info.timestamp < since - EXIT_RECORD_MARGIN_MS) return unknown.copy(description = "unknown (newest record, $described, is older)")
             StartupCrashStore.LastExit(exitKind(info.reason), described, info.timestamp)
         } catch (e: Exception) {
-            unclear
+            unknown
         }
     }
 
@@ -668,14 +718,19 @@ object StartupCrashGuard {
      * #4403: what only this start can tell the next one, should it die: the version, the free memory and storage, and
      * what it was started for. Three calls to the system, no personal data.
      */
-    private fun startFacts(context: Context): List<String> = listOf(
+    private fun startFacts(context: Context, importance: Int?): List<String> = listOf(
         "At the process start: version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         "Memory at the process start: " + known { memoryText(context) },
         "Free storage at the process start: " + known { storageText(context) },
-        "Process started for: " + known {
-            startedFor(android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState).importance)
-        },
+        "Process started for: " + known { importance?.let(::startedFor) },
     )
+
+    /** The importance Android gives this process now, or null when the phone does not tell. */
+    private fun processImportance(): Int? = try {
+        android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState).importance
+    } catch (_: Throwable) {
+        null
+    }
 
     private fun memoryText(context: Context): String? {
         val info = android.app.ActivityManager.MemoryInfo()
@@ -687,14 +742,21 @@ object StartupCrashGuard {
     private fun storageText(context: Context): String = "${StatFs(context.filesDir.path).availableBytes / MB} MB"
 
     /**
-     * What the process was started for, from the [importance] Android gives it at its start: a process created to show
-     * an activity is in the foreground, one created for a broadcast (widget, media button), a service or a job is not.
+     * Whether the process was started in the background, from the [importance] Android gives it at its start: a process
+     * created to show an activity is in the foreground, one created for a broadcast (widget, media button), a service
+     * or a job is not. Null for a value that tells nothing.
      */
+    internal fun startedInBackground(importance: Int): Boolean? = when {
+        importance <= 0 || importance >= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE -> null
+        else -> importance > android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+    /** [startedInBackground] in words, for the report. */
     internal fun startedFor(importance: Int): String {
-        val name = when {
-            importance <= 0 || importance >= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE -> "unknown"
-            importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND -> "the screen"
-            else -> "the background"
+        val name = when (startedInBackground(importance)) {
+            null -> "unknown"
+            false -> "the screen"
+            true -> "the background"
         }
         return "$name (process importance $importance)"
     }
