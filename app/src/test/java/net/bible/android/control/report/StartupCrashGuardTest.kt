@@ -821,6 +821,35 @@ class StartupCrashGuardTest {
         val record = nextStartsRecord(dir)
         assertTrue(record, record.contains("second"))
         assertFalse(record, record.contains("first"))
+        // The new record got a time of its own, so it expires too.
+        passTime(ONE_HOUR + 1)
+        timedStore(dir).onProcessStart({ "details" })
+        assertFalse(File(dir, "pending.txt").exists())
+    }
+
+    /** A start for the screen dies now and the next start records it, counted. True when that one is in safe mode. */
+    private fun recordAScreenDeath(dir: File): Boolean {
+        timedStore(dir).apply { markPhase("application"); addFacts(emptyList(), startedInBackground = false) }
+        return timedStore(dir).onProcessStart({ "details" })
+    }
+
+    @Test fun anUncountedRecordDoesNotMoveTheHourOfACountedOne() {
+        val dir = tmp.newFolder("crash")
+        assertFalse(recordAScreenDeath(dir))
+        passTime(ONE_HOUR * 5 / 6)
+        timedStore(dir).apply { markPhase("application"); addFacts(emptyList(), startedInBackground = true) }
+        nextStartsRecord(dir)
+        passTime(ONE_HOUR * 5 / 6)
+        assertFalse("The hour runs from the first counted start", recordAScreenDeath(dir))
+    }
+
+    @Test fun theHourOfTheCountedRecordsDoesNotStartFromAnUncountedOne() {
+        val dir = tmp.newFolder("crash")
+        recordABackgroundDeath(dir)
+        passTime(ONE_HOUR * 5 / 6)
+        assertFalse(recordAScreenDeath(dir))
+        passTime(ONE_HOUR / 3)
+        assertTrue("Two counted starts within 20 minutes", recordAScreenDeath(dir))
     }
 
     @Test fun theUpdateIsPlacedBeforeOrAfterTheUnfinishedStart() {
