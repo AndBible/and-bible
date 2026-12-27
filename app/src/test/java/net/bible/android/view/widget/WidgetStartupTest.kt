@@ -17,6 +17,7 @@
 package net.bible.android.view.widget
 
 import android.content.Context
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.TEST_SDK
@@ -70,7 +71,7 @@ class WidgetStartupTest {
             assertEquals("stop() resolved (built) the speak widget state producer", 0, resolutions)
         } finally {
             org.koin.core.context.unloadKoinModules(counting)
-            org.koin.core.context.loadKoinModules(org.koin.dsl.module { single<SpeakWidgetStateProducer> { original } })
+            rebindSpeakWidgetStateProducer()
         }
     }
 
@@ -135,6 +136,108 @@ class WidgetStartupTest {
         // Not createWidget: it delivers APPWIDGET_UPDATE to the Glance receiver, whose goAsync/WorkManager work then fails after the test.
         android.appwidget.AppWidgetManager.getInstance(context).bindAppWidgetIdIfAllowed(1, android.content.ComponentName(context, SpeakWidgetManager.SmallSpeakControlWidget::class.java))
         assertTrue(WidgetUpdater.hasSpeakWidgets(context))
+    }
+
+    /** Glance's own `updateAll` finds no instances of a nested receiver class: the widgets stood still while speech went on. */
+    @Test fun everyPlacedSpeakWidgetIsRedrawnWhenTheStateChanges() = runBlocking {
+        val drawn = java.util.concurrent.ConcurrentLinkedQueue<Pair<Class<*>, Int>>()
+        val original = WidgetUpdater.redraw
+        WidgetUpdater.redraw = { widget, context, id ->
+            drawn += widget.javaClass to androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+        }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.SmallSpeakControlWidget::class.java)
+            context.placeWidget(2, SpeakWidgetManager.MiddleSpeakControlWidget::class.java)
+            context.placeWidget(3, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(4, SpeakWidgetManager.SpeakTextControlWidget::class.java)
+            val expected = (1..3).map { SpeakGlanceWidget::class.java to it }.toSet<Pair<Class<*>, Int>>() + (SpeakTextGlanceWidget::class.java to 4)
+            WidgetUpdater.start(context)
+            assertNotNull("$drawn", withTimeoutOrNull(10_000) { while (drawn.toSet() != expected) kotlinx.coroutines.delay(20); true })
+        } finally {
+            WidgetUpdater.stop()
+            WidgetUpdater.redraw = original
+        }
+    }
+
+    @Test fun aWidgetThatCannotBeDrawnDoesNotStopTheOthers() = runBlocking {
+        val drawn = mutableListOf<Int>()
+        val original = WidgetUpdater.redraw
+        val originalList = ListeningListWidget.updateAll
+        WidgetUpdater.redraw = { _, context, id ->
+            val number = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+            if (number == 1) throw IllegalArgumentException("Invalid AppWidget ID.")
+            drawn += number
+        }
+        ListeningListWidget.updateAll = { drawn += 0 }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.SmallSpeakControlWidget::class.java)
+            context.placeWidget(2, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(3, SpeakWidgetManager.SpeakTextControlWidget::class.java)
+            WidgetUpdater.refreshAll(context)
+            assertEquals(listOf(2, 3, 0), drawn)
+        } finally {
+            WidgetUpdater.redraw = original
+            ListeningListWidget.updateAll = originalList
+        }
+    }
+
+    @Test fun aKindThatCannotBeDrawnDoesNotStopTheOtherKinds() = runBlocking {
+        val drawn = mutableListOf<Int>()
+        val original = WidgetUpdater.redraw
+        val originalList = ListeningListWidget.updateAll
+        WidgetUpdater.redraw = { _, context, id -> drawn += androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id) }
+        ListeningListWidget.updateAll = { throw IllegalStateException("database is locked") }
+        try {
+            context.placeWidget(1, SpeakWidgetManager.LargeSpeakControlWidget::class.java)
+            context.placeWidget(2, VerseWidgetReceiver::class.java)
+            WidgetUpdater.refreshAll(context)
+            assertEquals("the Verse widget comes after the Listening list", listOf(1, 2), drawn)
+        } finally {
+            WidgetUpdater.redraw = original
+            ListeningListWidget.updateAll = originalList
+        }
+    }
+
+    @Test fun aFailedListDrawingIsSentAgainWithTheNextState() = runBlocking {
+        val rows = listOf(net.bible.android.control.widget.ListeningRow("id", "Genesis 1:1", "KJV", false, 0, false))
+        val original = ListeningListWidget.updateAll
+        val sentBefore = WidgetUpdater.sentRows
+        var drawings = 0
+        try {
+            WidgetUpdater.sentRows = emptyList()
+            ListeningListWidget.updateAll = { drawings++; if (drawings == 1) throw IllegalStateException("database is locked") }
+            assertTrue(runCatching { WidgetUpdater.followListeningList(context, rows) }.isFailure)
+            WidgetUpdater.followListeningList(context, rows)
+            assertEquals("drawn again after the failure", 2, drawings)
+            WidgetUpdater.followListeningList(context, rows)
+            assertEquals("nothing left to send", 2, drawings)
+        } finally {
+            ListeningListWidget.updateAll = original
+            WidgetUpdater.sentRows = sentBefore
+        }
+    }
+
+    /** On Android 15+ a row refresh sends the whole drawing it read before: between a resize and its drawing it would undo it. */
+    @Test fun aRowRefreshWaitsForADrawingInProgress() = runBlocking {
+        context.placeWidget(1, SpeakWidgetManager.SpeakBookmarkWidget::class.java)
+        ListeningListWidget.drawing.lock()
+        val refresh = launch(kotlinx.coroutines.Dispatchers.Default) { ListeningListRows.refresh(context) }
+        try {
+            kotlinx.coroutines.delay(300)
+            assertTrue("the refresh did not wait", refresh.isActive)
+        } finally {
+            ListeningListWidget.drawing.unlock()
+        }
+        assertNotNull("the refresh never ended", withTimeoutOrNull(10_000) { refresh.join(); true })
+    }
+
+    @Test fun aBroadcastEndsInTimeEvenWhenItsWorkGoesOn() = kotlinx.coroutines.test.runTest {
+        val work = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var ended = -1L
+        finishAfter(work) { ended = testScheduler.currentTime }.join()
+        assertEquals(BROADCAST_TIMEOUT_MS, ended)
+        finishAfter(work.also { it.complete(Unit) }) { ended = testScheduler.currentTime - BROADCAST_TIMEOUT_MS }.join()
+        assertEquals("finished work ends it at once", 0L, ended)
     }
 
     @Test fun deletingTheLastWidgetStopsTheProducerWithoutThrowing() = runBlocking {

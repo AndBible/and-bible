@@ -20,6 +20,9 @@ package net.bible.android.view.compose
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import net.bible.sharedui.components.dialog.DialogButtonRole
 import net.bible.sharedui.components.dialog.DialogButtonRoleKey
@@ -56,7 +59,11 @@ class BookmarksScreenDeleteDialogTest {
     private var confirmCalls = 0
     private var dismissCalls = 0
 
-    private fun show(dialog: BookmarksDialog) = compose.setContent {
+    private fun show(
+        dialog: BookmarksDialog,
+        selection: Set<String> = emptySet(),
+        loading: Boolean = false,
+    ) = compose.setContent {
         ProvideAppLocals {
             AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
                 BookmarksScreen(
@@ -67,9 +74,9 @@ class BookmarksScreenDeleteDialogTest {
                     sortMode = BookmarkSortMode.BIBLE_ORDER,
                     searchText = "",
                     showNotes = false,
-                    selection = emptySet(),
+                    selection = selection,
                     expandedIds = emptySet(),
-                    loading = false,
+                    loading = loading,
                     onSelectFilter = {},
                     onCycleSort = {},
                     onSearch = {},
@@ -110,6 +117,24 @@ class BookmarksScreenDeleteDialogTest {
         compose.onNodeWithText("Remove").performClick()
         assertEquals(1, confirmCalls)
         assertEquals(0, dismissCalls)
+    }
+
+    @Test fun selectionActionsAreDisabledWhileLoading() {
+        show(BookmarksDialog.None, selection = setOf("b1"), loading = true)
+        compose.onNodeWithContentDescription("Assign labels").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Delete").assertIsNotEnabled()
+    }
+
+    @Test fun selectionActionsAreEnabledOnceLoaded() {
+        show(BookmarksDialog.None, selection = setOf("b1"))
+        compose.onNodeWithContentDescription("Assign labels").assertIsEnabled()
+        compose.onNodeWithContentDescription("Delete").assertIsEnabled()
+    }
+
+    @Test fun removeIsDisabledWhileLoadingButCancelIsNot() {
+        show(BookmarksDialog.ConfirmDelete(1), loading = true)
+        compose.onNodeWithText("Remove").assertIsNotEnabled()
+        compose.onNodeWithText("Cancel").assertIsEnabled()
     }
 
     @Test fun cancelAnswersDismiss() {

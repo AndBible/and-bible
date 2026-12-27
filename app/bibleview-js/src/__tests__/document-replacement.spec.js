@@ -36,7 +36,7 @@ beforeEach(() => {
         return frames.length;
     });
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-    Object.defineProperty(document, "fonts", {configurable: true, value: {ready: Promise.resolve()}});
+    Object.defineProperty(document, "fonts", {configurable: true, value: Object.assign(new EventTarget(), {ready: Promise.resolve()})});
     wrapper = mount(BibleView, {global: {stubs: {
         BookmarkModal: true, DevelopmentMode: true, AmbiguousSelection: true,
     }}});

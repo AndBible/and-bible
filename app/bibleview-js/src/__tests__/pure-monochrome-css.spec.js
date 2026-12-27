@@ -22,7 +22,7 @@ function cascaded(css, element, property) {
     for (const [, selectors, body] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         for (const selector of selectors.split(",").map(s => s.trim().replace(/:deep\(([^)]+)\)/g, "$1"))) {
             if (selector.includes("@") || /^(from|to|[\d.]+%)$/.test(selector) || !element.matches(selector)) continue;
-            const specificity = (selector.match(/[.:#][\w-]+/g) || []).length;
+            const specificity = (selector.match(/[.:#][\w-]+|\[[^\]]+\]/g) || []).length;
             for (const [, name, value] of body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) {
                 if (name === property) {
                     const important = /\s*!important\s*$/.test(value);
@@ -228,5 +228,36 @@ describe("pure monochrome compiled styles", () => {
     it("uses ink read markers and disabled grey tabs", () => {
         declaration(rules("../components/documents/BibleDocument.vue"), ".pureMonochrome .mark-as-read-icon", "border-color: black");
         declaration(rules("../components/tabs/TabNavigation.vue"), ".pureMonochrome .tab-button:disabled", "color: #808080");
+    });
+});
+
+describe("Strong's underline compiled styles", () => {
+    const css = rules("../components/OSIS/W.vue");
+    const line = (theme, lang, classes) => {
+        const el = stateElement(theme, classes);
+        el.parentElement.setAttribute("lang", lang);
+        // The shorthand would reset the longhands if a rule stronger than theirs had it.
+        expect(cascaded(css, el, "text-decoration")).toBe("underline dotted");
+        return ["style", "color", "thickness"].map(p => cascaded(css, el, `text-decoration-${p}`));
+    };
+    const halfText = "hsla(var(--text-color-h), var(--text-color-s), var(--text-color-l), 0.5)";
+    const colour = ["", "night"];
+    const monochrome = ["monochrome", "monochrome night", "monochrome pureMonochrome", "monochrome colorEink pureMonochrome night"];
+
+    it.each(colour)("colour theme '%s': an uncertain word differs by the coral colour of its dots", theme => {
+        const coral = theme ? "coral" : "#d2491e";
+        expect(line(theme, "fi", "link-style")).toEqual([undefined, undefined, undefined]);
+        expect(line(theme, "fi", "link-style strongs-unsure")).toEqual(["dotted", coral, undefined]);
+        for (const lang of ["he", "hbo"]) {
+            expect(line(theme, lang, "link-style")).toEqual(["solid", halfText, undefined]);
+            expect(line(theme, lang, "link-style strongs-unsure")).toEqual(["dotted", coral, undefined]);
+        }
+    });
+
+    it.each(monochrome)("theme '%s': grey line for certain words, long dashes in the text colour for uncertain ones", theme => {
+        for (const [lang, certain] of [["fi", undefined], ["he", "solid"], ["hbo", "solid"]]) {
+            expect(line(theme, lang, "link-style")).toEqual([certain, "gray", undefined]);
+            expect(line(theme, lang, "link-style strongs-unsure")).toEqual(["dashed", "currentColor", "2px"]);
+        }
     });
 });

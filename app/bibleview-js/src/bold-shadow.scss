@@ -1,0 +1,48 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+// Bold text in the window's own font. That font may have no visible bold (composables/bold-shadow.ts); --bold-shadow
+// then thickens it, and is set only where that font is used. Without it bold
+// text inherits its shadow as usual; only un-bolded text inside bold text has none.
+//
+// It must be text-shadow and not -webkit-text-stroke: when the editor of the notes joins or replaces text, Chromium
+// writes the inherited styles that it counts as text formatting (font, color, -webkit-text-stroke, ...) into the HTML,
+// and they would be saved in the user's note. text-shadow is not one of them. A copy to the clipboard does have it, but
+// the editor pastes and drops plain text only (lib/pell/pell.js).
+//
+// Bold that a module's own CSS sets on some other class is not covered.
+b, strong, h1, h2, h3, h4, h5, h6, th,
+.hi-bold, .rend-italic, .catchWord, .translation-note, .highlight, .journal-name,
+.strongs-header, .morph-header, .ref-link, .mono-bold, .read-count, .type-buffer, .monochrome .type-incorrect {
+  text-shadow: var(--bold-shadow, inherit);
+  // For the text in it that is not bold.
+  --normal-shadow: none;
+}
+
+// The shadow is inherited, also by text that is not bold: the editor un-bolds a part of a heading with an inline style.
+@each $weight in normal, lighter, 1, 2, 3, 4, 5 {
+  [style*="font-weight: #{$weight}" i], [style*="font-weight:#{$weight}" i] {
+    text-shadow: var(--normal-shadow, inherit);
+  }
+}
+
+@each $weight in bold, 6, 7, 8, 9 {
+  [style*="font-weight: #{$weight}" i], [style*="font-weight:#{$weight}" i] {
+    text-shadow: var(--bold-shadow, inherit);
+    --normal-shadow: none;
+  }
+}

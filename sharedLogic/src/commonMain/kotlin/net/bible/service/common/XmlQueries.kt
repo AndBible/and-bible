@@ -38,6 +38,7 @@ object XmlQueries {
     fun bvas(context: Parent, ns: Namespace): List<Element> = context.findAll("BVA", ns)
     fun bvasBelow(context: Element, ns: Namespace): List<Element> =
         context.descendantElements().filter { it.isNamed("BVA", ns) }.toList()
+    fun words(context: Element): List<Element> = context.descendantElements().filter { it.name == "w" }.toList()
     fun svgImagesWithHref(context: Element, svg: Namespace, xlink: Namespace): List<Element> =
         context.findAll("image", svg).filter { it.getAttribute("href", xlink) != null }
     fun imgs(context: Element, ns: Namespace): List<Element> = context.findAll("img", ns)

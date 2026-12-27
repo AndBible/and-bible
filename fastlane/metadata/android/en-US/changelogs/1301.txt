@@ -1,0 +1,14 @@
+- Document downloads work on slow connections: longer transfer timeout, up to three downloads at once, automatic retries, and clearer error messages (#4379)
+- Bold text is visible in fonts that have only one weight, in the note editor, notes and Bible text (#4380)
+- Bold no longer saves an outline into your notes when text is edited (#4380)
+- Markdown documents can be shown on Android 10 and older (#3856)
+- Speech started from widgets, media buttons or Bluetooth Play starts reliably, and the media notification stays up while paused (#4378)
+- A reading plan is no longer reset by a day marked during an unfinished cloud copy, and a reset now asks first (#4372)
+- Pages added to My Document while syncing are no longer lost; text that cannot be saved is kept in "Unsaved pages" and you are told (#4375)
+- Notes no longer show old text after the window reloads while you type (#4376)
+- Leaving Download documents while its list loads no longer shows an error (#4387)
+- Search no longer returns empty results after dismissing the index question (#4374)
+- Fixed a possible crash when the widgets read bookmarks during a database restore (#4145)
+- Fixed a typo in the Ukrainian translation ([e9315c8](commit:e9315c849c))
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

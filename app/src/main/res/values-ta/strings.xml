@@ -139,6 +139,8 @@
   <string name="search_submit">தேடு</string>
   <string name="search_clear">தேடல் உரையை அழி</string>
   <string name="search_engine_changed_reindex">தேடு பொறி புதுப்பிக்கப்பட்டுள்ளது. தேடல் குறியீட்டை மீண்டும் உருவாக்க வேண்டும்; இதற்குச் சிறிது நேரம் ஆகலாம்.</string>
+  <string name="search_index_failed">%s க்கான தேடல் அட்டவணையை உருவாக்க முடியவில்லை</string>
+  <string name="search_index_no_strongs">%s இன் தேடல் அட்டவணையில் ஸ்டிராங் எண்கள் எதுவும் இல்லை, எனவே அவற்றைக் கொண்டு அதில் தேட முடியாது.</string>
   <string name="search_unsupported_syntax">இந்தத் தேடல் ஆதரிக்கப்படாத தொடரமைப்பைப் பயன்படுத்துகிறது: %s</string>
   <string name="search_regex">வழக்கமான கோவை (சோதனை நிலை)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">எல்லா புக்மார்க்குகளையும் மறைக்கத் தேர்வை நீக்குக</string>
   <string name="prefs_show_mynotes_summary">என் குறிப்புடன் வசனங்களில் ஐகானைக் காட்டு</string>
   <string name="prefs_show_strongs_summary">கிரேக்க மற்றும் பிரேய விளக்கங்களுக்கான இணைப்புகள்</string>
-  <string name="prefs_show_morphology_summary">ராபின்சன் கிரேக்க சொற்பகுப்பியலினைக் காட்டு</string>
+  <string name="prefs_show_morphology_summary">கிரேக்க மற்றும் எபிரேய சொற்பகுப்பியலைக் காட்டு</string>
   <string name="prefs_section_title_summary">திருமுறையில் இல்லாத உட்பிரிவு தலைப்புகளைக் காட்டு</string>
   <string name="prefs_red_letter_summary">கிறிஸ்துவின் சொற்களை சிவப்பு நிறத்தில் காட்டு</string>
   <string name="prefs_verse_per_line_title">வரிக்கு ஒரு வசனம்</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">எதிரே பதங்களின் பொருள்களுக்கு Strongs அகராதியை தேர்வு செய்யவும்</string>
   <string name="choose_strongs_greek_morphology_title">ராபின்சன் கிரேக்க சொற்பகுப்பியல்</string>
   <string name="choose_strongs_greek_morphology_summary">ராபின்சன் கிரேக்க சொற்பகுப்பியல் வரையறைகளுக்கு அகராதியைத் தேர்ந்தெடுக்கவும்</string>
+  <string name="strongs_greek_numbering_title">கிரேக்க ஸ்டிராங் எண்ணிடல்</string>
+  <string name="strongs_greek_numbering_summary">சில விவிலியங்கள் கிரேக்க சொற்களைத் திரிபு வடிவத்தின்படியும், மற்றவை அகராதி வடிவத்தின்படியும் எண்ணிடுகின்றன. காட்டப்படும் எண்கள்: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">விவிலியத்தில் உள்ளபடி</string>
+  <string name="strongs_greek_numbering_dictionary_form">அகராதி வடிவம்</string>
+  <string name="strongs_greek_numbering_both">இரண்டும்</string>
   <string name="choose_word_lookup_dictionary_title">சொல் தேடல் அகராதிகள்</string>
   <string name="choose_word_lookup_dictionary_summary">சொற்களைத் தேட அகராதிகளைத் தேர்வு செய்க</string>
   <string name="lookup_in_dictionary">அகராதியில் தேடு</string>
@@ -1015,6 +1022,7 @@
   <string name="help_search_title">தேடல்</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">தேடல் உரையில் *, AND, OR, NOT போன்ற சிறப்பு எழுத்துகளை சேர்க்கலாம்</string>
+  <string name="help_search_start">நீங்கள் கண்டறிய விரும்புவதைத் தட்டச்சு செய்து, பின்னர் உரைக்கு அருகிலுள்ள தேடல் பொத்தானைத் தட்டவும் அல்லது விசைப்பலகையில் உள்ள தேடல் விசையை அழுத்தவும். புலம் காலியாக இருக்கும்போது, அதே பொத்தான் உங்கள் சமீபத்திய தேடல்களைக் காட்டும்: ஒன்றை மீண்டும் இயக்க அதைத் தட்டவும்.</string>
   <string name="help_search_bible">சொற்கள் எவ்வாறு பொருத்தப்படுகின்றன என்பதைத் தேர்ந்தெடுக்கவும்: எல்லா சொற்களும் என்பது ஒவ்வொரு சொல்லும் உள்ள வசனங்களைக் கண்டறியும், ஏதேனும் ஒரு சொல் என்பது குறைந்தது ஒரு சொல் உள்ளவற்றைக் கண்டறியும், சொற்றொடர் என்பது சொற்களை அதே வரிசையில் அருகருகே கண்டறியும்.\n\nதேடலுக்குள் * மற்றும் ? ஆகியவற்றை வைல்ட்கார்டுகளாகவும் பயன்படுத்தலாம் (எடுத்துக்காட்டாக bless* என்பது blessed மற்றும் blessing ஆகியவற்றைப் பொருத்தும்), AND, OR, NOT மூலம் சொற்களை இணைக்கலாம், மேலும் Strong எண்களை நேரடியாகத் தேடலாம் (எடுத்துக்காட்டாக strong:h0430).</string>
   <string name="help_search_epub">சொற்கள் எவ்வாறு பொருத்தப்படுகின்றன என்பதைத் தேர்ந்தெடுக்கவும்: எல்லா சொற்களும் என்பது ஒவ்வொரு சொல்லும் உள்ள பகுதிகளைக் கண்டறியும், ஏதேனும் ஒரு சொல் என்பது குறைந்தது ஒரு சொல் உள்ளவற்றைக் கண்டறியும், சொற்றொடர் என்பது சொற்களை அதே வரிசையில் அருகருகே கண்டறியும்.\n\nமூல வினவல் தொடரமைப்பு உங்கள் உரையை மாற்றாமல் தேடு பொறிக்கு அனுப்பும், எனவே நீங்களே வினவலை எழுதலாம்: grace AND faith, grace OR faith, grace NOT faith, சரியான சொற்றொடருக்கு \"hope of glory\", bless-ல் தொடங்கும் எந்தச் சொல்லையும் பொருத்த bless*, அவை அருகருகே இருப்பதைக் காண grace NEAR faith.</string>
   <string name="help_search_details">மேலும் விவரங்களுக்கு %s பார்க்கவும்.</string>
@@ -1125,6 +1133,7 @@
   <string name="how_to_contribute">எப்படி பங்களிப்பது?</string>
   <string name="delete_label_only">லேபிளை மட்டும் நீக்கு</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">நண்பர்களுக்கு பரிந்துரை</string>
   <string name="tell_friend_message1">நான் உங்களுக்கு %s ஐ பரிந்துரைக்கிறேன்.</string>
   <string name="tell_friend_message2">இது ஆண்ட்ராய்டுக்கான ஒரு சக்திவாய்ந்த, ஆனால் பயன்படுத்த எளிய, இணையம் தேவையில்லா விவிலிய ஆய்வுக் கருவியாகும். </string>
@@ -2376,6 +2385,14 @@
   <string name="download_action">தரவிறக்கு</string>
   <string name="download_dont_ask_again">தரவிறக்கு, மீண்டும் கேட்காதே</string>
   <string name="download_dont_ask_again_consequence">இனி இந்தக் கேள்வி இல்லாமலே தரவிறக்கங்கள் தொடங்கும்.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">ஸ்டிராங் எண்கள்</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">ஸ்டிராங் எண்களையும் தரவிறக்கு</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” ஐயும் தரவிறக்கவா?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">ஸ்டிராங் எண்களுக்கு இந்த விவிலியம் தேவை.</string>
   <string name="passphrase_did_not_work">கடவுச்சொற்றொடர் செயல்படவில்லை.</string>
   <string name="try_again">மீண்டும் முயற்சிக்கவும்</string>
   <string name="interrupted_downloads_lead">இந்தக் கோப்புகளை மீண்டும் தரவிறக்கவா?</string>

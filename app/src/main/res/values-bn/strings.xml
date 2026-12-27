@@ -139,6 +139,8 @@
   <string name="search_submit">অনুসন্ধান করুন</string>
   <string name="search_clear">অনুসন্ধানের লেখা মুছুন</string>
   <string name="search_engine_changed_reindex">অনুসন্ধান ইঞ্জিন আপডেট করা হয়েছে। অনুসন্ধান সূচি আবার তৈরি করতে হবে; এতে কিছুটা সময় লাগতে পারে।</string>
+  <string name="search_index_failed">%s-এর অনুসন্ধান সূচি তৈরি করা যায়নি</string>
+  <string name="search_index_no_strongs">%s-এর অনুসন্ধান সূচিতে কোনো স্ট্রং\'স নম্বর নেই, তাই সেগুলি দিয়ে এতে অনুসন্ধান করা যাবে না।</string>
   <string name="search_unsupported_syntax">এই অনুসন্ধানে এমন সিনট্যাক্স আছে যা সমর্থিত নয়: %s</string>
   <string name="search_regex">রেগুলার এক্সপ্রেশন (পরীক্ষামূলক)</string>
   <string name="search_regex_summary">রেজেক্স</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">সমস্ত বুকমার্কগুলি  লুকানোর জন্য টিক চিহ্নটি তুলে দিন  </string>
   <string name="prefs_show_mynotes_summary">আমার নোট সহ পদের আইকন দেখান </string>
   <string name="prefs_show_strongs_summary"> সংযোগ গ্রীক &amp; ইব্রীয় সংজ্ঞা </string>
-  <string name="prefs_show_morphology_summary">রবীনসনের গ্রীক অঙ্গসংস্থানবিদ্যা দেখান </string>
+  <string name="prefs_show_morphology_summary">গ্রীক ও হিব্রু রূপবিদ্যা দেখান</string>
   <string name="prefs_section_title_summary">নন্ ক্যানোনিকাল বিভাগের শিরোনাম দেখান </string>
   <string name="prefs_red_letter_summary">খ্রীষ্টের কথাগুলি লাল রঙের দেখান </string>
   <string name="prefs_verse_per_line_title">প্রত্যেক লাইনে একটি পদ</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">হিব্রু শব্দ সংজ্ঞার জন্য শক্তিশালী অভিধান চয়ন করুন</string>
   <string name="choose_strongs_greek_morphology_title">রবিনসন গ্রিক রূপবিদ্যা</string>
   <string name="choose_strongs_greek_morphology_summary">রবিনসন গ্রীক রূপবিদ্যা সংজ্ঞার জন্য অভিধান চয়ন করুন</string>
+  <string name="strongs_greek_numbering_title">গ্রীক ভাষার স্ট্রং\'স নম্বরক্রম</string>
+  <string name="strongs_greek_numbering_summary">কিছু বাইবেলে গ্রীক শব্দের নম্বর দেওয়া হয় শব্দের বিভক্তিযুক্ত রূপ অনুযায়ী, অন্যগুলিতে অভিধানের রূপ অনুযায়ী। যে নম্বর দেখানো হয়: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">বাইবেলে যেমন আছে</string>
+  <string name="strongs_greek_numbering_dictionary_form">অভিধানের রূপ</string>
+  <string name="strongs_greek_numbering_both">উভয়</string>
   <string name="choose_word_lookup_dictionary_title">শব্দ অনুসন্ধান অভিধান</string>
   <string name="choose_word_lookup_dictionary_summary">শব্দ অনুসন্ধানের জন্য অভিধান চয়ন করুন</string>
   <string name="lookup_in_dictionary">অভিধানে দেখুন</string>
@@ -1004,6 +1011,7 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="help_search_title">অনুসন্ধান করুন</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">সার্চ টেক্সটে বিশেষ অক্ষর যেমন *, AND, OR, NOT অন্তর্ভুক্ত থাকতে পারে</string>
+  <string name="help_search_start">আপনি যা খুঁজতে চান তা লিখুন, তারপর লেখার পাশের অনুসন্ধান বোতামে ট্যাপ করুন অথবা কীবোর্ডের অনুসন্ধান কী চাপুন। ঘরটি খালি থাকলে একই বোতাম আপনার সাম্প্রতিক অনুসন্ধানগুলি দেখায়: আবার চালাতে যেকোনো একটিতে ট্যাপ করুন।</string>
   <string name="help_search_bible">শব্দগুলো কীভাবে মেলানো হবে তা বেছে নিন: সব শব্দ মানে প্রতিটি শব্দ আছে এমন পদ খোঁজে, যেকোনো শব্দ মানে অন্তত একটি শব্দ আছে এমন পদ খোঁজে, আর বাক্যাংশ মানে শব্দগুলো ঐ ক্রমে পাশাপাশি আছে এমন পদ খোঁজে।\n\nঅনুসন্ধানের ভেতরে আপনি ওয়াইল্ডকার্ড হিসেবে * ও ? ব্যবহার করতে পারেন (যেমন bless* মিলবে blessed ও blessing-এর সাথে), AND, OR ও NOT দিয়ে শব্দ যুক্ত করতে পারেন, এবং সরাসরি Strong\'s নম্বর খুঁজতে পারেন (যেমন strong:h0430)।</string>
   <string name="help_search_epub">শব্দগুলো কীভাবে মেলানো হবে তা বেছে নিন: সব শব্দ মানে প্রতিটি শব্দ আছে এমন অনুচ্ছেদ খোঁজে, যেকোনো শব্দ মানে অন্তত একটি শব্দ আছে এমন অনুচ্ছেদ খোঁজে, আর বাক্যাংশ মানে শব্দগুলো ঐ ক্রমে পাশাপাশি আছে এমন অনুচ্ছেদ খোঁজে।\n\nকাঁচা কোয়েরি সিনট্যাক্স আপনার লেখা অপরিবর্তিত অবস্থায় অনুসন্ধান ইঞ্জিনে পাঠায়, তাই আপনি নিজের কোয়েরি লিখতে পারেন: grace AND faith, grace OR faith, grace NOT faith, হুবহু বাক্যাংশের জন্য \"hope of glory\", bless দিয়ে শুরু হওয়া যেকোনো শব্দ মেলাতে bless*, এবং কাছাকাছি খুঁজতে grace NEAR faith।</string>
   <string name="help_search_details">আরো বিস্তারিত জানার জন্য দেখুন%s.</string>
@@ -1108,6 +1116,7 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="how_to_contribute">কিভাবে অবদান রাখতে হবে?</string>
   <string name="delete_label_only">শুধু লেবেল মুছুন</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">একজন বন্ধুকে সুপারিশ করুন</string>
   <string name="tell_friend_message1">আমি আপনাকে %sসুপারিশ করতে চাই.</string>
   <string name="tell_friend_message2">এটি অ্যান্ড্রয়েডের জন্য একটি শক্তিশালী, তবুও ব্যবহার করা সহজ, অফলাইন বাইবেল অধ্যয়ন অ্যাপ্লিকেশন।</string>
@@ -2338,6 +2347,14 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="download_action">ডাউনলোড করুন</string>
   <string name="download_dont_ask_again">ডাউনলোড করুন, আর জিজ্ঞাসা করবেন না</string>
   <string name="download_dont_ask_again_consequence">ভবিষ্যতে এই প্রশ্ন ছাড়াই ডাউনলোড শুরু হবে।</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">স্ট্রং\'স নম্বর</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">স্ট্রং\'স নম্বরও ডাউনলোড করুন</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s”-ও ডাউনলোড করবেন?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">স্ট্রং\'স নম্বরের জন্য এই বাইবেলটি প্রয়োজন।</string>
   <string name="passphrase_did_not_work">পাসফ্রেজটি কাজ করেনি।</string>
   <string name="try_again">আবার চেষ্টা করুন</string>
   <string name="interrupted_downloads_lead">এই নথিগুলি আবার ডাউনলোড করবেন?</string>

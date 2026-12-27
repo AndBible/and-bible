@@ -1,0 +1,6 @@
+• A könyvjelzők listája azonnal mutatja az újakat, újraindítás nélkül
+• A szűrő által elrejtett könyvjelzők már nem részei a kijelölésnek
+• A Saját dokumentumok mindig naprakész, minden dokumentum egyszer szerepel
+• Egyéb javítások és fejlesztések
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

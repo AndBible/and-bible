@@ -36,6 +36,8 @@ removeBookmarkConfirmation: இந்தப் புக்மார்க்க
 createdAt: "உருவாக்கியது: %s"
 lastUpdatedOn: "கடைசியாக புதுப்பிக்கப்பட்டது: %s"
 strongsAndMorph: "சொற்பொருள் & சொற்பகுப்பியல்"
+strongsUncertain: உறுதியற்ற சொல் பொருத்தம்.
+strongsAlternative: "மாற்று:"
 externalLink: வெளி இணைப்பைத் திற
 internalLink: உள் இணைப்பைத் திற
 referenceLink: குறிப்பு இணைப்பைத் திற

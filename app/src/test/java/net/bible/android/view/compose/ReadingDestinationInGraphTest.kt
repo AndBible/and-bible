@@ -335,8 +335,8 @@ class ReadingDestinationInGraphTest {
      * **R8 fix round 1, review Important 2: the INITIAL CONTENT LOAD.**
      *
      * Classic `MainBibleActivity.setupUi` mounts the reading view and then, one line later
-     * (`:624`), calls `windowControl.windowSync.reloadAllWindows(true)` -- which drives
-     * `Window.updateOrScroll()` on every visible window and, with `force`, `Window.loadText()`.
+     * (`:624`), calls `windowControl.windowSync.reloadAllWindows(true)` -- which with
+     * `force` drives `Window.loadText()` on every visible window.
      * Nothing else in the app does it: `DocumentViewManager.buildView` does not, and
      * `BibleViewFactory.getOrCreateBibleView` only creates and `initialise()`s the view. R8's first
      * cut ported `setupUi`'s `ComposeReadingViewHost` + `rebuildDrawer()` pair and stopped there, so
@@ -345,8 +345,8 @@ class ReadingDestinationInGraphTest {
      *
      * Asserted through `Window.displayedKey`, which `loadText` assigns (`Window.kt:258-259`) BEFORE
      * handing the rest to `updateScope.launch(Dispatchers.IO)` -- so it is the one effect of the
-     * load that is observable synchronously, and observing it means `updateOrScroll` really reached
-     * `loadText` rather than the `scrollToText` branch or the `!isVisible` early return. Reflection
+     * load that is observable synchronously, and observing it means `loadText` really ran past
+     * its `!isVisible` early return. Reflection
      * because the field is private to a model class; this class already reaches the host's private
      * members the same way.
      *

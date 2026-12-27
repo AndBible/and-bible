@@ -210,8 +210,9 @@ fun BookmarksScreen(
             }
         },
         selectionActions = {
-            AbActionIcon(Icons.AutoMirrored.Filled.Label, contentDescription = strings.assignLabelsLabel, onClick = onAssignSelected)
-            AbActionIcon(Icons.Filled.Delete, contentDescription = strings.deleteLabel, onClick = onDeleteSelected)
+            // Nothing acts on the selection while a load is under way (BookmarksController), so say so.
+            AbActionIcon(Icons.AutoMirrored.Filled.Label, contentDescription = strings.assignLabelsLabel, onClick = onAssignSelected, enabled = !loading)
+            AbActionIcon(Icons.Filled.Delete, contentDescription = strings.deleteLabel, onClick = onDeleteSelected, enabled = !loading)
         },
         search = if (searchModeActive) {
             AbTopBarSearchState(query = searchText, imeRequest = AbSearchImeRequest.Focus, placeholder = strings.bookmarksSearchNotesHint)
@@ -269,6 +270,7 @@ fun BookmarksScreen(
             confirmText = strings.remove,
             dismissText = strings.cancel,
             destructive = true,
+            confirmEnabled = !loading,
             onConfirm = onConfirmDialog,
             onDismiss = onDismissDialog,
         )

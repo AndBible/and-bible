@@ -139,6 +139,8 @@
   <string name="search_submit">ค้นหา</string>
   <string name="search_clear">ล้างข้อความค้นหา</string>
   <string name="search_engine_changed_reindex">เครื่องมือค้นหาได้รับการอัปเดตแล้ว ต้องสร้างดัชนีการค้นหาใหม่ ซึ่งอาจใช้เวลาสักครู่</string>
+  <string name="search_index_failed">ไม่สามารถสร้างดัชนีการค้นหาของ %s ได้</string>
+  <string name="search_index_no_strongs">ดัชนีการค้นหาของ %s ไม่มีหมายเลข Strong\'s จึงค้นหาด้วยหมายเลขเหล่านี้ไม่ได้</string>
   <string name="search_unsupported_syntax">การค้นหานี้ใช้ไวยากรณ์ที่ไม่รองรับ: %s</string>
   <string name="search_regex">นิพจน์ปกติ (ทดลอง)</string>
   <string name="search_regex_summary">Regex</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">ยกเลิกการเลือกเพื่อซ่อนที่คั่นหน้าทั้งหมด</string>
   <string name="prefs_show_mynotes_summary">แสดงไอคอนในข้อที่มีบันทึกของฉัน</string>
   <string name="prefs_show_strongs_summary">ลิงก์ไปยังคำจำกัดความภาษากรีกและฮีบรู</string>
-  <string name="prefs_show_morphology_summary">แสดงสัณฐานวิทยาภาษากรีกของ Robinson</string>
+  <string name="prefs_show_morphology_summary">แสดงสัณฐานวิทยาภาษากรีกและฮีบรู</string>
   <string name="prefs_section_title_summary">แสดงหัวข้อส่วนที่ไม่ใช่พระคัมภีร์</string>
   <string name="prefs_red_letter_summary">แสดงพระวจนะของพระคริสต์ด้วยตัวอักษรสีแดง</string>
   <string name="prefs_verse_per_line_title">หนึ่งข้อต่อบรรทัด</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">เลือกพจนานุกรม Strongs สำหรับคำจำกัดความภาษาฮีบรู</string>
   <string name="choose_strongs_greek_morphology_title">สัณฐานวิทยากรีก Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">เลือกพจนานุกรมสำหรับคำจำกัดความสัณฐานวิทยากรีก Robinson</string>
+  <string name="strongs_greek_numbering_title">การกำหนดหมายเลข Strong\'s ภาษากรีก</string>
+  <string name="strongs_greek_numbering_summary">พระคัมภีร์บางฉบับกำหนดหมายเลขคำภาษากรีกตามรูปคำที่ผันแล้ว บางฉบับตามรูปคำในพจนานุกรม หมายเลขที่แสดง: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">ตามที่อยู่ในพระคัมภีร์</string>
+  <string name="strongs_greek_numbering_dictionary_form">รูปคำในพจนานุกรม</string>
+  <string name="strongs_greek_numbering_both">ทั้งสองแบบ</string>
   <string name="choose_word_lookup_dictionary_title">พจนานุกรมค้นหาคำ</string>
   <string name="choose_word_lookup_dictionary_summary">เลือกพจนานุกรมสำหรับค้นหาคำ</string>
   <string name="lookup_in_dictionary">ค้นหาในพจนานุกรม</string>
@@ -951,6 +958,7 @@
   <string name="help_search_title">ค้นหา</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">ข้อความค้นหาสามารถใช้อักขระพิเศษเช่น *, AND, OR, NOT</string>
+  <string name="help_search_start">พิมพ์สิ่งที่ต้องการค้นหา แล้วแตะปุ่มค้นหาข้างข้อความ หรือกดปุ่มค้นหาบนแป้นพิมพ์ เมื่อช่องว่างอยู่ ปุ่มเดียวกันนี้จะแสดงการค้นหาล่าสุดของคุณ: แตะรายการใดรายการหนึ่งเพื่อค้นหาอีกครั้ง</string>
   <string name="help_search_bible">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาข้อที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาข้อที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nในการค้นหา คุณยังใช้ * และ ? เป็นอักขระตัวแทนได้ (เช่น bless* ตรงกับ blessed และ blessing) รวมคำด้วย AND, OR และ NOT และค้นหาหมายเลขสตรองโดยตรงได้ (เช่น strong:h0430)</string>
   <string name="help_search_epub">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาตอนที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาตอนที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nไวยากรณ์คิวรีดิบ จะส่งข้อความของคุณไปยังเครื่องมือค้นหาโดยไม่เปลี่ยนแปลง คุณจึงเขียนคิวรีเองได้: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" สำหรับวลีที่ตรงทุกคำ, bless* เพื่อจับคู่คำที่ขึ้นต้นด้วย bless และ grace NEAR faith เพื่อค้นหาคำที่อยู่ใกล้กัน</string>
   <string name="help_search_details">กรุณาดู %s สำหรับรายละเอียดเพิ่มเติม</string>
@@ -1043,6 +1051,7 @@
   <string name="how_to_contribute">วิธีมีส่วนร่วม?</string>
   <string name="delete_label_only">ลบเฉพาะป้ายกำกับ</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">แนะนำให้เพื่อน</string>
   <string name="tell_friend_message1">ฉันอยากแนะนำ %s ให้คุณ</string>
   <string name="tell_friend_message2">เป็นแอปศึกษาพระคัมภีร์แบบออฟไลน์ที่ทรงพลังและใช้งานง่ายสำหรับ Android</string>
@@ -2243,6 +2252,14 @@
   <string name="download_action">ดาวน์โหลด</string>
   <string name="download_dont_ask_again">ดาวน์โหลดและไม่ต้องถามอีก</string>
   <string name="download_dont_ask_again_consequence">ต่อไปการดาวน์โหลดจะเริ่มโดยไม่ถามคำถามนี้</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">หมายเลข Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">ดาวน์โหลดหมายเลข Strong\'s ด้วย</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">ดาวน์โหลด “%s” ด้วยไหม</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">หมายเลข Strong\'s ต้องใช้พระคัมภีร์ฉบับนี้</string>
   <string name="passphrase_did_not_work">วลีรหัสผ่านไม่ถูกต้อง</string>
   <string name="try_again">ลองอีกครั้ง</string>
   <string name="interrupted_downloads_lead">ดาวน์โหลดเอกสารเหล่านี้อีกครั้งไหม</string>

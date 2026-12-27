@@ -102,6 +102,7 @@ fun HelpScreen(
      * page and its tutorial rows are highlighted. The highlighted page row opens the topic's own (anchored) URL.
      */
     highlight: DocsLink? = null,
+    episodeUrl: (TutorialVideos.Episode, String) -> String = TutorialVideos::url,
     onOpenUrl: (String) -> Unit,
     onUp: () -> Unit,
 ) {
@@ -143,7 +144,7 @@ fun HelpScreen(
             }
             when (tab) {
                 HelpTab.UserGuide -> UserGuideTab(
-                    sections, guideStrings, appLanguage, onOpenUrl,
+                    sections, guideStrings, appLanguage, episodeUrl, onOpenUrl,
                     onWatchInOrder = if (tutorialVideos.isEmpty()) null else ({ showVideos = true }),
                     highlight = highlight,
                 )
@@ -197,6 +198,7 @@ private fun UserGuideTab(
     sections: List<UserGuideToc.Section>,
     guideStrings: KeyedUserGuideStrings,
     appLanguage: String,
+    episodeUrl: (TutorialVideos.Episode, String) -> String,
     onOpenUrl: (String) -> Unit,
     /** Opens the in-order series sub-view; null hides the row (no catalogued videos). */
     onWatchInOrder: (() -> Unit)?,
@@ -239,7 +241,7 @@ private fun UserGuideTab(
                 items(page.episodes, key = { "e:${page.stem}:${it.name}" }) { episode ->
                     VideoRow(
                         guideStrings.episode(episode),
-                        { onOpenUrl(TutorialVideos.url(episode, appLanguage)) },
+                        { onOpenUrl(episodeUrl(episode, appLanguage)) },
                         marked,
                     )
                 }

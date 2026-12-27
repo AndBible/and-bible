@@ -107,7 +107,7 @@ open class CurrentPageManager constructor(
         }
         return try {
             val currentBook = currentPage.currentDocument
-            currentBook!!.bookMetaData.hasFeature(FeatureType.STRONGS_NUMBERS)
+            currentBook!!.hasFeature(FeatureType.STRONGS_NUMBERS)
         } catch (e: Exception) {
             Log.e(TAG, "Error checking for strongs Numbers in book", e)
             false

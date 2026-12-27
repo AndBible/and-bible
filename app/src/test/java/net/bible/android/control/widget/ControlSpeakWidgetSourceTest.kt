@@ -16,10 +16,12 @@
  */
 package net.bible.android.control.widget
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -119,6 +121,28 @@ class ControlSpeakWidgetSourceTest {
         assertTrue(f.percent!! in 1..99)
         assertEquals("He maketh me to lie down", f.verseText)
         assertTrue("next verse is Psalm 23:3: ${f.nextVerseText}", f.nextVerseText!!.contains("restoreth"))
+    }
+
+    /**
+     * The widget state is read on the app scope at any time, also during a restore (and a test's `reset()`). Closing a
+     * database under that read crashes the process, so the two must exclude each other.
+     */
+    @Test fun theBookmarksAreNotReadWhileTheDatabasesAreReplaced() = runBlocking {
+        source.facts() // Books and the speak label exist: only the bookmark read is left to wait for
+        val replacing = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val replacement = launch(Dispatchers.Default) {
+            DatabaseContainer.aiLifetime.replace { replacing.complete(Unit); release.await() }
+        }
+        replacing.await()
+        val read = async(Dispatchers.Default) { source.facts() }
+        try {
+            assertNull("read the bookmarks during the replacement", withTimeoutOrNull(1_000) { read.join() })
+        } finally {
+            release.complete(Unit)
+        }
+        replacement.join()
+        assertNotNull("the read goes on afterwards", withTimeoutOrNull(10_000) { read.await() })
     }
 
     @Test fun titleCommandSetsTheTitleAndNormalTextKeepsIt() = runBlocking {

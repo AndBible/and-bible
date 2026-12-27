@@ -33,7 +33,7 @@ class ActivitySourcesTest {
     private fun status(id: String, s: DocumentInstallStatus, percent: Int = 0) = DocumentStatus(id, s, percent)
 
     private fun download(center: ActivityCenter, events: EventSource<DocumentStatus>) =
-        DownloadActivitySource(center, events, titleOf = { "Title $it" }, failedText = { "$it failed" })
+        DownloadActivitySource(center, events, titleOf = { "Title $it" }, failedText = { "$it failed" }, cancelFor = { null })
 
     @Test
     fun downloadLifecycle() = runTest {
@@ -49,6 +49,24 @@ class ActivitySourcesTest {
         assertEquals(ActivityKind.DOWNLOAD, c.items.value[0].kind)
         events.emit(status("r--KJV", DocumentInstallStatus.INSTALLED, 100))
         assertEquals(listOf(ActivityState.SUCCEEDED), c.items.value.map { it.state })
+    }
+
+    /** #4379: a lost connection is told as such, and a waiting download is a running item that can be cancelled. */
+    @Test
+    fun downloadWaitsThenFailsWithItsOwnReason() = runTest {
+        val c = center()
+        val events = EventSource<DocumentStatus>()
+        download(c, events)
+        events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
+        advance(1000)
+        assertEquals(listOf(ActivityState.RUNNING to null), c.items.value.map { it.state to it.progress }, "no 0 % in the toolbar ring")
+        assertTrue(c.items.value.single().waiting)
+        events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 40))
+        assertEquals(listOf(false to 40), c.items.value.map { it.waiting to it.progress }, "its turn came")
+        events.emit(DocumentStatus("d", DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
+        assertEquals(listOf(true to null), c.items.value.map { it.waiting to it.progress }, "waits to be tried again")
+        events.emit(DocumentStatus("d", DocumentInstallStatus.ERROR_DOWNLOADING, 0, errorText = "connection lost"))
+        assertEquals(listOf("connection lost"), c.items.value.map { it.message })
     }
 
     @Test
@@ -261,7 +279,7 @@ class ActivitySourcesTest {
         val c = center()
         val events = EventSource<DocumentStatus>()
         val cancelled = mutableListOf<String>()
-        // Like jswordCancelFor: a capturing lambda, new on every call.
+        // Like DownloadControl.cancelActionFor: a capturing lambda, new on every call.
         DownloadActivitySource(c, events, { it }, { it }, cancelFor = { id -> ({ cancelled += id }) })
         events.emit(status("d", DocumentInstallStatus.BEING_INSTALLED, 5))
         advance(1000)
@@ -281,7 +299,7 @@ class ActivitySourcesTest {
         val events = EventSource<DocumentStatus>()
         val cancelled = mutableListOf<String>()
         var generation = 1
-        // Like jswordCancelFor: the returned action names the job that is current when it is created.
+        // Like DownloadControl.cancelActionFor: the returned action names the job that is current when it is created.
         DownloadActivitySource(c, events, { it }, { it }, cancelFor = { id -> val g = generation; ({ cancelled += "$id#$g" }) })
         events.emit(status("d", DocumentInstallStatus.BEING_INSTALLED, 5))
         advance(1000)

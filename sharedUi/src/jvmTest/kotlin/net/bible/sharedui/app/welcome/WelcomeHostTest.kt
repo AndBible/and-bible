@@ -144,7 +144,7 @@ class WelcomeHostTest {
                     onRowClick = {}, onRowLongClick = {}, onDownload = {}, onCancel = {},
                     onSelectionAbout = {}, onSelectionDelete = {}, onSelectionDeleteIndex = {},
                     onSelectionUnlock = {}, unlockVisible = false, deleteVisible = false,
-                    onDismissError = {}, onConfirmDialog = {}, onDismissDialog = {},
+                    onDismissError = {}, onConfirmDialog = {}, onDownloadExtraChange = {}, onDismissDialog = {},
                     onConfirmProceed = controller::confirmProceed, onDismissProceed = controller::dismissProceed,
                     onNavigateUp = {}, onExitSelection = {},
                 )

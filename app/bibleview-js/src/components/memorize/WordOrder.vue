@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, onMounted, computed, watch} from "vue";
+import {ref, onMounted, computed} from "vue";
 import {MemorizeTextItem} from "@/types/documents";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faEye, faUndo} from "@fortawesome/free-solid-svg-icons";
@@ -108,10 +108,6 @@ const isCompleted = computed(() => {
     return tiles.value.every((tile, pos) => isCorrectAt(tile, pos));
 });
 
-watch(isCompleted, (completed) => {
-    if (completed) emit('memorize-completed');
-});
-
 function getWordsFromText(text: string) {
     return tokenizeMemorizeText(text);
 }
@@ -135,6 +131,9 @@ function buildWordList() {
 
 function onDragEnd() {
     saveState();
+    // Reported from the user's action, not by watching isCompleted: restoring a solved order sets it too (#4360).
+    // Dragging is disabled once solved, so this cannot report the same solution twice.
+    if (isCompleted.value) emit('memorize-completed');
 }
 
 function getCurrentOrder(): number[] {

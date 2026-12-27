@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Är du säker på att du vill radera detta bokmärke
 createdAt: "Skapat: %s"
 lastUpdatedOn: "Senast uppdaterat: %s"
 strongsAndMorph: "Definition & Morfologi"
+strongsUncertain: Osäker ordkoppling.
+strongsAlternative: "Alternativ:"
 externalLink: Öppna extern länk
 internalLink: Öppna intern länk
 referenceLink: Öppna referenslänk

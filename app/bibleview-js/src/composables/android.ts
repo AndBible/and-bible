@@ -43,8 +43,8 @@ export type BibleJavascriptInterface = {
     requestMoreToEnd: AsyncFunc,
     refChooserDialog: AsyncFunc,
     parseRef: (callId: number, s: String) => void,
-    saveBookmarkNote: (bookmarkId: IdType, note: Nullable<string>) => void,
-    saveGenericBookmarkNote: (bookmarkId: IdType, note: Nullable<string>) => void,
+    saveBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
+    saveGenericBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
     removeBookmark: (bookmarkId: IdType) => void,
     removeGenericBookmark: (bookmarkId: IdType) => void,
     assignLabels: (bookmarkId: IdType) => void,
@@ -66,7 +66,7 @@ export type BibleJavascriptInterface = {
     getActiveLanguages: () => string,
     toast: (text: string) => void,
     updateStudyPadTextEntry: (data: JSONString) => void,
-    updateStudyPadTextEntryText: (id: IdType, text: string) => void,
+    updateStudyPadTextEntryText: (id: IdType, text: string, madeFrom: Nullable<string>) => void,
     updateBookmarkToLabel: (data: JSONString) => void
     updateGenericBookmarkToLabel: (data: JSONString) => void
     shareBookmarkVerse: (bookmarkId: IdType) => void,
@@ -98,6 +98,7 @@ export type BibleJavascriptInterface = {
     toggleBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     toggleGenericBookmarkLabel: (bookmarkId: IdType, labelId: IdType) => void,
     reportModalState: (value: boolean) => void,
+    reportPressInModal: (value: boolean) => void,
     setBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setGenericBookmarkWholeVerse: (bookmarkId: IdType, value: boolean) => void,
     setBookmarkCustomIcon: (bookmarkId: IdType, value: Nullable<string>) => void,
@@ -319,11 +320,12 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.scrolledToOrdinal(key, ordinal)
     }
 
-    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>) {
+    /** [madeFrom]: the text the editor started from, or saved last. Native never replaces a synced text it has not shown. */
+    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string>) {
         if(isBibleBookmark(bookmark)) {
-            window.android.saveBookmarkNote(bookmark.id, noteText);
+            window.android.saveBookmarkNote(bookmark.id, noteText, madeFrom);
         } else if(isGenericBookmark(bookmark)) {
-            window.android.saveGenericBookmarkNote(bookmark.id, noteText);
+            window.android.saveGenericBookmarkNote(bookmark.id, noteText, madeFrom);
         }
     }
 
@@ -534,12 +536,15 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.toast(text);
     }
 
-    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem>) {
+    /** A new text of an entry comes with [madeFrom], as in [saveBookmarkNote]; other changes have none. */
+    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem> & {text?: never}): void;
+    function updateStudyPadEntry(entry: StudyPadItem, changes: {text: string}, madeFrom: Nullable<string>): void;
+    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem>, madeFrom: Nullable<string> = null) {
         const changedEntry = {...entry, ...changes}
         if (entry.type === "journal") {
             const {text, ...rest} = changes;
             if(text !== undefined) {
-                window.android.updateStudyPadTextEntryText(entry.id, text);
+                window.android.updateStudyPadTextEntryText(entry.id, text, madeFrom);
             }
             if(Object.keys(rest).length > 0) {
                 window.android.updateStudyPadTextEntry(JSON.stringify(changedEntry as StudyPadTextItem));
@@ -591,6 +596,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
 
     function reportModalState(value: boolean) {
         window.android.reportModalState(value)
+    }
+
+    function reportPressInModal(value: boolean) {
+        window.android.reportPressInModal(value)
     }
 
     function toggleCompareDocument(docId: string) {
@@ -712,6 +721,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         setAsPrimaryLabel,
         toggleBookmarkLabel,
         reportModalState,
+        reportPressInModal,
         setBookmarkWholeVerse,
         setCustomIcon,
         setEditAction,

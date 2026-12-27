@@ -82,6 +82,28 @@ class SearchTermHelpersTest {
         strongsHighlightPatterns("strong:h(7225").forEach { Regex(it, RegexOption.IGNORE_CASE) }
     }
 
+    /** The group that a Strong's term becomes when its other numbers are searched too (Greek numbering setting). */
+    @Test
+    fun aGroupGivesAPatternForEachOfItsTerms() {
+        for (query in listOf("(strong:g2258 strong:g1510)", "+(strong:g02258 strong:g1510)", "((strong:g2258 strong:g1510))", "( strong:g2258 strong:g1510 )")) {
+            val patterns = strongsHighlightPatterns(prepareSearchTerms(query))
+            assertEquals(2, patterns.size, query)
+            assertTrue(patterns.anyMatches("strong:G2258"), query)
+            assertTrue(patterns.anyMatches("strong:G01510"), query)
+            assertFalse(patterns.anyMatches("strong:G15100"), query)
+        }
+    }
+
+    @Test
+    fun anExcludedGroupGivesNoPatternForAnyOfItsTerms() {
+        for (query in listOf("-(strong:g2258 strong:g1510)", "!(strong:g2258 strong:g1510)", "-(lamp (strong:g2258 strong:g1510) strong:g1510)")) {
+            assertEquals(emptyList(), strongsHighlightPatterns(query), query)
+            val patterns = strongsHighlightPatterns("+strong:g26 $query strong:g27")
+            assertEquals(2, patterns.size, query)
+            assertTrue(patterns.anyMatches("strong:G26") && patterns.anyMatches("strong:G27"), query)
+        }
+    }
+
     private fun highlightMatches(term: String, text: String): List<String> =
         Regex(termHighlightPattern(term)!!, RegexOption.IGNORE_CASE).findAll(text).map { it.value }.toList()
 

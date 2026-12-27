@@ -19,6 +19,8 @@ package net.bible.sharedlogic.platform
 
 import okio.Path
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.Books
 
 /** A reading plan provided by an installed add-on module; [path] is the plan file inside the module. */
 class AddonReadingPlan(val book: Book, val fileName: String, val isDateBased: Boolean, val path: Path)
@@ -39,11 +41,35 @@ interface BackgroundImageCatalog {
     val backgroundImages: Map<String, AddonBackgroundImage>
 }
 
-/** Add-on content (SWORD-module provided reading plans) as a platform port. */
+/** The conf key by which a Strong's add-on names the initials of its Bible. */
+const val STRONGS_TARGET_KEY = "AndBibleStrongsFor"
+
+/** The initials of the Bible this Strong's add-on serves (compared ignoring case), or null when the book is not one. */
+val Book.strongsTarget: String?
+    get() = bookMetaData.getProperty(STRONGS_TARGET_KEY)?.trim()?.ifEmpty { null }
+
+/** Whether a Bible with these [initials], from any repository, is installed. */
+fun isBibleInstalled(initials: String): Boolean =
+    Books.installed().getBooks().any { it.bookCategory == BookCategory.BIBLE && it.initials.equals(initials, ignoreCase = true) }
+
+/** The installed Strong's add-ons made for the Bible [initials], also those that this app version does not support. */
+fun installedStrongsAddonsOf(initials: String): List<Book> = Books.installed().getBooks()
+    .filter { it.bookCategory == BookCategory.AND_BIBLE && it.strongsTarget.equals(initials, ignoreCase = true) }
+
+/**
+ * An add-on that gives Strong's numbers to the Bible [target] (compared ignoring case). [path] is its database, which
+ * may be missing or unusable.
+ */
+data class StrongsAddonRef(val initials: String, val target: String, val version: String, val path: Path)
+
+/** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {
     /** Drops cached add-on lookups; called when installed books change. */
     fun clearCaches()
 
     /** Reading plans provided by installed add-on modules, keyed as the platform catalog keys them. */
     val readingPlans: Map<String, AddonReadingPlan>
+
+    /** Every installed Strong's add-on, also of Bibles that are not installed; several can have the same target. */
+    val strongsAddons: List<StrongsAddonRef>
 }

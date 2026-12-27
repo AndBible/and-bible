@@ -228,7 +228,7 @@ const val SCREENSHOT_FILE = "screenshot.webp"
 object BugReport {
     private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
 
-    private fun createErrorText(exception: Throwable? = null, stackTrace: String? = null) = try {
+    internal fun createErrorText(exception: Throwable? = null, stackTrace: String? = null) = try {
         StringBuilder().run {
             append("App id: ").append(BibleApplication.application.packageName).append("\n")
             append("Version: ").append(applicationVersionName).append("\n")
@@ -270,6 +270,7 @@ object BugReport {
             }
             
             // #4176: crashes of the early start that no report has carried yet.
+            StartupCrashGuard.store?.forgetExpiredUncounted()
             StartupCrashGuard.store?.pendingFile?.takeIf { it.exists() }?.let { pending ->
                 append("=== STARTUP CRASH RECORDS ===\n")
                 append(StartupCrashGuard.reportDetails(BibleApplication.application)).append("\n")

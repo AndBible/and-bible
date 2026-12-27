@@ -34,7 +34,7 @@ class DownloadProgressBridgeTest {
 
     @Test fun event_updates_status_keyed_by_docId() {
         val bridge = DownloadProgressBridge()
-        bridge.setRepoIdentityMap(mapOf("REPO::ESV" to "ESV"))
+        bridge.startCatalogue(mapOf("REPO::ESV" to "ESV"))
         bridge.register(source)
         source.emit(DocumentStatus("REPO::ESV", DocumentInstallStatus.BEING_INSTALLED, 42))
         val s = bridge.statuses.value["ESV"]
@@ -51,9 +51,26 @@ class DownloadProgressBridgeTest {
         bridge.unregister()
     }
 
+    /** Several transfers run at once, each reporting on its own thread. */
+    @Test fun eventsOfParallelTransfersAreAllKept() {
+        val bridge = DownloadProgressBridge()
+        val ids = List(4) { thread -> List(1000) { "R$thread--$it" } }
+        bridge.startCatalogue(ids.flatten().associateWith { it })
+        bridge.register(source)
+        val start = java.util.concurrent.CountDownLatch(1)
+        ids.map { own ->
+            kotlin.concurrent.thread {
+                start.await()
+                own.forEach { source.emit(DocumentStatus(it, DocumentInstallStatus.INSTALLED, 100)) }
+            }
+        }.also { start.countDown() }.forEach { it.join() }
+        bridge.unregister()
+        assertEquals(4000, bridge.statuses.value.size)
+    }
+
     @Test fun onlyEmissionsAfterRegisterArrive_andNoneAfterUnregister() {
         val bridge = DownloadProgressBridge()
-        bridge.setRepoIdentityMap(mapOf("REPO::ESV" to "ESV", "REPO::KJV" to "KJV"))
+        bridge.startCatalogue(mapOf("REPO::ESV" to "ESV", "REPO::KJV" to "KJV"))
         source.emit(DocumentStatus("REPO::ESV", DocumentInstallStatus.INSTALLED, 100))   // before register
         bridge.register(source)
         source.emit(DocumentStatus("REPO::KJV", DocumentInstallStatus.BEING_INSTALLED, 5))

@@ -1,6 +1,8 @@
-• Kế hoạch đọc: danh sách ngày mở tại ngày hiện tại
-• Tiến độ đọc đã đồng bộ được cập nhật trong các khung đang mở
-• Chỉ mục tìm kiếm ePub nhanh hơn, liên kết Kinh Thánh chính xác hơn
+• Tải xuống hoạt động tốt hơn khi kết nối chậm
+• Văn bản gõ ngay trước khi rời ứng dụng được lưu
+• Chữ đậm hiển thị rõ ở mọi phông chữ
+• Đồng bộ ghi chú và kế hoạch đọc an toàn hơn
+• Ứng dụng không còn bị treo khi cài đặt tài liệu
 • Các sửa lỗi và cải tiến khác
 
 AndBible 6.0: một ứng dụng học Kinh Thánh cho iPhone, iPad và Mac, nay có cả trên Windows và Linux.

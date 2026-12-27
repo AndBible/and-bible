@@ -366,7 +366,7 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onRememberChange = controller::setRememberArrangement,
             onResetArrangement = controller::resetArrangement,
             onRowClick = { row ->
-                if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId)
+                if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId, row.parentDocId)
             },
             onRowLongClick = { row ->
                 controller.enterSelection()
@@ -384,6 +384,7 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onDismissError = controller::dismissError,
             onConfirmDialog = controller::confirmDialog,
             onDismissDialog = controller::dismissDialog,
+            onDownloadExtraChange = controller::setDownloadExtra,
             // ChooseDocument never calls controller.askProceed() (Download-only), so
             // ProceedWithDownload never shows here -- wired for signature parity, like every other
             // controller-method callback on this call, per DocumentSelectionScreen's own KDoc.

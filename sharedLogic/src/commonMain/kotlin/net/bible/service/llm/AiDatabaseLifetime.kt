@@ -3,6 +3,7 @@ package net.bible.service.llm
 import androidx.annotation.VisibleForTesting
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
@@ -48,6 +49,14 @@ class AiDatabaseLifetime {
 
     /** Resolve the DAO inside this block, never before admission. */
     suspend fun <T> use(block: suspend () -> T): T = admission.withLock { block() }
+
+    /**
+     * [use] for a caller that may be on Main, such as a tap: neither [block] nor the release needs the caller's thread.
+     * Main can block for this same admission (`ReadingAppInit.hasStoredCipherKeyAtEdge`), so a holder that has to
+     * resume there hangs the app. The dispatcher change must enclose the admission: inside it, `withContext` would
+     * still return to the caller's thread before the release.
+     */
+    suspend fun <T> useOffCaller(block: suspend () -> T): T = withContext(Dispatchers.Default) { use(block) }
 
     /** Owns invalidation observation; data queries inside the block must separately use admission. */
     suspend fun observe(block: suspend () -> Unit): Unit = coroutineScope {

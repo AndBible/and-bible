@@ -63,8 +63,10 @@ class DownloadManager(
 
     private lateinit var installManager: InstallManager
     suspend fun refreshInstallManager() {
-        installManager = InstallManager()
-        for(r in customRepositoryDao.all()) {
+        // Published only when complete: a cancelled caller must not leave the queue without the custom repositories.
+        val repositories = customRepositoryDao.all()
+        val manager = InstallManager()
+        for(r in repositories) {
             val installer = when(r.type) {
                 "sword-https" -> {
                     HttpsSwordInstaller().apply {
@@ -78,8 +80,9 @@ class DownloadManager(
                 }
                 else -> throw RuntimeException("Invalid repository specification")
             }
-            installManager.addInstaller(r.name, installer)
+            manager.addInstaller(r.name, installer)
         }
+        installManager = manager
         withMonitor(failedRepoSet) { failedRepoSet.clear() }
         withMonitor(insecureRepoSet) { insecureRepoSet.clear() }
         onFailedReposChange?.invoke()
@@ -170,7 +173,9 @@ class DownloadManager(
     suspend fun installBook(repositoryName: String, book: Book) {
         val bookInitials = book.initials
 
-        val installer = installManager.getInstaller(repositoryName)!!
+        val installer = installManager.getInstaller(repositoryName)
+            // Deleted or renamed by the user while the document waited for its turn.
+            ?: throw InstallException("Repository $repositoryName is no longer available")
         val jobId = Progress.INSTALL_BOOK.replace("%s", book.repoIdentity)
         installer.install(book, jobId)
         // Make sure it refreshes existing doc

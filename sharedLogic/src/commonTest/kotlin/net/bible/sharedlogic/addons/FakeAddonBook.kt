@@ -10,8 +10,10 @@ import org.crosswire.jsword.book.sword.processing.RawTextToXmlProcessor
 import org.crosswire.jsword.passage.Key
 
 /** Metadata that can hold several values for one key (as a SWORD conf with repeated entries does). */
-class FakeAddonMetaData(initials: String, locationPath: String?, multi: Map<String, List<String>>, single: Map<String, String>) :
-    DefaultBookMetaData(null, initials, BookCategory.AND_BIBLE) {
+class FakeAddonMetaData(
+    initials: String, locationPath: String?, multi: Map<String, List<String>>, single: Map<String, String>,
+    category: BookCategory = BookCategory.AND_BIBLE,
+) : DefaultBookMetaData(null, initials, category) {
     private val multiValues = multi
 
     init {

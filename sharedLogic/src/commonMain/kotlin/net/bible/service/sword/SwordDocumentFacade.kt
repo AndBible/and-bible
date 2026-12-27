@@ -16,6 +16,7 @@
  */
 package net.bible.service.sword
 
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.platform.AppCoroutineScope
@@ -91,10 +92,17 @@ object SwordDocumentFacade {
         // selected in effect, so fall back to every installed dictionary of the kind, as for an empty set.
         val selected = bookInitials.mapNotNull { Books.installed().getBook(it) }
         if(selected.isNotEmpty()) return selected
-        val dictionaries = Books.installed().getBooks().filter { it.hasFeature(type) }
-        if(dictionaries.isNotEmpty()) return dictionaries
-        return listOf(fakeBookFactory.giveDoesNotExist(fakeBookName, BookCategory.DICTIONARY))
+        return allDictionaries(fakeBookName, type, fakeBookFactory)
     }
+
+    /** Every installed dictionary of the kind, or a stand-in for [fakeBookName], which offers to download it. */
+    private fun allDictionaries(fakeBookName: String, type: FeatureType, fakeBookFactory: FakeBookFactory): List<Book> =
+        Books.installed().getBooks().filter { it.hasFeature(type) }
+            .ifEmpty { listOf(fakeBookFactory.giveDoesNotExist(fakeBookName, BookCategory.DICTIONARY)) }
+
+    /** There is no setting to choose among them: OSHM is the only one of its kind. */
+    fun hebrewMorphologyDictionaries(fakeBookFactory: FakeBookFactory): List<Book> =
+        allDictionaries("OSHM", FeatureType.HEBREW_PARSE, fakeBookFactory)
 
     fun defaultRobinsonGreekMorphology(fakeBookFactory: FakeBookFactory, settings: AppSettings): List<Book> =
         getDictionaries("robinson_greek_morphology","Robinson", FeatureType.GREEK_PARSE, fakeBookFactory, settings)
@@ -112,6 +120,7 @@ object SwordDocumentFacade {
             !it.hasFeature(FeatureType.GREEK_DEFINITIONS) &&
             !it.hasFeature(FeatureType.HEBREW_DEFINITIONS) &&
             !it.hasFeature(FeatureType.GREEK_PARSE) &&
+            !it.hasFeature(FeatureType.HEBREW_PARSE) &&
             !disabledInitials.contains(it.initials)
         }
     }
@@ -189,6 +198,17 @@ object SwordDocumentFacade {
         return IndexManagerFactory.getIndexManager().hasUsableIndex(realDocument)
     }
 
+    /** How many index builds this process has asked for; see [searchIndexesOf]. */
+    private val indexBuilds = atomic(0)
+
+    /**
+     * Tells apart the search indexes that the documents [initials] have at different times: a value that is equal only
+     * while no index was built and the same documents are searchable. Cheap, it opens no index. It changes when a build
+     * is asked for and not when it ends, because the document is not searchable in between.
+     */
+    fun searchIndexesOf(initials: List<String>): Any =
+        indexBuilds.value to initials.map { getDocumentByInitials(it)?.indexStatus == IndexStatus.DONE }
+
     /** this custom index creation has been optimised for slow, low memory devices
      * If an index is in progress then nothing will happen
      */
@@ -198,6 +218,7 @@ object SwordDocumentFacade {
         withMonitor(book) {
             if (!book.indexStatus.isInProgress) {
                 book.indexStatus = IndexStatus.SCHEDULED
+                indexBuilds.incrementAndGet()
                 scheduleIndexCreation(book, appScope)
             }
         }

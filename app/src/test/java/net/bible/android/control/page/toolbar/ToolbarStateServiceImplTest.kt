@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.document.DocumentControl
 import net.bible.android.control.PassageChangeMediator
 import net.bible.android.control.page.window.WorkspaceChanges
@@ -37,6 +38,10 @@ import net.bible.test.PassageTestData
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.versification.BibleBook
+import org.crosswire.jsword.book.strongs.StoredTags
+import org.crosswire.jsword.book.strongs.StrongsOverlay
+import org.crosswire.jsword.book.strongs.StrongsOverlayProvider
+import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.crosswire.jsword.versification.system.Versifications
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
@@ -213,6 +218,33 @@ class ToolbarStateServiceImplTest {
         windowControl.activeWindowPageManager.textDisplaySettings.strongsMode = 2
         PassageChangeMediator.contentChangeFinished()
         assertThat(service.toolbar.value.strongsMode, equalTo(2))
+    }
+
+    @Test
+    fun strongsAddonChange_showsAndHidesTheStrongsButton() {
+        val saved = StrongsOverlays.provider
+        try {
+            val bible = Books.installed().getBook("FinRK")!! // no Strong's numbers of its own
+            StrongsOverlays.provider = null
+            seedActivePageSilently(bible, PassageTestData.PS_139_2)
+            service.refresh()
+            assertThat(service.toolbar.value.showStrongs, equalTo(false))
+
+            val overlay = object : StrongsOverlay {
+                override val id = "Addon"
+                override val version = "1.0"
+                override fun tags(osisId: String): StoredTags? = null
+            }
+            StrongsOverlays.provider = StrongsOverlayProvider { overlay }
+            DocumentChanges.notifyStrongsAddonChanged(bible.initials)
+            assertThat(service.toolbar.value.showStrongs, equalTo(true))
+
+            StrongsOverlays.provider = null
+            DocumentChanges.notifyStrongsAddonChanged(bible.initials)
+            assertThat(service.toolbar.value.showStrongs, equalTo(false))
+        } finally {
+            StrongsOverlays.provider = saved
+        }
     }
 
     @Test

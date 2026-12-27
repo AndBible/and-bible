@@ -59,6 +59,7 @@ class TutorialVideosSubtitlesTest {
 
     @Test fun publishedEpisodeWithMatchAsksForCaptionsAndInterfaceLanguage() {
         assertEquals("$watch&cc_load_policy=1&cc_lang_pref=pt&hl=pt", TutorialVideos.buildUrl("abc123", subs, "pt_BR"))
+        assertEquals("$watch&cc_load_policy=1&cc_lang_pref=fi&hl=fi", TutorialVideos.buildUrl("abc123", setOf("fi"), "fi"))
     }
 
     @Test fun publishedEpisodeWithoutMatchIsThePlainWatchUrl() {

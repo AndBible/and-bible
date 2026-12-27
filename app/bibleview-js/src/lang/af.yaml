@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Is jy seker jy wil hierdie boekmerk verwyder?
 createdAt: "Geskep: %s"
 lastUpdatedOn: "Laas opgedateer: %s"
 strongsAndMorph: "Definisie & Morfologie"
+strongsUncertain: Onsekere woordkoppeling.
+strongsAlternative: "Alternatief:"
 externalLink: Maak eksterne skakel oop
 internalLink: Maak interne skakel oop
 referenceLink: Maak verwysings skakel oop

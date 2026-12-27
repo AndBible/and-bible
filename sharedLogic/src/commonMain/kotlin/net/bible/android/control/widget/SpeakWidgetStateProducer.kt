@@ -18,6 +18,7 @@ package net.bible.android.control.widget
 
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -88,6 +89,11 @@ class SpeakWidgetStateProducer(
     private val _state = MutableStateFlow(emptyState())
     val state: StateFlow<SpeakWidgetState> = _state.asStateFlow()
 
+    private val firstRead = CompletableDeferred<Unit>()
+
+    /** Returns when [state] comes from a read of the source (or the first read failed), not the initial placeholder. */
+    suspend fun awaitFirstState() = firstRead.await()
+
     private val job = atomic<Job?>(null)
     private val rebuildLock = Mutex()
 
@@ -153,6 +159,7 @@ class SpeakWidgetStateProducer(
         } catch (e: Exception) {
             // keep the last good state; the next event retries
         }
+        firstRead.complete(Unit)
     }
 
     private fun build(f: SpeakFacts): SpeakWidgetState {

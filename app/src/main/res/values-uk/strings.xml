@@ -76,7 +76,7 @@
   <string name="help_watch_in_order">Переглядайте навчальні відео по черзі</string>
   <string name="help_play_video">Відтворити відео: %1$s</string>
   <string name="administration">Адміністрування</string>
-  <string name="rate_application">Оцінка та огдяд</string>
+  <string name="rate_application">Оцінка та огляд</string>
   <string name="chooce_document">Вибрати ресурс</string>
   <!--Passage navigation-->
   <string name="choosePassageBookName">Вибрати книгу</string>
@@ -139,6 +139,8 @@
   <string name="search_submit">Шукати</string>
   <string name="search_clear">Очистити текст пошуку</string>
   <string name="search_engine_changed_reindex">Пошуковий рушій оновлено. Потрібно знову створити пошуковий індекс; це може тривати певний час.</string>
+  <string name="search_index_failed">Не вдалося створити пошуковий індекс для %s</string>
+  <string name="search_index_no_strongs">Пошуковий індекс %s не містить номерів Стронга, тому пошук за ними неможливий.</string>
   <string name="search_unsupported_syntax">Цей пошук використовує непідтримуваний синтаксис: %s</string>
   <string name="search_regex">Регулярний вираз (експериментально)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Зніміть прапорець, щоб сховати всі закладки</string>
   <string name="prefs_show_mynotes_summary">Показати піктограму у віршах з Мої примітки</string>
   <string name="prefs_show_strongs_summary">Посилання на грецькі та івритські визначення</string>
-  <string name="prefs_show_morphology_summary">Показати грецьку морфологію Робінсона</string>
+  <string name="prefs_show_morphology_summary">Показувати грецьку та єврейську морфологію</string>
   <string name="prefs_section_title_summary">Показати неканонічні назви розділів</string>
   <string name="prefs_red_letter_summary">Показати слова Христа червоним кольором</string>
   <string name="prefs_verse_per_line_title">Один вірш на рядок</string>
@@ -363,6 +365,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Виберіть словник Стронга для визначення єврейських слів</string>
   <string name="choose_strongs_greek_morphology_title">Грецька морфологія Робінзона</string>
   <string name="choose_strongs_greek_morphology_summary">Виберіть словник для визначення грецької морфології Робінзона</string>
+  <string name="strongs_greek_numbering_title">Грецька нумерація Стронга</string>
+  <string name="strongs_greek_numbering_summary">Деякі Біблії нумерують грецькі слова за відмінюваною формою, інші — за словниковою формою. Показані номери: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Як у Біблії</string>
+  <string name="strongs_greek_numbering_dictionary_form">Словникова форма</string>
+  <string name="strongs_greek_numbering_both">Обидва</string>
   <string name="choose_word_lookup_dictionary_title">Словники для пошуку слів</string>
   <string name="choose_word_lookup_dictionary_summary">Вибрати словники для пошуку слів</string>
   <string name="lookup_in_dictionary">Знайти у словниках</string>
@@ -1013,6 +1020,7 @@
   <string name="help_search_title">Пошук</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Текст пошуку може містити спеціальні символи: *, AND, OR, NOT</string>
+  <string name="help_search_start">Введіть те, що хочете знайти, а потім торкніться кнопки пошуку поруч із текстом або натисніть клавішу пошуку на клавіатурі. Поки поле порожнє, та сама кнопка показує ваші недавні пошуки: торкніться одного, щоб виконати його знову.</string>
   <string name="help_search_bible">Виберіть, як зіставляються слова: «Усі слова» знаходить вірші, що містять кожне слово, «Будь-яке слово» — вірші, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\nУ пошуку також можна використовувати * та ? як символи підстановки (наприклад, bless* знаходить blessed і blessing), поєднувати терміни за допомогою AND, OR і NOT та шукати номери Стронга безпосередньо (наприклад, strong:h0430).</string>
   <string name="help_search_epub">Виберіть, як зіставляються слова: «Усі слова» знаходить уривки, що містять кожне слово, «Будь-яке слово» — уривки, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\n«Необроблений синтаксис запиту» передає ваш текст пошуковому рушію без змін, тож можна писати власний запит: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" для точної фрази, bless* для будь-якого слова, що починається з bless, і grace NEAR faith, щоб знайти їх поруч.</string>
   <string name="help_search_details">Будь ласка, перегляньте %s для отримання додаткової інформації</string>
@@ -1120,6 +1128,7 @@
   <string name="how_to_contribute">Як внести свій внесок?</string>
   <string name="delete_label_only">Видалити лише мітку</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Порекомендувати другові</string>
   <string name="tell_friend_message1">Рекомендую тобі додаток %s для глибокого і зручного вивчення Біблії.</string>
   <string name="tell_friend_message2">Це потужний, але простий у використанні додаток для вивчення Біблії в автономному режимі для Android.</string>
@@ -2385,6 +2394,14 @@
   <string name="download_action">Завантажити</string>
   <string name="download_dont_ask_again">Завантажити, більше не питати</string>
   <string name="download_dont_ask_again_consequence">Надалі завантаження починатимуться без цього запитання.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Номери Стронга</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Також завантажити номери Стронга</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Завантажити також «%s»?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Для номерів Стронга потрібна ця Біблія.</string>
   <string name="passphrase_did_not_work">Парольна фраза не підійшла.</string>
   <string name="try_again">Спробувати ще раз</string>
   <string name="interrupted_downloads_lead">Завантажити ці ресурси знову?</string>

@@ -214,6 +214,7 @@ class AppHosts(
             readingPlanControlProvider = { koin.get<ReadingPlanControl>() },
             speakControlProvider = { koin.get<SpeakControl>() },
             appScopeProvider = { koin.get<AppCoroutineScope>() },
+            dialogsProvider = { koin.get<AppDialogController>() },
             restored = current.readingPlan,
         )
     }

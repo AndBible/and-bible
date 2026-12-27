@@ -1,10 +1,10 @@
 package net.bible.android.view.widget
 
 import android.app.Application
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
 import net.bible.android.TEST_SDK
-import net.bible.android.platform.AndroidWidgetStrings
+import net.bible.android.control.widget.ListeningRow
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,7 +17,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [TEST_SDK], application = Application::class, qualifiers = "w500dp-h900dp")
 class ListeningListGoldenTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
-    private val strings get() = AndroidWidgetStrings(context)
 
     private val rows = listOf(
         row("Psalm 23:1", "WEB", 34, repeats = true, current = true),
@@ -27,15 +26,19 @@ class ListeningListGoldenTest {
         row("Romans 8:1", "FinRK", 12, repeats = true),
     )
 
+    private fun capture(name: String, w: Int, h: Int, mode: WidgetMode, rows: List<ListeningRow>) {
+        renderAsLauncher(context, w, h, listeningViews(context, rows, w, mode)) { it.captureRoboImage(widgetGoldenPath(name, mode)) }
+    }
+
     @Test fun listeningList_allModes() {
         for (mode in WidgetMode.entries) {
-            val full = speakingState().copy(listening = rows)
-            captureWidget(context, "listening_2x2", 162, 162, mode) { ListeningListContent(full, strings, 162.dp, 162.dp) }
-            captureWidget(context, "listening_4x3", 334, 278, mode) { ListeningListContent(full, strings, 334.dp, 278.dp) }
-            val stopped = stoppedState().copy(listening = rows.map { it.copy(current = false) })
-            captureWidget(context, "listening_4x3_stopped", 334, 278, mode) { ListeningListContent(stopped, strings, 334.dp, 278.dp) }
-            captureWidget(context, "listening_minimum", 110, 110, mode) { ListeningListContent(stopped, strings, 110.dp, 110.dp) }
-            captureWidget(context, "listening_4x2_empty", 334, 182, mode) { ListeningListContent(stoppedState(), strings, 334.dp, 182.dp) }
+            val full = rows
+            capture("listening_2x2", 162, 162, mode, full)
+            capture("listening_4x3", 334, 278, mode, full)
+            val stopped = rows.map { it.copy(current = false) }
+            capture("listening_4x3_stopped", 334, 278, mode, stopped)
+            capture("listening_minimum", 110, 110, mode, stopped)
+            capture("listening_4x2_empty", 334, 182, mode, emptyList())
         }
     }
 }

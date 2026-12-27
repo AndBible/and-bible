@@ -139,6 +139,8 @@
   <string name="search_submit">Pretraži</string>
   <string name="search_clear">Obriši tekst pretrage</string>
   <string name="search_engine_changed_reindex">Pretraživač je ažuriran. Indeks pretrage mora ponovo da se napravi; to može potrajati.</string>
+  <string name="search_index_failed">Nije moguće napraviti indeks pretrage za %s</string>
+  <string name="search_index_no_strongs">Indeks pretrage za %s ne sadrži Strongove brojeve, pa se po njima ne može pretraživati.</string>
   <string name="search_unsupported_syntax">Ova pretraga koristi sintaksu koja nije podržana: %s</string>
   <string name="search_regex">Regularni izraz (eksperimentalno)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Odštrikliraj da se sakriju svi obeleživači</string>
   <string name="prefs_show_mynotes_summary">Prikaži ikonicu u stihovima sa Mojom beleškom</string>
   <string name="prefs_show_strongs_summary">Veze ka definicijama na grčkom i jevrejskom</string>
-  <string name="prefs_show_morphology_summary">Prikaži Robinsonovu grčku morfologiju</string>
+  <string name="prefs_show_morphology_summary">Prikaži grčku i hebrejsku morfologiju</string>
   <string name="prefs_section_title_summary">Prikaži nekanonske naslove delova</string>
   <string name="prefs_red_letter_summary">Prikaži Hristove reči crvenom bojom</string>
   <string name="prefs_verse_per_line_title">Jedan stih u redu</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Izaberi Strongov rečnik za definicije hebrejskih reči</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonova grčka morfologija</string>
   <string name="choose_strongs_greek_morphology_summary">Izaberi rečnik za definicije Robinsonove grčke morfologije</string>
+  <string name="strongs_greek_numbering_title">Strongova numeracija grčkog</string>
+  <string name="strongs_greek_numbering_summary">Neke Biblije numerišu grčke reči prema promenjenom obliku, a druge prema rečničkom obliku. Prikazani brojevi: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kao u Bibliji</string>
+  <string name="strongs_greek_numbering_dictionary_form">Rečnički oblik</string>
+  <string name="strongs_greek_numbering_both">Oba</string>
   <string name="choose_word_lookup_dictionary_title">Rečnici za pretragu reči</string>
   <string name="choose_word_lookup_dictionary_summary">Izaberite rečnike za pretragu reči</string>
   <string name="lookup_in_dictionary">Pretraži u rečnicima</string>
@@ -1017,6 +1024,7 @@ Pored obeleživača, moguće je i ubaciti tekst po volji u radnoj svesci.</strin
   <string name="help_search_title">Pretraga</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Tekst pretrage može da sadrži specijalne znakove poput *, AND, OR, NOT</string>
+  <string name="help_search_start">Unesite ono što želite da nađete, a zatim dodirnite dugme za pretragu pored teksta ili pritisnite taster za pretragu na tastaturi. Dok je polje prazno, isto dugme prikazuje nedavne pretrage: dodirnite neku da je ponovo pokrenete.</string>
   <string name="help_search_bible">Izaberite kako se reči podudaraju: Sve reči pronalazi stihove koji sadrže svaku reč, Bilo koja reč pronalazi stihove koji sadrže bar jednu, a Fraza pronalazi reči jednu pored druge tim redom.\n\nU pretrazi možete koristiti i * i ? kao džokere (na primer bless* podudara blessed i blessing), kombinovati pojmove pomoću AND, OR i NOT i direktno pretraživati Strongove brojeve (na primer strong:h0430).</string>
   <string name="help_search_epub">Izaberite kako se reči podudaraju: Sve reči pronalazi odlomke koji sadrže svaku reč, Bilo koja reč pronalazi odlomke koji sadrže bar jednu, a Fraza pronalazi reči jednu pored druge tim redom.\n\nNeobrađena sintaksa upita prosleđuje vaš tekst pretraživaču nepromenjen, tako da možete napisati sopstveni upit: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" za tačnu frazu, bless* za podudaranje svake reči koja počinje sa bless i grace NEAR faith da ih pronađete blizu jedno drugog.</string>
   <string name="help_search_details">Pogledajte %s za više detalja.</string>
@@ -1126,6 +1134,7 @@ biblijska dokumenta uvek otvorena i brzo preskakati sa komentara i
   <string name="how_to_contribute">Kako možete doprineti?</string>
   <string name="delete_label_only">Obriši samo oznaku</string>
   <string name="module_size_megabytes">%.1fMB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Preporučite prijatelju</string>
   <string name="tell_friend_message1">Želim ti preporučuti %s.</string>
   <string name="tell_friend_message2">Moćna, a laka za korišćenje, oflajn aplikacija za Učenje Biblije na Android telefonima.</string>
@@ -2365,6 +2374,14 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="download_action">Preuzmi</string>
   <string name="download_dont_ask_again">Preuzmi, ne pitaj ponovo</string>
   <string name="download_dont_ask_again_consequence">Preuzimanja će ubuduće početi bez ovog pitanja.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongovi brojevi</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Preuzmi i Strongove brojeve</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Preuzeti i „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongovim brojevima je potrebna ova Biblija.</string>
   <string name="passphrase_did_not_work">Lozinka nije radila.</string>
   <string name="try_again">Pokušaj ponovo</string>
   <string name="interrupted_downloads_lead">Ponovo preuzeti ove dokumente?</string>

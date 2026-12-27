@@ -1,0 +1,8 @@
+• A visible search button, and fewer failed searches
+• Tapping the note toolbar no longer closes the note
+• The Listening list widget shows all its bookmarks
+• New bookmarks appear in the list right away
+• My Documents stays up to date
+• Other fixes and improvements
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

@@ -17,6 +17,7 @@
 package net.bible.android.view.widget
 
 import android.content.BroadcastReceiver
+import org.koin.dsl.onClose
 
 /**
  * Runs a Glance receiver callback the way a real broadcast does, and waits for its work.
@@ -34,6 +35,29 @@ internal fun BroadcastReceiver.callAsBroadcast(timeoutMs: Long = 10_000, call: (
     BroadcastReceiver::class.java.getMethod("setPendingResult", BroadcastReceiver.PendingResult::class.java).invoke(this, pending)
     call()
     // The shadow's finish() completes this future (the framework's own mFinished flag is never set under Robolectric).
-    org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBroadcastPendingResult>(pending)
-        .future.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+    val finished = org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBroadcastPendingResult>(pending).future
+    val end = System.nanoTime() + timeoutMs * 1_000_000
+    while (!finished.isDone) {
+        if (System.nanoTime() > end) throw java.util.concurrent.TimeoutException("the broadcast was not finished")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper() // a receiver may work on the main thread
+        Thread.sleep(10)
+    }
 }
+
+/** Places a widget of [receiver] without delivering `APPWIDGET_UPDATE` (see [callAsBroadcast]). */
+internal fun android.content.Context.placeWidget(id: Int, receiver: Class<*>) {
+    val manager = android.appwidget.AppWidgetManager.getInstance(this)
+    val component = android.content.ComponentName(this, receiver)
+    org.robolectric.Shadows.shadowOf(manager).addInstalledProvider(android.appwidget.AppWidgetProviderInfo().apply { provider = component })
+    manager.bindAppWidgetIdIfAllowed(id, component)
+}
+
+/**
+ * Puts the app's own producer binding back after a test replaced it. A new definition, never the earlier instance: the
+ * fixture drops the instance after each test because it holds that test's coroutine scope, and one handed out by a
+ * definition would survive that and fail later tests of the same JVM.
+ */
+internal fun rebindSpeakWidgetStateProducer() = org.koin.core.context.loadKoinModules(org.koin.dsl.module {
+    single { net.bible.android.control.widget.SpeakWidgetStateProducer(get<net.bible.sharedcore.platform.AppCoroutineScope>(), get(), get()) }
+        .onClose { it?.close() }
+})

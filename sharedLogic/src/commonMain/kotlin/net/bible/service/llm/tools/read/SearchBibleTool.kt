@@ -34,6 +34,8 @@ import net.bible.service.llm.tools.yamlToJson
 import kotlinx.serialization.Serializable
 import net.bible.service.llm.tools.AiDocumentFilter
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.withStrongsFamilies
+import net.bible.sharedcore.platform.AppSettings
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.index.IndexStatus
@@ -104,7 +106,8 @@ object SearchBibleTool : Tool, KoinComponent {
         - Boolean symbols: &&, ||, !, and parentheses for grouping: (faith OR hope) AND love
         - Fuzzy: love~ (similar words, default similarity 0.5) or love~0.8 (the number must be below 1)
         - Proximity: "God light"~5 (the words within 5 words of each other)
-        - Strong's number: strong:h7225
+        - Strong's number: strong:h7225 (depending on the user's "Greek Strong's numbering" setting, a Greek number also
+          finds the other numbers of the same word)
         - Range of books: +[Gen-Mal] restricts the search to those books
         Not supported (the search then fails with an explanatory error): other fields such as heading:x,
         ^ boosts, [a TO b] ranges, strong:"a b" (several numbers) and strong:term~.
@@ -199,10 +202,11 @@ object SearchBibleTool : Tool, KoinComponent {
         }
 
         return try {
+            val searchedQuery = getKoin().get<AppSettings>().withStrongsFamilies(query)
             withContext(Dispatchers.IO) {
-                val allResults = cachedSearch?.takeIf { it.query == query && it.bookInitials == bookInitials }?.results
-                    ?: performSearch(query, bookInitials).also {
-                        cachedSearch = CachedSearch(query, bookInitials, it)
+                val allResults = cachedSearch?.takeIf { it.query == searchedQuery && it.bookInitials == bookInitials }?.results
+                    ?: performSearch(searchedQuery, bookInitials).also {
+                        cachedSearch = CachedSearch(searchedQuery, bookInitials, it)
                     }
 
                 val page = allResults.drop(offset).take(maxResults)

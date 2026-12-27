@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, inject, onBeforeUnmount, onMounted, onUnmounted, ref, shallowRef, watch, withDefaults} from "vue";
+import {computed, inject, onBeforeUnmount, onMounted, onUnmounted, ref, shallowRef, withDefaults} from "vue";
 import {useCommon} from "@/composables";
 import {exec, init, queryCommandState} from "@/lib/pell/pell";
 import InputText from "@/components/modals/InputText.vue";
@@ -52,11 +52,12 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faBible, faIndent, faListOl, faListUl, faOutdent, faRobot, faTimes,} from "@fortawesome/free-solid-svg-icons";
 import type {NoteEditorContext} from "@/components/EditableText.vue";
 import {icon} from "@fortawesome/fontawesome-svg-core";
-import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {editorLook, looksLike} from "@/composables/editor-look";
+import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -112,6 +113,7 @@ const close = {
     icon: icon(faTimes).html,
     class: "end",
     title: 'Close',
+    managesFocus: true,
     result: () => {
         save();
         emit('close')
@@ -122,6 +124,7 @@ const bibleLink = {
     name: 'bibleLink',
     icon: icon(faBible).html,
     title: 'Insert bible reference',
+    managesFocus: true,
     result: async () => {
         const originalRange = document.getSelection()?.getRangeAt(0);
         //Always add the "en" language, so at least the english parser always exists.
@@ -164,27 +167,21 @@ const bibleLink = {
 }
 
 const editText = ref(props.text);
-const dirty = ref(false);
-
-function save() {
-    if (dirty.value) {
-        emit('save', editText.value)
-        dirty.value = false;
-    }
-}
-
-watch(editText, debounce(save, 2000))
+const look = editorLook(props.text, (property, value) => looksLike(editor.value!.content, property, value));
+// What is saved is not [editText] itself, which can have a look that the browser added.
+const {dirty, save, savedText} = useNoteSave(editText, text => emit('save', text), text => look.remove(text));
 
 const aiAction = {
     icon: icon(faRobot).html,
     title: 'AI',
+    managesFocus: true,
     result: () => {
         if (!props.noteEditorContext) return;
         save();
         android.noteEditorLlmAction(
             props.noteEditorContext.entityType,
             props.noteEditorContext.entityId,
-            editText.value,
+            savedText(),
             props.contentTypeName
         );
         emit('close');
@@ -220,12 +217,12 @@ onMounted(() => {
     editor.value = init({
         element: editorElement.value!,
         onChange: (html: string) => {
+            look.remember(html);
             editText.value = html;
-            dirty.value = true;
         },
         actions: [
-            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink, divider,
-            ...(props.noteEditorContext && appSettings.llmConfigured ? [aiAction] : []),
+            'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink,
+            ...(props.noteEditorContext && appSettings.llmConfigured ? [divider, aiAction] : []),
             close
         ],
     });
@@ -250,7 +247,6 @@ setupElementEventListener(editorElement, "keyup", e => {
 })
 
 onBeforeUnmount(() => {
-    save();
     window.visualViewport?.removeEventListener("resize", onViewportResize);
 });
 
@@ -269,24 +265,6 @@ const {sprintf} = useCommon();
   padding: 0 7px 5px 7px;
   z-index: 1;
   position: relative;
-}
-
-.pell-button {
-  width: pell.$pell-button-width * 0.9;
-  height: pell.$pell-button-height * 0.9;
-  margin: 0 1px 0 1px;
-
-  &.end {
-    position: absolute;
-
-    [dir=ltr] & {
-      right: 0;
-    }
-
-    [dir=rtl] & {
-      left: 0;
-    }
-  }
 }
 
 .header {

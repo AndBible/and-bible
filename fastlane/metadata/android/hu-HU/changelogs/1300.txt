@@ -1,0 +1,8 @@
+• Jól látható keresőgomb és kevesebb sikertelen keresés
+• A jegyzet eszköztárára koppintva a jegyzet már nem záródik be
+• A Hallgatási lista widget minden könyvjelzőjét mutatja
+• Az új könyvjelzők azonnal megjelennek
+• A Saját dokumentumok naprakész marad
+• Egyéb javítások és fejlesztések
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

@@ -37,7 +37,7 @@ class HostSettingsPlatform(
     private val legacyImport: () -> LegacyDataImport? = { KoinPlatform.getKoin().getOrNull<LegacyDataImport>() },
     override val doubleTapFullscreenAvailable: Boolean = true,
 ) : SettingsPlatform, SettingsPlatformFlags {
-    override fun resetAllSettings() = SettingsReset.performReset(settings, devicePrefs)
+    override fun resetAllSettings() = SettingsReset.performReset(settings, devicePrefs, this)
     override val sdcardPermissionVisible = false
     override val openLinksVisible = false
     override val debugToolsVisible = false
@@ -52,5 +52,6 @@ class HostSettingsPlatform(
         if (key == TEXT_UNDER_WINDOW_BUTTONS_KEY) HostReadingWindows.offsetsChanged()
     }
     override fun onSystemBarSettingChanged() = Unit
+    override fun reloadReadingWindows() = HostReadingWindows.reloadAllWindows()
     override val isDiscreteBuild: Boolean = false
 }

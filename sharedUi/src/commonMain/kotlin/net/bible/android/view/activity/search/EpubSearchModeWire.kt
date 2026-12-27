@@ -35,46 +35,36 @@ import org.crosswire.jsword.index.search.SearchType
 const val EPUB_SEARCH_TYPE_KEY = "epubSearch-SearchType"
 
 /**
- * The single classic-settings wire format for the EPUB search word-mode, in BOTH directions.
- * Shared by [net.bible.android.view.activity.page.screen.ComposeReadingViewHost] (the reading-view
- * host's own EPUB search, F43 Task 4) and the two standalone EPUB search Activities
- * ([EpubSearchComposeActivity], [EpubSearchResultsComposeActivity]) — all three must read and write
- * the EXACT SAME format, or a mode set on one surface silently reads back wrong on another.
+ * The single settings wire format for the EPUB search word-mode, in BOTH directions.
  *
- * The format is classic's: the JSword [SearchType] name for a word-mode, or an ABSENT/null value for
- * FTS (classic wrote `searchType?.name`) — never [EpubSearchMode]'s own names, which do not match
- * (`ANY_WORD` vs [SearchType.ANY_WORDS]).
+ * A word-mode is stored as its JSword [SearchType] name, which does not match [EpubSearchMode]'s own names
+ * (`ANY_WORD` vs [SearchType.ANY_WORDS]). Raw query syntax is stored as [RAW_QUERY_NAME]; classic stored it
+ * as an absent value, which now means that nothing was chosen (#4353).
  *
- * Kept in `:app`, not `:sharedCore`: `:sharedCore` has no JSword ([SearchType]) on its classpath.
+ * Kept out of `:sharedCore`, which has no JSword ([SearchType]) on its classpath.
  */
 @kotlin.native.HiddenFromObjC
-fun EpubSearchMode.toClassicSearchTypeName(): String? = when (this) {
+fun EpubSearchMode.toClassicSearchTypeName(): String = when (this) {
     EpubSearchMode.ALL_WORDS -> SearchType.ALL_WORDS.name
     EpubSearchMode.ANY_WORD -> SearchType.ANY_WORDS.name
     EpubSearchMode.PHRASE -> SearchType.PHRASE.name
-    EpubSearchMode.FTS -> null
+    EpubSearchMode.FTS -> RAW_QUERY_NAME
 }
 
+private const val RAW_QUERY_NAME = "FTS"
+
 /**
- * The read half of [toClassicSearchTypeName]: absent or unknown → FTS (classic's `ftsQuery` radio),
- * everything else via the real 7-constant JSword [SearchType] — NOT [net.bible.sharedcore.search.SearchType],
- * the unrelated 3-constant SWORD word-mode enum some callers already have in scope, which happens to
- * share three names with this one and would silently parse the wrong thing.
+ * The read half of [toClassicSearchTypeName]. Absent, blank (the iOS legacy-data migration writes `""` for an
+ * absent setting) or unknown → [EpubSearchMode.ALL_WORDS], so that typed text is not read as query syntax
+ * unless the user asked for that. Parses the 7-constant JSword [SearchType] — NOT
+ * [net.bible.sharedcore.search.SearchType], the unrelated 3-constant enum that shares three names with it.
  */
 @kotlin.native.HiddenFromObjC
-fun epubSearchModeFromClassicName(name: String?): EpubSearchMode {
-    if (name == null) return EpubSearchMode.FTS
-    val jsword = try {
-        SearchType.valueOf(name)
-    } catch (e: IllegalArgumentException) {
-        return EpubSearchMode.FTS
-    }
-    return when (jsword) {
-        SearchType.ALL_WORDS -> EpubSearchMode.ALL_WORDS
-        SearchType.ANY_WORDS -> EpubSearchMode.ANY_WORD
-        SearchType.PHRASE -> EpubSearchMode.PHRASE
-        else -> EpubSearchMode.FTS
-    }
+fun epubSearchModeFromClassicName(name: String?): EpubSearchMode = when (name) {
+    RAW_QUERY_NAME -> EpubSearchMode.FTS
+    SearchType.ANY_WORDS.name -> EpubSearchMode.ANY_WORD
+    SearchType.PHRASE.name -> EpubSearchMode.PHRASE
+    else -> EpubSearchMode.ALL_WORDS
 }
 
 /**

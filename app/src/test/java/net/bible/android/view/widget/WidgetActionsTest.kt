@@ -14,6 +14,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.database.IdType
+import net.bible.service.db.assertReleasesAdmissionWithoutTheCallersThread
+import net.bible.service.db.assertWaitsForADatabaseReplacement
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -48,7 +53,8 @@ class WidgetActionsTest {
     }
 
     @Test fun rowTapSpeaksFromThatBookmark() {
-        run(SpeakFromBookmarkAction(), actionParametersOf(SpeakFromBookmarkAction.BOOKMARK_ID to "abc"))
+        WidgetCommands.override = recording
+        runBlocking { speakFromBookmark("abc") }
         assertEquals(listOf("bookmark:abc"), calls)
     }
 
@@ -59,5 +65,13 @@ class WidgetActionsTest {
         assertEquals(25, SpeakSettings.load().sleepTimer)
         control.toggleSleepTimer()
         assertEquals(0, SpeakSettings.load().sleepTimer)
+    }
+
+    /** The tap comes at any time, on Main. */
+    @Test fun theTappedBookmarkIsReadSafelyAroundADatabaseReplacement() {
+        val bookmarks = GlobalContext.get().get<BookmarkControl>()
+        val id = IdType().toString()
+        assertWaitsForADatabaseReplacement { bookmarkToSpeak(bookmarks, id) }
+        assertReleasesAdmissionWithoutTheCallersThread { bookmarkToSpeak(bookmarks, id) }
     }
 }

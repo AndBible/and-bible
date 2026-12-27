@@ -11,6 +11,7 @@ data class AppSettingsSnapshot(
     val greekDicts: Set<String>,
     val hebrewDicts: Set<String>,
     val greekMorph: Set<String>,
+    val strongsNumbering: StrongsNumbering = StrongsNumbering.AS_IN_BIBLE,
     val enabledWordLookupDicts: Set<String>,          // inverse of disabled_word_lookup_dictionaries
     val greekDictOptions: List<DictOption>,
     val hebrewDictOptions: List<DictOption>,

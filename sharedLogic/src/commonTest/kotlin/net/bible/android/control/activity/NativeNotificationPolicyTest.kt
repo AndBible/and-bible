@@ -68,6 +68,7 @@ class NativeNotificationPolicyTest {
                     else -> error("Unexpected notice resource: $key")
                 }
             } },
+            waitingText = { "Waiting" },
         ).also { it.start() }
 
         fun setForeground(v: Boolean) { foreground.value = v; policy.onForegroundChanged(v) }
@@ -103,6 +104,20 @@ class NativeNotificationPolicyTest {
         id: String = "a", state: ActivityState = ActivityState.RUNNING, kind: ActivityKind = ActivityKind.DOWNLOAD,
         progress: Int? = null, started: Long = 0, finished: Long? = null, message: String? = null,
     ) = ActivityItem(id, kind, "T-$id", state, progress, message, null, started, finished, true)
+
+    /** #4379 */
+    @Test
+    fun aWaitingDownloadIsShownAsWaitingWithoutAPercent() = runTest {
+        val f = fixture()
+        f.set(item(progress = null).copy(waiting = true)); runCurrent()
+        advance(10_000)
+        val waits = f.notifier.shows.single()
+        assertEquals("Waiting", waits.body)
+        assertTrue(waits.indeterminate)
+        f.set(item(progress = 0)); runCurrent()
+        advance(1_000)
+        assertEquals("" to 0, f.notifier.shows.last().let { it.body to it.progress })
+    }
 
     @Test
     fun documentQueueDoesNotLeakDetailedTextIntoLegacyNotifications() = runTest {
@@ -779,7 +794,7 @@ class NativeNotificationPolicyTest {
     fun downloadFailureNotifiesOnlyWhenAppIsAway() = runTest {
         val center = ActivityCenter(backgroundScope) { currentTime }
         val events = EventSource<net.bible.android.control.download.DocumentStatus>()
-        val source = DownloadActivitySource(center, events, { it }, { "$it failed" })
+        val source = DownloadActivitySource(center, events, { it }, { "$it failed" }, cancelFor = { null })
         val notifier = FakeNotifier()
         val policy = NativeNotificationPolicy(center.items, notifier, { true }, MutableStateFlow(true), { currentTime }, backgroundScope, { "Finished" })
         policy.start(); runCurrent()

@@ -1,6 +1,8 @@
-• Plan de citire: lista zilelor se deschide la ziua curentă
-• Progresul de citire sincronizat actualizează vizualizările deschise
-• Index de căutare ePub mai rapid, linkuri biblice mai fiabile
+• Descărcările merg mai bine pe conexiuni lente
+• Textul scris chiar înainte de ieșire este salvat
+• Textul aldin este vizibil în orice font
+• Sincronizare mai sigură a notițelor și planurilor
+• Aplicația nu se mai blochează la instalarea unui document
 • Alte remedieri și îmbunătățiri
 
 AndBible 6.0: o singură aplicație de studiu biblic pentru iPhone, iPad și Mac, acum și pe Windows și Linux.

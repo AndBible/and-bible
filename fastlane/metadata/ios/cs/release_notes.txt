@@ -1,6 +1,8 @@
-• Plán čtení: seznam dnů se otevře na aktuálním dni
-• Synchronizovaný průběh čtení aktualizuje otevřená zobrazení
-• Rychlejší index hledání v ePub, spolehlivější biblické odkazy
+• Stahování funguje lépe při pomalém připojení
+• Text napsaný těsně před opuštěním aplikace se uloží
+• Tučný text je vidět v každém písmu
+• Bezpečnější synchronizace poznámek a plánů čtení
+• Aplikace už nezamrzá při instalaci dokumentu
 • Další opravy a vylepšení
 
 AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.

@@ -16,8 +16,11 @@
  */
 package net.bible.service.db
 
+import kotlinx.coroutines.runBlocking
 import android.app.Notification
 import android.app.NotificationManager
+import java.time.Duration
+import java.util.concurrent.atomic.AtomicReference
 import net.bible.android.view.widget.descriptions
 import net.bible.android.view.widget.rootClickable
 import net.bible.android.view.widget.texts
@@ -62,26 +65,49 @@ class CorruptDatabaseEntryRoutingTest {
     private var opens = 0
     private var wasInitialized = false
     private var wasReady = false
+    private lateinit var realHost: DatabaseHost
 
     @Before fun setUp() {
+        // Every open from here on passes this host, so the precondition below can name the opener.
+        realHost = DatabaseContainer.host
+        val healthyOpen = AtomicReference<Throwable?>()
+        DatabaseContainer.installHost(object : DatabaseHost by realHost {
+            override fun openContainer(): DatabaseContainer {
+                healthyOpen.set(Throwable("opened on '${Thread.currentThread().name}'"))
+                return realHost.openContainer()
+            }
+        })
         DatabaseResetter.resetDatabase()
         wasInitialized = CommonUtils.initialized
         wasReady = DatabaseContainer.ready
         CommonUtils.initialized = false
         DatabaseContainer.ready = false
         DatabaseContainer.containerFactory = { opens++; throw damaged() }
+        // Under isRunningTests an open container answers whatever `ready` says, so work left by an earlier test that
+        // reopened it just after the reset (an AI settings observer does so after every replace) hides the damage from
+        // the whole test. Taking the instance waits for an open in progress.
+        val leftOver = DatabaseContainer.detachInstanceForTest()
+        if (leftOver != null) {
+            leftOver.closeAll()
+            throw AssertionError("precondition: background work reopened healthy databases after the reset", healthyOpen.get())
+        }
     }
 
     @After fun tearDown() {
-        DatabaseContainer.forgetReplacesForTest()
-        DatabaseContainer.ready = wasReady
-        CommonUtils.initialized = wasInitialized
-        DatabaseResetter.resetDatabase()
+        try {
+            runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
+            DatabaseContainer.ready = wasReady
+            CommonUtils.initialized = wasInitialized
+            DatabaseResetter.resetDatabase()
+        } finally {
+            DatabaseContainer.installHost(realHost)
+        }
     }
 
     @Test fun headlessEntriesEndQuietlyAndCheckTheFilesOnce() {
         repeat(2) { AndBibleMediaButtonReceiver().onReceive(app, Intent(Intent.ACTION_MEDIA_BUTTON)) }
         TextToSpeechNotificationManager.NotificationReceiver().onReceive(app, Intent("action_speak_or_pause"))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10)) // it waits for its foreground service before it opens the app
 
         assertEquals("the damage is remembered, not re-checked per broadcast", 1, opens)
         assertFalse(CommonUtils.initialized)
@@ -139,7 +165,9 @@ class CorruptDatabaseEntryRoutingTest {
             assertTrue(host.isFinishing)
             assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
 
-            host.welcomeAfterFlow()
+            // Its store loads leave Main (the prompt refresh waits for the AI database's admission): one idle() is not its end.
+            val afterFlow = host.welcomeAfterFlow()
+            net.bible.test.awaitHostUntil("welcomeAfterFlow must finish") { afterFlow.isCompleted }
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals("no navigation from a host that handed over", routeBefore, host.currentRouteForTest())
             assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)

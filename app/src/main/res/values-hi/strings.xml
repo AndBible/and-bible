@@ -139,6 +139,8 @@
   <string name="search_submit">खोजें</string>
   <string name="search_clear">खोज का पाठ मिटाएँ</string>
   <string name="search_engine_changed_reindex">खोज इंजन अपडेट हो गया है। खोज सूचकांक दोबारा बनाना होगा; इसमें कुछ समय लग सकता है।</string>
+  <string name="search_index_failed">%s के लिए खोज सूचकांक नहीं बनाया जा सका</string>
+  <string name="search_index_no_strongs">%s के खोज सूचकांक में कोई स्ट्रॉन्ग्स नंबर नहीं है, इसलिए उनसे इसमें खोज नहीं की जा सकती।</string>
   <string name="search_unsupported_syntax">इस खोज में ऐसा सिंटैक्स है जो समर्थित नहीं है: %s</string>
   <string name="search_regex">रेगुलर एक्सप्रेशन (प्रायोगिक)</string>
   <string name="search_regex_summary">रेगेक्स</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">सभी बुकमार्क छिपाने के लिए अनचाहा करे</string>
   <string name="prefs_show_mynotes_summary">मेरे नोट के साथ छंद में आइकन दिखाएं</string>
   <string name="prefs_show_strongs_summary"> यूनानी &amp; यहूदी परिभाषाएँ के लिंक्स</string>
-  <string name="prefs_show_morphology_summary">रॉबिन्सन की यूनानी आकृति विज्ञान दिखाएं</string>
+  <string name="prefs_show_morphology_summary">यूनानी और इब्रानी आकृति विज्ञान दिखाएं</string>
   <string name="prefs_section_title_summary">गैर-विहित अनुभाग शीर्षक दिखाएं</string>
   <string name="prefs_red_letter_summary">मसीह के शब्द लाल रंग में दिखाए</string>
   <string name="prefs_verse_per_line_title">हर छंद, नई पंक्ति में</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">यहूदी शब्द परिभाषाओं के लिए स्ट्रॉन्ग्स शब्दकोश चुनें</string>
   <string name="choose_strongs_greek_morphology_title">रॉबिन्सन की यूनानी आकृति विज्ञान</string>
   <string name="choose_strongs_greek_morphology_summary">रॉबिन्सन की यूनानी आकृति विज्ञान परिभाषाओं के लिए शब्दकोश चुनें</string>
+  <string name="strongs_greek_numbering_title">यूनानी स्ट्रॉन्ग्स क्रमांकन</string>
+  <string name="strongs_greek_numbering_summary">कुछ बाइबलें यूनानी शब्दों को उनके रूपांतरित रूप के अनुसार क्रमांकित करती हैं, और कुछ शब्दकोश रूप के अनुसार। दिखाए जाने वाले नंबर: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">जैसा बाइबल में है</string>
+  <string name="strongs_greek_numbering_dictionary_form">शब्दकोश रूप</string>
+  <string name="strongs_greek_numbering_both">दोनों</string>
   <string name="choose_word_lookup_dictionary_title">शब्द खोज शब्दकोश</string>
   <string name="choose_word_lookup_dictionary_summary">शब्द खोजने के लिए शब्दकोश चुनें</string>
   <string name="lookup_in_dictionary">शब्दकोश में देखें</string>
@@ -1010,6 +1017,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="help_search_title"> खोज</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">खोज टेक्स्ट में विशेष वर्ण जैसे *, AND, OR, NOT शामिल हो सकते हैं</string>
+  <string name="help_search_start">जो खोजना चाहते हैं उसे टाइप करें, फिर पाठ के पास वाले खोज बटन पर टैप करें या कीबोर्ड की खोज कुंजी दबाएँ। जब तक फ़ील्ड खाली है, वही बटन आपकी हाल की खोजें दिखाता है: किसी खोज को दोबारा चलाने के लिए उस पर टैप करें।</string>
   <string name="help_search_bible">चुनें कि शब्द कैसे मिलाए जाएँ: सभी शब्द उन छंदों को खोजता है जिनमें हर शब्द हो, कोई भी शब्द उन्हें जिनमें कम से कम एक हो, और वाक्यांश उन शब्दों को इसी क्रम में एक-दूसरे के बगल में खोजता है।\n\nखोज में आप वाइल्डकार्ड के रूप में * और ? भी उपयोग कर सकते हैं (जैसे bless* से blessed और blessing मिलते हैं), शब्दों को AND, OR और NOT से जोड़ सकते हैं, और Strong के नंबर सीधे खोज सकते हैं (जैसे strong:h0430)।</string>
   <string name="help_search_epub">चुनें कि शब्द कैसे मिलाए जाएँ: सभी शब्द उन अंशों को खोजता है जिनमें हर शब्द हो, कोई भी शब्द उन्हें जिनमें कम से कम एक हो, और वाक्यांश उन शब्दों को इसी क्रम में एक-दूसरे के बगल में खोजता है।\n\nकच्चा क्वेरी सिंटैक्स आपका पाठ बिना बदले खोज इंजन को देता है, इसलिए आप अपनी क्वेरी लिख सकते हैं: grace AND faith, grace OR faith, grace NOT faith, सटीक वाक्यांश के लिए \"hope of glory\", bless* से bless से शुरू होने वाला कोई भी शब्द, और grace NEAR faith से उन्हें पास-पास खोजने के लिए।</string>
   <string name="help_search_details">अधिक जानकारी के लिए कृपया %s देखें।</string>
@@ -1120,6 +1128,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="how_to_contribute">कैसे योगदान करें?</string>
   <string name="delete_label_only">केवल लेबल हटाएं</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">दोस्तों को इस ऐप के बारे में बताएं</string>
   <string name="tell_friend_message1">मैं आपको %s की सिफारिश करना चाहता हूं।</string>
   <string name="tell_friend_message2">यह एंड्रॉइड के लिए एक शक्तिशाली, उपयोग में आसान, ऑफ़लाइन बाइबिल अध्ययन एप्लिकेशन है।</string>
@@ -2346,6 +2355,14 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="download_action">डाउनलोड करें</string>
   <string name="download_dont_ask_again">डाउनलोड करें, दोबारा न पूछें</string>
   <string name="download_dont_ask_again_consequence">भविष्य में डाउनलोड इस प्रश्न के बिना शुरू होंगे।</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">स्ट्रॉन्ग्स नंबर</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">स्ट्रॉन्ग्स नंबर भी डाउनलोड करें</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” भी डाउनलोड करें?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">स्ट्रॉन्ग्स नंबरों के लिए इस बाइबल की ज़रूरत है।</string>
   <string name="passphrase_did_not_work">पासफ़्रेज़ काम नहीं आया।</string>
   <string name="try_again">फिर कोशिश करें</string>
   <string name="interrupted_downloads_lead">इन दस्तावेज़ों को फिर से डाउनलोड करें?</string>

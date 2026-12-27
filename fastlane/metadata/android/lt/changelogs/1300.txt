@@ -1,0 +1,8 @@
+• Matomas paieškos mygtukas ir mažiau nepavykusių paieškų
+• Bakstelėjus pastabos įrankių juostą, pastaba nebeužsidaro
+• Valdiklis „Klausymo sąrašas“ rodo visas savo žymes
+• Naujos žymės sąraše atsiranda iš karto
+• Mano dokumentai lieka atnaujinti
+• Kiti pataisymai ir patobulinimai
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

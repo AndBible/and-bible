@@ -1,0 +1,8 @@
+• Yükləmələr yavaş bağlantıda daha yaxşı işləyir
+• Tətbiqdən çıxmazdan əvvəl yazılan mətn saxlanılır
+• Qalın mətn hər şriftdə görünür
+• Qeydlərin və oxu planlarının daha etibarlı sinxronizasiyası
+• Sənəd quraşdırılanda tətbiq artıq donmur
+• Digər düzəlişlər və təkmilləşdirmələr
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

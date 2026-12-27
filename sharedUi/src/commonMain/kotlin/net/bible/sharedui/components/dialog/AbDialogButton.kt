@@ -68,6 +68,7 @@ fun AbDialogButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     val look = dialogButtonLook(role, isPureMonochrome(), scheme)
@@ -77,6 +78,7 @@ fun AbDialogButton(
     if (filled) {
         Button(
             onClick = onClick,
+            enabled = enabled,
             modifier = tagged,
             colors = ButtonDefaults.buttonColors(
                 containerColor = look.color,
@@ -86,6 +88,7 @@ fun AbDialogButton(
     } else {
         TextButton(
             onClick = onClick,
+            enabled = enabled,
             modifier = tagged,
             colors = ButtonDefaults.textButtonColors(contentColor = look.color),
         ) { Text(label, fontWeight = look.weight) }

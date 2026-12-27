@@ -1,0 +1,8 @@
+• Viditelné tlačítko hledání a méně neúspěšných hledání
+• Klepnutí na lištu poznámky už poznámku nezavře
+• Widget Seznam poslechu ukazuje všechny své záložky
+• Nové záložky se v seznamu objeví hned
+• Moje dokumenty zůstávají aktuální
+• Další opravy a vylepšení
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

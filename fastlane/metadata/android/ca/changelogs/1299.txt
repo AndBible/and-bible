@@ -1,0 +1,6 @@
+• La llista de marcadors mostra els nous a l'instant, sense reiniciar
+• Els marcadors amagats per un filtre ja no formen part de la selecció
+• Els meus documents sempre està al dia, amb cada document un sol cop
+• Altres correccions i millores
+
+AndBible 6.0: una app d'estudi bíblic per a totes les plataformes, ara també a Windows, Mac i Linux. Fes una còpia de seguretat abans d'actualitzar. Tots els canvis: andbible.org

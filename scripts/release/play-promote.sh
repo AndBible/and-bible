@@ -8,7 +8,8 @@
 #   play-promote.sh tracks <versionCode> [--out <dir>]
 #       -> "tracks: internal beta" (the tracks holding it, or "tracks: none")
 #   play-promote.sh promote --from internal|beta --to beta|production --version-code <n> [--rollout <f>]
-#         [--notes-dir <fastlane/metadata/android>] [--with-listing] [--dry-run] [--out <dir>]
+#         [--notes-dir <fastlane/metadata/android>] [--with-listing [--force-images]] [--dry-run] [--out <dir>]
+#         (--with-listing sends only the images whose SHA-256 is not in the store yet; --force-images sends all)
 #       -> "promoted <n> <from> -> <to>" | "already on <to>: <n>" (exit 0) | "not on <from>: <n>" (exit 1)
 #   play-promote.sh rollout --version-code <n> --fraction <f> [--dry-run] [--out <dir>]
 #       -> "rollout <n> production <f>"
@@ -35,11 +36,11 @@ usage() { echo "usage: play-promote.sh tracks <vc> | promote --from F --to T --v
 
 # ---- fastlane flag construction and output parsing (validated by the S2 spike) --------------------------------------
 
-# supply_args <from> <to> <vc> <fraction|""> <notes-dir|""> <with-listing 0|1> <json>: one supply argument per line.
+# supply_args <from> <to> <vc> <fraction|""> <notes-dir|""> <with-listing 0|1> <json> <force-images 0|1>: one supply argument per line.
 # A promotion takes --track_promote_release_status (not --release_status); supply itself sets inProgress when --rollout
 # is given, so --rollout is passed only for 0 < f < 1.
 supply_args() {
-    local from="$1" to="$2" vc="$3" frac="$4" notes="$5" listing="$6" json="$7" skip=true
+    local from="$1" to="$2" vc="$3" frac="$4" notes="$5" listing="$6" json="$7" force="$8" skip=true
     printf '%s\n' --package_name "$PACKAGE" --track "$from" --track_promote_to "$to" --version_code "$vc" \
         --skip_upload_aab true --skip_upload_apk true --json_key "$json" --track_promote_release_status completed
     if [ -n "$frac" ] && ! frac_is_full "$frac"; then printf '%s\n' --rollout "$frac"; fi
@@ -47,6 +48,7 @@ supply_args() {
     if [ -n "$notes" ]; then printf '%s\n' --metadata_path "$notes" --skip_upload_changelogs false
     else printf '%s\n' --skip_upload_changelogs true; fi
     printf '%s\n' --skip_upload_metadata "$skip" --skip_upload_images "$skip" --skip_upload_screenshots "$skip"
+    [ "$listing" = 0 ] || [ "$force" = 1 ] || printf '%s\n' --sync_image_upload true
 }
 
 # rollout_args <vc> <fraction> <json>: raise the staged rollout of the inProgress production release in place
@@ -133,13 +135,13 @@ cmd_tracks() {
 }
 
 cmd_promote() {
-    local from="" to="" vc="" frac="" notes="" listing=0 argv=() rc
+    local from="" to="" vc="" frac="" notes="" listing=0 force=0 argv=() rc
     while [ $# -gt 0 ]; do
         case "$1" in
         --from|--to|--version-code|--rollout|--notes-dir) [ $# -ge 2 ] || usage ;;&
         --from) from="$2"; shift 2 ;; --to) to="$2"; shift 2 ;; --version-code) vc="$2"; shift 2 ;;
         --rollout) frac="$2"; shift 2 ;; --notes-dir) notes="$2"; shift 2 ;;
-        --with-listing) listing=1; shift ;; *) usage ;;
+        --with-listing) listing=1; shift ;; --force-images) force=1; shift ;; *) usage ;;
         esac
     done
     [ "$(rank "$from")" -ge 1 ] && [ "$(rank "$to")" -ge 2 ] && [ "$(rank "$to")" -gt "$(rank "$from")" ] || die "bad --from/--to ($from -> $to)"
@@ -147,22 +149,24 @@ cmd_promote() {
     [ -z "$frac" ] || valid_frac "$frac" || die "bad --rollout '$frac' (0 < f <= 1)"
     [ -z "$notes" ] || [ -d "$notes" ] || die "no notes dir $notes"
     [ "$listing" = 0 ] || [ -n "$notes" ] || die "--with-listing needs --notes-dir"
+    [ "$force" = 0 ] || [ "$listing" = 1 ] || die "--force-images needs --with-listing"
     [ -z "$frac" ] || [ "$to" = production ] || die "--rollout only applies to --to production"
     # supply skips notes silently when the default-language changelog is missing, so check it here.
     [ -z "$notes" ] || [ -f "$notes/en-US/changelogs/$vc.txt" ] || die "missing $notes/en-US/changelogs/$vc.txt"
     open_json
     if [ "$DRY" = 1 ]; then
-        mapfile -t argv < <(supply_args "$from" "$to" "$vc" "$frac" "$notes" "$listing" "$JSON")
+        mapfile -t argv < <(supply_args "$from" "$to" "$vc" "$frac" "$notes" "$listing" "$JSON" "$force")
         run_supply "${argv[@]}"; return 0
     fi
     if track_holds "$to" "$vc"; then echo "already on $to: $vc"; return 0; fi
     track_holds "$from" "$vc" || { echo "not on $from: $vc"; return 1; }
-    mapfile -t argv < <(supply_args "$from" "$to" "$vc" "$frac" "$notes" "$listing" "$JSON")
+    mapfile -t argv < <(supply_args "$from" "$to" "$vc" "$frac" "$notes" "$listing" "$JSON" "$force")
     run_supply "${argv[@]}"; rc=$?
     if [ "$rc" != 0 ]; then
         is_not_on_source_error "$OUT/supply.log" && { echo "not on $from: $vc"; return 1; }
         die "fastlane supply failed (rc=$rc); see $OUT/supply.log"
     fi
+    [ "$listing" = 0 ] || echo "images: $(grep -c 'Skipping upload of' "$OUT/supply.log") unchanged, $(grep -cE 'Uploading (screenshot|image file)' "$OUT/supply.log") uploaded"
     echo "promoted $vc $from -> $to"
 }
 

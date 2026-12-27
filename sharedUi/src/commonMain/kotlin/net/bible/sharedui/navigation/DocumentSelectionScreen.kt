@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import net.bible.sharedcore.navigation.ChooserError
 import net.bible.sharedcore.navigation.DocArrangement
 import net.bible.sharedcore.navigation.DocCategory
@@ -106,6 +107,7 @@ fun DocumentSelectionScreen(
     onDismissError: () -> Unit,
     onConfirmDialog: () -> Unit,
     onDismissDialog: () -> Unit,
+    onDownloadExtraChange: (Boolean) -> Unit,
     // Task 23: DocumentSelectionDialog.ProceedWithDownload is answered through the controller's own
     // confirmProceed/dismissProceed, not the generic pair above -- see DocumentSelectionController
     // .askProceed's KDoc for why (the AiPromptsController.chooseImportMode/confirmImportMode/
@@ -118,6 +120,7 @@ fun DocumentSelectionScreen(
     bottomBar: @Composable () -> Unit = {},
 ) {
     val strings = LocalStrings.current
+    val joinedBelow = remember(grouped) { rowsAboveSubRows(grouped) }
 
     AbDocumentListScaffold(
         title = title,
@@ -191,7 +194,7 @@ fun DocumentSelectionScreen(
         onRefresh = onRefresh,
         groups = grouped,
         groupHeaderLabel = { key -> documentGroupHeaderLabel(key, strings) },
-        itemKey = { it.docId },
+        itemKey = { it.listKey },
         emptyText = null,
     ) { row ->
         DocumentRow(
@@ -203,6 +206,7 @@ fun DocumentSelectionScreen(
             onLongClick = { onRowLongClick(row) },
             onDownload = { onDownload(row) },
             onCancel = { onCancel(row) },
+            joinedBelow = row.listKey in joinedBelow,
         )
     }
 
@@ -225,6 +229,11 @@ fun DocumentSelectionScreen(
             onDismiss = onDismissDialog,
             cancellable = false,
             onBack = onDismissDialog,
+            detail = dialog.detail,
+            // The Strong's add-on of the Bible being downloaded (#3576).
+            checkboxLabel = dialog.extra?.label,
+            checked = dialog.extra?.checked == true,
+            onCheckedChange = onDownloadExtraChange,
         )
         // The bulk-delete question (NH rows 8004/9306); classic wording, action-verb buttons.
         is DocumentSelectionDialog.ConfirmDelete -> AbConfirmDialog(
@@ -286,6 +295,11 @@ fun DocumentSelectionScreen(
         )
         DocumentSelectionDialog.None -> {}
     }
+}
+
+/** The [DocRow.listKey]s of the rows directly above a Strong's add-on sub-row. */
+private fun rowsAboveSubRows(groups: List<DocGroup<DocRow>>): Set<String> = buildSet {
+    for (group in groups) group.rows.zipWithNext { row, next -> if (next.parentDocId != null) add(row.listKey) }
 }
 
 /**

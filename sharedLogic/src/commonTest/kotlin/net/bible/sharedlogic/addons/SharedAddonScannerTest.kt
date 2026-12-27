@@ -79,6 +79,41 @@ class SharedAddonScannerTest {
         assertEquals("0", refs[1].version)
     }
 
+    @Test fun strongsAddonsNameTheirTargetAndFollowThePathRuleOfCollections() {
+        touch("/mods/ok/and-bible/strongs.sqlite3")
+        touch("/outside.db")
+        fun addon(initials: String, path: String?, target: String?, vararg extra: Pair<String, String>) = FakeAddonBook(FakeAddonMetaData(
+            initials, "/mods/ok", path?.let { mapOf("AndBibleProvidesStrongs" to listOf(it)) }.orEmpty(),
+            listOfNotNull(target?.let { "AndBibleStrongsFor" to it }, *extra).toMap()))
+        val refs = SharedAddonScanner({ listOf(
+            addon("Full", "and-bible/strongs.sqlite3", "TargetBible", "Version" to "1.2"),
+            addon("Short", "and-bible/strongs.sqlite3", "TargetBible"),
+            addon("Dots", "../../outside.db", "TargetBible"),
+            addon("Abs", "/outside.db", "TargetBible"),
+            addon("NoTarget", "and-bible/strongs.sqlite3", null),
+            addon("NoFile", null, "TargetBible"),
+        ) }, fs).strongsAddons()
+        val file = "/mods/ok/and-bible/strongs.sqlite3".toPath()
+        assertEquals(listOf(
+            net.bible.sharedlogic.platform.StrongsAddonRef("Full", "TargetBible", "1.2", file),
+            net.bible.sharedlogic.platform.StrongsAddonRef("Short", "TargetBible", "0", file),
+        ), refs)
+    }
+
+    /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */
+    @Test fun aListReadBeforeTheCachesWereClearedIsNotKept() {
+        var installed = listOf(fakeAddonBook("Old", "/a", plans = listOf("old.properties")))
+        var onQuery = {}
+        val scanner = SharedAddonScanner({ installed.also { onQuery() } }, fs)
+        onQuery = {
+            onQuery = {}
+            installed = listOf(fakeAddonBook("New", "/a", plans = listOf("new.properties")))
+            scanner.clearCaches()
+        }
+        scanner.readingPlans()
+        assertEquals(setOf("new"), scanner.readingPlans().keys)
+    }
+
     /** A collection module that needs a newer app (`AndBibleMinimumVersion`) is not offered by the platform's add-on filter. */
     @Test fun collectionNeedingANewerAppIsHidden() {
         touch("/mods/ok/m.db")
@@ -90,6 +125,15 @@ class SharedAddonScannerTest {
         assertEquals(listOf("Ok"), SharedAddonScanner({ listOf(ok, newer).filter { filter.test(it) } }, fs).collections().map { it.moduleInitials })
         val updated = net.bible.service.sword.AndBibleAddonFilter { 5000 }
         assertEquals(listOf("Ok", "Newer"), SharedAddonScanner({ listOf(ok, newer).filter { updated.test(it) } }, fs).collections().map { it.moduleInitials })
+    }
+
+    /** One broken conf must not take the other installed add-ons down with it. */
+    @Test fun anAddonWithAMalformedMinimumVersionIsHiddenWithoutAnException() {
+        val filter = net.bible.service.sword.AndBibleAddonFilter { 1000 }
+        for (minimum in listOf("beta", "1.5", "", "99999999999999999999")) {
+            val broken = FakeAddonBook(FakeAddonMetaData("Broken", "/mods/b", emptyMap(), mapOf("AndBibleMinimumVersion" to minimum)))
+            assertEquals(false, filter.test(broken), minimum)
+        }
     }
 
     @Test fun collectionSourceReadsLiveAndFiresReloadedFromCatalogClearCaches() {

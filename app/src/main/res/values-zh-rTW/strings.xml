@@ -139,6 +139,8 @@
   <string name="search_submit">搜尋</string>
   <string name="search_clear">清除搜尋文字</string>
   <string name="search_engine_changed_reindex">搜尋引擎已更新。需要重新建立搜尋索引，這可能需要一些時間。</string>
+  <string name="search_index_failed">無法為 %s 建立搜尋索引</string>
+  <string name="search_index_no_strongs">%s 的搜尋索引不含 Strong\'s 編號，因此無法依編號搜尋。</string>
   <string name="search_unsupported_syntax">此搜尋使用了不支援的語法：%s</string>
   <string name="search_regex">正規表示式（實驗性）</string>
   <string name="search_regex_summary">正規表示式</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">取消剔選以隱藏所有書籤</string>
   <string name="prefs_show_mynotes_summary">在經文中顯示我的筆記圖示</string>
   <string name="prefs_show_strongs_summary">連結希臘文及希伯來文定義</string>
-  <string name="prefs_show_morphology_summary">顯示Robinson\'s希臘文詞形工具</string>
+  <string name="prefs_show_morphology_summary">顯示希臘文及希伯來文詞形分析</string>
   <string name="prefs_section_title_summary">顯示非正典章節標題</string>
   <string name="prefs_red_letter_summary">以紅字顯示基督的話</string>
   <string name="prefs_verse_per_line_title">每行一節</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">選擇偏好的Strong\'s希伯來文字典</string>
   <string name="choose_strongs_greek_morphology_title">Robinson 希臘文詞形工具</string>
   <string name="choose_strongs_greek_morphology_summary">選擇 Robinson 希臘文詞形工具以查找定義</string>
+  <string name="strongs_greek_numbering_title">希臘文 Strong\'s 編號方式</string>
+  <string name="strongs_greek_numbering_summary">有些聖經依詞形變化後的形式為希臘文字詞編號，有些則依字典原形編號。顯示的編號：%s</string>
+  <string name="strongs_greek_numbering_as_in_bible">與聖經相同</string>
+  <string name="strongs_greek_numbering_dictionary_form">字典原形</string>
+  <string name="strongs_greek_numbering_both">兩者</string>
   <string name="choose_word_lookup_dictionary_title">單字查詢字典</string>
   <string name="choose_word_lookup_dictionary_summary">選擇用於查詢單字的字典</string>
   <string name="lookup_in_dictionary">在字典中查詢</string>
@@ -1000,6 +1007,7 @@ http://www.heartlight.org 准予使用
   <string name="help_search_title">搜尋</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">搜尋文字可包含特殊字元，如 *、AND、OR、NOT</string>
+  <string name="help_search_start">輸入要尋找的內容，然後點按文字旁的搜尋按鈕，或按鍵盤上的搜尋鍵。當欄位空白時，同一按鈕會顯示最近的搜尋：點按其中一項即可再次搜尋。</string>
   <string name="help_search_bible">選擇詞語的比對方式：「所有詞語」會找出包含每個詞語的經文，「任一詞語」會找出至少包含一個詞語的經文，「片語」則會找出依該順序相連的詞語。\n\n搜尋時您也可以使用 * 和 ? 作為萬用字元（例如 bless* 可比對 blessed 和 blessing），用 AND、OR 和 NOT 組合詞語，並直接搜尋 Strong 編號（例如 strong:h0430）。</string>
   <string name="help_search_epub">選擇詞語的比對方式：「所有詞語」會找出包含每個詞語的段落，「任一詞語」會找出至少包含一個詞語的段落，「片語」則會找出依該順序相連的詞語。\n\n「原始查詢語法」會將您的文字原封不動傳給搜尋引擎，因此您可以自己撰寫查詢：grace AND faith、grace OR faith、grace NOT faith、\"hope of glory\" 表示精確片語、bless* 可比對任何以 bless 開頭的詞，grace NEAR faith 可找出彼此相近的詞。</string>
   <string name="help_search_details">詳情請參閱 %s。</string>
@@ -1105,6 +1113,7 @@ http://www.heartlight.org 准予使用
   <string name="how_to_contribute">如何可以貢獻？</string>
   <string name="delete_label_only">僅刪除標籤</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">分享給朋友</string>
   <string name="tell_friend_message1">我想推薦 %s 給你</string>
   <string name="tell_friend_message2">這是一個功能強大但易用的Android離線研經工具。</string>
@@ -2344,6 +2353,14 @@ http://www.heartlight.org 准予使用
   <string name="download_action">下載</string>
   <string name="download_dont_ask_again">下載，不再詢問</string>
   <string name="download_dont_ask_again_consequence">日後開始下載時不再詢問此問題。</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s 編號</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">同時下載 Strong\'s 編號</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">同時下載「%s」？</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong\'s 編號需要這本聖經。</string>
   <string name="passphrase_did_not_work">密碼短語無效。</string>
   <string name="try_again">再試一次</string>
   <string name="interrupted_downloads_lead">重新下載這些文件？</string>

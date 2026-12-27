@@ -1,0 +1,8 @@
+• Tải xuống hoạt động tốt hơn khi kết nối chậm
+• Văn bản gõ ngay trước khi rời ứng dụng được lưu
+• Chữ đậm hiển thị rõ ở mọi phông chữ
+• Đồng bộ ghi chú và kế hoạch đọc an toàn hơn
+• Ứng dụng không còn bị treo khi cài đặt tài liệu
+• Các sửa lỗi và cải tiến khác
+
+AndBible 6.0: một ứng dụng học Kinh Thánh trên mọi nền tảng, nay có cả Windows, Mac và Linux, với giao diện mới dùng chung. Hãy sao lưu trước khi cập nhật. Chi tiết: andbible.org

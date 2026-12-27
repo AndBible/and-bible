@@ -52,7 +52,8 @@ class WindowSync(private val windowRepository: WindowRepository) {
             setResyncRequired()
 
         for (window in windowRepository.visibleWindows) {
-            window.updateOrScroll()
+            // Not updateOrScroll: a load that started before this call and finishes now makes the window look up to date.
+            if (force) window.loadText() else window.updateOrScroll()
         }
         lastSyncWasInNightMode = nightModeState.nightMode
     }

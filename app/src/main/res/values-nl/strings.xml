@@ -139,6 +139,8 @@
   <string name="search_submit">Zoeken</string>
   <string name="search_clear">Zoektekst wissen</string>
   <string name="search_engine_changed_reindex">De zoekmachine is bijgewerkt. De zoekindex moet opnieuw worden aangemaakt; dit kan even duren.</string>
+  <string name="search_index_failed">Kan de zoekindex voor %s niet aanmaken</string>
+  <string name="search_index_no_strongs">De zoekindex van %s bevat geen Strong\'s-nummers, dus er kan niet op deze nummers worden gezocht.</string>
   <string name="search_unsupported_syntax">Deze zoekopdracht gebruikt syntaxis die niet wordt ondersteund: %s</string>
   <string name="search_regex">Reguliere expressie (experimenteel)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Uitvinken om alle bladwijzers te verbergen</string>
   <string name="prefs_show_mynotes_summary">Laat icoon zien in verzen met Mijn Notitie</string>
   <string name="prefs_show_strongs_summary">Snelkoppelingen naar Griekse &amp; Hebreeuwse definities</string>
-  <string name="prefs_show_morphology_summary">Laat Robinson\'s Greek morphology zien</string>
+  <string name="prefs_show_morphology_summary">Griekse en Hebreeuwse morfologie weergeven</string>
   <string name="prefs_section_title_summary">Laat niet-canonieke pericoop kopjes zien</string>
   <string name="prefs_red_letter_summary">Woorden van Christus in rood weergeven</string>
   <string name="prefs_verse_per_line_title">Eén vers per regel</string>
@@ -359,6 +361,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Kies Strongs-woordenboek voor betekenis van Hebreeuwse woorden</string>
   <string name="choose_strongs_greek_morphology_title">Robinsons Griekse morfologie</string>
   <string name="choose_strongs_greek_morphology_summary">Kies een woordenboek voor Robinsons Griekse morfologie</string>
+  <string name="strongs_greek_numbering_title">Griekse Strong\'s-nummering</string>
+  <string name="strongs_greek_numbering_summary">Sommige Bijbels nummeren Griekse woorden naar de verbogen vorm, andere naar de woordenboekvorm. Weergegeven nummers: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Zoals in de Bijbel</string>
+  <string name="strongs_greek_numbering_dictionary_form">Woordenboekvorm</string>
+  <string name="strongs_greek_numbering_both">Beide</string>
   <string name="choose_word_lookup_dictionary_title">Woordopzoekwoordenboeken</string>
   <string name="choose_word_lookup_dictionary_summary">Kies woordenboeken voor het opzoeken van woorden</string>
   <string name="lookup_in_dictionary">Opzoeken in woordenboeken</string>
@@ -1000,6 +1007,7 @@ Naast bladwijzers is het ook mogelijk om losse teksten in een studiemap op te ne
   <string name="help_search_title">Zoeken</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Zoekterm mag speciale tekens bevatten, zoals *, AND, OR, NOT</string>
+  <string name="help_search_start">Typ wat je wilt vinden en tik dan op de zoekknop naast de tekst of druk op de zoektoets van het toetsenbord. Zolang het veld leeg is, toont dezelfde knop je recente zoekopdrachten: tik er een aan om die opnieuw uit te voeren.</string>
   <string name="help_search_bible">Kies hoe de woorden worden vergeleken: Alle woorden vindt verzen die elk woord bevatten, Elk woord vindt verzen die ten minste één woord bevatten, en Zin vindt de woorden direct naast elkaar in die volgorde.\n\nBinnen een zoekopdracht kunt u ook * en ? als jokertekens gebruiken (bijvoorbeeld bless* vindt blessed en blessing), termen combineren met AND, OR en NOT, en rechtstreeks zoeken op Strongnummers (bijvoorbeeld strong:h0430).</string>
   <string name="help_search_epub">Kies hoe de woorden worden vergeleken: Alle woorden vindt passages die elk woord bevatten, Elk woord vindt passages die ten minste één woord bevatten, en Zin vindt de woorden direct naast elkaar in die volgorde.\n\nRuwe zoeksyntaxis geeft uw tekst ongewijzigd door aan de zoekmachine, zodat u uw eigen zoekopdracht kunt schrijven: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" voor een exacte zin, bless* voor elk woord dat met bless begint, en grace NEAR faith om ze dicht bij elkaar te vinden.</string>
   <string name="help_search_details">Zie %s voor meer details.</string>
@@ -1102,6 +1110,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="how_to_contribute">Hoe bijdragen?</string>
   <string name="delete_label_only">Alleen label verwijderen</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Aanbevelen bij een vriend</string>
   <string name="tell_friend_message1">Graag wil ik %s bij je aanbevelen.</string>
   <string name="tell_friend_message2">Het is een krachtige, maar toch makkelijk te gebruiken, offline Bijbelstudie applicatie voor Android.</string>
@@ -2343,6 +2352,14 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="download_action">Downloaden</string>
   <string name="download_dont_ask_again">Downloaden, niet meer vragen</string>
   <string name="download_dont_ask_again_consequence">Downloads starten voortaan zonder deze vraag.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s-nummers</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Ook Strong\'s-nummers downloaden</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” ook downloaden?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">De Strong\'s-nummers hebben deze Bijbel nodig.</string>
   <string name="passphrase_did_not_work">De wachtzin werkte niet.</string>
   <string name="try_again">Opnieuw proberen</string>
   <string name="interrupted_downloads_lead">Deze documenten opnieuw downloaden?</string>

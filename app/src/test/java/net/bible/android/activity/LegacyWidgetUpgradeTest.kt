@@ -32,7 +32,7 @@ class LegacyWidgetUpgradeTest {
     private fun fileText(path: String) = File(path).readText()
 
     /**
-     * Each old provider class is now a Glance receiver of the widget it maps to, so an update broadcast after the upgrade
+     * Each old provider class is now a receiver of the widget it maps to (Glance, but for the Listening list), so an update broadcast after the upgrade
      * draws the new design. (Glance's update session does not run under Robolectric; what the widgets draw is asserted by
      * the view-tree and golden tests of the Glance widgets themselves.)
      */
@@ -42,14 +42,14 @@ class LegacyWidgetUpgradeTest {
             SpeakWidgetManager.MiddleSpeakControlWidget::class.java to net.bible.android.view.widget.SpeakGlanceWidget::class.java,
             SpeakWidgetManager.LargeSpeakControlWidget::class.java to net.bible.android.view.widget.SpeakGlanceWidget::class.java,
             SpeakWidgetManager.SpeakTextControlWidget::class.java to net.bible.android.view.widget.SpeakTextGlanceWidget::class.java,
-            SpeakWidgetManager.SpeakBookmarkWidget::class.java to net.bible.android.view.widget.ListeningListGlanceWidget::class.java,
         )
         for ((provider, widget) in expected) {
             val receiver = provider.getDeclaredConstructor().newInstance()
             assertTrue("${provider.simpleName} is a Glance receiver", receiver is androidx.glance.appwidget.GlanceAppWidgetReceiver)
             assertEquals(widget, (receiver as androidx.glance.appwidget.GlanceAppWidgetReceiver).glanceAppWidget.javaClass)
         }
-        assertEquals(legacy.toSet(), expected.keys)
+        assertTrue(SpeakWidgetManager.SpeakBookmarkWidget() is net.bible.android.view.widget.ListeningListReceiver)
+        assertEquals(legacy.toSet(), expected.keys + SpeakWidgetManager.SpeakBookmarkWidget::class.java)
     }
 
     @Test fun pickerListsFourEntries() {

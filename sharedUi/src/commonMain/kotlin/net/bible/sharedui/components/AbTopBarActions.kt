@@ -49,8 +49,17 @@ fun AbActionIcon(
     icon: ImageVector,
     contentDescription: String?,
     onClick: () -> Unit,
+) = AbActionIcon(icon, contentDescription, enabled = true, onClick = onClick)
+
+/** [AbActionIcon] that can be greyed out. An overload, so that both call shapes above stay unambiguous. */
+@Composable
+fun AbActionIcon(
+    icon: ImageVector,
+    contentDescription: String?,
+    enabled: Boolean,
+    onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, enabled = enabled) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(AbActionIconSize))
     }
 }

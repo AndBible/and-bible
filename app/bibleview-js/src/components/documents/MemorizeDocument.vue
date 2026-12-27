@@ -33,7 +33,7 @@
         <div class="menu-trigger" @click="toggleMenu">
           <FontAwesomeIcon :icon="faEllipsisV"/>
         </div>
-        <div v-if="menuOpen" class="dropdown-menu">
+        <div v-if="menuOpen" class="dropdown-menu document-popup">
           <div v-if="!isMemorized" class="menu-item" @click="menuAction(markAsMemorized)">
             <FontAwesomeIcon :icon="faCheck"/> {{ strings.markAsMemorized }}
           </div>

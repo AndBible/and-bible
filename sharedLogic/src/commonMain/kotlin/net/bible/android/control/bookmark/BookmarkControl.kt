@@ -18,6 +18,8 @@ package net.bible.android.control.bookmark
 
 import androidx.annotation.VisibleForTesting
 import net.bible.sharedcore.log.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,7 +65,9 @@ import net.bible.android.database.bookmarks.UNLABELED_LABEL_ID
 import net.bible.android.database.bookmarks.UNLABELED_NAME
 import net.bible.android.database.bookmarks.AI_LABEL_ID
 import net.bible.android.database.bookmarks.AI_LABEL_NAME
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.misc.OsisFragment
+import net.bible.service.cloudsync.COPY_TIME_KEY
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.inTransaction
 import net.bible.service.db.useWriterConnectionMarked
@@ -88,6 +92,11 @@ import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.OrderedLauncher
 
 val LABEL_ALL_ID = IdType.empty()
+
+/** Whether two texts are the same for the web view, which turns every line end of a note into LF. */
+internal fun isSameNoteText(a: String?, b: String?): Boolean = a?.withLf() == b?.withLf()
+
+private fun String.withLf() = replace("\r\n", "\n").replace('\r', '\n')
 
 /**
  * Side effects queued while a [BookmarkControl] bridge runs, flushed by the bridge in order once it
@@ -153,7 +162,12 @@ open class BookmarkControl constructor(
         }.map { it.entityId1 }
 
         for(studyPadTextEntryId in studyPadTextEntryTextUpserts) {
-            val withText = dao.studyPadTextEntryById(studyPadTextEntryId)!!
+            // Its entry may be deleted here (a text without its entry is dropped by the apply).
+            val withText = dao.studyPadTextEntryById(studyPadTextEntryId)
+            if (withText == null) {
+                Log.w(TAG, "Synced StudyPad text $studyPadTextEntryId has no entry here: not shown")
+                continue
+            }
             emitChange(BookmarkChange.StudyPadOrder(withText.labelId, withText, emptyList(), emptyList(), emptyList()))
         }
 
@@ -296,6 +310,39 @@ open class BookmarkControl constructor(
     }
 
     suspend fun allBibleBookmarks(): List<BibleBookmarkWithNotes> = dao.allBookmarks()
+
+    /**
+     * Whether [stored], the text that the row [id] has in [textTable], came from another device and is not the one that a
+     * new text was [madeFrom]: the user has not seen it, and the new text must not replace it. A text written on this
+     * device after the last "Copy from cloud" is one that this device's edits may replace, from whichever window.
+     */
+    suspend fun isUnseenText(textTable: String, id: IdType, stored: String?, madeFrom: String?): Boolean {
+        if (madeFrom == null || stored.isNullOrBlank() || isSameNoteText(stored, madeFrom)) return false
+        val syncDao = bookmarkDb.syncDao()
+        val copiedAt = syncDao.getLong(COPY_TIME_KEY) ?: 0L
+        return syncDao.findLogEntries(textTable, LogEntryTypes.UPSERT.name)
+            .none { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier && it.lastUpdated >= copiedAt }
+    }
+
+    /** StudyPad entries deleted with their label in this process: the sync log names only the label. */
+    private val entriesDeletedWithLabels = MutableStateFlow(emptySet<IdType>())
+
+    private suspend fun rememberEntriesOf(labelIds: List<IdType>) {
+        val ids = labelIds.flatMap { labelId -> dao.studyPadTextEntriesByLabelId(labelId).map { it.id } }
+        entriesDeletedWithLabels.update { it + ids }
+    }
+
+    /** Whether the row [id] of [tableName] was deleted on this device: a late text of it is not wanted any more. */
+    suspend fun wasDeletedHere(tableName: String, id: IdType): Boolean = id in entriesDeletedWithLabels.value ||
+        bookmarkDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
+            .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
+
+    /** The content type of a new note or StudyPad entry, as a page of My Documents. */
+    val newTextPageType: MyDocumentContentType
+        get() = if (notesContentType == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
+
+    /** Tells the user that a StudyPad entry was not made: its label, or the entry it goes after, is not here. */
+    fun reportStudyPadEntryNotAdded() = net.bible.android.control.event.UserMessages.toast(strings.studyPadEntryNotAdded, long = true)
 
     suspend fun isBookmarkPersisted(id: IdType): Boolean =
         dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null
@@ -616,7 +663,7 @@ open class BookmarkControl constructor(
         label
     }
 
-    suspend fun deleteLabel(label: Label) { requireOwn(label.id); dao.delete(label) }
+    suspend fun deleteLabel(label: Label) { requireOwn(label.id); rememberEntriesOf(listOf(label.id)); dao.delete(label) }
 
     // add special label that is automatically associated with all-bookmarks
     suspend fun allLabels(): List<Label> = deferringEffects {
@@ -660,6 +707,17 @@ open class BookmarkControl constructor(
 
     suspend fun speakLabel(): Label = getOrCreateSpecialLabel(SPEAK_LABEL_ID) {
         Label(id = SPEAK_LABEL_ID, name = SPEAK_LABEL_NAME, color = BookmarkStyle.SPEAK.backgroundColor)
+    }
+
+    /**
+     * The bookmarks with the Speak label: those in Bibles in canonical order, then the others. For reads on the app scope
+     * or a tap, which can come at any time: a restore waits for this read, because closing a database under it crashes
+     * the process.
+     */
+    suspend fun speakBookmarks(): List<BaseBookmarkWithNotes> = DatabaseContainer.aiLifetime.useOffCaller {
+        val label = speakLabel()
+        getBibleBookmarksWithLabel(label).sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) } +
+            getGenericBookmarksWithLabel(label)
     }
 
     suspend fun labelUnlabelled(): Label = getOrCreateSpecialLabel(UNLABELED_LABEL_ID) { newUnlabeledLabel() }
@@ -807,6 +865,7 @@ open class BookmarkControl constructor(
         }
         // Foreign keys clear the primary label and remove its links. The reader can apply the
         // same deletion to its cached bookmarks without fetching verse text for affected rows.
+        rememberEntriesOf(labelIdList)
         dao.deleteLabelsByIds(labelIdList)
         val workspaceDao = DatabaseContainer.instance.workspaceDb.workspaceDao()
         for (labelId in labelIdList) {

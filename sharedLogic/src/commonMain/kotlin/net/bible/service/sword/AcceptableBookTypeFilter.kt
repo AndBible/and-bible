@@ -37,6 +37,19 @@ open class AcceptableBookTypeFilter : BookFilter {
     }
 }
 
+private const val MINIMUM_VERSION_KEY = "AndBibleMinimumVersion"
+
+/**
+ * Whether the app of build [versionNumber] supports this document: false only for an add-on whose conf asks for a newer
+ * app, or whose minimum is not a number. [versionNumber] is read only when there is a minimum to compare with.
+ */
+fun Book.isSupportedByApp(versionNumber: () -> Long): Boolean {
+    if (bookCategory != BookCategory.AND_BIBLE) return true
+    val minimum = bookMetaData.getProperty(MINIMUM_VERSION_KEY) ?: return true
+    return minimum.toLongOrNull()?.let { it <= versionNumber() } ?: false
+}
+
+/** The add-ons that the app of build [versionNumber] supports. */
 class AndBibleAddonFilter(private val versionNumber: () -> Long) : BookFilter {
     /*
      * (non-Javadoc)
@@ -46,7 +59,6 @@ class AndBibleAddonFilter(private val versionNumber: () -> Long) : BookFilter {
      * .Book)
      */
     override fun test(book: Book): Boolean {
-        return book.bookCategory == BookCategory.AND_BIBLE &&
-            (book.bookMetaData.getProperty("AndBibleMinimumVersion") ?: "0").toLong() <= versionNumber()
+        return book.bookCategory == BookCategory.AND_BIBLE && book.isSupportedByApp(versionNumber)
     }
 }

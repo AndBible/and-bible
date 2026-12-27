@@ -120,6 +120,7 @@ import net.bible.sharedui.currentWorkspaceThemeSeedArgb
 import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.service.sword.epub.isEpub
@@ -474,7 +475,8 @@ class BibleView(
                     selText,
                     SearchType.PHRASE,
                     SearchControl.SearchBibleSection.ALL,
-                    ""
+                    "",
+                    expandStrongs = false, // shown in the search field
                 )
 
                 // F6 Task 8b entry point 7: retarget into the reading view's search when a Compose
@@ -710,6 +712,10 @@ class BibleView(
     var editingTextInJs: Boolean
         get() = session.editingTextInJs
         set(value) { session.editingTextInJs = value }
+
+    var lastPressInModal: Boolean
+        get() = session.lastPressInModal
+        set(value) { session.lastPressInModal = value }
 
     fun stopSelection(removeRanges: Boolean = false) {
         currentSelection = null
@@ -948,6 +954,7 @@ class BibleView(
         emit(BibleViewEvents.closeModals())
         modalOpen = false
         editingTextInJs = false
+        lastPressInModal = false
         documentLoader.forgetDocument()
         listenEvents = true
         updateBackgroundColor()
@@ -1359,6 +1366,7 @@ class BibleView(
         disableClickToEdit = CommonUtils.settings.disableClickToEdit,
         llmConfigured = CommonUtils.settings.llmConfigured,
         notesContentType = CommonUtils.settings.notesContentType,
+        strongsNumbering = CommonUtils.settings.strongsGreekNumbering(),
         strongHighlights = VideoLook.enabled,
     )
 

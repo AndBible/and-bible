@@ -40,6 +40,12 @@ interface Strings {
     val chooseStrongsGreekDictionaryTitle: String
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
+    val strongsGreekNumberingTitle: String
+    /** The raw template: `%s` is the chosen value, which the row draws bold. */
+    val strongsGreekNumberingSummary: String
+    val strongsGreekNumberingAsInBible: String
+    val strongsGreekNumberingDictionaryForm: String
+    val strongsGreekNumberingBoth: String
     val chooseStrongsHebrewDictionarySummary: String
     val chooseStrongsHebrewDictionaryTitle: String
     val chooseWordLookupDictionarySummary: String
@@ -331,6 +337,7 @@ interface Strings {
     val deleteLabelOnly: String               // R.string.delete_label_only
     fun myDocumentPagesTitle(documentName: String): String    // R.string.my_document_pages_title
     val myDocumentExportSuccess: String       // R.string.my_document_export_success
+    val myDocumentAwaitsSync: String                       // R.string.my_document_awaits_sync
     val myDocumentImportEmptySelection: String  // R.string.my_document_import_empty_selection
     val installZipModule: String              // R.string.install_zip_module
     val installZipModuleDiscrete: String      // R.string.install_zip_module_discrete
@@ -525,10 +532,12 @@ interface Strings {
     fun deleteDoc(name: String): String
     val downloadAgain: String
     val cantDeleteDocument: String
+    val addonNeedsNewerApp: String
     val downloadDocuments: String
 
     // Batch 4b — download
     fun moduleSizeMb(mb: Double): String
+    fun moduleSizeKb(kb: Int): String
     val cancel: String
 
     // Settings editor sheets T5 — SettingsEditorSheet header
@@ -594,6 +603,9 @@ interface Strings {
      */
     val helpSearchText2: String
 
+    /** The first paragraph of the toolbar's search help: how a search is started (#4368). */
+    val helpSearchStart: String
+
     /**
      * The Bible-search help body (round 17d). Replaces [helpSearchText2] at the toolbar's help
      * dialog; that string stays for the callers and translations that still reference it.
@@ -619,6 +631,10 @@ interface Strings {
     val searchIndexingThenSearch: String
     /** Appended to the create-index prompt of a document that was indexed by the previous search engine. */
     val searchEngineChangedReindex: String
+    /** Shown when building the search index of a document failed (R.string.search_index_failed). */
+    fun searchIndexFailed(documentName: String): String
+    /** Shown when a built index has no Strong's numbers to search (R.string.search_index_no_strongs). */
+    fun searchIndexNoStrongs(documentName: String): String
     fun searchUnsupportedSyntax(syntax: String): String
 
     /**
@@ -1447,6 +1463,11 @@ interface Strings {
     val downloadAction: String
     val downloadDontAskAgain: String
     val downloadDontAskAgainConsequence: String
+    val downloadStrongsAddon: String
+    val downloadWaiting: String
+    val downloadStrongsAddonToo: String
+    fun downloadBibleAsWellQuestion(name: String): String
+    val downloadBibleAsWellDetail: String
     val interruptedDownloadsLead: String
     val interruptedDownloadsDetail: String
     val externalLinkOpenQuestion: String
@@ -1494,6 +1515,10 @@ interface Strings {
     val webdavForgetCertificateLead: String                // R.string.webdav_forget_certificate_lead
     val webdavForgetCertificateDetail: String              // R.string.webdav_forget_certificate_detail
     val webdavForgetCertificateConfirm: String             // R.string.webdav_forget_certificate_confirm
+    val readingPlanUnfinishedCopyChangeLead: String        // R.string.reading_plan_unfinished_copy_change_lead
+    val readingPlanUnfinishedCopyResetLead: String         // R.string.reading_plan_unfinished_copy_reset_lead
+    val readingPlanUnfinishedCopyDetail: String            // R.string.reading_plan_unfinished_copy_detail
+    val readingPlanAwaitsCopyContinue: String              // R.string.reading_plan_awaits_copy_continue
     fun syncPatchGapRowTitle(category: String): String     // R.string.sync_patch_gap_row_title
     val syncPatchGapRowSummary: String                     // R.string.sync_patch_gap_row_summary
     fun syncSkipGapLead(category: String): String          // R.string.sync_skip_gap_lead

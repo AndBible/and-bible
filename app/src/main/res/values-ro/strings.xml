@@ -139,6 +139,8 @@
   <string name="search_submit">Caută</string>
   <string name="search_clear">Șterge textul căutat</string>
   <string name="search_engine_changed_reindex">Motorul de căutare a fost actualizat. Indexul de căutare trebuie creat din nou; aceasta poate dura ceva timp.</string>
+  <string name="search_index_failed">Nu s-a putut crea indexul de căutare pentru %s</string>
+  <string name="search_index_no_strongs">Indexul de căutare pentru %s nu conține numere Strong, așa că nu se poate căuta după ele.</string>
   <string name="search_unsupported_syntax">Această căutare folosește o sintaxă neacceptată: %s</string>
   <string name="search_regex">Expresie regulată (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Debifează pentru a ascunde semnele de carte</string>
   <string name="prefs_show_mynotes_summary">Arată simbolul în versetele cu Notițele mele</string>
   <string name="prefs_show_strongs_summary">Legături la definițiile din greacă și ebraică</string>
-  <string name="prefs_show_morphology_summary">Arată morfologia greacă a lui Robinson</string>
+  <string name="prefs_show_morphology_summary">Arată morfologia greacă și ebraică</string>
   <string name="prefs_section_title_summary">Arată titlurile pasajelor din biblie</string>
   <string name="prefs_red_letter_summary">Arată cuvintele lui Isus în roșu</string>
   <string name="prefs_verse_per_line_title">Un verset pe rînd</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Alege dicționarul Strong pentru definițiile cuvintelor ebraice</string>
   <string name="choose_strongs_greek_morphology_title">Morfologia greacă a lui Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Alege dicționarul Robinson pentru definițiile morfologiei grecești</string>
+  <string name="strongs_greek_numbering_title">Numerotarea Strong pentru greacă</string>
+  <string name="strongs_greek_numbering_summary">Unele Biblii numerotează cuvintele grecești după forma flexionată, altele după forma de dicționar. Numere afișate: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Ca în Biblie</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de dicționar</string>
+  <string name="strongs_greek_numbering_both">Ambele</string>
   <string name="choose_word_lookup_dictionary_title">Dicționare pentru căutarea cuvintelor</string>
   <string name="choose_word_lookup_dictionary_summary">Alege dicționare pentru căutarea cuvintelor</string>
   <string name="lookup_in_dictionary">Caută în dicționare</string>
@@ -1022,6 +1029,7 @@
   <string name="help_search_title">Caută</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Căutarea textului poate include caractere speciale precum *, AND, OR, NOT</string>
+  <string name="help_search_start">Scrieți ce doriți să găsiți, apoi atingeți butonul de căutare de lângă text sau apăsați tasta de căutare de pe tastatură. Cât timp câmpul este gol, același buton afișează căutările recente: atingeți una pentru a o relua.</string>
   <string name="help_search_bible">Alege cum se potrivesc cuvintele: Toate cuvintele găsește versete care conțin fiecare cuvânt, Orice cuvânt găsește versete care conțin cel puțin unul, iar Expresie găsește cuvintele unul lângă altul, în această ordine.\n\nÎn cadrul unei căutări poți folosi și * și ? ca metacaractere (de exemplu bless* se potrivește cu blessed și blessing), poți combina termeni cu AND, OR și NOT și poți căuta direct numere Strong (de exemplu strong:h0430).</string>
   <string name="help_search_epub">Alege cum se potrivesc cuvintele: Toate cuvintele găsește pasaje care conțin fiecare cuvânt, Orice cuvânt găsește pasaje care conțin cel puțin unul, iar Expresie găsește cuvintele unul lângă altul, în această ordine.\n\nSintaxa de interogare brută trimite textul tău motorului de căutare neschimbat, deci îți poți scrie propria interogare: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pentru o expresie exactă, bless* pentru a potrivi orice cuvânt care începe cu bless și grace NEAR faith pentru a le găsi apropiate.</string>
   <string name="help_search_details">A se vedea %s pentru mai multe detalii.</string>
@@ -1132,6 +1140,7 @@
   <string name="how_to_contribute">Cum să contribui?</string>
   <string name="delete_label_only">Șterge doar eticheta</string>
   <string name="module_size_megabytes">%.1f Mo</string>
+  <string name="module_size_kilobytes">%d ko</string>
   <string name="tell_friend_title">Recomandă unui prieten</string>
   <string name="tell_friend_message1">Îți recomand %s.</string>
   <string name="tell_friend_message2">Este o aplicație pentru Android ușor de folosit și care nu are nevoie de conexiune la internet pentru a studia biblia.</string>
@@ -2391,6 +2400,14 @@
   <string name="download_action">Descarcă</string>
   <string name="download_dont_ask_again">Descarcă, nu mai întreba</string>
   <string name="download_dont_ask_again_consequence">Pe viitor, descărcările pornesc fără această întrebare.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Numere Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Descarcă și numerele Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Descarci și „%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Numerele Strong au nevoie de această Biblie.</string>
   <string name="passphrase_did_not_work">Fraza de acces nu a funcționat.</string>
   <string name="try_again">Încearcă din nou</string>
   <string name="interrupted_downloads_lead">Descarci din nou aceste documente?</string>

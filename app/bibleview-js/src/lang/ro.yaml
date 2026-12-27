@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Sigur vrei să elimini acest semn de carte?
 createdAt: "Creat: %s"
 lastUpdatedOn: "Ultima actualizare: %s"
 strongsAndMorph: Definiție și morfologie
+strongsUncertain: Corespondență incertă.
+strongsAlternative: "Alternativă:"
 externalLink: Deschide legătura externă
 internalLink: Deschide trimiterea internă
 referenceLink: Deschide legătura trimiterii

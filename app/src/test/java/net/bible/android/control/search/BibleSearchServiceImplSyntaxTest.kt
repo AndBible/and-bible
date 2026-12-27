@@ -40,6 +40,8 @@ import org.koin.core.context.GlobalContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import net.bible.android.activity.R
+import androidx.sqlite.execSQL
+import net.bible.service.db.openSqlite
 
 /** The unsupported-syntax message comes through the [CoreStrings] seam, not an Android [Context]. */
 @RunWith(RobolectricTestRunner::class)
@@ -77,6 +79,34 @@ class BibleSearchServiceImplSyntaxTest {
         kjv.indexStatus = org.crosswire.jsword.index.IndexStatus.DONE
         assertEquals(listOf("KJV"), service.unindexedStrongsAmong(listOf("KJV")))
     }
+
+    /**
+     * #4347: a New Testament without the words the old check looked for (Gen 1:1 H7225 / G746, John 1:1 G746)
+     * was told to rebuild its index forever.
+     */
+    @Test fun strongsValidationAcceptsAnyTaggingAndRejectsAnIndexWithoutStrongs() {
+        val service = GlobalContext.get().get<BibleSearchServiceImpl>()
+        deleteStrongs("rowid IN (SELECT rowid FROM entry WHERE osis_ref IN ('Gen.1.1', 'John.1.1'))")
+        assertEquals(emptyList<String>(), service.unindexedStrongsAmong(listOf("KJV")))
+        deleteStrongs("1")
+        assertEquals(listOf("KJV"), service.unindexedStrongsAmong(listOf("KJV")))
+    }
+
+    /** Unlike an index without numbers, a damaged one is repaired by building it again, so it is asked for. */
+    @Test fun aDamagedIndexIsReportedAlsoWhenAnotherBibleCanBeSearched() {
+        val finRk = org.crosswire.jsword.book.Books.installed().getBook("FinRK")!!
+        try {
+            FtsTestSupport.ensureIndexed(finRk)
+            openSqlite(FtsTestSupport.indexFile(finRk).path).use { it.execSQL("DROP TABLE strongs") }
+            val service = GlobalContext.get().get<BibleSearchServiceImpl>()
+            assertEquals(listOf("FinRK"), service.unindexedStrongsAmong(listOf("KJV", "FinRK")))
+        } finally {
+            FtsTestSupport.dropIndex(finRk)
+        }
+    }
+
+    private fun deleteStrongs(where: String) =
+        openSqlite(FtsTestSupport.indexFile(kjv).path).use { it.execSQL("DELETE FROM strongs WHERE $where") }
 
     @Test fun strongsRequestDecoratesOnceAndFindsTheRealVerse() {
         val service = GlobalContext.get().get<BibleSearchServiceImpl>()

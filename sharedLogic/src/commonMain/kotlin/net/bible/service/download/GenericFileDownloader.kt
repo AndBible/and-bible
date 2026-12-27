@@ -32,6 +32,8 @@ import org.crosswire.common.util.KUri
 import org.crosswire.common.util.WebResource
 import org.crosswire.common.progress.ProgressTexts
 import org.crosswire.jsword.JSMsg
+import org.crosswire.jsword.book.install.DownloadCancelBridge
+import org.crosswire.jsword.book.install.DownloadCancelledException
 import org.crosswire.jsword.book.install.InstallException
 import net.bible.sharedlogic.sync.withMonitor
 import okio.IOException
@@ -122,24 +124,17 @@ class GenericFileDownloader(
         target: okio.Path,
         description: String = "",
         reportError: Boolean = true,
-        jobId: String? = null,
-        notifyUser: Boolean = false,
     ): Boolean {
         val lastUpdated = lastModified(source)
         if(KFiles.isFile(target)) {
             val lastChecked = settings.getLong("last-downloaded-${source}", 0)
             if (lastUpdated != null && lastUpdated <= lastChecked) return true
         }
-        settings.setLong("last-downloaded-${source}", lastUpdated)
 
         val jobName = strings.downloadingJob(target.name + " " + description)
-        val job = if(jobId != null) {
-            JobManager.createJob(jobId, jobName, null)
-        } else {
-            JobManager.createJob(jobName)
-        }
+        val job = JobManager.createJob(jobName)
 
-        job.isNotifyUser = notifyUser
+        job.isNotifyUser = false
 
         // Don't bother setting a size, we'll do it later.
         job.beginJob(jobName)
@@ -159,6 +154,9 @@ class GenericFileDownloader(
                     Log.e(TAG, "Download Error renaming temp file $tempFile to:$target")
                     notifier.showError(strings.errorOccurred)
                     job.cancel()
+                } else {
+                    // Only now: the stored date skips the next download, so it is stored with the file only.
+                    settings.setLong("last-downloaded-${source}", lastUpdated)
                 }
             }
             removeError(source)
@@ -191,7 +189,43 @@ class GenericFileDownloader(
         return success
     }
 
-    private suspend fun copy(job: Progress?, source: KUri, dest: KUri?) {
+    /**
+     * Downloads the file of a document to [target] as the job [jobId], for an installer. Unlike the functions above it
+     * throws the reason of a failure, so that the caller can tell a lost connection from other errors, and the user can
+     * cancel the job, which throws [DownloadCancelledException]. [target] is written only when the whole file has arrived.
+     */
+    suspend fun downloadDocumentFile(source: KUri, target: okio.Path, jobId: String?) {
+        val jobName = strings.downloadingJob(target.name)
+        val bridge = DownloadCancelBridge()
+        val job = JobManager.createJob(jobId ?: Progress.INSTALL_BOOK.replace("%s", target.name), jobName, bridge.canceller)
+        job.beginJob(jobName)
+        var temp: KUri? = null
+        try {
+            temp = NetUtil.getTemporaryURI("swd", ".tmp")
+            bridge.download(source) { copy(job, source, temp, WebResource.getTransferTimeout()) }
+            job.isCancelable = false
+            // Cancelled when the last bytes had arrived already.
+            if (job.isFinished) throw DownloadCancelledException(source)
+            if (!copyFile(NetUtil.toPath(temp), target)) {
+                KFiles.delete(target) // a part of it may be there
+                throw InstallException("Could not write $target")
+            }
+        } catch (e: Exception) {
+            // Before the job's own cancel, which would otherwise count as the user's.
+            bridge.disarm()
+            job.cancel()
+            throw if (e is IOException) InstallException("Could not download $source", e) else e
+        } finally {
+            job.done()
+            try {
+                temp?.let { NetUtil.delete(it) }
+            } catch (e: IOException) {
+                Log.w(TAG, "Error deleting temp download file:" + e.message)
+            }
+        }
+    }
+
+    private suspend fun copy(job: Progress?, source: KUri, dest: KUri?, copyTimeout: Int? = null) {
         Log.i(TAG, "Downloading $source to $dest")
         if (job != null) {
             // TRANSLATOR: Progress label for downloading one or more files.
@@ -200,8 +234,11 @@ class GenericFileDownloader(
 
         // last 2 params are proxies which I hope we can ignore on Android
         val wr = WebResource(source, null, null)
+        wr.copyTimeout = copyTimeout
         try {
             wr.copy(dest, job)
+        } catch (e: InstallException) {
+            throw e // it already tells the server's status, or that the user cancelled
         } catch (le: Exception) {
             if (le is ArithmeticException || le is LucidException) {
                 // TRANSLATOR: Common error condition: {0} is a placeholder for the URL of what could not be found.

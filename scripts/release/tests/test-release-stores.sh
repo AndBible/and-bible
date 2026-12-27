@@ -285,6 +285,11 @@ test_production_android_uploads_approved_screenshots() {
     [ "$RC" = 0 ] || return "$(fail "keep: rc=$RC: $(cat "$T/out")")"
     called '^images' && return "$(fail "images touched with keep")"
     called '^play promote .*--with-listing' && return "$(fail "listing with keep")"
+    mk_repo ""; mk_shots; STUB_TRACKS="internal beta" run promote --to production
+    grep -q -e '--force-' "$STUB_DIR/calls" && return "$(fail "forced by default: $(cat "$STUB_DIR/calls")")"
+    mk_repo ""; mk_shots; STUB_I_FAIL=1 STUB_TRACKS="internal beta" run promote --to production --screenshots all
+    called '^play promote .*--with-listing --force-images' && called '^asc production .*--force-screenshots' || return "$(fail "all: $(cat "$STUB_DIR/calls")")"
+    grep -qx 'retry: make release-promote TO=production PLATFORM=ios SCREENSHOTS=all' "$(SUMF promote-production)" || return "$(fail "all retry: $(cat "$(SUMF promote-production)")")"
     true
 }
 test_production_screenshot_check_counts_jpg_and_rejects_empty_folder() {
@@ -324,6 +329,9 @@ test_make_rejects_bad_flags() {
     make -s -C "$REAL_REPO" release-publish ROLLOUT=2 >/dev/null 2>&1 && return "$(fail "ROLLOUT=2 accepted")"
     o=$(make -s -n -C "$REAL_REPO" release-publish ROLLOUT=0.5 PLATFORM=android 2>&1)
     grep -q 'publish --platform android --rollout 0.5' <<<"$o" || return "$(fail "make -n: $o")"
+    make -s -C "$REAL_REPO" release-promote TO=beta SCREENSHOTS=some >/dev/null 2>&1 && return "$(fail "SCREENSHOTS=some accepted")"
+    o=$(make -s -n -C "$REAL_REPO" release-promote TO=production SCREENSHOTS=all 2>&1)
+    grep -q -e '--screenshots all' <<<"$o" || return "$(fail "make -n SCREENSHOTS=all: $o")"
 }
 test_beta_promote_carries_no_rollout_and_ios_uses_english_changelog() {
     mk_repo; run promote --to beta

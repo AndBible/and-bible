@@ -119,6 +119,8 @@
 -keep class org.apache.commons.httpclient.** { *; }
 -keep,allowshrinking class org.parceler.** { *; }
 -keep,allowshrinking class org.slf4j.** { *; }
+# slf4j 2 finds its Android binding through ServiceLoader
+-keep class uk.uuid.slf4j.android.ServiceProvider { <init>(); }
 
 #ignore nextcloud related warnings
 -dontwarn com.owncloud.android.lib.**

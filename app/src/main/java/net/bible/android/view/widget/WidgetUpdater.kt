@@ -24,20 +24,25 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.bible.android.activity.SpeakWidgetManager
+import net.bible.android.control.widget.ListeningRow
 import net.bible.android.control.widget.SpeakWidgetState
 import net.bible.android.control.widget.SpeakWidgetStateProducer
 import net.bible.android.control.widget.WidgetStrings
 import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.mp.KoinPlatform
+
+private const val TAG = "WidgetUpdater"
 
 /** Whether the app opened for a widget draw (#4112: false means damaged data) and whether the monochrome setting is on. */
 internal data class WidgetEntry(val appOpens: Boolean, val mono: Boolean)
@@ -85,6 +90,9 @@ object WidgetUpdater {
      */
     internal val mono = MutableStateFlow(false)
 
+    /** The Listening list rows as last sent; null until this process has sent any. */
+    @Volatile internal var sentRows: List<ListeningRow>? = null
+
     /** Starts the producer and the redraw loop; idempotent. */
     @Synchronized
     fun start(context: Context) {
@@ -95,7 +103,11 @@ object WidgetUpdater {
         if (job?.let { !it.isCompleted && !it.isCancelled } == true) return
         val app = context.applicationContext
         job = koin.get<AppCoroutineScope>().launch {
-            producer.state.collect { runCatching { refreshSpeakWidgets(app) } }
+            producer.awaitFirstState() // before it the state is a placeholder without bookmarks
+            producer.state.collect { state ->
+                runCatching { refreshPlayers(app) }
+                runCatching { followListeningList(app, state.listening) }
+            }
         }
     }
 
@@ -169,15 +181,78 @@ object WidgetUpdater {
         }
     }
 
-    private suspend fun refreshSpeakWidgets(context: Context) {
-        SpeakGlanceWidget().updateAll(context)
-        SpeakTextGlanceWidget().updateAll(context)
-        ListeningListGlanceWidget().updateAll(context)
+    private suspend fun refreshPlayers(context: Context) {
+        attempt("Speak") {
+            redrawPlaced(
+                context, SpeakGlanceWidget(), SpeakWidgetManager.SmallSpeakControlWidget::class.java,
+                SpeakWidgetManager.MiddleSpeakControlWidget::class.java, SpeakWidgetManager.LargeSpeakControlWidget::class.java,
+            )
+        }
+        attempt("Speak with text") {
+            redrawPlaced(context, SpeakTextGlanceWidget(), SpeakWidgetManager.SpeakTextControlWidget::class.java)
+        }
+    }
+
+    /** Runs [draw], which draws the widgets of one [kind]; a failure is logged, so the other kinds are still drawn. */
+    private suspend fun attempt(kind: String, draw: suspend () -> Unit) {
+        try {
+            draw()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not redraw the $kind widgets", e)
+        }
+    }
+
+    /** Redraws one placed widget; replaceable in tests. */
+    internal var redraw: suspend (GlanceAppWidget, Context, GlanceId) -> Unit = { widget, context, id -> widget.update(context, id) }
+
+    /**
+     * Redraws the instances of [widget] placed under [receivers]. Not Glance's `updateAll`: Glance 1.1 remembers a
+     * receiver by its dotted name (`SpeakWidgetManager.Large...`), which is not the component name of a nested class
+     * (`SpeakWidgetManager$Large...`), so it finds no instances and draws nothing.
+     * Here a widget that cannot be drawn does not stop the others either.
+     */
+    private suspend fun redrawPlaced(context: Context, widget: GlanceAppWidget, vararg receivers: Class<*>) {
+        val glance = GlanceAppWidgetManager(context)
+        for (receiver in receivers) {
+            for (id in AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver))) {
+                try {
+                    redraw(widget, context, glance.getGlanceIdBy(id))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) { // e.g. removed meanwhile; the others still need their drawing
+                    Log.e(TAG, "Could not redraw widget $id", e)
+                }
+            }
+        }
+    }
+
+    /** What a change to [rows] needs: a new drawing when the list appears or disappears, otherwise only new rows. */
+    internal suspend fun followListeningList(context: Context, rows: List<ListeningRow>) {
+        val before = sentRows
+        when {
+            before == null || before.isEmpty() != rows.isEmpty() -> refreshListeningList(context, rows.isNotEmpty())
+            before != rows -> ListeningListRows.refresh(context)
+        }
+        sentRows = rows // only now: a failed update is sent again with the next state
+    }
+
+    /**
+     * Redraws the Listening list. Its rows are fetched apart: a list that is already on screen keeps the ones it has.
+     *
+     * On Android 15+ that can send the rows twice. The drawing carries them only where the platform's
+     * `remoteAdapterConversion` flag is on; it is off in AOSP's first Android 15 release, and an app cannot read it.
+     */
+    private suspend fun refreshListeningList(context: Context, hasRows: Boolean) {
+        ListeningListWidget.updateAll(context)
+        if (hasRows) ListeningListRows.refresh(context)
     }
 
     /** Redraws all four widgets. */
     suspend fun refreshAll(context: Context) {
-        refreshSpeakWidgets(context)
-        VerseGlanceWidget().updateAll(context)
+        refreshPlayers(context)
+        attempt("Listening list") { refreshListeningList(context, hasRows = true) }
+        attempt("Verse") { redrawPlaced(context, VerseGlanceWidget(), VerseWidgetReceiver::class.java) }
     }
 }

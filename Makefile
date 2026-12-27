@@ -100,10 +100,10 @@ accrescent-debug:
 	@echo "✓ APK set: app/standardAccrescent/debug/app-standardAccrescentDebug.apks"
 
 # make push [DRY_RUN=1]: push the current branch, publishing our own submodules (kotlin-sword, goldens, superpowers, media,
-# kdom, store screenshots, private videos) first so no pushed gitlink points at an unpublished commit. Each submodule pushes the commit
+# kdom, store screenshots, private videos, private strongs-tagger) first so no pushed gitlink points at an unpublished commit. Each submodule pushes the commit
 # HEAD's gitlink names to the superproject's branch name (fast-forward only), plus any gitlink of an intermediate
 # pushed commit that no origin branch contains (to gitlink/<sha>). Details: scripts/push.sh (tested by scripts/test-push.sh).
-PUSH_SUBMODULES := kotlin-sword app/src/test/roborazzi docs/superpowers website/media website/video kdom store-screenshots
+PUSH_SUBMODULES := kotlin-sword app/src/test/roborazzi docs/superpowers website/media website/video kdom store-screenshots tools/strongs-tagger
 
 # andbible.org (website/): build into website/_site, then check it. CI runs both.
 site:
@@ -141,7 +141,7 @@ testflight:
 	@scripts/release/release-internal.sh --platform ios $(if $(filter export,$(DEST)),--export-only,) $(if $(DRY_RUN),--dry-run,)
 
 # Store promotion of an uploaded build (scripts/release/release-stores.sh, spec 7.2-7.4):
-#   make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>] [SCREENSHOTS=keep] [DRY_RUN=1]
+#   make release-promote TO=beta|production [PLATFORM=android|ios|both] [HOLD=1] [FROM=internal] [ROLLOUT=<f>] [SCREENSHOTS=keep|all] [DRY_RUN=1]
 #   make release-publish [PLATFORM=android|ios|both] [ROLLOUT=<f>] [DRY_RUN=1]
 # HOLD, DRY_RUN accept only 1; ROLLOUT is a fraction above 0 and up to 1.0.
 #   make release-status [PLATFORM=android|ios|both]
@@ -149,11 +149,11 @@ release-promote:
 	@case "$(TO)" in beta|production) ;; *) echo "release-promote: TO must be beta or production (got '$(TO)')" >&2; exit 1;; esac
 	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-promote: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac
 	@case "$(FROM)" in ""|internal) ;; *) echo "release-promote: FROM must be empty or internal (got '$(FROM)')" >&2; exit 1;; esac
-	@case "$(SCREENSHOTS)" in ""|keep) ;; *) echo "release-promote: SCREENSHOTS must be empty or keep (got '$(SCREENSHOTS)')" >&2; exit 1;; esac
+	@case "$(SCREENSHOTS)" in ""|keep|all) ;; *) echo "release-promote: SCREENSHOTS must be empty, keep or all (got '$(SCREENSHOTS)')" >&2; exit 1;; esac
 	@case "$(HOLD)" in ""|1) ;; *) echo "release-promote: HOLD must be empty or 1 (got '$(HOLD)')" >&2; exit 1;; esac
 	@case "$(DRY_RUN)" in ""|1) ;; *) echo "release-promote: DRY_RUN must be empty or 1 (got '$(DRY_RUN)')" >&2; exit 1;; esac
 	@case "$(ROLLOUT)" in ""|1|1.0|0.[0-9]*|.[0-9]*) ;; *) echo "release-promote: ROLLOUT must be a fraction above 0 and up to 1.0 (got '$(ROLLOUT)')" >&2; exit 1;; esac
-	@scripts/release/release-stores.sh promote --to $(TO) --platform $(or $(PLATFORM),both) $(if $(HOLD),--hold,) $(if $(FROM),--from $(FROM),) $(if $(ROLLOUT),--rollout $(ROLLOUT),) $(if $(filter keep,$(SCREENSHOTS)),--screenshots keep,) $(if $(DRY_RUN),--dry-run,)
+	@scripts/release/release-stores.sh promote --to $(TO) --platform $(or $(PLATFORM),both) $(if $(HOLD),--hold,) $(if $(FROM),--from $(FROM),) $(if $(ROLLOUT),--rollout $(ROLLOUT),) $(if $(SCREENSHOTS),--screenshots $(SCREENSHOTS),) $(if $(DRY_RUN),--dry-run,)
 
 release-publish:
 	@case "$(PLATFORM)" in ""|android|ios|both) ;; *) echo "release-publish: PLATFORM must be android, ios or both (got '$(PLATFORM)')" >&2; exit 1;; esac

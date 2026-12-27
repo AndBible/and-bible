@@ -45,7 +45,9 @@ export function useStudyPad(label: Label) {
 
     function updateStudyPadOrdering(...entries: StudyPadTextItem[]) {
         for (const e of entries) {
-            studyPadTextEntries.get(e.id)!.orderNumber = e.orderNumber;
+            // Absent when the entry was deleted while this document was loading.
+            const entry = studyPadTextEntries.get(e.id);
+            if (entry) entry.orderNumber = e.orderNumber;
         }
     }
 

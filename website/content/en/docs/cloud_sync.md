@@ -241,7 +241,7 @@ independently.
 - If two devices change the same item, the most recent change wins automatically
     (based on timestamps).
 
-## Multi-Device Usage
+## Multi-Device Usage {#multi-device-usage}
 
 Each device is identified separately. When multiple devices are synced:
 
@@ -249,6 +249,10 @@ Each device is identified separately. When multiple devices are synced:
 - If the same bookmark or workspace is modified on two devices between syncs,
     the last change (by timestamp) takes precedence.
 - There is no manual conflict resolution — the process is fully automatic.
+
+One exception: if sync brings a newer text of a note or StudyPad entry while you are writing it,
+your text does not replace it. *AndBible* keeps yours in a document of My Documents
+named *Unsaved pages* and tells you; copy it from there to where you want it.
 
 If another device replaces the cloud data (**Copy to cloud**), each of your
 other devices asks what to do the next time it syncs while the app is open:
@@ -346,6 +350,42 @@ When you set up sync on a device with **Copy from cloud** and changes are
 missing, *AndBible* asks right away whether to skip them; otherwise the device
 shows the cloud's data without any of the waiting changes until the gap closes
 or you skip it.
+
+### When Copy from cloud is not finished {#unfinished-copy}
+
+**Copy from cloud** can stop part-way, for example when the connection breaks or
+changes are missing. The next complete sync finishes it. Until then a reading
+plan may show an old day or day 1. If you mark a day done, start or reset a
+plan, or change its start date or current day, *AndBible* asks first:
+
+- **Cancel** keeps the progress of your other devices and changes nothing here.
+  *AndBible* asks again the next time you change the plan.
+- **Continue anyway** uses this device's progress on all of your devices.
+  *AndBible* does not ask again about that plan. After a reset, the plan or some
+  old reading ticks can come back when the rest of the copy arrives: reset the
+  plan again after the copy is complete.
+
+You can still tick single readings without being asked, but the rest of the copy
+can replace those ticks.
+
+A document of My Documents may also be missing until then, although it is still
+listed. You cannot add pages to it yet, and *AndBible* tells you so. If you were
+writing a page during the copy, and the page is not on the device after it or has
+another text there, your text is kept in a document named *Unsaved pages*; copy
+it from there to the right page when sync has finished.
+
+Pages that came with the copy may show older text until then. If you edit such a
+page, the page does not change: your text is kept in *Unsaved pages* too, so that
+it does not replace later text from your other devices. Pages you add on this device
+after the copy are saved as usual. The pages can be edited again when a sync has finished
+the copy, or you skip the missing changes, or sign out.
+
+A note or StudyPad text you write is also kept in *Unsaved pages* when its bookmark
+or StudyPad entry is not on the device, or when [a text from another device arrived
+there](#multi-device-usage) while you were writing. Otherwise a note or StudyPad text
+that is on the device is saved as usual and can replace later text from your other devices, so wait
+for the sync before you edit it. You cannot add an entry to a StudyPad that
+has not arrived yet, and *AndBible* tells you so.
 
 **Merge** cannot use the cloud's data while changes are missing: this device's
 older data could otherwise overwrite newer changes on all your devices.

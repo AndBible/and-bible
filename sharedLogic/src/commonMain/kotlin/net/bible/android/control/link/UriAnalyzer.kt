@@ -33,11 +33,13 @@ class UriAnalyzer {
         const val NOTE_PROTOCOL = "note"
         const val MYNOTE_PROTOCOL = "mynote"
         const val ROBINSON_GREEK_MORPH_PROTOCOL = "robinson" //$NON-NLS-1$
+        /** The Open Scriptures Hebrew morphology code of a whole word, such as `oshm:HC/Vqw3ms`. */
+        const val OSHM_PROTOCOL = "oshm"
         const val STRONG_PROTOCOL = "strong" //$NON-NLS-1$
     }
 
     enum class DocType {
-        BIBLE, GREEK_DIC, HEBREW_DIC, ROBINSON, ALL_GREEK, ALL_HEBREW, SPECIFIC_DOC, NOTE, MYNOTE
+        BIBLE, GREEK_DIC, HEBREW_DIC, ROBINSON, OSHM, ALL_GREEK, ALL_HEBREW, SPECIFIC_DOC, NOTE, MYNOTE
     }
 
     var docType = DocType.BIBLE
@@ -86,6 +88,7 @@ class UriAnalyzer {
             GREEK_DEF_PROTOCOL -> DocType.GREEK_DIC
             HEBREW_DEF_PROTOCOL -> DocType.HEBREW_DIC
             ROBINSON_GREEK_MORPH_PROTOCOL -> DocType.ROBINSON
+            OSHM_PROTOCOL -> DocType.OSHM
             STRONG_PROTOCOL -> {
                 val firstLetter = ref.first()
                 if (firstLetter == 'G') {
@@ -97,6 +100,12 @@ class UriAnalyzer {
             NOTE_PROTOCOL -> DocType.NOTE
             MYNOTE_PROTOCOL -> DocType.MYNOTE
             else -> return false
+        }
+
+        // A slash in this code parts the word, not a document from its key.
+        if (docType == DocType.OSHM) {
+            key = decodeUrl(ref)
+            return true
         }
 
         // Document

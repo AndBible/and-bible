@@ -51,7 +51,7 @@ afterEach(() => {
 
 /** Mounts [component] under a host that provides the real modal registry, as BibleView.vue does. */
 function mountWithModals(component, props, shown = reactive({value: true})) {
-    const android = {reportModalState: vi.fn()};
+    const android = {reportModalState: vi.fn(), reportPressInModal: vi.fn()};
     const Host = defineComponent({
         setup() {
             provide(modalKey, useModal(android));

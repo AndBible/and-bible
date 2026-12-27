@@ -139,6 +139,8 @@
   <string name="search_submit">Cari</string>
   <string name="search_clear">Hapus teks pencarian</string>
   <string name="search_engine_changed_reindex">Mesin pencarian telah diperbarui. Indeks pencarian perlu dibuat ulang; ini mungkin memakan waktu.</string>
+  <string name="search_index_failed">Tidak dapat membuat indeks pencarian untuk %s</string>
+  <string name="search_index_no_strongs">Indeks pencarian %s tidak memuat nomor Strong, sehingga tidak dapat dicari berdasarkan nomor tersebut.</string>
   <string name="search_unsupported_syntax">Pencarian ini memakai sintaks yang tidak didukung: %s</string>
   <string name="search_regex">Ekspresi reguler (eksperimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">Hapus centang untuk menyembunyikan semua penanda buku</string>
   <string name="prefs_show_mynotes_summary">Tampilkan ikon pada ayat yang memiliki Catatanku</string>
   <string name="prefs_show_strongs_summary">Tautan ke definisi bahasa Yunani &amp; Ibrani</string>
-  <string name="prefs_show_morphology_summary">Tampilkan morfologi bahasa Yunani Robinson\'s</string>
+  <string name="prefs_show_morphology_summary">Tampilkan morfologi bahasa Yunani dan Ibrani</string>
   <string name="prefs_section_title_summary">Tampilkan judul perikop non-kanonik</string>
   <string name="prefs_red_letter_summary">Tampilkan perkataan Kristus dalam huruf merah</string>
   <string name="prefs_verse_per_line_title">Satu ayat per baris</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Pilih kamus Strongs untuk definisi kata Ibrani</string>
   <string name="choose_strongs_greek_morphology_title">Morfologi Yunani Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Pilih kamus untuk definisi morfologi Yunani Robinson</string>
+  <string name="strongs_greek_numbering_title">Penomoran Strong bahasa Yunani</string>
+  <string name="strongs_greek_numbering_summary">Sebagian Alkitab menomori kata Yunani menurut bentuk infleksinya, yang lain menurut bentuk kamus. Nomor yang ditampilkan: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Seperti dalam Alkitab</string>
+  <string name="strongs_greek_numbering_dictionary_form">Bentuk kamus</string>
+  <string name="strongs_greek_numbering_both">Keduanya</string>
   <string name="choose_word_lookup_dictionary_title">Kamus pencarian kata</string>
   <string name="choose_word_lookup_dictionary_summary">Pilih kamus untuk mencari kata</string>
   <string name="lookup_in_dictionary">Cari di kamus</string>
@@ -987,6 +994,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="help_search_title">Pencarian</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Teks pencarian dapat menyertakan karakter khusus seperti *, AND, OR, NOT</string>
+  <string name="help_search_start">Ketik apa yang ingin Anda cari, lalu ketuk tombol cari di samping teks atau tekan tombol cari pada papan ketik. Selama kolom masih kosong, tombol yang sama menampilkan pencarian terbaru Anda: ketuk salah satu untuk menjalankannya lagi.</string>
   <string name="help_search_bible">Pilih cara kata-kata dicocokkan: Semua kata menemukan ayat yang memuat setiap kata, Salah satu kata menemukan ayat yang memuat setidaknya satu kata, dan Frasa menemukan kata-kata yang berdampingan dalam urutan itu.\n\nDalam pencarian Anda juga dapat memakai * dan ? sebagai wildcard (misalnya bless* cocok dengan blessed dan blessing), menggabungkan istilah dengan AND, OR, dan NOT, serta mencari nomor Strong secara langsung (misalnya strong:h0430).</string>
   <string name="help_search_epub">Pilih cara kata-kata dicocokkan: Semua kata menemukan bagian yang memuat setiap kata, Salah satu kata menemukan bagian yang memuat setidaknya satu kata, dan Frasa menemukan kata-kata yang berdampingan dalam urutan itu.\n\nSintaks kueri mentah meneruskan teks Anda ke mesin pencarian tanpa perubahan, sehingga Anda dapat menulis kueri sendiri: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" untuk frasa persis, bless* untuk mencocokkan kata apa pun yang diawali bless, dan grace NEAR faith untuk menemukan keduanya berdekatan.</string>
   <string name="help_search_details">Silakan lihat %s untuk detail lebih lanjut.</string>
@@ -1079,6 +1087,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="how_to_contribute">Cara berkontribusi?</string>
   <string name="delete_label_only">Hapus label saja</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Rekomendasikan kepada teman</string>
   <string name="tell_friend_message1">Saya ingin merekomendasikan %s kepada Anda.</string>
   <string name="tell_friend_message2">Ini adalah aplikasi studi Alkitab offline yang kuat namun mudah digunakan untuk Android.</string>
@@ -2279,6 +2288,14 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="download_action">Unduh</string>
   <string name="download_dont_ask_again">Unduh, jangan tanya lagi</string>
   <string name="download_dont_ask_again_consequence">Unduhan akan dimulai tanpa pertanyaan ini di kemudian hari.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Nomor Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Unduh juga nomor Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Unduh “%s” juga?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Nomor Strong tersebut memerlukan Alkitab ini.</string>
   <string name="passphrase_did_not_work">Frasa sandi tidak berhasil.</string>
   <string name="try_again">Coba lagi</string>
   <string name="interrupted_downloads_lead">Unduh dokumen ini lagi?</string>

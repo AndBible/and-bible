@@ -331,4 +331,20 @@ class BookmarkControlChangesTest {
         assertTrue(orders.all { it.labelId == l.id })
         assertEquals(b.id, seen.filterIsInstance<BookmarkChange.BookmarksUpserted>().single().bookmarks.single().id)
     }
+
+    /** A synced text whose StudyPad entry this device deleted (a merge join, #4341): the rows after it are still reported. */
+    @Test fun syncedStudyPadTextWithoutItsEntryDoesNotDropTheOtherChanges() = runTest {
+        val b = bookmark()
+        val entries = listOf(
+            Triple("StudyPadTextEntryText", IdType(), LogEntryTypes.UPSERT),
+            Triple("BibleBookmark", b.id, LogEntryTypes.UPSERT),
+        ).map { (table, id, type) -> LogEntry(tableName = table, entityId1 = id,
+            entityId2 = IdType.empty(), type = type, lastUpdated = 0L, sourceDevice = "other-device") }
+        seen.clear()
+        val accessor = DatabaseContainer.getDatabaseAccessorFactories(DatabaseContainer.instance)
+            .map { it() }.single { it.category == SyncableDatabaseDefinition.BOOKMARKS }
+        accessor._reactToUpdates!!.invoke(entries)
+        syncScope.coroutineContext[Job]!!.children.toList().joinAll()
+        assertEquals(b.id, seen.filterIsInstance<BookmarkChange.BookmarksUpserted>().single().bookmarks.single().id)
+    }
 }

@@ -238,6 +238,7 @@ class CloudSyncRejoinTest {
             val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
                 override fun clearCaches() {}
                 override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+                override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
             })
             documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
             assertEquals(true, cloud.signIn())
@@ -569,9 +570,13 @@ class CloudSyncRejoinTest {
     private suspend fun createNew(f: Fixture) =
         f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
 
-    /** A local edit, then a pass. */
+    /**
+     * A local edit, then a pass, in a later millisecond than the edit: an edit stamped in the millisecond its patch is read
+     * is sent again with the next patch on purpose (a no-op resend), an upload the tests that count uploads do not expect.
+     */
     private suspend fun edit(f: Fixture, label: String) {
         f.dao.insert(BookmarkEntities.Label(name = label))
+        Thread.sleep(2)
         f.cloud.synchronize()
     }
 

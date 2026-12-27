@@ -40,12 +40,14 @@ private const val SORT_REORDER_COMMIT_DELAY_MS = 300L
  * #4271) found nothing to download: the catalogue is loaded and has rows, yet none matches the link's [search].
  * Typically a module that is in no repository (e.g. a MyBible module synced from another device). Only the query
  * counts, over the whole [catalogue]: the language, type and repository filters of the screen must not make a module
- * that is listed look missing. A catalogue that is still loading or empty (offline) says nothing about the module,
+ * that is listed look missing. A Strong's add-on that is never listed ([StrongsListing.isEverListed]) counts as missing. A catalogue that is still loading or empty (offline) says nothing about the module,
  * so it is not reported.
  */
 fun seededSearchFoundNothing(search: String?, loading: Boolean, catalogue: List<DocRow>): Boolean =
     !search.isNullOrBlank() && !loading && catalogue.isNotEmpty() &&
-        catalogue.none { matchesDocumentQuery(search, rowSearchFields(it)) }
+        StrongsListing(catalogue).let { strongs ->
+            catalogue.none { matchesDocumentQuery(search, rowSearchFields(it)) && strongs.isEverListed(it) }
+        }
 
 private fun rowSearchFields(row: DocRow): List<String?> =
     listOf(row.osisId, row.abbreviation, row.name, row.language.displayName, row.repository)
@@ -54,6 +56,9 @@ private fun rowSearchFields(row: DocRow): List<String?> =
  * Filter, then arrange. Filtering (type / language / search / repository) is separate from
  * ordering because ordering is now user-controlled and lives in [sortDocuments]; before round 17e
  * this function hard-coded a single composite comparator, which [defaultArrangement] reproduces.
+ *
+ * Which Strong's add-ons are rows of their own, and which Bibles are shown for the sake of theirs, is decided by
+ * [StrongsListing]; the sub-rows are added later ([attachAddons]).
  */
 fun computeDisplayedDocuments(
     all: List<DocRow>,
@@ -62,26 +67,32 @@ fun computeDisplayedDocuments(
     query: String,
     arrangement: DocArrangement = defaultArrangement(DocSortKey.entries.toSet()),
     searchType: DocTypeFilter? = null,
-): List<DocRow> =
-    sortDocuments(
+): List<DocRow> {
+    // F56(b): a present search overrides the category filter. `NavRoutes.download` carries
+    // no category, so the arm seeds from the PERSISTED `selected_document_filter_no` --
+    // whatever the user last picked, in some other session. A targeted search (a
+    // `download://` deep link naming one module) has no way to know or change that, so it
+    // must not be narrowed by it. Classic behaved the same way; this is a deliberate
+    // improvement, not parity. F72: a category picked DURING a search
+    // ([DocumentSelectionController.pickTypeFilter]) narrows that search via [searchType];
+    // the persisted filter still never applies to one.
+    val effectiveType = if (query.isNotBlank()) searchType else type
+    fun admits(row: DocRow) = effectiveType?.test(row) != false &&
+        (lang == null || row.language.groupingKey == lang.groupingKey || row.category == DocCategory.AND_BIBLE)
+    // F56(a): `osisId` first, as the @Fts4 DocumentSearch entity had it. Dropping it in
+    // 5e0a78051 is what made `download://?initials=X` unable to match anything.
+    fun matchesQuery(row: DocRow) = matchesDocumentQuery(query, rowSearchFields(row))
+    val strongs = StrongsListing(all)
+    val broughtIn = strongs.biblesBroughtIn(arrangement.repository, ::matchesQuery, ::admits)
+    return sortDocuments(
         all.filter { row ->
-            // F56(b): a present search overrides the category filter. `NavRoutes.download` carries
-            // no category, so the arm seeds from the PERSISTED `selected_document_filter_no` --
-            // whatever the user last picked, in some other session. A targeted search (a
-            // `download://` deep link naming one module) has no way to know or change that, so it
-            // must not be narrowed by it. Classic behaved the same way; this is a deliberate
-            // improvement, not parity. F72: a category picked DURING a search
-            // ([DocumentSelectionController.pickTypeFilter]) narrows that search via [searchType];
-            // the persisted filter still never applies to one.
-            (if (query.isNotBlank()) searchType?.test(row) ?: true else type.test(row)) &&
-                (lang == null || row.language.groupingKey == lang.groupingKey || row.category == DocCategory.AND_BIBLE) &&
-                // F56(a): `osisId` first, as the @Fts4 DocumentSearch entity had it. Dropping it in
-                // 5e0a78051 is what made `download://?initials=X` unable to match anything.
-                matchesDocumentQuery(query, rowSearchFields(row)) &&
-                (arrangement.repository == null || row.repository == arrangement.repository)
+            row.docId in broughtIn || admits(row) && matchesQuery(row) &&
+                (arrangement.repository == null || row.repository == arrangement.repository) &&
+                strongs.isOrdinaryRow(row, addonsOnly = effectiveType == DocTypeFilter.ADDON)
         },
         arrangement,
     )
+}
 
 /**
  * The document-selection screen's one confirm/error dialog slot (run-2 plan Task 16, appendix rows
@@ -101,7 +112,8 @@ fun computeDisplayedDocuments(
  */
 sealed interface DocumentSelectionDialog {
     data object None : DocumentSelectionDialog
-    data class ConfirmDownload(val message: String) : DocumentSelectionDialog
+    /** [extra] is null for a document without a Strong's add-on to offer. [detail] is plain text, unlike [message]. */
+    data class ConfirmDownload(val message: String, val extra: DownloadExtra? = null, val detail: String? = null) : DocumentSelectionDialog
     data class ConfirmDelete(val message: String) : DocumentSelectionDialog
     data class ConfirmDeleteIndex(val docName: String) : DocumentSelectionDialog
     data class Errors(val title: String, val message: String) : DocumentSelectionDialog
@@ -118,6 +130,9 @@ sealed interface DocumentSelectionDialog {
      *  framework-free controller cannot. */
     data class BooksNotDownloaded(val text: String) : DocumentSelectionDialog
 }
+
+/** The checkbox of [DocumentSelectionDialog.ConfirmDownload]: download the Strong's add-on [docId] too. */
+data class DownloadExtra(val docId: String, val label: String, val checked: Boolean)
 
 /** [DocumentSelectionController.askProceed]'s answer (Task 23). `null` (the suspend call's return
  *  type, not a member here) is Cancel -- the classic neutral button, back press or scrim tap. */
@@ -140,6 +155,8 @@ class DocumentSelectionController(
     // QUESTION moved here. Defaulted so every pre-existing positional test construction keeps
     // compiling unchanged.
     private val onConfirmDownload: (docId: String) -> Unit = {},
+    /** A confirmed download of a Bible and of its Strong's add-on, which must wait until the Bible is installed. */
+    private val onConfirmDownloadWithAddon: (bibleDocId: String, addonDocId: String) -> Unit = { _, _ -> },
     private val onConfirmDelete: () -> Unit = {},
     private val onConfirmDeleteIndex: (docId: String) -> Unit = {},
     private val applicableSortKeys: Set<DocSortKey> = DocSortKey.entries.toSet(),
@@ -151,6 +168,8 @@ class DocumentSelectionController(
     // moveSortCriterion commit synchronously, same as before this fix — a host that cares about the
     // debounced behavior (i.e. every real screen) supplies its lifecycleScope.
     private val scope: CoroutineScope? = null,
+    /** A tapped Strong's sub-row, with the Bible row it is under ([DocRow.parentDocId]). */
+    private val onSelectSubRow: (docId: String, parentDocId: String) -> Unit = { docId, _ -> onSelect(docId) },
 ) {
     private var all: List<DocRow> = emptyList()
     private var sortReorderCommitJob: Job? = null
@@ -196,8 +215,11 @@ class DocumentSelectionController(
 
     /** [requestDownloadConfirm]'s target, consumed (and cleared) by [confirmDialog]/[dismissDialog].
      *  Not part of [DocumentSelectionDialog.ConfirmDownload] itself -- the screen only needs the
-     *  message text, and this id is purely the confirm action's own routing. */
-    private var pendingDownloadDocId: String? = null
+     *  message text, and these ids are purely the confirm action's own routing. */
+    private var pendingDownload: PendingDownload? = null
+
+    /** [addonDocId] is a Strong's add-on that was asked for with its Bible [docId] ([requestDownloadWithBibleConfirm]). */
+    private class PendingDownload(val docId: String, val addonDocId: String? = null)
 
     /** [askProceed]'s one in-flight call, if any -- completed by [confirmProceed] (an answer) or
      *  [dismissProceed]/disposal (`null`, cancel). Same shape as `AiPromptsController
@@ -306,21 +328,30 @@ class DocumentSelectionController(
         refilter()
     }
 
+    /**
+     * Publishes a loaded list. A selection survives it, because a load can end at any time after the page opened: of the
+     * selected documents those stay that are still in the list shown.
+     */
     fun setDocuments(all: List<DocRow>) {
         this.all = all
         _documents.value = all
         _loading.value = false
+        // A choice that can only give an empty list is not offered.
+        val strongs = StrongsListing(all)
+        val listed = all.filter(strongs::isEverListed)
         // dedupe languages by groupingKey (representative = first seen), sort by host comparator
-        _languages.value = all.map { it.language }
+        // The language filter looks at the Bible of a sub-row, never at the sub-row.
+        _languages.value = listed.filter { it.addonFor == null || strongs.hasRowOfItsOwn(it) }.map { it.language }
             .associateBy { it.groupingKey }.values
             .sortedWith(langComparator)
-        _repositories.value = all.map { it.repository }.filter { it.isNotEmpty() }.distinct().sortedBy { it.lowercase() }
-        refilter()
+        _repositories.value = listed.map { it.repository }.filter { it.isNotEmpty() }.distinct().sortedBy { it.lowercase() }
+        refilter(keepSelection = true)
     }
 
     /**
-     * Update one row's live download status/progress IN PLACE — deliberately without re-sorting,
-     * and without clearing an active selection.
+     * Update one document's live download status/progress IN PLACE, in every row that shows it (a Strong's
+     * add-on can be a sub-row of several Bibles) — deliberately without re-sorting, and without clearing
+     * an active selection.
      *
      * Classic sorts only in DocumentSelectionBase.filterDocuments() (a spinner/search change, or
      * after populateMasterDocumentList on refresh); DownloadActivity.doDownload issues a bare
@@ -336,30 +367,35 @@ class DocumentSelectionController(
      * stayed hidden on a document the user had just installed until the screen was reopened. It is
      * part of the equality short-circuit below for the same reason — the terminal event can carry
      * a status and percentage the row already shows, and that is exactly the update that matters.
+     * [installed] travels for the same reasons.
      */
-    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean) {
-        val idx = all.indexOfFirst { it.docId == docId }
-        if (idx < 0) return
-        val cur = all[idx]
-        if (cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete) return
-        val updated = cur.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete)
-        all = all.toMutableList().apply { this[idx] = updated }
-        _documents.value = all
-        val shown = _displayed.value
-        val shownIdx = shown.indexOfFirst { it.docId == docId }
-        if (shownIdx >= 0) {
-            _displayed.value = shown.toMutableList().apply { this[shownIdx] = updated }
+    fun updateDownloadStatus(docId: String, status: DocInstallStatus, percentDone: Int, canDelete: Boolean, installed: Boolean, waiting: Boolean = false) {
+        val cur = all.firstOrNull { it.docId == docId } ?: return
+        if (
+            cur.installStatus == status && cur.percentDone == percentDone && cur.canDelete == canDelete &&
+            cur.installed == installed && cur.waiting == waiting
+        ) return
+        fun List<DocRow>.updated() = map {
+            if (it.docId == docId) {
+                it.copy(installStatus = status, percentDone = percentDone, canDelete = canDelete, installed = installed, waiting = waiting)
+            } else it
         }
+        all = all.updated()
+        _documents.value = all
+        // The Strong's sub-rows are attached anew, in the same places: which copy a sub-row shows depends on the
+        // status of every copy, so installing one repository's copy also changes the sub-rows under other Bibles.
+        val addons = all.filter { it.addonFor != null }
+        fun List<DocRow>.updatedInPlace() = attachAddons(filter { it.parentDocId == null }.updated(), addons)
+        _displayed.value = _displayed.value.updatedInPlace()
         // Mirror the in-place replacement into the grouped view. Deliberately NOT a regroup: a
         // status change can move a row between STATUS groups, and doing that mid-download is the
         // same "the row jumped away from where the user left it" defect the no-re-sort rule exists
         // to prevent. The next real refilter regroups.
-        _grouped.value = _grouped.value.map { g ->
-            val i = g.rows.indexOfFirst { it.docId == docId }
-            if (i < 0) g else g.copy(rows = g.rows.toMutableList().apply { this[i] = updated })
-        }
-        // resultCount is deliberately NOT recomputed: no predicate in computeDisplayed reads
-        // installStatus, so a status change can never add or remove a row from the displayed set.
+        _grouped.value = _grouped.value.map { g -> g.copy(rows = g.rows.updatedInPlace()) }
+        // Another copy can have taken the place of a selected sub-row.
+        dropHiddenFromSelection()
+        // resultCount is deliberately NOT recomputed: no row is added or removed here. A Strong's add-on that gets or loses
+        // a row of its own with this status does so at the next refilter, like the sort order.
     }
 
     /**
@@ -424,7 +460,18 @@ class DocumentSelectionController(
 
     fun openSearch() = searchMode.open()
     fun closeSearch() = searchMode.close()
-    fun setLanguage(lang: LangOption?) { droppedLanguage = null; _selectedLanguage.value = lang; onStickyLanguage(lang); refilter() }
+    fun setLanguage(lang: LangOption?) = applyLanguage(lang, keepSelection = false)
+
+    /** The language a host starts with, once a loaded list offers it. Not the user's act, so it keeps the selection. */
+    fun setInitialLanguage(lang: LangOption?) = applyLanguage(lang, keepSelection = true)
+
+    private fun applyLanguage(lang: LangOption?, keepSelection: Boolean) {
+        droppedLanguage = null
+        _selectedLanguage.value = lang
+        onStickyLanguage(lang)
+        refilter(keepSelection)
+    }
+
     fun setTypeFilter(f: DocTypeFilter) { _selectedTypeFilter.value = f; refilter() }
 
     /**
@@ -441,11 +488,14 @@ class DocumentSelectionController(
         return false
     }
 
-    private fun refilter() {
-        clearSelection()
+    private fun refilter(keepSelection: Boolean = false) {
+        if (!keepSelection) clearSelection()
+        val addons = all.filter { it.addonFor != null }
         val out = computeDisplayed(all, _selectedLanguage.value, _selectedTypeFilter.value, _query.value, searchTypeFilter)
-        _displayed.value = out
-        _grouped.value = groupDocuments(out, _arrangement.value.groupBy)
+        _displayed.value = attachAddons(out, addons)
+        // Attached per group, after grouping: a sub-row is in its Bible's group, whatever its own properties are.
+        _grouped.value = groupDocuments(out, _arrangement.value.groupBy).map { it.copy(rows = attachAddons(it.rows, addons)) }
+        if (keepSelection) dropHiddenFromSelection()
         _resultCount.value = out.size
         _shownTypeFilter.value =
             if (_query.value.isNotBlank()) searchTypeFilter ?: DocTypeFilter.ALL else _selectedTypeFilter.value
@@ -463,7 +513,17 @@ class DocumentSelectionController(
     }
     fun clearSelection() { _selectionMode.value = false; _selectedIds.value = emptySet() }
 
-    fun select(docId: String) = onSelect(docId)
+    /** A document that is not shown must not stay selected: the selection's actions, such as delete, would reach it. */
+    private fun dropHiddenFromSelection() {
+        val selected = _selectedIds.value
+        if (selected.isEmpty()) return
+        val left = _displayed.value.mapTo(mutableSetOf()) { it.docId }.apply { retainAll(selected) }
+        if (left.isEmpty()) clearSelection() else _selectedIds.value = left
+    }
+
+    /** [parentDocId] is that of the tapped row: set on a Strong's sub-row only. */
+    fun select(docId: String, parentDocId: String? = null) =
+        if (parentDocId == null) onSelect(docId) else onSelectSubRow(docId, parentDocId)
 
     /** Unchanged trigger: the host still owns the partition (a live `documentControl.canDelete`
      *  recheck + Book access this controller cannot do) and the message text, then calls
@@ -488,14 +548,41 @@ class DocumentSelectionController(
     }
 
     fun about() { _selectedIds.value.firstOrNull()?.let(onAbout) }
-    fun unlock() { _selectedIds.value.firstOrNull()?.let(onUnlock) }
+    /** Ends the selection, as [confirmDialog] does for a delete. */
+    fun unlock() {
+        val docId = _selectedIds.value.firstOrNull() ?: return
+        clearSelection()
+        onUnlock(docId)
+    }
 
     /** [manageDownload]'s confirm-before-download question (run-2 plan Task 16, NH row 7954), asked
      *  by the host once it has resolved the target [Book] and built the message; [docId] is stashed
-     *  only to route [confirmDialog]'s [onConfirmDownload] call back to the right document. */
-    fun requestDownloadConfirm(docId: String, message: String) {
-        pendingDownloadDocId = docId
-        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message)
+     *  only to route [confirmDialog]'s [onConfirmDownload] call back to the right document. With an
+     *  [addonLabel] the question gets a checkbox of that text for the Strong's add-on of a Bible, if
+     *  there is one to offer ([addonToOffer]). */
+    fun requestDownloadConfirm(docId: String, message: String, addonLabel: String? = null) {
+        pendingDownload = PendingDownload(docId)
+        val extra = addonLabel?.let { label ->
+            all.firstOrNull { it.docId == docId }?.let { addonToOffer(it, all) }?.let { DownloadExtra(it.docId, label, checked = true) }
+        }
+        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message, extra)
+    }
+
+    /** The Bible to download with the Strong's add-on [docId], tapped under the row [parentDocId]; see [missingBible]. */
+    fun missingBibleOf(docId: String, parentDocId: String?): DocRow? =
+        all.firstOrNull { it.docId == docId }?.let { missingBible(it, parentDocId, all) }
+
+    /** The question for a Strong's add-on whose Bible is missing ([missingBibleOf]): yes downloads both,
+     *  the add-on after the Bible. */
+    fun requestDownloadWithBibleConfirm(docId: String, bibleDocId: String, message: String, detail: String? = null) {
+        pendingDownload = PendingDownload(bibleDocId, addonDocId = docId)
+        _dialog.value = DocumentSelectionDialog.ConfirmDownload(message, detail = detail)
+    }
+
+    /** The checkbox of the download question. */
+    fun setDownloadExtra(checked: Boolean) {
+        val question = _dialog.value as? DocumentSelectionDialog.ConfirmDownload ?: return
+        _dialog.value = question.copy(extra = question.extra?.copy(checked = checked))
     }
 
     /** The bulk-delete question (NH rows 8004/9306), asked by the host once it has partitioned the
@@ -582,14 +669,20 @@ class DocumentSelectionController(
     }
 
     fun confirmDialog() {
-        when (_dialog.value) {
+        when (val question = _dialog.value) {
             is DocumentSelectionDialog.ConfirmDownload -> {
+                val download = pendingDownload
+                pendingDownload = null
                 _dialog.value = DocumentSelectionDialog.None
-                pendingDownloadDocId?.let(onConfirmDownload)
-                pendingDownloadDocId = null
+                if (download != null) {
+                    val addonDocId = download.addonDocId ?: question.extra?.takeIf { it.checked }?.docId
+                    if (addonDocId == null) onConfirmDownload(download.docId)
+                    else onConfirmDownloadWithAddon(download.docId, addonDocId)
+                }
             }
             is DocumentSelectionDialog.ConfirmDelete -> {
                 _dialog.value = DocumentSelectionDialog.None
+                clearSelection()
                 onConfirmDelete()
             }
             is DocumentSelectionDialog.ConfirmDeleteIndex -> {
@@ -616,7 +709,7 @@ class DocumentSelectionController(
             deleteIndexQueue.removeFirstOrNull()
             showNextDeleteIndex()
         } else {
-            pendingDownloadDocId = null
+            pendingDownload = null
             _dialog.value = DocumentSelectionDialog.None
         }
     }

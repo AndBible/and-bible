@@ -139,6 +139,8 @@
   <string name="search_submit">Keresés</string>
   <string name="search_clear">Keresett szöveg törlése</string>
   <string name="search_engine_changed_reindex">A keresőmotor frissült. A keresési indexet újra létre kell hozni; ez eltarthat egy ideig.</string>
+  <string name="search_index_failed">Nem sikerült létrehozni a keresési indexet ehhez: %s</string>
+  <string name="search_index_no_strongs">A(z) %s keresési indexe nem tartalmaz Strong-számokat, ezért nem lehet azok alapján keresni benne.</string>
   <string name="search_unsupported_syntax">Ez a keresés nem támogatott szintaxist használ: %s</string>
   <string name="search_regex">Reguláris kifejezés (kísérleti)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Könyvjelzők megjelenítése</string>
   <string name="prefs_show_mynotes_summary">Ikon a saját jegyzettel ellátott verseknél</string>
   <string name="prefs_show_strongs_summary">Link a görög és héber definiciókra</string>
-  <string name="prefs_show_morphology_summary">A Robinson féle görög morfológia megjelenítése</string>
+  <string name="prefs_show_morphology_summary">A görög és héber morfológia megjelenítése</string>
   <string name="prefs_section_title_summary">Nem kanonikus fejezetcímek megjelenítése</string>
   <string name="prefs_red_letter_summary">Krisztus szavainak kiemelése piros színnel</string>
   <string name="prefs_verse_per_line_title">Soronként egy vers</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Strongs szótár kiválasztása héber szó definíciókhoz</string>
   <string name="choose_strongs_greek_morphology_title">Robinson görög morfológia</string>
   <string name="choose_strongs_greek_morphology_summary">Szótár kiválasztása Robinson görög morfológia definíciókhoz</string>
+  <string name="strongs_greek_numbering_title">A görög Strong-számozás</string>
+  <string name="strongs_greek_numbering_summary">Egyes Bibliák a görög szavakat a ragozott alak, mások a szótári alak szerint számozzák. Megjelenített számok: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Ahogy a Bibliában</string>
+  <string name="strongs_greek_numbering_dictionary_form">Szótári alak</string>
+  <string name="strongs_greek_numbering_both">Mindkettő</string>
   <string name="choose_word_lookup_dictionary_title">Szókeresési szótárak</string>
   <string name="choose_word_lookup_dictionary_summary">Szótárak kiválasztása szókereséshez</string>
   <string name="lookup_in_dictionary">Keresés szótárakban</string>
@@ -992,6 +999,7 @@ A könyvjelzők mellett egyéni szövegbejegyzések is hozzáadhatók a jegyzetl
   <string name="help_search_title">Keresés</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">A keresett szöveg tartalmazhat speciális karaktereket, például *, AND, OR, NOT</string>
+  <string name="help_search_start">Írd be, amit keresel, majd koppints a szöveg melletti keresés gombra, vagy nyomd meg a billentyűzet keresés billentyűjét. Amíg a mező üres, ugyanez a gomb a legutóbbi kereséseidet mutatja: koppints az egyikre az újbóli futtatásához.</string>
   <string name="help_search_bible">Válassza ki, hogyan egyezzenek a szavak: A „Minden szó” azokat a verseket találja meg, amelyek minden szót tartalmazzák, a „Bármelyik szó” azokat, amelyek legalább egyet tartalmaznak, a „Kifejezés” pedig azokat, amelyekben a szavak ebben a sorrendben egymás mellett állnak.\n\nA kereséseken belül használhatja a * és ? helyettesítő karaktereket is (például a bless* egyezik a blessed és a blessing szavakkal), kapcsolhatja a kifejezéseket AND, OR és NOT operátorokkal, és közvetlenül kereshet Strong-számokra (például strong:h0430).</string>
   <string name="help_search_epub">Válassza ki, hogyan egyezzenek a szavak: A „Minden szó” azokat a szakaszokat találja meg, amelyek minden szót tartalmazzák, a „Bármelyik szó” azokat, amelyek legalább egyet tartalmaznak, a „Kifejezés” pedig azokat, amelyekben a szavak ebben a sorrendben egymás mellett állnak.\n\nA „Nyers lekérdezési szintaxis” a szövegét változtatás nélkül adja át a keresőmotornak, így saját lekérdezést írhat: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pontos kifejezéshez, bless* a bless szóval kezdődő bármely szóhoz, és grace NEAR faith, hogy közel egymáshoz találja meg őket.</string>
   <string name="help_search_details">További részletekért lásd: %s.</string>
@@ -1099,6 +1107,7 @@ majd azután nem rögzített ablakok. A Biblia dokumentumokat rögzített ablakk
   <string name="how_to_contribute">Hozzájárulás</string>
   <string name="delete_label_only">Csak a címke törlése</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Ajánlja barátainak</string>
   <string name="tell_friend_message1">Láttad már a And Bible-t? (%s)</string>
   <string name="tell_friend_message2">Praktikus bibliaolvasó alkalmazás sok hasznos funkcióval (összehasonlító mód, könyvjelzők, jegyzetek, stb.) és internetkapcsolat nélkül is működik.</string>
@@ -2339,6 +2348,14 @@ jelentse be az észlelt problémát</string>
   <string name="download_action">Letöltés</string>
   <string name="download_dont_ask_again">Letöltés, ne kérdezzen újra</string>
   <string name="download_dont_ask_again_consequence">A letöltések a jövőben e kérdés nélkül indulnak el.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong-számok</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">A Strong-számok letöltése is</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Letölti a(z) „%s” Bibliát is?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">A Strong-számokhoz szükség van erre a Bibliára.</string>
   <string name="passphrase_did_not_work">A jelmondat nem működött.</string>
   <string name="try_again">Próbálja újra</string>
   <string name="interrupted_downloads_lead">Újra letölti ezeket a dokumentumokat?</string>

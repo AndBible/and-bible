@@ -24,6 +24,11 @@ class GeneratedStringsFormatTest {
         assertEquals("Workspace 3", strings.workspaceNumber(3))
         assertEquals("Show 4 more", strings.memorizeShowMore(4))
         assertEquals("1.5 MB", strings.moduleSizeMb(1.5))
+        assertEquals("48 kB", strings.moduleSizeKb(48))
+    }
+
+    @Test fun theNumberingSummaryKeepsItsPlaceholderForTheSettingsRow() {
+        assertEquals(2, strings.strongsGreekNumberingSummary.split("%s").size)
     }
 
     @Test fun generatedFormattingFollowsLiveLocaleProvider() {

@@ -55,7 +55,10 @@ class DocumentDownloadProgressCache(private val onProgress: (DocumentStatus) -> 
         val jobID = progress.jobID
         if (jobID.startsWith(INSTALL_BOOK_JOB_NAME)) {
             val id = jobID.substring(INSTALL_BOOK_JOB_NAME.length)
-            val percentDone = progress.work
+            // A job ends at 100 % also when it failed or was cancelled. The queue tells what became of the download.
+            if (progress.isFinished) return
+            // Negative while the server has not told the size of the file.
+            val percentDone = progress.work.coerceIn(0, 100)
             percentDoneByInitials[id] = percentDone
             onProgress(DocumentStatus(id, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, percentDone))
         }

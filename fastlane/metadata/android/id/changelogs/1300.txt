@@ -1,0 +1,8 @@
+• Tombol pencarian yang terlihat, dan lebih sedikit pencarian gagal
+• Mengetuk bilah alat catatan tidak lagi menutup catatan
+• Widget Daftar dengar menampilkan semua penanda bukunya
+• Penanda buku baru langsung muncul di daftar
+• Dokumenku selalu terbaru
+• Perbaikan dan peningkatan lainnya
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

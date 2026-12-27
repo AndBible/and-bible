@@ -36,6 +36,8 @@ removeBookmarkConfirmation: کیا آپ واقعی یہ بک مارک ہٹانا
 createdAt: "بنایا گیا: %s"
 lastUpdatedOn: "آخری اپ ڈیٹ: %s"
 strongsAndMorph: تعریف اور صرف و نحو
+strongsUncertain: غیر یقینی مطابقت۔
+strongsAlternative: "متبادل:"
 externalLink: بیرونی لنک کھولیں
 internalLink: اندرونی لنک کھولیں
 referenceLink: حوالہ لنک کھولیں

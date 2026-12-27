@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import net.bible.android.TEST_SDK
 import net.bible.service.common.DisplayColorMode
+import net.bible.sharedcore.search.SearchIndexError
 import net.bible.sharedui.ProvideAppLocals
 import net.bible.sharedui.search.SearchIndexPanel
 import net.bible.sharedui.theme.AbTheme
@@ -80,5 +81,20 @@ class SearchIndexPanelEngineChangedTest {
     @Test fun noExplanationWithoutALegacyIndex() {
         show(engineChanged = false)
         compose.onNodeWithText("The search engine has been updated.", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun aFailedBuildNamesTheDocument() {
+        compose.setContent {
+            ProvideAppLocals {
+                AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
+                    SearchIndexPanel(
+                        documentName = "ESV", isRebuild = false, indexing = true, jobs = emptyList(),
+                        error = SearchIndexError.FAILED,
+                        onCreate = {}, onCancel = {}, onDismissError = {}, onClose = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Could not create the search index for ESV", substring = true).assertExists()
     }
 }

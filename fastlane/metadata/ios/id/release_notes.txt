@@ -1,6 +1,8 @@
-• Rencana Bacaan: daftar hari terbuka pada hari ini
-• Progres bacaan yang disinkronkan memperbarui tampilan terbuka
-• Indeks pencarian ePub lebih cepat, tautan Alkitab lebih andal
+• Unduhan bekerja lebih baik pada koneksi lambat
+• Teks yang diketik tepat sebelum keluar aplikasi tersimpan
+• Teks tebal terlihat di setiap font
+• Sinkronisasi catatan dan rencana baca lebih aman
+• Aplikasi tidak lagi macet saat dokumen dipasang
 • Perbaikan dan peningkatan lainnya
 
 AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.

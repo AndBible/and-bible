@@ -14,6 +14,18 @@ import net.bible.service.llm.AiSettings
 import net.bible.service.llm.AiSettingsStore
 import net.bible.service.llm.BuiltInPrompts
 import net.bible.service.llm.GlobalAiSettings
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.android.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import org.robolectric.Shadows.shadowOf
 import net.bible.service.llm.GlobalAiSettingsDao
 import net.bible.sharedcore.ai.PromptService
 import net.bible.sharedcore.platform.AppCoroutineScope
@@ -204,6 +216,91 @@ class InitializeAppBackgroundLoadOwnershipTest {
             } finally {
                 snapshots.asReversed().forEach { it.restore() }
             }
+        }
+    }
+
+    /**
+     * [PromptServiceImpl] refreshes on its own application-scope jobs (at construction, after a restore), which no
+     * caller waits for: `SettingsStoreIntegrationTest.setUp` closed ai_settings.sqlite3 under the construction's read.
+     * The settings getter stands in for the native step.
+     */
+    @Test fun resetWaitsForAPromptRefreshInFlightBeforeClosingTheDatabases() {
+        val koin = GlobalContext.get()
+        val snapshot = KoinFactorySnapshot.of<AiSettings>()
+        val real = koin.get<AiSettings>()
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val gated = object : AiSettings by real {
+            override var hiddenBuiltInPrompts: Set<net.bible.android.database.IdType>
+                get() { entered.countDown(); release.await(20, TimeUnit.SECONDS); return real.hiddenBuiltInPrompts }
+                set(value) { real.hiddenBuiltInPrompts = value }
+        }
+        val resetDone = CountDownLatch(1)
+        try {
+            koin.loadModules(listOf(module { single<AiSettings> { gated } }))
+            val service = PromptServiceImpl(AndroidLlmStrings(BibleApplication.application))
+            assertTrue("the construction must start a refresh", entered.await(10, TimeUnit.SECONDS))
+
+            Thread { DatabaseContainer.reset(); resetDone.countDown() }.start()
+            assertFalse(
+                "reset() closed the databases while the prompt refresh was still reading",
+                resetDone.await(1, TimeUnit.SECONDS),
+            )
+
+            release.countDown()
+            assertTrue("reset() must finish once the refresh has ended", resetDone.await(10, TimeUnit.SECONDS))
+            assertTrue("the refresh must complete, not be lost to the reset", service.ready.value)
+        } finally {
+            release.countDown()
+            resetDone.await(10, TimeUnit.SECONDS)
+            snapshot.restore()
+        }
+    }
+
+    /**
+     * Main starts a refresh, a second one queues behind it, and Main then blocks on the second, as `awaitSnapshotLoadsAtEdge`
+     * does on the startup load. If the first has to get back to Main to let the second in, neither ever ends.
+     */
+    @Test fun mainCanBlockOnARefreshQueuedBehindItsOwn() {
+        val koin = GlobalContext.get()
+        val snapshot = KoinFactorySnapshot.of<AiSettings>()
+        val real = koin.get<AiSettings>()
+        val armed = AtomicBoolean(false)
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val gated = object : AiSettings by real {
+            override var hiddenBuiltInPrompts: Set<net.bible.android.database.IdType>
+                get() {
+                    if (armed.get()) { entered.countDown(); release.await(20, TimeUnit.SECONDS) }
+                    return real.hiddenBuiltInPrompts
+                }
+                set(value) { real.hiddenBuiltInPrompts = value }
+        }
+        // The real looper, whatever Dispatchers.Main is in this JVM: it runs nothing while this thread blocks.
+        val main = CoroutineScope(SupervisorJob() + Handler(Looper.getMainLooper()).asCoroutineDispatcher())
+        val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            koin.loadModules(listOf(module { single<AiSettings> { gated } }))
+            val service = PromptServiceImpl(AndroidLlmStrings(BibleApplication.application))
+            // The construction's refresh must be over, its mutex included: a refresh of our own queues behind it.
+            runBlocking { withTimeout(10_000) { service.ready.first { it }; service.refresh() } }
+            armed.set(true)
+
+            val first = main.launch(start = CoroutineStart.UNDISPATCHED) { service.refresh() }
+            assertTrue("the refresh started on Main must be reading", entered.await(10, TimeUnit.SECONDS))
+            val second = background.launch(start = CoroutineStart.UNDISPATCHED) { service.refresh() }
+            assertFalse("the second refresh must not finish while the first is reading", second.isCompleted)
+            release.countDown()
+
+            val finished = runBlocking { withTimeoutOrNull(10_000) { second.join(); true } }
+            assertEquals("Main hangs: the refresh it started needs Main to let the next one in", true, finished)
+            net.bible.test.awaitHostUntil("the refresh started on Main must finish") { first.isCompleted }
+        } finally {
+            release.countDown()
+            main.cancel()
+            background.cancel()
+            shadowOf(Looper.getMainLooper()).idle()
+            snapshot.restore()
         }
     }
 

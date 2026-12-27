@@ -44,6 +44,7 @@ interface CoreStrings {
     val documentSyncWifiWaiting: String
     val storageSpaceWarning: String
     val errorDownloading: String
+    val errorDownloadingConnection: String // R.string.error_downloading_connection
     val journalDescription: String
     val studypads: String
     val compareDescription: String
@@ -86,6 +87,9 @@ interface CoreStrings {
     val speakStatusStopped: String // R.string.speak_status_stopped
     val aiDocumentsName: String // R.string.ai_documents_name
     val aiDocumentsDescription: String // R.string.ai_documents_description
+    val unsavedPagesName: String // R.string.unsaved_pages_name
+    fun myDocumentPageTextKept(documentName: String): String // R.string.my_document_text_kept_in
+    val studyPadEntryNotAdded: String // R.string.study_pad_entry_not_added
     fun sleepTimerStarted(minutes: Int): String // R.string.sleep_timer_started
     val webDavUntrustedCertificateTitle: String
     val webDavTrustCertificate: String
@@ -116,6 +120,7 @@ interface CoreStrings {
     val synchronizing: String
     /** R.string.notification_finished: body of the native notification for a long background job that finished (#4012). */
     val notificationFinished: String
+    val downloadWaiting: String
     val restoreBackupSections: String
     val backupModulesTitle: String
     val backupModulesSuccess: String

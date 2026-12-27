@@ -139,6 +139,8 @@
   <string name="search_submit">بحث</string>
   <string name="search_clear">مسح نص البحث</string>
   <string name="search_engine_changed_reindex">تم تحديث محرك البحث. يجب إنشاء فهرس البحث من جديد، وقد يستغرق ذلك بعض الوقت.</string>
+  <string name="search_index_failed">تعذّر إنشاء فهرس البحث لـ %s</string>
+  <string name="search_index_no_strongs">لا يحتوي فهرس البحث الخاص بـ %s على أرقام Strong\'s، لذا لا يمكن البحث فيه بواسطتها.</string>
   <string name="search_unsupported_syntax">يستخدم هذا البحث صيغة غير مدعومة: %s</string>
   <string name="search_regex">تعبير نمطي (تجريبي)</string>
   <string name="search_regex_summary">تعبير نمطي</string>
@@ -213,7 +215,7 @@
   <string name="prefs_show_bookmarks_summary">الغي التحديد لاخفاء كل علامات التبويب</string>
   <string name="prefs_show_mynotes_summary">إظهار علامة ملاحظاتي في الآيات </string>
   <string name="prefs_show_strongs_summary">روابط وصل للتعريفات اليونانية و العبرية</string>
-  <string name="prefs_show_morphology_summary">أظهر رموز روبنسون اليونانية</string>
+  <string name="prefs_show_morphology_summary">عرض الصرف اليوناني والعبري</string>
   <string name="prefs_section_title_summary">أظهر عناوين المقاطع الغير قانونية</string>
   <string name="prefs_red_letter_summary">اظهار كلةم السيد المسيح بخط احمر</string>
   <string name="prefs_verse_per_line_title">آية واحدة في السطر</string>
@@ -367,6 +369,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">اختر قاموس Strongs لتعريفات الكلمات العبرية</string>
   <string name="choose_strongs_greek_morphology_title">علم التشكل اليوناني روبنسون</string>
   <string name="choose_strongs_greek_morphology_summary">اختر قاموسًا لتعريفات علم التشكل اليونانية روبنسون</string>
+  <string name="strongs_greek_numbering_title">ترقيم Strong\'s للغة اليونانية</string>
+  <string name="strongs_greek_numbering_summary">ترقّم بعض ترجمات الكتاب المقدس الكلمات اليونانية حسب صيغتها المصرَّفة، وترقّمها أخرى حسب صيغتها القاموسية. الأرقام المعروضة: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">كما في الكتاب المقدس</string>
+  <string name="strongs_greek_numbering_dictionary_form">الصيغة القاموسية</string>
+  <string name="strongs_greek_numbering_both">كلاهما</string>
   <string name="choose_word_lookup_dictionary_title">قواميس البحث عن الكلمات</string>
   <string name="choose_word_lookup_dictionary_summary">اختر القواميس للبحث عن الكلمات</string>
   <string name="lookup_in_dictionary">البحث في القواميس</string>
@@ -998,6 +1005,7 @@
   <string name="help_search_title">بحث</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">البحث النصي يمكن أن يتضمن محارف خاصة مثل *، ?, AND، OR، NOT</string>
+  <string name="help_search_start">اكتب ما تريد العثور عليه، ثم اضغط على زر البحث بجوار النص أو اضغط على مفتاح البحث في لوحة المفاتيح. عندما يكون الحقل فارغًا، يعرض الزر نفسه عمليات البحث الأخيرة: اضغط على إحداها لتنفيذها مرة أخرى.</string>
   <string name="help_search_bible">اختر طريقة مطابقة الكلمات: جميع الكلمات يجد الآيات التي تحتوي على كل كلمة، وأي كلمة يجد الآيات التي تحتوي على كلمة واحدة على الأقل، والعبارة يجد الكلمات متجاورة بهذا الترتيب.\n\nيمكنك أيضًا داخل البحث استخدام * و? كأحرف بدل (مثلًا bless* تطابق blessed وblessing)، ودمج الكلمات باستخدام AND وOR وNOT، والبحث مباشرة عن أرقام سترونغ (مثلًا strong:h0430).</string>
   <string name="help_search_epub">اختر طريقة مطابقة الكلمات: جميع الكلمات يجد المقاطع التي تحتوي على كل كلمة، وأي كلمة يجد المقاطع التي تحتوي على كلمة واحدة على الأقل، والعبارة يجد الكلمات متجاورة بهذا الترتيب.\n\nصيغة الاستعلام الخام تمرر نصك إلى محرك البحث دون تغيير، فيمكنك كتابة استعلامك الخاص: grace AND faith وgrace OR faith وgrace NOT faith و\"hope of glory\" لعبارة مطابقة تمامًا، وbless* لمطابقة أي كلمة تبدأ بـ bless، وgrace NEAR faith للعثور عليهما متقاربتين.</string>
   <string name="help_search_details">الرجاء النظر إلى %s من أجل تفاصيل أكثر.</string>
@@ -1090,6 +1098,7 @@
   <string name="how_to_contribute">كيف تساهم؟</string>
   <string name="delete_label_only">حذف التسمية فقط</string>
   <string name="module_size_megabytes">%.1f ميجابايت</string>
+  <string name="module_size_kilobytes">%d كيلوبايت</string>
   <string name="tell_friend_title">أوصي به لصديق</string>
   <string name="tell_friend_message1">أرغب أن انصحك ب %s.</string>
   <string name="tell_friend_message2">إنه تطبيق قوي و لكن سهل الاستخدام لدراسة الكتاب المقدس بدون اتصال بالإنترنت لنظام أندرويد </string>
@@ -2351,6 +2360,14 @@
   <string name="download_action">تنزيل</string>
   <string name="download_dont_ask_again">تنزيل، وعدم السؤال مرة أخرى</string>
   <string name="download_dont_ask_again_consequence">ستبدأ التنزيلات في المستقبل دون هذا السؤال.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">أرقام Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">تنزيل أرقام Strong\'s أيضًا</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">تنزيل “%s” أيضًا؟</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">تحتاج أرقام Strong\'s إلى هذا الكتاب المقدس.</string>
   <string name="passphrase_did_not_work">لم تنجح عبارة المرور.</string>
   <string name="try_again">حاول مرة أخرى</string>
   <string name="interrupted_downloads_lead">تنزيل هذه الوثائق مرة أخرى؟</string>

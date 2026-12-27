@@ -10,6 +10,8 @@ import net.bible.android.database.readingplan.ReadingPlanEntities
 import net.bible.android.BibleApplication.Companion.application
 import net.bible.android.TestBibleApplication
 import net.bible.android.database.ReadingPlanDatabase
+import net.bible.service.cloudsync.COPY_UNTOLD_KEY
+import net.bible.service.db.readingplan.ReadingPlanAwaitsCopyException
 import net.bible.service.db.readingplan.ReadingPlanRepository
 import net.bible.service.db.sqliteDriverFactory
 import net.bible.service.readingplan.ReadingPlanTextFileDao
@@ -24,6 +26,8 @@ import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.versification.BibleBook
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,8 +57,9 @@ class ReadingPlanControlDoneTest {
         }
         val repo = ReadingPlanRepository(daoProvider = { slow }, appScope = appScope, calendar = AndroidLocalCalendar())
         val source = object : ReadingPlanSource {
-            override fun builtInPlanCodes() = listOf("three")
-            override fun openBuiltInPlan(code: String) = "# Three\n1=Gen.1\n2=Gen.2\n3=Gen.3\n"
+            override fun builtInPlanCodes() = listOf("three", "dated")
+            override fun openBuiltInPlan(code: String) =
+                if (code == "dated") "# Dated\n1=Jan-1;Gen.1\n2=Jan-2;Gen.2\n3=Jan-3;Gen.3\n" else "# Three\n1=Gen.1\n2=Gen.2\n3=Gen.3\n"
         }
         val dao = ReadingPlanTextFileDao(source, repo, testCoreStrings(), AndroidLocalCalendar(), userPlanFolder = { "/nonexistent".toPath() }, providedPlans = { emptyMap() })
         val koin = GlobalContext.get()
@@ -102,5 +107,19 @@ class ReadingPlanControlDoneTest {
         val info = control.getDaysReading(1).readingPlanInfo
         control.done(info, 2, true)
         assertEquals(3, control.currentPlanDay()) // day 2 stored, found current, then advanced
+    }
+
+    /** #4372: Done of a date-based plan touches the plan's row only when it resets the plan after its last day. */
+    @Test fun doneInAnUnfinishedCopyIsRefusedOnlyWhenItChangesThePlan() = runBlocking {
+        db.syncDao().setConfig(COPY_UNTOLD_KEY, 1L)
+        val three = control.getDaysReading(1).readingPlanInfo
+        assertThrows(ReadingPlanAwaitsCopyException::class.java) { runBlocking { control.done(three, 1, false) } }
+
+        control.setReadingPlan("dated")
+        val dated = control.getDaysReading(1).readingPlanInfo
+        assertTrue("sanity", dated.isDateBasedPlan)
+        control.done(dated, 1, false)
+        assertThrows(ReadingPlanAwaitsCopyException::class.java) { runBlocking { control.done(dated, 3, false) } }
+        Unit
     }
 }

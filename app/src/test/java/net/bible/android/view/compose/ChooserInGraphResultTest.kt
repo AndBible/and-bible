@@ -16,6 +16,8 @@
  */
 package net.bible.android.view.compose
 
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -106,6 +108,7 @@ class ChooserInGraphResultTest {
     private var documentController: DocumentSelectionController? = null
     private var documentTypeFilter: DocTypeFilter? = null
     private var documentsLoaded = 0
+    private val subRowsSelected = mutableListOf<Pair<String, String>>()
 
     /**
      * What the host's `chooseDocumentInitialTypeFilter` reads out of `selected_document_filter_no`
@@ -152,6 +155,7 @@ class ChooserInGraphResultTest {
                         onSelect = { onResult(DocumentResult(book = it)) },
                         onDelete = {}, onAbout = {}, onUnlock = {},
                         onStickyLanguage = {},
+                        onSelectSubRow = { docId, parentDocId -> subRowsSelected += docId to parentDocId },
                     ).also { documentController = it }
                 },
                 // The host's `chooseDocumentInitialTypeFilter` shape: the route's type when there is
@@ -284,6 +288,29 @@ class ChooserInGraphResultTest {
      * screen that is not the one wired to the channel -- the selection is now made THROUGH the
      * controller rather than by calling the arm's `onResult` by hand.
      */
+    /** Strong's numbers are no document to open (#3576): the arm tells the controller that a sub-row was tapped. */
+    @Test
+    fun aTappedStrongsSubRowIsNotDeliveredAsTheChosenDocument() {
+        setGraph(deps())
+        navigateTo(NavRoutes.chooseDocument(type = "BIBLE"))
+        val bible = net.bible.sharedcore.navigation.DocRow(
+            docId = "ORB", osisId = "ORB", abbreviation = "ORB", name = "Orchard Bible",
+            language = net.bible.sharedcore.navigation.LangOption("en", "English", "en"), repository = "",
+            category = net.bible.sharedcore.navigation.DocCategory.BIBLE,
+            installStatus = net.bible.sharedcore.navigation.DocInstallStatus.INSTALLED, percentDone = 0,
+            recommended = false, badWarn = false, locked = false, enciphered = false, canDelete = true, installSizeMb = null,
+        )
+        val addon = bible.copy(
+            docId = "ORBStrongs", initials = "ORBStrongs", addonFor = "ORB",
+            category = net.bible.sharedcore.navigation.DocCategory.AND_BIBLE,
+        )
+        compose.runOnIdle { assertNotNull(documentController).setDocuments(listOf(bible, addon)) }
+        compose.onNodeWithText("Strong's numbers").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("ORBStrongs" to "ORB"), subRowsSelected)
+        assertEquals(NavRoutes.CHOOSE_DOCUMENT_PATTERN, currentRoute)
+    }
+
     /**
      * Slice 8 final review, finding 2: the premise of the host's in-graph Download hop. The host arms
      * its follow-up (a `DocumentChanges.installedChanged` emission + reload) when the Download row navigates, and

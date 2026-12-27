@@ -18,13 +18,11 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class NextCloudListingWatermarkTest {
     class SignInActivity : ActivityBase()
 

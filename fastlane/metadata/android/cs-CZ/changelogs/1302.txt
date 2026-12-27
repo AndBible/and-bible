@@ -1,0 +1,8 @@
+• Stahování funguje lépe při pomalém připojení
+• Text napsaný těsně před opuštěním aplikace se uloží
+• Tučný text je vidět v každém písmu
+• Bezpečnější synchronizace poznámek a plánů čtení
+• Aplikace už nezamrzá při instalaci dokumentu
+• Další opravy a vylepšení
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

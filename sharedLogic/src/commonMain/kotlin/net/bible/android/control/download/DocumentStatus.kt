@@ -22,7 +22,11 @@ package net.bible.android.control.download
 class DocumentStatus(
     val id: String,
     val documentInstallStatus: DocumentInstallStatus,
-    val percentDone: Int)
+    val percentDone: Int,
+    /** With [DocumentInstallStatus.BEING_INSTALLED]: nothing is transferred now, the download waits for its turn, to be tried again, or for its Bible. */
+    val waiting: Boolean = false,
+    /** With [DocumentInstallStatus.ERROR_DOWNLOADING]: what went wrong, for the user; null when only a general text applies. */
+    val errorText: String? = null)
 {
     enum class DocumentInstallStatus {
         INSTALLED, NOT_INSTALLED, BEING_INSTALLED, UPGRADE_AVAILABLE, ERROR_DOWNLOADING, INSTALL_CANCELLED

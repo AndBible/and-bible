@@ -129,6 +129,7 @@ class KeyedLlmStrings(private val table: () -> StringTable) : LlmStrings {
     override fun llmErrorMaxIterations(a1: Int): String = t.fmt("llm_error_max_iterations", a1)
     override val llmErrorUnknown: String get() = t.text("llm_error_unknown")
     override val llmNoDocumentCreationIntercepted: String get() = t.text("llm_no_document_creation_intercepted")
+    override val llmNotePageDeleted: String get() = t.text("llm_note_page_deleted")
     override val llmNoteUpdated: String get() = t.text("llm_note_updated")
     override fun llmParseError(a1: String): String = t.fmt("llm_parse_error", a1)
     override fun llmParseErrorAnthropic(a1: String): String = t.fmt("llm_parse_error_anthropic", a1)

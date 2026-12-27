@@ -139,6 +139,8 @@
   <string name="search_submit">Αναζήτηση</string>
   <string name="search_clear">Εκκαθάριση κειμένου αναζήτησης</string>
   <string name="search_engine_changed_reindex">Η μηχανή αναζήτησης ενημερώθηκε. Το ευρετήριο αναζήτησης πρέπει να δημιουργηθεί ξανά· αυτό μπορεί να διαρκέσει λίγο.</string>
+  <string name="search_index_failed">Δεν ήταν δυνατή η δημιουργία του ευρετηρίου αναζήτησης για το %s</string>
+  <string name="search_index_no_strongs">Το ευρετήριο αναζήτησης του %s δεν περιέχει αριθμούς Strong, επομένως δεν είναι δυνατή η αναζήτηση με βάση αυτούς.</string>
   <string name="search_unsupported_syntax">Αυτή η αναζήτηση χρησιμοποιεί σύνταξη που δεν υποστηρίζεται: %s</string>
   <string name="search_regex">Κανονική έκφραση (πειραματικό)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Αποεπίλεξέ το για απόκρυψη σελιδοδεικτών</string>
   <string name="prefs_show_mynotes_summary">Εμφάνιση εικονιδίου στίχων με τη σημείωση μου</string>
   <string name="prefs_show_strongs_summary">Σύνδεσμοι προς Ελληνικους&amp; Εβραϊκους ορισμούς</string>
-  <string name="prefs_show_morphology_summary">Εμφάνιση ελληνικής μορφολογίας του Ρόμπινσον</string>
+  <string name="prefs_show_morphology_summary">Εμφάνιση ελληνικής και εβραϊκής μορφολογίας</string>
   <string name="prefs_section_title_summary">Εμφάνιση μη κανονικων τίτλων τμήματος</string>
   <string name="prefs_red_letter_summary">Εμφάνισε τα λόγια του Χριστού με κόκκινο χρώμα</string>
   <string name="prefs_verse_per_line_title">Ένας στίχος ανά γραμμή</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Επιλογή Εβραϊκού λεξικού Strongs για ερμηνεία Εβραϊκών λέξεων</string>
   <string name="choose_strongs_greek_morphology_title">Μορφολογία Ελληνικών Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Επιλογή λεξικού για ερμηνεία Ελληνικών Robinson</string>
+  <string name="strongs_greek_numbering_title">Αρίθμηση Strong των ελληνικών λέξεων</string>
+  <string name="strongs_greek_numbering_summary">Ορισμένες Βίβλοι αριθμούν τις ελληνικές λέξεις με βάση τον κλιτό τύπο, άλλες με βάση τον λεξικό τύπο. Εμφανιζόμενοι αριθμοί: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Όπως στη Βίβλο</string>
+  <string name="strongs_greek_numbering_dictionary_form">Λεξικός τύπος</string>
+  <string name="strongs_greek_numbering_both">Και οι δύο</string>
   <string name="choose_word_lookup_dictionary_title">Λεξικά αναζήτησης λέξεων</string>
   <string name="choose_word_lookup_dictionary_summary">Επιλέξτε λεξικά για αναζήτηση λέξεων</string>
   <string name="lookup_in_dictionary">Αναζήτηση σε λεξικά</string>
@@ -989,6 +996,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="help_search_title">Αναζήτηση</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Το κείμενο αναζήτησης μπορεί να περιλαμβάνει ειδικούς χαρακτήρες όπως *, AND, OR, NOT</string>
+  <string name="help_search_start">Πληκτρολογήστε αυτό που θέλετε να βρείτε και έπειτα πατήστε το κουμπί αναζήτησης δίπλα στο κείμενο ή το πλήκτρο αναζήτησης στο πληκτρολόγιο. Όσο το πεδίο είναι κενό, το ίδιο κουμπί εμφανίζει τις πρόσφατες αναζητήσεις σας: πατήστε μία για να την εκτελέσετε ξανά.</string>
   <string name="help_search_bible">Επιλέξτε πώς αντιστοιχίζονται οι λέξεις: Όλες οι λέξεις βρίσκει εδάφια που περιέχουν κάθε λέξη, Οποιαδήποτε λέξη βρίσκει εδάφια που περιέχουν τουλάχιστον μία, και Φράση βρίσκει τις λέξεις η μία δίπλα στην άλλη με αυτή τη σειρά.\n\nΣτην αναζήτηση μπορείτε επίσης να χρησιμοποιήσετε τα * και ? ως μπαλαντέρ (για παράδειγμα το bless* ταιριάζει με τα blessed και blessing), να συνδυάσετε όρους με AND, OR και NOT, και να αναζητήσετε απευθείας αριθμούς Strong (για παράδειγμα strong:h0430).</string>
   <string name="help_search_epub">Επιλέξτε πώς αντιστοιχίζονται οι λέξεις: Όλες οι λέξεις βρίσκει αποσπάσματα που περιέχουν κάθε λέξη, Οποιαδήποτε λέξη βρίσκει αποσπάσματα που περιέχουν τουλάχιστον μία, και Φράση βρίσκει τις λέξεις η μία δίπλα στην άλλη με αυτή τη σειρά.\n\nΗ σύνταξη ακατέργαστου ερωτήματος περνά το κείμενό σας στη μηχανή αναζήτησης αυτούσιο, ώστε να γράψετε το δικό σας ερώτημα: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" για ακριβή φράση, bless* για να ταιριάξει κάθε λέξη που αρχίζει με bless, και grace NEAR faith για να βρείτε τις λέξεις κοντά η μία στην άλλη.</string>
   <string name="help_search_details">Παρακαλώ δείτε %s για περισσότερες λεπτομέρειες</string>
@@ -1095,6 +1103,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="how_to_contribute">Πως μπορώ να συνεισφέρω?</string>
   <string name="delete_label_only">Διαγραφή ετικέτας μόνο</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Προτείνετε σε έναν φίλο</string>
   <string name="tell_friend_message1">Θα ήθελα να σας προτείνω το %s.</string>
   <string name="tell_friend_message2">Είναι μία ισχυρή,εύκολη στη χρήση, εφαρμογή μελέτης της Βίβλου εκτός σύνδεσης για Android.</string>
@@ -2326,6 +2335,14 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="download_action">Λήψη</string>
   <string name="download_dont_ask_again">Λήψη, χωρίς ερώτηση ξανά</string>
   <string name="download_dont_ask_again_consequence">Στο εξής οι λήψεις ξεκινούν χωρίς αυτήν την ερώτηση.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Αριθμοί Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Λήψη και των αριθμών Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Λήψη και του «%s»;</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Οι αριθμοί Strong χρειάζονται αυτή τη Βίβλο.</string>
   <string name="passphrase_did_not_work">Η φράση πρόσβασης δεν λειτούργησε.</string>
   <string name="try_again">Δοκιμή ξανά</string>
   <string name="interrupted_downloads_lead">Λήψη ξανά αυτών των εγγράφων;</string>

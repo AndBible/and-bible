@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Ви впевнені, що хочете видал�
 createdAt: "Створено: %s"
 lastUpdatedOn: "Останнє оновлення: %s"
 strongsAndMorph: Визначення та морфологія
+strongsUncertain: Непевна відповідність.
+strongsAlternative: "Альтернатива:"
 externalLink: Відкрити зовнішнє посилання
 internalLink: Відкрити внутрішнє посилання
 referenceLink: Відкрити посилання

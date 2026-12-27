@@ -50,7 +50,7 @@ class SuspendHttpTransportTest {
         override suspend fun head(url: String) = metadata
         override suspend fun headers(url: String) = metadata
         override suspend fun text(url: String) = HttpTextResult(200, "")
-        override suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T {
+        override suspend fun <T> open(url: String, idleTimeoutMs: Int?, block: suspend (DownloadResponse) -> T): T {
             opened.incrementAndGet()
             entered.countDown()
             try {

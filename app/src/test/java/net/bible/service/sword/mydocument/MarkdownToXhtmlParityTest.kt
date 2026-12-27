@@ -68,6 +68,18 @@ class MarkdownToXhtmlParityTest {
         }
     }
 
+    /**
+     * The oracle runs the same commonmark version as the app, so it cannot see a change of the library itself. The
+     * `.xhtml` files are the output of commonmark 0.24.0, the version before the change to 0.22.0 (#3856).
+     */
+    @Test
+    fun outputDoesNotChangeWithTheLibraryVersion() {
+        for (f in fixtures()) {
+            val expected = File(f.parentFile, "${f.nameWithoutExtension}.xhtml")
+            assertEquals("fixture ${f.name}", expected.readText(), MarkdownToXhtml.convert(f.readText()))
+        }
+    }
+
     @Test
     fun portMethodMatchesOracle() {
         val md = "# T\n\n| a | b |\n|:-|-:|\n| 1 | 2 |\n"

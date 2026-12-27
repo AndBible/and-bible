@@ -58,7 +58,7 @@ fun mediaStateFor(change: SpeakChange.State): MediaPlaybackState? = when {
 class MediaButtonHandler(speakControl: SpeakControl, private val session: MediaSession) {
     companion object {
         const val TAG = "MediaButtons"
-        private const val ENABLE_PREF = "enable_bluetooth_pref"
+        const val ENABLE_PREF = "enable_bluetooth_pref"
         /** Looked up in Koin, not passed in, to keep the constructor of the moved class unchanged (C8). */
         private fun buttonsEnabled() = KoinPlatform.getKoin().get<AppSettings>().getBoolean(ENABLE_PREF, true)
         var handler: MediaButtonHandler? = null

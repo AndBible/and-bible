@@ -24,7 +24,7 @@ function mountPrompt(component) {
     let modals;
     const host = defineComponent({
         setup() {
-            modals = useModal({reportModalState() {}});
+            modals = useModal({reportModalState() {}, reportPressInModal() {}});
             provide(modalKey, modals);
             return () => h(component);
         },

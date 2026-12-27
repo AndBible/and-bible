@@ -36,6 +36,8 @@ removeBookmarkConfirmation: Czy na pewno chcesz usunąć tę zakładkę?
 createdAt: "Utworzono: %s"
 lastUpdatedOn: "Zmodyfikowano: %s"
 strongsAndMorph: Definicja i morfologia
+strongsUncertain: Niepewne przyporządkowanie.
+strongsAlternative: "Alternatywa:"
 externalLink: Otwórz odsyłacz zewnętrzny
 internalLink: Otwórz odsyłacz wewnętrzny
 referenceLink: Otwórz odsyłacz wewnętrzny

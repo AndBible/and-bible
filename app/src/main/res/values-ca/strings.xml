@@ -139,6 +139,8 @@
   <string name="search_submit">Cerca</string>
   <string name="search_clear">Esborra el text de cerca</string>
   <string name="search_engine_changed_reindex">El motor de cerca s\'ha actualitzat. Cal tornar a crear l\'índex de cerca; això pot trigar una estona.</string>
+  <string name="search_index_failed">No s\'ha pogut crear l\'índex de cerca de %s</string>
+  <string name="search_index_no_strongs">L\'índex de cerca de %s no conté números de Strong, de manera que no s\'hi pot cercar per aquests números.</string>
   <string name="search_unsupported_syntax">Aquesta cerca utilitza una sintaxi no admesa: %s</string>
   <string name="search_regex">Expressió regular (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Desmarqueu per amagar tots els marcadors</string>
   <string name="prefs_show_mynotes_summary">Mostra la icona als versets amb una nota pròpia</string>
   <string name="prefs_show_strongs_summary">Enllaços a les definicions gregues i hebrees</string>
-  <string name="prefs_show_morphology_summary">Mostra la morfologia grega de Robinson</string>
+  <string name="prefs_show_morphology_summary">Mostra la morfologia grega i hebrea</string>
   <string name="prefs_section_title_summary">Mostra els títols de secció no canònics</string>
   <string name="prefs_red_letter_summary">Mostra les paraules de Crist en vermell</string>
   <string name="prefs_verse_per_line_title">Un verset per línia</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Tria el diccionari de Strong per a les definicions de paraules hebrees</string>
   <string name="choose_strongs_greek_morphology_title">Morfologia grega de Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Tria el diccionari per a les definicions de morfologia grega de Robinson</string>
+  <string name="strongs_greek_numbering_title">Numeració de Strong del grec</string>
+  <string name="strongs_greek_numbering_summary">Algunes Bíblies numeren les paraules gregues segons la forma flexionada, d\'altres segons la forma de diccionari. Números que es mostren: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Com a la Bíblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de diccionari</string>
+  <string name="strongs_greek_numbering_both">Tots dos</string>
   <string name="choose_word_lookup_dictionary_title">Diccionaris de cerca de paraules</string>
   <string name="choose_word_lookup_dictionary_summary">Tria els diccionaris per cercar paraules</string>
   <string name="lookup_in_dictionary">Cerca als diccionaris</string>
@@ -957,6 +964,7 @@
   <string name="help_search_title">Cerca</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">El text de cerca pot incloure caràcters especials com *, AND, OR, NOT</string>
+  <string name="help_search_start">Escriu el que vols trobar i toca el botó de cerca que hi ha al costat del text o prem la tecla de cerca del teclat. Mentre el camp és buit, el mateix botó mostra les cerques recents: toca\'n una per tornar-la a executar.</string>
   <string name="help_search_bible">Tria com es combinen les paraules: Totes les paraules troba versets que continguin cada paraula, Qualsevol paraula en troba que continguin almenys una, i Frase troba les paraules una al costat de l\'altra en aquest ordre.\n\nDins d\'una cerca també pots utilitzar * i ? com a comodins (per exemple, beneir* coincideix amb beneït i beneint), combinar termes amb AND, OR i NOT, i cercar directament números de Strong (per exemple, strong:h0430).</string>
   <string name="help_search_epub">Tria com es combinen les paraules: Totes les paraules troba passatges que continguin cada paraula, Qualsevol paraula en troba que continguin almenys una, i Frase troba les paraules una al costat de l\'altra en aquest ordre.\n\nLa sintaxi de consulta en brut passa el teu text al motor de cerca sense canvis, de manera que pots escriure la teva pròpia consulta: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" per a una frase exacta, bless* per coincidir amb qualsevol paraula que comenci per bless, i grace NEAR faith per trobar-les prop l\'una de l\'altra.</string>
   <string name="help_search_details">Consulta %s per a més detalls.</string>
@@ -1049,6 +1057,7 @@
   <string name="how_to_contribute">Com col·laborar?</string>
   <string name="delete_label_only">Suprimeix només l\'etiqueta</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Recomanar a un amic</string>
   <string name="tell_friend_message1">M\'agradaria recomanar-te %s.</string>
   <string name="tell_friend_message2">És una potent i fàcil d\'usar aplicació d\'estudi bíblic sense connexió per a Android.</string>
@@ -2265,6 +2274,14 @@
   <string name="download_action">Baixa</string>
   <string name="download_dont_ask_again">Baixa i no ho tornis a preguntar</string>
   <string name="download_dont_ask_again_consequence">En el futur, les baixades començaran sense aquesta pregunta.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Números de Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Baixa també els números de Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Vols baixar també «%s»?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Els números de Strong necessiten aquesta Bíblia.</string>
   <string name="passphrase_did_not_work">La frase de contrasenya no ha funcionat.</string>
   <string name="try_again">Torna-ho a provar</string>
   <string name="interrupted_downloads_lead">Vols tornar a baixar aquests documents?</string>

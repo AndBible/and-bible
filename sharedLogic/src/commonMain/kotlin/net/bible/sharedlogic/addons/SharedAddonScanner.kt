@@ -16,6 +16,8 @@
  */
 package net.bible.sharedlogic.addons
 
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.sharedcore.log.Log
@@ -25,6 +27,8 @@ import net.bible.sharedlogic.platform.CollectionPackRef
 import net.bible.sharedlogic.platform.CollectionPackSource
 import net.bible.sharedlogic.platform.PromptPackRef
 import net.bible.sharedlogic.platform.PromptPackSource
+import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
+import net.bible.sharedlogic.platform.StrongsAddonRef
 import okio.FileSystem
 import okio.Path
 import org.crosswire.common.util.NetUtil
@@ -52,10 +56,18 @@ class SharedAddonScanner(
 ) {
     @kotlin.concurrent.Volatile private var cached: List<Book>? = null
 
-    private val addons: List<Book> get() = cached ?: books().also { cached = it }
+    private val lock = SynchronizedObject()
+    private var clears = 0
+
+    private val addons: List<Book> get() = cached ?: run {
+        val before = synchronized(lock) { clears }
+        // A list from before the caches were cleared is not kept: it can lack the book that was just installed.
+        books().also { synchronized(lock) { if (clears == before) cached = it } }
+    }
 
     /** Drops the cached book list. */
-    fun clearCaches() {
+    fun clearCaches() = synchronized(lock) {
+        clears++
         cached = null
     }
 
@@ -138,40 +150,54 @@ class SharedAddonScanner(
         return packs
     }
 
-    /**
-     * One collection database per module (first `AndBibleProvidesLabels` value). The path follows the font rule:
-     * safe relative path, canonical file a regular file strictly inside the module directory.
-     */
+    /** One collection database per module (first `AndBibleProvidesLabels` value), see [declaredFile]. */
     fun collections(): List<CollectionPackRef> {
         val refs = mutableListOf<CollectionPackRef>()
         for (book in addons) {
             val declared = book.bookMetaData.getValues("AndBibleProvidesLabels")?.firstOrNull() ?: continue
-            val base = book.base() ?: continue
-            if (!safeFontPath(declared)) {
-                Log.e(TAG, "Rejected collection file path '$declared' for module ${book.initials}")
-                continue
-            }
-            val realBase = try { files.canonicalize(base) } catch (_: Exception) { base }
-            val candidate = realBase / declared
-            val real = if (files.metadataOrNull(candidate) == null) {
-                // Declared but missing or unreadable: still listed, so the reconciler keeps what it imported before
-                // (it cannot hash the file and skips the module) instead of removing it as if uninstalled.
-                Log.e(TAG, "Unreadable collection file '$declared' for module ${book.initials}")
-                candidate
-            } else try {
-                files.canonicalize(candidate).takeIf {
-                    it.root == realBase.root && it.segments.size > realBase.segments.size &&
-                        it.segments.take(realBase.segments.size) == realBase.segments &&
-                        files.metadataOrNull(it)?.isRegularFile == true
-                }
-            } catch (_: Exception) { null }
-            if (real == null) {
-                Log.e(TAG, "Rejected collection file '$declared' for module ${book.initials}")
-                continue
-            }
-            refs.add(CollectionPackRef(book.initials, book.name, book.bookMetaData.getProperty("Version") ?: "0", real))
+            // A missing file is still listed, so the reconciler keeps what it imported before (it cannot hash the file
+            // and skips the module) instead of removing it as if uninstalled.
+            val file = book.declaredFile(declared, "collection") ?: continue
+            refs.add(CollectionPackRef(book.initials, book.name, book.version, file))
         }
         return refs
+    }
+
+    /** One Strong's database per module (first `AndBibleProvidesStrongs` value) for one Bible, see [declaredFile]. */
+    fun strongsAddons(): List<StrongsAddonRef> = addons.mapNotNull { book ->
+        val declared = book.bookMetaData.getValues("AndBibleProvidesStrongs")?.firstOrNull() ?: return@mapNotNull null
+        val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return@mapNotNull null
+        val file = book.declaredFile(declared, "Strong's") ?: return@mapNotNull null
+        StrongsAddonRef(book.initials, target, book.version, file)
+    }
+
+    private val Book.version: String get() = bookMetaData.getProperty("Version") ?: "0"
+
+    /**
+     * The file that a module declares by a relative path, under the font rule: safe path, canonical file a regular file
+     * strictly inside the module directory. A missing file is returned too; null when the path is rejected.
+     */
+    private fun Book.declaredFile(declared: String, kind: String): Path? {
+        val base = base() ?: return null
+        if (!safeFontPath(declared)) {
+            Log.e(TAG, "Rejected $kind file path '$declared' for module $initials")
+            return null
+        }
+        val realBase = try { files.canonicalize(base) } catch (_: Exception) { base }
+        val candidate = realBase / declared
+        if (files.metadataOrNull(candidate) == null) {
+            Log.e(TAG, "Unreadable $kind file '$declared' for module $initials")
+            return candidate
+        }
+        val real = try {
+            files.canonicalize(candidate).takeIf {
+                it.root == realBase.root && it.segments.size > realBase.segments.size &&
+                    it.segments.take(realBase.segments.size) == realBase.segments &&
+                    files.metadataOrNull(it)?.isRegularFile == true
+            }
+        } catch (_: Exception) { null }
+        if (real == null) Log.e(TAG, "Rejected $kind file '$declared' for module $initials")
+        return real
     }
 }
 
@@ -199,6 +225,8 @@ class SharedAddonCatalog(
     }
 
     override val readingPlans: Map<String, AddonReadingPlan> get() = scanner.readingPlans()
+
+    override val strongsAddons: List<StrongsAddonRef> get() = scanner.strongsAddons()
 }
 
 /** [PromptPackSource] over a [SharedAddonScanner]; [reloaded] is its own event, fired by [SharedAddonCatalog.clearCaches]. */
