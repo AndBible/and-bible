@@ -71,7 +71,8 @@ It opens a short screen, *The app stopped while starting*, with three choices:
 - **Try again** starts the app normally.
 
 The screen also appears after the app crashed twice within an hour, or when it stopped twice
-within an hour before it had finished starting. If you leave it without choosing, it is shown again
+within an hour before it had finished starting. A start in the background (for example for a widget) that
+ended without Android keeping a record of it is only added to the report, not counted. If you leave it without choosing, it is shown again
 on the next start. With the calculator disguise or *Hide religious symbols* on, this screen is never
 shown: the error report is offered after the app has started (after the calculator) instead.
 

@@ -648,6 +648,181 @@ class StartupCrashGuardTest {
         assertTrue(importance(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE).startsWith("unknown"))
     }
 
+    private val screen = android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    private val background = android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE
+
+    /** A process of [importance] starts and dies in [phase] without a trace. True when it started in safe mode. */
+    private fun startAndDie(
+        dir: File, importance: Int, phase: String = StartupCrashGuard.PHASE_APPLICATION, exitReason: Int? = null,
+    ): Boolean {
+        val safeMode = startWithImportance(dir, importance)
+        if (phase != StartupCrashGuard.PHASE_APPLICATION) StartupCrashGuard.markPhase(phase)
+        StartupCrashGuard.resetForTest()
+        if (exitReason != null) addExitReason(exitReason)
+        return safeMode
+    }
+
+    private fun startWithImportance(dir: File, importance: Int): Boolean {
+        val am = shadowOf(app.getSystemService(android.app.ActivityManager::class.java))
+        am.setProcesses(listOf(
+            android.app.ActivityManager.RunningAppProcessInfo(app.packageName, android.os.Process.myPid(), null)
+                .also { it.importance = importance },
+        ))
+        try {
+            return startProcess(dir)
+        } finally {
+            am.setProcesses(emptyList())
+        }
+    }
+
+    private fun unfinishedStarts(dir: File) = File(dir, "pending.txt").readText().split("=== Unfinished start").size - 1
+
+    @Config(sdk = [29])
+    @Test fun backgroundStartsThatDiedForAnUnknownReasonAreReportedButDoNotOpenTheSafeMode() {
+        val dir = tmp.newFolder("crash")
+        assertFalse(startAndDie(dir, background))
+        assertFalse(startAndDie(dir, background))
+        assertFalse("No start for the screen has failed", startAndDie(dir, screen))
+        assertEquals("Both are in the report", 2, unfinishedStarts(dir))
+        assertTrue(File(dir, "pending.txt").readText().contains("Not counted for the safe mode"))
+        assertNull("No crash is counted yet", StartupCrashStore(dir).firstCrashTime())
+
+        assertFalse("One failed start for the screen is one ordinary crash", startAndDie(dir, screen))
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+        assertTrue("The second one opens the safe mode", startWithImportance(dir, screen))
+        assertEquals("The report has the background ones too", 4, unfinishedStarts(dir))
+    }
+
+    @Test fun aBackgroundStartWithoutAnExitRecordOnNewAndroidIsNotCountedEither() {
+        val dir = tmp.newFolder("crash")
+        repeat(2) { startAndDie(dir, background) }
+        assertFalse(startWithImportance(dir, screen))
+        assertEquals(2, unfinishedStarts(dir))
+    }
+
+    private fun assertTwoDeathsOpenTheSafeMode(
+        importance: Int, phase: String = StartupCrashGuard.PHASE_APPLICATION, exitReason: Int? = null,
+    ) {
+        val dir = tmp.newFolder()
+        assertFalse(startAndDie(dir, importance, phase, exitReason))
+        assertFalse(startAndDie(dir, importance, phase, exitReason))
+        assertTrue("importance $importance, phase $phase, exit reason $exitReason", startWithImportance(dir, screen))
+        StartupCrashGuard.resetForTest()
+    }
+
+    @Config(sdk = [29])
+    @Test fun startsForTheScreenThatDiedForAnUnknownReasonCount() = assertTwoDeathsOpenTheSafeMode(screen)
+
+    @Config(sdk = [29])
+    @Test fun startsOfAnUnknownKindThatDiedForAnUnknownReasonCount() =
+        assertTwoDeathsOpenTheSafeMode(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE)
+
+    @Config(sdk = [29])
+    @Test fun laterPhasesOfABackgroundStartCount() =
+        assertTwoDeathsOpenTheSafeMode(background, phase = StartupCrashGuard.PHASE_DATABASES)
+
+    @Test fun backgroundStartsThatEndedBySignalCount() =
+        assertTwoDeathsOpenTheSafeMode(background, exitReason = android.app.ApplicationExitInfo.REASON_SIGNALED)
+
+    @Test fun backgroundStartsThatEndedByAnAnrCount() =
+        assertTwoDeathsOpenTheSafeMode(background, exitReason = android.app.ApplicationExitInfo.REASON_ANR)
+
+    @Test fun backgroundStartsThatAndroidRecordedWithAnUnknownReasonCount() =
+        assertTwoDeathsOpenTheSafeMode(background, exitReason = android.app.ApplicationExitInfo.REASON_UNKNOWN)
+
+    @Test fun onlyTheApplicationPhaseOfABackgroundStartIsNotCounted() {
+        val dir = tmp.newFolder("crash")
+        File(dir, "breadcrumb.txt").writeText("startup-databases\nstart 1766800000000 80\norigin background\n")
+        assertEquals(true, StartupCrashStore(dir).breadcrumb!!.startedInBackground)
+        nextStartsRecord(dir)
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+    }
+
+    @Test fun aNativeCrashInABackgroundStartOpensTheSafeModeAtOnce() {
+        val dir = tmp.newFolder("crash")
+        startAndDie(dir, background, exitReason = android.app.ApplicationExitInfo.REASON_CRASH_NATIVE)
+        assertTrue(startWithImportance(dir, screen))
+    }
+
+    @Config(sdk = [29])
+    @Test fun aJavaCrashInABackgroundStartOpensTheSafeModeAtOnce() {
+        val dir = tmp.newFolder("crash")
+        startWithImportance(dir, background)
+        crash(RuntimeException("boom"))
+        assertTrue(startWithImportance(dir, screen))
+    }
+
+    @Test fun onlyTheBreadcrumbsOwnFieldMakesItABackgroundStart() {
+        // The English text of a fact, no value (cut off) or an unknown one: counted, as before.
+        for (lines in listOf("fact Process started for: the background (process importance 300)", "origin", "origin backgr")) {
+            val dir = tmp.newFolder()
+            File(dir, "breadcrumb.txt").writeText("application\nstart 1766800000000 80\n$lines\n")
+            assertNull(lines, StartupCrashStore(dir).breadcrumb!!.startedInBackground)
+            nextStartsRecord(dir)
+            assertEquals(lines, 1, StartupCrashStore(dir).readState().count)
+        }
+    }
+
+    /** A background start dies now and the next start records it, uncounted. */
+    private fun recordABackgroundDeath(dir: File) {
+        timedStore(dir).apply { markPhase("application"); addFacts(listOf("first"), startedInBackground = true) }
+        assertTrue(nextStartsRecord(dir).contains("first"))
+        assertEquals(0, StartupCrashStore(dir).readState().count)
+    }
+
+    @Test fun anUncountedRecordExpiresAfterAnHour() {
+        val dir = tmp.newFolder("crash")
+        recordABackgroundDeath(dir)
+        passTime(ONE_HOUR - 1)
+        timedStore(dir).onProcessStart({ "details" })
+        assertTrue("Within the hour it stays", File(dir, "pending.txt").exists())
+        passTime(2)
+        timedStore(dir).onProcessStart({ "details" })
+        assertFalse(File(dir, "pending.txt").exists())
+    }
+
+    @Test fun anExpiredUncountedRecordIsNotInTheReportOfALaterCrash() {
+        // No process start in between: the app that recorded it kept running until it crashed itself.
+        val dir = tmp.newFolder("crash")
+        recordABackgroundDeath(dir)
+        passTime(5 * 24 * ONE_HOUR)
+        timedStore(dir).recordCrash("main", RuntimeException("boom"), "details")
+        val pending = File(dir, "pending.txt").readText()
+        assertTrue(pending, pending.contains("boom"))
+        assertFalse(pending, pending.contains("first"))
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+        assertEquals("The hour runs from the counted crash", wall, StartupCrashStore(dir).firstCrashTime())
+    }
+
+    @Test fun anExpiredUncountedRecordIsNotInALaterBugReport() {
+        // The app has run since it recorded the death; the user sends an ordinary bug report.
+        val dir = tmp.newFolder("crash")
+        recordABackgroundDeath(dir)
+        StartupCrashGuard.start(app, timedStore(dir), installHandler = false)
+        val report = { BugReport.createErrorText() }
+        assertTrue("Within the hour it is in the report", report().contains("Unfinished start"))
+        passTime(ONE_HOUR + 1)
+        assertFalse(report().contains("Unfinished start"))
+    }
+
+    @Test fun anUncountedRecordWhoseTimeCannotBeWrittenIsNotKept() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply { markPhase("application"); addFacts(listOf("first"), startedInBackground = true) }
+        File(dir, "state.txt").mkdir()
+        assertFalse(timedStore(dir).onProcessStart({ "details" }))
+        assertFalse("It would never expire", File(dir, "pending.txt").exists())
+    }
+
+    @Test fun anExpiredUncountedRecordDoesNotTakeANewOneWithIt() {
+        val dir = tmp.newFolder("crash")
+        recordABackgroundDeath(dir)
+        passTime(ONE_HOUR + 1)
+        timedStore(dir).apply { markPhase("application"); addFacts(listOf("second"), startedInBackground = true) }
+        val record = nextStartsRecord(dir)
+        assertTrue(record, record.contains("second"))
+        assertFalse(record, record.contains("first"))
+    }
+
     @Test fun theUpdateIsPlacedBeforeOrAfterTheUnfinishedStart() {
         val start = 1_766_800_000_000L
         assertTrue(StartupCrashGuard.installedText(start - 90_000_000, start - 120_000, start).contains("last update 2 min before that start"))
