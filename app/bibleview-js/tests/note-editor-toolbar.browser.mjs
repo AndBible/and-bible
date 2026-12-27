@@ -210,6 +210,7 @@ describe('note editor toolbar', {concurrency: 3}, () => {
                             selection: el.value === undefined ? [anchorOffset, focusOffset] : [el.selectionStart, el.selectionEnd],
                             focused: el === document.activeElement,
                             focusLosses: window.focusLosses,
+                            scrollY: window.scrollY,
                             menus: document.querySelectorAll('.md-popup-menu').length,
                             dialogs: document.querySelectorAll('.modal-content').length,
                         };
