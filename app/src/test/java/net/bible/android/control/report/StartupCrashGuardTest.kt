@@ -588,7 +588,7 @@ class StartupCrashGuardTest {
         }
         val record = nextStartsRecord(dir)
         assertTrue(record, record.contains(
-            "Noted once, when the process started (not when phase 'startup-databases' began or ended):\nProcess started for: the background\n",
+            "Noted once, when the process started (not when phase 'startup-databases' ended):\nProcess started for: the background\n",
         ))
     }
 

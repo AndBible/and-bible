@@ -263,7 +263,7 @@ class StartupCrashStore(
     private fun describe(breadcrumb: Breadcrumb, exit: LastExit): String = buildString {
         if (breadcrumb.facts.isNotEmpty()) {
             // Later phases carry them too: they may be much older than the phase that died.
-            append("Noted once, when the process started (not when phase '").append(breadcrumb.phase).append("' began or ended):\n")
+            append("Noted once, when the process started (not when phase '").append(breadcrumb.phase).append("' ended):\n")
         }
         breadcrumb.facts.forEach { append(it).append('\n') }
         val startedAt = breadcrumb.startedAt
