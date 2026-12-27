@@ -28,7 +28,7 @@ interface JsHost {
  *   it goes behind them.
  * - Calls from other threads are queued in order. One made while the main thread runs blocks comes after all of that
  *   run, the calls its blocks make included, and gets a flush of its own.
- * - While detached, calls wait for the [flush] that the owner makes on attach.
+ * - Calls made while detached are queued without a flush; the owner calls [flush] on attach.
  * - A block's exception reaches whoever ran it ([runOnMain] or [flush]). The calls behind it stay queued in order and,
  *   when attached, get a new flush.
  */

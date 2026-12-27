@@ -14,6 +14,7 @@ import kotlin.concurrent.withLock
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -36,7 +37,13 @@ class BibleViewJsChannelConcurrencyTest {
     }
     private val channel = BibleViewJsChannel(host) {}
 
-    @AfterTest fun stopMain() { main.shutdownNow() }
+    /** A call of [fromOtherThread] did not return while the main thread ran a block. */
+    @Volatile private var otherThreadBlocked = false
+
+    @AfterTest fun stopMain() {
+        main.shutdownNow()
+        assertFalse(otherThreadBlocked, "Another thread had to wait for the running block")
+    }
 
     private fun CountDownLatch.awaitOrFail(what: String) = assertTrue(await(TIMEOUT_S, TimeUnit.SECONDS), what)
 
@@ -87,20 +94,19 @@ class BibleViewJsChannelConcurrencyTest {
         main.execute { channel.runOnMain(block) }
     }
 
-    /** Runs [call] on another thread and waits until it returned; false when it did not. */
-    private fun fromOtherThread(call: () -> Unit): Boolean {
+    /** Runs [call] on another thread and waits until it returned. */
+    private fun fromOtherThread(call: () -> Unit) {
         val worker = thread(isDaemon = true) { call() }
         worker.join(TimeUnit.SECONDS.toMillis(TIMEOUT_S))
-        return !worker.isAlive
+        if (worker.isAlive) otherThreadBlocked = true
     }
 
     @Test fun callFromAnotherThreadDuringABlockRunsAfterTheBlockAndItsNestedCalls() {
         val order = mutableListOf<String>() // main thread only
-        var returned = false
         main.execute {
             channel.runOnMain {
                 order += "start"
-                returned = fromOtherThread { channel.runOnMain { order += "other" } }
+                fromOtherThread { channel.runOnMain { order += "other" } }
                 channel.runOnMain { order += "nested" }
                 order += "end"
             }
@@ -108,7 +114,6 @@ class BibleViewJsChannelConcurrencyTest {
         }
         drainMain()
         drainMain()
-        assertTrue(returned, "The other thread had to wait for the running block")
         assertEquals(listOf("start", "nested", "end", "after the block", "other"), order)
     }
 
@@ -140,6 +145,22 @@ class BibleViewJsChannelConcurrencyTest {
             }
         }
         ran.awaitOrFail("The call was stranded by the throwing block")
+    }
+
+    @Test fun throwingFlushedBlockKeepsTheQueuedCallsBeforeThoseOfAnotherThread() {
+        val order = mutableListOf<String>() // main thread only
+        attached = false
+        channel.runOnMain {
+            fromOtherThread { channel.runOnMain { order += "other" } }
+            error("boom")
+        }
+        channel.runOnMain { order += "queued" }
+        attached = true
+        main.execute { try { channel.flush() } catch (_: IllegalStateException) { order += "thrown" } }
+        drainMain()
+        drainMain()
+        assertEquals(listOf("thrown", "queued", "other"), order)
+        assertEquals(1, posts.get())
     }
 
     @Test fun callFromAnotherThreadDuringABlockWaitsForTheAttachFlushWhenDetached() {
