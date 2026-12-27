@@ -20,9 +20,10 @@
 // native by then is lost.
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
-import {reactive, ref} from "vue";
+import {nextTick, reactive, ref} from "vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
+import {useNoteSave} from "@/composables/note-save";
 import {androidKey, appSettingsKey, configKey, customFeaturesKey, keyboardKey, modalKey, stringsKey} from "@/types/constants";
 
 let wrappers;
@@ -189,7 +190,10 @@ describe.each([
         const wrapper = open(editor);
         type(wrapper, "typed");
         await flushPromises();
+        const removed = [vi.spyOn(document, "removeEventListener"), vi.spyOn(window, "removeEventListener")];
         wrapper.unmount();
+        expect(removed.map(spy => spy.mock.calls.map(([event]) => event)))
+            .toEqual([expect.arrayContaining(["visibilitychange"]), expect.arrayContaining(["pagehide"])]);
         expect(saved(wrapper)).toEqual(["typed"]);
         setVisibility("hidden");
         await vi.advanceTimersByTimeAsync(20000);
@@ -202,4 +206,21 @@ it("saves every open editor when the page is hidden", () => {
     editors.forEach((wrapper, i) => type(wrapper, `typed ${i}`));
     setVisibility("hidden");
     expect(editors.map(saved)).toEqual([["typed 0"], ["typed 1"]]);
+});
+
+it("does not save a change that cleaning the text takes away", async () => {
+    const text = ref("old");
+    const emitSave = vi.fn();
+    let note;
+    wrappers.push(mount({setup() { note = useNoteSave(text, emitSave, t => t.replace("[look]", "")); return () => null; }}));
+    text.value = "old[look]";
+    await nextTick();
+    expect(note.dirty.value).toBe(true);
+    setVisibility("hidden");
+    expect(note.dirty.value).toBe(false);
+    expect(emitSave).not.toHaveBeenCalled();
+    text.value = "new[look]";
+    setVisibility("hidden");
+    expect(emitSave.mock.calls).toEqual([["new"]]);
+    expect(note.savedText()).toBe("new");
 });

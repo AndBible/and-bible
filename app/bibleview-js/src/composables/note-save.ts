@@ -44,8 +44,8 @@ export function useNoteSave(text: Ref<string>, emitSave: (text: string) => void,
     function save() {
         saveLater.cancel();
         if (!dirty.value) return;
-        handled.value = text.value;
         const cleaned = clean(text.value);
+        handled.value = text.value;
         if (cleaned === saved) return;
         saved = cleaned;
         emitSave(cleaned);
