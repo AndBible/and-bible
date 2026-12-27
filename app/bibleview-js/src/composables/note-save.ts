@@ -32,6 +32,9 @@ const MAX_SAVE_DELAY = 10000;
  * closed, and at once when the page is hidden, because the system can stop the renderer of a hidden page without the
  * page noticing (#4399). A text that is already saved is not saved again.
  *
+ * The [text] has to include the word that the keyboard is still composing: closing the editor or hiding the page does
+ * not end the composition first.
+ *
  * @param emitSave gives the text to be saved to the owner of the editor.
  * @param clean makes the text to be saved of the text of the editor.
  */
@@ -52,10 +55,12 @@ export function useNoteSave(text: Ref<string>, emitSave: (text: string) => void,
     }
 
     const saveLater = debounce(save, SAVE_DELAY, {maxWait: MAX_SAVE_DELAY});
-    watch(text, () => saveLater());
+    const hidden = () => document.visibilityState === "hidden";
+    // The keyboard can end a word only after the page was hidden; there may be no time left for the pause then.
+    watch(text, () => hidden() ? save() : saveLater());
 
     setupDocumentEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") save();
+        if (hidden()) save();
     });
     // A page that goes away while it is shown is not always hidden first.
     setupWindowEventListener("pagehide", save);

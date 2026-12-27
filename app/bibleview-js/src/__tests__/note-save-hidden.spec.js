@@ -21,6 +21,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
 import {nextTick, reactive, ref} from "vue";
+import EditableText from "@/components/EditableText.vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
 import {useNoteSave} from "@/composables/note-save";
@@ -51,10 +52,10 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-function open(editor, text = "old") {
+function open(editor, text = "old", props = {}) {
     const wrapper = mount(editor, {
         attachTo: document.body,
-        props: {text},
+        props: {text, ...props},
         global: {
             provide: {
                 [appSettingsKey]: reactive({bottomOffset: 0, disableAnimations: true, llmConfigured: false}),
@@ -72,13 +73,36 @@ function open(editor, text = "old") {
     return wrapper;
 }
 
+const fieldOf = wrapper => wrapper.find("textarea, .pell-content").element;
+const isTextarea = field => field.tagName === "TEXTAREA";
+const textOf = field => isTextarea(field) ? field.value : field.innerHTML;
+
 /** Makes [text] the whole text of the editor, as typing does. */
 function type(wrapper, text) {
-    const textarea = wrapper.find("textarea");
-    const field = (textarea.exists() ? textarea : wrapper.find(".pell-content")).element;
-    if (textarea.exists()) field.value = text;
+    const field = fieldOf(wrapper);
+    if (isTextarea(field)) field.value = text;
     else field.innerHTML = text;
     field.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
+/** Like [type], but the last word is still underlined: the keyboard has not ended its composition. */
+function compose(wrapper, text) {
+    fieldOf(wrapper).dispatchEvent(new CompositionEvent("compositionstart", {bubbles: true}));
+    type(wrapper, text);
+}
+
+function endComposition(wrapper) {
+    fieldOf(wrapper).dispatchEvent(new CompositionEvent("compositionend", {bubbles: true}));
+}
+
+function setCaret(field, offset) {
+    if (isTextarea(field)) field.setSelectionRange(offset, offset);
+    else getSelection().collapse(field.firstChild, offset);
+}
+
+function caretOf(field) {
+    if (isTextarea(field)) return field.selectionStart;
+    return getSelection().anchorNode === field.firstChild ? getSelection().anchorOffset : null;
 }
 
 function setVisibility(state) {
@@ -172,18 +196,16 @@ describe.each([
         const wrapper = open(editor);
         type(wrapper, "typed");
         await flushPromises();
-        const field = wrapper.find("textarea, .pell-content").element;
+        const field = fieldOf(wrapper);
         const focused = document.activeElement;
-        if (field.tagName === "TEXTAREA") field.setSelectionRange(2, 2);
-        else getSelection().collapse(field.firstChild, 2);
+        setCaret(field, 2);
         setVisibility("hidden");
         setVisibility("visible");
         await flushPromises();
         expect(wrapper.emitted("close")).toBeUndefined();
-        expect(wrapper.find("textarea, .pell-content").element).toBe(field);
+        expect(fieldOf(wrapper)).toBe(field);
         expect(document.activeElement).toBe(focused);
-        if (field.tagName === "TEXTAREA") expect(field.selectionStart).toBe(2);
-        else expect([getSelection().anchorNode, getSelection().anchorOffset]).toEqual([field.firstChild, 2]);
+        expect(caretOf(field)).toBe(2);
     });
 
     it("no more after it is closed", async () => {
@@ -199,6 +221,62 @@ describe.each([
         await vi.advanceTimersByTimeAsync(20000);
         expect(saved(wrapper)).toEqual(["typed"]);
     });
+
+    it("with the word that the keyboard is still composing, when the page is hidden", async () => {
+        const wrapper = open(editor);
+        compose(wrapper, "old wor");
+        setVisibility("hidden");
+        expect(saved(wrapper)).toEqual(["old wor"]);
+        endComposition(wrapper);
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(saved(wrapper)).toEqual(["old wor"]);
+    });
+
+    it("with the word that the keyboard is still composing, when the editor is taken away", () => {
+        const wrapper = open(editor);
+        compose(wrapper, "old wor");
+        wrapper.unmount();
+        expect(saved(wrapper)).toEqual(["old wor"]);
+    });
+
+    it("with the word that the keyboard is still composing, when it is closed with the X", async () => {
+        const wrapper = open(editor);
+        compose(wrapper, "old wor");
+        await wrapper.find(".pell-button.end").trigger("click");
+        expect(saved(wrapper)).toEqual(["old wor"]);
+        expect(wrapper.emitted("close")).toHaveLength(1);
+    });
+
+    it("at once when the keyboard ends the word only after the page was hidden", async () => {
+        const wrapper = open(editor);
+        compose(wrapper, "old wor");
+        setVisibility("hidden");
+        type(wrapper, "old word");
+        endComposition(wrapper);
+        await flushPromises();
+        expect(saved(wrapper)).toEqual(["old wor", "old word"]);
+        await vi.advanceTimersByTimeAsync(20000);
+        expect(saved(wrapper)).toHaveLength(2);
+    });
+
+    it.each([["", type], [" and the keyboard composes", compose]])(
+        "without touching the text and the caret when the saved note comes back while the typing goes on%s", async (_, write) => {
+            const contentType = editor === MarkdownEditor ? "MARKDOWN" : "HTML";
+            const wrapper = open(EditableText, "old", {contentType, editDirectly: true});
+            const field = fieldOf(wrapper);
+            write(wrapper, "one");
+            await vi.advanceTimersByTimeAsync(2100);
+            expect(wrapper.emitted("save")).toEqual([["one", "old"]]);
+            type(wrapper, "one two");
+            setCaret(field, 5);
+            // As native does with add_or_update_bookmarks after every save.
+            await wrapper.setProps({text: "one"});
+            expect(fieldOf(wrapper)).toBe(field);
+            expect(textOf(field)).toBe("one two");
+            expect(caretOf(field)).toBe(5);
+            await vi.advanceTimersByTimeAsync(2100);
+            expect(wrapper.emitted("save")).toEqual([["one", "old"], ["one two", "one"]]);
+        });
 });
 
 it("saves every open editor when the page is hidden", () => {

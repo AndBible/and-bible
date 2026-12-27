@@ -35,10 +35,14 @@
     </template>
   </InputText>
   <div @click.stop class="edit-area pell">
+    <!-- Not v-model: it leaves out the word that the keyboard is still composing, so that word was not saved (#4399).
+         The text is that of the field after every input, so rendering again does not write to the field and end the
+         word. Only a change made by the editor itself (toolbar, undo) does. -->
     <textarea
         ref="textareaEl"
         class="md-content"
-        v-model="editText"
+        :value="editText"
+        @input="editText = ($event.target as HTMLTextAreaElement).value"
         @keydown="handleKeyDown"
     />
     <!-- mousedown: a press on the bar leaves the focus, and so the keyboard, in the text (#4367) -->
@@ -522,7 +526,8 @@ function handleKeyDown(e: KeyboardEvent) {
         return;
     }
 
-    if (e.key === "Enter") {
+    // While a word is composed, Enter accepts it and is no new line.
+    if (e.key === "Enter" && !e.isComposing) {
         const ta = textareaEl.value;
         if (!ta) return;
         const pos = ta.selectionStart;
