@@ -43,8 +43,8 @@ export function isInsideOwnScrollBox(el: Element): boolean {
 }
 
 /**
- * Scrolls the document so that an inline note editor's toolbar [bar] is above the bottom
- * toolbar / keyboard. Does nothing for an editor inside the bookmark modal: there the toolbar
+ * Scrolls the document so that an inline note editor's toolbar [bar], with the space below it that
+ * takes near misses of its buttons (`.below-toolbar`, #4398), is above the bottom toolbar / keyboard. Does nothing for an editor inside the bookmark modal: there the toolbar
  * stays visible below the scrolling field, and a document scroll would only move the Bible text
  * behind the modal (#3870). Does nothing either when this window is not the
  * active one (another window was tapped): the editor keeps its focus, but the IME hiding must
@@ -60,9 +60,10 @@ export function scrollEditorToolbarIntoView(
 ) {
     if (!activeWindow) return;
     if (isInsideOwnScrollBox(bar)) return;
-    const barRect = bar.getBoundingClientRect();
+    const below = bar.closest(".editor-container")?.querySelector(".below-toolbar");
+    const {bottom} = (below ?? bar).getBoundingClientRect();
     const visibleBottom = window.innerHeight - bottomOffset;
-    if (barRect.bottom > visibleBottom) {
-        window.scrollBy({top: barRect.bottom - visibleBottom + 8, behavior: disableAnimations ? "instant" : "smooth"});
+    if (bottom > visibleBottom) {
+        window.scrollBy({top: bottom - visibleBottom + 8, behavior: disableAnimations ? "instant" : "smooth"});
     }
 }
