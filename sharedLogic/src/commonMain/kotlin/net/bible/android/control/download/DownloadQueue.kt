@@ -84,6 +84,8 @@ class DownloadQueue(
     private class Request(val server: String, val requested: ComparableTimeMark) {
         /** Waits for its turn or for the next attempt: no transfer runs, and [job] may be cancelled. */
         var waiting = false
+        /** The latest status that was reported says that it waits, for its turn or for its Bible: the start of the transfer has to be reported. */
+        var shownAsWaiting = false
         /** The user has cancelled it. */
         var cancelled = false
         /** The scope that the waiting and the transfers run in; never the caller's own job. */
@@ -125,11 +127,12 @@ class DownloadQueue(
         document: Book, repoName: String, wait: BibleWait? = null, server: String = repoName, transfer: suspend () -> Unit,
     ) {
         val repoIdentity = document.repoIdentity
+        val waitedForBible = isBibleWaiting(repoIdentity)
         if (wait != null && !endBibleWait(wait)) {
             recordBibleWait(document)
             return
         }
-        val request = Request(server, timeSource.markNow())
+        val request = Request(server, timeSource.markNow()).apply { shownAsWaiting = waitedForBible }
         // One atomic test-and-set: a racing duplicate must not start a second transfer, whose finisher would forget
         // the first one's pending record.
         val isNew = withMonitor(requests) {
@@ -231,9 +234,6 @@ class DownloadQueue(
 
     /** Whether the Strong's add-on [repoIdentity] waits for its Bible. */
     fun isBibleWaiting(repoIdentity: String): Boolean = bibleWaitOf(repoIdentity) != null
-
-    /** Waiting for a turn, for the next attempt, or for its Bible. */
-    fun isWaiting(document: Book): Boolean = isWaiting(document.repoIdentity) || isBibleWaiting(document.repoIdentity)
 
     /** The name of the document [repoIdentity] that waits for its Bible, or null. */
     fun waitingName(repoIdentity: String): String? = bibleWaitOf(repoIdentity)?.addon?.name
@@ -374,22 +374,23 @@ class DownloadQueue(
     }
 
     private fun startWaiting(request: Request, document: Book) {
-        withMonitor(requests) { request.waiting = true }
+        withMonitor(requests) { request.waiting = true; request.shownAsWaiting = true }
         // After the flag is set: a cancel that came before it did not cancel the scope.
         throwIfCancelled(request)
         onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0, waiting = true))
     }
 
     private fun startTransfer(request: Request, document: Book) {
-        val hasWaited = withMonitor(requests) {
+        val wasShownAsWaiting = withMonitor(requests) {
             request.transferStarted = timeSource.markNow()
             request.firstData = null
             request.latestData = null
-            request.waiting.also { request.waiting = false }
+            request.waiting = false
+            request.shownAsWaiting.also { request.shownAsWaiting = false }
         }
         // From here on a cancel leaves the scope alone; one that came earlier is seen here.
         throwIfCancelled(request)
-        if (hasWaited) onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0))
+        if (wasShownAsWaiting) onProgress(DocumentStatus(document.repoIdentity, DocumentStatus.DocumentInstallStatus.BEING_INSTALLED, 0))
     }
 
     /**

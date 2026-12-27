@@ -138,7 +138,8 @@ definition, search by number, and use *Find all occurrences*.
 - **Installing.** On the [download page](#download-documents) the add-on is the row *Strong’s numbers*,
     indented directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
     *Also download Strong’s numbers*, which is on by default. If you tap the add-on and its Bible is not installed,
-    *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it; if the
+    *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it, and until then
+    the row of the add-on shows *Waiting*; if the
     Bible’s download fails or you cancel it, the add-on is not downloaded either.
 - **Finding it.** The add-on is listed with its Bible, not under the document type *Add-ons* (for the exceptions, see
     *Removing* below). If you search for

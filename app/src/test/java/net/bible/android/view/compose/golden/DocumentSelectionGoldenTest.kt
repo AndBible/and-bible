@@ -447,6 +447,22 @@ class DocumentSelectionGoldenTest {
         }
     }
 
+    /** The first add-on waits for its Bible, which is being downloaded; the second one is being downloaded itself. */
+    @Test fun download_strongsAddonWaiting() {
+        captureMatrix("Download", "strongsAddonWaiting") {
+            screen(
+                downloadMode = true, count = "5 documents",
+                displayed = strongsRows.map {
+                    when (it.docId) {
+                        "AndBible--ORB" -> it.copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 45)
+                        "AndBible--ORBStrongs" -> it.copy(installStatus = DocInstallStatus.BEING_INSTALLED, percentDone = 0, waiting = true)
+                        else -> it
+                    }
+                },
+            )
+        }
+    }
+
     @Test fun download_strongsAddonSelection() {
         captureGolden("Download", "strongsAddonSelection", EDGE_MODE, heightDp = 1024) {
             screen(

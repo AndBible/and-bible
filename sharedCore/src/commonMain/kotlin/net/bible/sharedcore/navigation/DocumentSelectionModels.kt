@@ -74,7 +74,7 @@ val DocTypeFilter.iconCategory: DocCategory?
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
  * @property addonLabel set on a sub-row only, and only when its Bible has several Strong's add-ons: what tells this one from
  *   the others
- * @property waiting with [DocInstallStatus.BEING_INSTALLED]: the download waits for its turn, nothing is transferred yet
+ * @property waiting with [DocInstallStatus.BEING_INSTALLED]: the download waits for its turn or for its Bible, nothing is transferred yet
  */
 data class DocRow(
     val docId: String,
