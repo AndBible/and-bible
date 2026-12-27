@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, inject, onBeforeUnmount, onMounted, onUnmounted, ref, shallowRef, watch, withDefaults} from "vue";
+import {computed, inject, onBeforeUnmount, onMounted, onUnmounted, ref, shallowRef, withDefaults} from "vue";
 import {useCommon} from "@/composables";
 import {exec, init, queryCommandState} from "@/lib/pell/pell";
 import InputText from "@/components/modals/InputText.vue";
@@ -52,11 +52,12 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faBible, faIndent, faListOl, faListUl, faOutdent, faRobot, faTimes,} from "@fortawesome/free-solid-svg-icons";
 import type {NoteEditorContext} from "@/components/EditableText.vue";
 import {icon} from "@fortawesome/fontawesome-svg-core";
-import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {editorLook, looksLike} from "@/composables/editor-look";
+import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -166,16 +167,9 @@ const bibleLink = {
 }
 
 const editText = ref(props.text);
-const dirty = ref(false);
-
-function save() {
-    if (dirty.value) {
-        emit('save', editText.value)
-        dirty.value = false;
-    }
-}
-
-watch(editText, debounce(save, 2000))
+const look = editorLook(props.text, (property, value) => looksLike(editor.value!.content, property, value));
+// What is saved is not [editText] itself, which can have a look that the browser added.
+const {dirty, save, savedText} = useNoteSave(editText, text => emit('save', text), text => look.remove(text));
 
 const aiAction = {
     icon: icon(faRobot).html,
@@ -187,7 +181,7 @@ const aiAction = {
         android.noteEditorLlmAction(
             props.noteEditorContext.entityType,
             props.noteEditorContext.entityId,
-            editText.value,
+            savedText(),
             props.contentTypeName
         );
         emit('close');
@@ -223,8 +217,8 @@ onMounted(() => {
     editor.value = init({
         element: editorElement.value!,
         onChange: (html: string) => {
+            look.remember(html);
             editText.value = html;
-            dirty.value = true;
         },
         actions: [
             'bold', 'italic', 'underline', divider, oList, uList, divider, outdent, indent, divider, bibleLink,
@@ -253,7 +247,6 @@ setupElementEventListener(editorElement, "keyup", e => {
 })
 
 onBeforeUnmount(() => {
-    save();
     window.visualViewport?.removeEventListener("resize", onViewportResize);
 });
 

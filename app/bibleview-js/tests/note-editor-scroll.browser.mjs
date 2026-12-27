@@ -19,6 +19,21 @@ after(async () => {
     await server?.close();
 });
 
+/** The note moves by 5 px a frame after its editor opened, and again with the viewport: waits until all of it is still. */
+async function layoutSettled(page, selector) {
+    await page.evaluate(async selector => {
+        const boxes = () => JSON.stringify([innerHeight, ...[selector, '.pell-actionbar'].map(s =>
+            document.querySelector(`.editor-container ${s}`).getBoundingClientRect())]);
+        for (let last = boxes(), still = 0, frames = 0; still < 10; frames++) {
+            if (frames > 300) throw new Error(`the note never stands still: ${last}`);
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            const now = boxes();
+            still = now === last ? still + 1 : 0;
+            last = now;
+        }
+    }, selector);
+}
+
 for (const [format, selector] of [['MARKDOWN', 'textarea'], ['HTML', '[contenteditable=true]']]) {
     test(`a long ${format} bookmark note scrolls its editing field without moving the reading position`, async () => {
         const page = await browser.newPage({viewport: {width: 412, height: 794}, isMobile: true, hasTouch: true});
@@ -46,6 +61,7 @@ for (const [format, selector] of [['MARKDOWN', 'textarea'], ['HTML', '[contented
             // Match the reading host reducing the WebView height when the keyboard opens.
             await page.setViewportSize({width: 412, height: 458});
             const toolbar = page.locator('.editor-container .pell-actionbar');
+            await layoutSettled(page, selector);
             const fieldBox = await field.boundingBox();
             const toolbarBox = await toolbar.boundingBox();
             assert.ok(fieldBox.y + fieldBox.height <= toolbarBox.y + 1,

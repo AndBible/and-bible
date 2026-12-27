@@ -20,8 +20,10 @@ import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.core.component.inject
 import org.koin.core.component.KoinComponent
@@ -306,11 +308,23 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
         refresh()
     }
 
-    override suspend fun refresh() = refreshMutex.withLock {
-        _configured.value = llmConfigured()
-        _groups.value = buildGroups()
-        _hasHiddenPrompts.value = computeHasHiddenPrompts()
-        _ready.value = true
+    /**
+     * Reads under the AI database's admission: most refreshes run on application-scope jobs nobody waits for (at
+     * construction, after a restore), and a database replace must not close the connections under their queries.
+     *
+     * The dispatcher change encloses both locks, so neither is released on the caller's thread: Main can block on a job
+     * that waits for [refreshMutex] (`ReadingAppInit.awaitSnapshotLoadsAtEdge` on the startup load), and a holder that
+     * has to resume on Main would hang the app. That is `useOffCaller`'s rule, applied one lock further out.
+     */
+    override suspend fun refresh() = withContext(Dispatchers.Default) {
+        refreshMutex.withLock {
+            DatabaseContainer.aiLifetime.use {
+                _configured.value = llmConfigured()
+                _groups.value = buildGroups()
+                _hasHiddenPrompts.value = computeHasHiddenPrompts()
+                _ready.value = true
+            }
+        }
     }
 
     // --- PromptEdit support -----------------------------------------------------------------------

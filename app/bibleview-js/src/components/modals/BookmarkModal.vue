@@ -244,7 +244,7 @@ const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommo
  * handler is made in the render, for that render's bookmark. Native skips a bookmark deleted meanwhile.
  */
 function noteSaver(target: BaseBookmark) {
-    return (text: string) => android.saveBookmarkNote(target, text);
+    return (text: string, madeFrom: string) => android.saveBookmarkNote(target, text, madeFrom);
 }
 
 const originalBookLink = computed<string>(() => {

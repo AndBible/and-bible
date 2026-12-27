@@ -1,0 +1,8 @@
+• Preuzimanja bolje rade na sporim vezama
+• Tekst upisan neposredno prije izlaska se sprema
+• Podebljani tekst vidljiv je u svakom fontu
+• Sigurnija sinkronizacija bilješki i planova čitanja
+• Aplikacija se više ne zamrzava pri instalaciji dokumenta
+• Ostali ispravci i poboljšanja
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

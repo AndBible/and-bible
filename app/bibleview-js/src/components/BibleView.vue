@@ -90,14 +90,19 @@
         <FontAwesomeIcon :icon="faChevronDown"/>
       </button>
     </div>
+    <!-- A press here while a note is edited must not take the focus from the text: the toolbar can be right above, or
+         partly below after a scroll (#4398). -->
     <div
         v-if="appSettings.isBottomWindow"
         @touchmove.stop.prevent
+        @mousedown="isEditing && $event.preventDefault()"
         :style="{height: `${appSettings.bottomOffset}px`}"
         class="bottom-touch-block"
     />
+    <!-- Against scrolling by a swipe to the home screen. Not while editing, with or without the keyboard: this would
+         cover the lower end of the editor, whose toolbar would lose its taps to the page (#4398). -->
     <div
-        v-if="appSettings.isBottomWindow && !appSettings.bottomOffset"
+        v-if="appSettings.isBottomWindow && !appSettings.bottomOffset && !isEditing"
         @touchmove.stop.prevent
         class="invisible-bottom-touch-block"
     />
@@ -221,6 +226,7 @@ const modal = useModal(android);
 provide(modalKey, modal);
 const keyboard = useKeyboard(android, scroll, lineHeight);
 provide(keyboardKey, keyboard);
+const {isEditing} = keyboard;
 
 let footNoteCount = 0;
 

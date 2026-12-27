@@ -1,8 +1,8 @@
-• Een zichtbare zoekknop en minder mislukte zoekopdrachten
-• Tikken op de werkbalk van een notitie sluit de notitie niet meer
-• De widget Luisterlijst toont al zijn bladwijzers
-• Nieuwe bladwijzers staan meteen in de lijst
-• Mijn documenten blijft actueel
+• Downloads werken beter bij trage verbindingen
+• Tekst die je net voor het verlaten typt, wordt bewaard
+• Vette tekst is zichtbaar in elk lettertype
+• Veiliger synchroniseren van notities en leesplannen
+• De app loopt niet meer vast als je een document installeert
 • Andere oplossingen en verbeteringen
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.

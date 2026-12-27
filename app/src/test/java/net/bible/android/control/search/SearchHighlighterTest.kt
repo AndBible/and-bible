@@ -214,6 +214,22 @@ class SearchHighlighterTest {
         assertTrue(android.plainText(), android.plainText().contains("true vine"))
     }
 
+    /** #4393: paragraphs, poetry lines and line breaks of one verse are separate words, inline markup is not. */
+    @Test
+    fun commonParity_blockBoundariesSeparateWords() {
+        fun block(name: String, text: String) = Element(name).apply { addContent(Text(text)) }
+        val line = Element("milestone").apply { setAttribute("type", "line") }
+        val osis = osisWith(
+            block("p", "one"), block("l", "two"), Element("lb"), Text("three"), line,
+            lemmaWord("strong:H0430", Text("four")), Element("lb"), Text(", be"), block("hi", "fo"), Text("re"),
+        )
+        val expected = "one two three four, before"
+        assertEquals(expected, SearchHighlighter.highlight(osis, listOf("three"), emptyList()).plainText())
+        assertEquals(expected, SearchHighlighter.highlight(osis, emptyList(), listOf("strong:h0*430")).plainText())
+        assertParity(osis, listOf("two three"), emptyList())
+        assertParity(osis, emptyList(), listOf("strong:h0*430"))
+    }
+
     /** Intentional divergence: Android runs the verse through Html.fromHtml, Common treats kdom text as already decoded. */
     @Test
     fun commonKeepsEntitiesVerbatimWhereAndroidDecodesThem() {

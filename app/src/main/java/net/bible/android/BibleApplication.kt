@@ -146,14 +146,18 @@ open class BibleApplication : Application() {
             return
         }
         // #4176: a provider the crash safe mode switched off is on again, but this process started without it.
+        StartupCrashGuard.markStep("reenabled-providers")
         StartupCrashGuard.installReenabledProviders(this)
+        StartupCrashGuard.markStep("database-host")
         DatabaseContainer.installHost(AndroidDatabaseHost(this))
         Log.i(TAG, "BibleApplication:onCreate, AndBible version ${CommonUtils.applicationVersionName} running on API ${Build.VERSION.SDK_INT}")
         super.onCreate()
         // Before any Compose host is created: every Compose root then honours "Disable animations".
+        StartupCrashGuard.markStep("compose")
         net.bible.android.view.compose.AppWindowRecomposer.install()
         net.bible.sharedui.theme.activeDefaultThemeProposal = resolveDefaultThemeProposal()
         net.bible.android.view.compose.SystemDynamicColors.install(this)
+        StartupCrashGuard.markStep("temporary-files")
         CommonUtils.tmpDir.deleteRecursively()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
@@ -180,12 +184,14 @@ open class BibleApplication : Application() {
                 defaultExceptionHandler?.uncaughtException(t, e)
             }
         }
+        StartupCrashGuard.markStep("user-messages")
         userMessagesSubscription = UserMessages.messages.subscribeOnMain { message ->
             when (message) {
                 is UserMessage.Toast -> showToast(message)
                 is UserMessage.ErrorNotification -> showErrorNotification(message)
             }
         }
+        StartupCrashGuard.markStep("jsword-environment")
         SharedAppStartup.installEnvironment(
             PropertyMap().apply {
                 resources.openRawResource(R.raw.repositories).use { org.crosswire.common.util.PropertyMapJvm.load(this, it) }
@@ -193,6 +199,7 @@ open class BibleApplication : Application() {
             MyLocaleProvider,
         )
 
+        StartupCrashGuard.markStep("sqlite")
         logSqliteVersion()
 
         SharedAppStartup.start(
@@ -203,19 +210,24 @@ open class BibleApplication : Application() {
                 koinAppDeclaration = { androidContext(this@BibleApplication) },
                 reportJSwordError = SwordEnvironmentInitialisation::reportJSwordError,
                 isSwordLoaded = { SwordEnvironmentInitialisation.isLoaded },
+                onStep = StartupCrashGuard::markStep,
             )
         )
 
         // some changes may be required for different versions
+        StartupCrashGuard.markStep("upgrade-preferences")
         upgradeSharedPreferences()
 
         // initialise link to Android progress control display in Notification bar
+        StartupCrashGuard.markStep("progress-notifications")
         ProgressNotificationManager.instance.initialise()
 
         // various initialisations required every time at app startup
 
+        StartupCrashGuard.markStep("night-mode")
         CommonUtils.realSharedPreferences.registerOnSharedPreferenceChangeListener(localeListener)
         ScreenSettings.observeNightModePreference()
+        StartupCrashGuard.markStep("notification-channels")
         createChannels()
         // #4176: the application's part of the start is done (the activities mark their own phases).
         StartupCrashGuard.clearPhase()
@@ -358,7 +370,10 @@ open class BibleApplication : Application() {
         // is recorded and the next start can offer the report. Tests keep the JVM's handler.
         if (!isRunningTests) StartupCrashGuard.install(newBase)
         // C5: application.applicationContext is not usable yet; read the preference off newBase.
+        StartupCrashGuard.markStep("ui-locale")
         applyUiLocale(LocaleHelper.getOverrideLanguage(newBase), refresh = false)
+        // #4403: after this method the framework installs the content providers, then calls onCreate.
+        StartupCrashGuard.markStep("content-providers")
     }
 
     /**

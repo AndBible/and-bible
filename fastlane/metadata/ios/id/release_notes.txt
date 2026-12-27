@@ -1,8 +1,8 @@
-• Tombol pencarian yang terlihat, dan lebih sedikit pencarian gagal
-• Mengetuk bilah alat catatan tidak lagi menutup catatan
-• Widget Daftar dengar menampilkan semua penanda bukunya
-• Penanda buku baru langsung muncul di daftar
-• Dokumenku selalu terbaru
+• Unduhan bekerja lebih baik pada koneksi lambat
+• Teks yang diketik tepat sebelum keluar aplikasi tersimpan
+• Teks tebal terlihat di setiap font
+• Sinkronisasi catatan dan rencana baca lebih aman
+• Aplikasi tidak lagi macet saat dokumen dipasang
 • Perbaikan dan peningkatan lainnya
 
 AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.

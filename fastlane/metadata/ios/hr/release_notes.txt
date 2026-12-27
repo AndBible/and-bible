@@ -1,8 +1,8 @@
-• Vidljiv gumb za pretraživanje i manje neuspjelih pretraga
-• Dodir alatne trake bilješke više je ne zatvara
-• Widget Popis za slušanje prikazuje sve svoje straničnike
-• Novi straničnici odmah se pojavljuju na popisu
-• Moji dokumenti ostaju ažurni
+• Preuzimanja bolje rade na sporim vezama
+• Tekst upisan neposredno prije izlaska se sprema
+• Podebljani tekst vidljiv je u svakom fontu
+• Sigurnija sinkronizacija bilješki i planova čitanja
+• Aplikacija se više ne zamrzava pri instalaciji dokumenta
 • Ostali ispravci i poboljšanja
 
 AndBible 6.0: jedna aplikacija za proučavanje Biblije za iPhone, iPad i Mac, sada i za Windows i Linux.

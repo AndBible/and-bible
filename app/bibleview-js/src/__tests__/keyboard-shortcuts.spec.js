@@ -38,6 +38,12 @@ describe("reading shortcut ownership", () => {
         expect(commands).toEqual(["CtrlKeyF"]);
     });
 
+    it("is editing only while an editor is open", () => {
+        const {api} = keyboard();
+        const editing = [-1, 0, 1, 2].map(open => { api.editorMode.value = open; return api.isEditing.value; });
+        expect(editing).toEqual([false, false, true, true]);
+    });
+
     it("does not reinterpret Command or mixed Control+Option as reading chords", () => {
         const {commands, press} = keyboard();
         for (const modifiers of [{metaKey: true, ctrlKey: true}, {ctrlKey: true, altKey: true}]) {

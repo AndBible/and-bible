@@ -20,6 +20,9 @@
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
       <MarkdownEditor v-if="isMarkdown" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
       <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
+      <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
+           element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
+      <div class="below-toolbar" @mousedown.prevent @click.stop/>
     </div>
     <template v-else>
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
@@ -99,6 +102,8 @@ const editMode = ref<boolean>(props.editDirectly);
 const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
+/** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
+let madeFrom = "";
 
 function cancelFunc() {
     editMode.value = false;
@@ -109,6 +114,7 @@ watch(editMode, (mode, oldValue) => {
         emit("closed", editText.value);
     }
     else {
+        madeFrom = editText.value || "";
         emit("opened")
         if (cancelFunc !== cancelOpen) {
             cancelOpen()
@@ -128,7 +134,8 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
-    emit("save", newText);
+    emit("save", newText, madeFrom);
+    madeFrom = newText;
 }
 
 // AndBible internal URLs in "scheme://..." form — routed through the WebView's
@@ -187,22 +194,31 @@ defineExpose({editMode});
   }
 }
 
+.below-toolbar {
+  height: var(--below-toolbar-height);
+}
+
 .editor-container {
+  // From the centre of a 27 px button to the end of this space is 25.5 px: the lower half of a 48 px touch target.
+  --below-toolbar-height: 12px;
   max-width: 100%;
   padding-top: 8pt;
-  padding-bottom: 3pt;
   padding-inline-start: 0;
 
   &.constraintDisplayHeight {
     padding-top: 0;
-    padding-bottom: 0;
+    // Here the space is taken from the text, and a very low view (landscape with the keyboard) has none to spare.
+    // The same limit as for the space above the buttons in editor-common.scss.
+    @media not all and (min-height: 260px) {
+      --below-toolbar-height: 0px;
+    }
     // Bound the focused field itself, not just its parent. Android WebView can scroll the
     // Bible document when revealing the caret in a field that extends outside the viewport.
     // Long text scrolls inside the field, leaving room for the entire formatting toolbar.
     :deep(.edit-area), :deep(.html-editor) {
       display: flex;
       flex-direction: column;
-      max-height: var(--max-height);
+      max-height: calc(var(--max-height) - var(--below-toolbar-height));
       min-height: 0;
     }
 

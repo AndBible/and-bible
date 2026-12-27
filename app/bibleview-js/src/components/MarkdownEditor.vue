@@ -35,10 +35,14 @@
     </template>
   </InputText>
   <div @click.stop class="edit-area pell">
+    <!-- Not v-model: it leaves out the word that the keyboard is still composing, so that word was not saved (#4399).
+         The text is that of the field after every input, so rendering again does not write to the field and end the
+         word. Only a change made by the editor itself (toolbar, undo) does. -->
     <textarea
         ref="textareaEl"
         class="md-content"
-        v-model="editText"
+        :value="editText"
+        @input="editText = ($event.target as HTMLTextAreaElement).value"
         @keydown="handleKeyDown"
     />
     <!-- mousedown: a press on the bar leaves the focus, and so the keyboard, in the text (#4367) -->
@@ -97,6 +101,7 @@ import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {findScrollContainer, scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -124,8 +129,7 @@ const strings = useStrings();
 const showHelp = ref(false);
 
 const editText = ref(props.text);
-const lastSavedText = ref(props.text);
-const dirty = computed(() => editText.value !== lastSavedText.value);
+const {dirty, save} = useNoteSave(editText, text => emit("save", text));
 const showHeadingMenu = ref(false);
 const showTextStyleMenu = ref(false);
 const showIndentMenu = ref(false);
@@ -302,18 +306,8 @@ function autoResize() {
     }
 }
 
-function save() {
-    if (dirty.value) {
-        emit("save", editText.value);
-        lastSavedText.value = editText.value;
-    }
-}
-
-const debouncedSave = debounce(save, 2000);
-
 watch(editText, () => {
     nextTick(autoResize);
-    debouncedSave();
     if (programmaticChange) {
         programmaticChange = false;
         updateCheckpoint();
@@ -532,7 +526,9 @@ function handleKeyDown(e: KeyboardEvent) {
         return;
     }
 
-    if (e.key === "Enter") {
+    // While a word is composed, Enter accepts it and is no new line. WebKit ends the composition before this key and
+    // marks it with the key code 229 only.
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
         const ta = textareaEl.value;
         if (!ta) return;
         const pos = ta.selectionStart;
@@ -617,7 +613,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    save();
     window.visualViewport?.removeEventListener("resize", onViewportResize);
     document.removeEventListener("click", onDocumentClick, true);
     document.removeEventListener("scroll", onAnyScroll, true);

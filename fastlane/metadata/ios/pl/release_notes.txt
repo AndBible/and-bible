@@ -1,8 +1,8 @@
-• Widoczny przycisk wyszukiwania i mniej nieudanych wyszukiwań
-• Dotknięcie paska narzędzi notatki już jej nie zamyka
-• Widżet Lista odsłuchu pokazuje wszystkie swoje zakładki
-• Nowe zakładki od razu pojawiają się na liście
-• Moje dokumenty pozostają aktualne
+• Pobieranie działa lepiej przy wolnym połączeniu
+• Tekst wpisany tuż przed wyjściem z aplikacji jest zapisywany
+• Pogrubienie widać w każdej czcionce
+• Bezpieczniejsza synchronizacja notatek i planów czytania
+• Aplikacja nie zawiesza się przy instalacji dokumentu
 • Inne poprawki i ulepszenia
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.
