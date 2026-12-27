@@ -28,6 +28,8 @@ import android.os.SystemClock
 import android.util.Log
 import net.bible.android.activity.BuildConfig
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.text.SimpleDateFormat
@@ -100,7 +102,7 @@ class StartupCrashStore(
     }
 
     private fun parse(text: String): Breadcrumb {
-        val lines = text.trim().lines().map { it.oneLine() }
+        val lines = text.trim().lines().map { it.readable() }
         var result = Breadcrumb(lines.first().ifEmpty { "unknown" })
         lines.drop(1).take(MAX_BREADCRUMB_LINES).forEach { line ->
             val values = line.split(' ', limit = 3)
@@ -119,8 +121,11 @@ class StartupCrashStore(
         return result
     }
 
-    /** One line of a bounded length without control characters. */
-    private fun String.oneLine() = replace(Regex("[\\r\\n]+"), " ").filterNot { it.isISOControl() }.trim().take(MAX_LINE_CHARS)
+    /** One line as read from the file: of a bounded length, without control characters (a file of zeros). */
+    private fun String.readable() = filterNot { it.isISOControl() }.trim().take(MAX_LINE_CHARS)
+
+    /** For the writing side, which runs in every start: nothing slower than this (a [Regex] took 10 ms there). */
+    private fun String.oneLine() = replace('\n', ' ')
 
     /** The startup phase in progress, or null. */
     val phase: String? get() = breadcrumb?.phase
@@ -128,21 +133,35 @@ class StartupCrashStore(
     /** The [uptime] at which the phase in progress began; null when this process is in none. */
     private var phaseUptime: Long? = null
 
+    /** The breadcrumb file, open while a phase is in progress, so that a step costs one write and no opening. */
+    private var output: FileOutputStream? = null
+
+    private fun write(text: String) {
+        output?.write(text.toByteArray())
+    }
+
+    private fun closeOutput() {
+        try { output?.close() } catch (_: IOException) {}
+        output = null
+    }
+
     /** What [addFacts] got: every later phase's breadcrumb of this process carries it too. */
     private var facts: List<String> = emptyList()
 
     @Synchronized
     fun markPhase(name: String, sinceProcessStart: Long? = null) {
         phaseUptime = uptime()
+        closeOutput()
         dir.mkdirs()
-        breadcrumbFile.writeText("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
+        output = FileOutputStream(breadcrumbFile)
+        write("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
     }
 
-    /** The phase in progress has come to its step [name]. Nothing outside a phase. One small append to the file. */
+    /** The phase in progress has come to its step [name]. Nothing outside a phase. One small write. */
     @Synchronized
     fun markStep(name: String) {
         val begin = phaseUptime ?: return
-        breadcrumbFile.appendText("step ${uptime() - begin} ${name.oneLine()}\n")
+        write("step ${uptime() - begin} ${name.oneLine()}\n")
     }
 
     /** Adds [newFacts] about this process's start to the breadcrumb. Nothing outside a phase. */
@@ -151,7 +170,7 @@ class StartupCrashStore(
         if (phaseUptime == null) return
         val added = newFacts.map { it.oneLine() }
         facts = facts + added
-        breadcrumbFile.appendText(factLines(added))
+        write(factLines(added))
     }
 
     private fun factLines(facts: List<String>) = facts.joinToString("") { "fact $it\n" }
@@ -159,6 +178,7 @@ class StartupCrashStore(
     @Synchronized
     fun clearPhase() {
         phaseUptime = null
+        closeOutput()
         breadcrumbFile.delete()
     }
 
@@ -293,7 +313,7 @@ class StartupCrashStore(
     fun resolve() {
         stateFile.delete()
         pendingFile.delete()
-        breadcrumbFile.delete()
+        clearPhase()
     }
 
     companion object {
@@ -530,7 +550,7 @@ object StartupCrashGuard {
     }
 
     /**
-     * The phase in progress has come to its step [name] (a fixed word: it goes into the report). Costs one small append
+     * The phase in progress has come to its step [name] (a fixed word: it goes into the report). Costs one small write
      * to a file; does nothing outside a phase and never throws.
      */
     fun markStep(name: String) {

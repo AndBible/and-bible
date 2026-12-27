@@ -425,6 +425,18 @@ class StartupCrashGuardTest {
         assertFalse("The breadcrumb is used up", File(dir, "breadcrumb.txt").exists())
     }
 
+    @Test fun whereAndroidTellsWhenTheProcessEndedTheRecordSaysHowLongTheStartRan() {
+        fun recordWithEnd(endedAfter: Long): String {
+            val dir = tmp.newFolder()
+            timedStore(dir).markPhase("application")
+            val exit = StartupCrashStore.LastExit(StartupCrashStore.LastExit.Kind.UNCLEAR, "ANR", wall + endedAfter)
+            timedStore(dir).onProcessStart({ "details" }, { exit })
+            return File(dir, "pending.txt").readText()
+        }
+        assertTrue(recordWithEnd(7_300).contains("Android saw the process end 7300 ms after the phase began"))
+        assertFalse("A clock that went back tells nothing", recordWithEnd(-5).contains("Android saw"))
+    }
+
     @Test fun aClockChangeDuringTheStartDoesNotChangeItsDuration() {
         val dir = tmp.newFolder("crash")
         timedStore(dir).apply {
