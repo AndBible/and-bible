@@ -18,8 +18,19 @@ interface JsHost {
 
 /**
  * The native-to-JS timing that used to live in BibleView: calls are dropped while loading, queued
- * in order when off-main or detached, and otherwise evaluated immediately. Queue operations and
- * task execution remain under one lock to preserve the existing ordering behavior.
+ * in order when off-main or detached, and otherwise evaluated immediately.
+ *
+ * Blocks run on the main thread, one after another, and never under the channel's lock: a block may wait for a lock
+ * whose holder calls the channel (the lock of `Books`, #4404). So no call into the channel waits for a running block.
+ *
+ * The order ([runOnMain]):
+ * - On the main thread with nothing queued a call runs at once, also from inside a running block. With calls queued,
+ *   it goes behind them.
+ * - Calls from other threads are queued in order. One made while the main thread runs blocks comes after all of that
+ *   run, the calls its blocks make included, and gets a flush of its own.
+ * - While detached, calls wait for the [flush] that the owner makes on attach.
+ * - A block's exception reaches whoever ran it ([runOnMain] or [flush]). The calls behind it stay queued in order and,
+ *   when attached, get a new flush.
  */
 class BibleViewJsChannel(private val host: JsHost, private val log: (String) -> Unit) {
     @Volatile
@@ -27,7 +38,17 @@ class BibleViewJsChannel(private val host: JsHost, private val log: (String) -> 
         private set
 
     private val lock = SynchronizedObject()
+    /** The calls to run, oldest first. Like the two below, only touched under [lock]. */
     private val queue = ArrayDeque<() -> Unit>()
+
+    /**
+     * Calls that other threads made during the current run. Kept apart from [queue], so that a call from inside a
+     * running block still finds it empty and runs at once, as code that continues after the call expects.
+     */
+    private val arrivals = ArrayDeque<() -> Unit>()
+
+    /** How many [runOnMain] and [flush] calls are running blocks now, one inside another; all on the main thread. */
+    private var runs = 0
 
     /** Queues or runs [call]; false when dropped because the page is still loading. */
     fun execute(call: JsCall, onFailure: ((Exception) -> Unit)? = null): Boolean {
@@ -57,19 +78,61 @@ class BibleViewJsChannel(private val host: JsHost, private val log: (String) -> 
         host.evaluate("${call.js};", callback)
     }
 
-    fun runOnMain(block: () -> Unit) = synchronized(lock) {
-        val wasEmpty = queue.isEmpty()
+    /** Runs [block] now or queues it, in the order that the class describes. Any thread. */
+    fun runOnMain(block: () -> Unit) {
+        if (!host.isMainThread) return enqueueFromOtherThread(block)
         val attached = host.isAttached
-        if (host.isMainThread && wasEmpty && attached) {
-            block()
-        } else {
-            queue.addLast(block)
-            if (wasEmpty && attached) host.post { flush() }
+        val runNow = synchronized(lock) {
+            (attached && queue.isEmpty()).also { if (it) runs++ else queue.addLast(block) }
+        }
+        if (runNow) {
+            try { block() } finally { endRun() }
         }
     }
 
-    fun flush() = synchronized(lock) {
-        while (queue.isNotEmpty()) queue.removeFirst().invoke()
+    private fun enqueueFromOtherThread(block: () -> Unit) {
+        val first = synchronized(lock) {
+            if (runs > 0) {
+                arrivals.addLast(block) // endRun() takes care of the flush
+                false
+            } else {
+                queue.addLast(block)
+                queue.size == 1
+            }
+        }
+        if (first) postFlush()
+    }
+
+    /** Runs the queued calls. Main thread; the owner calls it when the view is attached. */
+    fun flush() {
+        synchronized(lock) { runs++ }
+        try {
+            while (true) {
+                val next = synchronized(lock) { queue.removeFirstOrNull() } ?: break
+                next()
+            }
+        } finally {
+            endRun()
+        }
+    }
+
+    /** What is left after the outermost run (calls from other threads, calls behind one that threw) gets a new flush. */
+    private fun endRun() {
+        val callsLeft = synchronized(lock) {
+            if (--runs > 0) return@synchronized false
+            queue.addAll(arrivals)
+            arrivals.clear()
+            queue.isNotEmpty()
+        }
+        if (callsLeft) postFlush()
+    }
+
+    /**
+     * To be called after the queue was changed: a view that is still detached here is attached later, and the flush
+     * of that attach then sees the change.
+     */
+    private fun postFlush() {
+        if (host.isAttached) host.post { flush() }
     }
 
     /** Called inside [runOnMain] when the page reports readiness. */
