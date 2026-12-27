@@ -160,7 +160,9 @@ class CorruptDatabaseEntryRoutingTest {
             assertTrue(host.isFinishing)
             assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
 
-            host.welcomeAfterFlow()
+            // Its store loads leave Main (the prompt refresh waits for the AI database's admission): one idle() is not its end.
+            val afterFlow = host.welcomeAfterFlow()
+            net.bible.test.awaitHostUntil("welcomeAfterFlow must finish") { afterFlow.isCompleted }
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals("no navigation from a host that handed over", routeBefore, host.currentRouteForTest())
             assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
