@@ -20,6 +20,9 @@
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
       <MarkdownEditor v-if="isMarkdown" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
       <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
+      <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
+           element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
+      <div class="below-toolbar" @mousedown.prevent @click.stop/>
     </div>
     <template v-else>
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
@@ -191,22 +194,27 @@ defineExpose({editMode});
   }
 }
 
+// From the centre of a 27 px button to the end of this space is 25.5 px: the lower half of a 48 px touch target.
+$below-toolbar-height: 12px;
+
+.below-toolbar {
+  height: $below-toolbar-height;
+}
+
 .editor-container {
   max-width: 100%;
   padding-top: 8pt;
-  padding-bottom: 3pt;
   padding-inline-start: 0;
 
   &.constraintDisplayHeight {
     padding-top: 0;
-    padding-bottom: 0;
     // Bound the focused field itself, not just its parent. Android WebView can scroll the
     // Bible document when revealing the caret in a field that extends outside the viewport.
     // Long text scrolls inside the field, leaving room for the entire formatting toolbar.
     :deep(.edit-area), :deep(.html-editor) {
       display: flex;
       flex-direction: column;
-      max-height: var(--max-height);
+      max-height: calc(var(--max-height) - #{$below-toolbar-height});
       min-height: 0;
     }
 

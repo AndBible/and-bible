@@ -75,6 +75,15 @@ async function withEditor(format, run, {notes = 'one', place = 'modal'} = {}) {
         await shown.click();
         const field = page.locator(FIELD[format]);
         await field.waitFor();
+        // The note is put back in its place a few frames after the editor made it higher: measure nothing before that.
+        await page.evaluate(async () => {
+            const top = () => document.querySelector('.pell-actionbar').getBoundingClientRect().top;
+            for (let last = top(), still = 0; still < 10;) {
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                still = top() === last ? still + 1 : 0;
+                last = top();
+            }
+        });
         await page.evaluate(selector => {
             window.focusLosses = 0;
             document.querySelector(selector).addEventListener('blur', () => window.focusLosses++);
@@ -86,6 +95,8 @@ async function withEditor(format, run, {notes = 'one', place = 'modal'} = {}) {
 }
 
 const focusLosses = page => page.evaluate(() => window.focusLosses);
+/** Longer than the pause within which two taps are a double click, which does not close the note. */
+const DOUBLE_TAP = 500;
 const savedNotes = page => page.evaluate(() => window.calls.filter(c => c[0] === 'saveBookmarkNote').map(c => c[2]));
 /** Every saved text as [id, text], of a note or a StudyPad entry. */
 const savedTexts = page => page.evaluate(() =>
@@ -140,6 +151,7 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             assert.equal(await page.locator('.modal-content').count(), 1, 'the note stays open');
             assert.match(await page.locator('.modal-content .notes-display').innerText(), /one typed/);
             assert.match((await savedNotes(page)).at(-1), /one typed/);
+            await page.waitForTimeout(DOUBLE_TAP);
             await page.touchscreen.tap(180, 600);
             await page.locator('.modal-content').waitFor({state: 'detached', timeout: 5000});
         }));
@@ -161,12 +173,51 @@ describe('note editor toolbar', {concurrency: 3}, () => {
             await page.evaluate(b => window.bibleView.emit('add_or_update_bookmarks', [b]), note(format, 'one ty'));
             await page.touchscreen.tap(180, 600);
             await field.waitFor({state: 'detached', timeout: 5000});
+            await page.waitForTimeout(DOUBLE_TAP);
             await page.touchscreen.tap(180, 600);
             await page.locator('.modal-content').waitFor({state: 'detached', timeout: 5000});
             assert.match((await savedNotes(page)).at(-1), /one typed/);
         }));
 
         for (const place of ['modal', 'myNotes', 'studyPad']) {
+            for (const width of [339, 411]) {
+                test(`${format} ${place}: a tap just below a button does not interrupt the writing at ${width}px (#4398)`, () => withEditor(format, async (page, field) => {
+                    await page.setViewportSize({width, height: 640});
+                    await page.keyboard.press('End');
+                    await page.keyboard.type(' typed');
+                    await page.keyboard.press('Shift+ArrowLeft');
+                    // The mouse presses exactly here. Chromium moves a touch to a button within the finger's radius.
+                    const cdp = await page.context().newCDPSession(page);
+                    const state = () => page.evaluate(selector => {
+                        const el = document.querySelector(selector);
+                        const {anchorOffset, focusOffset} = window.getSelection();
+                        return el && {
+                            text: el.value ?? el.innerHTML,
+                            selection: el.value === undefined ? [anchorOffset, focusOffset] : [el.selectionStart, el.selectionEnd],
+                            focused: el === document.activeElement,
+                            focusLosses: window.focusLosses,
+                            menus: document.querySelectorAll('.md-popup-menu').length,
+                            dialogs: document.querySelectorAll('.modal-content').length,
+                        };
+                    }, FIELD[format]);
+                    const before = await state();
+                    const count = await page.locator('.pell-actionbar .pell-button').count();
+                    for (let i = 0; i < count; i++) for (const below of [2, 6, 10]) for (const radius of [0, 1, 8]) {
+                        const box = await page.locator('.pell-actionbar .pell-button').nth(i).boundingBox();
+                        const x = box.x + box.width / 2, y = box.y + box.height + below;
+                        if (radius === 0) {
+                            await page.mouse.click(x, y);
+                        } else {
+                            await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y, radiusX: radius, radiusY: radius}]});
+                            await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+                        }
+                        await page.waitForTimeout(50);
+                        assert.deepEqual(await state(), before, `button ${i}, ${below} px below, radius ${radius}`);
+                    }
+                    assert.equal(await field.count(), 1);
+                }, {place}));
+            }
+
             test(`${format} ${place}: replacing the document keeps the unsaved text`, () => withEditor(format, async (page, field) => {
                 await page.keyboard.press('End');
                 await page.keyboard.type(' typed');
