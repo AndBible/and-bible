@@ -397,6 +397,157 @@ class StartupCrashGuardTest {
         assertFalse(File(dir, "pending.txt").exists())
     }
 
+    /** The clocks of [timedStore]: a start at [wall], [uptime] ms after the device was switched on. */
+    private var wall = 1_766_800_000_000L
+    private var uptime = 50_000L
+    private fun timedStore(dir: File) = StartupCrashStore(dir, { wall }, { uptime })
+    private fun passTime(ms: Long) { wall += ms; uptime += ms }
+
+    /** The record the next start makes of the start that left its breadcrumb in [dir]. */
+    private fun nextStartsRecord(dir: File, details: (StartupCrashStore.Breadcrumb) -> String = { "details" }): String {
+        timedStore(dir).onProcessStart(details)
+        return File(dir, "pending.txt").readText()
+    }
+
+    @Test fun anUnfinishedStartTellsItsLastStepAndHowLongItHadRun() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply {
+            markPhase("application", sinceProcessStart = 80)
+            passTime(5); markStep("sqlite")
+            passTime(400); markStep("koin")
+        }
+        passTime(60_000) // The user tries again a minute later: not part of the dead start's time.
+        val record = nextStartsRecord(dir)
+        assertTrue(record, record.contains("startup phase 'application'"))
+        assertTrue(record, record.contains("Last step: 'koin', begun 405 ms after the phase"))
+        assertTrue(record, record.contains("sqlite 5, koin 405"))
+        assertTrue(record, record.contains("80 ms after the process was created"))
+        assertFalse("The breadcrumb is used up", File(dir, "breadcrumb.txt").exists())
+    }
+
+    @Test fun aClockChangeDuringTheStartDoesNotChangeItsDuration() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply {
+            markPhase("application")
+            wall -= 86_400_000L
+            uptime += 30
+            markStep("koin")
+        }
+        assertTrue(nextStartsRecord(dir).contains("'koin', begun 30 ms after"))
+    }
+
+    @Test fun theFactsOfTheStartStayWithItsLaterPhases() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply {
+            markPhase("application")
+            addFacts(listOf("Memory: 100 MB free\nof 1900 MB"))
+            clearPhase()
+            markPhase("startup-databases")
+        }
+        val breadcrumb = StartupCrashStore(dir).breadcrumb!!
+        assertEquals("startup-databases", breadcrumb.phase)
+        assertEquals("A fact is one line", listOf("Memory: 100 MB free of 1900 MB"), breadcrumb.facts)
+        assertTrue("The steps of the finished phase are gone", breadcrumb.steps.isEmpty())
+        assertTrue(nextStartsRecord(dir).contains("Memory: 100 MB free of 1900 MB"))
+    }
+
+    @Test fun aStepOutsideAPhaseLeavesNoBreadcrumb() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply {
+            markStep("too early")
+            addFacts(listOf("too early"))
+            markPhase("application")
+            clearPhase()
+            markStep("too late")
+        }
+        assertFalse("The finished start must not look unfinished", File(dir, "breadcrumb.txt").exists())
+    }
+
+    @Test fun aBreadcrumbOfAnOlderVersionStillReads() {
+        val dir = tmp.newFolder("crash")
+        File(dir, "breadcrumb.txt").writeText("startup-databases")
+        assertEquals(
+            StartupCrashStore.Breadcrumb("startup-databases"),
+            StartupCrashStore(dir).breadcrumb,
+        )
+        val record = nextStartsRecord(dir)
+        assertTrue(record, record.contains("did not finish startup phase 'startup-databases'"))
+        assertFalse(record, record.contains("Last step"))
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+    }
+
+    @Test fun aBrokenBreadcrumbIsStillAnUnfinishedStart() {
+        // Cut off in the middle of a line, values that are no numbers, unknown lines, a file of zeros (power loss).
+        mapOf(
+            "application\nstart 17668\nstep x koin\nstep 12\nstep 99999999999999999999 a\nfuture 1\n\nste" to "application",
+            "\u0000\u0000\u0000" to "unknown",
+            "application\u0000\nstep 7 koin" to "application",
+        ).forEach { (content, phase) ->
+            val dir = tmp.newFolder()
+            File(dir, "breadcrumb.txt").writeText(content)
+            assertEquals(phase, StartupCrashStore(dir).breadcrumb?.phase)
+            assertTrue(nextStartsRecord(dir).contains("did not finish startup phase '$phase'"))
+            assertEquals(1, StartupCrashStore(dir).readState().count)
+        }
+        val empty = tmp.newFolder()
+        File(empty, "breadcrumb.txt").writeText("")
+        assertNull(StartupCrashStore(empty).breadcrumb)
+    }
+
+    @Test fun detailsThatThrowDoNotLoseTheUnfinishedStart() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).apply { markPhase("application"); markStep("koin") }
+        val record = nextStartsRecord(dir) { throw NoSuchMethodError("no such call on this phone") }
+        assertTrue(record, record.contains("'koin'"))
+        assertTrue(record, record.contains("NoSuchMethodError"))
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+        assertFalse("It must not be counted again", File(dir, "breadcrumb.txt").exists())
+    }
+
+    @Test fun anExitReasonThatThrowsDoesNotLoseTheUnfinishedStart() {
+        val dir = tmp.newFolder("crash")
+        timedStore(dir).markPhase("application")
+        assertFalse(StartupCrashStore(dir).onProcessStart({ "details" }, { throw IllegalStateException("no exit") }))
+        assertEquals(1, StartupCrashStore(dir).readState().count)
+    }
+
+    @Test fun aBreadcrumbThatCannotBeWrittenDoesNotStopTheGuard() {
+        // The crash directory is a file: every write fails, as with a full disk.
+        val notADir = tmp.newFile("crash")
+        assertFalse(startProcess(notADir))
+        StartupCrashGuard.markStep("koin")
+        assertNotNull(StartupCrashGuard.store)
+    }
+
+    @Test fun theUnfinishedStartOfARealProcessTellsAboutTheDevice() {
+        val dir = tmp.newFolder("crash")
+        startProcess(dir)
+        StartupCrashGuard.markStep("koin")
+        StartupCrashGuard.resetForTest()
+        startProcess(dir)
+        val record = File(dir, "pending.txt").readText()
+        listOf("Last step: 'koin'", "ABIs: ", "-bit", "Installed: ", "At that start: version ", "memory", "storage", "Started for: ")
+            .forEach { assertTrue("$it missing in: $record", record.contains(it)) }
+        assertFalse("No paths", record.contains(app.filesDir.path))
+    }
+
+    @Test fun theProcessImportanceTellsTheScreenFromTheBackground() {
+        fun importance(value: Int) = StartupCrashGuard.startedFor(value)
+        assertTrue(importance(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND).startsWith("the screen"))
+        assertTrue(importance(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE).startsWith("the background"))
+        assertTrue(importance(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED).startsWith("the background"))
+        assertTrue(importance(0).startsWith("unknown"))
+        assertTrue(importance(android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE).startsWith("unknown"))
+    }
+
+    @Test fun theUpdateIsPlacedBeforeOrAfterTheUnfinishedStart() {
+        val start = 1_766_800_000_000L
+        assertTrue(StartupCrashGuard.installedText(start - 90_000_000, start - 120_000, start).contains("last update 2 min before that start"))
+        assertTrue(StartupCrashGuard.installedText(start - 90_000_000, start + 60_000, start).contains("after that start"))
+        assertTrue(StartupCrashGuard.installedText(start - 60_000, start - 60_000, start).contains("not updated since"))
+        assertTrue(StartupCrashGuard.installedText(start - 90_000_000, start - 120_000, null).contains("last update "))
+    }
+
     @Test fun aSecondEntryDoesNotEndTheSafeModeProcess() {
         val dir = tmp.newFolder("crash")
         startProcess(dir)

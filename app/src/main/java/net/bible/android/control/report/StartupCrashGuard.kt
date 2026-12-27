@@ -22,6 +22,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.os.Build
+import android.os.Process
+import android.os.StatFs
+import android.os.SystemClock
 import android.util.Log
 import net.bible.android.activity.BuildConfig
 import java.io.File
@@ -39,9 +42,16 @@ import java.util.Locale
  * - the state file: the crash count, the time of the first counted crash and whether one of them happened while the
  *   app was starting.
  * - the breadcrumb: the startup phase in progress. One left over at the next start means the last run died in that
- *   phase without the uncaught-exception handler seeing it (a native crash, the system killing it, a hang).
+ *   phase without the uncaught-exception handler seeing it (a native crash, the system killing it, a hang). It also holds
+ *   the steps of the phase with their times and some facts of the process's start (#4403), for the record of that death.
+ *
+ * [uptime] is a clock that no time change moves: the durations come from it.
  */
-class StartupCrashStore(val dir: File, private val clock: () -> Long = System::currentTimeMillis) {
+class StartupCrashStore(
+    val dir: File,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val uptime: () -> Long = SystemClock::elapsedRealtime,
+) {
     val pendingFile: File get() = File(dir, "pending.txt")
     private val stateFile: File get() = File(dir, "state.txt")
     private val breadcrumbFile: File get() = File(dir, "breadcrumb.txt")
@@ -66,19 +76,89 @@ class StartupCrashStore(val dir: File, private val clock: () -> Long = System::c
         stateFile.writeText("count=${state.count}\nfirst=${state.firstTime}\nstartup=${if (state.startupCrash) 1 else 0}\n")
     }
 
-    /** The startup phase in progress, or null. */
-    val phase: String? get() = try {
-        breadcrumbFile.takeIf { it.exists() }?.readText()?.trim()?.ifEmpty { null }
+    /**
+     * The content of the breadcrumb file: the phase on the first line (all that versions before #4403 wrote), then
+     * lines `start <time> <ms since the process was created, or ?>`, `fact <text>` and `step <ms since start> <name>`.
+     */
+    data class Breadcrumb(
+        val phase: String,
+        /** When the phase began, or null. */
+        val startedAt: Long? = null,
+        val sinceProcessStart: Long? = null,
+        val facts: List<String> = emptyList(),
+        val steps: List<Step> = emptyList(),
+    ) {
+        /** A step of the phase, begun [atMs] after the phase. */
+        data class Step(val name: String, val atMs: Long)
+    }
+
+    /** The breadcrumb of the startup phase in progress, or null. Lines that cannot be read are skipped. */
+    val breadcrumb: Breadcrumb? get() = try {
+        breadcrumbFile.takeIf { it.exists() }?.readText()?.takeIf { it.isNotBlank() }?.let(::parse)
     } catch (e: Exception) {
         null
     }
 
-    fun markPhase(name: String) {
-        dir.mkdirs()
-        breadcrumbFile.writeText(name)
+    private fun parse(text: String): Breadcrumb {
+        val lines = text.trim().lines().map { it.oneLine() }
+        var result = Breadcrumb(lines.first().ifEmpty { "unknown" })
+        lines.drop(1).take(MAX_BREADCRUMB_LINES).forEach { line ->
+            val values = line.split(' ', limit = 3)
+            when (values[0]) {
+                "start" -> if (values.size == 3) {
+                    result = result.copy(startedAt = values[1].toLongOrNull(), sinceProcessStart = values[2].toLongOrNull())
+                }
+                "fact" -> result = result.copy(facts = result.facts + line.removePrefix("fact").trim())
+                "step" -> {
+                    val at = values.getOrNull(1)?.toLongOrNull()
+                    val name = values.getOrNull(2)
+                    if (at != null && name != null) result = result.copy(steps = result.steps + Breadcrumb.Step(name, at))
+                }
+            }
+        }
+        return result
     }
 
+    /** One line of a bounded length without control characters. */
+    private fun String.oneLine() = replace(Regex("[\\r\\n]+"), " ").filterNot { it.isISOControl() }.trim().take(MAX_LINE_CHARS)
+
+    /** The startup phase in progress, or null. */
+    val phase: String? get() = breadcrumb?.phase
+
+    /** The [uptime] at which the phase in progress began; null when this process is in none. */
+    private var phaseUptime: Long? = null
+
+    /** What [addFacts] got: every later phase's breadcrumb of this process carries it too. */
+    private var facts: List<String> = emptyList()
+
+    @Synchronized
+    fun markPhase(name: String, sinceProcessStart: Long? = null) {
+        phaseUptime = uptime()
+        dir.mkdirs()
+        breadcrumbFile.writeText("$name\nstart ${clock()} ${sinceProcessStart ?: "?"}\n" + factLines(facts))
+    }
+
+    /** The phase in progress has come to its step [name]. Nothing outside a phase. One small append to the file. */
+    @Synchronized
+    fun markStep(name: String) {
+        val begin = phaseUptime ?: return
+        breadcrumbFile.appendText("step ${uptime() - begin} ${name.oneLine()}\n")
+    }
+
+    /** Adds [newFacts] about this process's start to the breadcrumb. Nothing outside a phase. */
+    @Synchronized
+    fun addFacts(newFacts: List<String>) {
+        if (phaseUptime == null) return
+        val added = newFacts.map { it.oneLine() }
+        facts = facts + added
+        breadcrumbFile.appendText(factLines(added))
+    }
+
+    private fun factLines(facts: List<String>) = facts.joinToString("") { "fact $it\n" }
+
+    @Synchronized
     fun clearPhase() {
+        phaseUptime = null
         breadcrumbFile.delete()
     }
 
@@ -98,7 +178,7 @@ class StartupCrashStore(val dir: File, private val clock: () -> Long = System::c
     @Synchronized
     private fun append(header: String, body: String) {
         dir.mkdirs()
-        val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ENGLISH).format(Date(clock()))
+        val time = timeText(clock())
         val old = pendingFile.takeIf { it.exists() }?.readText().orEmpty()
         val entry = "=== $header at $time ===\n$body\n"
         // Keep the newest entries: a crash loop must not fill the disk.
@@ -127,25 +207,48 @@ class StartupCrashStore(val dir: File, private val clock: () -> Long = System::c
      * - [Kind.NOT_A_CRASH]: the user or the system closed it (swiped away, low memory, update);
      * - [Kind.CRASH]: a crash Android saw (native crash, a Java crash the handler missed);
      * - [Kind.UNCLEAR]: an ANR, anything else, or nothing known (Android before 11): it might have been a crash.
+     *
+     * [time] is when Android saw it end, or null.
      */
-    data class LastExit(val kind: Kind, val description: String) {
+    data class LastExit(val kind: Kind, val description: String, val time: Long? = null) {
         enum class Kind { NOT_A_CRASH, CRASH, UNCLEAR }
     }
 
     /**
-     * A breadcrumb was left over: the last run died in [phase] without a recorded exception. It is a startup crash
+     * A [breadcrumb] was left over: the last run died in its phase without a recorded exception. It is a startup crash
      * (the safe mode at once) only when Android says it crashed; otherwise it counts like one ordinary crash, so the
      * safe mode needs a second one within the hour (one low-memory kill during a long migration is not a crash loop).
      */
     @Synchronized
-    fun recordUnfinishedStart(phase: String, details: String, exit: LastExit) {
+    fun recordUnfinishedStart(breadcrumb: Breadcrumb, details: String, exit: LastExit) {
         append(
             "Unfinished start",
-            "$details\nThe previous start did not finish startup phase '$phase' and left no stack trace " +
+            "$details\n${describe(breadcrumb, exit)}" +
+                "The previous start did not finish startup phase '${breadcrumb.phase}' and left no stack trace " +
                 "(exit reason: ${exit.description}): a native crash, the system stopped the app (for example out of " +
                 "memory) or it hung and was closed.",
         )
         count(startup = exit.kind == LastExit.Kind.CRASH)
+    }
+
+    /** What the breadcrumb tells about the dead start; empty for the breadcrumb of an older version. */
+    private fun describe(breadcrumb: Breadcrumb, exit: LastExit): String = buildString {
+        breadcrumb.facts.forEach { append(it).append('\n') }
+        val startedAt = breadcrumb.startedAt
+        if (startedAt != null) {
+            append("Phase '").append(breadcrumb.phase).append("' began at ").append(timeText(startedAt))
+            breadcrumb.sinceProcessStart?.let { append(", ").append(it).append(" ms after the process was created") }
+            append('\n')
+        }
+        breadcrumb.steps.lastOrNull()?.let { last ->
+            append("Steps (begun ms after the phase): ")
+                .append(breadcrumb.steps.joinToString { "${it.name} ${it.atMs}" }).append('\n')
+            append("Last step: '").append(last.name).append("', begun ").append(last.atMs)
+                .append(" ms after the phase: the start ran at least that long\n")
+        }
+        if (startedAt != null && exit.time != null && exit.time >= startedAt) {
+            append("Android saw the process end ").append(exit.time - startedAt).append(" ms after the phase began\n")
+        }
     }
 
     /**
@@ -154,15 +257,22 @@ class StartupCrashStore(val dir: File, private val clock: () -> Long = System::c
      * be offered a crash report before anything else starts: a crash during startup, or two crashes within an hour.
      */
     fun onProcessStart(
-        details: () -> String,
+        details: (Breadcrumb) -> String,
         lastExit: (since: Long) -> LastExit = { LastExit(LastExit.Kind.UNCLEAR, "unknown") },
     ): Boolean {
-        phase?.let { leftover ->
+        breadcrumb?.let { leftover ->
             // The death came after the breadcrumb was written: an exit record from before it is another run's.
-            val exit = lastExit(try { breadcrumbFile.lastModified() } catch (_: Exception) { 0L })
+            val exit = try {
+                lastExit(breadcrumbFile.lastModified())
+            } catch (_: Throwable) {
+                LastExit(LastExit.Kind.UNCLEAR, "unknown")
+            }
             // Closed by the user or the system (swiped away, force-stopped, killed for memory in the background,
             // updated): not a crash.
-            if (exit.kind != LastExit.Kind.NOT_A_CRASH) recordUnfinishedStart(leftover, details(), exit)
+            if (exit.kind != LastExit.Kind.NOT_A_CRASH) {
+                val text = try { details(leftover) } catch (e: Throwable) { "Details not available: ${e.javaClass.name}" }
+                recordUnfinishedStart(leftover, text, exit)
+            }
             clearPhase()
         }
         val state = readState()
@@ -189,6 +299,11 @@ class StartupCrashStore(val dir: File, private val clock: () -> Long = System::c
     companion object {
         const val DIR_NAME = "crash"
         private const val MAX_PENDING_CHARS = 200_000
+        private const val MAX_BREADCRUMB_LINES = 100
+        private const val MAX_LINE_CHARS = 200
+
+        internal fun timeText(time: Long): String =
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ENGLISH).format(Date(time))
     }
 }
 
@@ -262,10 +377,16 @@ object StartupCrashGuard {
         this.store = store
         appContext = context
         safeModeAllowed = !calculatorDisguise(context)
-        val needsReport = store.onProcessStart({ reportDetails(context) }, { since -> lastExit(context, since) })
+        val needsReport = store.onProcessStart({ reportDetails(context) + "\n" + unfinishedStartDetails(context, it) }, { since -> lastExit(context, since) })
         safeMode = needsReport && safeModeAllowed
         if (!safeMode) {
-            store.markPhase(PHASE_APPLICATION)
+            try {
+                store.markPhase(PHASE_APPLICATION, sinceProcessStart())
+                store.addFacts(startFacts(context))
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not write the breadcrumb", e) // e.g. a full disk: the start goes on without it
+            }
+            markStep("check-providers")
             reenabledProviders = enableDisabledProviders(context)
         }
         if (installHandler) installHandler()
@@ -286,7 +407,7 @@ object StartupCrashGuard {
             val info = am.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull() ?: return unclear
             val described = exitReasonName(info.reason) + (info.description?.let { " ($it)" } ?: "")
             if (info.timestamp < since - EXIT_RECORD_MARGIN_MS) return unclear.copy(description = "unknown (newest record, $described, is older)")
-            StartupCrashStore.LastExit(exitKind(info.reason), described)
+            StartupCrashStore.LastExit(exitKind(info.reason), described, info.timestamp)
         } catch (e: Exception) {
             unclear
         }
@@ -408,6 +529,14 @@ object StartupCrashGuard {
         try { store?.markPhase(name) } catch (_: Exception) {}
     }
 
+    /**
+     * The phase in progress has come to its step [name] (a fixed word: it goes into the report). Costs one small append
+     * to a file; does nothing outside a phase and never throws.
+     */
+    fun markStep(name: String) {
+        try { store?.markStep(name) } catch (_: Exception) {}
+    }
+
     fun clearPhase() {
         try { store?.clearPhase() } catch (_: Exception) {}
     }
@@ -488,6 +617,79 @@ object StartupCrashGuard {
         append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" (").append(Build.DEVICE).append(")")
     }
 
+    /** [text], or "unknown" when the phone does not tell. */
+    private inline fun known(text: () -> String?): String = try { text() } catch (_: Throwable) { null } ?: "unknown"
+
+    /** How long ago this process was created (the zygote's fork), or null (before Android 7). */
+    private fun sinceProcessStart(): Long? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() else null
+    } catch (_: Throwable) {
+        null
+    }
+
+    /**
+     * #4403: what only this start can tell the next one, should it die: the version, the free memory and storage, and
+     * what it was started for. Three calls to the system, no personal data.
+     */
+    private fun startFacts(context: Context): List<String> = listOf(
+        "At that start: version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        "Memory at that start: " + known { memoryText(context) },
+        "Free storage at that start: " + known { storageText(context) },
+        "Started for: " + known {
+            startedFor(android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState).importance)
+        },
+    )
+
+    private fun memoryText(context: Context): String? {
+        val info = android.app.ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return null).getMemoryInfo(info)
+        return "${info.availMem / MB} MB free of ${info.totalMem / MB} MB, low memory: ${if (info.lowMemory) "yes" else "no"} " +
+            "(limit ${info.threshold / MB} MB)"
+    }
+
+    private fun storageText(context: Context): String = "${StatFs(context.filesDir.path).availableBytes / MB} MB"
+
+    /**
+     * What the process was started for, from the [importance] Android gives it at its start: a process created to show
+     * an activity is in the foreground, one created for a broadcast (widget, media button), a service or a job is not.
+     */
+    internal fun startedFor(importance: Int): String {
+        val name = when {
+            importance <= 0 || importance >= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_GONE -> "unknown"
+            importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND -> "the screen"
+            else -> "the background"
+        }
+        return "$name (process importance $importance)"
+    }
+
+    /** What the next start can still find out about the phone and the start that left [breadcrumb]. */
+    private fun unfinishedStartDetails(context: Context, breadcrumb: StartupCrashStore.Breadcrumb): String = buildString {
+        append("ABIs: ").append(known { Build.SUPPORTED_ABIS.joinToString() })
+        append("; process: ").append(known { if (Process.is64Bit()) "64-bit" else "32-bit" }).append('\n')
+        append("Installed: ").append(known {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            installedText(info.firstInstallTime, info.lastUpdateTime, breadcrumb.startedAt)
+        })
+        if (breadcrumb.facts.isEmpty()) { // written by an older version
+            append("\nMemory now: ").append(known { memoryText(context) })
+            append("\nFree storage now: ").append(known { storageText(context) })
+        }
+    }
+
+    internal fun installedText(firstInstall: Long, lastUpdate: Long, startedAt: Long?): String = buildString {
+        append("first at ").append(StartupCrashStore.timeText(firstInstall))
+        if (lastUpdate <= firstInstall) {
+            append(", not updated since")
+        } else {
+            append(", last update ")
+            when {
+                startedAt == null -> append("at ").append(StartupCrashStore.timeText(lastUpdate))
+                lastUpdate > startedAt -> append("at ").append(StartupCrashStore.timeText(lastUpdate)).append(", after that start")
+                else -> append((startedAt - lastUpdate) / 60_000).append(" min before that start")
+            }
+        }
+    }
+
     internal fun resetForTest() {
         safeMode = false
         store = null
@@ -499,6 +701,7 @@ object StartupCrashGuard {
 
     private const val TAG = "StartupCrashGuard"
     private const val EXIT_RECORD_MARGIN_MS = 5_000L
+    private const val MB = 1024L * 1024L
 }
 
 /**
