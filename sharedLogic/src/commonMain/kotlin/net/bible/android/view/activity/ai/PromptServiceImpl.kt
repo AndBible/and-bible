@@ -306,11 +306,17 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
         refresh()
     }
 
+    /**
+     * Reads under the AI database's admission: most refreshes run on application-scope jobs nobody waits for (at
+     * construction, after a restore), and a database replace must not close the connections under their queries.
+     */
     override suspend fun refresh() = refreshMutex.withLock {
-        _configured.value = llmConfigured()
-        _groups.value = buildGroups()
-        _hasHiddenPrompts.value = computeHasHiddenPrompts()
-        _ready.value = true
+        DatabaseContainer.aiLifetime.useOffCaller {
+            _configured.value = llmConfigured()
+            _groups.value = buildGroups()
+            _hasHiddenPrompts.value = computeHasHiddenPrompts()
+            _ready.value = true
+        }
     }
 
     // --- PromptEdit support -----------------------------------------------------------------------

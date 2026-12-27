@@ -207,6 +207,44 @@ class InitializeAppBackgroundLoadOwnershipTest {
         }
     }
 
+    /**
+     * [PromptServiceImpl] refreshes on its own application-scope jobs (at construction, after a restore), which no
+     * caller waits for: `SettingsStoreIntegrationTest.setUp` closed ai_settings.sqlite3 under the construction's read.
+     * The settings getter stands in for the native step.
+     */
+    @Test fun resetWaitsForAPromptRefreshInFlightBeforeClosingTheDatabases() {
+        val koin = GlobalContext.get()
+        val snapshot = KoinFactorySnapshot.of<AiSettings>()
+        val real = koin.get<AiSettings>()
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val gated = object : AiSettings by real {
+            override var hiddenBuiltInPrompts: Set<net.bible.android.database.IdType>
+                get() { entered.countDown(); release.await(20, TimeUnit.SECONDS); return real.hiddenBuiltInPrompts }
+                set(value) { real.hiddenBuiltInPrompts = value }
+        }
+        val resetDone = CountDownLatch(1)
+        try {
+            koin.loadModules(listOf(module { single<AiSettings> { gated } }))
+            val service = PromptServiceImpl(AndroidLlmStrings(BibleApplication.application))
+            assertTrue("the construction must start a refresh", entered.await(10, TimeUnit.SECONDS))
+
+            Thread { DatabaseContainer.reset(); resetDone.countDown() }.start()
+            assertFalse(
+                "reset() closed the databases while the prompt refresh was still reading",
+                resetDone.await(1, TimeUnit.SECONDS),
+            )
+
+            release.countDown()
+            assertTrue("reset() must finish once the refresh has ended", resetDone.await(10, TimeUnit.SECONDS))
+            assertTrue("the refresh must complete, not be lost to the reset", service.ready.value)
+        } finally {
+            release.countDown()
+            resetDone.await(10, TimeUnit.SECONDS)
+            snapshot.restore()
+        }
+    }
+
     @Test fun coldStartBarrierDoesNotHangOnACancelledLoad() {
         val koin = GlobalContext.get()
         val previous = koin.get<ReadingProgressSettingsStore>()
