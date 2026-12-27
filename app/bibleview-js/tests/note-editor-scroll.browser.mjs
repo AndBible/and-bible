@@ -24,7 +24,8 @@ async function layoutSettled(page, selector) {
     await page.evaluate(async selector => {
         const boxes = () => JSON.stringify([innerHeight, ...[selector, '.pell-actionbar'].map(s =>
             document.querySelector(`.editor-container ${s}`).getBoundingClientRect())]);
-        for (let last = boxes(), still = 0; still < 10;) {
+        for (let last = boxes(), still = 0, frames = 0; still < 10; frames++) {
+            if (frames > 300) throw new Error(`the note never stands still: ${last}`);
             await new Promise(resolve => requestAnimationFrame(resolve));
             const now = boxes();
             still = now === last ? still + 1 : 0;
