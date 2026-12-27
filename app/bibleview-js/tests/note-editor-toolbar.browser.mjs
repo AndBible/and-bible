@@ -182,7 +182,21 @@ describe('note editor toolbar', {concurrency: 3}, () => {
         for (const place of ['modal', 'myNotes', 'studyPad']) {
             for (const width of [339, 411]) {
                 test(`${format} ${place}: a tap just below a button does not interrupt the writing at ${width}px (#4398)`, () => withEditor(format, async (page, field) => {
+                    // As on a phone with the keyboard open: no bar below the text, and the toolbar near the lower edge, where
+                    // the page has a touch blocker while nothing is edited.
+                    await page.evaluate(() => window.bibleView.emit('set_config',
+                        {config: {}, appSettings: {isBottomWindow: true, bottomOffset: 0}, initial: true}));
                     await page.setViewportSize({width, height: 640});
+                    await page.waitForTimeout(300);
+                    if (place !== 'modal') {
+                        await page.evaluate(() => {
+                            document.querySelector('#content').style.paddingTop = '700px';
+                            window.scrollBy(0, document.querySelector('.pell-actionbar').getBoundingClientRect().bottom + 20 - window.innerHeight);
+                        });
+                    }
+                    const bar = await page.locator('.pell-actionbar').boundingBox();
+                    const space = page.viewportSize().height - bar.y - bar.height;
+                    assert.ok(space >= 12 && space < 38, `the toolbar is where the touch blocker would be: ${space}`);
                     await page.keyboard.press('End');
                     await page.keyboard.type(' typed');
                     await page.keyboard.press('Shift+ArrowLeft');

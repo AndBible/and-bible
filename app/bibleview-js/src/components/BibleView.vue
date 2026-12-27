@@ -96,8 +96,10 @@
         :style="{height: `${appSettings.bottomOffset}px`}"
         class="bottom-touch-block"
     />
+    <!-- Against scrolling by a swipe to the home screen. Not while editing: the keyboard is there then, and this would
+         cover the lower end of the editor, whose toolbar would lose its taps to the page (#4398). -->
     <div
-        v-if="appSettings.isBottomWindow && !appSettings.bottomOffset"
+        v-if="appSettings.isBottomWindow && !appSettings.bottomOffset && !editorMode"
         @touchmove.stop.prevent
         class="invisible-bottom-touch-block"
     />
@@ -221,6 +223,7 @@ const modal = useModal(android);
 provide(modalKey, modal);
 const keyboard = useKeyboard(android, scroll, lineHeight);
 provide(keyboardKey, keyboard);
+const {editorMode} = keyboard;
 
 let footNoteCount = 0;
 
