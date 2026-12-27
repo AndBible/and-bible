@@ -1,0 +1,8 @@
+• Prenosi delujejo bolje pri počasni povezavi
+• Besedilo, vneseno tik pred izhodom, se shrani
+• Krepko besedilo je vidno v vsaki pisavi
+• Varnejša sinhronizacija zapiskov in bralnih načrtov
+• Aplikacija ne zamrzne več ob namestitvi dokumenta
+• Drugi popravki in izboljšave
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

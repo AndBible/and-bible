@@ -1,8 +1,8 @@
-• En synlig søkeknapp og færre mislykkede søk
-• Et trykk på notatets verktøylinje lukker ikke lenger notatet
-• Widgeten Lyttelisten viser alle bokmerkene sine
-• Nye bokmerker vises i listen med en gang
-• Mine dokumenter holdes oppdatert
+• Nedlastinger virker bedre på trege forbindelser
+• Tekst skrevet rett før du forlater appen, blir lagret
+• Fet tekst er synlig i alle skrifttyper
+• Tryggere synkronisering av notater og leseplaner
+• Appen fryser ikke lenger når et dokument installeres
 • Andre rettelser og forbedringer
 
 AndBible 6.0: én bibelstudieapp for iPhone, iPad og Mac, nå også på Windows og Linux.

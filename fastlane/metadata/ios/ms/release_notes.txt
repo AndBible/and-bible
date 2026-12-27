@@ -1,8 +1,8 @@
-• Butang carian yang kelihatan, dan kurang carian yang gagal
-• Mengetik bar alat nota tidak lagi menutup nota
-• Widget Senarai dengar memaparkan semua penanda bukunya
-• Penanda buku baharu terus muncul dalam senarai
-• Dokumen Saya sentiasa terkini
+• Muat turun lebih lancar pada sambungan perlahan
+• Teks yang ditaip sebelum keluar daripada apl disimpan
+• Teks tebal kelihatan dalam setiap fon
+• Penyegerakan nota dan pelan bacaan lebih selamat
+• Apl tidak lagi tergantung semasa dokumen dipasang
 • Pembaikan dan penambahbaikan lain
 
 AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.

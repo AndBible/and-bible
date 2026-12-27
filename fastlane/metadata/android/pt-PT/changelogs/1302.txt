@@ -1,0 +1,8 @@
+• As transferências funcionam melhor em ligações lentas
+• O texto escrito mesmo antes de sair da app é guardado
+• O negrito é visível em todos os tipos de letra
+• Sincronização mais segura de notas e planos de leitura
+• A app já não bloqueia ao instalar um documento
+• Outras correções e melhorias
+
+AndBible 6.0: uma só aplicação de estudo bíblico, agora também no Windows, Mac e Linux, com interface renovada. Faça um backup antes de atualizar. Alterações: andbible.org

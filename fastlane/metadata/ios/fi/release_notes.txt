@@ -1,8 +1,8 @@
-• Näkyvä hakupainike ja vähemmän epäonnistuneita hakuja
-• Muistiinpanon työkalurivin napautus ei enää sulje muistiinpanoa
-• Kuuntelulista-widget näyttää kaikki kirjanmerkkinsä
-• Uudet kirjanmerkit näkyvät luettelossa heti
-• Omat dokumentit pysyy ajan tasalla
+• Lataukset toimivat paremmin hitailla yhteyksillä
+• Juuri ennen poistumista kirjoitettu teksti tallentuu
+• Lihavointi näkyy kaikilla fonteilla
+• Muistiinpanojen ja lukusuunnitelmien synkronointi on turvallisempi
+• Sovellus ei enää jumiudu dokumenttia asennettaessa
 • Muita korjauksia ja parannuksia
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.

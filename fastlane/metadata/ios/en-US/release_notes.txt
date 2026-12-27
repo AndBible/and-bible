@@ -1,8 +1,8 @@
-• A visible search button, and fewer failed searches
-• Tapping the note toolbar no longer closes the note
-• The Listening list widget shows all its bookmarks
-• New bookmarks appear in the list right away
-• My Documents stays up to date
+• Downloads work better on slow connections
+• Text typed just before leaving the app is saved
+• Bold text is visible in every font
+• Safer sync of notes and reading plans
+• The app no longer freezes when a document is installed
 • Other fixes and improvements
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.

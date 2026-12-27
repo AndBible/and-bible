@@ -1,15 +1,8 @@
-- Startup crash reports now say more about starts that ended without a stack trace, including app version, free memory and storage, and install/update times (#4403)
-- Notes and StudyPad texts that cannot be saved during an unfinished cloud copy are kept in "Unsaved pages" with a notice, instead of being dropped (#4384)
-- Fixed: a killed background widget start no longer opens safe mode at the next start (#4403)
-- Fixed: the app no longer freezes when a document is installed while a window loads (#4404)
-- Fixed: text typed in a note just before leaving the app could be lost; notes now save at once in the background, and Enter that accepts a composed word no longer adds a line in Markdown notes (#4399)
-- Fixed: tapping just below a note toolbar button no longer ends editing or drops the keyboard (#4398)
-- Fixed: joining lines in the note editor no longer saves text color, font and size into the note (#4381)
-- Fixed: no space between paragraphs of a verse in search results, and no stray spaces in Chinese, Japanese and right-to-left text (#4393)
-- Fixed: an edit during an unfinished cloud copy no longer replaces newer text on other devices (#4383)
-- Fixed: notes and StudyPad texts were no longer lost without an error during an unfinished cloud copy (#4384)
-- Fixed: Windows app no longer fails to start when screen reader accessibility is enabled (#4389)
-- Fixed: restoring a backup no longer risks closing databases under a running AI prompt refresh (a7cda80280)
-- Fixed: a rare permanent hang when AI prompts were refreshed on the main thread during startup (6bf474c2da)
+• Downloads work better on slow connections
+• Text typed just before leaving the app is saved
+• Bold text is visible in every font
+• Safer sync of notes and reading plans
+• The app no longer freezes when a document is installed
+• Other fixes and improvements
 
 AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

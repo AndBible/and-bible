@@ -1,0 +1,8 @@
+• A letöltések jobban működnek lassú kapcsolaton
+• A kilépés előtt beírt szöveg is mentésre kerül
+• A félkövér szöveg minden betűtípusban látszik
+• Jegyzetek és olvasási tervek biztonságosabb szinkronja
+• Az app már nem fagy le dokumentum telepítésekor
+• Egyéb javítások és fejlesztések
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

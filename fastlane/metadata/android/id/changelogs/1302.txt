@@ -1,0 +1,8 @@
+• Unduhan bekerja lebih baik pada koneksi lambat
+• Teks yang diketik tepat sebelum keluar aplikasi tersimpan
+• Teks tebal terlihat di setiap font
+• Sinkronisasi catatan dan rencana baca lebih aman
+• Aplikasi tidak lagi macet saat dokumen dipasang
+• Perbaikan dan peningkatan lainnya
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

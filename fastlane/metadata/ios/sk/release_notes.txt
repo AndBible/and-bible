@@ -1,8 +1,8 @@
-• Viditeľné tlačidlo hľadania a menej neúspešných hľadaní
-• Ťuknutie na lištu poznámky už poznámku nezavrie
-• Miniaplikácia Zoznam počúvania ukazuje všetky svoje záložky
-• Nové záložky sa v zozname objavia hneď
-• Moje dokumenty zostávajú aktuálne
+• Sťahovanie funguje lepšie pri pomalom pripojení
+• Text napísaný tesne pred opustením aplikácie sa uloží
+• Tučný text je viditeľný v každom písme
+• Bezpečnejšia synchronizácia poznámok a plánov čítania
+• Aplikácia už nezamŕza pri inštalácii dokumentu
 • Ďalšie opravy a vylepšenia
 
 AndBible 6.0: jedna aplikácia na štúdium Biblie pre váš iPhone, iPad a Mac, teraz aj vo Windows a Linuxe.
