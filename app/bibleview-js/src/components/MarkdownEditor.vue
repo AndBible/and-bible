@@ -97,6 +97,7 @@ import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
 import {findScrollContainer, scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -124,8 +125,7 @@ const strings = useStrings();
 const showHelp = ref(false);
 
 const editText = ref(props.text);
-const lastSavedText = ref(props.text);
-const dirty = computed(() => editText.value !== lastSavedText.value);
+const {dirty, save} = useNoteSave(editText, text => emit("save", text));
 const showHeadingMenu = ref(false);
 const showTextStyleMenu = ref(false);
 const showIndentMenu = ref(false);
@@ -302,18 +302,8 @@ function autoResize() {
     }
 }
 
-function save() {
-    if (dirty.value) {
-        emit("save", editText.value);
-        lastSavedText.value = editText.value;
-    }
-}
-
-const debouncedSave = debounce(save, 2000);
-
 watch(editText, () => {
     nextTick(autoResize);
-    debouncedSave();
     if (programmaticChange) {
         programmaticChange = false;
         updateCheckpoint();
@@ -617,7 +607,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    save();
     window.visualViewport?.removeEventListener("resize", onViewportResize);
     document.removeEventListener("click", onDocumentClick, true);
     document.removeEventListener("scroll", onAnyScroll, true);
