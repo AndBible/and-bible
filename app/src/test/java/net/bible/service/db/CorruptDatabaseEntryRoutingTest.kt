@@ -65,10 +65,11 @@ class CorruptDatabaseEntryRoutingTest {
     private var opens = 0
     private var wasInitialized = false
     private var wasReady = false
+    private lateinit var realHost: DatabaseHost
 
     @Before fun setUp() {
         // Every open from here on passes this host, so the precondition below can name the opener.
-        val realHost = DatabaseContainer.host
+        realHost = DatabaseContainer.host
         val healthyOpen = AtomicReference<Throwable?>()
         DatabaseContainer.installHost(object : DatabaseHost by realHost {
             override fun openContainer(): DatabaseContainer {
@@ -93,10 +94,14 @@ class CorruptDatabaseEntryRoutingTest {
     }
 
     @After fun tearDown() {
-        runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
-        DatabaseContainer.ready = wasReady
-        CommonUtils.initialized = wasInitialized
-        DatabaseResetter.resetDatabase()
+        try {
+            runBlocking { DatabaseContainer.drainWriteGateAndForgetReplacesForTest() }
+            DatabaseContainer.ready = wasReady
+            CommonUtils.initialized = wasInitialized
+            DatabaseResetter.resetDatabase()
+        } finally {
+            DatabaseContainer.installHost(realHost)
+        }
     }
 
     @Test fun headlessEntriesEndQuietlyAndCheckTheFilesOnce() {
