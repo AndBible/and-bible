@@ -49,6 +49,7 @@ class DesktopReadingInputImplTest {
         override fun changeFontSize(change: FontSizeChange, steps: Int) { log += if (steps == 1) "font:$change" else "font:$change*$steps" }
         override fun focusNextWindow() { log += "next" }
         override fun focusPreviousWindow() { log += "prev" }
+        override fun focusNextPart(forward: Boolean) { log += "part:$forward" }
         override fun toggleFullScreen() { log += "fs" }
         override fun leaveFullScreen(): Boolean {
             if (!fullScreen) return false
@@ -260,6 +261,13 @@ class DesktopReadingInputImplTest {
     /** The page script drops auto-repeat keydowns itself (a held Esc is one Back); no JS engine here, so pin the guard. */
     @Test fun theEscapeScriptIgnoresAutoRepeat() {
         assertTrue(DesktopInputScript.ESCAPE_PART.contains("e.repeat"))
+    }
+
+    @Test fun f6ReachesTheShortcutsFromThePageAndFromCompose() {
+        input.handleMessage("w1", msg("{\"type\":\"key\",\"key\":\"F6\",\"code\":\"F6\",\"shift\":true,\"editable\":true}"))
+        assertTrue(input.onKeyEvent(KeyEvent(Key.F6, KeyEventType.KeyDown)))
+        assertEquals(listOf("part:false", "part:true"), rec.log)
+        assertTrue(DesktopInputScript.KEY_PART.contains("k === 'F6'"), "the page script takes the key from the page")
     }
 
     @Test fun letterChordsAreDecodedByCodeOnAnyLayout() {

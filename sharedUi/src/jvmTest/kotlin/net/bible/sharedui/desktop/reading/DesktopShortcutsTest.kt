@@ -39,6 +39,7 @@ class DesktopShortcutsTest {
         override fun changeFontSize(change: FontSizeChange, steps: Int) { log += if (steps == 1) "font:$change" else "font:$change*$steps" }
         override fun focusNextWindow() { log += "next" }
         override fun focusPreviousWindow() { log += "previous" }
+        override fun focusNextPart(forward: Boolean) { log += "part:$forward" }
         override fun toggleFullScreen() { fullScreen = !fullScreen; log += "fullscreen" }
         override fun leaveFullScreen(): Boolean {
             if (!fullScreen) return false
@@ -221,6 +222,14 @@ class DesktopShortcutsTest {
     @Test fun f11TogglesFullScreen() {
         assertTrue(shortcuts.onChord(Chord("F11"), null))
         assertEquals(listOf("fullscreen"), actions.log)
+    }
+
+    @Test fun f6MovesBetweenThePartsAlsoFromAnEditorInThePage() {
+        assertTrue(shortcuts.onChord(Chord("F6"), null))
+        assertTrue(shortcuts.onChord(Chord("F6", shift = true, fromPane = true, editable = true), "w1"))
+        assertEquals(listOf("part:true", "part:false"), actions.log)
+        actions.reading = false
+        assertFalse(shortcuts.onChord(Chord("F6"), null))
     }
 
     @Test fun ctrlCommaOpensSettingsEvenOffTheReadingScreen() {

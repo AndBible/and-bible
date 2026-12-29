@@ -2350,6 +2350,15 @@
     <string name="prompt_favorite_remove">Remove from favourites</string>
     <string name="window_unmaximise">Restore all windows</string>
     <string name="window_menu_button">Window menu</string>
+    <!-- Read by screen readers only: what a long press on a window's menu button does -->
+    <string name="window_minimize_action">Minimize window</string>
+    <!-- Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window" -->
+    <string name="window_is_minimized">minimized</string>
+    <string name="window_is_links">links window</string>
+    <!-- Read by screen readers only, after a window button's name. %d is the number of the synchronization group -->
+    <string name="window_sync_group">sync group %d</string>
+    <!-- Read by screen readers only: what a long press on the title, Bible or commentary button does -->
+    <string name="choose_document_action">Choose document</string>
     <string name="paste_from_clipboard">Paste</string>
     <!-- R3 (accessibility audit) -->
     <string name="sheet_drag_handle">Drag handle</string>

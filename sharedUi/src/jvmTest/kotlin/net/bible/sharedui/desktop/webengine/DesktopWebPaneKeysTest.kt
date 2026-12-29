@@ -45,6 +45,16 @@ class DesktopWebPaneKeysTest {
         assertFalse(DesktopWebPaneKeys.ownsKeys)
     }
 
+    /** WebView2: the page's own window has the keys, so a key that Compose sees belongs to the window's shortcuts. */
+    @Test fun aPaneThatForwardsNoKeysLeavesThemToTheWindow() {
+        val pane = PaneFocus(forwardsKeys = false, setPageFocus = {})
+        pane.onFocusChanged(true)
+        assertTrue(DesktopWebPaneKeys.paneFocused)
+        assertFalse(DesktopWebPaneKeys.ownsKeys)
+        pane.release()
+        assertFalse(DesktopWebPaneKeys.paneFocused)
+    }
+
     @Test fun windowHandlerRunsOnlyWhenNoPaneOwnsKeys() {
         var calls = 0
         assertTrue(DesktopWebPaneKeys.windowKey { calls++; true })

@@ -17,6 +17,11 @@
 
 package net.bible.sharedui.reading
 
+import net.bible.sharedui.strings.LocalStrings
+import androidx.compose.ui.semantics.selected
+import net.bible.sharedui.components.menuButtonSemantics
+import net.bible.sharedui.components.keyboardButton
+import net.bible.sharedui.components.keyboardFocusMark
 import net.bible.sharedui.theme.isPureMonochrome
 import net.bible.sharedui.theme.monoBorder
 import net.bible.sharedui.theme.monoPaper
@@ -243,6 +248,7 @@ private val RailBadgeRowHeight = BadgeIconSize + BadgeInset
  *   resource ids); `null` → none shown. Ignored (visually) when [isLinks] is true.
  * @param contentDescription The accessibility name when the visible text is not one (the Pane's "☰"); `null`
  *   names the button by its merged visible texts (the Rail tab's page title and document).
+ * @param menuExpanded Pane only: whether the menu that a click opens is open.
  * @param topLabel Rail only: classic's tiny `topButtonText` row — `window.pageManager.titleText`
  *   (e.g. "Gen 1"), host-supplied like [label] so this file stays iOS-clean. `null` (the default,
  *   and what the Pane call site passes) renders no top row, matching classic hiding
@@ -264,7 +270,9 @@ fun WindowButton(
     leadingIcon: Painter? = null,
     topLabel: String? = null,
     contentDescription: String? = null,
+    menuExpanded: Boolean = false,
 ) {
+    val strings = LocalStrings.current
     val latestOnClick = rememberUpdatedState(onClick)
     val latestOnLongPress = rememberUpdatedState(onLongPress)
     val mono = isPureMonochrome()
@@ -293,6 +301,9 @@ fun WindowButton(
         modifier = modifier
             .size(WindowButtonSize)
             .clip(cornerShape)
+            // The gap keeps the mark apart from the heavier border of the active button in MONO.
+            .keyboardFocusMark(cornerShape, contentColor, gap = containerColor)
+            .keyboardButton(onClick, onMenu = if (mode == WindowButtonMode.Pane) onClick else onLongPress)
             .then(
                 if (isMinimised) {
                     Modifier.drawWithContent {
@@ -361,12 +372,22 @@ fun WindowButton(
             // named by [contentDescription] when given (the pane's ☰ glyph), else by its merged texts (the rail tab).
             .then(
                 if (contentDescription != null) {
-                    Modifier.clearAndSetSemantics {
+                    Modifier.menuButtonSemantics(menuExpanded, onClick).clearAndSetSemantics {
                         this.contentDescription = contentDescription
-                        buttonActions(onClick, onLongPress)
+                        buttonActions(onClick, onLongPress, strings.minimizeWindowAction)
                     }
                 } else {
-                    Modifier.semantics(mergeDescendants = true) { buttonActions(onClick, onLongPress) }
+                    Modifier.semantics(mergeDescendants = true) {
+                        buttonActions(onClick, onLongPress, strings.paneWindowMenu)
+                        selected = isActive
+                        // The badges are unnamed pictures, so the name carries what they show.
+                        val badges = listOfNotNull(
+                            strings.windowIsMinimized.takeIf { isMinimised },
+                            strings.windowIsLinks.takeIf { isLinks },
+                            if (syncGroup > 0) strings.windowSyncGroup(syncGroup) else null,
+                        )
+                        if (badges.isNotEmpty()) this.contentDescription = (listOfNotNull(topLabel, label) + badges).joinToString(", ")
+                    }
                 },
             ),
     ) {
@@ -499,10 +520,10 @@ fun WindowButton(
     }
 }
 
-private fun SemanticsPropertyReceiver.buttonActions(tap: () -> Unit, longPress: () -> Unit) {
+private fun SemanticsPropertyReceiver.buttonActions(tap: () -> Unit, longPress: () -> Unit, longPressLabel: String) {
     role = Role.Button
     onClick { tap(); true }
-    onLongClick { longPress(); true }
+    onLongClick(longPressLabel) { longPress(); true }
 }
 
 @Composable

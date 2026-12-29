@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.reading
 
+import net.bible.sharedui.components.menuButtonSemantics
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -175,6 +176,7 @@ fun WindowPaneMenuRows(
             checkable = item.checkable,
             checked = item.checked,
             enabled = item.enabled,
+            modifier = if (hasSubmenu) Modifier.menuButtonSemantics(expanded = false) { onEnterSubmenu(item) } else Modifier,
             trailing = if (hasSubmenu) {
                 { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             } else null,

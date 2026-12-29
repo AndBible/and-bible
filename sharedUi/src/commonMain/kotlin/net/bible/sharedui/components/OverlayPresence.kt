@@ -36,6 +36,9 @@ object OverlayPresence {
     /** Asked by the platform's restore after [onAllClosed]; false vetoes the platform's focus restore (e.g. while the search field keeps the focus). */
     var restoreAllowed: () -> Boolean = { true }
 
+    /** Called when a control outside the web panes takes the keyboard focus: closing an overlay must not give it to a pane. */
+    internal var onControlFocused: (() -> Unit)? = null
+
     /** Called after every close with the new [count]. */
     internal var onCountDropped: ((Int) -> Unit)? = null
 
@@ -52,6 +55,7 @@ object OverlayPresence {
         count = 0
         onAllClosed = null
         onFirstOpened = null
+        onControlFocused = null
         restoreAllowed = { true }
     }
 

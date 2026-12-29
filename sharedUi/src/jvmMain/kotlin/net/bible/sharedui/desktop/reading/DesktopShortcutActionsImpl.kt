@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.desktop.reading
 
+import net.bible.sharedui.reading.ReadingFocusRegions
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.view.activity.page.SelectionMenuItem
 import net.bible.android.control.link.LinkControl
@@ -87,6 +88,10 @@ class DesktopShortcutActionsImpl(
     override fun focusPreviousWindow() = HostShortcutActions.focusPreviousWindow()
 
     override fun toggleFullScreen() = HostReadingWindows.toggleFullScreen()
+
+    override fun focusNextPart(forward: Boolean) {
+        ReadingFocusRegions.current?.cycle(forward)
+    }
 
     override fun leaveFullScreen(): Boolean = HostReadingWindows.leaveFullScreen()
 

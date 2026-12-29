@@ -60,6 +60,9 @@ interface DesktopShortcutActions {
     fun focusNextWindow()
     fun focusPreviousWindow()
     fun toggleFullScreen()
+
+    /** Moves the focus between the toolbar, the active window's text and the window buttons (F6, Shift+F6). */
+    fun focusNextPart(forward: Boolean) = Unit
     fun leaveFullScreen(): Boolean = false
     fun openSettings()
     /** Starts the menu's Sync now action, or opens synchronization settings when not configured. */
@@ -86,6 +89,8 @@ interface DesktopShortcutActions {
  * the reading shortcuts need the reading screen, back and Ctrl+, do not; chords the page handles itself (Ctrl+F, Ctrl+C,
  * a Ctrl+B without selection) are left to it when they come from the pane. Esc closes page modals before leaving
  * fullscreen; outside fullscreen Compose delivers its own Esc to back handlers.
+ *
+ * F6 leaves the page, which keeps Tab to itself (#4389).
  *
  * @param isRtl the layout direction, which swaps Alt+Left and Alt+Right
  */
@@ -132,6 +137,8 @@ class DesktopShortcuts(
                 true
             }
             "F11" -> reading { actions.toggleFullScreen() }
+            // Also from an editor in the page: Tab stays in it, so nothing else leads out.
+            "F6" -> reading { actions.focusNextPart(forward = !chord.shift) }
             else -> false
         }
         // Ctrl chords. Copy, paste, cut, select all and undo are never ours.

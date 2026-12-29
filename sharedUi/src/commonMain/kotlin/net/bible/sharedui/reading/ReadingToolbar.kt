@@ -17,6 +17,17 @@
 
 package net.bible.sharedui.reading
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import net.bible.sharedui.components.platformDesktopScrolling
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import net.bible.sharedui.components.menuButtonSemantics
+import net.bible.sharedui.components.contextMenuKey
+import net.bible.sharedui.components.keyboardButton
+import net.bible.sharedui.components.keyboardFocusMark
 import net.bible.sharedui.theme.isPureMonochrome
 import net.bible.sharedui.theme.readableSecondaryColor
 import net.bible.sharedui.theme.LocalAbColors
@@ -438,6 +449,9 @@ fun ReadingToolbar(
                                 keyboardActions = KeyboardActions(onSearch = { searchBarCallbacks.onSubmit() }),
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    // AWT takes no name from a field's text or its placeholder. TalkBack and VoiceOver
+                                    // read both, and a description would hide them there.
+                                    .then(if (platformDesktopScrolling) Modifier.semantics { contentDescription = strings.search } else Modifier)
                                     .onFocusChanged { searchBarCallbacks.onFieldFocusChanged(it.isFocused) },
                                 decorationBox = { innerTextField ->
                                     // The full bar height also without the Clear button, so all of it takes a tap.
@@ -596,6 +610,9 @@ fun ReadingToolbar(
                         icon = icons.home,
                         contentDescription = strings.menu,
                         onClick = callbacks.onHome,
+                        // The open menu covers this button, so it is only ever seen collapsed.
+                        modifier = (LocalReadingFocusRegions.current?.menuButtonModifier ?: Modifier)
+                            .menuButtonSemantics(expanded = false, callbacks.onHome),
                     )
                     val titleModifier = Modifier.weight(1f).fillMaxHeight()
                     // Two rows of text in a fixed-height bar: capped on every platform, or the document name is cut
@@ -620,6 +637,7 @@ fun ReadingToolbar(
                             contentDescription = strings.readingToolbarOptions,
                             activity = activity,
                             onClick = { activity?.onMenuOpened?.invoke(); callbacks.onOverflow() },
+                            expanded = overflowExpanded,
                         )
                         if (activity != null) {
                             MarkReadWhileOpen(activity, overflowExpanded)
@@ -670,19 +688,20 @@ private fun QuickToolbarButton(
 ) {
     val strings = LocalStrings.current
     when (button) {
-        ToolbarButton.BIBLE -> ToolbarIconButton(icons.bible, strings.bible, callbacks.onBible, callbacks.onBibleLong)
-        ToolbarButton.COMMENTARY -> ToolbarIconButton(icons.commentary, strings.docTypeCommentary, callbacks.onCommentary, callbacks.onCommentaryLong)
+        ToolbarButton.BIBLE -> ToolbarIconButton(icons.bible, strings.bible, callbacks.onBible, callbacks.onBibleLong, strings.chooseDocumentAction)
+        ToolbarButton.COMMENTARY -> ToolbarIconButton(icons.commentary, strings.docTypeCommentary, callbacks.onCommentary, callbacks.onCommentaryLong, strings.chooseDocumentAction)
         ToolbarButton.STRONGS -> ToolbarIconButton(
             icon = icons.strongsFor(state.isNewTestament),
             contentDescription = strings.prefsShowStrongsTitle,
             onClick = callbacks.onStrongs,
             onLongClick = callbacks.onStrongsLong,
+            onLongClickLabel = strings.settings,
             modifier = Modifier.toggleStateSemantics(state.strongsMode != 0),
             alpha = if (isPureMonochrome()) 1f else if (state.strongsMode == 0) 0.5f else 1f,
             tint = if (isPureMonochrome() && state.strongsMode == 0) LocalAbColors.current.monoDisabled else LocalContentColor.current,
         )
         ToolbarButton.SEARCH -> ToolbarIconButton(icons.search, strings.search, callbacks.onSearch)
-        ToolbarButton.SPEAK -> ToolbarIconButton(icons.speak, strings.speak, callbacks.onSpeak, callbacks.onSpeakLong)
+        ToolbarButton.SPEAK -> ToolbarIconButton(icons.speak, strings.speak, callbacks.onSpeak, callbacks.onSpeakLong, strings.speakSettingsTitle)
         ToolbarButton.WORKSPACE -> ToolbarIconButton(icons.workspace, strings.switchToWorkspace, callbacks.onWorkspace)
     }
 }
@@ -705,7 +724,8 @@ private fun ToolbarVectorButton(
         modifier = Modifier
             .fillMaxHeight()
             .width(ToolbarButtonWidth)
-            .combinedClickable(enabled = enabled, onClick = onClick),
+            .keyboardFocusMark()
+            .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -725,6 +745,7 @@ internal fun ToolbarIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     alpha: Float = 1f,
     tint: Color = LocalContentColor.current,
     modifier: Modifier = Modifier,
@@ -733,7 +754,9 @@ internal fun ToolbarIconButton(
         modifier = modifier
             .fillMaxHeight()
             .width(ToolbarButtonWidth)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .keyboardFocusMark()
+            .contextMenuKey(onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -767,8 +790,17 @@ private fun ReadingToolbarTitle(
     // in-flight tap/long-press/fling. rememberUpdatedState lets the long-lived gesture block
     // always read the LATEST callbacks without needing pointerInput to be re-keyed on them.
     val currentCallbacks = rememberUpdatedState(callbacks)
+    val longClickLabel = LocalStrings.current.chooseDocumentAction
     Column(
         modifier = modifier
+            .keyboardFocusMark()
+            .keyboardButton(onClick = callbacks.onTitleTap, onMenu = callbacks.onTitleLongPress)
+            // The gesture detector alone is invisible to screen readers: one button, named by both texts.
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                onClick { currentCallbacks.value.onTitleTap(); true }
+                onLongClick(longClickLabel) { currentCallbacks.value.onTitleLongPress(); true }
+            }
             .padding(horizontal = 8.dp)
             .pointerInput(Unit) { detectTitleGestures(currentCallbacks) },
         verticalArrangement = Arrangement.Center,

@@ -17,6 +17,11 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -122,7 +127,13 @@ fun AbMenuItem(
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier
+            .semantics {
+                // The check mark is an unnamed picture, and its absence says nothing.
+                role = if (checkable) Role.Checkbox else Role.Button
+                if (checkable) toggleableState = ToggleableState(checked)
+            }
+            .keyboardFocusMark(color = MaterialTheme.colorScheme.onSurface),
         enabled = enabled,
         leadingIcon = leading,
         trailingIcon = trailingSlot,

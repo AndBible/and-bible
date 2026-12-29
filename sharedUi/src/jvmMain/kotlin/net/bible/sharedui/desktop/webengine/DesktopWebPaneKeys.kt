@@ -24,6 +24,9 @@ import javax.swing.SwingUtilities
 interface FocusRestorable {
     /** Moves Compose focus into the pane; runs on the UI thread. */
     fun requestFocus()
+
+    /** Whether the pane forwards the keys Compose gets to its page. False where the page's own window takes them (WebView2). */
+    val forwardsKeys: Boolean get() = true
 }
 
 /**
@@ -61,11 +64,15 @@ object DesktopWebPaneKeys {
         // A menu item closes its menu and opens a sheet in one frame: the menu's disposal runs first, so by now neither
         // owner nor pressCleared names the pane; never overwrite the pane remembered for the menu with null.
         OverlayPresence.onFirstOpened = { (owner.get() ?: pressCleared.get())?.let { beforeOverlay.set(it) } }
+        OverlayPresence.onControlFocused = ::pressElsewhere
         OverlayPresence.onAllClosed = { SwingUtilities.invokeLater { restoreAfterOverlay() } }
     }
 
     /** True while a web pane holds Compose focus and takes every key itself. */
-    val ownsKeys: Boolean get() = owner.get() != null
+    val ownsKeys: Boolean get() = owner.get().let { it != null && (it as? FocusRestorable)?.forwardsKeys != false }
+
+    /** True while some web pane holds Compose focus, also one whose page takes the keys itself. */
+    val paneFocused: Boolean get() = owner.get() != null
 
     /** [pane] gained keyboard focus; it replaces any earlier owner. */
     fun focusGained(pane: Any) {
@@ -76,7 +83,7 @@ object DesktopWebPaneKeys {
     /** A primary press outside [pane] is about to take its focus away. */
     fun pressTookFocus(pane: Any) = pressCleared.set(pane)
 
-    /** A primary press outside every pane that took no pane's focus (the focus is, or goes, somewhere else). */
+    /** A primary press outside every pane that took no pane's focus, or a control that got the focus with a key. */
     fun pressElsewhere() = pressCleared.set(null)
 
     /** [pane] lost focus or left the composition; clears the claim only when [pane] is still the owner. */

@@ -1,5 +1,9 @@
 package net.bible.android.view.compose
 
+import androidx.compose.ui.platform.LocalContext
+import net.bible.sharedui.strings.AndroidStrings
+import net.bible.sharedui.strings.LocalStrings
+import androidx.compose.runtime.CompositionLocalProvider
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
@@ -45,11 +49,11 @@ class WindowButtonMonochromeStrokeTest {
     private fun setContent() {
         compose.setContent {
             density = LocalDensity.current.density
-            AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
+            CompositionLocalProvider(LocalStrings provides AndroidStrings(LocalContext.current)) { AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
                 Box(Modifier.fillMaxSize()) {
                     WindowButton("", active.value, minimised.value, false, false, 0, mode.value, {}, {})
                 }
-            }
+            } }
         }
     }
 

@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.desktop.webengine.kcef
 
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -82,7 +83,7 @@ internal class KcefOsrPane(
     private val focus = OsrFocus(this, onFocusChange = ime.gate::setPaneFocused)
 
     // The page's mousedown asks for focus: in off-screen mode that is Compose focus (which then focuses CEF), not X11.
-    private val core: KcefPaneCore = KcefPaneCore(url, bundle, onMessage, log, requestFocus = { focus.requestFocus() }, onEditableFocus = ime.gate::setEditable) {
+    private val core: KcefPaneCore = KcefPaneCore(url, bundle, onMessage, log, requestFocus = { focus.requestFocus() }, onEditableFocus = ime.gate::setEditable, onTabbedOut = { focus.onPageTabbedOut(it) }) {
         // Only the native browser takes a frame rate; before onAfterCreated the call is silently lost (CEF default 30 fps).
         it.setWindowlessFrameRate(FRAME_RATE)
     }
@@ -108,7 +109,10 @@ internal class KcefOsrPane(
         val focusManager = LocalFocusManager.current
         // The window's AWT scale: the Compose density without the host's fractional factor (#4006).
         val awtScale = (scale / LocalDensityOverAwt.current * 10_000).roundToInt() / 10_000.0
-        SideEffect { focus.clearFocus = { focusManager.clearFocus(force = true) } }
+        SideEffect {
+            focus.clearFocus = { focusManager.clearFocus(force = true) }
+            focus.moveFocus = { forward -> focusManager.moveFocus(if (forward) FocusDirection.Next else FocusDirection.Previous) }
+        }
         DisposableEffect(Unit) {
             val outsidePress = OsrOutsidePress(focus, ::paneScreenRect) { OsrOutsidePress.windowOf(paneScreenRect()) }
             outsidePress.install()
