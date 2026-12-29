@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.delay
 import net.bible.service.common.DisplayColorMode
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.desktop.DesktopExitTasks
 import net.bible.sharedui.assembly.StartupPhase
 import net.bible.sharedui.desktop.assembly.DesktopUiLanguage
@@ -56,6 +57,7 @@ internal class ExitSyncAppearance {
 internal class DesktopCloseRequests(
     private val tasks: () -> DesktopExitTasks?,
     private val saveEditors: (onDone: () -> Unit) -> Unit = { it() },
+    private val beforeSave: () -> Unit = {},
     private val beforeClose: () -> Unit = {},
 ) {
     private var requested = false
@@ -67,13 +69,26 @@ internal class DesktopCloseRequests(
     fun requestClose() {
         if (!requested) {
             requested = true
+            logFailure("Preparing to close failed", beforeSave)
             saveEditors {
-                beforeClose()
-                closing = true
+                try {
+                    logFailure("Leaving the app failed", beforeClose)
+                } finally {
+                    closing = true
+                }
             }
         } else if (!skipRequested) {
             skipRequested = true
             tasks()?.skipRemaining()
+        }
+    }
+
+    /** A step on the way to the close may fail, but the window must still close: [requestClose] is not tried again. */
+    private fun logFailure(message: String, step: () -> Unit) {
+        try {
+            step()
+        } catch (e: Throwable) {
+            Log.e("DesktopCloseRequests", message, e)
         }
     }
 }

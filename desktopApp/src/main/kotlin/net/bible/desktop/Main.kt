@@ -291,11 +291,11 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
         val tasks = exitTasksAfterStartup(state)
         val liveTasks by androidx.compose.runtime.rememberUpdatedState(tasks)
         val closeRequests = remember {
-            DesktopCloseRequests(tasks = { liveTasks }, saveEditors = { onDone ->
-                // Stop acknowledging hand-offs before the exit begins; lifecycle saves precede pane removal.
-                DesktopEarlyIncomingFiles.closeInstalled()
-                editorsSave.start(onDone)
-            }, beforeClose = lifecycle::onExit)
+            // Stop acknowledging hand-offs before the exit begins; lifecycle saves precede pane removal.
+            DesktopCloseRequests(
+                tasks = { liveTasks }, saveEditors = editorsSave::start,
+                beforeSave = DesktopEarlyIncomingFiles::closeInstalled, beforeClose = lifecycle::onExit,
+            )
         }
         val closing = closeRequests.closing
         val skipRequested = closeRequests.skipRequested
