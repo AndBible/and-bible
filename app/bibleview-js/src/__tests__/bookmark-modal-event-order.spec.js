@@ -326,15 +326,36 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
     it("follows the setting when an emptied note is closed and opened again", () => editing(
         async ({wrapper, saveBookmarkNote, appSettings}) => {
             appSettings.notesContentType = "HTML";
-            emit("bookmark_note_modified", {id: "a", notes: null, notesContentType: null, lastUpdatedOn: 1});
+            window.dispatchEvent(new Event("pagehide"));
+            emit("bookmark_note_modified", {id: "a", notes: "typed", notesContentType: "MARKDOWN", lastUpdatedOn: 1});
+            await flushPromises();
+            const field = document.querySelector("textarea.md-content");
+            field.value = "";
+            field.dispatchEvent(new Event("input", {bubbles: true}));
             await flushPromises();
             document.querySelector(".pell-button.end").click();
+            expect(saveBookmarkNote.mock.lastCall.slice(1)).toEqual(["", "typed", "MARKDOWN"]);
+            emit("bookmark_note_modified", {id: "a", notes: null, notesContentType: null, lastUpdatedOn: 2});
             await flushPromises();
-            expect(saveBookmarkNote.mock.lastCall.slice(1)).toEqual(["typed", "", "MARKDOWN"]);
             wrapper.findComponent(EditableText).vm.editMode = true;
             await flushPromises();
             expect(document.querySelector("textarea.md-content")).toBeNull();
             expect(document.querySelector(".pell-content")).not.toBeNull();
+        }));
+
+    // Native keeps the typed text in My Documents, as a page of its editor's type, and sends nothing back.
+    it("opens again in the content type of what was typed when a note of the other type came meanwhile", () => editing(
+        async ({wrapper, saveBookmarkNote}) => {
+            emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), notes: "<b>cloud</b>", notesContentType: "HTML"}]);
+            await flushPromises();
+            expect(document.querySelector("textarea.md-content").value).toBe("typed");
+            document.querySelector(".pell-button.end").click();
+            await flushPromises();
+            expect(saveBookmarkNote.mock.lastCall.slice(1)).toEqual(["typed", "", "MARKDOWN"]);
+            expect(document.querySelector(".notes-display.markdown-notes")).not.toBeNull();
+            wrapper.findComponent(EditableText).vm.editMode = true;
+            await flushPromises();
+            expect(document.querySelector("textarea.md-content").value).toBe("typed");
         }));
 
     // The note was in Markdown when it was written; the page must know that also when the setting changes.

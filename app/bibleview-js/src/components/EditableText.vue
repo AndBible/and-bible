@@ -85,9 +85,10 @@ const props = withDefaults(defineProps<{
 })
 
 const appSettings = inject(appSettingsKey)!;
+/** The content type of [editText] when it was typed here; null when it is the text of the props. */
+const typedType = ref<Nullable<TextContentType>>(null);
 const isMarkdown = computed(() =>
-    props.contentType === "MARKDOWN" ||
-    (props.contentType == null && appSettings.notesContentType === "MARKDOWN")
+    (typedType.value ?? props.contentType ?? appSettings.notesContentType) === "MARKDOWN"
 );
 
 const displayHtml = computed(() => {
@@ -130,6 +131,7 @@ watch(editMode, (mode, oldValue) => {
 }, {immediate: true})
 watch(() => props.text, t => {
     editText.value = t;
+    typedType.value = null;
 })
 
 watch(exportMode, mode => {
@@ -140,6 +142,7 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
+    typedType.value = editorType.value;
     emit("save", newText, madeFrom, editorType.value);
     madeFrom = newText;
 }

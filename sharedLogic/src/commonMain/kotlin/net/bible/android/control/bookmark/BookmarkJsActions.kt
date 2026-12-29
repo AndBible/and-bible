@@ -231,7 +231,10 @@ class BookmarkJsActions(
     fun updateStudyPadTextEntry(windowId: Any, entry: BookmarkEntities.StudyPadTextEntryWithText) =
         launch(windowId) { bookmarkControl.updateStudyPadTextEntry(entry.studyPadTextEntryEntity) }
 
-    /** An entry has its content type in a row of its own, which stays when the text is emptied: [contentType] is for [saveText]. */
+    /**
+     * [contentType] is only for a text that is kept elsewhere ([saveText]). An entry has its own in a row that stays when
+     * the text is emptied; an old entry without one always follows the setting.
+     */
     fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String, madeFrom: String?, contentType: TextContentType? = null) =
         launch(windowId) {
             saveText(windowId, "StudyPadTextEntry", "StudyPadTextEntryText", id, text, madeFrom, contentType, { bookmarkControl.getStudyPadById(id)?.let { Result.success(it.text) } }) {
