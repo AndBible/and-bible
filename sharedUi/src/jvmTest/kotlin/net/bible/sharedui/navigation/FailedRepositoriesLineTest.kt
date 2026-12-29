@@ -27,7 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #4408: the line above the download list that names the repositories which could not be loaded. */
+/** #4408: the line above the download list that names the repositories which could not be updated. */
 @OptIn(ExperimentalTestApi::class)
 class FailedRepositoriesLineTest {
     private val strings = iosStrings("en")
@@ -39,7 +39,7 @@ class FailedRepositoriesLineTest {
                 FailedRepositoriesLine(listOf("CrossWire", "Lockman (CrossWire)"), retryEnabled = true) { retries++ }
             }
         }
-        onNodeWithText("Could not load: CrossWire, Lockman (CrossWire).").assertIsDisplayed()
+        onNodeWithText("Could not update: CrossWire, Lockman (CrossWire).").assertIsDisplayed()
         onNodeWithText(strings.tryAgain).performClick()
         assertEquals(1, retries)
     }
@@ -64,7 +64,7 @@ class FailedRepositoriesLineTest {
                 Box(Modifier.width(320.dp)) { FailedRepositoriesLine(names, retryEnabled = true) {} }
             }
         }
-        onNodeWithText("Could not load: ${names.joinToString(", ")}.").assertIsDisplayed()
+        onNodeWithText("Could not update: ${names.joinToString(", ")}.").assertIsDisplayed()
         onNodeWithText(strings.tryAgain).assertIsDisplayed()
     }
 
@@ -74,7 +74,7 @@ class FailedRepositoriesLineTest {
                 FailedRepositoriesLine(listOf("CrossWire"), retryEnabled = true) {}
             }
         }
-        onNodeWithText("Could not load: CrossWire.")
+        onNodeWithText("Could not update: CrossWire.")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
@@ -92,7 +92,7 @@ class FailedRepositoriesLineTest {
             width = lineWidth
             waitForIdle()
             val line = onNodeWithTag("line").getBoundsInRoot()
-            val text = onNodeWithText("Could not load: CrossWire, Lockman (CrossWire).").getBoundsInRoot()
+            val text = onNodeWithText("Could not update: CrossWire, Lockman (CrossWire).").getBoundsInRoot()
             val action = onNodeWithText(strings.tryAgain).getBoundsInRoot()
             assertEquals(8f, (line.right - action.right).value, 1f, "width $lineWidth")
             assertEquals(below, action.top >= text.bottom, "width $lineWidth: $text / $action")

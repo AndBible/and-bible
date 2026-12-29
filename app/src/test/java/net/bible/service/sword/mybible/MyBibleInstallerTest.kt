@@ -170,6 +170,12 @@ class MyBibleInstallerTest {
         return out.toByteArray()
     }
 
+    private val environment by lazy {
+        object : AppEnvironment by get<AppEnvironment>(AppEnvironment::class.java) {
+            override val cacheDir = temp.path
+        }
+    }
+
     private suspend fun installer(filename: String, payload: ByteArray, downloadUrl: String = "$base/module"): Pair<MyBibleInstaller, Book> {
         bodies["/manifest"] = """{"url":"$base","file_name":"registry.json","description":"test","modules":[{"file_name":"$filename","description":"DL15 dictionary","download_url":"$downloadUrl"}]}""".toByteArray()
         bodies["/module"] = payload
@@ -177,9 +183,6 @@ class MyBibleInstallerTest {
             override suspend fun headers(url: String) = HttpHeaders(200, -1, 0)
         }
         val downloader = GenericFileDownloader(settings = settings, notifier = get(UserNotifier::class.java), strings = get(CoreStrings::class.java), http = http, copyFile = net.bible.service.download.testCopyFile)
-        val environment = object : AppEnvironment by get<AppEnvironment>(AppEnvironment::class.java) {
-            override val cacheDir = temp.path
-        }
         fileDownloader = downloader
         val installer = MyBibleInstaller("$base/manifest", downloader, environment)
         installer.reloadBookList()
@@ -206,6 +209,38 @@ class MyBibleInstallerTest {
         bodies["/manifest"] = "<html>blocked</html>".toByteArray()
         val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
         assertTrue("got $error", error is InstallException)
+    }
+
+    /** #4408: a bad answer names the repository, but does not take the earlier list from the device. */
+    @Test fun aFailedManifestNamesTheRepositoryAndKeepsItsEarlierList() = runBlocking {
+        val (_, book) = installer("$id.dictionary.SQLite3", sqlite())
+        val manifest = bodies.getValue("/manifest")
+        val name = "MyBible fixture $id"
+        val dao = net.bible.service.db.DatabaseContainer.instance.repoDb.customRepositoryDao()
+        dao.insert(net.bible.android.database.CustomRepository(name = name, type = "mybible-https", manifestUrl = "$base/manifest"))
+        val manager = net.bible.service.download.DownloadManager(
+            settings, get(net.bible.android.control.versification.BookInstallWatcher::class.java), fileDownloader, environment,
+        )
+        suspend fun load(refresh: Boolean): List<String> {
+            manager.refreshInstallManager() // reads the list on the device anew
+            return manager.getDownloadableBooks(null, name, refresh).map { it.initials }
+        }
+        try {
+            for (failure in listOf("unreadable", "offline")) {
+                if (failure == "offline") offline = true else bodies["/manifest"] = "<html>blocked</html>".toByteArray()
+                for (refresh in listOf(true, false, true)) {
+                    assertEquals("$failure, refresh $refresh", listOf(book.initials), load(refresh))
+                    assertEquals(listOf(name), manager.failedRepos)
+                }
+            }
+            offline = false
+            bodies["/manifest"] = manifest
+            assertEquals(listOf(book.initials), load(refresh = true))
+            assertTrue(manager.failedRepos.isEmpty())
+        } finally {
+            dao.delete(dao.all().single { it.name == name })
+            settings.removeLong("repo-$name-updated")
+        }
     }
 
     private fun assertInstalledDictionary() {

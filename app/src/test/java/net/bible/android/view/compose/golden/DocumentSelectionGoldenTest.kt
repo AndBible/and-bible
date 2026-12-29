@@ -317,7 +317,7 @@ class DocumentSelectionGoldenTest {
         }
     }
 
-    /** #4408: the line that names the repositories missing from the list. */
+    /** #4408: the line that names the repositories that could not be updated. */
     @Test fun download_failedRepositories() {
         captureMatrix("Download", "failedRepositories") {
             screen(

@@ -247,7 +247,7 @@ class DocumentSelectionController(
     private val _repositories = MutableStateFlow<List<String>>(emptyList())
     val repositories: StateFlow<List<String>> = _repositories.asStateFlow()
     private val _failedRepositories = MutableStateFlow<List<String>>(emptyList())
-    /** Names of the repositories whose list could not be loaded, for the line above the download list (#4408). */
+    /** Names of the repositories whose list could not be updated, for the line above the download list (#4408). */
     val failedRepositories: StateFlow<List<String>> = _failedRepositories.asStateFlow()
     private var catalogueLoads = 0
     private val _catalogueLoading = MutableStateFlow(false)

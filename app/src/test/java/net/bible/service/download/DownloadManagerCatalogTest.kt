@@ -227,6 +227,38 @@ class DownloadManagerCatalogTest {
         }
     }
 
+    /** #4408: the server of a network filter answers with status 200 too; the list on the device must survive it. */
+    @Test fun anUnreadableCatalogNamesTheRepositoryAndKeepsItsEarlierList() = runBlocking {
+        val fixture = RepoServerFixture.create()
+        val settings = get<AppSettings>(AppSettings::class.java)
+        suspend fun load(refresh: Boolean) = withContext(Dispatchers.IO) {
+            fixture.manager.getDownloadableBooks(null, fixture.repoName, refresh)
+        }
+        try {
+            assertEquals(14, load(refresh = true).size)
+            val validCatalog = RepoServerFixture.catalogFile.readBytes()
+            for (body in listOf("<html>blocked</html>".toByteArray(), validCatalog.copyOf(validCatalog.size / 2))) {
+                fixture.serveCatalog(body)
+                settings.setLong("repo-${fixture.repoName}-updated", 0)
+                assertEquals(14, load(refresh = true).size)
+                assertEquals(listOf(fixture.repoName), fixture.manager.failedRepos)
+                assertEquals("a failed refresh must be repeated", 0L, settings.getLong("repo-${fixture.repoName}-updated", -1))
+
+                // Read from the device again, as after a restart of the app.
+                fixture.manager.refreshInstallManager()
+                assertEquals(14, load(refresh = false).size)
+                assertEquals(listOf(fixture.repoName), fixture.manager.failedRepos)
+            }
+            fixture.serveCatalog(emptyCatalog())
+            assertTrue(load(refresh = true).isEmpty())
+            assertTrue(fixture.manager.failedRepos.isEmpty())
+        } finally {
+            settings.removeLong("repo-${fixture.repoName}-updated")
+            cacheDirectory(fixture).deleteRecursively()
+            fixture.close()
+        }
+    }
+
     @Test fun repositoryListsTheBooksAndStoresTheRepositoryName() = runBlocking {
         val fixture = RepoServerFixture.create()
         try {

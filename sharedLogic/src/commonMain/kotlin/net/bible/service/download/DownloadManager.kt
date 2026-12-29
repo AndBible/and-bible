@@ -33,7 +33,6 @@ import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.install.InstallManager
 import org.crosswire.jsword.book.install.Installer
 import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
-import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -41,9 +40,9 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 
 /**
- * The repositories whose list could not be loaded, by name, until a refresh of them succeeds. The app has one
+ * The repositories whose list could not be updated, by name, until a refresh of them succeeds. The app has one
  * ([net.bible.android.control.download.DownloadControl.repositoryFailures]), so that a failure outlives the page:
- * a later ordinary load neither shows the old cached list of a failed repository nor waits for its server again.
+ * a later ordinary load names the repository too, and does not wait for its server again.
  */
 class RepositoryFailures {
     /** Name to whether the reason was a non-https address. */
@@ -59,7 +58,7 @@ class RepositoryFailures {
 }
 
 /**
- * The repositories missing from the list of one catalogue load, when this is in the load's coroutine context.
+ * The repositories that are out of date in, or missing from, the list of one catalogue load, when this is in the load's coroutine context.
  * [RepositoryFailures] is shared by all loads, so an overlapping load can change it before this one is shown.
  */
 class LoadFailures : AbstractCoroutineContextElement(Key) {
@@ -102,7 +101,7 @@ class DownloadManager(
         for(r in repositories) {
             val installer = when(r.type) {
                 "sword-https" -> {
-                    HttpsSwordInstaller().apply {
+                    ValidatingSwordInstaller().apply {
                         setHost(r.host)
                         setPackageDirectory(r.packageDirectory)
                         setCatalogDirectory(r.catalogDirectory)
@@ -118,9 +117,11 @@ class DownloadManager(
         installManager = manager
     }
 
-    private suspend fun markFailed(repo: String, insecure: Boolean = false) {
+    private suspend fun markFailed(repo: String, error: Throwable) {
+        // ignore error because some minor repos are unreliable
+        Log.e(TAG, "Error downloading books from $repo", error)
         currentCoroutineContext()[LoadFailures]?.add(repo)
-        failures.add(repo, insecure)
+        failures.add(repo, insecure = error.hasInsecureUrlCause())
     }
 
     private fun Throwable.hasInsecureUrlCause(): Boolean =
@@ -129,62 +130,65 @@ class DownloadManager(
     fun getInstallerFor(repo: Repository): Installer?
         = installManager.getInstaller(repo.repoName)
 
-    /** The books of [repo]; none when it cannot be loaded, or when it failed before and this is no [refresh]. */
+    /**
+     * The books of [repo]. When it cannot be updated it counts as failed until a [refresh] of it succeeds, and the
+     * books are those of the earlier list on the device, if there is one.
+     */
     suspend fun getDownloadableBooks(filter: BookFilter?, repo: String, refresh: Boolean): List<Book> {
-        if (!refresh && repo in failures) {
-            Log.i(TAG, "$repo failed to load, waiting for a refresh")
-            currentCoroutineContext()[LoadFailures]?.add(repo)
-            return emptyList()
-        }
         var documents: List<Book> = emptyList()
         var installer: Installer? = null
         try {
             // If we know the name of the installer we can get it directly
-            installer = installManager.getInstaller(repo)
-            documents = if (installer == null) {
-                Log.w(TAG, "No installer found for repo $repo, skipping")
-                markFailed(repo)
-                emptyList()
+            installer = installManager.getInstaller(repo) ?: throw InstallException("No installer found for repo $repo")
+            Log.d(TAG, "getting downloadable books")
+            if (!refresh && repo in failures) {
+                Log.i(TAG, "$repo failed to load, waiting for a refresh")
+                currentCoroutineContext()[LoadFailures]?.add(repo)
             } else {
-                // Now we can get the list of books
-                Log.d(TAG, "getting downloadable books")
-
-                // An empty SWORD catalog is valid; only a missing or unreadable cache needs recovery.
-                // The timestamp alone cannot prove presence because the cache may have been cleared.
-                val cacheMissing = if (installer is AbstractSwordInstaller) !installer.hasCachedBookList()
-                    else installer.getBooks().isEmpty()
-                if (refresh || cacheMissing) {
-                    Log.w(TAG, "Reloading book list")
-
-                    val indexLastUpdated = installer.indexLastUpdated()!!
-                    if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
-                        installer.reloadBookList()
-                        // It only logs an unreadable catalog, for example the block page of a network filter.
-                        if (installer is AbstractSwordInstaller && !installer.hasCachedBookList())
-                            throw InstallException("Unreadable catalog of $repo")
-                        settings.setLong("repo-$repo-updated", indexLastUpdated)
-                    }
+                try {
+                    updateBookList(installer, repo, refresh)
+                    failures.remove(repo)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    markFailed(repo, e)
                 }
-                // Get a list of all the available books
-                installer.getBooks(filter).also { failures.remove(repo) }
             }
+            // Get a list of all the available books
+            documents = installer.getBooks(filter)
         } catch (e: CancellationException) {
             // the caller gave up: not a repository failure
             throw e
         } catch (e: Exception) {
-            markFailed(repo, insecure = e.hasInsecureUrlCause())
-            // ignore error because some minor repos are unreliable
-            Log.e(TAG, "Fatal error downloading books from $repo", e)
+            markFailed(repo, e)
         } catch (oom: OutOfMemoryError) { // L1-common-ok: OutOfMemoryError compiles in commonMain
-            markFailed(repo)
             // eBible repo throws OOM errors on smaller devices
-            Log.e(TAG, "Out of memory error downloading books from $repo")
+            markFailed(repo, oom)
         } finally {
             //free memory
             installer?.close()
         }
         Log.i(TAG, "number of documents available:" + documents.size)
         return documents
+    }
+
+    /** Downloads the list of [repo] when there is none on the device, or on a [refresh] when the server has a newer one. */
+    private suspend fun updateBookList(installer: Installer, repo: String, refresh: Boolean) {
+        // An empty SWORD catalog is valid; only a missing or unreadable cache needs recovery.
+        // The timestamp alone cannot prove presence because the cache may have been cleared.
+        val cacheMissing = if (installer is AbstractSwordInstaller) !installer.hasCachedBookList()
+            else installer.getBooks().isEmpty()
+        if (!refresh && !cacheMissing) return
+        Log.w(TAG, "Reloading book list")
+
+        val indexLastUpdated = installer.indexLastUpdated()!!
+        if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
+            installer.reloadBookList()
+            // It only logs a catalog that it cannot store or read.
+            if (installer is AbstractSwordInstaller && !installer.hasCachedBookList())
+                throw InstallException("Unreadable catalog of $repo")
+            settings.setLong("repo-$repo-updated", indexLastUpdated)
+        }
     }
 
     /**

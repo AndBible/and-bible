@@ -343,7 +343,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val errorDownloading: String get() = context.getString(R.string.error_downloading)
     override val downloadDialogMessage: String get() = context.getString(R.string.download_dialog_message)
     override val downloadErrors: String get() = context.getString(R.string.download_errors)
-    override fun couldNotLoadRepositories(repositories: String): String = context.getString(R.string.could_not_load_repositories, repositories)
+    override fun couldNotUpdateRepositories(repositories: String): String = context.getString(R.string.could_not_update_repositories, repositories)
     override val tryAgain: String get() = context.getString(R.string.try_again)
     override fun failedRepositoriesMessage(repositories: String): String = context.getString(R.string.failed_repositories_message, repositories)
     override fun failedDownloadsMessage(files: String): String = context.getString(R.string.failed_downloads_message, files)

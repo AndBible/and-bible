@@ -321,7 +321,7 @@ fun DocumentSelectionScreen(
 }
 
 /**
- * The line above the list that names the repositories missing from it (#4408). The action is at the end edge: beside
+ * The line above the list that names the repositories that could not be updated (#4408). The action is at the end edge: beside
  * the text when both fit on one line, otherwise below it.
  */
 @Composable
@@ -339,7 +339,7 @@ internal fun FailedRepositoriesLine(repositories: List<String>, retryEnabled: Bo
                     modifier = Modifier.size(iconSize),
                 )
                 Text(
-                    strings.couldNotLoadRepositories(repositories.joinToString(", ")),
+                    strings.couldNotUpdateRepositories(repositories.joinToString(", ")),
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     style = style,
                 )

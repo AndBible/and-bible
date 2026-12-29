@@ -48,6 +48,8 @@ class RepoServerFixture private constructor(
     val repoName: String,
     val manager: DownloadManager,
     val repository: Repository,
+    /** Replaces the catalog that the server answers with. */
+    val serveCatalog: (ByteArray) -> Unit,
     private val cleanup: suspend () -> Unit,
 ) {
     suspend fun close() = cleanup()
@@ -79,10 +81,11 @@ class RepoServerFixture private constructor(
             routes: (TestHttpsServer) -> Unit = {},
         ): RepoServerFixture {
             check(catalogFile.canRead()) { "K5b catalog fixture missing: ${catalogFile.absolutePath}" }
+            val served = java.util.concurrent.atomic.AtomicReference(catalogBytes)
             val server = TestHttpsServer()
             server.route("/cat/mods.d.tar.gz") {
                 val isHead = it.requestMethod == "HEAD"
-                it.reply(if (isHead) headStatus else 200, if (isHead) byteArrayOf() else catalogBytes,
+                it.reply(if (isHead) headStatus else 200, if (isHead) byteArrayOf() else served.get(),
                     if (!isHead || headStatus == 200) mapOf("Last-Modified" to "Sun, 13 Sep 2020 12:26:40 GMT") else emptyMap())
             }
             routes(server)
@@ -115,7 +118,7 @@ class RepoServerFixture private constructor(
             )
             manager.refreshInstallManager()
             val repository = Repository(repoName, BookFilter { true }, manager)
-            return RepoServerFixture(server, repoName, manager, repository) {
+            return RepoServerFixture(server, repoName, manager, repository, served::set) {
                 WebResource.transport = previous
                 WebResource.setTimeout(previousTimeouts.first)
                 WebResource.setTransferTimeout(previousTimeouts.second)

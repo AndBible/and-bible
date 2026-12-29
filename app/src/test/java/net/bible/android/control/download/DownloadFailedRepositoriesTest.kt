@@ -14,6 +14,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.RepoServerFixture
 import net.bible.sharedcore.http.DownloadHttp
 import net.bible.sharedcore.navigation.DocTypeFilter
+import net.bible.sharedcore.navigation.DocumentSelectionController
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedui.app.HostShell
 import net.bible.sharedui.app.download.DownloadHost
@@ -37,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** #4408: a repository that cannot be loaded is named on the page, until a retry loads it. */
+/** #4408: a repository that cannot be updated is named on the page, until a retry loads it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class DownloadFailedRepositoriesTest {
@@ -105,6 +106,7 @@ class DownloadFailedRepositoriesTest {
         withTimeout(60_000) { download.refreshCatalogue(false) }
         assertTrue(fixture.repoName in controller.failedRepositories.value)
         assertTrue("CrossWire" in controller.failedRepositories.value)
+        assertEquals("no list on the device", 0, rowsOf(controller))
         assertFalse(controller.catalogueLoading.value)
 
         serverDown = false
@@ -113,20 +115,24 @@ class DownloadFailedRepositoriesTest {
         assertTrue(controller.documents.value.any { it.repository == fixture.repoName })
     }
 
-    /** No list from an earlier load is shown for it, and the page does not wait for its server at every opening. */
-    @Test fun aFailedRepositoryStaysFailedInOrdinaryLoadsUntilARefreshSucceeds() = runBlocking(Dispatchers.Default) {
-        fun rowsOf(controller: net.bible.sharedcore.navigation.DocumentSelectionController) =
-            controller.documents.value.count { it.repository == fixture.repoName }
+    private fun rowsOf(controller: DocumentSelectionController) =
+        controller.documents.value.count { it.repository == fixture.repoName }
+
+    /** The list on the device is shown meanwhile, and the page does not wait for the server at every opening. */
+    @Test fun aFailedRepositoryKeepsItsRowsAndIsNamedUntilARefreshSucceeds() = runBlocking(Dispatchers.Default) {
         serverDown = false
         val first = deps().download
         val firstController = first.controllerFor(DocTypeFilter.ALL)
         withTimeout(60_000) { first.refreshCatalogue(true) }
-        assertTrue(rowsOf(firstController) > 0)
+        val rows = rowsOf(firstController)
+        assertTrue(rows > 0)
+        assertFalse(fixture.repoName in firstController.failedRepositories.value)
 
+        // It worked until now and fails during "Try again", which reloads every repository.
         serverDown = true
-        withTimeout(60_000) { first.refreshCatalogue(true) }
+        withTimeout(60_000) { firstController.retryFailedRepositories { first.refreshCatalogue(true) } }
         assertTrue(fixture.repoName in firstController.failedRepositories.value)
-        assertEquals(0, rowsOf(firstController))
+        assertEquals(rows, rowsOf(firstController))
 
         // The page is opened again: a new host with a new session.
         val second = deps().download
@@ -136,12 +142,18 @@ class DownloadFailedRepositoriesTest {
         repeat(2) {
             withTimeout(60_000) { second.refreshCatalogue(false) }
             assertTrue(fixture.repoName in controller.failedRepositories.value)
-            assertEquals(0, rowsOf(controller))
+            assertEquals(rows, rowsOf(controller))
         }
         assertEquals(requestsBefore, fixture.server.requests.size)
 
+        serverDown = true
+        withTimeout(60_000) { controller.retryFailedRepositories { second.refreshCatalogue(true) } }
+        assertTrue(fixture.repoName in controller.failedRepositories.value)
+        assertEquals(rows, rowsOf(controller))
+
+        serverDown = false
         withTimeout(60_000) { controller.retryFailedRepositories { second.refreshCatalogue(true) } }
         assertFalse(fixture.repoName in controller.failedRepositories.value)
-        assertTrue(rowsOf(controller) > 0)
+        assertEquals(rows, rowsOf(controller))
     }
 }

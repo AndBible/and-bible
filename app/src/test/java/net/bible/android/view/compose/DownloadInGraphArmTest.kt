@@ -520,7 +520,7 @@ class DownloadInGraphArmTest {
         setGraph(NavRoutes.download())
         val c = assertNotNull(controller)
         val line = ApplicationProvider.getApplicationContext<android.content.Context>()
-            .getString(R.string.could_not_load_repositories, "CrossWire, IBT")
+            .getString(R.string.could_not_update_repositories, "CrossWire, IBT")
         compose.onNodeWithText(line).assertDoesNotExist()
 
         compose.runOnIdle { c.setFailedRepositories(listOf("CrossWire", "IBT")) }
