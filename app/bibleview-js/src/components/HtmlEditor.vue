@@ -59,13 +59,13 @@ import {scrollEditorToolbarIntoView, useToolbarTouches} from "@/composables/edit
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
 import DOMPurify from "dompurify";
-import {PURIFY_CONFIG} from "@/composables/slot-html-content";
+import {OSIS_PURIFY_CONFIG, PURIFY_CONFIG} from "@/composables/slot-html-content";
 
 const props = withDefaults(defineProps<{
     text: string,
     noteEditorContext?: NoteEditorContext | null,
     contentTypeName?: string
-    /** The text is OSIS, of which the sanitizer would remove the elements. */
+    /** The text is OSIS, whose elements are to be kept. */
     osis?: boolean
 }>(), {
     noteEditorContext: null,
@@ -232,7 +232,7 @@ onMounted(() => {
         ],
     });
     // The text can come from an AI model (#4422). [editText] stays as it is: a note that is only opened is not saved.
-    editor.value!.content.innerHTML = props.osis ? editText.value : DOMPurify.sanitize(editText.value, PURIFY_CONFIG);
+    editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
     editor.value!.content.focus();
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);

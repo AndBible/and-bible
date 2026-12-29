@@ -81,7 +81,7 @@ describe("a note whose content type changes from outside", () => {
         const links = [
             "sword://KJV/John.3.16", "osis://?osis=John.3.16", "my-notes://?ordinal=1", "journal://?id=1", "ab-w://?strong=H1",
             "ab-find-all://?type=hebrew&name=H1", "strongs:G26", "morphology:robinson:V-AAI-3S", "multi://?osis=Gen.1.1",
-            "epub-ref://?toKey=a", "download://?initials=KJV", "https://andbible.org",
+            "epub-ref://?toKey=a", "download://?initials=KJV", "ab-error://?id=1", "bible:John.3.16", "https://andbible.org",
         ];
         (await typeInHtmlEditor(links.map(link => `<a href="${link}">x</a>`).join(" ") + `<a href="javascript:x()">x</a>`)).vm.$emit("close");
         await nextTick();
@@ -148,8 +148,11 @@ describe("the HTML editor", () => {
     });
 
     it("keeps the elements of an OSIS page", async () => {
-        const osis = `<p>a <hi type="bold">b</hi> <reference osisref="John.3.16">c</reference></p>`;
-        const content = open(osis, "OSIS");
+        const osis = `<title type="main">t</title><p>a <hi type="bold">b</hi> <reference osisref="John.3.16">c</reference> ` +
+            `<w lemma="strong:G26" morph="robinson:N-NSF">d</w></p>`;
+        const content = open(osis + `<img onerror="x()">`, "OSIS");
+        expect(content.querySelector("img").hasAttribute("onerror")).toBe(false);
+        content.querySelector("img").remove();
         content.append("d");
         content.dispatchEvent(new Event("input"));
         await close();
