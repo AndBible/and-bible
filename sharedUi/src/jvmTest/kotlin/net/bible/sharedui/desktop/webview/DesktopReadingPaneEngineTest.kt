@@ -591,7 +591,7 @@ class DesktopReadingPaneEngineTest {
 
     /** What the page sends when it is asked to save (#4417): the text of its open editor, then the answer. */
     private fun answerWithNote(pane: net.bible.sharedui.desktop.webengine.FakePane, note: String) {
-        if (!pane.disposed) pane.onMessage("""{"method":"saveBookmarkNote","args":["b1","$note",null]}""")
+        if (!pane.disposed) pane.onMessage("""{"method":"saveBookmarkNote","args":["b1","$note",null,null]}""")
         if (!pane.disposed) pane.onMessage(saved)
     }
 
