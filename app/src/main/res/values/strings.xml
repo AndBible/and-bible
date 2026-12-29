@@ -2677,7 +2677,7 @@
     <string name="backup_replace_detail">What is on this device now is overwritten and cannot be recovered.</string>
     <string name="restore_some_left_out_lead">Some sections cannot be restored</string>
     <string name="restore_all_newer_lead">This backup was made with a newer version of the app</string>
-    <string name="restore_nothing_usable_lead">This backup cannot be restored</string>
+    <string name="restore_nothing_usable_lead">This version of the app cannot restore this backup</string>
     <string name="restore_all_newer_detail">Nothing was restored. Update the app, then restore this backup again. It contains:\n%s</string>
     <string name="restore_newer_sections">Made with a newer version of the app. Update the app to restore them:\n%s</string>
     <string name="restore_damaged_sections">Damaged in the backup file:\n%s</string>
