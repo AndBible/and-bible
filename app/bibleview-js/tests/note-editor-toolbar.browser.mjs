@@ -389,6 +389,16 @@ describe('note editor toolbar', {concurrency: 3}, () => {
         assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c[0] === 'reportPressInModal').map(c => c[1])), [true, false]);
     }));
 
+    for (const format of FORMATS) {
+        // On Android a long press on B selected that letter, and the selected word of the text was lost. Headless Chromium
+        // selects nothing by a long press, so only the property is checked here.
+        test(`${format}: nothing on the toolbar can be selected (#4416)`, () => withEditor(format, async page => {
+            const selectable = await page.locator('.pell-actionbar').evaluate(bar => [bar, ...bar.querySelectorAll('*')]
+                .filter(el => getComputedStyle(el).userSelect !== 'none').map(el => el.outerHTML));
+            assert.deepEqual(selectable, []);
+        }));
+    }
+
     test('the touch blocker at the end of the page does not cover a dialog that is not edited (#4416)', () => withEditor('HTML', async (page, field) => {
         await page.evaluate(() => window.bibleView.emit('set_config',
             {config: {}, appSettings: {isBottomWindow: true, bottomOffset: 0}, initial: true}));
