@@ -4,9 +4,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,6 +65,30 @@ internal fun rememberGridCellNeeds(ui: GridUi): GridCellNeeds {
 internal fun TextStyle.scaled(scale: Float): TextStyle =
     if (scale == 1f) this
     else copy(fontSize = fontSize * scale, lineHeight = lineHeight * scale, letterSpacing = letterSpacing * scale)
+
+/**
+ * [style] shrunk to the largest size, in half-sp steps down to [LONG_NAME_MIN_FONT_SIZE_FRACTION] of it, at which [name]
+ * shows whole in the room: at most two lines and no word broken. The smallest one when none does.
+ *
+ * Measured here and drawn in exactly this style. `TextAutoSize` changes the font size alone (the letter spacing and
+ * line height stay), and accepts a line taller than its room or a word broken over two lines.
+ */
+internal fun TextMeasurer.fittingStyle(name: String, style: TextStyle, maxWidth: Int, maxHeight: Int, density: Density): TextStyle {
+    val smallest = style.scaled(LONG_NAME_MIN_FONT_SIZE_FRACTION)
+    var size = style.fontSize.value
+    while (size > smallest.fontSize.value) {
+        val candidate = style.scaled(size / style.fontSize.value)
+        val wordsFit = name.split(' ').all {
+            measure(it, candidate, softWrap = false, maxLines = 1, density = density).size.width <= maxWidth
+        }
+        if (wordsFit) {
+            val result = measure(name, candidate, constraints = Constraints(maxWidth = maxWidth), density = density)
+            if (result.lineCount <= 2 && result.size.height <= maxHeight) return candidate
+        }
+        size -= 0.5f
+    }
+    return smallest
+}
 
 /** The rows [ui] would have in [columns] columns, at least [minRows]. */
 internal fun gridRows(ui: GridUi, columns: Int, minRows: Int): Int = ui.sections?.let { sections ->

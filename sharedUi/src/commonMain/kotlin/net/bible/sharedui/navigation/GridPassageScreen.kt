@@ -53,12 +53,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -102,6 +109,18 @@ internal val FILLED_CELL_PADDING = 1.dp
 
 /** The grid's content padding on each side. */
 internal val GRID_PADDING = 4.dp
+
+/** One progress bar, where the cell has room for it. */
+private val BAR_HEIGHT = 3.dp
+
+/** The space kept between a filled cell's text and its bars. */
+private val BAR_GAP = 1.dp
+
+/** How far below the baseline a letter's descender reaches, as a fraction of the font size. */
+private const val DESCENT_FRACTION = 0.22f
+
+/** Test tag of a cell's progress bars. */
+internal const val GRID_PROGRESS_BARS_TAG = "gridProgressBars"
 
 /** The full-span spacer between grouped sections. */
 private val SPACER_HEIGHT = 8.dp
@@ -266,6 +285,7 @@ fun GridChoosePassageContent(
         var rowHeights: List<Dp>? = null
         var textScale = 1f
         var barRoom = 0.dp
+        var filledWidth: Int? = null
         if (fillExactly && availablePx != null) {
             val needs = rememberGridCellNeeds(ui)
             barRoom = progressBarRoom(ui)
@@ -275,6 +295,7 @@ fun GridChoosePassageContent(
             cellHeight = rowHeights.last()
             val cellWidthPx = (constraints.maxWidth - with(density) { GRID_PADDING.roundToPx() } * 2) / cols - cellPaddingPx
             textScale = filledTextScale(cellWidthPx, cells.last(), needs)
+            filledWidth = cellWidthPx
             viewportPx = boundedPx
             gridModifier = Modifier.fillMaxSize()
         } else if (fitContentHeight) {
@@ -320,7 +341,7 @@ fun GridChoosePassageContent(
                     val firstRow = nextRow
                     nextRow += (section.size + cols - 1) / cols
                     items(section.size, key = { "s$i-${section[it].id}" }) { idx ->
-                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, onPick)
+                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
                     }
                     if (i < sections.lastIndex) {
                         item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(SPACER_HEIGHT)) } // group row-break
@@ -333,7 +354,7 @@ fun GridChoosePassageContent(
                         // Reserve the grid slot without painting or exposing a focus/click target.
                         Box(Modifier.padding(cellPadding).fillMaxWidth().height(heightOf(idx / cols)))
                     } else {
-                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, onPick)
+                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
                     }
                 }
             }
@@ -342,7 +363,12 @@ fun GridChoosePassageContent(
 }
 
 @Composable
-private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, barRoom: Dp, onPick: (Int) -> Unit) {
+private fun GridCell(
+    b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, barRoom: Dp,
+    /** The cell's width in pixels in the filled grid, null elsewhere. */
+    filledWidth: Int?,
+    onPick: (Int) -> Unit,
+) {
     // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
     // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
     // category signal, see categoryChipColor — and the current cell is a filled primary container.
@@ -365,7 +391,7 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
             border = if (b.isCurrent) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
             modifier = Modifier.fillMaxWidth().height(cellHeight).monoBorder(RoundedCornerShape(6.dp)),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            val label: @Composable () -> Unit = {
                 if (ui.showLongNames) {
                     // Abbreviation (bold) on top, full name below.
                     val density = LocalDensity.current
@@ -414,16 +440,26 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                             val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
                             val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
                             val longNameMaxHeight = (cellHeight - 4.dp - barRoom - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
+                            // The filled grid picks the size itself (fittingStyle); the sheet lets the text do it.
+                            val fitted = filledWidth?.let { cellWidth ->
+                                val measurer = rememberTextMeasurer(cacheSize = 0)
+                                remember(it, longStyle, cellWidth, longNameMaxHeight, density) {
+                                    with(density) {
+                                        measurer.fittingStyle(it, longStyle, cellWidth - CELL_TEXT_PADDING.roundToPx() * 2,
+                                            longNameMaxHeight.roundToPx(), density)
+                                    }
+                                }
+                            }
                             BasicText(
                                 text = it,
-                                style = longStyle.copy(
+                                style = (fitted ?: longStyle).copy(
                                     color = textColor,
                                     textAlign = TextAlign.Center,
                                 ),
                                 modifier = Modifier.heightIn(max = longNameMaxHeight),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                autoSize = TextAutoSize.StepBased(
+                                autoSize = if (fitted != null) null else TextAutoSize.StepBased(
                                     minFontSize = minFontSize,
                                     maxFontSize = longStyle.fontSize,
                                     stepSize = 0.5.sp,
@@ -441,26 +477,82 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                         modifier = Modifier.padding(CELL_TEXT_PADDING),
                     )
                 }
-                if (ui.showProgress && (b.readProgress > 0f || b.memProgress > 0f)) {
-                    ProgressBars(b.readProgress, b.memProgress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), textColor)
+            }
+            val bars = ui.showProgress && (b.readProgress > 0f || b.memProgress > 0f)
+            if (filledWidth != null && bars) {
+                // The ink of digits ends at the baseline; a name can also have descenders.
+                val lowest = when {
+                    ui.showLongNames && b.longLabel != null -> MaterialTheme.typography.labelSmall
+                    b.label.all(Char::isDigit) -> null
+                    else -> MaterialTheme.typography.labelMedium
+                }
+                val descent = lowest?.let { with(LocalDensity.current) { (it.fontSize * textScale * DESCENT_FRACTION).toDp() } }
+                TextOverBars(
+                    barCount = listOf(b.readProgress, b.memProgress).count { it > 0f },
+                    descent = descent ?: 0.dp,
+                    text = label,
+                    bars = {
+                        ProgressBars(b.readProgress, b.memProgress, Modifier.testTag(GRID_PROGRESS_BARS_TAG), textColor,
+                            { Modifier.weight(1f) })
+                    },
+                )
+            } else {
+                Box(contentAlignment = Alignment.Center) {
+                    label()
+                    if (bars) {
+                        ProgressBars(b.readProgress, b.memProgress,
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth().testTag(GRID_PROGRESS_BARS_TAG), textColor)
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * A filled cell's [text] in the middle and its [bars] along the bottom, the bars thinner than usual when the cell is so
+ * low that [barCount] of them would reach the text ([descent] below its last baseline).
+ */
 @Composable
-private fun ProgressBars(reading: Float, memorization: Float, modifier: Modifier, foreground: Color) {
+private fun TextOverBars(
+    barCount: Int,
+    descent: Dp,
+    text: @Composable () -> Unit,
+    bars: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(text, bars)) { (textMeasurables, barMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val label = textMeasurables.single().measure(loose)
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val top = (height - label.height) / 2
+        val inkBottom = top + label[LastBaseline] + descent.roundToPx()
+        val room = height - inkBottom - BAR_GAP.roundToPx()
+        val barsHeight = minOf(BAR_HEIGHT.roundToPx() * barCount, room).coerceAtLeast(barCount)
+        val barsPlaceable = barMeasurables.single().measure(Constraints.fixed(width, barsHeight))
+        layout(width, height) {
+            label.place((width - label.width) / 2, top)
+            barsPlaceable.place(0, height - barsHeight)
+        }
+    }
+}
+
+/** [barModifier] replaces each bar's usual height in a low filled cell. */
+@Composable
+private fun ProgressBars(
+    reading: Float, memorization: Float, modifier: Modifier, foreground: Color,
+    barModifier: ColumnScope.() -> Modifier = { Modifier.height(BAR_HEIGHT) },
+) {
     Column(modifier) {
-        if (reading > 0f) Bar(reading, if (isPureMonochrome()) foreground else readingColor())
-        if (memorization > 0f) Bar(memorization, if (isPureMonochrome()) foreground else memorizationColor())
+        if (reading > 0f) Bar(reading, if (isPureMonochrome()) foreground else readingColor(), barModifier())
+        if (memorization > 0f) Bar(memorization, if (isPureMonochrome()) foreground else memorizationColor(), barModifier())
     }
 }
 
 @Composable
-private fun Bar(fraction: Float, color: Color) {
-    Box(Modifier.fillMaxWidth().height(3.dp)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(1.dp)).background(color))
+private fun Bar(fraction: Float, color: Color, modifier: Modifier) {
+    Box(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(1.dp)).background(color))
     }
 }
 

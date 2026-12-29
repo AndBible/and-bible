@@ -5,13 +5,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -28,6 +29,8 @@ import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedcore.navigation.GridUi
+import net.bible.sharedui.navigation.GRID_PROGRESS_BARS_TAG
+import net.bible.sharedui.navigation.LONG_NAME_MIN_FONT_SIZE_FRACTION
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
@@ -36,6 +39,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** #4411: the full-screen chooser never scrolls; its buttons fill the room between the title bar and the screen's end. */
+/** `labelSmall` at its long-name floor. */
+private const val SMALLEST_NAME_SP = 11f * LONG_NAME_MIN_FONT_SIZE_FRACTION + 0.01f
+
 @OptIn(ExperimentalTestApi::class)
 class GridFillsFullScreenTest {
     private class Case(
@@ -50,6 +56,16 @@ class GridFillsFullScreenTest {
         "Hag", "Zech", "Mal", "Matt", "Mark", "Luke", "John", "Acts", "Rom", "1Cor", "2Cor", "Gal",
         "Eph", "Phil", "Col", "1Thess", "2Thess", "1Tim", "2Tim", "Titus", "Phlm", "Heb", "Jas",
         "1Pet", "2Pet", "1John", "2John", "3John", "Jude", "Rev",
+    )
+    private val names = listOf(
+        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel",
+        "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job",
+        "Psalms", "Proverbs", "Ecclesiastes", "Song of Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel",
+        "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah",
+        "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians",
+        "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians",
+        "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter",
+        "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation of John",
     )
     private val categories = listOf(5, 12, 5, 5, 12, 5, 13, 9)
 
@@ -66,8 +82,9 @@ class GridFillsFullScreenTest {
 
     private fun ui(case: Case, portrait: Boolean): GridUi {
         val buttons = (0 until case.count).map {
-            if (case.step == GridStep.BOOK) GridButton(it, books[it], longLabel = "Long ${books[it]}onians", isCurrent = it == 51)
-            else GridButton(it + 1, "${it + 1}", isCurrent = it == 110)
+            if (case.step == GridStep.BOOK) GridButton(it, books[it], longLabel = names[it], isCurrent = it == 51,
+                readProgress = 0.7f, memProgress = 0.4f)
+            else GridButton(it + 1, "${it + 1}", isCurrent = it == 110, readProgress = 0.7f, memProgress = 0.4f)
         }
         val layout = layoutGrid(case.count, portrait, isBookGrid = case.step == GridStep.BOOK)
         var start = 0
@@ -75,6 +92,9 @@ class GridFillsFullScreenTest {
         return GridUi(case.step, case.name, layout.columns, case.longNames, true, false,
             if (case.grouped) buttons else orderGridButtons(buttons, layout.columns, case.ltr), sections, layout.rows)
     }
+
+    /** The long names [assertFills] last saw cut. */
+    private var cutNames = emptySet<String>()
 
     private fun show(case: Case, width: Int, height: Int, density: Density, body: SkikoComposeUiTest.() -> Unit) {
         val px = IntSize((width * density.density).toInt(), (height * density.density).toInt())
@@ -128,35 +148,77 @@ class GridFillsFullScreenTest {
         assertTrue(side <= 6 * density.density, "margin $side: $at")
         val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
             useUnmergedTree = true).fetchSemanticsNodes()
-        val cut = labels.filter { label ->
-            val text = label.config[SemanticsProperties.Text].joinToString()
-            val results = mutableListOf<TextLayoutResult>()
-            label.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-            !text.startsWith("Long ") && results.none { it.fits() }
-        }.map { it.config[SemanticsProperties.Text].joinToString() }
+        fun SemanticsNode.layout(): TextLayoutResult = mutableListOf<TextLayoutResult>()
+            .also { config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+        fun SemanticsNode.text() = config[SemanticsProperties.Text].joinToString()
+        val cut = labels.filter {
+            if (it.text() !in names || !case.longNames) !it.layout().fits()
+            // A long name may be cut only when not even the smallest readable size shows it whole.
+            else !it.layout().showsWholeName() && it.layout().layoutInput.style.fontSize.value > SMALLEST_NAME_SP
+        }.map { it.text() }
         assertEquals(emptyList<String>(), cut, "cut labels: $at")
-        // The two progress bars are 6dp high at the bottom of the cell.
+        cutNames = if (!case.longNames) emptySet() else labels
+            .filter { it.text() in names && !it.layout().showsWholeName() }.map { it.text() }.toSet()
+        val bars = onAllNodes(hasTestTag(GRID_PROGRESS_BARS_TAG), useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(case.count, bars.size, "progress bars: $at")
+        val barsByCell = bars.associateBy { bar -> cells.indexOfFirst { bar.positionInRoot.y + 0.5f in it.top..it.bottom &&
+            bar.positionInRoot.x + 0.5f in it.left..it.right } }
+        // Both bars are there and can be seen, and their top is below the ink of every text of the cell.
+        assertTrue(bars.all { it.size.height >= 2 }, "invisible bars: ${bars.minOf { it.size.height }}px, $at")
         val covered = labels.filter { label ->
             val x = label.positionInRoot.x + label.size.width / 2f
-            val y = label.positionInRoot.y
-            val cell = cells.single { x in it.left..it.right && y in it.top..it.bottom }
-            case.longNames && y + label.size.height > cell.bottom - 6 * density.density + 1f
-        }.map { it.config[SemanticsProperties.Text].joinToString() }
-        assertEquals(emptyList<String>(), covered, "names under the progress bars: $at")
+            val y = label.positionInRoot.y + 0.5f
+            val cell = cells.indexOfFirst { x in it.left..it.right && y in it.top..it.bottom }
+            val layout = label.layout()
+            val descent = if (label.text().all(Char::isDigit)) 0f
+            else 0.2f * with(density) { layout.layoutInput.style.fontSize.toPx() }
+            label.positionInRoot.y + layout.lastBaseline + descent > barsByCell.getValue(cell).positionInRoot.y + 0.5f
+        }.map { it.text() }
+        assertEquals(emptyList<String>(), covered, "texts under the progress bars: $at")
+    }
+
+    /** At most two lines, no ellipsis, no word broken in the middle. */
+    private fun TextLayoutResult.showsWholeName(): Boolean {
+        val text = layoutInput.text.text
+        return lineCount <= 2 && !isLineEllipsized(lineCount - 1) && getLineEnd(lineCount - 1) == text.length &&
+            (1 until lineCount).all { text[getLineStart(it) - 1] == ' ' } &&
+            multiParagraph.height <= layoutInput.constraints.maxHeight + 1f
+    }
+
+    private fun collect(body: ((Case, Int, Int, Density) -> Unit) -> Unit) {
+        val failures = mutableListOf<String>()
+        body { case, w, h, d -> try { assertFills(case, w, h, d) } catch (e: AssertionError) { failures += e.message.orEmpty() } }
+        assertTrue(failures.isEmpty(), "${failures.size} failures:\n" + failures.joinToString("\n"))
     }
 
     @Test fun everyStepFillsTheScreenWithoutScrolling() {
-        for (case in cases) for ((w, h) in phones) assertFills(case, w, h, Density(1f))
+        collect { check -> for (case in cases) for ((w, h) in phones) check(case, w, h, Density(1f)) }
     }
 
     /** Pixel rounding must not add up, and a large font must not bring the scroll back. */
     @Test fun alsoAtOddDensitiesAndLargeFonts() {
-        for (case in cases) for ((w, h) in phones) for (d in listOf(Density(2.625f), Density(2f, 2f))) assertFills(case, w, h, d)
+        collect { check ->
+            for (case in cases) for ((w, h) in phones) for (d in listOf(Density(2.625f), Density(2f, 2f))) check(case, w, h, d)
+        }
     }
 
     /** What is left of the smallest phone beside its status bar and three navigation buttons, both ways round. */
     @Test fun alsoInTheRoomASmallPhoneLeaves() {
-        for (case in cases) for ((w, h) in listOf(320 to 497, 521 to 296)) assertFills(case, w, h, Density(2f, 1.3f))
+        collect { check ->
+            for (case in cases) for ((w, h) in listOf(320 to 497, 521 to 296)) check(case, w, h, Density(2f, 1.3f))
+        }
+    }
+
+    /** The names that stay cut at their smallest size, with this test's font; every other one shows whole. */
+    @Test fun onlyTheLongestNamesAreCutOnASmallPhone() {
+        fun cutAt(name: String, width: Int, height: Int): Set<String> {
+            assertFills(cases.single { it.name == name }, width, height, Density(1f))
+            return cutNames
+        }
+        assertEquals(setOf("Revelation of John"), cutAt("long names", 320, 569))
+        assertEquals(setOf("1 Thessalonians", "2 Thessalonians", "Revelation of John"), cutAt("grouped long names", 320, 569))
+        assertEquals(emptySet(), cutAt("long names", 411, 915))
+        assertEquals(emptySet(), cutAt("grouped long names", 411, 915))
     }
 
     /** One chapter is one normal button, not a screen-high one. */
