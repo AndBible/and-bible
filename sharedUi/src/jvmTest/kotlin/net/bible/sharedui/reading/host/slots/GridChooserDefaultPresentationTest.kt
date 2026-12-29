@@ -48,7 +48,7 @@ class GridChooserDefaultPresentationTest {
     private var persisted: GridOptions? = null
 
     private fun controller(
-        portrait: Boolean, books: Int, chosen: Boolean?, grouped: Boolean, built: CompletableDeferred<Unit>?,
+        portrait: Boolean, books: Int, chosen: Boolean?, grouped: Boolean, built: CompletableDeferred<Unit>?, layoutKnown: Boolean,
     ) = GridChoosePassageController(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         initialOptions = GridOptions(true, false, grouped, grouped, false, false, fullScreen = chosen),
@@ -69,14 +69,21 @@ class GridChooserDefaultPresentationTest {
         onPickChapter = { ChapterPick.GoVerse },
         onPickVerse = { "x" },
         onFinish = {},
+        bookLayout = { if (layoutKnown) booksUi(portrait, books) else null },
     )
+
+    private fun booksUi(portrait: Boolean, books: Int): GridUi {
+        val layout = layoutGrid(books, portrait, isBookGrid = true)
+        return GridUi(GridStep.BOOK, "Books", layout.columns, false, false, false, (0 until books).map { GridButton(it, "$it") }, minRows = layout.rows)
+    }
 
     private fun open(
         width: Int, height: Int, books: Int = 66, phone: Boolean = true, chosen: Boolean? = null,
         grouped: Boolean = false, density: Density = Density(1f), built: CompletableDeferred<Unit>? = null,
+        layoutKnown: Boolean = false,
         body: SkikoComposeUiTest.(GridChoosePassageController, (IntSize) -> Unit) -> Unit,
     ) = runSkikoComposeUiTest(Size(width * density.density, height * density.density), density) {
-        val c = controller(height > width, books, chosen, grouped, built)
+        val c = controller(height > width, books, chosen, grouped, built, layoutKnown)
         val size = mutableStateOf(IntSize((width * density.density).toInt(), (height * density.density).toInt()))
         setContent {
             CompositionLocalProvider(
@@ -171,6 +178,12 @@ class GridChooserDefaultPresentationTest {
             built.complete(Unit)
             assertFullScreen(true)
         }
+    }
+
+    /** The book list can take seconds on a slow phone: the known layout opens the right container at once. */
+    @Test fun theKnownLayoutDecidesWhileTheBookListLoads() {
+        open(360, 640, built = CompletableDeferred(), layoutKnown = true) { _, _ -> assertFullScreen(true) }
+        open(411, 914, built = CompletableDeferred(), layoutKnown = true) { _, _ -> assertFullScreen(false) }
     }
 
     @Test fun aTabletDoesNotWaitForTheBookList() =

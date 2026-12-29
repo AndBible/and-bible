@@ -117,6 +117,11 @@ class GridChoosePassageController(
     private val onPickChapter: (Int) -> ChapterPick,
     private val onPickVerse: (Int) -> String,
     private val onFinish: (String) -> Unit,
+    /**
+     * The first book list as far as its size is concerned, without the data that takes time to load. A host asks for it
+     * to choose its container before [ui] is built. Null when it is not known in advance.
+     */
+    val bookLayout: () -> GridUi? = { null },
 ) {
     private val backStack = ArrayDeque<GridStep>()
 

@@ -99,6 +99,31 @@ private suspend fun buildBookStep(
     windowControl: WindowControl,
     isPortrait: Boolean,
 ): GridUi {
+    val ui = buildBookLayout(opts, baseTitle, workspaceName, navigationControl, windowControl, isPortrait)
+    if (!opts.showProgress) return ui
+    val v11n = navigationControl.versification
+    val progress = ui.buttons.filterNotNull().associate { button ->
+        val book = BibleBook.values()[button.id]
+        button.id to button.copy(
+            readProgress = ProgressControl.getReadingProgress(v11n, book),
+            memProgress = ProgressControl.getMemorizationProgress(v11n, book),
+        )
+    }
+    return ui.copy(
+        buttons = ui.buttons.map { it?.let { button -> progress.getValue(button.id) } },
+        sections = ui.sections?.map { section -> section.map { progress.getValue(it.id) } },
+    )
+}
+
+/** The book step without its progress bars: those take several database queries per book, the layout takes none. */
+private fun buildBookLayout(
+    opts: GridOptions,
+    baseTitle: String,
+    workspaceName: String,
+    navigationControl: NavigationControl,
+    windowControl: WindowControl,
+    isPortrait: Boolean,
+): GridUi {
     val v11n = navigationControl.versification
     val books = navigationControl.getBibleBooks(opts.showScripture)
     val currentBook = KeyUtil.getVerse(windowControl.activeWindowPageManager.currentBible.key).book
@@ -110,8 +135,6 @@ private suspend fun buildBookStep(
             longLabel = v11n.getLongName(book),
             colorGroup = categoryIndex(book.ordinal),
             isCurrent = book == currentBook,
-            readProgress = if (opts.showProgress) ProgressControl.getReadingProgress(v11n, book) else 0f,
-            memProgress = if (opts.showProgress) ProgressControl.getMemorizationProgress(v11n, book) else 0f,
         )
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = true)
@@ -365,9 +388,16 @@ class GridPassageControllerFactory(
         var selectedChapter = 1
         val v11n = navigationControl.versification
         val workspaceName = workspaceName()
+        val initialOptions = initialGridOptions(navigationControl, isScripture, settings)
         return GridChoosePassageController(
             scope = scope,
-            initialOptions = initialGridOptions(navigationControl, isScripture, settings),
+            initialOptions = initialOptions,
+            // A failure here is the build's to report: it runs the same code.
+            bookLayout = {
+                runCatching {
+                    buildBookLayout(initialOptions, baseTitle, workspaceName, navigationControl, windowControl, isPortrait())
+                }.getOrNull()
+            },
             buildStep = { step, opts ->
                 buildGridStep(step, opts, baseTitle, workspaceName, selectedBookNo, selectedChapter,
                     navigationControl, windowControl, isPortrait())
