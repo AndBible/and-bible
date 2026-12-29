@@ -40,6 +40,8 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 
 ### Required Fields
 
+A new bookmark needs a verse reference: one of these, or one of the other [methods](#verse-reference-methods).
+
 | Column | Description | Example |
 |--------|-------------|---------|
 | `osisRef` | OSIS scripture reference (primary method) | `Gen.1.1-Gen.1.3` |
@@ -70,7 +72,27 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 
 `wholeVerse` is the last column of an export. A row is imported as a text selection only when it has both `startOffset` and
 `endOffset` and `wholeVerse` is not `true`. Without both offsets there is no selection to mark, so the bookmark covers whole
-verses whatever the column says. If the column is missing, empty or not `true`/`false` (case is ignored), the offsets decide.
+verses whatever the column says. If the column is missing, empty or not `true`/`false` (case is ignored), the offsets decide
+for a new bookmark, and an existing bookmark (see below) keeps its setting.
+
+### Importing over existing bookmarks
+
+A row whose `id` is already in the app changes that bookmark; any other row creates a new one. A change touches only what the
+file holds:
+
+- A field whose column is not in the file stays as it is. Things that have no column (the place, indent and expanded state in
+  Study Pads, playback settings, the format of the note) always stay. A file may even leave out the verse reference.
+- A cell that is the same as in an export of the bookmark changes nothing. Importing a fresh export on the same device
+  therefore changes nothing.
+- An empty `notes` or `customIcon` cell removes the value. Empty `startOffset` and `endOffset` cells remove the text
+  selection, and the bookmark then covers whole verses. An empty date, reference or `labels` cell is ignored.
+- An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
+- `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
+  them. In a new bookmark they are read as KJVA.
+- To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
+  change it.
+- `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep
+  their place in the Study Pad.
 
 ## Verse Reference Methods
 
@@ -121,7 +143,7 @@ Genesis 1:1-3
 - Labels that don't exist will be created automatically
 - Label names are case-sensitive
 - The first label in the field becomes the bookmark's primary label
-- Empty or whitespace-only labels are ignored
+- Empty or whitespace-only labels are ignored, and an empty field leaves the labels of an existing bookmark alone
 - New labels are assigned the default system color
 
 ## Sample CSV File
@@ -187,7 +209,7 @@ John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-0
 ### Date Format
 - Timestamps use ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`
 - All times are stored in UTC timezone
-- Missing timestamps default to current date/time
+- Missing timestamps default to current date/time in a new bookmark; an existing bookmark keeps its own
 
 ### Field Escaping
 - Fields containing semicolons, quotes, or newlines are automatically quoted

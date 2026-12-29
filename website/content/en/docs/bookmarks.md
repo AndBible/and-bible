@@ -121,6 +121,10 @@ spreadsheets or for moving bookmarks between apps.
     The result is shown as *Import completed: N created, M updated*; if some rows
     failed, the first error messages are listed. The easiest way to get a
     suitable file is to export one first.
+    A row with the `id` of a bookmark you already have changes that bookmark, and
+    only in the columns the file has: a missing column leaves its content alone,
+    while an empty cell in the `notes` column deletes the note. Labels that stay on
+    the bookmark keep their place in the Study Pad.
 
 A Study Pad can also export its bookmarks as CSV: see [Sharing](share.md#sharing-a-study-pad).
 

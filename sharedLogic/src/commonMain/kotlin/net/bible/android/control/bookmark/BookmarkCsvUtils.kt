@@ -34,6 +34,7 @@ import org.crosswire.jsword.passage.RestrictionType
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.Versification
 import net.bible.android.database.DbDate
 import net.bible.sharedlogic.text.IsoUtcTimestamps
 import okio.BufferedSource
@@ -132,40 +133,10 @@ object BookmarkCsvUtils {
 
                 // Write bookmark data
                 for (bookmark in bookmarks) {
-                    val verseRange = bookmark.verseRange
-                    val start = verseRange.start
-                    val end = verseRange.end
-
-                    // Primary label first: the import makes the first label primary.
-                    val labels = bookmarkControl.labelsForBookmark(bookmark)
-                        .sortedByDescending { it.id == bookmark.primaryLabelId }
-                    val labelNames = labels.joinToString(";") { it.name }
-
-                    // Create map of all possible values
-                    val allValues = mapOf(
-                        HEADER_OSIS_REF to verseRange.getOsisRef(),
-                        HEADER_BIBLE_REF to escapeField(verseRange.getName()),
-                        HEADER_DOCUMENT to escapeField(bookmark.book?.initials ?: ""),
-                        HEADER_BOOK to escapeField(start.book.osis),
-                        HEADER_CHAPTER_START to start.chapter.toString(),
-                        HEADER_VERSE_START to start.verse.toString(),
-                        HEADER_CHAPTER_END to end.chapter.toString(),
-                        HEADER_VERSE_END to end.verse.toString(),
-                        HEADER_ID to bookmark.id.toString(),
-                        HEADER_ORDINAL_START to bookmark.kjvOrdinalStart.toString(),
-                        HEADER_ORDINAL_END to bookmark.kjvOrdinalEnd.toString(),
-                        HEADER_CREATED_AT to bookmark.createdAt.let { IsoUtcTimestamps.format(it.getTime()) },
-                        HEADER_LAST_UPDATED to bookmark.lastUpdatedOn.let { IsoUtcTimestamps.format(it.getTime()) },
-                        HEADER_START_OFFSET to (bookmark.startOffset?.toString() ?: ""),
-                        HEADER_END_OFFSET to (bookmark.endOffset?.toString() ?: ""),
-                        HEADER_LABELS to escapeField(labelNames),
-                        HEADER_NOTES to escapeField(bookmark.notes ?: ""),
-                        HEADER_CUSTOM_ICON to (bookmark.customIcon ?: ""),
-                        HEADER_WHOLE_VERSE to bookmark.wholeVerse.toString()
-                    )
+                    val allValues = csvValues(bookmark, labelsPrimaryFirst(bookmark, bookmarkControl))
 
                     // Write only selected columns
-                    val values = availableColumns.filter { it.key in selectedColumns }.map { allValues[it.key] ?: "" }
+                    val values = availableColumns.filter { it.key in selectedColumns }.map { escapeField(allValues.getValue(it.key)) }
                     writer.writeUtf8(values.joinToString(CSV_SEPARATOR))
                     writer.writeUtf8("\n")
                 }
@@ -176,8 +147,41 @@ object BookmarkCsvUtils {
         }
     }
 
+    /** Primary label first: the import makes the first label primary. */
+    private suspend fun labelsPrimaryFirst(bookmark: BookmarkEntities.BibleBookmarkWithNotes, bookmarkControl: BookmarkControl) =
+        bookmarkControl.labelsForBookmark(bookmark).sortedByDescending { it.id == bookmark.primaryLabelId }
+
+    /** The value of every column for [bookmark], as the import reads it back (not yet quoted). */
+    private fun csvValues(bookmark: BookmarkEntities.BibleBookmarkWithNotes, labels: List<BookmarkEntities.Label>): Map<String, String> {
+        val verseRange = bookmark.verseRange
+        val start = verseRange.start
+        val end = verseRange.end
+        return mapOf(
+            HEADER_OSIS_REF to verseRange.getOsisRef(),
+            HEADER_BIBLE_REF to verseRange.getName(),
+            HEADER_DOCUMENT to (bookmark.book?.initials ?: ""),
+            HEADER_BOOK to start.book.osis,
+            HEADER_CHAPTER_START to start.chapter.toString(),
+            HEADER_VERSE_START to start.verse.toString(),
+            HEADER_CHAPTER_END to end.chapter.toString(),
+            HEADER_VERSE_END to end.verse.toString(),
+            HEADER_ID to bookmark.id.toString(),
+            HEADER_ORDINAL_START to bookmark.kjvOrdinalStart.toString(),
+            HEADER_ORDINAL_END to bookmark.kjvOrdinalEnd.toString(),
+            HEADER_CREATED_AT to IsoUtcTimestamps.format(bookmark.createdAt.getTime()),
+            HEADER_LAST_UPDATED to IsoUtcTimestamps.format(bookmark.lastUpdatedOn.getTime()),
+            HEADER_START_OFFSET to (bookmark.startOffset?.toString() ?: ""),
+            HEADER_END_OFFSET to (bookmark.endOffset?.toString() ?: ""),
+            HEADER_LABELS to labels.joinToString(";") { it.name },
+            HEADER_NOTES to (bookmark.notes ?: ""),
+            HEADER_CUSTOM_ICON to (bookmark.customIcon ?: ""),
+            HEADER_WHOLE_VERSE to bookmark.wholeVerse.toString()
+        )
+    }
+
     /**
-     * Import Bible bookmarks from CSV format
+     * Import Bible bookmarks from CSV format. A row whose id is in the database changes only what the file holds
+     * ([updateFromRow]); any other row creates a bookmark.
      */
     suspend fun importBookmarksFromCsv(
         source: Source,
@@ -203,41 +207,31 @@ object BookmarkCsvUtils {
                             continue
                         }
                         
+                        // A row exported from an add-on collection becomes the user's own bookmark (new id): the
+                        // collection itself is read-only and comes only from its module.
+                        val existingBookmark = getValueOrNull(record, headerMap, HEADER_ID)?.ifEmpty { null }
+                            ?.let { IdType(it) }?.takeUnless { it.isAddonId || it.isEmpty }
+                            ?.let { bookmarkControl.bibleBookmarkById(it) }
+                        if (existingBookmark != null) {
+                            updateFromRow(existingBookmark, record, headerMap, bookmarkControl)
+                            updated++
+                            recordNumber++
+                            continue
+                        }
+
                         val bookmarkData = parseCsvRowToBookmark(record, headerMap, recordNumber)
-                        
+
                         if (bookmarkData != null) {
                             val (bookmark, labelNames) = bookmarkData
-                            // A row exported from an add-on collection becomes the user's own bookmark (new id): the
-                            // collection itself is read-only and comes only from its module.
-                            if (bookmark.id.isAddonId) bookmark.id = IdType()
-
-                            // Check if bookmark exists (by ID if provided, or by verse range)
-                            val existingBookmark = if (bookmark.id.toString().isNotEmpty()) {
-                                bookmarkControl.bibleBookmarkById(bookmark.id)
-                            } else {
-                                null
-                            }
+                            // An id that is not a UUID is read as the empty one.
+                            if (bookmark.id.isAddonId || bookmark.id.isEmpty) bookmark.id = IdType()
 
                             // Resolved before the save, so that a row is saved (and its verse text read) only once.
                             val labelIds = resolveLabels(labelNames, bookmarkControl)
-                            // The first label is the primary one. The primary label is not a CSV column of its own: an
-                            // existing bookmark keeps it unless the row has labels.
-                            bookmark.primaryLabelId = labelIds?.first() ?: existingBookmark?.primaryLabelId
-
-                            if (existingBookmark != null) {
-                                // Update existing bookmark
-                                bookmark.new = false
-                                bookmarkControl.addOrUpdateBibleBookmark(bookmark, updateNotes = true, replaceLabelLinks = labelIds)
-                                updated++
-                            } else {
-                                // Create new bookmark
-                                bookmark.new = true
-                                if (bookmark.id.toString().isEmpty()) {
-                                    bookmark.id = IdType()
-                                }
-                                bookmarkControl.addOrUpdateBibleBookmark(bookmark, replaceLabelLinks = labelIds)
-                                created++
-                            }
+                            bookmark.primaryLabelId = labelIds?.first()
+                            bookmark.new = true
+                            bookmarkControl.addOrUpdateBibleBookmark(bookmark, replaceLabelLinks = labelIds)
+                            created++
                         } else {
                             errorMessages.add("Record $recordNumber: Invalid bookmark data")
                         }
@@ -257,23 +251,122 @@ object BookmarkCsvUtils {
     }
 
     /**
-     * The ids of the labels named [labelNames], in order and without repeats, creating the missing ones. Null when
-     * there are none or they cannot be resolved: the bookmark's labels are then left alone.
+     * Changes [stored] by the cells of one row and saves it. A cell counts only when it differs from what the export
+     * writes for [stored]: the text form loses detail (milliseconds, the versification, a document that is not
+     * installed), so an unchanged cell must leave its field alone just like a missing column.
+     */
+    private suspend fun updateFromRow(
+        stored: BookmarkEntities.BibleBookmarkWithNotes,
+        values: List<String>,
+        headerMap: Map<String, Int>,
+        bookmarkControl: BookmarkControl
+    ) {
+        val labels = labelsPrimaryFirst(stored, bookmarkControl)
+        val exported = csvValues(stored, labels)
+        fun changed(header: String): String? =
+            getValueOrNull(values, headerMap, header)?.takeUnless { isSameNoteText(it, exported.getValue(header)) }
+
+        changedVerseRange(values, headerMap, exported, stored.v11n)?.let { stored.verseRange = it }
+        changed(HEADER_CREATED_AT)?.ifBlank { null }?.let { stored.createdAt = DbDate(IsoUtcTimestamps.parseLenient(it)) }
+        changed(HEADER_LAST_UPDATED)?.ifBlank { null }?.let { stored.lastUpdatedOn = DbDate(IsoUtcTimestamps.parseLenient(it)) }
+        changed(HEADER_CUSTOM_ICON)?.let { stored.customIcon = it.ifEmpty { null } }
+
+        // Only an installed document can be set. An empty cell does not remove the stored one: the export writes it
+        // also for a document that was not installed at that time.
+        val document = changed(HEADER_DOCUMENT)?.ifEmpty { null }?.let { Books.installed().getBook(it) } as? AbstractPassageBook
+        document?.let { stored.book = it }
+
+        val startCell = changed(HEADER_START_OFFSET)
+        val endCell = changed(HEADER_END_OFFSET)
+        val wholeVerseCell = changed(HEADER_WHOLE_VERSE)
+        startCell?.let { stored.startOffset = if (it.isBlank()) null else it.toIntOrNull() ?: stored.startOffset }
+        endCell?.let { stored.endOffset = if (it.isBlank()) null else it.toIntOrNull() ?: stored.endOffset }
+        // Offsets alone do not contradict a stored whole-verse flag: such a bookmark may have them too.
+        wholeVerseCell?.trim()?.lowercase()?.toBooleanStrictOrNull()?.let { stored.wholeVerse = it }
+        if ((startCell ?: endCell ?: wholeVerseCell) != null && stored.textRange == null) {
+            stored.textRange = null // not half a selection either
+            stored.wholeVerse = true
+        }
+
+        val notesCell = changed(HEADER_NOTES)
+        notesCell?.let { stored.notes = it.ifEmpty { null } }
+
+        val labelIds = changed(HEADER_LABELS)?.let { cell ->
+            resolveLabels(splitLabelNames(cell, labels.map { it.name.trim() }.toSet()), bookmarkControl, labels)
+        }
+        labelIds?.let { stored.primaryLabelId = it.first() }
+
+        bookmarkControl.addOrUpdateBibleBookmark(
+            stored, updateNotes = notesCell != null, replaceLabelLinks = labelIds, keepStoredDocument = document == null
+        )
+    }
+
+    /**
+     * The verse range of the row, or null when it is the one an export with the same cells filled gives. The two are
+     * compared as the import reads them. References are read in [v11n], the bookmark's own versification, in which the
+     * export writes them (ordinals are always KJVA).
+     */
+    private fun changedVerseRange(
+        values: List<String>,
+        headerMap: Map<String, Int>,
+        exported: Map<String, String>,
+        v11n: Versification
+    ): VerseRange? {
+        val exportedRow = values.toMutableList()
+        for (header in REFERENCE_HEADERS) {
+            val index = headerMap[header] ?: continue
+            if (index < values.size && values[index].isNotBlank()) exportedRow[index] = exported.getValue(header)
+        }
+        if (exportedRow == values) return null
+        val range = getVerseRange(values, headerMap, v11n)
+            ?: throw IllegalArgumentException("Could not determine verse range from available data")
+        return range.takeIf { it != getVerseRange(exportedRow, headerMap, v11n) }
+    }
+
+    private val REFERENCE_HEADERS = listOf(
+        HEADER_ORDINAL_START, HEADER_ORDINAL_END, HEADER_OSIS_REF, HEADER_BOOK, HEADER_CHAPTER_START,
+        HEADER_VERSE_START, HEADER_CHAPTER_END, HEADER_VERSE_END, HEADER_BIBLE_REF
+    )
+
+    /** Splits a labels cell at `;`, except inside a name in [ownNames] (the longest such name wins). */
+    private fun splitLabelNames(cell: String, ownNames: Set<String>): List<String> {
+        val parts = cell.split(";")
+        val names = mutableListOf<String>()
+        var i = 0
+        while (i < parts.size) {
+            fun nameUntil(end: Int) = parts.subList(i, end).joinToString(";").trim()
+            val end = (parts.size downTo i + 1).firstOrNull { nameUntil(it) in ownNames } ?: (i + 1)
+            names.add(nameUntil(end))
+            i = end
+        }
+        return names.filter { it.isNotEmpty() }
+    }
+
+    /**
+     * The ids of the labels named [labelNames], in order and without repeats, creating the missing ones. A name of
+     * one or more of [ownLabels] (those the bookmark already has) means all of these. Null when there are none or
+     * they cannot be resolved: the bookmark's labels are then left alone.
      */
     private suspend fun resolveLabels(
         labelNames: List<String>,
-        bookmarkControl: BookmarkControl
+        bookmarkControl: BookmarkControl,
+        ownLabels: List<BookmarkEntities.Label> = emptyList()
     ): List<IdType>? {
         if (labelNames.isEmpty()) return null
         return try {
             // Own labels only: an add-on collection label is never put on the user's bookmarks, so a CSV label of the
-            // same name becomes (or matches) an own label.
-            val allLabels = bookmarkControl.allLabels().filterNot { it.id.isAddonId }.associateBy { it.name.trim() }
+            // same name becomes (or matches) an own label. The pseudo-label "All" (empty id) is no label to link to.
+            val allLabels = bookmarkControl.allLabels().filterNot { it.id.isAddonId || it.id.isEmpty }.associateBy { it.name.trim() }
             val labelIds = mutableListOf<IdType>()
 
             for (labelName in labelNames) {
                 if (labelName.trim().isEmpty()) continue
-                
+                val linked = ownLabels.filter { it.name.trim() == labelName.trim() }
+                if (linked.isNotEmpty()) {
+                    labelIds.addAll(linked.map { it.id })
+                    continue
+                }
+
                 // Find existing label or create new one
                 val existingLabel = allLabels.get(labelName.trim())
                 if (existingLabel != null) {
@@ -376,7 +469,7 @@ object BookmarkCsvUtils {
         }
     }
 
-    private fun getVerseRange(values: List<String>, headerMap: Map<String, Int>): VerseRange? {
+    private fun getVerseRange(values: List<String>, headerMap: Map<String, Int>, referenceV11n: Versification = KJVA): VerseRange? {
         // Try ordinals
         val ordinalStart = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull()
         val ordinalEnd = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull() ?: ordinalStart
@@ -395,7 +488,7 @@ object BookmarkCsvUtils {
         getValueOrNull(values, headerMap, HEADER_OSIS_REF)?.let { osisRef ->
             if (osisRef.isNotEmpty()) {
                 try {
-                    return VerseRangeFactory.fromString(KJVA, osisRef)
+                    return VerseRangeFactory.fromString(referenceV11n, osisRef)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to parse OSIS reference: $osisRef", e)
                 }
@@ -417,7 +510,7 @@ object BookmarkCsvUtils {
                     "$book.$chapterStart.$verseStart-$book.$chapterEnd.$verseEnd"
                 }
                 
-                return VerseRangeFactory.fromString(KJVA, osisRef)
+                return VerseRangeFactory.fromString(referenceV11n, osisRef)
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to create verse range from discrete values: $book $chapterStart:$verseStart", e)
             }
@@ -427,7 +520,7 @@ object BookmarkCsvUtils {
         getValueOrNull(values, headerMap, HEADER_BIBLE_REF)?.let { bibleRef ->
             if (bibleRef.isNotEmpty()) {
                 try {
-                    return PassageKeyFactory.instance().getKey(KJVA, bibleRef).getRangeAt(0, RestrictionType.NONE)
+                    return PassageKeyFactory.instance().getKey(referenceV11n, bibleRef).getRangeAt(0, RestrictionType.NONE)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to parse bible reference: $bibleRef", e)
                 }
@@ -443,7 +536,7 @@ object BookmarkCsvUtils {
     }
 
     private fun escapeField(field: String): String {
-        return if (field.contains(CSV_SEPARATOR) || field.contains("\"") || field.contains("\n")) {
+        return if (field.contains(CSV_SEPARATOR) || field.contains("\"") || field.contains("\n") || field.contains("\r")) {
             "\"${field.replace("\"", "\"\"")}\"" 
         } else {
             field

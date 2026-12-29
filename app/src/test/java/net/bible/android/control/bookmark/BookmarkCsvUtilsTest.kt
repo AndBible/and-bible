@@ -36,6 +36,10 @@ import net.bible.test.DatabaseResetter.resetDatabase
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.basic.AbstractPassageBook
 import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.system.Versifications
+import net.bible.android.database.bookmarks.PlaybackSettings
+import net.bible.android.database.bookmarks.TextContentType
+import net.bible.service.db.DatabaseContainer
 import org.hamcrest.CoreMatchers.equalTo
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.After
@@ -2562,5 +2566,242 @@ newlines
         } finally {
             subscription.cancel()
         }
+    }
+
+    // Import over an existing bookmark (#4418): only what the file holds may change.
+
+    private val dao get() = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+
+    private suspend fun saveLabel(name: String) =
+        bookmarkControl.insertOrUpdateLabel(BookmarkEntities.Label(name = name, color = defaultLabelColor, new = true))
+
+    /** A whole-verse bookmark with offsets that has something in every field, in the middle of two StudyPads. */
+    private suspend fun saveRich(vararg labels: BookmarkEntities.Label): BookmarkEntities.BibleBookmarkWithNotes {
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(
+            // KJVA Ps 51:3; the CSV ordinals use KJVA.
+            verseRange = VerseRangeFactory.fromString(Versifications.instance().getVersification("Synodal"), "Ps.50.5"),
+            textRange = BookmarkEntities.TextRange(3, 9),
+            wholeVerse = true,
+            book = Books.installed().getBook("ESV2011") as AbstractPassageBook,
+        ).apply {
+            createdAt = Date(1640995200123L)
+            lastUpdatedOn = Date(1640995201456L)
+            notes = "first *line*\r\nsecond; \"line\""
+            notesContentType = TextContentType.MARKDOWN
+            customIcon = "star"
+            playbackSettings = PlaybackSettings(speed = 150, bookId = "ESV2011")
+            editAction = BookmarkEntities.EditAction(BookmarkEntities.EditActionMode.APPEND, "added")
+            primaryLabelId = labels.lastOrNull()?.id
+        }
+        bookmarkControl.addOrUpdateBibleBookmark(bookmark, labels.map { it.id }.toSet())
+        labels.forEachIndexed { i, label ->
+            dao.update(BookmarkEntities.BibleBookmarkToLabel(bookmark.id, label.id, 5 + i, 2, false))
+        }
+        return bookmark
+    }
+
+    /** Everything stored about [id]: the bookmark row, its note row, its document initials and its links. */
+    private suspend fun stored(id: IdType): List<Any?> {
+        val b = bookmarkControl.bibleBookmarkById(id)!!
+        return listOf(b.bookmarkEntity, b.noteEntity, dao.bibleBookmarkDocument(id), links(id))
+    }
+
+    private suspend fun links(id: IdType) = dao.getBookmarkToLabelsForBookmark(id).sortedBy { it.labelId.toString() }
+
+    @Test
+    fun fullExportAndImportOnTheSameDeviceChangesNothing(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"), saveLabel("Blue"))
+        val before = stored(bookmark.id)
+        importText(exportText())
+        assertEquals(before, stored(bookmark.id))
+    }
+
+    /** Each column alone (with the id), so that a loss cannot hide behind another column of the full file. */
+    @Test
+    fun exportAndImportOfAnySingleColumnChangesNothing(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"), saveLabel("Blue"))
+        val before = stored(bookmark.id)
+        for (column in BookmarkCsvUtils.availableColumns.map { it.key }) {
+            importText(exportText(listOf(BookmarkCsvUtils.HEADER_ID, column)))
+            assertEquals(column, before, stored(bookmark.id))
+        }
+    }
+
+    /** A file with the reference and one unrelated column. */
+    private suspend fun importReferenceOnly(id: IdType) = importText("id;osisRef;customIcon\n$id;Ps.50.5;heart\n")
+
+    @Test
+    fun missingNotesColumnKeepsTheNoteAndItsContentType(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importReferenceOnly(bookmark.id)
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals("heart", imported.customIcon)
+        assertEquals(bookmark.noteEntity, imported.noteEntity)
+    }
+
+    @Test
+    fun unchangedAndEditedNotesKeepTheirContentType(): Unit = runBlocking {
+        val bookmark = saveRich()
+        val columns = listOf(BookmarkCsvUtils.HEADER_ID, BookmarkCsvUtils.HEADER_OSIS_REF, BookmarkCsvUtils.HEADER_NOTES)
+        importText(exportText(columns))
+        assertEquals(bookmark.noteEntity, bookmarkControl.bibleBookmarkById(bookmark.id)!!.noteEntity)
+        importText("id;osisRef;notes\n${bookmark.id};Ps.50.5;*edited*\n")
+        assertEquals(bookmark.noteEntity!!.copy(notes = "*edited*"), bookmarkControl.bibleBookmarkById(bookmark.id)!!.noteEntity)
+    }
+
+    @Test
+    fun emptyNotesCellDeletesTheNoteOnly(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"))
+        val before = stored(bookmark.id)
+        importText("id;osisRef;notes\n${bookmark.id};Ps.50.5;\n")
+        assertEquals(before.toMutableList().also { it[1] = null }, stored(bookmark.id))
+    }
+
+    @Test
+    fun missingColumnsKeepIconDocumentDatesSelectionPlaybackAndEditAction(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText("id;osisRef;notes\n${bookmark.id};Ps.50.5;new\n")
+        assertEquals(bookmark.bookmarkEntity, bookmarkControl.bibleBookmarkById(bookmark.id)!!.bookmarkEntity)
+    }
+
+    @Test
+    fun presentColumnsChangeTheirFields(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText(
+            "id;osisRef;document;customIcon;createdAt;startOffset;endOffset;wholeVerse\n" +
+                "${bookmark.id};John.3.22;;;2023-01-01T00:00:00Z;1;4;FALSE\n"
+        )
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals("John.3.22", imported.verseRange.getOsisRef())
+        assertEquals("John.3.22", imported.kjvVerseRange.getOsisRef())
+        assertEquals("ESV2011", dao.bibleBookmarkDocument(bookmark.id))
+        assertNull(imported.customIcon)
+        assertEquals(1672531200000L, imported.createdAt.time)
+        assertEquals(listOf(1, 4), imported.textRange!!.clientList)
+        assertFalse(imported.wholeVerse)
+        assertEquals(bookmark.lastUpdatedOn, imported.lastUpdatedOn)
+    }
+
+    @Test
+    fun oldFileWithOffsetsKeepsAWholeVerseBookmark(): Unit = runBlocking {
+        val bookmark = saveRich()
+        for (offsets in listOf("3;9", "1;4", ";")) {
+            importText("id;osisRef;startOffset;endOffset\n${bookmark.id};Ps.50.5;$offsets\n")
+            assertTrue(offsets, bookmarkControl.bibleBookmarkById(bookmark.id)!!.wholeVerse)
+        }
+    }
+
+    /** Clearing the selection of a text-selection bookmark leaves nothing to mark but the whole verse. */
+    @Test
+    fun clearedOffsetsTurnATextSelectionIntoAWholeVerse(): Unit = runBlocking {
+        val bookmark = saveSelection(wholeVerse = false)
+        importText("id;osisRef\n${bookmark.id};John.3.22\n")
+        bookmarkControl.bibleBookmarkById(bookmark.id)!!.let {
+            assertFalse(it.wholeVerse)
+            assertEquals(listOf(3, 9), it.textRange?.clientList)
+        }
+        importText("id;osisRef;startOffset;endOffset\n${bookmark.id};John.3.22;;\n")
+        bookmarkControl.bibleBookmarkById(bookmark.id)!!.let {
+            assertTrue(it.wholeVerse)
+            assertNull(it.textRange)
+        }
+    }
+
+    @Test
+    fun keptLabelLinksKeepTheirPlaceInTheStudyPad(): Unit = runBlocking {
+        val red = saveLabel("Red")
+        val blue = saveLabel("Blue")
+        val bookmark = saveRich(red, blue)
+        val redLink = links(bookmark.id).single { it.labelId == red.id }
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"Red;Green\"\n")
+        val green = bookmarkControl.allLabels().single { it.name == "Green" }
+        val after = links(bookmark.id)
+        assertEquals(setOf(red.id, green.id), after.map { it.labelId }.toSet())
+        assertEquals(redLink, after.single { it.labelId == red.id })
+        assertEquals(red.id, bookmarkControl.bibleBookmarkById(bookmark.id)!!.primaryLabelId)
+    }
+
+    @Test
+    fun missingOrEmptyLabelsLeaveTheLinksAlone(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"), saveLabel("Blue"))
+        val before = stored(bookmark.id)
+        importText("id;osisRef\n${bookmark.id};Ps.50.5\n")
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\n")
+        assertEquals(before, stored(bookmark.id))
+    }
+
+    /** Names the CSV cannot tell apart: two labels with one name, and a name with the separator in it. */
+    @Test
+    fun ambiguousLabelNamesMeanTheLabelsTheBookmarkHas(): Unit = runBlocking {
+        val labels = arrayOf(saveLabel("Red"), saveLabel("Red"), saveLabel("A;B"))
+        val bookmark = saveRich(*labels)
+        val before = links(bookmark.id)
+        importText(exportText())
+        assertEquals(before, links(bookmark.id))
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"New;A;B;Red\"\n")
+        val new = bookmarkControl.allLabels().single { it.name == "New" }
+        assertEquals(before, links(bookmark.id).filter { it.labelId != new.id })
+        assertEquals(4, links(bookmark.id).size)
+        assertTrue(bookmarkControl.allLabels().none { it.name == "A" })
+    }
+
+    /** A document that is not installed now is read as null; saving the bookmark must not make that permanent. */
+    @Test
+    fun documentThatIsNotInstalledIsKept(): Unit = runBlocking {
+        val bookmark = saveRich()
+        dao.setBibleBookmarkDocument(bookmark.id, "REMOVED")
+        importText(exportText())
+        assertEquals("REMOVED", dao.bibleBookmarkDocument(bookmark.id))
+        importText("id;osisRef;document\n${bookmark.id};Ps.50.5;UNKNOWN\n")
+        assertEquals("REMOVED", dao.bibleBookmarkDocument(bookmark.id))
+    }
+
+    /** The export writes an empty document cell when the document is not installed; the import may run where it is. */
+    @Test
+    fun emptyDocumentCellKeepsTheDocument(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText("id;osisRef;document\n${bookmark.id};Ps.50.5;\n")
+        assertEquals("ESV2011", dao.bibleBookmarkDocument(bookmark.id))
+    }
+
+    /** The export writes references in the bookmark's own versification: an edited one is read the same way. */
+    @Test
+    fun editedReferenceIsReadInTheVersificationOfTheBookmark(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText("id;osisRef\n${bookmark.id};Ps.50.5-Ps.50.6\n")
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals(bookmark.v11n, imported.v11n)
+        assertEquals("Ps.51.3-Ps.51.4", imported.kjvVerseRange.getOsisRef())
+    }
+
+    /** A lone carriage return ends a CSV line, so the export has to quote it. */
+    @Test
+    fun noteWithALoneCarriageReturnIsKept(): Unit = runBlocking {
+        val bookmark = saveRich()
+        bookmarkControl.addOrUpdateBibleBookmark(bookmark.apply { notes = "one\rtwo" }, updateNotes = true)
+        importText(exportText())
+        assertEquals("one\rtwo", bookmarkControl.bibleBookmarkById(bookmark.id)!!.notes)
+    }
+
+    @Test
+    fun rowWithAnUnreadableReferenceLeavesTheBookmarkAlone(): Unit = runBlocking {
+        val bookmark = saveRich()
+        val before = stored(bookmark.id)
+        val csv = "id;osisRef;notes\n${bookmark.id};Nonsense.1.1;\n"
+        val result = BookmarkCsvUtils.importBookmarksFromCsv(ByteArrayInputStream(csv.toByteArray()).source(), bookmarkControl)
+        assertEquals(1, result.errors)
+        assertEquals(before, stored(bookmark.id))
+    }
+
+    /** `allLabels()` starts with the pseudo-label "All", whose id is empty: no bookmark can be linked to it. */
+    @Test
+    fun labelNamedAllBecomesARealLabel(): Unit = runBlocking {
+        val name = bookmarkControl.allLabels().single { it.id.isEmpty }.name
+        val existing = saveRich()
+        importText("id;osisRef;labels\n${existing.id};Ps.50.5;$name\n;John.3.22;$name\n")
+        val label = bookmarkControl.allLabels().single { it.name == name && !it.id.isEmpty }
+        val imported = bookmarkControl.allBibleBookmarks()
+        assertEquals(2, imported.size)
+        imported.forEach { assertEquals(listOf(label.id), links(it.id).map { l -> l.labelId }) }
     }
 }
