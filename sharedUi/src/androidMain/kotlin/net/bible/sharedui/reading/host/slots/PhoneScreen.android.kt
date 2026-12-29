@@ -21,7 +21,8 @@ internal actual fun isPhoneScreen(): Boolean {
 private fun Context.shortestScreenSidePx(): Int {
     val windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        return windowManager.maximumWindowMetrics.bounds.run { minOf(width(), height()) }
+        val bounds = windowManager.maximumWindowMetrics.bounds
+        if (!bounds.isEmpty) return minOf(bounds.width(), bounds.height())
     }
     val size = Point()
     @Suppress("DEPRECATION")
