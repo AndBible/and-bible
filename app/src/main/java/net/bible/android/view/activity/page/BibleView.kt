@@ -963,6 +963,7 @@ class BibleView(
 
     /** Set while the page saves its open editors after [leave]; ends the wait. */
     private var onLeft: (() -> Unit)? = null
+    private var leaving = false
 
     /** Whether the page has started and can be asked to save; see [leave]. */
     val isPageReady: Boolean get() = !session.jsChannel.loading
@@ -970,13 +971,14 @@ class BibleView(
     /**
      * Takes this view off the screen for good and asks its page to save the note editors open in it (#4423); [onSaved]
      * runs when it has, or when its renderer is gone. The owner then calls [doDestroy], also when the page never
-     * answers. Only the page's data writes have an effect meanwhile: the session is disposed and links are ignored.
+     * answers. Only the page's data writes have an effect meanwhile: the session is disposed.
      */
     fun leave(onSaved: () -> Unit) {
         (parent as? ViewGroup)?.removeView(this)
         releaseHost()
         listenEvents = false
         session.dispose()
+        leaving = true
         onLeft = onSaved
         // The page's bridge calls are synchronous, so its saves have reached native before the answer.
         evaluateJavascript(LeavingPages.SAVE_JS) { left() }
@@ -1184,7 +1186,6 @@ class BibleView(
      * handler cannot use (unknown scheme, missing parameters) is swallowed, as the old `else -> true` did.
      */
     fun openLink(uri: Uri): Boolean {
-        if (session.isDisposed) return true
         linkHandler.handle(uri.toString())
         return true
     }
@@ -1231,7 +1232,7 @@ class BibleView(
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             Log.i(TAG, "onRenderProcessGone")
-            if (onLeft != null) { // on its way out: nothing to recover
+            if (leaving) { // nothing to recover
                 left()
                 return true
             }

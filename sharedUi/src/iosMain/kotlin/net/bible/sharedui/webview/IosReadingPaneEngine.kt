@@ -38,5 +38,5 @@ object IosReadingPaneEngine : ReadingPaneEngine {
 
     override fun rekey(fromId: String, toId: String) = IosReadingWebViews.rekey(fromId, toId)
 
-    override fun release(windowId: String) = IosReadingWebViews.release(windowId)
+    override fun release(windowId: String, save: Boolean) = IosReadingWebViews.release(windowId, save)
 }

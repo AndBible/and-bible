@@ -187,13 +187,14 @@ class DesktopReadingPaneEngine(
      * typing. A save names its note, not the window, so it needs neither the window nor its workspace. The page acts on
      * nothing else meanwhile: its session is disposed, and its reading input and links are no longer followed.
      */
-    override fun release(windowId: String) {
+    override fun release(windowId: String, save: Boolean) {
+        if (!save) leaving.toList().forEach(::finishRelease)
         val e = entries.remove(windowId) ?: return
         entriesVersion++
         e.pending.clear()
         val pane = e.pane
         if (pane != null) tellInputDisposed(e, pane)
-        if (pane == null || !e.readyLogged) return finishRelease(e)
+        if (!save || pane == null || !e.readyLogged) return finishRelease(e)
         leaving += e
         val timer = Timer(releaseTimeoutMs) {
             if (e in leaving) log("reading pane ${e.windowId}: closed without an answer to the save of its open notes")

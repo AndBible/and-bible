@@ -375,10 +375,11 @@ object IosReadingWebViews {
      * Drops the window's WebView for good (window closed): it leaves the screen at once and hears nothing of the window
      * any more. A page that has started keeps its `"bridge"` handler until it has saved the note editors open in it
      * (#4423, [LeavingPages]). The owner must also `dispose()` the window's [BibleWindowSession], before this; this does
-     * not. Of a disposed session's page only the data writes still have an effect.
+     * not. Not with [save] off, see `ReadingPaneEngine.release`. Of a disposed session's page only the data writes still have an effect.
      */
-    fun release(windowId: String) {
+    fun release(windowId: String, save: Boolean = true) {
         checkMain()
+        if (!save) leaving.disposeAll()
         val entry = entries.remove(windowId) ?: return
         releases++
         entry.webView.configuration.userContentController.removeScriptMessageHandlerForName(READING_ESCAPE_HANDLER_NAME)
@@ -400,7 +401,7 @@ object IosReadingWebViews {
         entry.webView.isEditing = { false }
         entry.webView.bibleSchemeHandler?.currentDocument = { null }
         val handler = entry.handler
-        if (handler == null || entry.session?.jsChannel?.loading != false) return dropPage(entry)
+        if (!save || handler == null || entry.session?.jsChannel?.loading != false) return dropPage(entry)
         leaving.leave(entry, ask = { answered ->
             handler.onEditorsSaved = answered
             entry.webView.evaluateJavaScript(SAVE_EDITORS_JS) { _, error -> if (error != null) answered() }

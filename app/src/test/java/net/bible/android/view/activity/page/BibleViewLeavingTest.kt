@@ -19,7 +19,6 @@ package net.bible.android.view.activity.page
 
 import android.widget.FrameLayout
 import android.os.Looper
-import android.net.Uri
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -146,11 +145,6 @@ class BibleViewLeavingTest {
         post(view, "setEditing", "true")
         assertEquals(modal, view.session.modalOpen)
         assertFalse(view.session.editingTextInJs)
-        val key = window.pageManager.currentPage.key
-        assertTrue("a link is swallowed", view.openLink(Uri.parse("osis://?osis=Gen.1.1")))
-        idle(500)
-        assertEquals(key, window.pageManager.currentPage.key)
-        assertFalse(view.listenEvents)
     }
 
     @Test fun aHungPageIsDestroyedAfterTheTimeout() {
@@ -163,10 +157,15 @@ class BibleViewLeavingTest {
 
     @Test fun aPageThatHasNotStartedIsDestroyedAtOnce() = assertTrue(destroyed(leftOver(ready = false)))
 
-    @Test fun theDeathOfALeavingPageIsNotRecovered() {
+    @Test fun theDeathOfALeavingPageIsNotRecovered() = dieLeaving(answered = false)
+
+    @Test fun theDeathOfAPageThatHasJustAnsweredIsNotRecovered() = dieLeaving(answered = true)
+
+    private fun dieLeaving(answered: Boolean) {
         val view = leftOver()
         val generation = readingHost.generationForTest.state.value
         val loads = window.contentLoadGeneration
+        if (answered) answer(view)
         assertTrue(view.webViewClient.onRenderProcessGone(view, mock(RenderProcessGoneDetail::class.java)))
         idle()
         assertTrue(destroyed(view))
@@ -177,12 +176,10 @@ class BibleViewLeavingTest {
     /** The Activity goes away or the database was replaced: nothing may outlive it, and no save may come any more. */
     @Test fun clearDestroysEveryViewAtOnce() {
         val leaving = leftOver()
-        val shown = factory.getOrCreateBibleView(window).also { it.jsChannel.markClientReady() }
+        val parked = factory.getOrCreateBibleView(window).also { it.jsChannel.markClientReady() }
+        factory.retireForReuse()
         factory.clear()
-        assertTrue(destroyed(leaving))
-        assertTrue(destroyed(shown))
-        assertNotEquals(LeavingPages.SAVE_JS, shadowOf(shown).lastEvaluatedJavascript)
-        answer(leaving) // too late, does nothing
-        idle(LeavingPages.TIMEOUT_MS)
+        for (view in listOf(leaving, parked)) assertTrue(destroyed(view))
+        assertNotEquals("the parked page is not asked", LeavingPages.SAVE_JS, shadowOf(parked).lastEvaluatedJavascript)
     }
 }

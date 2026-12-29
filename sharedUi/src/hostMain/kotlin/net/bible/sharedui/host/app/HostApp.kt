@@ -333,7 +333,7 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
             val settings = koin.get<AppSettings>()
             net.bible.android.control.backup.reloadAfterRestore(
                 target = net.bible.android.control.backup.restoreReloadTarget(repository),
-                releaseWindow = { HostReadingWindows.release(it) },
+                releaseWindow = { HostReadingWindows.release(it, save = false) },
                 setCurrentWorkspaceId = { settings.setString("current_workspace_id", it) },
             )
         } catch (e: Exception) {
