@@ -309,9 +309,21 @@ func useSheetForBookChooser(_ app: XCUIApplication) {
     let deadline = Date().addingTimeInterval(15)
     while !full.exists && !sheet.exists && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
     guard full.exists else { return }
-    let menu = full.descendants(matching: .any).matching(NSPredicate(format: "label == 'Menu'")).firstMatch
-    XCTAssertTrue(menu.waitForExistence(timeout: 10), "the full-screen book chooser has no options menu")
+    // Compose's tagged container is a childless sibling in the accessibility tree, so the menu button is found by its
+    // place: inside the chooser's frame, in the right half of its title bar (the reading toolbar's "Menu" is on the left).
+    func menuButton() -> XCUIElement? {
+        app.buttons.matching(NSPredicate(format: "label == 'Menu'")).allElementsBoundByIndex
+            .first { full.frame.contains($0.frame) && $0.frame.midX > full.frame.midX }
+    }
+    let menuDeadline = Date().addingTimeInterval(10)
+    while menuButton() == nil && Date() < menuDeadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    guard let menu = menuButton() else { XCTFail("the full-screen book chooser has no options menu"); return }
     menu.tap()
     let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Full screen'")).firstMatch
-    if option.waitForExistence(timeout: 10) { option.tap() }
+    XCTAssertTrue(option.waitForExistence(timeout: 10), "the options menu has no 'Full screen' item")
+    option.tap()
+    // Callers look at the sheet at once (screenshots, the accessibility audit): let the full screen go first.
+    let gone = Date().addingTimeInterval(10)
+    while (full.exists || !sheet.exists) && Date() < gone { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    RunLoop.current.run(until: Date().addingTimeInterval(1))
 }

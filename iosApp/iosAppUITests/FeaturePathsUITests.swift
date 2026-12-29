@@ -285,6 +285,9 @@ final class FeaturePathsUITests: RealAppUITestCase {
 
     func testGridAndTextBackgroundPaths() throws {
         var app = launch(readingArguments([], chooser: false))
+        // `-resetDatabases` brings the release notice back, and it hides the reading view behind it.
+        _ = byLabel(app, "Your Bible, now on every device").waitForExistence(timeout: 30)
+        dismissProvisioningReleaseNotice(app)
         require(element(app, "reading-host").waitForExistence(timeout: 90) && john3Shown(app), app,
                 "HARNESS: KJV John 3 reading (KJV installed, chooser evidence showed KJV and NASB)")
 
@@ -324,6 +327,8 @@ final class FeaturePathsUITests: RealAppUITestCase {
         // Background image row: Color settings -> Change -> Import from gallery… opens the real picker; Cancel keeps state.
         app = launch(["-standardTestFixture", "-resetDatabases", "-openDocument", "KJV", "-openRef", "John.3.16"])
         defer { app.terminate() }
+        _ = byLabel(app, "Your Bible, now on every device").waitForExistence(timeout: 30)
+        dismissProvisioningReleaseNotice(app)
         require(element(app, "reading-host").waitForExistence(timeout: 90) && john3Shown(app), app, "Reading before text options")
         tap(app, app.buttons["More options"].firstMatch, "more-options")
         tap(app, app.buttons["All text options …"].firstMatch, "all-text-options")
