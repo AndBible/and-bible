@@ -129,7 +129,8 @@ class GenericFileDownloader(
         val lastUpdated = lastModified(source)
         if(KFiles.isFile(target)) {
             val lastChecked = settings.getLong("last-downloaded-${source}", 0)
-            if (lastUpdated != null && lastUpdated <= lastChecked) return true
+            // 0 is no date, as in most error answers: that says nothing about the file.
+            if (lastUpdated != null && lastUpdated > 0 && lastUpdated <= lastChecked) return true
         }
 
         val jobName = strings.downloadingJob(target.name + " " + description)

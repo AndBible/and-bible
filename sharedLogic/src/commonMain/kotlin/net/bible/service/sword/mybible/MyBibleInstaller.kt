@@ -147,7 +147,8 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
 
     override suspend fun reloadBookList() {
         val url = parseKnownUrl(manifestUrl)
-        if (!downloader.downloadFileWithProgress(url, localManifestFile, "MyBible manifest"))
+        // Not reported as a failed file: the exception makes the repository a failed one, which is named instead.
+        if (!downloader.downloadFileWithProgress(url, localManifestFile, "MyBible manifest", reportError = false))
             throw InstallException("Could not download $manifestUrl")
         spec = readSpec() ?: throw InstallException("Unreadable MyBible manifest $manifestUrl")
     }

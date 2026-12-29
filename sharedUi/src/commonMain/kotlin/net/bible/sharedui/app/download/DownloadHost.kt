@@ -1231,8 +1231,7 @@ class DownloadHost(
         }
     }
 
-    /** Classic `showErrors` (`:878-890`). */
-    /** Names the repositories that the line above the list names. */
+    /** Classic `showErrors` (`:878-890`). Names the same failed repositories as the line above the list. */
     internal fun showDownloadErrors() {
         val session = session ?: return
         val failed = session.controller.failedRepositories.value
