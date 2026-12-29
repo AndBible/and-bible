@@ -13,6 +13,7 @@
 - [How do I download more Bibles, commentaries, etc.?](#how-do-i-download-more-bibles-commentaries-etc)
 - [How do I copy my notes and bookmarks to a new device?](#how-do-i-copy-my-notes-and-bookmarks-to-a-new-phone)
 - [Where do the Bible translations come from?](#where-do-the-bible-translations-come-from)
+- [How do I downgrade from 6.0 to 5.1?](#downgrade)
 - [How do I downgrade from 5.0 to 4.0 (or 4.0 to 3.3)?](#how-do-i-downgrade-from-5-0-to-4-0-or-4-0-to-3-3)
 - [How to get the paid NET module working?](#how-to-get-the-paid-net-module-working)
 - [Is there a way I can support the project?](#is-there-a-way-i-can-support-the-project)
@@ -169,6 +170,55 @@ for distribution. They come from these sources:
 - [eBible](https://ebible.org)
 - [STEPBible](https://public.modules.stepbible.org)
 - [AndBible](https://andbible.github.io)
+
+## How do I downgrade from 6.0 to 5.1? {#downgrade}
+
+!!! warning
+
+    **Do not uninstall the app yet.** Android does not let you install an older
+    version over a newer one, so you do have to uninstall 6.0. But uninstalling
+    deletes all your data in the app, including the automatic backup that you need.
+    Save that backup outside the app first (steps 1–4).
+
+When you opened version 6.0 for the first time, it made an automatic backup of your
+data as it was in 5.1. Version 5.1 can restore that backup.
+**Anything you added or changed after the update is not in it** and will be lost.
+
+These steps are for Android.
+
+1. In AndBible 6.0, go to `Main menu > Backup & Restore` and scroll down to `Auto-Backups`.
+2. Find the backup with the date and time when you first opened version 6.0.
+    It is labelled with the 6.0 version number, for example *App v1300*, but the data in it is
+    from before the update. If several backups show *App v1300* or a higher number, take the oldest of them.
+    If there is none, do not uninstall; [ask us](support.md) first.
+3. Tap its *Export* button (the disk icon) and choose *Phone storage*. Before you tap *Save*, change
+    the file name to something you will recognise, for example `AndBible-before-6.0.abdb.zip`.
+    The suggested name is the same as for an ordinary backup.
+4. Open your phone's file manager and check that the file is there.
+5. Bibles, commentaries and other documents are not in this backup. You can download them again
+    later. To keep your own copies, for example of documents that you installed from a file, switch *Database* off
+    and *Documents* on under *Backup & Restore* at the top of the same screen, tap *Backup to…* and save that file too.
+6. Uninstall AndBible.
+7. Download `andbible-production-1117.apk` from the
+    [5.1 release page](https://github.com/AndBible/and-bible/releases/tag/production-1117)
+    and open it to install it. You may need to allow installs from unknown sources.
+8. Open AndBible 5.1. On the welcome screen, tap *Restore Database File* and select the file you
+    saved in step 3. Tap *OK* to restore all sections, then tap *Restore* (not *Import*)
+    and *OK* each time you are asked.
+9. Get your documents back: tap *Quick Redownload* on the welcome screen to download the ones you had,
+    or *Load Documents From Files* to load the file from step 5.
+
+!!! note
+
+    An ordinary backup that you make in 6.0 does not work for this. Version 5.1 leaves out its
+    bookmarks, notes, labels and Study Pads, and does not tell you so.
+
+To stop Google Play from updating the app again, open AndBible's page in the Google Play app,
+tap the three dots in the top corner and switch off *Enable auto update*. If you use another app store,
+check its auto-update settings.
+
+Old versions get no fixes. If something in 6.0 made you want to go back,
+please [tell us](support.md) so that we can fix it.
 
 ## How do I downgrade from 5.0 to 4.0 (or 4.0 to 3.3)? {#how-do-i-downgrade-from-5-0-to-4-0-or-4-0-to-3-3}
 
