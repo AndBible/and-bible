@@ -42,6 +42,7 @@ import net.bible.sharedui.assembly.HostStringTableHolder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.swing.SwingUtilities
+import javax.swing.Timer
 
 /**
  * The desktop [ReadingPaneEngine]: one [DesktopWebPane] per reading window over a [DesktopWebEngine], cached by window id.
@@ -87,6 +88,8 @@ class DesktopReadingPaneEngine(
     private val onRendererGone: ((windowId: String) -> Unit)? = null,
     /** The app graph that [surfaceFor]'s share and clipboard ports resolve from, on each use (a test seam). */
     private val koin: () -> Koin = { KoinPlatform.getKoin() },
+    /** How long a released page may take to save its open editors; see [release]. */
+    private val releaseTimeoutMs: Int = 2_000,
 ) : ReadingPaneEngine {
     private class Entry(@Volatile var windowId: String) {
         /** The current pane; state so that the pane composable follows a crash recreation. */
@@ -99,10 +102,20 @@ class DesktopReadingPaneEngine(
         var failed = false
         var readyLogged = false
 
-        /** Waits for the page's [EDITORS_SAVED] message; see [saveOpenEditors]. */
-        var onEditorsSaved: (() -> Unit)? = null
+        /** One per save asked of the page, oldest first: each waits for its own [EDITORS_SAVED] message. */
+        private val saveWaiters = ArrayDeque<() -> Unit>()
 
-        fun editorsSaved() = onEditorsSaved.also { onEditorsSaved = null }?.invoke()
+        /** Asks the page to save its open editors; [onSaved] runs once, on its answer or when the page is gone. */
+        fun askToSave(onSaved: () -> Unit) {
+            val p = pane ?: return onSaved()
+            saveWaiters += onSaved
+            p.evaluate(SAVE_EDITORS_JS, null)
+        }
+
+        fun editorsSaved() { saveWaiters.removeFirstOrNull()?.invoke() }
+
+        /** The page is gone and answers nothing any more. */
+        fun pageGone() { while (saveWaiters.isNotEmpty()) editorsSaved() }
     }
 
     private class Wiring(
@@ -114,6 +127,9 @@ class DesktopReadingPaneEngine(
     )
 
     private val entries = ConcurrentHashMap<String, Entry>()
+
+    /** Entries of released windows whose page still saves its open editors; see [release]. */
+    private val leaving = mutableSetOf<Entry>()
 
     init {
         engine.setPaneWindowIdSource { paneId ->
@@ -164,13 +180,39 @@ class DesktopReadingPaneEngine(
         entriesVersion++
     }
 
+    /**
+     * Takes the window's pane away at once. A page that is ready lives on out of sight until it has saved the note
+     * editors open in it (#4417), for [releaseTimeoutMs] at most: they save by themselves only after a pause in the
+     * typing. A save names its note, not the window, so it needs neither the window nor its workspace. The page acts on
+     * nothing else meanwhile: its session is disposed, and its reading input and links are no longer followed.
+     */
     override fun release(windowId: String) {
         val e = entries.remove(windowId) ?: return
         entriesVersion++
-        e.pane?.let { disposePane(e, it) }
+        e.pending.clear()
+        val pane = e.pane
+        if (pane != null) tellInputDisposed(e, pane)
+        if (pane == null || !e.readyLogged) return finishRelease(e)
+        leaving += e
+        val timer = Timer(releaseTimeoutMs) {
+            if (e in leaving) log("reading pane ${e.windowId}: closed without an answer to the save of its open notes")
+            finishRelease(e)
+        }.apply { isRepeats = false; start() }
+        try {
+            e.askToSave { timer.stop(); finishRelease(e) }
+        } catch (t: Throwable) {
+            log("reading pane ${e.windowId}: saving its open notes failed: $t")
+            timer.stop()
+            finishRelease(e)
+        }
+    }
+
+    private fun finishRelease(e: Entry) {
+        leaving -= e
+        val pane = e.pane
         e.pane = null
         e.wiring = null
-        e.pending.clear()
+        if (pane != null) disposePane(e, pane)
     }
 
     /** The window's current pane (null before [attach]); read in composition, it follows a crash recreation. */
@@ -226,18 +268,17 @@ class DesktopReadingPaneEngine(
 
     /**
      * Makes every page save the note editors that are open in it, and calls [onDone] once each has sent its saves (at
-     * once without a page). A page that hangs never answers: the caller bounds the wait. The saves have then reached the
+     * once without a page), also a released one that is not done yet. A page that hangs never answers: the caller bounds the wait. The saves have then reached the
      * bridge, not yet the database.
      *
      * The note editors save on `pagehide` (`note-save.ts`, #4399). The answer goes through the page's bridge, behind the
      * saves; the result of an `evaluate` could overtake them.
      */
     fun saveOpenEditors(onDone: () -> Unit) {
-        val asked = entries.values.filter { it.readyLogged && it.pane != null }
+        val asked = (entries.values + leaving).filter { it.readyLogged && it.pane != null }
         var left = asked.size
         if (left == 0) return onDone()
-        asked.forEach { e -> e.onEditorsSaved = { if (--left == 0) onDone() } }
-        asked.forEach { it.pane?.evaluate(SAVE_EDITORS_JS, null) ?: it.editorsSaved() }
+        asked.forEach { e -> e.askToSave { if (--left == 0) onDone() } }
     }
 
     private fun create(e: Entry) {
@@ -262,27 +303,30 @@ class DesktopReadingPaneEngine(
         w.onAttached()
     }
 
-    /** Tells the window's reading input, then disposes [pane]; neither may throw out of here. */
-    private fun disposePane(e: Entry, pane: DesktopWebPane) {
+    /** Tells the window's reading input that [pane] is gone; must not throw out of here. */
+    private fun tellInputDisposed(e: Entry, pane: DesktopWebPane) {
         try {
             e.wiring?.input?.onPaneDisposed(e.windowId, pane)
         } catch (t: Throwable) {
             log("reading input failed on disposing the pane of ${e.windowId}: $t")
         }
+    }
+
+    private fun disposePane(e: Entry, pane: DesktopWebPane) {
         runCatching { pane.dispose() }
-        e.editorsSaved()
+        e.pageGone()
     }
 
     private fun onMessage(e: Entry, text: String) {
         try {
-            if (text == EDITORS_SAVED) return e.editorsSaved() ?: Unit
+            if (text == EDITORS_SAVED) return e.editorsSaved()
             val message = parseBridgeMessage(text).getOrNull()
             if (message?.method == "setClientReady" && !e.readyLogged) {
                 e.readyLogged = true
                 log("[desktop] reading ready ${e.windowId}")
             }
             val wiring = e.wiring ?: return
-            if (wiring.input.handleMessage(e.windowId, text)) return
+            if (e !in leaving && wiring.input.handleMessage(e.windowId, text)) return
             val dispatcher = wiring.dispatcher
             if (message != null) dispatcher.dispatch(message) else dispatcher.dispatch(text)
         } catch (t: Throwable) {
@@ -302,8 +346,10 @@ class DesktopReadingPaneEngine(
     }
 
     private fun rendererGone(e: Entry, gone: DesktopWebPane) {
+        if (e in leaving) return finishRelease(e)
         if (e.pane !== gone || entries[e.windowId] !== e) return
         log("reading pane ${e.windowId}: renderer process gone, recreating")
+        tellInputDisposed(e, gone)
         disposePane(e, gone)
         e.pane = null
         val count = (deaths[e.windowId] ?: 0) + 1
