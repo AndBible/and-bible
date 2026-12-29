@@ -67,6 +67,7 @@ import {faEdit} from "@fortawesome/free-solid-svg-icons";
 import {OsisDocument} from "@/types/documents";
 import {useBookmarks} from "@/composables/bookmarks";
 import {setupEventBusListener} from "@/eventbus";
+import {setupWindowEventListener} from "@/utils";
 import {TextContentType} from "@/types/client-objects";
 import {useInlineActionIcons} from "@/composables/inline-action-icons";
 import {enhanceMyDocumentTasks} from "@/composables/mydocument-tasks.mts";
@@ -156,6 +157,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(flushTaskSave);
+// The page can go away before the delay is over (a closed window, a workspace switch), as in note-save.ts (#4423).
+setupWindowEventListener("pagehide", flushTaskSave);
 
 async function startEditing() {
     const info = await android.getMyDocumentPageRawContent(bookInitials, osisRef);
