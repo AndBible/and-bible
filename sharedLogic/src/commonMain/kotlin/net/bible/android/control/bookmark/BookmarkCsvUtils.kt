@@ -209,7 +209,7 @@ object BookmarkCsvUtils {
                         // A row exported from an add-on collection becomes the user's own bookmark (new id): the
                         // collection itself is read-only and comes only from its module.
                         val existingBookmark = getValueOrNull(record, headerMap, HEADER_ID)?.ifEmpty { null }
-                            ?.let { IdType(it) }?.takeUnless { it.isAddonId }
+                            ?.let { IdType(it) }?.takeUnless { it.isAddonId || it.isEmpty }
                             ?.let { bookmarkControl.bibleBookmarkById(it) }
                         if (existingBookmark != null) {
                             updateFromRow(existingBookmark, record, headerMap, bookmarkControl)
@@ -222,7 +222,8 @@ object BookmarkCsvUtils {
 
                         if (bookmarkData != null) {
                             val (bookmark, labelNames) = bookmarkData
-                            if (bookmark.id.isAddonId) bookmark.id = IdType()
+                            // An id that is not a UUID is read as the empty one.
+                            if (bookmark.id.isAddonId || bookmark.id.isEmpty) bookmark.id = IdType()
 
                             // Resolved before the save, so that a row is saved (and its verse text read) only once.
                             val labelIds = resolveLabels(labelNames, bookmarkControl)
