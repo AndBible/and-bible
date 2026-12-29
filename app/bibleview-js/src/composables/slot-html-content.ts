@@ -23,7 +23,21 @@ import {emit} from "@/eventbus";
  * in addition to the standard ones (http, https, mailto, etc.).
  */
 export const PURIFY_CONFIG = {
-    ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|sword|strongs|morphology|osis|my-notes|journal|ab-w|ab-find-all|ab-error|epub-ref|multi|download):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i
+    ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|sword|bible|strongs|morphology|osis|my-notes|journal|ab-w|ab-find-all|ab-error|epub-ref|multi|download):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i
+};
+
+const OSIS_ATTRIBUTES = ["osisref", "osisid", "sid", "eid", "subtype", "n", "lemma", "morph", "gloss", "marker", "who", "level"];
+
+/** [PURIFY_CONFIG] that also keeps the elements of an OSIS text, which is edited in the HTML editor. */
+export const OSIS_PURIFY_CONFIG = {
+    ...PURIFY_CONFIG,
+    FORCE_BODY: true, // or a title at the start goes away
+    ADD_TAGS: [
+        "verse", "w", "chapter", "reference", "note", "transchange", "divinename", "seg", "milestone", "title", "q", "hi",
+        "catchword", "list", "item", "cell", "l", "lb", "lg", "row", "foreign", "figure",
+    ],
+    ADD_ATTR: OSIS_ATTRIBUTES,
+    ADD_URI_SAFE_ATTR: OSIS_ATTRIBUTES,
 };
 
 export function unescapeXmlEntities(text: string): string {

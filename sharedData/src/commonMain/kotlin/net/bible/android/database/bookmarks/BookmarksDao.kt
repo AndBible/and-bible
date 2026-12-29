@@ -434,6 +434,16 @@ interface BookmarkDao {
     @Update suspend fun update(entity: BookmarkEntities.StudyPadTextEntry)
     @Update suspend fun update(entity: BookmarkEntities.StudyPadTextEntryText)
 
+    @Query("UPDATE StudyPadTextEntry SET contentType = :contentType WHERE id = :id")
+    suspend fun updateStudyPadTextEntryContentType(id: IdType, contentType: TextContentType)
+
+    /** Both or neither: a text in the type of another one is shown wrong. */
+    @Transaction
+    suspend fun updateStudyPadTextEntryText(text: BookmarkEntities.StudyPadTextEntryText, contentType: TextContentType) {
+        updateStudyPadTextEntryContentType(text.studyPadTextEntryId, contentType)
+        update(text)
+    }
+
     @Insert suspend fun insert(entity: Label)
     @Insert suspend fun insertLabels(entity: List<Label>): List<Long>
 

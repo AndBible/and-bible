@@ -19,7 +19,7 @@
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
       <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
@@ -65,7 +65,8 @@ const props = withDefaults(defineProps<{
     editDirectly?: boolean
     showPlaceholder?: boolean
     text: Nullable<string>
-    contentType?: Nullable<TextContentType>
+    /** OSIS: only a My Documents page. */
+    contentType?: Nullable<TextContentType | "OSIS">
     maxEditorHeight?: string
     constraintDisplayHeight?: boolean
     disableClickToEdit?: boolean
@@ -96,7 +97,8 @@ const displayHtml = computed(() => {
     if (isMarkdown.value) {
         return DOMPurify.sanitize(markdownParser.parse(editText.value) as string, PURIFY_CONFIG);
     }
-    return editText.value;
+    // Also HTML can come from an AI model (#4422).
+    return DOMPurify.sanitize(editText.value, PURIFY_CONFIG);
 });
 
 const editMode = ref<boolean>(props.editDirectly);
@@ -132,6 +134,10 @@ watch(editMode, (mode, oldValue) => {
 watch(() => props.text, t => {
     editText.value = t;
     typedType.value = null;
+})
+// The same text in another type (an AI edit, #4422). A text typed here that native has not told back keeps its own type.
+watch(() => props.contentType, () => {
+    if (editText.value === props.text) typedType.value = null;
 })
 
 watch(exportMode, mode => {
