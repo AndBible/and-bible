@@ -98,6 +98,11 @@ class DesktopReadingPaneEngine(
         var background: Int? = null
         var failed = false
         var readyLogged = false
+
+        /** Waits for the page's [EDITORS_SAVED] message; see [saveOpenEditors]. */
+        var onEditorsSaved: (() -> Unit)? = null
+
+        fun editorsSaved() = onEditorsSaved.also { onEditorsSaved = null }?.invoke()
     }
 
     private class Wiring(
@@ -219,6 +224,22 @@ class DesktopReadingPaneEngine(
         log("reading pane wiring failed for $windowId: $cause")
     }
 
+    /**
+     * Makes every page save the note editors that are open in it, and calls [onDone] once each has sent its saves (at
+     * once without a page). A page that hangs never answers: the caller bounds the wait. The saves have then reached the
+     * bridge, not yet the database.
+     *
+     * The note editors save on `pagehide` (`note-save.ts`, #4399). The answer goes through the page's bridge, behind the
+     * saves; the result of an `evaluate` could overtake them.
+     */
+    fun saveOpenEditors(onDone: () -> Unit) {
+        val asked = entries.values.filter { it.readyLogged && it.pane != null }
+        var left = asked.size
+        if (left == 0) return onDone()
+        asked.forEach { e -> e.onEditorsSaved = { if (--left == 0) onDone() } }
+        asked.forEach { it.pane?.evaluate(SAVE_EDITORS_JS, null) ?: it.editorsSaved() }
+    }
+
     private fun create(e: Entry) {
         val w = checkNotNull(e.wiring)
         e.readyLogged = false
@@ -249,10 +270,12 @@ class DesktopReadingPaneEngine(
             log("reading input failed on disposing the pane of ${e.windowId}: $t")
         }
         runCatching { pane.dispose() }
+        e.editorsSaved()
     }
 
     private fun onMessage(e: Entry, text: String) {
         try {
+            if (text == EDITORS_SAVED) return e.editorsSaved() ?: Unit
             val message = parseBridgeMessage(text).getOrNull()
             if (message?.method == "setClientReady" && !e.readyLogged) {
                 e.readyLogged = true
@@ -334,6 +357,10 @@ class DesktopReadingPaneEngine(
     companion object {
         /** After this many renderer deaths a window is parked as failed instead of being recovered again. */
         const val MAX_RENDERER_DEATHS = 3
+
+        internal const val EDITORS_SAVED = "{\"__editorsSaved\":true}"
+        internal const val SAVE_EDITORS_JS =
+            "window.dispatchEvent(new Event('pagehide')); window.androidBridge.postMessage('$EDITORS_SAVED');"
 
         private fun writeSharedHtml(dir: String, path: String, html: String): Boolean = try {
             Files.createDirectories(Path.of(dir))

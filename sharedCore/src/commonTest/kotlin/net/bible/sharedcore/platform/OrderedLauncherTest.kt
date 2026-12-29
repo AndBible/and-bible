@@ -26,6 +26,16 @@ class OrderedLauncherTest {
         scope.cancel()
     }
 
+    @Test fun joinAllWaitsForTheTailOfEveryKey() = runTest {
+        val launcher = OrderedLauncher(this)
+        val list = mutableListOf<String>()
+        launcher.launch("w1") { delay(10); list += "w1" }
+        launcher.launch("w1") { delay(10); list += "w1 later" }
+        launcher.launch("w2") { delay(5); list += "w2" }
+        launcher.joinAll()
+        assertEquals(listOf("w2", "w1", "w1 later"), list)
+    }
+
     @Test fun joinOnUnknownKeyReturns() = runTest {
         OrderedLauncher(this).join("unknown")
     }

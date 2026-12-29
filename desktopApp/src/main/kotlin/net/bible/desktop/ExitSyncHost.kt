@@ -48,17 +48,29 @@ internal class ExitSyncAppearance {
     }
 }
 
-/** One close transition shared by the WM close action and Quit now in both desktop launchers. */
-internal class DesktopCloseRequests(private val tasks: () -> DesktopExitTasks?, private val beforeClose: () -> Unit = {}) {
+/**
+ * One close transition shared by the WM close action and Quit now in both desktop launchers. [saveEditors] runs while the
+ * pages are still there and calls back when the open notes are saved, or its time is up (#4401); only then does
+ * [closing] take the pages away. A second request meanwhile asks to skip the exit sync, as one during it does.
+ */
+internal class DesktopCloseRequests(
+    private val tasks: () -> DesktopExitTasks?,
+    private val saveEditors: (onDone: () -> Unit) -> Unit = { it() },
+    private val beforeClose: () -> Unit = {},
+) {
+    private var requested = false
     var closing by mutableStateOf(false)
         private set
     var skipRequested by mutableStateOf(false)
         private set
 
     fun requestClose() {
-        if (!closing) {
-            beforeClose()
-            closing = true
+        if (!requested) {
+            requested = true
+            saveEditors {
+                beforeClose()
+                closing = true
+            }
         } else if (!skipRequested) {
             skipRequested = true
             tasks()?.skipRemaining()

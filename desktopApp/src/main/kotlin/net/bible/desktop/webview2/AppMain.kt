@@ -85,14 +85,16 @@ fun appMain() {
     )
     state.registerDamagedDataRoute()
     state.launch(CoroutineScope(SupervisorJob() + Dispatchers.IO))
+    val editorsSave = net.bible.sharedui.desktop.assembly.DesktopEditorsExitSave(save = panes::saveOpenEditors)
     val persistence = DesktopExitPersistence(persist = {
+        editorsSave.await()
         if (runBlocking { state.awaitStartupSettled(10_000) }) DesktopAppStartup.persistBeforeExit()
     })
 
     application(exitProcessOnExit = false) {
         val tasks = net.bible.desktop.exitTasksAfterStartup(state)
         val liveTasks by androidx.compose.runtime.rememberUpdatedState(tasks)
-        val closeRequests = remember { net.bible.desktop.DesktopCloseRequests(tasks = { liveTasks }, beforeClose = lifecycle::onExit) }
+        val closeRequests = remember { net.bible.desktop.DesktopCloseRequests(tasks = { liveTasks }, saveEditors = editorsSave::start, beforeClose = lifecycle::onExit) }
         val closing = closeRequests.closing
         val skipRequested = closeRequests.skipRequested
         val requestClose = closeRequests::requestClose
