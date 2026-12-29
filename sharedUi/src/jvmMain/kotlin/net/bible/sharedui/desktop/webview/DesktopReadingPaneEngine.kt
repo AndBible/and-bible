@@ -268,8 +268,8 @@ class DesktopReadingPaneEngine(
 
     /**
      * Makes every page save the note editors that are open in it, and calls [onDone] once each has sent its saves (at
-     * once without a page), also a released one that is not done yet. A page that hangs never answers: the caller bounds the wait. The saves have then reached the
-     * bridge, not yet the database.
+     * once without a page). The pages that [release] waits for are asked too. A page that hangs never answers: the
+     * caller bounds the wait. The saves have then reached the bridge, not yet the database.
      *
      * The note editors save on `pagehide` (`note-save.ts`, #4399). The answer goes through the page's bridge, behind the
      * saves; the result of an `evaluate` could overtake them.
@@ -326,7 +326,7 @@ class DesktopReadingPaneEngine(
                 log("[desktop] reading ready ${e.windowId}")
             }
             val wiring = e.wiring ?: return
-            if (e !in leaving && wiring.input.handleMessage(e.windowId, text)) return
+            if (e in leaving) { if (message == null) return } else if (wiring.input.handleMessage(e.windowId, text)) return
             val dispatcher = wiring.dispatcher
             if (message != null) dispatcher.dispatch(message) else dispatcher.dispatch(text)
         } catch (t: Throwable) {
