@@ -247,6 +247,56 @@ describe('note editor toolbar', {concurrency: 3}, () => {
                 }, {place}));
             }
 
+            for (const width of [339]) {
+                test(`${format} ${place}: a finger anywhere on a toolbar button presses that button at ${width}px (#4416)`, () => withEditor(format, async page => {
+                    // As on a phone with the keyboard open: the toolbar ends about 25 px above the end of the page, within the 1 cm
+                    // of the touch blocker, which lies on top of the page while nothing is edited.
+                    await page.evaluate(() => window.bibleView.emit('set_config',
+                        {config: {}, appSettings: {isBottomWindow: true, bottomOffset: 0}, initial: true}));
+                    await page.setViewportSize({width, height: 640});
+                    await page.waitForTimeout(300);
+                    await page.evaluate(place => {
+                        if (place !== 'modal') {
+                            document.querySelector('#content').style.paddingTop = '700px';
+                            window.scrollBy(0, document.querySelector('.pell-actionbar').getBoundingClientRect().bottom + 25 - window.innerHeight);
+                        }
+                        // Clickable text right below and behind the toolbar, to which Chromium could move an uneven touch.
+                        const text = document.createElement('div');
+                        text.textContent = 'verse text '.repeat(200);
+                        text.style.cssText = 'position: absolute; left: 0; right: 0; line-height: 26px; z-index: -1';
+                        text.style.top = `${window.scrollY + document.querySelector('.pell-actionbar').getBoundingClientRect().bottom - 60}px`;
+                        text.addEventListener('click', () => {});
+                        document.querySelector('#content').append(text);
+                        // Only the target matters here: the click itself must not change the toolbar.
+                        window.addEventListener('click', event => {
+                            window.clicked.push([...document.querySelectorAll('.pell-actionbar .pell-button')].indexOf(event.target.closest('.pell-button')));
+                            event.preventDefault();
+                            event.stopImmediatePropagation();
+                        }, true);
+                    }, place);
+                    const {bottom} = await page.locator('.pell-actionbar').evaluate(el => ({bottom: window.innerHeight - el.getBoundingClientRect().bottom}));
+                    assert.ok(bottom >= 12 && bottom < 38, `the toolbar is where the touch blocker would be: ${bottom}`);
+                    const cdp = await page.context().newCDPSession(page);
+                    const buttons = page.locator('.pell-actionbar .pell-button');
+                    const wrong = [];
+                    for (let i = 0; i < await buttons.count(); i++) {
+                        // A disabled button (undo, redo) leaves the press to the toolbar.
+                        if (await buttons.nth(i).isDisabled()) continue;
+                        const box = await buttons.nth(i).boundingBox();
+                        for (const dx of [-6, 6]) for (const dy of [-9, 5, 9, 12]) for (const radius of [1, 16]) {
+                            await page.evaluate(() => { window.clicked = []; });
+                            const point = {x: box.x + box.width / 2 + dx, y: box.y + box.height / 2 + dy, radiusX: radius, radiusY: radius};
+                            await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [point]});
+                            await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+                            await page.waitForFunction(() => window.clicked.length, null, {timeout: 2000});
+                            const clicked = await page.evaluate(() => window.clicked);
+                            if (clicked.length !== 1 || clicked[0] !== i) wrong.push({button: i, dx, dy, radius, clicked});
+                        }
+                    }
+                    assert.deepEqual(wrong, []);
+                }, {place}));
+            }
+
             // The opaque bar below the text (window buttons, system insets) lies on top of the page, also while editing.
             if (place !== 'modal') {
                 for (const gap of [-6, 0, 4, 8]) {
@@ -337,6 +387,23 @@ describe('note editor toolbar', {concurrency: 3}, () => {
         await page.touchscreen.tap(x + 5, y + 5);
         await page.touchscreen.tap(180, 600);
         assert.deepEqual(await page.evaluate(() => window.calls.filter(c => c[0] === 'reportPressInModal').map(c => c[1])), [true, false]);
+    }));
+
+    test('the touch blocker at the end of the page does not cover a dialog that is not edited (#4416)', () => withEditor('HTML', async (page, field) => {
+        await page.evaluate(() => window.bibleView.emit('set_config',
+            {config: {}, appSettings: {isBottomWindow: true, bottomOffset: 0}, initial: true}));
+        await page.locator('.pell-button.end').click();
+        await field.waitFor({state: 'detached'});
+        await page.waitForTimeout(DOUBLE_TAP);
+        const note = await page.locator('.modal-content').boundingBox();
+        const blocker = await page.locator('.invisible-bottom-touch-block').boundingBox();
+        const y = note.y + note.height - 4;
+        assert.ok(y > blocker.y, JSON.stringify({note, blocker}));
+        await page.touchscreen.tap(note.x + note.width / 2, y);
+        await page.waitForTimeout(DOUBLE_TAP);
+        assert.equal(await page.locator('.modal-content').count(), 1, 'the note stays open');
+        // Beside the dialog it still takes the swipe to the home screen.
+        assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).className, [15, blocker.y + 5]), 'invisible-bottom-touch-block');
     }));
 
     for (const format of FORMATS) {
