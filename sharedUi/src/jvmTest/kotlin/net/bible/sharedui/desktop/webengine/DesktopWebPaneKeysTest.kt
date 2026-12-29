@@ -28,6 +28,12 @@ class DesktopWebPaneKeysTest {
     private val a = Any()
     private val b = Any()
 
+    /** As in the app: nothing posted to the event thread can run in the middle of [block]. */
+    private fun onEventThread(block: () -> Unit) = SwingUtilities.invokeAndWait(block)
+
+    /** Waits for what the calls before it posted to the event thread. */
+    private fun settle() = onEventThread {}
+
     @AfterTest fun clear() { DesktopWebPaneKeys.focusLost(a); DesktopWebPaneKeys.focusLost(b) }
 
     @Test fun ownsKeysWhileAPaneHoldsFocus() {
@@ -61,7 +67,6 @@ class DesktopWebPaneKeysTest {
     @Test fun onlyAnOverlayThatOpensBorrowsTheKeys() {
         val page = mutableListOf<Boolean>()
         val pane = PaneFocus(forwardsKeys = false, setPageFocus = { page += it })
-        fun settle() = SwingUtilities.invokeAndWait {}
         try {
             DesktopWebPaneKeys.resetForTests()
             OverlayPresence.opened(); OverlayPresence.opened()
@@ -84,7 +89,6 @@ class DesktopWebPaneKeysTest {
     @Test fun aPaneThatForwardsNoKeysLendsThemToAnOverlay() {
         val page = mutableListOf<Boolean>()
         val pane = PaneFocus(forwardsKeys = false, setPageFocus = { page += it })
-        fun settle() = SwingUtilities.invokeAndWait {}
         try {
             DesktopWebPaneKeys.resetForTests()
             OverlayPresence.opened() // the search row: the pane is used beside it
@@ -93,7 +97,7 @@ class DesktopWebPaneKeysTest {
             assertEquals(listOf(true, false), page)
             pane.onWindowFocused()
             assertEquals(listOf(true, false), page, "the menu keeps the keys")
-            OverlayPresence.closed(); OverlayPresence.opened(); settle() // on to another overlay
+            onEventThread { OverlayPresence.closed(); OverlayPresence.opened() }; settle() // on to another overlay
             assertEquals(listOf(true, false), page)
             OverlayPresence.closed(); settle()
             assertEquals(listOf(true, false, true), page)
