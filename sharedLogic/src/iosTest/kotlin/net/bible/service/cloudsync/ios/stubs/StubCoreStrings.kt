@@ -143,6 +143,7 @@ internal class StubCoreStrings : CoreStrings {
     override fun backupModulesConflict(first: String, second: String, file: String): String = "backupModulesConflict ${first} ${second} ${file}"
     override fun backupModulesConflictBook(name: String, version: String, folder: String): String = "backupModulesConflictBook ${name} ${version} ${folder}"
     override fun backupFileInfo(version: Int, size: String): String = "backupFileInfo ${version} ${size}"
+    override fun backupFileInfoBeforeUpdate(version: Int, size: String): String = "backupFileInfoBeforeUpdate ${version} ${size}"
     override fun bookmarksDbStats(firstLabel: String, labels: String, bookmarks: String): String = "bookmarksDbStats ${firstLabel} ${labels} ${bookmarks}"
     override fun addonLabelCopyName(name: String) = "$name (copy)"
     override fun addonLabelWithModule(label: String, module: String) = "$label · $module"

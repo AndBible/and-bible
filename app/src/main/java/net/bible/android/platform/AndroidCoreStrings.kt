@@ -199,6 +199,8 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override fun backupModulesConflictBook(name: String, version: String, folder: String): String =
         context.getString(R.string.backup_modules_conflict_book, name, version, folder)
     override fun backupFileInfo(version: Int, size: String): String = context.getString(R.string.backup_file_info, version, size)
+    override fun backupFileInfoBeforeUpdate(version: Int, size: String): String =
+        context.getString(R.string.backup_file_info_before_update, version, size)
     override fun bookmarksDbStats(firstLabel: String, labels: String, bookmarks: String): String = context.getString(R.string.bookmarks_db_stats, firstLabel, labels, bookmarks)
     override fun addonLabelCopyName(name: String): String = context.getString(R.string.addon_label_copy_name, name)
     override fun addonLabelWithModule(label: String, module: String): String = context.getString(R.string.addon_label_with_module, label, module)

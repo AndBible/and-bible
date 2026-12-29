@@ -143,6 +143,7 @@ interface CoreStrings {
     fun backupModulesConflict(first: String, second: String, file: String): String // R.string.backup_modules_conflict
     fun backupModulesConflictBook(name: String, version: String, folder: String): String // R.string.backup_modules_conflict_book
     fun backupFileInfo(version: Int, size: String): String
+    fun backupFileInfoBeforeUpdate(version: Int, size: String): String // R.string.backup_file_info_before_update
     fun bookmarksDbStats(firstLabel: String, labels: String, bookmarks: String): String // R.string.bookmarks_db_stats
     /** The name of the user's copy of an add-on collection label [name] when [name] is taken. */
     fun addonLabelCopyName(name: String): String

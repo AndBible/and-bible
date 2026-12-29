@@ -170,6 +170,8 @@ Below the restore buttons the *Backup & Restore* screen may show more sections:
     (for example when it opens a database saved in an older format). Each entry
     shows its date and the app version, with two buttons: *Export*, which saves
     the file elsewhere, and *Restore*, which restores from that file.
+    A backup made when the app was updated shows *Before the update to v…* with
+    the number of the new version: its data is from the version you had before.
 - **Reset Databases** has a button for each database that can be reset to its
     initial empty state. This cannot be undone, so make a backup first.
 - **Last crash info** shows the details of the app's last crash, which is useful

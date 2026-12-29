@@ -320,6 +320,7 @@ class KeyedStringsTest {
         assertText("backupModulesConflict", core.backupModulesConflict("a", "b", "c"))
         assertText("backupModulesConflictBook", core.backupModulesConflictBook("a", "b", "c"))
         assertText("backupFileInfo", core.backupFileInfo(3, "x"))
+        assertText("backupFileInfoBeforeUpdate", core.backupFileInfoBeforeUpdate(3, "x"))
         assertText("bookmarksDbStats", core.bookmarksDbStats("x", "x", "x"))
         assertText("exportedStudypadsSubject", core.exportedStudypadsSubject, filled = false)
         assertText("exportedStudypadsMessage", core.exportedStudypadsMessage("x"))

@@ -164,6 +164,24 @@ class BackupServiceImplTest {
         assertTrue("detail should read 'App v123, 2 MB': ${row.detail}", row.detail.contains("123") && row.detail.contains("MB"))
     }
 
+    /** #4415: the backup of the update from 5.1 (bookmarks 12), then a reset and a restored 5.1 backup in the same app. */
+    @Test fun load_backupMadeByAnUpdate_saysSo_andOtherBackupsKeepTheirLabel() = runBlocking {
+        val versions = net.bible.service.db.ALL_DB_FILENAMES.map { net.bible.service.db.DatabaseContainer.maxDatabaseVersion(it) }
+        val from51 = (listOf(12) + versions.drop(1)).joinToString("-")
+        val afterReset = (listOf(0) + versions.drop(1)).joinToString("-")
+        for (name in listOf("$from51-20261220-080000", "$afterReset-20261221-080000", "$from51-20261222-080000")) {
+            File(CommonUtils.dbBackupPath, "dbBackup-1300-$name.abdb.zip").writeBytes(ByteArray(2048))
+        }
+        assertEquals(
+            mapOf(
+                "2026-12-20 08:00:00" to "Before the update to v1300, 2 KB",
+                "2026-12-21 08:00:00" to "App v1300, 2 KB",
+                "2026-12-22 08:00:00" to "App v1300, 2 KB",
+            ),
+            service.load().backupFiles.associate { it.displayDate to it.detail },
+        )
+    }
+
     @Test fun load_unrecognizedFileName_fallsBackToNameAndSizeOnlyDetail() = runBlocking {
         val file = File(CommonUtils.dbBackupPath, "not-a-recognized-name.zip")
         file.writeBytes(ByteArray(10))

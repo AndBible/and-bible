@@ -188,9 +188,9 @@ These steps are for Android.
 
 1. In AndBible 6.0, go to `Main menu > Backup & Restore` and scroll down to `Auto-Backups`.
 2. Find the backup with the date and time when you first opened version 6.0.
-    It is labelled with the number of the first 6.0 version you had, for example *App v1297* or *App v1300*,
-    but the data in it is from before the update. If several backups have a number higher than 1117
-    (the last 5.1 version), take the oldest of them.
+    It is labelled with the number of the first 6.0 version you had, for example *Before the update to v1300*.
+    Older 6.0 versions show the same backup as *App v1300*, although the data in it is from before the update.
+    If several backups have a number higher than 1117 (the last 5.1 version), take the oldest of them.
     If there is none, or its date does not match the update, do not uninstall; [ask us](support.md) first.
 3. Tap its *Export* button (the disk icon) and choose *Phone storage*. Before you tap *Save*, change
     the file name to something you will recognise, for example `AndBible-before-6.0.abdb.zip`.

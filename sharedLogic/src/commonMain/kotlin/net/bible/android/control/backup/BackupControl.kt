@@ -1609,28 +1609,26 @@ class BackupControl(
         showMessage(strings.resetDatabaseSuccess)
     }
 
+    /** One file of the automatic backups list. [beforeUpdate]: made just before the update to [appVersion] (#4415). */
     data class BackupFileInfo(
         val appVersion: Int?,
         val displayDate: String,
-        val file: Path
+        val file: Path,
+        val beforeUpdate: Boolean = false,
     )
 
+    /** Describes the automatic backups [files]; give the whole folder, as [updateBackups] compares the files. */
     fun parseBackupFiles(files: List<Path>): List<BackupFileInfo> {
-        // Format: dbBackup-{appVer}-{v1}-{v2}-...-{yyyyMMdd}-{HHmmss}.abdb.zip
-        val regex = Regex("""dbBackup-(\d+)-(?:[\d]+-)*(\d{8})-(\d{6})\.abdb\.zip""")
-        return files.map { f ->
-            val name = f.name
-            val match = regex.find(name)
-            if (match != null) {
-                val appVersion = match.groupValues[1].toIntOrNull()
-                val (date, time) = match.groupValues[2] to match.groupValues[3]
-                // The names the app writes are valid dates; the groups are reassembled, not re-parsed.
-                val displayDate = "${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)} " +
+        val names = files.map { AutoBackupName.parse(it.name) }
+        val updates = updateBackups(names.filterNotNull(), ALL_DB_FILENAMES.map { maxDatabaseVersion(it) })
+        return files.zip(names) { file, name ->
+            if (name == null) return@zip BackupFileInfo(null, file.name, file)
+            // The names the app writes are valid dates; the groups are reassembled, not re-parsed.
+            val displayDate = name.run {
+                "${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)} " +
                     "${time.substring(0, 2)}:${time.substring(2, 4)}:${time.substring(4, 6)}"
-                BackupFileInfo(appVersion, displayDate, f)
-            } else {
-                BackupFileInfo(null, name, f)
             }
+            BackupFileInfo(name.appVersion, displayDate, file, beforeUpdate = name in updates)
         }
     }
 
