@@ -2891,4 +2891,17 @@ newlines
         importText("id;osisRef;labels;wholeVerse\n${bookmark.id};Ps.50.5;\"Red;Blue\";true\n")
         assertEquals(red.id, primary())
     }
+
+    /** Also when the row adds or removes other labels: such a file says nothing about the primary label. */
+    @Test
+    fun oldFileWithOtherLabelsKeepsAPrimaryLabelThatIsStillThere(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"), saveLabel("Blue"))
+        suspend fun primary() = bookmarkControl.bibleBookmarkById(bookmark.id)!!.primaryLabelId?.let { bookmarkControl.labelById(it)!!.name }
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"Green;Red;Blue\"\n")
+        assertEquals("Blue", primary())
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"Green;Blue\"\n")
+        assertEquals("Blue", primary())
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"Red;Green\"\n")
+        assertEquals("Red", primary())
+    }
 }

@@ -97,8 +97,8 @@ file holds:
 - To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
   change it.
 - `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep
-  their place in the Study Pad. If the file has no `wholeVerse` column (exports of older app versions), a different order of the
-  same labels does not change the primary label.
+  their place in the Study Pad. If the file has no `wholeVerse` column (exports of older app versions), the order of the labels
+  means nothing: the bookmark keeps its primary label if that is still in the list.
 - Labels are found by name. A label that was renamed in the app after the export is therefore created again under its old name,
   and replaces the renamed one on the bookmark.
 
@@ -150,7 +150,8 @@ Genesis 1:1-3
   `Favorite,Prayer` is one label with that name
 - Labels that don't exist will be created automatically
 - Label names are case-sensitive
-- The first label in the field becomes the bookmark's primary label
+- The first label in the field becomes the bookmark's primary label (for an existing bookmark, see also
+  the file without a `wholeVerse` column above)
 - Empty or whitespace-only labels are ignored, and an empty field leaves the labels of an existing bookmark alone
 - New labels are assigned the default system color
 
