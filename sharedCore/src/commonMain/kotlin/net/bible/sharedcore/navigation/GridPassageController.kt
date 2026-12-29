@@ -118,10 +118,11 @@ class GridChoosePassageController(
     private val onPickVerse: (Int) -> String,
     private val onFinish: (String) -> Unit,
     /**
-     * The first book list as far as its size is concerned, without the data that takes time to load. A host asks for it
-     * to choose its container before [ui] is built. Null when it is not known in advance.
+     * The step as far as it is known without waiting: everything but the data that takes time to load. It is shown, and
+     * can be picked from, until [buildStep] is ready, so both must give the same cells in the same places. Null when
+     * the host has nothing to show in advance.
      */
-    val bookLayout: () -> GridUi? = { null },
+    private val stepLayout: (GridStep, GridOptions) -> GridUi? = { _, _ -> null },
 ) {
     private val backStack = ArrayDeque<GridStep>()
 
@@ -138,6 +139,9 @@ class GridChoosePassageController(
     private var buildJob: Job? = null
     private var buildGeneration = 0L
 
+    /** What this build showed before its result: the user may still be looking at it when they tap. */
+    private var shownInAdvance: GridUi? = null
+
     init { rebuild() }
 
     private fun rebuild() {
@@ -146,7 +150,10 @@ class GridChoosePassageController(
         val step = _step.value
         val options = _options.value
         // Never keep a different step's buttons while its replacement is loading.
-        if (_ui.value?.step != step) _ui.value = null
+        val previous = _ui.value?.takeIf { it.step == step }
+        val layout = stepLayout(step, options)
+        _ui.value = layout?.withProgressOf(previous) ?: previous
+        shownInAdvance = if (layout != null) _ui.value else null
         _error.value = null
         buildJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -160,12 +167,20 @@ class GridChoosePassageController(
         }
     }
 
+    /** Keeps the progress already on screen until the new one is loaded, so that a refresh does not blink. */
+    private fun GridUi.withProgressOf(previous: GridUi?): GridUi {
+        if (previous == null || !showProgress) return this
+        val known = previous.buttons.filterNotNull().associateBy { it.id }
+        fun GridButton.kept() = known[id]?.let { copy(readProgress = it.readProgress, memProgress = it.memProgress) } ?: this
+        return copy(buttons = buttons.map { it?.kept() }, sections = sections?.map { section -> section.map { it.kept() } })
+    }
+
     /** Rebuilds localized/current metadata without resetting the phase, draft or persisted options. */
     fun refresh() = rebuild()
 
     /** A retained UI callback may belong to a replaced step or build. */
     fun pick(id: Int, rendered: GridUi) {
-        if (rendered !== _ui.value || rendered.step != _step.value) return
+        if (rendered !== _ui.value && rendered !== shownInAdvance || rendered.step != _step.value) return
         pick(id)
     }
 

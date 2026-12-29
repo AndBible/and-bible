@@ -62,8 +62,10 @@ in the header of the *Book Chooser* at the book step, in both sheet and full-scr
 >     instead of in a sheet; uncheck it to use the sheet. The change applies immediately and is
 >     remembered. Until you choose, a phone uses the full screen when the sheet cannot show all the
 >     books without scrolling (smaller phones, phones held sideways, or books grouped by category), and
->     the sheet otherwise. Tablets and computers use the sheet. On supported portrait screens, all
->     66 books of the standard canon fit on the full screen at once. On Android 15 and later with three-button navigation, the chooser background extends behind
+>     the sheet otherwise. Tablets and computers use the sheet. The full screen never scrolls: the
+>     buttons for the books, chapters and verses share the whole screen, and get smaller when there
+>     are many of them (Psalm 119, or a phone held sideways). On Android 15 and later with
+>     three-button navigation, the chooser background extends behind
 >     the navigation buttons without the system's shaded overlay. General books and maps still use
 >     their entry sheet.
 

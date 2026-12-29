@@ -245,4 +245,76 @@ class GridChoosePassageControllerTest {
         c.pick(2, rendered)
         assertEquals(0, chapterPicks)
     }
+
+    // ---- the step is shown before its progress bars are loaded (#4411) ----
+
+    private fun layout(s: GridStep, vararg ids: Int) =
+        GridUi(s, "$s", 6, false, true, true, ids.map { GridButton(it, "$it") })
+
+    private fun GridUi.withBars(value: Float) = copy(buttons = buttons.map { it?.copy(readProgress = value) })
+
+    private fun CoroutineScope.withLayout(bars: suspend (GridStep) -> Float, onChapter: (Int) -> Unit = {}) =
+        GridChoosePassageController(this, opts, { step, _ -> layout(step, 1, 2).withBars(bars(step)) }, {},
+            { BookPick.GoChapter }, { onChapter(it); ChapterPick.GoVerse }, { "Gen.1.$it" }, {},
+            stepLayout = { step, _ -> layout(step, 1, 2) })
+
+    private fun GridChoosePassageController.bars() = ui.value?.buttons?.map { it?.readProgress }
+
+    @Test fun every_step_is_shown_without_bars_until_they_are_loaded() = runTest {
+        var gate = CompletableDeferred<Unit>()
+        val c = withLayout({ gate.await(); 0.5f })
+        for (step in GridStep.entries) {
+            assertEquals(step, c.ui.value?.step)
+            assertEquals(listOf<Float?>(0f, 0f), c.bars())
+            gate.complete(Unit)
+            runCurrent()
+            assertEquals(listOf<Float?>(0.5f, 0.5f), c.bars())
+            gate = CompletableDeferred()
+            if (step != GridStep.VERSE) c.pick(1)
+        }
+    }
+
+    @Test fun a_tap_before_the_bars_works_and_the_late_bars_do_not_undo_it() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val c = withLayout({ if (it == GridStep.BOOK) withContext(NonCancellable) { gate.await() }; 0.5f })
+        // Released on a failure too: runTest cannot cancel this build.
+        try { c.pick(1, checkNotNull(c.ui.value)) } finally { gate.complete(Unit) }
+        assertEquals(GridStep.CHAPTER, c.step.value)
+        runCurrent()
+        assertEquals(GridStep.CHAPTER, c.ui.value?.step)
+    }
+
+    /** The bars can replace the buttons between the frame the user sees and the tap. */
+    @Test fun a_tap_on_the_buttons_without_bars_works_just_after_the_bars_arrive() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val picked = mutableListOf<Int>()
+        val c = withLayout({ gate.await(); 0.5f }, onChapter = { picked += it })
+        val books = c.ui.value!!
+        gate.complete(Unit)
+        runCurrent()
+        c.pick(1, books)
+        assertEquals(GridStep.CHAPTER, c.step.value)
+        c.pick(2, books)
+        assertEquals(emptyList<Int>(), picked, "the book buttons must not pick a chapter")
+    }
+
+    @Test fun failed_bars_leave_the_buttons_usable() = runTest {
+        val c = withLayout({ error("progress database") })
+        assertEquals(listOf<Float?>(0f, 0f), c.bars())
+        c.pick(1, c.ui.value!!)
+        assertEquals(GridStep.CHAPTER, c.ui.value?.step)
+    }
+
+    @Test fun a_refresh_keeps_the_bars_until_the_new_ones_are_loaded() = runTest {
+        var gate = CompletableDeferred(Unit)
+        var value = 0.5f
+        val c = withLayout({ gate.await(); value })
+        gate = CompletableDeferred()
+        value = 0.7f
+        c.refresh()
+        assertEquals(listOf<Float?>(0.5f, 0.5f), c.bars())
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf<Float?>(0.7f, 0.7f), c.bars())
+    }
 }

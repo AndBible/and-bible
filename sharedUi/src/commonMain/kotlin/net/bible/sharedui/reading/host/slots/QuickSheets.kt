@@ -193,7 +193,7 @@ fun GridKeyChooserSheetFor(
 
 /**
  * Whether a phone's chooser sheet, at its tallest ([GridSheetMaxHeightFraction]), shows all the books without scrolling
- * (#4411). Null while that is not known yet: only when the controller has no book layout in advance.
+ * (#4411). Null while that is not known yet: only when the controller has nothing to show in advance.
  *
  * Decided once per opening, from the first book list: later steps, options and rotations keep it.
  */
@@ -208,15 +208,14 @@ private fun booksFitInPhoneSheet(controller: GridChoosePassageController): Boole
     decided[0]?.let { return it }
     if (offered <= 0) return null
     // A failed book list needs no room: an empty sheet, as before.
-    val books = remember(controller) { controller.bookLayout() } ?: ui
-        ?: return if (error != null) true.also { decided[0] = it } else null
+    val books = ui ?: return if (error != null) true.also { decided[0] = it } else null
     val needed = fittedGridMinHeightPx(books, density) + quickSheetChromeHeightPx(titleStyle, density)
     val available = abSheetHeightCapPx(offered, GridSheetMaxHeightFraction, with(density) { AbSheetMinCapHeight.roundToPx() })
     return (needed <= available).also { decided[0] = it }
 }
 
 /** The share of a phone's window the chooser's sheet may take when that shows every book (maintainer, 2026-12-29). */
-internal const val GridSheetMaxHeightFraction = 2f / 3f
+internal const val GridSheetMaxHeightFraction = 0.7f
 
 @Composable
 private fun GridKeyChooserBottomSheet(

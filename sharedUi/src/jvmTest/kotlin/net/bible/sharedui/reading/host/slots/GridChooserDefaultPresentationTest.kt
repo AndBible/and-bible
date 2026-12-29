@@ -54,27 +54,28 @@ class GridChooserDefaultPresentationTest {
         initialOptions = GridOptions(true, false, grouped, grouped, false, false, fullScreen = chosen),
         buildStep = { step, options ->
             built?.await()
-            val count = if (step == GridStep.BOOK) books else 3
-            val layout = layoutGrid(count, portrait, isBookGrid = step == GridStep.BOOK)
-            val buttons = (0 until count).map { GridButton(it, "$step-$it") }
-            var start = 0
-            val sections = if (step == GridStep.BOOK && options.groupByCategory) {
-                categories.map { n -> buttons.subList(start, start + n).also { start += n } }
-            } else null
-            GridUi(step, "Title-$step", layout.columns, options.longNames, false, false,
-                orderGridButtons(buttons, layout.columns, options.ltr), sections, layout.rows)
+            stepUi(step, options, portrait, books).let { ui ->
+                ui.copy(showProgress = true, buttons = ui.buttons.map { it?.copy(readProgress = 0.5f) })
+            }
         },
         onPersistOptions = { persisted = it },
         onPickBook = { BookPick.GoChapter },
         onPickChapter = { ChapterPick.GoVerse },
         onPickVerse = { "x" },
         onFinish = {},
-        bookLayout = { if (layoutKnown) booksUi(portrait, books) else null },
+        stepLayout = { step, options -> if (layoutKnown) stepUi(step, options, portrait, books) else null },
     )
 
-    private fun booksUi(portrait: Boolean, books: Int): GridUi {
-        val layout = layoutGrid(books, portrait, isBookGrid = true)
-        return GridUi(GridStep.BOOK, "Books", layout.columns, false, false, false, (0 until books).map { GridButton(it, "$it") }, minRows = layout.rows)
+    private fun stepUi(step: GridStep, options: GridOptions, portrait: Boolean, books: Int): GridUi {
+        val count = if (step == GridStep.BOOK) books else 3
+        val layout = layoutGrid(count, portrait, isBookGrid = step == GridStep.BOOK)
+        val buttons = (0 until count).map { GridButton(it, "$step-$it") }
+        var start = 0
+        val sections = if (step == GridStep.BOOK && options.groupByCategory) {
+            categories.map { n -> buttons.subList(start, start + n).also { start += n } }
+        } else null
+        return GridUi(step, "Title-$step", layout.columns, options.longNames, false, false,
+            orderGridButtons(buttons, layout.columns, options.ltr), sections, layout.rows)
     }
 
     private fun open(
@@ -117,9 +118,9 @@ class GridChooserDefaultPresentationTest {
 
     /** The prediction against the real sheet: it stays the default only where it really shows every book. */
     @Test fun theDefaultSheetNeverScrolls() {
-        // 556dp of sheet for 66 books in 11 rows: 2/3 of 834dp. At 1.3x font the header stays at 48dp.
+        // 556dp of sheet for 66 books in 11 rows: 0.7 of 795dp. At 1.3x font the header stays at 48dp.
         val cases = listOf(
-            Triple(320, 569, true), Triple(360, 640, true), Triple(411, 833, true), Triple(411, 834, false),
+            Triple(320, 569, true), Triple(360, 640, true), Triple(411, 793, true), Triple(411, 795, false),
             Triple(411, 914, false), Triple(480, 1200, false), Triple(914, 411, true),
         )
         for ((width, height, full) in cases) for (density in listOf(Density(1f), Density(2f, 1.3f))) {
@@ -131,9 +132,9 @@ class GridChooserDefaultPresentationTest {
     }
 
     @Test fun categoryGroupsCountTheirRowsAndGaps() {
-        // 13 rows and seven gaps: 572 + 56 + 8 + 64 = 700dp, 2/3 of 1050dp.
-        open(480, 1049, grouped = true) { _, _ -> assertFullScreen(true) }
-        open(480, 1050, grouped = true) { _, _ ->
+        // 13 rows and seven gaps: 572 + 56 + 8 + 64 = 700dp, 0.7 of 1000dp.
+        open(480, 998, grouped = true) { _, _ -> assertFullScreen(true) }
+        open(480, 1000, grouped = true) { _, _ ->
             assertFullScreen(false)
             assertEquals(false, scrolls())
         }
@@ -189,7 +190,7 @@ class GridChooserDefaultPresentationTest {
     @Test fun aTabletDoesNotWaitForTheBookList() =
         open(800, 1200, phone = false, built = CompletableDeferred()) { _, _ -> assertFullScreen(false) }
 
-    @Test fun theDefaultIsKeptForTheWholeOpening() = open(411, 800) { c, resize ->
+    @Test fun theDefaultIsKeptForTheWholeOpening() = open(411, 780) { c, resize ->
         assertFullScreen(true)
         onNode(hasClickAction() and hasText("BOOK-0")).performClick()
         assertFullScreen(true, "at the three-chapter step, which would fit in the sheet")
@@ -207,5 +208,43 @@ class GridChooserDefaultPresentationTest {
         runOnIdle { resize(IntSize(1200, 480)) }
         assertFullScreen(false, "rotated")
         assertEquals(null, persisted?.fullScreen)
+    }
+
+    private fun SkikoComposeUiTest.bookBounds() = onAllNodes(hasClickAction() and hasText("BOOK-", substring = true))
+        .fetchSemanticsNodes().map { it.positionInRoot to it.size }
+
+    /** Both containers: the books and the options menu are there and usable while the progress bars load. */
+    @Test fun theBooksAreUsableBeforeTheirProgressIsLoadedAndDoNotMove() {
+        for (height in listOf(640, 914)) {
+            val built = CompletableDeferred<Unit>()
+            open(360, height, built = built, layoutKnown = true) { c, _ ->
+                assertEquals("Title-BOOK", c.ui.value?.title)
+                onNodeWithContentDescription(strings.menu).assertExists()
+                val before = bookBounds()
+                assertEquals(66, before.size, "books shown at $height")
+                built.complete(Unit)
+                waitForIdle()
+                assertEquals(0.5f, c.ui.value?.buttons?.first()?.readProgress)
+                assertEquals(before, bookBounds(), "the late bars moved the books at $height")
+            }
+            val late = CompletableDeferred<Unit>()
+            open(360, height, built = late, layoutKnown = true) { c, _ ->
+                onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+                late.complete(Unit)
+                waitForIdle()
+                assertEquals(GridStep.CHAPTER, c.step.value)
+                onNode(hasClickAction() and hasText("CHAPTER-0")).assertExists()
+            }
+        }
+    }
+
+    @Test fun failedProgressStillShowsTheBooks() {
+        for (height in listOf(640, 914)) {
+            val failed = CompletableDeferred<Unit>().apply { completeExceptionally(IllegalStateException("progress database")) }
+            open(360, height, built = failed, layoutKnown = true) { _, _ ->
+                assertFullScreen(height == 640)
+                assertEquals(66, bookBounds().size, "books shown at $height")
+            }
+        }
     }
 }

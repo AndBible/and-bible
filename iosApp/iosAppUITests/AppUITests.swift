@@ -309,7 +309,9 @@ func useSheetForBookChooser(_ app: XCUIApplication) {
     let deadline = Date().addingTimeInterval(15)
     while !full.exists && !sheet.exists && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
     guard full.exists else { return }
-    full.descendants(matching: .any).matching(NSPredicate(format: "label == 'Menu'")).firstMatch.tap()
+    let menu = full.descendants(matching: .any).matching(NSPredicate(format: "label == 'Menu'")).firstMatch
+    XCTAssertTrue(menu.waitForExistence(timeout: 10), "the full-screen book chooser has no options menu")
+    menu.tap()
     let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Full screen'")).firstMatch
     if option.waitForExistence(timeout: 10) { option.tap() }
 }
