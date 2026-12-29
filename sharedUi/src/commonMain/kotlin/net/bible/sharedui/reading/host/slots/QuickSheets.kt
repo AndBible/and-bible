@@ -21,6 +21,7 @@ package net.bible.sharedui.reading.host.slots
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -50,6 +51,8 @@ import net.bible.sharedcore.navigation.DocumentQuickTab
 import net.bible.sharedcore.navigation.DocumentQuickTabs
 import net.bible.sharedcore.navigation.DocumentSheetScope
 import net.bible.sharedcore.navigation.GridChoosePassageController
+import net.bible.sharedcore.navigation.GridOption
+import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridUi
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedcore.navigation.KeyRow
@@ -67,6 +70,11 @@ import net.bible.sharedui.history.HistoryListContent
 import net.bible.sharedui.navigation.DocumentQuickContent
 import net.bible.sharedui.navigation.GridChoosePassageContent
 import net.bible.sharedui.navigation.GridOptionsOverflow
+import net.bible.sharedui.navigation.fittedGridMinHeightPx
+import net.bible.sharedui.components.AbSheetMaxHeightFraction
+import net.bible.sharedui.components.AbSheetMinCapHeight
+import net.bible.sharedui.components.abSheetHeightCapPx
+import net.bible.sharedui.components.quickSheetChromeHeightPx
 import net.bible.sharedui.navigation.KeyListBody
 import net.bible.sharedui.progress.AbReadHistorySheet
 import net.bible.sharedui.progress.ReadHistoryRow
@@ -145,8 +153,14 @@ private fun GridKeyChooserSheet(slots: ReadingHostSlots, sheet: ReadingQuickShee
  */
 @kotlin.native.HiddenFromObjC
 @Composable
-fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitle: String, onClose: () -> Unit) {
-    val options by controller.options.collectAsState()
+fun GridKeyChooserSheetFor(
+    controller: GridChoosePassageController,
+    fallbackTitle: String,
+    phoneScreen: Boolean = isPhoneScreen(),
+    onClose: () -> Unit,
+) {
+    val stored by controller.options.collectAsState()
+    val booksFit = if (phoneScreen) booksFitInPhoneSheet(controller) else null
     val gridState = rememberLazyGridState()
     val shownIdentity = remember(gridState) { arrayOfNulls<Any>(1) }
     val size = LocalWindowInfo.current.containerSize
@@ -161,12 +175,47 @@ fun GridKeyChooserSheetFor(controller: GridChoosePassageController, fallbackTitl
             if (previous != null && previous != portrait) controller.refresh()
         }
     }
-    if (options.fullScreen) {
-        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity, portrait ?: previousPortrait)
+    // The user's own choice, or full screen on a phone whose sheet cannot show all the books. Nothing is shown until
+    // that is known, so the sheet never flashes before the full screen.
+    val fullScreen = stored.fullScreen ?: if (phoneScreen) !(booksFit ?: return) else false
+    val sheetFraction = if (booksFit == true) GridSheetMaxHeightFraction else AbSheetMaxHeightFraction
+    val options = stored.copy(fullScreen = fullScreen)
+    val onToggle = { option: GridOption ->
+        if (option == GridOption.FULL_SCREEN) controller.chooseFullScreen(!fullScreen) else controller.toggle(option)
+    }
+    if (fullScreen) {
+        GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity,
+            portrait ?: previousPortrait, options, onToggle)
     } else {
-        GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState, shownIdentity)
+        GridKeyChooserBottomSheet(controller, fallbackTitle, onClose, gridState, shownIdentity, options, onToggle, sheetFraction)
     }
 }
+
+/**
+ * Whether a phone's chooser sheet, at its tallest ([GridSheetMaxHeightFraction]), shows all the books without scrolling
+ * (#4411). Null while that is not known yet: only when the controller has nothing to show in advance.
+ *
+ * Decided once per opening, from the first book list: later steps, options and rotations keep it.
+ */
+@Composable
+private fun booksFitInPhoneSheet(controller: GridChoosePassageController): Boolean? {
+    val decided = remember(controller) { arrayOfNulls<Boolean>(1) }
+    val ui by controller.ui.collectAsState()
+    val error by controller.error.collectAsState()
+    val density = LocalDensity.current
+    val offered = sheetOfferedHeightPx()
+    val titleStyle = MaterialTheme.typography.titleMedium
+    decided[0]?.let { return it }
+    if (offered <= 0) return null
+    // A failed book list needs no room: an empty sheet, as before.
+    val books = ui ?: return if (error != null) true.also { decided[0] = it } else null
+    val needed = fittedGridMinHeightPx(books, density) + quickSheetChromeHeightPx(titleStyle, density)
+    val available = abSheetHeightCapPx(offered, GridSheetMaxHeightFraction, with(density) { AbSheetMinCapHeight.roundToPx() })
+    return (needed <= available).also { decided[0] = it }
+}
+
+/** The share of a phone's window the chooser's sheet may take when that shows every book (maintainer, 2026-12-29). */
+internal const val GridSheetMaxHeightFraction = 0.7f
 
 @Composable
 private fun GridKeyChooserBottomSheet(
@@ -175,11 +224,13 @@ private fun GridKeyChooserBottomSheet(
     onClose: () -> Unit,
     gridState: LazyGridState,
     shownIdentity: Array<Any?>,
+    options: GridOptions,
+    onToggle: (GridOption) -> Unit,
+    maxHeightFraction: Float,
 ) {
     val ui by controller.ui.collectAsState()
     val rendered = ui
     val step by controller.step.collectAsState()
-    val options by controller.options.collectAsState()
     AbQuickSheet(
         open = true,
         // Tracks the step: Genesis -> Genesis 1.
@@ -190,6 +241,7 @@ private fun GridKeyChooserBottomSheet(
         onBack = { if (!controller.back()) onClose() },
         canScrollForward = { gridState.canScrollForward },
         bodyFillsSheetCap = true,
+        maxHeightFraction = maxHeightFraction,
         dismissRoutesToBack = false,
         // Captures this composition's value: the lambda may run in another composition (a separate popup window
         // under desktop `compose.layers.type=WINDOW`) after `ui` went null for the next step's build, before this
@@ -197,12 +249,12 @@ private fun GridKeyChooserBottomSheet(
         actions = rendered?.takeIf { it.step == GridStep.BOOK }?.let { bookUi ->
             {
                 // The options are functional: DEUTEROCANONICAL rebuilds the book list.
-                GridOptionsOverflow(bookUi, options) { controller.toggle(it) }
+                GridOptionsOverflow(bookUi, options, onToggle)
             }
         },
     ) {
         PlatformBackHandler(enabled = step != GridStep.BOOK) { controller.back() }
-        // The sheet follows the grid's own height (#4133), under the sheet's half-window cap.
+        // The sheet follows the grid's own height (#4133), under the sheet's cap.
         FittedGridSheetBody(controller, rendered, gridState, shownIdentity = shownIdentity)
     }
 }

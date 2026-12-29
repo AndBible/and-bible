@@ -35,7 +35,7 @@ class GridOptionsOverflowFullScreenTest {
                 AbTheme(darkTheme = false) {
                     GridOptionsOverflow(ui, options) { option ->
                         toggles.add(option)
-                        options = options.copy(fullScreen = !options.fullScreen)
+                        options = options.copy(fullScreen = options.fullScreen != true)
                     }
                 }
             }

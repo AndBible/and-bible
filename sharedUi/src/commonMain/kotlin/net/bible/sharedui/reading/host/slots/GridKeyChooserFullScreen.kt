@@ -13,6 +13,7 @@ import net.bible.android.view.activity.navigation.layoutGrid
 import net.bible.android.view.activity.navigation.orderGridButtons
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
@@ -23,12 +24,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import net.bible.sharedcore.navigation.GridChoosePassageController
+import net.bible.sharedcore.navigation.GridOption
+import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.components.AbTopAppBar
+import net.bible.sharedui.components.LocalBarFontScaleCap
 import net.bible.sharedui.components.AbTopBarTitle
 import net.bible.sharedui.components.DialogEdgeToEdge
 import net.bible.sharedui.components.NoDialogDim
@@ -40,7 +47,12 @@ import net.bible.sharedui.components.TrackOverlay
 import net.bible.sharedui.components.rememberLayerHoverSnapshot
 import net.bible.sharedui.theme.LocalDisableAnimations
 import net.bible.sharedui.navigation.GridChoosePassageContent
+import net.bible.sharedui.navigation.FILLED_CELL_PADDING
+import net.bible.sharedui.navigation.GRID_PADDING
 import net.bible.sharedui.navigation.GridOptionsOverflow
+import net.bible.sharedui.navigation.fillingColumns
+import net.bible.sharedui.navigation.gridChromePx
+import net.bible.sharedui.navigation.rememberGridCellNeeds
 import net.bible.sharedui.theme.LocalSystemBarSync
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,11 +64,12 @@ internal fun GridKeyChooserFullScreen(
     state: LazyGridState,
     shownIdentity: Array<Any?>,
     portrait: Boolean?,
+    options: GridOptions,
+    onToggle: (GridOption) -> Unit,
 ) {
     TrackOverlay()
     val hoverBefore = rememberLayerHoverSnapshot()
     val ui by controller.ui.collectAsState()
-    val options by controller.options.collectAsState()
     val rendered = ui
     val back = { if (!controller.back()) onClose() }
     GridChooserDialog(disableAnimations = LocalDisableAnimations.current, onDismissRequest = back) {
@@ -78,9 +91,10 @@ internal fun GridKeyChooserFullScreen(
                             onNavigateUp = back,
                             actions = {
                                 if (rendered?.step == GridStep.BOOK) {
-                                    GridOptionsOverflow(rendered, options) { controller.toggle(it) }
+                                    GridOptionsOverflow(rendered, options, onToggle)
                                 }
                             },
+                            height = lowBarHeight(),
                         )
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()
                             .windowInsetsPadding(WindowInsets.navigationBars)
@@ -96,27 +110,30 @@ internal fun GridKeyChooserFullScreen(
                                     }
                                 }
                                 val layout = layoutGrid(raw.size, portrait, rendered.step == GridStep.BOOK)
-                                val sections = rendered.sections
-                                val maxReadableColumns = (maxWidth / 36.dp).toInt().coerceAtLeast(layout.columns)
-                                val available = maxHeight - 8.dp - 8.dp * ((sections?.size ?: 1) - 1).coerceAtLeast(0)
-                                val maxRows = (available / 42.dp).toInt().coerceAtLeast(1)
-                                val columns = if (sections != null && portrait) {
-                                    (layout.columns..maxReadableColumns).firstOrNull { cols ->
-                                        sections.sumOf { (it.size + cols - 1) / cols } <= maxRows
-                                    } ?: layout.columns
-                                } else layout.columns
+                                val classic = rendered.copy(columns = layout.columns, buttons = raw, minRows = layout.rows)
+                                val density = LocalDensity.current
+                                val columns = with(density) {
+                                    fillingColumns(
+                                        classic, constraints.maxWidth - GRID_PADDING.roundToPx() * 2,
+                                        constraints.maxHeight - gridChromePx(classic, density),
+                                        rememberGridCellNeeds(classic), density, FILLED_CELL_PADDING.roundToPx(),
+                                    )
+                                }
                                 rendered.copy(columns = columns, minRows = layout.rows,
                                     buttons = orderGridButtons(raw, columns, options.ltr))
                             } else rendered
-                            GridChoosePassageContent(
-                                adjusted,
-                                { id -> if (rendered != null) controller.pick(id, rendered) },
-                                Modifier.fillMaxSize(),
-                                state = state,
-                                fitContentHeight = false,
-                                shownIdentity = shownIdentity,
-                                compactBookCells = true,
-                            )
+                            // The cells may be lower than Material's 48dp, which would shift them by its rounding.
+                            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                                GridChoosePassageContent(
+                                    adjusted,
+                                    { id -> if (rendered != null) controller.pick(id, rendered) },
+                                    Modifier.fillMaxSize(),
+                                    state = state,
+                                    fitContentHeight = false,
+                                    shownIdentity = shownIdentity,
+                                    fillExactly = true,
+                                )
+                            }
                         }
                     }
                 }
@@ -124,4 +141,14 @@ internal fun GridKeyChooserFullScreen(
         }
     }
     SilenceLayerHoverOnClose(hoverBefore)
+}
+
+/** The lowest title bar that holds its icons and its title: the room it saves goes to the buttons. */
+@Composable
+private fun lowBarHeight(): Dp {
+    // The bar draws its title under the host's font cap (CappedBarFontScale).
+    val current = LocalDensity.current
+    val density = Density(current.density, minOf(current.fontScale, LocalBarFontScaleCap.current))
+    val title = with(density) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+    return maxOf(48.dp, title + 4.dp)
 }

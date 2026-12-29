@@ -293,6 +293,7 @@ final class FeaturePathsUITests: RealAppUITestCase {
             require(false, app, "HARNESS: toolbar title 'John 3…'"); return
         }
         title.tap()
+        useSheetForBookChooser(app)
         require(element(app, "ab-quick-sheet").waitForExistence(timeout: 15), app, "Grid quick sheet")
         // Measured: book buttons carry 3-5 letter short names ('Gen', '2 Ki', 'Judg') and the lazy grid hides the later
         // books; John is the only short name starting with 'Joh' (Job, Joe, Jos are different books).
