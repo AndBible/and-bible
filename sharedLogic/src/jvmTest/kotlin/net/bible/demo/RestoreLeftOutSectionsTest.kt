@@ -1,7 +1,11 @@
 package net.bible.demo
 
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
+import androidx.sqlite.SQLiteStatement
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -18,8 +22,11 @@ import net.bible.service.db.ALL_DB_FILENAMES
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseHost
 import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.confirmedCorruption
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqlite
+import net.bible.service.db.queryLong
+import net.bible.service.db.sqliteConnectionDecoratorForTest
 import net.bible.sharedcore.platform.DateTimeFormats
 import net.bible.sharedcore.platform.files.PickedSource
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
@@ -38,6 +45,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -95,19 +104,25 @@ class RestoreLeftOutSectionsTest {
         return Files.readAllBytes(file)
     }
 
-    /** Restores the backup made of [entries] into an empty directory; answers Cancel to our question when [goOn] is false. */
-    private suspend fun TestScope.restore(entries: Map<String, ByteArray>, goOn: Boolean = true): Outcome {
-        val bytes = ByteArrayOutputStream().also { out ->
-            ZipOutputStream(out).use { z -> entries.forEach { (n, b) -> z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() } }
-        }.toByteArray()
+    private fun zipOf(entries: Map<String, ByteArray>): ByteArray = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { z -> entries.forEach { (n, b) -> z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() } }
+    }.toByteArray()
+
+    /** A rig over a new empty database directory, and that directory. */
+    private fun newRig(): Pair<DemoBackupRig, String> {
         val dir = newTestDir()
         DatabaseContainer.installHost(FakeDatabaseHost(dir))
-        val rig = DemoBackupRig(dir)
+        return DemoBackupRig(dir) to dir
+    }
+
+    private val DemoBackupRig.unzipFolder get() = java.nio.file.Path.of(backup.internalDbBackupDir.toString(), "unzip")
+    private val DemoBackupRig.zipCopy get() = java.nio.file.Path.of(backup.internalDbBackupDir.toString(), "database.zip")
+    private val picked = PickedSource("test://b.abdb.zip", "b.abdb.zip", null)
+
+    /** Answers every question until [jobs] are done (Cancel to a Confirm when [goOn] is false) and returns the questions. */
+    private suspend fun TestScope.answerAll(rig: DemoBackupRig, vararg jobs: Job, goOn: Boolean = true): List<AppDialogRequest> {
         val requests = mutableListOf<AppDialogRequest>()
-        val job = async {
-            rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(bytes), PickedSource("test://b.abdb.zip", "b.abdb.zip", null))
-        }
-        while (!job.isCompleted) {
+        while (jobs.any { !it.isCompleted }) {
             advanceUntilIdle()
             rig.dialogs.pending.value?.takeIf { it.request !is AppDialogRequest.Progress }?.let { shown ->
                 val request = shown.request
@@ -121,7 +136,49 @@ class RestoreLeftOutSectionsTest {
             }
             withContext(Dispatchers.Default) { delay(20) }
         }
+        return requests
+    }
+
+    /** Restores the backup made of [entries] into an empty directory; answers Cancel to our question when [goOn] is false. */
+    private suspend fun TestScope.restore(
+        entries: Map<String, ByteArray>, goOn: Boolean = true, prepare: (DemoBackupRig) -> Unit = {},
+    ): Outcome {
+        val (rig, dir) = newRig()
+        prepare(rig)
+        val job = async { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(zipOf(entries)), picked) }
+        val requests = answerAll(rig, job, goOn = goOn)
         return Outcome(job.await(), requests, rig, dir)
+    }
+
+    /** Restores [bytes], which must fail; returns the error and whatever was asked before it. */
+    private suspend fun TestScope.failingRestore(rig: DemoBackupRig, bytes: ByteArray): Pair<Throwable, List<AppDialogRequest>> {
+        val job = async { runCatching { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(bytes), picked) } }
+        val requests = answerAll(rig, job)
+        return assertNotNull(job.await().exceptionOrNull(), "the restore must fail; asked: $requests") to requests
+    }
+
+    /** Overwrites the root page of the table [table] with garbage; the schema stays readable. */
+    private fun ByteArray.withDamagedTable(table: String): ByteArray {
+        val file = Files.createTempFile("left-out-", ".sqlite3")
+        Files.write(file, this)
+        val (pageSize, root) = openSqlite(file.toString()).use {
+            it.queryLong("PRAGMA page_size")!!.toInt() to it.queryLong("SELECT rootpage FROM sqlite_master WHERE name = ?", table)!!.toInt()
+        }
+        assertTrue(root > 1, "precondition: not the schema page")
+        return copyOf().also { it.fill(0x5A, (root - 1) * pageSize, root * pageSize) }
+    }
+
+    /** Runs [body] while every statement containing [failing] on an unpacked section [db] fails with a full disk. */
+    private inline fun withFullDisk(db: String, failing: String, body: () -> Unit) {
+        val previous = sqliteConnectionDecoratorForTest
+        sqliteConnectionDecoratorForTest = { path, connection ->
+            if (!path.replace('\\', '/').endsWith("unzip/db/$db")) connection
+            else object : SQLiteConnection by connection {
+                override fun prepare(sql: String): SQLiteStatement =
+                    if (failing in sql) throw SQLiteException("Error code: 13, message: database or disk is full") else connection.prepare(sql)
+            }
+        }
+        try { body() } finally { sqliteConnectionDecoratorForTest = previous }
     }
 
     private fun Map<String, ByteArray>.change(db: String, change: (ByteArray) -> ByteArray) = this + ("db/$db" to change(getValue("db/$db")))
@@ -207,5 +264,83 @@ class RestoreLeftOutSectionsTest {
         val out = restore(mapOf("something.txt" to "x".encodeToByteArray()))
         assertFalse(out.restored)
         assertEquals(listOf("restoreUnsuccessfull"), out.rig.notices.errors)
+    }
+
+    @Test
+    fun damageInTheMiddleOfADatabaseIsFoundBeforeItReplacesTheLiveOne() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val damaged = backupZip().change(bookmarks) { it.withDamagedTable("Label") }
+        val file = Files.createTempDirectory("left-out-").resolve(bookmarks).also { Files.write(it, damaged.getValue("db/$bookmarks")) }
+        assertNull(confirmedCorruption(file.toString()), "precondition: the schema read does not see this damage")
+
+        val out = restore(damaged)
+
+        assertTrue(out.restored)
+        assertEquals("restoreDamagedSections • $bookmarks", out.questions.single().detail)
+        assertFalse(bookmarks in out.offered)
+        assertFalse(out.has(bookmarks), "the damaged database must not be copied")
+    }
+
+    @Test
+    fun aSectionLeftFromAnEarlierRestoreIsNotOffered() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val zip = backupZip()
+        val settings = SettingsDatabase.dbFileName
+        val out = restore(zip.filterKeys { it == "db/$bookmarks" || it == "db/$settings" }) { rig ->
+            Files.createDirectories(rig.unzipFolder.resolve("db"))
+            Files.write(rig.unzipFolder.resolve("db/$workspaces"), zip.getValue("db/$workspaces"))
+        }
+        assertTrue(out.restored)
+        assertEquals(setOf(bookmarks, settings), out.offered.toSet())
+        assertFalse(out.has(workspaces), "a section of another backup must not be restored")
+    }
+
+    @Test
+    fun aTruncatedZipFailsAndLeavesNothingUnpacked() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val (rig, dir) = newRig()
+        val bytes = zipOf(backupZip())
+        val (error, requests) = failingRestore(rig, bytes.copyOf(bytes.size * 3 / 4))
+        assertTrue(error.message.orEmpty().startsWith("Failed to process backup file"), "$error")
+        assertEquals(emptyList(), requests)
+        assertFalse(Files.exists(rig.unzipFolder), "the unpacked part must be deleted")
+        assertFalse(Files.exists(rig.zipCopy), "the copy of the ZIP must be deleted")
+        assertFalse(Files.exists(java.nio.file.Path.of(dir, bookmarks)))
+    }
+
+    /** A full disk while a section is checked is not damage in the backup: it goes to the caller's error report. */
+    @Test
+    fun anotherErrorThanDamageIsNotCalledDamage() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val bytes = zipOf(backupZip())
+        for (sql in listOf("user_version", "quick_check")) {
+            val (rig, _) = newRig()
+            withFullDisk(bookmarks, sql) {
+                val (error, requests) = failingRestore(rig, bytes)
+                assertTrue("disk is full" in error.message.orEmpty(), "$sql: $error")
+                assertEquals(emptyList(), requests, sql)
+            }
+            assertFalse(Files.exists(rig.unzipFolder), sql)
+        }
+    }
+
+    /** Both restores unpack into the same folder, so the second must wait until the first has finished with it. */
+    @Test
+    fun aSecondRestoreWaitsForTheFirst() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val zip = backupZip()
+        val (rig, dir) = newRig()
+        val first = async { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(zipOf(zip)), picked) }
+        while (rig.dialogs.pending.value?.request !is AppDialogRequest.MultiChoice) {
+            assertFalse(first.isCompleted, "precondition: the first restore asks for its sections")
+            advanceUntilIdle()
+            withContext(Dispatchers.Default) { delay(20) }
+        }
+        val secondHost = ByteBackupHost().over(zipOf(zip.filterKeys { it == "db/$bookmarks" }))
+        val second = async { rig.backup.restoreAppDatabaseFromSourceWithUI(secondHost, picked) }
+        repeat(25) { advanceUntilIdle(); withContext(Dispatchers.Default) { delay(20) } }
+        assertEquals(0, secondHost.opened, "the second restore must not start")
+        assertTrue(Files.exists(rig.unzipFolder.resolve("db/$workspaces")), "the first restore's files must stay")
+
+        answerAll(rig, first, second)
+
+        assertTrue(first.await())
+        assertTrue(second.await())
+        assertTrue(Files.exists(java.nio.file.Path.of(dir, workspaces)))
     }
 }

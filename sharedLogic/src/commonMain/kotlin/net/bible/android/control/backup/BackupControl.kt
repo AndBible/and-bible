@@ -45,6 +45,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.bible.android.database.OLD_DATABASE_VERSION
 import net.bible.android.database.SyncableRoomDatabase
@@ -52,7 +54,9 @@ import net.bible.service.db.ALL_DB_FILENAMES
 import net.bible.service.installzip.moduleArchiveTargetName
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseContainer.Companion.maxDatabaseVersion
-import net.bible.service.db.confirmedCorruption
+import net.bible.service.db.DamagedDatabaseFileException
+import net.bible.service.db.isCorruptionError
+import net.bible.service.db.requireIntactDatabase
 import androidx.sqlite.SQLiteException
 import net.bible.service.db.OLD_MONOLITHIC_DATABASE_NAME
 import net.bible.service.db.readUserVersion
@@ -736,19 +740,6 @@ class BackupControl(
         }
     }
 
-    fun clearBackupDir() {
-        deleteTreeQuietly(internalDbBackupDir)
-
-        val fileList = fileSystem.listOrNull(env.dbBackupPath.toPath()) ?: return
-        val now = Clock.System.now().toEpochMilliseconds()
-        val maxAge = 3*2592000000L // 3*30 days in milliseconds
-        for(f in fileList) {
-            if(now - (fileSystem.metadataOrNull(f)?.lastModifiedAtMillis ?: 0L) > maxAge) {
-                deleteQuietly(f)
-            }
-        }
-    }
-
     suspend fun backupModulesViaIntent(host: BackupHost)  = withContext(Dispatchers.Main)   {
         val fileName = MODULE_BACKUP_NAME
         val zipFile = internalDbBackupDir / fileName // the getter creates the directory
@@ -871,7 +862,13 @@ class BackupControl(
         fallbackError = { strings.errorOccurred },
     )
 
-    suspend fun restoreAppDatabaseFromSourceWithUI(host: BackupHost, source: PickedSource): Boolean {
+    /**
+     * One restore at a time: every restore unpacks into the same files of [internalDbBackupDir] and keeps them while it
+     * waits for the user's answers, so a second one (a backup opened from another app meanwhile) waits for the first.
+     */
+    private val restoreMutex = Mutex()
+
+    suspend fun restoreAppDatabaseFromSourceWithUI(host: BackupHost, source: PickedSource): Boolean = restoreMutex.withLock {
         val filetype = withContext(Dispatchers.IO) {
             val input = runCatching { host.openInput(source) }
                 .onFailure {
@@ -882,7 +879,7 @@ class BackupControl(
             if (input == null) BackupFileType.UNKNOWN else BackupFileSniffer.sniff { input }
         }
         Log.i(TAG, "Filetype: $filetype")
-        return if (filetype == BackupFileType.SQLITE3) {
+        if (filetype == BackupFileType.SQLITE3) {
             restoreOldMonolithicDatabaseFromSourceWithUI(host, source)
         } else {
             restoreDatabaseZipFileInputStreamWithUI(host, source)
@@ -897,17 +894,25 @@ class BackupControl(
 
     /**
      * Whether the database [file] of a backup can be restored, and if not, why. The version is read before the schema:
-     * a newer app's schema may be unreadable here without being damaged.
+     * a newer app's schema may be unreadable here without being damaged. The whole file is checked
+     * ([requireIntactDatabase]), as damage behind a readable schema must not replace good live data either. An error that
+     * is not damage (a full disk, a failed open) is thrown. Reads the whole file: call it on [Dispatchers.IO].
      */
     private fun sectionState(file: Path): SectionState = try {
         when {
             !isSqliteFile(file) -> SectionState.DAMAGED
             readUserVersion(file.toString()) > maxDatabaseVersion(file.name) -> SectionState.NEWER
-            confirmedCorruption(file.toString()) != null -> SectionState.DAMAGED
-            else -> SectionState.RESTORABLE
+            else -> {
+                requireIntactDatabase(file.toString())
+                SectionState.RESTORABLE
+            }
         }
+    } catch (e: DamagedDatabaseFileException) {
+        Log.e(TAG, "${file.name} of the backup is damaged", e)
+        SectionState.DAMAGED
     } catch (e: SQLiteException) {
-        Log.e(TAG, "Cannot read ${file.name} of the backup", e)
+        if (!isCorruptionError(e)) throw e
+        Log.e(TAG, "${file.name} of the backup is damaged", e)
         SectionState.DAMAGED
     }
 
@@ -970,16 +975,16 @@ class BackupControl(
             progressId?.let { dialogs.dismiss(it) }
             progressId = null
         }
+        val tmpFile = internalDbBackupDir / "database.zip"
+        val unzipFolder = internalDbBackupDir / "unzip"
         try {
             notifier.showInfo(strings.downloadingBackup)
             showProgress()
 
-            val tmpFile = internalDbBackupDir / "database.zip"
-            val unzipFolder = internalDbBackupDir / "unzip"
-
-            fileSystem.createDirectories(unzipFolder)
-
             try {
+                // A restore killed halfway leaves its sections here; they must not be offered as part of this backup.
+                fileSystem.deleteRecursively(unzipFolder, mustExist = false)
+                fileSystem.createDirectories(unzipFolder)
                 host.openInput(source).use { input -> fileSystem.write(tmpFile) { writeAll(input) } }
                 net.bible.service.common.ArchiveUtils.unzip(tmpFile, unzipFolder)
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -989,56 +994,52 @@ class BackupControl(
                 throw IOException("Failed to process backup file: ${e.message}")
             }
 
-            try {
-                val sections = ALL_DB_FILENAMES.map { unzipFolder / "db/${it}" }
-                    .filter { file -> fileSystem.exists(file) }
-                    .groupBy({ file -> sectionState(file) }, { file -> file.name })
-                val containedBackups = sections[SectionState.RESTORABLE].orEmpty()
-                val damaged = sections[SectionState.DAMAGED].orEmpty().map { strings.databaseTitle(it) }
-                // A database that only a newer app has can be mentioned, but this app has no name for it.
-                val hasUnknown = fileSystem.listOrNull(unzipFolder / "db").orEmpty()
-                    .any { it.name.endsWith(".sqlite3") && it.name !in ALL_DB_FILENAMES }
-                val newer = sections[SectionState.NEWER].orEmpty().map { strings.databaseTitle(it) } +
-                    if (hasUnknown) listOf(strings.restoreUnknownSection) else emptyList()
+            val sections = ALL_DB_FILENAMES.map { unzipFolder / "db/${it}" }
+                .filter { file -> fileSystem.exists(file) }
+                .groupBy({ file -> sectionState(file) }, { file -> file.name })
+            val containedBackups = sections[SectionState.RESTORABLE].orEmpty()
+            val damaged = sections[SectionState.DAMAGED].orEmpty().map { strings.databaseTitle(it) }
+            // A database that only a newer app has can be mentioned, but this app has no name for it.
+            val hasUnknown = fileSystem.listOrNull(unzipFolder / "db").orEmpty()
+                .any { it.name.endsWith(".sqlite3") && it.name !in ALL_DB_FILENAMES }
+            val newer = sections[SectionState.NEWER].orEmpty().map { strings.databaseTitle(it) } +
+                if (hasUnknown) listOf(strings.restoreUnknownSection) else emptyList()
 
-                dismissProgress()
-                if (newer.isNotEmpty() || damaged.isNotEmpty()) {
-                    val request = leftOutSectionsRequest(strings, containedBackups.isNotEmpty(), newer, damaged)
-                    val goOn = dialogs.await(request) == AppDialogResult.Ok
-                    if (containedBackups.isEmpty() || !goOn) return@withContext false
-                } else if (containedBackups.isEmpty()) {
-                    showMessage(strings.restoreUnsuccessfull)
-                    return@withContext false
-                }
-                val selection =
-                    if (containedBackups.size > 1)
-                        selectDatabaseSections(containedBackups)
-                    else
-                        containedBackups
-                if (selection.isEmpty()) {
-                    return@withContext false
-                }
-                showProgress()
-                restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
-                    override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) =
-                        askIfRestoreOrImport(category, backupFile)
-                    override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) =
-                        confirm(
-                            lead = strings.backupReplaceLead(strings.syncCategoryContents(category.name)),
-                            detail = strings.backupReplaceDetail,
-                            confirmText = strings.cloudReplaceConfirm,
-                            destructive = true,
-                        )
-                })
-                Log.i(TAG, "Restored database successfully")
-            } finally {
-                deleteQuietly(tmpFile)
-                deleteTreeQuietly(unzipFolder)
-                dismissProgress()
+            dismissProgress()
+            if (newer.isNotEmpty() || damaged.isNotEmpty()) {
+                val request = leftOutSectionsRequest(strings, containedBackups.isNotEmpty(), newer, damaged)
+                val goOn = dialogs.await(request) == AppDialogResult.Ok
+                if (containedBackups.isEmpty() || !goOn) return@withContext false
+            } else if (containedBackups.isEmpty()) {
+                showMessage(strings.restoreUnsuccessfull)
+                return@withContext false
             }
+            val selection =
+                if (containedBackups.size > 1)
+                    selectDatabaseSections(containedBackups)
+                else
+                    containedBackups
+            if (selection.isEmpty()) {
+                return@withContext false
+            }
+            showProgress()
+            restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
+                override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) =
+                    askIfRestoreOrImport(category, backupFile)
+                override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) =
+                    confirm(
+                        lead = strings.backupReplaceLead(strings.syncCategoryContents(category.name)),
+                        detail = strings.backupReplaceDetail,
+                        confirmText = strings.cloudReplaceConfirm,
+                        destructive = true,
+                    )
+            })
+            Log.i(TAG, "Restored database successfully")
             true
         } finally {
-            progressId?.let { dialogs.dismiss(it) }
+            deleteQuietly(tmpFile)
+            deleteTreeQuietly(unzipFolder)
+            dismissProgress()
         }
     }
 
