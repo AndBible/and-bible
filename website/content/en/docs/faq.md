@@ -188,9 +188,10 @@ These steps are for Android.
 
 1. In AndBible 6.0, go to `Main menu > Backup & Restore` and scroll down to `Auto-Backups`.
 2. Find the backup with the date and time when you first opened version 6.0.
-    It is labelled with the 6.0 version number, for example *App v1300*, but the data in it is
-    from before the update. If several backups show *App v1300* or a higher number, take the oldest of them.
-    If there is none, do not uninstall; [ask us](support.md) first.
+    It is labelled with the number of the first 6.0 version you had, for example *App v1297* or *App v1300*,
+    but the data in it is from before the update. If several backups have a number higher than 1117
+    (the last 5.1 version), take the oldest of them.
+    If there is none, or its date does not match the update, do not uninstall; [ask us](support.md) first.
 3. Tap its *Export* button (the disk icon) and choose *Phone storage*. Before you tap *Save*, change
     the file name to something you will recognise, for example `AndBible-before-6.0.abdb.zip`.
     The suggested name is the same as for an ordinary backup.
@@ -202,10 +203,14 @@ These steps are for Android.
 7. Download `andbible-production-1117.apk` from the
     [5.1 release page](https://github.com/AndBible/and-bible/releases/tag/production-1117)
     and open it to install it. You may need to allow installs from unknown sources.
-8. Open AndBible 5.1. On the welcome screen, tap *Restore Database File* and select the file you
+    If your app looks like a calculator, download `calculator-production-1117.apk` instead.
+8. Stop Google Play from updating the app again: open AndBible's page in the Google Play app,
+    tap the three dots in the top corner and switch off *Enable auto update*. If you use another app store,
+    check its auto-update settings.
+9. Open AndBible 5.1. On the welcome screen, tap *Restore Database File* and select the file you
     saved in step 3. Tap *OK* to restore all sections, then tap *Restore* (not *Import*)
     and *OK* each time you are asked.
-9. Get your documents back: tap *Quick Redownload* on the welcome screen to download the ones you had,
+10. Get your documents back: tap *Quick Redownload* on the welcome screen to download the ones you had,
     or *Load Documents From Files* to load the file from step 5.
 
 !!! note
@@ -213,9 +218,8 @@ These steps are for Android.
     An ordinary backup that you make in 6.0 does not work for this. Version 5.1 leaves out its
     bookmarks, notes, labels and Study Pads, and does not tell you so.
 
-To stop Google Play from updating the app again, open AndBible's page in the Google Play app,
-tap the three dots in the top corner and switch off *Enable auto update*. If you use another app store,
-check its auto-update settings.
+If you used *Device synchronization* in 6.0, leave it off in 5.1 and [ask us](support.md) first:
+the synchronized data is from the newer version.
 
 Old versions get no fixes. If something in 6.0 made you want to go back,
 please [tell us](support.md) so that we can fix it.
