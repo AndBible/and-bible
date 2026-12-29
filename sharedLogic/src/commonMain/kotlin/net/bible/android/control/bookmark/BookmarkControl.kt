@@ -762,45 +762,44 @@ open class BookmarkControl constructor(
     suspend fun speakBookmarkForKey(key: BookAndKey): GenericBookmarkWithNotes? = deferringEffects {
         dao.bookmarksForKeyStartWithLabel(key.document!!.initials, key.key.getOsisRef(), key.ordinal!!.start, speakLabel().id).firstOrNull()
     }
-    suspend fun changeLabelsForBookmark(bookmark: BaseBookmarkWithNotes, labelIds: List<IdType>) {
-        requireOwn(bookmark.id)
-        requireNoAddonLabel(labelIds)
-        dao.clearLabels(bookmark)
-        when(bookmark) {
-            is BibleBookmarkWithNotes -> dao.insertBookmarkToLabels(labelIds.map { BibleBookmarkToLabel(bookmark.id, it)})
-            is GenericBookmarkWithNotes -> dao.insertGenericBookmarkToLabels(labelIds.map { GenericBookmarkToLabel(bookmark.id, it)})
-        }
-    }
 
-    /** Links [bookmark] to exactly [labelIds]; a link that stays keeps its place, indent and expanded state in the StudyPad. */
-    private suspend fun writeLabelLinkChanges(bookmark: BaseBookmarkWithNotes, labelIds: List<IdType>) {
+    /**
+     * Links [bookmark] to exactly [labelIds]; a link that stays keeps its place, indent and expanded state in the
+     * StudyPad. Returns whether any link was added or removed.
+     */
+    private suspend fun writeLabelLinkChanges(bookmark: BaseBookmarkWithNotes, labelIds: List<IdType>): Boolean {
         requireNoAddonLabel(labelIds)
         val linked = dao.getBookmarkToLabelsForBookmark(bookmark).map { it.labelId }
-        dao.deleteLabelsFromBookmark(bookmark, linked - labelIds.toSet())
+        val removed = linked - labelIds.toSet()
         val added = labelIds - linked.toSet()
+        dao.deleteLabelsFromBookmark(bookmark, removed)
         when(bookmark) {
             is BibleBookmarkWithNotes -> dao.insertBookmarkToLabels(added.map { BibleBookmarkToLabel(bookmark.id, it) })
             is GenericBookmarkWithNotes -> dao.insertGenericBookmarkToLabels(added.map { GenericBookmarkToLabel(bookmark.id, it) })
         }
+        return removed.isNotEmpty() || added.isNotEmpty()
     }
 
     /**
-     * Sets [labelIds] on every bookmark in [bookmarks] and announces the batch ONCE.
+     * Sets [labelIds] on every bookmark in [bookmarks] and announces those that changed ONCE. A bookmark that has
+     * exactly these labels already is not written. A primary label that is not among [labelIds] is replaced by the
+     * first of them.
      *
-     * F54 fix round 2: [changeLabelsForBookmark] is a bare DAO write that never touches the bookmark
-     * object, and the bookmarks list hands over objects loaded with `addData = false`
-     * (`labelIds == null`). Each one is refreshed in place first, or BibleView's
-     * `ClientBibleBookmark.asJson` throws on `labelIds!!` and the WebView never updates.
-     * [changeLabelsForBookmark] itself still announces nothing.
+     * The bookmarks list hands over objects loaded with `addData = false` (`labelIds == null`), so the changed ones
+     * are refreshed in place before they are announced (F54, [refreshTextAndLabels]).
      */
     suspend fun changeLabelsForBookmarks(bookmarks: List<BaseBookmarkWithNotes>, labelIds: List<IdType>) = deferringEffects {
         requireOwn(*bookmarks.map { it.id }.toTypedArray())
         requireNoAddonLabel(labelIds) // all or nothing
-        for (bookmark in bookmarks) {
-            changeLabelsForBookmark(bookmark, labelIds)
+        val changed = bookmarks.filter { writeLabelLinkChanges(it, labelIds) }
+        for (bookmark in changed) {
+            if (bookmark.primaryLabelId !in labelIds) {
+                bookmark.primaryLabelId = labelIds.firstOrNull()
+                dao.setPrimaryLabel(bookmark, bookmark.primaryLabelId)
+            }
             refreshTextAndLabels(bookmark)
         }
-        emitChange(BookmarkChange.BookmarksUpserted(bookmarks))
+        if (changed.isNotEmpty()) emitChange(BookmarkChange.BookmarksUpserted(changed))
     }
 
     /** Announces [label] again after something outside this class changed how it renders (a workspace override). */
@@ -809,8 +808,8 @@ open class BookmarkControl constructor(
     }
 
     /**
-     * F54: [changeLabelsForBookmark] is a bare DAO write and never touches the in-memory
-     * [BaseBookmarkWithNotes] it was given -- `labelIds`/`bookmarkToLabels`/`text` stay whatever they
+     * F54: a bare DAO write of label links never touches the in-memory
+     * [BaseBookmarkWithNotes] -- `labelIds`/`bookmarkToLabels`/`text` stay whatever they
      * were when the object was loaded (often unset, `addData = false`). A caller that posts
      * [BookmarkChange.BookmarksUpserted] with that same object afterwards (so an open reading view's
      * `ClientBibleBookmark`/`ClientGenericBookmark` serialisation can pick up the new labels) must
