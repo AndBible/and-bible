@@ -331,6 +331,21 @@ class BookmarkControlChangesTest {
         }
     }
 
+    /** The primary label may have changed after the list loaded its objects: the one in the database counts. */
+    @Test fun thePrimaryLabelIsCheckedInTheDatabaseNotInAnOldObject() = runTest {
+        val (a, b, c) = List(3) { label() }
+        for (old in placedBookmarks(a, b).let { listOf(it[0], it[2]) }) {
+            dao.setPrimaryLabel(old, b.id)
+            control.changeLabelsForBookmarks(listOf(old), listOf(a.id, c.id)) // removes b; the object still says a
+            assertEquals(a.id, reload(old).primaryLabelId)
+
+            dao.setPrimaryLabel(old, c.id)
+            control.changeLabelsForBookmarks(listOf(old), listOf(b.id, c.id)) // removes a, which the object names
+            assertEquals(c.id, reload(old).primaryLabelId)
+            assertEquals(c.id, old.primaryLabelId) // the announced object
+        }
+    }
+
     /** A document that is not installed is read as null: a new primary label must not write that back. */
     @Test fun aNewPrimaryLabelKeepsADocumentThatIsNotInstalled() = runTest {
         val (a, b) = List(2) { label() }
