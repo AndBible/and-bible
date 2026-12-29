@@ -63,7 +63,8 @@ class AiDatabaseLifetime {
      * - [replace] without the active token, `ReadingAppInit`'s cipher-key read, `useOffCaller` readers (widgets, speak).
      *
      * `PromptRepository`, `LlmCostTracker` and `LlmPricing` never take it, so they may be called inside.
-     * No network call and no wait for the user inside either: every replacement and every other user waits for the block.
+     * No network call and no wait for the user inside either (the [net.bible.sharedcore.platform.secrets.SecretStore] of
+     * a desktop can ask for the keyring's password): every replacement and every other user waits for the block.
      * Lock order: a caller's own mutex first, then the admission, then the settings store's mutex.
      */
     suspend fun <T> use(block: suspend () -> T): T = admission.withLock { block() }

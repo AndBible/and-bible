@@ -17,6 +17,7 @@
 package net.bible.android.view.activity.ai
 
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
 import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.launch
@@ -88,6 +89,8 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
     private val _ready = MutableStateFlow(false)
     override val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
+    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
+
     init {
         appScope.launch { settings.ensureLoaded(); refresh() }
         // The application job owns subscriptions as well as refresh work.
@@ -95,7 +98,7 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
     }
 
-    private suspend fun buildProviders(): List<ProviderVd> = dao.all().map { config ->
+    private suspend fun buildProviders(): List<ProviderVd> = DatabaseContainer.aiLifetime.useOffCaller { dao.all() }.map { config ->
         ProviderVd(
             id = config.id.toString(),
             displayName = config.displayName,
@@ -168,17 +171,16 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
     }
 
     override suspend fun deleteProvider(id: String) = kotlinx.coroutines.withContext(appScope.coroutineContext) {
+        val config = DatabaseContainer.aiLifetime.useOffCaller { dao.getById(IdType(id)) } ?: return@withContext
+        config.removeApiKey(secrets) // outside the admission, see refresh()
         DatabaseContainer.aiLifetime.useOffCaller {
-            dao.getById(IdType(id))?.also { config ->
-                config.removeApiKey(secrets)
-                val deletedModelIds = modelDao.getByProvider(config.id).map { it.id }.toSet()
-                dao.delete(config)
-                val currentDefault = settings.defaultModelId
-                if (currentDefault != null && currentDefault in deletedModelIds) {
-                    settings.defaultModelId = modelDao.all().firstOrNull()?.id
-                }
+            val deletedModelIds = modelDao.getByProvider(config.id).map { it.id }.toSet()
+            dao.delete(config)
+            val currentDefault = settings.defaultModelId
+            if (currentDefault != null && currentDefault in deletedModelIds) {
+                settings.defaultModelId = modelDao.all().firstOrNull()?.id
             }
-        } ?: return@withContext
+        }
         settings.awaitWrites()
         settings.notifyConfigChanged()
         refresh()
@@ -219,10 +221,16 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         }
     }
 
-    /** The admission also serialises refreshes, so an older read never overwrites a newer one. */
-    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
-        _providers.value = buildProviders()
-        _ready.value = true
+    /**
+     * Only the rows are read under the database's admission, not the API keys: the system's key store may ask the user to
+     * unlock it. So refreshes need a mutex of their own, or an older read could overwrite a newer one. It is released off
+     * the caller's thread, like the admission (`AiDatabaseLifetime.useOffCaller`).
+     */
+    override suspend fun refresh() = withContext(Dispatchers.Default) {
+        refreshMutex.withLock {
+            _providers.value = buildProviders()
+            _ready.value = true
+        }
     }
 
     // --- Easy-setup wizard (ported from classic EasySetupDialogs) ---------------------------------
@@ -239,15 +247,10 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         val setup = recommendedSetups().firstOrNull { it.id == setupId } ?: return@withContext
         val provider = resolveProviderType(setup.providerTypeId)
         val key = apiKey.trim()
+        val providerConfig = LlmProviderConfig(providerType = provider.name, displayName = provider.displayName)
+        withContext(Dispatchers.IO) { providerConfig.setApiKey(secrets, key) } // outside the admission, see refresh()
         DatabaseContainer.aiLifetime.useOffCaller {
-            val providerConfig = LlmProviderConfig(
-                providerType = provider.name,
-                displayName = provider.displayName,
-                orderNumber = dao.getCount(),
-            )
-            dao.insert(providerConfig)
-            providerConfig.setApiKey(secrets, key)
-
+            dao.insert(providerConfig.copy(orderNumber = dao.getCount()))
             val configuredModel = LlmConfiguredModel.create(
                 providerConfigId = providerConfig.id,
                 modelId = setup.modelId,

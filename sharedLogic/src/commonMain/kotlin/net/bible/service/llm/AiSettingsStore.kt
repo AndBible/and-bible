@@ -72,7 +72,12 @@ class AiSettingsStore(
     override suspend fun ensureLoaded() {
         lifetime.use { dbMutex.withLock {
             if (observing) {
-                if (loadedAt != lifetime.replacementCount) reload()
+                if (loadedAt != lifetime.replacementCount) {
+                    // Loaded once is enough for the caller; the next call tries again.
+                    try { reload() }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { Log.e("AiSettingsStore", "Reload after a database replacement failed", e) }
+                }
             } else {
                 val subscription = replacements.subscribe { stateLock.withLock { generation.value++ } }
                 val syncSubscription = syncReplacements.subscribe { stateLock.withLock { generation.value++ } }

@@ -1,5 +1,6 @@
 package net.bible.android.view.activity.ai
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -7,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.BibleApplication
@@ -21,11 +23,13 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.assertReleasesAdmissionWithoutTheCallersThread
 import net.bible.service.db.reset
 import net.bible.service.llm.AgentPrompt
+import net.bible.service.llm.AiDatabaseLifetime
 import net.bible.service.llm.AiSettings
 import net.bible.service.llm.BuiltInPrompts
 import net.bible.service.llm.GlobalAiSettings
 import net.bible.service.llm.LlmConfiguredModel
 import net.bible.service.llm.LlmProviderConfig
+import net.bible.service.llm.LlmProviderConfigDao
 import net.bible.service.llm.LlmRawLogRecord
 import net.bible.service.llm.LlmStrings
 import net.bible.service.llm.PromptCategory
@@ -43,8 +47,11 @@ import org.koin.dsl.module
 import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * #4407: the AI services use the AI database only under the admission of [DatabaseContainer.aiLifetime], so a restore or
@@ -136,13 +143,64 @@ class AiServiceDatabaseAdmissionTest {
     @Test fun resetWaitsForAProviderRefreshInFlight() {
         insertRows()
         val gate = Gate()
-        val real = koin.get<SecretStore>()
-        val gated = object : SecretStore by real {
-            override fun get(key: String): String? { gate.pass(); return real.get(key) }
+        val container = DatabaseContainer.instance
+        val real = container.aiSettingsDb
+        val realDao = real.llmProviderConfigDao()
+        val gated = object : LlmProviderConfigDao by realDao {
+            override suspend fun all(): List<LlmProviderConfig> {
+                container.aiSettingsDb = real // the reset closes the real database
+                gate.pass()
+                return realDao.all()
+            }
         }
         lateinit var service: LlmProviderServiceImpl
-        withBinding<SecretStore>(gated) {
-            assertResetWaitsFor(gate, { service = LlmProviderServiceImpl(strings) }) { service.ready.value }
+        assertResetWaitsFor(gate, {
+            service = LlmProviderServiceImpl(strings)
+            runBlocking { withTimeout(10_000) { service.ready.first { it } } }
+            container.aiSettingsDb = Mockito.mock(AiSettingsDatabase::class.java).also {
+                Mockito.`when`(it.llmProviderConfigDao()).thenReturn(gated)
+            }
+            Thread { runBlocking { service.refresh() } }.start()
+        }) { service.providers.value.isNotEmpty() }
+    }
+
+    /** The key store of a desktop can ask the user to unlock it; a restore or a sync must not wait for the answer. */
+    @Test fun aKeyStoreThatWaitsForTheUserDoesNotHoldTheAdmission() {
+        insertRows()
+        val real = koin.get<SecretStore>()
+        val gate = AtomicReference<Gate?>(null)
+        val waiting = object : SecretStore {
+            override fun get(key: String): String? { gate.get()?.pass(); return real.get(key) }
+            override fun put(key: String, value: String) { gate.get()?.pass(); real.put(key, value) }
+            override fun remove(key: String) { gate.get()?.pass(); real.remove(key) }
+        }
+        withBinding<SecretStore>(waiting) {
+            val s = services()
+            val id = provider.id.toString()
+            val operations = listOf<Pair<String, suspend () -> Unit>>(
+                "refresh" to { s.providers.refresh() },
+                "providersForPicker" to { s.models.providersForPicker() },
+                "apiKeyFor" to { s.providers.apiKeyFor(id) },
+                "saveProvider(new)" to { s.providers.saveProvider(null, "CUSTOM", "New", "key", "http://localhost", "OPENAI") },
+                "saveProvider(edit)" to { s.providers.saveProvider(id, "CUSTOM", "Edited", "key", "http://localhost", "OPENAI") },
+                "performEasySetup" to { s.providers.performEasySetup("ANTHROPIC", "key") }, // fetches no model list
+                "deleteProvider" to { s.providers.deleteProvider(id) },
+            )
+            for ((name, operation) in operations) runBlocking {
+                val armed = Gate()
+                gate.set(armed)
+                val running = launch(Dispatchers.Default) { operation() }
+                try {
+                    assertTrue("$name must ask the key store", armed.entered.await(10, TimeUnit.SECONDS))
+                    val admitted = withTimeoutOrNull(5_000) { DatabaseContainer.aiLifetime.replace { true } }
+                    assertEquals("$name holds the admission while the key store waits", true, admitted)
+                } finally {
+                    gate.set(null)
+                    armed.release.countDown()
+                }
+                withTimeout(10_000) { running.join() }
+                s.providers.refresh() // the refreshes the operation caused are over
+            }
         }
     }
 
@@ -196,6 +254,7 @@ class AiServiceDatabaseAdmissionTest {
         val modelId = model.id.toString()
         val builtIn = BuiltInPrompts.SUMMARY_ID.toString()
         return refreshes(s) + listOf<Pair<String, suspend () -> Unit>>(
+            "settings.setAiLanguage" to { s.settings.setAiLanguage("fi"); CommonUtils.aiSettings.awaitWrites() },
             "models.providersForPicker" to { s.models.providersForPicker() },
             "models.availableModelsFor" to { s.models.availableModelsFor(providerId) },
             "models.saveModel(new)" to { s.models.saveModel(null, providerId, "another", "1", "2", true) },
@@ -255,7 +314,8 @@ class AiServiceDatabaseAdmissionTest {
                 container.aiSettingsDb = closed
                 try {
                     // Its own failure is not the subject here: a use of the closed database is recorded as such.
-                    async(Dispatchers.Default) { runCatching { operation() } }.also { delay(300) }
+                    val started = CompletableDeferred<Unit>()
+                    async(Dispatchers.Default) { started.complete(Unit); runCatching { operation() } }.also { started.await(); delay(300) }
                 } finally { container.aiSettingsDb = real }
             }
             if (Mockito.mockingDetails(closed).invocations.isNotEmpty()) touched += name
@@ -264,6 +324,32 @@ class AiServiceDatabaseAdmissionTest {
         }
         assertEquals("used the database during the replacement", emptyList<String>(), touched)
         assertEquals("did not finish after the replacement", emptyList<String>(), unfinished)
+    }
+
+    /** The test above sees the first use of each operation; this one checks every use, also those after a release. */
+    @Test fun everyUseOfTheDatabaseIsUnderTheAdmission() {
+        insertRows()
+        val operations = operations(services())
+        val container = DatabaseContainer.instance
+        val real = container.aiSettingsDb
+        val admission = AiDatabaseLifetime::class.java.getDeclaredField("admission").apply { isAccessible = true }
+            .get(DatabaseContainer.aiLifetime) as Mutex
+        val uses = AtomicInteger()
+        val outside = Collections.synchronizedSet(mutableSetOf<String>())
+        var current = ""
+        container.aiSettingsDb = Mockito.mock(AiSettingsDatabase::class.java) { call ->
+            uses.incrementAndGet()
+            if (!admission.isLocked) outside += "$current: ${call.method.name}"
+            call.method.invoke(real, *call.arguments)
+        }
+        try {
+            for ((name, operation) in operations) {
+                current = name
+                runBlocking { withTimeout(10_000) { operation() } }
+            }
+        } finally { container.aiSettingsDb = real }
+        assertTrue("the recording database was not used", uses.get() > operations.size)
+        assertEquals("used the database without its admission", emptySet<String>(), outside.toSet())
     }
 
     /** The admission is not reentrant: an operation that took it twice, or awaited a settings write under it, would hang. */
@@ -333,10 +419,11 @@ class AiServiceDatabaseAdmissionTest {
         insertRows()
         val container = DatabaseContainer.instance
         val real = container.aiSettingsDb
-        container.aiSettingsDb = Mockito.mock(AiSettingsDatabase::class.java) { error("database not usable") }
+        val failures = AtomicInteger()
+        container.aiSettingsDb = Mockito.mock(AiSettingsDatabase::class.java) { failures.incrementAndGet(); error("database not usable") }
         try {
             DatabaseContainer.notifyDatabaseRestored()
-            Thread.sleep(500)
+            net.bible.test.awaitHostUntil("each of the five services must have failed") { failures.get() >= 5 }
         } finally { container.aiSettingsDb = real }
         DatabaseContainer.notifyDatabaseRestored()
         net.bible.test.awaitHostUntil("providers") { s.providers.providers.value.size == 1 }
