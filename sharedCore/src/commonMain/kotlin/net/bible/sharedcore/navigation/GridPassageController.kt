@@ -84,7 +84,8 @@ data class GridOptions(
     val groupByCategory: Boolean,
     val longNames: Boolean,
     val showProgress: Boolean,
-    val fullScreen: Boolean = false,
+    /** The user's own choice between the full screen and the sheet; null = not chosen, the host picks. */
+    val fullScreen: Boolean? = null,
 )
 
 enum class GridOption { DEUTEROCANONICAL, ALPHABETICAL, LTR, GROUP_BY_CATEGORY, LONG_NAMES, SHOW_PROGRESS, FULL_SCREEN }
@@ -201,11 +202,20 @@ class GridChoosePassageController(
             GridOption.GROUP_BY_CATEGORY -> o.copy(groupByCategory = !o.groupByCategory, alphabetical = false, ltr = true)
             GridOption.LONG_NAMES -> o.copy(longNames = !o.longNames)
             GridOption.SHOW_PROGRESS -> o.copy(showProgress = !o.showProgress)
-            GridOption.FULL_SCREEN -> o.copy(fullScreen = !o.fullScreen)
+            GridOption.FULL_SCREEN -> return chooseFullScreen(o.fullScreen != true)
         }
         _options.value = n
         onPersistOptions(n)
-        if (option == GridOption.FULL_SCREEN) return
         rebuild()
+    }
+
+    /**
+     * Records the user's own choice of presentation. A host that shows a default of its own passes the opposite of
+     * what is on screen. Presentation only, so the step is not rebuilt.
+     */
+    fun chooseFullScreen(on: Boolean) {
+        val n = _options.value.copy(fullScreen = on)
+        _options.value = n
+        onPersistOptions(n)
     }
 }

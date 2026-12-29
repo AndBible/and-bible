@@ -58,8 +58,19 @@ fun initialGridOptions(navigationControl: NavigationControl, isScripture: Boolea
     groupByCategory = settings.getBoolean("book_grid_group_by_category", false),
     longNames = settings.getBoolean("book_grid_show_long_name", false),
     showProgress = settings.getBoolean("book_grid_show_progress", true),
-    fullScreen = settings.getBoolean("book_grid_full_screen", false),
+    fullScreen = storedFullScreenChoice(settings),
 )
+
+/**
+ * The user's own "Full screen" choice, or null when they never made one. Earlier versions stored false whenever any
+ * other grid option changed, so a stored false counts only with the marker that [persistGridOptions] writes beside a
+ * real choice. A stored true was always a choice: true was never the default.
+ */
+private fun storedFullScreenChoice(settings: AppSettings): Boolean? = when {
+    settings.getBoolean("book_grid_full_screen", false) -> true
+    settings.getBoolean("book_grid_full_screen_chosen", false) -> false
+    else -> null
+}
 
 // ---- buildStep: ports bibleBookButtonInfo / getBibleChaptersButtonInfo / getBibleVersesButtonInfo ----
 
@@ -213,7 +224,10 @@ fun persistGridOptions(o: GridOptions, navigationControl: NavigationControl, set
     settings.setBoolean("book_grid_group_by_category", o.groupByCategory)
     settings.setBoolean("book_grid_show_long_name", o.longNames)
     settings.setBoolean("book_grid_show_progress", o.showProgress)
-    settings.setBoolean("book_grid_full_screen", o.fullScreen)
+    o.fullScreen?.let {
+        settings.setBoolean("book_grid_full_screen", it)
+        settings.setBoolean("book_grid_full_screen_chosen", true)
+    }
     navigationControl.bibleBookSortOrder = if (o.alphabetical) BibleBookSortOrder.ALPHABETICAL else BibleBookSortOrder.BIBLE_BOOK
     // showScripture is in-memory only (classic isCurrentlyShowingScripture) — not persisted.
 }

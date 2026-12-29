@@ -6,9 +6,10 @@ To open a bible reference, simply click on the book name at the top of the scree
 
 [![AndBible Header Reference](images/header-reference.png){ height="100" }](images/header-reference.png)
 
-The *Book Chooser* opens by default as a sheet over the reading view, where you can
-select any book available in the current document. You can also choose a full-screen
-chooser (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
+The *Book Chooser* opens as a sheet over the reading view, where you can
+select any book available in the current document. On a phone where the sheet cannot show
+all the books at once, the chooser opens on the full screen instead. You can choose
+either one yourself (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
 shortcuts (**Ctrl+B**, **Ctrl+L** on the desktop, **Cmd+B** on iOS) and a switch to
 a document that does not contain your current reference open the same chooser.
 A Bible with the standard canon offers 66 books; a smaller commentary shows only
@@ -17,7 +18,7 @@ the books available in that commentary.
 After you select the book, the chooser moves on to the chapters, where you can
 select the chapter. When you pick the book you are reading, the chapter you are
 reading (and, at the verse step, the verse) is highlighted and scrolled into
-view, so a long book such as Psalms opens near your place. The default sheet slides up over
+view, so a long book such as Psalms opens near your place. The sheet slides up over
 the lower part of the reading screen, and the book you are reading is outlined:
 
 [![The Choose Book sheet over the reading view](images/book-chapter-chooser.png){ width="200" }](images/book-chapter-chooser.png)
@@ -58,9 +59,11 @@ in the header of the *Book Chooser* at the book step, in both sheet and full-scr
 > - **Show progress bars:** Shows the [reading progress](reading_progress.md#progress-indicators)
 >     bars on the book and chapter buttons.
 > - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
->     instead of in a sheet. The change applies immediately and is remembered; uncheck it to return
->     to the sheet. On supported portrait screens, all 66 books of the standard canon fit at once.
->     On Android 15 and later with three-button navigation, the chooser background extends behind
+>     instead of in a sheet; uncheck it to use the sheet. The change applies immediately and is
+>     remembered. Until you choose, a phone uses the full screen when the sheet cannot show all the
+>     books without scrolling (small phones, phones held sideways, or books grouped by category), and
+>     the sheet otherwise. Tablets and computers use the sheet. On supported portrait screens, all
+>     66 books of the standard canon fit on the full screen at once. On Android 15 and later with three-button navigation, the chooser background extends behind
 >     the navigation buttons without the system's shaded overlay. General books and maps still use
 >     their entry sheet.
 

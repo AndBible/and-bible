@@ -127,17 +127,27 @@ class GridChoosePassageControllerTest {
 
         c.toggle(GridOption.FULL_SCREEN)
         runCurrent()
-        assertTrue(c.options.value.fullScreen)
+        assertEquals(true, c.options.value.fullScreen)
         assertEquals(true, persisted?.fullScreen)
         assertEquals(buildCount, builtSteps.size)
         assertSame(originalUi, c.ui.value)
 
         c.toggle(GridOption.FULL_SCREEN)
         runCurrent()
-        assertFalse(c.options.value.fullScreen)
+        assertEquals(false, c.options.value.fullScreen)
         assertEquals(false, persisted?.fullScreen)
         assertEquals(buildCount, builtSteps.size)
         assertSame(originalUi, c.ui.value)
+    }
+
+    @Test fun another_option_does_not_choose_a_presentation() = runTest {
+        val c = make()
+        c.toggle(GridOption.LONG_NAMES)
+        assertNull(persisted?.fullScreen)
+        // The host showed the full screen by default and the user left it.
+        c.chooseFullScreen(false)
+        assertEquals(false, persisted?.fullScreen)
+        assertEquals(true, persisted?.longNames)
     }
 
     @Test fun toggle_group_by_category_forces_ltr_and_clears_alphabetical() = runTest {

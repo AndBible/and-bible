@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import net.bible.sharedcore.navigation.GridChoosePassageController
+import net.bible.sharedcore.navigation.GridOption
+import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.components.AbTopAppBar
@@ -52,11 +54,12 @@ internal fun GridKeyChooserFullScreen(
     state: LazyGridState,
     shownIdentity: Array<Any?>,
     portrait: Boolean?,
+    options: GridOptions,
+    onToggle: (GridOption) -> Unit,
 ) {
     TrackOverlay()
     val hoverBefore = rememberLayerHoverSnapshot()
     val ui by controller.ui.collectAsState()
-    val options by controller.options.collectAsState()
     val rendered = ui
     val back = { if (!controller.back()) onClose() }
     GridChooserDialog(disableAnimations = LocalDisableAnimations.current, onDismissRequest = back) {
@@ -78,7 +81,7 @@ internal fun GridKeyChooserFullScreen(
                             onNavigateUp = back,
                             actions = {
                                 if (rendered?.step == GridStep.BOOK) {
-                                    GridOptionsOverflow(rendered, options) { controller.toggle(it) }
+                                    GridOptionsOverflow(rendered, options, onToggle)
                                 }
                             },
                         )

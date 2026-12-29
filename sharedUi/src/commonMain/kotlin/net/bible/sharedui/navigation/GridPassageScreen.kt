@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,6 +92,9 @@ private const val LONG_NAME_MIN_FONT_SIZE_FRACTION = 0.65f
 
 /** A content-fitted grid's preferred cell height: a 48dp row pitch with the cell's 2dp padding. */
 private val FITTED_CELL_HEIGHT = 44.dp
+
+/** The lowest cell height; below it the grid scrolls instead. */
+private val MIN_CELL_HEIGHT = 40.dp
 
 /** [GridCell]'s padding on each side; part of the row pitch. */
 private val CELL_PADDING = 2.dp
@@ -135,6 +139,21 @@ internal fun currentCellScrollIndex(ui: GridUi, visibleRows: Int): Int {
     return rowStarts[firstRow]
 }
 
+private fun gridContentRows(ui: GridUi, minRows: Int): Int = ui.sections?.let { sections ->
+    gridCellRowsForSections(sectionSizes = sections.map { it.size }, columns = ui.columns, minRows = minRows)
+} ?: gridCellRows(buttonCount = ui.buttons.size, columns = ui.columns, minRows = minRows)
+
+/** The content padding and the row-break spacers between grouped sections (classic group gaps). */
+private fun gridChromePx(ui: GridUi, density: Density): Int = with(density) {
+    val spacerCount = ((ui.sections?.size ?: 1) - 1).coerceAtLeast(0)
+    GRID_PADDING.roundToPx() * 2 + spacerCount * SPACER_HEIGHT.roundToPx()
+}
+
+/** The lowest height at which a content-fitted [GridChoosePassageContent] shows all of [ui] without scrolling. */
+internal fun fittedGridMinHeightPx(ui: GridUi, density: Density): Int = with(density) {
+    gridContentRows(ui, minRows = 1) * (MIN_CELL_HEIGHT.roundToPx() + CELL_PADDING.roundToPx() * 2) + gridChromePx(ui, density)
+}
+
 /**
  * The passage grid's six options, as an overflow menu.
  *
@@ -169,8 +188,8 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
             onClick = { close(); onToggle(GridOption.FULL_SCREEN) },
             icon = { Icon(Icons.Filled.Fullscreen, contentDescription = null) },
             checkable = true,
-            checked = options.fullScreen,
-            modifier = Modifier.toggleStateSemantics(options.fullScreen),
+            checked = options.fullScreen == true,
+            modifier = Modifier.toggleStateSemantics(options.fullScreen == true),
         )
     }
 }
@@ -211,18 +230,12 @@ fun GridChoosePassageContent(
     }
     val sections = ui.sections
     val cols = ui.columns.coerceAtLeast(1)
-    // Row-break spacers between grouped sections (classic group gaps).
-    val spacerCount = if (sections != null) (sections.size - 1).coerceAtLeast(0) else 0
     // Content rows: each section starts on a fresh row (a full-span spacer forces the break),
     // so count rows per section, not across the whole list.
     // A content-fitted grid (sheet) counts only the rows it really has; the full screen keeps the
     // classic fixed row count (GridUi.minRows), so a short book gets normal-sized cells, not huge ones.
     val minRows = if (fitContentHeight) 1 else ui.minRows
-    val contentRows = if (sections != null) {
-        gridCellRowsForSections(sectionSizes = sections.map { it.size }, columns = cols, minRows = minRows)
-    } else {
-        gridCellRows(buttonCount = ui.buttons.size, columns = cols, minRows = minRows)
-    }
+    val contentRows = gridContentRows(ui, minRows)
     // A new grid (another step, or another book's chapters) opens at the top (#4117), or, when it
     // has a current cell (the chapter or verse being read, #4143), scrolled so that cell is in view.
     // The same LazyGridState survives the step change whenever the next step builds before the next
@@ -243,10 +256,10 @@ fun GridChoosePassageContent(
         // the arithmetic is in whole pixels as the layout rounds each cell and padding (#4143).
         val cellPadding = if (compactBookCells && ui.step == GridStep.BOOK) 1.dp else CELL_PADDING
         val cellPaddingPx = with(density) { cellPadding.roundToPx() } * 2
-        val chromePx = with(density) { GRID_PADDING.roundToPx() * 2 + spacerCount * SPACER_HEIGHT.roundToPx() }
+        val chromePx = gridChromePx(ui, density)
         val boundedPx = if (constraints.hasBoundedHeight) constraints.maxHeight else null
         val availablePx = boundedPx?.let { (it - chromePx).coerceAtLeast(0) }
-        val minCell = 40.dp // below this we stop growing and let long (verse) lists scroll instead
+        val minCell = MIN_CELL_HEIGHT // below this we stop shrinking and let long (verse) lists scroll instead
         val gridModifier: Modifier
         val cellHeight: Dp
         val viewportPx: Int?

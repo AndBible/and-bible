@@ -92,6 +92,8 @@ fun AbModalBottomSheet(
     showDragHandle: Boolean = true,
     // The floor of the half-window cap ([abSheetHeightCap]); only the label assign sheet raises it (#4215).
     minCapHeight: Dp = AbSheetMinCapHeight,
+    // The cap itself; only the book chooser raises it, on a phone (#4411).
+    maxHeightFraction: Float = AbSheetMaxHeightFraction,
     reopenAfterDismiss: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -103,7 +105,7 @@ fun AbModalBottomSheet(
                 onDismissRequest()
                 if (reopenAfterDismiss) opening++
             },
-            modifier, sheetState, properties, dragHandleDescription, showDragHandle, minCapHeight, content,
+            modifier, sheetState, properties, dragHandleDescription, showDragHandle, minCapHeight, maxHeightFraction, content,
         )
     }
 }
@@ -118,6 +120,7 @@ private fun AbModalBottomSheetWindow(
     dragHandleDescription: String?,
     showDragHandle: Boolean,
     minCapHeight: Dp,
+    maxHeightFraction: Float,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val instantMotion = LocalDisableAnimations.current
@@ -174,9 +177,9 @@ private fun AbModalBottomSheetWindow(
         dragHandle = null,
     ) {
         // The cap lives HERE, once: every sheet's content (drag handle included) is measured with at most
-        // AbSheetMaxHeightFraction of the height the sheet window offers (#4207). Scroll regions inside are flexible
+        // maxHeightFraction of the height the sheet window offers (#4207). Scroll regions inside are flexible
         // (`sheetFlexible`), so the header and footer rows stay and the list takes the rest.
-        Column(Modifier.fillMaxWidth().abSheetHeightCap(minCapHeight = minCapHeight).keepScrollInSheetBody()) {
+        Column(Modifier.fillMaxWidth().abSheetHeightCap(maxHeightFraction, minCapHeight).keepScrollInSheetBody()) {
             if (showDragHandle) {
                 AbSheetDragHandle(
                     description = handleDescription,
