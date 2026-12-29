@@ -345,6 +345,8 @@ interface Strings {
     val errorDownloading: String             // R.string.error_downloading
     val downloadDialogMessage: String             // R.string.download_dialog_message
     val downloadErrors: String             // R.string.download_errors
+    fun couldNotLoadRepositories(repositories: String): String             // R.string.could_not_load_repositories
+    val tryAgain: String             // R.string.try_again
     fun failedRepositoriesMessage(repositories: String): String             // R.string.failed_repositories_message
     fun failedDownloadsMessage(files: String): String             // R.string.failed_downloads_message
     val documentSyncSigninRequired: String             // R.string.document_sync_signin_required

@@ -325,6 +325,12 @@ sort*:
 Tick *Remember these settings* to keep your choices, or use *Reset to defaults*.
 Pull down on the list to refresh the catalogue.
 
+If the list of a repository cannot be loaded (no connection, the server does not answer, or
+a network filter blocks it), a line above the list names it, for example
+*Could not load: CrossWire, Lockman (CrossWire).* Its documents are missing from the list
+until it loads; tap *Try again* to load the list again. *Download errors* in the menu
+(⋮) has more details.
+
 A document that is already installed shows a check mark. When a newer version is in the
 catalogue the row shows an upward arrow, and with the default sort the status
 *Update available* is listed near the top. Tap the row to update it. If you have bookmarks

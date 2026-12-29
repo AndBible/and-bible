@@ -16,6 +16,17 @@
  */
 package net.bible.sharedui.navigation
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.RowScope
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import androidx.compose.material.icons.Icons
@@ -118,6 +129,9 @@ fun DocumentSelectionScreen(
     onNavigateUp: () -> Unit,
     onExitSelection: () -> Unit,
     bottomBar: @Composable () -> Unit = {},
+    failedRepositories: List<String> = emptyList(),
+    retryEnabled: Boolean = true,
+    onRetry: () -> Unit = {},
 ) {
     val strings = LocalStrings.current
     val joinedBelow = remember(grouped) { rowsAboveSubRows(grouped) }
@@ -188,6 +202,9 @@ fun DocumentSelectionScreen(
                 onRememberChange = onRememberChange,
                 onResetArrangement = onResetArrangement,
             )
+            if (failedRepositories.isNotEmpty()) {
+                FailedRepositoriesLine(failedRepositories, retryEnabled, onRetry)
+            }
         },
         loading = loading,
         isRefreshing = isRefreshing,
@@ -294,6 +311,30 @@ fun DocumentSelectionScreen(
             onDismissRequest = onDismissDialog,
         )
         DocumentSelectionDialog.None -> {}
+    }
+}
+
+/**
+ * The line above the list that names the repositories missing from it (#4408). The action sits beside a short
+ * text and moves below a long one.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FailedRepositoriesLine(repositories: List<String>, retryEnabled: Boolean, onRetry: () -> Unit) {
+    val strings = LocalStrings.current
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        // No weight: Android's FlowRow then drops the whole line when the text needs the full width.
+        Text(
+            strings.couldNotLoadRepositories(repositories.joinToString(", ")),
+            modifier = Modifier.align(Alignment.CenterVertically),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onRetry, enabled = retryEnabled, modifier = Modifier.align(Alignment.CenterVertically)) {
+            Text(strings.tryAgain)
+        }
     }
 }
 

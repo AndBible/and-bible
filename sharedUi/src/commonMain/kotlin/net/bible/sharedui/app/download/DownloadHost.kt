@@ -477,11 +477,13 @@ class DownloadHost(
      */
     private suspend fun refreshDownloadCatalogue(refresh: Boolean) {
         val session = session ?: return
-        withPendingReload { reload ->
-            downloadDocJson(session)
-            val doRefresh = refresh || reload || isRepoBookListOld
-            loadDownloadDocuments(session, doRefresh)
-            if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        session.controller.trackCatalogueLoad {
+            withPendingReload { reload ->
+                downloadDocJson(session)
+                val doRefresh = refresh || reload || isRepoBookListOld
+                loadDownloadDocuments(session, doRefresh)
+                if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+            }
         }
     }
 
@@ -576,11 +578,17 @@ class DownloadHost(
      * (Re)load downloadable Books off-main, rebuild the docId->Book map and the `DocRow` list, and push them into
      * the controller. Classic `loadDocuments()` (`:485-528`).
      */
-    private suspend fun loadDownloadDocuments(session: DownloadSession, refresh: Boolean) {
+    private suspend fun loadDownloadDocuments(session: DownloadSession, refresh: Boolean) =
+        session.controller.trackCatalogueLoad { loadCatalogue(session, refresh) }
+
+    private suspend fun loadCatalogue(session: DownloadSession, refresh: Boolean) {
         try {
+            var failed = emptyList<String>()
             val books = withContext(Dispatchers.Default) {
                 session.downloadManager.refreshInstallManager()
                 val docs = downloadControl.getDownloadableDocuments(session.repoFactory, refresh)
+                // Read at once: the next load starts by clearing the set.
+                failed = session.downloadManager.failedRepos
                 if (docs.isNotEmpty()) docs + fakeBookFactory.pseudoDocuments(session.pseudoBooks) else docs
             }
             val grouping = withContext(Dispatchers.Default) {
@@ -592,6 +600,7 @@ class DownloadHost(
                 grouping
             }
             showCatalogue(books, grouping)
+            session.controller.setFailedRepositories(failed)
         } catch (e: Exception) {
             // Leaving the page cancels the load, which is no error (#4387); a timeout inside it is one.
             currentCoroutineContext().ensureActive()

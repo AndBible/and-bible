@@ -2,6 +2,7 @@ package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
+import com.github.takahirom.roborazzi.RoborazziComposeSizeOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.navigation.DocArrangement
 import net.bible.sharedcore.navigation.DocCategory
@@ -195,6 +196,7 @@ class DocumentSelectionGoldenTest {
         query: String = "",
         searchModeActive: Boolean = false,
         dialog: DocumentSelectionDialog = DocumentSelectionDialog.None,
+        failedRepositories: List<String> = emptyList(),
     ) = DocumentSelectionScreen(
         title = if (downloadMode) "Download documents" else "Documents",
         downloadMode = downloadMode,
@@ -248,6 +250,7 @@ class DocumentSelectionGoldenTest {
         onDismissProceed = {},
         onNavigateUp = {},
         onExitSelection = {},
+        failedRepositories = failedRepositories,
     )
 
     @Test fun chooseDocument_populated() {
@@ -313,6 +316,51 @@ class DocumentSelectionGoldenTest {
             )
         }
     }
+
+    /** #4408: the line that names the repositories missing from the list. */
+    @Test fun download_failedRepositories() {
+        captureMatrix("Download", "failedRepositories") {
+            screen(
+                downloadMode = true, displayed = downloadRows, count = downloadResultCount,
+                failedRepositories = listOf("CrossWire", "Lockman (CrossWire)"),
+            )
+        }
+    }
+
+    @Test fun download_failedRepository() {
+        captureGolden("Download", "failedRepository", EDGE_MODE) {
+            screen(
+                downloadMode = true, displayed = downloadRows, count = downloadResultCount,
+                failedRepositories = listOf("IBT"),
+            )
+        }
+    }
+
+    /** Nothing could be loaded: every name wraps on the narrow phone, above an empty list. */
+    @Test fun download_allRepositoriesFailed() {
+        captureGolden("Download", "allRepositoriesFailed", EDGE_MODE) {
+            screen(downloadMode = true, displayed = emptyList(), count = "0 documents", failedRepositories = allRepositories)
+        }
+    }
+
+    /** #4408: a wide window, where the action stays beside the text. */
+    @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+    @Test fun download_failedRepositoriesWide() {
+        val size = listOf(RoborazziComposeSizeOption(900, 600))
+        val content: @Composable () -> Unit = {
+            screen(
+                downloadMode = true, displayed = downloadRows, count = downloadResultCount,
+                failedRepositories = listOf("CrossWire", "Lockman (CrossWire)"),
+            )
+        }
+        ALL_MODES.forEach { captureGolden("Download", "failedRepositoriesWide", it, captureOptions = size, content = content) }
+        auditMono("Download", "failedRepositoriesWide", 0, size, content)
+    }
+
+    private val allRepositories = listOf(
+        "AndBible", "AndBible Beta", "AndBible Extra", "CrossWire", "Crosswire Beta", "IBT", "Lockman (CrossWire)",
+        "STEP Bible (Tyndale)", "Wycliffe (CrossWire)", "eBible",
+    )
 
     @Test fun download_populated() {
         captureMatrix("Download", "populated") {

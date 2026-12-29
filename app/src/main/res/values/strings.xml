@@ -2581,6 +2581,8 @@
     <string name="download_bible_as_well_detail">The Strong\'s numbers need this Bible.</string>
     <string name="passphrase_did_not_work">The passphrase did not work.</string>
     <string name="try_again">Try again</string>
+    <!-- One line above the list of Download Documents. %s is a comma-separated list of repository names. -->
+    <string name="could_not_load_repositories">Could not load: %s.</string>
     <string name="interrupted_downloads_lead">Download these documents again?</string>
     <string name="interrupted_downloads_detail">Their download was interrupted, so they were not installed.</string>
     <string name="external_link_open_question">Open this link in your browser?</string>
