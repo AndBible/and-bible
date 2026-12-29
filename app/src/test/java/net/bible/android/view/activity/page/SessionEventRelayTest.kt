@@ -29,6 +29,7 @@ import net.bible.android.control.page.BibleDocument
 import net.bible.android.control.page.StudyPadDocument
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.bible.android.control.page.window.WindowChange
@@ -37,6 +38,7 @@ import net.bible.android.control.progress.ProgressChange
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.KJVA
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.android.misc.OsisFragment
 import net.bible.service.common.CommonUtils
 import net.bible.service.sword.SwordContentFacade
@@ -187,6 +189,19 @@ class SessionEventRelayTest {
         val bookmark = newBookmark()
         bookmarkEvents.emit(BookmarkChange.BookmarksUpserted(listOf(bookmark)))
         assertTrue("JS: ${host.js}", awaitJs { js -> js.any { it.contains("add_or_update_bookmarks") && it.contains(bookmark.id.toString()) } })
+    }
+
+    /** The page follows the stored type, not the setting (#4400); a note that is gone has none. */
+    @Test fun aModifiedNoteReachesThePageWithItsContentType() {
+        relay.start()
+        for (type in TextContentType.entries + null) {
+            host.js.clear()
+            bookmarkEvents.emit(BookmarkChange.NoteModified(IdType(), type?.let { "note" }, type, 1L))
+            assertTrue("JS: ${host.js}", awaitJs { js -> js.any { it.contains("bookmark_note_modified") } })
+            val call = host.js.single { it.contains("bookmark_note_modified") }
+            val payload = Json.parseToJsonElement(call.substringAfter(", ").removeSuffix(");")).jsonObject
+            assertEquals(type?.name, payload.getValue("notesContentType").jsonPrimitive.contentOrNull)
+        }
     }
 
     private fun openStudyPad(label: BookmarkEntities.Label) {
