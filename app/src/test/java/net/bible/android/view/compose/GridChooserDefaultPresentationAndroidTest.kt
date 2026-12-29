@@ -15,7 +15,6 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 package net.bible.android.view.compose
-package net.bible.android.view.compose
 
 import android.app.Application
 import androidx.activity.ComponentActivity
