@@ -19,6 +19,8 @@ import {setupWindowEventListener} from "@/utils";
 
 /** The longest time from the end of a touch to its click: a WebView can first wait for a second tap (about 300 ms). */
 const CLICK_DELAY = 1000;
+/** The longest way in px that a browser moves a tap. A click farther away is another one, for example of a mouse. */
+const CLICK_DISTANCE = 48;
 
 /**
  * Makes a tap that begins on the note editor's toolbar [getBar] act on the toolbar, on the button under the finger (#4416).
@@ -33,6 +35,7 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
     /** The toolbar's button under the latest touch, null when it began beside the buttons; undefined: not on the toolbar. */
     let pressed: HTMLButtonElement | null | undefined;
     let endedAt: number | null = null;
+    let touchedAt = {x: 0, y: 0};
 
     function forget() {
         pressed = undefined;
@@ -42,7 +45,8 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
     /** Whether [event] of a touch that began on the toolbar went somewhere else. */
     function isMovedAway(event: MouseEvent): boolean {
         if (pressed === undefined) return false;
-        if (endedAt !== null && event.timeStamp - endedAt > CLICK_DELAY) {
+        const distance = Math.hypot(event.clientX - touchedAt.x, event.clientY - touchedAt.y);
+        if (distance > CLICK_DISTANCE || (endedAt !== null && event.timeStamp - endedAt > CLICK_DELAY)) {
             forget();
             return false;
         }
@@ -56,6 +60,7 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
         const bar = getBar();
         if (!bar || event.touches.length !== 1) return;
         const {clientX, clientY} = event.touches[0];
+        touchedAt = {x: clientX, y: clientY};
         const touched = document.elementFromPoint(clientX, clientY);
         if (touched && bar.contains(touched)) pressed = touched.closest("button");
     }, {capture: true, passive: true});
@@ -68,6 +73,7 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
     setupWindowEventListener("click", (event: MouseEvent) => {
         const movedAway = isMovedAway(event);
         const button = pressed;
+        // Before the click below, which comes back here.
         forget();
         if (!movedAway) return;
         event.preventDefault();
