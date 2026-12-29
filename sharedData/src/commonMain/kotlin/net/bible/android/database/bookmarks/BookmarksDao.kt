@@ -233,6 +233,19 @@ interface BookmarkDao {
         if (initials != null) setBibleBookmarkDocument(entity.id, initials)
     }
 
+    @Query("UPDATE BibleBookmark SET primaryLabelId=:labelId WHERE id=:id")
+    suspend fun setBiblePrimaryLabel(id: IdType, labelId: IdType?)
+
+    @Query("UPDATE GenericBookmark SET primaryLabelId=:labelId WHERE id=:id")
+    suspend fun setGenericPrimaryLabel(id: IdType, labelId: IdType?)
+
+    /** Writes the primary label only: [bookmark] may be older than its row, or lack a document that is not installed. */
+    suspend fun setPrimaryLabel(bookmark: BaseBookmarkWithNotes, labelId: IdType?) = when(bookmark) {
+        is BibleBookmarkWithNotes -> setBiblePrimaryLabel(bookmark.id, labelId)
+        is GenericBookmarkWithNotes -> setGenericPrimaryLabel(bookmark.id, labelId)
+        else -> throw RuntimeException("Illegal type")
+    }
+
     suspend fun update(entity: BaseBookmark) = when(entity) {
         is BibleBookmark -> update(entity)
         is GenericBookmark -> update(entity)
@@ -501,18 +514,6 @@ interface BookmarkDao {
         is GenericBookmarkToLabel -> update(entity)
         else -> throw RuntimeException("Illegal type")
     }
-
-    @Query("DELETE FROM BibleBookmarkToLabel WHERE bookmarkId=:bookmarkId")
-    suspend fun clearLabels(bookmarkId: IdType)
-
-    @Query("DELETE FROM GenericBookmarkToLabel WHERE bookmarkId=:bookmarkId")
-    suspend fun clearLabelsGeneric(bookmarkId: IdType)
-    suspend fun clearLabels(bookmark: BaseBookmarkWithNotes) = when(bookmark) {
-        is BibleBookmarkWithNotes -> clearLabels(bookmark.id)
-        is GenericBookmarkWithNotes -> clearLabelsGeneric(bookmark.id)
-        else -> throw RuntimeException("Illegal type")
-    }
-    suspend fun clearLabels(bookmark: BibleBookmarkWithNotes) = clearLabels(bookmark.id)
 
     @Delete suspend fun delete(entities: List<BibleBookmarkToLabel>): Int
 

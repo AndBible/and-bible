@@ -39,7 +39,12 @@ import org.crosswire.jsword.passage.VerseRangeFactory
 import org.crosswire.jsword.versification.system.Versifications
 import net.bible.android.database.bookmarks.PlaybackSettings
 import net.bible.android.database.bookmarks.TextContentType
+import net.bible.service.cloudsync.SyncableDatabaseDefinition
+import net.bible.service.cloudsync.createTriggers
+import net.bible.service.cloudsync.dropTriggers
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.exec
+import net.bible.service.db.useWriterConnectionMarked
 import org.hamcrest.CoreMatchers.equalTo
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.After
@@ -2803,5 +2808,87 @@ newlines
         val imported = bookmarkControl.allBibleBookmarks()
         assertEquals(2, imported.size)
         imported.forEach { assertEquals(listOf(label.id), links(it.id).map { l -> l.labelId }) }
+    }
+
+    /** The offsets count characters of the old verse: they mean nothing on another one. */
+    @Test
+    fun anotherVerseWithoutOffsetColumnsClearsTheTextSelection(): Unit = runBlocking {
+        val bookmark = saveSelection(wholeVerse = false)
+        for (row in listOf("id;osisRef\n${bookmark.id};John.3.23\n", "id;osisRef;wholeVerse\n${bookmark.id};John.3.24;false\n")) {
+            dao.update(bookmark.bookmarkEntity as BookmarkEntities.BibleBookmark)
+            importText(row)
+            val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+            assertNotEquals("John.3.22", imported.verseRange.getOsisRef())
+            assertTrue(row, imported.wholeVerse)
+            assertNull(row, imported.startOffset)
+            assertNull(row, imported.endOffset)
+        }
+        dao.update(bookmark.bookmarkEntity as BookmarkEntities.BibleBookmark)
+        importText("id;osisRef;startOffset;endOffset\n${bookmark.id};John.3.23;3;9\n")
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertFalse(imported.wholeVerse)
+        assertEquals(listOf(3, 9), imported.textRange?.clientList)
+    }
+
+    /** An UPDATE without a change would still restamp the sync log, and win over a newer change of another device. */
+    @Test
+    fun aRowThatChangesNothingWritesNothing(): Unit = runBlocking {
+        val bookmark = saveRich(saveLabel("Red"), saveLabel("Blue"))
+        val text = exportText()
+        val accessor = DatabaseContainer.databaseAccessorsByCategory[SyncableDatabaseDefinition.BOOKMARKS]!!
+        dropTriggers(accessor)
+        createTriggers(accessor)
+        val db = DatabaseContainer.instance.bookmarkDb
+        db.useWriterConnectionMarked { it.exec("DELETE FROM LogEntry") }
+        // The stamp of an earlier edit.
+        importText("id;customIcon\n${bookmark.id};heart\n")
+        importText("id;customIcon\n${bookmark.id};star\n")
+        db.useWriterConnectionMarked { it.exec("UPDATE LogEntry SET lastUpdated = 1000") }
+        val log = db.syncDao().allLogEntries()
+        assertEquals(listOf(bookmark.id), log.map { it.entityId1 })
+        val seen = mutableListOf<BookmarkChange>()
+        val subscription = bookmarkControl.changes.subscribe { seen += it }
+        try {
+            for (csv in listOf(text, "id;osisRef;document\n${bookmark.id};Ps.50.5;UNKNOWN\n")) {
+                val result = BookmarkCsvUtils.importBookmarksFromCsv(ByteArrayInputStream(csv.toByteArray()).source(), bookmarkControl)
+                assertEquals(log, db.syncDao().allLogEntries())
+                assertEquals(BookmarkCsvUtils.ImportResult(0, 0, emptyList()), result)
+                assertEquals(emptyList<BookmarkChange>(), seen)
+            }
+        } finally {
+            subscription.cancel()
+        }
+        // Each kind of change alone is still written.
+        for (csv in listOf("id;notes\n${bookmark.id};new\n", "id;labels\n${bookmark.id};Blue\n", "id;customIcon\n${bookmark.id};heart\n")) {
+            val result = BookmarkCsvUtils.importBookmarksFromCsv(ByteArrayInputStream(csv.toByteArray()).source(), bookmarkControl)
+            assertEquals(csv, 1, result.updated)
+        }
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals(listOf("new", "heart", 1), listOf(imported.notes, imported.customIcon, links(bookmark.id).size))
+    }
+
+    /** Spreadsheets start a UTF-8 file with a byte order mark; `id` may be the first column. */
+    @Test
+    fun byteOrderMarkBeforeTheIdColumnIsIgnored(): Unit = runBlocking {
+        val bookmark = saveRich()
+        for (header in listOf("id", "\"id\"")) {
+            importText("\uFEFF$header;osisRef;customIcon\n${bookmark.id};Ps.50.5;$header\n".replace(";\"id\"\n", ";quoted\n"))
+            assertEquals(1, bookmarkControl.allBibleBookmarks().size)
+        }
+        assertEquals("quoted", bookmarkControl.bibleBookmarkById(bookmark.id)!!.customIcon)
+    }
+
+    /** Exports from before the `wholeVerse` column do not have the primary label first. */
+    @Test
+    fun oldFileWithTheSameLabelsKeepsThePrimaryLabel(): Unit = runBlocking {
+        val red = saveLabel("Red")
+        val blue = saveLabel("Blue")
+        val bookmark = saveRich(red, blue)
+        suspend fun primary() = bookmarkControl.bibleBookmarkById(bookmark.id)!!.primaryLabelId
+        assertEquals(blue.id, primary())
+        importText("id;osisRef;labels\n${bookmark.id};Ps.50.5;\"Red;Blue\"\n")
+        assertEquals(blue.id, primary())
+        importText("id;osisRef;labels;wholeVerse\n${bookmark.id};Ps.50.5;\"Red;Blue\";true\n")
+        assertEquals(red.id, primary())
     }
 }

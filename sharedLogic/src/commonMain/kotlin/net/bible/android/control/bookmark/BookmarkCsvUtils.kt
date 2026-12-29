@@ -194,7 +194,8 @@ object BookmarkCsvUtils {
         try {
             source.buffer().use { reader ->
                 val headerRecord = readCsvRecord(reader) ?: throw IOException("Empty CSV file")
-                val headers = headerRecord
+                // Spreadsheets start a UTF-8 file with a byte order mark.
+                val headers = headerRecord.map { it.removePrefix("\uFEFF") }
                 val headerMap = headers.withIndex().associate { it.value to it.index }
 
                 var recordNumber = 2 // Start from 2 since header is 1
@@ -213,8 +214,7 @@ object BookmarkCsvUtils {
                             ?.let { IdType(it) }?.takeUnless { it.isAddonId || it.isEmpty }
                             ?.let { bookmarkControl.bibleBookmarkById(it) }
                         if (existingBookmark != null) {
-                            updateFromRow(existingBookmark, record, headerMap, bookmarkControl)
-                            updated++
+                            if (updateFromRow(existingBookmark, record, headerMap, bookmarkControl)) updated++
                             recordNumber++
                             continue
                         }
@@ -254,19 +254,28 @@ object BookmarkCsvUtils {
      * Changes [stored] by the cells of one row and saves it. A cell counts only when it differs from what the export
      * writes for [stored]: the text form loses detail (milliseconds, the versification, a document that is not
      * installed), so an unchanged cell must leave its field alone just like a missing column.
+     *
+     * Returns false when the row changes nothing. Then nothing is written: an UPDATE would restamp the bookmark in the
+     * sync log, and the import would win over a newer change of another device.
      */
     private suspend fun updateFromRow(
         stored: BookmarkEntities.BibleBookmarkWithNotes,
         values: List<String>,
         headerMap: Map<String, Int>,
         bookmarkControl: BookmarkControl
-    ) {
+    ): Boolean {
+        val storedEntity = stored.bookmarkEntity
+        val storedNote = stored.noteEntity
         val labels = labelsPrimaryFirst(stored, bookmarkControl)
         val exported = csvValues(stored, labels)
         fun changed(header: String): String? =
             getValueOrNull(values, headerMap, header)?.takeUnless { isSameNoteText(it, exported.getValue(header)) }
 
-        changedVerseRange(values, headerMap, exported, stored.v11n)?.let { stored.verseRange = it }
+        val verseRange = changedVerseRange(values, headerMap, exported, stored.v11n)
+        verseRange?.let { stored.verseRange = it }
+        // The stored offsets count characters of the old verse.
+        val selectionLost = verseRange != null && HEADER_START_OFFSET !in headerMap && HEADER_END_OFFSET !in headerMap
+        if (selectionLost) stored.textRange = null
         changed(HEADER_CREATED_AT)?.ifBlank { null }?.let { stored.createdAt = DbDate(IsoUtcTimestamps.parseLenient(it)) }
         changed(HEADER_LAST_UPDATED)?.ifBlank { null }?.let { stored.lastUpdatedOn = DbDate(IsoUtcTimestamps.parseLenient(it)) }
         changed(HEADER_CUSTOM_ICON)?.let { stored.customIcon = it.ifEmpty { null } }
@@ -283,7 +292,7 @@ object BookmarkCsvUtils {
         endCell?.let { stored.endOffset = if (it.isBlank()) null else it.toIntOrNull() ?: stored.endOffset }
         // Offsets alone do not contradict a stored whole-verse flag: such a bookmark may have them too.
         wholeVerseCell?.trim()?.lowercase()?.toBooleanStrictOrNull()?.let { stored.wholeVerse = it }
-        if ((startCell ?: endCell ?: wholeVerseCell) != null && stored.textRange == null) {
+        if ((selectionLost || (startCell ?: endCell ?: wholeVerseCell) != null) && stored.textRange == null) {
             stored.textRange = null // not half a selection either
             stored.wholeVerse = true
         }
@@ -291,14 +300,21 @@ object BookmarkCsvUtils {
         val notesCell = changed(HEADER_NOTES)
         notesCell?.let { stored.notes = it.ifEmpty { null } }
 
+        val storedLabelIds = labels.map { it.id }.toSet()
+        // A file without the wholeVerse column may be from before the export wrote the primary label first: the same
+        // labels in another order then say nothing about the primary label.
         val labelIds = changed(HEADER_LABELS)?.let { cell ->
             resolveLabels(splitLabelNames(cell, labels.map { it.name.trim() }.toSet()), bookmarkControl, labels)
-        }
+        }?.takeUnless { HEADER_WHOLE_VERSE !in headerMap && it.toSet() == storedLabelIds }
         labelIds?.let { stored.primaryLabelId = it.first() }
+
+        val sameLabels = labelIds == null || labelIds.toSet() == storedLabelIds
+        if (sameLabels && stored.bookmarkEntity == storedEntity && stored.noteEntity == storedNote) return false
 
         bookmarkControl.addOrUpdateBibleBookmark(
             stored, updateNotes = notesCell != null, replaceLabelLinks = labelIds, keepStoredDocument = document == null
         )
+        return true
     }
 
     /**
