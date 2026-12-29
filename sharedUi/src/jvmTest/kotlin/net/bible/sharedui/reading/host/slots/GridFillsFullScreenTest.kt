@@ -72,7 +72,7 @@ class GridFillsFullScreenTest {
         val layout = layoutGrid(case.count, portrait, isBookGrid = case.step == GridStep.BOOK)
         var start = 0
         val sections = if (case.grouped) categories.map { n -> buttons.subList(start, start + n).also { start += n } } else null
-        return GridUi(case.step, case.name, layout.columns, case.longNames, false, false,
+        return GridUi(case.step, case.name, layout.columns, case.longNames, true, false,
             if (case.grouped) buttons else orderGridButtons(buttons, layout.columns, case.ltr), sections, layout.rows)
     }
 
@@ -135,6 +135,14 @@ class GridFillsFullScreenTest {
             !text.startsWith("Long ") && results.none { it.fits() }
         }.map { it.config[SemanticsProperties.Text].joinToString() }
         assertEquals(emptyList<String>(), cut, "cut labels: $at")
+        // The two progress bars are 6dp high at the bottom of the cell.
+        val covered = labels.filter { label ->
+            val x = label.positionInRoot.x + label.size.width / 2f
+            val y = label.positionInRoot.y
+            val cell = cells.single { x in it.left..it.right && y in it.top..it.bottom }
+            case.longNames && y + label.size.height > cell.bottom - 6 * density.density + 1f
+        }.map { it.config[SemanticsProperties.Text].joinToString() }
+        assertEquals(emptyList<String>(), covered, "names under the progress bars: $at")
     }
 
     @Test fun everyStepFillsTheScreenWithoutScrolling() {
@@ -156,4 +164,14 @@ class GridFillsFullScreenTest {
         val cell = cells().single()
         assertTrue(cell.bottom - cell.top in 40f..70f, "height ${cell.bottom - cell.top}")
     }
+
+    /** Few books in a large font: the rows get the height the text needs, as most of the screen is free. */
+    @Test fun aShortListKeepsItsTextSize() =
+        show(Case("few long names", GridStep.BOOK, 7, longNames = true), 360, 640, Density(1f, 2f)) {
+            val style = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
+                useUnmergedTree = true).fetchSemanticsNodes().first { it.config[SemanticsProperties.Text].single().text == "Gen" }
+            val results = mutableListOf<TextLayoutResult>()
+            style.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            assertEquals(12f, results.single().layoutInput.style.fontSize.value)
+        }
 }

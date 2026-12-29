@@ -8,6 +8,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.bible.sharedcore.navigation.GridUi
 import net.bible.sharedcore.navigation.gridCellRows
@@ -19,6 +20,12 @@ private val COMFORTABLE_CELL_HEIGHT = 40.dp
 
 /** The space around a cell's text. */
 internal val CELL_TEXT_PADDING = 2.dp
+
+/** Both progress bars at the bottom of a cell. */
+private val PROGRESS_BARS_HEIGHT = 6.dp
+
+/** The room a filled cell keeps below its text for the bars: a long name reaches the cell's bottom, a short one does not. */
+internal fun progressBarRoom(ui: GridUi): Dp = if (ui.showProgress && ui.showLongNames) PROGRESS_BARS_HEIGHT else 0.dp
 
 /**
  * The room a cell's text needs, in pixels with the text's own padding. [labelWidth] and [height] are what the label
@@ -38,14 +45,16 @@ internal fun rememberGridCellNeeds(ui: GridUi): GridCellNeeds {
     val longNames = remember(ui.buttons, ui.showLongNames) {
         if (ui.showLongNames) ui.buttons.mapNotNull { it?.longLabel } else emptyList()
     }
-    return remember(labels, longNames, label, long, density) {
+    val barRoom = progressBarRoom(ui)
+    return remember(labels, longNames, label, long, density, barRoom) {
         fun width(texts: Collection<String>, style: TextStyle) = texts.distinct().maxOfOrNull {
             measurer.measure(it, style, softWrap = false, maxLines = 1, density = density).size.width
         } ?: 0
         val padding = with(density) { CELL_TEXT_PADDING.roundToPx() } * 2
-        val labelWidth = width(labels, label)
+        // A number is as wide as its digits: three texts instead of the 176 of Psalm 119.
+        val labelWidth = width(labels.map { if (it.all(Char::isDigit)) "8".repeat(it.length) else it }, label)
         val wordWidth = width(longNames.flatMap { it.split(' ') }, long)
-        val height = with(density) { label.lineHeight.toPx() + if (longNames.isEmpty()) 0f else long.lineHeight.toPx() }
+        val height = with(density) { label.lineHeight.toPx() + if (longNames.isEmpty()) 0f else long.lineHeight.toPx() + barRoom.toPx() }
         GridCellNeeds(labelWidth + padding, maxOf(labelWidth, wordWidth) + padding, height.toInt() + 1 + padding)
     }
 }
@@ -68,8 +77,8 @@ internal fun filledRowHeights(available: Int, rows: Int): List<Int> =
     List(rows) { available / rows + if (it < available % rows) 1 else 0 }
 
 /** The row count a filled grid divides its height by: a short list keeps normal cells ([GridUi.minRows]) while there is room. */
-internal fun filledRows(ui: GridUi, columns: Int, available: Int, density: Density, cellPadding: Int): Int {
-    val comfortable = with(density) { COMFORTABLE_CELL_HEIGHT.roundToPx() } + cellPadding * 2
+internal fun filledRows(ui: GridUi, columns: Int, available: Int, needs: GridCellNeeds, density: Density, cellPadding: Int): Int {
+    val comfortable = maxOf(with(density) { COMFORTABLE_CELL_HEIGHT.roundToPx() }, needs.height) + cellPadding * 2
     return gridRows(ui, columns, minRows = min(ui.minRows, available / comfortable).coerceAtLeast(1))
 }
 
@@ -84,7 +93,7 @@ internal fun fillingColumns(ui: GridUi, width: Int, available: Int, needs: GridC
     val count = ui.buttons.count { it != null }
     if (count == 0 || width <= 0 || available <= 0) return ui.columns
     fun cell(columns: Int): Pair<Int, Int> {
-        val rows = filledRows(ui, columns, available, density, cellPadding)
+        val rows = filledRows(ui, columns, available, needs, density, cellPadding)
         return (width / columns - cellPadding * 2) to (available / rows - cellPadding * 2)
     }
     fun textFit(cell: Pair<Int, Int>) =

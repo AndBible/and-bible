@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
@@ -34,6 +35,7 @@ import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.components.AbTopAppBar
+import net.bible.sharedui.components.LocalBarFontScaleCap
 import net.bible.sharedui.components.AbTopBarTitle
 import net.bible.sharedui.components.DialogEdgeToEdge
 import net.bible.sharedui.components.NoDialogDim
@@ -144,6 +146,9 @@ internal fun GridKeyChooserFullScreen(
 /** The lowest title bar that holds its icons and its title: the room it saves goes to the buttons. */
 @Composable
 private fun lowBarHeight(): Dp {
-    val title = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+    // The bar draws its title under the host's font cap (CappedBarFontScale).
+    val current = LocalDensity.current
+    val density = Density(current.density, minOf(current.fontScale, LocalBarFontScaleCap.current))
+    val title = with(density) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
     return maxOf(48.dp, title + 4.dp)
 }

@@ -265,13 +265,16 @@ fun GridChoosePassageContent(
         val viewportPx: Int?
         var rowHeights: List<Dp>? = null
         var textScale = 1f
+        var barRoom = 0.dp
         if (fillExactly && availablePx != null) {
-            val rows = filledRows(ui, cols, availablePx, density, cellPaddingPx / 2)
+            val needs = rememberGridCellNeeds(ui)
+            barRoom = progressBarRoom(ui)
+            val rows = filledRows(ui, cols, availablePx, needs, density, cellPaddingPx / 2)
             val cells = filledRowHeights(availablePx, rows).map { (it - cellPaddingPx).coerceAtLeast(1) }
             rowHeights = with(density) { cells.map { it.toDp() } }
             cellHeight = rowHeights.last()
             val cellWidthPx = (constraints.maxWidth - with(density) { GRID_PADDING.roundToPx() } * 2) / cols - cellPaddingPx
-            textScale = filledTextScale(cellWidthPx, cells.last(), rememberGridCellNeeds(ui))
+            textScale = filledTextScale(cellWidthPx, cells.last(), needs)
             viewportPx = boundedPx
             gridModifier = Modifier.fillMaxSize()
         } else if (fitContentHeight) {
@@ -317,7 +320,7 @@ fun GridChoosePassageContent(
                     val firstRow = nextRow
                     nextRow += (section.size + cols - 1) / cols
                     items(section.size, key = { "s$i-${section[it].id}" }) { idx ->
-                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, onPick)
+                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, onPick)
                     }
                     if (i < sections.lastIndex) {
                         item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(SPACER_HEIGHT)) } // group row-break
@@ -330,7 +333,7 @@ fun GridChoosePassageContent(
                         // Reserve the grid slot without painting or exposing a focus/click target.
                         Box(Modifier.padding(cellPadding).fillMaxWidth().height(heightOf(idx / cols)))
                     } else {
-                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, onPick)
+                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, onPick)
                     }
                 }
             }
@@ -339,7 +342,7 @@ fun GridChoosePassageContent(
 }
 
 @Composable
-private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, onPick: (Int) -> Unit) {
+private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, barRoom: Dp, onPick: (Int) -> Unit) {
     // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
     // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
     // category signal, see categoryChipColor — and the current cell is a filled primary container.
@@ -370,7 +373,7 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                     val longStyle = MaterialTheme.typography.labelSmall.scaled(textScale)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(CELL_TEXT_PADDING),
+                        modifier = Modifier.padding(bottom = barRoom).padding(CELL_TEXT_PADDING),
                     ) {
                         Text(
                             text = b.label,
@@ -410,7 +413,7 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                             // the style's own lineHeight:fontSize ratio so it scales the same way.
                             val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
                             val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
-                            val longNameMaxHeight = (cellHeight - 4.dp - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
+                            val longNameMaxHeight = (cellHeight - 4.dp - barRoom - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
                             BasicText(
                                 text = it,
                                 style = longStyle.copy(
