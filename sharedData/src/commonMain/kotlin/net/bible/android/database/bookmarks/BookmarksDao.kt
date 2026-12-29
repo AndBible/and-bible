@@ -217,6 +217,13 @@ interface BookmarkDao {
     @Update suspend fun update(entity: BibleBookmark)
     @Update suspend fun update(entity: GenericBookmark)
 
+    /** The stored document initials as they are: [BibleBookmark.book] is null when that document is not installed. */
+    @Query("SELECT book FROM BibleBookmark WHERE id=:id")
+    suspend fun bibleBookmarkDocument(id: IdType): String?
+
+    @Query("UPDATE BibleBookmark SET book=:initials WHERE id=:id")
+    suspend fun setBibleBookmarkDocument(id: IdType, initials: String)
+
     suspend fun update(entity: BaseBookmark) = when(entity) {
         is BibleBookmark -> update(entity)
         is GenericBookmark -> update(entity)
