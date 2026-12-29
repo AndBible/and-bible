@@ -173,6 +173,13 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 
 - Merge only after your independent review (`superpowers:requesting-code-review`, reviewer model by difficulty, see Role and delegation); a review the
   child ran itself does not replace it.
+- **A UI change waits for the maintainer's look at its screenshots before the merge.** This holds for every visible
+  change (new UI, layout, dialog, theme, icon, visible text). Finish everything else first: the review, its fixes and
+  the child gate. Then show the screenshots (before/after, light and dark, monochrome when colours are involved, small
+  phone and wide window when the layout depends on size) with file links and a numbered question, and send a
+  notification. Hold only that merge: keep the import on a local branch (`git branch hold/issue-<n> <imported_ref>`),
+  list it on the board, and let all other children, reviews and merges go on. Spawn briefs for UI work name the
+  screenshot folder `.local/<topic>/`. Why: maintainer, 2026-12-29 (#4408).
 - `git merge --no-ff` with a message naming the child and the issue:
   `Merge <branch> (child <short>): <what> (#<n>)`.
 - **Submodule gitlink trap:** after a conflicted merge stage only the conflicted paths. `git add <submodule>`

@@ -91,6 +91,9 @@ not repeated.
 - A visible change (UI, theme, dialog, widget, layout): name its screenshots in `done`, before/after pairs when
   you can (golden paths before and after, emulator or desktop shots), so the orchestrator can post them on the
   issue (`issue-management` Flow 4).
+  The maintainer looks at them before the merge, so they are required, not optional: real renders of the final code,
+  light and dark, monochrome when colours are involved, and the sizes the layout depends on. Copy them to the
+  `.local/<topic>/` folder of the brief and leave them there. Do not wait for the maintainer yourself; send `done`.
 - Before `done` (`docs/superpowers/CLAUDE.md`, "Disk hygiene in `.local/`"): delete your own `.local` scratch,
   run `scripts/mac-remote.sh cleanup` if you used the Mac, stop your emulator, Windows VM, Linux desktop session
   and Gradle daemons (`./gradlew --stop`), release held tokens. Name what you kept and why.
