@@ -92,12 +92,15 @@ file holds:
   them. In a new bookmark they are read as KJVA.
 - `ordinalStart` and `ordinalEnd` win over the other reference columns. To move a bookmark to another verse, change the ordinal
   columns or leave them out of the file; if they still have the old verse, a change in `osisRef` or `bibleRef` has no effect.
+  The same goes for the other columns, in the order of the [methods](#verse-reference-methods): an unchanged `osisRef` wins
+  over an edited `bibleRef`.
 - To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
   change it.
 - `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep
   their place in the Study Pad. If the file has no `wholeVerse` column (exports of older app versions), a different order of the
   same labels does not change the primary label.
-- Labels are found by name. A label that was renamed in the app after the export is therefore created again under its old name.
+- Labels are found by name. A label that was renamed in the app after the export is therefore created again under its old name,
+  and replaces the renamed one on the bookmark.
 
 ## Verse Reference Methods
 
