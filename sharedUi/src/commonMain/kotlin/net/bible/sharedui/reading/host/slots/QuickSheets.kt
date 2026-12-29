@@ -21,10 +21,6 @@ package net.bible.sharedui.reading.host.slots
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -165,14 +161,6 @@ fun GridKeyChooserSheetFor(
 ) {
     val stored by controller.options.collectAsState()
     val booksFit = if (phoneScreen) booksFitInPhoneSheet(controller) else null
-    // The user's own choice, or full screen on a phone whose sheet cannot show all the books. Nothing is shown until
-    // that is known, so the sheet never flashes before the full screen.
-    val fullScreen = stored.fullScreen ?: if (phoneScreen) !(booksFit ?: return) else false
-    val sheetFraction = if (booksFit == true) GridSheetMaxHeightFraction else AbSheetMaxHeightFraction
-    val options = stored.copy(fullScreen = fullScreen)
-    val onToggle = { option: GridOption ->
-        if (option == GridOption.FULL_SCREEN) controller.chooseFullScreen(!fullScreen) else controller.toggle(option)
-    }
     val gridState = rememberLazyGridState()
     val shownIdentity = remember(gridState) { arrayOfNulls<Any>(1) }
     val size = LocalWindowInfo.current.containerSize
@@ -186,6 +174,14 @@ fun GridKeyChooserSheetFor(
             previousPortrait = portrait
             if (previous != null && previous != portrait) controller.refresh()
         }
+    }
+    // The user's own choice, or full screen on a phone whose sheet cannot show all the books. Nothing is shown until
+    // that is known, so the sheet never flashes before the full screen.
+    val fullScreen = stored.fullScreen ?: if (phoneScreen) !(booksFit ?: return) else false
+    val sheetFraction = if (booksFit == true) GridSheetMaxHeightFraction else AbSheetMaxHeightFraction
+    val options = stored.copy(fullScreen = fullScreen)
+    val onToggle = { option: GridOption ->
+        if (option == GridOption.FULL_SCREEN) controller.chooseFullScreen(!fullScreen) else controller.toggle(option)
     }
     if (fullScreen) {
         GridKeyChooserFullScreen(controller, fallbackTitle, onClose, gridState, shownIdentity,
@@ -207,15 +203,12 @@ private fun booksFitInPhoneSheet(controller: GridChoosePassageController): Boole
     val ui by controller.ui.collectAsState()
     val error by controller.error.collectAsState()
     val density = LocalDensity.current
-    val windowHeight = LocalWindowInfo.current.containerSize.height
-    // What the sheet's window insets take (the keyboard is left out: it closes when the chooser opens).
-    val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val offered = sheetOfferedHeightPx()
     val titleStyle = MaterialTheme.typography.titleMedium
     decided[0]?.let { return it }
-    // Without a book list there is nothing to make room for: the sheet reports the failure.
-    val books = ui ?: return if (error != null) true else null
-    if (windowHeight <= 0) return null
-    val offered = (windowHeight - bars.getTop(density) - bars.getBottom(density)).coerceAtLeast(0)
+    // A failed book list needs no room: an empty sheet, as before.
+    val books = ui ?: return if (error != null) true.also { decided[0] = it } else null
+    if (offered <= 0) return null
     val needed = fittedGridMinHeightPx(books, density) + quickSheetChromeHeightPx(titleStyle, density)
     val available = abSheetHeightCapPx(offered, GridSheetMaxHeightFraction, with(density) { AbSheetMinCapHeight.roundToPx() })
     return (needed <= available).also { decided[0] = it }

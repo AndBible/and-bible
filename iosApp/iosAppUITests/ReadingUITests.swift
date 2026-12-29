@@ -217,6 +217,7 @@ final class ReadingUITests: RealAppUITestCase {
             return
         }
         title.tap()
+        useSheetForBookChooser(app)
         let sheetUp = quickSheetShown(app, timeout: 15)
         shot(app, "sheet-open")
         if !sheetUp { attachTree(app, "sheet-not-open") }
@@ -286,6 +287,7 @@ final class ReadingUITests: RealAppUITestCase {
             ("key chooser quick sheet", false, 4, { app in
                 guard let title = self.toolbarTitle(app) else { return false }
                 title.tap()
+                useSheetForBookChooser(app)
                 return self.quickSheetShown(app, timeout: 15)
             }),
             ("speak bar", true, 0, { app in
@@ -1028,6 +1030,7 @@ final class ReadingUITests: RealAppUITestCase {
         app = try relaunchReading(app, extraArguments: sizeArguments)
         if let sheetTitle = toolbarTitle(app) {
             sheetTitle.tap()
+            useSheetForBookChooser(app)
             if quickSheetShown(app, timeout: 15) {
                 expectReachable(app, quickSheet(app), "quick sheet", level)
                 expectReachable(app, app.buttons["Close"], "quick sheet Close button", level)

@@ -300,3 +300,16 @@ final class AppUITests: RealAppUITestCase {
         XCTAssertFalse(element(again, "welcome-screen").exists, "Welcome shown on second relaunch")
     }
 }
+
+/// On an iPhone whose sheet cannot show every book the chooser opens full screen (#4411). Tests that need the sheet
+/// switch to it with the user's own option, which the app then remembers.
+func useSheetForBookChooser(_ app: XCUIApplication) {
+    func tagged(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    let full = tagged("gridKeyChooserFullScreen"), sheet = tagged("ab-quick-sheet")
+    let deadline = Date().addingTimeInterval(15)
+    while !full.exists && !sheet.exists && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    guard full.exists else { return }
+    full.descendants(matching: .any).matching(NSPredicate(format: "label == 'Menu'")).firstMatch.tap()
+    let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Full screen'")).firstMatch
+    if option.waitForExistence(timeout: 10) { option.tap() }
+}
