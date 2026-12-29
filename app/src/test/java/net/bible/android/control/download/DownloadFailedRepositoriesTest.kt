@@ -24,6 +24,7 @@ import org.crosswire.common.util.HttpTransport
 import org.crosswire.common.util.WebResource
 import java.net.URI
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -110,5 +111,37 @@ class DownloadFailedRepositoriesTest {
         withTimeout(60_000) { controller.retryFailedRepositories { download.refreshCatalogue(true) } }
         assertFalse(fixture.repoName in controller.failedRepositories.value)
         assertTrue(controller.documents.value.any { it.repository == fixture.repoName })
+    }
+
+    /** No list from an earlier load is shown for it, and the page does not wait for its server at every opening. */
+    @Test fun aFailedRepositoryStaysFailedInOrdinaryLoadsUntilARefreshSucceeds() = runBlocking(Dispatchers.Default) {
+        fun rowsOf(controller: net.bible.sharedcore.navigation.DocumentSelectionController) =
+            controller.documents.value.count { it.repository == fixture.repoName }
+        serverDown = false
+        val first = deps().download
+        val firstController = first.controllerFor(DocTypeFilter.ALL)
+        withTimeout(60_000) { first.refreshCatalogue(true) }
+        assertTrue(rowsOf(firstController) > 0)
+
+        serverDown = true
+        withTimeout(60_000) { first.refreshCatalogue(true) }
+        assertTrue(fixture.repoName in firstController.failedRepositories.value)
+        assertEquals(0, rowsOf(firstController))
+
+        // The page is opened again: a new host with a new session.
+        val second = deps().download
+        val controller = second.controllerFor(DocTypeFilter.ALL)
+        val requestsBefore = fixture.server.requests.size
+        serverDown = false
+        repeat(2) {
+            withTimeout(60_000) { second.refreshCatalogue(false) }
+            assertTrue(fixture.repoName in controller.failedRepositories.value)
+            assertEquals(0, rowsOf(controller))
+        }
+        assertEquals(requestsBefore, fixture.server.requests.size)
+
+        withTimeout(60_000) { controller.retryFailedRepositories { second.refreshCatalogue(true) } }
+        assertFalse(fixture.repoName in controller.failedRepositories.value)
+        assertTrue(rowsOf(controller) > 0)
     }
 }

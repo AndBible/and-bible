@@ -217,7 +217,7 @@ class DownloadHost(
         val booksNotFound = ArrayList<String>()
 
         val hasErrors get() =
-            genericFileDownloader.errors.isNotEmpty() || downloadManager.failedRepos.isNotEmpty()
+            genericFileDownloader.errors.isNotEmpty() || controller.failedRepositories.value.isNotEmpty()
 
         /**
          * The deletable subset [handleDownloadDelete] partitioned out (a live `documentControl.canDelete` recheck
@@ -396,7 +396,8 @@ class DownloadHost(
             bookInstallWatcher,
             session.genericFileDownloader,
             environment,
-        ) { }
+            downloadControl.repositoryFailures,
+        )
         session.repoFactory = RepoFactory(session.downloadManager, environment)
 
         session.controller = DocumentSelectionController(
@@ -1231,10 +1232,12 @@ class DownloadHost(
     }
 
     /** Classic `showErrors` (`:878-890`). */
-    private fun showDownloadErrors() {
+    /** Names the repositories that the line above the list names. */
+    internal fun showDownloadErrors() {
         val session = session ?: return
+        val failed = session.controller.failedRepositories.value
         val message = downloadErrorsMessage(
-            strings, session.downloadManager.failedRepos, session.downloadManager.insecureRepos,
+            strings, failed, session.downloadManager.insecureRepos.filter { it in failed },
             session.genericFileDownloader.errors,
         )
         session.controller.showErrors(strings.downloadErrors, message)

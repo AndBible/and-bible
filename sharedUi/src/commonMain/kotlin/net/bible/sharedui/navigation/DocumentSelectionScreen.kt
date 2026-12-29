@@ -18,14 +18,20 @@ package net.bible.sharedui.navigation
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.RowScope
 import net.bible.sharedcore.ui.dialog.DialogAnswer
@@ -315,25 +321,40 @@ fun DocumentSelectionScreen(
 }
 
 /**
- * The line above the list that names the repositories missing from it (#4408). The action sits beside a short
- * text and moves below a long one.
+ * The line above the list that names the repositories missing from it (#4408). The action is at the end edge: beside
+ * the text when both fit on one line, otherwise below it.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FailedRepositoriesLine(repositories: List<String>, retryEnabled: Boolean, onRetry: () -> Unit) {
     val strings = LocalStrings.current
-    FlowRow(
+    Layout(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        // No weight: Android's FlowRow then drops the whole line when the text needs the full width.
-        Text(
-            strings.couldNotLoadRepositories(repositories.joinToString(", ")),
-            modifier = Modifier.align(Alignment.CenterVertically),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        TextButton(onClick = onRetry, enabled = retryEnabled, modifier = Modifier.align(Alignment.CenterVertically)) {
-            Text(strings.tryAgain)
+        content = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val style = MaterialTheme.typography.bodyMedium
+                // As high as one line of the text, so that it stays level with the first line at every font size.
+                val iconSize = with(LocalDensity.current) { style.lineHeight.toDp() }
+                Icon(
+                    Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(iconSize),
+                )
+                Text(
+                    strings.couldNotLoadRepositories(repositories.joinToString(", ")),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = style,
+                )
+            }
+            TextButton(onClick = onRetry, enabled = retryEnabled) { Text(strings.tryAgain) }
+        },
+    ) { (message, action), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val button = action.measure(loose)
+        val beside = message.maxIntrinsicWidth(Constraints.Infinity) + button.width <= constraints.maxWidth
+        val text = message.measure(loose)
+        val height = if (beside) maxOf(text.height, button.height) else text.height + button.height
+        layout(constraints.maxWidth, height) {
+            text.placeRelative(0, if (beside) (height - text.height) / 2 else 0)
+            button.placeRelative(constraints.maxWidth - button.width, if (beside) (height - button.height) / 2 else text.height)
         }
     }
 }

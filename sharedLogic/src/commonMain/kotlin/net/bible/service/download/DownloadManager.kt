@@ -41,9 +41,26 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 
 /**
- * The repositories that failed during one catalogue load, when this is in the load's coroutine context.
- * [DownloadManager.failedRepos] is shared by all loads and each new one clears it, so overlapping loads cannot
- * tell from it what is missing from their own list.
+ * The repositories whose list could not be loaded, by name, until a refresh of them succeeds. The app has one
+ * ([net.bible.android.control.download.DownloadControl.repositoryFailures]), so that a failure outlives the page:
+ * a later ordinary load neither shows the old cached list of a failed repository nor waits for its server again.
+ */
+class RepositoryFailures {
+    /** Name to whether the reason was a non-https address. */
+    private val insecureByName = HashMap<String, Boolean>()
+
+    /** Sorted by code unit. */
+    val names: List<String> get() = withMonitor(insecureByName) { insecureByName.keys.sorted() }
+    val insecureNames: List<String> get() = withMonitor(insecureByName) { insecureByName.filterValues { it }.keys.sorted() }
+
+    operator fun contains(repo: String): Boolean = withMonitor(insecureByName) { repo in insecureByName }
+    internal fun add(repo: String, insecure: Boolean) { withMonitor(insecureByName) { insecureByName[repo] = insecure } }
+    internal fun remove(repo: String) { withMonitor(insecureByName) { insecureByName.remove(repo) } }
+}
+
+/**
+ * The repositories missing from the list of one catalogue load, when this is in the load's coroutine context.
+ * [RepositoryFailures] is shared by all loads, so an overlapping load can change it before this one is shown.
  */
 class LoadFailures : AbstractCoroutineContextElement(Key) {
     private val set = HashSet<String>()
@@ -67,18 +84,15 @@ class DownloadManager(
     private val watcher: BookInstallWatcher,
     private val fileDownloader: GenericFileDownloader,
     private val environment: net.bible.sharedcore.platform.AppEnvironment,
-    private val onFailedReposChange: (() -> Unit)? = null
+    private val failures: RepositoryFailures = RepositoryFailures(),
 ) {
     val customRepositoryDao get() = DatabaseContainer.instance.repoDb.customRepositoryDao()
-    private val failedRepoSet = HashSet<String>()
 
     /** Failed repository names in sorted order, as the former `TreeSet<String>` iterated them. */
-    val failedRepos: List<String> get() = withMonitor(failedRepoSet) { failedRepoSet.sorted() }
-
-    private val insecureRepoSet = HashSet<String>()
+    val failedRepos: List<String> get() = failures.names
 
     /** Failed repositories whose failure was a non-https address (a subset of [failedRepos]), sorted. */
-    val insecureRepos: List<String> get() = withMonitor(insecureRepoSet) { insecureRepoSet.sorted() }
+    val insecureRepos: List<String> get() = failures.insecureNames
 
     private lateinit var installManager: InstallManager
     suspend fun refreshInstallManager() {
@@ -102,34 +116,26 @@ class DownloadManager(
             manager.addInstaller(r.name, installer)
         }
         installManager = manager
-        withMonitor(failedRepoSet) { failedRepoSet.clear() }
-        withMonitor(insecureRepoSet) { insecureRepoSet.clear() }
-        onFailedReposChange?.invoke()
     }
 
-    private suspend fun markFailed(repo: String) {
+    private suspend fun markFailed(repo: String, insecure: Boolean = false) {
         currentCoroutineContext()[LoadFailures]?.add(repo)
-        withMonitor(failedRepoSet) { failedRepoSet.add(repo) }
-        onFailedReposChange?.invoke()
-    }
-
-    private fun markInsecure(repo: String) {
-        withMonitor(insecureRepoSet) { insecureRepoSet.add(repo) }
+        failures.add(repo, insecure)
     }
 
     private fun Throwable.hasInsecureUrlCause(): Boolean =
         generateSequence(this) { it.cause }.take(16).any { it is InsecureUrlException }
 
-    private fun markSuccess(repo: String) {
-        withMonitor(insecureRepoSet) { insecureRepoSet.remove(repo) }
-        withMonitor(failedRepoSet) { failedRepoSet.remove(repo) }
-        onFailedReposChange?.invoke()
-    }
-
     fun getInstallerFor(repo: Repository): Installer?
         = installManager.getInstaller(repo.repoName)
 
+    /** The books of [repo]; none when it cannot be loaded, or when it failed before and this is no [refresh]. */
     suspend fun getDownloadableBooks(filter: BookFilter?, repo: String, refresh: Boolean): List<Book> {
+        if (!refresh && repo in failures) {
+            Log.i(TAG, "$repo failed to load, waiting for a refresh")
+            currentCoroutineContext()[LoadFailures]?.add(repo)
+            return emptyList()
+        }
         var documents: List<Book> = emptyList()
         var installer: Installer? = null
         try {
@@ -153,19 +159,20 @@ class DownloadManager(
                     val indexLastUpdated = installer.indexLastUpdated()!!
                     if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
                         installer.reloadBookList()
+                        // It only logs an unreadable catalog, for example the block page of a network filter.
+                        if (installer is AbstractSwordInstaller && !installer.hasCachedBookList())
+                            throw InstallException("Unreadable catalog of $repo")
                         settings.setLong("repo-$repo-updated", indexLastUpdated)
                     }
                 }
                 // Get a list of all the available books
-                installer.getBooks(filter) //$NON-NLS-1$
+                installer.getBooks(filter).also { failures.remove(repo) }
             }
-            markSuccess(repo)
         } catch (e: CancellationException) {
             // the caller gave up: not a repository failure
             throw e
         } catch (e: Exception) {
-            if (e.hasInsecureUrlCause()) markInsecure(repo)
-            markFailed(repo)
+            markFailed(repo, insecure = e.hasInsecureUrlCause())
             // ignore error because some minor repos are unreliable
             Log.e(TAG, "Fatal error downloading books from $repo", e)
         } catch (oom: OutOfMemoryError) { // L1-common-ok: OutOfMemoryError compiles in commonMain

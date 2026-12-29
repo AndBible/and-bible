@@ -328,7 +328,8 @@ Pull down on the list to refresh the catalogue.
 If the list of a repository cannot be loaded (no connection, the server does not answer, or
 a network filter blocks it), a line above the list names it, for example
 *Could not load: CrossWire, Lockman (CrossWire).* Its documents are missing from the list
-until it loads; tap *Try again* to load the list again. *Download errors* in the menu
+until it loads; tap *Try again* to load the list again. Opening the page again does not try it, so
+that you do not have to wait for a server that is blocked. *Download errors* in the menu
 (⋮) has more details.
 
 A document that is already installed shows a check mark. When a newer version is in the

@@ -62,6 +62,7 @@ class MyBibleInstallerTest {
     private var downloadCancelled = false
     private var readFailure: java.io.IOException? = null
     private var beforeRead: suspend () -> Unit = {}
+    private var offline = false
 
     @Before fun setUp() {
         temp = Files.createTempDirectory("dl15").toFile()
@@ -74,6 +75,7 @@ class MyBibleInstallerTest {
         WebResource.transport = object : HttpTransport {
             override suspend fun head(uri: URI, timeoutMs: Int) = HttpHead(200, null, -1, 0)
             override suspend fun get(uri: URI, timeoutMs: Int): HttpBody {
+                if (offline) throw java.io.IOException("offline")
                 val bytes = bodies.getValue(uri.path)
                 val input = bytes.inputStream()
                 return object : HttpBody {
@@ -180,6 +182,27 @@ class MyBibleInstallerTest {
         val installer = MyBibleInstaller("$base/manifest", downloader, environment)
         installer.reloadBookList()
         return installer to installer.getBooks().single()
+    }
+
+    /** #4408: it counted as loaded, so an unreachable repository was never named; also with an earlier list on the device. */
+    @Test fun aRepositoryWhoseManifestCannotBeDownloadedFailsToReload() = runBlocking {
+        val (installer, _) = installer("$id.dictionary.SQLite3", sqlite())
+        settings.setLong("last-downloaded-$base/manifest", -1)
+        offline = true
+        for (earlierList in listOf(true, false)) {
+            if (!earlierList) File(root, "manifest.json").delete()
+            val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
+            assertTrue("earlier list: $earlierList, got $error", error is InstallException)
+        }
+    }
+
+    /** #4408: for example the block page of a network filter. */
+    @Test fun aRepositoryWhoseManifestIsUnreadableFailsToReload() = runBlocking {
+        val (installer, _) = installer("$id.dictionary.SQLite3", sqlite())
+        settings.setLong("last-downloaded-$base/manifest", -1)
+        bodies["/manifest"] = "<html>blocked</html>".toByteArray()
+        val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
+        assertTrue("got $error", error is InstallException)
     }
 
     private fun assertInstalledDictionary() {

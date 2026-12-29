@@ -215,7 +215,9 @@ class DownloadManagerCatalogTest {
                 withContext(Dispatchers.IO) { fixture.manager.getDownloadableBooks(null, fixture.repoName, refresh = false) }
                 val firstGets = catalogGets(fixture)
                 assertTrue(firstGets > 0)
-                withContext(Dispatchers.IO) { fixture.manager.getDownloadableBooks(null, fixture.repoName, refresh = false) }
+                // #4408: for example the block page of a network filter, answered with status 200.
+                assertEquals(listOf(fixture.repoName), fixture.manager.failedRepos)
+                withContext(Dispatchers.IO) { fixture.manager.getDownloadableBooks(null, fixture.repoName, refresh = true) }
                 assertTrue("Invalid catalog body must be fetched again", catalogGets(fixture) > firstGets)
             } finally {
                 get<AppSettings>(AppSettings::class.java).removeLong("repo-${fixture.repoName}-updated")
