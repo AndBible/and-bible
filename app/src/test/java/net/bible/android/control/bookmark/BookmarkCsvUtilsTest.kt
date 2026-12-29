@@ -186,6 +186,7 @@ class BookmarkCsvUtilsTest {
             "labels" to R.string.labels,
             "notes" to R.string.bookmark_notes,
             "customIcon" to R.string.custom_icon,
+            "wholeVerse" to R.string.bookmark_style_tag_whole_verse,
         )
         assertEquals(expected.keys.toList(), BookmarkCsvUtils.availableColumns.map { it.key })
 
@@ -331,7 +332,7 @@ NotAValidOsisRef;Invalid Reference;InvalidBook;InvalidBook;abc;def;ghi;jkl;test-
         // Should handle empty/null fields gracefully
         assertTrue("Should contain empty fields", dataLine.contains(";;"))
         assertFalse("Should not contain null", dataLine.contains("null"))
-        val expectedPattern = Regex("""Gen\.1\.1;Genesis 1:1;;Gen;1;1;1;1;[a-f0-9\-]+;4;4;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;;;""")
+        val expectedPattern = Regex("""Gen\.1\.1;Genesis 1:1;;Gen;1;1;1;1;[a-f0-9\-]+;4;4;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;;;;true""")
         assertTrue("Dataline should match pattern", expectedPattern.matches(dataLine))
     }
 
@@ -2312,7 +2313,8 @@ newlines
         val ids = Regex("([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})").findAll(fixture).map { it.value }.toList()
         val imported = bookmarkControl.allBibleBookmarks().sortedBy { ids.indexOf(it.id.toString()) }
         val out = ByteArrayOutputStream()
-        BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), imported, bookmarkControl)
+        // The fixture predates later columns: export the columns it has.
+        BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), imported, bookmarkControl, oldReadRecords(fixture)[0])
         val exported = out.toString("UTF-8")
         // The labels of one bookmark come from an ORDER BY-less join over random label UUIDs, so their order in the
         // cell is unspecified (production behaviour is deliberately unchanged). Compare each label cell as a set.
@@ -2374,6 +2376,191 @@ newlines
             assertEquals(listOf("ilk", "İnce", "Işık"), sorted)
         } finally {
             Locale.setDefault(saved)
+        }
+    }
+
+    private suspend fun exportText(selectedColumns: List<String>? = null): String {
+        val out = ByteArrayOutputStream()
+        val bookmarks = bookmarkControl.allBibleBookmarks()
+        if (selectedColumns == null) BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), bookmarks, bookmarkControl)
+        else BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), bookmarks, bookmarkControl, selectedColumns)
+        return out.toString("UTF-8")
+    }
+
+    private suspend fun importText(text: String) {
+        val result = BookmarkCsvUtils.importBookmarksFromCsv(
+            ByteArrayInputStream(text.toByteArray(Charsets.UTF_8)).source(), bookmarkControl
+        )
+        assertEquals(result.errorMessages.toString(), 0, result.errors)
+    }
+
+    private suspend fun saveSelection(wholeVerse: Boolean): BookmarkEntities.BibleBookmarkWithNotes =
+        bookmarkControl.addOrUpdateBibleBookmark(
+            BookmarkEntities.BibleBookmarkWithNotes(
+                verseRange = VerseRangeFactory.fromString(KJVA, "John.3.22"),
+                textRange = BookmarkEntities.TextRange(3, 9),
+                wholeVerse = wholeVerse,
+                book = null,
+            )
+        )
+
+    private suspend fun roundTrip(): BookmarkEntities.BibleBookmarkWithNotes {
+        val text = exportText()
+        bookmarkControl.allBibleBookmarks().forEach { bookmarkControl.deleteBookmark(it) }
+        importText(text)
+        return bookmarkControl.allBibleBookmarks().single()
+    }
+
+    @Test
+    fun wholeVerseBookmarkWithOffsetsStaysWholeVerseOverRoundTrip(): Unit = runBlocking {
+        saveSelection(wholeVerse = true)
+        val imported = roundTrip()
+        assertTrue(imported.wholeVerse)
+        assertEquals(3, imported.startOffset)
+        assertEquals(9, imported.endOffset)
+    }
+
+    @Test
+    fun textSelectionStaysTextSelectionOverRoundTrip(): Unit = runBlocking {
+        saveSelection(wholeVerse = false)
+        val imported = roundTrip()
+        assertFalse(imported.wholeVerse)
+        assertEquals(3, imported.startOffset)
+        assertEquals(9, imported.endOffset)
+    }
+
+    /** The new column is last, so the columns of an older export keep their positions. */
+    @Test
+    fun wholeVerseIsTheLastExportedColumn(): Unit = runBlocking {
+        saveSelection(wholeVerse = true)
+        val lines = exportText().split("\n")
+        assertEquals("wholeVerse", lines[0].split(";").last())
+        assertEquals("true", lines[1].split(";").last())
+    }
+
+    @Test
+    fun missingEmptyOrOddWholeVerseFollowsTheOffsets(): Unit = runBlocking {
+        for (cell in listOf(null, "", "yes", "1")) {
+            val extraHeader = if (cell == null) "" else ";wholeVerse"
+            val extraCell = if (cell == null) "" else ";$cell"
+            importText("osisRef;startOffset;endOffset$extraHeader\nJohn.3.22;3;9$extraCell\nJohn.3.23;;$extraCell\n")
+            val imported = bookmarkControl.allBibleBookmarks().sortedBy { it.ordinalStart }
+            assertEquals("cell=$cell", listOf(false, true), imported.map { it.wholeVerse })
+            imported.forEach { bookmarkControl.deleteBookmark(it) }
+        }
+    }
+
+    /** Spreadsheets rewrite booleans in capitals. */
+    @Test
+    fun wholeVerseIsReadIgnoringCaseAndSpaces(): Unit = runBlocking {
+        importText("osisRef;startOffset;endOffset;wholeVerse\nJohn.3.22;3;9; TRUE \n")
+        assertTrue(bookmarkControl.allBibleBookmarks().single().wholeVerse)
+    }
+
+    private suspend fun saveWithPrimaryLabel(): Pair<BookmarkEntities.Label, BookmarkEntities.Label> {
+        val red = BookmarkEntities.Label(name = "Red", color = 0xFFFF0000.toInt()).apply { new = true }
+        val blue = BookmarkEntities.Label(name = "Blue", color = 0xFF0000FF.toInt()).apply { new = true }
+        bookmarkControl.insertOrUpdateLabel(red)
+        bookmarkControl.insertOrUpdateLabel(blue)
+        val bookmark = saveSelection(wholeVerse = false)
+        bookmark.primaryLabelId = blue.id
+        bookmarkControl.addOrUpdateBibleBookmark(bookmark, setOf(red.id, blue.id))
+        return red to blue
+    }
+
+    private suspend fun assertLabels(primary: BookmarkEntities.Label, other: BookmarkEntities.Label) {
+        val imported = bookmarkControl.allBibleBookmarks().single()
+        assertEquals(primary.id, imported.primaryLabelId)
+        val labels = bookmarkControl.labelsForBookmark(imported)
+        assertEquals(
+            setOf(primary.id to primary.color, other.id to other.color),
+            labels.map { it.id to it.color }.toSet()
+        )
+    }
+
+    @Test
+    fun labelsAndPrimaryLabelSurviveRoundTripAsNewBookmark(): Unit = runBlocking {
+        val (red, blue) = saveWithPrimaryLabel()
+        roundTrip()
+        assertLabels(primary = blue, other = red)
+    }
+
+    @Test
+    fun labelsAndPrimaryLabelSurviveImportOverTheExistingBookmark(): Unit = runBlocking {
+        val (red, blue) = saveWithPrimaryLabel()
+        importText(exportText())
+        assertLabels(primary = blue, other = red)
+    }
+
+    @Test
+    fun importWithoutLabelsColumnKeepsThePrimaryLabel(): Unit = runBlocking {
+        val (red, blue) = saveWithPrimaryLabel()
+        importText(exportText(listOf(BookmarkCsvUtils.HEADER_ID, BookmarkCsvUtils.HEADER_OSIS_REF)))
+        assertLabels(primary = blue, other = red)
+    }
+
+    /** A file may say "not whole verse" and carry no usable selection (offset columns unticked or cleared by hand). */
+    @Test
+    fun withoutATextSelectionTheImportUsesWholeVerse(): Unit = runBlocking {
+        saveSelection(wholeVerse = false)
+        val withoutOffsets = exportText(
+            listOf(BookmarkCsvUtils.HEADER_OSIS_REF, BookmarkCsvUtils.HEADER_WHOLE_VERSE)
+        )
+        bookmarkControl.allBibleBookmarks().forEach { bookmarkControl.deleteBookmark(it) }
+        for (text in listOf(
+            withoutOffsets,
+            "osisRef;startOffset;endOffset;wholeVerse\nJohn.3.22;;;false\n",
+            "osisRef;startOffset;endOffset;wholeVerse\nJohn.3.22;3;;false\n",
+        )) {
+            importText(text)
+            val imported = bookmarkControl.allBibleBookmarks().single()
+            assertTrue(text, imported.wholeVerse)
+            assertNull(text, imported.textRange)
+            bookmarkControl.deleteBookmark(imported)
+        }
+    }
+
+    /** The import makes the first label primary, so the export writes the primary one first. */
+    @Test
+    fun primaryLabelIsExportedFirst(): Unit = runBlocking {
+        // Labels of a bookmark are read in label id order (no ORDER BY): the primary one gets the later id.
+        val other = BookmarkEntities.Label(
+            id = IdType("00000000-0000-0000-0000-000000000001"), name = "Other", color = defaultLabelColor, new = true
+        )
+        val primary = BookmarkEntities.Label(
+            id = IdType("ffffffff-ffff-ffff-ffff-fffffffffffe"), name = "Primary", color = defaultLabelColor, new = true
+        )
+        bookmarkControl.insertOrUpdateLabel(other)
+        bookmarkControl.insertOrUpdateLabel(primary)
+        val bookmark = saveSelection(wholeVerse = false)
+        bookmark.primaryLabelId = primary.id
+        bookmarkControl.addOrUpdateBibleBookmark(bookmark, setOf(other.id, primary.id))
+        assertEquals("premise", other.id, bookmarkControl.labelsForBookmark(bookmark).first().id)
+
+        val text = exportText(listOf(BookmarkCsvUtils.HEADER_LABELS))
+
+        assertEquals("\"Primary;Other\"", text.split("\n")[1])
+    }
+
+    /** One save per row: the verse text is read once, and the one change event already has the row's labels. */
+    @Test
+    fun labelledRowIsSavedOnceWithItsLabels(): Unit = runBlocking {
+        val seen = mutableListOf<BookmarkChange.BookmarksUpserted>()
+        val subscription = bookmarkControl.changes.subscribe { if (it is BookmarkChange.BookmarksUpserted) seen += it }
+        try {
+            val id = "11111111-1111-1111-1111-111111111111"
+            // New bookmark first, then the same row over the existing one with other labels.
+            for (names in listOf(listOf("Red", "Blue"), listOf("Green"))) {
+                seen.clear()
+                importText("id;osisRef;labels\n$id;John.3.22;\"${names.joinToString(";")}\"\n")
+                val labelIds = bookmarkControl.allLabels().associate { it.name to it.id }
+                val saved = seen.single().bookmarks.single() as BookmarkEntities.BibleBookmarkWithNotes
+                assertEquals(labelIds[names.first()], saved.primaryLabelId)
+                assertEquals(names.map { labelIds[it] }.toSet(), saved.labelIds!!.toSet())
+                assertEquals(saved.primaryLabelId, bookmarkControl.allBibleBookmarks().single().primaryLabelId)
+            }
+        } finally {
+            subscription.cancel()
         }
     }
 }

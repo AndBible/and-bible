@@ -347,13 +347,18 @@ open class BookmarkControl constructor(
     suspend fun isBookmarkPersisted(id: IdType): Boolean =
         dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null
 
-    suspend fun addOrUpdateBibleBookmark(bookmark: BibleBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): BibleBookmarkWithNotes =
-        addOrUpdateBookmark(bookmark, labels, updateNotes) as BibleBookmarkWithNotes
+    suspend fun addOrUpdateBibleBookmark(bookmark: BibleBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null): BibleBookmarkWithNotes =
+        addOrUpdateBookmark(bookmark, labels, updateNotes, replaceLabelLinks) as BibleBookmarkWithNotes
 
     suspend fun addOrUpdateGenericBookmark(bookmark: GenericBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): GenericBookmarkWithNotes =
         addOrUpdateBookmark(bookmark, labels, updateNotes) as GenericBookmarkWithNotes
 
-    suspend fun addOrUpdateBookmark(bookmark: BaseBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): BaseBookmarkWithNotes = deferringEffects {
+    /**
+     * Saves [bookmark] and announces it. [labels] changes its labels as an edit by the user does (new links go to the
+     * end of their StudyPad, recent labels are updated). [replaceLabelLinks] is the bulk import's way: the links are
+     * written plainly ([changeLabelsForBookmark]), in the same save, so the announced bookmark already has them.
+     */
+    suspend fun addOrUpdateBookmark(bookmark: BaseBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null): BaseBookmarkWithNotes = deferringEffects {
         // An add-on collection bookmark is read-only: nothing about it changes (a user who wants to study the verse
         // makes an own bookmark on it).
         requireOwn(bookmark.id)
@@ -385,6 +390,8 @@ open class BookmarkControl constructor(
                 }
             }
         }
+
+        replaceLabelLinks?.let { changeLabelsForBookmark(bookmark, it) }
 
         val labelIdsInDb = labels?.mapNotNull {dao.labelById(it)?.id }
 
@@ -768,7 +775,8 @@ open class BookmarkControl constructor(
      * object, and the bookmarks list hands over objects loaded with `addData = false`
      * (`labelIds == null`). Each one is refreshed in place first, or BibleView's
      * `ClientBibleBookmark.asJson` throws on `labelIds!!` and the WebView never updates.
-     * [changeLabelsForBookmark] itself still announces nothing: its other caller is the CSV bulk import.
+     * [changeLabelsForBookmark] itself still announces nothing: its other caller is [addOrUpdateBookmark] (for the
+     * CSV bulk import), which announces the bookmark itself.
      */
     suspend fun changeLabelsForBookmarks(bookmarks: List<BaseBookmarkWithNotes>, labelIds: List<IdType>) = deferringEffects {
         requireOwn(*bookmarks.map { it.id }.toTypedArray())

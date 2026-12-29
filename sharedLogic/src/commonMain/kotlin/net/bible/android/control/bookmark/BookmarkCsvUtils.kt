@@ -78,6 +78,7 @@ object BookmarkCsvUtils {
     const val HEADER_LABELS = "labels"
     const val HEADER_NOTES = "notes"
     const val HEADER_CUSTOM_ICON = "customIcon"
+    const val HEADER_WHOLE_VERSE = "wholeVerse"
 
     /** One exportable column. [key] is both the header-row text and what import matches on. */
     data class CsvColumn(
@@ -105,7 +106,10 @@ object BookmarkCsvUtils {
         CsvColumn(HEADER_END_OFFSET),
         CsvColumn(HEADER_LABELS),
         CsvColumn(HEADER_NOTES),
-        CsvColumn(HEADER_CUSTOM_ICON)
+        CsvColumn(HEADER_CUSTOM_ICON),
+        // New columns go last: tools that read an export by position keep working, and older
+        // app versions match columns by name and ignore the ones they do not know.
+        CsvColumn(HEADER_WHOLE_VERSE)
     )
 
     private const val CSV_SEPARATOR = ";"
@@ -132,8 +136,9 @@ object BookmarkCsvUtils {
                     val start = verseRange.start
                     val end = verseRange.end
 
-                    // Get labels for this bookmark
+                    // Primary label first: the import makes the first label primary.
                     val labels = bookmarkControl.labelsForBookmark(bookmark)
+                        .sortedByDescending { it.id == bookmark.primaryLabelId }
                     val labelNames = labels.joinToString(";") { it.name }
 
                     // Create map of all possible values
@@ -155,7 +160,8 @@ object BookmarkCsvUtils {
                         HEADER_END_OFFSET to (bookmark.endOffset?.toString() ?: ""),
                         HEADER_LABELS to escapeField(labelNames),
                         HEADER_NOTES to escapeField(bookmark.notes ?: ""),
-                        HEADER_CUSTOM_ICON to (bookmark.customIcon ?: "")
+                        HEADER_CUSTOM_ICON to (bookmark.customIcon ?: ""),
+                        HEADER_WHOLE_VERSE to bookmark.wholeVerse.toString()
                     )
 
                     // Write only selected columns
@@ -212,26 +218,25 @@ object BookmarkCsvUtils {
                                 null
                             }
 
-                            val savedBookmark = if (existingBookmark != null) {
+                            // Resolved before the save, so that a row is saved (and its verse text read) only once.
+                            val labelIds = resolveLabels(labelNames, bookmarkControl)
+                            // The first label is the primary one. The primary label is not a CSV column of its own: an
+                            // existing bookmark keeps it unless the row has labels.
+                            bookmark.primaryLabelId = labelIds?.first() ?: existingBookmark?.primaryLabelId
+
+                            if (existingBookmark != null) {
                                 // Update existing bookmark
                                 bookmark.new = false
-                                bookmarkControl.addOrUpdateBibleBookmark(bookmark, updateNotes = true)
+                                bookmarkControl.addOrUpdateBibleBookmark(bookmark, updateNotes = true, replaceLabelLinks = labelIds)
                                 updated++
-                                bookmark
                             } else {
                                 // Create new bookmark
                                 bookmark.new = true
                                 if (bookmark.id.toString().isEmpty()) {
                                     bookmark.id = IdType()
                                 }
-                                bookmarkControl.addOrUpdateBibleBookmark(bookmark)
+                                bookmarkControl.addOrUpdateBibleBookmark(bookmark, replaceLabelLinks = labelIds)
                                 created++
-                                bookmark
-                            }
-
-                            // Handle labels if provided
-                            if (labelNames.isNotEmpty()) {
-                                assignLabelsToBookmark(savedBookmark, labelNames, bookmarkControl)
                             }
                         } else {
                             errorMessages.add("Record $recordNumber: Invalid bookmark data")
@@ -251,12 +256,16 @@ object BookmarkCsvUtils {
         ImportResult(created, updated, errorMessages)
     }
 
-    private suspend fun assignLabelsToBookmark(
-        bookmark: BookmarkEntities.BibleBookmarkWithNotes,
+    /**
+     * The ids of the labels named [labelNames], in order and without repeats, creating the missing ones. Null when
+     * there are none or they cannot be resolved: the bookmark's labels are then left alone.
+     */
+    private suspend fun resolveLabels(
         labelNames: List<String>,
         bookmarkControl: BookmarkControl
-    ) {
-        try {
+    ): List<IdType>? {
+        if (labelNames.isEmpty()) return null
+        return try {
             // Own labels only: an add-on collection label is never put on the user's bookmarks, so a CSV label of the
             // same name becomes (or matches) an own label.
             val allLabels = bookmarkControl.allLabels().filterNot { it.id.isAddonId }.associateBy { it.name.trim() }
@@ -281,12 +290,10 @@ object BookmarkCsvUtils {
                     labelIds.add(newLabel.id)
                 }
             }
-            if (labelIds.isNotEmpty()) {
-                bookmark.primaryLabelId = labelIds.first()
-                bookmarkControl.changeLabelsForBookmark(bookmark, labelIds.toSet().toList())
-            }
+            labelIds.distinct().ifEmpty { null }
         } catch (e: Exception) {
-            Log.w(TAG, "Error assigning labels to bookmark: ${e.message}")
+            Log.w(TAG, "Error resolving labels of a bookmark: ${e.message}")
+            null
         }
     }
 
@@ -348,7 +355,10 @@ object BookmarkCsvUtils {
             val bookmark = BookmarkEntities.BibleBookmarkWithNotes(
                 verseRange = verseRange,
                 textRange = textRange,
-                wholeVerse = textRange == null,
+                // Without a text selection only a whole-verse bookmark is possible, whatever the row says. With one,
+                // files without the column (or with an empty or unknown value) mean a text selection.
+                wholeVerse = textRange == null || getValueOrNull(values, headerMap, HEADER_WHOLE_VERSE)
+                    ?.trim()?.lowercase()?.toBooleanStrictOrNull() == true,
                 book = document as? AbstractPassageBook
             ).apply {
                 this.id = id

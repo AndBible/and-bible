@@ -66,6 +66,11 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 | `labels`        | Label names separated by `;`, the field in quotes | `"Favorite;Study Notes"`     |
 | `notes`         | Bookmark notes/comments                         | `Important passage for prayer` |
 | `customIcon`    | Custom icon identifier                          | `star`                         |
+| `wholeVerse`    | Bookmark covers whole verses (`true`) or a text selection (`false`) | `true`   |
+
+`wholeVerse` is the last column of an export. A row is imported as a text selection only when it has both `startOffset` and
+`endOffset` and `wholeVerse` is not `true`. Without both offsets there is no selection to mark, so the bookmark covers whole
+verses whatever the column says. If the column is missing, empty or not `true`/`false` (case is ignored), the offsets decide.
 
 ## Verse Reference Methods
 
@@ -108,12 +113,14 @@ Genesis 1:1-3
 - Labels are exported in the `labels` column, separated by semicolons (`;`). The semicolon also separates the columns, so a
   field with several labels is in double quotes
 - Example: `"Favorite;Prayer;Study Notes"`
+- The bookmark's primary label (the one that decides its highlight style) is written first
 
 ### Importing Labels
 - Separate several labels with `;` and put the field in double quotes. A comma does not separate labels:
   `Favorite,Prayer` is one label with that name
 - Labels that don't exist will be created automatically
 - Label names are case-sensitive
+- The first label in the field becomes the bookmark's primary label
 - Empty or whitespace-only labels are ignored
 - New labels are assigned the default system color
 
@@ -122,9 +129,9 @@ Genesis 1:1-3
 Here's an example of a complete CSV file:
 
 ```csv
-osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon
-Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;
-John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;
+osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon;wholeVerse
+Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;;true
+John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;;true
 ```
 
 ## Tips and Best Practices
