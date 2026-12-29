@@ -22,6 +22,8 @@ object Wv2 {
         val WebResourceRequested = Iid("ab00b74c-15f1-4646-80e8-e76341d25d71")
         val ProcessFailed = Iid("79e0aea4-990b-42d9-aa1d-0fcc2e5bc7f1")
         val CursorChanged = Iid("9da43ccc-26e1-4dad-b56c-d8961c94c571")
+        val MoveFocusRequested = Iid("69035451-6dc7-4cb8-9bce-b2bd70ad289f")
+        val FocusChanged = Iid("05ea24bd-6452-4926-9014-4b82b498135d")
         val ContextMenuRequested = Iid("04d3fe1d-ab87-42fb-a898-da241d35b63c")
     }
 
@@ -37,6 +39,9 @@ object Wv2 {
         const val put_IsVisible = 4
         const val put_Bounds = 6
         const val MoveFocus = 12
+        const val add_MoveFocusRequested = 13
+        const val add_GotFocus = 15
+        const val add_LostFocus = 17
         const val put_ParentWindow = 22
         const val NotifyParentWindowPositionChanged = 23
         const val Close = 24
@@ -120,6 +125,12 @@ object Wv2 {
         const val get_ProcessFailedKind = 3
     }
 
+    /** ICoreWebView2MoveFocusRequestedEventArgs. */
+    object MoveFocusRequestedArgs {
+        const val get_Reason = 3
+        const val put_Handled = 5
+    }
+
     object ContextMenuArgs {
         const val put_Handled = 8
     }
@@ -151,6 +162,9 @@ object Wv2 {
 
     /** COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC. */
     const val MOVE_FOCUS_PROGRAMMATIC = 0
+
+    /** COREWEBVIEW2_MOVE_FOCUS_REASON_PREVIOUS: Shift+Tab past the first element; NEXT (1) is Tab past the last. */
+    const val MOVE_FOCUS_PREVIOUS = 2
 
     /** COREWEBVIEW2_PROCESS_FAILED_KIND values that end the page (renderer exited or unresponsive, browser exited). */
     const val PROCESS_FAILED_BROWSER_EXITED = 0

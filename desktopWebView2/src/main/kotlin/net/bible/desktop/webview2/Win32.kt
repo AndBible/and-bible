@@ -111,6 +111,11 @@ object Win32 {
         user32Extra.SetWindowPos(hwnd, HWND_BOTTOM, x, y, w.coerceAtLeast(1), h.coerceAtLeast(1), SWP_NOACTIVATE or if (visible) SWP_SHOWWINDOW else SWP_HIDEWINDOW)
     }
 
+    /** Gives [hwnd] the keyboard; its thread shares the input queue with this one (the pane's host is its child). */
+    fun setFocus(hwnd: WinDef.HWND) {
+        user32.SetFocus(hwnd)
+    }
+
     fun destroyWindow(hwnd: WinDef.HWND) {
         user32.DestroyWindow(hwnd)
     }

@@ -1,5 +1,16 @@
 package net.bible.desktop.webview2
 
+import net.bible.sharedui.desktop.webengine.kcef.OsrOutsidePress
+import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
+import net.bible.sharedui.desktop.webengine.PaneFocus
+import java.awt.Rectangle
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,6 +59,9 @@ import kotlin.math.roundToInt
  *   a hidden parking window: re-entering composition re-parents it, never recreates it.
  * - Input: the Compose canvas above receives the mouse; [Content] forwards it with `SendMouseInput`. A press moves Win32
  *   focus into WebView2 (`MoveFocus`), whose own input window then takes the keyboard and IME directly.
+ * - Focus: the pane is a Compose focus target ([PaneFocus]), and the page's Win32 focus follows that. AWT takes the page's
+ *   focus for a temporary loss, so Compose keeps the pane focused meanwhile; when another control gets the Compose focus,
+ *   the frame gets the keyboard back (#4389).
  * - All WebView2 calls run on the engine's [StaThread].
  */
 internal class WebView2Pane(
@@ -85,6 +99,13 @@ internal class WebView2Pane(
 
     @Volatile
     private var linkNavigation: ((String) -> Unit)? = null
+    private val focus = PaneFocus(forwardsKeys = false, setPageFocus = { focused ->
+        // From pane to pane the new pane takes the keyboard itself, whichever of the two hears about it first.
+        if (focused) sta.post { focusPage() } else if (!DesktopWebPaneKeys.paneFocused) sta.post { focusFrame() }
+    })
+
+    /** STA thread: whether the page has the Win32 focus. */
+    private var pageHasFocus = false
     private var cursor by mutableStateOf<PointerIcon>(PointerIcon.Default)
 
     private val replies = EvalReplies(
@@ -170,6 +191,7 @@ internal class WebView2Pane(
         webView = wv
         configureSettings(wv)
         register(wv, comp)
+        registerFocus(ctl)
         wv.check(Wv2.WebView.AddWebResourceRequestedFilter, "AddWebResourceRequestedFilter", WString(Wv2ResourceRouter.FILTER), Wv2.RESOURCE_CONTEXT_ALL)
         wv.check(Wv2.WebView.Navigate, "Navigate", WString(url))
         log("created (runtime ${runtime.version}), browser pid ${wv.getInt(Wv2.WebView.get_BrowserProcessId)}")
@@ -264,6 +286,22 @@ internal class WebView2Pane(
         }.use { comp.check(Wv2.Composition.add_CursorChanged, "add_CursorChanged", it, token) }
     }
 
+    private fun registerFocus(ctl: ComPtr) {
+        val token = Memory(8)
+        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageHasFocus = true; S_OK }
+            .use { ctl.check(Wv2.Controller.add_GotFocus, "add_GotFocus", it, token) }
+        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageHasFocus = false; S_OK }
+            .use { ctl.check(Wv2.Controller.add_LostFocus, "add_LostFocus", it, token) }
+        // Tab past the page's last element, or Shift+Tab past its first: on to the next control instead of round the page.
+        ComCallback(Wv2.Iids.MoveFocusRequested) { _, args ->
+            val a = ComPtr(args!!)
+            val forward = a.getInt(Wv2.MoveFocusRequestedArgs.get_Reason) != Wv2.MOVE_FOCUS_PREVIOUS
+            a.call(Wv2.MoveFocusRequestedArgs.put_Handled, 1)
+            SwingUtilities.invokeLater { if (!disposed) focus.onPageTabbedOut(forward) }
+            S_OK
+        }.use { ctl.check(Wv2.Controller.add_MoveFocusRequested, "add_MoveFocusRequested", it, token) }
+    }
+
     /**
      * Answers a resource request with a deferral: the file is read on a worker thread (a slow disk must not stall the STA
      * thread, nor through the attached input queues the AWT thread), the response is built and completed on the STA thread.
@@ -320,6 +358,20 @@ internal class WebView2Pane(
         val window = hostWindow()
         val mount = remember(window) { Any() }
         val density = LocalDensity.current.density
+        val focusManager = LocalFocusManager.current
+        SideEffect {
+            focus.clearFocus = { focusManager.clearFocus(force = true) }
+            focus.moveFocus = { forward -> focusManager.moveFocus(if (forward) FocusDirection.Next else FocusDirection.Previous) }
+        }
+        val screenRect = remember { arrayOfNulls<Rectangle>(1) }
+        DisposableEffect(Unit) {
+            val outsidePress = OsrOutsidePress(focus, { screenRect[0] }) { OsrOutsidePress.windowOf(screenRect[0]) }
+            outsidePress.install()
+            onDispose {
+                outsidePress.uninstall()
+                focus.release()
+            }
+        }
         DisposableEffect(window) {
             // Only Skiko's Direct3D path composes the canvas with alpha: with SOFTWARE or OPENGL the cleared hole is black
             // and the page invisible (seen in the VM). A real integration must fall back to KCEF then.
@@ -368,6 +420,13 @@ internal class WebView2Pane(
             modifier
                 .onGloballyPositioned { c ->
                     val p = c.positionInWindow()
+                    val awtScale = window?.graphicsConfiguration?.defaultTransform?.scaleX ?: 1.0
+                    val screen = c.positionOnScreen()
+                    // AWT units, as the mouse events.
+                    screenRect[0] = Rectangle(
+                        (screen.x / awtScale).toInt(), (screen.y / awtScale).toInt(),
+                        (c.size.width / awtScale).toInt(), (c.size.height / awtScale).toInt(),
+                    )
                     val b = Bounds(p.x.roundToInt(), p.y.roundToInt(), c.size.width, c.size.height)
                     attachment.update(mount) {
                         trace("place ${System.identityHashCode(mount)} $b attached=$attachedTo")
@@ -378,6 +437,9 @@ internal class WebView2Pane(
                 // (drawers, sheets, menus) lands above it.
                 .drawBehind { drawRect(Color.Black, blendMode = BlendMode.Clear) }
                 .pointerHoverIcon(cursor)
+                .focusRequester(focus.requester)
+                .onFocusChanged { focus.onFocusChanged(it.isFocused) }
+                .focusable()
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -422,7 +484,7 @@ internal class WebView2Pane(
                                 continue
                             }
                             if (kind != null) {
-                                if (event.type == PointerEventType.Press) sta.post { focusPage() }
+                                if (event.type == PointerEventType.Press) focus.requestFocus()
                                 sta.post { sendMouse(kind, keys, 0, x, y) }
                                 change.consume()
                             }
@@ -447,6 +509,11 @@ internal class WebView2Pane(
 
     private fun focusPage() {
         controller?.call(Wv2.Controller.MoveFocus, Wv2.MOVE_FOCUS_PROGRAMMATIC)
+    }
+
+    /** The keyboard goes back to Compose, unless it is not the page that has it (another window, another pane). */
+    private fun focusFrame() {
+        if (pageHasFocus) attachedTo?.let { Win32.setFocus(it) }
     }
 
     private fun attach(frame: WinDef.HWND) {
@@ -526,6 +593,7 @@ internal class WebView2Pane(
     override fun dispose() {
         if (disposed) return
         disposed = true
+        focus.release()
         replies.close()
         attachment.close {
             whenReady.clear()
