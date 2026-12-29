@@ -54,6 +54,8 @@ class AiSettingsStore(
     private val stateLock = reentrantLock()
     private var pendingWrites = 0
     private var observing = false
+    /** [AiDatabaseLifetime.replacementCount] at the last read; guarded by the admission. */
+    private var loadedAt = -1L
     private val generation = MutableStateFlow(0L)
     private val defaultModelSource = EventSource<Unit>()
     private val configSource = EventSource<Unit>()
@@ -63,14 +65,21 @@ class AiSettingsStore(
 
     override suspend fun awaitWrites() { launcher.join("ai-settings") }
 
+    /**
+     * Loads the row at the first call, and again when the database was replaced since the last read: the observer
+     * reloads it too, but whoever refreshes after a restore must not depend on which of the two comes first.
+     */
     override suspend fun ensureLoaded() {
         lifetime.use { dbMutex.withLock {
-            if (!observing) {
+            if (observing) {
+                if (loadedAt != lifetime.replacementCount) reload()
+            } else {
                 val subscription = replacements.subscribe { stateLock.withLock { generation.value++ } }
                 val syncSubscription = syncReplacements.subscribe { stateLock.withLock { generation.value++ } }
                 val loaded = try { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { dao().get() ?: GlobalAiSettings() } }
                 catch (e: Exception) { subscription.cancel(); syncSubscription.cancel(); throw e }
                 stateLock.withLock { if (state.value == null) state.value = loaded }
+                loadedAt = lifetime.replacementCount
                 observing = true
                 val job = appScope.launch(start = CoroutineStart.UNDISPATCHED) {
                     generation.collectLatest {
@@ -102,12 +111,16 @@ class AiSettingsStore(
 
     // Admission precedes the per-store mutex. DAO resolution and native cleanup stay in this lease,
     // even when the caller is cancelled; only the bounded DAO call is non-cancellable.
-    private suspend fun refresh() = lifetime.use { dbMutex.withLock {
+    private suspend fun refresh() = lifetime.use { dbMutex.withLock { reload() } }
+
+    /** Call with the admission and [dbMutex] held. */
+    private suspend fun reload() {
         // Never publish an emission captured before a newer local setter or queued write.
         // Re-read under the writer mutex: Room can deliver intermediate own emissions late.
         val loaded = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { dao().get() ?: GlobalAiSettings() }
         stateLock.withLock { if (pendingWrites == 0) state.value = loaded }
-    } }
+        loadedAt = lifetime.replacementCount
+    }
 
     private fun update(transform: GlobalAiSettings.() -> GlobalAiSettings) {
         stateLock.withLock {

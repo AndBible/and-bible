@@ -18,8 +18,8 @@ package net.bible.android.view.activity.ai
 
 import net.bible.service.cloudsync.canonical.canonicalLlmConfiguredModelId
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
+import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.core.component.inject
@@ -74,12 +74,13 @@ import net.bible.sharedcore.ai.ProviderVd
  *
  * The DAOs are `suspend`; the non-suspend seam methods
  * ([providersForPicker], [deleteModel], [setDefault]) suspend rather than blocking (as
- * elsewhere in the AI settings layer); the suspend paths ([saveModel], [availableModelsFor]) still
- * hop to [Dispatchers.IO] for the network-touching prefetch/insert.
+ * elsewhere in the AI settings layer); [availableModelsFor] still hops to [Dispatchers.IO] for the
+ * network-touching prefetch. Database use follows the rules of `AiDatabaseLifetime.use`.
  */
 class LlmModelServiceImpl : LlmModelService, KoinComponent {
     private val settings: AiSettings by inject()
     private val appScope: AppCoroutineScope by inject()
+    private val cloudSync: net.bible.service.cloudsync.CloudSync by inject()
     private val secrets: SecretStore by inject()
     private val providerDao get() = DatabaseContainer.instance.aiSettingsDb.llmProviderConfigDao()
     private val modelDao get() = DatabaseContainer.instance.aiSettingsDb.llmConfiguredModelDao()
@@ -87,15 +88,13 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
     private val _models = MutableStateFlow<List<ModelVd>>(emptyList())
     override val models: StateFlow<List<ModelVd>> = _models.asStateFlow()
 
-    private val saveMutex = kotlinx.coroutines.sync.Mutex()
-    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
-
     init {
         appScope.launch { settings.ensureLoaded(); refresh() }
         // The application job owns subscriptions as well as refresh work.
         settings.configChanged.collectOwned(appScope) { refresh() }
 
         settings.defaultModelChanged.collectOwned(appScope) { refresh() }
+        appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
     }
 
     private suspend fun buildModels(): List<ModelVd> {
@@ -140,7 +139,7 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
         }
     }
 
-    override suspend fun providersForPicker(): List<ProviderVd> = providerDao.all().map { config ->
+    override suspend fun providersForPicker(): List<ProviderVd> = DatabaseContainer.aiLifetime.useOffCaller { providerDao.all() }.map { config ->
         ProviderVd(
             id = config.id.toString(),
             displayName = config.displayName,
@@ -153,7 +152,7 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
     }
 
     override suspend fun availableModelsFor(providerId: String): List<AvailableModelVd> {
-        val config = providerDao.getById(IdType(providerId)) ?: return emptyList()
+        val config = DatabaseContainer.aiLifetime.useOffCaller { providerDao.getById(IdType(providerId)) } ?: return emptyList()
         val provider = config.resolveProvider()
         withContext(Dispatchers.IO) {
             if (provider.supportsDynamicModels) {
@@ -181,43 +180,41 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
     ) = kotlinx.coroutines.withContext(appScope.coroutineContext) {
         val trimmedModelId = modelId.trim()
         if (trimmedModelId.isBlank()) return@withContext
-        withContext(Dispatchers.IO) {
+        DatabaseContainer.aiLifetime.useOffCaller {
             if (id == null) {
                 // Create — mirrors classic showAddModelDialog's OK handler. Auto-price a known
                 // model via LlmConfiguredModel.create (enum + dynamic pricing), else store the
                 // user-entered per-million prices.
-                // Serialised: a double-tap on Save starts two saves; without the lock both could pass
-                // the duplicate check below and the second insert would hit the UNIQUE index.
-                saveMutex.withLock {
-                    val providerConfigId = IdType(providerId)
-                    val configured = modelDao.getByProvider(providerConfigId)
-                    // (providerConfigId, modelId) is UNIQUE. Adding a pair that is already configured is a
-                    // no-op (#4273); this also covers legacy rows whose id is not the canonical one.
-                    val duplicate = configured.firstOrNull { it.modelId == trimmedModelId }
-                    if (duplicate != null) {
-                        applyDefault(duplicate.id, setDefault)
-                        return@withContext
-                    }
-                    val orderNumber = configured.size
-                    val newModel = if (LlmPricing.isKnownModel(trimmedModelId)) {
-                        LlmConfiguredModel.create(providerConfigId, trimmedModelId, orderNumber)
-                    } else {
-                        LlmConfiguredModel(
-                            id = canonicalLlmConfiguredModelId(providerConfigId, trimmedModelId),
-                            providerConfigId = providerConfigId,
-                            modelId = trimmedModelId,
-                            orderNumber = orderNumber,
-                            inputPricePerMillion = priceInput?.toDoubleOrNull() ?: 0.0,
-                            outputPricePerMillion = priceOutput?.toDoubleOrNull() ?: 0.0,
-                        )
-                    }
-                    modelDao.insert(newModel)
-                    applyDefault(newModel.id, setDefault)
+                // One admission for the check and the insert: a double-tap on Save starts two saves; otherwise both
+                // could pass the duplicate check below and the second insert would hit the UNIQUE index.
+                val providerConfigId = IdType(providerId)
+                val configured = modelDao.getByProvider(providerConfigId)
+                // (providerConfigId, modelId) is UNIQUE. Adding a pair that is already configured is a
+                // no-op (#4273); this also covers legacy rows whose id is not the canonical one.
+                val duplicate = configured.firstOrNull { it.modelId == trimmedModelId }
+                if (duplicate != null) {
+                    applyDefault(duplicate.id, setDefault)
+                    return@useOffCaller
                 }
+                val orderNumber = configured.size
+                val newModel = if (LlmPricing.isKnownModel(trimmedModelId)) {
+                    LlmConfiguredModel.create(providerConfigId, trimmedModelId, orderNumber)
+                } else {
+                    LlmConfiguredModel(
+                        id = canonicalLlmConfiguredModelId(providerConfigId, trimmedModelId),
+                        providerConfigId = providerConfigId,
+                        modelId = trimmedModelId,
+                        orderNumber = orderNumber,
+                        inputPricePerMillion = priceInput?.toDoubleOrNull() ?: 0.0,
+                        outputPricePerMillion = priceOutput?.toDoubleOrNull() ?: 0.0,
+                    )
+                }
+                modelDao.insert(newModel)
+                applyDefault(newModel.id, setDefault)
             } else {
                 // Edit — mirrors classic showEditModelDialog's OK handler (model id is fixed; only
                 // custom/unknown-pricing models have editable prices).
-                val existing = modelDao.getById(IdType(id)) ?: return@withContext
+                val existing = modelDao.getById(IdType(id)) ?: return@useOffCaller
                 val updated = if (LlmPricing.isKnownModel(existing.modelId)) {
                     existing
                 } else {
@@ -236,14 +233,16 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
     }
 
     override suspend fun deleteModel(id: String) = kotlinx.coroutines.withContext(appScope.coroutineContext) {
-        val model = run {
-            modelDao.getById(IdType(id))?.also { modelDao.delete(it) }
+        DatabaseContainer.aiLifetime.useOffCaller {
+            modelDao.getById(IdType(id))?.also { model ->
+                modelDao.delete(model)
+                // Classic confirmDeleteModel: if the deleted model was default, reassign to the first
+                // remaining model (null only when the list is now empty — a legitimately default-less state).
+                if (settings.defaultModelId == model.id) {
+                    settings.defaultModelId = modelDao.all().firstOrNull()?.id
+                }
+            }
         } ?: return@withContext
-        // Classic confirmDeleteModel: if the deleted model was default, reassign to the first
-        // remaining model (null only when the list is now empty — a legitimately default-less state).
-        if (settings.defaultModelId == model.id) {
-            settings.defaultModelId = modelDao.all().firstOrNull()?.id
-        }
         settings.awaitWrites()
         settings.notifyConfigChanged()
         refresh()
@@ -267,7 +266,7 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
      *   `if (defaultModelId == null) defaultModelId = newModel.id` first-model-becomes-default).
      * - otherwise (unchecked on a non-default model) → leave the existing default untouched.
      *
-     * The `defaultModelId` setter emits [AiSettings.defaultModelChanged] itself.
+     * The `defaultModelId` setter emits [AiSettings.defaultModelChanged] itself. Call it with the database's admission held.
      */
     private suspend fun applyDefault(modelId: IdType, setDefault: Boolean) {
         when {
@@ -278,7 +277,8 @@ class LlmModelServiceImpl : LlmModelService, KoinComponent {
         }
     }
 
-    override suspend fun refresh() = refreshMutex.withLock {
+    /** The admission also serialises refreshes, so an older read never overwrites a newer one. */
+    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
         _models.value = buildModels()
     }
 }

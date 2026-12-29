@@ -17,8 +17,8 @@
 package net.bible.android.view.activity.ai
 
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
+import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.core.component.inject
@@ -77,6 +77,7 @@ import net.bible.sharedcore.ai.RecommendedSetupVd
 class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderService, KoinComponent {
     private val settings: AiSettings by inject()
     private val appScope: AppCoroutineScope by inject()
+    private val cloudSync: net.bible.service.cloudsync.CloudSync by inject()
     private val secrets: SecretStore by inject()
     private val dao get() = DatabaseContainer.instance.aiSettingsDb.llmProviderConfigDao()
     private val modelDao get() = DatabaseContainer.instance.aiSettingsDb.llmConfiguredModelDao()
@@ -87,12 +88,11 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
     private val _ready = MutableStateFlow(false)
     override val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
-    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
-
     init {
         appScope.launch { settings.ensureLoaded(); refresh() }
         // The application job owns subscriptions as well as refresh work.
         settings.configChanged.collectOwned(appScope) { refresh() }
+        appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
     }
 
     private suspend fun buildProviders(): List<ProviderVd> = dao.all().map { config ->
@@ -120,7 +120,7 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
     }
 
     override suspend fun apiKeyFor(providerId: String): String =
-        dao.getById(IdType(providerId))?.apiKey(secrets) ?: ""
+        DatabaseContainer.aiLifetime.useOffCaller { dao.getById(IdType(providerId)) }?.apiKey(secrets) ?: ""
 
     override suspend fun saveProvider(
         id: String?,
@@ -138,24 +138,27 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
 
         withContext(Dispatchers.IO) {
             if (id == null) {
-                val newConfig = LlmProviderConfig(
-                    providerType = provider.name,
-                    displayName = name,
-                    endpoint = if (isCustom) endpointTrimmed else null,
-                    apiFormat = if (isCustom) parseApiFormat(apiFormatId) else null,
-                    orderNumber = dao.getCount(),
-                )
-                dao.insert(newConfig)
+                val newConfig = DatabaseContainer.aiLifetime.useOffCaller {
+                    LlmProviderConfig(
+                        providerType = provider.name,
+                        displayName = name,
+                        endpoint = if (isCustom) endpointTrimmed else null,
+                        apiFormat = if (isCustom) parseApiFormat(apiFormatId) else null,
+                        orderNumber = dao.getCount(),
+                    ).also { dao.insert(it) }
+                }
                 newConfig.setApiKey(secrets, key)
                 prefetchModels(provider, key)
             } else {
-                val config = dao.getById(IdType(id)) ?: return@withContext
-                val updated = config.copy(
-                    displayName = name,
-                    endpoint = if (isCustom) endpointTrimmed else config.endpoint,
-                    apiFormat = if (isCustom) parseApiFormat(apiFormatId) else config.apiFormat,
-                )
-                dao.update(updated)
+                val updated = DatabaseContainer.aiLifetime.useOffCaller {
+                    dao.getById(IdType(id))?.let { config ->
+                        config.copy(
+                            displayName = name,
+                            endpoint = if (isCustom) endpointTrimmed else config.endpoint,
+                            apiFormat = if (isCustom) parseApiFormat(apiFormatId) else config.apiFormat,
+                        ).also { dao.update(it) }
+                    }
+                } ?: return@withContext
                 updated.setApiKey(secrets, key)
             }
         }
@@ -165,15 +168,17 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
     }
 
     override suspend fun deleteProvider(id: String) = kotlinx.coroutines.withContext(appScope.coroutineContext) {
-        val config = dao.getById(IdType(id)) ?: return@withContext
-        config.removeApiKey(secrets)
-        val deletedModelIds = run {
-            modelDao.getByProvider(config.id).map { it.id }.toSet().also { dao.delete(config) }
-        }
-        val currentDefault = settings.defaultModelId
-        if (currentDefault != null && currentDefault in deletedModelIds) {
-            settings.defaultModelId = modelDao.all().firstOrNull()?.id
-        }
+        DatabaseContainer.aiLifetime.useOffCaller {
+            dao.getById(IdType(id))?.also { config ->
+                config.removeApiKey(secrets)
+                val deletedModelIds = modelDao.getByProvider(config.id).map { it.id }.toSet()
+                dao.delete(config)
+                val currentDefault = settings.defaultModelId
+                if (currentDefault != null && currentDefault in deletedModelIds) {
+                    settings.defaultModelId = modelDao.all().firstOrNull()?.id
+                }
+            }
+        } ?: return@withContext
         settings.awaitWrites()
         settings.notifyConfigChanged()
         refresh()
@@ -196,7 +201,7 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         }
 
     override suspend fun fetchAvailableModels(providerId: String): List<AvailableModelVd> {
-        val config = dao.getById(IdType(providerId)) ?: return emptyList()
+        val config = DatabaseContainer.aiLifetime.useOffCaller { dao.getById(IdType(providerId)) } ?: return emptyList()
         val provider = config.resolveProvider()
         withContext(Dispatchers.IO) {
             if (provider.supportsDynamicModels) {
@@ -214,7 +219,8 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         }
     }
 
-    override suspend fun refresh() = refreshMutex.withLock {
+    /** The admission also serialises refreshes, so an older read never overwrites a newer one. */
+    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
         _providers.value = buildProviders()
         _ready.value = true
     }
@@ -233,7 +239,7 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         val setup = recommendedSetups().firstOrNull { it.id == setupId } ?: return@withContext
         val provider = resolveProviderType(setup.providerTypeId)
         val key = apiKey.trim()
-        withContext(Dispatchers.IO) {
+        DatabaseContainer.aiLifetime.useOffCaller {
             val providerConfig = LlmProviderConfig(
                 providerType = provider.name,
                 displayName = provider.displayName,
@@ -251,7 +257,7 @@ class LlmProviderServiceImpl(private val strings: LlmStrings) : LlmProviderServi
         }
         // The writes above are the commit; broadcast it BEFORE prefetchModels below (whole-branch
         // review I3). prefetchModels is a cache warm-up (see its own kdoc: "best-effort"), not part
-        // of the commit -- hoisted out of the withContext(Dispatchers.IO) block above so a
+        // of the commit -- hoisted out of the admission block above so a
         // cancellation during its network fetch can no longer swallow this notify/refresh() and
         // leave the DB configured while every consumer outside the AI cluster never hears about it.
         settings.awaitWrites()

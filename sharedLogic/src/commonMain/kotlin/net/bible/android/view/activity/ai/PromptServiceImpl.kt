@@ -18,12 +18,10 @@ package net.bible.android.view.activity.ai
 
 import kotlinx.atomicfu.locks.reentrantLock
 import kotlinx.atomicfu.locks.withLock
-import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
-import kotlinx.coroutines.Dispatchers
+import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.core.component.inject
 import org.koin.core.component.KoinComponent
@@ -115,18 +113,22 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
         return write.await()
     }
 
+    /**
+     * [mutate] whose [write] uses the database: under its admission, which is given back before the [refresh] that
+     * takes it again. No [AiSettings.awaitWrites] inside (see `AiDatabaseLifetime.use`).
+     */
+    private suspend fun <T> mutateDatabase(write: suspend () -> T): T = mutate {
+        DatabaseContainer.aiLifetime.useOffCaller(write).also { refresh() }
+    }
+
     private val _ready = MutableStateFlow(false)
     override val ready: StateFlow<Boolean> = _ready.asStateFlow()
-
-    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
 
     init {
         appScope.launch { settings.ensureLoaded(); refresh() }
         // The application job owns subscriptions as well as refresh work.
         settings.configChanged.collectOwned(appScope) { refresh() }
-        // The AI database is replaced in-process by a restore and by a sync initial download; neither emits configChanged.
-        DatabaseContainer.databaseRestored.collectOwned(appScope) { refresh() }
-        cloudSync.workspaceRefreshRequired.collectOwned(appScope) { refresh() }
+        appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
     }
 
     private suspend fun llmConfigured(): Boolean = try {
@@ -226,105 +228,95 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
 
     override suspend fun setCategoryHidden(categoryId: String, hidden: Boolean) = mutate {
         val id = IdType(categoryId)
-        val cat = PromptRepository.categoryById(id) ?: return@mutate
         if (BuiltInPrompts.isBuiltInCategory(id)) {
             val current = settings.hiddenBuiltInCategories
             settings.hiddenBuiltInCategories = if (hidden) current + id else current - id
             settings.awaitWrites()
         } else {
-            PromptRepository.updateCategory(cat.copy(hidden = hidden))
+            DatabaseContainer.aiLifetime.useOffCaller {
+                PromptRepository.categoryById(id)?.let { PromptRepository.updateCategory(it.copy(hidden = hidden)) }
+            }
         }
         refresh()
     }
 
-    override suspend fun deletePrompt(promptId: String) = mutate {
+    override suspend fun deletePrompt(promptId: String) = mutateDatabase {
         val id = IdType(promptId)
-        if (PromptRepository.isReadOnly(id)) return@mutate
-        val prompt = PromptRepository.promptById(id) ?: return@mutate
+        if (PromptRepository.isReadOnly(id)) return@mutateDatabase
+        val prompt = PromptRepository.promptById(id) ?: return@mutateDatabase
         PromptRepository.deletePrompt(prompt)
-        refresh()
     }
 
-    override suspend fun deleteCategory(categoryId: String, deletePrompts: Boolean) = mutate {
+    override suspend fun deleteCategory(categoryId: String, deletePrompts: Boolean) = mutateDatabase {
         // deletePrompts=false → keep prompts (moved to the uncategorized bucket); =true → cascade.
         // PromptRepository.deleteCategory implements exactly this two-outcome split.
         PromptRepository.deleteCategory(IdType(categoryId), deletePrompts)
-        refresh()
     }
 
-    override suspend fun movePrompt(promptId: String, up: Boolean) = mutate {
+    override suspend fun movePrompt(promptId: String, up: Boolean) = mutateDatabase {
         val id = IdType(promptId)
-        if (PromptRepository.isReadOnly(id)) return@mutate
+        if (PromptRepository.isReadOnly(id)) return@mutateDatabase
         // Adjacency among the non-read-only siblings of the SAME (non-Favorites) group, in the
         // already-published display order (mirrors classic swapPromptOrder / index-in-siblings).
-        val group = _groups.value.firstOrNull { g -> !g.isFavorites && g.prompts.any { it.id == promptId } } ?: return@mutate
+        val group = _groups.value.firstOrNull { g -> !g.isFavorites && g.prompts.any { it.id == promptId } } ?: return@mutateDatabase
         val siblings = group.prompts.filter { !it.isReadOnly }
         val idx = siblings.indexOfFirst { it.id == promptId }
         val neighborIdx = if (up) idx - 1 else idx + 1
-        if (idx < 0 || neighborIdx !in siblings.indices) return@mutate
-        val a = PromptRepository.promptById(id) ?: return@mutate
-        val b = PromptRepository.promptById(IdType(siblings[neighborIdx].id)) ?: return@mutate
+        if (idx < 0 || neighborIdx !in siblings.indices) return@mutateDatabase
+        val a = PromptRepository.promptById(id) ?: return@mutateDatabase
+        val b = PromptRepository.promptById(IdType(siblings[neighborIdx].id)) ?: return@mutateDatabase
         PromptRepository.updatePrompt(a.copy(orderNumber = b.orderNumber))
         PromptRepository.updatePrompt(b.copy(orderNumber = a.orderNumber))
-        refresh()
     }
 
-    override suspend fun movePromptToCategory(promptId: String, categoryId: String?) = mutate {
+    override suspend fun movePromptToCategory(promptId: String, categoryId: String?) = mutateDatabase {
         val id = IdType(promptId)
-        if (PromptRepository.isReadOnly(id)) return@mutate
-        val prompt = PromptRepository.promptById(id) ?: return@mutate
+        if (PromptRepository.isReadOnly(id)) return@mutateDatabase
+        val prompt = PromptRepository.promptById(id) ?: return@mutateDatabase
         PromptRepository.updatePrompt(prompt.copy(categoryId = categoryId?.let { IdType(it) }))
-        refresh()
     }
 
-    override suspend fun moveCategory(categoryId: String, up: Boolean) = mutate {
+    override suspend fun moveCategory(categoryId: String, up: Boolean) = mutateDatabase {
         // Adjacency among all category groups in display order (classic categoryGroups); only a
         // non-built-in category is movable, but the swap partner may be built-in (a no-op DB update).
         val categories = _groups.value.mapNotNull { it.category }
         val idx = categories.indexOfFirst { it.id == categoryId }
-        if (idx < 0 || categories[idx].isBuiltIn) return@mutate
+        if (idx < 0 || categories[idx].isBuiltIn) return@mutateDatabase
         val neighborIdx = if (up) idx - 1 else idx + 1
-        if (neighborIdx !in categories.indices) return@mutate
-        val a = PromptRepository.categoryById(IdType(categoryId)) ?: return@mutate
-        val b = PromptRepository.categoryById(IdType(categories[neighborIdx].id)) ?: return@mutate
+        if (neighborIdx !in categories.indices) return@mutateDatabase
+        val a = PromptRepository.categoryById(IdType(categoryId)) ?: return@mutateDatabase
+        val b = PromptRepository.categoryById(IdType(categories[neighborIdx].id)) ?: return@mutateDatabase
         val tmp = a.orderNumber
         PromptRepository.updateCategory(a.copy(orderNumber = b.orderNumber))
         PromptRepository.updateCategory(b.copy(orderNumber = tmp))
-        refresh()
     }
 
-    override suspend fun createCategory(name: String) = mutate {
+    override suspend fun createCategory(name: String) = mutateDatabase {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) return@mutate
+        if (trimmed.isEmpty()) return@mutateDatabase
         PromptRepository.insertCategory(PromptCategory(name = trimmed))
-        refresh()
     }
 
-    override suspend fun renameCategory(categoryId: String, name: String) = mutate {
+    override suspend fun renameCategory(categoryId: String, name: String) = mutateDatabase {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) return@mutate
-        val cat = PromptRepository.categoryById(IdType(categoryId)) ?: return@mutate
+        if (trimmed.isEmpty()) return@mutateDatabase
+        val cat = PromptRepository.categoryById(IdType(categoryId)) ?: return@mutateDatabase
         PromptRepository.updateCategory(cat.copy(name = trimmed))
-        refresh()
     }
 
     /**
      * Reads under the AI database's admission: most refreshes run on application-scope jobs nobody waits for (at
-     * construction, after a restore), and a database replace must not close the connections under their queries.
+     * construction, after a restore), and a database replace must not close the connections under their queries. The
+     * admission also serialises refreshes, so an older read never overwrites a newer one.
      *
-     * The dispatcher change encloses both locks, so neither is released on the caller's thread: Main can block on a job
-     * that waits for [refreshMutex] (`ReadingAppInit.awaitSnapshotLoadsAtEdge` on the startup load), and a holder that
-     * has to resume on Main would hang the app. That is `useOffCaller`'s rule, applied one lock further out.
+     * Off the caller's thread, because Main can block on a job that waits for the admission
+     * (`ReadingAppInit.awaitSnapshotLoadsAtEdge` on the startup load).
      */
-    override suspend fun refresh() = withContext(Dispatchers.Default) {
-        refreshMutex.withLock {
-            DatabaseContainer.aiLifetime.use {
-                _configured.value = llmConfigured()
-                _groups.value = buildGroups()
-                _hasHiddenPrompts.value = computeHasHiddenPrompts()
-                _ready.value = true
-            }
-        }
+    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
+        _configured.value = llmConfigured()
+        _groups.value = buildGroups()
+        _hasHiddenPrompts.value = computeHasHiddenPrompts()
+        _ready.value = true
     }
 
     // --- PromptEdit support -----------------------------------------------------------------------
@@ -334,10 +326,11 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
      * ([PromptRepository.withoutGrants]): its write tools ask when it runs, so its read-only editor must not
      * show them as "Allow", nor an add-on's ALLOW_ALL as its mode (#4108).
      */
-    override suspend fun prompt(id: String): PromptEditData? =
+    override suspend fun prompt(id: String): PromptEditData? = DatabaseContainer.aiLifetime.useOffCaller {
         PromptRepository.promptById(IdType(id))?.let { p ->
             toEditData(if (PromptRepository.isStoredUserPrompt(p)) p else PromptRepository.withoutGrants(p))
         }
+    }
 
     override fun newPromptData(template: String?, defaultContext: String?): PromptEditData {
         val contexts = defaultContext
@@ -391,7 +384,7 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
     )
 
     override suspend fun categories(): List<PromptCategoryVd> =
-        PromptRepository.allCategories().sortedBy { it.orderNumber }.map { toCategoryVd(it) }
+        DatabaseContainer.aiLifetime.useOffCaller { PromptRepository.allCategories() }.sortedBy { it.orderNumber }.map { toCategoryVd(it) }
 
     override fun toolsByCategory(): List<Pair<ToolCategoryVd, List<ToolVd>>> =
         ToolRegistry.getConfigurableToolsByCategory().map { (category, tools) ->
@@ -437,7 +430,7 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
     override suspend fun modelChoices(): List<SettingsItem.Choice> {
         val defaultModelId = settings.defaultModelId
         // Keep the three DAO reads together; the default id is a loaded snapshot read.
-        val (allModels, providers, defaultModel) = run {
+        val (allModels, providers, defaultModel) = DatabaseContainer.aiLifetime.useOffCaller {
             Triple(modelDao.all(), providerDao.all(), defaultModelId?.let { modelDao.getById(it) })
         }
         val models = allModels.sortedByDescending { it.id == defaultModelId }
@@ -468,7 +461,7 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
         return choices
     }
 
-    override suspend fun savePrompt(data: PromptEditData): String = mutate {
+    override suspend fun savePrompt(data: PromptEditData): String = mutateDatabase {
         val existing = data.id?.let { PromptRepository.promptById(IdType(it)) }
         val allowedSet = data.allowedTools.mapNotNull { toAgentTool(it) }.toSet()
         val deniedSet = data.deniedTools.mapNotNull { toAgentTool(it) }.toSet()
@@ -495,29 +488,25 @@ class PromptServiceImpl(private val strings: LlmStrings) : PromptService, KoinCo
             categoryId = data.categoryId?.let { IdType(it) },
         )
         if (existing == null) PromptRepository.insertPrompt(prompt) else PromptRepository.updatePrompt(prompt)
-        refresh()
-        return@mutate prompt.id.toString()
+        return@mutateDatabase prompt.id.toString()
     }
 
-    override suspend fun deletePromptById(id: String) = mutate {
-        val prompt = PromptRepository.promptById(IdType(id)) ?: return@mutate
-        if (PromptRepository.isReadOnly(prompt.id)) return@mutate
+    override suspend fun deletePromptById(id: String) = mutateDatabase {
+        val prompt = PromptRepository.promptById(IdType(id)) ?: return@mutateDatabase
+        if (PromptRepository.isReadOnly(prompt.id)) return@mutateDatabase
         PromptRepository.deletePrompt(prompt)
-        refresh()
     }
 
-    override suspend fun copyPrompt(id: String): String? = mutate {
+    override suspend fun copyPrompt(id: String): String? = mutateDatabase {
         val newId = PromptRepository.copyPrompt(IdType(id))
-        refresh()
-        return@mutate newId?.toString()
+        return@mutateDatabase newId?.toString()
     }
 
-    override suspend fun setBuiltinPromptModelOverride(promptId: String, modelId: String?) = mutate {
+    override suspend fun setBuiltinPromptModelOverride(promptId: String, modelId: String?) = mutateDatabase {
         // Mirrors classic PromptEditActivity.saveBuiltinOverride: upsert a BuiltinPromptOverride row
         // for the built-in prompt; a null configuredModelId row is equivalent to "use global default"
         // (PromptRepository.applyOverride copies the null through), i.e. the override is cleared.
-        run { overrideDao.upsert(BuiltinPromptOverride(id = IdType(promptId), configuredModelId = modelId?.let { IdType(it) })) }
-        refresh()
+        overrideDao.upsert(BuiltinPromptOverride(id = IdType(promptId), configuredModelId = modelId?.let { IdType(it) }))
     }
 
     private fun toAgentTool(name: String): AgentTool? = runCatching { AgentTool.valueOf(name) }.getOrNull()
