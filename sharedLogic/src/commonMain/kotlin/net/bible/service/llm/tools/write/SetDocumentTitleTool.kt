@@ -60,7 +60,7 @@ object SetDocumentTitleTool : Tool, KoinComponent {
         You MUST use this tool to give your document a proper title.
 
         **How to use:**
-        1. Output your complete markdown content as text in the same response
+        1. Output your complete content as text in the same response
         2. Use this tool to set a short, plain text title (no markdown, no links)
 
         **CRITICAL:**

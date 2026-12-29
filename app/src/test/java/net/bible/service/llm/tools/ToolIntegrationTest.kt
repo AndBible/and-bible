@@ -45,6 +45,9 @@ import net.bible.service.llm.tools.write.EditMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithStudyPadTool
 import net.bible.service.llm.tools.write.UpdateBookmarkNoteTool
+import net.bible.service.llm.tools.write.UpdateStudyPadTextEntryTool
+import net.bible.android.database.bookmarks.TextContentType
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.llm.tools.read.GetMyDocumentsTool
 import net.bible.service.llm.tools.read.GetMyDocumentPagesTool
 import net.bible.service.sword.mydocument.MyDocumentBookManager
@@ -1086,6 +1089,56 @@ class ToolIntegrationTest {
             put("pageId", pageId.toString())
         }, context)
         assertTrue(result is ToolResult.Error)
+    }
+
+    // === Edits store the type of the text (#4422) ===
+
+    private val htmlText = """<p>See <a href="osis://?osis=John.3.16">John 3:16</a></p>"""
+
+    @Test
+    fun updateStudyPadTextEntry_storesTheTypeOfTheText() = runBlocking {
+        val labelId = ((CreateLabelTool.execute(buildJsonObject { put("name", "Typed Pad") }, context) as ToolResult.Success).data as CreateLabelTool.Result).id
+        val entryId = ((AddStudyPadEntryTool.execute(buildJsonObject {
+            put("labelId", labelId.toString())
+            put("text", "<p>old</p>")
+            put("contentType", "HTML")
+        }, context) as ToolResult.Success).data as AddStudyPadEntryTool.Result).entryId
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        for ((text, type) in listOf(htmlText to TextContentType.HTML, "# Title\n\n**bold**" to TextContentType.MARKDOWN)) {
+            val result = UpdateStudyPadTextEntryTool.execute(buildJsonObject { put("entryId", entryId.toString()); put("text", text) }, context)
+            assertTrue("$result", result is ToolResult.Success)
+            assertEquals(text to type, dao.studyPadTextEntryById(entryId)!!.let { it.text to it.contentType })
+        }
+    }
+
+    @Test
+    fun editMyDocumentPage_storesTheTypeOfTheContent() = runBlocking {
+        val pageId = ((AddMyDocumentPageTool.execute(buildJsonObject {
+            put("initials", "AIDocuments")
+            put("title", "Typed page")
+            put("content", "<p>old</p>")
+            put("contentType", "HTML")
+        }, context) as ToolResult.Success).data as AddMyDocumentPageTool.Result).pageId
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        for ((text, type) in listOf(htmlText to MyDocumentContentType.HTML, "- one\n- two" to MyDocumentContentType.MARKDOWN)) {
+            val result = EditMyDocumentPageTool.execute(buildJsonObject { put("pageId", pageId.toString()); put("content", text) }, context)
+            assertEquals(type.name, ((result as ToolResult.Success).data as EditMyDocumentPageTool.Result).contentType)
+            assertEquals(text to type, dao.pageByIdWithContent(pageId)!!.let { it.content to it.contentType })
+        }
+    }
+
+    @Test
+    fun updateBookmarkNote_storesTheTypeOfTheNote() = runBlocking {
+        val bookmarkId = ((CreateBookmarkTool.execute(buildJsonObject {
+            put("verseRef", "Gen.1.7")
+            put("note", "<p>old</p>")
+            put("noteContentType", "HTML")
+        }, context) as ToolResult.Success).data as CreateBookmarkTool.Result).id
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        for ((text, type) in listOf(htmlText to TextContentType.HTML, "**bold**" to TextContentType.MARKDOWN)) {
+            UpdateBookmarkNoteTool.execute(buildJsonObject { put("bookmarkId", bookmarkId.toString()); put("note", text) }, context)
+            assertEquals(text to type, dao.bibleBookmarkById(bookmarkId)!!.let { it.notes to it.notesContentType })
+        }
     }
 
     // === MyDocuments: DeleteMyDocumentPage ===

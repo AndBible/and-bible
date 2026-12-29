@@ -1661,6 +1661,83 @@ class CloudSyncMergeReactionTest {
         assertEquals(2, told.count { StubCoreStrings().studyPadEntryNotAdded in it }, "$told")
     }
 
+    private val richText = """<div>See <a href="osis://?osis=John.3.16">John 3:16</a> <u>now</u></div>"""
+
+    /** An AI edit of [entity], opened in an editor that writes HTML. */
+    private fun aiEditOf(type: NoteEditorEntityType, id: IdType, madeFrom: String, editorType: TextContentType = TextContentType.HTML) = AgentContext(
+        promptId = IdType(), noteEditorEntityType = type, noteEditorEntityId = id.toString(), noteEditorContent = madeFrom, noteEditorContentType = editorType.name)
+
+    /** #4422: the text and its type are saved together, whatever the model answered. */
+    @Test fun anAiEditOfANoteIsStoredWithTheTypeOfItsText() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        loadKoinModules(module { single { late.control } })
+        finishCopy(f)
+        val dao = f.container.bookmarkDb.bookmarkDao()
+        val storedType: Map<String, suspend () -> TextContentType?> = mapOf(
+            "generic" to { dao.genericBookmarkById(late.generic)?.notesContentType },
+            "entry" to { dao.studyPadTextEntryById(late.entry)?.contentType },
+        )
+        for ((kind, type, id) in listOf(
+            Triple("generic", NoteEditorEntityType.BOOKMARK_NOTE, late.generic),
+            Triple("entry", NoteEditorEntityType.STUDYPAD_TEXT, late.entry),
+        )) {
+            suspend fun edit(answer: String, editorType: TextContentType): TextContentType? {
+                val context = aiEditOf(type, id, checkNotNull(late.stored(f, kind)), editorType)
+                assertEquals<Any>(AgentExecutor.NoteSave.Updated, AgentExecutor().saveNoteContent(context, answer))
+                return storedType.getValue(kind)()
+            }
+            assertEquals(TextContentType.HTML, edit(richText, TextContentType.HTML), kind)
+            assertEquals(richText, late.stored(f, kind))
+            assertEquals(TextContentType.MARKDOWN, edit("# Title\n\n**bold**", TextContentType.HTML), kind)
+            assertEquals("# Title\n\n**bold**", late.stored(f, kind))
+            assertEquals(TextContentType.MARKDOWN, edit("plain", TextContentType.MARKDOWN), kind)
+        }
+    }
+
+    /** #4422, and a page is edited on in the type of the editor that is open. */
+    @Test fun anAiEditOfAPageIsStoredWithTheTypeOfItsText() = withFixture { f ->
+        loadPageSaveKoin(f)
+        val document = addDocument(f, "MyDoc_ai", "<p>old</p>")
+        val pageId = f.documents.pagesForDocument(document.id).single().id
+        f.documents.update(checkNotNull(f.documents.pageById(pageId)).apply { contentType = MyDocumentContentType.HTML })
+        suspend fun stored() = f.documents.pageByIdWithContent(pageId)?.let { it.contentType to it.content }
+        suspend fun edit(answer: String) {
+            val context = aiEditOf(NoteEditorEntityType.MY_DOCUMENT_PAGE, pageId, checkNotNull(storedText(f, pageId)))
+            assertEquals<Any>(AgentExecutor.NoteSave.Updated, AgentExecutor().saveNoteContent(context, answer))
+        }
+        edit(richText)
+        assertEquals<Any?>(MyDocumentContentType.HTML to richText, stored())
+
+        val opened = MyDocumentBookManager.getPageRawContent("MyDoc_ai", "page", editor = "a")
+        assertEquals("HTML", opened?.contentType)
+        edit("**bold**")
+        assertEquals<Any?>(MyDocumentContentType.MARKDOWN to "**bold**", stored())
+        MyDocumentBookManager.savePageContent(pageId, "$richText typed", null, editor = "a")
+        assertEquals<Any?>(MyDocumentContentType.HTML to "$richText typed", stored(), "the HTML editor that was open")
+    }
+
+    /** #4422: OSIS is markup too, and is edited in the HTML editor. */
+    @Test fun anAiEditKeepsAnOsisPage() = withFixture { f ->
+        loadPageSaveKoin(f)
+        val pageId = f.documents.pagesForDocument(addDocument(f, "MyDoc_osis", "<p>old</p>").id).single().id
+        AgentExecutor().saveNoteContent(aiEditOf(NoteEditorEntityType.MY_DOCUMENT_PAGE, pageId, "<p>old</p>"), "<p>new</p>")
+        assertEquals(MyDocumentContentType.OSIS, f.documents.pageById(pageId)?.contentType)
+        AgentExecutor().saveNoteContent(aiEditOf(NoteEditorEntityType.MY_DOCUMENT_PAGE, pageId, "<p>new</p>"), "- one\n- two")
+        assertEquals(MyDocumentContentType.MARKDOWN, f.documents.pageById(pageId)?.contentType)
+    }
+
+    /** #4422: also when the text has to go to a page of its own. */
+    @Test fun anAiTextKeptElsewhereHasTheTypeOfItsText() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        loadKoinModules(module { single { late.control } })
+        AgentExecutor().saveNoteContent(aiEditOf(NoteEditorEntityType.STUDYPAD_TEXT, late.entry, "shown"), richText)
+        AgentExecutor().saveNoteContent(aiEditOf(NoteEditorEntityType.MY_DOCUMENT_PAGE, IdType(), "shown"), richText)
+        AgentExecutor().saveNoteContent(aiEditOf(NoteEditorEntityType.MY_DOCUMENT_PAGE, IdType(), "shown"), "**bold**")
+        val kept = f.documents.allDocuments().flatMap { f.documents.pagesForDocument(it.id) }.map { it.contentType to storedText(f, it.id) }
+        assertEquals(setOf(MyDocumentContentType.HTML to richText, MyDocumentContentType.MARKDOWN to "**bold**"), kept.toSet<Any>())
+        assertEquals(3, kept.size)
+    }
+
     private companion object {
         const val PLAN = "y1ntpspr"
         const val DOCUMENT_KEY = "mydocument-sync"

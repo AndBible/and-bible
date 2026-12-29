@@ -22,7 +22,9 @@ import org.koin.core.component.inject
 import net.bible.service.llm.LlmStrings
 import org.koin.mp.KoinPlatform
 import net.bible.android.database.IdType
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.llm.AgentTool
+import net.bible.service.llm.AiNoteText
 import net.bible.service.llm.ToolCategory
 import net.bible.service.llm.agent.AgentContext
 import net.bible.service.llm.tools.Tool
@@ -55,7 +57,8 @@ object UpdateStudyPadTextEntryTool : Tool, KoinComponent {
 
     override val description = """
         Update the text content of an existing StudyPad journal text entry.
-        This replaces the entire text content.
+        This replaces the entire text content. Write the text in the entry's own contentType (HTML or MARKDOWN),
+        so that it keeps its links and formatting.
     """.trimIndent()
 
     override val parametersSchema = yamlToJson("""
@@ -100,11 +103,14 @@ object UpdateStudyPadTextEntryTool : Tool, KoinComponent {
         }
 
         return try {
-            bookmarkControl.updateStudyPadTextEntryText(args.entryId, text)
+            val stored = bookmarkControl.getStudyPadById(args.entryId)
+                ?: return ToolResult.error("StudyPad text entry not found: ${args.entryId}", "ENTRY_NOT_FOUND")
+            val new = AiNoteText.of(text, noteIsMarkup = bookmarkControl.textPageType(stored.contentType) != MyDocumentContentType.MARKDOWN)
+            bookmarkControl.updateStudyPadTextEntryText(args.entryId, new.text, new.contentType)
 
             typedSuccess(Result(
                 entryId = args.entryId,
-                textLength = text.length
+                textLength = new.text.length
             ))
         } catch (e: Exception) {
             ToolResult.error("Failed to update StudyPad text entry: ${e.message}", "UPDATE_ERROR")

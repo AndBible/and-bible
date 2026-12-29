@@ -277,6 +277,24 @@ class BookmarkJsActionsTest {
         }
     }
 
+    /** #4422: an AI edit can change the type of an entry while its editor is open. */
+    @Test fun `a study pad text is stored in the content type of the editor that wrote it last`() {
+        val label = BookmarkEntities.Label(name = "pad")
+        val entry = IdType()
+        runBlocking {
+            dao.insert(label)
+            dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 3, indentLevel = 1))
+            dao.insert(BookmarkEntities.StudyPadTextEntryText(entry, ""))
+            for (type in listOf(TextContentType.MARKDOWN, TextContentType.HTML, null)) {
+                withTimeout(10_000) { actions.updateStudyPadTextEntryText("w", entry, "text $type", null, type).join() }
+                val stored = dao.studyPadTextEntryById(entry)!!
+                assertEquals("text $type", stored.text)
+                assertEquals(type ?: TextContentType.HTML, stored.contentType)
+                assertEquals(3 to 1, stored.orderNumber to stored.indentLevel)
+            }
+        }
+    }
+
     @Test fun `a different window does not wait for a stuck one`() {
         val b = bookmark()
         val gate = CompletableDeferred<Unit>()

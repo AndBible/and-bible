@@ -23,9 +23,10 @@ import org.koin.core.component.inject
 import net.bible.service.llm.LlmStrings
 import kotlinx.serialization.Serializable
 import net.bible.android.database.IdType
-import net.bible.android.database.mydocument.MyDocumentPageContent
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.llm.AgentTool
+import net.bible.service.llm.AiNoteText
 import net.bible.service.llm.ToolCategory
 import net.bible.service.llm.agent.AgentContext
 import net.bible.service.llm.tools.Tool
@@ -72,6 +73,7 @@ object EditMyDocumentPageTool : Tool, KoinComponent {
     override val description = """
         Edit an existing My Documents page. Can update the title, content, and/or order number.
         At least one of title, content, or orderNumber must be provided.
+        Write new content in the page's own contentType, so that it keeps its links and formatting.
         Pages created in the same session can be edited without permission.
     """.trimIndent()
 
@@ -147,11 +149,13 @@ object EditMyDocumentPageTool : Tool, KoinComponent {
                 page.orderNumber = args.orderNumber
             }
             page.updatedAt = currentTimeMillis()
-            dao.update(page)
 
             if (args.content != null) {
-                val content = normalizeLlmText(args.content)
-                dao.insertOrUpdateContent(MyDocumentPageContent(pageId = args.pageId, content = content))
+                val new = AiNoteText.of(normalizeLlmText(args.content), noteIsMarkup = page.contentType != MyDocumentContentType.MARKDOWN)
+                page.contentType = new.pageType(page.contentType)
+                dao.updatePageWithContent(page, new.text)
+            } else {
+                dao.update(page)
             }
 
             val document = dao.documentById(page.documentId)

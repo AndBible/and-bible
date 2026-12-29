@@ -539,20 +539,21 @@ object MyDocumentBookManager {
         val unfinished = isCopyUnfinished(db)
         val page = dao.documentByInitials(initials)?.let { dao.pageByKeyWithContent(it.id, pageKey) }
             ?: return null
-        pageOrigins[page.id] = PageOrigin(page.documentId, page.title, page.contentType)
         val late = lateSaves[page.id]?.takeIf { it.storedIn !== db }
         val content = late?.content ?: page.content ?: ""
+        val contentType = late?.contentType ?: page.contentType
+        pageOrigins[page.id] = PageOrigin(page.documentId, page.title, contentType)
         // Read again: an editor opened now edits the page itself. Only this window's: another one's editor may still be open.
         // A text still to be stored is no newer than what it was made from. One that may get a newer text from an
         // unfinished copy counts as read before the copy, also when that text has arrived by the first save.
         if (editor != null) openPages[EditorKey(editor, page.id)] = when {
-            late != null -> OpenPage(page.id, late.copies, late.madeFrom)
-            unfinished && !isWrittenHere(db, page.id) -> OpenPage(page.id, copies - 1, content.hash())
-            else -> OpenPage(page.id, copies, content.hash())
+            late != null -> OpenPage(page.id, late.copies, late.madeFrom, contentType)
+            unfinished && !isWrittenHere(db, page.id) -> OpenPage(page.id, copies - 1, content.hash(), contentType)
+            else -> OpenPage(page.id, copies, content.hash(), contentType)
         }
         PageRawContent(
             pageId = page.id.toString(),
-            contentType = page.contentType.name,
+            contentType = contentType.name,
             content = content,
             title = page.title,
             sourcePromptId = page.sourcePromptId?.toString()
@@ -577,16 +578,21 @@ object MyDocumentBookManager {
     /**
      * Where the saves of an editor go: its own page, or the one that keeps its text instead ([keepTextElsewhere]). [text] is
      * the hash of what the editor and that page had in common last, at the time of [copies] ([DatabaseContainer.myDocumentsCopies]).
+     * [contentType] is what the editor writes until it is opened again, also when an AI edit has given the page another type (#4422).
      */
-    private class OpenPage(val pageId: IdType, val copies: Long, val text: ByteString?)
+    private class OpenPage(val pageId: IdType, val copies: Long, val text: ByteString?, val contentType: MyDocumentContentType)
 
     private val openPages = HashMap<EditorKey, OpenPage>()
 
     private fun String.hash(): ByteString = encodeUtf8().sha256()
 
-    /** A text on its way to the page [pageId], from the editor [key] or from a caller without one; [copies], [madeFrom]: see [OpenPage]. */
+    /**
+     * A text on its way to the page [pageId], from the editor [key] or from a caller without one; [copies], [madeFrom]: see
+     * [OpenPage]. [contentType] is that of the text; null when not known: the page keeps its own.
+     */
     private class LateSave(
         val pageId: IdType, val key: EditorKey?, val content: String, val title: String?, val copies: Long, val madeFrom: ByteString?,
+        val contentType: MyDocumentContentType?,
         val whenLate: suspend (Result<String?>) -> Unit,
     ) {
         /** The open database that has the text; a swap puts another one in its place. */
@@ -624,12 +630,13 @@ object MyDocumentBookManager {
      *   each such text is kept in a page of its own, and the next one goes to the real page if that has arrived.
      * @param madeFrom without an [editor]: the page's text that the new one was made from, read when
      *   [DatabaseContainer.myDocumentsCopies] was [madeAtCopies].
+     * @param contentType the type of [content], stored with it. Null is what the open [editor] writes, or else the type of the page.
      * @param whenLate hears how the save after a replace went; it is not called for a save superseded by a later one.
      * @return the name of the document the text is kept in, the first time only: the user must be told. Null otherwise.
      */
     suspend fun savePageContent(
         pageId: IdType, content: String, title: String?, editor: String? = null, madeFrom: String? = null,
-        madeAtCopies: Long = DatabaseContainer.myDocumentsCopies,
+        madeAtCopies: Long = DatabaseContainer.myDocumentsCopies, contentType: MyDocumentContentType? = null,
         whenLate: suspend (Result<String?>) -> Unit = {},
     ): String? = savesLock.withLock {
         val key = editor?.let { EditorKey(it, pageId) }
@@ -637,7 +644,8 @@ object MyDocumentBookManager {
         val target = open?.pageId ?: pageId
         val previous = lateSaves[target]
         val save = LateSave(pageId, key, content, title ?: previous?.title, open?.copies ?: madeAtCopies,
-            if (open != null) open.text else madeFrom?.hash(), whenLate)
+            if (open != null) open.text else madeFrom?.hash(),
+            contentType ?: open?.contentType ?: previous?.contentType, whenLate)
         val epoch = DatabaseContainer.replaceEpoch
         val replacing = DatabaseContainer.replacing
         val storedAs = try {
@@ -669,7 +677,7 @@ object MyDocumentBookManager {
         id: IdType, content: String, contentType: MyDocumentContentType, whenLate: suspend (Result<String?>) -> Unit = {},
     ): String? {
         savesLock.withLock { pageOrigins[id] = PageOrigin(null, null, contentType) }
-        return savePageContent(id, content, null, editor = KEPT_TEXT_EDITOR, whenLate = whenLate)
+        return savePageContent(id, content, null, editor = KEPT_TEXT_EDITOR, contentType = contentType, whenLate = whenLate)
     }
 
     private fun noReplaceSince(epoch: Long) = !DatabaseContainer.replacing && DatabaseContainer.replaceEpoch == epoch
@@ -739,13 +747,19 @@ object MyDocumentBookManager {
             page != null && !isOfAnotherText(db, save, target, unfinished, page.content ?: "", copies) -> {
                 // A kept page: see insertPageRenewingDocument. First, so that no sync comes between.
                 if (target != save.pageId && page.content != save.content) dao.renewDocument(page.documentId)
-                if (save.title != null) dao.pageById(target)?.let {
-                    it.title = save.title
-                    it.updatedAt = currentTimeMillis()
-                    dao.update(it)
+                val newType = save.contentType?.takeIf { it != page.contentType }
+                val row = if (save.title != null || newType != null) dao.pageById(target) else null
+                row?.apply {
+                    save.title?.let { title = it }
+                    newType?.let { contentType = it }
+                    updatedAt = currentTimeMillis()
                 }
-                if (page.content != save.content) dao.insertOrUpdateContent(MyDocumentPageContent(pageId = target, content = save.content))
-                if (save.key != null && open?.pageId == target) openPages[save.key] = OpenPage(target, copies, save.content.hash())
+                when {
+                    row == null -> if (page.content != save.content) dao.insertOrUpdateContent(MyDocumentPageContent(pageId = target, content = save.content))
+                    page.content == save.content -> dao.update(row)
+                    else -> dao.updatePageWithContent(row, save.content)
+                }
+                if (save.key != null && open?.pageId == target) openPages[save.key] = OpenPage(target, copies, save.content.hash(), save.contentType ?: open.contentType)
                 target
             }
             page != null && page.content == save.content -> target // the same text already: nothing to write or keep
@@ -796,6 +810,9 @@ object MyDocumentBookManager {
         val origin = pageOrigins[save.pageId]
         val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
         val document = getOrCreateUnsavedPagesDocument()
+        // Markup from a caller that could not know that the page was OSIS, as it has no row.
+        val wasOsis = origin?.contentType == MyDocumentContentType.OSIS && save.contentType == MyDocumentContentType.HTML
+        val typeOfText = (if (wasOsis) null else save.contentType) ?: origin?.contentType ?: MyDocumentContentType.MARKDOWN
         // An id and key of its own: a text kept earlier, or on another device, is never replaced.
         val keptId = IdType()
         dao.insertPageRenewingDocument(MyDocumentPage(
@@ -803,12 +820,12 @@ object MyDocumentBookManager {
             documentId = document.id,
             title = save.title ?: origin?.title ?: document.name,
             pageKey = "unsaved_$keptId",
-            contentType = origin?.contentType ?: MyDocumentContentType.MARKDOWN,
+            contentType = typeOfText,
             orderNumber = (dao.maxOrderNumber(document.id) ?: -1) + 1,
         ), save.content)
         Log.w(TAG, "Page ${save.pageId} has no row, or another text: the new content is kept in ${document.initials}")
         // Not when the editor has read its arrived page meanwhile.
-        if (save.key != null && (openPages[save.key]?.pageId ?: save.pageId) == target) openPages[save.key] = OpenPage(keptId, copies, save.content.hash())
+        if (save.key != null && (openPages[save.key]?.pageId ?: save.pageId) == target) openPages[save.key] = OpenPage(keptId, copies, save.content.hash(), typeOfText)
         save.keptIn = document.name
         try {
             refreshDocument(document.initials)

@@ -1274,10 +1274,12 @@ open class BookmarkControl constructor(
         Unit
     }
 
-    suspend fun updateStudyPadTextEntryText(id: IdType, text: String) = deferringEffects {
+    /** [contentType] is the type of [text]; null keeps that of the entry. An AI edit may have changed it since an editor was opened (#4422). */
+    suspend fun updateStudyPadTextEntryText(id: IdType, text: String, contentType: TextContentType? = null) = deferringEffects {
         requireOwn(id)
         val textEntry = StudyPadTextEntryText(id, text)
-        dao.update(textEntry)
+        if (contentType == null || dao.studyPadTextEntryById(id)?.contentType == contentType) dao.update(textEntry)
+        else dao.updateStudyPadTextEntryText(textEntry, contentType)
         val withText = dao.studyPadTextEntryById(id)!!
         emitChange(BookmarkChange.StudyPadOrder(withText.labelId, withText, emptyList(), emptyList(), emptyList()))
     }

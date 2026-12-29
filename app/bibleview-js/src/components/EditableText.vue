@@ -96,7 +96,8 @@ const displayHtml = computed(() => {
     if (isMarkdown.value) {
         return DOMPurify.sanitize(markdownParser.parse(editText.value) as string, PURIFY_CONFIG);
     }
-    return editText.value;
+    // Also HTML can come from an AI model (#4422).
+    return DOMPurify.sanitize(editText.value, PURIFY_CONFIG);
 });
 
 const editMode = ref<boolean>(props.editDirectly);
@@ -132,6 +133,10 @@ watch(editMode, (mode, oldValue) => {
 watch(() => props.text, t => {
     editText.value = t;
     typedType.value = null;
+})
+// The same text in another type (an AI edit, #4422). A text typed here that native has not told back keeps its own type.
+watch(() => props.contentType, () => {
+    if (editText.value === props.text) typedType.value = null;
 })
 
 watch(exportMode, mode => {
