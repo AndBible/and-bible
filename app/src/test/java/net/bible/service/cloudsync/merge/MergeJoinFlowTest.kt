@@ -611,6 +611,26 @@ class MergeJoinFlowTest {
         assertTrue(category.isSyncEnabled(settings))
     }
 
+    /**
+     * #4420: [FakeDavServer] answers 400 to a PROPFIND of a file with a trailing slash. The first sync kept its uploads,
+     * but every later one failed on this device's marker file.
+     */
+    @Test fun theSyncAfterTheFirstOneWorksOnAServerStrictAboutFileUrls() = runTest(testDispatcher, timeout = 120.seconds) {
+        val (_, adapterA) = signedInAdapters()
+        bDao.insert(BookmarkEntities.Label(name = "t-first"))
+        assertEquals(emptyList<Any>(), syncCollectingErrors(choice = "merge"))
+        val marker = config("webDavSecretFile")
+        val deviceFolder = config(SYNC_DEVICE_FOLDER_FILE_ID_KEY) as String
+        assertNotNull("the first sync stored its marker", marker)
+
+        bDao.insert(BookmarkEntities.Label(name = "t-second"))
+        assertEquals(emptyList<Any>(), syncCollectingErrors(choice = "merge"))
+
+        assertEquals("the edit made after the first sync was uploaded", 1, adapterA.listFiles(parentsIds = listOf(deviceFolder)).size)
+        assertEquals("still joined: the marker was found", marker, config("webDavSecretFile"))
+        assertTrue("no question: $seenDialogs", seenDialogs.isEmpty())
+    }
+
     /** Puts the device's database into the state a process death leaves after the swap-in: cloud rows, folder keys, enabled. */
     private suspend fun simulateCloudStateAfterSwap() {
         b.localDb.useWriterConnectionMarked { it.exec("DELETE FROM Label WHERE name = 't-from-b'") }

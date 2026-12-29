@@ -48,6 +48,8 @@ class WebDavCloudAdapterUploadNewTest {
             when (request.method.value) {
                 "PROPFIND" -> when {
                     p == "" || p == folder -> respond(collection(p), HttpStatusCode.MultiStatus, xml)
+                    // Strict, as the server of #4420: a file is not addressed as a folder.
+                    p in existing && request.url.encodedPath.endsWith("/") -> respond("", HttpStatusCode.BadRequest)
                     p in existing -> respond(file(p), HttpStatusCode.MultiStatus, xml)
                     else -> respond("", HttpStatusCode.NotFound)
                 }
