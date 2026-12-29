@@ -44,9 +44,10 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
 
     /** Whether [event] of a touch that began on the toolbar went somewhere else. */
     function isMovedAway(event: MouseEvent): boolean {
-        if (pressed === undefined) return false;
+        // A tap's own click comes after its touchend: one before that is an earlier tap's.
+        if (pressed === undefined || endedAt === null) return false;
         const distance = Math.hypot(event.clientX - touchedAt.x, event.clientY - touchedAt.y);
-        if (distance > CLICK_DISTANCE || (endedAt !== null && event.timeStamp - endedAt > CLICK_DELAY)) {
+        if (distance > CLICK_DISTANCE || event.timeStamp - endedAt > CLICK_DELAY) {
             forget();
             return false;
         }
@@ -71,6 +72,8 @@ export function useToolbarTouches(getBar: () => Element | null | undefined) {
         if (isMovedAway(event)) event.preventDefault();
     }, true);
     setupWindowEventListener("click", (event: MouseEvent) => {
+        // The touch is still down: its own click is yet to come.
+        if (endedAt === null) return;
         const movedAway = isMovedAway(event);
         const button = pressed;
         // Before the click below, which comes back here.
