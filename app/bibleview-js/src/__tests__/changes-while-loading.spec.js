@@ -138,7 +138,7 @@ async function openEditor() {
     await flushPromises();
 }
 
-const noteModified = (id, notes, lastUpdatedOn) => emit("bookmark_note_modified", {id, notes, lastUpdatedOn});
+const noteModified = (id, notes, lastUpdatedOn) => emit("bookmark_note_modified", {id, notes, notesContentType: notes ? "MARKDOWN" : null, lastUpdatedOn});
 
 describe("a note changed while its window reloads (#4376)", () => {
     it("shows the text typed before the reload, and the next edit starts from it", async () => {

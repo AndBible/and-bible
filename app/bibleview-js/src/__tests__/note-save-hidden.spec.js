@@ -266,7 +266,7 @@ describe.each([
             const field = fieldOf(wrapper);
             write(wrapper, "one");
             await vi.advanceTimersByTimeAsync(2100);
-            expect(wrapper.emitted("save")).toEqual([["one", "old"]]);
+            expect(wrapper.emitted("save")).toEqual([["one", "old", contentType]]);
             type(wrapper, "one two");
             setCaret(field, 5);
             // As native does with add_or_update_bookmarks after every save.
@@ -275,7 +275,7 @@ describe.each([
             expect(textOf(field)).toBe("one two");
             expect(caretOf(field)).toBe(5);
             await vi.advanceTimersByTimeAsync(2100);
-            expect(wrapper.emitted("save")).toEqual([["one", "old"], ["one two", "one"]]);
+            expect(wrapper.emitted("save")).toEqual([["one", "old", contentType], ["one two", "one", contentType]]);
         });
 });
 

@@ -233,7 +233,7 @@ class DocumentLoaderTest {
         try { test() } finally { relay.stop() }
     }
 
-    private fun changeNote(text: String) = bookmarkEvents.emit(BookmarkChange.NoteModified(IdType(), text, 1L))
+    private fun changeNote(text: String) = bookmarkEvents.emit(BookmarkChange.NoteModified(IdType(), text, null, 1L))
 
     private fun calls() = synchronized(host.evaluated) { host.evaluated.toList() }
 

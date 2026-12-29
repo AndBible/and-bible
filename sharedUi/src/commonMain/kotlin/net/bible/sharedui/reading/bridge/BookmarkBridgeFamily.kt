@@ -27,6 +27,7 @@ import net.bible.android.control.page.window.setStudyPadCursor
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.EditAction
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.positiveOrNull
 import net.bible.sharedcore.platform.AppJson
@@ -54,12 +55,14 @@ internal class BookmarkBridgeFamily(
     private val json get() = AppJson
     private val strings: CoreStrings by lazy { KoinPlatform.getKoin().get() }
 
-    fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) {
-        bookmarkJsActions.saveBibleBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom)
+    private fun textContentType(name: String?) = TextContentType.entries.firstOrNull { it.name == name }
+
+    fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) {
+        bookmarkJsActions.saveBibleBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom, textContentType(contentType))
     }
 
-    fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) {
-        bookmarkJsActions.saveGenericBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom)
+    fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) {
+        bookmarkJsActions.saveGenericBookmarkNote(windowId, IdType(bookmarkId), note, madeFrom, textContentType(contentType))
     }
 
     fun removeBookmark(bookmarkId: String) {
@@ -136,8 +139,8 @@ internal class BookmarkBridgeFamily(
         bookmarkJsActions.updateStudyPadTextEntry(windowId, entry)
     }
 
-    fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?) {
-        bookmarkJsActions.updateStudyPadTextEntryText(windowId, IdType(id), text, madeFrom)
+    fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?, contentType: String?) {
+        bookmarkJsActions.updateStudyPadTextEntryText(windowId, IdType(id), text, madeFrom, textContentType(contentType))
     }
 
     fun updateBookmarkToLabel(data: String) {

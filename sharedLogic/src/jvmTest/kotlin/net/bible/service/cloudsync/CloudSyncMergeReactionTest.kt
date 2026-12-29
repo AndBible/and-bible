@@ -33,6 +33,7 @@ import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncableRoomDatabase
 import net.bible.android.database.WorkspaceEntities
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.android.database.mydocument.MyDocumentDao
 import net.bible.android.database.mydocument.MyDocumentDatabase
 import net.bible.service.llm.agent.AgentContext
@@ -1542,6 +1543,20 @@ class CloudSyncMergeReactionTest {
             assertEquals("cloud $kind", late.stored(f, kind))
         }
         assertEquals(kinds.map { "$it typed text" as String? }, allPageTexts(f).sortedBy { it })
+    }
+
+    /** #4400: the kept page has the type of the editor that wrote the text, not of the setting; the arrived note stays. */
+    @Test fun aTextKeptElsewhereKeepsTheContentTypeOfItsEditor() = withFixture { f ->
+        val late = bookmarksStillToArrive(f)
+        late.actions.saveBibleBookmarkNote("w", late.bible, "typed before", "shown", TextContentType.MARKDOWN).join()
+        finishCopy(f)
+        late.actions.saveGenericBookmarkNote("w", late.generic, "typed after", "shown", TextContentType.MARKDOWN).join()
+        late.actions.updateStudyPadTextEntryText("w", late.entry, "typed entry", "shown", TextContentType.MARKDOWN).join()
+        late.actions.saveBibleBookmarkNote("other", late.bible, "typed html", "shown", TextContentType.HTML).join()
+        val types = f.documents.allDocuments().flatMap { f.documents.pagesForDocument(it.id) }.groupingBy { it.contentType }.eachCount()
+        assertEquals(mapOf(MyDocumentContentType.MARKDOWN to 3, MyDocumentContentType.HTML to 1), types)
+        assertEquals(TextContentType.HTML, f.container.bookmarkDb.bookmarkDao().genericBookmarkById(late.generic)?.notesContentType)
+        assertEquals("cloud generic", late.stored(f, "generic"))
     }
 
     /** Another window of this device changed the text: the last save counts, as always. */

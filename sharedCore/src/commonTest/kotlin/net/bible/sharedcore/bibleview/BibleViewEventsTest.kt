@@ -89,8 +89,12 @@ class BibleViewEventsTest {
 
     @Test fun bookmarkAndLabelEvents() {
         assertEquals(
-            "bibleView.emit(\"bookmark_note_modified\", {\"id\": \"b1\", \"lastUpdatedOn\": 99, \"notes\": null})",
-            e.bookmarkNoteModified("b1", 99L, null).js,
+            "bibleView.emit(\"bookmark_note_modified\", {\"id\": \"b1\", \"lastUpdatedOn\": 99, \"notes\": null, \"notesContentType\": null})",
+            e.bookmarkNoteModified("b1", 99L, null, null).js,
+        )
+        assertEquals(
+            "bibleView.emit(\"bookmark_note_modified\", {\"id\": \"b1\", \"lastUpdatedOn\": 99, \"notes\": \"n\", \"notesContentType\": \"HTML\"})",
+            e.bookmarkNoteModified("b1", 99L, "n", "HTML").js,
         )
         assertEquals("bibleView.emit(\"update_labels\", [{\"id\":\"l\"}])", e.updateLabels(JsExpr("[{\"id\":\"l\"}]")).js)
         assertEquals("bibleView.emit(\"delete_labels\", [\"l\"], \"unlabeled\")", e.deleteLabels(JsExpr("[\"l\"]"), "unlabeled").js)
@@ -134,7 +138,7 @@ class BibleViewEventsTest {
             e.updateReadingProgressSettings(JsExpr("{}")), e.updateMemorizationData(emptyList(), emptyList(), emptyList(), emptyList()),
             e.setupContent(SetupContent(null, null, null, 0f, 0f, null, null, false, null, null)), e.setTitle("t"),
             e.deleteStudyPadTextEntry("x"), e.deleteAiDocMarkers(emptyList()), e.clearDocument(),
-            e.bookmarkNoteModified("b", 1, null), e.adjustLoadingCount(1),
+            e.bookmarkNoteModified("b", 1, null, null), e.adjustLoadingCount(1),
             e.addOrUpdateStudyPad(JsExpr("null"), JsExpr("[]"), JsExpr("[]"), JsExpr("[]")),
             e.addOrUpdateBookmarks(JsExpr("[]")), e.addOrUpdateBookmarkToLabel(JsExpr("{}")),
             e.addOrUpdateAiDocMarkers(JsExpr("[]")), e.addDocuments(JsExpr("{}")), e.doubleTap(),

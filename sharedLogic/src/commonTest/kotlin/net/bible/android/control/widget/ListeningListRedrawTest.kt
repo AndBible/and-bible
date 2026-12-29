@@ -17,7 +17,7 @@ class ListeningListRedrawTest {
             BookmarkChange.BookmarksDeleted(listOf(id)),
             BookmarkChange.LabelUpserted(Label(new = true)),
             BookmarkChange.LabelsDeleted(listOf(id)),
-            BookmarkChange.NoteModified(id, "n", 0L),
+            BookmarkChange.NoteModified(id, "n", null, 0L),
         ).forEach { assertTrue(redrawsListeningList(it), "$it must redraw the listening list") }
     }
 

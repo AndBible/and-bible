@@ -28,6 +28,7 @@ import net.bible.sharedcore.log.Log
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.EditAction
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.android.database.bookmarks.isAddonId
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.service.sword.mydocument.MyDocumentBookManager
@@ -97,10 +98,11 @@ class BookmarkJsActions(
      *
      * @param textTable the table that has the row's text.
      * @param madeFrom the text the editor started from, or saved last; null when not known.
+     * @param contentType what the editor writes; null when not known.
      * @param current the row's text, as `Result`; null without a row.
      */
     private suspend fun saveText(
-        windowId: Any, tableName: String, textTable: String, id: IdType, text: String?, madeFrom: String?,
+        windowId: Any, tableName: String, textTable: String, id: IdType, text: String?, madeFrom: String?, contentType: TextContentType?,
         current: suspend () -> Result<String?>?, save: suspend () -> Unit,
     ) {
         val edited = EditedText(windowId, id)
@@ -127,7 +129,7 @@ class BookmarkJsActions(
         val keptId = kept?.keptId ?: IdType()
         Log.w(TAG, "$tableName $id is not here, or has another text: the new one is kept in My Documents")
         val result = try {
-            Result.success(MyDocumentBookManager.keepText(keptId, text, bookmarkControl.newTextPageType, whenLate = { reportPageSave(it) }))
+            Result.success(MyDocumentBookManager.keepText(keptId, text, bookmarkControl.textPageType(contentType), whenLate = { reportPageSave(it) }))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -155,15 +157,15 @@ class BookmarkJsActions(
         false
     }
 
-    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?) = launch(windowId) {
-        saveText(windowId, "BibleBookmark", "BibleBookmarkNotes", id, normalize(note), madeFrom, { bookmarkControl.bibleBookmarkById(id)?.let { Result.success(it.notes) } }) {
-            bookmarkControl.saveBibleBookmarkNote(id, normalize(note))
+    fun saveBibleBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?, contentType: TextContentType? = null) = launch(windowId) {
+        saveText(windowId, "BibleBookmark", "BibleBookmarkNotes", id, normalize(note), madeFrom, contentType, { bookmarkControl.bibleBookmarkById(id)?.let { Result.success(it.notes) } }) {
+            bookmarkControl.saveBibleBookmarkNote(id, normalize(note), contentType)
         }
     }
 
-    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?) = launch(windowId) {
-        saveText(windowId, "GenericBookmark", "GenericBookmarkNotes", id, normalize(note), madeFrom, { bookmarkControl.genericBookmarkById(id)?.let { Result.success(it.notes) } }) {
-            bookmarkControl.saveGenericBookmarkNote(id, normalize(note))
+    fun saveGenericBookmarkNote(windowId: Any, id: IdType, note: String?, madeFrom: String?, contentType: TextContentType? = null) = launch(windowId) {
+        saveText(windowId, "GenericBookmark", "GenericBookmarkNotes", id, normalize(note), madeFrom, contentType, { bookmarkControl.genericBookmarkById(id)?.let { Result.success(it.notes) } }) {
+            bookmarkControl.saveGenericBookmarkNote(id, normalize(note), contentType)
         }
     }
 
@@ -229,9 +231,13 @@ class BookmarkJsActions(
     fun updateStudyPadTextEntry(windowId: Any, entry: BookmarkEntities.StudyPadTextEntryWithText) =
         launch(windowId) { bookmarkControl.updateStudyPadTextEntry(entry.studyPadTextEntryEntity) }
 
-    fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String, madeFrom: String?) =
+    /**
+     * [contentType] is only for a text that is kept elsewhere ([saveText]). An entry has its own in a row that stays when
+     * the text is emptied; an old entry without one always follows the setting.
+     */
+    fun updateStudyPadTextEntryText(windowId: Any, id: IdType, text: String, madeFrom: String?, contentType: TextContentType? = null) =
         launch(windowId) {
-            saveText(windowId, "StudyPadTextEntry", "StudyPadTextEntryText", id, text, madeFrom, { bookmarkControl.getStudyPadById(id)?.let { Result.success(it.text) } }) {
+            saveText(windowId, "StudyPadTextEntry", "StudyPadTextEntryText", id, text, madeFrom, contentType, { bookmarkControl.getStudyPadById(id)?.let { Result.success(it.text) } }) {
                 bookmarkControl.updateStudyPadTextEntryText(id, text)
             }
         }

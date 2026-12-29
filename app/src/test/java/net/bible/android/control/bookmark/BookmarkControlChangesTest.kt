@@ -23,6 +23,7 @@ import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNo
 import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.Label
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.android.database.bookmarks.UNLABELED_LABEL_ID
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.db.DatabaseContainer
@@ -116,10 +117,14 @@ class BookmarkControlChangesTest {
         val event = seen.filterIsInstance<BookmarkChange.NoteModified>().single()
         assertEquals(b.id, event.bookmarkId)
         assertEquals("n", event.notes)
+        assertEquals(TextContentType.HTML, event.contentType)
         assertEquals(runBlocking { dao.bibleBookmarkById(b.id) }!!.lastUpdatedOn.time, event.lastUpdatedOn)
         seen.clear()
         control.saveBibleBookmarkNote(b.id, null)
-        assertNull(seen.filterIsInstance<BookmarkChange.NoteModified>().single().notes)
+        seen.filterIsInstance<BookmarkChange.NoteModified>().single().let {
+            assertNull(it.notes)
+            assertNull(it.contentType)
+        }
         assertNull(runBlocking { dao.bibleBookmarkById(b.id) }!!.notes)
     }
 
@@ -134,11 +139,15 @@ class BookmarkControlChangesTest {
         val event = seen.filterIsInstance<BookmarkChange.NoteModified>().single()
         assertEquals(b.id, event.bookmarkId)
         assertEquals("generic note", event.notes)
+        assertEquals(TextContentType.HTML, event.contentType)
         assertEquals("generic note", runBlocking { dao.genericBookmarkById(b.id) }!!.notes)
         assertEquals(runBlocking { dao.genericBookmarkById(b.id) }!!.lastUpdatedOn.time, event.lastUpdatedOn)
         seen.clear()
         control.saveGenericBookmarkNote(b.id, null)
-        assertNull(seen.filterIsInstance<BookmarkChange.NoteModified>().single().notes)
+        seen.filterIsInstance<BookmarkChange.NoteModified>().single().let {
+            assertNull(it.notes)
+            assertNull(it.contentType)
+        }
         assertNull(runBlocking { dao.genericBookmarkById(b.id) }!!.notes)
     }
 
