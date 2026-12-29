@@ -26,6 +26,9 @@ $end-gap: 14px;
 .pell-actionbar {
   // Buttons are not in the font of the text.
   --bold-shadow: initial;
+  // A long press on B, I or U selected that letter, and the selected word of the text was lost (#4416).
+  -webkit-user-select: none;
+  user-select: none;
 
   position: relative;
   display: flex;

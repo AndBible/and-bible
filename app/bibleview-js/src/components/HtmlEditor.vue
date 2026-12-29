@@ -55,7 +55,7 @@ import {icon} from "@fortawesome/fontawesome-svg-core";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {scrollEditorToolbarIntoView, useToolbarTouches} from "@/composables/editor-toolbar";
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
 
@@ -231,6 +231,8 @@ onMounted(() => {
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });
+
+useToolbarTouches(() => editorElement.value?.querySelector('.pell-actionbar'));
 
 // Esc closes the editor on key-up; marking the key-down used keeps the page from also reporting it as an Esc-Back to
 // the host (focus on the toolbar button would otherwise close Find as well, #4203).
