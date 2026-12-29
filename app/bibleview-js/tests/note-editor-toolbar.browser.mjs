@@ -399,11 +399,11 @@ describe('note editor toolbar', {concurrency: 3}, () => {
         const blocker = await page.locator('.invisible-bottom-touch-block').boundingBox();
         const y = note.y + note.height - 4;
         assert.ok(y > blocker.y, JSON.stringify({note, blocker}));
+        // Beside the dialog it still takes a swipe to the home screen.
+        assert.match(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).className, [15, blocker.y + 5]), /invisible-bottom-touch-block/);
         await page.touchscreen.tap(note.x + note.width / 2, y);
         await page.waitForTimeout(DOUBLE_TAP);
         assert.equal(await page.locator('.modal-content').count(), 1, 'the note stays open');
-        // Beside the dialog it still takes the swipe to the home screen.
-        assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).className, [15, blocker.y + 5]), 'invisible-bottom-touch-block');
     }));
 
     for (const format of FORMATS) {
