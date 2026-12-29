@@ -101,6 +101,17 @@ describe("a tap that begins on the note editor's toolbar (#4416)", () => {
         expect(pageClicks).toHaveBeenCalledTimes(2);
     });
 
+    it("leaves the click of an earlier tap alone while the next finger is still down", () => {
+        touch(".bold");
+        touch(".bold", "touchend");
+        touch(".list");
+        const mayFocus = clickOn(".bold");
+        touch(".list", "touchend");
+        clickOn(".list");
+        expect(actions).toEqual(["bold", "list"]);
+        expect(mayFocus).toBe(true);
+    });
+
     it("forgets a touch that made no click: a later or distant click is another one", () => {
         touch(".bold");
         touch(".bold", "touchend");
