@@ -34,8 +34,10 @@ function mountModal() {
     window.ResizeObserver = class {observe() {} disconnect() {}};
     window.bibleViewDebug = {};
     const config = reactive({});
+    const appSettings = reactive({topOffset: 0, bottomOffset: 0, notesContentType: "MARKDOWN", disableAnimations: true});
     const openLabelActions = vi.fn();
     const saveBookmarkNote = vi.fn();
+    document.execCommand = vi.fn(); // jsdom has none; the HTML editor needs it
     let globalBookmarks;
     const LabelList = defineComponent({
         setup(_, {expose}) {
@@ -56,7 +58,7 @@ function mountModal() {
             provide: {
                 [configKey]: config,
                 [calculatedConfigKey]: {},
-                [appSettingsKey]: reactive({topOffset: 0, bottomOffset: 0, notesContentType: "MARKDOWN", disableAnimations: true}),
+                [appSettingsKey]: appSettings,
                 [androidKey]: {saveBookmarkNote},
                 [stringsKey]: new Proxy({}, {get: (_, key) => String(key)}),
                 [modalKey]: {register() {}},
@@ -68,6 +70,7 @@ function mountModal() {
     });
     return {
         wrapper,
+        appSettings,
         openAiDocPage,
         openLabelActions,
         saveBookmarkNote,
@@ -75,6 +78,7 @@ function mountModal() {
         cleanup() {
             if (wrapper.exists()) wrapper.unmount();
             document.body.innerHTML = "";
+            delete document.execCommand;
             window.ResizeObserver = oldObserver;
             window.bibleViewDebug = oldDebug;
             window.android = oldAndroid;
@@ -242,7 +246,7 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
             expect(pageClicked).not.toHaveBeenCalled();
             expect(document.querySelector("textarea.md-content")).toBeNull();
             expect(document.querySelector(".modal-content")).not.toBeNull();
-            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.objectContaining({id: "a"}), "typed", "");
+            expect(saveBookmarkNote).toHaveBeenLastCalledWith(expect.objectContaining({id: "a"}), "typed", "", "MARKDOWN");
             await tapOutside();
             expect(pageClicked).toHaveBeenCalledTimes(1);
         }));
@@ -296,6 +300,52 @@ describe("bookmark modal taps outside while the note is edited (#4367)", () => {
             await flushPromises();
             expect(document.querySelector(".modal-content")).toBeNull();
             expect(saveBookmarkNote.mock.calls.map(([, text]) => text)).toEqual(["typed"]);
+        }));
+
+    // #4400: native deletes the row of an emptied note, and the content type with it.
+    it.each(["bookmark", "generic-bookmark"])("keeps the editor and its content type when the note is emptied and written again: %s", type => editing(
+        async ({wrapper, saveBookmarkNote, appSettings}) => {
+            const saves = () => saveBookmarkNote.mock.calls.map(([, text, , contentType]) => [text, contentType]);
+            emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), type}]);
+            await flushPromises();
+            appSettings.notesContentType = "HTML";
+            const field = document.querySelector("textarea.md-content");
+            for (const text of ["old", "", "again"]) {
+                field.value = text;
+                field.dispatchEvent(new Event("input", {bubbles: true}));
+                await flushPromises();
+                window.dispatchEvent(new Event("pagehide"));
+                emit("bookmark_note_modified", {id: "a", notes: text || null, notesContentType: text ? "MARKDOWN" : null, lastUpdatedOn: 1});
+                await flushPromises();
+                expect(document.querySelector("textarea.md-content")).toBe(field);
+            }
+            expect(saves()).toEqual([["old", "MARKDOWN"], ["", "MARKDOWN"], ["again", "MARKDOWN"]]);
+            expect(wrapper.findComponent(EditableText).vm.editMode).toBe(true);
+        }));
+
+    it("follows the setting when an emptied note is closed and opened again", () => editing(
+        async ({wrapper, saveBookmarkNote, appSettings}) => {
+            appSettings.notesContentType = "HTML";
+            emit("bookmark_note_modified", {id: "a", notes: null, notesContentType: null, lastUpdatedOn: 1});
+            await flushPromises();
+            document.querySelector(".pell-button.end").click();
+            await flushPromises();
+            expect(saveBookmarkNote.mock.lastCall.slice(1)).toEqual(["typed", "", "MARKDOWN"]);
+            wrapper.findComponent(EditableText).vm.editMode = true;
+            await flushPromises();
+            expect(document.querySelector("textarea.md-content")).toBeNull();
+            expect(document.querySelector(".pell-content")).not.toBeNull();
+        }));
+
+    // The note was in Markdown when it was written; the page must know that also when the setting changes.
+    it("knows the content type that native stored for a new note", () => editing(
+        async ({globalBookmarks, wrapper, appSettings}) => {
+            emit("add_or_update_bookmarks", [{...bookmark("a", "Genesis 1:1"), notesContentType: null}]);
+            emit("bookmark_note_modified", {id: "a", notes: "typed", notesContentType: "MARKDOWN", lastUpdatedOn: 1});
+            appSettings.notesContentType = "HTML";
+            await flushPromises();
+            expect(globalBookmarks.bookmarkMap.get("a").notesContentType).toBe("MARKDOWN");
+            expect(wrapper.findComponent(EditableText).props("contentType")).toBe("MARKDOWN");
         }));
 
     // #4384: the note arrives from the cloud while its editor is open. Native needs the text the editor started from.

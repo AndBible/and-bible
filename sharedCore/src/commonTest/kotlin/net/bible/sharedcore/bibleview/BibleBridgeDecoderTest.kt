@@ -40,8 +40,8 @@ class BibleBridgeDecoderTest {
     }
 
     @Test fun nullableStringAcceptsNull() {
-        decode("saveBookmarkNote", "b1", null, null)
-        assertEquals(listOf<Any?>("b1", null, null), bridge.calls.single().second)
+        decode("saveBookmarkNote", "b1", null, null, null)
+        assertEquals(listOf<Any?>("b1", null, null, null), bridge.calls.single().second)
     }
 
     @Test fun nullNumberCoercesToZero() {

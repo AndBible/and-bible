@@ -30,7 +30,8 @@ import {
     StudyPadBibleBookmarkItem,
     StudyPadGenericBookmarkItem,
     StudyPadItem,
-    StudyPadTextItem
+    StudyPadTextItem,
+    TextContentType,
 } from "@/types/client-objects";
 import {AnyDocument, ReadingProgressSettings} from "@/types/documents";
 import {isBibleBookmark, isGenericBookmark, isWholePageBookmark} from "@/composables/bookmarks";
@@ -43,8 +44,8 @@ export type BibleJavascriptInterface = {
     requestMoreToEnd: AsyncFunc,
     refChooserDialog: AsyncFunc,
     parseRef: (callId: number, s: String) => void,
-    saveBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
-    saveGenericBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>) => void,
+    saveBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>, contentType: Nullable<TextContentType>) => void,
+    saveGenericBookmarkNote: (bookmarkId: IdType, note: Nullable<string>, madeFrom: Nullable<string>, contentType: Nullable<TextContentType>) => void,
     removeBookmark: (bookmarkId: IdType) => void,
     removeGenericBookmark: (bookmarkId: IdType) => void,
     assignLabels: (bookmarkId: IdType) => void,
@@ -66,7 +67,7 @@ export type BibleJavascriptInterface = {
     getActiveLanguages: () => string,
     toast: (text: string) => void,
     updateStudyPadTextEntry: (data: JSONString) => void,
-    updateStudyPadTextEntryText: (id: IdType, text: string, madeFrom: Nullable<string>) => void,
+    updateStudyPadTextEntryText: (id: IdType, text: string, madeFrom: Nullable<string>, contentType: Nullable<TextContentType>) => void,
     updateBookmarkToLabel: (data: JSONString) => void
     updateGenericBookmarkToLabel: (data: JSONString) => void
     shareBookmarkVerse: (bookmarkId: IdType) => void,
@@ -320,12 +321,15 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.scrolledToOrdinal(key, ordinal)
     }
 
-    /** [madeFrom]: the text the editor started from, or saved last. Native never replaces a synced text it has not shown. */
-    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string>) {
+    /**
+     * [madeFrom]: the text the editor started from, or saved last. Native never replaces a synced text it has not shown.
+     * [contentType]: what the editor writes. Native does not know it for a note that was emptied (#4400).
+     */
+    function saveBookmarkNote(bookmark: BaseBookmark, noteText: Nullable<string>, madeFrom: Nullable<string>, contentType: Nullable<TextContentType>) {
         if(isBibleBookmark(bookmark)) {
-            window.android.saveBookmarkNote(bookmark.id, noteText, madeFrom);
+            window.android.saveBookmarkNote(bookmark.id, noteText, madeFrom, contentType);
         } else if(isGenericBookmark(bookmark)) {
-            window.android.saveGenericBookmarkNote(bookmark.id, noteText, madeFrom);
+            window.android.saveGenericBookmarkNote(bookmark.id, noteText, madeFrom, contentType);
         }
     }
 
@@ -536,15 +540,15 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.toast(text);
     }
 
-    /** A new text of an entry comes with [madeFrom], as in [saveBookmarkNote]; other changes have none. */
+    /** A new text of an entry comes with [madeFrom] and [contentType], as in [saveBookmarkNote]; other changes have none. */
     function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem> & {text?: never}): void;
-    function updateStudyPadEntry(entry: StudyPadItem, changes: {text: string}, madeFrom: Nullable<string>): void;
-    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem>, madeFrom: Nullable<string> = null) {
+    function updateStudyPadEntry(entry: StudyPadItem, changes: {text: string}, madeFrom: Nullable<string>, contentType: Nullable<TextContentType>): void;
+    function updateStudyPadEntry(entry: StudyPadItem, changes: Partial<StudyPadItem>, madeFrom: Nullable<string> = null, contentType: Nullable<TextContentType> = null) {
         const changedEntry = {...entry, ...changes}
         if (entry.type === "journal") {
             const {text, ...rest} = changes;
             if(text !== undefined) {
-                window.android.updateStudyPadTextEntryText(entry.id, text, madeFrom);
+                window.android.updateStudyPadTextEntryText(entry.id, text, madeFrom, contentType);
             }
             if(Object.keys(rest).length > 0) {
                 window.android.updateStudyPadTextEntry(JSON.stringify(changedEntry as StudyPadTextItem));

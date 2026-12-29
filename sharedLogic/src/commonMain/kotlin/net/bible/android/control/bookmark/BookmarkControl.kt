@@ -337,9 +337,9 @@ open class BookmarkControl constructor(
         bookmarkDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
             .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
 
-    /** The content type of a new note or StudyPad entry, as a page of My Documents. */
-    val newTextPageType: MyDocumentContentType
-        get() = if (notesContentType == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
+    /** [contentType] as that of a page of My Documents; null is the type of a new note or StudyPad entry. */
+    fun textPageType(contentType: TextContentType?): MyDocumentContentType =
+        if ((contentType?.name ?: notesContentType) == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
 
     /** Tells the user that a StudyPad entry was not made: its label, or the entry it goes after, is not here. */
     fun reportStudyPadEntryNotAdded() = net.bible.android.control.event.UserMessages.toast(strings.studyPadEntryNotAdded, long = true)
@@ -799,33 +799,37 @@ open class BookmarkControl constructor(
         addLabels(bookmark)
     }
 
-    suspend fun saveBibleBookmarkNote(bookmarkId: IdType, note: String?): Unit = deferringEffects {
+    /**
+     * A null [note] deletes the note's row, and its content type with it. So an editor gives the [contentType] of the text
+     * it writes (#4400). Null keeps the type of the note; a new one gets that of the setting.
+     */
+    suspend fun saveBibleBookmarkNote(bookmarkId: IdType, note: String?, contentType: TextContentType? = null): Unit = deferringEffects {
         requireOwn(bookmarkId)
         if(note == null) {
             dao.deleteBookmarkNotes(bookmarkId)
         } else {
-            val existingContentType = dao.bibleBookmarkById(bookmarkId)?.notesContentType?.name
-            val contentType = existingContentType ?: notesContentType
-            dao.saveBookmarkNote(bookmarkId, note, contentType)
+            val type = contentType ?: dao.bibleBookmarkById(bookmarkId)?.notesContentType
+            dao.saveBookmarkNote(bookmarkId, note, type?.name ?: notesContentType)
         }
         val bookmark = dao.bibleBookmarkById(bookmarkId)!!
         addLabels(bookmark)
         addText(bookmark)
-        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.lastUpdatedOn.getTime()))
+        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.notesContentType, bookmark.lastUpdatedOn.getTime()))
     }
-    suspend fun saveGenericBookmarkNote(bookmarkId: IdType, note: String?): Unit = deferringEffects {
+
+    /** See [saveBibleBookmarkNote]. */
+    suspend fun saveGenericBookmarkNote(bookmarkId: IdType, note: String?, contentType: TextContentType? = null): Unit = deferringEffects {
         requireOwn(bookmarkId)
         if(note == null) {
             dao.deleteGenericBookmarkNotes(bookmarkId)
         } else {
-            val existingContentType = dao.genericBookmarkById(bookmarkId)?.notesContentType?.name
-            val contentType = existingContentType ?: notesContentType
-            dao.saveGenericBookmarkNote(bookmarkId, note, contentType)
+            val type = contentType ?: dao.genericBookmarkById(bookmarkId)?.notesContentType
+            dao.saveGenericBookmarkNote(bookmarkId, note, type?.name ?: notesContentType)
         }
         val bookmark = dao.genericBookmarkById(bookmarkId)!!
         addLabels(bookmark)
         addText(bookmark)
-        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.lastUpdatedOn.getTime()))
+        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.notesContentType, bookmark.lastUpdatedOn.getTime()))
     }
 
     /**

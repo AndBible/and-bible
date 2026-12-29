@@ -18,8 +18,8 @@
 <template>
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
-      <MarkdownEditor v-if="isMarkdown" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
+      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
@@ -104,6 +104,11 @@ const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
 /** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
 let madeFrom = "";
+/**
+ * What the open editor writes. It stays the same until the editor is opened again: the content type of a note goes away
+ * when the note is emptied (#4400), and another one can come from the setting or from another device.
+ */
+const editorType = ref<TextContentType>("HTML");
 
 function cancelFunc() {
     editMode.value = false;
@@ -115,6 +120,7 @@ watch(editMode, (mode, oldValue) => {
     }
     else {
         madeFrom = editText.value || "";
+        editorType.value = isMarkdown.value ? "MARKDOWN" : "HTML";
         emit("opened")
         if (cancelFunc !== cancelOpen) {
             cancelOpen()
@@ -134,7 +140,7 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
-    emit("save", newText, madeFrom);
+    emit("save", newText, madeFrom, editorType.value);
     madeFrom = newText;
 }
 

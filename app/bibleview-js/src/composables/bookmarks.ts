@@ -45,8 +45,9 @@ import {
     OrdinalAndOffsetRange,
     OrdinalOffset,
     OrdinalRange,
+    TextContentType,
 } from "@/types/client-objects";
-import {ColorParam} from "@/types/common";
+import {ColorParam, Nullable} from "@/types/common";
 import Color, {type ColorInstance} from "color";
 import {bookmarkIcon, customIconMap, editIcon, speakIcon} from "@/composables/fontawesome";
 import {EditActionMode} from "@/types/client-objects";
@@ -342,10 +343,13 @@ export function useGlobalBookmarks(config: Config) {
     });
 
     setupEventBusListener("bookmark_note_modified",
-        ({id, notes, lastUpdatedOn}: { id: IdType, notes: string, lastUpdatedOn: number }) => {
+        ({id, notes, notesContentType, lastUpdatedOn}: {
+            id: IdType, notes: Nullable<string>, notesContentType: Nullable<TextContentType>, lastUpdatedOn: number
+        }) => {
             const b = bookmarks.get(id);
             if (b) {
                 b.notes = notes;
+                b.notesContentType = notesContentType;
                 b.hasNote = !!notes;
                 b.lastUpdatedOn = lastUpdatedOn
             }

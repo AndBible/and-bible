@@ -98,7 +98,8 @@ import {
     StudyPadBibleBookmarkItem,
     StudyPadGenericBookmarkItem,
     StudyPadItem,
-    StudyPadTextItem
+    StudyPadTextItem,
+    TextContentType
 } from "@/types/client-objects";
 import {AreYouSureButton} from "@/types/common";
 import {isAddonBookmark, readOnlyStudyPad} from "@/composables/addon";
@@ -143,11 +144,11 @@ function isBookmark(item: StudyPadItem): item is BaseStudyPadBookmarkItem {
     return ["bookmark", "generic-bookmark"].includes(item.type)
 }
 
-function journalTextChanged(newText: string, madeFrom: string) {
+function journalTextChanged(newText: string, madeFrom: string, contentType: TextContentType) {
     if (isBookmark(props.journalEntry)) {
-        android.saveBookmarkNote(props.journalEntry, newText, madeFrom);
+        android.saveBookmarkNote(props.journalEntry, newText, madeFrom, contentType);
     } else if (props.journalEntry.type === "journal") {
-        android.updateStudyPadEntry(props.journalEntry, {text: newText}, madeFrom);
+        android.updateStudyPadEntry(props.journalEntry, {text: newText}, madeFrom, contentType);
     }
 }
 

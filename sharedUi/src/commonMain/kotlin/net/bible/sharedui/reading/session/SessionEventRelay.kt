@@ -205,7 +205,7 @@ class SessionEventRelay(
                 emit(BibleViewEvents.addOrUpdateBookmarks(JsExpr(bookmarkStr)))
             }
             is BookmarkChange.NoteModified -> {
-                emit(BibleViewEvents.bookmarkNoteModified(change.bookmarkId.toString(), change.lastUpdatedOn, change.notes))
+                emit(BibleViewEvents.bookmarkNoteModified(change.bookmarkId.toString(), change.lastUpdatedOn, change.notes, change.contentType?.name))
             }
             is BookmarkChange.StudyPadOrder -> {
                 val doc = firstDocument

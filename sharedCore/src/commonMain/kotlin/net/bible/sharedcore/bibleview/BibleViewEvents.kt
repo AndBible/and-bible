@@ -126,8 +126,10 @@ object BibleViewEvents {
     fun deleteStudyPadTextEntry(id: String) = emit("delete_study_pad_text_entry", jsString(id))
     fun deleteAiDocMarkers(pageIds: List<String>) = emit("delete_ai_doc_markers", strings(pageIds))
 
-    fun bookmarkNoteModified(id: String, lastUpdatedOn: Long, notes: String?) = emit("bookmark_note_modified", obj(
+    /** [notesContentType]: "HTML" or "MARKDOWN"; null for a note that is gone, so that the page follows the setting for a new one. */
+    fun bookmarkNoteModified(id: String, lastUpdatedOn: Long, notes: String?, notesContentType: String?) = emit("bookmark_note_modified", obj(
         "id" to jsString(id), "lastUpdatedOn" to lastUpdatedOn.toString(), "notes" to jsString(notes),
+        "notesContentType" to jsString(notesContentType),
     ))
 
     fun adjustLoadingCount(adj: Int) = emit("adjust_loading_count", adj.toString())

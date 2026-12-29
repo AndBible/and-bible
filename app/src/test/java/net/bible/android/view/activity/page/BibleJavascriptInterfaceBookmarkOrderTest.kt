@@ -127,8 +127,8 @@ class BibleJavascriptInterfaceBookmarkOrderTest {
         val gate = CompletableDeferred<Unit>()
         val stuck = jsActions.launch(a.id) { gate.await() } // window a's queue is busy
         try {
-            bridgeA.saveBookmarkNote(inA.id.toString(), "from a", null)
-            bridgeB.saveBookmarkNote(inB.id.toString(), "from b", null)
+            bridgeA.saveBookmarkNote(inA.id.toString(), "from a", null, null)
+            bridgeB.saveBookmarkNote(inB.id.toString(), "from b", null, null)
             runBlocking {
                 withTimeout(10_000) { while (note(inB) == null) delay(20) }
                 delay(300) // window a's save would have landed by now if it did not wait for a's queue
