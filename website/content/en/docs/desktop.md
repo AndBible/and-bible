@@ -248,7 +248,11 @@ has focus, or on the AI prompt editor screen.
 Some of those keys (**Ctrl+W**, **Alt+M**, **Alt+O** and **Alt+Up**/**Alt+Down**) are handled by the
 reading page itself, so the keyboard focus must be in a reading window for them to work.
 
-In the main menu, **Up** and **Down** move between the items and **Enter** opens the selected one.
+**F6** and **Shift+F6** move the keyboard focus between the toolbar, the text and the window buttons, and **Tab** moves from
+button to button; see [Moving the keyboard focus](navigation.md#keyboard-focus). The buttons of the reading view have names,
+roles and states for a screen reader. On Windows a screen reader reaches them through Java Access Bridge.
+
+In the main menu, **Up**, **Down** and **Tab** move between the items and **Enter** opens the selected one.
 **Page Up**, **Page Down**, **Home** and **End** scroll the open menu, list or settings page. While a text field or a
 reading window has the keyboard focus, it uses these keys itself.
 

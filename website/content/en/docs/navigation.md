@@ -333,11 +333,25 @@ work while a native text field of the app (for example the search field) has foc
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Go back, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
-| **Up / Down**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
+| **F6**, **Shift+F6** | Move the keyboard focus between the toolbar, the text of the active window and the window buttons at the bottom, see [below](#keyboard-focus) | Desktop |
+| **Tab**, **Shift+Tab** | Move to the next / previous button; in the text, to the next / previous link | Desktop |
+| **Enter** or **Space** on a button | Press it | Desktop |
+| **Menu key** or **Shift+F10** on a button | The same as a long press or a right click: a window button's menu, the document sheet from the title | Desktop |
+| **Up / Down** or **Tab**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
 | **Page Up / Page Down**, **Home / End** in a menu, list or settings page | Scroll it | Desktop |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
 | **Enter** in the search field, with the results of the same query shown | With a hardware keyboard (always on desktop; on Android and iOS when the last key you pressed came from a hardware keyboard): open the first result instead of searching again. Nothing happens while the results still load. After you change the query, or with the on-screen keyboard's search key, it searches | All |
 | **Space** | Pause or resume speaking, while speech is not stopped | All |
+
+#### Moving the keyboard focus {#keyboard-focus}
+
+In the desktop app all the main controls of the reading view can be used without a mouse. **Tab** goes through the
+toolbar, the text of each window with its **☰** button, and the window buttons at the bottom. A ring shows which
+button has the focus. Inside the text **Tab** steps through its links, such as Strong's numbers and cross-references. The
+text has no end that you could reach that way, so press **F6** to leave it: the focus moves to the window buttons, then to
+the toolbar and back to the text. This works in the note editor, too.
+
+**Esc** closes a menu that you opened from a button with the keyboard, and the focus returns to that button.
 
 When you tap a verse and its action menu is open, **B** adds a bookmark, **N** adds a note and
 **Space** speaks the verse. See [The verse menu](verse_action_dialog.md).
