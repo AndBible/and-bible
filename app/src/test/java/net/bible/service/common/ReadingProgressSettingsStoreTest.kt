@@ -1,6 +1,9 @@
 package net.bible.service.common
 
 import androidx.room3.Room
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import net.bible.android.BibleApplication.Companion.application
@@ -232,9 +235,90 @@ class ReadingProgressSettingsStoreTest {
         assertEquals(settings(1), stored())
     }
 
+    /** #4359: sync stored a newer cycle that is not reloaded yet; an option changed now must not bring the old one back. */
+    @Test fun anOptionChangeKeepsTheCycleStoredBehindTheSnapshot() = runBlocking {
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        store.load()
+        writeBehindTheStore(settings(3))     // synced, not yet reloaded
+        store.update { copy(memorizeTypeFullWords = true) }
+        settle()
+        val expected = GlobalReadingProgressSettings(activeCycle = 3, memorizeTypeFullWords = true)
+        assertEquals(expected, stored())
+        assertEquals(expected, store.current)
+    }
+
+    /** #4359: the cycle the user moved to wins, because they chose it; the options that sync stored stay. */
+    @Test fun aCycleMoveKeepsTheOptionsStoredBehindTheSnapshot() = runBlocking {
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        store.load()
+        writeBehindTheStore(GlobalReadingProgressSettings(activeCycle = 3, memorizeWordVisibility = "hidden"))
+        store.update { copy(activeCycle = 1) }
+        settle()
+        val expected = GlobalReadingProgressSettings(activeCycle = 1, memorizeWordVisibility = "hidden")
+        assertEquals(expected, stored())
+        assertEquals(expected, store.current)
+    }
+
+    /** #4359: a sync that lands after [ReadingProgressSettingsStore.load] read the row, before the held edit is written. */
+    @Test fun anUpdateBeforeLoadKeepsARowStoredWhileItsWriteWaits() = runBlocking {
+        db.globalReadingProgressSettingsDao().set(settings(2))
+        store.update { copy(memorizeTypeFullWords = true) }
+        gate.hold()
+        store.load()
+        writeBehindTheStore(settings(3))
+        gate.release(); settle()
+        val expected = GlobalReadingProgressSettings(activeCycle = 3, memorizeTypeFullWords = true)
+        assertEquals(expected, stored())
+        assertEquals(expected, store.current)
+    }
+
+    /** The sync listener reads the snapshot right after its reload: it must see the synced cycle and the pending edit. */
+    @Test fun aReloadDuringAPendingWriteShowsTheStoredRowWithTheEdit() = runBlocking {
+        val writeMayRun = CompletableDeferred<Unit>()
+        val real = db.globalReadingProgressSettingsDao()
+        val slow = ReadingProgressSettingsStore(launcher, {
+            object : GlobalReadingProgressSettingsDao {
+                override suspend fun get() = real.get()
+                override suspend fun set(settings: GlobalReadingProgressSettings) { writeMayRun.await(); real.set(settings) }
+            }
+        })
+        real.set(settings(2))
+        slow.load()
+        writeBehindTheStore(settings(3))
+        gate.hold()
+        val reload = launch(start = CoroutineStart.UNDISPATCHED) { slow.reloadAndAwait() }
+        slow.update { copy(memorizeTypeFullWords = true) }
+        gate.release()
+        withTimeout(10_000) { reload.join() }
+        val expected = GlobalReadingProgressSettings(activeCycle = 3, memorizeTypeFullWords = true)
+        assertEquals(expected, slow.current)
+        writeMayRun.complete(Unit); settle()
+        assertEquals(expected, stored())
+        assertEquals(expected, slow.current)
+    }
+
+    @Test fun theFirstChangeCreatesTheRow() = runBlocking {
+        store.load()
+        store.update { copy(activeCycle = activeCycle) }
+        settle()
+        assertEquals(null, stored())
+        store.update { copy(activeCycle = 2) }
+        settle()
+        assertEquals(settings(2), stored())
+        assertEquals(settings(2), store.current)
+    }
+
+    @Test fun anUpdateOnAStoreThatIsNotLoadedWritesNothing() = runBlocking {
+        db.globalReadingProgressSettingsDao().set(settings(4))
+        store.update { copy(memorizeTypeFullWords = true) }
+        settle()
+        assertEquals(settings(4), stored())
+    }
+
     private fun countingStore(writes: MutableList<GlobalReadingProgressSettings>): ReadingProgressSettingsStore {
         val real = db.globalReadingProgressSettingsDao()
-        val dao = object : GlobalReadingProgressSettingsDao by real {
+        val dao = object : GlobalReadingProgressSettingsDao {
+            override suspend fun get() = real.get()
             override suspend fun set(settings: GlobalReadingProgressSettings) { writes += settings; real.set(settings) }
         }
         return ReadingProgressSettingsStore(launcher, { dao })
