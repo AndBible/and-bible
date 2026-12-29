@@ -146,6 +146,9 @@ class ReadingProgressSettingsStore(
             var stored: GlobalReadingProgressSettings? = null
             try {
                 if (synchronized(lock) { epoch == replacementEpoch }) stored = dao().update(transform) // L1-common-ok: atomicfu lock
+            } catch (e: Exception) {
+                reload() // the change is lost: show the row as it is, so that the user can make the change again
+                throw e
             } finally {
                 synchronized(lock) { // L1-common-ok: atomicfu lock
                     pending.remove(transform)

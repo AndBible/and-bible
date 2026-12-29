@@ -315,6 +315,31 @@ class ReadingProgressSettingsStoreTest {
         assertEquals(settings(4), stored())
     }
 
+    /** The snapshot must not keep a change that the row does not have: making it again would then write nothing. */
+    @Test fun aFailedWriteShowsTheStoredRowAndCanBeRepeated() = runBlocking {
+        val real = db.globalReadingProgressSettingsDao()
+        var fail = true
+        val failing = ReadingProgressSettingsStore(launcher, {
+            object : GlobalReadingProgressSettingsDao {
+                override suspend fun get() = real.get()
+                override suspend fun set(settings: GlobalReadingProgressSettings) {
+                    if (fail) throw IllegalStateException("database is locked")
+                    real.set(settings)
+                }
+            }
+        })
+        real.set(settings(2))
+        failing.load()
+        failing.update { copy(activeCycle = 1) }
+        settle(); settle()                   // the write, then the reload it queued
+        assertEquals(settings(2), failing.current)
+        fail = false
+        failing.update { copy(activeCycle = 1) }
+        settle()
+        assertEquals(settings(1), stored())
+        assertEquals(settings(1), failing.current)
+    }
+
     private fun countingStore(writes: MutableList<GlobalReadingProgressSettings>): ReadingProgressSettingsStore {
         val real = db.globalReadingProgressSettingsDao()
         val dao = object : GlobalReadingProgressSettingsDao {
