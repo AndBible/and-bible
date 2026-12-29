@@ -549,4 +549,42 @@ class DesktopReadingPaneEngineTest {
             app.close()
         }
     }
+
+    private val saved = DesktopReadingPaneEngine.EDITORS_SAVED
+    private fun askedToSave(id: String) = DesktopReadingPaneEngine.SAVE_EDITORS_JS in fake.pane(id).evaluated
+
+    @Test
+    fun openEditorsAreSavedWhenEveryReadyPageHasAnswered() {
+        attach("w1"); attach("w2"); attach("loading")
+        fake.pane("w1").onMessage(readyMessage)
+        fake.pane("w2").onMessage(readyMessage)
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertTrue(askedToSave("w1") && askedToSave("w2"))
+        assertFalse(askedToSave("loading"), "a page without its script has no editor and would never answer")
+        fake.pane("w1").onMessage(saved)
+        fake.pane("w1").onMessage(saved)
+        assertEquals(0, done, "one page answers for itself only")
+        fake.pane("w2").onMessage(saved)
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun savingOpenEditorsWithoutAPageEndsAtOnce() {
+        attach("loading")
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun aPageThatIsGoneIsNotWaitedFor() {
+        attach("w1")
+        fake.pane("w1").onMessage(readyMessage)
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertEquals(0, done)
+        engine.release("w1")
+        assertEquals(1, done)
+    }
 }

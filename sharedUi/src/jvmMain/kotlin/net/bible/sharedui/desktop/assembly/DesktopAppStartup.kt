@@ -34,6 +34,7 @@ import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.log.configureDesktopLogFile
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.platform.desktop.DataDirUnwritableException
 import net.bible.sharedcore.platform.desktop.DesktopExitTasks
@@ -211,7 +212,9 @@ object DesktopAppStartup {
     }
 
     /**
-     * The last writes before the process exits (window close, after the lifecycle's `Background`): the workspace save
+     * The last writes before the process exits (window close, after the lifecycle's `Background`): the writes the pages
+     * have asked for, such as a note (#4401), are awaited, bounded by [timeoutMs], so that the exit sync has them; the
+     * workspace save
      * that the `ResignActive`/`Background` observers started is joined (or redone) here, bounded by [timeoutMs]; then the
      * registered [DesktopExitTasks] run (D3c's on-close sync), bounded by [exitTasksTimeoutMs]; then the queued settings
      * are flushed. Blocking; never throws. [saveWorkspace] is a test seam.
@@ -223,6 +226,12 @@ object DesktopAppStartup {
     ) {
         val koin = koinApp?.koin ?: return
         if (!opened || !DatabaseContainer.ready) return
+        try {
+            val written = runBlocking { withTimeoutOrNull(timeoutMs) { koin.get<OrderedLauncher>().joinAll() } }
+            if (written == null) Log.w(TAG, "The writes of the pages did not finish within $timeoutMs ms before exit")
+        } catch (e: Throwable) {
+            Log.e(TAG, "Waiting for the writes of the pages before exit failed", e)
+        }
         try {
             val saved = runBlocking { withTimeoutOrNull(timeoutMs) { saveWorkspace(koin) } }
             if (saved == null) Log.w(TAG, "Workspace save did not finish within $timeoutMs ms before exit")

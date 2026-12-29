@@ -164,6 +164,29 @@ class ExitSyncHostTest {
         assertEquals(1, paneEntries)
     }
 
+    /** #4401: the pages are asked to save their open notes, so they have to be there until that has ended. */
+    @Test fun thePagesStayUntilTheOpenNotesAreSaved() = runComposeUiTest {
+        var saved: () -> Unit = {}
+        val order = mutableListOf<String>()
+        val closes = DesktopCloseRequests(tasks = { null }, saveEditors = { order += "save"; saved = it }, beforeClose = { order += "lifecycle" })
+        setContent {
+            ExitSyncWindow(closes.closing, "en", closes.skipRequested, closes::requestClose, tasks = null) {
+                DisposableEffect(Unit) { onDispose { order += "pages gone" } }
+            }
+        }
+        waitForIdle()
+        runOnUiThread { closes.requestClose() }
+        waitForIdle()
+        assertEquals(listOf("save"), order)
+        runOnUiThread { closes.requestClose() }
+        waitForIdle()
+        assertEquals(listOf("save"), order, "a second request does not take the pages away")
+        assertTrue(closes.skipRequested, "but it skips the exit sync")
+        runOnUiThread { saved() }
+        waitForIdle()
+        assertEquals(listOf("save", "lifecycle", "pages gone"), order)
+    }
+
     @Test fun repeatedCloseBeforeStartupSkipsInvisibleRunnerAndFlushesSettingsOnce() = runComposeUiTest {
         val tasks = DesktopExitTasks()
         val releaseStartup = java.util.concurrent.CountDownLatch(1)

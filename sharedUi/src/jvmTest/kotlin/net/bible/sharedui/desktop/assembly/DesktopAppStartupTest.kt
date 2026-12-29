@@ -834,6 +834,25 @@ class DesktopAppStartupTest {
         assertTrue(tookMs < 10_000, "persistBeforeExit took $tookMs ms")
     }
 
+    /** #4401: a note saved while the window closes is in the database before the exit sync reads it. */
+    @Test fun exitWaitsForTheWritesOfThePagesBeforeTheTasksAndBounded() {
+        assertEquals(StartupPhase.Ready, start())
+        val koin = KoinPlatform.getKoin()
+        val order = java.util.Collections.synchronizedList(mutableListOf<String>())
+        koin.get<net.bible.sharedcore.platform.desktop.DesktopExitTasks>().register("sync") { order += "sync" }
+        val writes = koin.get<net.bible.sharedcore.platform.OrderedLauncher>()
+        writes.launch("window") { kotlinx.coroutines.delay(300); order += "note" }
+        DesktopAppStartup.persistBeforeExit(saveWorkspace = {})
+        assertEquals(listOf("note", "sync"), order.toList())
+        val hung = writes.launch("window") { kotlinx.coroutines.awaitCancellation() }
+        try {
+            DesktopAppStartup.persistBeforeExit(timeoutMs = 300, saveWorkspace = { order += "workspace" })
+            assertEquals(listOf("note", "sync", "workspace", "sync"), order.toList())
+        } finally {
+            hung.cancel()
+        }
+    }
+
     @Test fun notifierCloseThatBlocksForeverDoesNotDelayExitTasks() {
         val entered = java.util.concurrent.CountDownLatch(1)
         val release = java.util.concurrent.CountDownLatch(1)
