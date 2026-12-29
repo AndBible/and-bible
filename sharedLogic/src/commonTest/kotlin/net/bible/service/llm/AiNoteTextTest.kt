@@ -38,29 +38,21 @@ class AiNoteTextTest {
             "<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
             "1. Mooseksen kirja 1:1<div>- two</div>", "one<br>\n<u>two</u>",
             "One plain line, [sic] (as it was).",
-            "Faith &amp; works",
+            "Faith &amp; works", "if a < b then", "2 * 3 * 4 = 24, snake_case_name",
+            // A mix: the marks are shown, the formatting stays.
+            "<p>He said *agape*.<br>See <a href=\"osis://?osis=John.3.16\">John</a></p>", "# Title\n<p>one</p>", "one<br>**two**",
+            "<!DOCTYPE html>\n<html>\n<head><style>p { color: red }</style></head>\n<body><p>- one</p></body>\n</html>",
+            "<p>Grace only = enough</p>",
         )) assertTrue(isMarkup(answer), answer)
     }
 
     @Test fun markdownIsMarkdown() {
         for (answer in listOf(
             "# Title", "intro\n\n## Title", "**bold**", "a **bold** word", "an *italic* word", "an _italic_ word", "__bold__", "~~gone~~",
-            "- one\n- two", "* one\n* two", "1. one\n2. two", "> quoted", "| a | b |\n|---|---|", "`code`",
+            "- one\n- two", "* one\n* two", "1. one\n2. two", "| a | b |\n|---|---|", "`code`",
             "[John 3:16](osis://?osis=John.3.16)", "one\n\ntwo", "one\ntwo",
             "a\n\n<u>b</u>\n\nc", "a\n<u>b</u>",
-            "**bold** and <u>underline</u>", "# Title\n\n<u>underline</u>",
-        )) assertFalse(isMarkup(answer), answer)
-    }
-
-    @Test fun textThatHtmlWouldDropIsMarkdown() = assertFalse(isMarkup("if a < b then"))
-
-    /** HTML is shown as it is, Markdown is sanitized. */
-    @Test fun whatCouldRunAScriptIsNotHtml() {
-        for (answer in listOf(
-            "<p>x</p><script>x()</script>", "<img src=x onerror=x()>", "<svg/onload=x()>", """<p title="a"onclick="x()">y</p>""",
-            """<a href="javascript:x()">y</a>""", "<IFRAME src='x'></IFRAME>",
-            """<b title=">" onclick="x()">y</b>""", """<img alt="a>b" src=x onerror=x()>""",
-            """<a href="java&#115;cript:x()">y</a>""", "<a href=\"java\tscript:x()\">y</a>",
+            "**bold** and <u>underline</u>", "<b>*italic*</b>", "> quoted", "- one", "# Title\n\n<u>underline</u>",
         )) assertFalse(isMarkup(answer), answer)
     }
 

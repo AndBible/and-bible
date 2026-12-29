@@ -19,7 +19,7 @@
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
       <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
@@ -65,7 +65,8 @@ const props = withDefaults(defineProps<{
     editDirectly?: boolean
     showPlaceholder?: boolean
     text: Nullable<string>
-    contentType?: Nullable<TextContentType>
+    /** OSIS: only a My Documents page. */
+    contentType?: Nullable<TextContentType | "OSIS">
     maxEditorHeight?: string
     constraintDisplayHeight?: boolean
     disableClickToEdit?: boolean

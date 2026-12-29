@@ -17,12 +17,14 @@
 
 // An AI edit can change the content type of a note (#4422): the page must show the new text in the new type.
 
-import {afterEach, describe, expect, it} from "vitest";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {nextTick, ref} from "vue";
-import {shallowMount} from "@vue/test-utils";
+import {mount, shallowMount} from "@vue/test-utils";
 import EditableText from "@/components/EditableText.vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
-import {appSettingsKey, calculatedConfigKey, configKey, exportModeKey, stringsKey} from "@/types/constants";
+import {
+    androidKey, appSettingsKey, calculatedConfigKey, configKey, customFeaturesKey, exportModeKey, keyboardKey, modalKey, stringsKey
+} from "@/types/constants";
 
 describe("a note whose content type changes from outside", () => {
     let wrapper;
@@ -75,6 +77,17 @@ describe("a note whose content type changes from outside", () => {
         expect(wrapper.find("span").attributes("style")).toContain("background-color");
     });
 
+    it("keeps the links with the schemes of the app in HTML", async () => {
+        const links = [
+            "sword://KJV/John.3.16", "osis://?osis=John.3.16", "my-notes://?ordinal=1", "journal://?id=1", "ab-w://?strong=H1",
+            "ab-find-all://?type=hebrew&name=H1", "strongs:G26", "morphology:robinson:V-AAI-3S", "multi://?osis=Gen.1.1",
+            "epub-ref://?toKey=a", "download://?initials=KJV", "https://andbible.org",
+        ];
+        (await typeInHtmlEditor(links.map(link => `<a href="${link}">x</a>`).join(" ") + `<a href="javascript:x()">x</a>`)).vm.$emit("close");
+        await nextTick();
+        expect(wrapper.findAll("a").map(a => a.attributes("href"))).toEqual([...links, undefined]);
+    });
+
     it("keeps the type of a typed text that native has not told back yet", async () => {
         const editor = await typeInHtmlEditor("<b>a</b>");
         editor.vm.$emit("save", "<b>ab</b>");
@@ -82,5 +95,64 @@ describe("a note whose content type changes from outside", () => {
         await wrapper.setProps({contentType: "MARKDOWN"});
         expect(wrapper.find(".notes-display").classes()).not.toContain("markdown-notes");
         expect(wrapper.find("b").text()).toBe("ab");
+    });
+});
+
+// The text of the editor is live, so a script in a text of an AI model could run there (#4422).
+describe("the HTML editor", () => {
+    let wrapper;
+
+    beforeEach(() => {
+        // jsdom has none of these.
+        document.execCommand = vi.fn();
+        document.queryCommandState = vi.fn();
+        document.queryCommandValue = vi.fn();
+    });
+
+    afterEach(() => {
+        wrapper.unmount();
+        delete document.execCommand;
+        delete document.queryCommandState;
+        delete document.queryCommandValue;
+    });
+
+    function open(text, contentType) {
+        wrapper = mount(EditableText, {
+            props: {text, contentType, editDirectly: true},
+            global: {
+                provide: {
+                    [appSettingsKey]: {}, [androidKey]: {}, [configKey]: {}, [calculatedConfigKey]: {}, [exportModeKey]: ref(false),
+                    [stringsKey]: {}, [modalKey]: {register() {}}, [keyboardKey]: {editorMode: ref(0)},
+                    [customFeaturesKey]: {parse() {}, features: new Set()},
+                },
+                stubs: {FontAwesomeIcon: true, InputText: true},
+            },
+        });
+        return wrapper.find(".pell-content").element;
+    }
+
+    const close = () => wrapper.find(".pell-button.end").trigger("click");
+    const active = `<p>a <a href="sword://KJV/John.3.16">b</a></p><img src="x" onerror="x()">`;
+
+    it("has nothing that could run a script", () => {
+        const content = open(active, "HTML");
+        expect(content.querySelector("img").hasAttribute("onerror")).toBe(false);
+        expect(content.querySelector("a").getAttribute("href")).toBe("sword://KJV/John.3.16");
+    });
+
+    it("does not save a note that is only opened", async () => {
+        open(active, "HTML");
+        await close();
+        expect(wrapper.emitted("save")).toBeUndefined();
+        expect(wrapper.emitted("closed").at(-1)).toEqual([active]);
+    });
+
+    it("keeps the elements of an OSIS page", async () => {
+        const osis = `<p>a <hi type="bold">b</hi> <reference osisref="John.3.16">c</reference></p>`;
+        const content = open(osis, "OSIS");
+        content.append("d");
+        content.dispatchEvent(new Event("input"));
+        await close();
+        expect(wrapper.emitted("save")[0][0]).toBe(osis + "d");
     });
 });
