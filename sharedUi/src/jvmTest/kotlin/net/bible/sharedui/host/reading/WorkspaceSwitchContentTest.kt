@@ -681,6 +681,58 @@ class WorkspaceSwitchContentTest {
     private fun message(method: String, args: String, generation: Long) =
         """{"method":"$method","args":[$args],"documentGeneration":$generation}"""
 
+    /** #4417 through the real session, bridge and database: the session is disposed before the page gives its last save. */
+    @Test fun aNoteSavedByThePageOfAClosedWindowReachesTheDatabase() = runBlocking {
+        val paths = DesktopPaths(
+            { name -> when (name) {
+                "XDG_DATA_HOME" -> root.resolve("data").toString()
+                "XDG_CONFIG_HOME" -> root.resolve("config").toString()
+                "XDG_CACHE_HOME" -> root.resolve("cache").toString()
+                else -> null
+            } }, "Linux", root.resolve("home"),
+        )
+        StartupFixture.files.forEach { (name, bytes) ->
+            val target = paths.sword.resolve(name)
+            Files.createDirectories(target.parent)
+            Files.write(target, bytes)
+        }
+        assertEquals(StartupPhase.Ready, DesktopAppStartup.ensureStarted(paths, WindowHandle, "en", repositories = { PropertyMap() }, notifierSource = net.bible.sharedui.desktop.assembly.DesktopNotifierSource(net.bible.sharedcore.platform.desktop.dbus.DesktopDbus().supportedOs) { net.bible.sharedcore.platform.desktop.dbus.NoOpNativeNotifier }))
+        HostReadingReady.ensure(HostStartup.stringTable)
+        val koin = KoinPlatform.getKoin()
+        val scope = HostReadingReady.scope
+        val control = koin.get<WindowControl>()
+        val repository = control.windowRepository
+        val fake = FakeWebEngine()
+        val engine = DesktopReadingPaneEngine(fake, {}, koin = { koin })
+        val bookmarks = koin.get<net.bible.android.control.bookmark.BookmarkControl>()
+        val bookmark = bookmarks.addOrUpdateBibleBookmark(net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes(
+            verseRange = org.crosswire.jsword.passage.VerseRangeFactory.fromString(net.bible.android.database.bookmarks.KJVA, "Gen.1.1"),
+            textRange = null, wholeVerse = true, book = null,
+        ).apply { new = true })
+        bookmarks.saveBibleBookmarkNote(bookmark.id, "note")
+
+        withContext(Dispatchers.Main) {
+            val host = HostReadingHost(scope, HostNavShell(scope, Navigator), koin, DesktopReadingHostPlatform(WindowHandle), Day)
+            HostReadingWindows.bind(host, scope, koin, Day, engine)
+            val window = control.addNewWindow(repository.activeWindow)
+            val id = window.id.toString()
+            val session = HostReadingWindows.sessionFor(id)
+            engine.attach(id, false, HostReadingWindows.bridgeFor(id), {}, { session.jsChannel.flush() })
+            val pane = engine.paneFor(id) as net.bible.sharedui.desktop.webengine.FakePane
+            pane.onMessage("""{"method":"setClientReady","args":[]}""")
+
+            control.closeWindow(window)
+            kotlinx.coroutines.withTimeout(20_000) { while (engine.paneFor(id) != null) kotlinx.coroutines.delay(5) }
+            assertTrue(session.isDisposed)
+            assertFalse(pane.disposed, "the page still has to save")
+            pane.onMessage("""{"method":"saveBookmarkNote","args":["${bookmark.id}","note, last word","note"]}""")
+            pane.onMessage(DesktopReadingPaneEngine.EDITORS_SAVED)
+            assertTrue(pane.disposed)
+            koin.get<net.bible.sharedcore.platform.OrderedLauncher>().joinAll()
+            assertEquals("note, last word", bookmarks.bibleBookmarkById(bookmark.id)?.notes)
+        }
+    }
+
     /**
      * #3975 reviews A1, A2, A4, through the desktop host's real pane message and link paths: after a workspace switch
      * the adopted pane's old page (a) has its modals closed, (b) cannot reach the incoming window with a call of its old
