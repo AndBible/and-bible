@@ -59,6 +59,7 @@ open class PaneFocus(
     /** Moves Compose focus into the pane (on the EDT); a pane that has no focus target in the composition yet ignores it. */
     override fun requestFocus() {
         keysLent = false
+        DesktopWebPaneKeys.lentKeysTaken(this)
         if (isFocused) setPageFocus(true) else runCatching { requester.requestFocus() }
     }
 

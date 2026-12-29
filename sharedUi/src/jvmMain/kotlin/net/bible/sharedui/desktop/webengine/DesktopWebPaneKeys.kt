@@ -59,6 +59,9 @@ object DesktopWebPaneKeys {
     /** A focused pane that lent its keys to an overlay, and the number of overlays open before that one. Event thread only. */
     private var lent: Pair<FocusRestorable, Int>? = null
 
+    /** Open overlays at the last [overlayCountChanged]: only a new one borrows the keys. */
+    private var overlays = 0
+
     init {
         installOverlayHooks()
     }
@@ -79,9 +82,11 @@ object DesktopWebPaneKeys {
     }
 
     private fun overlayCountChanged(count: Int) {
+        val opened = count > overlays
+        overlays = count
         val (pane, before) = lent ?: run {
             val pane = owner.get() as? FocusRestorable
-            if (count > 0 && pane != null && !pane.forwardsKeys) {
+            if (opened && pane != null && !pane.forwardsKeys) {
                 lent = pane to count - 1
                 pane.lendKeys()
             }
@@ -98,6 +103,11 @@ object DesktopWebPaneKeys {
         if (OverlayPresence.count > before) return
         lent = null
         if (owner.get() === pane) pane.requestFocus()
+    }
+
+    /** [pane] asked for its keys itself, by a click in the page beside the overlay say. */
+    internal fun lentKeysTaken(pane: FocusRestorable) {
+        if (lent?.first === pane) lent = null
     }
 
     /** True while a web pane holds Compose focus and takes every key itself. */
@@ -130,6 +140,7 @@ object DesktopWebPaneKeys {
         pressCleared.set(null)
         beforeOverlay.set(null)
         lent = null
+        overlays = 0
         OverlayPresence.resetForTests()
         installOverlayHooks()
     }

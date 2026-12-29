@@ -303,7 +303,8 @@ fun WindowButton(
         modifier = modifier
             .size(WindowButtonSize)
             .clip(cornerShape)
-            .keyboardFocusMark(cornerShape, colors.onSurface, invert = mono)
+            // The active button may be filled with any color the user chose, which only its own content color contrasts with.
+            .keyboardFocusMark(cornerShape, if (isActive) contentColor else colors.onSurface, invert = mono)
             .keyboardButton(onClick, onMenu = if (mode == WindowButtonMode.Pane) onClick else onLongPress)
             .then(
                 if (isMinimised) {

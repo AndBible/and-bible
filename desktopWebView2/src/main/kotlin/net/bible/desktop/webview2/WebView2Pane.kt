@@ -98,9 +98,7 @@ internal class WebView2Pane(
     private var linkNavigation: ((String) -> Unit)? = null
     private val focus: PaneFocus = PaneFocus(forwardsKeys = false, setPageFocus = ::setPageFocus)
 
-    /** STA thread: whether the page has the Win32 focus, and whether it should. */
-    private var pageHasFocus = false
-    private var pageWantsFocus = false
+    private val pageFocus = PageFocus<WinDef.HWND>(::focusPage, Win32::setFocus) { sta.post(it) }
     private var cursor by mutableStateOf<PointerIcon>(PointerIcon.Default)
 
     private val replies = EvalReplies(
@@ -190,6 +188,7 @@ internal class WebView2Pane(
         wv.check(Wv2.WebView.AddWebResourceRequestedFilter, "AddWebResourceRequestedFilter", WString(Wv2ResourceRouter.FILTER), Wv2.RESOURCE_CONTEXT_ALL)
         wv.check(Wv2.WebView.Navigate, "Navigate", WString(url))
         log("created (runtime ${runtime.version}), browser pid ${wv.getInt(Wv2.WebView.get_BrowserProcessId)}")
+        pageFocus.controllerReady()
         val queued = whenReady.toList()
         whenReady.clear()
         queued.forEach { it(wv) }
@@ -283,14 +282,9 @@ internal class WebView2Pane(
 
     private fun registerFocus(ctl: ComPtr) {
         val token = Memory(8)
-        ComCallback(Wv2.Iids.FocusChanged) { _, _ ->
-            pageHasFocus = true
-            // The event may come after the focus was asked back already, and the page can take the focus on its own.
-            if (!pageWantsFocus) sta.post { if (!pageWantsFocus) focusFrame() }
-            S_OK
-        }
+        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageFocus.gotFocus(); S_OK }
             .use { ctl.check(Wv2.Controller.add_GotFocus, "add_GotFocus", it, token) }
-        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageHasFocus = false; S_OK }
+        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageFocus.lostFocus(); S_OK }
             .use { ctl.check(Wv2.Controller.add_LostFocus, "add_LostFocus", it, token) }
         // Tab past the page's last element, or Shift+Tab past its first: on to the next control instead of round the page.
         ComCallback(Wv2.Iids.MoveFocusRequested) { _, args ->
@@ -513,8 +507,7 @@ internal class WebView2Pane(
         // From pane to pane the new pane takes the keyboard itself, whichever of the two hears about it first.
         val toFrame = focus.keysLent || !DesktopWebPaneKeys.paneFocused
         sta.post {
-            pageWantsFocus = focused
-            if (focused) focusPage() else if (toFrame) focusFrame()
+            if (focused) pageFocus.want() else pageFocus.giveUp(toFrame)
         }
     }
 
@@ -522,14 +515,10 @@ internal class WebView2Pane(
         controller?.call(Wv2.Controller.MoveFocus, Wv2.MOVE_FOCUS_PROGRAMMATIC)
     }
 
-    /** The keyboard goes back to Compose, unless it is not the page that has it (another window, another pane). */
-    private fun focusFrame() {
-        if (pageHasFocus) attachedTo?.let { Win32.setFocus(it) }
-    }
-
     private fun attach(frame: WinDef.HWND) {
         val h = host ?: return
         attachedTo = frame
+        pageFocus.attached(frame)
         Win32.setParent(h, frame)
         place(lastBounds, force = true)
         visibility.setAttached(true)
@@ -544,8 +533,7 @@ internal class WebView2Pane(
 
     private fun detach() {
         val h = host ?: return
-        // Before the host is parked with the page's focus in it, where no key would reach anything.
-        focusFrame()
+        pageFocus.detached()
         visibility.setAttached(false)
         attachedTo = null
         parking?.let { Win32.setParent(h, it) }

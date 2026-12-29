@@ -57,6 +57,29 @@ class DesktopWebPaneKeysTest {
         assertFalse(DesktopWebPaneKeys.paneFocused)
     }
 
+    /** The search row stays open under a sheet: the sheet's end borrows nothing, and a click takes borrowed keys back (#4389). */
+    @Test fun onlyAnOverlayThatOpensBorrowsTheKeys() {
+        val page = mutableListOf<Boolean>()
+        val pane = PaneFocus(forwardsKeys = false, setPageFocus = { page += it })
+        fun settle() = SwingUtilities.invokeAndWait {}
+        try {
+            DesktopWebPaneKeys.resetForTests()
+            OverlayPresence.opened(); OverlayPresence.opened()
+            pane.onFocusChanged(true)
+            OverlayPresence.closed(); settle()
+            assertEquals(listOf(true), page)
+
+            OverlayPresence.opened()
+            pane.requestFocus()
+            assertEquals(listOf(true, false, true), page)
+            OverlayPresence.opened()
+            assertEquals(listOf(true, false, true, false), page, "the next menu gets the keys too")
+        } finally {
+            pane.release()
+            DesktopWebPaneKeys.resetForTests()
+        }
+    }
+
     /** A menu is a layer that takes no focus from the pane, so the page's own window has to let go of the keys (#4389). */
     @Test fun aPaneThatForwardsNoKeysLendsThemToAnOverlay() {
         val page = mutableListOf<Boolean>()

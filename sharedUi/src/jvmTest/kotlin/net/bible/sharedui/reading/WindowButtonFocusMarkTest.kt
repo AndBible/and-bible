@@ -62,6 +62,27 @@ class WindowButtonFocusMarkTest {
         onNodeWithTag("false").assertIsFocused()
     }
 
+    /** With the exact workspace color the active button may be as dark as the light theme's text. */
+    @Test fun theMarkShowsOnAnActiveButtonOfAnyColor() = runComposeUiTest {
+        val navy = 0xFF000050.toInt()
+        setContent {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) {
+                AbTheme(seedArgb = navy, darkTheme = false, exactWorkspaceColor = true) {
+                    WindowButton(
+                        label = "", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 0,
+                        mode = WindowButtonMode.Rail, onClick = {}, onLongPress = {}, modifier = Modifier.testTag("button"),
+                    )
+                }
+            }
+        }
+        val before = lightness("button")
+        onNode(isRoot()).performKeyInput { pressKey(Key.Tab) }
+        waitForIdle()
+        onNodeWithTag("button").assertIsFocused()
+        val after = lightness("button")
+        assertTrue(after > before + 0.03f, "before=$before after=$after")
+    }
+
     private fun ComposeUiTest.lightness(tag: String): Float {
         val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()
         var sum = 0f
