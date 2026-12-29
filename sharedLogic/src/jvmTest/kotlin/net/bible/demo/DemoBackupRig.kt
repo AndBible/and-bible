@@ -76,8 +76,10 @@ internal class RecordingNotifier : UserNotifier {
 internal class ByteBackupHost : BackupHost {
     val errors = mutableListOf<String>()
     private var bytes = ByteArray(0)
+    var opened = 0
+        private set
     fun over(zip: ByteArray) = apply { bytes = zip }
-    override suspend fun openInput(source: PickedSource): Source = Buffer().write(bytes)
+    override suspend fun openInput(source: PickedSource): Source { opened++; return Buffer().write(bytes) }
     override suspend fun pickBackupFile(mime: String): PickedSource? = error("unused")
     override suspend fun deliver(file: String, fileName: String, mode: SaveOrShare, shareMimeType: String, saveMimeType: String,
                                  subject: String?, message: String?, chooserTitle: String): DeliveryResult = error("unused")

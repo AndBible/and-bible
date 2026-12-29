@@ -20,8 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 class BackupRestoreGoldenTest {
 
     private val files = listOf(
-        BackupFileRow(token = "backup-2026-07-24.zip", displayDate = "2026-07-24 08:00", detail = "App v123, 4 MB"),
-        BackupFileRow(token = "backup-2026-07-17.zip", displayDate = "2026-07-17 08:00", detail = "App v122, 3 MB"),
+        BackupFileRow(token = "backup-2026-07-24.zip", displayDate = "2026-07-24 08:00", detail = "Before the update to v1300, 4 MB"),
+        BackupFileRow(token = "backup-2026-07-17.zip", displayDate = "2026-07-17 08:00", detail = "App v1117, 3 MB"),
     )
 
     private val resettableDbs = listOf(
