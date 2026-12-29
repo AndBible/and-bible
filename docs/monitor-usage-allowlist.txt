@@ -10,7 +10,7 @@ sharedLogic/src/commonMain/kotlin/net/bible/android/control/versification/BookIn
 sharedLogic/src/commonMain/kotlin/net/bible/android/view/activity/page/BibleOverlayText.kt | 2 | BookName short-name scope (title pair and overlay text); caller must not do I/O or invoke host callbacks.
 sharedLogic/src/commonMain/kotlin/net/bible/service/common/BookKeyExtensions.kt | 2 | Scoped BookName full/truncation flags with finally restore; reference formatting only.
 sharedLogic/src/commonMain/kotlin/net/bible/service/common/KdomBuilderPool.kt | 2 | Pool take/return only; builder creation and parsing outside.
-sharedLogic/src/commonMain/kotlin/net/bible/service/download/DownloadManager.kt | 8 | Per-set error membership snapshots/updates; downloads and notifications outside.
+sharedLogic/src/commonMain/kotlin/net/bible/service/download/DownloadManager.kt | 10 | Per-set error membership snapshots/updates (shared sets and one load's own); downloads and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/service/download/GenericFileDownloader.kt | 3 | Per-set URI error membership; I/O and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/service/history/HistoryManager.kt | 9 | Per-manager history state; navigation and persistence outside; no other monitor users share it.
 sharedLogic/src/commonMain/kotlin/net/bible/service/readingplan/ReadingPlanTextFileDao.kt | 2 | Cache lookup/publication only; asset and user-file reads outside.

@@ -35,7 +35,26 @@ import org.crosswire.jsword.book.install.Installer
 import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
 import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.crosswire.jsword.book.sword.SwordBookMetaData
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+
+/**
+ * The repositories that failed during one catalogue load, when this is in the load's coroutine context.
+ * [DownloadManager.failedRepos] is shared by all loads and each new one clears it, so overlapping loads cannot
+ * tell from it what is missing from their own list.
+ */
+class LoadFailures : AbstractCoroutineContextElement(Key) {
+    private val set = HashSet<String>()
+
+    /** Sorted, as [DownloadManager.failedRepos]. */
+    val repositories: List<String> get() = withMonitor(set) { set.sorted() }
+
+    internal fun add(repo: String) { withMonitor(set) { set.add(repo) } }
+
+    companion object Key : CoroutineContext.Key<LoadFailures>
+}
 
 /**
  * Originally copied from BookInstaller it calls Sword routines related to installation and removal of books and indexes
@@ -88,7 +107,8 @@ class DownloadManager(
         onFailedReposChange?.invoke()
     }
 
-    private fun markFailed(repo: String) {
+    private suspend fun markFailed(repo: String) {
+        currentCoroutineContext()[LoadFailures]?.add(repo)
         withMonitor(failedRepoSet) { failedRepoSet.add(repo) }
         onFailedReposChange?.invoke()
     }

@@ -1,6 +1,7 @@
 package net.bible.service.download
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.versification.BookInstallWatcher
@@ -24,8 +25,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class DownloadManagerFailedReposTest {
-    @Test fun failedReposReadSortedWithoutDuplicates() = runBlocking {
-        val manager = DownloadManager(
+    private fun manager() = DownloadManager(
             get(AppSettings::class.java), get(BookInstallWatcher::class.java),
             GenericFileDownloader(
                 settings = get(AppSettings::class.java), notifier = get(UserNotifier::class.java),
@@ -33,6 +33,9 @@ class DownloadManagerFailedReposTest {
             ),
             get(AppEnvironment::class.java),
         )
+
+    @Test fun failedReposReadSortedWithoutDuplicates() = runBlocking {
+        val manager = manager()
         DownloadManager::class.java.getDeclaredField("installManager").apply {
             isAccessible = true
             set(manager, InstallManager().apply {
@@ -47,5 +50,16 @@ class DownloadManagerFailedReposTest {
         // Reading the book list throws for each: recorded as failed, a repeated name only once
         for (name in listOf("zeta", "alpha", "Beta", "alpha", "ä-repo")) manager.getDownloadableBooks(null, name, false)
         assertEquals(listOf("Beta", "alpha", "zeta", "ä-repo"), manager.failedRepos)
+    }
+
+    /** #4408: another load clears the shared set; the failures of this one stay with it. */
+    @Test fun aLoadKeepsItsOwnFailures() = runBlocking {
+        val manager = manager()
+        manager.refreshInstallManager()
+        val failures = LoadFailures()
+        withContext(failures) { manager.getDownloadableBooks(null, "zeta", false) }
+        manager.refreshInstallManager()
+        assertTrue(manager.failedRepos.isEmpty())
+        assertEquals(listOf("zeta"), failures.repositories)
     }
 }

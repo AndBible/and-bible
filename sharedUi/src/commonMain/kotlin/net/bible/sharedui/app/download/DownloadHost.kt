@@ -46,6 +46,7 @@ import net.bible.android.view.activity.download.isRecommended
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.LoadFailures
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.PseudoBook
@@ -583,12 +584,10 @@ class DownloadHost(
 
     private suspend fun loadCatalogue(session: DownloadSession, refresh: Boolean) {
         try {
-            var failed = emptyList<String>()
-            val books = withContext(Dispatchers.Default) {
+            val failures = LoadFailures()
+            val books = withContext(Dispatchers.Default + failures) {
                 session.downloadManager.refreshInstallManager()
                 val docs = downloadControl.getDownloadableDocuments(session.repoFactory, refresh)
-                // Read at once: the next load starts by clearing the set.
-                failed = session.downloadManager.failedRepos
                 if (docs.isNotEmpty()) docs + fakeBookFactory.pseudoDocuments(session.pseudoBooks) else docs
             }
             val grouping = withContext(Dispatchers.Default) {
@@ -600,7 +599,7 @@ class DownloadHost(
                 grouping
             }
             showCatalogue(books, grouping)
-            session.controller.setFailedRepositories(failed)
+            session.controller.setFailedRepositories(failures.repositories)
         } catch (e: Exception) {
             // Leaving the page cancels the load, which is no error (#4387); a timeout inside it is one.
             currentCoroutineContext().ensureActive()
