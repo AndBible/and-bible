@@ -36,11 +36,12 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class PaneFocusTest {
     @AfterTest fun reset() = DesktopWebPaneKeys.resetForTests()
 
-    /** The click that focused the page leaves touch mode behind, in which buttons refuse the focus (#4389). */
+    /** The click that focused the page leaves touch mode behind, in which no focus mark shows (#4389). */
     @OptIn(ExperimentalTestApi::class)
     @Test fun tabPastThePagesEndReachesTheNextButtonAlsoAfterAClick() = runComposeUiTest {
         val pane = PaneFocus(setPageFocus = {})
@@ -56,8 +57,9 @@ class PaneFocusTest {
         }
         for ((forward, target) in listOf(true to "after", false to "before")) {
             runOnIdle { pane.requestFocus(); inputMode.requestInputMode(InputMode.Touch) }
-            runOnIdle { pane.onPageTabbedOut(forward) }
+            runOnIdle { assertEquals(InputMode.Touch, inputMode.inputMode); pane.onPageTabbedOut(forward) }
             onNodeWithTag(target).assertIsFocused()
+            assertEquals(InputMode.Keyboard, inputMode.inputMode, "the focus mark shows")
         }
     }
 }

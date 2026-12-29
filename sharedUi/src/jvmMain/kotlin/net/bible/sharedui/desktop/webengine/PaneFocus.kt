@@ -82,8 +82,8 @@ open class PaneFocus(
         SideEffect {
             clearFocus = { focusManager.clearFocus(force = true) }
             moveFocus = { forward ->
-                // The page got the Tab key, so Compose may still be in the touch mode of the last click, in which buttons
-                // refuse the focus and show no mark.
+                // The page got the Tab key, so Compose may still be in the touch mode of the last click, in which no
+                // control shows the focus mark.
                 inputMode.requestInputMode(InputMode.Keyboard)
                 focusManager.moveFocus(if (forward) FocusDirection.Next else FocusDirection.Previous)
             }
