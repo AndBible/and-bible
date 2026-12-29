@@ -406,6 +406,56 @@ class IosReadingWindowsTest {
         assertNotSame(released, IosReadingWebViews.entry(id).webView)
     }
 
+    /** Spins the main run loop until [done] or for ten seconds. */
+    private fun pumpUntil(done: () -> Boolean) {
+        val end = NSDate.dateWithTimeIntervalSinceNow(10.0)
+        while (!done() && NSDate().timeIntervalSinceDate(end) < 0) NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.02))
+    }
+
+    /** Attaches a real page that answers `pagehide` with a note save, as an open note editor does, after [onPageHide]. */
+    private fun attachEditorPage(id: String, saves: MutableList<String>, onPageHide: String = ""): net.bible.sharedui.webview.ReadingEntry {
+        fun post(method: String, args: String) =
+            "webkit.messageHandlers.bridge.postMessage({method: '$method', args: [$args], documentGeneration: 0});"
+        IosReadingWebViews.bundleLoader = { webView, _, _ ->
+            webView.loadHTMLString("<script>addEventListener('pagehide', () => { $onPageHide " +
+                post("saveBookmarkNote", "'b1', 'last word', null, null") + " }); " + post("setClientReady", "") + "</script>", null)
+        }
+        val session = HostReadingWindows.sessionFor(id)
+        val bridge = object : net.bible.sharedcore.bibleview.UnimplementedBibleBridge({}, {}) {
+            override fun setClientReady() = session.jsChannel.markClientReady()
+            override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { saves += "$bookmarkId:$note" }
+        }
+        attachReadingPane(id, HostReadingWindows::sessionFor, { bridge }, { false }, HostReadingWindows::isOpen)
+        pumpUntil { !session.jsChannel.loading }
+        assertFalse(session.jsChannel.loading, "the test page runs")
+        return IosReadingWebViews.entry(id)
+    }
+
+    /** #4423: a closed window's page keeps its bridge until it has saved the note editors open in it. */
+    @Test
+    fun aReleasedPageSavesItsOpenEditorsBeforeItsBridgeGoes() = withWindows { id ->
+        val saves = mutableListOf<String>()
+        val entry = attachEditorPage(id, saves)
+        HostReadingWindows.release(id)
+        assertFalse(IosReadingWebViews.hasEntry(id), "the window has no web view any more")
+        val next = IosReadingWebViews.webViewFor(id) // the same window, shown again meanwhile
+        assertNotSame(entry.webView, next)
+        pumpUntil { entry.handlerCount == 0 }
+        assertEquals(listOf("b1:last word"), saves)
+        assertEquals(0, entry.handlerCount)
+    }
+
+    /** A page that hangs is dropped after the timeout all the same. */
+    @Test
+    fun aReleasedPageThatHangsLosesItsBridge() = withWindows { id ->
+        val entry = attachEditorPage(id, mutableListOf(), "const t = Date.now(); while (Date.now() - t < 6000);")
+        val start = NSDate()
+        HostReadingWindows.release(id)
+        pumpUntil { entry.handlerCount == 0 }
+        assertEquals(0, entry.handlerCount)
+        assertTrue(NSDate().timeIntervalSinceDate(start) in 1.9..5.0, "after the timeout")
+    }
+
     @Test
     fun nightParameterFollowsNightModeState() {
         val night = FakeNight(true)
