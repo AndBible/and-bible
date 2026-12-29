@@ -188,21 +188,23 @@ These steps are for Android.
 
 1. In AndBible 6.0, go to `Main menu > Backup & Restore` and scroll down to `Auto-Backups`.
 2. Find the backup with the date and time when you first opened version 6.0.
-    It says, for example, *App v1300*. That is the number of the new version, but the data is
-    from before the update.
+    It is labelled with the 6.0 version number, for example *App v1300*, but the data in it is
+    from before the update. If several backups show *App v1300* or a higher number, take the oldest of them.
+    If there is none, do not uninstall; [ask us](support.md) first.
 3. Tap its *Export* button (the disk icon) and choose *Phone storage*. Before you tap *Save*, change
     the file name to something you will recognise, for example `AndBible-before-6.0.abdb.zip`.
     The suggested name is the same as for an ordinary backup.
 4. Open your phone's file manager and check that the file is there.
 5. Bibles, commentaries and other documents are not in this backup. You can download them again
-    later. To keep your own copies, for example of documents that you installed from a file, switch on only
-    *Documents* under *Backup & Restore* at the top of the same screen, tap *Backup to…* and save that file too.
+    later. To keep your own copies, for example of documents that you installed from a file, switch *Database* off
+    and *Documents* on under *Backup & Restore* at the top of the same screen, tap *Backup to…* and save that file too.
 6. Uninstall AndBible.
 7. Download `andbible-production-1117.apk` from the
     [5.1 release page](https://github.com/AndBible/and-bible/releases/tag/production-1117)
     and open it to install it. You may need to allow installs from unknown sources.
 8. Open AndBible 5.1. On the welcome screen, tap *Restore Database File* and select the file you
-    saved in step 3. Tap *OK* to restore all sections, then answer *Restore* and *OK* for each one.
+    saved in step 3. Tap *OK* to restore all sections, then tap *Restore* (not *Import*)
+    and *OK* each time you are asked.
 9. Get your documents back: tap *Quick Redownload* on the welcome screen to download the ones you had,
     or *Load Documents From Files* to load the file from step 5.
 
