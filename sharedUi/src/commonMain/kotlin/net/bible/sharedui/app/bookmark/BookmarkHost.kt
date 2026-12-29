@@ -619,6 +619,7 @@ class BookmarkHost(
             val payload = ManageLabelsContract.ManageLabelsData(
                 mode = ManageLabelsContract.Mode.ASSIGN,
                 selectedLabels = labels,
+                originalLabels = labels.toSet(),
                 bookmarkPrimaryApplies = false,
             ).applyFrom(windowControl.windowRepository.workspaceSettings).toJSON()
             withContext(Dispatchers.Main) {
@@ -630,12 +631,8 @@ class BookmarkHost(
                 session.restoredAssignIds = null
                 // Issue #4201: the sheet first; "Edit labels" in it opens the full-screen list as before.
                 when (val outcome = requestLabelAssign(payload)) {
-                    // Ticks as seeded (only labels themselves were edited): the bookmarks keep their own labels.
-                    is LabelAssignOutcome.Assigned -> applyBookmarksManageLabelsResult(
-                        ManageLabelsResult(outcome.data),
-                        writeBookmarkLabels = outcome.bookmarkLabelsChanged,
-                        session = session,
-                    )
+                    is LabelAssignOutcome.Assigned ->
+                        applyBookmarksManageLabelsResult(ManageLabelsResult(outcome.data), session = session)
                     is LabelAssignOutcome.Expand -> {
                         session.awaitingManageLabels = true
                         navigateToManageLabels(outcome.data)
@@ -690,12 +687,14 @@ class BookmarkHost(
      * because the label manager has no cancel path at all (its Back press SAVES) and every exit it
      * has delivers a result. A user who backs out of it has, by classic's own design, saved.
      *
+     * With the ticks as they were (`ManageLabelsData.bookmarkLabelsChanged`) no bookmark is written; the rest of the
+     * result still applies.
+     *
      * [session] is the visit that asked. The assign sheet passes its own, which may have ended meanwhile: the
      * assignment is still written.
      */
     private fun applyBookmarksManageLabelsResult(
         result: ManageLabelsResult,
-        writeBookmarkLabels: Boolean = true,
         session: BookmarksSession? = bookmarksSession?.second,
     ) {
         if (session == null) return
@@ -707,7 +706,7 @@ class BookmarkHost(
         dropEndedVisit(session)
 
         val resultData = ManageLabelsContract.ManageLabelsData.fromJSON(result.data)
-        if (writeBookmarkLabels && (bookmarks != null || restoredIds != null)) {
+        if (resultData.bookmarkLabelsChanged && (bookmarks != null || restoredIds != null)) {
             shell.hostScope.launch(Dispatchers.IO) {
                 // A sync may have deleted some while the label chooser was open.
                 val targets = bookmarks?.filter { bookmarkControl.isBookmarkPersisted(it.id) }
@@ -1631,7 +1630,6 @@ class BookmarkHost(
                 }
             },
             applyEditorResult = ::applyLabelEditResult,
-            bookmarkLabelsChanged = controller::bookmarkLabelsChanged,
         )
         // A failed save delivers nothing: show the sheet again, so the user can retry or keep the ticks in view.
         session?.onSaveFailed = sheet::onSaveFailed
