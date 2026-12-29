@@ -32,7 +32,7 @@ import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
  * answer of the server over it first, also when that is the block page of a network filter, and only logs that
  * it cannot be read (#4408).
  */
-internal class ValidatingSwordInstaller : HttpsSwordInstaller() {
+class ValidatingSwordInstaller : HttpsSwordInstaller() {
     override suspend fun download(job: Progress?, dir: String?, file: String?, dest: KUri?) {
         if (file != FILE_LIST_GZ) return super.download(job, dir, file, dest)
         val temporaries = mutableListOf<Path>()

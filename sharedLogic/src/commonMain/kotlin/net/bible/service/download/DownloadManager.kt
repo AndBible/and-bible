@@ -147,7 +147,6 @@ class DownloadManager(
             } else {
                 try {
                     updateBookList(installer, repo, refresh)
-                    failures.remove(repo)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -184,11 +183,15 @@ class DownloadManager(
         val indexLastUpdated = installer.indexLastUpdated()!!
         if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
             installer.reloadBookList()
-            // It only logs a catalog that it cannot store or read.
-            if (installer is AbstractSwordInstaller && !installer.hasCachedBookList())
-                throw InstallException("Unreadable catalog of $repo")
+            if (installer is AbstractSwordInstaller) {
+                // It only logs a catalog that it cannot store: forget the earlier list, to see what the device has now.
+                installer.close()
+                if (!installer.hasCachedBookList()) throw InstallException("Unreadable catalog of $repo")
+            }
             settings.setLong("repo-$repo-updated", indexLastUpdated)
         }
+        // Only here, where the server answered: an ordinary load must not end the failure of an overlapping refresh.
+        failures.remove(repo)
     }
 
     /**
