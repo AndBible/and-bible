@@ -846,7 +846,7 @@ class DesktopAppStartupTest {
         assertEquals(listOf("note", "sync"), order.toList())
         val hung = writes.launch("window") { kotlinx.coroutines.awaitCancellation() }
         try {
-            DesktopAppStartup.persistBeforeExit(timeoutMs = 300, saveWorkspace = { order += "workspace" })
+            DesktopAppStartup.persistBeforeExit(writesTimeoutMs = 300, saveWorkspace = { order += "workspace" })
             assertEquals(listOf("note", "sync", "workspace", "sync"), order.toList())
         } finally {
             hung.cancel()

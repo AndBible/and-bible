@@ -212,31 +212,32 @@ object DesktopAppStartup {
     }
 
     /**
-     * The last writes before the process exits (window close, after the lifecycle's `Background`): the writes the pages
-     * have asked for, such as a note (#4401), are awaited, bounded by [timeoutMs], so that the exit sync has them; the
-     * workspace save
-     * that the `ResignActive`/`Background` observers started is joined (or redone) here, bounded by [timeoutMs]; then the
+     * The last writes before the process exits (window close, after the lifecycle's `Background`): the workspace save
+     * that the `ResignActive`/`Background` observers started is joined (or redone) here, bounded by [timeoutMs]; the writes
+     * the pages have asked for, such as a note (#4401), are awaited, bounded by [writesTimeoutMs] (other writes in that
+     * queue can last as long as a database replace, and a JVM hook has only a few seconds for all of this); then the
      * registered [DesktopExitTasks] run (D3c's on-close sync), bounded by [exitTasksTimeoutMs]; then the queued settings
      * are flushed. Blocking; never throws. [saveWorkspace] is a test seam.
      */
     fun persistBeforeExit(
         timeoutMs: Long = 5_000,
+        writesTimeoutMs: Long = 2_000,
         exitTasksTimeoutMs: Long = 31_000,
         saveWorkspace: suspend (Koin) -> Unit = { HostWorkspaceSaver.saveNow(it) },
     ) {
         val koin = koinApp?.koin ?: return
         if (!opened || !DatabaseContainer.ready) return
         try {
-            val written = runBlocking { withTimeoutOrNull(timeoutMs) { koin.get<OrderedLauncher>().joinAll() } }
-            if (written == null) Log.w(TAG, "The writes of the pages did not finish within $timeoutMs ms before exit")
-        } catch (e: Throwable) {
-            Log.e(TAG, "Waiting for the writes of the pages before exit failed", e)
-        }
-        try {
             val saved = runBlocking { withTimeoutOrNull(timeoutMs) { saveWorkspace(koin) } }
             if (saved == null) Log.w(TAG, "Workspace save did not finish within $timeoutMs ms before exit")
         } catch (e: Throwable) {
             Log.e(TAG, "Workspace save before exit failed", e)
+        }
+        try {
+            val written = runBlocking { withTimeoutOrNull(writesTimeoutMs) { koin.get<OrderedLauncher>().joinAll() } }
+            if (written == null) Log.w(TAG, "The writes of the pages did not finish within $writesTimeoutMs ms before exit")
+        } catch (e: Throwable) {
+            Log.e(TAG, "Waiting for the writes of the pages before exit failed", e)
         }
         try {
             koin.getOrNull<DesktopPreExitSteps>()?.runAll()

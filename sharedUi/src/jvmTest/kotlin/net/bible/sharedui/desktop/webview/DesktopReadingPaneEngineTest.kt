@@ -561,6 +561,7 @@ class DesktopReadingPaneEngineTest {
         var done = 0
         engine.saveOpenEditors { done++ }
         assertTrue(askedToSave("w1") && askedToSave("w2"))
+        assertTrue("new Event('pagehide')" in DesktopReadingPaneEngine.SAVE_EDITORS_JS, "what note-save.ts listens to")
         assertFalse(askedToSave("loading"), "a page without its script has no editor and would never answer")
         fake.pane("w1").onMessage(saved)
         fake.pane("w1").onMessage(saved)
