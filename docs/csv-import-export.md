@@ -83,16 +83,21 @@ file holds:
 - A field whose column is not in the file stays as it is. Things that have no column (the place, indent and expanded state in
   Study Pads, playback settings, the format of the note) always stay. A file may even leave out the verse reference.
 - A cell that is the same as in an export of the bookmark changes nothing. Importing a fresh export on the same device
-  therefore changes nothing.
+  therefore changes nothing. A row that changes nothing is not counted as updated.
 - An empty `notes` or `customIcon` cell removes the value. Empty `startOffset` and `endOffset` cells remove the text
-  selection, and the bookmark then covers whole verses. An empty date, reference or `labels` cell is ignored.
+  selection, and the bookmark then covers whole verses. So does a new verse reference in a file that has neither offset
+  column: the old offsets do not fit another verse. An empty date, reference or `labels` cell is ignored.
 - An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
 - `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
   them. In a new bookmark they are read as KJVA.
+- `ordinalStart` and `ordinalEnd` win over the other reference columns. To move a bookmark to another verse, change the ordinal
+  columns or leave them out of the file; if they still have the old verse, a change in `osisRef` or `bibleRef` has no effect.
 - To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
   change it.
 - `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep
-  their place in the Study Pad.
+  their place in the Study Pad. If the file has no `wholeVerse` column (exports of older app versions), a different order of the
+  same labels does not change the primary label.
+- Labels are found by name. A label that was renamed in the app after the export is therefore created again under its old name.
 
 ## Verse Reference Methods
 
