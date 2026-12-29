@@ -251,6 +251,14 @@ interface CoreStrings {
     val syncSkipGapNotNow: String
     fun backupReplaceLead(contents: String): String
     val backupReplaceDetail: String
+    val restoreSomeLeftOutLead: String
+    val restoreAllNewerLead: String
+    val restoreNothingUsableLead: String
+    fun restoreAllNewerDetail(sections: String): String // R.string.restore_all_newer_detail
+    fun restoreNewerSections(sections: String): String // R.string.restore_newer_sections
+    fun restoreDamagedSections(sections: String): String // R.string.restore_damaged_sections
+    val restoreUnknownSection: String
+    val restoreTheRest: String
     fun resetDatabaseLead(name: String): String
     val resetDatabaseDetail: String
     val resetDatabaseButton: String

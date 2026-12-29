@@ -2675,6 +2675,14 @@
     <string name="sync_too_old_detail">The cloud data uses a newer version than this app supports. Sync for it is turned off for now; update the app to turn it on again.</string>
     <string name="backup_replace_lead">Replace your %s with the backup?</string>
     <string name="backup_replace_detail">What is on this device now is overwritten and cannot be recovered.</string>
+    <string name="restore_some_left_out_lead">Some sections cannot be restored</string>
+    <string name="restore_all_newer_lead">This backup was made with a newer version of the app</string>
+    <string name="restore_nothing_usable_lead">This backup cannot be restored</string>
+    <string name="restore_all_newer_detail">Nothing was restored. Update the app, then restore this backup again. It contains:\n%s</string>
+    <string name="restore_newer_sections">Made with a newer version of the app. Update the app to restore them:\n%s</string>
+    <string name="restore_damaged_sections">Damaged in the backup file:\n%s</string>
+    <string name="restore_unknown_section">Other content that this version does not know</string>
+    <string name="restore_the_rest">Restore the rest</string>
     <string name="reset_database_lead">Reset “%1$s” to its initial state?</string>
     <string name="reset_database_detail">All data in it is permanently deleted. This cannot be undone.</string>
     <string name="reset_database_button">Reset</string>

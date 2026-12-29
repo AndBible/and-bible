@@ -52,6 +52,8 @@ import net.bible.service.db.ALL_DB_FILENAMES
 import net.bible.service.installzip.moduleArchiveTargetName
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseContainer.Companion.maxDatabaseVersion
+import net.bible.service.db.confirmedCorruption
+import androidx.sqlite.SQLiteException
 import net.bible.service.db.OLD_MONOLITHIC_DATABASE_NAME
 import net.bible.service.db.readUserVersion
 import net.bible.service.download.isPseudoBook
@@ -891,10 +893,22 @@ class BackupControl(
         it.request(SQLITE_MAGIC.size.toLong()) && it.buffer.rangeEquals(0, SQLITE_MAGIC)
     }
 
-    private fun verifyDatabaseBackupFile(file: Path): Boolean {
-        if(!isSqliteFile(file)) return false
-        val version = readUserVersion(file.toString())
-        return version <= maxDatabaseVersion(file.name)
+    private enum class SectionState { RESTORABLE, NEWER, DAMAGED }
+
+    /**
+     * Whether the database [file] of a backup can be restored, and if not, why. The version is read before the schema:
+     * a newer app's schema may be unreadable here without being damaged.
+     */
+    private fun sectionState(file: Path): SectionState = try {
+        when {
+            !isSqliteFile(file) -> SectionState.DAMAGED
+            readUserVersion(file.toString()) > maxDatabaseVersion(file.name) -> SectionState.NEWER
+            confirmedCorruption(file.toString()) != null -> SectionState.DAMAGED
+            else -> SectionState.RESTORABLE
+        }
+    } catch (e: SQLiteException) {
+        Log.e(TAG, "Cannot read ${file.name} of the backup", e)
+        SectionState.DAMAGED
     }
 
     private suspend fun beforeRestore(category: SyncableDatabaseDefinition) {
@@ -976,12 +990,23 @@ class BackupControl(
             }
 
             try {
-                val containedBackups = ALL_DB_FILENAMES.map { unzipFolder / "db/${it}" }
-                    .filter { file -> fileSystem.exists(file) && verifyDatabaseBackupFile(file) }
-                    .map { file -> file.name }
+                val sections = ALL_DB_FILENAMES.map { unzipFolder / "db/${it}" }
+                    .filter { file -> fileSystem.exists(file) }
+                    .groupBy({ file -> sectionState(file) }, { file -> file.name })
+                val containedBackups = sections[SectionState.RESTORABLE].orEmpty()
+                val damaged = sections[SectionState.DAMAGED].orEmpty().map { strings.databaseTitle(it) }
+                // A database that only a newer app has can be mentioned, but this app has no name for it.
+                val hasUnknown = fileSystem.listOrNull(unzipFolder / "db").orEmpty()
+                    .any { it.name.endsWith(".sqlite3") && it.name !in ALL_DB_FILENAMES }
+                val newer = sections[SectionState.NEWER].orEmpty().map { strings.databaseTitle(it) } +
+                    if (hasUnknown) listOf(strings.restoreUnknownSection) else emptyList()
 
                 dismissProgress()
-                if (containedBackups.isEmpty()) {
+                if (newer.isNotEmpty() || damaged.isNotEmpty()) {
+                    val request = leftOutSectionsRequest(strings, containedBackups.isNotEmpty(), newer, damaged)
+                    val goOn = dialogs.await(request) == AppDialogResult.Ok
+                    if (containedBackups.isEmpty() || !goOn) return@withContext false
+                } else if (containedBackups.isEmpty()) {
                     showMessage(strings.restoreUnsuccessfull)
                     return@withContext false
                 }
