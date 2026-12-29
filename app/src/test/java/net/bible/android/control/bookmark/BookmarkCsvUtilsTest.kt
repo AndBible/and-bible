@@ -2674,7 +2674,7 @@ newlines
         val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
         assertEquals("John.3.22", imported.verseRange.getOsisRef())
         assertEquals("John.3.22", imported.kjvVerseRange.getOsisRef())
-        assertNull(dao.bibleBookmarkDocument(bookmark.id))
+        assertEquals("ESV2011", dao.bibleBookmarkDocument(bookmark.id))
         assertNull(imported.customIcon)
         assertEquals(1672531200000L, imported.createdAt.time)
         assertEquals(listOf(1, 4), imported.textRange!!.clientList)
@@ -2754,6 +2754,24 @@ newlines
         assertEquals("REMOVED", dao.bibleBookmarkDocument(bookmark.id))
         importText("id;osisRef;document\n${bookmark.id};Ps.50.5;UNKNOWN\n")
         assertEquals("REMOVED", dao.bibleBookmarkDocument(bookmark.id))
+    }
+
+    /** The export writes an empty document cell when the document is not installed; the import may run where it is. */
+    @Test
+    fun emptyDocumentCellKeepsTheDocument(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText("id;osisRef;document\n${bookmark.id};Ps.50.5;\n")
+        assertEquals("ESV2011", dao.bibleBookmarkDocument(bookmark.id))
+    }
+
+    /** The export writes references in the bookmark's own versification: an edited one is read the same way. */
+    @Test
+    fun editedReferenceIsReadInTheVersificationOfTheBookmark(): Unit = runBlocking {
+        val bookmark = saveRich()
+        importText("id;osisRef\n${bookmark.id};Ps.50.5-Ps.50.6\n")
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals(bookmark.v11n, imported.v11n)
+        assertEquals("Ps.51.3-Ps.51.4", imported.kjvVerseRange.getOsisRef())
     }
 
     /** A lone carriage return ends a CSV line, so the export has to quote it. */

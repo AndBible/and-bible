@@ -40,6 +40,8 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 
 ### Required Fields
 
+A new bookmark needs a verse reference: one of these, or one of the other [methods](#verse-reference-methods).
+
 | Column | Description | Example |
 |--------|-------------|---------|
 | `osisRef` | OSIS scripture reference (primary method) | `Gen.1.1-Gen.1.3` |
@@ -82,9 +84,11 @@ file holds:
   Study Pads, playback settings, the format of the note) always stay. A file may even leave out the verse reference.
 - A cell that is the same as in an export of the bookmark changes nothing. Importing a fresh export on the same device
   therefore changes nothing.
-- An empty `notes`, `customIcon` or `document` cell removes the value. Empty `startOffset` and `endOffset` cells remove the text
+- An empty `notes` or `customIcon` cell removes the value. Empty `startOffset` and `endOffset` cells remove the text
   selection, and the bookmark then covers whole verses. An empty date, reference or `labels` cell is ignored.
-- A `document` that is not installed on the device is ignored: the bookmark keeps the one it has.
+- An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
+- `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
+  them. In a new bookmark they are read as KJVA.
 - To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
   change it.
 - `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep

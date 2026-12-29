@@ -44,6 +44,7 @@ import net.bible.android.database.bookmarks.newUnlabeledLabel
 import net.bible.android.database.LogEntryTypes
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
+import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmark
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.EditAction
@@ -383,9 +384,8 @@ open class BookmarkControl constructor(
             }
             bookmark.new = false
         } else {
-            val storedDocument = if (keepStoredDocument) dao.bibleBookmarkDocument(bookmark.id) else null
-            dao.update(bookmark.bookmarkEntity)
-            if (storedDocument != null) dao.setBibleBookmarkDocument(bookmark.id, storedDocument)
+            val entity = bookmark.bookmarkEntity
+            if (keepStoredDocument && entity is BibleBookmark) dao.updateKeepingDocument(entity) else dao.update(entity)
             if(updateNotes) {
                 if (notes != null) {
                     dao.upsert(notes)

@@ -34,6 +34,7 @@ import org.crosswire.jsword.passage.RestrictionType
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.Versification
 import net.bible.android.database.DbDate
 import net.bible.sharedlogic.text.IsoUtcTimestamps
 import okio.BufferedSource
@@ -265,16 +266,15 @@ object BookmarkCsvUtils {
         fun changed(header: String): String? =
             getValueOrNull(values, headerMap, header)?.takeUnless { isSameNoteText(it, exported.getValue(header)) }
 
-        changedVerseRange(values, headerMap, exported)?.let { stored.verseRange = it }
+        changedVerseRange(values, headerMap, exported, stored.v11n)?.let { stored.verseRange = it }
         changed(HEADER_CREATED_AT)?.ifBlank { null }?.let { stored.createdAt = DbDate(IsoUtcTimestamps.parseLenient(it)) }
         changed(HEADER_LAST_UPDATED)?.ifBlank { null }?.let { stored.lastUpdatedOn = DbDate(IsoUtcTimestamps.parseLenient(it)) }
         changed(HEADER_CUSTOM_ICON)?.let { stored.customIcon = it.ifEmpty { null } }
 
-        // A document that is not installed here cannot be set: the stored one stays.
-        val documentCell = changed(HEADER_DOCUMENT)
-        val document = documentCell?.ifEmpty { null }?.let { Books.installed().getBook(it) } as? AbstractPassageBook
-        val documentChanged = documentCell != null && (documentCell.isEmpty() || document != null)
-        if (documentChanged) stored.book = document
+        // Only an installed document can be set. An empty cell does not remove the stored one: the export writes it
+        // also for a document that was not installed at that time.
+        val document = changed(HEADER_DOCUMENT)?.ifEmpty { null }?.let { Books.installed().getBook(it) } as? AbstractPassageBook
+        document?.let { stored.book = it }
 
         val startCell = changed(HEADER_START_OFFSET)
         val endCell = changed(HEADER_END_OFFSET)
@@ -297,24 +297,30 @@ object BookmarkCsvUtils {
         labelIds?.let { stored.primaryLabelId = it.first() }
 
         bookmarkControl.addOrUpdateBibleBookmark(
-            stored, updateNotes = notesCell != null, replaceLabelLinks = labelIds, keepStoredDocument = !documentChanged
+            stored, updateNotes = notesCell != null, replaceLabelLinks = labelIds, keepStoredDocument = document == null
         )
     }
 
     /**
      * The verse range of the row, or null when it is the one an export with the same cells filled gives. The two are
-     * compared as the import reads them, because a reference in another versification is read as KJVA.
+     * compared as the import reads them. References are read in [v11n], the bookmark's own versification, in which the
+     * export writes them (ordinals are always KJVA).
      */
-    private fun changedVerseRange(values: List<String>, headerMap: Map<String, Int>, exported: Map<String, String>): VerseRange? {
+    private fun changedVerseRange(
+        values: List<String>,
+        headerMap: Map<String, Int>,
+        exported: Map<String, String>,
+        v11n: Versification
+    ): VerseRange? {
         val exportedRow = values.toMutableList()
         for (header in REFERENCE_HEADERS) {
             val index = headerMap[header] ?: continue
             if (index < values.size && values[index].isNotBlank()) exportedRow[index] = exported.getValue(header)
         }
         if (exportedRow == values) return null
-        val range = getVerseRange(values, headerMap)
+        val range = getVerseRange(values, headerMap, v11n)
             ?: throw IllegalArgumentException("Could not determine verse range from available data")
-        return range.takeIf { it != getVerseRange(exportedRow, headerMap) }
+        return range.takeIf { it != getVerseRange(exportedRow, headerMap, v11n) }
     }
 
     private val REFERENCE_HEADERS = listOf(
@@ -463,7 +469,7 @@ object BookmarkCsvUtils {
         }
     }
 
-    private fun getVerseRange(values: List<String>, headerMap: Map<String, Int>): VerseRange? {
+    private fun getVerseRange(values: List<String>, headerMap: Map<String, Int>, referenceV11n: Versification = KJVA): VerseRange? {
         // Try ordinals
         val ordinalStart = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull()
         val ordinalEnd = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull() ?: ordinalStart
@@ -482,7 +488,7 @@ object BookmarkCsvUtils {
         getValueOrNull(values, headerMap, HEADER_OSIS_REF)?.let { osisRef ->
             if (osisRef.isNotEmpty()) {
                 try {
-                    return VerseRangeFactory.fromString(KJVA, osisRef)
+                    return VerseRangeFactory.fromString(referenceV11n, osisRef)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to parse OSIS reference: $osisRef", e)
                 }
@@ -504,7 +510,7 @@ object BookmarkCsvUtils {
                     "$book.$chapterStart.$verseStart-$book.$chapterEnd.$verseEnd"
                 }
                 
-                return VerseRangeFactory.fromString(KJVA, osisRef)
+                return VerseRangeFactory.fromString(referenceV11n, osisRef)
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to create verse range from discrete values: $book $chapterStart:$verseStart", e)
             }
@@ -514,7 +520,7 @@ object BookmarkCsvUtils {
         getValueOrNull(values, headerMap, HEADER_BIBLE_REF)?.let { bibleRef ->
             if (bibleRef.isNotEmpty()) {
                 try {
-                    return PassageKeyFactory.instance().getKey(KJVA, bibleRef).getRangeAt(0, RestrictionType.NONE)
+                    return PassageKeyFactory.instance().getKey(referenceV11n, bibleRef).getRangeAt(0, RestrictionType.NONE)
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to parse bible reference: $bibleRef", e)
                 }

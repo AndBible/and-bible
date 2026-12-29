@@ -22,6 +22,7 @@ import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import androidx.room3.Upsert
 import net.bible.android.common.toV11n
@@ -223,6 +224,14 @@ interface BookmarkDao {
 
     @Query("UPDATE BibleBookmark SET book=:initials WHERE id=:id")
     suspend fun setBibleBookmarkDocument(id: IdType, initials: String)
+
+    /** Updates everything but the document, which a read-and-save would lose when it is not installed. */
+    @Transaction
+    suspend fun updateKeepingDocument(entity: BibleBookmark) {
+        val initials = bibleBookmarkDocument(entity.id)
+        update(entity)
+        if (initials != null) setBibleBookmarkDocument(entity.id, initials)
+    }
 
     suspend fun update(entity: BaseBookmark) = when(entity) {
         is BibleBookmark -> update(entity)
