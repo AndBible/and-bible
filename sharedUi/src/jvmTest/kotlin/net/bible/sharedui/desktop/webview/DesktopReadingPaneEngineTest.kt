@@ -597,7 +597,7 @@ class DesktopReadingPaneEngineTest {
 
     private val notes = mutableListOf<String>()
     private fun noteBridge(name: String) = object : UnimplementedBibleBridge({}, {}) {
-        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) { notes += "$name:$bookmarkId:$note" }
+        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { notes += "$name:$bookmarkId:$note" }
     }
 
     private fun attachReady(id: String, e: DesktopReadingPaneEngine = engine, input: DesktopReadingInput = DesktopReadingInput.None): net.bible.sharedui.desktop.webengine.FakePane {
