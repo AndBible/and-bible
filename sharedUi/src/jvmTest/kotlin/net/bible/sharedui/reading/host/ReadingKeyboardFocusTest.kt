@@ -245,9 +245,9 @@ class ReadingKeyboardFocusTest {
 
     @Test fun everyControlHasANameAndARole() = runComposeUiTest {
         show()
-        fun check(where: String) {
+        fun check(where: String, known: String) {
             val nodes = onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            assertTrue(nodes.size > 1, where)
+            assertTrue(nodes.any { it.name() == known }, "$where is not shown")
             for (node in nodes) {
                 if (node.name() == "Close navigation menu") continue // Material's scrim beside the drawer
                 assertTrue(node.name().isNotBlank(), "$where: a control without a name at ${node.boundsInRoot}")
@@ -255,15 +255,15 @@ class ReadingKeyboardFocusTest {
                 assertTrue(field || node.config.getOrNull(SemanticsProperties.Role) != null, "$where: '${node.name()}' has no role")
             }
         }
-        check("reading view")
+        check("reading view", title)
         runOnIdle { state.openDrawer() }; waitForIdle()
-        check("drawer")
+        check("drawer", "Downloads")
         runOnIdle { state.closeDrawer(); overflowExpanded.value = true }; waitForIdle()
-        check("three-dot menu")
+        check("three-dot menu", "Fullscreen")
         runOnIdle { overflowExpanded.value = false; state.openPaneMenu("w1", PaneMenuAnchor.Rail) }; waitForIdle()
-        check("window menu")
+        check("window menu", "Synchronise")
         runOnIdle { state.closePaneMenu(); searchBar.value = ReadingSearchBarState("light") }; waitForIdle()
-        check("search row")
+        check("search row", strings.search)
     }
 
     @Test fun statesAreExposed() = runComposeUiTest {

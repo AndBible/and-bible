@@ -347,7 +347,7 @@ work while a native text field of the app (for example the search field) has foc
 
 In the desktop app all the main controls of the reading view can be used without a mouse. **Tab** goes through the
 toolbar, the text of each window with its **☰** button, and the window buttons at the bottom. A ring shows which
-button has the focus. Inside the text **Tab** steps through its links, such as Strong's numbers and cross-references. The
+button has the focus; in monochrome mode a window button swaps black and white instead. Inside the text **Tab** steps through its links, such as Strong's numbers and cross-references. The
 text has no end that you could reach that way, so press **F6** to leave it: the focus moves to the window buttons, then to
 the toolbar and back to the text. This works in the note editor, too.
 

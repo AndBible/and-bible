@@ -88,6 +88,10 @@ class ReadingControlsTouchFocusTest {
             assertEquals(Role.Button, control.getOrNull(SemanticsProperties.Role))
             assertNull("no focus stop on touch devices", control.getOrNull(SemanticsProperties.Focused))
         }
+        // `selected` would make TalkBack call every other window "not selected".
+        assertEquals("active window", compose.onNodeWithText("w1").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
+        assertNull(tab.getOrNull(SemanticsProperties.StateDescription))
+        assertNull(tab.getOrNull(SemanticsProperties.Selected))
         // The check can see a focus stop: Material's clickables are ones.
         assertNotNull(compose.onNodeWithContentDescription("Bible").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused))
     }

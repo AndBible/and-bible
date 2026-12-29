@@ -2354,6 +2354,7 @@
     <string name="window_minimize_action">Minimize window</string>
     <!-- Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window" -->
     <string name="window_is_minimized">minimized</string>
+    <string name="window_is_active">active window</string>
     <string name="window_is_links">links window</string>
     <!-- Read by screen readers only, after a window button's name. %d is the number of the synchronization group -->
     <string name="window_sync_group">sync group %d</string>

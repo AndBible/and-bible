@@ -39,6 +39,9 @@ object OverlayPresence {
     /** Called when a control outside the web panes takes the keyboard focus: closing an overlay must not give it to a pane. */
     internal var onControlFocused: (() -> Unit)? = null
 
+    /** Called after every open and close with the new [count], after the other listeners. */
+    internal var onCountChanged: ((Int) -> Unit)? = null
+
     /** Called after every close with the new [count]. */
     internal var onCountDropped: ((Int) -> Unit)? = null
 
@@ -48,6 +51,7 @@ object OverlayPresence {
     fun opened() {
         if (count == 0) onFirstOpened?.invoke()
         count++
+        onCountChanged?.invoke(count)
     }
 
     /** Test hook: back to the initial state (no overlays, no listener). */
@@ -56,6 +60,7 @@ object OverlayPresence {
         onAllClosed = null
         onFirstOpened = null
         onControlFocused = null
+        onCountChanged = null
         restoreAllowed = { true }
     }
 
@@ -64,6 +69,7 @@ object OverlayPresence {
         count--
         onCountDropped?.invoke(count)
         if (count == 0) onAllClosed?.invoke()
+        onCountChanged?.invoke(count)
     }
 }
 

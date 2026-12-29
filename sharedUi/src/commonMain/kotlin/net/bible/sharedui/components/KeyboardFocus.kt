@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -35,7 +36,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -48,11 +48,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val MarkWidth = 2.5.dp
-private val MarkGapWidth = 1.5.dp
 
 /**
  * A ring drawn inside the control while it has the keyboard focus (#4389); nothing on Android and iOS, nor after a mouse
@@ -60,13 +58,14 @@ private val MarkGapWidth = 1.5.dp
  * the control focusable.
  *
  * @param color of the ring: the control's own content colour, which is ink in monochrome
- * @param gap a thin second ring inside the first, where the control has a border of its own that the mark must differ from
+ * @param invert swaps the control's light and dark instead of drawing the ring: in monochrome a window button has a border
+ *   of its own that means something else (the active window), and a ring would look the same
  */
 @Composable
 internal fun Modifier.keyboardFocusMark(
     shape: Shape = RectangleShape,
     color: Color = LocalContentColor.current,
-    gap: Color = Color.Unspecified,
+    invert: Boolean = false,
 ): Modifier {
     if (!platformDesktopScrolling) return this
     val inputMode = LocalInputModeManager.current
@@ -77,15 +76,15 @@ internal fun Modifier.keyboardFocusMark(
     }.drawWithContent {
         drawContent()
         if (focused && inputMode.inputMode == InputMode.Keyboard) {
-            if (gap.isSpecified) ring(shape, gap, inset = MarkWidth, width = MarkGapWidth)
-            ring(shape, color, inset = 0.dp, width = MarkWidth)
+            if (invert) drawOutline(shape.createOutline(size, layoutDirection, this), Color.White, blendMode = BlendMode.Difference)
+            else ring(shape, color)
         }
     }
 }
 
-private fun ContentDrawScope.ring(shape: Shape, color: Color, inset: Dp, width: Dp) {
-    val stroke = width.toPx()
-    val edge = inset.toPx() + stroke / 2
+private fun ContentDrawScope.ring(shape: Shape, color: Color) {
+    val stroke = MarkWidth.toPx()
+    val edge = stroke / 2
     val inner = Size((size.width - 2 * edge).coerceAtLeast(0f), (size.height - 2 * edge).coerceAtLeast(0f))
     translate(edge, edge) { drawOutline(shape.createOutline(inner, layoutDirection, this), color, style = Stroke(stroke)) }
 }

@@ -19,6 +19,8 @@ package net.bible.sharedui.reading
 
 import net.bible.sharedui.strings.LocalStrings
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
+import net.bible.sharedui.components.platformDesktopScrolling
 import net.bible.sharedui.components.menuButtonSemantics
 import net.bible.sharedui.components.keyboardButton
 import net.bible.sharedui.components.keyboardFocusMark
@@ -301,8 +303,7 @@ fun WindowButton(
         modifier = modifier
             .size(WindowButtonSize)
             .clip(cornerShape)
-            // The gap keeps the mark apart from the heavier border of the active button in MONO.
-            .keyboardFocusMark(cornerShape, contentColor, gap = containerColor)
+            .keyboardFocusMark(cornerShape, colors.onSurface, invert = mono)
             .keyboardButton(onClick, onMenu = if (mode == WindowButtonMode.Pane) onClick else onLongPress)
             .then(
                 if (isMinimised) {
@@ -379,7 +380,9 @@ fun WindowButton(
                 } else {
                     Modifier.semantics(mergeDescendants = true) {
                         buttonActions(onClick, onLongPress, strings.paneWindowMenu)
-                        selected = isActive
+                        // With this role Android turns `selected` into a check box state, "not selected" on every other tab.
+                        if (platformDesktopScrolling) selected = isActive
+                        else if (isActive) stateDescription = strings.windowIsActive
                         // The badges are unnamed pictures, so the name carries what they show.
                         val badges = listOfNotNull(
                             strings.windowIsMinimized.takeIf { isMinimised },

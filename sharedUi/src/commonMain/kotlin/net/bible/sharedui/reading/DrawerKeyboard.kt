@@ -127,14 +127,20 @@ internal fun rememberDrawerKeyboard(state: DrawerMenuState, scrollState: ScrollS
     val keyboard = remember(scrollState, inputMode, outline) { DrawerKeyboard(scrollState, inputMode, outline) }
     keyboard.enabledIds = state.groups.flatMap { it.items }.filter { it.enabled }.map { it.id }
     val regions = LocalReadingFocusRegions.current
+    val wasOpen = remember { booleanArrayOf(false) }
     LaunchedEffect(open, keyboard) {
         // A closed menu must not keep the keys: they go to the button that opened it with the keyboard (#4389), else the
         // pane that had them gets them back from the host. Its rows may have lost the focus already, being no longer
         // focusable.
         if (open) {
-            regions?.menuOpening()
+            // Not again for a new [keyboard] (a theme change): the menu has the focus by then.
+            if (!wasOpen[0]) regions?.menuOpening()
+            wasOpen[0] = true
             keyboard.takeFocus()
-        } else if (regions?.returnToMenuButton() != true && keyboard.hasFocus) {
+            return@LaunchedEffect
+        }
+        wasOpen[0] = false
+        if (regions?.returnToMenuButton() != true && keyboard.hasFocus) {
             focusManager.clearFocus()
         }
     }

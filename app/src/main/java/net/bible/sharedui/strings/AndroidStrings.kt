@@ -1237,6 +1237,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val paneWindowMenu: String get() = context.getString(R.string.window_menu_button)
     override val minimizeWindowAction: String get() = context.getString(R.string.window_minimize_action)
     override val windowIsMinimized: String get() = context.getString(R.string.window_is_minimized)
+    override val windowIsActive: String get() = context.getString(R.string.window_is_active)
     override val windowIsLinks: String get() = context.getString(R.string.window_is_links)
     override fun windowSyncGroup(group: Int): String = context.getString(R.string.window_sync_group, group)
     override val chooseDocumentAction: String get() = context.getString(R.string.choose_document_action)

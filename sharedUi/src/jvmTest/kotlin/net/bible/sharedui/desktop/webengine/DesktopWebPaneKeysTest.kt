@@ -16,6 +16,8 @@
  */
 package net.bible.sharedui.desktop.webengine
 
+import net.bible.sharedui.components.OverlayPresence
+import javax.swing.SwingUtilities
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,6 +55,36 @@ class DesktopWebPaneKeysTest {
         assertFalse(DesktopWebPaneKeys.ownsKeys)
         pane.release()
         assertFalse(DesktopWebPaneKeys.paneFocused)
+    }
+
+    /** A menu is a layer that takes no focus from the pane, so the page's own window has to let go of the keys (#4389). */
+    @Test fun aPaneThatForwardsNoKeysLendsThemToAnOverlay() {
+        val page = mutableListOf<Boolean>()
+        val pane = PaneFocus(forwardsKeys = false, setPageFocus = { page += it })
+        fun settle() = SwingUtilities.invokeAndWait {}
+        try {
+            DesktopWebPaneKeys.resetForTests()
+            OverlayPresence.opened() // the search row: the pane is used beside it
+            pane.onFocusChanged(true)
+            OverlayPresence.opened()
+            assertEquals(listOf(true, false), page)
+            pane.onWindowFocused()
+            assertEquals(listOf(true, false), page, "the menu keeps the keys")
+            OverlayPresence.closed(); OverlayPresence.opened(); settle() // on to another overlay
+            assertEquals(listOf(true, false), page)
+            OverlayPresence.closed(); settle()
+            assertEquals(listOf(true, false, true), page)
+            pane.onWindowFocused()
+            assertEquals(listOf(true, false, true, true), page)
+
+            OverlayPresence.opened()
+            pane.onFocusChanged(false) // a sheet that takes the focus itself
+            OverlayPresence.closed(); settle()
+            assertEquals(listOf(true, false, true, true, false, false), page)
+        } finally {
+            pane.release()
+            DesktopWebPaneKeys.resetForTests()
+        }
     }
 
     @Test fun windowHandlerRunsOnlyWhenNoPaneOwnsKeys() {

@@ -4,12 +4,9 @@ import net.bible.sharedui.desktop.webengine.kcef.OsrOutsidePress
 import net.bible.sharedui.desktop.webengine.DesktopWebPaneKeys
 import net.bible.sharedui.desktop.webengine.PaneFocus
 import java.awt.Rectangle
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -99,13 +96,11 @@ internal class WebView2Pane(
 
     @Volatile
     private var linkNavigation: ((String) -> Unit)? = null
-    private val focus = PaneFocus(forwardsKeys = false, setPageFocus = { focused ->
-        // From pane to pane the new pane takes the keyboard itself, whichever of the two hears about it first.
-        if (focused) sta.post { focusPage() } else if (!DesktopWebPaneKeys.paneFocused) sta.post { focusFrame() }
-    })
+    private val focus: PaneFocus = PaneFocus(forwardsKeys = false, setPageFocus = ::setPageFocus)
 
-    /** STA thread: whether the page has the Win32 focus. */
+    /** STA thread: whether the page has the Win32 focus, and whether it should. */
     private var pageHasFocus = false
+    private var pageWantsFocus = false
     private var cursor by mutableStateOf<PointerIcon>(PointerIcon.Default)
 
     private val replies = EvalReplies(
@@ -288,7 +283,12 @@ internal class WebView2Pane(
 
     private fun registerFocus(ctl: ComPtr) {
         val token = Memory(8)
-        ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageHasFocus = true; S_OK }
+        ComCallback(Wv2.Iids.FocusChanged) { _, _ ->
+            pageHasFocus = true
+            // The event may come after the focus was asked back already, and the page can take the focus on its own.
+            if (!pageWantsFocus) sta.post { if (!pageWantsFocus) focusFrame() }
+            S_OK
+        }
             .use { ctl.check(Wv2.Controller.add_GotFocus, "add_GotFocus", it, token) }
         ComCallback(Wv2.Iids.FocusChanged) { _, _ -> pageHasFocus = false; S_OK }
             .use { ctl.check(Wv2.Controller.add_LostFocus, "add_LostFocus", it, token) }
@@ -358,11 +358,7 @@ internal class WebView2Pane(
         val window = hostWindow()
         val mount = remember(window) { Any() }
         val density = LocalDensity.current.density
-        val focusManager = LocalFocusManager.current
-        SideEffect {
-            focus.clearFocus = { focusManager.clearFocus(force = true) }
-            focus.moveFocus = { forward -> focusManager.moveFocus(if (forward) FocusDirection.Next else FocusDirection.Previous) }
-        }
+        focus.BindToComposition()
         val screenRect = remember { arrayOfNulls<Rectangle>(1) }
         DisposableEffect(Unit) {
             val outsidePress = OsrOutsidePress(focus, { screenRect[0] }) { OsrOutsidePress.windowOf(screenRect[0]) }
@@ -399,7 +395,13 @@ internal class WebView2Pane(
                 }
             }
             window?.addComponentListener(moves)
+            // Back from another application: Windows gives the keyboard to the frame, not to the page that had it.
+            val focused = object : java.awt.event.WindowAdapter() {
+                override fun windowGainedFocus(e: java.awt.event.WindowEvent?) = focus.onWindowFocused()
+            }
+            window?.addWindowFocusListener(focused)
             onDispose {
+                window?.removeWindowFocusListener(focused)
                 window?.removeComponentListener(moves)
                 window?.removeWindowStateListener(states)
                 trace("unmount ${System.identityHashCode(mount)}")
@@ -507,6 +509,15 @@ internal class WebView2Pane(
         comp.call(Wv2.Composition.SendMouseInput, kind, keys, data, point)
     }
 
+    private fun setPageFocus(focused: Boolean) {
+        // From pane to pane the new pane takes the keyboard itself, whichever of the two hears about it first.
+        val toFrame = focus.keysLent || !DesktopWebPaneKeys.paneFocused
+        sta.post {
+            pageWantsFocus = focused
+            if (focused) focusPage() else if (toFrame) focusFrame()
+        }
+    }
+
     private fun focusPage() {
         controller?.call(Wv2.Controller.MoveFocus, Wv2.MOVE_FOCUS_PROGRAMMATIC)
     }
@@ -533,6 +544,8 @@ internal class WebView2Pane(
 
     private fun detach() {
         val h = host ?: return
+        // Before the host is parked with the page's focus in it, where no key would reach anything.
+        focusFrame()
         visibility.setAttached(false)
         attachedTo = null
         parking?.let { Win32.setParent(h, it) }

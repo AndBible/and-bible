@@ -27,6 +27,12 @@ interface FocusRestorable {
 
     /** Whether the pane forwards the keys Compose gets to its page. False where the page's own window takes them (WebView2). */
     val forwardsKeys: Boolean get() = true
+
+    /**
+     * Gives the keys to Compose while the pane keeps the Compose focus, until [requestFocus]: a popup menu is a layer of its
+     * own that takes no focus from the pane. Nothing to do for a pane that gets its keys through Compose.
+     */
+    fun lendKeys() = Unit
 }
 
 /**
@@ -50,6 +56,9 @@ object DesktopWebPaneKeys {
     /** The pane that had the keys when the first overlay opened: the only one [restoreAfterOverlay] gives them back to. */
     private val beforeOverlay = AtomicReference<Any?>(null)
 
+    /** A focused pane that lent its keys to an overlay, and the number of overlays open before that one. Event thread only. */
+    private var lent: Pair<FocusRestorable, Int>? = null
+
     init {
         installOverlayHooks()
     }
@@ -66,6 +75,29 @@ object DesktopWebPaneKeys {
         OverlayPresence.onFirstOpened = { (owner.get() ?: pressCleared.get())?.let { beforeOverlay.set(it) } }
         OverlayPresence.onControlFocused = ::pressElsewhere
         OverlayPresence.onAllClosed = { SwingUtilities.invokeLater { restoreAfterOverlay() } }
+        OverlayPresence.onCountChanged = ::overlayCountChanged
+    }
+
+    private fun overlayCountChanged(count: Int) {
+        val (pane, before) = lent ?: run {
+            val pane = owner.get() as? FocusRestorable
+            if (count > 0 && pane != null && !pane.forwardsKeys) {
+                lent = pane to count - 1
+                pane.lendKeys()
+            }
+            return
+        }
+        if (count > before) return
+        // Posted: one menu may close and the next overlay open in the same frame.
+        SwingUtilities.invokeLater { takeLentKeysBack(pane) }
+    }
+
+    /** The overlay that [pane] lent its keys to has closed; the pane gets them back if it still has the Compose focus. */
+    internal fun takeLentKeysBack(pane: FocusRestorable) {
+        val before = lent?.takeIf { it.first === pane }?.second ?: return
+        if (OverlayPresence.count > before) return
+        lent = null
+        if (owner.get() === pane) pane.requestFocus()
     }
 
     /** True while a web pane holds Compose focus and takes every key itself. */
@@ -89,6 +121,7 @@ object DesktopWebPaneKeys {
     /** [pane] lost focus or left the composition; clears the claim only when [pane] is still the owner. */
     fun focusLost(pane: Any) {
         owner.compareAndSet(pane, null)
+        if (lent?.first === pane) lent = null
     }
 
     /** Test hook: no owner, no remembered pane, no pending press; reinstalls the overlay listener. */
@@ -96,6 +129,7 @@ object DesktopWebPaneKeys {
         owner.set(null)
         pressCleared.set(null)
         beforeOverlay.set(null)
+        lent = null
         OverlayPresence.resetForTests()
         installOverlayHooks()
     }

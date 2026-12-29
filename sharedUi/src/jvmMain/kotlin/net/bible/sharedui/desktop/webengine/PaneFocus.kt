@@ -17,7 +17,13 @@
 
 package net.bible.sharedui.desktop.webengine
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 
 /**
  * Compose focus of one web pane, whatever engine draws it, and the page focus that follows it. Gaining focus claims the
@@ -36,8 +42,14 @@ open class PaneFocus(
     var isFocused = false
         private set
 
+    /** True while an open overlay has the keys although the pane is still [isFocused]; see [lendKeys]. */
+    @Volatile
+    var keysLent = false
+        private set
+
     fun onFocusChanged(focused: Boolean) {
         if (focused == isFocused) return
+        keysLent = false
         isFocused = focused
         if (focused) DesktopWebPaneKeys.focusGained(this) else DesktopWebPaneKeys.focusLost(this)
         setPageFocus(focused)
@@ -46,14 +58,42 @@ open class PaneFocus(
 
     /** Moves Compose focus into the pane (on the EDT); a pane that has no focus target in the composition yet ignores it. */
     override fun requestFocus() {
+        keysLent = false
         if (isFocused) setPageFocus(true) else runCatching { requester.requestFocus() }
     }
 
-    /** Drops Compose focus from the pane; set by the pane's composition (`LocalFocusManager.clearFocus(force = true)`). */
+    override fun lendKeys() {
+        if (!isFocused || keysLent) return
+        keysLent = true
+        setPageFocus(false)
+    }
+
+    /** The window got the keyboard back, from another application say: on to the page, if the pane is what has the focus. */
+    fun onWindowFocused() {
+        if (isFocused && !keysLent) setPageFocus(true)
+    }
+
+    /** Connects the pane to the focus of the composition it is in. */
+    @Composable
+    fun BindToComposition() {
+        val focusManager = LocalFocusManager.current
+        val inputMode = LocalInputModeManager.current
+        SideEffect {
+            clearFocus = { focusManager.clearFocus(force = true) }
+            moveFocus = { forward ->
+                // The page got the Tab key, so Compose may still be in the touch mode of the last click, in which buttons
+                // refuse the focus and show no mark.
+                inputMode.requestInputMode(InputMode.Keyboard)
+                focusManager.moveFocus(if (forward) FocusDirection.Next else FocusDirection.Previous)
+            }
+        }
+    }
+
+    /** Drops Compose focus from the pane; set by [BindToComposition]. */
     @Volatile
     var clearFocus: () -> Unit = {}
 
-    /** Moves Compose focus on from the pane, forward or back; set by the pane's composition. */
+    /** Moves Compose focus on from the pane, forward or back; set by [BindToComposition]. */
     @Volatile
     var moveFocus: (forward: Boolean) -> Unit = {}
 
