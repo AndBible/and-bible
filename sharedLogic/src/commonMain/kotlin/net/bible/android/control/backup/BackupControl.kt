@@ -1565,9 +1565,13 @@ class BackupControl(
     private val internalDbDir: Path get() = env.databasePath(OLD_MONOLITHIC_DATABASE_NAME).toPath().parent!!
     val internalDbBackupDir: Path get() = (dirs.internalFilesDir / "backup").also { fileSystem.createDirectories(it) }
 
-    suspend fun restoreFromLocalBackupFile(host: BackupHost, file: Path) {
-        restoreAppDatabaseFromSourceWithUI(host, PickedSource(NetUtil.fileKUri(file).toString(), file.name, null))
-    }
+    /** Restores the automatic backup [file]; errors are reported as [restoreAppDatabaseViaIntent] reports them. */
+    suspend fun restoreFromLocalBackupFile(host: BackupHost, file: Path) = restorePickedBackup(
+        pick = { PickedSource(NetUtil.fileKUri(file).toString(), file.name, null) },
+        restore = { restoreAppDatabaseFromSourceWithUI(host, it) },
+        reportError = { message, cause -> host.showErrorReport(message, cause) },
+        fallbackError = { strings.errorOccurred },
+    )
 
     suspend fun resetDatabase(
         dbFileName: String,

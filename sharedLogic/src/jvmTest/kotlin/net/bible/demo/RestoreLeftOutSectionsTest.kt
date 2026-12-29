@@ -31,6 +31,7 @@ import net.bible.sharedcore.platform.DateTimeFormats
 import net.bible.sharedcore.platform.files.PickedSource
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
+import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -318,6 +319,20 @@ class RestoreLeftOutSectionsTest {
             }
             assertFalse(Files.exists(rig.unzipFolder), sql)
         }
+    }
+
+    /** Auto-Backups has no error handling of its own, so an escaping error would crash the app. */
+    @Test
+    fun anErrorInAnAutoBackupRestoreIsReported() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val (rig, _) = newRig()
+        rig.host.over(zipOf(backupZip()))
+        withFullDisk(bookmarks, "quick_check") {
+            val job = async { runCatching { rig.backup.restoreFromLocalBackupFile(rig.host, "/backups/b.abdb.zip".toPath()) } }
+            val requests = answerAll(rig, job)
+            assertNull(job.await().exceptionOrNull(), "the error must not escape")
+            assertEquals(emptyList(), requests)
+        }
+        assertTrue("disk is full" in rig.host.errors.single())
     }
 
     /** Both restores unpack into the same folder, so the second must wait until the first has finished with it. */
