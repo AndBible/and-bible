@@ -21,6 +21,7 @@ class HtmlToXhtmlTest {
     @Test fun voidElementsAreSelfClosedWhetherOrNotAlreadyClosed() {
         assertEquals("<p>a<br />b</p><hr />", HtmlToXhtml.toXhtml("<p>a<br>b</p><hr>"))
         assertEquals("<p>a<br />b</p><hr />", HtmlToXhtml.toXhtml("<p>a<br />b</p><hr/>"))
+        assertEquals("a<br />b<br />c", HtmlToXhtml.toXhtml("a<br></br>b<br> </br>c"))
         assertEquals("""<img src="x.png" alt="x" />""", HtmlToXhtml.toXhtml("""<img src="x.png" alt="x">"""))
         assertEquals("""<img src="x.png" alt="x" />""", HtmlToXhtml.toXhtml("""<img src="x.png" alt="x"/>"""))
     }

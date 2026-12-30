@@ -30,7 +30,7 @@ import net.bible.sharedlogic.text.HtmlEntities
 object HtmlToXhtml {
     private val xmlBuiltIn = setOf("amp", "lt", "gt", "quot", "apos")
     private val entityRegex = Regex("&([a-zA-Z][a-zA-Z0-9]*);")
-    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>", RegexOption.IGNORE_CASE)
+    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>(?:\\s*</\\1>)?", RegexOption.IGNORE_CASE)
     private val bodyRegex = Regex("^\\s*<body\\b[^>]*>(.*)</body>\\s*$", RegexOption.DOT_MATCHES_ALL)
 
     fun toXhtml(html: String): String {
