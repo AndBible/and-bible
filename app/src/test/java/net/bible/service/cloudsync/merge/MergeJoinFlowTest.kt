@@ -623,7 +623,7 @@ class MergeJoinFlowTest {
         val deviceFolder = config(SYNC_DEVICE_FOLDER_FILE_ID_KEY) as String
         assertNotNull("the first sync stored its marker", marker)
 
-        createTriggers(b) // this database was opened before sync was on, so it has none: the edit would not be logged
+        createTriggers(b) // DatabaseContainer.create() skips them in tests: the edit would not be logged
         bDao.insert(BookmarkEntities.Label(name = "t-second"))
         assertEquals(emptyList<Any>(), syncCollectingErrors(choice = "merge"))
 
