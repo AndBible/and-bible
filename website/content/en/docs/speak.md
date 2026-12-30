@@ -139,12 +139,15 @@ Android's back gesture goes back one step at a time in the verse picker. From th
 
 ## Earcon Sounds
 
-Earcon sounds are short audio cues that play during speech. Only one of the switches is an earcon:
+Earcon sounds are short audio cues that play during speech:
 
-- **Chapter changes** – a sound plays when a new chapter begins.
+- when a new book begins (always)
+- when a new chapter begins, if **Chapter changes** is on
+- before a title, if **Titles** is on
+- before and after a footnote, if **Footnotes** is on
 
-**Titles** and **Footnotes** are not sounds: they decide whether the titles that translators added and the footnotes
-included in the Bible text are read aloud.
+**Titles** and **Footnotes** also decide whether the titles that translators added and the footnotes included in the
+Bible text are read aloud.
 
 Some speech engines cannot play earcon sounds. With such an engine AndBible skips the sound and continues reading.
 
