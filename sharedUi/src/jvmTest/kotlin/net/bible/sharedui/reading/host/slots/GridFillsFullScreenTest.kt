@@ -304,12 +304,18 @@ class GridFillsFullScreenTest {
         return cut
     }
 
+    /** Skips the test without a font for [sample]'s script: the widths of missing glyphs say nothing about the names. */
+    private fun assumeFontFor(script: String, sample: Char) = assumeTrue("no $script font",
+        FontMgr.default.matchFamilyStyleCharacter(null, FontStyle.NORMAL, null, sample.code) != null)
+
     /** Names without spaces can wrap anywhere, but columns narrower than a whole name cut and shrink more of them. */
-    @Test fun noChineseNameIsCutOnASmallPhone() = assertEquals(emptySet(), cutNamesOnASmallPhone("zh_CN"))
+    @Test fun noChineseNameIsCutOnASmallPhone() {
+        assumeFontFor("Chinese", '创')
+        assertEquals(emptySet(), cutNamesOnASmallPhone("zh_CN"))
+    }
 
     @Test fun onlyTheLongestThaiNamesAreCutOnASmallPhone() {
-        // The widths of missing glyphs say nothing about the names.
-        assumeTrue("no Thai font", FontMgr.default.matchFamilyStyleCharacter(null, FontStyle.NORMAL, null, 'ก'.code) != null)
+        assumeFontFor("Thai", 'ก')
         assertEquals(emptySet(), cutNamesOnASmallPhone("th") - setOf("เฉลยธรรมบัญญัติ", "กิจการของอัครทูต"))
     }
 
