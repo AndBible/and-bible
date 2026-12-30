@@ -146,6 +146,8 @@ Earcon sounds are short audio cues that play during speech. Only one of the swit
 **Titles** and **Footnotes** are not sounds: they decide whether the titles that translators added and the footnotes
 included in the Bible text are read aloud.
 
+Some speech engines cannot play earcon sounds. With such an engine AndBible skips the sound and continues reading.
+
 ## Sleep Timer
 
 The sleep timer automatically stops playback after the specified number of
