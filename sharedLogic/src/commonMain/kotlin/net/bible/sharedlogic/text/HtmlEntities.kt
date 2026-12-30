@@ -24,8 +24,8 @@ object HtmlEntities {
     }
 
     private fun named(text: String, start: Int, sb: StringBuilder): Int {
-        val semi = text.indexOf(';', start + 1)
-        if (semi < 0 || semi - start > MAX_NAME + 1) return 0
+        // Not to the end of the text: a long text with many & would take quadratic time.
+        val semi = (start + 1..minOf(start + MAX_NAME + 1, text.lastIndex)).firstOrNull { text[it] == ';' } ?: return 0
         val code = ENTITIES[text.substring(start + 1, semi)] ?: return 0
         sb.append(code.toChar())
         return semi - start + 1

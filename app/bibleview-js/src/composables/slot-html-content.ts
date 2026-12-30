@@ -15,6 +15,7 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import DOMPurify from "dompurify";
 import {onMounted, ref, watch} from "vue";
 import {emit} from "@/eventbus";
 
@@ -39,6 +40,32 @@ export const OSIS_PURIFY_CONFIG = {
     ADD_ATTR: OSIS_ATTRIBUTES,
     ADD_URI_SAFE_ATTR: OSIS_ATTRIBUTES,
 };
+
+/** The start of the XML of an HTML page of My Documents (`MyDocumentBackend.readRawContent`). */
+const HTML_PAGE = /^\s*<div[^>]*>\s*<div class="mydoc-html"/;
+
+export function isHtmlPage(xml: string): boolean {
+    return HTML_PAGE.test(xml);
+}
+
+/** [PURIFY_CONFIG] that also keeps the scroll anchors (`BVA`), whose name is in lower case after the cleaning. */
+const HTML_PAGE_PURIFY_CONFIG = {...PURIFY_CONFIG, ADD_TAGS: ["bva"], ADD_ATTR: ["ordinal"]};
+
+const SELF_CLOSING = /<([\w-]+)((?:[^<>"']|"[^"]*"|'[^']*')*?)\s*\/>/g;
+const VOID_ELEMENT = /^(?:area|br|col|embed|hr|img|input|param|source|track|wbr)$/i;
+
+const SVG = /<svg[\s>][^]*?<\/svg>/gi;
+const ANCHOR_TAG = /<\/?BVA\b[^>]*>/g;
+
+/**
+ * Cleans the XHTML of an HTML page for use as a template. DOMPurify reads HTML, in which `<p/>` is only a start tag, so
+ * empty elements get an end tag first. An anchor in a drawing goes: DOMPurify would remove it with its text.
+ */
+export function cleanHtmlPage(xhtml: string): string {
+    const html = xhtml.replace(SVG, svg => svg.replace(ANCHOR_TAG, "")).replace(SELF_CLOSING, (tag, name, attributes) =>
+        VOID_ELEMENT.test(name) ? tag : `<${name}${attributes}></${name}>`);
+    return DOMPurify.sanitize(html, HTML_PAGE_PURIFY_CONFIG);
+}
 
 export function unescapeXmlEntities(text: string): string {
     return text
