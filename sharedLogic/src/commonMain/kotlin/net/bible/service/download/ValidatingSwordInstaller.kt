@@ -50,4 +50,16 @@ class ValidatingSwordInstaller : HttpsSwordInstaller() {
             temporaries.forEach { KFiles.delete(it) }
         }
     }
+
+    companion object {
+        /** An installer for the same repository as [installer]. */
+        fun replacing(installer: HttpsSwordInstaller) = ValidatingSwordInstaller().apply {
+            setHost(installer.getHost())
+            setPackageDirectory(installer.getPackageDirectory())
+            setCatalogDirectory(installer.getCatalogDirectory())
+            setIndexDirectory(installer.getIndexDirectory())
+            setProxyHost(installer.getProxyHost())
+            setProxyPort(installer.getProxyPort())
+        }
+    }
 }

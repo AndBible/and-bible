@@ -232,6 +232,7 @@ class MyBibleInstallerTest {
                     assertEquals("$failure, refresh $refresh", listOf(book.initials), load(refresh))
                     assertEquals(listOf(name), manager.failedRepos)
                 }
+                assertEquals(emptyList<String>(), root.list()!!.filter { it.startsWith("manifest-") })
             }
             offline = false
             bodies["/manifest"] = manifest

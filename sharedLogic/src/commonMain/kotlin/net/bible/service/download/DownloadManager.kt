@@ -33,6 +33,7 @@ import org.crosswire.jsword.book.install.InstallException
 import org.crosswire.jsword.book.install.InstallManager
 import org.crosswire.jsword.book.install.Installer
 import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
+import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -98,6 +99,10 @@ class DownloadManager(
         // Published only when complete: a cancelled caller must not leave the queue without the custom repositories.
         val repositories = customRepositoryDao.all()
         val manager = InstallManager()
+        // The factory of kotlin-sword creates the built-in ones, without the protection of their stored catalog.
+        for ((name, installer) in manager.installers.toList()) {
+            if (installer is HttpsSwordInstaller) manager.addInstaller(name, ValidatingSwordInstaller.replacing(installer))
+        }
         for(r in repositories) {
             val installer = when(r.type) {
                 "sword-https" -> {

@@ -151,24 +151,20 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
     /** The manifest on the device is replaced only by a readable one, not by the block page of a network filter. */
     override suspend fun reloadBookList() {
         val url = parseKnownUrl(manifestUrl)
-        val id = kotlin.random.Random.nextLong().toULong()
-        val newManifest = createTmpDir().child("manifest-$id.json")
         // Beside the manifest, so that it can take its place in one step: a half-written one would lose the list.
-        val replacement = myBibleDir.child("manifest-$id.tmp")
+        val newManifest = myBibleDir.child("manifest-${kotlin.random.Random.nextLong().toULong()}.tmp")
         try {
+            KFiles.createDirectories(myBibleDir)
             // Not reported as a failed file: the exception makes the repository a failed one, which is named instead.
             if (!downloader.downloadFileWithProgress(url, newManifest, "MyBible manifest", reportError = false))
                 throw InstallException("Could not download $manifestUrl")
             val newSpec = parseSpec(newManifest)
-            KFiles.createDirectories(myBibleDir)
-            FileSystem.SYSTEM.copy(newManifest, replacement)
-            FileSystem.SYSTEM.atomicMove(replacement, localManifestFile)
+            FileSystem.SYSTEM.atomicMove(newManifest, localManifestFile)
             spec = newSpec
         } catch (e: SerializationException) {
             throw InstallException("Unreadable MyBible manifest $manifestUrl", e)
         } finally {
             KFiles.delete(newManifest)
-            KFiles.delete(replacement)
         }
     }
 

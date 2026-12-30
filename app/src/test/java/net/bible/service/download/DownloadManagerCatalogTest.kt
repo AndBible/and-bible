@@ -21,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.java.KoinJavaComponent.get
 import org.crosswire.common.util.CWProject
+import org.crosswire.jsword.book.install.InstallManager
 import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -228,8 +229,14 @@ class DownloadManagerCatalogTest {
     }
 
     /** #4408: the server of a network filter answers with status 200 too; the list on the device must survive it. */
-    @Test fun anUnreadableCatalogNamesTheRepositoryAndKeepsItsEarlierList() = runBlocking {
-        val fixture = RepoServerFixture.create()
+    @Test fun anUnreadableCatalogNamesTheRepositoryAndKeepsItsEarlierList() = unreadableCatalogKeepsTheEarlierList(builtInName = null)
+
+    /** #4408: the built-in repositories are not created by the app itself, but by the factory of kotlin-sword. */
+    @Test fun anUnreadableCatalogKeepsTheEarlierListOfABuiltInRepository() = unreadableCatalogKeepsTheEarlierList("CrossWire")
+
+    private fun unreadableCatalogKeepsTheEarlierList(builtInName: String?) = runBlocking {
+        val fixture = RepoServerFixture.create(builtInName = builtInName)
+        cacheDirectory(fixture).deleteRecursively()
         val settings = get<AppSettings>(AppSettings::class.java)
         suspend fun load(refresh: Boolean) = withContext(Dispatchers.IO) {
             fixture.manager.getDownloadableBooks(null, fixture.repoName, refresh)
@@ -255,6 +262,24 @@ class DownloadManagerCatalogTest {
         } finally {
             settings.removeLong("repo-${fixture.repoName}-updated")
             cacheDirectory(fixture).deleteRecursively()
+            fixture.close()
+        }
+    }
+
+    /** #4408: also the built-in ones, and with the addresses that kotlin-sword read for them. */
+    @Test fun everySwordRepositoryValidatesItsCatalog() = runBlocking {
+        val fixture = RepoServerFixture.create()
+        try {
+            val builtIn = InstallManager().installers
+            assertTrue("$builtIn", "CrossWire" in builtIn && "STEP Bible (Tyndale)" in builtIn)
+            val installers = (builtIn.keys + fixture.repoName).associateWith {
+                fixture.manager.getInstallerFor(Repository(it, { true }, fixture.manager))
+            }
+            assertEquals(emptyMap<String, Any?>(), installers.filterValues { it !is ValidatingSwordInstaller })
+            for ((name, original) in builtIn) {
+                assertEquals(name, original.getInstallerDefinition(), installers[name]!!.getInstallerDefinition())
+            }
+        } finally {
             fixture.close()
         }
     }
