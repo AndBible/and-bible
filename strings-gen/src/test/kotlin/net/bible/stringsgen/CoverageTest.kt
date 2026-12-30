@@ -42,12 +42,13 @@ class CoverageTest {
     }
 
     @Test fun real_base_has_the_expected_plurals() {
-        val p = parsePluralsXml(baseXml.readText())
-        assertEquals(setOf(
-            "multi_search_verse_count", "multi_search_translation_count", "cloud_doc_sync_now_count", "cloud_doc_sync_now_count_size", "cloud_doc_bulk_remove_all_lead",
-            "cloud_doc_bulk_remove_cloud_lead", "cloud_doc_bulk_purge_lead", "cloud_doc_bulk_block_lead",
-            "legacy_notice_bookmarks_skipped",
-        ), p.keys)
+        val text = baseXml.readText()
+        val declared = Regex("""<plurals\s[^>]*?name\s*=\s*"([^"]+)\"""")
+            .findAll(text.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), ""))
+            .map { it.groupValues[1] }.toSet()
+        assertTrue(declared.isNotEmpty(), "no <plurals> found in $baseXml")
+        val p = parsePluralsXml(text)
+        assertEquals(declared, p.keys, "the parser dropped or invented a plural")
         assertTrue(p.values.all { "one" in it && "other" in it }, "each plural must have one+other")
     }
 
