@@ -1,36 +1,8 @@
-- Desktop reading view: keyboard navigation with F6 between toolbar, text and window buttons, Tab stops on the title and window buttons, and Menu key or Shift+F10 for long press (#4389)
-- Reading view: screen readers get names, roles and states for the toolbar, title, window buttons, menus and drawer on all platforms (#4389)
-- Book chooser: phones open the full-screen chooser when the books do not fit in the sheet (#4411)
-- Book chooser: buttons appear before their progress bars load, the full-screen layout uses the room better, and Chinese and Thai book names get wider columns (#4411)
-- Bookmark CSV import and export: a wholeVerse column, and the primary label is saved and exported first (#4413)
-- Failed Bible repositories stay named above the list with a Try again button, and a failed update keeps the list already on the device; Stable builds no longer show AndBible Beta (#4408)
-- Backup restore names the sections it cannot restore and why, asks before restoring the rest, and reports damaged databases instead of a raw SQLite error (#4414)
-- Restore checks each database for damage before restoring it, and starts from an empty folder (#4414)
-- Desktop: the HTML editor keeps relative addresses, the rend attribute and bible: links (#4422)
-- Reading aloud skips sounds the TTS engine cannot play, instead of pausing with an error (#4432)
-- HTML pages in My Documents show their text instead of their tags (#4431)
-- HTML pages in My Documents read Windows-1252 characters 128-159, HTML5 entity names and </br> as a line break (#4431)
-- Markdown pages in My Documents with <br> keep their formatting on Android (#4427)
-- HTML void tags with a > in a quoted attribute, and CDATA text, display correctly (#4427)
-- Copied text no longer loses its last letters when a verse has footnotes or Strong's numbers (#4425)
-- Copied text no longer shifts by one character after a paragraph break inside a verse (#4429)
-- Page-gap characters no longer reach copied text on Android (#4425)
-- Paragraph breaks at the edge of a verse or a selection keep their spacing in copied and bookmark text (#4429)
-- Note editor: a tap on a toolbar icon no longer closes the note or does nothing, and a long press on B, I or U selects the letter no longer instead of the word (#4416)
-- Note editor: a quick second tap no longer takes over the first tap's click (#4416)
-- Labels: Edit labels no longer gives every selected bookmark all labels of the selection, and no longer resets a bookmark's primary label (#4424)
-- Labels: assigning labels in the bookmark list no longer resets the bookmarks' places in StudyPads (#4424)
-- CSV import over existing bookmarks no longer deletes notes or StudyPad places, and keeps the primary label (#4418)
-- CSV import no longer turns whole-verse bookmarks into text selections (#4413)
-- Notes: the last text typed is no longer lost when a window closes, the workspace switches, or a restore or sync runs (#4417, #4423)
-- Desktop: the app closes again when a failure happens on the way to the close, and the last note text is saved before close (#4401)
-- A note emptied and written again no longer changes between HTML and Markdown (#4400)
-- AI edits of a StudyPad text or a My Documents page no longer show Markdown as plain text, and an AI edit of HTML keeps its formatting (#4422)
-- AI features no longer read the AI database while a restore or sync is closing it (#4407)
-- Auto-Backups: a backup made just before an update is labelled "Before the update to v1300" instead of showing the new version (#4415)
-- WebDAV sync no longer fails after the first sync on servers strict about file URLs (#4420)
-- WebDAV: deleting a cloud folder works on strict servers (#4371)
-- A failed merge of one category no longer breaks the sync of another category (#4371)
-- Reading progress settings changed right after a sync are no longer reverted to the old cycle (#4359)
+• The last text typed in a note is no longer lost
+• Copied text is complete and exact
+• Changing labels keeps StudyPads in order
+• Safer CSV import, backup restore and WebDAV sync
+• HTML and Markdown pages in My Documents display correctly
+• Better book chooser, keyboard use and screen reader support
 
 AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org
