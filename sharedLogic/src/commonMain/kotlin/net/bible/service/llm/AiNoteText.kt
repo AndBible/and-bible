@@ -47,14 +47,21 @@ class AiNoteText private constructor(val text: String, val isMarkup: Boolean) {
             return AiNoteText(text, isMarkup(text))
         }
 
-        private fun isMarkup(text: String): Boolean =
-            BLOCK_TAG.containsMatchIn(text) || !MARKDOWN.containsMatchIn(TAG.replace(text, "").trim())
+        private fun isMarkup(text: String): Boolean = when {
+            BLOCK_TAG.containsMatchIn(text) -> true
+            // Markdown has no line break for a table cell, so models write this tag there.
+            LINE_BREAK.containsMatchIn(text) -> !MARKDOWN_LINE.containsMatchIn(text)
+            else -> !MARKDOWN.containsMatchIn(TAG.replace(text, "").trim())
+        }
 
         /** Models like to put HTML in a code block. */
         private val CODE_BLOCK = Regex("""```(?:html|xml)?[ \t]*\n([\s\S]*?)\n?```""", RegexOption.IGNORE_CASE)
-        private val BLOCK_TAG = Regex("""<(?:br|div|p|h[1-6]|ul|ol|li|blockquote|table|tr|pre|hr)\b""", RegexOption.IGNORE_CASE)
-        private val TAG = Regex("<[^<>]*>")
-        /** In a text without block tags: a line break, a heading, list item or quote, a pair of marks around text, or a link. */
-        private val MARKDOWN = Regex("""\n|^(?:#{1,6}|[-*+>])\s|(?:^|\W)([*_~`])\S.*\1|\]\(""")
+        private val BLOCK_TAG = Regex("""<(?:div|p|h[1-6]|ul|ol|li|blockquote|table|tr|pre|hr)\b""", RegexOption.IGNORE_CASE)
+        private val LINE_BREAK = Regex("""<br\b""", RegexOption.IGNORE_CASE)
+        /** A line that starts as a heading, list item, quote or table row. */
+        private val MARKDOWN_LINE = Regex("""^ *(?:(?:#{1,6}|[-*+>]|\d+[.)])\s|\|)""", RegexOption.MULTILINE)
+        private val TAG = Regex("""</?[a-zA-Z][a-zA-Z0-9]*(?:\s[^<>]*)?/?>""")
+        /** In a text without block tags: a line break, a heading, list item or quote, a pair of marks around text, or a link (`](`, `<https://...>`). */
+        private val MARKDOWN = Regex("""\n|^(?:#{1,6}|[-*+>])\s|(?:^|\W)([*_~`])\S.*\1|\]\(|<\w+://[^\s<>]+>|<[^\s<>@]+@[^\s<>]+>""")
     }
 }
