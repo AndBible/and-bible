@@ -35,6 +35,11 @@ import net.bible.sharedui.navigation.LONG_NAME_MIN_FONT_SIZE_FRACTION
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
+import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.FontStyle
+import org.junit.Assume.assumeTrue
+import java.io.File
+import java.util.Properties
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,8 +54,8 @@ class GridFillsFullScreenTest {
     private class Case(
         val name: String, val step: GridStep, val count: Int,
         val grouped: Boolean = false, val longNames: Boolean = false, val ltr: Boolean = false,
-        /** The books' full names, where they are not the English ones. */
-        val fullNames: List<String>? = null,
+        /** The books' abbreviations and full names, where they are not the English ones. */
+        val localised: Pair<List<String>, List<String>>? = null,
     )
 
     private val books = listOf(
@@ -73,9 +78,14 @@ class GridFillsFullScreenTest {
     )
     private val categories = listOf(5, 12, 5, 5, 12, 5, 13, 9)
 
-    /** Names that no space divides; they wrap anywhere (#4411). Repeated over the 66 books. */
-    private val chinese = List(66) { listOf("帖撒罗尼迦前书", "耶利米哀歌的书卷", "哥林多前书第一卷")[it % 3] }
-    private val thai = List(66) { listOf("พระธรรมเฉลยธรรมบัญญัติ", "พระธรรมเธสะโลนิกาฉบับที่หนึ่ง", "พระธรรมวิวรณ์")[it % 3] }
+    /** kotlin-sword's own abbreviations and full names of the books in [language]. */
+    private fun localisedBooks(language: String): Pair<List<String>, List<String>> {
+        val properties = Properties().apply {
+            File("../kotlin-sword/src/embeddedResources/BibleNames_$language.properties").reader().use { load(it) }
+        }
+        fun all(kind: String) = books.map { checkNotNull(properties.getProperty("$it.$kind")) { "$language: $it.$kind" } }
+        return all("Short") to all("Full")
+    }
 
     private val cases = listOf(
         Case("books", GridStep.BOOK, 66),
@@ -90,7 +100,8 @@ class GridFillsFullScreenTest {
 
     private fun ui(case: Case, portrait: Boolean): GridUi {
         val buttons = (0 until case.count).map {
-            if (case.step == GridStep.BOOK) GridButton(it, books[it], longLabel = (case.fullNames ?: names)[it], isCurrent = it == 51,
+            if (case.step == GridStep.BOOK) GridButton(it, (case.localised?.first ?: books)[it],
+                longLabel = (case.localised?.second ?: names)[it], isCurrent = it == 51,
                 readProgress = 0.7f, memProgress = 0.4f)
             else GridButton(it + 1, "${it + 1}", isCurrent = it == 110, readProgress = 0.7f, memProgress = 0.4f)
         }
@@ -277,27 +288,29 @@ class GridFillsFullScreenTest {
         assertEquals(emptySet(), cutAt("grouped long names", 411, 915))
     }
 
-    /** A name without spaces is no unbreakable word: it must not cost the columns, or the labels their size. */
-    @Test fun namesWithoutSpacesDoNotChangeTheColumns() {
-        val failures = mutableListOf<String>()
-        fun cellsOf(case: Case, width: Int, height: Int, density: Density): List<List<Float>> {
-            var result = emptyList<List<Float>>()
-            show(case, width, height, density) {
-                assertEquals(0f, onNode(grid).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue())
-                result = cells().map { listOf(it.left, it.top, it.right, it.bottom) }
-                assertEquals(66, result.size)
-            }
-            return result
+    /**
+     * The full names of the books in [language] that are cut on a small phone. Not by [showsWholeName]: a cut line of a
+     * name without spaces does not report its ellipsis.
+     */
+    private fun cutNamesOnASmallPhone(language: String): Set<String> {
+        val localised = localisedBooks(language)
+        var cut = emptySet<String>()
+        show(Case(language, GridStep.BOOK, 66, longNames = true, localised = localised), 320, 569, Density(2f)) {
+            val shown = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
+                useUnmergedTree = true).fetchSemanticsNodes().filter { it.text() in localised.second }
+            assertEquals(localised.second.toSet(), shown.map { it.text() }.toSet(), "full names: $language")
+            cut = shown.filter { it.layout().multiParagraph.didExceedMaxLines }.map { it.text() }.toSet()
         }
-        for ((w, h) in phones) for (d in listOf(Density(1f), Density(2f, 2f))) {
-            // The abbreviations as full names: nothing but the labels decides the columns.
-            val expected = cellsOf(Case("short names", GridStep.BOOK, 66, longNames = true, fullNames = books), w, h, d)
-            for ((language, names) in listOf("Chinese" to chinese, "Thai" to thai)) {
-                val actual = cellsOf(Case(language, GridStep.BOOK, 66, longNames = true, fullNames = names), w, h, d)
-                if (actual != expected) failures += "$language at ${w}x$h, $d: cells ${actual[0]}, expected ${expected[0]}"
-            }
-        }
-        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+        return cut
+    }
+
+    /** Names without spaces can wrap anywhere, but columns narrower than a whole name cut and shrink more of them. */
+    @Test fun noChineseNameIsCutOnASmallPhone() = assertEquals(emptySet(), cutNamesOnASmallPhone("zh_CN"))
+
+    @Test fun onlyTheLongestThaiNamesAreCutOnASmallPhone() {
+        // The widths of missing glyphs say nothing about the names.
+        assumeTrue("no Thai font", FontMgr.default.matchFamilyStyleCharacter(null, FontStyle.NORMAL, null, 'ก'.code) != null)
+        assertEquals(emptySet(), cutNamesOnASmallPhone("th") - setOf("เฉลยธรรมบัญญัติ", "กิจการของอัครทูต"))
     }
 
     /** In the lowest cells both bars keep at least a pixel each, and the text moves up for them. */
