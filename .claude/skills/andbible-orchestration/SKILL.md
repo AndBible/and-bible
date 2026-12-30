@@ -142,6 +142,11 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   must not wait behind one. Ask numbered, self-contained questions and send a `PushNotification`; act on the
   maintainer's explicit plain-text answer. A confirmation that a rule requires (e.g. every osTicket write) is still
   required: show the exact actions and texts in plain text, then wait for that specific yes before running it, while everything else keeps moving.
+- **Ask each question once.** Never print an open `❓ **Q<n>**` block again, not in a status summary, a reminder or the
+  first reply after a compaction, unless the maintainer asks for a repeat. Refer to it by number only ("Q105 and Q107 are
+  still open"). Keep the full text and options of open questions on the board, so that nothing is lost. A question whose
+  content changed gets a follow-up number (`Q105.1`). Why: 2026-12-30, JailBee's UI collects every printed question block,
+  so repeated ones came back to the maintainer, and were answered, two or three times.
 
 ## Rework
 
