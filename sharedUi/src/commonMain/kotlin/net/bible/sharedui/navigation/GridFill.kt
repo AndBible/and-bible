@@ -78,7 +78,7 @@ internal fun TextMeasurer.fittingStyle(name: String, style: TextStyle, maxWidth:
     var size = style.fontSize.value
     while (size > smallest.fontSize.value) {
         val candidate = style.scaled(size / style.fontSize.value)
-        val wordsFit = name.split(' ').all {
+        val wordsFit = name.split(' ').filterNot { it.breaksAnywhere() }.all {
             measure(it, candidate, softWrap = false, maxLines = 1, density = density).size.width <= maxWidth
         }
         if (wordsFit) {
@@ -89,6 +89,10 @@ internal fun TextMeasurer.fittingStyle(name: String, style: TextStyle, maxWidth:
     }
     return smallest
 }
+
+/** Chinese, Japanese, Korean, Thai, Lao, Myanmar and Khmer wrap inside what no space divides. */
+private fun String.breaksAnywhere(): Boolean =
+    any { it.code >= 0x2E80 || it in '\u0E00'..'\u0EFF' || it in '\u1000'..'\u109F' || it in '\u1780'..'\u17FF' }
 
 /** The rows [ui] would have in [columns] columns, at least [minRows]. */
 internal fun gridRows(ui: GridUi, columns: Int, minRows: Int): Int = ui.sections?.let { sections ->

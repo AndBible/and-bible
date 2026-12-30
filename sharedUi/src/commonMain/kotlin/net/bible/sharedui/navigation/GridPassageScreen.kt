@@ -397,9 +397,24 @@ private fun GridCell(
                     val density = LocalDensity.current
                     val abbrStyle = MaterialTheme.typography.labelMedium.scaled(textScale)
                     val longStyle = MaterialTheme.typography.labelSmall.scaled(textScale)
+                    val abbrHeight = with(density) { abbrStyle.lineHeight.toDp() }
+                    // A fraction of maxFontSize, not a bare literal, so the two cannot drift apart if the typography
+                    // changes; ~0.65x keeps today's ~7sp value (11sp labelSmall * 0.65 = 7.15sp).
+                    val minFontSize = longStyle.fontSize * LONG_NAME_MIN_FONT_SIZE_FRACTION
+                    // abbrHeight scales with the user's font-scale setting while cellHeight does
+                    // not, so at the 40dp minCell floor with a large font scale the bound above
+                    // can collapse to a few dp — and since maxLines/width (not height) drive the
+                    // ellipsis, a tiny height bound clips the name away entirely instead of
+                    // ellipsizing it. Floor at one line rendered at minFontSize, computed from
+                    // the style's own lineHeight:fontSize ratio so it scales the same way.
+                    val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
+                    val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
+                    // The bars' room is only for their thickness (they stay below the text either way): a name's one
+                    // line comes first in a low cell.
+                    val barPadding = minOf(barRoom, (cellHeight - 4.dp - abbrHeight - oneLineAtMinFontSize - 1.dp).coerceAtLeast(0.dp))
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(bottom = barRoom).padding(CELL_TEXT_PADDING),
+                        modifier = Modifier.padding(bottom = barPadding).padding(CELL_TEXT_PADDING),
                     ) {
                         Text(
                             text = b.label,
@@ -426,26 +441,14 @@ private fun GridCell(
                             // to classic's smallest step (0.512x) and still legible; overflow=Ellipsis is
                             // the last-resort floor for a name that still doesn't fit at minFontSize over
                             // 2 lines.
-                            val abbrHeight = with(density) { abbrStyle.lineHeight.toDp() }
-                            // A fraction of maxFontSize, not a bare literal, so the two cannot drift
-                            // apart if the typography changes; ~0.65x keeps today's ~7sp value (11sp
-                            // labelSmall * 0.65 = 7.15sp).
-                            val minFontSize = longStyle.fontSize * LONG_NAME_MIN_FONT_SIZE_FRACTION
-                            // abbrHeight scales with the user's font-scale setting while cellHeight does
-                            // not, so at the 40dp minCell floor with a large font scale the bound above
-                            // can collapse to a few dp — and since maxLines/width (not height) drive the
-                            // ellipsis, a tiny height bound clips the name away entirely instead of
-                            // ellipsizing it. Floor at one line rendered at minFontSize, computed from
-                            // the style's own lineHeight:fontSize ratio so it scales the same way.
-                            val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
-                            val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
-                            val longNameMaxHeight = (cellHeight - 4.dp - barRoom - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
+                            val longNameMaxHeight = (cellHeight - 4.dp - barPadding - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
                             // The filled grid picks the size itself (fittingStyle); the sheet lets the text do it.
                             val fitted = filledWidth?.let { cellWidth ->
                                 val measurer = rememberTextMeasurer(cacheSize = 0)
                                 remember(it, longStyle, cellWidth, longNameMaxHeight, density) {
                                     with(density) {
-                                        measurer.fittingStyle(it, longStyle, cellWidth - CELL_TEXT_PADDING.roundToPx() * 2,
+                                        val room = (cellWidth - CELL_TEXT_PADDING.roundToPx() * 2).coerceAtLeast(0)
+                                        measurer.fittingStyle(it, longStyle, room,
                                             longNameMaxHeight.roundToPx(), density)
                                     }
                                 }
@@ -528,7 +531,7 @@ private fun TextOverBars(
         val top = (height - label.height) / 2
         val inkBottom = top + label[LastBaseline] + descent.roundToPx()
         val room = height - inkBottom - BAR_GAP.roundToPx()
-        val barsHeight = minOf(BAR_HEIGHT.roundToPx() * barCount, room).coerceAtLeast(barCount)
+        val barsHeight = minOf(BAR_HEIGHT.roundToPx() * barCount, room).coerceAtLeast(0)
         val barsPlaceable = barMeasurables.single().measure(Constraints.fixed(width, barsHeight))
         layout(width, height) {
             label.place((width - label.width) / 2, top)

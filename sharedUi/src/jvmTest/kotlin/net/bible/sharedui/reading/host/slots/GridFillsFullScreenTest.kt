@@ -38,10 +38,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** #4411: the full-screen chooser never scrolls; its buttons fill the room between the title bar and the screen's end. */
-/** `labelSmall` at its long-name floor. */
-private const val SMALLEST_NAME_SP = 11f * LONG_NAME_MIN_FONT_SIZE_FRACTION + 0.01f
+/** `labelSmall` at its long-name floor, as a share of the cell's abbreviation (`labelMedium`, 12sp) in the same scale. */
+private const val SMALLEST_NAME_PER_ABBREVIATION = 11f / 12f * LONG_NAME_MIN_FONT_SIZE_FRACTION + 0.001f
 
+/** #4411: the full-screen chooser never scrolls; its buttons fill the room between the title bar and the screen's end. */
 @OptIn(ExperimentalTestApi::class)
 class GridFillsFullScreenTest {
     private class Case(
@@ -151,10 +151,14 @@ class GridFillsFullScreenTest {
         fun SemanticsNode.layout(): TextLayoutResult = mutableListOf<TextLayoutResult>()
             .also { config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
         fun SemanticsNode.text() = config[SemanticsProperties.Text].joinToString()
+        fun abbreviationOf(name: SemanticsNode) = books[names.indexOf(name.text())].let { short ->
+            labels.first { it.text() == short }.layout()
+        }
         val cut = labels.filter {
             if (it.text() !in names || !case.longNames) !it.layout().fits()
             // A long name may be cut only when not even the smallest readable size shows it whole.
-            else !it.layout().showsWholeName() && it.layout().layoutInput.style.fontSize.value > SMALLEST_NAME_SP
+            else !it.layout().showsWholeName() && it.layout().layoutInput.style.fontSize.value >
+                abbreviationOf(it).layoutInput.style.fontSize.value * SMALLEST_NAME_PER_ABBREVIATION
         }.map { it.text() }
         assertEquals(emptyList<String>(), cut, "cut labels: $at")
         cutNames = if (!case.longNames) emptySet() else labels
