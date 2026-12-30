@@ -20,6 +20,7 @@ import net.bible.service.format.codePointText
 import net.bible.service.format.htmlEntityCodePoints
 import net.bible.service.format.windowsCodePoints
 import net.bible.service.sword.mydocument.escapeXml11
+import net.bible.sharedlogic.text.HtmlEntities
 
 /**
  * Converts an HTML page, as imported from a file, written in the HTML editor or answered by an AI, to well-formed XHTML,
@@ -146,6 +147,11 @@ object HtmlPageToXhtml {
 
         /** Numbers 128-159 are Windows-1252 characters, as a browser reads them: old Word pages write quotes so. */
         private fun decode(reference: String): String? {
+            if (!reference.startsWith('#')) {
+                // HTML4 first: the other table is TagSoup's, which differs for some of its names (phi). It adds HTML5's.
+                val written = "&$reference;"
+                HtmlEntities.unescapeHtml4(written).let { if (it != written) return it }
+            }
             val code = when {
                 !reference.startsWith('#') -> htmlEntityCodePoints[reference]
                 reference[1] == 'x' || reference[1] == 'X' -> reference.substring(2).toIntOrNull(16)

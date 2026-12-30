@@ -90,6 +90,11 @@ class HtmlPageToXhtmlTest {
         assertEquals("\u2713 \u2606 \u2010 \ud835\udd04", convert("&check; &star; &hyphen; &Afr;"))
     }
 
+    /** The fallback table is TagSoup's, which has the symbol form of phi: the HTML4 names keep their HTML4 characters. */
+    @Test fun namesOfHtml4KeepTheirCharacters() {
+        assertEquals("\u03c6 \u2329", convert("&phi; &lang;"))
+    }
+
     @Test fun whatIsNoReferenceIsText() {
         assertEquals("&amp;bogus; &amp;check &amp;#; &amp;#x110000; &amp;#99999999999; a\tb",
             convert("&bogus; &check &#; &#x110000; &#99999999999; a&Tab;b"))
