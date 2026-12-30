@@ -43,6 +43,7 @@ import {
     referenceCollectorKey
 } from "@/types/constants";
 import {emit} from "@/eventbus";
+import {osisToTemplateString} from "@/utils";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import BookmarkLabelActions from "@/components/modals/BookmarkLabelActions.vue";
 import LabelList from "@/components/LabelList.vue";
@@ -168,6 +169,15 @@ describe("OsisSegment.vue", () => {
             expect(wrapper.find("object").exists()).toBe(false);
             expect(wrapper.get("p").text()).toBe("fallback");
         });
+
+        for (const isNativeHtml of [true, false]) {
+            it(`shows CDATA as text, native: ${isNativeHtml}`, () => {
+                const xml = `<div><p>a <![CDATA[<b onclick="x">1 & 2 &lt; "3]]></p><p title="t">b</p></div>`;
+                const wrapper = mountOsisSegment(isNativeHtml ? xml : osisToTemplateString(xml), {isNativeHtml, convert: false});
+                expect(wrapper.get("p").text()).toBe('a <b onclick="x">1 & 2 &lt; "3');
+                expect(wrapper.findAll("p")).toHaveLength(2);
+            });
+        }
 
         it("keeps other attributes, and text that looks like one", () => {
             const wrapper = mountOsisSegment(`<p title='a > b onclick="x"' lang="fi">say onclick="x" v-if="y"</p>`);

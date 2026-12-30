@@ -30,12 +30,13 @@ import net.bible.sharedlogic.text.HtmlEntities
 object HtmlToXhtml {
     private val xmlBuiltIn = setOf("amp", "lt", "gt", "quot", "apos")
     private val entityRegex = Regex("&([a-zA-Z][a-zA-Z0-9]*);")
-    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>(?:\\s*</\\1>)?", RegexOption.IGNORE_CASE)
+    private val voidStartRegex = Regex("<(br|hr|img|input|wbr|col)\\b", RegexOption.IGNORE_CASE)
+    private val endTagRegex = Regex("\\s*</([a-z]+)>", RegexOption.IGNORE_CASE)
     private val bodyRegex = Regex("^\\s*<body\\b[^>]*>(.*)</body>\\s*$", RegexOption.DOT_MATCHES_ALL)
 
     fun toXhtml(html: String): String {
         val unwrapped = bodyRegex.matchEntire(html)?.groupValues?.get(1) ?: html
-        val selfClosed = voidRegex.replace(unwrapped) { "<${it.groupValues[1]}${it.groupValues[2]} />" }
+        val selfClosed = closeVoidTags(unwrapped)
         return entityRegex.replace(selfClosed) { m ->
             val name = m.groupValues[1]
             when {
@@ -43,5 +44,34 @@ object HtmlToXhtml {
                 else -> HtmlEntities.unescapeHtml4(m.value).takeIf { it != m.value } ?: "&amp;$name;"
             }
         }
+    }
+
+    private fun closeVoidTags(html: String): String = buildString(html.length + 16) {
+        var pos = 0
+        for (start in voidStartRegex.findAll(html)) {
+            if (start.range.first < pos) continue // in an attribute value of the tag before
+            val attributesStart = start.range.last + 1
+            val end = tagEnd(html, attributesStart) ?: continue
+            val name = start.groupValues[1]
+            val attributes = html.substring(attributesStart, end).trimEnd().removeSuffix("/").trimEnd().replace("<", "&lt;")
+            append(html, pos, start.range.first).append('<').append(name).append(attributes).append(" />")
+            val endTag = endTagRegex.matchAt(html, end + 1)?.takeIf { it.groupValues[1].equals(name, ignoreCase = true) }
+            pos = endTag?.let { it.range.last + 1 } ?: (end + 1)
+        }
+        append(html, pos, html.length)
+    }
+
+    /** The index of the `>` that ends the tag; one in a quoted value does not. Null when the tag does not end. */
+    private fun tagEnd(html: String, attributesStart: Int): Int? {
+        var i = attributesStart
+        while (i < html.length) {
+            when (val c = html[i]) {
+                '>' -> return i
+                '<' -> return null
+                '"', '\'' -> i = html.indexOf(c, i + 1).takeIf { it >= 0 } ?: return null
+            }
+            i++
+        }
+        return null
     }
 }
