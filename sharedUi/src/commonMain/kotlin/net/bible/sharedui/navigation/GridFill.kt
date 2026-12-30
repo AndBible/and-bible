@@ -55,7 +55,7 @@ internal fun rememberGridCellNeeds(ui: GridUi): GridCellNeeds {
         val padding = with(density) { CELL_TEXT_PADDING.roundToPx() } * 2
         // A number is as wide as its digits: three texts instead of the 176 of Psalm 119.
         val labelWidth = width(labels.map { if (it.all(Char::isDigit)) "8".repeat(it.length) else it }, label)
-        val wordWidth = width(longNames.flatMap { it.split(' ') }, long)
+        val wordWidth = width(longNames.flatMap { it.unbreakableWords() }, long)
         val height = with(density) { label.lineHeight.toPx() + if (longNames.isEmpty()) 0f else long.lineHeight.toPx() + barRoom.toPx() }
         GridCellNeeds(labelWidth + padding, maxOf(labelWidth, wordWidth) + padding, height.toInt() + 1 + padding)
     }
@@ -78,7 +78,7 @@ internal fun TextMeasurer.fittingStyle(name: String, style: TextStyle, maxWidth:
     var size = style.fontSize.value
     while (size > smallest.fontSize.value) {
         val candidate = style.scaled(size / style.fontSize.value)
-        val wordsFit = name.split(' ').filterNot { it.breaksAnywhere() }.all {
+        val wordsFit = name.unbreakableWords().all {
             measure(it, candidate, softWrap = false, maxLines = 1, density = density).size.width <= maxWidth
         }
         if (wordsFit) {
@@ -89,6 +89,9 @@ internal fun TextMeasurer.fittingStyle(name: String, style: TextStyle, maxWidth:
     }
     return smallest
 }
+
+/** The words that a line can only break between. */
+private fun String.unbreakableWords(): List<String> = split(' ').filterNot { it.breaksAnywhere() }
 
 /** Chinese, Japanese, Korean, Thai, Lao, Myanmar and Khmer wrap inside what no space divides. */
 private fun String.breaksAnywhere(): Boolean =
