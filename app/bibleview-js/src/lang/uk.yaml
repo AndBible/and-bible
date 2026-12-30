@@ -21,6 +21,7 @@ clearLog: Очистити журнал помилок
 editTextPlaceholder: Торкніться, щоб редагувати текст
 myDocumentEdit: Змінити сторінку
 myDocumentEmptyPlaceholder: Натисніть, щоб почати редагувати цю сторінку
+myDocumentPageUnavailable: Зараз цю сторінку не можна редагувати. Можливо, вона ще очікує на синхронізацію.
 inputPlaceholder: Пишіть тут
 inputReference: Введіть біблійне посилання
 invalidReference: Вірш не знайдено

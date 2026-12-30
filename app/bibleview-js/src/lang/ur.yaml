@@ -21,6 +21,7 @@ clearLog: خرابی لاگ صاف کریں
 editTextPlaceholder: متن ترمیم کرنے کے لیے ٹیپ کریں
 myDocumentEdit: صفحہ ترمیم کریں
 myDocumentEmptyPlaceholder: اس صفحے کو ترمیم شروع کرنے کے لیے ٹیپ کریں
+myDocumentPageUnavailable: اس صفحے میں ابھی ترمیم نہیں کی جا سکتی۔ ہو سکتا ہے یہ ابھی سنک کا منتظر ہو۔
 inputPlaceholder: یہاں لکھیں
 inputReference: بائبل حوالہ داخل کریں
 invalidReference: آیت نہیں ملی

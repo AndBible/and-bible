@@ -426,6 +426,10 @@
   <string name="download_refreshing_book_list">డాక్యుమెంట్ సర్వర్‌ల నుండి అందుబాటులో ఉన్న పత్రాల జాబితాను రిఫ్రెష్ చేస్తోంది...</string>
   <string name="download_source_message1">కింది మూలాధారాల నుండి పత్రాలు డౌన్‌లోడ్ చేయబడ్డాయి:</string>
   <string name="error_downloading">డౌన్‌లోడ్ చేస్తున్నప్పుడు లోపం సంభవించింది. దయచేసి మీ ఇంటర్నెట్ కనెక్షన్‌ని సరిచూసుకోండి.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">కనెక్షన్ చాలా నెమ్మదిగా ఉండటం లేదా తెగిపోవడం వల్ల డౌన్‌లోడ్ విఫలమైంది. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">వేచి ఉంది</string>
   <string name="error_downloading_status">%1$sని హోస్ట్ చేసే సర్వర్ %2$s (%3$d) కారణంగా లోపాన్ని అందించింది.</string>
   <string name="storage_space_warning">స్థానిక నిల్వ సామర్థ్యము లేదు.</string>
   <string name="too_many_jobs">చాలా పనులు నడుస్తున్నాయి. దయచేసి కొన్ని పూర్తయ్యే వరకు వేచి ఉండి, మళ్లీ ప్రయత్నించండి.</string>
@@ -452,6 +456,7 @@
   <string name="failed_repositories_message">కింది డాక్యుమెంట్ సర్వర్‌కి కనెక్ట్ చేయడం సాధ్యపడలేదు: \n\n%s\n\n</string>
   <string name="failed_downloads_message">కింది ఫైల్‌లను డౌన్‌లోడ్ చేయడం సాధ్యపడలేదు:\n\n%s\n\n</string>
   <string name="cant_delete_document">ఈ పత్రాన్ని తొలగించడం సాధ్యం కాదు.</string>
+  <string name="addon_needs_newer_app">ఈ యాడ్-ఆన్ తాజా వెర్షన్‌కు AndBible కొత్త వెర్షన్ అవసరం.</string>
   <string name="bad_document_warning">ఈ పత్రంలో తెలిసిన సమస్యలు ఉన్నాయి.</string>
   <!--Install zip file-->
   <string name="install_zip">ఫైల్‌ల నుండి పత్రాలను లోడ్ చేయండి</string>
@@ -579,6 +584,8 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="forward">ముందుకు</string>
   <string name="tts_lang_not_available">భాష లభించడం లేదు.</string>
   <string name="tts_engine_not_available">ఈ పరికరంలో టెక్స్ట్-టు-స్పీచ్ పని చేయడం లేదు. సిస్టమ్ టెక్స్ట్-టు-స్పీచ్ సెట్టింగ్‌లలో స్పీచ్ ఇంజిన్ ఇన్‌స్టాల్ చేయబడి, ప్రారంభించబడిందో లేదో తనిఖీ చేయండి.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">చదివి వినిపించడానికి సిద్ధమవుతోంది…</string>
   <string name="tts_audio_focus_denied">మరొక యాప్ ఆడియోను ఉపయోగిస్తున్నందున ప్రసంగం ప్రారంభం కాలేదు.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">మాటల వేగం</string>
@@ -1218,6 +1225,7 @@ http://www.heartlight.org, అనుమతి మంజూరు చేయబడ
   <string name="label_underline">అండర్లైన్</string>
   <string name="auto_backups_title">స్వయంచాలక బ్యాకప్‌లు</string>
   <string name="backup_file_info">యాప్ v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">v%1$dకి అప్‌డేట్ చేయడానికి ముందు, %2$s</string>
   <string name="reset_databases_title">డేటాబేస్‌లను రీసెట్ చేయండి</string>
   <string name="reset_databases_description">వ్యక్తిగత డేటాబేస్‌లను వాటి ప్రారంభ ఖాళీ స్థితికి రీసెట్ చేయండి. ఇది రద్దు చేయలేరు.</string>
   <string name="last_crash_info_title">చివరి క్రాష్ సమాచారం</string>
@@ -1737,6 +1745,7 @@ Don\'t show this message again
   <string name="prompt_is_text_transformation">వచన రూపాంతరం</string>
   <string name="prompt_is_text_transformation_description">ఫార్మాటింగ్ (లింకులు, శీర్షికలు, బోల్డ్/ఇటాలిక్) సంరక్షిస్తూ వచన కంటెంట్‌ను రూపాంతరం చేసే సరళీకృత సిస్టమ్ ప్రాంప్ట్ ఉపయోగిస్తుంది. సాధనాలు ఉపయోగించబడవు. అనువాద మరియు సవరణ ప్రాంప్ట్‌ల కోసం అనువైనది.</string>
   <string name="llm_no_document_creation_intercepted">పని పూర్తయింది (పత్రం సృష్టి నిలిపివేయబడింది)</string>
+  <string name="llm_note_page_deleted">పేజీ తొలగించబడింది, కాబట్టి వచనం సేవ్ కాలేదు.</string>
   <string name="llm_note_updated">నోట్ నవీకరించబడింది</string>
   <string name="specify_before_run_title">పని పేర్కొనండి</string>
   <string name="specify_before_run_hint">నిర్దిష్ట పనిని వివరించండి…</string>
@@ -1996,6 +2005,10 @@ Don\'t show this message again
   <string name="my_document_import_document">ఫైళ్లను పత్రంగా దిగుమతి చేయండి</string>
   <string name="my_document_import_empty_selection">దిగుమతి చేయదగిన ఫైళ్లు ఎంచుకోబడలేదు</string>
   <string name="my_document_export_success">పేజీలు విజయవంతంగా ఎగుమతి చేయబడ్డాయి</string>
+  <string name="my_document_awaits_sync">ఈ డాక్యుమెంట్ ఇంకా సింక్ కోసం వేచి ఉంది, కాబట్టి మార్పు సేవ్ కాలేదు. తదుపరి పూర్తి సింక్ తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+  <string name="my_document_text_kept_in">వచనాన్ని దాని స్వంత స్థానంలో సేవ్ చేయడం సాధ్యపడలేదు. అది నా పత్రాలులోని “%s”లో ఒక పేజీగా ఉంచబడింది.</string>
+  <string name="study_pad_entry_not_added">ఈ స్టడీ ప్యాడ్ లేదా దీనికి ముందున్న ఎంట్రీ ప్రస్తుతం ఈ పరికరంలో లేనందున ఎంట్రీని జోడించడం సాధ్యపడలేదు. సింక్ పూర్తి కాకపోతే, తదుపరి పూర్తి సింక్ తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+  <string name="unsaved_pages_name">సేవ్ చేయని పేజీలు</string>
   <string name="ai_doc_choose_page">AI పత్రం పేజీ ఎంచుకోండి</string>
   <string name="prefs_show_ai_doc_markers_title">AI పత్రం మార్కర్లు చూపించు</string>
   <string name="prefs_show_ai_doc_markers_summary">వచనాలకు లింక్ చేసిన AI-జనరేట్ పత్రం పేజీలకు మార్కర్ చిహ్నాలు చూపించు</string>
@@ -2141,6 +2154,16 @@ Don\'t show this message again
   <string name="prompt_favorite_remove">ఇష్టమైన వాటి నుండి తీసివేయండి</string>
   <string name="window_unmaximise">అన్ని విండోలను పునరుద్ధరించండి</string>
   <string name="window_menu_button">విండో మెనూ</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">విండోను కనిష్ఠీకరించు</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">కనిష్ఠీకరించబడింది</string>
+  <string name="window_is_active">యాక్టివ్ విండో</string>
+  <string name="window_is_links">లింక్స్ విండో</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">సింక్ సమూహం %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">పత్రాన్ని ఎంచుకోండి</string>
   <string name="paste_from_clipboard">అతికించండి</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">లాగే హ్యాండిల్</string>
@@ -2370,6 +2393,8 @@ Don\'t show this message again
   <string name="download_bible_as_well_detail">స్ట్రాంగ్స్ సంఖ్యలకు ఈ బైబిల్ అవసరం.</string>
   <string name="passphrase_did_not_work">పాస్‌ఫ్రేజ్ పని చేయలేదు.</string>
   <string name="try_again">మళ్లీ ప్రయత్నించండి</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">అప్‌డేట్ చేయడం సాధ్యపడలేదు: %s.</string>
   <string name="interrupted_downloads_lead">ఈ పత్రాలను మళ్లీ డౌన్‌లోడ్ చేయాలా?</string>
   <string name="interrupted_downloads_detail">వాటి డౌన్‌లోడ్ అంతరాయం పొందింది, కాబట్టి అవి ఇన్‌స్టాల్ కాలేదు.</string>
   <string name="external_link_open_question">ఈ లింక్‌ను మీ బ్రౌజర్‌లో తెరవాలా?</string>
@@ -2451,6 +2476,10 @@ Don\'t show this message again
   <string name="sync_fetch_skip_gap_lead">%s లో మార్పులు లేవు. వాటిని దాటవేయాలా?</string>
   <string name="sync_fetch_skip_gap_detail">క్లౌడ్ డేటా కాపీ చేయబడింది, కానీ మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు, కాబట్టి అవి వచ్చే వరకు మీ అన్ని పరికరాల నుండి కొత్త మార్పులు నిలిపివేయబడ్డాయి. దాటవేసిన మార్పులు ఈ పరికరానికి ఎప్పటికీ రావు, వాటిపై ఆధారపడిన తదుపరి మార్పులు వదిలివేయబడవచ్చు. మీరు వేచి ఉండి, తర్వాత సమకాలీకరణ సెట్టింగ్‌లలో వాటిని దాటవేయవచ్చు.</string>
   <string name="sync_skip_gap_not_now">ఇప్పుడు కాదు</string>
+  <string name="reading_plan_unfinished_copy_change_lead">క్లౌడ్ కాపీ పూర్తి కాకముందే ఈ ప్రణాళికను మార్చాలా?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">క్లౌడ్ కాపీ పూర్తి కాకముందే ఈ ప్రణాళికను రీసెట్ చేయాలా?</string>
+  <string name="reading_plan_unfinished_copy_detail">మీ ఇతర పరికరాల నుండి ఈ ప్రణాళిక పురోగతి ఇంకా ఇక్కడికి రాకపోయి ఉండవచ్చు. మీరు కొనసాగితే, అది మీ అన్ని పరికరాల్లో భర్తీ చేయబడవచ్చు లేదా తొలగించబడవచ్చు. దాన్ని ఉంచడానికి, రద్దు చేసి, తదుపరి పూర్తి సింక్ తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+  <string name="reading_plan_awaits_copy_continue">అయినా కొనసాగించు</string>
   <string name="sync_patch_gap_row_title">లేని మార్పులు: %s</string>
   <string name="sync_patch_gap_row_summary">మరొక పరికరం నుండి మార్పులు సర్వర్‌లో లేవు, కాబట్టి మీ అన్ని పరికరాల నుండి వచ్చే మార్పులు నిలిపివేయబడ్డాయి. ఈ పరికరంలో లేని మార్పులను దాటవేయడానికి నొక్కండి.</string>
   <string name="sync_skip_gap_lead">“%s” లో లేని మార్పులను దాటవేయాలా?</string>
@@ -2460,6 +2489,14 @@ Don\'t show this message again
   <string name="sync_too_old_detail">క్లౌడ్ డేటా ఈ యాప్ మద్దతిచ్చే దానికంటే కొత్త వెర్షన్‌ను ఉపయోగిస్తోంది. దాని సింక్ ప్రస్తుతానికి ఆఫ్ చేయబడింది; మళ్లీ ఆన్ చేయడానికి యాప్‌ను అప్‌డేట్ చేయండి.</string>
   <string name="backup_replace_lead">మీ %sను బ్యాకప్‌తో భర్తీ చేయాలా?</string>
   <string name="backup_replace_detail">ఈ పరికరంలో ఇప్పుడు ఉన్నది ఓవర్‌రైట్ చేయబడుతుంది మరియు తిరిగి పొందలేరు.</string>
+  <string name="restore_some_left_out_lead">కొన్ని విభాగాలను పునరుద్ధరించలేము</string>
+  <string name="restore_all_newer_lead">ఈ బ్యాకప్ యాప్ కొత్త వెర్షన్‌తో తయారు చేయబడింది</string>
+  <string name="restore_nothing_usable_lead">యాప్ యొక్క ఈ వెర్షన్ ఈ బ్యాకప్‌ను పునరుద్ధరించలేదు</string>
+  <string name="restore_all_newer_detail">ఏదీ పునరుద్ధరించబడలేదు. యాప్‌ను అప్‌డేట్ చేసి, ఆపై ఈ బ్యాకప్‌ను మళ్లీ పునరుద్ధరించండి. ఇందులో ఉన్నవి:\n%s</string>
+  <string name="restore_newer_sections">యాప్ కొత్త వెర్షన్‌తో తయారు చేయబడినవి. వాటిని పునరుద్ధరించడానికి యాప్‌ను అప్‌డేట్ చేయండి:\n%s</string>
+  <string name="restore_damaged_sections">బ్యాకప్ ఫైల్‌లో దెబ్బతిన్నవి:\n%s</string>
+  <string name="restore_unknown_section">ఈ వెర్షన్‌కు తెలియని ఇతర కంటెంట్</string>
+  <string name="restore_the_rest">మిగిలినవి పునరుద్ధరించు</string>
   <string name="reset_database_lead">“%1$s”ను దాని ప్రారంభ స్థితికి రీసెట్ చేయాలా?</string>
   <string name="reset_database_detail">దానిలోని మొత్తం డేటా శాశ్వతంగా తొలగించబడుతుంది. దీన్ని రద్దు చేయలేరు.</string>
   <string name="reset_database_button">రీసెట్</string>

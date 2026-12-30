@@ -433,6 +433,10 @@
   <string name="download_refreshing_book_list">מעדכן רשימת מסמכים משרתי המסמכים...</string>
   <string name="download_source_message1">ניתן להוריד מסמכים מהמקורות הבאים:</string>
   <string name="error_downloading">אירעה תקלה בזמן ההורדה. נא לבדוק את החיבור לאינטרנט.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ההורדה נכשלה כי החיבור היה איטי מדי או אבד. נא לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">ממתין</string>
   <string name="error_downloading_status">השרת המארח את %1$s החזיר שגיאה בשל %2$s (%3$d).</string>
   <string name="storage_space_warning">אין מספיק מקום אחסון.</string>
   <string name="too_many_jobs">יותר מדי משימות רצות כרגע. נא להמתין עד שחלקן יסתיימו ולנסות שוב.</string>
@@ -459,6 +463,7 @@
   <string name="failed_repositories_message">נכשלה ההתחברות אל שרת המסמכים הבא: \n\n%s\n\n</string>
   <string name="failed_downloads_message">לא ניתן להוריד את הקבצים:\n\n%s\n\n</string>
   <string name="cant_delete_document">לא ניתן למחוק את המסמך הזה</string>
+  <string name="addon_needs_newer_app">הגרסה האחרונה של תוסף זה דורשת גרסה חדשה יותר של AndBible.</string>
   <string name="bad_document_warning">במסמך זה ידועות בעיות.</string>
   <!--Install zip file-->
   <string name="install_zip">טעינת מסמכים מתוך קבצים</string>
@@ -585,6 +590,8 @@
   <string name="forward">קדימה</string>
   <string name="tts_lang_not_available">שפה זו אינה זמינה.</string>
   <string name="tts_engine_not_available">הקראת טקסט אינה פועלת במכשיר זה. ודאו שמנוע דיבור מותקן ומופעל בהגדרות הקראת הטקסט של המערכת.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">מתכונן להקראה…</string>
   <string name="tts_audio_focus_denied">לא ניתן היה להתחיל את ההקראה מפני שאפליקציה אחרת משתמשת באודיו.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">מהירות הקראה</string>
@@ -1196,6 +1203,7 @@
   <string name="label_underline">קו תחתי</string>
   <string name="auto_backups_title">גיבויים אוטומטיים</string>
   <string name="backup_file_info">אפליקציה v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">לפני העדכון לגרסה v%1$d, %2$s</string>
   <string name="reset_databases_title">איפוס מסדי נתונים</string>
   <string name="reset_databases_description">אפס מסדי נתונים נבחרים למצב ריק ראשוני. לא ניתן לבטל פעולה זו.</string>
   <string name="last_crash_info_title">מידע על הקריסה האחרונה</string>
@@ -1698,6 +1706,7 @@
   <string name="prompt_is_text_transformation">המרת טקסט</string>
   <string name="prompt_is_text_transformation_description">משתמש בהנחיית מערכת פשוטה יותר שמשמרת עיצוב (קישורים, כותרות, מודגש/נטוי) תוך המרת תוכן הטקסט. לא נעשה שימוש בכלים. אידיאלי להנחיות תרגום ועריכה.</string>
   <string name="llm_no_document_creation_intercepted">המשימה הושלמה (יצירת מסמך מושבתת)</string>
+  <string name="llm_note_page_deleted">הדף נמחק, ולכן הטקסט לא נשמר.</string>
   <string name="llm_note_updated">ההערה עודכנה</string>
   <string name="specify_before_run_title">ציין משימה</string>
   <string name="specify_before_run_hint">תאר את המשימה הספציפית…</string>
@@ -1957,6 +1966,10 @@
   <string name="my_document_import_document">ייבא קבצים כמסמך</string>
   <string name="my_document_import_empty_selection">לא נבחרו קבצים ניתנים לייבוא</string>
   <string name="my_document_export_success">העמודים יוצאו בהצלחה</string>
+  <string name="my_document_awaits_sync">מסמך זה עדיין ממתין לסנכרון, ולכן השינוי לא נשמר. נא לנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="my_document_text_kept_in">לא ניתן היה לשמור את הטקסט במקומו. הוא נשמר כדף במסמך “%s” ב„המסמכים שלי”.</string>
+  <string name="study_pad_entry_not_added">לא ניתן היה להוסיף את הרשומה, כי פנקס הלימוד הזה, או הרשומה שלפניה, אינם נמצאים כעת במכשיר זה. אם הסנכרון לא הסתיים, נא לנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="unsaved_pages_name">דפים שלא נשמרו</string>
   <string name="ai_doc_choose_page">בחר עמוד מסמך בינה מלאכותית</string>
   <string name="prefs_show_ai_doc_markers_title">הצג סמני מסמך בינה מלאכותית</string>
   <string name="prefs_show_ai_doc_markers_summary">הצג סמלי סמן עבור עמודי מסמך שנוצרו על ידי בינה מלאכותית ומקושרים לפסוקים</string>
@@ -2106,6 +2119,16 @@
   <string name="prompt_favorite_remove">הסרה מהמועדפים</string>
   <string name="window_unmaximise">שחזור כל החלונות</string>
   <string name="window_menu_button">תפריט החלון</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">מזעור החלון</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">ממוזער</string>
+  <string name="window_is_active">חלון פעיל</string>
+  <string name="window_is_links">חלון קישורים</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">קבוצת סנכרון %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">בחירת מסמך</string>
   <string name="paste_from_clipboard">הדבקה</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">ידית גרירה</string>
@@ -2345,6 +2368,8 @@
   <string name="download_bible_as_well_detail">מספרי סטרונג זקוקים לתנ\"ך הזה.</string>
   <string name="passphrase_did_not_work">ביטוי הסיסמה לא עבד.</string>
   <string name="try_again">נסה שוב</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">לא ניתן היה לעדכן: %s.</string>
   <string name="interrupted_downloads_lead">להוריד שוב את המסמכים האלה?</string>
   <string name="interrupted_downloads_detail">הורדתם הופסקה, ולכן הם לא הותקנו.</string>
   <string name="external_link_open_question">לפתוח קישור זה בדפדפן?</string>
@@ -2426,6 +2451,10 @@
   <string name="sync_fetch_skip_gap_lead">חסרים שינויים ב-%s. לדלג עליהם?</string>
   <string name="sync_fetch_skip_gap_detail">נתוני הענן הועתקו, אך חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים חדשים יותר מכל המכשירים שלך מושהים עד שיגיעו. שינויים שדולגו לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. אפשר גם להמתין ולדלג עליהם מאוחר יותר בהגדרות הסנכרון.</string>
   <string name="sync_skip_gap_not_now">לא עכשיו</string>
+  <string name="reading_plan_unfinished_copy_change_lead">לשנות את התוכנית לפני שההעתקה מהענן הסתיימה?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">לאפס את התוכנית לפני שההעתקה מהענן הסתיימה?</string>
+  <string name="reading_plan_unfinished_copy_detail">ייתכן שההתקדמות בתוכנית זו מהמכשירים האחרים שלך עדיין חסרה כאן. אם תמשיכו, היא עלולה להיות מוחלפת או להימחק בכל המכשירים שלך. כדי לשמור אותה, יש לבטל ולנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="reading_plan_awaits_copy_continue">להמשיך בכל זאת</string>
   <string name="sync_patch_gap_row_title">שינויים חסרים: %s</string>
   <string name="sync_patch_gap_row_summary">חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים נכנסים מכל המכשירים שלך מושהים. הקש כדי לדלג על השינויים החסרים במכשיר זה.</string>
   <string name="sync_skip_gap_lead">לדלג על השינויים החסרים ב-“%s”?</string>
@@ -2435,6 +2464,14 @@
   <string name="sync_too_old_detail">נתוני הענן משתמשים בגרסה חדשה יותר ממה שהיישום תומך בו. הסנכרון שלהם כבוי לעת עתה; עדכן את היישום כדי להפעיל אותו שוב.</string>
   <string name="backup_replace_lead">להחליף את %s שלך בגיבוי?</string>
   <string name="backup_replace_detail">מה שנמצא כעת במכשיר זה יידרס ולא ניתן יהיה לשחזר אותו.</string>
+  <string name="restore_some_left_out_lead">לא ניתן לשחזר חלק מהקטעים</string>
+  <string name="restore_all_newer_lead">גיבוי זה נוצר בגרסה חדשה יותר של היישום</string>
+  <string name="restore_nothing_usable_lead">גרסה זו של היישום אינה יכולה לשחזר את הגיבוי הזה</string>
+  <string name="restore_all_newer_detail">דבר לא שוחזר. נא לעדכן את היישום ואז לשחזר שוב את הגיבוי. הוא מכיל:\n%s</string>
+  <string name="restore_newer_sections">נוצרו בגרסה חדשה יותר של היישום. יש לעדכן את היישום כדי לשחזר אותם:\n%s</string>
+  <string name="restore_damaged_sections">פגומים בקובץ הגיבוי:\n%s</string>
+  <string name="restore_unknown_section">תוכן אחר שגרסה זו אינה מכירה</string>
+  <string name="restore_the_rest">שחזור השאר</string>
   <string name="reset_database_lead">לאפס את “%1$s” למצבו ההתחלתי?</string>
   <string name="reset_database_detail">כל הנתונים שבו יימחקו לצמיתות. לא ניתן לבטל פעולה זו.</string>
   <string name="reset_database_button">איפוס</string>

@@ -21,6 +21,7 @@ clearLog: Εκκαθάριση καταγραφής σφαλμάτων
 editTextPlaceholder: Πατήστε για επεξεργασία του κειμένου
 myDocumentEdit: Επεξεργασία σελίδας
 myDocumentEmptyPlaceholder: Πατήστε για να ξεκινήσετε την επεξεργασία αυτής της σελίδας
+myDocumentPageUnavailable: Αυτή η σελίδα δεν μπορεί να υποστεί επεξεργασία τώρα. Ίσως περιμένει ακόμη συγχρονισμό.
 inputPlaceholder: Γράψτε εδώ
 inputReference: Εισάγετε βιβλική παραπομπή
 invalidReference: Δεν βρέθηκε ο στίχος

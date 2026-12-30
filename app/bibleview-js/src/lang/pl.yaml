@@ -21,6 +21,7 @@ clearLog: Wymaż dziennik błędów
 editTextPlaceholder: Stuknij, aby edytować
 myDocumentEdit: Edytuj stronę
 myDocumentEmptyPlaceholder: Dotknij, aby rozpocząć edycję tej strony
+myDocumentPageUnavailable: Nie można teraz edytować tej strony. Być może nadal czeka na synchronizację.
 inputPlaceholder: Pisz tutaj
 inputReference: Wprowadź odsyłacz biblijny
 invalidReference: Nie znaleziono wersetu

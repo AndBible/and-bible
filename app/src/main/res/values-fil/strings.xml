@@ -425,6 +425,10 @@
   <string name="download_refreshing_book_list">Nire-refresh ang listahan ng mga available na dokumento mula sa mga document server…</string>
   <string name="download_source_message1">Ang mga dokumento ay dina-download mula sa mga sumusunod na pinagkukunan:</string>
   <string name="error_downloading">Nagkaroon ng error habang nagda-download. Pakisuri ang iyong koneksyon sa internet.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Nabigo ang pag-download dahil masyadong mabagal o naputol ang koneksyon. Suriin ang iyong koneksyon sa internet at subukan muli.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Naghihintay</string>
   <string name="error_downloading_status">Ang server na nag-ho-host ng %1$s ay nagbalik ng error dahil sa %2$s (%3$d).</string>
   <string name="storage_space_warning">Hindi sapat ang lokal na espasyo sa storage.</string>
   <string name="too_many_jobs">Masyadong maraming mga gawain ang tumatakbo. Mangyaring maghintay na matapos ang ilan at subukang muli.</string>
@@ -451,6 +455,7 @@
   <string name="failed_repositories_message">Hindi makakonekta sa sumusunod na document server: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Hindi ma-download ang mga sumusunod na file:\n\n%s\n\n</string>
   <string name="cant_delete_document">Hindi maaaring tanggalin ang dokumentong ito.</string>
+  <string name="addon_needs_newer_app">Kailangan ng mas bagong bersyon ng AndBible para sa pinakabagong bersyon ng add-on na ito.</string>
   <string name="bad_document_warning">May mga kilalang problema ang dokumentong ito.</string>
   <!--Install zip file-->
   <string name="install_zip">I-load ang Mga Dokumento Mula sa Mga File</string>
@@ -561,6 +566,8 @@
   <string name="forward">I-forward</string>
   <string name="tts_lang_not_available">Hindi available ang wika.</string>
   <string name="tts_engine_not_available">Hindi gumagana ang text-to-speech sa device na ito. Tiyaking may naka-install at naka-enable na speech engine sa mga setting ng text-to-speech ng system.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Naghahandang magsalita…</string>
   <string name="tts_audio_focus_denied">Hindi nasimulan ang pagsasalita dahil ginagamit ng ibang app ang audio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Bilis ng pagsasalita</string>
@@ -1142,6 +1149,7 @@
   <string name="label_underline">Salungguhit</string>
   <string name="auto_backups_title">Awtomatikong Backup</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Bago ang update sa v%1$d, %2$s</string>
   <string name="reset_databases_title">I-reset ang Mga Database</string>
   <string name="reset_databases_description">I-reset ang mga indibidwal na database sa kanilang paunang walang laman na estado. Hindi ito mababawi.</string>
   <string name="last_crash_info_title">Impormasyon ng huling pag-crash</string>
@@ -1640,6 +1648,7 @@
   <string name="prompt_is_text_transformation">Pagbabago ng teksto</string>
   <string name="prompt_is_text_transformation_description">Gumagamit ng pinasimpleng system prompt na pinapanatili ang pag-format (mga link, heading, bold/italic) habang binabago ang nilalaman ng teksto. Walang mga tool na ginagamit. Perpekto para sa mga prompt ng pagsasalin at pag-edit.</string>
   <string name="llm_no_document_creation_intercepted">Natapos ang gawain (naka-disable ang paggawa ng dokumento)</string>
+  <string name="llm_note_page_deleted">Natanggal na ang pahina, kaya hindi na-save ang teksto.</string>
   <string name="llm_note_updated">Na-update ang tala</string>
   <string name="specify_before_run_title">Tukuyin ang gawain</string>
   <string name="specify_before_run_hint">Ilarawan ang partikular na gawain…</string>
@@ -1899,6 +1908,10 @@
   <string name="my_document_import_document">Mag-import ng mga file bilang dokumento</string>
   <string name="my_document_import_empty_selection">Walang napiling importable na file</string>
   <string name="my_document_export_success">Matagumpay na na-export ang mga pahina</string>
+  <string name="my_document_awaits_sync">Naghihintay pa ng sync ang dokumentong ito, kaya hindi na-save ang pagbabago. Subukan muli pagkatapos ng susunod na kumpletong sync.</string>
+  <string name="my_document_text_kept_in">Hindi ma-save ang teksto sa sarili nitong lugar. Itinago ito bilang pahina sa “%s” sa Aking Mga Dokumento.</string>
+  <string name="study_pad_entry_not_added">Hindi maidagdag ang entry, dahil wala ngayon sa device na ito ang Study Pad na ito, o ang entry bago nito. Kung hindi pa tapos ang sync, subukan muli pagkatapos ng susunod na kumpletong sync.</string>
+  <string name="unsaved_pages_name">Mga hindi na-save na pahina</string>
   <string name="ai_doc_choose_page">Pumili ng AI document page</string>
   <string name="prefs_show_ai_doc_markers_title">Ipakita ang mga AI document marker</string>
   <string name="prefs_show_ai_doc_markers_summary">Ipakita ang mga marker icon para sa mga AI-generated na pahina ng dokumento na naka-link sa mga talata</string>
@@ -2044,6 +2057,16 @@
   <string name="prompt_favorite_remove">Alisin sa mga paborito</string>
   <string name="window_unmaximise">Ibalik ang lahat ng window</string>
   <string name="window_menu_button">Menu ng window</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">I-minimize ang window</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">naka-minimize</string>
+  <string name="window_is_active">aktibong window</string>
+  <string name="window_is_links">window ng mga link</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">sync group %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Pumili ng dokumento</string>
   <string name="paste_from_clipboard">I-paste</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Hawakan para i-drag</string>
@@ -2273,6 +2296,8 @@
   <string name="download_bible_as_well_detail">Kailangan ng mga numero ng Strong\'s ang Bibliyang ito.</string>
   <string name="passphrase_did_not_work">Hindi gumana ang passphrase.</string>
   <string name="try_again">Subukan muli</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Hindi ma-update: %s.</string>
   <string name="interrupted_downloads_lead">I-download muli ang mga dokumentong ito?</string>
   <string name="interrupted_downloads_detail">Naantala ang kanilang pag-download, kaya hindi na-install ang mga ito.</string>
   <string name="external_link_open_question">Buksan ang link na ito sa iyong browser?</string>
@@ -2354,6 +2379,10 @@
   <string name="sync_fetch_skip_gap_lead">May mga nawawalang pagbabago sa %s. Laktawan ang mga ito?</string>
   <string name="sync_fetch_skip_gap_detail">Nakopya na ang data ng cloud, pero may mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mas bagong mga pagbabago mula sa lahat ng device mo hanggang dumating ang mga ito. Hindi kailanman darating sa device na ito ang mga nilaktawang pagbabago, at maaaring maalis ang mga susunod na pagbabagong nakadepende sa mga ito. Maaari ka ring maghintay at laktawan ang mga ito mamaya sa mga setting ng sync.</string>
   <string name="sync_skip_gap_not_now">Huwag muna</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Baguhin ang planong ito bago matapos ang kopya mula sa cloud?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">I-reset ang planong ito bago matapos ang kopya mula sa cloud?</string>
+  <string name="reading_plan_unfinished_copy_detail">Maaaring wala pa rito ang progreso ng planong ito mula sa iba mong device. Kung magpapatuloy ka, maaari itong mapalitan o matanggal sa lahat ng iyong device. Para mapanatili ito, kanselahin at subukan muli pagkatapos ng susunod na kumpletong sync.</string>
+  <string name="reading_plan_awaits_copy_continue">Magpatuloy pa rin</string>
   <string name="sync_patch_gap_row_title">Mga nawawalang pagbabago: %s</string>
   <string name="sync_patch_gap_row_summary">May mga nawawalang pagbabago mula sa ibang device sa server, kaya naka-pause ang mga papasok na pagbabago mula sa lahat ng device mo. I-tap para laktawan ang mga nawawalang pagbabago sa device na ito.</string>
   <string name="sync_skip_gap_lead">Laktawan ang mga nawawalang pagbabago sa “%s”?</string>
@@ -2363,6 +2392,14 @@
   <string name="sync_too_old_detail">Gumagamit ang data sa cloud ng mas bagong bersyon kaysa sa sinusuportahan ng app na ito. Naka-off muna ang sync para dito; i-update ang app para i-on itong muli.</string>
   <string name="backup_replace_lead">Palitan ang iyong %s ng backup?</string>
   <string name="backup_replace_detail">Ang kasalukuyang nasa device na ito ay mapapalitan at hindi na mababawi.</string>
+  <string name="restore_some_left_out_lead">May ilang seksyong hindi ma-restore</string>
+  <string name="restore_all_newer_lead">Ginawa ang backup na ito gamit ang mas bagong bersyon ng app</string>
+  <string name="restore_nothing_usable_lead">Hindi ma-restore ng bersyong ito ng app ang backup na ito</string>
+  <string name="restore_all_newer_detail">Walang na-restore. I-update ang app, saka i-restore muli ang backup na ito. Naglalaman ito ng:\n%s</string>
+  <string name="restore_newer_sections">Ginawa gamit ang mas bagong bersyon ng app. I-update ang app para ma-restore ang mga ito:\n%s</string>
+  <string name="restore_damaged_sections">Sira sa backup file:\n%s</string>
+  <string name="restore_unknown_section">Iba pang nilalaman na hindi kilala ng bersyong ito</string>
+  <string name="restore_the_rest">I-restore ang iba pa</string>
   <string name="reset_database_lead">I-reset ang “%1$s” sa paunang estado nito?</string>
   <string name="reset_database_detail">Permanenteng matatanggal ang lahat ng data dito. Hindi na ito maibabalik.</string>
   <string name="reset_database_button">I-reset</string>

@@ -434,6 +434,10 @@
   <string name="download_refreshing_book_list">جارٍ تحديث قائمة المستندات المتاحة من خوادم المستندات...</string>
   <string name="download_source_message1">تنزيل المستندات من المصادر التالية:</string>
   <string name="error_downloading">حدث خطأ أثناء التنزيل. الرجاء التحقق من اتصال الانترنت الخاص بك.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">فشل التنزيل لأن الاتصال كان بطيئًا جدًا أو انقطع. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">في الانتظار</string>
   <string name="error_downloading_status">الخادم الذي يستضيف %1$s أعاد خطأ بسبب %2$s (%3$d).</string>
   <string name="storage_space_warning">لا يوجد مساحة مناسبة على الجهاز</string>
   <string name="too_many_jobs">هناك عدد كبير جدًا من المهام قيد التشغيل. الرجاء الانتظار حتى ينتهي البعض وحاول مرة أخرى.</string>
@@ -460,6 +464,7 @@
   <string name="failed_repositories_message">تعذر الاتصال بخادم المستندات التالي: \n\n%s\n\n</string>
   <string name="failed_downloads_message">تعذر تحميل الملفات التالية:\n\n%s\n\n</string>
   <string name="cant_delete_document">هذا المستند لا يمكن حذفه.</string>
+  <string name="addon_needs_newer_app">يتطلب أحدث إصدار من هذه الإضافة إصدارًا أحدث من AndBible.</string>
   <string name="bad_document_warning">هذا المستند به مشكلات معروفة.</string>
   <!--Install zip file-->
   <string name="install_zip">حمّل المستندات من الملفات</string>
@@ -582,6 +587,8 @@
   <string name="forward">تقديم للأمام</string>
   <string name="tts_lang_not_available">اللغة غير متاحة</string>
   <string name="tts_engine_not_available">لا يعمل تحويل النص إلى كلام على هذا الجهاز. تأكد من تثبيت محرك كلام وتفعيله في إعدادات تحويل النص إلى كلام في النظام.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">جارٍ التحضير للنطق…</string>
   <string name="tts_audio_focus_denied">تعذّر بدء القراءة لأن تطبيقًا آخر يستخدم الصوت.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">سرعة التحدث</string>
@@ -1205,6 +1212,7 @@
   <string name="label_underline">ضع خطاً تحت</string>
   <string name="auto_backups_title">النسخ الاحتياطي التلقائي</string>
   <string name="backup_file_info">التطبيق الإصدار %1$d، %2$s</string>
+  <string name="backup_file_info_before_update">قبل التحديث إلى v%1$d، %2$s</string>
   <string name="reset_databases_title">إعادة تعيين قواعد البيانات</string>
   <string name="reset_databases_description">إعادة تعيين قواعد البيانات الفردية إلى حالتها الفارغة الأولية. لا يمكن التراجع عن هذا الإجراء.</string>
   <string name="last_crash_info_title">معلومات آخر عطل</string>
@@ -1709,6 +1717,7 @@
   <string name="prompt_is_text_transformation">تحويل النص</string>
   <string name="prompt_is_text_transformation_description">يستخدم موجّه نظام مبسّطاً يحافظ على التنسيق (الروابط والعناوين والغامق/المائل) مع تحويل محتوى النص. لا تُستخدم أدوات. مثالي لموجّهات الترجمة والتحرير.</string>
   <string name="llm_no_document_creation_intercepted">اكتملت المهمة (إنشاء المستند معطّل)</string>
+  <string name="llm_note_page_deleted">حُذفت الصفحة، لذلك لم يُحفظ النص.</string>
   <string name="llm_note_updated">تم تحديث الملاحظة</string>
   <string name="specify_before_run_title">تحديد المهمة</string>
   <string name="specify_before_run_hint">صف المهمة المحددة…</string>
@@ -1968,6 +1977,10 @@
   <string name="my_document_import_document">استيراد ملفات كمستند</string>
   <string name="my_document_import_empty_selection">لم يتم تحديد ملفات قابلة للاستيراد</string>
   <string name="my_document_export_success">تم تصدير الصفحات بنجاح</string>
+  <string name="my_document_awaits_sync">لا يزال هذا المستند في انتظار المزامنة، لذلك لم يُحفظ التغيير. حاول مرة أخرى بعد المزامنة الكاملة التالية.</string>
+  <string name="my_document_text_kept_in">تعذر حفظ النص في موضعه. إنه محفوظ كصفحة في “%s” ضمن مستنداتي.</string>
+  <string name="study_pad_entry_not_added">تعذرت إضافة المدخل لأن لوحة الدراسة هذه، أو المدخل الذي قبله، غير موجود على هذا الجهاز الآن. إذا لم تنتهِ المزامنة، فحاول مرة أخرى بعد المزامنة الكاملة التالية.</string>
+  <string name="unsaved_pages_name">صفحات غير محفوظة</string>
   <string name="ai_doc_choose_page">اختر صفحة مستند الذكاء الاصطناعي</string>
   <string name="prefs_show_ai_doc_markers_title">عرض علامات مستندات الذكاء الاصطناعي</string>
   <string name="prefs_show_ai_doc_markers_summary">عرض أيقونات العلامات لصفحات المستندات المُنشأة بالذكاء الاصطناعي المرتبطة بالآيات</string>
@@ -2121,6 +2134,16 @@
   <string name="prompt_favorite_remove">إزالة من المفضلة</string>
   <string name="window_unmaximise">استعادة جميع النوافذ</string>
   <string name="window_menu_button">قائمة النافذة</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">تصغير النافذة</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">مصغّرة</string>
+  <string name="window_is_active">النافذة النشطة</string>
+  <string name="window_is_links">نافذة الروابط</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">مجموعة المزامنة %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">اختيار مستند</string>
   <string name="paste_from_clipboard">لصق</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">مقبض السحب</string>
@@ -2370,6 +2393,8 @@
   <string name="download_bible_as_well_detail">تحتاج أرقام Strong\'s إلى هذا الكتاب المقدس.</string>
   <string name="passphrase_did_not_work">لم تنجح عبارة المرور.</string>
   <string name="try_again">حاول مرة أخرى</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">تعذر تحديث: %s.</string>
   <string name="interrupted_downloads_lead">تنزيل هذه الوثائق مرة أخرى؟</string>
   <string name="interrupted_downloads_detail">انقطع تنزيلها، لذا لم يتم تثبيتها.</string>
   <string name="external_link_open_question">فتح هذا الرابط في المتصفح؟</string>
@@ -2451,6 +2476,10 @@
   <string name="sync_fetch_skip_gap_lead">هناك تغييرات مفقودة في %s. هل تريد تخطيها؟</string>
   <string name="sync_fetch_skip_gap_detail">تم نسخ بيانات السحابة، لكن هناك تغييرات من جهاز آخر مفقودة على الخادم، لذلك أُوقف استقبال التغييرات الأحدث من جميع أجهزتك إلى أن تصل. التغييرات المتخطاة لن تصل أبدًا إلى هذا الجهاز، وقد تُهمَل التغييرات اللاحقة التي تعتمد عليها. يمكنك أيضًا الانتظار وتخطيها لاحقًا من إعدادات المزامنة.</string>
   <string name="sync_skip_gap_not_now">ليس الآن</string>
+  <string name="reading_plan_unfinished_copy_change_lead">هل تريد تغيير هذه الخطة قبل اكتمال النسخة السحابية؟</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">هل تريد إعادة تعيين هذه الخطة قبل اكتمال النسخة السحابية؟</string>
+  <string name="reading_plan_unfinished_copy_detail">قد لا يكون تقدم هذه الخطة من أجهزتك الأخرى قد وصل إلى هنا بعد. إذا تابعت، فقد يُستبدل أو يُحذف على جميع أجهزتك. للاحتفاظ به، ألغِ وحاول مرة أخرى بعد المزامنة الكاملة التالية.</string>
+  <string name="reading_plan_awaits_copy_continue">المتابعة على أي حال</string>
   <string name="sync_patch_gap_row_title">تغييرات مفقودة: %s</string>
   <string name="sync_patch_gap_row_summary">هناك تغييرات من جهاز آخر مفقودة على الخادم، لذلك أُوقف استقبال التغييرات من جميع أجهزتك. اضغط لتخطي التغييرات المفقودة على هذا الجهاز.</string>
   <string name="sync_skip_gap_lead">هل تريد تخطي التغييرات المفقودة في “%s”؟</string>
@@ -2460,6 +2489,14 @@
   <string name="sync_too_old_detail">تستخدم بيانات السحابة إصدارًا أحدث مما يدعمه هذا التطبيق. أُوقفت مزامنتها مؤقتًا؛ حدّث التطبيق لتشغيلها مرة أخرى.</string>
   <string name="backup_replace_lead">استبدال %s الخاصة بك بالنسخة الاحتياطية؟</string>
   <string name="backup_replace_detail">ما هو موجود على هذا الجهاز الآن سيُستبدل ولا يمكن استرجاعه.</string>
+  <string name="restore_some_left_out_lead">تتعذر استعادة بعض الأقسام</string>
+  <string name="restore_all_newer_lead">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق</string>
+  <string name="restore_nothing_usable_lead">لا يمكن لهذا الإصدار من التطبيق استعادة هذه النسخة الاحتياطية</string>
+  <string name="restore_all_newer_detail">لم تتم استعادة أي شيء. حدّث التطبيق، ثم استعد هذه النسخة الاحتياطية مرة أخرى. تحتوي على:\n%s</string>
+  <string name="restore_newer_sections">أُنشئت بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها:\n%s</string>
+  <string name="restore_damaged_sections">تالفة في ملف النسخة الاحتياطية:\n%s</string>
+  <string name="restore_unknown_section">محتوى آخر لا يعرفه هذا الإصدار</string>
+  <string name="restore_the_rest">استعادة الباقي</string>
   <string name="reset_database_lead">إعادة تعيين “%1$s” إلى حالتها الأولية؟</string>
   <string name="reset_database_detail">تُحذف جميع البيانات الموجودة فيها نهائيًا. لا يمكن التراجع عن هذا.</string>
   <string name="reset_database_button">إعادة تعيين</string>

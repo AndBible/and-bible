@@ -21,6 +21,7 @@ clearLog: "Supprimer le journal d'erreur"
 editTextPlaceholder: Tapez pour éditer le texte
 myDocumentEdit: Modifier la page
 myDocumentEmptyPlaceholder: Appuyez pour commencer à modifier cette page
+myDocumentPageUnavailable: Cette page ne peut pas être modifiée pour le moment. Elle est peut-être encore en attente de synchronisation.
 inputPlaceholder: Écrire ici
 inputReference: Entrer les références bibliques
 invalidReference: Verset non trouvé

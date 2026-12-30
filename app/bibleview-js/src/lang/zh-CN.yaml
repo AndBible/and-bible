@@ -21,6 +21,7 @@ clearLog: 清除错误日志
 editTextPlaceholder: 点击编辑文本
 myDocumentEdit: 编辑页面
 myDocumentEmptyPlaceholder: 点击开始编辑此页面
+myDocumentPageUnavailable: 目前无法编辑此页面。它可能仍在等待同步。
 inputPlaceholder: 在此输入
 inputReference: 输入圣经参考
 invalidReference: 未找到经文

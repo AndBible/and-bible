@@ -425,6 +425,10 @@
   <string name="download_refreshing_book_list">Elérhető dokumentumok listájának frissítése a dokumentum szerverekről...</string>
   <string name="download_source_message1">A dokumentumok az alábbi forrásokból lesznek letöltve:</string>
   <string name="error_downloading">Hiba történt a letöltés közben. Ellenőrizze az internetkapcsolatot.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">A letöltés nem sikerült, mert a kapcsolat túl lassú volt vagy megszakadt. Ellenőrizze az internetkapcsolatot, és próbálja újra.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Várakozik</string>
   <string name="error_downloading_status">A(z) %1$s dokumentumot kiszolgáló szerver hibaüzenettel tért vissza: %2$s (%3$d).</string>
   <string name="storage_space_warning">Nincs elég üres hely az eszközön.</string>
   <string name="too_many_jobs">Túl sok feladat fut. Várjon míg néhány befejeződik és próbálja újra.</string>
@@ -451,6 +455,7 @@
   <string name="failed_repositories_message">A kapcsolódás a dokumentum szerverhez sikertelen volt: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Az alábbi fájlokat nem sikerült letölteni: \n\n%s\n\n</string>
   <string name="cant_delete_document">Nem lehet törölni ezt a dokumentumot</string>
+  <string name="addon_needs_newer_app">A kiegészítő legújabb verziójához az AndBible újabb verziója szükséges.</string>
   <string name="bad_document_warning">Ennek a dokumentumnak ismert problémái vannak.</string>
   <!--Install zip file-->
   <string name="install_zip">Dokumentumok betöltése fájlokból</string>
@@ -571,6 +576,8 @@ Ha a dokumentum struktúrája változik, akkor az ilyen könyvjelzők/jegyzetek 
   <string name="forward">Előretekerés</string>
   <string name="tts_lang_not_available">Ez a nyelv nem érhető el.</string>
   <string name="tts_engine_not_available">A szövegfelolvasás nem működik ezen az eszközön. Ellenőrizze, hogy van-e telepítve és engedélyezve beszédmotor a rendszer szövegfelolvasási beállításaiban.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Felolvasás előkészítése…</string>
   <string name="tts_audio_focus_denied">A felolvasás nem indulhatott el, mert egy másik alkalmazás használja a hangot.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Beszédsebesség</string>
@@ -1206,6 +1213,7 @@ jelentse be az észlelt problémát</string>
   <string name="label_underline">Aláhúzás</string>
   <string name="auto_backups_title">Automatikus biztonsági mentések</string>
   <string name="backup_file_info">Alkalmazás v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">A v%1$d verzióra frissítés előtt, %2$s</string>
   <string name="reset_databases_title">Adatbázisok visszaállítása</string>
   <string name="reset_databases_description">Egyes adatbázisok visszaállítása az eredeti üres állapotukra. Ez nem vonható vissza.</string>
   <string name="last_crash_info_title">Legutóbbi összeomlás adatai</string>
@@ -1725,6 +1733,7 @@ jelentse be az észlelt problémát</string>
   <string name="prompt_is_text_transformation">Szövegátalakítás</string>
   <string name="prompt_is_text_transformation_description">Egyszerűsített rendszerparancsot használ, amely megőrzi a formázást (hivatkozások, fejlécek, félkövér/dőlt), miközben átalakítja a szövegtartalmat. Nem használ eszközöket. Ideális fordítási és szerkesztési parancsokhoz.</string>
   <string name="llm_no_document_creation_intercepted">Feladat befejezve (dokumentumlétrehozás letiltva)</string>
+  <string name="llm_note_page_deleted">Az oldalt törölték, ezért a szöveg nem lett elmentve.</string>
   <string name="llm_note_updated">Megjegyzés frissítve</string>
   <string name="specify_before_run_title">Feladat megadása</string>
   <string name="specify_before_run_hint">Adja meg a konkrét feladatot…</string>
@@ -1984,6 +1993,10 @@ jelentse be az észlelt problémát</string>
   <string name="my_document_import_document">Fájlok importálása dokumentumként</string>
   <string name="my_document_import_empty_selection">Nincs importálható fájl kiválasztva</string>
   <string name="my_document_export_success">Az oldalak exportálása sikerült</string>
+  <string name="my_document_awaits_sync">Ez a dokumentum még szinkronizálásra vár, ezért a módosítás nem lett elmentve. Próbálja újra a következő teljes szinkronizálás után.</string>
+  <string name="my_document_text_kept_in">A szöveget nem sikerült a saját helyére menteni. Oldalként megmaradt a(z) „%s” dokumentumban, a Dokumentumaim között.</string>
+  <string name="study_pad_entry_not_added">A bejegyzést nem sikerült hozzáadni, mert ez a jegyzetlap vagy az előtte lévő bejegyzés jelenleg nincs ezen az eszközön. Ha a szinkronizálás még nem fejeződött be, próbálja újra a következő teljes szinkronizálás után.</string>
+  <string name="unsaved_pages_name">Mentetlen oldalak</string>
   <string name="ai_doc_choose_page">AI dokumentum oldalának kiválasztása</string>
   <string name="prefs_show_ai_doc_markers_title">AI dokumentumjelölők megjelenítése</string>
   <string name="prefs_show_ai_doc_markers_summary">Jelölő ikonok megjelenítése a versekhez kapcsolt AI-generált dokumentumoldalakhoz</string>
@@ -2129,6 +2142,16 @@ jelentse be az észlelt problémát</string>
   <string name="prompt_favorite_remove">Eltávolítás a kedvencek közül</string>
   <string name="window_unmaximise">Összes ablak visszaállítása</string>
   <string name="window_menu_button">Ablakmenü</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Ablak kis méretűre állítása</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">kis méretű</string>
+  <string name="window_is_active">aktív ablak</string>
+  <string name="window_is_links">hivatkozások ablak</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">%d. szinkronizálási csoport</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Dokumentum választása</string>
   <string name="paste_from_clipboard">Beillesztés</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Húzófogantyú</string>
@@ -2358,6 +2381,8 @@ jelentse be az észlelt problémát</string>
   <string name="download_bible_as_well_detail">A Strong-számokhoz szükség van erre a Bibliára.</string>
   <string name="passphrase_did_not_work">A jelmondat nem működött.</string>
   <string name="try_again">Próbálja újra</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Nem sikerült frissíteni: %s.</string>
   <string name="interrupted_downloads_lead">Újra letölti ezeket a dokumentumokat?</string>
   <string name="interrupted_downloads_detail">A letöltésük megszakadt, ezért nem lettek telepítve.</string>
   <string name="external_link_open_question">Megnyitja ezt a hivatkozást a böngészőben?</string>
@@ -2439,6 +2464,10 @@ jelentse be az észlelt problémát</string>
   <string name="sync_fetch_skip_gap_lead">Módosítások hiányoznak itt: %s. Kihagyod őket?</string>
   <string name="sync_fetch_skip_gap_detail">A felhő adatai át lettek másolva, de a kiszolgálón hiányoznak egy másik eszköz módosításai, ezért az összes eszközöd újabb módosításai szünetelnek, amíg meg nem érkeznek. A kihagyott módosítások soha nem érkeznek meg erre az eszközre, és a rájuk épülő későbbi módosítások elveszhetnek. Várhatsz is, és később kihagyhatod őket a szinkronizálási beállításokban.</string>
   <string name="sync_skip_gap_not_now">Most nem</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Módosítja a tervet, mielőtt a felhőből való másolás befejeződne?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Visszaállítja a tervet, mielőtt a felhőből való másolás befejeződne?</string>
+  <string name="reading_plan_unfinished_copy_detail">Előfordulhat, hogy a terv többi eszközén elért haladása itt még hiányzik. Ha folytatja, az az összes eszközén felülíródhat vagy törlődhet. A megtartásához vonja vissza a műveletet, és próbálja újra a következő teljes szinkronizálás után.</string>
+  <string name="reading_plan_awaits_copy_continue">Folytatás mindenképp</string>
   <string name="sync_patch_gap_row_title">Hiányzó módosítások: %s</string>
   <string name="sync_patch_gap_row_summary">A kiszolgálón hiányoznak egy másik eszköz módosításai, ezért az összes eszközöd beérkező módosításai szünetelnek. Koppints a hiányzó módosítások kihagyásához ezen az eszközön.</string>
   <string name="sync_skip_gap_lead">Kihagyod a hiányzó módosításokat itt: „%s”?</string>
@@ -2448,6 +2477,14 @@ jelentse be az észlelt problémát</string>
   <string name="sync_too_old_detail">A felhőbeli adatok újabb verziót használnak, mint amelyet ez az alkalmazás támogat. A szinkronizálás egyelőre ki van kapcsolva; frissítse az alkalmazást a visszakapcsoláshoz.</string>
   <string name="backup_replace_lead">Lecseréli a(z) %s adatait a biztonsági mentésre?</string>
   <string name="backup_replace_detail">Ami most az eszközön van, felülíródik, és nem állítható helyre.</string>
+  <string name="restore_some_left_out_lead">Néhány rész nem állítható vissza</string>
+  <string name="restore_all_newer_lead">Ez a biztonsági mentés az alkalmazás újabb verziójával készült</string>
+  <string name="restore_nothing_usable_lead">Az alkalmazás ezen verziója nem tudja visszaállítani ezt a biztonsági mentést</string>
+  <string name="restore_all_newer_detail">Semmi sem lett visszaállítva. Frissítse az alkalmazást, majd állítsa vissza újra ezt a mentést. Tartalma:\n%s</string>
+  <string name="restore_newer_sections">Az alkalmazás újabb verziójával készültek. Visszaállításukhoz frissítse az alkalmazást:\n%s</string>
+  <string name="restore_damaged_sections">Sérült a biztonsági mentés fájljában:\n%s</string>
+  <string name="restore_unknown_section">Egyéb tartalom, amelyet ez a verzió nem ismer</string>
+  <string name="restore_the_rest">A többi visszaállítása</string>
   <string name="reset_database_lead">Visszaállítja a(z) „%1$s” kezdeti állapotát?</string>
   <string name="reset_database_detail">A benne lévő összes adat véglegesen törlődik. Ez nem vonható vissza.</string>
   <string name="reset_database_button">Visszaállítás</string>

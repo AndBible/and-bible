@@ -425,6 +425,10 @@
   <string name="download_refreshing_book_list">دستاویز سرورز سے دستیاب دستاویزات کی فہرست تازہ کی جا رہی ہے…</string>
   <string name="download_source_message1">دستاویزات مندرجہ ذیل ذرائع سے ڈاؤنلوڈ ہوتی ہیں:</string>
   <string name="error_downloading">ڈاؤنلوڈ کرتے وقت خرابی ہوئی۔ براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں۔</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ڈاؤنلوڈ ناکام ہو گیا، کیونکہ کنکشن بہت سست تھا یا منقطع ہو گیا۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">منتظر</string>
   <string name="error_downloading_status">%1$s کی میزبانی کرنے والے سرور نے %2$s (%3$d) کی وجہ سے خرابی واپس کی۔</string>
   <string name="storage_space_warning">مقامی اسٹوریج ناکافی ہے۔</string>
   <string name="too_many_jobs">بہت زیادہ کام چل رہے ہیں۔ براہ کرم کچھ مکمل ہونے کا انتظار کریں اور دوبارہ کوشش کریں۔</string>
@@ -451,6 +455,7 @@
   <string name="failed_repositories_message">مندرجہ ذیل دستاویز سرور سے رابطہ نہ ہو سکا: \n\n%s\n\n</string>
   <string name="failed_downloads_message">مندرجہ ذیل فائلیں ڈاؤنلوڈ نہ ہو سکیں:\n\n%s\n\n</string>
   <string name="cant_delete_document">یہ دستاویز حذف نہیں کی جا سکتی۔</string>
+  <string name="addon_needs_newer_app">اس ایڈ آن کے تازہ ترین ورژن کے لیے AndBible کا نیا ورژن درکار ہے۔</string>
   <string name="bad_document_warning">اس دستاویز میں معلوم مسائل ہیں۔</string>
   <!--Install zip file-->
   <string name="install_zip">فائلوں سے دستاویزات لوڈ کریں</string>
@@ -561,6 +566,8 @@
   <string name="forward">آگے کریں</string>
   <string name="tts_lang_not_available">زبان دستیاب نہیں ہے۔</string>
   <string name="tts_engine_not_available">اس آلے پر ٹیکسٹ ٹو اسپیچ کام نہیں کر رہا۔ جانچیں کہ سسٹم کی ٹیکسٹ ٹو اسپیچ ترتیبات میں اسپیچ انجن انسٹال اور فعال ہے۔</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">بولنے کی تیاری ہو رہی ہے…</string>
   <string name="tts_audio_focus_denied">بولنا شروع نہیں ہو سکا کیونکہ کوئی دوسری ایپ آڈیو استعمال کر رہی ہے۔</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">بولنے کی رفتار</string>
@@ -1142,6 +1149,7 @@
   <string name="label_underline">انڈر لائن</string>
   <string name="auto_backups_title">خودکار بیک اپس</string>
   <string name="backup_file_info">ایپ v%1$d، %2$s</string>
+  <string name="backup_file_info_before_update">v%1$d پر اپ ڈیٹ سے پہلے، %2$s</string>
   <string name="reset_databases_title">ڈیٹابیسز ری سیٹ کریں</string>
   <string name="reset_databases_description">انفرادی ڈیٹابیسز کو ابتدائی خالی حالت میں ری سیٹ کریں۔ یہ واپس نہیں کیا جا سکتا۔</string>
   <string name="last_crash_info_title">آخری کریش کی معلومات</string>
@@ -1640,6 +1648,7 @@
   <string name="prompt_is_text_transformation">متن تبدیلی</string>
   <string name="prompt_is_text_transformation_description">ایک آسان سسٹم پرامپٹ استعمال کرتا ہے جو فارمیٹنگ (لنکس، سرخیاں، موٹا/ترچھا) محفوظ رکھتے ہوئے متن مواد تبدیل کرتا ہے۔ کوئی ٹولز استعمال نہیں ہوتے۔ ترجمہ اور ترمیم پرامپٹس کے لیے مثالی۔</string>
   <string name="llm_no_document_creation_intercepted">کام مکمل (دستاویز بنانا غیر فعال)</string>
+  <string name="llm_note_page_deleted">صفحہ حذف کر دیا گیا ہے، اس لیے متن محفوظ نہیں ہوا۔</string>
   <string name="llm_note_updated">نوٹ اپ ڈیٹ ہو گیا</string>
   <string name="specify_before_run_title">کام بتائیں</string>
   <string name="specify_before_run_hint">مخصوص کام بیان کریں…</string>
@@ -1899,6 +1908,10 @@
   <string name="my_document_import_document">فائلوں کو دستاویز کے طور پر درآمد کریں</string>
   <string name="my_document_import_empty_selection">کوئی درآمد کرنے کے قابل فائل منتخب نہیں</string>
   <string name="my_document_export_success">صفحات کامیابی سے برآمد ہو گئے</string>
+  <string name="my_document_awaits_sync">یہ دستاویز ابھی سنک کی منتظر ہے، اس لیے تبدیلی محفوظ نہیں ہوئی۔ اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="my_document_text_kept_in">متن کو اس کی اپنی جگہ پر محفوظ نہیں کیا جا سکا۔ اسے میری دستاویزات میں “%s” میں ایک صفحے کے طور پر رکھا گیا ہے۔</string>
+  <string name="study_pad_entry_not_added">اندراج شامل نہیں کیا جا سکا، کیونکہ یہ مطالعہ پیڈ، یا اس سے پہلے والا اندراج، اس وقت اس ڈیوائس پر موجود نہیں ہے۔ اگر سنک مکمل نہیں ہوئی تو اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="unsaved_pages_name">غیر محفوظ شدہ صفحات</string>
   <string name="ai_doc_choose_page">AI دستاویز صفحہ منتخب کریں</string>
   <string name="prefs_show_ai_doc_markers_title">AI دستاویز مارکر دکھائیں</string>
   <string name="prefs_show_ai_doc_markers_summary">آیات سے منسلک AI سے بنے دستاویز صفحات کے مارکر آئیکن دکھائیں</string>
@@ -2044,6 +2057,16 @@
   <string name="prompt_favorite_remove">پسندیدہ سے ہٹائیں</string>
   <string name="window_unmaximise">تمام ونڈوز بحال کریں</string>
   <string name="window_menu_button">ونڈو مینو</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">ونڈو چھوٹی کریں</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">چھوٹی کی ہوئی</string>
+  <string name="window_is_active">فعال ونڈو</string>
+  <string name="window_is_links">لنکس ونڈو</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">سنک گروپ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">دستاویز منتخب کریں</string>
   <string name="paste_from_clipboard">پیسٹ کریں</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">گھسیٹنے کا ہینڈل</string>
@@ -2273,6 +2296,8 @@
   <string name="download_bible_as_well_detail">Strong\'s نمبروں کے لیے اس بائبل کی ضرورت ہے۔</string>
   <string name="passphrase_did_not_work">پاس فریز کام نہیں کیا۔</string>
   <string name="try_again">دوبارہ کوشش کریں</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">اپ ڈیٹ نہیں ہو سکا: %s۔</string>
   <string name="interrupted_downloads_lead">یہ دستاویزات دوبارہ ڈاؤنلوڈ کریں؟</string>
   <string name="interrupted_downloads_detail">ان کا ڈاؤنلوڈ رک گیا تھا، اس لیے وہ انسٹال نہیں ہوئیں۔</string>
   <string name="external_link_open_question">یہ لنک اپنے براؤزر میں کھولیں؟</string>
@@ -2354,6 +2379,10 @@
   <string name="sync_fetch_skip_gap_lead">%s میں تبدیلیاں غائب ہیں۔ انہیں چھوڑ دیں؟</string>
   <string name="sync_fetch_skip_gap_detail">کلاؤڈ کا ڈیٹا کاپی ہو گیا، لیکن سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز کی نئی تبدیلیاں ان کے پہنچنے تک رکی ہوئی ہیں۔ چھوڑی گئی تبدیلیاں اس ڈیوائس پر کبھی نہیں پہنچیں گی، اور ان پر منحصر بعد کی تبدیلیاں رد ہو سکتی ہیں۔ آپ انتظار بھی کر سکتے ہیں اور بعد میں سنک کی ترتیبات میں انہیں چھوڑ سکتے ہیں۔</string>
   <string name="sync_skip_gap_not_now">ابھی نہیں</string>
+  <string name="reading_plan_unfinished_copy_change_lead">کلاؤڈ کاپی مکمل ہونے سے پہلے یہ منصوبہ تبدیل کریں؟</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">کلاؤڈ کاپی مکمل ہونے سے پہلے یہ منصوبہ ری سیٹ کریں؟</string>
+  <string name="reading_plan_unfinished_copy_detail">آپ کی دیگر ڈیوائسز سے اس منصوبے کی پیش رفت شاید ابھی یہاں موجود نہیں۔ اگر آپ جاری رکھیں تو وہ آپ کی تمام ڈیوائسز پر بدل یا حذف ہو سکتی ہے۔ اسے برقرار رکھنے کے لیے منسوخ کریں اور اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="reading_plan_awaits_copy_continue">پھر بھی جاری رکھیں</string>
   <string name="sync_patch_gap_row_title">غائب تبدیلیاں: %s</string>
   <string name="sync_patch_gap_row_summary">سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز سے آنے والی تبدیلیاں رکی ہوئی ہیں۔ اس ڈیوائس پر غائب تبدیلیاں چھوڑنے کے لیے تھپتھپائیں۔</string>
   <string name="sync_skip_gap_lead">“%s” میں غائب تبدیلیاں چھوڑ دیں؟</string>
@@ -2363,6 +2392,14 @@
   <string name="sync_too_old_detail">کلاؤڈ ڈیٹا اس ایپ کے معاون ورژن سے نیا ورژن استعمال کرتا ہے۔ اس کا سنک فی الحال بند کر دیا گیا ہے؛ اسے دوبارہ چالو کرنے کے لیے ایپ اپ ڈیٹ کریں۔</string>
   <string name="backup_replace_lead">اپنے %s کو بیک اپ سے بدل دیں؟</string>
   <string name="backup_replace_detail">اس ڈیوائس پر جو کچھ ابھی موجود ہے وہ اوور رائٹ ہو جائے گا اور بحال نہیں کیا جا سکے گا۔</string>
+  <string name="restore_some_left_out_lead">کچھ حصے بحال نہیں کیے جا سکتے</string>
+  <string name="restore_all_newer_lead">یہ بیک اپ ایپ کے نئے ورژن سے بنایا گیا تھا</string>
+  <string name="restore_nothing_usable_lead">ایپ کا یہ ورژن اس بیک اپ کو بحال نہیں کر سکتا</string>
+  <string name="restore_all_newer_detail">کچھ بھی بحال نہیں ہوا۔ ایپ کو اپ ڈیٹ کریں، پھر یہ بیک اپ دوبارہ بحال کریں۔ اس میں شامل ہے:\n%s</string>
+  <string name="restore_newer_sections">ایپ کے نئے ورژن سے بنائے گئے۔ انہیں بحال کرنے کے لیے ایپ اپ ڈیٹ کریں:\n%s</string>
+  <string name="restore_damaged_sections">بیک اپ فائل میں خراب:\n%s</string>
+  <string name="restore_unknown_section">دیگر مواد جسے یہ ورژن نہیں پہچانتا</string>
+  <string name="restore_the_rest">باقی بحال کریں</string>
   <string name="reset_database_lead">“%1$s” کو اس کی ابتدائی حالت پر ری سیٹ کریں؟</string>
   <string name="reset_database_detail">اس میں موجود تمام ڈیٹا مستقل طور پر حذف ہو جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
   <string name="reset_database_button">ری سیٹ کریں</string>

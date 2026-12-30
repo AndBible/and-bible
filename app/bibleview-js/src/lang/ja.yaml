@@ -21,6 +21,7 @@ clearLog: エラーログをクリア
 editTextPlaceholder: タップしてテキストを編集
 myDocumentEdit: ページを編集
 myDocumentEmptyPlaceholder: タップしてこのページの編集を開始
+myDocumentPageUnavailable: このページは現在編集できません。まだ同期待ちの可能性があります。
 inputPlaceholder: ここに入力
 inputReference: 聖書の参照を入力
 invalidReference: 節が見つかりません

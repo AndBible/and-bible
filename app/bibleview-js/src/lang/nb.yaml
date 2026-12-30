@@ -21,6 +21,7 @@ clearLog: Tøm feilloggen
 editTextPlaceholder: Tapp for å redigere
 myDocumentEdit: Rediger side
 myDocumentEmptyPlaceholder: Trykk for å begynne å redigere denne siden
+myDocumentPageUnavailable: Denne siden kan ikke redigeres nå. Den venter kanskje fortsatt på synkronisering.
 inputPlaceholder: Skriv her
 inputReference: Skriv bibelreferanse
 invalidReference: Vers ble ikke funnet

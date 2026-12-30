@@ -427,6 +427,10 @@ Woordafbreking</string>
   <string name="download_refreshing_book_list">Verfris lys beskikbare dokumente van dokument bedieners...</string>
   <string name="download_source_message1">Dokumente word van die volgende bronne afgelaai:</string>
   <string name="error_downloading">\'n Fout het voorgekom terwyl dit afgelaai is. Kontroleer asseblief jou internetverbinding.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Aflaai het misluk omdat die verbinding te stadig was of verbreek is. Gaan jou internetverbinding na en probeer weer.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Wag</string>
   <string name="error_downloading_status">Die bediener wat gasheer is %1$s het \'n fout teruggegee as gevolg van %2$s (%3$d).</string>
   <string name="storage_space_warning">Onvoldoende lokale stoorplek.</string>
   <string name="too_many_jobs">Te veel take loop. Wag asseblief dat sommige klaar is en probeer weer.</string>
@@ -453,6 +457,7 @@ Woordafbreking</string>
   <string name="failed_repositories_message">Kon nie met die volgende dokument bediener verbind nie: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Die volgende lêers kon nie afgelaai word nie:\n\n%s\n\n</string>
   <string name="cant_delete_document">Hierdie dokument kan nie verwyder word nie.</string>
+  <string name="addon_needs_newer_app">Die nuutste weergawe van hierdie byvoegsel benodig \'n nuwer weergawe van AndBible.</string>
   <string name="bad_document_warning">Hierdie dokument het bekende probleme.</string>
   <!--Install zip file-->
   <string name="install_zip">Laai dokumente van uit lêers </string>
@@ -584,6 +589,8 @@ dat die liggings van hierdie boekmerke/notas beweeg binne die dokument of verdwy
   <string name="forward">Vorentoe</string>
   <string name="tts_lang_not_available">Taal is nie beskikbaar nie.</string>
   <string name="tts_engine_not_available">Teks-na-spraak werk nie op hierdie toestel nie. Maak seker dat \'n spraakenjin geïnstalleer en geaktiveer is in die stelsel se teks-na-spraak-instellings.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Berei tans voor om te praat…</string>
   <string name="tts_audio_focus_denied">Spraak kon nie begin nie omdat \'n ander toepassing die oudio gebruik.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Praat spoed</string>
@@ -1222,6 +1229,7 @@ rapporteer asseblief kwessies aan tekshandhaar</string>
   <string name="label_underline">Onderlyn</string>
   <string name="auto_backups_title">Outomatiese rugsteune</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Voor die opdatering na v%1$d, %2$s</string>
   <string name="reset_databases_title">Herstel databasisse</string>
   <string name="reset_databases_description">Herstel individuele databasisse na hul aanvanklike leë toestand. Dit kan nie ongedaan gemaak word nie.</string>
   <string name="last_crash_info_title">Laaste ineenstorting-inligting</string>
@@ -1732,6 +1740,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="prompt_is_text_transformation">Tekstransformasie</string>
   <string name="prompt_is_text_transformation_description">Gebruik \'n vereenvoudigde stelselaanwysing wat opmaak (skakels, opskrifte, vet/kursief) behou terwyl teksinhoud getransformeer word. Geen gereedskappe word gebruik nie. Ideaal vir vertaling- en redigeeraanwysings.</string>
   <string name="llm_no_document_creation_intercepted">Taak voltooi (dokumentskepping gedeaktiveer)</string>
+  <string name="llm_note_page_deleted">Die bladsy is uitgevee, so die teks is nie gestoor nie.</string>
   <string name="llm_note_updated">Nota opgedateer</string>
   <string name="specify_before_run_title">Spesifiseer taak</string>
   <string name="specify_before_run_hint">Beskryf die spesifieke taak…</string>
@@ -1991,6 +2000,10 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="my_document_import_document">Voer lêers as dokument in</string>
   <string name="my_document_import_empty_selection">Geen invoerbare lêers gekies nie</string>
   <string name="my_document_export_success">Bladsye suksesvol uitgevoer</string>
+  <string name="my_document_awaits_sync">Hierdie dokument wag nog vir sinchronisasie, so die verandering is nie gestoor nie. Probeer weer ná die volgende volledige sinchronisasie.</string>
+  <string name="my_document_text_kept_in">Die teks kon nie op sy eie plek gestoor word nie. Dit word as \'n bladsy in “%s” in My Dokumente gehou.</string>
+  <string name="study_pad_entry_not_added">Die inskrywing kon nie bygevoeg word nie, omdat hierdie studieblok, of die inskrywing daarvoor, nie nou op hierdie toestel is nie. As sinchronisasie nie klaar is nie, probeer weer ná die volgende volledige sinchronisasie.</string>
+  <string name="unsaved_pages_name">Ongestoorde bladsye</string>
   <string name="ai_doc_choose_page">Kies KI-dokumentbladsy</string>
   <string name="prefs_show_ai_doc_markers_title">Wys KI-dokumentmerkers</string>
   <string name="prefs_show_ai_doc_markers_summary">Wys merkikoontjies vir KI-gegenereerde dokumentbladsye wat aan verse gekoppel is</string>
@@ -2136,6 +2149,16 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="prompt_favorite_remove">Verwyder uit gunstelinge</string>
   <string name="window_unmaximise">Herstel alle vensters</string>
   <string name="window_menu_button">Venster-kieslys</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimeer venster</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">geminimeer</string>
+  <string name="window_is_active">aktiewe venster</string>
+  <string name="window_is_links">skakelvenster</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">sinchronisasiegroep %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Kies dokument</string>
   <string name="paste_from_clipboard">Plak</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Sleephandvatsel</string>
@@ -2365,6 +2388,8 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="download_bible_as_well_detail">Die Strong\'s getalle benodig hierdie Bybel.</string>
   <string name="passphrase_did_not_work">Die wagfrase het nie gewerk nie.</string>
   <string name="try_again">Probeer weer</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Kon nie opdateer nie: %s.</string>
   <string name="interrupted_downloads_lead">Laai hierdie dokumente weer af?</string>
   <string name="interrupted_downloads_detail">Hul aflaai is onderbreek, dus is hulle nie geïnstalleer nie.</string>
   <string name="external_link_open_question">Maak hierdie skakel in jou blaaier oop?</string>
@@ -2446,6 +2471,10 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="sync_fetch_skip_gap_lead">Veranderinge ontbreek in %s. Slaan dit oor?</string>
   <string name="sync_fetch_skip_gap_detail">Die wolk se data is gekopieer, maar veranderinge van \'n ander toestel ontbreek op die bediener, daarom is nuwer veranderinge van al jou toestelle onderbreek totdat dit opdaag. Oorgeslaande veranderinge kom nooit op hierdie toestel aan nie, en latere veranderinge wat daarvan afhang, kan weggegooi word. Jy kan ook wag en dit later in die sinchronisasie-instellings oorslaan.</string>
   <string name="sync_skip_gap_not_now">Nie nou nie</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Hierdie plan verander voordat die wolkkopie klaar is?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Hierdie plan terugstel voordat die wolkkopie klaar is?</string>
+  <string name="reading_plan_unfinished_copy_detail">Hierdie plan se vordering van jou ander toestelle ontbreek dalk nog hier. As jy voortgaan, kan dit op al jou toestelle vervang of uitgevee word. Om dit te behou, kanselleer en probeer weer ná die volgende volledige sinchronisasie.</string>
+  <string name="reading_plan_awaits_copy_continue">Gaan in elk geval voort</string>
   <string name="sync_patch_gap_row_title">Ontbrekende veranderinge: %s</string>
   <string name="sync_patch_gap_row_summary">Veranderinge van \'n ander toestel ontbreek op die bediener, daarom is inkomende veranderinge van al jou toestelle onderbreek. Tik om die ontbrekende veranderinge op hierdie toestel oor te slaan.</string>
   <string name="sync_skip_gap_lead">Slaan die ontbrekende veranderinge in “%s” oor?</string>
@@ -2455,6 +2484,14 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="sync_too_old_detail">Die wolkdata gebruik \'n nuwer weergawe as wat hierdie toep ondersteun. Sinchronisasie daarvoor is vir eers afgeskakel; opdateer die toep om dit weer aan te skakel.</string>
   <string name="backup_replace_lead">Vervang jou %s met die rugsteun?</string>
   <string name="backup_replace_detail">Wat nou op hierdie toestel is, word oorskryf en kan nie herwin word nie.</string>
+  <string name="restore_some_left_out_lead">Sommige afdelings kan nie herstel word nie</string>
+  <string name="restore_all_newer_lead">Hierdie rugsteun is met \'n nuwer weergawe van die toep gemaak</string>
+  <string name="restore_nothing_usable_lead">Hierdie weergawe van die toep kan nie hierdie rugsteun herstel nie</string>
+  <string name="restore_all_newer_detail">Niks is herstel nie. Dateer die toep op en herstel dan hierdie rugsteun weer. Dit bevat:\n%s</string>
+  <string name="restore_newer_sections">Met \'n nuwer weergawe van die toep gemaak. Dateer die toep op om hulle te herstel:\n%s</string>
+  <string name="restore_damaged_sections">Beskadig in die rugsteunlêer:\n%s</string>
+  <string name="restore_unknown_section">Ander inhoud wat hierdie weergawe nie ken nie</string>
+  <string name="restore_the_rest">Herstel die res</string>
   <string name="reset_database_lead">Herstel “%1$s” na sy beginstaat?</string>
   <string name="reset_database_detail">Alle data daarin word permanent geskrap. Dit kan nie ongedaan gemaak word nie.</string>
   <string name="reset_database_button">Herstel</string>

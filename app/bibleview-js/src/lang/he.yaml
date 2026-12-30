@@ -21,6 +21,7 @@ clearLog: מחיקת לוג שגיאות
 editTextPlaceholder: לחץ לעריכת הטקסט
 myDocumentEdit: ערוך עמוד
 myDocumentEmptyPlaceholder: הקש להתחלת עריכת עמוד זה
+myDocumentPageUnavailable: לא ניתן לערוך דף זה כעת. ייתכן שהוא עדיין ממתין לסנכרון.
 inputPlaceholder: כתוב כאן
 inputReference: הכנס מראה מקום
 invalidReference: הפסוק לא נמצא

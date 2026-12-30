@@ -21,6 +21,7 @@ clearLog: "Esborra el registre d'errors"
 editTextPlaceholder: Toca per editar el text
 myDocumentEdit: Edita la pàgina
 myDocumentEmptyPlaceholder: Toca per començar a editar aquesta pàgina
+myDocumentPageUnavailable: Ara no es pot editar aquesta pàgina. Pot ser que encara estigui esperant la sincronització.
 inputPlaceholder: Escriu aquí
 inputReference: Introdueix una referència bíblica
 invalidReference: Verset no trobat

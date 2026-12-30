@@ -21,6 +21,7 @@ clearLog: Burahin ang log ng error
 editTextPlaceholder: I-tap upang i-edit ang teksto
 myDocumentEdit: I-edit ang pahina
 myDocumentEmptyPlaceholder: I-tap upang simulan ang pag-edit ng pahinang ito
+myDocumentPageUnavailable: Hindi ma-edit ang pahinang ito ngayon. Maaaring naghihintay pa ito ng sync.
 inputPlaceholder: Sumulat dito
 inputReference: Ilagay ang sanggunian sa Bibliya
 invalidReference: Hindi nahanap ang talata

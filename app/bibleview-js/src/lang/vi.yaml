@@ -21,6 +21,7 @@ clearLog: Xóa nhật ký lỗi
 editTextPlaceholder: Nhấn để chỉnh sửa văn bản
 myDocumentEdit: Chỉnh sửa trang
 myDocumentEmptyPlaceholder: Nhấn để bắt đầu chỉnh sửa trang này
+myDocumentPageUnavailable: Hiện không thể chỉnh sửa trang này. Có thể trang vẫn đang chờ đồng bộ.
 inputPlaceholder: Viết tại đây
 inputReference: Nhập tham chiếu Kinh Thánh
 invalidReference: Không tìm thấy câu

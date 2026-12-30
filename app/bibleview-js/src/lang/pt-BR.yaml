@@ -21,6 +21,7 @@ clearLog: Limpar registro de erros
 editTextPlaceholder: Toque para editar o texto
 myDocumentEdit: Editar página
 myDocumentEmptyPlaceholder: Toque para começar a editar esta página
+myDocumentPageUnavailable: Não é possível editar esta página agora. Ela ainda pode estar aguardando a sincronização.
 inputPlaceholder: Escreva aqui
 inputReference: Digite a referência bíblica
 invalidReference: Versículo não encontrado

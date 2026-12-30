@@ -21,6 +21,7 @@ clearLog: பிழை பதிவை அழிக்கவும்
 editTextPlaceholder: உரையைத் திருத்த தட்டவும்
 myDocumentEdit: பக்கத்தை திருத்து
 myDocumentEmptyPlaceholder: இந்த பக்கத்தை திருத்த தட்டவும்
+myDocumentPageUnavailable: இந்தப் பக்கத்தை இப்போது திருத்த முடியாது. அது இன்னும் ஒத்திசைவுக்காகக் காத்திருக்கலாம்.
 inputPlaceholder: இங்கே எழுதவும்
 inputReference: " விவிலிய குறிப்பு எண்களை உள்ளிடவும்"
 invalidReference: வசனம் கிடைக்கவில்லை

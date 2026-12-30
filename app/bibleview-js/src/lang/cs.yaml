@@ -21,6 +21,7 @@ clearLog: Smazat záznam chyb
 editTextPlaceholder: Úprava textu po kliknutí
 myDocumentEdit: Upravit stránku
 myDocumentEmptyPlaceholder: Klepněte pro zahájení úprav této stránky
+myDocumentPageUnavailable: Tuto stránku teď nelze upravit. Možná stále čeká na synchronizaci.
 inputPlaceholder: Psát zde
 inputReference: Vložit biblický odkaz
 invalidReference: Verš nebyl nalezen
