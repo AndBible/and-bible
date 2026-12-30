@@ -355,9 +355,9 @@ toolbar, the text of each window with its **☰** button, and the window buttons
 button has the focus; in monochrome mode a window button swaps black and white instead.
 
 Inside the text **Tab** steps through its links, such as Strong's numbers and cross-references. From the last link of a
-short text, such as a dictionary entry, it goes on to the next button. A Bible text loads more as you go and has no such
-end, so press **F6** to leave it: the focus moves to the window buttons, then to the toolbar and back to the text. This
-works in the note editor, too.
+short text, such as a dictionary entry, it goes on to the next button. With infinite scroll, a Bible text loads more as
+you go and has no such end, so press **F6** to leave it: the focus moves to the window buttons, then to the toolbar and
+back to the text. This works in the note editor, too.
 
 **Esc** closes a menu that you opened from a button with the keyboard, and the focus returns to that button.
 
