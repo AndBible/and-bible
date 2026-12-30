@@ -500,6 +500,21 @@ export function osisToTemplateString(osis: string) {
                 `${tagStart}Osis${tagFirst.toUpperCase()}${tagRest}${tagEnd}`);
 }
 
+const MARKUP = /<!--[^]*?-->|<!\[CDATA\[[^]*?]]>|<\?[^>]*>|<\w(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const ATTRIBUTE = /\s+([^\s=>]+)\s*=\s*(?:"[^"]*"|'[^']*')/g;
+const CODE_ATTRIBUTE = /^(?:on|v-|[:@.#]|is$|innerHTML$|outerHTML$)/i;
+
+/**
+ * Removes what could run code from the XML of a document before it is compiled as a Vue template: event attributes, Vue
+ * directives, `is` (which makes any native element) and the HTML properties. Comments, CDATA and processing instructions,
+ * which Vue does not show either, go too: a quote in them would hide the tags after them.
+ */
+export function removeCodeAttributes(xml: string): string {
+    return xml.replace(MARKUP, markup => /^<\w/.test(markup)
+        ? markup.replace(ATTRIBUTE, (attribute, name) => CODE_ATTRIBUTE.test(name) ? "" : attribute)
+        : "");
+}
+
 type TextNodeAndOffset = { node: Text, offset: number }
 
 export function findNodeAtOffsetWithNullOffset(elem: Element, offset: Nullable<number>): Nullable<TextNodeAndOffset> {

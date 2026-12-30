@@ -60,7 +60,7 @@ import Ol from "@/components/MyBible/Ol.vue";
 import Strong from "@/components/MyBible/Strong.vue";
 
 import {Component, defineComponent, h} from "vue";
-import {osisToTemplateString} from "@/utils";
+import {osisToTemplateString, removeCodeAttributes} from "@/utils";
 import epubRef from "@/components/ePub/EpubRef.vue";
 
 const teiComponents = {
@@ -118,8 +118,9 @@ export default defineComponent({
         isNativeHtml: {type: Boolean, default: false},
     },
     render() {
+        const xml = removeCodeAttributes(this.osisTemplate);
         return h({
-            template: this.convert ? osisToTemplateString(this.osisTemplate) : this.osisTemplate,
+            template: this.convert ? osisToTemplateString(xml) : xml,
             components: getComponents(this.isNativeHtml),
             compilerOptions: {
                 whitespace: 'preserve',
