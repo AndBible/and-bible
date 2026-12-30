@@ -44,6 +44,9 @@ class PageGapTest {
         }
         assertEquals("one", "${g}one$g".withoutPageGaps())
         assertEquals("one “two (three", "one “${g}two (${g}three".withoutPageGaps())
+        assertEquals("sagte er.“ Dann", "sagte er.“${g}Dann".withoutPageGaps())
+        assertEquals("one", " $g one $g ".withoutPageGaps())
+        assertEquals("one.\n\ntwo", "one.\n\n${g} two".withoutPageGaps())
         assertEquals("one\u00a0two", "one\u00a0${g}two".withoutPageGaps())
     }
 

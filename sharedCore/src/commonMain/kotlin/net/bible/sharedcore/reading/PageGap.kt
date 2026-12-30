@@ -38,18 +38,35 @@ private val whitespaceRuns = Regex("\\s+")
 
 /**
  * This text, already cut with selection offsets, without the [PAGE_GAP]s and [PARAGRAPH_GAP]s that only made the
- * offsets fit. A paragraph break between two words leaves one space, whether the module has none or several there.
+ * offsets fit. A paragraph break between two words leaves one space, whether the module has none or several there, and
+ * nothing at the start or end of the text. A blank line that the app put between two verses stays.
  */
 fun String.withoutPageGaps(): String {
     val text = replace(wordJoiners, "")
     return text.replace(paragraphBreaks) { match ->
         val before = text.getOrNull(match.range.first - 1)
         val after = text.getOrNull(match.range.last + 1)
-        val hasSpace = match.value.any { it.isWhitespace() }
-        val isBetweenWords = before != null && after != null && !before.isWhitespace() && !after.isWhitespace() &&
-            before.category != CharCategory.INITIAL_QUOTE_PUNCTUATION && before.category != CharCategory.START_PUNCTUATION
-        if (hasSpace || isBetweenWords) " " else ""
+        when {
+            before == null || after == null -> ""
+            "\n\n" in match.value -> "\n\n"
+            match.value.any { it.isWhitespace() } -> " "
+            before.isWhitespace() || after.isWhitespace() || text.opensAt(match.range.first - 1) -> ""
+            else -> " "
+        }
     }
+}
+
+/** [withoutPageGaps] of a text that more words follow: a paragraph break at its end keeps them apart. */
+fun String.withoutPageGapsBeforeText(): String = (this + "x").withoutPageGaps().dropLast(1)
+
+/** [withoutPageGaps] of a text that follows other words: a paragraph break at its start keeps them apart. */
+fun String.withoutPageGapsAfterText(): String = ("x$this").withoutPageGaps().drop(1)
+
+/** Whether an opening quotation mark or bracket is at [index]. `“` closes a quotation in some languages. */
+private fun String.opensAt(index: Int): Boolean = when (this[index].category) {
+    CharCategory.START_PUNCTUATION -> true
+    CharCategory.INITIAL_QUOTE_PUNCTUATION -> index == 0 || this[index - 1].isWhitespace()
+    else -> false
 }
 
 /** [trimEnd] that also removes the [PAGE_GAP]s and [PARAGRAPH_GAP]s at the end. Offsets into the text stay valid. */
