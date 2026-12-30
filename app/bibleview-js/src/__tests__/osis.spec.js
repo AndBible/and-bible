@@ -163,6 +163,12 @@ describe("OsisSegment.vue", () => {
             });
         }
 
+        it("keeps the content of an object, which is shown when the object is not", () => {
+            const wrapper = mountOsisSegment('<div><object data="https://example.org"><p>fallback</p></object></div>', {isNativeHtml: true, convert: false});
+            expect(wrapper.find("object").exists()).toBe(false);
+            expect(wrapper.get("p").text()).toBe("fallback");
+        });
+
         it("keeps other attributes, and text that looks like one", () => {
             const wrapper = mountOsisSegment(`<p title='a > b onclick="x"' lang="fi">say onclick="x" v-if="y"</p>`);
             expect(wrapper.get("p").attributes()).toMatchObject({title: 'a > b onclick="x"', lang: "fi"});

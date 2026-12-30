@@ -501,7 +501,8 @@ export function osisToTemplateString(osis: string) {
 }
 
 const MARKUP = /<!--[^]*?-->|<!\[CDATA\[[^]*?]]>|<\?[^]*?\?>|<\/?\w(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const CODE_ELEMENT = /^(<\/?)(?:[^\s/>]+:)?(?:script|iframe|frame|object|embed)(?=[\s/>])/i;
+const CODE_ELEMENT = /^(<\/?)(?:[^\s/>]+:)?(?:script|iframe|frame|embed)(?=[\s/>])/i;
+const OBJECT = /^(<\/?)(?:[^\s/>]+:)?object(?=[\s/>])/i;
 const ATTRIBUTE = /\s+([^\s=>]+)\s*=\s*("[^"]*"|'[^']*')/g;
 const CODE_ATTRIBUTE = /^(?:on|v-|[:@.#]|is$|innerHTML$|outerHTML$|srcdoc$)/i;
 
@@ -511,12 +512,14 @@ const SCRIPT_ADDRESS = new RegExp([..."javascript:"].join("(?:\\s|&#x?[\\da-f]+;
 /**
  * Removes what could run code from the XML of a document before it is compiled as a Vue template: event attributes, Vue
  * directives, `is` (which makes any native element), the HTML properties and script addresses. Elements that run code or
- * show another page become `script`, which Vue leaves out with its content. Comments, CDATA and processing instructions,
+ * show another page become `script`, which Vue leaves out with its content; an
+ * `object` becomes a `span`, so that its fallback content is shown. Comments, CDATA and processing instructions,
  * which Vue does not show either, go too: a quote in them would hide the tags after them.
  */
 export function removeCode(xml: string): string {
     return xml.replace(MARKUP, markup => /^<[!?]/.test(markup) ? "" : markup
         .replace(CODE_ELEMENT, "$1script")
+        .replace(OBJECT, "$1span")
         .replace(ATTRIBUTE, (attribute, name, value) => CODE_ATTRIBUTE.test(name) || SCRIPT_ADDRESS.test(value) ? "" : attribute));
 }
 
