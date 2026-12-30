@@ -1,0 +1,8 @@
+• Zuletzt getippter Text in Notizen geht nicht mehr verloren
+• Kopierter Text ist vollständig und genau
+• Kategorien ändern erhält die Ordnung der Studienmappen
+• CSV-Import, Wiederherstellung und WebDAV sicherer
+• HTML- und Markdown-Seiten werden richtig angezeigt
+• Bessere Buchauswahl, Tastatur- und Screenreader-Nutzung
+
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux. Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

@@ -1,0 +1,8 @@
+• El último texto escrito en una nota ya no se pierde
+• El texto copiado es completo y exacto
+• Cambiar etiquetas conserva el orden de las pizarras
+• Importación CSV, restauración y WebDAV más seguras
+• Las páginas HTML y Markdown se muestran bien
+• Mejor selector de libros, teclado y lector de pantalla
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

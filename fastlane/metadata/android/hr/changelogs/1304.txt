@@ -1,0 +1,8 @@
+• Zadnji tekst upisan u bilješku više se ne gubi
+• Kopirani tekst je potpun i točan
+• Promjena oznaka čuva redoslijed radnih bilježnica
+• Sigurniji uvoz CSV-a, vraćanje i WebDAV
+• HTML i Markdown stranice prikazuju se ispravno
+• Bolji odabir knjige, tipkovnica i čitač zaslona
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org
