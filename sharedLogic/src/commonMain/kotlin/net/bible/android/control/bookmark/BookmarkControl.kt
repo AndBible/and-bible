@@ -793,6 +793,8 @@ open class BookmarkControl constructor(
         requireNoAddonLabel(labelIds) // all or nothing
         val changed = bookmarks.filter { writeLabelLinkChanges(it, labelIds) }
         for (bookmark in changed) {
+            // The list's object may be older than its row.
+            bookmark.primaryLabelId = (dao.bibleBookmarkById(bookmark.id) ?: dao.genericBookmarkById(bookmark.id))?.primaryLabelId
             if (bookmark.primaryLabelId !in labelIds) {
                 bookmark.primaryLabelId = labelIds.firstOrNull()
                 dao.setPrimaryLabel(bookmark, bookmark.primaryLabelId)

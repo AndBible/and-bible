@@ -301,12 +301,12 @@ object BookmarkCsvUtils {
         notesCell?.let { stored.notes = it.ifEmpty { null } }
 
         val storedLabelIds = labels.map { it.id }.toSet()
-        // A file without the wholeVerse column may be from before the export wrote the primary label first: the same
-        // labels in another order then say nothing about the primary label.
         val labelIds = changed(HEADER_LABELS)?.let { cell ->
             resolveLabels(splitLabelNames(cell, labels.map { it.name.trim() }.toSet()), bookmarkControl, labels)
-        }?.takeUnless { HEADER_WHOLE_VERSE !in headerMap && it.toSet() == storedLabelIds }
-        labelIds?.let { stored.primaryLabelId = it.first() }
+        }
+        // A file without the wholeVerse column may be from before the export wrote the primary label first: its order
+        // then says nothing about the primary label.
+        labelIds?.let { if (HEADER_WHOLE_VERSE in headerMap || stored.primaryLabelId !in it) stored.primaryLabelId = it.first() }
 
         val sameLabels = labelIds == null || labelIds.toSet() == storedLabelIds
         if (sameLabels && stored.bookmarkEntity == storedEntity && stored.noteEntity == storedNote) return false
