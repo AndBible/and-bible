@@ -19,19 +19,18 @@ package net.bible.sharedlogic.markdown
 import net.bible.sharedlogic.text.HtmlEntities
 
 /**
- * Post-processing of generated HTML into XHTML that is safe for the OSIS/XML pipeline, the counterpart of
- * `ensureXhtmlCompatible` in `MarkdownToXhtml` (`:app`). Pure string work so it is tested on the JVM although the
- * Markdown parser feeding it (JetBrains markdown) only exists on iOS.
+ * Post-processing of generated HTML into XHTML that is safe for the OSIS/XML pipeline, for the Markdown renderers of all
+ * platforms: `MarkdownToXhtml` (Android, commonmark-java) and `HostMarkdownRenderer` (iOS and desktop, JetBrains markdown).
  *
  * Steps: strip the `<body>` wrapper the JetBrains generator adds; make void elements self-closing; keep the five XML
  * built-in entities and numeric references; replace every HTML4 named entity by its character (the common `HtmlEntities` table, a port of
- * commons-text `unescapeHtml4`, as Android does). Deviation: a name that is not an HTML4 entity is escaped
- * (`&amp;name;`) so the result is always well-formed XML instead of failing the parse later.
+ * commons-text `unescapeHtml4`). A name that is not an HTML4 entity is escaped (`&amp;name;`) so that it does
+ * not fail the XML parse later.
  */
 object HtmlToXhtml {
     private val xmlBuiltIn = setOf("amp", "lt", "gt", "quot", "apos")
     private val entityRegex = Regex("&([a-zA-Z][a-zA-Z0-9]*);")
-    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>", RegexOption.IGNORE_CASE)
+    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>(?:\\s*</\\1>)?", RegexOption.IGNORE_CASE)
     private val bodyRegex = Regex("^\\s*<body\\b[^>]*>(.*)</body>\\s*$", RegexOption.DOT_MATCHES_ALL)
 
     fun toXhtml(html: String): String {

@@ -40,7 +40,7 @@ class AiNoteTextTest {
             "One plain line, [sic] (as it was).",
             "Faith &amp; works", "if a < b then", "2 * 3 * 4 = 24, snake_case_name",
             // A mix: the marks are shown, the formatting stays.
-            "<p>He said *agape*.<br>See <a href=\"osis://?osis=John.3.16\">John</a></p>", "# Title\n<p>one</p>", "one<br>**two**",
+            "<p>He said *agape*.<br>See <a href=\"osis://?osis=John.3.16\">John</a></p>", "# Title\n<p>one</p>", "one<br>**two**", "one<br>\ntwo", "# Title<br><div>- one</div>",
             "<!DOCTYPE html>\n<html>\n<head><style>p { color: red }</style></head>\n<body><p>- one</p></body>\n</html>",
             "<p>Grace only = enough</p>",
         )) assertTrue(isMarkup(answer), answer)
@@ -53,6 +53,11 @@ class AiNoteTextTest {
             "[John 3:16](osis://?osis=John.3.16)", "one\n\ntwo", "one\ntwo",
             "a\n\n<u>b</u>\n\nc", "a\n<u>b</u>",
             "**bold** and <u>underline</u>", "<b>*italic*</b>", "> quoted", "- one", "# Title\n\n<u>underline</u>",
+            // A line break is the only block tag, as models write in a table cell.
+            "# Study\n\n**bold**\n\n| a | b |\n|---|---|\n| love<br>grace | c |", "| a<br/>b | c |\n|---|---|", "- one<br>two\n- three",
+            "intro<br>\n1. one",
+            // An address between angle brackets is a link, not a tag.
+            "See <https://andbible.org> ok", "See <mail@example.org> ok",
         )) assertFalse(isMarkup(answer), answer)
     }
 
