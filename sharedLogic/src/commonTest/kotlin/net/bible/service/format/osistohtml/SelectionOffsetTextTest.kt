@@ -20,6 +20,7 @@ import fi.sykero.kdom.input.KdomBuilder
 import net.bible.service.format.SaxTextPolicy
 import net.bible.service.format.osistohtml.osishandlers.OsisToCanonicalTextSaxHandler
 import net.bible.sharedcore.reading.PAGE_GAP
+import net.bible.sharedcore.reading.withoutPageGaps
 import org.crosswire.common.xml.JDOMSAXEventProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,11 +59,49 @@ class SelectionOffsetTextTest {
         assertText("one two", "one<S>7225</S> two", compatibleOffsets = false)
     }
 
+    /**
+     * [page] is the text that the page counts, with its non-breaking space for the break (`selection-offsets.spec.js`
+     * pins the same verses); [shown] is what the user gets.
+     */
+    private fun assertBreak(page: String, shown: String, verse: String) {
+        for (policy in SaxTextPolicy.entries) {
+            val text = text(verse, true, policy)
+            assertEquals(page.length, text.length, "$policy: $verse")
+            assertEquals(shown, text.withoutPageGaps(), "$policy: $verse")
+            val two = page.indexOf("two")
+            if (two >= 0) assertEquals("two", text.substring(two, two + 3), "$policy: $verse")
+        }
+    }
+
     @Test
-    fun paragraphBreakOfMyBibleIsOneCharacterAsOnThePage() {
-        assertText("one. two", "one.<pb/>two")
-        assertText("one.  two", "one. <pb/>two")
+    fun paragraphBreakIsOneCharacterAsOnThePage() {
+        assertBreak("one.  \u00a0two", "one. two", "one. <div eID=\"a\" type=\"x-p\"/> <div sID=\"b\" type=\"x-p\"/>two")
+        for (type in listOf("x-p", "paragraph", "colophon")) {
+            assertBreak("one.\u00a0two", "one. two", "one.<div sID=\"b\" type=\"$type\"/>two")
+        }
+        assertBreak("one.\u00a0two", "one. two", "one.<div sID=\"b\" type=\"x-p\" canonical=\"false\"/>two")
+        assertBreak("one.\u00a0two", "one. two", "one.<div sID=\"b\" type=\"x-p\">not shown</div>two")
+        assertBreak("one. \u00a0 two", "one. two", "one. <div sID=\"b\" type=\"x-p\"/> two")
+        assertBreak("\u00a0one", "one", "<div sID=\"b\" type=\"x-p\"/>one")
+        assertBreak("one\u00a0", "one", "one<div sID=\"b\" type=\"x-p\"/>")
+        assertBreak("one “\u00a0two", "one “two", "one <q marker=\"“\"><div sID=\"b\" type=\"x-p\"/>two</q>")
+        assertBreak("one.\u00a0two", "one. two", "one.<pb/>two")
+        assertBreak("one. \u00a0two", "one. two", "one. <pb/>two")
+    }
+
+    @Test
+    fun divThatIsNoParagraphBreakOnThePageHasNoCharacter() {
+        assertText("one two", "one <div sID=\"b\" type=\"section\"/>two")
+        assertText("one two", "one <div type=\"x-p\">two</div>")
+        assertText("one two", "one <div sID=\"\" type=\"x-p\"/>two")
+        assertText("one two", "one<note>a<div sID=\"b\" type=\"x-p\"/>b</note> two")
+        assertText("one two", "one<title>a<div sID=\"b\" type=\"x-p\"/>b</title> two")
+    }
+
+    @Test
+    fun textWithoutOffsetsHasNothingForAParagraphBreak() {
         assertText("one. two", "one. <pb/>two", compatibleOffsets = false)
+        assertText("one. two", "one. <div eID=\"a\" type=\"x-p\"/> <div sID=\"b\" type=\"x-p\"/>two", compatibleOffsets = false)
     }
 
     @Test

@@ -19,6 +19,7 @@ package net.bible.service.format.osistohtml.osishandlers
 import net.bible.service.format.SaxTextPolicy
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.reading.PAGE_GAP
+import net.bible.sharedcore.reading.PARAGRAPH_GAP
 import net.bible.service.format.isMyBibleNonTextElement
 import net.bible.service.format.osistohtml.taghandler.TagHandlerHelper.osisIdToVerseNum
 import androidx.annotation.VisibleForTesting
@@ -37,12 +38,14 @@ fun isJavaWhitespace(c: Char): Boolean = when (c) {
     else -> c.category.let { it == CharCategory.SPACE_SEPARATOR || it == CharCategory.LINE_SEPARATOR || it == CharCategory.PARAGRAPH_SEPARATOR }
 }
 
+private val pageParagraphTypes = setOf("x-p", "paragraph", "colophon")
+
 /**
  * Convert OSIS input into Canonical text (used when creating search index)
  *
  * With [compatibleOffsets] the text is the one that offsets of selections and bookmarks refer to. The page counts them
  * (`contentLength` in dom.ts), so up to every point of a verse this text must have as many characters as the page
- * counts. It can hold [PAGE_GAP]s, to be removed after cutting. `SelectionOffsetTextTest` and `selection-offsets.spec.js` pin the two sides.
+ * counts. It can hold [PAGE_GAP]s and [PARAGRAPH_GAP]s, to be removed after cutting. `SelectionOffsetTextTest` and `selection-offsets.spec.js` pin the two sides.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -107,7 +110,11 @@ open class OsisToCanonicalTextSaxHandler(private val compatibleOffsets: Boolean 
             writeContentStack.add(CONTENT_STATE.IGNORE)
         } else if (name == "pb") {
             // MyBible's paragraph break, a non-breaking space on the page (Pb.vue)
-            if (compatibleOffsets) writePageGap(" ") else if (isWriting()) write(" ")
+            if (compatibleOffsets) writePageGap(PARAGRAPH_GAP) else if (isWriting()) write(" ")
+            writeContentStack.add(CONTENT_STATE.IGNORE)
+        } else if (compatibleOffsets && name == OSISUtil.OSIS_ELEMENT_DIV && isParagraphBreakOnPage(attrs)) {
+            // the page shows only the break, not what the div may contain
+            writePageGap(PARAGRAPH_GAP)
             writeContentStack.add(CONTENT_STATE.IGNORE)
         } else if (name == OSISUtil.OSIS_ELEMENT_TITLE || namespaceURI.isEmpty() && name.equals("h", ignoreCase = true)) {
             // h: MyBible's heading
@@ -176,6 +183,10 @@ open class OsisToCanonicalTextSaxHandler(private val compatibleOffsets: Boolean 
             write(s)
         }
     }
+
+    /** `isParagraph` of Div.vue. The end marker of a paragraph (eID) is no character on the page. */
+    private fun isParagraphBreakOnPage(attrs: Attributes) =
+        attrs.getValue("type") in pageParagraphTypes && !attrs.getValue("sID").isNullOrEmpty()
 
     private fun isWriting() = writeContentStack.last() == CONTENT_STATE.WRITE
 

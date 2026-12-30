@@ -19,6 +19,7 @@ package net.bible.android.control.bookmark
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import net.bible.sharedcore.reading.PARAGRAPH_GAP
 import org.junit.Test
 
 /**
@@ -120,5 +121,17 @@ class BookmarkTextsTest {
     @Test
     fun `empty texts returns null`() {
         assertNull(computeBookmarkTexts(emptyList(), 0, 5, wholeVerse = false))
+    }
+
+    /** #4429: a paragraph break without a space in the module's text is one space beside the selected words too. */
+    @Test
+    fun `paragraph break beside the selection keeps the words apart`() {
+        val verse = "one.${PARAGRAPH_GAP}two"
+        val after = computeBookmarkTexts(listOf(verse), 5, 8, wholeVerse = false)!!
+        assertEquals(listOf("one. ", "two", "", "one. two"), listOf(after.startText, after.text, after.endText, after.fullText))
+        val before = computeBookmarkTexts(listOf(verse), 0, 4, wholeVerse = false)!!
+        assertEquals(listOf("", "one.", " two", "one. two"), listOf(before.startText, before.text, before.endText, before.fullText))
+        val inSecond = computeBookmarkTexts(listOf("zero ", verse), 0, 4, wholeVerse = false)!!
+        assertEquals(listOf("zero one.", " two", "zero one. two"), listOf(inSecond.text, inSecond.endText, inSecond.fullText))
     }
 }
