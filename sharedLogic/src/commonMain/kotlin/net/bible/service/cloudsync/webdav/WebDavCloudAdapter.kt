@@ -113,8 +113,13 @@ class WebDavCloudAdapter(
         state.propagation = Propagation.UNKNOWN
     }
 
-    override suspend fun get(id: String): CloudFile = dav {
-        client.propfind(id, 0).firstOrNull { it.path == id }?.toCloudFile() ?: throw DavNotFoundException(id)
+    /** [id] is a folder: the sync layer only asks for device folders. A file goes through [getFile] (#4420). */
+    override suspend fun get(id: String): CloudFile = getResource(id, collection = true)
+
+    private suspend fun getFile(id: String): CloudFile = getResource(id, collection = false)
+
+    private suspend fun getResource(id: String, collection: Boolean): CloudFile = dav {
+        client.propfind(id, 0, collection).firstOrNull { it.path == id }?.toCloudFile() ?: throw DavNotFoundException(id)
     }
 
     override suspend fun listFiles(parentsIds: List<String>?, name: String?, mimeType: String?, createdTimeAtLeast: Long?): List<CloudFile> = dav {
@@ -258,7 +263,7 @@ class WebDavCloudAdapter(
      * answer counts as there, even one whose href this client cannot map back to [path] (a proxy rewriting paths).
      */
     private suspend fun requireAbsent(path: String, cause: Throwable? = null) {
-        try { client.propfind(path, 0) } catch (_: DavNotFoundException) { return }
+        try { client.propfind(path, 0, collection = false) } catch (_: DavNotFoundException) { return }
         throw CloudFileExistsException("WebDAV: $path exists", cause)
     }
 
@@ -288,7 +293,7 @@ class WebDavCloudAdapter(
         var uploaded: DavResource? = null
         try {
             val m1 = client.propfind(parentId, 0).also(::remember).firstOrNull { it.path == parentId }?.lastModified
-            uploaded = client.propfind(path, 0).firstOrNull { it.path == path }
+            uploaded = client.propfind(path, 0, collection = false).firstOrNull { it.path == path }
             decidePropagation(m0, m1, uploaded?.lastModified)?.let {
                 if (it != state.propagation) Log.i(TAG, "WebDAV folder-mtime propagation: $it")
                 state.propagation = it
@@ -318,7 +323,7 @@ class WebDavCloudAdapter(
 
     override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String): Boolean {
         val secret = dbDef.dao.getString(WEBDAV_SECRET_FILE_NAME_KEY) ?: return false
-        return try { get(joinDavPath(id, secret)); true } catch (e: FileNotFoundException) {
+        return try { getFile(joinDavPath(id, secret)); true } catch (e: FileNotFoundException) {
             dbDef.dao.removeConfig(WEBDAV_SECRET_FILE_NAME_KEY); false
         }
     }

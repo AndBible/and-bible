@@ -49,6 +49,27 @@ class WebDavClientTest {
         assertEquals(3, res.size)
     }
 
+    private fun MockRequestHandleScope.fileMultistatus(href: String) = multistatus(
+        """<d:multistatus xmlns:d="DAV:"><d:response><d:href>$href</d:href><d:propstat><d:prop><d:resourcetype/>
+        <d:getcontentlength>3</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"""
+    )
+
+    /** #4420: a strict server answers 400 to a file with a trailing slash. */
+    @Test fun propfind_fileUrlIsTheExactPath() = runTest {
+        val c = client { fileMultistatus("/dav/sync/a%20b.gz") }
+        val res = c.propfind("sync/a b.gz", 0, collection = false).single()
+        assertEquals("https://h/dav/sync/a%20b.gz", requests.single().url.toString())
+        assertEquals("sync/a b.gz", res.path)
+        assertEquals(false, res.isCollection)
+    }
+
+    @Test fun propfind_folderUrlEndsWithASlash() = runTest {
+        val c = client { multistatus(MultistatusFixtures.APACHE) }
+        c.propfind("sync", 0)
+        c.propfind("", 0)
+        assertEquals(listOf("https://h/dav/sync/", "https://h/dav/"), requests.map { it.url.toString() })
+    }
+
     @Test fun clockOffsetFromDateHeader() = runTest {
         now = HttpDates.parseRfc1123("Thu, 01 Oct 2026 10:00:00 GMT")!!
         val c = client { multistatus(MultistatusFixtures.APACHE, date = "Thu, 01 Oct 2026 10:05:00 GMT") }
@@ -118,6 +139,19 @@ class WebDavClientTest {
         val sent = requests.last().headers[HttpHeaders.Authorization]!!
         val cnonce = Regex("cnonce=\"([^\"]+)\"").find(sent)!!.groupValues[1]
         assertEquals(DigestChallenge.parse(listOf(digestChallenge))!!.authorization("me", "pw", "PUT", "/dav/a/b%20c.gz", 1, cnonce), sent)
+    }
+
+    @Test fun digestRetry_signsTheExactPathOfAFilePropfind() = runTest {
+        val c = client { req ->
+            if (req.headers[HttpHeaders.Authorization] == null)
+                respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate, digestChallenge))
+            else fileMultistatus("/dav/a/b%20c.gz")
+        }
+        c.propfind("a/b c.gz", 0, collection = false)
+        assertEquals(List(2) { "/dav/a/b%20c.gz" }, requests.map { it.url.encodedPath })
+        val sent = requests.last().headers[HttpHeaders.Authorization]!!
+        val cnonce = Regex("cnonce=\"([^\"]+)\"").find(sent)!!.groupValues[1]
+        assertEquals(DigestChallenge.parse(listOf(digestChallenge))!!.authorization("me", "pw", "PROPFIND", "/dav/a/b%20c.gz", 1, cnonce), sent)
     }
 
     @Test fun digestIsPreferredOverBasic() = runTest {

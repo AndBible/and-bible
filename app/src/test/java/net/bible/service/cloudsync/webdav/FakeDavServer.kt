@@ -42,6 +42,8 @@ class FakeDavServer(var nowServer: Long, var propagates: Boolean = true) {
     var authRequired = false
     /** Omit getlastmodified from PROPFIND answers (some servers do). */
     var omitLastModified = false
+    /** Answer 400 to a PROPFIND of a file whose URL ends with a slash, as a strict server does (#4420). */
+    var strictFileUrls = true
     var failWith: ((HttpRequestData) -> Throwable?)? = null
     var statusOverride: ((HttpRequestData) -> Int?)? = null
 
@@ -87,7 +89,8 @@ class FakeDavServer(var nowServer: Long, var propagates: Boolean = true) {
             return reply(401, "", HttpHeaders.WWWAuthenticate to "Basic realm=\"t\"")
         val path = req.url.encodedPath.removePrefix("/dav").trim('/').decodeURLPart()
         return when (req.method.value) {
-            "PROPFIND" -> propfind(path, req.headers["Depth"] ?: "1")
+            "PROPFIND" -> if (strictFileUrls && req.url.encodedPath.endsWith("/") && nodes[path]?.isCollection == false) reply(400)
+                else propfind(path, req.headers["Depth"] ?: "1")
             "MKCOL" -> when {
                 nodes.containsKey(path) -> reply(405)
                 !nodes.containsKey(parentOf(path)) -> reply(409)

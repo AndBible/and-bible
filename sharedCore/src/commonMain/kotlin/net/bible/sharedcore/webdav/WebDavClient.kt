@@ -70,8 +70,12 @@ class WebDavClient(
     @Volatile var serverClockOffsetMs: Long = 0L
         private set
 
-    suspend fun propfind(path: String, depth: Int): List<DavResource> = call(path) {
-        val resp = send(path, PROPFIND, collectionUrl = true) {
+    /**
+     * Properties of [path], and with [depth] 1 of its children. A folder's request URL ends with a slash; for a file pass
+     * [collection] false, which sends the exact path: a strict server answers 400 to a file with a trailing slash (#4420).
+     */
+    suspend fun propfind(path: String, depth: Int, collection: Boolean = true): List<DavResource> = call(path) {
+        val resp = send(path, PROPFIND, collectionUrl = collection) {
             header("Depth", depth.toString())
             setBody(TextContent(PROPFIND_BODY, ContentType.Application.Xml))
         }
