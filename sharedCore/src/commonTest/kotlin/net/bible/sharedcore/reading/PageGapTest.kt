@@ -26,7 +26,7 @@ class PageGapTest {
      * cannot see a gap that whitespace normalisation breaks there (#4425).
      */
     @Test fun gapHasNoCharacterThatAnyPlatformTakesForWhitespace() {
-        for (c in PAGE_GAP) {
+        for (c in PAGE_GAP + PARAGRAPH_GAP) {
             assertTrue(!c.isWhitespace() && c.category.code[0] != 'Z', "U+" + c.code.toString(16))
         }
     }
@@ -35,5 +35,29 @@ class PageGapTest {
         assertEquals("one two", ("one" + PAGE_GAP + " two").withoutPageGaps())
         assertEquals("one", ("one" + PAGE_GAP.take(1)).withoutPageGaps())
         assertEquals(" two", (PAGE_GAP.drop(1) + " two").withoutPageGaps())
+    }
+
+    @Test fun paragraphBreakLeavesOneSpaceBetweenWordsOnly() {
+        val g = PARAGRAPH_GAP
+        for (text in listOf("one.${g}two", "one. ${g}two", "one.  $g two", "one.$g$g two", "one.$PAGE_GAP$g${PAGE_GAP}two")) {
+            assertEquals("one. two", text.withoutPageGaps())
+        }
+        assertEquals("one", "${g}one$g".withoutPageGaps())
+        assertEquals("one “two (three", "one “${g}two (${g}three".withoutPageGaps())
+        assertEquals("one\u00a0two", "one\u00a0${g}two".withoutPageGaps())
+    }
+
+    @Test fun trimmingTheEndTakesTheGapsThere() =
+        assertEquals("one.", "one. $PARAGRAPH_GAP $PAGE_GAP".trimEndWithPageGaps())
+
+    @Test fun offsetsFollowTheWordsWhenWhitespaceIsCollapsed() {
+        val raw = " one.\n  ${PARAGRAPH_GAP}two  three "
+        val collapsed = raw.collapseWhitespace()
+        assertEquals("one. ${PARAGRAPH_GAP}two three", collapsed)
+        for (word in listOf("one", "two", "three")) {
+            assertEquals(collapsed.indexOf(word), raw.collapsedOffset(raw.indexOf(word)), word)
+        }
+        assertEquals(0, raw.collapsedOffset(-1))
+        assertEquals(collapsed.length, raw.collapsedOffset(100))
     }
 }

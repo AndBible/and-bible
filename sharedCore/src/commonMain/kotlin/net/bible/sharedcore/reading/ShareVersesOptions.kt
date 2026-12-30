@@ -95,15 +95,19 @@ data class ShareVersesOptions(
         if (input.verses.isEmpty()) return ""
 
         fun normalizeWhitespace(text: String): String =
-            if (separateVersesWithNewlines) text.replace(Regex("\\s+"), " ").trim() else text
+            if (separateVersesWithNewlines) text.collapseWhitespace() else text
 
         // Pairs of (verse number, text) — the normalized working copy every computation below
         // reads from, exactly as the classic code's `verseTexts` list did.
         val verseTexts = input.verses.map { it.verseNumber to normalizeWhitespace(it.rawText) }
 
-        val startOffset = input.startOffset ?: 0
+        // The page counted the offsets in the raw text.
+        fun offsetIn(rawText: String, offset: Int): Int =
+            if (separateVersesWithNewlines) rawText.collapsedOffset(offset) else offset
+
+        val startOffset = offsetIn(input.verses.first().rawText, input.startOffset ?: 0)
         var startVerse = verseTexts.first().second
-        val endOffset = input.endOffset ?: verseTexts.last().second.length
+        val endOffset = input.endOffset?.let { offsetIn(input.verses.last().rawText, it) } ?: verseTexts.last().second.length
 
         val start = startVerse.slice(0 until minOf(startOffset, startVerse.length))
 
@@ -127,20 +131,20 @@ data class ShareVersesOptions(
         val notes = if (showNotes && input.notesText != null) "\n\n${input.notesText}" else ""
 
         val verseTextWithGaps = if (verseTexts.size == 1) {
-            val end = startVerse.slice(endOffset until startVerse.length).withoutPageGaps()
+            val end = startVerse.slice(endOffset until startVerse.length)
             val text = startVerse.slice(startOffset until minOf(endOffset, startVerse.length))
-            val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
+            val post = if (showSelectionOnly && end.withoutPageGaps().isNotEmpty() && showEllipsis) "..." else ""
             if (!showSelectionOnly) {
                 "$quotationStart$startVerseNumber$start$text$end$quotationEnd"
             } else {
-                "$quotationStart$startVerseNumber$text$post$quotationEnd"
+                "$quotationStart$startVerseNumber${text.withoutPageGaps()}$post$quotationEnd"
             }
         } else {
             startVerse = startVerse.slice(startOffset until startVerse.length)
             val (lastVerseNum, lastVerseFullText) = verseTexts.last()
             val endVerseNum = if (showVerseNumbers) "$lastVerseNum. " else ""
             val endVerse = lastVerseFullText.slice(0 until minOf(lastVerseFullText.length, endOffset))
-            val end = lastVerseFullText.slice(endOffset until lastVerseFullText.length).withoutPageGaps()
+            val end = lastVerseFullText.slice(endOffset until lastVerseFullText.length)
 
             val text = if (separateVersesWithNewlines) {
                 var result = startVerse.trimEnd()
@@ -164,12 +168,12 @@ data class ShareVersesOptions(
                 "${startVerse.trimEnd()} ${middleVerses.trimStart()}$endVerseNum$endVerse"
             }
 
-            val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
+            val post = if (showSelectionOnly && end.withoutPageGaps().isNotEmpty() && showEllipsis) "..." else ""
 
             if (!showSelectionOnly) {
                 "$quotationStart$startVerseNumber$start$text$end$post$quotationEnd"
             } else {
-                "$quotationStart$startVerseNumber$text$post$quotationEnd"
+                "$quotationStart$startVerseNumber${text.withoutPageGaps()}$post$quotationEnd"
             }
         }
 

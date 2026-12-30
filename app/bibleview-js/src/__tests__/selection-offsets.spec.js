@@ -77,6 +77,21 @@ describe("characters that selection offsets count", () => {
         ["<q marker='“'>one</q><milestone marker='”'/> two", "“one” two"],
         ["one<RF q='1'> [note]</RF> two", "one [note] two"],
         ["one <i>two</i> <J>three</J>", "one two three"],
+        // #4429: a paragraph break inside a verse is one character (Div.vue); its end marker is none.
+        ["one. <div eID='a' type='x-p'/> <div sID='b' type='x-p'/>two", "one.  \u00a0two"],
+        ["one.<div sID='b' type='x-p'/>two", "one.\u00a0two"],
+        ["one.<div sID='b' type='paragraph'/>two", "one.\u00a0two"],
+        ["one.<div sID='b' type='colophon'/>two", "one.\u00a0two"],
+        ["one.<div sID='b' type='x-p' canonical='false'/>two", "one.\u00a0two"],
+        ["one.<div sID='b' type='x-p'>not shown</div>two", "one.\u00a0two"],
+        ["<div sID='b' type='x-p'/>one", "\u00a0one"],
+        ["one<div sID='b' type='x-p'/>", "one\u00a0"],
+        ["one <q marker='“'><div sID='b' type='x-p'/>two</q>", "one “\u00a0two"],
+        ["one <div sID='b' type='section'/>two", "one two"],
+        ["one <div type='x-p'>two</div>", "one two"],
+        ["one <div sID='' type='x-p'/>two", "one two"],
+        ["one<note>a<div sID='b' type='x-p'/>b</note> two", "one two"],
+        ["one<title>a<div sID='b' type='x-p'/>b</title> two", "one two"],
     ])("%s", (verse, text) => {
         expect(countedLength(verse)).toBe(text.length);
     });
