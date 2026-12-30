@@ -362,6 +362,18 @@ class ReadingKeyboardFocusTest {
         assertEquals(null, focused())
     }
 
+    @Test fun aMousePressElsewhereTakesTheKeysFromTheFocusedControl() = runComposeUiTest {
+        show()
+        for (control in listOf(title, tab1)) {
+            tabTo(control)
+            onNodeWithTag("pane-w2").performMouseInput { click() }
+            waitForIdle()
+            calls.clear() // the click itself activates its window
+            press(Key.Spacebar)
+            assertEquals(emptyList(), calls, "Space after a click elsewhere pressed '$control'")
+        }
+    }
+
     private companion object {
         val CONTEXT_MENU = Key(java.awt.event.KeyEvent.VK_CONTEXT_MENU)
     }

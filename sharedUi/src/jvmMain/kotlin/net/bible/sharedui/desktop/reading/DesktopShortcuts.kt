@@ -90,7 +90,7 @@ interface DesktopShortcutActions {
  * a Ctrl+B without selection) are left to it when they come from the pane. Esc closes page modals before leaving
  * fullscreen; outside fullscreen Compose delivers its own Esc to back handlers.
  *
- * F6 leaves the page, which keeps Tab to itself (#4389).
+ * F6 leaves the page from anywhere in it; Tab does only past the page's last link, Shift+Tab before its first (#4389).
  *
  * @param isRtl the layout direction, which swaps Alt+Left and Alt+Right
  */
@@ -137,7 +137,7 @@ class DesktopShortcuts(
                 true
             }
             "F11" -> reading { actions.toggleFullScreen() }
-            // Also from an editor in the page: Tab stays in it, so nothing else leads out.
+            // Also from an editor in the page: Tab only goes on to the page's next element.
             "F6" -> reading { actions.focusNextPart(forward = !chord.shift) }
             else -> false
         }

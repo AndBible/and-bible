@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -96,7 +97,11 @@ private fun ContentDrawScope.ring(shape: Shape, color: Color) {
 @Composable
 internal fun Modifier.keyboardButton(onClick: () -> Unit, onMenu: () -> Unit): Modifier {
     if (!platformDesktopScrolling) return this
-    return keyPress(::isClickKey, onClick).contextMenuKey(onMenu).focusable()
+    val inputMode = LocalInputModeManager.current
+    return keyPress(::isClickKey, onClick).contextMenuKey(onMenu)
+        // A mouse press takes the focus away: the mark is gone then, and a later Space would still press the control.
+        .focusProperties { canFocus = inputMode.inputMode == InputMode.Keyboard }
+        .focusable()
 }
 
 /** The Menu key and Shift+F10 on a focused control run [onMenu], what a long press or a right click does; desktop only. */

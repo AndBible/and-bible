@@ -62,4 +62,34 @@ class PaneFocusTest {
             assertEquals(InputMode.Keyboard, inputMode.inputMode, "the focus mark shows")
         }
     }
+
+    /** The page has blurred itself. With nothing else to go to, Compose comes round to the pane, which must focus it again. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun tabPastTheEndOfTheOnlyControlGivesThePageTheKeysBack() = runComposeUiTest {
+        val page = mutableListOf<Boolean>()
+        val pane = PaneFocus(setPageFocus = { page += it })
+        setContent {
+            pane.BindToComposition()
+            Box(Modifier.size(10.dp).focusRequester(pane.requester).onFocusChanged { pane.onFocusChanged(it.isFocused) }.focusable())
+        }
+        for (forward in listOf(true, false)) {
+            runOnIdle { pane.requestFocus(); page.clear(); pane.onPageTabbedOut(forward) }
+            runOnIdle { assertEquals(true, page.lastOrNull(), "forward: $forward, calls: $page") }
+        }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun tabToAnotherControlDoesNotGiveThePageTheKeysBack() = runComposeUiTest {
+        val page = mutableListOf<Boolean>()
+        val pane = PaneFocus(setPageFocus = { page += it })
+        setContent {
+            pane.BindToComposition()
+            Row {
+                Box(Modifier.size(10.dp).focusRequester(pane.requester).onFocusChanged { pane.onFocusChanged(it.isFocused) }.focusable())
+                Box(Modifier.size(10.dp).clickable {})
+            }
+        }
+        runOnIdle { pane.requestFocus(); pane.onPageTabbedOut(forward = true) }
+        runOnIdle { assertEquals(listOf(true, false), page) }
+    }
 }
