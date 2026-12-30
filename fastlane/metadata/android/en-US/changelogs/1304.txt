@@ -1,0 +1,8 @@
+• The last text typed in a note is no longer lost
+• Copied text is complete and exact
+• Changing labels keeps StudyPads in order
+• Safer CSV import, backup restore and WebDAV sync
+• HTML and Markdown pages in My Documents display correctly
+• Better book chooser, keyboard use and screen reader support
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org
