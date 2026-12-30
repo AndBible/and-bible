@@ -54,7 +54,7 @@ class WebDavIntegrationTest {
     }
 
     @After fun cleanUp() {
-        runBlocking { try { main?.delete(base) } catch (e: Exception) { System.err.println("cleanup of $base failed: $e") } }
+        runBlocking { try { main?.deleteFolder(base) } catch (e: Exception) { System.err.println("cleanup of $base failed: $e") } }
         tmpFiles.forEach { it.delete() }
     }
 

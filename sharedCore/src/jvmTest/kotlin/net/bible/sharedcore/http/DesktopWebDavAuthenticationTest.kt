@@ -42,7 +42,7 @@ class DesktopWebDavAuthenticationTest {
         val http = createWebDavHttpClient(OkHttp.create(), username, password)
         try {
             val client = WebDavClient(http, "http://127.0.0.1:${server.address.port}/dav/", username, password, { 0 })
-            repeat(2) { assertEquals(true, client.propfind("", 0).single().isCollection) }
+            repeat(2) { assertEquals(true, client.propfind("", 0, collection = true).single().isCollection) }
             assertEquals(listOf(null, expected, expected), authorizations.toList())
             cookies.forEach { assertNull(it) }
         } finally {
@@ -63,7 +63,7 @@ class DesktopWebDavAuthenticationTest {
         val http = createWebDavHttpClient(OkHttp.create(), "fixture", "password")
         try {
             val client = WebDavClient(http, "http://127.0.0.1:${server.address.port}/dav/", "fixture", "password", { 0 })
-            assertFailsWith<DavAuthException> { client.propfind("", 0) }
+            assertFailsWith<DavAuthException> { client.propfind("", 0, collection = true) }
             assertEquals(listOf(null), authorizations.toList())
         } finally {
             http.close()

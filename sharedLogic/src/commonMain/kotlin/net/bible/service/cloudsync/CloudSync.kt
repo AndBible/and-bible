@@ -1184,7 +1184,7 @@ class CloudSync(
                         folder.copy(name = name, rows = rows.size)
                     }
                     else -> {
-                        adapter.delete(folder.id)
+                        adapter.deleteFolder(folder.id)
                         Log.i(TAG, "Deleted the superseded device folder ${folder.id} of ${dbDef.categoryName}")
                         null
                     }
@@ -1395,7 +1395,7 @@ class CloudSync(
             // If there is already sync folder, let's remove it (and its contents)
             if(preliminarySyncFolderId != null) {
                 Log.i(TAG, "Deleting earlier sync folder $preliminarySyncFolderId")
-                adapter.delete(preliminarySyncFolderId)
+                adapter.deleteFolder(preliminarySyncFolderId)
             }
 
             return adapter.createNewFolder(syncFolderName).id.also {

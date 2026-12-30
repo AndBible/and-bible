@@ -48,6 +48,7 @@ import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.applyPatchesForDatabase
 import net.bible.service.cloudsync.createTriggers
+import net.bible.service.cloudsync.documents.DocumentStore
 import net.bible.service.cloudsync.webdav.FakeDavServer
 import net.bible.service.cloudsync.webdav.*
 import net.bible.service.common.ArchiveUtils
@@ -612,7 +613,7 @@ class MergeJoinFlowTest {
     }
 
     /**
-     * #4420: [FakeDavServer] answers 400 to a PROPFIND of a file with a trailing slash. The first sync kept its uploads,
+     * #4420: [FakeDavServer] (strictUrls) answers 400 to a PROPFIND of a file with a trailing slash. The first sync kept its uploads,
      * but every later one failed on this device's marker file.
      */
     @Test fun theSyncAfterTheFirstOneWorksOnAServerStrictAboutFileUrls() = runTest(testDispatcher, timeout = 120.seconds) {
@@ -630,6 +631,35 @@ class MergeJoinFlowTest {
         assertEquals("the edit made after the first sync was uploaded", 1, adapterA.listFiles(parentsIds = listOf(deviceFolder)).size)
         assertEquals("still joined: the marker was found", marker, config("webDavSecretFile"))
         assertTrue("no question: $seenDialogs", seenDialogs.isEmpty())
+    }
+
+    /** #4371: "Copy to cloud" first deletes the folder that is there; a strict server wants that DELETE with a slash. */
+    @Test fun copyToCloudReplacesTheFolderOnAStrictServer() = runTest(testDispatcher, timeout = 120.seconds) {
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        val (_, adapterA) = signedInAdapters()
+        val folder = publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+
+        assertEquals(emptyList<Any>(), syncCollectingErrors(choice = "create"))
+
+        assertEquals(setOf("t-from-b"), labelNames())
+        assertTrue(category.isSyncEnabled(settings))
+        assertEquals("only this device's folder is left: A's went with the old sync folder",
+            listOf(config(SYNC_DEVICE_FOLDER_NAME_KEY)), adapterA.getFolders(folder).map { it.name })
+    }
+
+    /** #4371: the purge of a deleted document removes its files, then its folder. */
+    @Test fun purgingADocumentRemovesItsFolderOnAStrictServer() = runTest(testDispatcher, timeout = 120.seconds) {
+        val (mine, _) = signedInAdapters()
+        val documents = mine.createNewFolder("documents")
+        val folder = mine.createNewFolder("KJV", documents.id)
+        val meta = File.createTempFile("meta-", ".json", CommonUtils.tmpDir).also { files += it }
+        mine.upload("meta.json", meta.toOkioPath(), folder.id)
+
+        DocumentStore(mine, documents.id, env).deleteDocument("KJV")
+
+        assertEquals(emptyList<String>(), mine.getFolders(documents.id).map { it.name })
     }
 
     /** Puts the device's database into the state a process death leaves after the swap-in: cloud rows, folder keys, enabled. */

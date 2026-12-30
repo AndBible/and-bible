@@ -34,7 +34,7 @@ class WebDavTlsEndToEndTest {
     @Test fun selfSigned_unpinned_surfacesUntrustedCertificate_notIOException() = runBlocking {
         server.enqueue(okMultistatus())
         try {
-            createWebDavClient(config(), state).propfind("", 0); fail()
+            createWebDavClient(config(), state).propfind("", 0, collection = true); fail()
         } catch (e: DavUntrustedCertificateException) {
             assertEquals(sha256Hex(cert.certificate.encoded), e.certificate.sha256)
         }
@@ -43,7 +43,7 @@ class WebDavTlsEndToEndTest {
     @Test fun selfSigned_pinned_connects() = runBlocking {
         state.certPin = CertPin("localhost", sha256Hex(cert.certificate.encoded))
         server.enqueue(okMultistatus())
-        assertEquals(1, createWebDavClient(config(), state).propfind("", 0).size)
+        assertEquals(1, createWebDavClient(config(), state).propfind("", 0, collection = true).size)
     }
 
     @Test fun pinnedCertReachedByIp_passesHostnameCheck() = runBlocking {
@@ -52,14 +52,14 @@ class WebDavTlsEndToEndTest {
         val c = WebDavConfig(server.url("/dav/").toString().replace("localhost", "127.0.0.1"), "u", "p", "")
         state.certPin = CertPin("127.0.0.1", sha256Hex(cert.certificate.encoded))
         server.enqueue(okMultistatus())
-        assertEquals(1, createWebDavClient(c, state).propfind("", 0).size)
+        assertEquals(1, createWebDavClient(c, state).propfind("", 0, collection = true).size)
     }
 
     @Test fun pinnedForOtherHost_byIp_surfacesUntrustedCertificate() = runBlocking {
         val c = WebDavConfig(server.url("/dav/").toString().replace("localhost", "127.0.0.1"), "u", "p", "")
         state.certPin = CertPin("localhost", sha256Hex(cert.certificate.encoded))
         server.enqueue(okMultistatus())
-        try { createWebDavClient(c, state).propfind("", 0); fail() }
+        try { createWebDavClient(c, state).propfind("", 0, collection = true); fail() }
         catch (e: DavUntrustedCertificateException) { assertEquals("127.0.0.1", e.certificate.host) }
     }
 }
