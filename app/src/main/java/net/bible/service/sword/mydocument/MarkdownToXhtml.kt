@@ -18,7 +18,7 @@
 package net.bible.service.sword.mydocument
 
 import net.bible.sharedcore.platform.MarkdownRenderer
-import org.apache.commons.text.StringEscapeUtils
+import net.bible.sharedlogic.markdown.HtmlToXhtml
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
@@ -26,10 +26,9 @@ import org.commonmark.renderer.html.HtmlRenderer
 /**
  * Converts Markdown content to XHTML-compatible HTML using commonmark-java.
  *
- * The output is suitable for embedding in the OSIS/XML pipeline:
- * - Void elements are self-closing (`<br />`, `<hr />`, `<img ... />`)
- * - HTML named entities are converted to Unicode characters
- * - Only the 5 XML built-in entities are preserved (`&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`)
+ * [HtmlToXhtml], shared with iOS and desktop, makes the output suitable for the OSIS/XML pipeline. Commonmark closes the void
+ * elements it writes itself, but passes raw HTML through as it is: a `<br>` in a table cell would lose the formatting of the
+ * whole page (#4427).
  *
  * L1b phase 0 decision: PORT, not a common library. This is the Android implementation of
  * [MarkdownRenderer] (bound in `CoreModule`). JetBrains `org.jetbrains:markdown` 0.7.18 (GFM flavour; it does
@@ -38,6 +37,7 @@ import org.commonmark.renderer.html.HtmlRenderer
  * column plus `class="intellij-row-even"` rows, raw HTML such as `<tag-like>` escaped, and empty input
  * rendered as `<body></body>`. Matching commonmark byte for byte would mean re-implementing the renderer,
  * far beyond a small post-processing step, so commonmark-java stays and iOS supplies its own renderer.
+ * Only the post-processing is common.
  */
 object MarkdownToXhtml : MarkdownRenderer {
     override fun toXhtml(markdown: String): String = convert(markdown)
@@ -49,31 +49,6 @@ object MarkdownToXhtml : MarkdownRenderer {
     fun convert(markdown: String): String {
         val document = parser.parse(markdown)
         val html = renderer.render(document)
-        return ensureXhtmlCompatible(html)
-    }
-
-    private val xmlBuiltInEntities = setOf("amp", "lt", "gt", "quot", "apos")
-    private val htmlEntityRegex = Regex("&([a-zA-Z][a-zA-Z0-9]*);")
-
-    /**
-     * Post-process HTML to ensure XHTML compatibility.
-     *
-     * commonmark-java already outputs self-closing void elements, so we mainly
-     * need to handle HTML named entities that aren't valid in XML. The 5 XML
-     * built-in entities (&amp;, &lt;, &gt;, &quot;, &apos;) are kept as-is.
-     * Other named HTML entities (e.g. &nbsp;, &mdash;) are replaced with their
-     * Unicode characters. Numeric character references (&#123;, &#x1F600;) are
-     * valid in both HTML and XML so they're left untouched.
-     */
-    private fun ensureXhtmlCompatible(html: String): String {
-        return htmlEntityRegex.replace(html) { match ->
-            val entityName = match.groupValues[1]
-            if (entityName in xmlBuiltInEntities) {
-                match.value
-            } else {
-                val unescaped = StringEscapeUtils.unescapeHtml4(match.value)
-                if (unescaped != match.value) unescaped else match.value
-            }
-        }
+        return HtmlToXhtml.toXhtml(html)
     }
 }
