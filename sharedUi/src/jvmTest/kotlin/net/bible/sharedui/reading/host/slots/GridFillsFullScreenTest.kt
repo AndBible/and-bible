@@ -175,7 +175,7 @@ class GridFillsFullScreenTest {
      * Each cell's two bars: both there and seen, below the ink of every text of the cell, and each as thick as the room
      * under the lowest text allows, up to the usual 3dp.
      */
-    private fun SkikoComposeUiTest.assertBars(case: Case, at: String, density: Density) {
+    private fun SkikoComposeUiTest.assertBars(case: Case, at: String, density: Density, veryLowCells: Boolean = false) {
         val cells = cells()
         fun cellAt(x: Float, y: Float) = cells.indexOfFirst { x in it.left..it.right && y in it.top..it.bottom }
         val bars = onAllNodes(hasTestTag(GRID_PROGRESS_BAR_TAG), useUnmergedTree = true).fetchSemanticsNodes()
@@ -203,9 +203,12 @@ class GridFillsFullScreenTest {
             }
         }
         assertTrue(wrong.isEmpty(), "${wrong.size} cells with wrong bars, e.g. ${wrong.take(3)}: $at")
-        // A text taller than its own box (only in the lowest cells) cannot be moved clear; [assertFills] has none.
-        val covered = labels.filter { it.layout().run { multiParagraph.height <= layoutInput.constraints.maxHeight + 1f } }
-            .filter { label ->
+        // A text taller than its own box cannot be moved clear; only the very low cells may have one.
+        val (fitting, overflowing) = labels.partition {
+            it.layout().run { multiParagraph.height <= layoutInput.constraints.maxHeight + 1f }
+        }
+        if (!veryLowCells) assertEquals(emptyList<String>(), overflowing.map { it.text() }, "texts taller than their box: $at")
+        val covered = fitting.filter { label ->
             val layout = label.layout()
             val descent = if (label.text().all(Char::isDigit)) 0f
             else 0.2f * with(density) { layout.layoutInput.style.fontSize.toPx() }
@@ -224,9 +227,19 @@ class GridFillsFullScreenTest {
     private fun TextLayoutResult.showsWholeName(): Boolean {
         val text = layoutInput.text.text
         return lineCount <= 2 && !isLineEllipsized(lineCount - 1) && getLineEnd(lineCount - 1) == text.length &&
-            (' ' !in text || (1 until lineCount).all { text[getLineStart(it) - 1] == ' ' }) &&
+            (1 until lineCount).all { line ->
+                val start = getLineStart(line)
+                text[start - 1] == ' ' || text.wordAt(start).breaksAnywhere()
+            } &&
             multiParagraph.height <= layoutInput.constraints.maxHeight + 1f
     }
+
+    private fun String.wordAt(index: Int) =
+        substring(lastIndexOf(' ', index) + 1, indexOf(' ', index).takeIf { it >= 0 } ?: length)
+
+    /** The rule of `breaksAnywhere()` in GridFill.kt: these scripts wrap inside what no space divides. */
+    private fun String.breaksAnywhere(): Boolean =
+        any { it.code >= 0x2E80 || it in '\u0E00'..'\u0EFF' || it in '\u1000'..'\u109F' || it in '\u1780'..'\u17FF' }
 
     private fun collect(body: ((Case, Int, Int, Density) -> Unit) -> Unit) {
         val failures = mutableListOf<String>()
@@ -293,7 +306,7 @@ class GridFillsFullScreenTest {
         for (case in cases) for ((w, h) in listOf(320 to 300, 320 to 360, 640 to 220, 640 to 260)) {
             for (d in listOf(Density(1f), Density(2f, 1.3f))) {
                 show(case, w, h, d) {
-                    try { assertBars(case, "${case.name} at ${w}x$h, $d", d) }
+                    try { assertBars(case, "${case.name} at ${w}x$h, $d", d, veryLowCells = true) }
                     catch (e: AssertionError) { failures += e.message.orEmpty() }
                 }
             }
