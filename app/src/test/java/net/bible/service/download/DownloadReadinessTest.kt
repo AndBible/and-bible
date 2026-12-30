@@ -67,4 +67,22 @@ class DownloadReadinessTest {
         val custom = factory.repositories().single { it.repoName == "Readiness fixture" }
         assertNotNull(manager.getInstallerFor(custom))
     }
+
+    /** #4408: a stable build shows no document of it, so a failure to load it would only confuse. */
+    @Test fun theBetaRepositoryIsLoadedInBetaBuildsOnly() = runBlocking {
+        val real = KoinJavaComponent.get<net.bible.sharedcore.platform.AppEnvironment>(net.bible.sharedcore.platform.AppEnvironment::class.java)
+        val manager = DownloadManager(
+            KoinJavaComponent.get(AppSettings::class.java), KoinJavaComponent.get(BookInstallWatcher::class.java),
+            GenericFileDownloader(settings = KoinJavaComponent.get(AppSettings::class.java), notifier = KoinJavaComponent.get(net.bible.sharedcore.platform.UserNotifier::class.java), strings = KoinJavaComponent.get(CoreStrings::class.java), http = testDownloadHttp(), copyFile = testCopyFile),
+            real,
+        )
+        for (beta in listOf(false, true)) {
+            val environment = object : net.bible.sharedcore.platform.AppEnvironment by real {
+                override val isBeta = beta
+            }
+            val names = RepoFactory(manager, environment).repositories().map { it.repoName }
+            org.junit.Assert.assertEquals("beta build: $beta", beta, "AndBible Beta" in names)
+            org.junit.Assert.assertTrue("Crosswire Beta" in names)
+        }
+    }
 }

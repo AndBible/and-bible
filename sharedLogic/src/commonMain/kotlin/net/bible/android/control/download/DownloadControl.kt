@@ -59,6 +59,9 @@ class DownloadControl(
     retryDelaysMs: List<Long> = DownloadQueue.RETRY_DELAYS_MS,
 )
 {
+    /** Here because the download page builds its download manager anew at every opening. */
+    val repositoryFailures = net.bible.service.download.RepositoryFailures()
+
     private val _progress = EventSource<DocumentStatus>()
     /** Every per-document install status change: progress from JSword jobs and the queue's outcome (replaces `DocumentDownloadEvent`). */
     val progress: Events<DocumentStatus> get() = _progress

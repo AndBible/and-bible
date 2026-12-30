@@ -246,6 +246,13 @@ class DocumentSelectionController(
     val rememberArrangement: StateFlow<Boolean> = _rememberArrangement.asStateFlow()
     private val _repositories = MutableStateFlow<List<String>>(emptyList())
     val repositories: StateFlow<List<String>> = _repositories.asStateFlow()
+    private val _failedRepositories = MutableStateFlow<List<String>>(emptyList())
+    /** Names of the repositories whose list could not be updated, for the line above the download list (#4408). */
+    val failedRepositories: StateFlow<List<String>> = _failedRepositories.asStateFlow()
+    private var catalogueLoads = 0
+    private val _catalogueLoading = MutableStateFlow(false)
+    /** True while any load of the catalogue runs, also a reload behind an already shown list (unlike [loading]). */
+    val catalogueLoading: StateFlow<Boolean> = _catalogueLoading.asStateFlow()
     private val _grouped = MutableStateFlow<List<DocGroup<DocRow>>>(emptyList())
     val grouped: StateFlow<List<DocGroup<DocRow>>> = _grouped.asStateFlow()
     private val _arrangementIsDefault = MutableStateFlow(
@@ -346,6 +353,26 @@ class DocumentSelectionController(
             .sortedWith(langComparator)
         _repositories.value = listed.map { it.repository }.filter { it.isNotEmpty() }.distinct().sortedBy { it.lowercase() }
         refilter(keepSelection = true)
+    }
+
+    fun setFailedRepositories(names: List<String>) { _failedRepositories.value = names }
+
+    /** Runs [load] with [catalogueLoading] set. Loads can overlap. Main thread only. */
+    suspend fun <T> trackCatalogueLoad(load: suspend () -> T): T {
+        catalogueLoads++
+        _catalogueLoading.value = true
+        try {
+            return load()
+        } finally {
+            catalogueLoads--
+            _catalogueLoading.value = catalogueLoads > 0
+        }
+    }
+
+    /** "Try again": runs [reload], unless a load of the catalogue is running already. */
+    suspend fun retryFailedRepositories(reload: suspend () -> Unit) {
+        if (catalogueLoading.value) return
+        trackCatalogueLoad(reload)
     }
 
     /**

@@ -514,6 +514,30 @@ class DownloadInGraphArmTest {
         assertEquals(1, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
     }
 
+    /** #4408: the page names the controller's failed repositories; Try again is a forced reload that cannot start twice. */
+    @Test
+    fun failedRepositoriesAreNamedAndTryAgainReloadsOnce() {
+        setGraph(NavRoutes.download())
+        val c = assertNotNull(controller)
+        val line = ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getString(R.string.could_not_update_repositories, "CrossWire, IBT")
+        compose.onNodeWithText(line).assertDoesNotExist()
+
+        compose.runOnIdle { c.setFailedRepositories(listOf("CrossWire", "IBT")) }
+        compose.onNodeWithText(line).assertExists()
+        calls.clear()
+        val load = kotlinx.coroutines.CompletableDeferred<Unit>()
+        loadInProgress = load
+        compose.onNodeWithText(string(R.string.try_again)).assertIsEnabled().performClick()
+        compose.onNodeWithText(string(R.string.try_again)).assertIsNotEnabled().performClick()
+        assertEquals(listOf("refresh=true"), calls)
+
+        compose.runOnIdle { c.setFailedRepositories(emptyList()); load.complete(Unit) }
+        compose.waitForIdle()
+        compose.onNodeWithText(line).assertDoesNotExist()
+        assertFalse(c.catalogueLoading.value)
+    }
+
     /** #4387: a reload given back by a cancelled load must not start while the download question is still open. */
     @Test
     fun aPendingReloadWaitsForTheDownloadQuestionAndLoadsOnce() {

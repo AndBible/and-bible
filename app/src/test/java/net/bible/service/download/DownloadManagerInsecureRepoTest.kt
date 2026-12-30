@@ -13,7 +13,6 @@ import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.UserNotifier
 import org.crosswire.jsword.book.install.InstallManager
 import org.crosswire.jsword.book.install.Installer
-import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.crosswire.common.util.HttpBody
 import org.crosswire.common.util.HttpHead
 import org.crosswire.common.util.HttpTransport
@@ -37,7 +36,7 @@ import java.io.IOException
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class DownloadManagerInsecureRepoTest {
     /**
-     * The production path with a real [HttpsSwordInstaller]: the transport refuses an https-to-http redirect,
+     * The production path with a real [ValidatingSwordInstaller]: the transport refuses an https-to-http redirect,
      * jsword wraps it (WebResource -> InstallException) and DownloadManager must still find the cause.
      */
     @Test fun realInstallerRedirectToHttpNamesInsecureRepository() = runBlocking {
@@ -51,7 +50,7 @@ class DownloadManagerInsecureRepoTest {
             DownloadManager::class.java.getDeclaredField("installManager").apply {
                 isAccessible = true
                 set(manager, InstallManager().apply {
-                    addInstaller("redirect-repo", HttpsSwordInstaller().apply {
+                    addInstaller("redirect-repo", ValidatingSwordInstaller().apply {
                         setHost("insecure-redirect-${System.nanoTime()}.example")
                         setPackageDirectory("/packages")
                         setCatalogDirectory("/")

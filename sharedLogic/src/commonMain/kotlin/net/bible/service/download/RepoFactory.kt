@@ -67,7 +67,8 @@ class RepoFactory(private val downloadManager: DownloadManager, private val env:
         defaultRepo, crosswireRepo, eBibleRepo, lockmanRepo, wycliffeRepo, andBibleExtraRepo, ibtRepo, stepRepo,
     )
 
-    private val betaRepositories = listOf(crosswireBetaRepo, andBibleBetaRepo)
+    /** A stable build shows no document of [andBibleBetaRepo], so it does not load it either. */
+    private val betaRepositories get() = listOfNotNull(crosswireBetaRepo, andBibleBetaRepo.takeIf { env.isBeta })
 
     private suspend fun customRepositories(): List<Repository> = downloadManager.customRepositoryDao.all().map {
         Repository(it.name, AcceptableBookTypeFilter(), downloadManager)
