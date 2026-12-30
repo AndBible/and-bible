@@ -16,8 +16,10 @@
  */
 package net.bible.sharedlogic.markdown
 
+import net.bible.service.format.codePointText
+import net.bible.service.format.htmlEntityCodePoints
+import net.bible.service.format.windowsCodePoints
 import net.bible.service.sword.mydocument.escapeXml11
-import net.bible.sharedlogic.text.HtmlEntities
 
 /**
  * Converts an HTML page, as imported from a file, written in the HTML editor or answered by an AI, to well-formed XHTML,
@@ -29,6 +31,9 @@ import net.bible.sharedlogic.text.HtmlEntities
  * whole tag is text.
  *
  * This does not make the page safe to show; BibleView cleans it (`cleanHtmlPage`).
+ *
+ * The output decides the ordinals of the anchors, and bookmarks of a page are stored as those ordinals. A later change to
+ * the dropped tags, the entities or the nesting moves the bookmarks of existing pages (compare `addAnchors`).
  */
 object HtmlPageToXhtml {
     fun toXhtml(html: String): String = Converter(html).convert()
@@ -76,6 +81,7 @@ object HtmlPageToXhtml {
 
     private val HEADING = setOf("h1", "h2", "h3", "h4", "h5", "h6")
     private val COMMENT_END = Regex("--!?>")
+    private val REFERENCE = Regex("&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]*);")
 
     /** [ended]: its end tag came while a block in it was open, so it ends with that block. */
     private class OpenElement(val name: String, val startTag: String, var ended: Boolean = false)
@@ -111,7 +117,8 @@ object HtmlPageToXhtml {
                 next == '/' && html.getOrElse(pos + 2) { ' ' }.isAsciiLetter() -> {
                     val name = tagName(pos + 2).lowercase()
                     skipPast(">", pos)
-                    endTag(name)
+                    // As in a browser, </br> is a line break.
+                    if (name == "br") element(name, emptyMap(), false) else endTag(name)
                 }
                 next.isAsciiLetter() -> startTag()
                 else -> {
@@ -133,8 +140,20 @@ object HtmlPageToXhtml {
 
         private fun escape(text: String) = escapeXml11(text.filter { it >= ' ' || it == '\n' || it == '\t' || it == '\r' })
 
-        /** HTML4 has no `&apos;`. */
-        private fun unescape(text: String) = HtmlEntities.unescapeHtml4(text.replace("&apos;", "'"))
+        /** The `;` is required. What is no reference to a character is left as it is. */
+        private fun unescape(text: String) =
+            if ('&' !in text) text else REFERENCE.replace(text) { decode(it.groupValues[1]) ?: it.value }
+
+        /** Numbers 128-159 are Windows-1252 characters, as a browser reads them: old Word pages write quotes so. */
+        private fun decode(reference: String): String? {
+            val code = when {
+                !reference.startsWith('#') -> htmlEntityCodePoints[reference]
+                reference[1] == 'x' || reference[1] == 'X' -> reference.substring(2).toIntOrNull(16)
+                else -> reference.substring(1).toIntOrNull()
+            }
+            if (code == null || code !in 1..0x10FFFF) return null
+            return codePointText(if (code in 0x80..0x9F) windowsCodePoints[code - 0x80] else code)
+        }
 
         private fun tagName(start: Int): String {
             var end = start

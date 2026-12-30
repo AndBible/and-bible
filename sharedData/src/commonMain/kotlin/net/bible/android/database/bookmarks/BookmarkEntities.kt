@@ -135,6 +135,12 @@ interface AiContentSource {
     var sourcePromptId: IdType?
 }
 
+/** The texts are plain text of a document and are shown as HTML, so they are escaped; the `<b>` around the selection is ours. */
+private fun highlightHtml(startText: String?, text: String?, endText: String?): String {
+    fun escape(s: String?) = s.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return "${escape(startText)}<b>${escape(text)}</b>${escape(endText)}"
+}
+
 class BookmarkEntities {
     @Serializable
     enum class EditActionMode {
@@ -347,7 +353,7 @@ class BookmarkEntities {
             bookmarkToLabels = l as List<BibleBookmarkToLabel>
         }
 
-        override val highlightedText: String get() = "$startText<b>$text</b>$endText"
+        override val highlightedText: String get() = highlightHtml(startText, text, endText)
 
         @Ignore
         override var startText: String? = null
@@ -584,7 +590,7 @@ class BookmarkEntities {
         @Ignore override var startText: String? = null
         @Ignore override var endText: String? = null
         @Ignore var osisFragment: BookmarkOsisFragment? = null
-        override val highlightedText: String get() = "$startText<b>$text</b>$endText"
+        override val highlightedText: String get() = highlightHtml(startText, text, endText)
 
         override fun setBaseBookmarkToLabels(l: List<BaseBookmarkToLabel>) {
             bookmarkToLabels = l as List<GenericBookmarkToLabel>

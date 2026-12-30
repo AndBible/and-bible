@@ -31,11 +31,11 @@
           :fragment="bookmark.osisFragment"
           hide-titles
       />
-      <div
-          v-else-if="isGenericBookmark(bookmark)"
-          @click.stop="$emit('change-expanded', false)"
-          v-html="bookmark.wholeVerse ? bookmark.text : bookmark.highlightedText"
-      />
+      <div v-else-if="isGenericBookmark(bookmark)" @click.stop="$emit('change-expanded', false)">
+        <!-- text is plain text of the document; highlightedText is escaped, with <b> around the selection -->
+        <template v-if="bookmark.wholeVerse">{{ bookmark.text }}</template>
+        <span v-else v-html="bookmark.highlightedText"/>
+      </div>
     </div>
     <div class="bookmark-text one-liner" v-else>
       <q @click.stop="$emit('change-expanded', true)" class="bible-text">{{ bookmark.text }}</q>

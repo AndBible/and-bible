@@ -80,6 +80,26 @@ class HtmlPageToXhtmlTest {
         assertEquals("a b c", convert("<BVA ordinal=\"3\">a</BVA> <textarea>b</textarea> <o:p>c</o:p>"))
     }
 
+    /** Old Word pages write their quotes and dashes as Windows-1252 numbers; a browser shows them. */
+    @Test fun numericReferencesOfWindows1252() {
+        assertEquals("\u2019\u201c\u2013\u201d\u20ac", convert("&#146;&#147;&#150;&#x94;&#128;"))
+        assertEquals("<a title=\"\u2019\">a</a>", convert("<a title=\"&#146;\">a</a>"))
+    }
+
+    @Test fun namedEntitiesOfHtml5() {
+        assertEquals("\u2713 \u2606 \u2010 \ud835\udd04", convert("&check; &star; &hyphen; &Afr;"))
+    }
+
+    @Test fun whatIsNoReferenceIsText() {
+        assertEquals("&amp;bogus; &amp;check &amp;#; &amp;#x110000; &amp;#99999999999; a\tb",
+            convert("&bogus; &check &#; &#x110000; &#99999999999; a&Tab;b"))
+    }
+
+    @Test fun anEndTagOfBrIsALineBreak() {
+        assertEquals("a<br />b<br />c", convert("a</br>b</BR >c"))
+        assertEquals("<p>a<br />b</p>", convert("<p>a</br>b</p>"))
+    }
+
     @Test fun longAndDeepInputIsAccepted() {
         val n = 100_000
         for (html in listOf("<b><i>", "</b>", "<p", "<!--", "<b \"", "<", "<td>", "<p><b>a</p>", "<script>", "& ")) {
