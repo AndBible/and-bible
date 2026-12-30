@@ -19,10 +19,12 @@ package net.bible.sharedcore.reading
 /**
  * Stands in verse text for the two characters that the page counts in selection offsets before a MyBible Strong's
  * number (the gap in S.vue), although they are not verse text. It is as long as the gap, so that the text can be cut
- * with those offsets; remove it with [withoutPageGaps] after cutting. The word joiner tells it from a real
- * non-breaking space, and a gap that is left in by mistake looks like the space that the page shows.
+ * with those offsets; remove it with [withoutPageGaps] after cutting.
+ *
+ * Its characters (word joiners) must not be whitespace for any regex engine: Android's `\s` matches a non-breaking
+ * space, the JVM's does not.
  */
-const val PAGE_GAP = "\u00a0\u2060"
+const val PAGE_GAP = "\u2060\u2060"
 
 /** This text, already cut with selection offsets, without the [PAGE_GAP]s that only made the offsets fit. */
-fun String.withoutPageGaps(): String = replace(PAGE_GAP, "")
+fun String.withoutPageGaps(): String = replace("\u2060", "")
