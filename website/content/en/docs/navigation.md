@@ -328,7 +328,7 @@ work while a native text field of the app (for example the search field) has foc
 | **Alt+M** | Open the main menu | All |
 | **Alt+O** | Open the ⋮ menu | All |
 | **Alt+Up**, **Alt+Down** | Switch to the previous / next window (also **Alt+Left**, **Alt+Right** on Android and iOS) | All |
-| **Alt+Left** | Go back (same as **Esc**, see [below](#esc-key-as-back)); **Alt+Right** does nothing | Desktop |
+| **Alt+Left** | Go back; unlike **Esc**, also to the previous place in your reading history, for example from a word explanation to the Bible text. **Alt+Right** does nothing | Desktop |
 | Mouse back button | Go back | Desktop |
 | **Ctrl+Tab**, **Ctrl+Shift+Tab** | Switch to the next / previous window | Desktop, iOS |
 | **Ctrl+Plus** (also **Ctrl+=**), **Ctrl+Minus**, **Ctrl+0**, **Ctrl + mouse wheel** (**Cmd+Plus**, **Cmd+=**, **Cmd+Minus**, **Cmd+0** on iOS, no wheel) | Larger text, smaller text, default text size | Desktop, iOS |
@@ -336,7 +336,7 @@ work while a native text field of the app (for example the search field) has foc
 | **Ctrl+,** (**Cmd+,** on iOS, from the reading screen only) | Open *Application preferences* | Desktop, iOS |
 | **Ctrl+S** (**Cmd+S** on macOS and iOS) | Run **Sync now**, or open *Device synchronization* settings if not set up; left to focused editors | Desktop, iOS |
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
-| **Esc** | Go back, see [below](#esc-key-as-back) | All |
+| **Esc** | Close the topmost open thing or screen, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
 | **F6**, **Shift+F6** | Move the keyboard focus between the toolbar, the text of the active window and the window buttons at the bottom, see [below](#keyboard-focus) | Desktop |
 | **Tab**, **Shift+Tab** | Move to the next / previous button; in the text, to the next / previous link | Desktop |

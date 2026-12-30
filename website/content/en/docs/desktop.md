@@ -236,8 +236,8 @@ If no scale was found, the line says why. Include that line when you [report a s
 The desktop app can be used with the keyboard and the mouse. Among others: **Ctrl+F** searches, **Ctrl+B**
 or **Ctrl+L** opens the *Book Chooser*, **Ctrl+Tab** switches windows, **Ctrl+Plus**, **Ctrl+Minus**
 and **Ctrl+0** (or **Ctrl** and the mouse wheel) change the text size, **Ctrl+,** opens
-*Application preferences*, **F11** toggles fullscreen, and **Esc**, **Alt+Left** or the mouse back
-button go back. **Ctrl+=** also enlarges the text. **Ctrl+H** or **Ctrl+Y** (**Cmd+Y** on macOS) opens the *History* list. In the search results, **Enter** opens the highlighted result (also from the search field while the results of the same query are shown) and the arrow keys move the selection. See the full list, with the Android and iOS keys, in
+*Application preferences*, **F11** toggles fullscreen, **Alt+Left** or the mouse back button goes back, also to the
+previous place in your reading history, and **Esc** closes what is open. **Ctrl+=** also enlarges the text. **Ctrl+H** or **Ctrl+Y** (**Cmd+Y** on macOS) opens the *History* list. In the search results, **Enter** opens the highlighted result (also from the search field while the results of the same query are shown) and the arrow keys move the selection. See the full list, with the Android and iOS keys, in
 [Keyboard Shortcuts](navigation.md#keyboard-shortcuts).
 
 In the reading view, **Ctrl+S** (**Cmd+S** on macOS) runs **Sync now**, using the same
