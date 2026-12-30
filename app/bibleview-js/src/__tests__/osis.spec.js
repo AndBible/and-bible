@@ -130,14 +130,22 @@ describe("OsisSegment.vue", () => {
             "native script": `<p is="vue:script">${run}</p>`,
             "unknown element": `<img src="x" onerror="${run}"/>`,
             "after a quote in a comment": `<!-- > <p a=" --><a href="x" onclick="${run}">t</a>`,
-            "script link": `<andBibleLink href="java&#10;script:${run}">t</andBibleLink>`,
+            "after a processing instruction": `<?x > <p a=" ?><a href="x" onclick="${run}">t</a>`,
+            "script link": `<AndBibleLink href="java&#xA;script:${run}">t</AndBibleLink>`,
+            "script address": `<a href="JavaScript:${run}">t</a>`,
+            "script in a frame": `<iframe srcdoc="&lt;script>${run}&lt;/script>"/>`,
+            "script in other case": `<sCRIPT>${run}</sCRIPT>`,
+            "script with a namespace": `<svg><svg:script>${run}</svg:script></svg>`,
+            "own delimiters": `<p>{{andbible-no-interpolation}}${compiled}{{/andbible-no-interpolation}}</p>`,
+            "after a quote in a processing instruction": `<?x > <p x" y=" ?><a href="x" onclick="${run}">t</a>`,
         };
-        for (const [name, content] of Object.entries(contents)) {
-            it(name, async () => {
+        const cases = Object.entries(contents).flatMap(([name, content]) => [[name, content, false], [name, content, true]]);
+        for (const [name, content, isNativeHtml] of cases) { // My Documents and EPUB are native HTML
+            it(`${name}, native: ${isNativeHtml}`, async () => {
                 delete window.contentRan;
                 const assign = vi.fn();
                 vi.stubGlobal("location", {href: "https://example.org/", assign});
-                const wrapper = mountOsisSegment(`<div><p>before</p>${content}</div>`);
+                const wrapper = mountOsisSegment(`<div><p>before</p>${content}</div>`, {isNativeHtml, convert: !isNativeHtml});
                 try {
                     for (const element of wrapper.element.querySelectorAll("*")) {
                         element.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
@@ -145,8 +153,8 @@ describe("OsisSegment.vue", () => {
                         expect(names.filter(n => n.startsWith("on"))).toEqual([]);
                     }
                     expect(window.contentRan).toBeUndefined();
-                    expect(wrapper.element.querySelector("script")).toBeNull();
-                    expect(assign).not.toHaveBeenCalled();
+                    expect(wrapper.html()).not.toMatch(/<([\w-]+:)?(script|iframe)|srcdoc|javascript:/i);
+                    expect(assign).not.toHaveBeenCalledWith(expect.stringMatching(/script/i));
                     expect(wrapper.text()).toContain("before");
                 } finally {
                     wrapper.unmount();

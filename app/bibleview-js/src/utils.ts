@@ -500,19 +500,24 @@ export function osisToTemplateString(osis: string) {
                 `${tagStart}Osis${tagFirst.toUpperCase()}${tagRest}${tagEnd}`);
 }
 
-const MARKUP = /<!--[^]*?-->|<!\[CDATA\[[^]*?]]>|<\?[^>]*>|<\w(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const ATTRIBUTE = /\s+([^\s=>]+)\s*=\s*(?:"[^"]*"|'[^']*')/g;
-const CODE_ATTRIBUTE = /^(?:on|v-|[:@.#]|is$|innerHTML$|outerHTML$)/i;
+const MARKUP = /<!--[^]*?-->|<!\[CDATA\[[^]*?]]>|<\?[^]*?\?>|<\/?\w(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const CODE_ELEMENT = /^(<\/?)(?:[^\s/>]+:)?(?:script|iframe|frame|object|embed)(?=[\s/>])/i;
+const ATTRIBUTE = /\s+([^\s=>]+)\s*=\s*("[^"]*"|'[^']*')/g;
+const CODE_ATTRIBUTE = /^(?:on|v-|[:@.#]|is$|innerHTML$|outerHTML$|srcdoc$)/i;
+
+/** An address with this scheme runs code, also with white space in it. */
+const SCRIPT_ADDRESS = new RegExp([..."javascript:"].join("(?:\\s|&#x?[\\da-f]+;)*"), "i");
 
 /**
  * Removes what could run code from the XML of a document before it is compiled as a Vue template: event attributes, Vue
- * directives, `is` (which makes any native element) and the HTML properties. Comments, CDATA and processing instructions,
+ * directives, `is` (which makes any native element), the HTML properties and script addresses. Elements that run code or
+ * show another page become `script`, which Vue leaves out with its content. Comments, CDATA and processing instructions,
  * which Vue does not show either, go too: a quote in them would hide the tags after them.
  */
-export function removeCodeAttributes(xml: string): string {
-    return xml.replace(MARKUP, markup => /^<\w/.test(markup)
-        ? markup.replace(ATTRIBUTE, (attribute, name) => CODE_ATTRIBUTE.test(name) ? "" : attribute)
-        : "");
+export function removeCode(xml: string): string {
+    return xml.replace(MARKUP, markup => /^<[!?]/.test(markup) ? "" : markup
+        .replace(CODE_ELEMENT, "$1script")
+        .replace(ATTRIBUTE, (attribute, name, value) => CODE_ATTRIBUTE.test(name) || SCRIPT_ADDRESS.test(value) ? "" : attribute));
 }
 
 type TextNodeAndOffset = { node: Text, offset: number }

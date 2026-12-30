@@ -26,7 +26,6 @@ import {emit} from "@/eventbus";
 defineProps<{href: string}>();
 
 function openLink(event: MouseEvent, url: string) {
-    if (new URL(url, window.location.href).protocol === "javascript:") return;
     emit("set_scroll_anchor", event.target as HTMLElement);
     window.location.assign(url);
 }
