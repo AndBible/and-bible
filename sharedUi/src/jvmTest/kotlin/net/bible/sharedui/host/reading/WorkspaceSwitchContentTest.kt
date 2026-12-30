@@ -725,7 +725,7 @@ class WorkspaceSwitchContentTest {
             kotlinx.coroutines.withTimeout(20_000) { while (engine.paneFor(id) != null) kotlinx.coroutines.delay(5) }
             assertTrue(session.isDisposed)
             assertFalse(pane.disposed, "the page still has to save")
-            pane.onMessage("""{"method":"saveBookmarkNote","args":["${bookmark.id}","note, last word","note"]}""")
+            pane.onMessage("""{"method":"saveBookmarkNote","args":["${bookmark.id}","note, last word","note",null]}""")
             pane.onMessage(DesktopReadingPaneEngine.EDITORS_SAVED)
             assertTrue(pane.disposed)
             koin.get<net.bible.sharedcore.platform.OrderedLauncher>().joinAll()

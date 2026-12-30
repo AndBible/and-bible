@@ -24,6 +24,7 @@ import net.bible.sharedcore.bibleview.BibleBridge
 import net.bible.sharedcore.bibleview.BridgeDispatcher
 import net.bible.sharedcore.bibleview.JsHost
 import net.bible.sharedcore.bibleview.parseBridgeMessage
+import net.bible.sharedui.reading.session.LeavingPages
 import net.bible.sharedui.app.ports.ClipboardText
 import net.bible.sharedui.app.ports.ExternalLinks
 import net.bible.sharedui.app.ports.TextShare
@@ -89,7 +90,7 @@ class DesktopReadingPaneEngine(
     /** The app graph that [surfaceFor]'s share and clipboard ports resolve from, on each use (a test seam). */
     private val koin: () -> Koin = { KoinPlatform.getKoin() },
     /** How long a released page may take to save its open editors; see [release]. */
-    private val releaseTimeoutMs: Int = 2_000,
+    private val releaseTimeoutMs: Int = LeavingPages.TIMEOUT_MS.toInt(),
 ) : ReadingPaneEngine {
     private class Entry(@Volatile var windowId: String) {
         /** The current pane; state so that the pane composable follows a crash recreation. */
@@ -406,7 +407,7 @@ class DesktopReadingPaneEngine(
 
         internal const val EDITORS_SAVED = "{\"__editorsSaved\":true}"
         internal const val SAVE_EDITORS_JS =
-            "window.dispatchEvent(new Event('pagehide')); window.androidBridge.postMessage('$EDITORS_SAVED');"
+            LeavingPages.SAVE_JS + " window.androidBridge.postMessage('$EDITORS_SAVED');"
 
         private fun writeSharedHtml(dir: String, path: String, html: String): Boolean = try {
             Files.createDirectories(Path.of(dir))

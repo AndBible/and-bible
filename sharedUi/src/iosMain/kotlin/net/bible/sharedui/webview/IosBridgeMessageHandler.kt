@@ -2,6 +2,7 @@ package net.bible.sharedui.webview
 
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import net.bible.sharedui.reading.session.LeavingPages
 import net.bible.sharedcore.bibleview.BridgeDispatcher
 import net.bible.sharedcore.bibleview.BridgeResult
 import net.bible.sharedcore.bibleview.parseBridgeMessage
@@ -22,7 +23,12 @@ import platform.darwin.NSObject
  */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 class IosBridgeMessageHandler(private val dispatcher: BridgeDispatcher, private val onClientReady: () -> Unit = {}) : NSObject(), WKScriptMessageHandlerProtocol {
-    internal fun dispatchText(text: String) = dispatchIosBridgeMessage(dispatcher, text, onClientReady)
+    /** Runs on the page's answer to [SAVE_EDITORS_JS], which comes behind the saves. */
+    internal var onEditorsSaved: (() -> Unit)? = null
+
+    internal fun dispatchText(text: String) {
+        if (text == EDITORS_SAVED) onEditorsSaved?.invoke() else dispatchIosBridgeMessage(dispatcher, text, onClientReady)
+    }
 
     override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
         try {
@@ -39,6 +45,11 @@ class IosBridgeMessageHandler(private val dispatcher: BridgeDispatcher, private 
         }
     }
 }
+
+private const val EDITORS_SAVED = "{\"__editorsSaved\":true}"
+
+/** Makes the page save its open editors and answer through its bridge. */
+internal const val SAVE_EDITORS_JS = LeavingPages.SAVE_JS + "window.webkit.messageHandlers.bridge.postMessage($EDITORS_SAVED); 0;"
 
 internal fun dispatchIosBridgeMessage(dispatcher: BridgeDispatcher, text: String, onClientReady: () -> Unit) {
     val message = parseBridgeMessage(text).getOrNull()

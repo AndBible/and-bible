@@ -591,13 +591,13 @@ class DesktopReadingPaneEngineTest {
 
     /** What the page sends when it is asked to save (#4417): the text of its open editor, then the answer. */
     private fun answerWithNote(pane: net.bible.sharedui.desktop.webengine.FakePane, note: String) {
-        if (!pane.disposed) pane.onMessage("""{"method":"saveBookmarkNote","args":["b1","$note",null]}""")
+        if (!pane.disposed) pane.onMessage("""{"method":"saveBookmarkNote","args":["b1","$note",null,null]}""")
         if (!pane.disposed) pane.onMessage(saved)
     }
 
     private val notes = mutableListOf<String>()
     private fun noteBridge(name: String) = object : UnimplementedBibleBridge({}, {}) {
-        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) { notes += "$name:$bookmarkId:$note" }
+        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { notes += "$name:$bookmarkId:$note" }
     }
 
     private fun attachReady(id: String, e: DesktopReadingPaneEngine = engine, input: DesktopReadingInput = DesktopReadingInput.None): net.bible.sharedui.desktop.webengine.FakePane {
