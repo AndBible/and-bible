@@ -55,6 +55,8 @@ internal fun rememberGridCellNeeds(ui: GridUi): GridCellNeeds {
         val padding = with(density) { CELL_TEXT_PADDING.roundToPx() } * 2
         // A number is as wide as its digits: three texts instead of the 176 of Psalm 119.
         val labelWidth = width(labels.map { if (it.all(Char::isDigit)) "8".repeat(it.length) else it }, label)
+        // A name without spaces (Chinese, Thai) counts as one word although it can wrap: columns only as wide as the
+        // labels cut and shrink more of these names.
         val wordWidth = width(longNames.flatMap { it.split(' ') }, long)
         val height = with(density) { label.lineHeight.toPx() + if (longNames.isEmpty()) 0f else long.lineHeight.toPx() + barRoom.toPx() }
         GridCellNeeds(labelWidth + padding, maxOf(labelWidth, wordWidth) + padding, height.toInt() + 1 + padding)

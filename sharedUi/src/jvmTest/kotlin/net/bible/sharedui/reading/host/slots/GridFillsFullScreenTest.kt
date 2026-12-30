@@ -17,6 +17,7 @@ import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,11 +30,17 @@ import net.bible.sharedcore.navigation.GridChoosePassageController
 import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedcore.navigation.GridUi
-import net.bible.sharedui.navigation.GRID_PROGRESS_BARS_TAG
+import net.bible.sharedui.navigation.GRID_PROGRESS_BAR_TAG
 import net.bible.sharedui.navigation.LONG_NAME_MIN_FONT_SIZE_FRACTION
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
+import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.FontStyle
+import org.junit.Assume.assumeTrue
+import java.io.File
+import java.util.Properties
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,6 +54,8 @@ class GridFillsFullScreenTest {
     private class Case(
         val name: String, val step: GridStep, val count: Int,
         val grouped: Boolean = false, val longNames: Boolean = false, val ltr: Boolean = false,
+        /** The books' abbreviations and full names, where they are not the English ones. */
+        val localised: Pair<List<String>, List<String>>? = null,
     )
 
     private val books = listOf(
@@ -69,6 +78,15 @@ class GridFillsFullScreenTest {
     )
     private val categories = listOf(5, 12, 5, 5, 12, 5, 13, 9)
 
+    /** kotlin-sword's own abbreviations and full names of the books in [language]. */
+    private fun localisedBooks(language: String): Pair<List<String>, List<String>> {
+        val properties = Properties().apply {
+            File("../kotlin-sword/src/embeddedResources/BibleNames_$language.properties").reader().use { load(it) }
+        }
+        fun all(kind: String) = books.map { checkNotNull(properties.getProperty("$it.$kind")) { "$language: $it.$kind" } }
+        return all("Short") to all("Full")
+    }
+
     private val cases = listOf(
         Case("books", GridStep.BOOK, 66),
         Case("books by row", GridStep.BOOK, 66, ltr = true),
@@ -82,7 +100,8 @@ class GridFillsFullScreenTest {
 
     private fun ui(case: Case, portrait: Boolean): GridUi {
         val buttons = (0 until case.count).map {
-            if (case.step == GridStep.BOOK) GridButton(it, books[it], longLabel = names[it], isCurrent = it == 51,
+            if (case.step == GridStep.BOOK) GridButton(it, (case.localised?.first ?: books)[it],
+                longLabel = (case.localised?.second ?: names)[it], isCurrent = it == 51,
                 readProgress = 0.7f, memProgress = 0.4f)
             else GridButton(it + 1, "${it + 1}", isCurrent = it == 110, readProgress = 0.7f, memProgress = 0.4f)
         }
@@ -148,9 +167,6 @@ class GridFillsFullScreenTest {
         assertTrue(side <= 6 * density.density, "margin $side: $at")
         val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
             useUnmergedTree = true).fetchSemanticsNodes()
-        fun SemanticsNode.layout(): TextLayoutResult = mutableListOf<TextLayoutResult>()
-            .also { config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
-        fun SemanticsNode.text() = config[SemanticsProperties.Text].joinToString()
         fun abbreviationOf(name: SemanticsNode) = books[names.indexOf(name.text())].let { short ->
             labels.first { it.text() == short }.layout()
         }
@@ -163,31 +179,78 @@ class GridFillsFullScreenTest {
         assertEquals(emptyList<String>(), cut, "cut labels: $at")
         cutNames = if (!case.longNames) emptySet() else labels
             .filter { it.text() in names && !it.layout().showsWholeName() }.map { it.text() }.toSet()
-        val bars = onAllNodes(hasTestTag(GRID_PROGRESS_BARS_TAG), useUnmergedTree = true).fetchSemanticsNodes()
-        assertEquals(case.count, bars.size, "progress bars: $at")
-        val barsByCell = bars.associateBy { bar -> cells.indexOfFirst { bar.positionInRoot.y + 0.5f in it.top..it.bottom &&
-            bar.positionInRoot.x + 0.5f in it.left..it.right } }
-        // Both bars are there and can be seen, and their top is below the ink of every text of the cell.
-        assertTrue(bars.all { it.size.height >= 2 }, "invisible bars: ${bars.minOf { it.size.height }}px, $at")
-        val covered = labels.filter { label ->
-            val x = label.positionInRoot.x + label.size.width / 2f
-            val y = label.positionInRoot.y + 0.5f
-            val cell = cells.indexOfFirst { x in it.left..it.right && y in it.top..it.bottom }
+        assertBars(case, at, density)
+    }
+
+    /**
+     * Each cell's two bars: both there and seen, below the ink of every text of the cell, and each as thick as the room
+     * under the lowest text allows, up to the usual 3dp.
+     */
+    private fun SkikoComposeUiTest.assertBars(case: Case, at: String, density: Density, veryLowCells: Boolean = false) {
+        val cells = cells()
+        fun cellAt(x: Float, y: Float) = cells.indexOfFirst { x in it.left..it.right && y in it.top..it.bottom }
+        val bars = onAllNodes(hasTestTag(GRID_PROGRESS_BAR_TAG), useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(case.count * 2, bars.size, "progress bars: $at")
+        val barsByCell = bars.groupBy { cellAt(it.positionInRoot.x + 0.5f, it.positionInRoot.y) }
+        val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
+            useUnmergedTree = true).fetchSemanticsNodes()
+        // By its top: no text may be pushed out of its cell, however low.
+        fun cellOf(text: SemanticsNode) =
+            cellAt(text.positionInRoot.x + text.size.width / 2f, text.positionInRoot.y + 0.5f)
+        val textsByCell = labels.groupBy { cellOf(it) }
+        val wrong = mutableListOf<String>()
+        cells.forEachIndexed { i, cell ->
+            val heights = barsByCell[i].orEmpty().map { it.size.height }
+            val inkBottom = textsByCell.getValue(i).maxOf { label ->
+                val layout = label.layout()
+                val descent = if (label.text().all(Char::isDigit)) 0
+                else (0.22f * with(density) { layout.layoutInput.style.fontSize.toPx() }).roundToInt()
+                label.positionInRoot.y + layout.lastBaseline + descent
+            }
+            val room = (cell.bottom - inkBottom - with(density) { 1.dp.roundToPx() }).roundToInt()
+            val total = room.coerceIn(2, 2 * with(density) { 3.dp.roundToPx() })
+            if (heights.size != 2 || heights.any { it < total / 2 || it > total - total / 2 }) {
+                wrong += "${textsByCell.getValue(i).first().text()}: $heights of $total"
+            }
+        }
+        assertTrue(wrong.isEmpty(), "${wrong.size} cells with wrong bars, e.g. ${wrong.take(3)}: $at")
+        // A text taller than its own box cannot be moved clear; only the very low cells may have one.
+        val (fitting, overflowing) = labels.partition {
+            it.layout().run { multiParagraph.height <= layoutInput.constraints.maxHeight + 1f }
+        }
+        if (!veryLowCells) assertEquals(emptyList<String>(), overflowing.map { it.text() }, "texts taller than their box: $at")
+        val covered = fitting.filter { label ->
             val layout = label.layout()
             val descent = if (label.text().all(Char::isDigit)) 0f
             else 0.2f * with(density) { layout.layoutInput.style.fontSize.toPx() }
-            label.positionInRoot.y + layout.lastBaseline + descent > barsByCell.getValue(cell).positionInRoot.y + 0.5f
+            val top = barsByCell.getValue(cellOf(label)).minOf { it.positionInRoot.y }
+            label.positionInRoot.y + layout.lastBaseline + descent > top + 0.5f
         }.map { it.text() }
         assertEquals(emptyList<String>(), covered, "texts under the progress bars: $at")
     }
+
+    private fun SemanticsNode.layout(): TextLayoutResult = mutableListOf<TextLayoutResult>()
+        .also { config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }.single()
+
+    private fun SemanticsNode.text() = config[SemanticsProperties.Text].joinToString()
 
     /** At most two lines, no ellipsis, no word broken in the middle. */
     private fun TextLayoutResult.showsWholeName(): Boolean {
         val text = layoutInput.text.text
         return lineCount <= 2 && !isLineEllipsized(lineCount - 1) && getLineEnd(lineCount - 1) == text.length &&
-            (1 until lineCount).all { text[getLineStart(it) - 1] == ' ' } &&
+            (1 until lineCount).all { line ->
+                val start = getLineStart(line)
+                text[start - 1] == ' ' || text.wordAt(start).breaksAnywhere()
+            } &&
             multiParagraph.height <= layoutInput.constraints.maxHeight + 1f
     }
+
+    private fun String.wordAt(index: Int) =
+        substring(lastIndexOf(' ', index) + 1, indexOf(' ', index).takeIf { it >= 0 } ?: length)
+
+    /** The rule of `breaksAnywhere()` in GridFill.kt: these scripts wrap inside what no space divides. */
+    private fun String.breaksAnywhere(): Boolean =
+        any { it.code >= 0x2E80 || it in '\u0E00'..'\u0EFF' || it in '\u1000'..'\u109F' || it in '\u1780'..'\u17FF' }
 
     private fun collect(body: ((Case, Int, Int, Density) -> Unit) -> Unit) {
         val failures = mutableListOf<String>()
@@ -223,6 +286,51 @@ class GridFillsFullScreenTest {
         assertEquals(setOf("1 Thessalonians", "2 Thessalonians", "Revelation of John"), cutAt("grouped long names", 320, 569))
         assertEquals(emptySet(), cutAt("long names", 411, 915))
         assertEquals(emptySet(), cutAt("grouped long names", 411, 915))
+    }
+
+    /**
+     * The full names of the books in [language] that are cut on a small phone. Not by [showsWholeName]: a cut line of a
+     * name without spaces does not report its ellipsis.
+     */
+    private fun cutNamesOnASmallPhone(language: String): Set<String> {
+        val localised = localisedBooks(language)
+        var cut = emptySet<String>()
+        show(Case(language, GridStep.BOOK, 66, longNames = true, localised = localised), 320, 569, Density(2f)) {
+            val shown = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
+                useUnmergedTree = true).fetchSemanticsNodes().filter { it.text() in localised.second }
+            assertEquals(localised.second.toSet(), shown.map { it.text() }.toSet(), "full names: $language")
+            cut = shown.filter { it.layout().multiParagraph.didExceedMaxLines }.map { it.text() }.toSet()
+        }
+        return cut
+    }
+
+    /** Skips the test without a font for [sample]'s script: the widths of missing glyphs say nothing about the names. */
+    private fun assumeFontFor(script: String, sample: Char) = assumeTrue("no $script font",
+        FontMgr.default.matchFamilyStyleCharacter(null, FontStyle.NORMAL, null, sample.code) != null)
+
+    /** Names without spaces can wrap anywhere, but columns narrower than a whole name cut and shrink more of them. */
+    @Test fun noChineseNameIsCutOnASmallPhone() {
+        assumeFontFor("Chinese", '创')
+        assertEquals(emptySet(), cutNamesOnASmallPhone("zh_CN"))
+    }
+
+    @Test fun onlyTheLongestThaiNamesAreCutOnASmallPhone() {
+        assumeFontFor("Thai", 'ก')
+        assertEquals(emptySet(), cutNamesOnASmallPhone("th") - setOf("เฉลยธรรมบัญญัติ", "กิจการของอัครทูต"))
+    }
+
+    /** In the lowest cells both bars keep at least a pixel each, and the text moves up for them. */
+    @Test fun bothBarsShowInVeryLowCells() {
+        val failures = mutableListOf<String>()
+        for (case in cases) for ((w, h) in listOf(320 to 300, 320 to 360, 640 to 220, 640 to 260)) {
+            for (d in listOf(Density(1f), Density(2f, 1.3f))) {
+                show(case, w, h, d) {
+                    try { assertBars(case, "${case.name} at ${w}x$h, $d", d, veryLowCells = true) }
+                    catch (e: AssertionError) { failures += e.message.orEmpty() }
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), "${failures.size} failures:\n" + failures.joinToString("\n"))
     }
 
     /** One chapter is one normal button, not a screen-high one. */
