@@ -1,0 +1,8 @@
+• Maandishi ya mwisho kwenye maelezo hayapotei tena
+• Maandishi yaliyonakiliwa ni kamili na sahihi
+• Kubadilisha lebo hudumisha mpangilio wa Daftari za Masomo
+• Uingizaji wa CSV, urejeshaji na WebDAV salama zaidi
+• Kurasa za HTML na Markdown zinaonyeshwa vizuri
+• Uchaguzi bora wa kitabu, kibodi na kisoma skrini
+
+AndBible 6.0: programu moja ya masomo ya Biblia kwa kila jukwaa, sasa pia kwenye Windows, Mac na Linux, yenye kiolesura kipya. Hifadhi nakala kabla ya kusasisha. andbible.org

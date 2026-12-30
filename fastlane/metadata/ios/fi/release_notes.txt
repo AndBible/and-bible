@@ -1,9 +1,9 @@
-• Lataukset toimivat paremmin hitailla yhteyksillä
-• Juuri ennen poistumista kirjoitettu teksti tallentuu
-• Lihavointi näkyy kaikilla fonteilla
-• Muistiinpanojen ja lukusuunnitelmien synkronointi on turvallisempi
-• Sovellus ei enää jumiudu dokumenttia asennettaessa
-• Muita korjauksia ja parannuksia
+• Muistiinpanoon viimeksi kirjoitettu teksti ei enää katoa
+• Kopioitu teksti on täydellinen ja tarkka
+• Ryhmien muuttaminen säilyttää opintoalustojen järjestyksen
+• Turvallisempi CSV-tuonti, palautus ja WebDAV
+• HTML- ja Markdown-sivut näkyvät oikein
+• Parempi kirjanvalitsin, näppäimistö- ja ruudunlukutuki
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
 

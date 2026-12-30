@@ -1,0 +1,8 @@
+• Paskutinis pastaboje įvestas tekstas nebedingsta
+• Nukopijuotas tekstas yra pilnas ir tikslus
+• Keičiant etiketes išlieka bloknotų tvarka
+• Saugesnis CSV importas, atkūrimas ir WebDAV
+• HTML ir Markdown puslapiai rodomi teisingai
+• Geresnis knygos pasirinkimas, klaviatūra ir ekrano skaitytuvas
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

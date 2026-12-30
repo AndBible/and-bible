@@ -1,0 +1,8 @@
+• Zadnje besedilo, vneseno v zapisek, se ne izgubi več
+• Kopirano besedilo je popolno in točno
+• Sprememba oznak ohrani vrstni red v beležkah
+• Varnejši uvoz CSV, obnovitev in WebDAV
+• Strani HTML in Markdown se prikažejo pravilno
+• Boljša izbira knjige, tipkovnica in bralnik zaslona
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

@@ -1,0 +1,8 @@
+• A jegyzetbe utoljára írt szöveg már nem vész el
+• A másolt szöveg teljes és pontos
+• A címkék módosítása megőrzi a jegyzetlapok sorrendjét
+• Biztonságosabb CSV-import, visszaállítás és WebDAV
+• A HTML- és Markdown-oldalak helyesen jelennek meg
+• Jobb könyvválasztó, billentyűzet és képernyőolvasó
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

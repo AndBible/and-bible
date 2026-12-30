@@ -1,0 +1,8 @@
+• Muistiinpanoon viimeksi kirjoitettu teksti ei enää katoa
+• Kopioitu teksti on täydellinen ja tarkka
+• Ryhmien muuttaminen säilyttää opintoalustojen järjestyksen
+• Turvallisempi CSV-tuonti, palautus ja WebDAV
+• HTML- ja Markdown-sivut näkyvät oikein
+• Parempi kirjanvalitsin, näppäimistö- ja ruudunlukutuki
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org
