@@ -1176,13 +1176,21 @@ class ToolIntegrationTest {
             """<p>He said *agape*.<br>See <a href="osis://?osis=John.3.16&v11n=KJV">John</a></p>""",
             "<p>Grace only = enough</p>",
         )
-        // Through readRawContent and the XML parse. The Html component of the page shows the text of the html element.
+        // Through readRawContent and the XML parse.
         val shown = answers.map { html ->
             assertTrue(EditMyDocumentPageTool.execute(buildJsonObject { put("pageId", pageId.toString()); put("content", html) }, context) is ToolResult.Success)
             val content = book.getOsisIterator(DefaultLeafKeyList(page.title, page.pageKey), true, false).asSequence().toList()
-            (content.singleOrNull() as? Element)?.getChild("html")?.text
+            val p = (content.singleOrNull() as? Element)?.getChild("p")
+            Triple(p?.text, p?.getChild("b")?.text, p?.getChild("a")?.getAttributeValue("href"))
         }
-        assertEquals(answers, shown)
+        assertEquals(
+            listOf(
+                Triple("one ", "two", null),
+                Triple("He said *agape*.See ", null, "osis://?osis=John.3.16&v11n=KJV"),
+                Triple("Grace only = enough", null, null),
+            ),
+            shown,
+        )
     }
 
     @Test

@@ -495,12 +495,13 @@ export function stripTags(str: string) {
 
 export function osisToTemplateString(osis: string) {
     return osis
-        .replace(/(<\/?)(\w)(\w*)([^>]*>)/g,
-            (m, tagStart, tagFirst, tagRest, tagEnd) =>
+        .replace(/<!\[CDATA\[[^]*?]]>|(<\/?)(\w)(\w*)([^>]*>)/g,
+            (m, tagStart, tagFirst, tagRest, tagEnd) => !tagStart ? m : // CDATA is text
                 `${tagStart}Osis${tagFirst.toUpperCase()}${tagRest}${tagEnd}`);
 }
 
 const MARKUP = /<!--[^]*?-->|<!\[CDATA\[[^]*?]]>|<\?[^]*?\?>|<\/?\w(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+const CDATA_START = "<![CDATA[";
 const CODE_ELEMENT = /^(<\/?)(?:[^\s/>]+:)?(?:script|iframe|frame|embed)(?=[\s/>])/i;
 const OBJECT = /^(<\/?)(?:[^\s/>]+:)?object(?=[\s/>])/i;
 const ATTRIBUTE = /\s+([^\s=>]+)\s*=\s*("[^"]*"|'[^']*')/g;
@@ -512,12 +513,15 @@ const SCRIPT_ADDRESS = new RegExp([..."javascript:"].join("(?:\\s|&#x?[\\da-f]+;
 /**
  * Removes what could run code from the XML of a document before it is compiled as a Vue template: event attributes, Vue
  * directives, `is` (which makes any native element), the HTML properties and script addresses. Elements that run code or
- * show another page become `script`, which Vue leaves out with its content; an
- * `object` becomes a `span`, so that its fallback content is shown. Comments, CDATA and processing instructions,
- * which Vue does not show either, go too: a quote in them would hide the tags after them.
+ * show another page become `script`: Vue leaves it out with its content in native HTML, while in converted OSIS it is the
+ * unknown element `OsisScript`, whose content is shown as text. An `object` becomes a `span`, so that its fallback content
+ * is shown. CDATA becomes ordinary text. Comments and processing instructions, which Vue does not show, go: a quote in
+ * them would hide the tags after them.
  */
 export function removeCode(xml: string): string {
-    return xml.replace(MARKUP, markup => /^<[!?]/.test(markup) ? "" : markup
+    return xml.replace(MARKUP, markup => markup.startsWith(CDATA_START)
+        ? markup.slice(CDATA_START.length, -"]]>".length).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        : /^<[!?]/.test(markup) ? "" : markup
         .replace(CODE_ELEMENT, "$1script")
         .replace(OBJECT, "$1span")
         .replace(ATTRIBUTE, (attribute, name, value) => CODE_ATTRIBUTE.test(name) || SCRIPT_ADDRESS.test(value) ? "" : attribute));

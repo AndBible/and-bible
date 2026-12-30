@@ -17,6 +17,7 @@
 
 package net.bible.android.view.activity.bookmark
 
+import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkWithNotes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -56,6 +57,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class BookmarksServiceImplTest {
+
+    /** The text of a bookmark is plain text of a document; only the `<b>` around the selection is markup. */
+    @Test
+    fun `highlightedText escapes the text of the document`() {
+        val bookmark = GenericBookmarkWithNotes(
+            key = "page", bookInitials = "MyDoc", ordinalStart = 0, ordinalEnd = 0,
+            startOffset = null, endOffset = null, playbackSettings = null,
+        ).apply {
+            startText = "a <i>b</i> "
+            text = "<b>x</b> &amp; 1 > 0"
+            endText = " </b><br>"
+        }
+        assertEquals("a &lt;i&gt;b&lt;/i&gt; <b>&lt;b&gt;x&lt;/b&gt; &amp;amp; 1 &gt; 0</b> &lt;/b&gt;&lt;br&gt;", bookmark.highlightedText)
+        val runs = htmlToStyledText(bookmark.highlightedText).runs
+        assertEquals(listOf("a <i>b</i> " to false, "<b>x</b> &amp; 1 > 0" to true, " </b><br>" to false), runs.map { it.text to it.bold })
+    }
 
     @Test
     fun `htmlToStyledText bolds only the b span`() {
