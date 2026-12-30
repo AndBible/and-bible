@@ -157,4 +157,12 @@ class SpeakTextBoundariesTest {
         XmlEventParser().parse("<div>Text.<note></note> More.</div>", handler)
         assertEquals("Text. More.", handler.toString().trim())
     }
+
+    /** #4425: MyBible's footnote markers, morphology codes, notes and Strong's numbers are not verse text. */
+    @Test
+    fun myBibleMarkersAndNumbersAreNotSpoken() {
+        val spoken = texts("The king<f>①</f> of<m>N-NSM</m> that<n>a note</n> land<S>776</S>.").joinToString("|")
+        for (hidden in listOf("①", "N-NSM", "a note", "776")) assertTrue(hidden !in spoken, spoken)
+        for (word in listOf("The king", "of", "that", "land")) assertTrue(word in spoken, spoken)
+    }
 }

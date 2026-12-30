@@ -32,6 +32,7 @@ import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.android.control.speak.SpeakPlatform
 
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.reading.withoutPageGaps
 import androidx.collection.LruCache
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -742,9 +743,9 @@ class SwordContentFacade(
                 ""
 
 
-        val verseText = when {
+        val verseTextWithGaps = when {
             verseTexts.size == 1 -> {
-                val end = startVerse.slice(endOffset until startVerse.length)
+                val end = startVerse.slice(endOffset until startVerse.length).withoutPageGaps()
                 val text = startVerse.slice(startOffset until min(endOffset, startVerse.length))
                 val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
                 if (!showSelectionOnly) {
@@ -760,7 +761,7 @@ class SwordContentFacade(
                 val lastVerse = verseTexts.last()
                 val endVerseNum = if (showVerseNumbers) "${lastVerse.verse.verse}. " else ""
                 val endVerse = lastVerse.text.slice(0 until min(lastVerse.text.length, endOffset))
-                val end = lastVerse.text.slice(endOffset until lastVerse.text.length)
+                val end = lastVerse.text.slice(endOffset until lastVerse.text.length).withoutPageGaps()
                 
                 val text = if (separateVersesWithNewlines) {
                     var result = startVerse.trimEnd()
@@ -798,6 +799,7 @@ class SwordContentFacade(
             }
             else -> throw RuntimeException("what")
         }
+        val verseText = verseTextWithGaps.withoutPageGaps()
         return if (showReference) {
             if (showReferenceAtFront) {
                 val refText = ("$reference $versionText").trim()

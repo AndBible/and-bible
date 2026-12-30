@@ -16,6 +16,7 @@
  */
 package net.bible.android.control.widget
 
+import net.bible.sharedcore.reading.withoutPageGaps
 import net.bible.android.common.toV11n
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.WindowControl
@@ -156,7 +157,7 @@ class ControlVerseWidgetSources(
         val book = swordBook(bible.initials) ?: return ""
         val range = range(ref, book.versification) ?: return ""
         return try {
-            range.map { SwordContentFacade.getCanonicalText(book, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy) }
+            range.map { SwordContentFacade.getCanonicalText(book, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy).withoutPageGaps() }
                 .joinToString(" ") { it.trim() }.trim()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
