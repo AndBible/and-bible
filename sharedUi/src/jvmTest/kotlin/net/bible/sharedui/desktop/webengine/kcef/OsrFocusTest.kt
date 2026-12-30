@@ -128,6 +128,17 @@ class OsrFocusTest {
         }
     }
 
+    /** #4389: CEF gives the focus up when Tab passes the page's last link (Shift+Tab its first). */
+    @Test fun tabbingOutOfThePageMovesOnFromTheFocusedPaneOnly() = runComposeUiTest {
+        val moves = mutableListOf<Boolean>()
+        pane.moveFocus = { moves += it }
+        setUpContent(FocusRequester())
+        runOnIdle { pane.onPageTabbedOut(forward = true) }
+        runOnIdle { pane.requester.requestFocus() }
+        runOnIdle { pane.onPageTabbedOut(forward = true); pane.onPageTabbedOut(forward = false) }
+        assertEquals(listOf(true, false), moves)
+    }
+
     @Test fun pageMousedownRequestsComposeFocusInOsr() = runComposeUiTest {
         setUpContent(FocusRequester())
         // The OSR pane's requestFocus action is the Compose requester; the X11 helper belongs to the windowed pane only.

@@ -1320,6 +1320,12 @@ interface Strings {
     val railUnmaximise: String                   // R.string.window_unmaximise (tab rail, a window is maximised)
     val railExpandCollapse: String               // R.string.expand_collapse (tab rail chevron)
     val paneWindowMenu: String                   // R.string.window_menu_button (a pane's ☰ window button, for screen readers)
+    val minimizeWindowAction: String             // R.string.window_minimize_action (long press of a pane's ☰ button, for screen readers)
+    val windowIsMinimized: String                // R.string.window_is_minimized (state in a window button's name, for screen readers)
+    val windowIsActive: String                   // R.string.window_is_active (state of a window button, for screen readers)
+    val windowIsLinks: String                    // R.string.window_is_links (state in a window button's name, for screen readers)
+    fun windowSyncGroup(group: Int): String      // R.string.window_sync_group (state in a window button's name, for screen readers)
+    val chooseDocumentAction: String             // R.string.choose_document_action (long press in the toolbar, for screen readers)
     val pasteFromClipboard: String               // R.string.paste_from_clipboard
 
     // R3 (accessibility audit)

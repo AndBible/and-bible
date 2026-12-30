@@ -1,5 +1,8 @@
 package net.bible.sharedui.reading
 
+import net.bible.sharedui.strings.iosStrings
+import net.bible.sharedui.strings.LocalStrings
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -32,12 +35,12 @@ class WindowButtonSemanticsTest {
         var clicks = 0
         var longPresses = 0
         setContent {
-            AbTheme {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                 WindowButton(
                     label = "KJV", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 0,
                     mode = WindowButtonMode.Rail, onClick = { clicks++ }, onLongPress = { longPresses++ }, topLabel = "Jo 3:16",
                 )
-            }
+            } }
         }
         val tab = onNodeWithText("KJV", useUnmergedTree = false)
         tab.assert(isButton)
@@ -54,12 +57,12 @@ class WindowButtonSemanticsTest {
         var clicks = 0
         var longPresses = 0
         setContent {
-            AbTheme {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                 WindowButton(
                     label = "KJV", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 0,
                     mode = WindowButtonMode.Rail, onClick = { clicks++ }, onLongPress = { longPresses++ },
                 )
-            }
+            } }
         }
         onNodeWithText("KJV").performMouseInput { click(button = MouseButton.Secondary) }
         assertEquals(0, clicks)
@@ -71,12 +74,12 @@ class WindowButtonSemanticsTest {
         var menus = 0
         var dismissals = 0
         setContent {
-            AbTheme {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                 WindowButton(
                     label = "Menu", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 0,
                     mode = WindowButtonMode.Pane, onClick = { menus++ }, onLongPress = { dismissals++ },
                 )
-            }
+            } }
         }
         onNodeWithText("Menu").performMouseInput { click(button = MouseButton.Secondary) }
         assertEquals(1, menus)
@@ -88,13 +91,13 @@ class WindowButtonSemanticsTest {
         var clicks = 0
         var longPresses = 0
         setContent {
-            AbTheme {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                 WindowButton(
                     label = "☰", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 1,
                     mode = WindowButtonMode.Pane, onClick = { clicks++ }, onLongPress = { longPresses++ },
                     contentDescription = "Window menu",
                 )
-            }
+            } }
         }
         val pane = onNodeWithContentDescription("Window menu")
         pane.assert(isButton)

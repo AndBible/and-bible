@@ -17,6 +17,8 @@
 
 package net.bible.sharedui.reading
 
+import androidx.compose.foundation.shape.CircleShape
+import net.bible.sharedui.components.keyboardFocusMark
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -359,7 +361,11 @@ private fun RailLeadingControl(
 
 @Composable
 private fun RailIconButton(icon: ImageVector, description: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier.size(LeadingControlSize)) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(LeadingControlSize)
+            .keyboardFocusMark(CircleShape, MaterialTheme.colorScheme.onSurfaceVariant),
+    ) {
         Icon(imageVector = icon, contentDescription = description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

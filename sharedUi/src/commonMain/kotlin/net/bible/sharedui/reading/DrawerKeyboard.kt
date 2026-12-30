@@ -18,6 +18,7 @@
 
 package net.bible.sharedui.reading
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -54,10 +55,10 @@ import net.bible.sharedcore.reading.DrawerMenuState
 import net.bible.sharedui.components.platformDesktopScrolling
 
 /**
- * Arrow keys in the desktop's main menu (#4355). The open menu itself takes the focus, unmarked, so that the keys work
- * after a mouse click opened it; Up and Down then move it between the enabled items, and Enter is the item's own
- * click. The items are stepped through by id instead of with `moveFocus`, which would walk out of the menu into the
- * toolbar behind it at either end.
+ * Arrow keys and Tab in the desktop's main menu (#4355, #4389). The open menu itself takes the focus, unmarked, so that
+ * the keys work after a mouse click opened it; Up and Down (and Tab, which goes round at the ends) then move it between the
+ * enabled items, and Enter is the item's own click. The items are stepped through by id instead of with `moveFocus`, which
+ * would walk out of the menu into the toolbar behind it at either end.
  */
 internal class DrawerKeyboard(
     private val scrollState: ScrollState,
@@ -79,9 +80,11 @@ internal class DrawerKeyboard(
     /** A closed menu is no Tab stop. */
     fun focusModifier(open: Boolean): Modifier = Modifier.focusRequester(menu).focusable(enabled = open)
 
-    fun itemModifier(id: String): Modifier {
+    /** The rows of a closed menu stay composed, off screen, and are no Tab stops either. */
+    fun itemModifier(id: String, open: Boolean): Modifier {
         val item = items.getOrPut(id) { Item() }
         return Modifier
+            .focusProperties { canFocus = open }
             .onPlaced { item.top = it.positionInParent().y; item.height = it.size.height }
             // Material's focus tint alone is close to invisible, and e-ink shows none of it.
             .then(if (focusedId == id) Modifier.border(2.dp, outline) else Modifier)
@@ -90,9 +93,12 @@ internal class DrawerKeyboard(
     }
 
     private fun onKey(event: KeyEvent): Boolean {
-        if (event.type != KeyEventType.KeyDown || (event.key != Key.DirectionDown && event.key != Key.DirectionUp)) return false
-        if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed || event.isShiftPressed) return false
-        val next = next(down = event.key == Key.DirectionDown) ?: return true
+        if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return false
+        val tab = event.key == Key.Tab
+        val down = event.key == Key.DirectionDown || (tab && !event.isShiftPressed)
+        if (!tab && (event.isShiftPressed || (event.key != Key.DirectionDown && event.key != Key.DirectionUp))) return false
+        // The arrows stop at the ends; Tab goes round, as it must not leave the open menu for what is behind it.
+        val next = next(down) ?: (if (tab) (if (down) enabledIds.firstOrNull() else enabledIds.lastOrNull()) else null) ?: return true
         // Clickable rows refuse the focus in touch mode, which is what a mouse click leaves behind.
         inputMode.requestInputMode(InputMode.Keyboard)
         items[next]?.requester?.requestFocus()
@@ -120,9 +126,23 @@ internal fun rememberDrawerKeyboard(state: DrawerMenuState, scrollState: ScrollS
     val focusManager = LocalFocusManager.current
     val keyboard = remember(scrollState, inputMode, outline) { DrawerKeyboard(scrollState, inputMode, outline) }
     keyboard.enabledIds = state.groups.flatMap { it.items }.filter { it.enabled }.map { it.id }
+    val regions = LocalReadingFocusRegions.current
+    val wasOpen = remember { booleanArrayOf(false) }
     LaunchedEffect(open, keyboard) {
-        // A closed menu must not keep the keys; the pane that had them gets them back from the host.
-        if (open) keyboard.takeFocus() else if (keyboard.hasFocus) focusManager.clearFocus()
+        // A closed menu must not keep the keys: they go to the button that opened it with the keyboard (#4389), else the
+        // pane that had them gets them back from the host. Its rows may have lost the focus already, being no longer
+        // focusable.
+        if (open) {
+            // Not again for a new [keyboard] (a theme change): the menu has the focus by then.
+            if (!wasOpen[0]) regions?.menuOpening()
+            wasOpen[0] = true
+            keyboard.takeFocus()
+            return@LaunchedEffect
+        }
+        wasOpen[0] = false
+        if (regions?.returnToMenuButton() != true && keyboard.hasFocus) {
+            focusManager.clearFocus()
+        }
     }
     return keyboard
 }
