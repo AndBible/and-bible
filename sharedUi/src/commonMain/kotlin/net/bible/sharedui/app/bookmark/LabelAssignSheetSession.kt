@@ -29,8 +29,7 @@ import net.bible.sharedcore.nav.LabelEditResult
  * [LabelAssignSheetRequests.Request] and wires the sheet's controls to it; host tests drive it directly.
  *
  * - [dismiss] (swipe, scrim, back, ✕): saves when [hasChanges], and the request ends [LabelAssignOutcome.Assigned]
- *   with the saved payload; with nothing changed it writes nothing and ends [LabelAssignOutcome.Cancelled]. A save
- *   would otherwise give every selected bookmark the union of their labels the sheet was seeded with.
+ *   with the saved payload; with nothing changed it writes nothing and ends [LabelAssignOutcome.Cancelled].
  * - [editLabels]: always saves (new labels must exist before the full screen lists them) and ends
  *   [LabelAssignOutcome.Expand].
  * - [newLabel] / [editLabel]: the sheet steps aside ([Phase.EDITING]) while the full-screen label editor is open;
