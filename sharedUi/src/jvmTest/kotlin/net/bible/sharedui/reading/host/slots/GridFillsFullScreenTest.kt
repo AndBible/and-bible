@@ -183,13 +183,12 @@ class GridFillsFullScreenTest {
         val barsByCell = bars.groupBy { cellAt(it.positionInRoot.x + 0.5f, it.positionInRoot.y) }
         val labels = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and hasAnyAncestor(grid),
             useUnmergedTree = true).fetchSemanticsNodes()
-        // By its baseline: in the lowest cells a text's box is taller than its cell.
+        // By its top: no text may be pushed out of its cell, however low.
         fun cellOf(text: SemanticsNode) =
-            cellAt(text.positionInRoot.x + text.size.width / 2f, text.positionInRoot.y + text.layout().lastBaseline)
+            cellAt(text.positionInRoot.x + text.size.width / 2f, text.positionInRoot.y + 0.5f)
         val textsByCell = labels.groupBy { cellOf(it) }
         val wrong = mutableListOf<String>()
         cells.forEachIndexed { i, cell ->
-            check(i in textsByCell) { "no text in cell $i, ${cell.bottom - cell.top}px high: $at" }
             val heights = barsByCell[i].orEmpty().map { it.size.height }
             val inkBottom = textsByCell.getValue(i).maxOf { label ->
                 val layout = label.layout()
@@ -204,7 +203,9 @@ class GridFillsFullScreenTest {
             }
         }
         assertTrue(wrong.isEmpty(), "${wrong.size} cells with wrong bars, e.g. ${wrong.take(3)}: $at")
-        val covered = labels.filter { label ->
+        // A text taller than its own box (only in the lowest cells) cannot be moved clear; [assertFills] has none.
+        val covered = labels.filter { it.layout().run { multiParagraph.height <= layoutInput.constraints.maxHeight + 1f } }
+            .filter { label ->
             val layout = label.layout()
             val descent = if (label.text().all(Char::isDigit)) 0f
             else 0.2f * with(density) { layout.layoutInput.style.fontSize.toPx() }

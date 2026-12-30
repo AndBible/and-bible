@@ -119,10 +119,7 @@ private val BAR_GAP = 1.dp
 /** How far below the baseline a letter's descender reaches, as a fraction of the font size. */
 private const val DESCENT_FRACTION = 0.22f
 
-/** Test tag of a cell's progress bars. */
-internal const val GRID_PROGRESS_BARS_TAG = "gridProgressBars"
-
-/** Test tag of each one of them. */
+/** Test tag of each of a cell's progress bars. */
 internal const val GRID_PROGRESS_BAR_TAG = "gridProgressBar"
 
 /** The full-span spacer between grouped sections. */
@@ -498,7 +495,7 @@ private fun GridCell(
                     descent = descent ?: 0.dp,
                     text = label,
                     bars = {
-                        ProgressBars(b.readProgress, b.memProgress, Modifier.testTag(GRID_PROGRESS_BARS_TAG), textColor,
+                        ProgressBars(b.readProgress, b.memProgress, Modifier, textColor,
                             { Modifier.weight(1f) })
                     },
                 )
@@ -507,7 +504,7 @@ private fun GridCell(
                     label()
                     if (bars) {
                         ProgressBars(b.readProgress, b.memProgress,
-                            Modifier.align(Alignment.BottomStart).fillMaxWidth().testTag(GRID_PROGRESS_BARS_TAG), textColor)
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth(), textColor)
                     }
                 }
             }
@@ -518,7 +515,7 @@ private fun GridCell(
 /**
  * A filled cell's [text] in the middle and its [bars] along the bottom, the bars thinner than usual when the cell is so
  * low that [barCount] of them would reach the text ([descent] below its last baseline). Each keeps at least a pixel; the
- * text then moves up.
+ * text then moves up if it can.
  */
 @Composable
 private fun TextOverBars(
@@ -535,9 +532,11 @@ private fun TextOverBars(
         val centered = (height - label.height) / 2
         val inkBottom = label[LastBaseline] + descent.roundToPx()
         val gap = BAR_GAP.roundToPx()
-        // Every bar keeps a pixel; a text that leaves no room for that moves up.
+        // Every bar keeps a pixel; a text that leaves no room for that moves up, by no more than its own padding
+        // beyond the cell's top.
         val barsHeight = (height - centered - inkBottom - gap).coerceIn(barCount, BAR_HEIGHT.roundToPx() * barCount)
-        val top = minOf(centered, height - barsHeight - gap - inkBottom)
+        val highest = minOf(centered, -CELL_TEXT_PADDING.roundToPx())
+        val top = minOf(centered, height - barsHeight - gap - inkBottom).coerceAtLeast(highest)
         val barsPlaceable = barMeasurables.single().measure(Constraints.fixed(width, barsHeight))
         layout(width, height) {
             label.place((width - label.width) / 2, top)
