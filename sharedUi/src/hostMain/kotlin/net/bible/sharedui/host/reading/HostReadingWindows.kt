@@ -434,22 +434,19 @@ object HostReadingWindows {
         }
     }
 
-    /**
-     * Disposes the window's session, stops its relay and drops its WebView (removing the `"bridge"` handler); for [save]
-     * see [ReadingPaneEngine.release].
-     */
-    fun release(windowId: String, save: Boolean = true) {
+    /** Disposes the window's session, stops its relay and drops its WebView (removing the `"bridge"` handler). */
+    fun release(windowId: String) {
         val a = assemblies.remove(windowId)
-        if (a != null) disposeAssembly(windowId, a, save) else panes?.release(windowId, save)
+        if (a != null) disposeAssembly(windowId, a) else panes?.release(windowId)
     }
 
-    private fun disposeAssembly(windowId: String, a: Assembly, save: Boolean = true) {
+    private fun disposeAssembly(windowId: String, a: Assembly) {
         val w = a.session.windowOrNull
         if (w?.bibleView is HostWindowView) w.bibleView = null
         a.relay.stop()
         a.session.dispose()
         selectionMenu?.clear(windowId)
-        panes?.release(windowId, save)
+        panes?.release(windowId)
     }
 
     private fun releaseClosedWindows() {

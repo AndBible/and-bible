@@ -616,19 +616,6 @@ class DesktopReadingPaneEngineTest {
         assertTrue(pane.disposed)
     }
 
-    /** The database was replaced (#4423): a text typed into the old one must not reach the new one. */
-    @Test
-    fun aReleaseWithoutSavingEndsTheWaitOfEarlierPagesToo() {
-        val leaving = attachReady("w1")
-        val shown = attachReady("w2")
-        engine.release("w1")
-        assertFalse(leaving.disposed)
-        engine.release("w2", save = false)
-        assertTrue(leaving.disposed)
-        assertTrue(shown.disposed)
-        assertFalse(DesktopReadingPaneEngine.SAVE_EDITORS_JS in shown.evaluated)
-    }
-
     @Test
     fun aReleasedPageThatNeverAnswersIsDisposedAfterTheTimeout() {
         val e = DesktopReadingPaneEngine(fake, { logs += it }, lang = { "fi" }, releaseTimeoutMs = 200)

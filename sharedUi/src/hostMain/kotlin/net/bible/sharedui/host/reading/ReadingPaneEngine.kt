@@ -58,9 +58,9 @@ interface ReadingPaneEngine {
     fun rekey(fromId: String, toId: String) {}
 
     /**
-     * Drops the window's web view for good (window closed); the session is disposed by the caller. The page may first
-     * [save] the note editors open in it (#4423). Without it (the database was replaced, the text belongs to the old one)
-     * no page saves any more, nor one released before.
+     * Drops the window's web view for good (window closed); the session is disposed by the caller. The page first saves
+     * the note editors open in it (#4423), also when a sync join has replaced a database: a save names its note and the
+     * text it was made from, so it does not replace a text that the user has not seen.
      */
-    fun release(windowId: String, save: Boolean = true)
+    fun release(windowId: String)
 }

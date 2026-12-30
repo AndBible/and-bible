@@ -445,16 +445,6 @@ class IosReadingWindowsTest {
         assertEquals(0, entry.handlerCount)
     }
 
-    /** The database was replaced: a text typed into the old one must not reach the new one. */
-    @Test
-    fun aReleaseWithoutSavingCutsTheBridgeAtOnce() = withWindows { id ->
-        val saves = mutableListOf<String>()
-        val entry = attachEditorPage(id, saves)
-        HostReadingWindows.release(id, save = false)
-        assertEquals(0, entry.handlerCount)
-        assertEquals(emptyList(), saves)
-    }
-
     /** A page that hangs is dropped after the timeout all the same. */
     @Test
     fun aReleasedPageThatHangsLosesItsBridge() = withWindows { id ->
