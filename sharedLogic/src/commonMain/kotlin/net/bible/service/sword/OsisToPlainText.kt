@@ -17,6 +17,7 @@
 
 package net.bible.service.sword
 
+import net.bible.service.format.isMyBibleNonTextElement
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import fi.sykero.kdom.Content
@@ -102,6 +103,9 @@ object OsisToPlainText {
 
         // Skip invisible elements entirely
         if (name in SKIP_ELEMENTS) return
+        // MyBible's footnote markers and Strong's numbers; its notes (<n>) are visible like OSIS notes
+        val isMyBibleNote = element.namespaceURI.isEmpty() && name.equals("n", ignoreCase = true)
+        if (!isMyBibleNote && element.namespaceURI.isEmpty() && isMyBibleNonTextElement(name)) return
         // Skip BibleView-specific elements (x- prefixed custom elements)
         if (name.startsWith("x-")) return
 

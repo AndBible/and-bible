@@ -126,8 +126,8 @@ data class ShareVersesOptions(
         val advertise = if (advertiseApp && input.advertiseText.isNotEmpty()) "\n\n${input.advertiseText}" else ""
         val notes = if (showNotes && input.notesText != null) "\n\n${input.notesText}" else ""
 
-        val verseText = if (verseTexts.size == 1) {
-            val end = startVerse.slice(endOffset until startVerse.length)
+        val verseTextWithGaps = if (verseTexts.size == 1) {
+            val end = startVerse.slice(endOffset until startVerse.length).withoutPageGaps()
             val text = startVerse.slice(startOffset until minOf(endOffset, startVerse.length))
             val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
             if (!showSelectionOnly) {
@@ -140,7 +140,7 @@ data class ShareVersesOptions(
             val (lastVerseNum, lastVerseFullText) = verseTexts.last()
             val endVerseNum = if (showVerseNumbers) "$lastVerseNum. " else ""
             val endVerse = lastVerseFullText.slice(0 until minOf(lastVerseFullText.length, endOffset))
-            val end = lastVerseFullText.slice(endOffset until lastVerseFullText.length)
+            val end = lastVerseFullText.slice(endOffset until lastVerseFullText.length).withoutPageGaps()
 
             val text = if (separateVersesWithNewlines) {
                 var result = startVerse.trimEnd()
@@ -172,6 +172,8 @@ data class ShareVersesOptions(
                 "$quotationStart$startVerseNumber$text$post$quotationEnd"
             }
         }
+
+        val verseText = verseTextWithGaps.withoutPageGaps()
 
         return if (showReference) {
             if (showReferenceAtFront) {

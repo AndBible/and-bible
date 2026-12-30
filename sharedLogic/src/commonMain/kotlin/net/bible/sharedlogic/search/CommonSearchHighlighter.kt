@@ -1,5 +1,6 @@
 package net.bible.sharedlogic.search
 
+import net.bible.service.format.isMyBibleNonTextElement
 import fi.sykero.kdom.Element
 import fi.sykero.kdom.Text
 import net.bible.android.control.search.SearchTextHighlighter
@@ -29,6 +30,9 @@ object CommonSearchHighlighter : SearchTextHighlighter {
     private const val OPEN = "<b>"
     private const val CLOSE = "</b>"
     private val elementsToExclude = listOf("note", "reference")
+
+    private fun isExcluded(element: Element) = element.name in elementsToExclude ||
+        element.namespaceURI.isEmpty() && isMyBibleNonTextElement(element.name)
 
     override fun highlight(osis: Element, terms: List<String>, lemmaTerms: List<String>, excerptLength: Int?): StyledText {
         val isStrongsSearch = lemmaTerms.isNotEmpty()
@@ -104,7 +108,7 @@ object CommonSearchHighlighter : SearchTextHighlighter {
         val verseString = StringBuilder()
         for (o in parentElement.content) {
             when (o) {
-                is Element -> if (!elementsToExclude.contains(o.name)) {
+                is Element -> if (!isExcluded(o)) {
                     val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
                     if (isBreak) verseString.append(TEXT_BREAK)
                     verseString.append(if (o.children.isEmpty()) o.text else processElementChildren(o))
@@ -125,7 +129,7 @@ object CommonSearchHighlighter : SearchTextHighlighter {
         val verseString = StringBuilder()
         for (o in parentElement.content) {
             when (o) {
-                is Element -> if (!elementsToExclude.contains(o.name)) {
+                is Element -> if (!isExcluded(o)) {
                     val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
                     if (isBreak) verseString.append(TEXT_BREAK)
                     val currentIsBold = isBold || try {

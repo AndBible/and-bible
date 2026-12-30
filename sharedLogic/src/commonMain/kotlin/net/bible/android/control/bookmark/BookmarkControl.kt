@@ -17,6 +17,7 @@
 package net.bible.android.control.bookmark
 
 import androidx.annotation.VisibleForTesting
+import net.bible.sharedcore.reading.withoutPageGaps
 import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -1519,20 +1520,20 @@ fun computeBookmarkTexts(
     return if (texts.size == 1) {
         val end0 = (if (wholeVerse) firstVerse.length else endOffset ?: firstVerse.length)
             .coerceIn(start0, firstVerse.length)
-        val startText = firstVerse.substring(0, start0)
-        val text = firstVerse.substring(start0, end0).trim()
-        val endText = firstVerse.substring(end0)
+        val startText = firstVerse.substring(0, start0).withoutPageGaps()
+        val text = firstVerse.substring(start0, end0).withoutPageGaps().trim()
+        val endText = firstVerse.substring(end0).withoutPageGaps()
         BookmarkTexts(startText, text, endText, "$startText$text$endText".trim())
     } else {
-        val startText = firstVerse.substring(0, start0)
+        val startText = firstVerse.substring(0, start0).withoutPageGaps()
         val startSelection = firstVerse.substring(start0)
         val lastVerse = texts.last()
         val end0 = (if (wholeVerse) lastVerse.length else endOffset ?: lastVerse.length)
             .coerceIn(0, lastVerse.length)
         val endSelection = lastVerse.substring(0, end0)
-        val endText = lastVerse.substring(end0)
+        val endText = lastVerse.substring(end0).withoutPageGaps()
         val middleVerses = if (texts.size > 2) texts.slice(1 until texts.size - 1).joinToString(" ") else ""
-        val text = "$startSelection$middleVerses$endSelection".trim()
+        val text = "$startSelection$middleVerses$endSelection".withoutPageGaps().trim()
         BookmarkTexts(startText, text, endText, "$startText$text$endText".trim())
     }
 }

@@ -18,6 +18,8 @@ package net.bible.service.format.osistohtml.osishandlers
 
 import net.bible.service.format.SaxTextPolicy
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.reading.PAGE_GAP
+import net.bible.service.format.isMyBibleNonTextElement
 import net.bible.service.format.osistohtml.taghandler.TagHandlerHelper.osisIdToVerseNum
 import androidx.annotation.VisibleForTesting
 import org.crosswire.jsword.book.OSISUtil
@@ -37,6 +39,10 @@ fun isJavaWhitespace(c: Char): Boolean = when (c) {
 
 /**
  * Convert OSIS input into Canonical text (used when creating search index)
+ *
+ * With [compatibleOffsets] the text is the one that offsets of selections and bookmarks refer to. The page counts them
+ * (`contentLength` in dom.ts), so up to every point of a verse this text must have as many characters as the page
+ * counts. It can hold [PAGE_GAP]s, to be removed after cutting. `SelectionOffsetTextTest` and `selection-offsets.spec.js` pin the two sides.
  *
  * @author Martin Denham [mjdenham at gmail dot com]
  */
@@ -92,15 +98,24 @@ open class OsisToCanonicalTextSaxHandler(private val compatibleOffsets: Boolean 
             insideVerse = true
             spaceJustWritten = true
         } else if (name == "milestone") {
-            write(attrs.getValue("marker")?:"")
+            if (isWriting()) write(attrs.getValue("marker")?:"")
             writeContentStack.add(CONTENT_STATE.IGNORE)
         } else if (name == OSISUtil.OSIS_ELEMENT_NOTE) {
             writeContentStack.add(CONTENT_STATE.IGNORE)
-        } else if (name == OSISUtil.OSIS_ELEMENT_TITLE) {
+        } else if (namespaceURI.isEmpty() && isMyBibleNonTextElement(name)) {
+            if (name.equals("s", ignoreCase = true)) writePageGap(PAGE_GAP)
+            writeContentStack.add(CONTENT_STATE.IGNORE)
+        } else if (name == "pb") {
+            // MyBible's paragraph break, a non-breaking space on the page (Pb.vue)
+            if (compatibleOffsets) writePageGap(" ") else if (isWriting()) write(" ")
+            writeContentStack.add(CONTENT_STATE.IGNORE)
+        } else if (name == OSISUtil.OSIS_ELEMENT_TITLE || namespaceURI.isEmpty() && name.equals("h", ignoreCase = true)) {
+            // h: MyBible's heading
             writeContentStack.add(CONTENT_STATE.IGNORE)
         } else if (name == OSISUtil.OSIS_ELEMENT_Q) {
-            write(attrs.getValue("marker")?:"")
-            writeContentStack.add(CONTENT_STATE.WRITE)
+            // a quotation in a note belongs to the note
+            if (isWriting()) write(attrs.getValue("marker")?:"")
+            writeContentStack.add(writeContentStack.last())
         } else if (name == OSISUtil.OSIS_ELEMENT_REFERENCE) {
             // text content of top level references should be output but in notes it should not
             writeContentStack.add(writeContentStack.last())
@@ -160,6 +175,13 @@ open class OsisToCanonicalTextSaxHandler(private val compatibleOffsets: Boolean 
             }
             write(s)
         }
+    }
+
+    private fun isWriting() = writeContentStack.last() == CONTENT_STATE.WRITE
+
+    /** Writes exactly [gap], characters that only the page has; [write] would leave out a repeated space. */
+    private fun writePageGap(gap: String) {
+        if (compatibleOffsets && insideVerse && isWriting()) super.write(gap)
     }
 
     private fun isWhitespace(s: String): Boolean {
