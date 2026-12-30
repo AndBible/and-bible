@@ -42,7 +42,7 @@ class WebDavClientTest {
 
     @Test fun propfind_sendsDepthAndParses() = runTest {
         val c = client { multistatus(MultistatusFixtures.APACHE) }
-        val res = c.propfind("sync", 1)
+        val res = c.propfind("sync", 1, collection = true)
         assertEquals("PROPFIND", requests.single().method.value)
         assertEquals("1", requests.single().headers["Depth"])
         assertEquals("https://h/dav/sync/", requests.single().url.toString().let { if (it.endsWith("/")) it else "$it/" })
@@ -65,37 +65,37 @@ class WebDavClientTest {
 
     @Test fun propfind_folderUrlEndsWithASlash() = runTest {
         val c = client { multistatus(MultistatusFixtures.APACHE) }
-        c.propfind("sync", 0)
-        c.propfind("", 0)
+        c.propfind("sync", 0, collection = true)
+        c.propfind("", 0, collection = true)
         assertEquals(listOf("https://h/dav/sync/", "https://h/dav/"), requests.map { it.url.toString() })
     }
 
     @Test fun clockOffsetFromDateHeader() = runTest {
         now = HttpDates.parseRfc1123("Thu, 01 Oct 2026 10:00:00 GMT")!!
         val c = client { multistatus(MultistatusFixtures.APACHE, date = "Thu, 01 Oct 2026 10:05:00 GMT") }
-        c.propfind("sync", 0)
+        c.propfind("sync", 0, collection = true)
         assertEquals(5 * 60_000L, c.serverClockOffsetMs)
     }
 
     @Test fun bare401WithoutChallenge_isAuthException() = runTest {
         val c = client { respond("", HttpStatusCode.Unauthorized) }
-        assertEquals(401, assertFailsWith<DavAuthException> { c.propfind("sync", 0) }.status)
+        assertEquals(401, assertFailsWith<DavAuthException> { c.propfind("sync", 0, collection = true) }.status)
     }
 
     @Test fun unrelatedEngineFailureOnNon401_isNotAnAuthException() = runTest {
         val npe = assertFailsWith<NullPointerException> {
-            client { throw NullPointerException("engine bug") }.propfind("sync", 0)
+            client { throw NullPointerException("engine bug") }.propfind("sync", 0, collection = true)
         }
         assertEquals("engine bug", npe.message)
         val ise = assertFailsWith<IllegalStateException> {
-            client { throw IllegalStateException("client closed") }.propfind("sync", 0)
+            client { throw IllegalStateException("client closed") }.propfind("sync", 0, collection = true)
         }
         assertEquals("client closed", ise.message)
     }
 
     @Test fun bare403WithoutChallenge_isAuthException() = runTest {
         val c = client { respond("", HttpStatusCode.Forbidden) }
-        assertEquals(403, assertFailsWith<DavAuthException> { c.propfind("sync", 0) }.status)
+        assertEquals(403, assertFailsWith<DavAuthException> { c.propfind("sync", 0, collection = true) }.status)
     }
 
     @Test fun basicAuth_challengeThenPreemptive() = runTest {
@@ -104,8 +104,8 @@ class WebDavClientTest {
                 respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate, "Basic realm=\"dav\""))
             else multistatus(MultistatusFixtures.APACHE)
         }
-        c.propfind("sync", 0)
-        c.propfind("sync", 0)
+        c.propfind("sync", 0, collection = true)
+        c.propfind("sync", 0, collection = true)
         assertEquals(3, requests.size)  // 401, retry, then preemptive
         assertEquals("Basic bWU6cHc=", requests[1].headers[HttpHeaders.Authorization])
         assertEquals("Basic bWU6cHc=", requests[2].headers[HttpHeaders.Authorization])
@@ -160,13 +160,13 @@ class WebDavClientTest {
                 respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate to listOf("Basic realm=\"dav\"", digestChallenge)))
             else multistatus(MultistatusFixtures.APACHE)
         }
-        c.propfind("sync", 0)
+        c.propfind("sync", 0, collection = true)
         assertTrue(requests.last().headers[HttpHeaders.Authorization]!!.startsWith("Digest "))
     }
 
     @Test fun rejectedDigest_isAuthExceptionAfterOneRetry() = runTest {
         val c = client { respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate, digestChallenge)) }
-        assertEquals(401, assertFailsWith<DavAuthException> { c.propfind("sync", 0) }.status)
+        assertEquals(401, assertFailsWith<DavAuthException> { c.propfind("sync", 0, collection = true) }.status)
         assertEquals(2, requests.size)
     }
 
@@ -185,7 +185,7 @@ class WebDavClientTest {
     @Test fun statusMapping() = runTest {
         suspend fun statusOf(code: Int): Throwable {
             val c = client { respond("", HttpStatusCode.fromValue(code)) }
-            return runCatching { c.propfind("x", 0) }.exceptionOrNull()!!
+            return runCatching { c.propfind("x", 0, collection = true) }.exceptionOrNull()!!
         }
         assertTrue(statusOf(404) is DavNotFoundException)
         assertTrue(statusOf(403) is DavAuthException)
@@ -198,22 +198,22 @@ class WebDavClientTest {
 
     @Test fun unauthorizedWithoutUsableChallenge_isAuthException() = runTest {
         val c = client { respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate, "Basic realm=\"x\"")) }
-        assertFailsWith<DavAuthException> { c.propfind("x", 0) }
+        assertFailsWith<DavAuthException> { c.propfind("x", 0, collection = true) }
     }
 
     @Test fun malformedMultistatus_isProtocolException() = runTest {
         val c = client { multistatus("<d:multistatus xmlns:d=\"DAV:\"><d:response>") }
-        assertFailsWith<DavProtocolException> { c.propfind("x", 1) }
+        assertFailsWith<DavProtocolException> { c.propfind("x", 1, collection = true) }
     }
 
     @Test fun nonMultistatusBody_isProtocolException() = runTest {
         val c = client { respond("<html><body>hi</body></html>", HttpStatusCode.MultiStatus) }
-        assertFailsWith<DavProtocolException> { c.propfind("x", 1) }
+        assertFailsWith<DavProtocolException> { c.propfind("x", 1, collection = true) }
     }
 
     @Test fun networkIOException_isTransient() = runTest {
         val c = client { throw kotlinx.io.IOException("connection reset") }
-        assertFailsWith<DavTransientException> { c.propfind("x", 0) }
+        assertFailsWith<DavTransientException> { c.propfind("x", 0, collection = true) }
     }
 
     @Test fun untrustedCertificateInCauseChain_isUnwrapped() = runTest {
@@ -222,7 +222,7 @@ class WebDavClientTest {
             // what the JVM does: SSLHandshakeException(IOException) caused by our CertificateException
             throw kotlinx.io.IOException("handshake", IllegalStateException("cert", DavUntrustedCertificateException(info)))
         }
-        val e = assertFailsWith<DavUntrustedCertificateException> { c.propfind("x", 0) }
+        val e = assertFailsWith<DavUntrustedCertificateException> { c.propfind("x", 0, collection = true) }
         assertEquals(info, e.certificate)
     }
 
@@ -231,7 +231,7 @@ class WebDavClientTest {
         val engine = MockEngine { throw kotlinx.io.IOException("Hostname h not verified") }
         val c = WebDavClient(createWebDavHttpClient(engine, "me", "pw"), "https://h/", "me", "pw", { now },
             mapPlatformError = { DavUntrustedCertificateException(info) })
-        assertFailsWith<DavUntrustedCertificateException> { c.propfind("x", 0) }
+        assertFailsWith<DavUntrustedCertificateException> { c.propfind("x", 0, collection = true) }
     }
 
     @Test fun mkcol_existing405_isOk_andMkcolsCreatesEachLevel() = runTest {
@@ -243,7 +243,7 @@ class WebDavClientTest {
 
     @Test fun delete_404_isOk() = runTest {
         val c = client { respond("", HttpStatusCode.NotFound) }
-        c.delete("gone")
+        c.delete("gone", collection = false)
     }
 
     /** RFC 4918 9.6.1: a 207 answer to a collection DELETE means some members were not deleted. */
@@ -251,13 +251,24 @@ class WebDavClientTest {
         val body = "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/dav/folder/member</d:href>" +
             "<d:status>HTTP/1.1 423 Locked</d:status></d:response></d:multistatus>"
         val c = client { multistatus(body) }
-        val e = assertFailsWith<DavTransientException> { c.delete("folder") }
+        val e = assertFailsWith<DavTransientException> { c.delete("folder", collection = true) }
         assertEquals(207, e.status)
     }
 
     @Test fun delete_204_isOk() = runTest {
         val c = client { respond("", HttpStatusCode.NoContent) }
-        c.delete("folder")
+        c.delete("folder", collection = true)
+    }
+
+    /** #4371: a folder's URL ends with a slash, a file's does not; also in the retry that answers a 401. */
+    @Test fun delete_folderWithSlash_fileWithout() = runTest {
+        val c = client { req ->
+            if (req.headers[HttpHeaders.Authorization] == null) respond("", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.WWWAuthenticate, "Basic realm=\"t\""))
+            else respond("", HttpStatusCode.NoContent)
+        }
+        c.delete("a/b c", collection = true)
+        c.delete("a/f.gz", collection = false)
+        assertEquals(listOf("/dav/a/b%20c/", "/dav/a/b%20c/", "/dav/a/f.gz"), requests.map { it.url.encodedPath })
     }
 
     @Test fun get_streamsChunks() = runTest {

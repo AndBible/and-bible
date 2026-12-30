@@ -301,6 +301,6 @@ class DocumentStore(
     suspend fun deleteDocument(initials: String) {
         val folder = folderFor(initials) ?: return
         adapter.listFiles(parentsIds = listOf(folder.id)).forEach { adapter.delete(it.id) }
-        adapter.delete(folder.id)
+        adapter.deleteFolder(folder.id)
     }
 }

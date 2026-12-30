@@ -127,14 +127,14 @@ class DesktopWebDavClientFactoryTest {
         val cert = selfSigned("localhost")
         val server = startHttps(cert)
         val client = DesktopWebDavClientFactory(platformTrust = trusting(cert)).create(config(server), state)
-        assertEquals(1, client.propfind("", 0).size)
+        assertEquals(1, client.propfind("", 0, collection = true).size)
         assertEquals(null, state.certPin)
     }
 
     @Test fun unknownSelfSignedRaisesUntrustedWithDetails() = runBlocking {
         val cert = selfSigned("my-nas")
         val server = startHttps(cert)
-        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server), state).propfind("", 0) }
+        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server), state).propfind("", 0, collection = true) }
         val info = e.certificate
         assertEquals("localhost", info.host)
         assertEquals(cert.sha256, info.sha256)
@@ -161,7 +161,7 @@ class DesktopWebDavClientFactoryTest {
         assertEquals(1, ui.asked.size)
         assertEquals(CertPin("localhost", cert.sha256), state.certPin)
         // A later client with the stored pin connects without asking again.
-        assertEquals(1, factory.create(cfg, state).propfind("", 0).size)
+        assertEquals(1, factory.create(cfg, state).propfind("", 0, collection = true).size)
     }
 
     @Test fun rejectedPromptFailsWithIosEquivalentError() = runBlocking {
@@ -177,7 +177,7 @@ class DesktopWebDavClientFactoryTest {
         val other = selfSigned("localhost")
         val server = startHttps(other)
         state.certPin = CertPin("localhost", pinned.sha256)
-        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server), state).propfind("", 0) }
+        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server), state).propfind("", 0, collection = true) }
         assertEquals(other.sha256, e.certificate.sha256)
     }
 
@@ -185,7 +185,7 @@ class DesktopWebDavClientFactoryTest {
         val cert = selfSigned("localhost")
         val server = startHttps(cert)
         state.certPin = CertPin("localhost", cert.sha256)
-        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server, "127.0.0.1"), state).propfind("", 0) }
+        val e = assertFailsWith<DavUntrustedCertificateException> { factory.create(config(server, "127.0.0.1"), state).propfind("", 0, collection = true) }
         assertEquals("127.0.0.1", e.certificate.host)
     }
 
@@ -193,7 +193,7 @@ class DesktopWebDavClientFactoryTest {
         val cert = selfSigned("other-name", san = "dns:other-name")
         val server = startHttps(cert)
         state.certPin = CertPin("127.0.0.1", cert.sha256)
-        assertEquals(1, factory.create(config(server, "127.0.0.1"), state).propfind("", 0).size)
+        assertEquals(1, factory.create(config(server, "127.0.0.1"), state).propfind("", 0, collection = true).size)
     }
 
     @Test fun savedHttpNextcloudRefusedBeforeAnyClient() = runBlocking {
@@ -235,7 +235,7 @@ class DesktopWebDavClientFactoryTest {
         val cert = selfSigned("other-name", san = "dns:other-name")
         val server = startHttps(cert)
         val e = assertFailsWith<DavUntrustedCertificateException> {
-            DesktopWebDavClientFactory(platformTrust = trusting(cert)).create(config(server), state).propfind("", 0)
+            DesktopWebDavClientFactory(platformTrust = trusting(cert)).create(config(server), state).propfind("", 0, collection = true)
         }
         assertEquals("localhost", e.certificate.host)
         assertEquals(cert.sha256, e.certificate.sha256)
@@ -246,7 +246,7 @@ class DesktopWebDavClientFactoryTest {
         val cert = selfSigned("other-name", san = "dns:other-name")
         val server = startHttps(cert)
         state.certPin = CertPin("localhost", cert.sha256)
-        assertEquals(1, factory.create(config(server), state).propfind("", 0).size)
+        assertEquals(1, factory.create(config(server), state).propfind("", 0, collection = true).size)
     }
 
     private fun sessionOf(cert: X509Certificate): javax.net.ssl.SSLSession =

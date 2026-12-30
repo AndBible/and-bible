@@ -77,7 +77,7 @@ class NextcloudLiveTest {
             assertArrayEquals(payload, out.toByteArray())
         } finally {
             tmp.delete()
-            try { adapter.delete(base) } catch (e: Exception) { System.err.println("cleanup of $base failed: $e") }
+            try { adapter.deleteFolder(base) } catch (e: Exception) { System.err.println("cleanup of $base failed: $e") }
         }
     }
 }

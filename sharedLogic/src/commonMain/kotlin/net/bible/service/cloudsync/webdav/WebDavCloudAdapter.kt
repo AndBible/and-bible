@@ -85,7 +85,7 @@ class WebDavCloudAdapter(
         while (true) {
             val c = clientFactory(config, state)
             try {
-                val root = c.propfind("", 0).firstOrNull { it.path == "" }
+                val root = c.propfind("", 0, collection = true).firstOrNull { it.path == "" }
                 if (root == null || !root.isCollection) throw Exception(ui.message(WebDavMessage.NOT_A_FOLDER))
                 if (base.isNotEmpty()) c.mkcols(base)
                 _client = c
@@ -172,7 +172,7 @@ class WebDavCloudAdapter(
                 return emptyList<CloudFile>() to m.takeIf(::tokenSafe)?.let { q.folderId to folderToken(it, folder.etag) }
             }
         }
-        val listed = client.propfind(q.folderId, 1).also(::remember)
+        val listed = client.propfind(q.folderId, 1, collection = true).also(::remember)
         val self = listed.firstOrNull { it.path == q.folderId }
         val token = self?.lastModified
             ?.takeIf { state.propagation == Propagation.YES && tokenSafe(it) }
@@ -206,7 +206,7 @@ class WebDavCloudAdapter(
     private suspend fun freshFolder(path: String): CachedMtime? {
         val cached = synchronized(folderMtimesLock) { folderMtimes[path] } // L1-common-ok: atomicfu lock
         cached?.takeIf { nowMs() - it.fetchedAt <= CACHE_TTL_MS }?.let { return it }
-        return client.propfind(path, 0).also(::remember).firstOrNull { it.path == path }
+        return client.propfind(path, 0, collection = true).also(::remember).firstOrNull { it.path == path }
             ?.let { CachedMtime(it.lastModified, nowMs(), it.etag) }
     }
 
@@ -220,7 +220,7 @@ class WebDavCloudAdapter(
             val m = freshFolderMtime(parent)
             if (m != null && m < sinceServer) return emptyList()
         }
-        return client.propfind(parent, 1).also(::remember).filter { it.path != parent }
+        return client.propfind(parent, 1, collection = true).also(::remember).filter { it.path != parent }
     }
 
     override suspend fun getFolders(parentId: String): List<CloudFile> =
@@ -271,7 +271,7 @@ class WebDavCloudAdapter(
         val path = joinDavPath(parentId, name)
         // Always a fresh baseline: a cached value from before an earlier delete would let that delete's
         // mtime bump be credited to this PUT.
-        val m0 = client.propfind(parentId, 0).also(::remember).firstOrNull { it.path == parentId }?.lastModified
+        val m0 = client.propfind(parentId, 0, collection = true).also(::remember).firstOrNull { it.path == parentId }?.lastModified
         if (onlyIfAbsent && conditionalPutUnsupported) {
             requireAbsent(path)
             putFile(path, file, fs, onlyIfAbsent = false)
@@ -292,7 +292,7 @@ class WebDavCloudAdapter(
         // The PUT succeeded; calibration is best effort and must never fail the upload.
         var uploaded: DavResource? = null
         try {
-            val m1 = client.propfind(parentId, 0).also(::remember).firstOrNull { it.path == parentId }?.lastModified
+            val m1 = client.propfind(parentId, 0, collection = true).also(::remember).firstOrNull { it.path == parentId }?.lastModified
             uploaded = client.propfind(path, 0, collection = false).firstOrNull { it.path == path }
             decidePropagation(m0, m1, uploaded?.lastModified)?.let {
                 if (it != state.propagation) Log.i(TAG, "WebDAV folder-mtime propagation: $it")
@@ -314,8 +314,12 @@ class WebDavCloudAdapter(
             }
         }
 
-    override suspend fun delete(id: String) = dav {
-        client.delete(id)
+    override suspend fun delete(id: String) = deleteResource(id, collection = false)
+
+    override suspend fun deleteFolder(id: String) = deleteResource(id, collection = true)
+
+    private suspend fun deleteResource(id: String, collection: Boolean) = dav {
+        client.delete(id, collection)
         // The parent's mtime may have just changed; a cached value would be stale.
         synchronized(folderMtimesLock) { folderMtimes.remove(id.substringBeforeLast('/', "")) } // L1-common-ok: atomicfu lock
         Unit

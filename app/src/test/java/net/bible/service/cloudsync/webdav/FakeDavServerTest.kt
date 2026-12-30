@@ -34,7 +34,7 @@ class FakeDavServerTest {
         val c = client()
         c.mkcol("Käännös +1")
         server.put("Käännös +1/A B+C.zip", byteArrayOf(1, 2, 3))
-        val res = c.propfind("Käännös +1", 1)
+        val res = c.propfind("Käännös +1", 1, collection = true)
         assertEquals(setOf("Käännös +1", "Käännös +1/A B+C.zip"), res.map { it.path }.toSet())
         assertEquals(3L, res.first { !it.isCollection }.contentLength)
         assertTrue(server.requests.last().url.encodedPath.contains("K%C3%A4%C3%A4nn%C3%B6s%20%2B1"))

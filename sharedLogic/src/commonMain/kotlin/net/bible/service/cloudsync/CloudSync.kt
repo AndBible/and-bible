@@ -1184,7 +1184,7 @@ class CloudSync(
                         folder.copy(name = name, rows = rows.size)
                     }
                     else -> {
-                        adapter.delete(folder.id)
+                        adapter.deleteFolder(folder.id)
                         Log.i(TAG, "Deleted the superseded device folder ${folder.id} of ${dbDef.categoryName}")
                         null
                     }
@@ -1395,7 +1395,7 @@ class CloudSync(
             // If there is already sync folder, let's remove it (and its contents)
             if(preliminarySyncFolderId != null) {
                 Log.i(TAG, "Deleting earlier sync folder $preliminarySyncFolderId")
-                adapter.delete(preliminarySyncFolderId)
+                adapter.deleteFolder(preliminarySyncFolderId)
             }
 
             return adapter.createNewFolder(syncFolderName).id.also {
@@ -1716,7 +1716,8 @@ class CloudSync(
      * only runs when no sync folder was known.
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
-     * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
+     * swapped back in through [swapInInitialDb] (the replace then ends normally, so the other categories' databases stay
+     * open, #4371), and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
      * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, the listing state (`PATCH_WATERMARKS_KEY`, `PATCH_DEVICE_WATERMARKS_KEY`, the legacy key,
      * `PATCH_LISTING_TOKENS_KEY`, `PATCH_FULL_LISTINGS_KEY`), `SUPERSEDED_DEVICE_FOLDER_KEY`, `OWN_PATCH_SUSPECTED_LOST_KEY` and the
      * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off, except
@@ -1740,8 +1741,12 @@ class CloudSync(
         val partial = "$original.partial".toPath()
         val snapshot = createTempFile(env.tmpDir.toPath(), "andbible-merge-snapshot-", ".tmp")
         var restoreFailed = false
+        var cancelledMeanwhile = false
         try {
-            return DatabaseContainer.replacingDatabases { token ->
+            // Null: merged. A failure with the device's data put back ends the replace normally and is thrown after it: a
+            // throw out of the replace closes every category's database, also under one waiting for its turn (#4371).
+            val failure = DatabaseContainer.replacingDatabases { token ->
+                val container = DatabaseContainer.instance
                 var pristineReady = false
                 try {
                     mergeStageHookForTest?.invoke("beforePristine")
@@ -1786,16 +1791,24 @@ class CloudSync(
                     // Cancelled also when the failure that surfaced is another exception (the cancel can break the merge's IO).
                     val cancelled = t is CancellationException || !currentCoroutineContext().isActive
                     if (!cancelled || restoreFailed) dbDef.category.setSyncEnabled(settings, false)
-                    if (cancelled && !restoreFailed && t !is CancellationException) currentCoroutineContext().ensureActive()
-                    // A gap with the device's data put back ends the replace normally: a throw out of it drops the
-                    // database instance, and the caller's retry (skip and merge) goes on with this accessor.
-                    if (t is PatchGapDuringMerge && !restoreFailed) {
-                        logSyncFailure(dbDef, "merge", t, "patch gap; the device's data is restored")
-                        return@replacingDatabases t.gaps
+                    cancelledMeanwhile = cancelled && !restoreFailed
+                    // A swap that failed half-way dropped the container itself; one the app opened since may hold the
+                    // file the restore replaced, so that one is dropped too.
+                    if (restoreFailed || !DatabaseContainer.isOpen(container)) {
+                        if (cancelledMeanwhile) currentCoroutineContext().ensureActive()
+                        throw t
                     }
-                    throw t
+                    t
                 }
             }
+            if (cancelledMeanwhile) currentCoroutineContext().ensureActive()
+            if (failure is PatchGapDuringMerge) {
+                // The caller's retry (skip and merge) goes on with this accessor.
+                logSyncFailure(dbDef, "merge", failure, "patch gap; the device's data is restored")
+                return failure.gaps
+            }
+            if (failure != null) throw failure
+            return null
         } catch (e: IncompatiblePatchVersion) {
             dialogs.await(tooOldMessage(dbDef))
             throw CancelStartedSync()

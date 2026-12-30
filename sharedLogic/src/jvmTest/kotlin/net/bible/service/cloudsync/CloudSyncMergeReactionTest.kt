@@ -7,6 +7,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -14,9 +15,12 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.bookmark.BookmarkJsActions
+import net.bible.android.control.event.UserMessage
+import net.bible.android.control.event.UserMessages
 import net.bible.android.control.page.CurrentGeneralBookPage
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.window.WindowControl
@@ -69,6 +73,7 @@ import net.bible.service.sword.mydocument.MyDocumentChange
 import net.bible.service.sword.mydocument.myDocumentId
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.event.Subscription
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.AppSettings
@@ -100,6 +105,8 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import java.lang.reflect.Proxy
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -145,6 +152,10 @@ class CloudSyncMergeReactionTest {
         val corruptIds = mutableSetOf<String>()
         val hiddenIds = mutableSetOf<String>()
         var onListFolders: () -> Unit = {}
+        /** Called before a category's initial file ([parentId]: its cloud folder) is downloaded; a throw is a network failure. */
+        var beforeInitialDownload: suspend (parentId: String) -> Unit = {}
+        /** The cloud folders whose join has begun: a merge asks for the database replace right after this. */
+        val joining: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         override val signedIn = true
         override suspend fun signIn() = true
         override suspend fun signOut() {}
@@ -161,6 +172,7 @@ class CloudSyncMergeReactionTest {
             return listOf(CloudFile("remote-$parentId", "remote-device", 0L, 1L, parentId))
         }
         override suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener?) {
+            if (id.startsWith("initial-")) beforeInitialDownload(id.removePrefix("initial-"))
             sink.buffer().use { out ->
                 if (id in corruptIds) out.writeUtf8("not a gzip patch")
                 else {
@@ -184,7 +196,7 @@ class CloudSyncMergeReactionTest {
         }
         override suspend fun delete(id: String) {}
         override suspend fun isSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) = true
-        override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) {}
+        override suspend fun makeSyncFolderKnown(dbDef: SyncableDatabaseAccessor<*>, name: String, id: String) { joining += id }
         override suspend fun getConfigs(dbDef: SyncableDatabaseAccessor<*>) = emptyList<SyncConfiguration>()
     }
 
@@ -257,7 +269,7 @@ class CloudSyncMergeReactionTest {
             }) }
             DatabaseContainer.detachInstanceForTest()
             DatabaseContainer.installHost(FakeDatabaseHost(dir))
-            // A failed merge drops the instance: the next use reopens the files, as in production.
+            // A replace that fails without putting the data back drops the instance: the next use reopens the files, as in production.
             DatabaseContainer.containerFactory = { runBlocking { DatabaseContainer.create() } }
             DatabaseContainer.ready = true
             val env = Environment(dir)
@@ -685,6 +697,122 @@ class CloudSyncMergeReactionTest {
         assertEquals(before, MyDocumentBookManager.registeredInitials)
         assertSame(book, Books.installed().getBook("MyDoc_shared"))
         assertEquals("local shared", shownContent("MyDoc_shared"))
+    }
+
+    // --- Another category waits while a merge fails (#4371) ---
+
+    /** A label and a reading plan on this device (named "device") and others in the cloud's initial files (named "cloud"). */
+    private suspend fun labelsAndPlansOnBothSides(f: Fixture) {
+        f.cloudHas(bookmarks, { f.container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "cloud")) })
+        f.cloudHas(readingPlans, { f.plans.updatePlan(ReadingPlan("cloud", started)) })
+        f.container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "device"))
+        f.plans.updatePlan(ReadingPlan("device", started))
+    }
+
+    private suspend fun hasRow(f: Fixture, c: SyncableDatabaseDefinition, name: String): Boolean =
+        if (c == bookmarks) f.container.bookmarkDb.bookmarkDao().allLabelsSortedByName().any { it.name == name } else f.plans.getPlan(name) != null
+
+    /** A whole pass that joins the categories of [choices] as chosen; returns the errors it showed. */
+    private suspend fun passWithChoices(f: Fixture, choices: Map<SyncableDatabaseDefinition, String>): List<UserMessage.ErrorNotification> {
+        val messages = CopyOnWriteArrayList<UserMessage>()
+        val subscription = UserMessages.messages.subscribe { messages.add(it) }
+        val responder = CoroutineScope(Dispatchers.Default).launch {
+            f.dialogs.pending.filterNotNull().collect { f.dialogs.respond(it.id, AppDialogResult.SyncJoinChoices(choices.mapKeys { (c, _) -> c.name })) }
+        }
+        try { withContext(Dispatchers.Default) { withTimeout(60_000) { f.cloud.synchronize() } } }
+        finally { responder.cancel(); subscription.cancel() }
+        return messages.filterIsInstance<UserMessage.ErrorNotification>()
+    }
+
+    private suspend fun assertUndone(f: Fixture, c: SyncableDatabaseDefinition, errors: List<UserMessage.ErrorNotification>) {
+        assertEquals(1, errors.size, "the failed merge is told: $errors")
+        assertFalse(c.isSyncEnabled(f.settings), "${c.name} is off")
+        assertNull(f.db(c).dao.getString(SYNC_FOLDER_FILE_ID_KEY))
+        assertTrue(hasRow(f, c, "device"), "${c.name} has its own data back")
+        assertFalse(hasRow(f, c, "cloud"), "and nothing of the cloud's")
+    }
+
+    private suspend fun assertJoined(f: Fixture, c: SyncableDatabaseDefinition, keepsDeviceRow: Boolean) {
+        assertTrue(c.isSyncEnabled(f.settings), "${c.name} stays on")
+        assertNotNull(f.db(c).dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY), "${c.name} is joined")
+        assertTrue(hasRow(f, c, "cloud"))
+        assertEquals(keepsDeviceRow, hasRow(f, c, "device"))
+    }
+
+    private suspend fun awaitThat(condition: () -> Boolean) = withTimeout(30_000) { while (!condition()) delay(10) }
+
+    /** Rows in the open databases are in the files too: the app does not go on with a replaced file. */
+    private suspend fun assertEditSurvivesAReopen(f: Fixture) {
+        f.container.bookmarkDb.bookmarkDao().insert(BookmarkEntities.Label(name = "later"))
+        f.plans.updatePlan(ReadingPlan("later", started))
+        withContext(NonCancellable) { DatabaseContainer.aiLifetime.replace { DatabaseContainer.dropInstanceWithoutOpeningOwned(it) } }
+        assertTrue(hasRow(f, bookmarks, "later"))
+        assertTrue(hasRow(f, readingPlans, "later"))
+    }
+
+    @Test fun aFailedMergeLeavesAWaitingMergeAlone() = withFixture { f ->
+        labelsAndPlansOnBothSides(f)
+        val both = listOf(bookmarks, readingPlans)
+        val failed = AtomicReference<String?>(null) // the folder of whichever merge came first
+        f.adapter.beforeInitialDownload = { folder ->
+            if (failed.compareAndSet(null, folder)) {
+                awaitThat { f.adapter.joining.size == 2 }
+                delay(200) // the other merge reaches the database replace this one holds
+                throw IOException("network down")
+            }
+        }
+        val before = f.container
+        val errors = passWithChoices(f, both.associateWith { "merge" })
+
+        val (undone, waiting) = both.partition { "sync-${it.name}" == failed.get() }.let { it.first.single() to it.second.single() }
+        assertUndone(f, undone, errors)
+        assertJoined(f, waiting, keepsDeviceRow = true)
+        assertSame(before, f.container, "the databases of the other categories stay open")
+        assertEditSurvivesAReopen(f)
+    }
+
+    @Test fun aFailedMergeLeavesAWaitingCopyFromCloudAlone() = withFixture { f ->
+        labelsAndPlansOnBothSides(f)
+        val merging = AtomicBoolean(false)
+        val copyDownloaded = AtomicBoolean(false)
+        f.adapter.beforeInitialDownload = { folder ->
+            if (folder == "sync-${readingPlans.name}") {
+                merging.set(true)
+                awaitThat { copyDownloaded.get() }
+                delay(500) // the copy has its file and waits for the database replace this merge holds
+                throw IOException("network down")
+            } else {
+                awaitThat { merging.get() }
+                copyDownloaded.set(true)
+            }
+        }
+        val before = f.container
+        val errors = passWithChoices(f, mapOf(readingPlans to "merge", bookmarks to "fetch"))
+
+        assertUndone(f, readingPlans, errors)
+        assertJoined(f, bookmarks, keepsDeviceRow = false)
+        assertSame(before, f.container, "the databases of the other categories stay open")
+        assertEditSurvivesAReopen(f)
+    }
+
+    /**
+     * The swap inside a merge fails half-way (a full disk): its own replace drops the databases, and the app may open them
+     * again before the restore puts this device's file back. Those hold a file that is then gone, so they must be dropped.
+     */
+    @Test fun databasesReopenedBeforeTheRestoreAreNotKept() = withFixture { f ->
+        labelsAndPlansOnBothSides(f)
+        val first = AtomicBoolean(true)
+        f.cloud.mergeStageHookForTest = { if (it == "swapped" && first.getAndSet(false)) throw IOException("disk full") }
+        var reopened: DatabaseContainer? = null
+        val before = f.container
+        val previousSink = Log.sinkOverride
+        Log.sinkOverride = { _, _, message, _ -> if (message.startsWith("Merge failed for")) reopened = f.container }
+        try { assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) } } finally { Log.sinkOverride = previousSink }
+
+        assertTrue(reopened != null && reopened !== before, "sanity: the databases were opened again before the restore")
+        assertTrue(hasRow(f, readingPlans, "device"))
+        assertFalse(hasRow(f, readingPlans, "cloud"))
+        assertEditSurvivesAReopen(f)
     }
 
     /** The first download after the copy fails part-way: the plan may be in a file not applied yet, so its check waits. */

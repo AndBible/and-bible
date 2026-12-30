@@ -49,5 +49,8 @@ interface CloudFileStore {
     suspend fun download(id: String, sink: Sink, onProgress: DownloadProgressListener? = null)
     suspend fun createNewFolder(name: String, parentId: String? = null): CloudFile
     suspend fun upload(name: String, file: Path, parentId: String): CloudFile
+    /** Deletes the file [id]; a folder goes through [deleteFolder]. */
     suspend fun delete(id: String)
+    /** Deletes the folder [id] with everything in it. The default is [delete], for a backend that addresses both alike. */
+    suspend fun deleteFolder(id: String) = delete(id)
 }
