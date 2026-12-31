@@ -79,7 +79,11 @@ class HostInstallZipHostPlatform(
                 InstallError.INVALID_FILE -> "sqlite_invalid_file"
                 InstallError.STORAGE_FULL -> "storage_full_message"
             }
-            InstallUiState.Error(if (phase.arg == null) table.text(key) else table.fmt(key, phase.arg))
+            val message = if (phase.arg == null) table.text(key) else table.fmt(key, phase.arg)
+            // This error dialog has no title, so the reason of a full storage goes into the text.
+            InstallUiState.Error(
+                if (phase.kind == InstallError.STORAGE_FULL) "${table.text("storage_full_title")}\n$message" else message
+            )
         }
         InstallPhase.Cancelled -> InstallUiState.Error(table.text("install_zip_canceled"))
     }

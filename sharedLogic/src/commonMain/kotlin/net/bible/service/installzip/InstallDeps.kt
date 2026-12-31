@@ -94,7 +94,8 @@ fun terminalEventMessage(event: InstallPhase, strings: CoreStrings): String = wh
     is InstallPhase.Cancelled -> strings.installZipCanceled
     is InstallPhase.Error -> when (event.kind) {
         InstallError.INVALID_FILE -> strings.invalidModule
-        InstallError.STORAGE_FULL -> strings.storageFullMessage
+        // Shown without a title (the activity list), so the title gives the reason here.
+        InstallError.STORAGE_FULL -> "${strings.storageFullTitle}\n${strings.storageFullMessage}"
         InstallError.GENERIC -> strings.errorOccurred
     }
     else -> ""

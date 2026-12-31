@@ -201,8 +201,12 @@ internal fun mapPhaseToUiState(context: Context, phase: InstallPhase, displayNam
     }
 
 /** Resolves [InstallPhase.Error]'s kind (+ optional format arg) to final text. */
-internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): String =
-    if (error.arg != null) context.getString(error.kind.messageResource, error.arg) else context.getString(error.kind.messageResource)
+internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): String {
+    val message = if (error.arg != null) context.getString(error.kind.messageResource, error.arg)
+        else context.getString(error.kind.messageResource)
+    // The error dialog of the install screen has no title, so the reason of a full storage goes into the text.
+    return if (error.kind == InstallError.STORAGE_FULL) "${context.getString(R.string.storage_full_title)}\n$message" else message
+}
 
 /**
  * The app's EXPORTED entry for module files (slice 8 §3.2): a file manager's "open with", the Share sheet or any

@@ -21,6 +21,14 @@ class StorageFullMessageTest {
         assertNull(request.neutralText)
     }
 
+    /** The activity list has no title of its own, so its text gives the reason too. */
+    @Test fun theTitlelessTextSaysWhatIsFull() {
+        assertEquals(
+            "storageFullTitle\nstorageFullMessage",
+            terminalEventMessage(InstallPhase.Error(InstallError.STORAGE_FULL, null), ActivityTestStrings()),
+        )
+    }
+
     @Test fun otherEventsAreLeftToTheCaller() {
         assertFalse(postStorageFullMessage(InstallPhase.Error(InstallError.GENERIC, null), ActivityTestStrings()) { dialogs })
         assertFalse(postStorageFullMessage(InstallPhase.Done, ActivityTestStrings()) { dialogs })
