@@ -38,6 +38,50 @@ class ReadingSessionSupportTest {
         assertEquals(2, changes)
     }
 
+    /** #4436: the column ends at the keyboard's top, which already clears the home indicator, so no pane reserves it again. */
+    @Test
+    fun keyboardShrinksTheColumnAndTakesOverTheSafeArea() {
+        var changes = 0
+        val offsets = ReadingOffsets({ true }) { changes++ }
+        offsets.setSystemBottomInset(34f)
+        offsets.setRailLayout(covered = setOf("w"), bottom = setOf("w"))
+        assertEquals(0, offsets.imeBottomPaddingPx.value)
+        assertEquals(74f, offsets.bottom)
+        assertEquals(74f, offsets.bottomForWindow("w", isBottomWindow = true))
+        changes = 0
+
+        // The keyboard slides in: the padding follows it, the pages hear of it once (their own term changed once).
+        offsets.setKeyboard(imeBottomPx = 60, systemBottomPx = 102, searchFieldFocused = false)
+        assertEquals(0, offsets.imeBottomPaddingPx.value, "still behind the home indicator: nothing to clear")
+        assertEquals(0, changes)
+        offsets.setKeyboard(imeBottomPx = 400, systemBottomPx = 102, searchFieldFocused = false)
+        offsets.setKeyboard(imeBottomPx = 1176, systemBottomPx = 102, searchFieldFocused = false)
+        assertEquals(1176, offsets.imeBottomPaddingPx.value, "the whole inset, measured from the bottom of the screen")
+        assertEquals(40f, offsets.bottom, "only the window buttons; the safe area lies under the keyboard")
+        assertEquals(40f, offsets.bottomForWindow("w", isBottomWindow = true))
+        assertEquals(1, changes, "no set_offsets per animation frame")
+
+        offsets.setKeyboard(imeBottomPx = 0, systemBottomPx = 102, searchFieldFocused = false)
+        assertEquals(0, offsets.imeBottomPaddingPx.value)
+        assertEquals(74f, offsets.bottom, "full height and the safe area are back")
+        assertEquals(2, changes)
+    }
+
+    /** The search field is in the toolbar, above everything the keyboard covers: the text stays as it is under it. */
+    @Test
+    fun keyboardOfTheToolbarSearchFieldShrinksNothing() {
+        val offsets = ReadingOffsets()
+        offsets.setSystemBottomInset(34f)
+        offsets.setKeyboard(imeBottomPx = 1176, systemBottomPx = 102, searchFieldFocused = true)
+        assertEquals(0, offsets.imeBottomPaddingPx.value)
+        assertEquals(34f, offsets.bottom, "the keyboard overlays; the safe area stays reserved")
+
+        // Find stays open while a note is edited: the keyboard then belongs to the note.
+        offsets.setKeyboard(imeBottomPx = 1176, systemBottomPx = 102, searchFieldFocused = false)
+        assertEquals(1176, offsets.imeBottomPaddingPx.value)
+        assertEquals(0f, offsets.bottom)
+    }
+
     @Test
     fun offsetsFollowTheToolbarAndSafeArea() {
         var changes = 0

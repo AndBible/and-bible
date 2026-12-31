@@ -1685,6 +1685,214 @@ final class ReadingUITests: RealAppUITestCase {
         return editor
     }
 
+    /// The software keyboard's frame once it has stopped moving, or nil (with a failure recorded).
+    private func settledKeyboard(_ app: XCUIApplication, _ step: String) -> CGRect? {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 10), keyboard.frame.height > 150 else {
+            attachTree(app, "\(step)-no-keyboard")
+            XCTFail("\(step): no software keyboard (simulator hardware keyboard connected?)"); return nil
+        }
+        _ = waitUntil(timeout: 2) { false }
+        return keyboard.frame
+    }
+
+    /// Two windows, the second one minimised: its button in the rail is what the keyboard used to cover.
+    private func minimiseSecondWindow(_ app: XCUIApplication) -> Bool {
+        addWindow(app, from: 1)
+        guard let tab = windowTabs(app).last else {
+            attachTree(app, "keyboard-no-tab"); XCTFail("no window tab to minimise"); return false
+        }
+        tab.press(forDuration: 1.0)
+        tapMenuItem(app, ["Minimise"], "keyboard minimise")
+        guard waitUntil(timeout: 15, { self.visiblePaneIds(app).count == 1 }) else {
+            attachTree(app, "keyboard-not-minimised"); XCTFail("the second window was not minimised"); return false
+        }
+        return true
+    }
+
+    /// #4436: the reading view ends at the top of the on-screen keyboard, as on Android: the buttons of the minimised
+    /// windows and the whole note stay visible, and scrolling the text behind the note does not move the note.
+    func testKeyboardShrinksTheReadingView() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        guard minimiseSecondWindow(app) else { return }
+        let paneBefore = readingPaneFrame(app)
+        guard let editor = openNoteEditor(app) else { return }
+        guard let keyboard = settledKeyboard(app, "keyboard-note") else { return }
+        editor.typeText("alpha beta")
+        _ = waitUntil(timeout: 1) { false }
+        shot(app, "keyboard-note-open")
+        attachTree(app, "keyboard-note-open")
+        let pane = readingPaneFrame(app), note = editor.frame
+        let button = windowTabs(app).last?.frame ?? .null
+        NSLog("%@", "KEYBOARD-INSET note: pane \(paneBefore) -> \(pane) note=\(note) button=\(button) keyboard=\(keyboard)")
+        XCTAssertLessThanOrEqual(pane.maxY, keyboard.minY + 1, "the pane reaches under the keyboard")
+        XCTAssertLessThanOrEqual(button.maxY, keyboard.minY + 1, "the minimised window's button is under the keyboard")
+        XCTAssertLessThanOrEqual(note.maxY, keyboard.minY + 1, "the note's bottom is under the keyboard")
+        XCTAssertEqual(pane.minY, paneBefore.minY, accuracy: 1, "the keyboard lifted the whole reading view")
+
+        // Scroll the text that is still visible between the toolbar and the keyboard (or the note), in the margin beside
+        // the note's box.
+        let x = pane.maxX - 8, bottom = min(keyboard.minY - 130, note.minY - 60)
+        let line = verse16Number(app), lineBefore = line?.frame ?? .null
+        screenPoint(x, bottom).press(forDuration: 0.05, thenDragTo: screenPoint(x, pane.minY + 40))
+        _ = waitUntil(timeout: 2) { false }
+        shot(app, "keyboard-note-scrolled")
+        NSLog("%@", "KEYBOARD-INSET scrolled: note \(note) -> \(editor.frame) verse \(lineBefore) -> \(verse16Number(app)?.frame ?? .null) pane=\(readingPaneFrame(app))")
+        XCTAssertEqual(editor.frame.minY, note.minY, accuracy: 2, "scrolling the text moved the note")
+        XCTAssertNotEqual(verse16Number(app)?.frame.minY ?? -.infinity, lineBefore.minY, "the drag did not scroll the text: nothing was tested")
+
+        // A tap on the note's own toolbar (Bold, its first button) still reaches it: the editing goes on.
+        screenPoint(note.minX + 14, note.maxY + 32).tap()
+        editor.typeText(" gamma")
+        shot(app, "keyboard-note-bold")
+        XCTAssertTrue(waitUntil(timeout: 10) { (editor.value as? String ?? "").contains("gamma") }, "typing after Bold: \(editor.value ?? "nil")")
+
+        // A tap outside the note ends the editing; the keyboard goes and the view gets its height back.
+        screenPoint(pane.midX, pane.minY + 40).tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !app.keyboards.firstMatch.exists }, "the keyboard did not close")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.readingPaneFrame(app) == paneBefore },
+                      "after the keyboard closed: \(readingPaneFrame(app)), before it opened: \(paneBefore)")
+        shot(app, "keyboard-closed")
+    }
+
+    /// #4436: turning the device with the keyboard up fits the view to the new keyboard, and the full height comes back.
+    func testKeyboardShrinkFollowsRotation() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        let paneBefore = readingPaneFrame(app)
+        guard openNoteEditor(app) != nil, settledKeyboard(app, "keyboard-rotation") != nil else { return }
+        for (orientation, step) in [(UIDeviceOrientation.landscapeLeft, "landscape"), (.portrait, "portrait")] {
+            device.orientation = orientation
+            _ = waitUntil(timeout: 4) { false }
+            shot(app, "keyboard-rotation-\(step)")
+            let pane = readingPaneFrame(app), keyboard = app.keyboards.firstMatch
+            NSLog("%@", "KEYBOARD-INSET \(step): pane=\(pane) keyboard=\(keyboard.exists ? keyboard.frame : .null)")
+            guard keyboard.exists else { XCTFail("\(step): the keyboard closed with the rotation"); continue }
+            XCTAssertLessThanOrEqual(pane.maxY, keyboard.frame.minY + 1, "\(step): the pane reaches under the keyboard")
+        }
+        let pane = readingPaneFrame(app)
+        screenPoint(pane.midX, pane.minY + 40).tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !app.keyboards.firstMatch.exists }, "the keyboard did not close")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.readingPaneFrame(app) == paneBefore },
+                      "after the rotations: \(readingPaneFrame(app)), at the start: \(paneBefore)")
+    }
+
+    /// #4436: the keyboard of the toolbar's search field only covers the text, as on Android.
+    func testKeyboardOfTheFindFieldShrinksNothing() throws {
+        let app = try launchReading()
+        let paneBefore = readingPaneFrame(app)
+        guard let field = openFind(app, "keyboard-find") else { return }
+        field.tap()
+        guard settledKeyboard(app, "keyboard-find") != nil else { return }
+        shot(app, "keyboard-find")
+        XCTAssertEqual(readingPaneFrame(app), paneBefore)
+    }
+
+    /// #4436: on a Mac there is no on-screen keyboard; the inset Compose computes there must not shrink the view.
+    func testKeyboardShrinksNothingOnTheMacPath() throws {
+        let app = try launchReading(extraArguments: ["-simulateMacInsets"])
+        let paneBefore = readingPaneFrame(app)
+        guard openNoteEditor(app) != nil, settledKeyboard(app, "keyboard-mac") != nil else { return }
+        shot(app, "keyboard-mac")
+        XCTAssertEqual(readingPaneFrame(app), paneBefore)
+    }
+
+    private func verse16Number(_ app: XCUIApplication) -> XCUIElement? {
+        let e = app.webViews.staticTexts.matching(NSPredicate(format: "label == '16'")).firstMatch
+        return e.exists ? e : nil
+    }
+
+    // EVIDENCE-BEGIN
+    private func evidence(_ app: XCUIApplication, _ step: String) {
+        _ = waitUntil(timeout: 2) { false }
+        shot(app, "ev-\(step)")
+        let panes = app.webViews.allElementsBoundByIndex.map { "\($0.identifier.suffix(6)) \($0.frame)" }
+        let editors = app.webViews.textViews.allElementsBoundByIndex.map(\.frame)
+        NSLog("%@", "KEYBOARD-EVIDENCE \(step): panes=\(panes) editors=\(editors) keyboard=\(app.keyboards.firstMatch.exists ? app.keyboards.firstMatch.frame : .null)")
+    }
+
+    func testEvidenceDarkSplit() throws {
+        let app = try launchReading(extraArguments: ["-night_mode_pref3", "manual", "-night_mode_pref", "YES"])
+        if isPad { maximizePadWindow(app) }
+        addWindow(app, from: 1)
+        guard openNoteEditor(app) != nil else { return }
+        evidence(app, "split-note-dark")
+    }
+
+    func testEvidenceMyNotes() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        let number = app.webViews.staticTexts.matching(NSPredicate(format: "label == '16'")).firstMatch
+        number.tap()
+        let action = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'My Notes'")).firstMatch
+        guard action.waitForExistence(timeout: 15) else { attachTree(app, "ev-mynotes-no-action"); XCTFail("no My Notes action"); return }
+        action.tap()
+        _ = waitUntil(timeout: 6) { false }
+        shot(app, "ev-mynotes-opened"); attachTree(app, "ev-mynotes-opened")
+        let text = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Lorem'")).firstMatch
+        if text.exists { screenPoint(text.frame.minX + 60, text.frame.minY + 12).tap() }
+        evidence(app, "mynotes-edit"); attachTree(app, "ev-mynotes-edit")
+    }
+
+    func testEvidenceStudyPad() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        guard openDrawerRow(app, "Study Pads") else { return }
+        let salvation = byLabel(app, "Salvation")
+        guard salvation.waitForExistence(timeout: 20) else { attachTree(app, "ev-studypad-none"); XCTFail("no StudyPad"); return }
+        salvation.tap()
+        _ = waitUntil(timeout: 6) { false }
+        shot(app, "ev-studypad-opened"); attachTree(app, "ev-studypad-opened")
+        let link = app.webViews.links.matching(NSPredicate(format: "label BEGINSWITH 'Exo 20'")).firstMatch
+        let p = readingPaneFrame(app)
+        screenPoint(p.maxX - (isPad ? 122 : 46), link.exists ? link.frame.midY : p.minY + 92).tap()
+        _ = waitUntil(timeout: 2) { false }
+        shot(app, "ev-studypad-menu"); attachTree(app, "ev-studypad-menu")
+        let plus = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'plus' OR label CONTAINS 'Add'")).firstMatch
+        if plus.exists { plus.tap() }
+        evidence(app, "studypad-edit"); attachTree(app, "ev-studypad-edit")
+    }
+
+    func testEvidenceMarkdownNote() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        guard openDrawerRow(app, "Application preferences"), waitForSettingsRoot(app) else { return }
+        revealSettingsRow(app, "notes_content_type").tap()
+        let md = byLabel(app, "Markdown")
+        guard md.waitForExistence(timeout: 10) else { attachTree(app, "ev-md"); XCTFail("no Markdown choice"); return }
+        md.tap()
+        _ = waitUntil(timeout: 2) { false }
+        app.buttons["Back"].firstMatch.tap()
+        _ = waitUntil(timeout: 3) { false }
+        guard let editor = openNoteEditor(app) else { return }
+        editor.typeText("alpha")
+        evidence(app, "markdown-note"); attachTree(app, "ev-markdown-note")
+    }
+
+    func testEvidenceSearchField() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        guard let field = openFind(app, "ev-find") else { return }
+        field.tap()
+        evidence(app, "find-field")
+    }
+
+    func testEvidenceDialog() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        guard openWorkspaceSelector(app, "ev-dialog") else { return }
+        byLabel(app, "New").tap()
+        let field = app.textViews.firstMatch
+        if field.waitForExistence(timeout: 10) { field.tap() }
+        evidence(app, "dialog-field")
+    }
+    // EVIDENCE-END
+
     func testNoteEditorOptionLeftControl() throws {
         let app = try launchReading()
         guard let editor = openNoteEditor(app) else { return }
