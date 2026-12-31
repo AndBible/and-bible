@@ -38,6 +38,7 @@ import net.bible.service.db.DatabaseHost
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqlite
+import net.bible.service.db.sqliteConnectionDecoratorForTest
 import net.bible.sharedcore.platform.DateTimeFormats
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
@@ -233,6 +234,74 @@ class InterruptedRestoreTest {
             assertTrue(workspaces in message, message)
             assertFalse(bookmarks in message, message)
         }
+    }
+
+    /**
+     * A ZIP restore of both databases, after which the container fails to open with [failure]; the restored files are
+     * sound. [onProbe] sees every open of a live database file after that. Returns the error, the data being as before.
+     */
+    private suspend fun TestScope.restoreWithTheContainerFailing(failure: Exception, onProbe: (String) -> Unit): Throwable {
+        var error: Throwable? = null
+        withDatabasesOpen {
+            val unzipped = root / "unzip"
+            fs.createDirectories(unzipped / "db")
+            for (name in listOf(bookmarks, workspaces)) {
+                fs.copy(dbDir / name, unzipped / "db" / name)
+                // only the data of before has it
+                openSqlite((dbDir / name).toString()).use { c -> c.prepare("CREATE TABLE of_before (x)").use { it.step() } }
+            }
+            val previousDecorator = sqliteConnectionDecoratorForTest
+            var failed = false
+            try {
+                sqliteConnectionDecoratorForTest = { path, connection ->
+                    val name = path.toPath().name
+                    if (failed && path.toPath() == dbDir / name) {
+                        try { onProbe(name) } catch (e: Throwable) { connection.close(); throw e }
+                    }
+                    previousDecorator?.invoke(path, connection) ?: connection
+                }
+                DatabaseContainer.containerFactory = { failed = true; throw failure }
+                val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(bookmarks, workspaces), unzipped, restoreAll) } }
+                answerAll(job)
+                error = job.await().exceptionOrNull()
+            } finally { sqliteConnectionDecoratorForTest = previousDecorator }
+        }
+        for (name in listOf(bookmarks, workspaces)) {
+            openSqlite((dbDir / name).toString()).use { c ->
+                c.prepare("SELECT count(*) FROM sqlite_master WHERE name = 'of_before'").use { it.step(); assertEquals(1, it.getInt(0), name) }
+            }
+        }
+        assertFalse(fs.exists(workDir), "the undo must be complete")
+        return assertNotNull(error, "the restore must fail")
+    }
+
+    /** A failed open leaks its file handle on Windows, and no section is named for a full disk anyway. */
+    @Test fun aFullDiskProbesNoRestoredFile() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val probed = mutableListOf<String>()
+        val error = restoreWithTheContainerFailing(okio.IOException("No space left on device")) { probed += it }
+        assertEquals(emptyList(), probed)
+        val message = error.message.orEmpty()
+        assertTrue("No space left" in message, message)
+        assertFalse(bookmarks in message || workspaces in message, message)
+    }
+
+    @Test fun aProbeThatThrowsAnErrorDoesNotSkipTheUndo() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val error = restoreWithTheContainerFailing(IllegalStateException("open failed")) {
+            if (it == bookmarks) throw AssertionError("the probe blew up")
+        }
+        val message = error.message.orEmpty()
+        assertTrue("open failed" in message, "$error")
+        assertTrue(bookmarks in message, "the file whose probe threw does not open: $message")
+    }
+
+    /** A failure that is no fault of any database: every probe passes. */
+    @Test fun noSectionIsNamedWhenEveryRestoredDatabaseOpens() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val probed = mutableListOf<String>()
+        val error = restoreWithTheContainerFailing(IllegalStateException("open failed")) { probed += it }
+        assertEquals(setOf(bookmarks, workspaces), probed.toSet())
+        val message = error.message.orEmpty()
+        assertTrue("open failed" in message, "$error")
+        assertFalse(bookmarks in message || workspaces in message, message)
     }
 
     /** Like the restore of a ZIP, the restore of a single-file backup says when the old data could not be put back. */

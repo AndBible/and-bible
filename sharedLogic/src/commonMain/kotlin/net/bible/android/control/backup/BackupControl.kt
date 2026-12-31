@@ -1198,7 +1198,7 @@ class BackupControl(
                     } catch (e: Throwable) {
                         // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
                         Log.e(TAG, "Zip restore failed while committing $names", e)
-                        if (openingAll && e is Exception) section = names.firstOrNull { !restoredFileOpens(it) }
+                        if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
                         dataAsBefore = undoReplacement(replacement, token, e)
                         if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
                         // Leaving a section out helps only when others remain, and none is at fault for a full disk.
@@ -1219,7 +1219,7 @@ class BackupControl(
     private suspend fun restoredFileOpens(fileName: String): Boolean = try {
         DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
         true
-    } catch (e: Exception) {
+    } catch (e: Throwable) { // an Error here must not skip the undo
         Log.e(TAG, "The restored $fileName does not open", e)
         false
     }
