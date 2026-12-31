@@ -300,6 +300,8 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override val restoreAllNewerLead: String get() = context.getString(R.string.restore_all_newer_lead)
     override val restoreNothingUsableLead: String get() = context.getString(R.string.restore_nothing_usable_lead)
     override fun restoreAllNewerDetail(sections: String): String = context.getString(R.string.restore_all_newer_detail, sections)
+    override val storageFullTitle: String get() = context.getString(R.string.storage_full_title)
+    override val storageFullMessage: String get() = context.getString(R.string.storage_full_message)
     override val restoreFailedUnchanged: String get() = context.getString(R.string.restore_failed_unchanged)
     override fun restoreFailedSection(section: String): String = context.getString(R.string.restore_failed_section, section)
     override val restoreNotUndone: String get() = context.getString(R.string.restore_not_undone)

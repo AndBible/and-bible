@@ -296,6 +296,8 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val restoreFailedUnchanged: String get() = t.text("restore_failed_unchanged")
     override fun restoreFailedSection(section: String): String = t.fmt("restore_failed_section", section)
     override val restoreNotUndone: String get() = t.text("restore_not_undone")
+    override val storageFullTitle: String get() = t.text("storage_full_title")
+    override val storageFullMessage: String get() = t.text("storage_full_message")
     override fun restoreNewerSections(sections: String): String = t.fmt("restore_newer_sections", sections)
     override fun restoreDamagedSections(sections: String): String = t.fmt("restore_damaged_sections", sections)
     override val restoreUnknownSection: String get() = t.text("restore_unknown_section")

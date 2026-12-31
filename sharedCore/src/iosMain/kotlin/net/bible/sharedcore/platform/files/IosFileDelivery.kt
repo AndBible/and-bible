@@ -85,7 +85,7 @@ class IosFileDelivery(private val presenter: () -> UIViewController? = IosPresen
             throw error
         } catch (error: Exception) {
             logFileFailure("File delivery failed", error)
-            DeliveryResult.FAILED
+            if (isDiskFull(error)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
         } finally {
             // Keep ownership across cancellation and UIKit's asynchronous dismissal. No detached cleanup job.
             withContext(NonCancellable) {

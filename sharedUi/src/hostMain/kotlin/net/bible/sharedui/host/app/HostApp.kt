@@ -710,7 +710,7 @@ private fun HostAppContent(
                 restorePickedBackup(
                     pick = { source },
                     restore = { koin.get<BackupControl>().restoreAppDatabaseFromSourceWithUI(host, it) },
-                    reportError = { message, cause -> host.showErrorReport(message, cause) },
+                    reportError = { message, cause -> koin.get<BackupControl>().reportFailure(host, message, cause) },
                     fallbackError = { koin.get<net.bible.sharedcore.platform.CoreStrings>().errorOccurred },
                     afterRestore = { afterIncomingRestore(navController.currentDestination?.route, welcome.afterRestore) },
                 )

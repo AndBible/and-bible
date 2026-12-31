@@ -114,7 +114,8 @@ sync configuration, even if the screen is closed. If the restore fails, for exam
 because the storage is full, or the app is stopped in the middle of it, AndBible puts
 back the data that was on the device before the restore. The old data is deleted only
 after the restored databases have been opened successfully. Data that you chose to
-*Import* and that was already merged stays. If you restored several parts of the
+*Import* and that was already merged stays. When the storage is full, a backup or restore tells you to free up
+space and try again, and does not offer an error report. If you restored several parts of the
 backup and the problem was in one of them, the error message names it: restore again
 and leave that part out.
 

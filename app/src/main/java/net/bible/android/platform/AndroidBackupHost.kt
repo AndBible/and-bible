@@ -1,5 +1,6 @@
 package net.bible.android.platform
 
+import net.bible.sharedcore.platform.files.isDiskFull
 import net.bible.sharedcore.platform.files.PickedSource
 import net.bible.sharedcore.platform.files.SaveOrShare
 import net.bible.sharedcore.platform.files.DeliveryResult
@@ -54,14 +55,14 @@ class AndroidBackupHost(private val activityProvider: () -> ActivityBase) : Back
             try {
                 val out = BibleApplication.application.contentResolver.openOutputStream(destinationUri)!!
                 val inputStream = FileInputStream(file)
-                var ok = true
+                var failure: DeliveryResult? = null
                 try {
                     out.use { inputStream.copyTo(out) }
                 } catch (ex: IOException) {
                     Log.e("BackupControl", ex.message ?: "Error occurred in backuping db")
-                    ok = false
+                    failure = if (isDiskFull(ex)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
                 }
-                if (ok) DeliveryResult.DELIVERED else DeliveryResult.FAILED
+                failure ?: DeliveryResult.DELIVERED
             } finally {
                 dialogs.dismiss(progressId)
             }

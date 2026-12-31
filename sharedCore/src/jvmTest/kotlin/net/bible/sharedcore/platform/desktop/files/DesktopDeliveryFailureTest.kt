@@ -40,6 +40,17 @@ class DesktopDeliveryFailureTest {
     }
 
     @Test
+    fun aFullDiskIsToldApartFromOtherFailures() = runTest {
+        val directory = Files.createTempDirectory("full-disk")
+        val source = Files.writeString(directory.resolve("source"), "new")
+        val target = directory.resolve("target")
+        try {
+            val delivery = DesktopFileDelivery(chooser(target), openInput = { throw IOException("No space left on device") })
+            assertEquals(DeliveryResult.DISK_FULL, delivery.deliver(source.toString(), "target", SaveOrShare.SAVE, "application/zip", "application/zip", null, null, ""))
+        } finally { Files.deleteIfExists(source); Files.deleteIfExists(target); Files.deleteIfExists(directory) }
+    }
+
+    @Test
     fun portalInputFailureDoesNotTouchExistingTarget() = runTest {
         val directory = Files.createTempDirectory("portal-failure")
         val source = Files.writeString(directory.resolve("source"), "new")

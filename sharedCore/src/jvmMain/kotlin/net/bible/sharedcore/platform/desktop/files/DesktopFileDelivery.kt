@@ -1,5 +1,6 @@
 package net.bible.sharedcore.platform.desktop.files
 
+import net.bible.sharedcore.platform.files.isDiskFull
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -37,7 +38,9 @@ class DesktopFileDelivery(
             withContext(Dispatchers.IO) { write(source, target) }
             lastSavedPath = target.toString()
             return DeliveryResult.DELIVERED
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { return DeliveryResult.FAILED }
+        } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            return if (isDiskFull(e)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
+        }
     }
 
     private suspend fun write(source: Path, target: Path) {

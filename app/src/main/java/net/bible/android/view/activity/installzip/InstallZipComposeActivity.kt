@@ -236,4 +236,5 @@ class InstallZipComposeActivity : ComponentActivity() {
 private val InstallError.messageResource: Int get() = when (this) {
     InstallError.GENERIC -> R.string.error_occurred
     InstallError.INVALID_FILE -> R.string.sqlite_invalid_file
+    InstallError.STORAGE_FULL -> R.string.storage_full_message
 }

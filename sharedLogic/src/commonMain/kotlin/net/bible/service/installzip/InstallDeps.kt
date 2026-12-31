@@ -89,7 +89,11 @@ suspend fun determineLocalFileType(file: Path): BackupFileType = withContext(Dis
 fun terminalEventMessage(event: InstallPhase, strings: CoreStrings): String = when (event) {
     is InstallPhase.Done -> strings.installZipSuccessful
     is InstallPhase.Cancelled -> strings.installZipCanceled
-    is InstallPhase.Error -> if (event.kind == InstallError.INVALID_FILE) strings.invalidModule else strings.errorOccurred
+    is InstallPhase.Error -> when (event.kind) {
+        InstallError.INVALID_FILE -> strings.invalidModule
+        InstallError.STORAGE_FULL -> strings.storageFullMessage
+        InstallError.GENERIC -> strings.errorOccurred
+    }
     else -> ""
 }
 

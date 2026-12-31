@@ -77,6 +77,7 @@ class HostInstallZipHostPlatform(
             val key = when (phase.kind) {
                 InstallError.GENERIC -> "error_occurred"
                 InstallError.INVALID_FILE -> "sqlite_invalid_file"
+                InstallError.STORAGE_FULL -> "storage_full_message"
             }
             InstallUiState.Error(if (phase.arg == null) table.text(key) else table.fmt(key, phase.arg))
         }

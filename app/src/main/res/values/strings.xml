@@ -2700,6 +2700,8 @@
     <!-- #4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces. -->
     <string name="restore_failed_section">The problem was in “%1$s”. You can try again without it to restore the rest.</string>
     <!-- #4421: a database restore failed or was cut off, and the data from before it could not be put back. -->
+    <string name="storage_full_title">Not enough free space</string>
+    <string name="storage_full_message">There is not enough free space on the device. Free up some space and try again.</string>
     <string name="restore_not_undone">The data from before an unfinished restore could not be put back. It is kept on this device. Close and open the app to try again.</string>
     <string name="restore_the_rest">Restore the rest</string>
     <string name="reset_database_lead">Reset “%1$s” to its initial state?</string>
