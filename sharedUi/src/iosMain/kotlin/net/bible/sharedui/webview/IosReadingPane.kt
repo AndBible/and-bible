@@ -99,7 +99,7 @@ import kotlinx.cinterop.ObjCObjectBase.OverrideInit
  * events of its scroll view on to a delegate set by the app.
  */
 @OptIn(ExperimentalForeignApi::class)
-private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
+internal class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
     private var x = 0.0
     private var y = 0.0
     private var scale = 1.0
