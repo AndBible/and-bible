@@ -24,8 +24,8 @@ class TestDocumentProvider : ContentProvider() {
     var refusesTruncation = false
     /** Opens nothing and gives no error either. */
     var givesNoStream = false
-    /** The provider cannot create a document or a folder. */
-    var createsNothing = false
+    /** How many of the next documents or folders the provider cannot create. */
+    var failingCreations = 0
     /** Opens its document through a pipe, as a cloud provider does. */
     var pipe: ParcelFileDescriptor? = null
     var refusesReading = false
@@ -53,7 +53,7 @@ class TestDocumentProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         if (method == "android:createDocument") return Bundle().apply {
-            if (!createsNothing) putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(TREE, "created"))
+            if (failingCreations-- <= 0) putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(TREE, "created"))
         }
         @Suppress("DEPRECATION")
         deleted += extras!!.getParcelable<Uri>("uri")!!

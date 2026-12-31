@@ -110,7 +110,7 @@ class AndroidMyDocumentFiles(
     override suspend fun exportDocumentsToFolder(documents: List<DocumentFolderExport>, tree: DocumentRef): Boolean =
         withContext(Dispatchers.IO) {
             val treeDoc = DocumentFile.fromTreeUri(activity, Uri.parse(tree.uri)) ?: return@withContext false
-            for (document in documents) {
+            forEachThenThrow(documents) { document ->
                 val subDir = treeDoc.createDirectory(document.folderName)
                     ?: throw IOException("Could not create the folder ${document.folderName}")
                 writePagesInto(subDir, document.pages)
@@ -121,10 +121,10 @@ class AndroidMyDocumentFiles(
     /**
      * The per-page write loop, shared by the single and batch export. Runs on the caller's (IO) dispatcher.
      *
-     * @throws IOException when a page cannot be written, as the export must not leave it out in silence (#4463)
+     * @throws IOException when a page could not be written; the others are
      */
     private suspend fun writePagesInto(dir: DocumentFile, pages: List<MyDocumentPageWithContent>) {
-        for ((index, page) in pages.withIndex()) {
+        forEachThenThrow(pages.withIndex()) { (index, page) ->
             val ext = if (page.contentType == MyDocumentContentType.HTML) "html" else "md"
             val mimeType = if (ext == "html") "text/html" else "text/markdown"
             val orderPrefix = String.format("%02d", index + 1)
@@ -138,5 +138,18 @@ class AndroidMyDocumentFiles(
                 out.write((page.content ?: "").toByteArray(Charsets.UTF_8))
             }
         }
+    }
+
+    /** Exports what can be exported, then throws the first failure: nothing may be left out in silence (#4463). */
+    private suspend fun <T> forEachThenThrow(items: Iterable<T>, export: suspend (T) -> Unit) {
+        var failure: IOException? = null
+        for (item in items) {
+            try {
+                export(item)
+            } catch (e: IOException) {
+                failure?.addSuppressed(e) ?: run { failure = e }
+            }
+        }
+        failure?.let { throw it }
     }
 }

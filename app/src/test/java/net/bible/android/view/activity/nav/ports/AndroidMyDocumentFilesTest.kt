@@ -77,12 +77,25 @@ class AndroidMyDocumentFilesTest {
     }
 
     @Test fun aFileThatCannotBeCreatedIsAFailedExport() = runTest {
-        provider.createsNothing = true
+        provider.failingCreations = 1
         assertFails { files.exportPagesToFolder(listOf(page), tree) }
     }
 
     @Test fun aFolderThatCannotBeCreatedIsAFailedExport() = runTest {
-        provider.createsNothing = true
+        provider.failingCreations = 1
         assertFails { files.exportDocumentsToFolder(listOf(DocumentFolderExport("Notes", listOf(page))), tree) }
+    }
+
+    @Test fun aPageThatFailsDoesNotKeepTheOthersFromBeingWritten() = runTest {
+        provider.failingCreations = 1
+        assertFails { files.exportPagesToFolder(listOf(page.copy(content = "lost"), page), tree) }
+        assertEquals("the page", document.readText())
+    }
+
+    @Test fun aFolderThatFailsDoesNotKeepTheOthersFromBeingWritten() = runTest {
+        provider.failingCreations = 1
+        val export = DocumentFolderExport("Notes", listOf(page))
+        assertFails { files.exportDocumentsToFolder(listOf(export, export), tree) }
+        assertEquals("the page", document.readText())
     }
 }
