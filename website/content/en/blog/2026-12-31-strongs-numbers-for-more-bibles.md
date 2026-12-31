@@ -1,11 +1,11 @@
 ---
-title: "Strong's numbers for more Bibles: help us test"
+title: "Strong's numbers for more Bibles: an experiment"
 date: '2026-12-31'
 slug: strongs-numbers-for-more-bibles
-summary: New add-ons bring Strong's numbers and morphological codes to Bibles that never had them. The first four, for Finnish, Czech and German Bibles, are ready for testing. How they were made, how to install them, and where to send feedback.
+summary: We are trying out AI-made add-ons that bring Strong's numbers and morphological codes to Bibles that never had them. The first four, for Finnish, Czech and German Bibles, are available to anyone who is curious. How they were made and how to install them.
 categories:
 - New features
-image: blog/2026/12/strongs-addons-testing.webp
+image: blog/2026/12/strongs-addons-experiment.webp
 image_alt: "Strong's numbers for more Bibles: AndBible's download page with the new add-ons, and a word's definition opened from a German Bible"
 tags:
 - news
@@ -21,14 +21,17 @@ original word in Strong's dictionary. Most Bibles in other languages have no suc
 We want to change that. We first wrote about this plan in April, in
 [The Road Ahead – Q2/Q3 2026](/2026/04/11/the-road-ahead-q2-q3-2026/): numbers made with the help of AI, and
 published as add-ons for Bibles that already exist. In October we still expected to return to it only in
-2027. Now the plan is moving forward: the first four add-ons are ready for testing, and we would like
-your help with them.
+2027, but the first four add-ons can already be tried.
+
+This is an experiment. We want to see whether this approach works well enough to be useful. If it does, we may
+make add-ons for more Bibles, one at a time and as it makes sense. If you are curious, you are
+welcome to try them.
 
 This short video shows how it works:
 
 https://www.youtube.com/watch?v=lKHFvccAyvI
 
-## What you can test
+## What you can try
 
 | Bible | Language |
 |---|---|
@@ -71,7 +74,9 @@ In those checks of the FinRK, CzeCEP and NeÜ add-ons, at most about 2 numbers i
 wrong. Fewer than 10 in 1,000 were missing; in poetry, such as the Psalms, the gaps are more common.
 
 That is promising, but it is AI checking AI. **No expert in Greek or Hebrew has reviewed the
-numbers yet.** Please do not rely on a single number alone, and tell us when one looks wrong.
+numbers yet.** We plan to have an expert check samples of the numbers in a Finnish Bible. Nobody
+will go through all the numbers one by one, in any of these Bibles, so some errors will remain. Treat the
+numbers as a study aid, and do not build a conclusion on a single number alone.
 
 ## How to install
 
@@ -120,20 +125,18 @@ Then open the Bible and tap the **Strong's numbers** button in the toolbar (the 
 The first tap underlines the words that have a number, and the second shows the numbers in the text.
 The user guide tells more: [Strong's numbers as an add-on](/docs/documents/#strongs-add-ons).
 
-## Tell us what you find
+## If you notice something
 
-- **Wrong or missing numbers:** please write to
-  [the feedback issue on GitHub](https://github.com/AndBible/and-bible/issues/4454). Tell us the Bible,
-  the verse and the word, and the right number if you know it. This is the best place, because
-  nothing gets lost there.
-- **Which Bible should be next?** Suggest a Bible that you would like to have Strong's numbers and
-  morphological codes for in [issue #4391](https://github.com/AndBible/and-bible/issues/4391). The NeÜ was
-  requested there.
+There is no test plan, and we are not asking anyone to check verses systematically. Just read your Bible as you
+normally do. If you happen to notice a problem, we are glad to hear about it:
+
+- **A wrong or missing number:** leave a comment in
+  [the feedback issue on GitHub](https://github.com/AndBible/and-bible/issues/4454). The Bible, the verse and
+  the word are enough.
+- **Another Bible:** if you would like to see Strong's numbers and morphological codes in some other Bible, you can
+  mention it in [issue #4391](https://github.com/AndBible/and-bible/issues/4391). The NeÜ was requested
+  there. We cannot promise more add-ons yet, but it helps to know what people would use.
 - **Discussion:** you are welcome to talk about the add-ons on [Telegram](https://t.me/andbible) and
   [Matrix](https://matrix.to/#/#andbible:matrix.org) too.
 
-You do not need to know Greek or Hebrew to help. If you read one of these Bibles, simply use it
-with the numbers on, and tell us when something looks odd. If you do know the languages, your eyes
-are especially valuable.
-
-Thank you for testing!
+We are also interested in the general impression: are numbers like these useful to you?
