@@ -366,6 +366,11 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
   top: 0;
   width: 20px;
   height: 2em;
+
+  // The height of the low header (ModalDialog).
+  .low & {
+    height: 30px;
+  }
 }
 
 // Include the document link rendered with v-html outside .links as well as StudyPad links.
