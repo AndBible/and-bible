@@ -77,7 +77,7 @@ class ReadingWkWebViewScrollTest {
         assertNotNull(view.scrollView.delegate)
     }
 
-    /** Turning the device moves the page into the landscape safe area; undoing that lost the reading position. */
+    /** Turning the device moves the page into the landscape safe area; that step is not WebKit's scroll to an editor. */
     @Test
     fun theSidewaysStepOfARotationIsNotUndone() {
         val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())

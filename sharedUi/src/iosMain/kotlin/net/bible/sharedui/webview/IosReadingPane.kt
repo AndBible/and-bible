@@ -95,8 +95,8 @@ import kotlinx.cinterop.ObjCObjectBase.OverrideInit
  *
  * WebKit scrolls there inside a UIKit animation; the page's own scrolling and the user's finger never do. Going back in the same
  * animation leaves nothing to see. That scroll is only vertical: UIKit's own step to the landscape safe area while the
- * device turns is only horizontal, and undoing it lost the reading position. Zooming also animates the offset and is left alone. WebKit passes the events of its
- * scroll view on to a delegate set by the app.
+ * device turns is only horizontal and has to stay. Zooming also animates the offset and is left alone. WebKit passes the
+ * events of its scroll view on to a delegate set by the app.
  */
 @OptIn(ExperimentalForeignApi::class)
 private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
