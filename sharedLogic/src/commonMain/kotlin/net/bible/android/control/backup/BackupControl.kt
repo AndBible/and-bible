@@ -915,7 +915,8 @@ class BackupControl(
         category: SyncableDatabaseDefinition, syncWasOn: MutableSet<SyncableDatabaseDefinition> = mutableSetOf(),
     ) {
         if (!DatabaseContainer.ready) return
-        if (category.isSyncEnabled(settings)) {
+        // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
+        if (DatabaseContainer.isOpen && category.isSyncEnabled(settings)) {
             syncWasOn += category
             category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
         }
@@ -1134,64 +1135,56 @@ class BackupControl(
                 currentCoroutineContext().ensureActive()
                 withContext(NonCancellable) {
                     dataAsBefore = false
-                    commitRestore(plan, token, onUndone = { dataAsBefore = true })
+                    val names = plan.toRestore.map { it.first }
+                    val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
+                    var skippedAddonItems = 0L
+                    var section: String? = null // the one being worked on, for the error
+                    try {
+                        if (names.isNotEmpty()) {
+                            replacement.prepare()
+                            for ((fileName, f) in plan.toRestore) {
+                                section = fileName
+                                replacement.stage(f, fileName, consume = true)
+                            }
+                            section = null
+                            for (fileName in names) {
+                                Log.i(TAG, "Restoring $fileName")
+                                if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                            }
+                            replacement.replace()
+                        }
+                        DatabaseContainer.resetOwned(token)
+                        // Room migrates a database on its first access: do it while the old file can still be put back.
+                        for (fileName in names) {
+                            section = fileName
+                            if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
+                            else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+                        }
+                        for ((category, f) in plan.toImport) {
+                            section = category.filename
+                            skippedAddonItems += importDatabaseFile(category, f)
+                        }
+                        section = null
+                        if (DatabaseContainer.ready) {
+                            DatabaseContainer.instance
+                            afterRestore(plan.restoredSelection)
+                        }
+                        if (names.isNotEmpty()) replacement.commit()
+                    } catch (e: Throwable) {
+                        // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
+                        Log.e(TAG, "Zip restore failed while committing $names", e)
+                        dataAsBefore = undoReplacement(replacement, token, e)
+                        if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
+                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore), e)
+                    }
+                    // Add-on collection rows of an imported backup belong to their module, so they are not imported.
+                    if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                 }
             }
         } catch (e: Throwable) {
             if (dataAsBefore) turnSyncOnAgain(syncWasOn)
             throw e
         }
-    }
-
-    /** The part of [restoreSelectedFiles] that changes data; [onUndone] when it failed and everything was put back. */
-    private suspend fun commitRestore(
-        plan: RestorePlan, token: net.bible.service.llm.AiDatabaseLifetime.Replacement, onUndone: () -> Unit,
-    ) {
-        val names = plan.toRestore.map { it.first }
-        val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
-        var skippedAddonItems = 0L
-        var section: String? = null // the one being worked on, for the error
-        try {
-            if (names.isNotEmpty()) {
-                replacement.prepare()
-                for ((fileName, f) in plan.toRestore) {
-                    section = fileName
-                    replacement.stage(f, fileName, consume = true)
-                }
-                section = null
-                for (fileName in names) {
-                    Log.i(TAG, "Restoring $fileName")
-                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
-                }
-                replacement.replace()
-            }
-            DatabaseContainer.resetOwned(token)
-            // Room migrates a database on its first access: do it while the old file can still be put back.
-            for (fileName in names) {
-                section = fileName
-                if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
-                else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
-            }
-            for ((category, f) in plan.toImport) {
-                section = category.filename
-                skippedAddonItems += importDatabaseFile(category, f)
-            }
-            section = null
-            if (DatabaseContainer.ready) {
-                DatabaseContainer.instance
-                afterRestore(plan.restoredSelection)
-            }
-            if (names.isNotEmpty()) replacement.commit()
-        } catch (e: Throwable) {
-            // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
-            Log.e(TAG, "Zip restore failed while committing $names", e)
-            val undone = undoReplacement(replacement, token, e)
-            if (undone) onUndone()
-            if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
-            throw RestoreFailedException(restoreErrorText(e, section, undone), e)
-        }
-        // Add-on collection rows of an imported backup belong to their module, so they are not imported.
-        if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
     }
 
     /** Whether the data is as before, which [section] to leave out in the next try (when it is known), and the reason. */

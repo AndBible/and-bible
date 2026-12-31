@@ -729,6 +729,8 @@ class DatabaseContainer private constructor() {
             }
         }
         @Volatile private var _instance: DatabaseContainer? = null
+        /** Whether the databases are open; never opens them. */
+        internal val isOpen: Boolean get() = _instance != null
         /** Whether [container] is still the open instance; never opens one. */
         internal fun isOpen(container: DatabaseContainer): Boolean = _instance === container
         val instance: DatabaseContainer get() {
