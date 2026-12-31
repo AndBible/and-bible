@@ -112,6 +112,40 @@ export function isInsideOwnScrollBox(el: Element): boolean {
     return false;
 }
 
+const MIRRORED_STYLES = [
+    "boxSizing", "width", "font", "letterSpacing", "lineHeight", "textIndent", "wordBreak", "overflowWrap", "tabSize",
+    "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderLeftWidth", "borderStyle",
+] as const;
+
+/** A textarea does not tell where its cursor is: lays its text out in a hidden copy and measures there. */
+function textareaCursorTop(textarea: HTMLTextAreaElement): number | null {
+    const copy = document.createElement("div");
+    const style = getComputedStyle(textarea);
+    for (const name of MIRRORED_STYLES) copy.style[name] = style[name];
+    Object.assign(copy.style, {position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap", top: "0", left: "0"});
+    copy.textContent = textarea.value.substring(0, textarea.selectionEnd);
+    const cursor = document.createElement("span");
+    cursor.textContent = "\u200b";
+    copy.append(cursor);
+    document.body.append(copy);
+    const top = cursor.offsetHeight ? cursor.offsetTop : null;
+    copy.remove();
+    return top === null ? null : textarea.getBoundingClientRect().top - textarea.scrollTop + top;
+}
+
+/** The top of the text cursor of the focused editor in the viewport, or null when it is not known. */
+function cursorTop(): number | null {
+    if (document.activeElement instanceof HTMLTextAreaElement) return textareaCursorTop(document.activeElement);
+    const selection = window.getSelection();
+    if (!selection?.rangeCount) return null;
+    const range = selection.getRangeAt(0);
+    // A cursor on an empty line has no rectangle of its own; the line's element has.
+    const {focusNode} = selection;
+    const line = focusNode instanceof Element ? focusNode.childNodes[selection.focusOffset] ?? focusNode : null;
+    const rect = range.getClientRects?.()[0] ?? (line instanceof Element ? line.getBoundingClientRect() : null);
+    return rect?.height ? rect.top : null;
+}
+
 /**
  * Scrolls the document so that an inline note editor's toolbar [bar], with the space below it
  * that takes near misses of its buttons (`.below-toolbar`, #4398), is above the bottom toolbar
@@ -121,10 +155,12 @@ export function isInsideOwnScrollBox(el: Element): boolean {
  * window was tapped): the editor keeps its focus, but the IME hiding must not drag this window
  * to the toolbar at the end of the note (#4269). Native sends `hasActiveIndicator` false for an
  * inactive window, so only `activeWindow` is reliable here; a single-window layout gets
- * `activeWindow` true after every load.
+ * `activeWindow` true after every load. In a note longer than the view the cursor goes first: it is
+ * not scrolled out at the top to show the toolbar (#4436).
  */
 export function scrollEditorToolbarIntoView(
     bar: Element,
+    topOffset: number,
     bottomOffset: number,
     disableAnimations: boolean,
     activeWindow: boolean,
@@ -134,7 +170,10 @@ export function scrollEditorToolbarIntoView(
     const below = bar.closest(".editor-container")?.querySelector(".below-toolbar");
     const {bottom} = (below ?? bar).getBoundingClientRect();
     const visibleBottom = window.innerHeight - bottomOffset;
-    if (bottom > visibleBottom) {
-        window.scrollBy({top: bottom - visibleBottom + 8, behavior: disableAnimations ? "instant" : "smooth"});
+    if (bottom <= visibleBottom) return;
+    const cursor = cursorTop();
+    const top = Math.min(bottom - visibleBottom + 8, cursor === null ? Infinity : cursor - topOffset - 8);
+    if (top > 0) {
+        window.scrollBy({top, behavior: disableAnimations ? "instant" : "smooth"});
     }
 }

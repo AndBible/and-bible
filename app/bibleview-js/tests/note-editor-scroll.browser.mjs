@@ -114,3 +114,50 @@ for (const [format, selector] of [['MARKDOWN', 'textarea'], ['HTML', '[contented
         }
     });
 }
+
+// #4436: the keyboard leaves a small view. The toolbar is at the end of the note; the cursor is where the user tapped.
+for (const kind of ['textarea', 'contenteditable']) {
+    for (const [line, expected] of [[4, 'the cursor'], [29, 'the toolbar']]) {
+        test(`a long inline ${kind} with the cursor on line ${line} of 30 shows ${expected}`, async () => {
+            const page = await browser.newPage({viewport: {width: 412, height: 200}, isMobile: true, hasTouch: true});
+            try {
+                await page.goto(`${origin}?lang=en-US`);
+                await page.waitForFunction(() => window.bibleView?.emit);
+                const result = await page.evaluate(async ({kind, line}) => {
+                    const {scrollEditorToolbarIntoView} = await import('/src/composables/editor-toolbar.ts');
+                    const LINE = 20, words = Array.from({length: 30}, (_, i) => `line ${i}`);
+                    const box = document.createElement('div');
+                    box.style.cssText = 'position:absolute;top:0;left:0;width:300px;z-index:99';
+                    const css = `display:block;box-sizing:border-box;width:300px;height:${30 * LINE + 14}px;font:14px monospace;line-height:${LINE}px;padding:7px;border:0;margin:0`;
+                    box.innerHTML = kind === 'textarea' ? `<textarea style="${css}"></textarea>`
+                        : `<div contenteditable="true" style="${css}">${words.map(w => `<div>${w}</div>`).join('')}</div>`;
+                    const bar = document.createElement('div');
+                    bar.style.height = '40px';
+                    box.append(bar);
+                    document.body.append(box);
+                    const field = box.firstElementChild;
+                    field.focus({preventScroll: true});
+                    if (kind === 'textarea') {
+                        field.value = words.join('\n');
+                        const at = words.slice(0, line).join('\n').length + 1;
+                        field.setSelectionRange(at, at);
+                    } else {
+                        window.getSelection().collapse(field.children[line].firstChild, 0);
+                    }
+                    window.scrollTo(0, 0);
+                    scrollEditorToolbarIntoView(bar, 10, 0, true, true);
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    return {
+                        cursor: field.getBoundingClientRect().top + 7 + line * LINE,
+                        bar: bar.getBoundingClientRect().bottom, height: innerHeight,
+                    };
+                }, {kind, line});
+                assert.ok(result.cursor >= 10 && result.cursor < 40 || line === 29 && result.cursor < result.height,
+                    `the cursor is in view: ${JSON.stringify(result)}`);
+                if (line === 29) assert.ok(result.bar <= result.height, `the toolbar is in view: ${JSON.stringify(result)}`);
+            } finally {
+                await page.close();
+            }
+        });
+    }
+}

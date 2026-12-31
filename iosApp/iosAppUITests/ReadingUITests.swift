@@ -1735,7 +1735,7 @@ final class ReadingUITests: RealAppUITestCase {
         // Scroll the text that is still visible between the toolbar and the keyboard (or the note), in the margin beside
         // the note's box.
         let x = pane.maxX - 8, bottom = min(keyboard.minY - 130, note.minY - 60)
-        let line = verse16Number(app), lineBefore = line?.frame ?? .null
+        guard let lineBefore = verse16Number(app)?.frame else { XCTFail("verse 16 left the view when the note opened"); return }
         screenPoint(x, bottom).press(forDuration: 0.05, thenDragTo: screenPoint(x, pane.minY + 40))
         _ = waitUntil(timeout: 2) { false }
         shot(app, "keyboard-note-scrolled")

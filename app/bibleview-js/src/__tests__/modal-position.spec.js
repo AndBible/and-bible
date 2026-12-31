@@ -72,6 +72,13 @@ describe("popup position when the view is resized", () => {
         expect(bottom()).toBe(755 - MARGIN);
     });
 
+    it("stays above the bottom offset on a pinch-zoomed page", async () => {
+        // iOS: innerHeight and the visual viewport shrink with the zoom, fixed boxes keep the layout viewport.
+        vi.stubGlobal("visualViewport", {height: 546, scale: 2});
+        await resize(546, 1092);
+        expect(bottom()).toBe(1092 - 20 - MARGIN);
+    });
+
     it("goes back down when the view gets its height back", async () => {
         await resize(755, 879);
         await resize(1092, 755);

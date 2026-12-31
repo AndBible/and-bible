@@ -580,7 +580,7 @@ function scrollToCursor() {
     const ta = textareaEl.value;
     const bar = actionbarEl.value;
     if (!ta || !bar || document.activeElement !== ta) return;
-    scrollEditorToolbarIntoView(bar, appSettings.bottomOffset, appSettings.disableAnimations, appSettings.activeWindow);
+    scrollEditorToolbarIntoView(bar, appSettings.topOffset, appSettings.bottomOffset, appSettings.disableAnimations, appSettings.activeWindow);
 }
 
 // When the on-screen keyboard opens/closes, the visual viewport changes and the editor
