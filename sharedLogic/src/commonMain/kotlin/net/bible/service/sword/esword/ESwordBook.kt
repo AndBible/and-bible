@@ -24,6 +24,7 @@ import androidx.sqlite.SQLiteStatement
 import net.bible.service.db.queryFirst
 import net.bible.service.db.queryRows
 import net.bible.service.db.textOrNull
+import net.bible.service.sword.ModuleIndexLookup
 import net.bible.service.sword.SqliteSwordDriver
 import net.bible.service.sword.isRtlLanguage
 import org.crosswire.jsword.book.Book
@@ -118,8 +119,18 @@ class SqliteVerseBackendState(private val sqliteFile: Path) : OpenFileState {
 
     val isBblx: Boolean = sqliteFile.name.lowercase().endsWith(".bblx")
 
+    private val indexLookup = ModuleIndexLookup(TAG, sqliteFile.name) {
+        rows(ModuleIndexLookup.TABLE_NAMES_SQL) { it.getText(0) }
+    }
+
+    /** The row id that [sql] finds in [table], or -1; see [ModuleIndexLookup]. */
+    fun indexIn(table: String, sql: String, vararg args: Any?): Int = withMonitor(this) {
+        indexLookup.indexOf(table) { firstRow(sql, *args) { it.getInt(0) } }
+    }
+
     override fun close() {
         withMonitor(this) {
+            indexLookup.reset()
             Log.i(TAG, "close database ${sqliteFile.name}")
             _sqlDb?.close()
             _sqlDb = null
@@ -222,13 +233,10 @@ class SqliteBackend(
 
     override fun indexOf(that: Key?): Int = try {
         val verse = KeyUtil.getVerse(that!!)
-        state.firstRow(
+        state.indexIn("Bible",
             "select _rowid_ from Bible WHERE Book = ? AND Chapter = ? AND Verse = ?",
             *verseParams(verse)
-        ) { it.getInt(0) } ?: -1
-    } catch (e: SQLiteException) {
-        Log.e(TAG, "Error in indexOf", e)
-        -1
+        )
     } catch (_: IOException) {
         -1
     }
