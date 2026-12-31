@@ -114,7 +114,6 @@ consent:
   accept: Accept
   decline: Decline
 footer:
-  social: Follow AndBible
   social_links:
     - {name: X, icon: x, url: "https://x.com/AndBible"}
     - {name: Facebook, icon: facebook, url: "https://www.facebook.com/AndBible"}
