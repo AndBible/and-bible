@@ -1839,7 +1839,9 @@ final class ReadingUITests: RealAppUITestCase {
         shot(app, "ev-mynotes-opened"); attachTree(app, "ev-mynotes-opened")
         let text = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Lorem'")).firstMatch
         if text.exists { screenPoint(text.frame.minX + 60, text.frame.minY + 12).tap() }
-        evidence(app, "mynotes-edit"); attachTree(app, "ev-mynotes-edit")
+        evidence(app, "mynotes-edit")
+        app.typeText("typed ")
+        evidence(app, "mynotes-typed"); attachTree(app, "ev-mynotes-edit")
     }
 
     func testEvidenceStudyPad() throws {
