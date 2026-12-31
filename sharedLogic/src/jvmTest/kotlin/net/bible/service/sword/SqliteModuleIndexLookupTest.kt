@@ -17,6 +17,7 @@
 package net.bible.service.sword
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteException
 import androidx.sqlite.SQLiteStatement
 import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
@@ -59,16 +60,19 @@ class SqliteModuleIndexLookupTest {
     private val problems = mutableListOf<String>()
     private val closers = mutableListOf<() -> Unit>()
 
+    /** The message of the error that preparing the given SQL fails with, or null to let it through. */
+    private var failure: (String) -> String? = { null }
+
     @BeforeTest
     fun setUp() {
         root = Files.createTempDirectory("module-index").toFile()
         val host = HostReadOnlyModuleDbOpener()
         startKoin { modules(module {
             single<ReadOnlyModuleDbOpener> { object : ReadOnlyModuleDbOpener {
-                override fun open(path: Path): SQLiteConnection = RecordingConnection(host.open(path), prepared)
+                override fun open(path: Path): SQLiteConnection = RecordingConnection(host.open(path), prepared) { failure(it) }
             } }
         }) }
-        Log.sinkOverride = { level, _, msg, _ -> if (level >= LogLevel.WARN) problems += msg }
+        Log.sinkOverride = { level, _, msg, tr -> if (level >= LogLevel.WARN) problems += "$msg ${tr?.message.orEmpty()}" }
     }
 
     @AfterTest
@@ -79,8 +83,16 @@ class SqliteModuleIndexLookupTest {
         root.deleteRecursively()
     }
 
-    private class RecordingConnection(val db: SQLiteConnection, val log: MutableList<String>) : SQLiteConnection by db {
-        override fun prepare(sql: String): SQLiteStatement { log += sql; return db.prepare(sql) }
+    private class RecordingConnection(
+        val db: SQLiteConnection,
+        val log: MutableList<String>,
+        val failure: (String) -> String?,
+    ) : SQLiteConnection by db {
+        override fun prepare(sql: String): SQLiteStatement {
+            log += sql
+            failure(sql)?.let { throw SQLiteException(it) }
+            return db.prepare(sql)
+        }
     }
 
     private fun file(name: String, vararg sql: String): Path {
@@ -126,6 +138,54 @@ class SqliteModuleIndexLookupTest {
         val backend = myBible(file("broken.SQLite3", "CREATE TABLE verses (something TEXT)"))
         verses().forEach { assertFalse(backend.contains(it)) }
         assertEquals(1, problems.size, "$problems")
+    }
+
+    private fun genesisBible(name: String) = myBible(file(name,
+        "CREATE TABLE verses (book_number INTEGER, chapter INTEGER, verse INTEGER, text TEXT)",
+        "INSERT INTO verses VALUES (10, 1, 1, 'In the beginning')"))
+
+    @Test
+    fun eachDifferentProblemIsLoggedOncePerConnection() {
+        val backend = genesisBible("errors.SQLite3")
+        var message = "database is locked"
+        failure = { message }
+        fun askAll() = verses().forEach { assertFalse(backend.contains(it)) }
+
+        askAll()
+        message = "database disk image is malformed"
+        askAll()
+        message = "database is locked"
+        askAll()
+        assertEquals(2, problems.size, "$problems")
+        assertTrue("database is locked" in problems[0], "$problems")
+        assertTrue("database disk image is malformed" in problems[1], "$problems")
+
+        backend.closeModuleFile()
+        askAll()
+        assertEquals(3, problems.size, "a new connection logs again: $problems")
+    }
+
+    /** A message that differs on every call must not bring back a log line per verse. */
+    @Test
+    fun theNumberOfProblemsLoggedPerConnectionIsBounded() {
+        val backend = genesisBible("endless.SQLite3")
+        var count = 0
+        failure = { "error ${count++}" }
+        verses().forEach { assertFalse(backend.contains(it)) }
+        assertEquals(8, problems.size, "$problems")
+    }
+
+    /** Nothing negative is remembered: a passing failure, of the table list or of the lookup, is over by the next call. */
+    @Test
+    fun aVerseIsFoundAfterAPassingFailure() {
+        listOf("sqlite_master", "from verses").forEach { failing ->
+            val backend = genesisBible("passing-${failing.substringAfter(' ')}.SQLite3")
+            var failures = 0
+            failure = { sql -> "database is locked".takeIf { failing in sql && failures++ == 0 } }
+            assertFalse(backend.contains(verses().first()), failing)
+            assertEquals(1, failures, "the failure was hit: $failing")
+            assertTrue(backend.contains(verses().first()), failing)
+        }
     }
 
     /** Table names are case-insensitive in SQLite, and a view serves as well as a table. */
