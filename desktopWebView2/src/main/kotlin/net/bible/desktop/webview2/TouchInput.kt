@@ -14,9 +14,6 @@ internal enum class TouchPhase(val kind: Int, val flags: Int) {
 
     /** Not pointer input: the page is told of a long press that is already over. */
     LONG_PRESS(0, 0),
-
-    /** The rest of a [LONG_PRESS]: nothing for the page, and not a mouse either. */
-    NOTHING(0, 0),
 }
 
 /** POINTER_FLAG_PRIMARY; POINTER_FLAG_INRANGE and POINTER_FLAG_INCONTACT. */
@@ -24,46 +21,107 @@ private const val PRIMARY = 0x2000
 private const val IN_CONTACT = 0x2 or 0x4
 
 /**
- * Decides which of a pane's mouse events are a finger (#4438). Each function returns the touch step to send to the page, or
- * null for the mouse, whose events go their own way unchanged.
+ * Decides which of a pane's mouse events are a finger (#4438) and [send]s the page its touch steps. Each function returns true
+ * for a finger's event; false means the mouse, whose events go their own way unchanged.
  *
  * Windows marks only the press and the release of a finger, so the press decides for the moves up to the release. A press
  * with the right button is a long press that Windows' own press-and-hold took (see [Win32.setPressAndHold]), such as the first
  * one after the app started: it comes when the finger is lifted, too late to be passed on as touch.
+ *
+ * The release can get lost (the screen is locked, another window takes the mouse). The page then gets a cancel with the next
+ * event that shows it, a move without a button or a new press, and that event counts for itself.
  */
-internal class TouchRoute {
+internal class TouchRoute(private val send: (TouchPhase) -> Unit) {
     private var touching = false
     private var held = false
 
-    fun onPress(touch: Boolean, button: Int): TouchPhase? {
-        if (touching) return TouchPhase.UPDATE
-        if (touch && button == MouseEvent.BUTTON3) {
-            held = true
-            return TouchPhase.LONG_PRESS
+    fun onPress(touch: Boolean, button: Int): Boolean {
+        cancel()
+        if (!touch) return false
+        when (button) {
+            MouseEvent.BUTTON1 -> touching = true
+            MouseEvent.BUTTON3 -> held = true
+            else -> return false
         }
-        held = false
-        if (!touch || button != MouseEvent.BUTTON1) return null
-        touching = true
-        return TouchPhase.DOWN
+        send(if (touching) TouchPhase.DOWN else TouchPhase.LONG_PRESS)
+        return true
     }
 
-    fun onMove(): TouchPhase? = if (touching) TouchPhase.UPDATE else if (held) TouchPhase.NOTHING else null
-
-    fun onRelease(): TouchPhase? {
-        if (held) {
-            held = false
-            return TouchPhase.NOTHING
-        }
-        return end(TouchPhase.UP)
+    /** @param buttonDown whether the event has a mouse button down, as every move of a finger does */
+    fun onMove(buttonDown: Boolean): Boolean {
+        if (!buttonDown) cancel()
+        if (touching) send(TouchPhase.UPDATE)
+        return touching || held
     }
 
-    /** The pane stops getting the gesture's events: the page must not keep a finger that is never lifted. */
-    fun onCancel(): TouchPhase? = end(TouchPhase.CANCEL)
-
-    private fun end(phase: TouchPhase): TouchPhase? {
-        if (!touching) return null
+    fun onRelease(): Boolean {
+        val finger = touching || held
+        if (touching) send(TouchPhase.UP)
         touching = false
-        return phase
+        held = false
+        return finger
+    }
+
+    /** Also when the pane stops getting the gesture's events: the page must not keep a finger that is never lifted. */
+    fun cancel() {
+        if (touching) send(TouchPhase.CANCEL)
+        touching = false
+        held = false
+    }
+}
+
+/**
+ * Passes touch steps to [send] and copes with its failures (a [ComException]). After one the page gets nothing more of that
+ * finger but a cancel, and the next finger is tried again. After [MAX_FAILED_FINGERS] in a row the page takes no touch at
+ * all: [giveUp] is called once, and nothing is sent any more. STA thread only.
+ */
+internal class TouchFailures<E>(
+    private val send: (TouchPhase, E) -> Unit,
+    private val log: (String) -> Unit,
+    private val giveUp: () -> Unit,
+) {
+    private var failed = 0
+    private var skipping = false
+
+    fun step(phase: TouchPhase, event: E) {
+        if (failed >= MAX_FAILED_FINGERS) return
+        if (phase == TouchPhase.DOWN) skipping = false
+        if (skipping) return
+        try {
+            send(phase, event)
+            if (phase == TouchPhase.UP) failed = 0
+        } catch (e: ComException) {
+            log("touch input failed: $e")
+            skipping = true
+            if (phase == TouchPhase.UPDATE || phase == TouchPhase.UP) runCatching { send(TouchPhase.CANCEL, event) }
+            if (++failed == MAX_FAILED_FINGERS) giveUp()
+        }
+    }
+
+    companion object {
+        const val MAX_FAILED_FINGERS = 3
+    }
+}
+
+/**
+ * Whose turn it is to keep Windows' press-and-hold off in a frame [F] ([Win32.setPressAndHold]): the pane [P] that has the
+ * focus. With two panes the one that gets the focus and the one that loses it may come in either order, and they may be in
+ * different frames; a pane therefore only turns on again what it turned off itself. STA thread only.
+ */
+internal class PressAndHold<F : Any, P : Any>(private val set: (frame: F, enabled: Boolean) -> Unit) {
+    private val offBy = HashMap<F, P>()
+
+    fun turnOff(frame: F, pane: P) {
+        if (offBy.any { (f, p) -> p === pane && f != frame }) turnOn(pane)
+        offBy[frame] = pane
+        set(frame, false)
+    }
+
+    fun turnOn(pane: P) {
+        offBy.filterValues { it === pane }.keys.forEach { frame ->
+            offBy.remove(frame)
+            set(frame, true)
+        }
     }
 }
 

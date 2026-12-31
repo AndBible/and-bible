@@ -116,7 +116,6 @@ object Win32 {
         user32Extra.SetWindowPos(hwnd, HWND_BOTTOM, x, y, w.coerceAtLeast(1), h.coerceAtLeast(1), SWP_NOACTIVATE or if (visible) SWP_SHOWWINDOW else SWP_HIDEWINDOW)
     }
 
-    /** Gives [hwnd] the keyboard; its thread shares the input queue with this one (the pane's host is its child). */
     /**
      * Turns Windows' press-and-hold on or off for [frame] and its child windows (Compose's canvas is one), with the documented
      * window property; no effect on the mouse. While on (Windows' default), Windows holds a finger's press back until the
@@ -132,6 +131,7 @@ object Win32 {
         user32.EnumChildWindows(frame, { child, _ -> apply(child); true }, null)
     }
 
+    /** Gives [hwnd] the keyboard; its thread shares the input queue with this one (the pane's host is its child). */
     fun setFocus(hwnd: WinDef.HWND) {
         user32.SetFocus(hwnd)
     }
