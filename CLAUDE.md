@@ -218,6 +218,9 @@ Internal releases (Google Play internal + TestFlight internal, one YubiKey touch
 - The tool that makes Strong's number add-ons lives in the private `AndBible/strongs-tagger`, mounted at
   `tools/strongs-tagger` with `update = none`. Fetch it with
   `git submodule update --init --checkout tools/strongs-tagger`. No build of the app needs it.
+- The Bible knowledge graph dataset and its build tool `kgtool` live in `AndBible/bible-knowledge-graph`, mounted at
+  `tools/knowledge-graph` with `update = none`. Fetch it with
+  `git submodule update --init --checkout tools/knowledge-graph`. No build of the app needs it.
 - Specs, plans and history live in the private `AndBible/and-bible-superpowers`, mounted at
   `docs/superpowers` with `update = none` (CI and contributors skip it). Fetch it with
   `git submodule update --init --checkout docs/superpowers`.
