@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.components
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -27,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -34,6 +36,7 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import net.bible.sharedui.desktop.input.LocalTouchPress
 
 /**
@@ -81,4 +84,39 @@ internal fun Modifier.touchDragScroll(state: ScrollableState): Modifier = compos
             running[0] = scope.launch { state.scroll { with(fling) { performFling(-speed) } } }
         }
     }
+}
+
+/**
+ * Compose's draggables take a mouse's drag over after an eighth of a dp, and on Windows they take a finger for a mouse. As
+ * their slop cannot be set for the sheets, which are windows with their own composition locals, the moves are hidden from
+ * them instead: consumed on the way up (Main pass) from the content to the draggable, and given back on the way down again
+ * (Final pass), before the content looks whether its press was taken from it. So a tap that trembles still clicks.
+ *
+ * Whatever in the content consumes a move itself (a list that scrolls, a slider) has the drag, and the hiding ends. It also
+ * ends where the finger leaves the slop, and the draggable then takes the drag over.
+ */
+internal actual fun Modifier.fingerDragSlop(orientation: Orientation): Modifier = composed {
+    val isTouch = LocalTouchPress.current
+    pointerInput(orientation, isTouch) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            if (!isTouch(currentEvent)) return@awaitEachGesture
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed || change.isConsumed) break
+                val moved = change.position - down.position
+                if (abs(if (orientation == Orientation.Vertical) moved.y else moved.x) > viewConfiguration.touchSlop) break
+                change.consume()
+                awaitPointerEvent(PointerEventPass.Final)
+                change.giveBack()
+            }
+        }
+    }
+}
+
+/** Undoes [PointerInputChange.consume]. Compose has only this deprecated way. */
+@Suppress("DEPRECATION")
+private fun PointerInputChange.giveBack() {
+    consumed.positionChange = false
+    consumed.downChange = false
 }

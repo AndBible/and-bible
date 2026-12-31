@@ -19,6 +19,7 @@ package net.bible.sharedui.components
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
@@ -55,6 +56,14 @@ internal expect fun Modifier.platformScrollbar(
     pageKeysWithoutFocus: Boolean = true,
     coversLists: Boolean = false,
 ): Modifier
+
+/**
+ * For the content of something that Material lets be dragged along [orientation], such as a sheet or the open drawer: a
+ * finger on Windows moves it only after the touch slop, as on a phone (#4438). Without this a finger has the slop of a
+ * mouse there, next to nothing, and a list in the content can never scroll. Returns the receiver unchanged on Android and
+ * iOS, and does nothing for a mouse.
+ */
+internal expect fun Modifier.fingerDragSlop(orientation: Orientation): Modifier
 
 /** `verticalScroll` with the desktop's scrollbar and page keys ([platformScrollbar]). */
 fun Modifier.abVerticalScroll(state: ScrollState, pageKeysWithoutFocus: Boolean = true): Modifier =
