@@ -18,8 +18,8 @@
 <template>
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
-      <MarkdownEditor v-if="isMarkdown" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
+      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
@@ -65,7 +65,8 @@ const props = withDefaults(defineProps<{
     editDirectly?: boolean
     showPlaceholder?: boolean
     text: Nullable<string>
-    contentType?: Nullable<TextContentType>
+    /** OSIS: only a My Documents page. */
+    contentType?: Nullable<TextContentType | "OSIS">
     maxEditorHeight?: string
     constraintDisplayHeight?: boolean
     disableClickToEdit?: boolean
@@ -85,9 +86,10 @@ const props = withDefaults(defineProps<{
 })
 
 const appSettings = inject(appSettingsKey)!;
+/** The content type of [editText] when it was typed here; null when it is the text of the props. */
+const typedType = ref<Nullable<TextContentType>>(null);
 const isMarkdown = computed(() =>
-    props.contentType === "MARKDOWN" ||
-    (props.contentType == null && appSettings.notesContentType === "MARKDOWN")
+    (typedType.value ?? props.contentType ?? appSettings.notesContentType) === "MARKDOWN"
 );
 
 const displayHtml = computed(() => {
@@ -95,7 +97,8 @@ const displayHtml = computed(() => {
     if (isMarkdown.value) {
         return DOMPurify.sanitize(markdownParser.parse(editText.value) as string, PURIFY_CONFIG);
     }
-    return editText.value;
+    // Also HTML can come from an AI model (#4422).
+    return DOMPurify.sanitize(editText.value, PURIFY_CONFIG);
 });
 
 const editMode = ref<boolean>(props.editDirectly);
@@ -104,6 +107,11 @@ const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
 /** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
 let madeFrom = "";
+/**
+ * What the open editor writes. It stays the same until the editor is opened again: the content type of a note goes away
+ * when the note is emptied (#4400), and another one can come from the setting or from another device.
+ */
+const editorType = ref<TextContentType>("HTML");
 
 function cancelFunc() {
     editMode.value = false;
@@ -115,6 +123,7 @@ watch(editMode, (mode, oldValue) => {
     }
     else {
         madeFrom = editText.value || "";
+        editorType.value = isMarkdown.value ? "MARKDOWN" : "HTML";
         emit("opened")
         if (cancelFunc !== cancelOpen) {
             cancelOpen()
@@ -124,6 +133,11 @@ watch(editMode, (mode, oldValue) => {
 }, {immediate: true})
 watch(() => props.text, t => {
     editText.value = t;
+    typedType.value = null;
+})
+// The same text in another type (an AI edit, #4422). A text typed here that native has not told back keeps its own type.
+watch(() => props.contentType, () => {
+    if (editText.value === props.text) typedType.value = null;
 })
 
 watch(exportMode, mode => {
@@ -134,7 +148,8 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
-    emit("save", newText, madeFrom);
+    typedType.value = editorType.value;
+    emit("save", newText, madeFrom, editorType.value);
     madeFrom = newText;
 }
 

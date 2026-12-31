@@ -22,6 +22,8 @@ import okhttp3.OkHttpClient
 import org.crosswire.common.util.HttpTransport
 import org.crosswire.common.util.WebResource
 import org.crosswire.jsword.book.BookFilter
+import org.crosswire.jsword.book.install.InstallManager
+import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
 import org.koin.java.KoinJavaComponent.get
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -41,13 +43,15 @@ private class LoopbackRewrite(private val delegate: HttpTransport, private val f
 /**
  * A SWORD repository served over loopback HTTPS: the K5b catalog fixture as `mods.d.tar.gz` and a module ZIP that
  * the server can stream slowly. Wires `WebResource.transport` to the app's [SuspendHttpTransport] for the duration
- * of [use] and registers a custom `sword-https` repository for it.
+ * of [use] and registers a custom `sword-https` repository for it, or answers for a built-in repository.
  */
 class RepoServerFixture private constructor(
     val server: TestHttpsServer,
     val repoName: String,
     val manager: DownloadManager,
     val repository: Repository,
+    /** Replaces the catalog that the server answers with. */
+    val serveCatalog: (ByteArray) -> Unit,
     private val cleanup: suspend () -> Unit,
 ) {
     suspend fun close() = cleanup()
@@ -70,19 +74,26 @@ class RepoServerFixture private constructor(
             return out.toByteArray()
         }
 
-        /** [routes] registers extra handlers (for example `/pkg/K4Latin1.zip`) before the repository is created. */
+        /**
+         * [routes] registers extra handlers (for example `/pkg/K4Latin1.zip`) before the repository is created.
+         * With [builtInName] the server takes the place of that built-in repository, and no custom one is added. Its
+         * catalog cache is the real one of the test home: delete it before and after.
+         */
         suspend fun create(
             catalogBytes: ByteArray = catalogFile.readBytes(),
             headStatus: Int = 200,
             timeoutMs: Int = 5_000,
             transferTimeoutMs: Int = timeoutMs,
+            builtInName: String? = null,
             routes: (TestHttpsServer) -> Unit = {},
         ): RepoServerFixture {
             check(catalogFile.canRead()) { "K5b catalog fixture missing: ${catalogFile.absolutePath}" }
+            val builtIn = builtInName?.let { InstallManager().getInstaller(it) as AbstractSwordInstaller }
+            val served = java.util.concurrent.atomic.AtomicReference(catalogBytes)
             val server = TestHttpsServer()
-            server.route("/cat/mods.d.tar.gz") {
+            server.route("${builtIn?.getCatalogDirectory() ?: "/cat"}/mods.d.tar.gz") {
                 val isHead = it.requestMethod == "HEAD"
-                it.reply(if (isHead) headStatus else 200, if (isHead) byteArrayOf() else catalogBytes,
+                it.reply(if (isHead) headStatus else 200, if (isHead) byteArrayOf() else served.get(),
                     if (!isHead || headStatus == 200) mapOf("Last-Modified" to "Sun, 13 Sep 2020 12:26:40 GMT") else emptyMap())
             }
             routes(server)
@@ -97,11 +108,11 @@ class RepoServerFixture private constructor(
             WebResource.setTransferTimeout(transferTimeoutMs)
             // KUri(scheme, host, path) cannot carry a port, so the repository uses a unique fake host that the
             // transport maps to the loopback server; the unique host also gives each fixture its own empty catalog cache
-            val fakeHost = "k5b-${System.nanoTime()}.test"
+            val fakeHost = builtIn?.getHost() ?: "k5b-${System.nanoTime()}.test"
             val port = server.base.substringAfterLast(':').toInt()
             WebResource.transport = LoopbackRewrite(SuspendHttpTransport(KtorDownloadHttp(client) { timeoutMs }, scope), fakeHost, port)
-            val repoName = "K5b fixture $fakeHost"
-            DatabaseContainer.instance.repoDb.customRepositoryDao().insert(
+            val repoName = builtInName ?: "K5b fixture $fakeHost"
+            if (builtIn == null) DatabaseContainer.instance.repoDb.customRepositoryDao().insert(
                 CustomRepository(
                     name = repoName, type = "sword-https", host = fakeHost,
                     catalogDirectory = "/cat", packageDirectory = "/pkg",
@@ -115,7 +126,7 @@ class RepoServerFixture private constructor(
             )
             manager.refreshInstallManager()
             val repository = Repository(repoName, BookFilter { true }, manager)
-            return RepoServerFixture(server, repoName, manager, repository) {
+            return RepoServerFixture(server, repoName, manager, repository, served::set) {
                 WebResource.transport = previous
                 WebResource.setTimeout(previousTimeouts.first)
                 WebResource.setTransferTimeout(previousTimeouts.second)

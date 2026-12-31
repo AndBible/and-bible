@@ -19,7 +19,6 @@ package net.bible.sharedui.desktop.webengine.kcef
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +35,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import dev.datlag.kcef.KCEFBrowser
 import kotlinx.coroutines.CoroutineDispatcher
 import net.bible.sharedui.desktop.webengine.DesktopWebPane
@@ -82,7 +80,7 @@ internal class KcefOsrPane(
     private val focus = OsrFocus(this, onFocusChange = ime.gate::setPaneFocused)
 
     // The page's mousedown asks for focus: in off-screen mode that is Compose focus (which then focuses CEF), not X11.
-    private val core: KcefPaneCore = KcefPaneCore(url, bundle, onMessage, log, requestFocus = { focus.requestFocus() }, onEditableFocus = ime.gate::setEditable) {
+    private val core: KcefPaneCore = KcefPaneCore(url, bundle, onMessage, log, requestFocus = { focus.requestFocus() }, onEditableFocus = ime.gate::setEditable, onTabbedOut = { focus.onPageTabbedOut(it) }) {
         // Only the native browser takes a frame rate; before onAfterCreated the call is silently lost (CEF default 30 fps).
         it.setWindowlessFrameRate(FRAME_RATE)
     }
@@ -105,10 +103,9 @@ internal class KcefOsrPane(
             update(geometry.widthPx, geometry.heightPx, scale)
             onDispose {}
         }
-        val focusManager = LocalFocusManager.current
         // The window's AWT scale: the Compose density without the host's fractional factor (#4006).
         val awtScale = (scale / LocalDensityOverAwt.current * 10_000).roundToInt() / 10_000.0
-        SideEffect { focus.clearFocus = { focusManager.clearFocus(force = true) } }
+        focus.BindToComposition()
         DisposableEffect(Unit) {
             val outsidePress = OsrOutsidePress(focus, ::paneScreenRect) { OsrOutsidePress.windowOf(paneScreenRect()) }
             outsidePress.install()

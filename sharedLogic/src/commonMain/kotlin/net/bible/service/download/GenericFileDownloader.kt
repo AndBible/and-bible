@@ -119,6 +119,7 @@ class GenericFileDownloader(
             reportError = reportError
         )
     }
+    /** False when [target] could not be brought up to date; an earlier copy of it can then still be there. */
     suspend fun downloadFileWithProgress(
         source: KUri,
         target: okio.Path,
@@ -157,10 +158,10 @@ class GenericFileDownloader(
                 } else {
                     // Only now: the stored date skips the next download, so it is stored with the file only.
                     settings.setLong("last-downloaded-${source}", lastUpdated)
+                    success = true
                 }
             }
             removeError(source)
-            success = true
         } catch (e: IOException) {
             if(reportError) addError(source)
             Log.e(TAG, "Failed to download ${source}", e)

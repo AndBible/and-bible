@@ -21,6 +21,7 @@ import net.bible.android.control.speak.SpeakPhrases
 import org.crosswire.common.util.KLocale
 import org.crosswire.jsword.internationalisation.LocaleProviderManager
 import net.bible.service.format.SaxTextPolicy
+import net.bible.service.format.isMyBibleNonTextElement
 import net.bible.android.database.bookmarks.SpeakSettings
 import net.bible.android.control.speak.AdvancedSpeakSettings
 import net.bible.service.device.speak.*
@@ -130,6 +131,8 @@ class OsisToBibleSpeak(val speakSettings: SpeakSettings, phrases: SpeakPhrases, 
             else {
                 elementStack.add(StackEntry(false))
             }
+        } else if (namespaceURI.isEmpty() && isMyBibleNonTextElement(name)) {
+            elementStack.add(StackEntry(false))
         } else if (name == OSISUtil.OSIS_ELEMENT_REFERENCE) {
             val expanded = referenceText.expand(attrs.getValue(OSISUtil.OSIS_ATTR_REF))
             if (peekVisible && expanded != null) {

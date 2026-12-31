@@ -21,6 +21,7 @@ clearLog: Očisti zapisnik pogrešaka
 editTextPlaceholder: Dodirnite za uređivanje teksta
 myDocumentEdit: Uredi stranicu
 myDocumentEmptyPlaceholder: Dodirnite za početak uređivanja ove stranice
+myDocumentPageUnavailable: Ovu stranicu trenutačno nije moguće uređivati. Možda još čeka sinkronizaciju.
 inputPlaceholder: Napišite ovdje
 inputReference: Unesite biblijsku referencu
 invalidReference: Redak nije pronađen

@@ -21,6 +21,7 @@ clearLog: Počisti dnevnik napak
 editTextPlaceholder: Dotaknite se za urejanje besedila
 myDocumentEdit: Uredi stran
 myDocumentEmptyPlaceholder: Dotaknite se za začetek urejanja te strani
+myDocumentPageUnavailable: Te strani zdaj ni mogoče urejati. Morda še čaka na sinhronizacijo.
 inputPlaceholder: Pišite tukaj
 inputReference: Vnesite biblijsko referenco
 invalidReference: Vrstice ni mogoče najti

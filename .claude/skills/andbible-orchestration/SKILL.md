@@ -142,6 +142,11 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
   must not wait behind one. Ask numbered, self-contained questions and send a `PushNotification`; act on the
   maintainer's explicit plain-text answer. A confirmation that a rule requires (e.g. every osTicket write) is still
   required: show the exact actions and texts in plain text, then wait for that specific yes before running it, while everything else keeps moving.
+- **Ask each question once.** Never print an open `❓ **Q<n>**` block again, not in a status summary, a reminder or the
+  first reply after a compaction, unless the maintainer asks for a repeat. Refer to it by number only ("Q105 and Q107 are
+  still open"). Keep the full text and options of open questions on the board, so that nothing is lost. A question whose
+  content changed gets a follow-up number (`Q105.1`). Why: 2026-12-30, JailBee's UI collects every printed question block,
+  so repeated ones came back to the maintainer, and were answered, two or three times.
 
 ## Rework
 
@@ -173,6 +178,13 @@ rules; never restate the base here. Bug rounds additionally use `fixing-bug-back
 
 - Merge only after your independent review (`superpowers:requesting-code-review`, reviewer model by difficulty, see Role and delegation); a review the
   child ran itself does not replace it.
+- **A UI change waits for the maintainer's look at its screenshots before the merge.** This holds for every visible
+  change (new UI, layout, dialog, theme, icon, visible text). Finish everything else first: the review, its fixes and
+  the child gate. Then show the screenshots (before/after, light and dark, monochrome when colours are involved, small
+  phone and wide window when the layout depends on size) with file links and a numbered question, and send a
+  notification. Hold only that merge: keep the import on a local branch (`git branch hold/issue-<n> <imported_ref>`),
+  list it on the board, and let all other children, reviews and merges go on. Spawn briefs for UI work name the
+  screenshot folder `.local/<topic>/`. Why: maintainer, 2026-12-29 (#4408).
 - `git merge --no-ff` with a message naming the child and the issue:
   `Merge <branch> (child <short>): <what> (#<n>)`.
 - **Submodule gitlink trap:** after a conflicted merge stage only the conflicted paths. `git add <submodule>`

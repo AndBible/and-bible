@@ -43,12 +43,13 @@ import {
     referenceCollectorKey
 } from "@/types/constants";
 import {emit} from "@/eventbus";
+import {osisToTemplateString} from "@/utils";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import BookmarkLabelActions from "@/components/modals/BookmarkLabelActions.vue";
 import LabelList from "@/components/LabelList.vue";
 import {useGlobalBookmarks} from "@/composables/bookmarks";
 import {useModal} from "@/composables/modal";
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 
 window.bibleViewDebug = {}
 window.bibleView = {}
@@ -114,6 +115,76 @@ describe("OsisSegment.vue", () => {
     // https://runthatline.com/test-css-module-classes-in-vue-with-vitest/
     // https://github.com/AndBible/and-bible/issues/2434
     it.skip("Test rendering of Eph 2:8 in KJVA, #1985", () => verifyXmlRendering(test1Xml, test1Result));
+
+    describe("document content cannot run code (#4422)", () => {
+        const run = "window.contentRan = true";
+        const compiled = `''.constructor.constructor('${run}')()`;
+        const contents = {
+            "event attribute": `<a href="x" onclick="${run}">t</a>`,
+            "event attribute in other case": `<p onClick='${run}'>t</p>`,
+            "directive": `<p v-if="${compiled}">t</p>`,
+            "directive with argument": `<p v-on:click="${compiled}">t</p>`,
+            "short directives": `<p :title="${compiled}" @click="${compiled}">t</p>`,
+            "interpolation": `<p>{{ ${compiled} }}</p>`,
+            "html property": `<p innerHTML="&lt;b onclick=&quot;${run}&quot;>t&lt;/b>">t</p>`,
+            "native element": `<p is="vue:b" onclick="${run}">t</p>`,
+            "native script": `<p is="vue:script">${run}</p>`,
+            "unknown element": `<img src="x" onerror="${run}"/>`,
+            "after a quote in a comment": `<!-- > <p a=" --><a href="x" onclick="${run}">t</a>`,
+            "after a processing instruction": `<?x > <p a=" ?><a href="x" onclick="${run}">t</a>`,
+            "script link": `<AndBibleLink href="java&#xA;script:${run}">t</AndBibleLink>`,
+            "script address": `<a href="JavaScript:${run}">t</a>`,
+            "script in a frame": `<iframe srcdoc="&lt;script>${run}&lt;/script>"/>`,
+            "script in other case": `<sCRIPT>${run}</sCRIPT>`,
+            "script with a namespace": `<svg><svg:script>${run}</svg:script></svg>`,
+            "own delimiters": `<p>{{andbible-no-interpolation}}${compiled}{{/andbible-no-interpolation}}</p>`,
+            "after a quote in a processing instruction": `<?x > <p x" y=" ?><a href="x" onclick="${run}">t</a>`,
+        };
+        const cases = Object.entries(contents).flatMap(([name, content]) => [[name, content, false], [name, content, true]]);
+        for (const [name, content, isNativeHtml] of cases) { // My Documents and EPUB are native HTML
+            it(`${name}, native: ${isNativeHtml}`, async () => {
+                delete window.contentRan;
+                const assign = vi.fn();
+                vi.stubGlobal("location", {href: "https://example.org/", assign});
+                const wrapper = mountOsisSegment(`<div><p>before</p>${content}</div>`, {isNativeHtml, convert: !isNativeHtml});
+                try {
+                    for (const element of wrapper.element.querySelectorAll("*")) {
+                        element.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}));
+                        const names = element.getAttributeNames();
+                        expect(names.filter(n => n.startsWith("on"))).toEqual([]);
+                    }
+                    expect(window.contentRan).toBeUndefined();
+                    expect(wrapper.html()).not.toMatch(/<([\w-]+:)?(script|iframe)|srcdoc|javascript:/i);
+                    expect(assign).not.toHaveBeenCalledWith(expect.stringMatching(/script/i));
+                    expect(wrapper.text()).toContain("before");
+                } finally {
+                    wrapper.unmount();
+                    vi.unstubAllGlobals();
+                }
+            });
+        }
+
+        it("keeps the content of an object, which is shown when the object is not", () => {
+            const wrapper = mountOsisSegment('<div><object data="https://example.org"><p>fallback</p></object></div>', {isNativeHtml: true, convert: false});
+            expect(wrapper.find("object").exists()).toBe(false);
+            expect(wrapper.get("p").text()).toBe("fallback");
+        });
+
+        for (const isNativeHtml of [true, false]) {
+            it(`shows CDATA as text, native: ${isNativeHtml}`, () => {
+                const xml = `<div><p>a <![CDATA[<b onclick="x">1 & 2 &lt; "3]]></p><p title="t">b</p></div>`;
+                const wrapper = mountOsisSegment(isNativeHtml ? xml : osisToTemplateString(xml), {isNativeHtml, convert: false});
+                expect(wrapper.get("p").text()).toBe('a <b onclick="x">1 & 2 &lt; "3');
+                expect(wrapper.findAll("p")).toHaveLength(2);
+            });
+        }
+
+        it("keeps other attributes, and text that looks like one", () => {
+            const wrapper = mountOsisSegment(`<p title='a > b onclick="x"' lang="fi">say onclick="x" v-if="y"</p>`);
+            expect(wrapper.get("p").attributes()).toMatchObject({title: 'a > b onclick="x"', lang: "fi"});
+            expect(wrapper.text()).toBe('say onclick="x" v-if="y"');
+        });
+    });
 
     it("highlights list item text within the selected verse and clears it on deselection (#3785)", async () => {
         const ordinalHighlight = useOrdinalHighlight();

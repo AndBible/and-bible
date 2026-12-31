@@ -21,6 +21,7 @@ clearLog: ล้างบันทึกข้อผิดพลาด
 editTextPlaceholder: แตะเพื่อแก้ไขข้อความ
 myDocumentEdit: แก้ไขหน้า
 myDocumentEmptyPlaceholder: แตะเพื่อเริ่มแก้ไขหน้านี้
+myDocumentPageUnavailable: ขณะนี้แก้ไขหน้านี้ไม่ได้ อาจยังรอการซิงค์อยู่
 inputPlaceholder: เขียนที่นี่
 inputReference: ป้อนข้อพระคัมภีร์
 invalidReference: ไม่พบข้อพระคัมภีร์

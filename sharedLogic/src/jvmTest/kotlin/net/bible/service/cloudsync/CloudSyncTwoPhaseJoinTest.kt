@@ -402,7 +402,7 @@ class CloudSyncTwoPhaseJoinTest {
         withContext(D.Default) { withTimeout(30_000) { pass.join() } }
         gate.complete(Unit)
         two.forEach { assertTrue(f.enabled(it), "$it stays on") }
-        // The cut-off replace dropped the container; production reopens it from disk, as here.
+        // A cut-off replace may have dropped the container (a merge that was undone keeps it, #4371): reopened from disk then.
         val reopened: DatabaseContainer? = DatabaseContainer.create()
         DatabaseContainer.containerFactory = { reopened!! }
         try {

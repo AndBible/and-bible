@@ -425,6 +425,10 @@
   <string name="download_refreshing_book_list">Ĝisdatigado de listo de elŝuteblaj dokumentoj el la serviloj…</string>
   <string name="download_source_message1">Elŝutado de dokumentoj el la jenaj fontoj:</string>
   <string name="error_downloading">Eraro okazis dum elŝutado. Bonvolu kontroli vian retkonekton.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Elŝutado fiaskis, ĉar la konekto estis tro malrapida aŭ perdiĝis. Kontrolu vian retkonekton kaj reprovu.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Atendanta</string>
   <string name="error_downloading_status">La servilo enhavanta la dosieron %1$s liveris eraron: %2$s (%3$d).</string>
   <string name="storage_space_warning">Nesufiĉa spaco en loka konservejo.</string>
   <string name="too_many_jobs">Tro multe de taskoj estas lanĉataj. Atendu ĝis iujn finiĝos kaj reprovu.</string>
@@ -451,6 +455,7 @@
   <string name="failed_repositories_message">Ne povis konekti al la jenaj deponejoj de dokumentoj:\n\n%s\n\n</string>
   <string name="failed_downloads_message">Ne povis elŝuti la jenajn dosierojn:\n\n%s\n\n</string>
   <string name="cant_delete_document">Tiu ĉi dokumento ne povas esti forigita.</string>
+  <string name="addon_needs_newer_app">La plej nova versio de ĉi tiu aldonaĵo bezonas pli novan version de AndBible.</string>
   <string name="bad_document_warning">Ĉi tiu dokumento havas konatajn problemojn.</string>
   <!--Install zip file-->
   <string name="install_zip">Enlegi dokumentojn el dosieroj</string>
@@ -576,6 +581,8 @@ laŭ ilia permeso.</string>
   <string name="forward">Antaŭen</string>
   <string name="tts_lang_not_available">Lingvo ne estas disponebla.</string>
   <string name="tts_engine_not_available">Teksto-al-parolo ne funkcias en ĉi tiu aparato. Kontrolu, ke parolmotoro estas instalita kaj ŝaltita en la teksto-al-parolaj agordoj de la sistemo.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Preparado de voĉlegado…</string>
   <string name="tts_audio_focus_denied">Parolado ne povis komenciĝi, ĉar alia apo uzas la sonon.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Parol-rapido</string>
@@ -1186,6 +1193,7 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="label_underline">Substrekita</string>
   <string name="auto_backups_title">Aŭtomataj sekurkopioj</string>
   <string name="backup_file_info">Aplikaĵo v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Antaŭ la ĝisdatigo al v%1$d, %2$s</string>
   <string name="reset_databases_title">Reagordi datumbazojn</string>
   <string name="reset_databases_description">Reagordi individuajn datumbazojn al sia komenca malplena stato. Tio ĉi ne povas esti malfarita.</string>
   <string name="last_crash_info_title">Informoj pri antaŭa paneo</string>
@@ -1693,6 +1701,7 @@ Ne montri tion ĉi denove</string>
   <string name="prompt_is_text_transformation">Transformi tekston</string>
   <string name="prompt_is_text_transformation_description">Uzi simpligitan sisteman demandon, kiu konservas tekstaranĝon (ligiloj, titoloj, grasa/kursiva) dum transformi tekstenhavon. Neniu ilo estos uzata. Ideala por tradukaj kaj redaktaj demandoj.</string>
   <string name="llm_no_document_creation_intercepted">Plenumis taskon (kreado de dokumento malŝaltita)</string>
+  <string name="llm_note_page_deleted">La paĝo estis forigita, do la teksto ne estis konservita.</string>
   <string name="llm_note_updated">Ĝisdatigis noton</string>
   <string name="specify_before_run_title">Precizigi taskon</string>
   <string name="specify_before_run_hint">Priskribu la specifan taskon…</string>
@@ -1952,6 +1961,10 @@ Ne montri tion ĉi denove</string>
   <string name="my_document_import_document">Enporti dosieron kiel dokumenton</string>
   <string name="my_document_import_empty_selection">Neniu enportebla dosiero elektita</string>
   <string name="my_document_export_success">Sukcese elportis paĝojn</string>
+  <string name="my_document_awaits_sync">Ĉi tiu dokumento ankoraŭ atendas sinkronigon, do la ŝanĝo ne estis konservita. Reprovu post la sekva kompleta sinkronigo.</string>
+  <string name="my_document_text_kept_in">Ne eblis konservi la tekston en ĝia propra loko. Ĝi estas konservita kiel paĝo en “%s” en Miaj dokumentoj.</string>
+  <string name="study_pad_entry_not_added">Ne eblis aldoni la eron, ĉar ĉi tiu notbloko, aŭ la ero antaŭ ĝi, nun ne estas en ĉi tiu aparato. Se la sinkronigo ne finiĝis, reprovu post la sekva kompleta sinkronigo.</string>
+  <string name="unsaved_pages_name">Nekonservitaj paĝoj</string>
   <string name="ai_doc_choose_page">Elekti paĝon de AI-dokumento</string>
   <string name="prefs_show_ai_doc_markers_title">Montri markilojn de AI-dokumentoj</string>
   <string name="prefs_show_ai_doc_markers_summary">Montri emblemojn de markiloj por paĝoj de AI-generitaj dokumentoj ligitaj kun versoj</string>
@@ -2097,6 +2110,16 @@ Ne montri tion ĉi denove</string>
   <string name="prompt_favorite_remove">Forigi el ŝatataĵoj</string>
   <string name="window_unmaximise">Restarigi ĉiujn fenestrojn</string>
   <string name="window_menu_button">Fenestra menuo</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Kaŝi fenestron</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">kaŝita</string>
+  <string name="window_is_active">aktiva fenestro</string>
+  <string name="window_is_links">ligila fenestro</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">sinkroniga grupo %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Elekti dokumenton</string>
   <string name="paste_from_clipboard">Alglui</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Tiriga tenilo</string>
@@ -2326,6 +2349,8 @@ Ne montri tion ĉi denove</string>
   <string name="download_bible_as_well_detail">La numeroj de Strong bezonas ĉi tiun Biblion.</string>
   <string name="passphrase_did_not_work">La pasfrazo ne funkciis.</string>
   <string name="try_again">Reprovi</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Ne eblis ĝisdatigi: %s.</string>
   <string name="interrupted_downloads_lead">Ĉu elŝuti ĉi tiujn dokumentojn denove?</string>
   <string name="interrupted_downloads_detail">Ilia elŝuto estis interrompita, do ili ne estis instalitaj.</string>
   <string name="external_link_open_question">Ĉu malfermi ĉi tiun ligilon en via retumilo?</string>
@@ -2407,6 +2432,10 @@ Ne montri tion ĉi denove</string>
   <string name="sync_fetch_skip_gap_lead">Ŝanĝoj mankas en %s. Ĉu preterlasi ilin?</string>
   <string name="sync_fetch_skip_gap_detail">La datumoj de la nubo estis kopiitaj, sed ŝanĝoj de alia aparato mankas en la servilo, tial pli novaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis ili alvenos. Preterlasitaj ŝanĝoj neniam alvenas en tiu ĉi aparato, kaj postaj ŝanĝoj, kiuj dependas de ili, povas esti forĵetitaj. Vi ankaŭ povas atendi kaj preterlasi ilin poste en la agordoj pri samtempigo.</string>
   <string name="sync_skip_gap_not_now">Ne nun</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Ĉu ŝanĝi ĉi tiun planon antaŭ ol la nuba kopio finiĝis?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Ĉu restartigi ĉi tiun planon antaŭ ol la nuba kopio finiĝis?</string>
+  <string name="reading_plan_unfinished_copy_detail">La progreso de ĉi tiu plano el viaj aliaj aparatoj eble ankoraŭ mankas ĉi tie. Se vi daŭrigos, ĝi povas esti anstataŭigita aŭ forigita en ĉiuj viaj aparatoj. Por konservi ĝin, nuligu kaj reprovu post la sekva kompleta sinkronigo.</string>
+  <string name="reading_plan_awaits_copy_continue">Tamen daŭrigi</string>
   <string name="sync_patch_gap_row_title">Mankantaj ŝanĝoj: %s</string>
   <string name="sync_patch_gap_row_summary">Ŝanĝoj de alia aparato mankas en la servilo, tial envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj. Tuŝetu por preterlasi la mankantajn ŝanĝojn en tiu ĉi aparato.</string>
   <string name="sync_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn en “%s”?</string>
@@ -2416,6 +2445,14 @@ Ne montri tion ĉi denove</string>
   <string name="sync_too_old_detail">La nubaj datumoj uzas pli novan version ol ĉi tiu aplikaĵo subtenas. Sinkronigo por ili estas malŝaltita nuntempe; ĝisdatigu la aplikaĵon por ŝalti ĝin denove.</string>
   <string name="backup_replace_lead">Ĉu anstataŭigi viajn %s per la savkopio?</string>
   <string name="backup_replace_detail">Kio nun estas en ĉi tiu aparato, estas surskribita kaj ne povas esti reakirita.</string>
+  <string name="restore_some_left_out_lead">Iuj sekcioj ne povas esti restarigitaj</string>
+  <string name="restore_all_newer_lead">Ĉi tiu savkopio estis farita per pli nova versio de la aplikaĵo</string>
+  <string name="restore_nothing_usable_lead">Ĉi tiu versio de la aplikaĵo ne povas restarigi ĉi tiun savkopion</string>
+  <string name="restore_all_newer_detail">Nenio estis restarigita. Ĝisdatigu la aplikaĵon, poste restarigu ĉi tiun savkopion denove. Ĝi enhavas:\n%s</string>
+  <string name="restore_newer_sections">Faritaj per pli nova versio de la aplikaĵo. Ĝisdatigu la aplikaĵon por restarigi ilin:\n%s</string>
+  <string name="restore_damaged_sections">Difektitaj en la savkopia dosiero:\n%s</string>
+  <string name="restore_unknown_section">Alia enhavo, kiun ĉi tiu versio ne konas</string>
+  <string name="restore_the_rest">Restarigi la ceteron</string>
   <string name="reset_database_lead">Ĉu reagordi “%1$s” al ĝia komenca stato?</string>
   <string name="reset_database_detail">Ĉiuj datumoj en ĝi estas porĉiame forigitaj. Tio ne povas esti malfarita.</string>
   <string name="reset_database_button">Reagordi</string>

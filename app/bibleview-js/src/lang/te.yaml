@@ -21,6 +21,7 @@ clearLog: లోపాల లాగ్‌ను క్లియర్ చేయ�
 editTextPlaceholder: వచనాన్ని సవరించడానికి నొక్కండి
 myDocumentEdit: పేజీ సవరించు
 myDocumentEmptyPlaceholder: ఈ పేజీని సవరించడం ప్రారంభించడానికి తాకండి
+myDocumentPageUnavailable: ఈ పేజీని ఇప్పుడు సవరించలేరు. ఇది ఇంకా సింక్ కోసం వేచి ఉండవచ్చు.
 inputPlaceholder: ఇక్కడ వ్రాయండి
 inputReference: బైబిల్ రిఫరెన్సెస్ నమోదు చేయండి
 invalidReference: వచనం దొరకలేదు

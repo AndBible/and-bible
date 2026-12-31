@@ -57,6 +57,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import net.bible.sharedui.reading.bridge.ReadingBridge
 import net.bible.sharedui.reading.bridge.ReadingKeyActions
+import net.bible.sharedui.reading.session.LeavingPages
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.ReadingLinkHandler
 import net.bible.sharedui.reading.session.UriConstants
@@ -878,8 +879,7 @@ class BibleView(
 
     override fun destroy() {
         toBeDestroyed = true
-        gestureListener.destroy()
-        pageTiltScroller.destroy()
+        releaseHost()
         removeJavascriptInterface("androidBridge")
         removeJavascriptInterface("androidEscape")
     }
@@ -959,6 +959,40 @@ class BibleView(
         listenEvents = true
         updateBackgroundColor()
         updateActive()
+    }
+
+    /** Set while the page saves its open editors after [leave]; ends the wait. */
+    private var onLeft: (() -> Unit)? = null
+    private var leaving = false
+
+    /** Whether the page has started and can be asked to save; see [leave]. */
+    val isPageReady: Boolean get() = !session.jsChannel.loading
+
+    /**
+     * Takes this view off the screen for good and asks its page to save the note editors open in it (#4423); [onSaved]
+     * runs when it has, or when its renderer is gone. The owner then calls [doDestroy], also when the page never
+     * answers. Only the page's data writes have an effect meanwhile: the session is disposed.
+     */
+    fun leave(onSaved: () -> Unit) {
+        (parent as? ViewGroup)?.removeView(this)
+        releaseHost()
+        listenEvents = false
+        session.dispose()
+        leaving = true
+        onLeft = onSaved
+        // The page's bridge calls are synchronous, so its saves have reached native before the answer.
+        evaluateJavascript(LeavingPages.SAVE_JS) { left() }
+    }
+
+    private fun left() = onLeft.also { onLeft = null }?.invoke()
+
+    private var hostReleased = false
+
+    private fun releaseHost() {
+        if (hostReleased) return
+        hostReleased = true
+        gestureListener.destroy()
+        pageTiltScroller.destroy()
     }
 
     fun doDestroy() {
@@ -1198,6 +1232,10 @@ class BibleView(
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             Log.i(TAG, "onRenderProcessGone")
+            if (leaving) { // nothing to recover
+                left()
+                return true
+            }
             // removeView can synchronously move input focus to a surviving pane.
             rendererRecoveryFocus.rendererGone(window.id)
             // A dead renderer's WebView cannot be reused. Dispose it (also evicting the factory

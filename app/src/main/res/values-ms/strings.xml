@@ -423,6 +423,10 @@
   <string name="download_refreshing_book_list">Menyegarkan senarai dokumen yang tersedia dari pelayan dokumen…</string>
   <string name="download_source_message1">Dokumen dimuat turun dari sumber-sumber berikut:</string>
   <string name="error_downloading">Ralat berlaku semasa memuat turun. Sila semak sambungan internet anda.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Muat turun gagal kerana sambungan terlalu perlahan atau terputus. Semak sambungan internet anda dan cuba lagi.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Menunggu</string>
   <string name="error_downloading_status">Pelayan yang mengehoskan %1$s mengembalikan ralat kerana %2$s (%3$d).</string>
   <string name="storage_space_warning">Ruang storan tempatan tidak mencukupi.</string>
   <string name="too_many_jobs">Terlalu banyak tugasan berjalan. Sila tunggu beberapa selesai dan cuba lagi.</string>
@@ -449,6 +453,7 @@
   <string name="failed_repositories_message">Tidak dapat berhubung dengan pelayan dokumen berikut: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Fail-fail berikut tidak dapat dimuat turun:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dokumen ini tidak boleh dipadam.</string>
+  <string name="addon_needs_newer_app">Versi terkini add-on ini memerlukan versi AndBible yang lebih baharu.</string>
   <string name="bad_document_warning">Dokumen ini mempunyai masalah yang diketahui.</string>
   <!--Install zip file-->
   <string name="install_zip">Muat Dokumen Dari Fail</string>
@@ -559,6 +564,8 @@
   <string name="forward">Maju ke hadapan</string>
   <string name="tts_lang_not_available">Bahasa tidak tersedia.</string>
   <string name="tts_engine_not_available">Teks-ke-pertuturan tidak berfungsi pada peranti ini. Semak bahawa enjin pertuturan telah dipasang dan didayakan dalam tetapan teks-ke-pertuturan sistem.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Bersedia untuk membaca…</string>
   <string name="tts_audio_focus_denied">Pertuturan tidak dapat dimulakan kerana aplikasi lain sedang menggunakan audio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kelajuan baca</string>
@@ -1139,6 +1146,7 @@
   <string name="label_underline">Garis bawah</string>
   <string name="auto_backups_title">Sandaran Auto</string>
   <string name="backup_file_info">Aplikasi v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Sebelum kemas kini ke v%1$d, %2$s</string>
   <string name="reset_databases_title">Set Semula Pangkalan Data</string>
   <string name="reset_databases_description">Set semula pangkalan data individu ke keadaan kosong awalnya. Ini tidak boleh dibuat asal.</string>
   <string name="last_crash_info_title">Maklumat ranap terakhir</string>
@@ -1636,6 +1644,7 @@
   <string name="prompt_is_text_transformation">Transformasi teks</string>
   <string name="prompt_is_text_transformation_description">Menggunakan prompt sistem yang dipermudahkan yang mengekalkan pemformatan (pautan, tajuk, tebal/condong) sambil mengubah kandungan teks. Tiada alat digunakan. Sesuai untuk prompt terjemahan dan pengeditan.</string>
   <string name="llm_no_document_creation_intercepted">Tugasan selesai (penciptaan dokumen dinyahdayakan)</string>
+  <string name="llm_note_page_deleted">Halaman telah dipadamkan, jadi teks tidak disimpan.</string>
   <string name="llm_note_updated">Nota dikemas kini</string>
   <string name="specify_before_run_title">Tentukan tugasan</string>
   <string name="specify_before_run_hint">Huraikan tugasan khusus…</string>
@@ -1895,6 +1904,10 @@
   <string name="my_document_import_document">Import fail sebagai dokumen</string>
   <string name="my_document_import_empty_selection">Tiada fail yang boleh diimport dipilih</string>
   <string name="my_document_export_success">Halaman berjaya dieksport</string>
+  <string name="my_document_awaits_sync">Dokumen ini masih menunggu penyegerakan, jadi perubahan tidak disimpan. Cuba lagi selepas penyegerakan lengkap yang seterusnya.</string>
+  <string name="my_document_text_kept_in">Teks tidak dapat disimpan di tempatnya sendiri. Ia disimpan sebagai halaman dalam “%s” di Dokumen Saya.</string>
+  <string name="study_pad_entry_not_added">Entri tidak dapat ditambah kerana Pad Kajian ini, atau entri sebelumnya, tiada pada peranti ini sekarang. Jika penyegerakan belum selesai, cuba lagi selepas penyegerakan lengkap yang seterusnya.</string>
+  <string name="unsaved_pages_name">Halaman belum disimpan</string>
   <string name="ai_doc_choose_page">Pilih halaman dokumen AI</string>
   <string name="prefs_show_ai_doc_markers_title">Tunjukkan penanda dokumen AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Tunjukkan ikon penanda untuk halaman dokumen yang dijana AI yang dikaitkan dengan ayat</string>
@@ -2038,6 +2051,16 @@
   <string name="prompt_favorite_remove">Alih keluar daripada kegemaran</string>
   <string name="window_unmaximise">Pulihkan semua tetingkap</string>
   <string name="window_menu_button">Menu tetingkap</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimumkan tetingkap</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">diminimumkan</string>
+  <string name="window_is_active">tetingkap aktif</string>
+  <string name="window_is_links">tetingkap pautan</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">kumpulan segerak %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Pilih dokumen</string>
   <string name="paste_from_clipboard">Tampal</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Pemegang seret</string>
@@ -2262,6 +2285,8 @@
   <string name="download_bible_as_well_detail">Nombor Strong\'s memerlukan Alkitab ini.</string>
   <string name="passphrase_did_not_work">Frasa laluan tidak berfungsi.</string>
   <string name="try_again">Cuba lagi</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Tidak dapat mengemas kini: %s.</string>
   <string name="interrupted_downloads_lead">Muat turun dokumen ini semula?</string>
   <string name="interrupted_downloads_detail">Muat turun mereka terganggu, jadi tidak dipasang.</string>
   <string name="external_link_open_question">Buka pautan ini dalam pelayar anda?</string>
@@ -2343,6 +2368,10 @@
   <string name="sync_fetch_skip_gap_lead">Perubahan tiada dalam %s. Langkau?</string>
   <string name="sync_fetch_skip_gap_detail">Data awan telah disalin, tetapi perubahan daripada peranti lain tiada di pelayan, jadi perubahan yang lebih baharu daripada semua peranti anda dijeda sehingga ia tiba. Perubahan yang dilangkau tidak akan tiba di peranti ini, dan perubahan kemudian yang bergantung padanya mungkin digugurkan. Anda juga boleh menunggu dan melangkaunya kemudian dalam tetapan penyegerakan.</string>
   <string name="sync_skip_gap_not_now">Bukan sekarang</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Ubah rancangan ini sebelum salinan awan selesai?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Tetapkan semula rancangan ini sebelum salinan awan selesai?</string>
+  <string name="reading_plan_unfinished_copy_detail">Kemajuan rancangan ini daripada peranti anda yang lain mungkin masih belum ada di sini. Jika anda teruskan, kemajuan itu mungkin diganti atau dipadamkan pada semua peranti anda. Untuk mengekalkannya, batalkan dan cuba lagi selepas penyegerakan lengkap yang seterusnya.</string>
+  <string name="reading_plan_awaits_copy_continue">Teruskan juga</string>
   <string name="sync_patch_gap_row_title">Perubahan tiada: %s</string>
   <string name="sync_patch_gap_row_summary">Perubahan daripada peranti lain tiada di pelayan, jadi perubahan masuk daripada semua peranti anda dijeda. Ketik untuk melangkau perubahan yang tiada pada peranti ini.</string>
   <string name="sync_skip_gap_lead">Langkau perubahan yang tiada dalam “%s”?</string>
@@ -2352,6 +2381,14 @@
   <string name="sync_too_old_detail">Data awan menggunakan versi yang lebih baharu daripada yang disokong aplikasi ini. Penyegerakannya dimatikan buat sementara; kemas kini aplikasi untuk menghidupkannya semula.</string>
   <string name="backup_replace_lead">Gantikan %s anda dengan sandaran?</string>
   <string name="backup_replace_detail">Apa yang ada pada peranti ini sekarang akan ditimpa dan tidak boleh dipulihkan.</string>
+  <string name="restore_some_left_out_lead">Sesetengah bahagian tidak dapat dipulihkan</string>
+  <string name="restore_all_newer_lead">Sandaran ini dibuat dengan versi aplikasi yang lebih baharu</string>
+  <string name="restore_nothing_usable_lead">Versi aplikasi ini tidak dapat memulihkan sandaran ini</string>
+  <string name="restore_all_newer_detail">Tiada apa-apa dipulihkan. Kemas kini aplikasi, kemudian pulihkan sandaran ini sekali lagi. Ia mengandungi:\n%s</string>
+  <string name="restore_newer_sections">Dibuat dengan versi aplikasi yang lebih baharu. Kemas kini aplikasi untuk memulihkannya:\n%s</string>
+  <string name="restore_damaged_sections">Rosak dalam fail sandaran:\n%s</string>
+  <string name="restore_unknown_section">Kandungan lain yang tidak dikenali oleh versi ini</string>
+  <string name="restore_the_rest">Pulihkan yang selebihnya</string>
   <string name="reset_database_lead">Set semula “%1$s” kepada keadaan awalnya?</string>
   <string name="reset_database_detail">Semua data di dalamnya dipadamkan secara kekal. Ini tidak boleh dibuat asal.</string>
   <string name="reset_database_button">Set semula</string>

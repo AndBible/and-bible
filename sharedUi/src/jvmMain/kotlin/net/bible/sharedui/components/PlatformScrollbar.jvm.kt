@@ -64,6 +64,8 @@ import androidx.compose.foundation.ScrollbarAdapter as scrollbarAdapter
 
 internal actual val platformDesktopScrolling: Boolean = true
 
+internal actual val platformContextMenuKey: Key = Key(java.awt.event.KeyEvent.VK_CONTEXT_MENU)
+
 private val ThumbWidth = 8.dp
 private val ThumbMargin = 2.dp
 private val ThumbMinLength = 32.dp

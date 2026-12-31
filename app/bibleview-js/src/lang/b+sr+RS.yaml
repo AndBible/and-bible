@@ -21,6 +21,7 @@ clearLog: Очисти дневник грешака
 editTextPlaceholder: Додирни за уређивање текста
 myDocumentEdit: Уреди страницу
 myDocumentEmptyPlaceholder: Тапни да почнеш уређивати ову страницу
+myDocumentPageUnavailable: Ова страница се сада не може уређивати. Можда још чека синхронизацију.
 inputPlaceholder: Напишите овде
 inputReference: Унесите библијску референцу
 invalidReference: Стих није пронађен

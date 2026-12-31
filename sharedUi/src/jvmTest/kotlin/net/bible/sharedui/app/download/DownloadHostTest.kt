@@ -96,7 +96,9 @@ class DownloadHostTest {
         hostShell: HostShell = shell,
         uiLanguage: String = "en",
         backgroundPermission: net.bible.sharedcore.platform.NotificationPermission? = null,
-        downloadControlProvider: () -> net.bible.android.control.download.DownloadControl = { error("unused") },
+        downloadControlProvider: () -> net.bible.android.control.download.DownloadControl = {
+            net.bible.android.control.download.DownloadControl(unused(), unused(), unused())
+        },
         environment: net.bible.sharedcore.platform.AppEnvironment = unused(),
     ) = DownloadHost(
         shell = hostShell,
@@ -294,6 +296,17 @@ class DownloadHostTest {
         } finally {
             Dispatchers.resetMain()
         }
+    }
+
+    /** #4408: "Download errors" names what the line above the list names. */
+    @Test
+    fun downloadErrorsNameTheRepositoriesOfTheLine() {
+        val host = host(IntSettings())
+        val controller = host.downloadControllerFor(DocTypeFilter.ALL)
+        controller.setFailedRepositories(listOf("CrossWire", "IBT"))
+        host.showDownloadErrors()
+        val dialog = controller.dialog.value as net.bible.sharedcore.navigation.DocumentSelectionDialog.Errors
+        assertEquals(iosStrings("en").failedRepositoriesMessage("CrossWire,\nIBT"), dialog.message)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

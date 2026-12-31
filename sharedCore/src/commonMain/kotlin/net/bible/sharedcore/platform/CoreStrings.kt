@@ -143,6 +143,7 @@ interface CoreStrings {
     fun backupModulesConflict(first: String, second: String, file: String): String // R.string.backup_modules_conflict
     fun backupModulesConflictBook(name: String, version: String, folder: String): String // R.string.backup_modules_conflict_book
     fun backupFileInfo(version: Int, size: String): String
+    fun backupFileInfoBeforeUpdate(version: Int, size: String): String // R.string.backup_file_info_before_update
     fun bookmarksDbStats(firstLabel: String, labels: String, bookmarks: String): String // R.string.bookmarks_db_stats
     /** The name of the user's copy of an add-on collection label [name] when [name] is taken. */
     fun addonLabelCopyName(name: String): String
@@ -251,6 +252,14 @@ interface CoreStrings {
     val syncSkipGapNotNow: String
     fun backupReplaceLead(contents: String): String
     val backupReplaceDetail: String
+    val restoreSomeLeftOutLead: String
+    val restoreAllNewerLead: String
+    val restoreNothingUsableLead: String
+    fun restoreAllNewerDetail(sections: String): String // R.string.restore_all_newer_detail
+    fun restoreNewerSections(sections: String): String // R.string.restore_newer_sections
+    fun restoreDamagedSections(sections: String): String // R.string.restore_damaged_sections
+    val restoreUnknownSection: String
+    val restoreTheRest: String
     fun resetDatabaseLead(name: String): String
     val resetDatabaseDetail: String
     val resetDatabaseButton: String

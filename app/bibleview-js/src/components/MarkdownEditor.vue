@@ -100,7 +100,7 @@ import type {NoteEditorContext} from "@/components/EditableText.vue";
 import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {findScrollContainer, scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {findScrollContainer, scrollEditorToolbarIntoView, useToolbarTouches} from "@/composables/editor-toolbar";
 import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
@@ -123,6 +123,8 @@ const actionbarEl = ref<HTMLElement | null>(null);
 const headingWrapperEl = ref<HTMLElement | null>(null);
 const textStyleWrapperEl = ref<HTMLElement | null>(null);
 const indentWrapperEl = ref<HTMLElement | null>(null);
+
+useToolbarTouches(() => actionbarEl.value);
 
 const inputText = ref<InstanceType<typeof InputText> | null>(null);
 const strings = useStrings();

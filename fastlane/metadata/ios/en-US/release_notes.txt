@@ -1,9 +1,9 @@
-• Downloads work better on slow connections
-• Text typed just before leaving the app is saved
-• Bold text is visible in every font
-• Safer sync of notes and reading plans
-• The app no longer freezes when a document is installed
-• Other fixes and improvements
+• The last text typed in a note is no longer lost
+• Copied text is complete and exact
+• Changing labels keeps StudyPads in order
+• Safer CSV import, backup restore and WebDAV sync
+• HTML and Markdown pages in My Documents display correctly
+• Better book chooser, keyboard use and screen reader support
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 

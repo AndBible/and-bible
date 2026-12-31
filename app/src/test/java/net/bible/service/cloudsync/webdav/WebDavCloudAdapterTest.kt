@@ -88,7 +88,10 @@ class WebDavCloudAdapterTest {
         assertFalse(a.signedIn)
     }
 
-    @Test fun signIn_notACollection() = runBlocking {
+    @Test fun signIn_notACollection() = signInToAFile(strict = false)
+    @Test fun signIn_notACollection_strictServer() = signInToAFile(strict = true)
+    private fun signInToAFile(strict: Boolean) = runBlocking {
+        server.strictUrls = strict
         server.put("file.txt", byteArrayOf(1))
         val a = adapter(folder = "", url = "https://h/dav/file.txt")
         val e = runCatching { a.signIn() }.exceptionOrNull()
@@ -118,6 +121,35 @@ class WebDavCloudAdapterTest {
         val a = signedIn()
         a.createNewFolder("a"); a.createNewFolder("b")
         assertEquals("AndBible/b", a.listFiles(name = "b").single().id)
+    }
+
+    /** #4420: nothing changes for folders, which keep the trailing slash. */
+    @Test fun propfindUrls_folderWithSlash_fileWithout() = runBlocking {
+        val a = signedIn()
+        val folder = a.createNewFolder("x")
+        server.clearRequests()
+        a.get(folder.id)
+        a.listFiles(listOf(folder.id))
+        a.upload("f.gz", tmp(byteArrayOf(1)), folder.id)
+        val urls = server.requests.filter { it.method.value == "PROPFIND" }.map { it.url.encodedPath }
+        assertEquals(setOf("/dav/AndBible/x/", "/dav/AndBible/x/f.gz"), urls.toSet())
+    }
+
+    /** #4371: nginx refuses a folder DELETE without a trailing slash; Apache answers 404 to a file with one. */
+    @Test fun deleteUrls_folderWithSlash_fileWithout() = runBlocking {
+        server.fileWithSlashStatus = 404
+        val a = signedIn()
+        val folder = a.createNewFolder("x")
+        val file = a.upload("f.gz", tmp(byteArrayOf(1)), folder.id)
+        a.upload("g.gz", tmp(byteArrayOf(1)), folder.id)
+        server.clearRequests()
+        a.delete(file.id)
+        assertNull("the file is really gone", server.mtime(file.id))
+        a.deleteFolder(folder.id)
+        assertNull("the folder is gone", server.mtime(folder.id))
+        assertNull("with what was in it", server.mtime("${folder.id}/g.gz"))
+        assertEquals(listOf("/dav/AndBible/x/f.gz", "/dav/AndBible/x/"),
+            server.requests.filter { it.method.value == "DELETE" }.map { it.url.encodedPath })
     }
 
     @Test fun getFolders_returnsOnlyCollections_excludingSelf() = runBlocking {

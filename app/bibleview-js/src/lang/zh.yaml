@@ -21,6 +21,7 @@ clearLog: 清除錯誤記錄
 editTextPlaceholder: 點擊編輯文字
 myDocumentEdit: 編輯頁面
 myDocumentEmptyPlaceholder: 點擊開始編輯此頁面
+myDocumentPageUnavailable: 目前無法編輯此頁面。它可能仍在等待同步。
 inputPlaceholder: 在此輸入
 inputReference: 輸入聖經參考
 invalidReference: 未找到經文

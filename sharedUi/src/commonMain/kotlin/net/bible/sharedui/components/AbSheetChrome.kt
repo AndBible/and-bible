@@ -113,12 +113,15 @@ fun Modifier.abSheetHeightCap(
     minCapHeight: Dp = AbSheetMinCapHeight,
 ): Modifier = layout { measurable, constraints ->
     val cap = if (constraints.hasBoundedHeight) {
-        // cap = max(fraction * offered, min(offered, minCapHeight)): see [AbSheetMinCapHeight].
-        maxOf((constraints.maxHeight * fraction).roundToInt(), minOf(constraints.maxHeight, minCapHeight.roundToPx()))
+        abSheetHeightCapPx(constraints.maxHeight, fraction, minCapHeight.roundToPx())
     } else constraints.maxHeight
     val placeable = measurable.measure(constraints.copy(minHeight = minOf(constraints.minHeight, cap), maxHeight = cap))
     layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
+
+/** The cap itself: max(fraction * offered, min(offered, minCap)), see [AbSheetMinCapHeight]. */
+internal fun abSheetHeightCapPx(offeredPx: Int, fraction: Float, minCapPx: Int): Int =
+    maxOf((offeredPx * fraction).roundToInt(), minOf(offeredPx, minCapPx))
 
 /**
  * Makes a sheet Column child flexible: it takes the height left after its siblings that must stay visible (header,
@@ -165,6 +168,9 @@ private object SheetBodyOverscrollConnection : NestedScrollConnection {
         Velocity(0f, available.y.coerceAtLeast(0f))
 }
 
+/** [AbSheetHeader]'s height, unless a large font makes its one title line taller. */
+internal val AbSheetHeaderMinHeight = 48.dp
+
 /**
  * A sheet page's header: an optional leading back arrow, the title, optional trailing [actions], and
  * a ✕ as the explicit close affordance (round 13a's idiom — swipe, scrim tap and back all reach
@@ -202,7 +208,7 @@ fun AbSheetHeader(
 ) {
     val strings = LocalStrings.current
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = AbSheetHeaderMinHeight).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (canGoBack()) {

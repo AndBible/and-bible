@@ -55,17 +55,22 @@ import {icon} from "@fortawesome/fontawesome-svg-core";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {scrollEditorToolbarIntoView, useToolbarTouches} from "@/composables/editor-toolbar";
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
+import DOMPurify from "dompurify";
+import {OSIS_PURIFY_CONFIG, PURIFY_CONFIG} from "@/composables/slot-html-content";
 
 const props = withDefaults(defineProps<{
     text: string,
     noteEditorContext?: NoteEditorContext | null,
     contentTypeName?: string
+    /** The text is OSIS, whose elements are to be kept. */
+    osis?: boolean
 }>(), {
     noteEditorContext: null,
-    contentTypeName: "HTML"
+    contentTypeName: "HTML",
+    osis: false
 });
 const emit = defineEmits(["save", "close"]);
 
@@ -226,11 +231,14 @@ onMounted(() => {
             close
         ],
     });
-    editor.value!.content.innerHTML = editText.value;
+    // The text can come from an AI model (#4422). [editText] stays as it is: a note that is only opened is not saved.
+    editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
     editor.value!.content.focus();
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });
+
+useToolbarTouches(() => editorElement.value?.querySelector('.pell-actionbar'));
 
 // Esc closes the editor on key-up; marking the key-down used keeps the page from also reporting it as an Esc-Back to
 // the host (focus on the toolbar button would otherwise close Find as well, #4203).

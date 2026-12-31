@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import net.bible.service.llm.AgentTool
 import net.bible.android.database.IdType
-import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.common.useKdomBuilder
 import net.bible.service.llm.tools.AiDocumentFilter
 import net.bible.service.sword.OsisToPlainText
@@ -68,6 +67,7 @@ import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.index.IndexStatus
 import kotlinx.serialization.json.*
+import net.bible.service.llm.AiNoteText
 import net.bible.service.llm.tools.*
 
 private const val TAG = "AgentExecutor"
@@ -623,7 +623,8 @@ class AgentExecutor(
         )
     }
 
-    private fun buildSystemPrompt(prompt: AgentPrompt, context: AgentContext): String {
+    @VisibleForTesting
+    internal fun buildSystemPrompt(prompt: AgentPrompt, context: AgentContext): String {
         val appLanguage = aiSettings.aiDisplayLanguage
 
         return buildString {
@@ -638,7 +639,10 @@ class AgentExecutor(
             append(basePrompt.replace("{{APP_LANGUAGE}}", appLanguage))
 
             // Text transformations use a minimal system prompt — no extra context needed
-            if (prompt.isTextTransformation) return@buildString
+            if (prompt.isTextTransformation) {
+                append(textFormatInstruction(context))
+                return@buildString
+            }
 
             if (context.activeDocumentInitials != null) {
                 append("Current active document: ${context.activeDocumentInitials}\n")
@@ -675,7 +679,7 @@ class AgentExecutor(
                 append("\n--- Note Editor Context ---\n")
                 append("Entity type: ${context.noteEditorEntityType}\n")
                 append("Entity ID: ${context.noteEditorEntityId}\n")
-                append("Content type: ${context.noteEditorContentType}\n")
+                append("Content type: ${context.noteEditorContentType}. Write the new text in the same content type.\n")
                 when (context.noteEditorEntityType) {
                     NoteEditorEntityType.BOOKMARK_NOTE -> append("Use updateBookmarkNote with this bookmark ID to save changes.\n")
                     NoteEditorEntityType.STUDYPAD_TEXT -> append("Use updateStudyPadTextEntry with this entry ID to save changes.\n")
@@ -699,6 +703,19 @@ class AgentExecutor(
             }
         }
     }
+
+    /**
+     * The one format that a text transformation is to be written in. It is not in the prompt text, which the user can
+     * replace (a prompt made from an older default asks for Markdown).
+     */
+    private fun textFormatInstruction(context: AgentContext): String =
+        "\n\n" + if (context.noteEditorEntityType != null && context.noteEditorContentType == TextContentType.HTML.name) {
+            "OUTPUT FORMAT: HTML. This replaces any other instruction about the output format.\n" +
+                "The text is HTML. Write the whole transformed text as HTML, and keep its tags and their attributes " +
+                "(links, Bible references, highlights, underline, lists). Do NOT write Markdown and do NOT put the text in a code block.\n"
+        } else {
+            "OUTPUT FORMAT: Markdown. This replaces any other instruction about the output format.\n"
+        }
 
     private suspend fun buildUserMessage(prompt: AgentPrompt, context: AgentContext): String {
         return buildString {
@@ -1001,43 +1018,46 @@ class AgentExecutor(
     }
 
     /** The bookmark or StudyPad entry is not here (deleted, or still to come from the cloud), or its text came during the run: the new one must not be lost (#4384). */
-    private suspend fun keepText(content: String): NoteSave {
-        val kept = MyDocumentBookManager.keepText(IdType(), content, MyDocumentContentType.MARKDOWN, whenLate = { reportPageSave(it) })
+    private suspend fun keepText(content: AiNoteText): NoteSave {
+        val kept = MyDocumentBookManager.keepText(IdType(), content.text, content.pageType(null), whenLate = { reportPageSave(it) })
         reportPageSave(Result.success(kept))
         return if (kept != null) NoteSave.KeptIn(kept) else NoteSave.Pending
     }
 
     /**
-     * Routes transformed text back to the appropriate note entity based on [AgentContext.noteEditorEntityType].
+     * Routes transformed text back to the appropriate note entity based on [AgentContext.noteEditorEntityType], together
+     * with the type of the text ([AiNoteText]).
      */
-    internal suspend fun saveNoteContent(context: AgentContext, content: String): NoteSave {
+    internal suspend fun saveNoteContent(context: AgentContext, answer: String): NoteSave {
+        val content = AiNoteText.of(answer, noteIsMarkup = context.noteEditorContentType == TextContentType.HTML.name)
         val entityId = context.noteEditorEntityId ?: return NoteSave.Updated
         val bookmarkControl by lazy { KoinPlatform.getKoin().get<net.bible.android.control.bookmark.BookmarkControl>() }
 
         when (context.noteEditorEntityType) {
             NoteEditorEntityType.BOOKMARK_NOTE -> {
                 val id = IdType(entityId)
-                val bookmark = bookmarkControl.bibleBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
-                    ?: bookmarkControl.genericBookmarkById(id)?.also { it.notesContentType = TextContentType.MARKDOWN }
+                val bookmark = bookmarkControl.bibleBookmarkById(id)?.also { it.notesContentType = content.contentType }
+                    ?: bookmarkControl.genericBookmarkById(id)?.also { it.notesContentType = content.contentType }
                     ?: return keepText(content)
                 val table = if (bookmark is BookmarkEntities.BibleBookmarkWithNotes) "BibleBookmarkNotes" else "GenericBookmarkNotes"
                 if (bookmarkControl.isUnseenText(table, id, bookmark.notes, context.noteEditorContent)) return keepText(content)
-                bookmark.notes = content
+                bookmark.notes = content.text
                 bookmarkControl.addOrUpdateBookmark(bookmark, updateNotes = true)
             }
             NoteEditorEntityType.STUDYPAD_TEXT -> {
                 val id = IdType(entityId)
                 val entry = bookmarkControl.getStudyPadById(id) ?: return keepText(content)
                 if (bookmarkControl.isUnseenText("StudyPadTextEntryText", id, entry.text, context.noteEditorContent)) return keepText(content)
-                bookmarkControl.updateStudyPadTextEntryText(id, content)
+                bookmarkControl.updateStudyPadTextEntryText(id, content.text, content.contentType)
             }
             NoteEditorEntityType.MY_DOCUMENT_PAGE -> {
                 val pageId = IdType(entityId)
                 val epoch = DatabaseContainer.replaceEpoch
-                val title = DatabaseContainer.instance.myDocumentDb.myDocumentDao().pageById(pageId)?.title
+                val before = DatabaseContainer.instance.myDocumentDb.myDocumentDao().pageById(pageId)
                 // Like the open editor's own text: kept elsewhere when the page has no row, and the user is told. The
                 // page's own title only renews its edit time.
-                val kept = MyDocumentBookManager.savePageContent(pageId, content, title, madeFrom = context.noteEditorContent,
+                val kept = MyDocumentBookManager.savePageContent(pageId, content.text, before?.title, madeFrom = context.noteEditorContent,
+                    contentType = content.pageType(before?.contentType),
                     madeAtCopies = context.myDocumentsCopies, whenLate = { reportPageSave(it) })
                 reportPageSave(Result.success(kept))
                 if (kept != null) return NoteSave.KeptIn(kept) // the page has not changed

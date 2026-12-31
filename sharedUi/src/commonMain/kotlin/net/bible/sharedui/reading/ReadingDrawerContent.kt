@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.reading
 
+import androidx.compose.ui.semantics.Role
 import net.bible.sharedui.components.windowControlsBand
 import net.bible.sharedui.components.topBarCutoutTop
 import net.bible.sharedui.theme.LocalAbColors
@@ -201,7 +202,7 @@ fun ReadingDrawerContent(
                         icon = icon(item.iconKey),
                         enabled = item.enabled,
                         onClick = { onItemClick(item.id) },
-                        modifier = keyboard?.itemModifier(item.id) ?: Modifier,
+                        modifier = keyboard?.itemModifier(item.id, open) ?: Modifier,
                     )
                 }
             }
@@ -250,7 +251,7 @@ private fun DrawerRow(
             // R3: iOS only (Dynamic Type): a minimum, not a fixed height, so the row grows instead of clipping its
             // label. Android keeps the classic fixed 48dp single-line row (no golden drift).
             .then(if (grow) Modifier.heightIn(min = DrawerRowHeight) else Modifier.height(DrawerRowHeight))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = DrawerRowHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {

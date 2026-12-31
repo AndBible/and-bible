@@ -1,9 +1,9 @@
-• Stahování funguje lépe při pomalém připojení
-• Text napsaný těsně před opuštěním aplikace se uloží
-• Tučný text je vidět v každém písmu
-• Bezpečnější synchronizace poznámek a plánů čtení
-• Aplikace už nezamrzá při instalaci dokumentu
-• Další opravy a vylepšení
+• Poslední text napsaný v poznámce se už neztratí
+• Zkopírovaný text je úplný a přesný
+• Změna štítků zachová pořadí ve studijních složkách
+• Bezpečnější import CSV, obnova a synchronizace WebDAV
+• Stránky HTML a Markdown se zobrazují správně
+• Lepší výběr knihy, klávesnice a čtečka obrazovky
 
 AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.
 

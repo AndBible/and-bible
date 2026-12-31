@@ -17,6 +17,9 @@
 package net.bible.android.control.bookmark
 
 import androidx.annotation.VisibleForTesting
+import net.bible.sharedcore.reading.withoutPageGaps
+import net.bible.sharedcore.reading.withoutPageGapsAfterText
+import net.bible.sharedcore.reading.withoutPageGapsBeforeText
 import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -44,6 +47,7 @@ import net.bible.android.database.bookmarks.newUnlabeledLabel
 import net.bible.android.database.LogEntryTypes
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
+import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmark
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.EditAction
@@ -337,9 +341,9 @@ open class BookmarkControl constructor(
         bookmarkDb.syncDao().findLogEntries(tableName, LogEntryTypes.DELETE.name)
             .any { it.entityId1 == id && it.sourceDevice == DatabaseContainer.host.deviceIdentifier }
 
-    /** The content type of a new note or StudyPad entry, as a page of My Documents. */
-    val newTextPageType: MyDocumentContentType
-        get() = if (notesContentType == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
+    /** [contentType] as that of a page of My Documents; null is the type of a new note or StudyPad entry. */
+    fun textPageType(contentType: TextContentType?): MyDocumentContentType =
+        if ((contentType?.name ?: notesContentType) == TextContentType.MARKDOWN.name) MyDocumentContentType.MARKDOWN else MyDocumentContentType.HTML
 
     /** Tells the user that a StudyPad entry was not made: its label, or the entry it goes after, is not here. */
     fun reportStudyPadEntryNotAdded() = net.bible.android.control.event.UserMessages.toast(strings.studyPadEntryNotAdded, long = true)
@@ -347,13 +351,20 @@ open class BookmarkControl constructor(
     suspend fun isBookmarkPersisted(id: IdType): Boolean =
         dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null
 
-    suspend fun addOrUpdateBibleBookmark(bookmark: BibleBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): BibleBookmarkWithNotes =
-        addOrUpdateBookmark(bookmark, labels, updateNotes) as BibleBookmarkWithNotes
+    suspend fun addOrUpdateBibleBookmark(bookmark: BibleBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null, keepStoredDocument: Boolean = false): BibleBookmarkWithNotes =
+        addOrUpdateBookmark(bookmark, labels, updateNotes, replaceLabelLinks, keepStoredDocument) as BibleBookmarkWithNotes
 
     suspend fun addOrUpdateGenericBookmark(bookmark: GenericBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): GenericBookmarkWithNotes =
         addOrUpdateBookmark(bookmark, labels, updateNotes) as GenericBookmarkWithNotes
 
-    suspend fun addOrUpdateBookmark(bookmark: BaseBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false): BaseBookmarkWithNotes = deferringEffects {
+    /**
+     * Saves [bookmark] and announces it. [labels] changes its labels as an edit by the user does (new links go to the
+     * end of their StudyPad, recent labels are updated). [replaceLabelLinks] is the bulk import's way: only the links
+     * that differ are written ([writeLabelLinkChanges]), in the same save, so the announced bookmark already has them.
+     * [keepStoredDocument]: the document of a stored Bible bookmark stays as it is in the database. Without it, a
+     * document that is not installed now is lost, because it was read as null.
+     */
+    suspend fun addOrUpdateBookmark(bookmark: BaseBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null, keepStoredDocument: Boolean = false): BaseBookmarkWithNotes = deferringEffects {
         // An add-on collection bookmark is read-only: nothing about it changes (a user who wants to study the verse
         // makes an own bookmark on it).
         requireOwn(bookmark.id)
@@ -376,7 +387,8 @@ open class BookmarkControl constructor(
             }
             bookmark.new = false
         } else {
-            dao.update(bookmark.bookmarkEntity)
+            val entity = bookmark.bookmarkEntity
+            if (keepStoredDocument && entity is BibleBookmark) dao.updateKeepingDocument(entity) else dao.update(entity)
             if(updateNotes) {
                 if (notes != null) {
                     dao.upsert(notes)
@@ -385,6 +397,8 @@ open class BookmarkControl constructor(
                 }
             }
         }
+
+        replaceLabelLinks?.let { writeLabelLinkChanges(bookmark, it) }
 
         val labelIdsInDb = labels?.mapNotNull {dao.labelById(it)?.id }
 
@@ -751,33 +765,46 @@ open class BookmarkControl constructor(
     suspend fun speakBookmarkForKey(key: BookAndKey): GenericBookmarkWithNotes? = deferringEffects {
         dao.bookmarksForKeyStartWithLabel(key.document!!.initials, key.key.getOsisRef(), key.ordinal!!.start, speakLabel().id).firstOrNull()
     }
-    suspend fun changeLabelsForBookmark(bookmark: BaseBookmarkWithNotes, labelIds: List<IdType>) {
-        requireOwn(bookmark.id)
+
+    /**
+     * Links [bookmark] to exactly [labelIds]; a link that stays keeps its place, indent and expanded state in the
+     * StudyPad. Returns whether any link was added or removed.
+     */
+    private suspend fun writeLabelLinkChanges(bookmark: BaseBookmarkWithNotes, labelIds: List<IdType>): Boolean {
         requireNoAddonLabel(labelIds)
-        dao.clearLabels(bookmark)
+        val linked = dao.getBookmarkToLabelsForBookmark(bookmark).map { it.labelId }
+        val removed = linked - labelIds.toSet()
+        val added = labelIds - linked.toSet()
+        dao.deleteLabelsFromBookmark(bookmark, removed)
         when(bookmark) {
-            is BibleBookmarkWithNotes -> dao.insertBookmarkToLabels(labelIds.map { BibleBookmarkToLabel(bookmark.id, it)})
-            is GenericBookmarkWithNotes -> dao.insertGenericBookmarkToLabels(labelIds.map { GenericBookmarkToLabel(bookmark.id, it)})
+            is BibleBookmarkWithNotes -> dao.insertBookmarkToLabels(added.map { BibleBookmarkToLabel(bookmark.id, it) })
+            is GenericBookmarkWithNotes -> dao.insertGenericBookmarkToLabels(added.map { GenericBookmarkToLabel(bookmark.id, it) })
         }
+        return removed.isNotEmpty() || added.isNotEmpty()
     }
 
     /**
-     * Sets [labelIds] on every bookmark in [bookmarks] and announces the batch ONCE.
+     * Sets [labelIds] on every bookmark in [bookmarks] and announces those that changed ONCE. A bookmark that has
+     * exactly these labels already is not written. A primary label that is not among [labelIds] is replaced by the
+     * first of them.
      *
-     * F54 fix round 2: [changeLabelsForBookmark] is a bare DAO write that never touches the bookmark
-     * object, and the bookmarks list hands over objects loaded with `addData = false`
-     * (`labelIds == null`). Each one is refreshed in place first, or BibleView's
-     * `ClientBibleBookmark.asJson` throws on `labelIds!!` and the WebView never updates.
-     * [changeLabelsForBookmark] itself still announces nothing: its other caller is the CSV bulk import.
+     * The bookmarks list hands over objects loaded with `addData = false` (`labelIds == null`), so the changed ones
+     * are refreshed in place before they are announced (F54, [refreshTextAndLabels]).
      */
     suspend fun changeLabelsForBookmarks(bookmarks: List<BaseBookmarkWithNotes>, labelIds: List<IdType>) = deferringEffects {
         requireOwn(*bookmarks.map { it.id }.toTypedArray())
         requireNoAddonLabel(labelIds) // all or nothing
-        for (bookmark in bookmarks) {
-            changeLabelsForBookmark(bookmark, labelIds)
+        val changed = bookmarks.filter { writeLabelLinkChanges(it, labelIds) }
+        for (bookmark in changed) {
+            // The list's object may be older than its row.
+            bookmark.primaryLabelId = (dao.bibleBookmarkById(bookmark.id) ?: dao.genericBookmarkById(bookmark.id))?.primaryLabelId
+            if (bookmark.primaryLabelId !in labelIds) {
+                bookmark.primaryLabelId = labelIds.firstOrNull()
+                dao.setPrimaryLabel(bookmark, bookmark.primaryLabelId)
+            }
             refreshTextAndLabels(bookmark)
         }
-        emitChange(BookmarkChange.BookmarksUpserted(bookmarks))
+        if (changed.isNotEmpty()) emitChange(BookmarkChange.BookmarksUpserted(changed))
     }
 
     /** Announces [label] again after something outside this class changed how it renders (a workspace override). */
@@ -786,8 +813,8 @@ open class BookmarkControl constructor(
     }
 
     /**
-     * F54: [changeLabelsForBookmark] is a bare DAO write and never touches the in-memory
-     * [BaseBookmarkWithNotes] it was given -- `labelIds`/`bookmarkToLabels`/`text` stay whatever they
+     * F54: a bare DAO write of label links never touches the in-memory
+     * [BaseBookmarkWithNotes] -- `labelIds`/`bookmarkToLabels`/`text` stay whatever they
      * were when the object was loaded (often unset, `addData = false`). A caller that posts
      * [BookmarkChange.BookmarksUpserted] with that same object afterwards (so an open reading view's
      * `ClientBibleBookmark`/`ClientGenericBookmark` serialisation can pick up the new labels) must
@@ -799,33 +826,37 @@ open class BookmarkControl constructor(
         addLabels(bookmark)
     }
 
-    suspend fun saveBibleBookmarkNote(bookmarkId: IdType, note: String?): Unit = deferringEffects {
+    /**
+     * A null [note] deletes the note's row, and its content type with it. So an editor gives the [contentType] of the text
+     * it writes (#4400). Null keeps the type of the note; a new one gets that of the setting.
+     */
+    suspend fun saveBibleBookmarkNote(bookmarkId: IdType, note: String?, contentType: TextContentType? = null): Unit = deferringEffects {
         requireOwn(bookmarkId)
         if(note == null) {
             dao.deleteBookmarkNotes(bookmarkId)
         } else {
-            val existingContentType = dao.bibleBookmarkById(bookmarkId)?.notesContentType?.name
-            val contentType = existingContentType ?: notesContentType
-            dao.saveBookmarkNote(bookmarkId, note, contentType)
+            val type = contentType ?: dao.bibleBookmarkById(bookmarkId)?.notesContentType
+            dao.saveBookmarkNote(bookmarkId, note, type?.name ?: notesContentType)
         }
         val bookmark = dao.bibleBookmarkById(bookmarkId)!!
         addLabels(bookmark)
         addText(bookmark)
-        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.lastUpdatedOn.getTime()))
+        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.notesContentType, bookmark.lastUpdatedOn.getTime()))
     }
-    suspend fun saveGenericBookmarkNote(bookmarkId: IdType, note: String?): Unit = deferringEffects {
+
+    /** See [saveBibleBookmarkNote]. */
+    suspend fun saveGenericBookmarkNote(bookmarkId: IdType, note: String?, contentType: TextContentType? = null): Unit = deferringEffects {
         requireOwn(bookmarkId)
         if(note == null) {
             dao.deleteGenericBookmarkNotes(bookmarkId)
         } else {
-            val existingContentType = dao.genericBookmarkById(bookmarkId)?.notesContentType?.name
-            val contentType = existingContentType ?: notesContentType
-            dao.saveGenericBookmarkNote(bookmarkId, note, contentType)
+            val type = contentType ?: dao.genericBookmarkById(bookmarkId)?.notesContentType
+            dao.saveGenericBookmarkNote(bookmarkId, note, type?.name ?: notesContentType)
         }
         val bookmark = dao.genericBookmarkById(bookmarkId)!!
         addLabels(bookmark)
         addText(bookmark)
-        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.lastUpdatedOn.getTime()))
+        emitChange(BookmarkChange.NoteModified(bookmark.id, bookmark.notes, bookmark.notesContentType, bookmark.lastUpdatedOn.getTime()))
     }
 
     /**
@@ -1270,10 +1301,12 @@ open class BookmarkControl constructor(
         Unit
     }
 
-    suspend fun updateStudyPadTextEntryText(id: IdType, text: String) = deferringEffects {
+    /** [contentType] is the type of [text]; null keeps that of the entry. An AI edit may have changed it since an editor was opened (#4422). */
+    suspend fun updateStudyPadTextEntryText(id: IdType, text: String, contentType: TextContentType? = null) = deferringEffects {
         requireOwn(id)
         val textEntry = StudyPadTextEntryText(id, text)
-        dao.update(textEntry)
+        if (contentType == null || dao.studyPadTextEntryById(id)?.contentType == contentType) dao.update(textEntry)
+        else dao.updateStudyPadTextEntryText(textEntry, contentType)
         val withText = dao.studyPadTextEntryById(id)!!
         emitChange(BookmarkChange.StudyPadOrder(withText.labelId, withText, emptyList(), emptyList(), emptyList()))
     }
@@ -1493,22 +1526,24 @@ fun computeBookmarkTexts(
     return if (texts.size == 1) {
         val end0 = (if (wholeVerse) firstVerse.length else endOffset ?: firstVerse.length)
             .coerceIn(start0, firstVerse.length)
-        val startText = firstVerse.substring(0, start0)
-        val text = firstVerse.substring(start0, end0).trim()
-        val endText = firstVerse.substring(end0)
-        BookmarkTexts(startText, text, endText, "$startText$text$endText".trim())
+        bookmarkTexts(firstVerse.substring(0, start0), firstVerse.substring(start0, end0), firstVerse.substring(end0))
     } else {
-        val startText = firstVerse.substring(0, start0)
         val startSelection = firstVerse.substring(start0)
         val lastVerse = texts.last()
         val end0 = (if (wholeVerse) lastVerse.length else endOffset ?: lastVerse.length)
             .coerceIn(0, lastVerse.length)
         val endSelection = lastVerse.substring(0, end0)
-        val endText = lastVerse.substring(end0)
         val middleVerses = if (texts.size > 2) texts.slice(1 until texts.size - 1).joinToString(" ") else ""
-        val text = "$startSelection$middleVerses$endSelection".trim()
-        BookmarkTexts(startText, text, endText, "$startText$text$endText".trim())
+        bookmarkTexts(firstVerse.substring(0, start0), "$startSelection$middleVerses$endSelection", lastVerse.substring(end0))
     }
+}
+
+/** The texts to show for the parts of the verse text, which are cut with the page's offsets and can still hold its gaps. */
+private fun bookmarkTexts(start: String, selection: String, end: String): BookmarkTexts {
+    val startText = start.withoutPageGapsBeforeText()
+    val text = selection.withoutPageGaps().trim()
+    val endText = end.withoutPageGapsAfterText()
+    return BookmarkTexts(startText, text, endText, "$start$selection$end".withoutPageGaps().trim())
 }
 
 

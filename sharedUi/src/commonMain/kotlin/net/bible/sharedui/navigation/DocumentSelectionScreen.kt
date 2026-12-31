@@ -16,6 +16,23 @@
  */
 package net.bible.sharedui.navigation
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.RowScope
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import androidx.compose.material.icons.Icons
@@ -118,6 +135,9 @@ fun DocumentSelectionScreen(
     onNavigateUp: () -> Unit,
     onExitSelection: () -> Unit,
     bottomBar: @Composable () -> Unit = {},
+    failedRepositories: List<String> = emptyList(),
+    retryEnabled: Boolean = true,
+    onRetry: () -> Unit = {},
 ) {
     val strings = LocalStrings.current
     val joinedBelow = remember(grouped) { rowsAboveSubRows(grouped) }
@@ -188,6 +208,9 @@ fun DocumentSelectionScreen(
                 onRememberChange = onRememberChange,
                 onResetArrangement = onResetArrangement,
             )
+            if (failedRepositories.isNotEmpty()) {
+                FailedRepositoriesLine(failedRepositories, retryEnabled, onRetry)
+            }
         },
         loading = loading,
         isRefreshing = isRefreshing,
@@ -294,6 +317,45 @@ fun DocumentSelectionScreen(
             onDismissRequest = onDismissDialog,
         )
         DocumentSelectionDialog.None -> {}
+    }
+}
+
+/**
+ * The line above the list that names the repositories that could not be updated (#4408). The action is at the end edge: beside
+ * the text when both fit on one line, otherwise below it.
+ */
+@Composable
+internal fun FailedRepositoriesLine(repositories: List<String>, retryEnabled: Boolean, onRetry: () -> Unit) {
+    val strings = LocalStrings.current
+    Layout(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        content = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val style = MaterialTheme.typography.bodyMedium
+                // As high as one line of the text, so that it stays level with the first line at every font size.
+                val iconSize = with(LocalDensity.current) { style.lineHeight.toDp() }
+                Icon(
+                    Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(iconSize),
+                )
+                Text(
+                    strings.couldNotUpdateRepositories(repositories.joinToString(", ")),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = style,
+                )
+            }
+            TextButton(onClick = onRetry, enabled = retryEnabled) { Text(strings.tryAgain) }
+        },
+    ) { (message, action), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val button = action.measure(loose)
+        val beside = message.maxIntrinsicWidth(Constraints.Infinity) + button.width <= constraints.maxWidth
+        val text = message.measure(loose)
+        val height = if (beside) maxOf(text.height, button.height) else text.height + button.height
+        layout(constraints.maxWidth, height) {
+            text.placeRelative(0, if (beside) (height - text.height) / 2 else 0)
+            button.placeRelative(constraints.maxWidth - button.width, if (beside) (height - button.height) / 2 else text.height)
+        }
     }
 }
 

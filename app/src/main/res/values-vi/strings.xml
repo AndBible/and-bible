@@ -423,6 +423,10 @@
   <string name="download_refreshing_book_list">Đang làm mới danh sách tài liệu từ máy chủ…</string>
   <string name="download_source_message1">Tài liệu được tải xuống từ các nguồn sau:</string>
   <string name="error_downloading">Đã xảy ra lỗi khi tải xuống. Vui lòng kiểm tra kết nối internet của bạn.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Tải xuống không thành công vì kết nối quá chậm hoặc bị mất. Hãy kiểm tra kết nối internet của bạn rồi thử lại.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Đang chờ</string>
   <string name="error_downloading_status">Máy chủ lưu trữ %1$s đã trả về lỗi do %2$s (%3$d).</string>
   <string name="storage_space_warning">Không đủ dung lượng lưu trữ cục bộ.</string>
   <string name="too_many_jobs">Có quá nhiều tác vụ đang chạy. Vui lòng chờ một số tác vụ hoàn thành rồi thử lại.</string>
@@ -449,6 +453,7 @@
   <string name="failed_repositories_message">Không thể kết nối đến máy chủ tài liệu sau: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Không thể tải xuống các tệp sau:\n\n%s\n\n</string>
   <string name="cant_delete_document">Không thể xóa tài liệu này.</string>
+  <string name="addon_needs_newer_app">Phiên bản mới nhất của tiện ích bổ sung này cần phiên bản AndBible mới hơn.</string>
   <string name="bad_document_warning">Tài liệu này có các vấn đề đã biết.</string>
   <!--Install zip file-->
   <string name="install_zip">Tải Tài Liệu Từ Tệp</string>
@@ -559,6 +564,8 @@
   <string name="forward">Tiến tới</string>
   <string name="tts_lang_not_available">Ngôn ngữ không khả dụng.</string>
   <string name="tts_engine_not_available">Chuyển văn bản thành giọng nói không hoạt động trên thiết bị này. Hãy kiểm tra xem công cụ giọng nói đã được cài đặt và bật trong cài đặt chuyển văn bản thành giọng nói của hệ thống chưa.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Đang chuẩn bị đọc…</string>
   <string name="tts_audio_focus_denied">Không thể bắt đầu đọc vì ứng dụng khác đang dùng âm thanh.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Tốc độ đọc</string>
@@ -1139,6 +1146,7 @@
   <string name="label_underline">Gạch chân</string>
   <string name="auto_backups_title">Sao lưu tự động</string>
   <string name="backup_file_info">Ứng dụng v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Trước khi cập nhật lên v%1$d, %2$s</string>
   <string name="reset_databases_title">Đặt lại cơ sở dữ liệu</string>
   <string name="reset_databases_description">Đặt lại từng cơ sở dữ liệu về trạng thái trống ban đầu. Không thể hoàn tác thao tác này.</string>
   <string name="last_crash_info_title">Thông tin sự cố gần nhất</string>
@@ -1636,6 +1644,7 @@
   <string name="prompt_is_text_transformation">Biến đổi văn bản</string>
   <string name="prompt_is_text_transformation_description">Sử dụng lệnh hệ thống đơn giản hóa giữ nguyên định dạng (liên kết, tiêu đề, đậm/nghiêng) trong khi biến đổi nội dung văn bản. Không sử dụng công cụ. Lý tưởng cho các lệnh nhắc dịch thuật và chỉnh sửa.</string>
   <string name="llm_no_document_creation_intercepted">Nhiệm vụ hoàn thành (đã tắt tạo tài liệu)</string>
+  <string name="llm_note_page_deleted">Trang đã bị xóa nên văn bản không được lưu.</string>
   <string name="llm_note_updated">Đã cập nhật ghi chú</string>
   <string name="specify_before_run_title">Chỉ định nhiệm vụ</string>
   <string name="specify_before_run_hint">Mô tả nhiệm vụ cụ thể…</string>
@@ -1895,6 +1904,10 @@
   <string name="my_document_import_document">Nhập tệp làm tài liệu</string>
   <string name="my_document_import_empty_selection">Không có tệp nào có thể nhập được chọn</string>
   <string name="my_document_export_success">Các trang đã được xuất thành công</string>
+  <string name="my_document_awaits_sync">Tài liệu này vẫn đang chờ đồng bộ nên thay đổi không được lưu. Hãy thử lại sau lần đồng bộ hoàn tất tiếp theo.</string>
+  <string name="my_document_text_kept_in">Không thể lưu văn bản vào đúng vị trí của nó. Văn bản được giữ thành một trang trong “%s” ở Tài liệu của tôi.</string>
+  <string name="study_pad_entry_not_added">Không thể thêm mục vì Sổ tay nghiên cứu này, hoặc mục đứng trước nó, hiện không có trên thiết bị này. Nếu đồng bộ chưa xong, hãy thử lại sau lần đồng bộ hoàn tất tiếp theo.</string>
+  <string name="unsaved_pages_name">Các trang chưa lưu</string>
   <string name="ai_doc_choose_page">Chọn trang tài liệu AI</string>
   <string name="prefs_show_ai_doc_markers_title">Hiển thị đánh dấu tài liệu AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Hiển thị biểu tượng đánh dấu cho các trang tài liệu do AI tạo được liên kết với câu</string>
@@ -2038,6 +2051,16 @@
   <string name="prompt_favorite_remove">Xóa khỏi yêu thích</string>
   <string name="window_unmaximise">Khôi phục tất cả cửa sổ</string>
   <string name="window_menu_button">Menu cửa sổ</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Thu nhỏ cửa sổ</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">đã thu nhỏ</string>
+  <string name="window_is_active">cửa sổ đang hoạt động</string>
+  <string name="window_is_links">cửa sổ liên kết</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">nhóm đồng bộ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Chọn tài liệu</string>
   <string name="paste_from_clipboard">Dán</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Tay kéo</string>
@@ -2262,6 +2285,8 @@
   <string name="download_bible_as_well_detail">Số Strong\'s cần bản Kinh Thánh này.</string>
   <string name="passphrase_did_not_work">Cụm mật khẩu không đúng.</string>
   <string name="try_again">Thử lại</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Không thể cập nhật: %s.</string>
   <string name="interrupted_downloads_lead">Tải lại các tài liệu này?</string>
   <string name="interrupted_downloads_detail">Lượt tải của chúng bị gián đoạn nên chưa được cài đặt.</string>
   <string name="external_link_open_question">Mở liên kết này trong trình duyệt của bạn?</string>
@@ -2343,6 +2368,10 @@
   <string name="sync_fetch_skip_gap_lead">Thiếu các thay đổi trong %s. Bỏ qua chúng?</string>
   <string name="sync_fetch_skip_gap_detail">Dữ liệu từ đám mây đã được sao chép, nhưng trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi mới hơn từ tất cả thiết bị của bạn bị tạm dừng cho đến khi chúng được gửi đến. Các thay đổi bị bỏ qua sẽ không bao giờ đến thiết bị này, và các thay đổi sau đó phụ thuộc vào chúng có thể bị loại bỏ. Bạn cũng có thể chờ và bỏ qua chúng sau trong cài đặt đồng bộ.</string>
   <string name="sync_skip_gap_not_now">Không phải bây giờ</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Thay đổi kế hoạch này trước khi bản sao trên đám mây được tải xong?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Đặt lại kế hoạch này trước khi bản sao trên đám mây được tải xong?</string>
+  <string name="reading_plan_unfinished_copy_detail">Tiến độ của kế hoạch này từ các thiết bị khác của bạn có thể vẫn chưa có ở đây. Nếu bạn tiếp tục, tiến độ đó có thể bị thay thế hoặc xóa trên tất cả thiết bị của bạn. Để giữ lại, hãy hủy rồi thử lại sau lần đồng bộ hoàn tất tiếp theo.</string>
+  <string name="reading_plan_awaits_copy_continue">Vẫn tiếp tục</string>
   <string name="sync_patch_gap_row_title">Thay đổi còn thiếu: %s</string>
   <string name="sync_patch_gap_row_summary">Trên máy chủ thiếu các thay đổi từ thiết bị khác, nên các thay đổi đến từ tất cả thiết bị của bạn bị tạm dừng. Nhấn để bỏ qua các thay đổi còn thiếu trên thiết bị này.</string>
   <string name="sync_skip_gap_lead">Bỏ qua các thay đổi còn thiếu trong “%s”?</string>
@@ -2352,6 +2381,14 @@
   <string name="sync_too_old_detail">Dữ liệu trên đám mây dùng phiên bản mới hơn mức ứng dụng này hỗ trợ. Đồng bộ cho dữ liệu này tạm thời bị tắt; hãy cập nhật ứng dụng để bật lại.</string>
   <string name="backup_replace_lead">Thay %s của bạn bằng bản sao lưu?</string>
   <string name="backup_replace_detail">Nội dung hiện có trên thiết bị này sẽ bị ghi đè và không thể khôi phục.</string>
+  <string name="restore_some_left_out_lead">Không thể khôi phục một số phần</string>
+  <string name="restore_all_newer_lead">Bản sao lưu này được tạo bằng phiên bản ứng dụng mới hơn</string>
+  <string name="restore_nothing_usable_lead">Phiên bản ứng dụng này không thể khôi phục bản sao lưu này</string>
+  <string name="restore_all_newer_detail">Chưa khôi phục gì cả. Hãy cập nhật ứng dụng rồi khôi phục lại bản sao lưu này. Bản sao lưu gồm:\n%s</string>
+  <string name="restore_newer_sections">Được tạo bằng phiên bản ứng dụng mới hơn. Hãy cập nhật ứng dụng để khôi phục:\n%s</string>
+  <string name="restore_damaged_sections">Bị hỏng trong tệp sao lưu:\n%s</string>
+  <string name="restore_unknown_section">Nội dung khác mà phiên bản này không nhận biết được</string>
+  <string name="restore_the_rest">Khôi phục phần còn lại</string>
   <string name="reset_database_lead">Đặt lại “%1$s” về trạng thái ban đầu?</string>
   <string name="reset_database_detail">Toàn bộ dữ liệu trong đó bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.</string>
   <string name="reset_database_button">Đặt lại</string>

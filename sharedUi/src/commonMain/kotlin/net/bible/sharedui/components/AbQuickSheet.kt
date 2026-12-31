@@ -34,6 +34,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -85,6 +87,7 @@ fun AbQuickSheet(
     canScrollForward: () -> Boolean = { false },
     bodyFillsSheetCap: Boolean = false,
     minCapHeight: Dp = AbSheetMinCapHeight,
+    maxHeightFraction: Float = AbSheetMaxHeightFraction,
     body: @Composable () -> Unit,
 ) {
     if (!open) return
@@ -96,6 +99,7 @@ fun AbQuickSheet(
         sheetState = sheetState,
         showDragHandle = false,
         minCapHeight = minCapHeight,
+        maxHeightFraction = maxHeightFraction,
         modifier = Modifier.testTag(AbQuickSheetTag),
     ) {
         AbQuickSheetContent(
@@ -171,6 +175,13 @@ fun AbQuickSheetContent(
 /** Frame-only body share (see [AbQuickSheetContent]); a real sheet is capped by [AbSheetMaxHeightFraction] instead. */
 private const val FrameBodyFraction = 0.7f
 
+private val QuickSheetBottomPadding = 16.dp
+
+/** What an [AbQuickSheet] without tabs and footer adds to its body: the header and the bottom padding. */
+internal fun quickSheetChromeHeightPx(titleStyle: TextStyle, density: Density): Int = with(density) {
+    maxOf(AbSheetHeaderMinHeight.roundToPx(), titleStyle.lineHeight.roundToPx()) + QuickSheetBottomPadding.roundToPx()
+}
+
 @Composable
 private fun QuickSheetColumn(
     title: String,
@@ -186,7 +197,7 @@ private fun QuickSheetColumn(
     bodyMaxHeight: Dp,
     body: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = QuickSheetBottomPadding)) {
         AbSheetHeader(title = title, onClose = onClose, canGoBack = canGoBack, onBack = onBack, actions = actions)
         if (tabs.isNotEmpty()) {
             // Tap only, deliberately: a HorizontalPager would add a third gesture competing with

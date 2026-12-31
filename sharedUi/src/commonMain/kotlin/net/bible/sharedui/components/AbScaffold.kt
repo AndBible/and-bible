@@ -54,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -133,6 +134,7 @@ fun AbTopAppBar(
     search: AbTopBarSearchState? = null,
     searchCallbacks: AbTopBarSearchCallbacks? = null,
     searchActions: @Composable RowScope.() -> Unit = {},
+    height: Dp = TopAppBarDefaults.TopAppBarExpandedHeight,
 ) {
     // A/B batch 3 F1: every non-reading Compose screen draws this bar in the M3 small-top-app-bar
     // container colour. Since 2026-09-18 the bar itself insets for the system bars (the Activity
@@ -151,6 +153,7 @@ fun AbTopAppBar(
     CappedBarFontScale {
         TopAppBar(
             windowInsets = topBarWindowInsets(),
+            expandedHeight = height,
             title = title,
             navigationIcon = {
                 if (onNavigateUp != null) {

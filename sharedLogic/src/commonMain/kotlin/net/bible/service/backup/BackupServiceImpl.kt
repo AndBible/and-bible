@@ -170,9 +170,11 @@ class BackupServiceImpl(
         return backupControl.parseBackupFiles(files).map { info ->
             val sizeKb = (FileSystem.SYSTEM.metadataOrNull(info.file)?.size ?: 0L) / 1024
             val sizeStr = if (sizeKb > 1024) "${sizeKb / 1024} MB" else "$sizeKb KB"
-            val detail = if (info.appVersion != null)
-                strings.backupFileInfo(info.appVersion, sizeStr)
-            else sizeStr
+            val detail = when {
+                info.appVersion == null -> sizeStr
+                info.beforeUpdate -> strings.backupFileInfoBeforeUpdate(info.appVersion, sizeStr)
+                else -> strings.backupFileInfo(info.appVersion, sizeStr)
+            }
             BackupFileRow(token = info.file.name, displayDate = info.displayDate, detail = detail)
         }
     }

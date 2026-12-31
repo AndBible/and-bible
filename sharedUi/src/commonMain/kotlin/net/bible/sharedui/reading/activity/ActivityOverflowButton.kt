@@ -20,6 +20,7 @@
 
 package net.bible.sharedui.reading.activity
 
+import net.bible.sharedui.components.menuButtonSemantics
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -82,16 +83,18 @@ fun ActivityOverflowButton(
     contentDescription: String,
     activity: ActivityMenuState?,
     onClick: () -> Unit,
+    expanded: Boolean = false,
 ) {
+    val button = Modifier.menuButtonSemantics(expanded, onClick)
     if (activity == null) {
-        ToolbarIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick)
+        ToolbarIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick, modifier = button)
         return
     }
     val strings = LocalStrings.current
     val running = activity.items.value.filter { it.state == ActivityState.RUNNING }
     val single = running.singleOrNull()?.progress
     Box(Modifier.fillMaxHeight().width(ToolbarButtonWidth), contentAlignment = Alignment.Center) {
-        ToolbarIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick)
+        ToolbarIconButton(icon = icon, contentDescription = contentDescription, onClick = onClick, modifier = button)
         if (running.isNotEmpty()) {
             ActivityRing(percent = single, description = strings.activityRunningDescription)
         }

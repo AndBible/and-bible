@@ -21,6 +21,7 @@ clearLog: Tyhjennä virheloki
 editTextPlaceholder: Napsauta muokataksesi tekstiä
 myDocumentEdit: Muokkaa sivua
 myDocumentEmptyPlaceholder: Aloita muokkaamalla tätä sivua napsauttamalla
+myDocumentPageUnavailable: Tätä sivua ei voi muokata nyt. Se saattaa vielä odottaa synkronointia.
 inputPlaceholder: Kirjoita tähän
 inputReference: Anna raamattuviite
 invalidReference: Jaetta ei löytynyt

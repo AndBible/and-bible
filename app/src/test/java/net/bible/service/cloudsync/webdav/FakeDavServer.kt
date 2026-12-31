@@ -42,6 +42,13 @@ class FakeDavServer(var nowServer: Long, var propagates: Boolean = true) {
     var authRequired = false
     /** Omit getlastmodified from PROPFIND answers (some servers do). */
     var omitLastModified = false
+    /**
+     * Strict about the trailing slash: a PROPFIND or DELETE of a file with one gets [fileWithSlashStatus] (#4420), a
+     * DELETE of a folder without one 409, as nginx answers (#4371).
+     */
+    var strictUrls = true
+    /** 400, or 404 as Apache answers. A DELETE takes 404 for "already gone", so a wrong slash leaves the file there silently. */
+    var fileWithSlashStatus = 400
     var failWith: ((HttpRequestData) -> Throwable?)? = null
     var statusOverride: ((HttpRequestData) -> Int?)? = null
 
@@ -86,6 +93,10 @@ class FakeDavServer(var nowServer: Long, var propagates: Boolean = true) {
         if (authRequired && req.headers[HttpHeaders.Authorization] != "Basic bWU6cHc=")
             return reply(401, "", HttpHeaders.WWWAuthenticate to "Basic realm=\"t\"")
         val path = req.url.encodedPath.removePrefix("/dav").trim('/').decodeURLPart()
+        val slash = req.url.encodedPath.endsWith("/")
+        val collection = nodes[path]?.isCollection
+        if (strictUrls && req.method.value in setOf("PROPFIND", "DELETE") && slash && collection == false) return reply(fileWithSlashStatus)
+        if (strictUrls && req.method.value == "DELETE" && !slash && collection == true) return reply(409)
         return when (req.method.value) {
             "PROPFIND" -> propfind(path, req.headers["Depth"] ?: "1")
             "MKCOL" -> when {

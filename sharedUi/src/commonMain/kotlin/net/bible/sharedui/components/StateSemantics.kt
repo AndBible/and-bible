@@ -1,5 +1,7 @@
 package net.bible.sharedui.components
 
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -16,6 +18,14 @@ import androidx.compose.ui.state.ToggleableState
 fun Modifier.toggleStateSemantics(on: Boolean): Modifier = semantics {
     role = Role.Switch
     toggleableState = ToggleableState(on)
+}
+
+/**
+ * A control that opens a menu: collapsed or expanded, and the platform's expand/collapse action, which does what a click
+ * does. The actions have no label, so no extra action is offered beside the click.
+ */
+fun Modifier.menuButtonSemantics(expanded: Boolean, onClick: () -> Unit): Modifier = semantics {
+    if (expanded) collapse { onClick(); true } else expand { onClick(); true }
 }
 
 /** The pick-one-of-several counterpart of [toggleStateSemantics] (the primary-label bookmark). */

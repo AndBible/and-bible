@@ -1,9 +1,9 @@
-• Downloads klappen besser bei langsamer Verbindung
-• Kurz vor dem Verlassen der App getippter Text wird gespeichert
-• Fetter Text ist in jeder Schrift sichtbar
-• Sicherere Synchronisierung von Notizen und Leseplänen
-• Die App friert beim Installieren eines Dokuments nicht mehr ein
-• Weitere Korrekturen und Verbesserungen
+• Zuletzt getippter Text in Notizen geht nicht mehr verloren
+• Kopierter Text ist vollständig und genau
+• Kategorien ändern erhält die Ordnung der Studienmappen
+• CSV-Import, Wiederherstellung und WebDAV sicherer
+• HTML- und Markdown-Seiten werden richtig angezeigt
+• Bessere Buchauswahl, Tastatur- und Screenreader-Nutzung
 
 AndBible 6.0: eine Bibelstudien-App für iPhone, iPad und Mac, jetzt auch für Windows und Linux.
 

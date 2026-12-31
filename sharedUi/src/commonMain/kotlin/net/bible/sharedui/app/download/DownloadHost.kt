@@ -46,6 +46,7 @@ import net.bible.android.view.activity.download.isRecommended
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.download.DownloadManager
+import net.bible.service.download.LoadFailures
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.download.GenericFileDownloader
 import net.bible.service.download.PseudoBook
@@ -216,7 +217,7 @@ class DownloadHost(
         val booksNotFound = ArrayList<String>()
 
         val hasErrors get() =
-            genericFileDownloader.errors.isNotEmpty() || downloadManager.failedRepos.isNotEmpty()
+            genericFileDownloader.errors.isNotEmpty() || controller.failedRepositories.value.isNotEmpty()
 
         /**
          * The deletable subset [handleDownloadDelete] partitioned out (a live `documentControl.canDelete` recheck
@@ -395,7 +396,8 @@ class DownloadHost(
             bookInstallWatcher,
             session.genericFileDownloader,
             environment,
-        ) { }
+            downloadControl.repositoryFailures,
+        )
         session.repoFactory = RepoFactory(session.downloadManager, environment)
 
         session.controller = DocumentSelectionController(
@@ -477,11 +479,13 @@ class DownloadHost(
      */
     private suspend fun refreshDownloadCatalogue(refresh: Boolean) {
         val session = session ?: return
-        withPendingReload { reload ->
-            downloadDocJson(session)
-            val doRefresh = refresh || reload || isRepoBookListOld
-            loadDownloadDocuments(session, doRefresh)
-            if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+        session.controller.trackCatalogueLoad {
+            withPendingReload { reload ->
+                downloadDocJson(session)
+                val doRefresh = refresh || reload || isRepoBookListOld
+                loadDownloadDocuments(session, doRefresh)
+                if (doRefresh) appSettings.setLong(REPO_REFRESH_DATE, currentTimeMillis())
+            }
         }
     }
 
@@ -576,9 +580,13 @@ class DownloadHost(
      * (Re)load downloadable Books off-main, rebuild the docId->Book map and the `DocRow` list, and push them into
      * the controller. Classic `loadDocuments()` (`:485-528`).
      */
-    private suspend fun loadDownloadDocuments(session: DownloadSession, refresh: Boolean) {
+    private suspend fun loadDownloadDocuments(session: DownloadSession, refresh: Boolean) =
+        session.controller.trackCatalogueLoad { loadCatalogue(session, refresh) }
+
+    private suspend fun loadCatalogue(session: DownloadSession, refresh: Boolean) {
         try {
-            val books = withContext(Dispatchers.Default) {
+            val failures = LoadFailures()
+            val books = withContext(Dispatchers.Default + failures) {
                 session.downloadManager.refreshInstallManager()
                 val docs = downloadControl.getDownloadableDocuments(session.repoFactory, refresh)
                 if (docs.isNotEmpty()) docs + fakeBookFactory.pseudoDocuments(session.pseudoBooks) else docs
@@ -592,6 +600,7 @@ class DownloadHost(
                 grouping
             }
             showCatalogue(books, grouping)
+            session.controller.setFailedRepositories(failures.repositories)
         } catch (e: Exception) {
             // Leaving the page cancels the load, which is no error (#4387); a timeout inside it is one.
             currentCoroutineContext().ensureActive()
@@ -1222,11 +1231,12 @@ class DownloadHost(
         }
     }
 
-    /** Classic `showErrors` (`:878-890`). */
-    private fun showDownloadErrors() {
+    /** Classic `showErrors` (`:878-890`). Names the same failed repositories as the line above the list. */
+    internal fun showDownloadErrors() {
         val session = session ?: return
+        val failed = session.controller.failedRepositories.value
         val message = downloadErrorsMessage(
-            strings, session.downloadManager.failedRepos, session.downloadManager.insecureRepos,
+            strings, failed, session.downloadManager.insecureRepos.filter { it in failed },
             session.genericFileDownloader.errors,
         )
         session.controller.showErrors(strings.downloadErrors, message)

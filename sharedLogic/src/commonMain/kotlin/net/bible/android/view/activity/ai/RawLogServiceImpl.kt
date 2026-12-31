@@ -20,7 +20,8 @@ import kotlinx.coroutines.IO
 import net.bible.sharedlogic.util.currentTimeMillis
 import org.koin.core.component.inject
 import net.bible.service.llm.LlmStrings
-import kotlinx.coroutines.sync.withLock
+import net.bible.service.llm.AiSettings
+import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,7 +67,9 @@ class RawLogServiceImpl(
     private val strings: LlmStrings,
     private val dateTimeFormats: net.bible.sharedcore.platform.DateTimeFormats,
 ) : RawLogService, org.koin.core.component.KoinComponent {
+    private val settings: AiSettings by inject()
     private val appScope: net.bible.sharedcore.platform.AppCoroutineScope by inject()
+    private val cloudSync: net.bible.service.cloudsync.CloudSync by inject()
     private val dao get() = DatabaseContainer.instance.aiSettingsDb.llmRawLogRecordDao()
 
     /** Stashed by [sessionEntries] so `canReportBug(null)` can resolve the in-memory session model. */
@@ -75,14 +78,18 @@ class RawLogServiceImpl(
     private val _summaries = MutableStateFlow<List<RawLogSummaryVd>>(emptyList())
     override val summaries: StateFlow<List<RawLogSummaryVd>> = _summaries.asStateFlow()
 
-    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
+    init {
+        // Nothing is loaded at construction: the log screen refreshes when it opens.
+        appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
+    }
 
-    override suspend fun refresh() = refreshMutex.withLock {
+    /** The admission also serialises refreshes, so an older read never overwrites a newer one. */
+    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
         _summaries.value = dao.allSummaries().map { it.toVd() }
     }
 
     override suspend fun deleteByIds(ids: Set<String>) : Unit = kotlinx.coroutines.withContext(appScope.coroutineContext) {
-        run { dao.deleteByIds(ids.map { IdType(it) }) }
+        DatabaseContainer.aiLifetime.useOffCaller { dao.deleteByIds(ids.map { IdType(it) }) }
         refresh()
     }
 
@@ -92,17 +99,17 @@ class RawLogServiceImpl(
             return@withContext
         }
         val cutoff = currentTimeMillis() - days.toLong() * 24 * 60 * 60 * 1000
-        dao.deleteOlderThan(cutoff)
+        DatabaseContainer.aiLifetime.useOffCaller { dao.deleteOlderThan(cutoff) }
         refresh()
     }
 
     override suspend fun deleteAll() : Unit = kotlinx.coroutines.withContext(appScope.coroutineContext) {
-        dao.deleteAll()
+        DatabaseContainer.aiLifetime.useOffCaller { dao.deleteAll() }
         refresh()
     }
 
     override suspend fun recordText(recordId: String): String? = withContext(Dispatchers.IO) {
-        val record = dao.getById(IdType(recordId)) ?: return@withContext null
+        val record = DatabaseContainer.aiLifetime.useOffCaller { dao.getById(IdType(recordId)) } ?: return@withContext null
         val body = RawLlmLog.gzipDecompress(record.logData)
         // Prepend the total token/cost header line (classic rendered this in a separate TextView above
         // the log text — binding.totalCostHeader — only when there was usage to show).
@@ -135,7 +142,7 @@ class RawLogServiceImpl(
 
     override suspend fun canReportBug(recordId: String?): Boolean {
         return if (recordId != null) {
-            val record = dao.getById(IdType(recordId)) ?: return false
+            val record = DatabaseContainer.aiLifetime.useOffCaller { dao.getById(IdType(recordId)) } ?: return false
             AiBugReportRules.isReportAvailable(record.modelName)
         } else {
             // In-memory: mirror classic's `rawLog != null && usageByIteration.isNotEmpty()` gate, then

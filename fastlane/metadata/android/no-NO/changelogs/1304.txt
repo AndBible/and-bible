@@ -1,0 +1,8 @@
+• Den sist skrevne teksten i et notat går ikke tapt lenger
+• Kopiert tekst er fullstendig og nøyaktig
+• Endring av grupper bevarer rekkefølgen i studiebrett
+• Tryggere CSV-import, gjenoppretting og WebDAV
+• HTML- og Markdown-sider vises riktig
+• Bedre bokvelger, tastaturbruk og skjermleser
+
+AndBible 6.0: én bibelstudieapp på alle plattformer, nå også for Windows, Mac og Linux, med nytt grensesnitt. Ta sikkerhetskopi før du oppdaterer. Alle endringer: andbible.org

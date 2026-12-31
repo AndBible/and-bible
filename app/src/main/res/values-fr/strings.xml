@@ -427,6 +427,10 @@
   <string name="download_refreshing_book_list">Rafraîchir la liste des documents disponibles à partir des serveurs de documents...</string>
   <string name="download_source_message1">Les documents sont téléchargés à partir des sources suivantes :</string>
   <string name="error_downloading">Une erreur s’est produite lors du téléchargement. Veuillez vérifier votre connexion Internet.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Le téléchargement a échoué, car la connexion était trop lente ou a été perdue. Vérifiez votre connexion Internet et réessayez.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">En attente</string>
   <string name="error_downloading_status">Le serveur qui héberge %1$s a renvoyé une erreur due à %2$s(%3$d).</string>
   <string name="storage_space_warning">Espace de stockage local insuffisant.</string>
   <string name="too_many_jobs">Trop de tâches sont en cours d’exécution. Veuillez attendre que certaines se terminent et réessayer.</string>
@@ -453,6 +457,7 @@
   <string name="failed_repositories_message">Impossible de se connecter aux dépôts de documents suivants : \n\n %s\n\n</string>
   <string name="failed_downloads_message">Les fichiers suivants n’ont pas pu être téléchargés :\n\n %s \n\n</string>
   <string name="cant_delete_document">Ce document ne peut pas être supprimé.</string>
+  <string name="addon_needs_newer_app">La dernière version de ce module complémentaire nécessite une version plus récente d\'AndBible.</string>
   <string name="bad_document_warning">Ce document présente des problèmes connus.</string>
   <!--Install zip file-->
   <string name="install_zip">Charger des documents depuis des fichiers</string>
@@ -578,6 +583,8 @@ l’emplacement de ces signets/notes se déplace à l’intérieur du document o
   <string name="forward">Avancer</string>
   <string name="tts_lang_not_available">La langue n\'est pas disponible.</string>
   <string name="tts_engine_not_available">La synthèse vocale ne fonctionne pas sur cet appareil. Vérifiez qu\'un moteur vocal est installé et activé dans les paramètres de synthèse vocale du système.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Préparation de la lecture audio…</string>
   <string name="tts_audio_focus_denied">La lecture vocale n\'a pas pu démarrer, car une autre application utilise le son.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Vitesse de lecture</string>
@@ -1219,6 +1226,7 @@ Si un texte particulier n’est pas disponible dans l’application, %s.
   <string name="label_underline">Surligner</string>
   <string name="auto_backups_title">Sauvegardes automatiques</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Avant la mise à jour vers v%1$d, %2$s</string>
   <string name="reset_databases_title">Réinitialiser les bases de données</string>
   <string name="reset_databases_description">Réinitialiser les bases de données individuelles à leur état initial vide. Cette action est irréversible.</string>
   <string name="last_crash_info_title">Informations sur le dernier plantage</string>
@@ -1738,6 +1746,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="prompt_is_text_transformation">Transformation de texte</string>
   <string name="prompt_is_text_transformation_description">Utilise un prompt système simplifié qui préserve la mise en forme (liens, titres, gras/italique) tout en transformant le contenu textuel. Aucun outil n\'est utilisé. Idéal pour les prompts de traduction et de modification.</string>
   <string name="llm_no_document_creation_intercepted">Tâche terminée (création de document désactivée)</string>
+  <string name="llm_note_page_deleted">La page a été supprimée, le texte n\'a donc pas été enregistré.</string>
   <string name="llm_note_updated">Note mise à jour</string>
   <string name="specify_before_run_title">Préciser la tâche</string>
   <string name="specify_before_run_hint">Décrivez la tâche spécifique…</string>
@@ -1997,6 +2006,10 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="my_document_import_document">Importer des fichiers comme document</string>
   <string name="my_document_import_empty_selection">Aucun fichier importable sélectionné</string>
   <string name="my_document_export_success">Pages exportées avec succès</string>
+  <string name="my_document_awaits_sync">Ce document est encore en attente de synchronisation, la modification n\'a donc pas été enregistrée. Réessayez après la prochaine synchronisation complète.</string>
+  <string name="my_document_text_kept_in">Le texte n\'a pas pu être enregistré à son emplacement. Il est conservé comme page dans « %s » dans Mes documents.</string>
+  <string name="study_pad_entry_not_added">L\'entrée n\'a pas pu être ajoutée, car ce bloc-notes, ou l\'entrée qui la précède, n\'est pas sur cet appareil pour le moment. Si la synchronisation n\'est pas terminée, réessayez après la prochaine synchronisation complète.</string>
+  <string name="unsaved_pages_name">Pages non enregistrées</string>
   <string name="ai_doc_choose_page">Choisir une page de document AI</string>
   <string name="prefs_show_ai_doc_markers_title">Afficher les marqueurs de documents AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Afficher les icônes de marqueur pour les pages de documents générées par AI liées aux versets</string>
@@ -2144,6 +2157,16 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="prompt_favorite_remove">Retirer des favoris</string>
   <string name="window_unmaximise">Restaurer toutes les fenêtres</string>
   <string name="window_menu_button">Menu de la fenêtre</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Réduire la fenêtre</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">réduite</string>
+  <string name="window_is_active">fenêtre active</string>
+  <string name="window_is_links">fenêtre des liens</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">groupe de synchronisation %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Choisir un document</string>
   <string name="paste_from_clipboard">Coller</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Poignée de déplacement</string>
@@ -2378,6 +2401,8 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="download_bible_as_well_detail">Les numéros Strong nécessitent cette Bible.</string>
   <string name="passphrase_did_not_work">La phrase secrète n\'a pas fonctionné.</string>
   <string name="try_again">Réessayer</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Impossible de mettre à jour : %s.</string>
   <string name="interrupted_downloads_lead">Télécharger à nouveau ces documents ?</string>
   <string name="interrupted_downloads_detail">Leur téléchargement a été interrompu ; ils n\'ont donc pas été installés.</string>
   <string name="external_link_open_question">Ouvrir ce lien dans votre navigateur ?</string>
@@ -2459,6 +2484,10 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="sync_fetch_skip_gap_lead">Des modifications manquent dans %s. Les ignorer ?</string>
   <string name="sync_fetch_skip_gap_detail">Les données du cloud ont été copiées, mais des modifications d\'un autre appareil manquent sur le serveur ; les modifications plus récentes de tous vos appareils sont donc suspendues jusqu\'à leur arrivée. Les modifications ignorées n\'arriveront jamais sur cet appareil, et les modifications ultérieures qui en dépendent peuvent être abandonnées. Vous pouvez aussi attendre et les ignorer plus tard dans les paramètres de synchronisation.</string>
   <string name="sync_skip_gap_not_now">Pas maintenant</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Modifier ce plan avant la fin de la copie depuis le cloud ?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Réinitialiser ce plan avant la fin de la copie depuis le cloud ?</string>
+  <string name="reading_plan_unfinished_copy_detail">La progression de ce plan sur vos autres appareils manque peut-être encore ici. Si vous continuez, elle pourrait être remplacée ou supprimée sur tous vos appareils. Pour la conserver, annulez et réessayez après la prochaine synchronisation complète.</string>
+  <string name="reading_plan_awaits_copy_continue">Continuer quand même</string>
   <string name="sync_patch_gap_row_title">Modifications manquantes : %s</string>
   <string name="sync_patch_gap_row_summary">Des modifications d\'un autre appareil manquent sur le serveur ; les modifications entrantes de tous vos appareils sont donc suspendues. Touchez pour ignorer les modifications manquantes sur cet appareil.</string>
   <string name="sync_skip_gap_lead">Ignorer les modifications manquantes dans « %s » ?</string>
@@ -2468,6 +2497,14 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="sync_too_old_detail">Les données du cloud utilisent une version plus récente que celle prise en charge par cette application. Leur synchronisation est désactivée pour le moment ; mettez l\'application à jour pour la réactiver.</string>
   <string name="backup_replace_lead">Remplacer vos %s par la sauvegarde ?</string>
   <string name="backup_replace_detail">Ce qui se trouve actuellement sur cet appareil est écrasé et ne peut pas être récupéré.</string>
+  <string name="restore_some_left_out_lead">Certaines sections ne peuvent pas être restaurées</string>
+  <string name="restore_all_newer_lead">Cette sauvegarde a été créée avec une version plus récente de l\'application</string>
+  <string name="restore_nothing_usable_lead">Cette version de l\'application ne peut pas restaurer cette sauvegarde</string>
+  <string name="restore_all_newer_detail">Rien n\'a été restauré. Mettez à jour l\'application, puis restaurez à nouveau cette sauvegarde. Elle contient :\n%s</string>
+  <string name="restore_newer_sections">Créées avec une version plus récente de l\'application. Mettez à jour l\'application pour les restaurer :\n%s</string>
+  <string name="restore_damaged_sections">Endommagées dans le fichier de sauvegarde :\n%s</string>
+  <string name="restore_unknown_section">Autre contenu que cette version ne connaît pas</string>
+  <string name="restore_the_rest">Restaurer le reste</string>
   <string name="reset_database_lead">Réinitialiser « %1$s » à son état initial ?</string>
   <string name="reset_database_detail">Toutes les données qu\'elle contient sont définitivement supprimées. Cette action est irréversible.</string>
   <string name="reset_database_button">Réinitialiser</string>

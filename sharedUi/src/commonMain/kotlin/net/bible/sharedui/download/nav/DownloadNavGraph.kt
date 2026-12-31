@@ -52,6 +52,7 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.cloud.CloudDocFilter
 import net.bible.sharedcore.cloud.CloudDocItem
@@ -837,6 +838,8 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         val searchModeActive by controller.searchModeActive.collectAsState()
         val arrangement by controller.arrangement.collectAsState()
         val repositories by controller.repositories.collectAsState()
+        val failedRepositories by controller.failedRepositories.collectAsState()
+        val catalogueLoading by controller.catalogueLoading.collectAsState()
         val rememberArrangement by controller.rememberArrangement.collectAsState()
         val arrangementIsDefault by controller.arrangementIsDefault.collectAsState()
         val bibleInstalled by d.hasBible.collectAsState()
@@ -918,6 +921,21 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 onSelectionUnlock = controller::unlock,
                 unlockVisible = displayed.firstOrNull { it.docId in selectedIds }?.enciphered == true,
                 deleteVisible = anySelectedDeletable(displayed, selectedIds),
+                failedRepositories = failedRepositories,
+                retryEnabled = !catalogueLoading,
+                onRetry = {
+                    // UNDISPATCHED: the load counts as running before a second tap can be handled.
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        controller.retryFailedRepositories {
+                            isRefreshing = true
+                            try {
+                                d.refreshCatalogue(true)
+                            } finally {
+                                isRefreshing = false
+                            }
+                        }
+                    }
+                },
                 onDismissError = controller::dismissError,
                 onConfirmDialog = controller::confirmDialog,
                 onDismissDialog = controller::dismissDialog,

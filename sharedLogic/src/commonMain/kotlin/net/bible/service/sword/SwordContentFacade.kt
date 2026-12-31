@@ -32,6 +32,10 @@ import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.android.control.speak.SpeakPlatform
 
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.reading.collapseWhitespace
+import net.bible.sharedcore.reading.collapsedOffset
+import net.bible.sharedcore.reading.trimEndWithPageGaps
+import net.bible.sharedcore.reading.withoutPageGaps
 import androidx.collection.LruCache
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -677,11 +681,11 @@ class SwordContentFacade(
         separateVersesWithNewlines: Boolean = false,
     ): String {
 
-        class VerseAndText(val verse: Verse, val text: String)
+        class VerseAndText(val verse: Verse, val rawText: String, val text: String)
 
         fun normalizeWhitespace(text: String): String {
             return if (separateVersesWithNewlines) {
-                text.replace(Regex("\\s+"), " ").trim()
+                text.collapseWhitespace()
             } else {
                 text
             }
@@ -689,12 +693,16 @@ class SwordContentFacade(
 
         val book = (Books.installed().getBook(selection.bookInitials) as? SwordBook)
         val verseTexts = selection.verseRange?.map {
-            val rawText = getCanonicalText(book, it, true, strings, saxTextPolicy).trimEnd()
-            VerseAndText(it as Verse, normalizeWhitespace(rawText))
+            val rawText = getCanonicalText(book, it, true, strings, saxTextPolicy).trimEndWithPageGaps()
+            VerseAndText(it as Verse, rawText, normalizeWhitespace(rawText))
         }?: return ""
-        val startOffset = selection.startOffset ?: 0
+        // The page counted the offsets in the raw text.
+        fun offsetIn(rawText: String, offset: Int): Int =
+            if (separateVersesWithNewlines) rawText.collapsedOffset(offset) else offset
+
+        val startOffset = offsetIn(verseTexts.first().rawText, selection.startOffset ?: 0)
         var startVerse = verseTexts.first().text
-        val endOffset = selection.endOffset ?: verseTexts.last().text.length
+        val endOffset = selection.endOffset?.let { offsetIn(verseTexts.last().rawText, it) } ?: verseTexts.last().text.length
 
         val start = startVerse.slice(0 until min(startOffset, startVerse.length))
 
@@ -742,17 +750,17 @@ class SwordContentFacade(
                 ""
 
 
-        val verseText = when {
+        val verseTextWithGaps = when {
             verseTexts.size == 1 -> {
                 val end = startVerse.slice(endOffset until startVerse.length)
                 val text = startVerse.slice(startOffset until min(endOffset, startVerse.length))
-                val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
+                val post = if (showSelectionOnly && end.withoutPageGaps().isNotEmpty() && showEllipsis) "..." else ""
                 if (!showSelectionOnly) {
                     val beforeText = start
                     val afterText = end
                     """$quotationStart$startVerseNumber$beforeText$text$afterText$quotationEnd"""
                 } else {
-                    "$quotationStart$startVerseNumber$text$post$quotationEnd"
+                    "$quotationStart$startVerseNumber${text.withoutPageGaps()}$post$quotationEnd"
                 }
             }
             verseTexts.size > 1 -> {
@@ -786,18 +794,19 @@ class SwordContentFacade(
                     "${startVerse.trimEnd()} ${middleVerses.trimStart()}$endVerseNum$endVerse"
                 }
                 
-                val post = if (showSelectionOnly && end.isNotEmpty() && showEllipsis) "..." else ""
+                val post = if (showSelectionOnly && end.withoutPageGaps().isNotEmpty() && showEllipsis) "..." else ""
 
                 if (!showSelectionOnly) {
                     val beforeText = start
                     val afterText = end
                     """$quotationStart$startVerseNumber$beforeText$text$afterText$post$quotationEnd"""
                 } else {
-                    "$quotationStart$startVerseNumber$text$post$quotationEnd"
+                    "$quotationStart$startVerseNumber${text.withoutPageGaps()}$post$quotationEnd"
                 }
             }
             else -> throw RuntimeException("what")
         }
+        val verseText = verseTextWithGaps.withoutPageGaps()
         return if (showReference) {
             if (showReferenceAtFront) {
                 val refText = ("$reference $versionText").trim()
@@ -856,7 +865,7 @@ class SwordContentFacade(
         }
 
         val verses = verseRange.map {
-            val rawText = getCanonicalText(book, it, true, strings, saxTextPolicy).trimEnd()
+            val rawText = getCanonicalText(book, it, true, strings, saxTextPolicy).trimEndWithPageGaps()
             ShareVersesEntry((it as Verse).verse, rawText)
         }
 

@@ -428,6 +428,10 @@
   <string name="download_refreshing_book_list">Atualizando a lista de documentos disponíveis nos servidores de documentos ...</string>
   <string name="download_source_message1">Os módulos são baixados das seguintes fontes:</string>
   <string name="error_downloading">Ocorreu um erro ao baixar. Por favor, verifique sua ligação à internet. </string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">O download falhou porque a conexão estava muito lenta ou foi perdida. Verifique sua conexão com a internet e tente novamente.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Aguardando</string>
   <string name="error_downloading_status">O servidor que hospeda %1$s devolveu um erro devido a %2$s (%3$d).</string>
   <string name="storage_space_warning">Espaço de armazenamento insuficiente</string>
   <string name="too_many_jobs">Muitas tarefas estão sendo executadas. Aguarde a conclusão de algumas e tente novamente.</string>
@@ -454,6 +458,7 @@
   <string name="failed_repositories_message">Não foi possível conectar ao seguinte servidor de documentos: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Os seguintes arquivos não puderam ser baixados:\n\n %s \n\n</string>
   <string name="cant_delete_document">O documento não pode ser excluído.</string>
+  <string name="addon_needs_newer_app">A versão mais recente deste complemento precisa de uma versão mais nova do AndBible.</string>
   <string name="bad_document_warning">Este documento tem problemas conhecidos.</string>
   <!--Install zip file-->
   <string name="install_zip">Carregar documento dos arquivos</string>
@@ -580,6 +585,8 @@ os locais desses marcadores/notas se movam dentro do documento ou desapareçam c
   <string name="forward">Avançar</string>
   <string name="tts_lang_not_available">Idioma não disponível</string>
   <string name="tts_engine_not_available">A conversão de texto em voz não está funcionando neste dispositivo. Verifique se um mecanismo de voz está instalado e ativado nas configurações de conversão de texto em voz do sistema.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Preparando a leitura em voz alta…</string>
   <string name="tts_audio_focus_denied">Não foi possível iniciar a fala porque outro aplicativo está usando o áudio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Velocidade de fala</string>
@@ -1217,6 +1224,7 @@ por favor comunique qualquer problema à equipe que mantém os textos </string>
   <string name="label_underline">Sublinhado</string>
   <string name="auto_backups_title">Cópias de Segurança Automáticas</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Antes da atualização para v%1$d, %2$s</string>
   <string name="reset_databases_title">Redefinir Bancos de Dados</string>
   <string name="reset_databases_description">Redefinir bancos de dados individuais para o estado inicial vazio. Isso não pode ser desfeito.</string>
   <string name="last_crash_info_title">Informações do último travamento</string>
@@ -1730,6 +1738,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="prompt_is_text_transformation">Transformação de texto</string>
   <string name="prompt_is_text_transformation_description">Usa um prompt de sistema simplificado que preserva a formatação (links, títulos, negrito/itálico) enquanto transforma o conteúdo do texto. Nenhuma ferramenta é usada. Ideal para prompts de tradução e edição.</string>
   <string name="llm_no_document_creation_intercepted">Tarefa concluída (criação de documento desativada)</string>
+  <string name="llm_note_page_deleted">A página foi excluída, então o texto não foi salvo.</string>
   <string name="llm_note_updated">Nota atualizada</string>
   <string name="specify_before_run_title">Especificar tarefa</string>
   <string name="specify_before_run_hint">Descreva a tarefa específica…</string>
@@ -1989,6 +1998,10 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="my_document_import_document">Importar arquivos como documento</string>
   <string name="my_document_import_empty_selection">Nenhum arquivo importável selecionado</string>
   <string name="my_document_export_success">Páginas exportadas com sucesso</string>
+  <string name="my_document_awaits_sync">Este documento ainda está aguardando a sincronização, então a alteração não foi salva. Tente novamente após a próxima sincronização completa.</string>
+  <string name="my_document_text_kept_in">Não foi possível salvar o texto no lugar dele. Ele foi mantido como uma página em “%s” em Meus Documentos.</string>
+  <string name="study_pad_entry_not_added">Não foi possível adicionar a entrada, porque este bloco de estudo, ou a entrada anterior, não está neste dispositivo agora. Se a sincronização não tiver terminado, tente novamente após a próxima sincronização completa.</string>
+  <string name="unsaved_pages_name">Páginas não salvas</string>
   <string name="ai_doc_choose_page">Escolher página de documento de IA</string>
   <string name="prefs_show_ai_doc_markers_title">Mostrar marcadores de documento de IA</string>
   <string name="prefs_show_ai_doc_markers_summary">Mostrar ícones de marcador para páginas de documentos gerados por IA vinculadas a versículos</string>
@@ -2136,6 +2149,16 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="prompt_favorite_remove">Remover dos favoritos</string>
   <string name="window_unmaximise">Restaurar todas as janelas</string>
   <string name="window_menu_button">Menu da janela</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimizar janela</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimizada</string>
+  <string name="window_is_active">janela ativa</string>
+  <string name="window_is_links">janela de links</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grupo de sincronização %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Escolher documento</string>
   <string name="paste_from_clipboard">Colar</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Alça de arrastar</string>
@@ -2370,6 +2393,8 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="download_bible_as_well_detail">Os números de Strong precisam desta Bíblia.</string>
   <string name="passphrase_did_not_work">A senha não funcionou.</string>
   <string name="try_again">Tentar novamente</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Não foi possível atualizar: %s.</string>
   <string name="interrupted_downloads_lead">Baixar estes documentos novamente?</string>
   <string name="interrupted_downloads_detail">O download deles foi interrompido, por isso não foram instalados.</string>
   <string name="external_link_open_question">Abrir este link no seu navegador?</string>
@@ -2451,6 +2476,10 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="sync_fetch_skip_gap_lead">Faltam alterações em %s. Ignorá-las?</string>
   <string name="sync_fetch_skip_gap_detail">Os dados da nuvem foram copiados, mas faltam no servidor alterações de outro dispositivo, então as alterações mais recentes de todos os seus dispositivos ficam em pausa até chegarem. As alterações ignoradas nunca chegam a este dispositivo, e alterações posteriores que dependem delas podem ser descartadas. Você também pode esperar e ignorá-las depois, nas configurações de sincronização.</string>
   <string name="sync_skip_gap_not_now">Agora não</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Alterar este plano antes de a cópia da nuvem terminar?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Redefinir este plano antes de a cópia da nuvem terminar?</string>
+  <string name="reading_plan_unfinished_copy_detail">O progresso deste plano nos seus outros dispositivos pode ainda não estar aqui. Se você continuar, ele poderá ser substituído ou excluído em todos os seus dispositivos. Para mantê-lo, cancele e tente novamente após a próxima sincronização completa.</string>
+  <string name="reading_plan_awaits_copy_continue">Continuar mesmo assim</string>
   <string name="sync_patch_gap_row_title">Alterações que faltam: %s</string>
   <string name="sync_patch_gap_row_summary">Faltam no servidor alterações de outro dispositivo, então as alterações recebidas de todos os seus dispositivos estão em pausa. Toque para ignorar as alterações que faltam neste dispositivo.</string>
   <string name="sync_skip_gap_lead">Ignorar as alterações que faltam em “%s”?</string>
@@ -2460,6 +2489,14 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="sync_too_old_detail">Os dados da nuvem usam uma versão mais nova do que este aplicativo suporta. A sincronização deles está desativada por enquanto; atualize o aplicativo para ativá-la novamente.</string>
   <string name="backup_replace_lead">Substituir seus %s pelo backup?</string>
   <string name="backup_replace_detail">O que está neste dispositivo agora será sobrescrito e não poderá ser recuperado.</string>
+  <string name="restore_some_left_out_lead">Algumas seções não podem ser restauradas</string>
+  <string name="restore_all_newer_lead">Este backup foi feito com uma versão mais nova do aplicativo</string>
+  <string name="restore_nothing_usable_lead">Esta versão do aplicativo não consegue restaurar este backup</string>
+  <string name="restore_all_newer_detail">Nada foi restaurado. Atualize o aplicativo e restaure este backup novamente. Ele contém:\n%s</string>
+  <string name="restore_newer_sections">Feitas com uma versão mais nova do aplicativo. Atualize o aplicativo para restaurá-las:\n%s</string>
+  <string name="restore_damaged_sections">Danificadas no arquivo de backup:\n%s</string>
+  <string name="restore_unknown_section">Outro conteúdo que esta versão não reconhece</string>
+  <string name="restore_the_rest">Restaurar o restante</string>
   <string name="reset_database_lead">Redefinir “%1$s” ao estado inicial?</string>
   <string name="reset_database_detail">Todos os dados nele são excluídos permanentemente. Isso não pode ser desfeito.</string>
   <string name="reset_database_button">Redefinir</string>

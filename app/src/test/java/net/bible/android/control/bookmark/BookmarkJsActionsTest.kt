@@ -35,6 +35,7 @@ import net.bible.android.control.page.window.WindowControl
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.createTriggers
 import net.bible.service.db.DatabaseContainer
@@ -213,6 +214,84 @@ class BookmarkJsActionsTest {
         }
         assertEditedInPlace({ window, text, madeFrom -> actions.updateStudyPadTextEntryText(window, entry, text, madeFrom) }) {
             dao.studyPadTextEntryById(entry)?.text
+        }
+    }
+
+    private fun withNotesContentType(type: TextContentType, block: () -> Unit) {
+        val settings = testAppSettings()
+        val previous = settings.getString("notes_content_type", null)
+        settings.setString("notes_content_type", type.name)
+        try { block() } finally { settings.setString("notes_content_type", previous) }
+    }
+
+    /** #4400: an emptied note has no row, so its content type has to come from the editor that goes on writing it. */
+    private fun assertKeepsTypeOfEditor(save: (text: String, madeFrom: String, type: TextContentType?) -> Job, storedType: suspend () -> TextContentType?) {
+        fun saveAndWait(text: String, madeFrom: String, type: TextContentType?): TextContentType? = runBlocking {
+            withTimeout(10_000) { save(text, madeFrom, type).join() }
+            storedType()
+        }
+        for (editor in TextContentType.entries) {
+            val setting = TextContentType.entries.first { it != editor }
+            withNotesContentType(editor) { assertEquals("a new note follows the setting", editor, saveAndWait("a", "", null)) }
+            withNotesContentType(setting) {
+                assertEquals("edited", editor, saveAndWait("ab", "a", editor))
+                assertNull("emptied", saveAndWait("", "ab", editor))
+                assertEquals("written again, the setting is $setting", editor, saveAndWait("abc", "", editor))
+                assertNull(saveAndWait("", "abc", editor))
+                assertEquals("a new note follows the setting", setting, saveAndWait("new", "", null))
+                assertNull(saveAndWait("", "new", setting))
+            }
+        }
+        assertTrue("no ERROR expected, got $errors", errors.isEmpty())
+    }
+
+    @Test fun `a Bible note emptied and written again keeps the content type of its editor`() {
+        val b = bookmark()
+        assertKeepsTypeOfEditor({ text, madeFrom, type -> actions.saveBibleBookmarkNote("w", b.id, text, madeFrom, type) }) {
+            dao.bibleBookmarkById(b.id)?.notesContentType
+        }
+    }
+
+    @Test fun `a generic bookmark note emptied and written again keeps the content type of its editor`() {
+        val id = IdType()
+        runBlocking { dao.insert(genericBookmark(id)) }
+        assertKeepsTypeOfEditor({ text, madeFrom, type -> actions.saveGenericBookmarkNote("w", id, text, madeFrom, type) }) {
+            dao.genericBookmarkById(id)?.notesContentType
+        }
+    }
+
+    /** The text and its type go together: the last save counts, also when another window wrote the note in the other type. */
+    @Test fun `a note is stored in the content type of the editor that wrote it last`() {
+        val b = bookmark()
+        val generic = IdType()
+        runBlocking {
+            dao.insert(genericBookmark(generic))
+            withTimeout(10_000) {
+                for (type in listOf(TextContentType.MARKDOWN, TextContentType.HTML)) {
+                    actions.saveBibleBookmarkNote("w", b.id, "text $type", null, type).join()
+                    actions.saveGenericBookmarkNote("w", generic, "text $type", null, type).join()
+                    assertEquals(type, dao.bibleBookmarkById(b.id)?.notesContentType)
+                    assertEquals(type, dao.genericBookmarkById(generic)?.notesContentType)
+                }
+            }
+        }
+    }
+
+    /** #4422: an AI edit can change the type of an entry while its editor is open. */
+    @Test fun `a study pad text is stored in the content type of the editor that wrote it last`() {
+        val label = BookmarkEntities.Label(name = "pad")
+        val entry = IdType()
+        runBlocking {
+            dao.insert(label)
+            dao.insert(BookmarkEntities.StudyPadTextEntry(id = entry, labelId = label.id, orderNumber = 3, indentLevel = 1))
+            dao.insert(BookmarkEntities.StudyPadTextEntryText(entry, ""))
+            for (type in listOf(TextContentType.MARKDOWN, TextContentType.HTML, null)) {
+                withTimeout(10_000) { actions.updateStudyPadTextEntryText("w", entry, "text $type", null, type).join() }
+                val stored = dao.studyPadTextEntryById(entry)!!
+                assertEquals("text $type", stored.text)
+                assertEquals(type ?: TextContentType.HTML, stored.contentType)
+                assertEquals(3 to 1, stored.orderNumber to stored.indentLevel)
+            }
         }
     }
 

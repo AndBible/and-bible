@@ -423,6 +423,10 @@
   <string name="download_refreshing_book_list">正在更新文件列表...</string>
   <string name="download_source_message1">文件來自以下來源：</string>
   <string name="error_downloading">下載時出錯。請檢查你的連線。</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">下載失敗，因為網路連線太慢或已中斷。請檢查你的網路連線，然後再試一次。</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">等待中</string>
   <string name="error_downloading_status">提供 %1$s 的伺服器由於 %2$s (%3$d) 出錯。</string>
   <string name="storage_space_warning">SD卡儲存空間不足</string>
   <string name="too_many_jobs">同時進行太多工作。請先等候部份工作完成後再試。</string>
@@ -449,6 +453,7 @@
   <string name="failed_repositories_message">未能連接以下文件伺服器：\n\n%s\n\n</string>
   <string name="failed_downloads_message">未能下載以下檔案:\n\n%s\n\n</string>
   <string name="cant_delete_document">此文件無法被刪除。</string>
+  <string name="addon_needs_newer_app">此附加元件的最新版本需要更新版本的 AndBible。</string>
   <string name="bad_document_warning">此文件有已知問題。</string>
   <!--Install zip file-->
   <string name="install_zip">從檔案載入文件</string>
@@ -581,6 +586,8 @@ http://www.heartlight.org 准予使用
   <string name="forward">快進</string>
   <string name="tts_lang_not_available">不支持此語言</string>
   <string name="tts_engine_not_available">此裝置上的文字轉語音無法運作。請確認系統的文字轉語音設定中已安裝並啟用語音引擎。</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">正在準備朗讀…</string>
   <string name="tts_audio_focus_denied">無法開始朗讀，因為另一個 App 正在使用音訊。</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">朗讀速度</string>
@@ -1223,6 +1230,7 @@ http://www.heartlight.org 准予使用
   <string name="label_underline">底線</string>
   <string name="auto_backups_title">自動備份</string>
   <string name="backup_file_info">應用程式版本 %1$d，%2$s</string>
+  <string name="backup_file_info_before_update">更新至 v%1$d 之前，%2$s</string>
   <string name="reset_databases_title">重設資料庫</string>
   <string name="reset_databases_description">將各資料庫重設為初始空白狀態。此操作無法復原。</string>
   <string name="last_crash_info_title">上次當機資訊</string>
@@ -1737,6 +1745,7 @@ http://www.heartlight.org 准予使用
   <string name="prompt_is_text_transformation">文字轉換</string>
   <string name="prompt_is_text_transformation_description">使用簡化的系統提示詞，在轉換文字內容的同時保留格式（連結、標題、粗體/斜體）。不使用工具。適合翻譯和編輯類提示詞。</string>
   <string name="llm_no_document_creation_intercepted">任務已完成（已停用文件建立）</string>
+  <string name="llm_note_page_deleted">此頁面已刪除，因此文字未儲存。</string>
   <string name="llm_note_updated">筆記已更新</string>
   <string name="specify_before_run_title">指定任務</string>
   <string name="specify_before_run_hint">描述具體任務…</string>
@@ -1996,6 +2005,10 @@ http://www.heartlight.org 准予使用
   <string name="my_document_import_document">將檔案匯入為文件</string>
   <string name="my_document_import_empty_selection">未選擇可匯入的檔案</string>
   <string name="my_document_export_success">頁面匯出成功</string>
+  <string name="my_document_awaits_sync">此文件仍在等待同步，因此變更未儲存。請在下次完整同步後再試一次。</string>
+  <string name="my_document_text_kept_in">無法將文字儲存到原本的位置。文字已作為一個頁面保存在「我的文件」的「%s」中。</string>
+  <string name="study_pad_entry_not_added">無法新增此項目，因為此學習筆記或它前面的項目目前不在此裝置上。如果同步尚未完成，請在下次完整同步後再試一次。</string>
+  <string name="unsaved_pages_name">未儲存的頁面</string>
   <string name="ai_doc_choose_page">選擇 AI 文件頁面</string>
   <string name="prefs_show_ai_doc_markers_title">顯示 AI 文件標記</string>
   <string name="prefs_show_ai_doc_markers_summary">為連結到經節的 AI 生成文件頁面顯示標記圖示</string>
@@ -2139,6 +2152,16 @@ http://www.heartlight.org 准予使用
   <string name="prompt_favorite_remove">從最愛移除</string>
   <string name="window_unmaximise">還原所有視窗</string>
   <string name="window_menu_button">視窗選單</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">將視窗最小化</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">已最小化</string>
+  <string name="window_is_active">使用中的視窗</string>
+  <string name="window_is_links">連結視窗</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">同步群組 %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">選擇文件</string>
   <string name="paste_from_clipboard">貼上</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">拖曳控點</string>
@@ -2363,6 +2386,8 @@ http://www.heartlight.org 准予使用
   <string name="download_bible_as_well_detail">Strong\'s 編號需要這本聖經。</string>
   <string name="passphrase_did_not_work">密碼短語無效。</string>
   <string name="try_again">再試一次</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">無法更新：%s。</string>
   <string name="interrupted_downloads_lead">重新下載這些文件？</string>
   <string name="interrupted_downloads_detail">這些文件的下載曾被中斷，因此尚未安裝。</string>
   <string name="external_link_open_question">在瀏覽器中開啟此連結？</string>
@@ -2444,6 +2469,10 @@ http://www.heartlight.org 准予使用
   <string name="sync_fetch_skip_gap_lead">%s 中缺少變更。要略過嗎？</string>
   <string name="sync_fetch_skip_gap_detail">已複製雲端的資料，但伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的較新變更都已暫停，直到缺少的變更送達為止。略過的變更永遠不會送達此裝置，且之後依賴它們的變更可能會被捨棄。您也可以先等待，稍後再到同步設定中略過。</string>
   <string name="sync_skip_gap_not_now">暫不</string>
+  <string name="reading_plan_unfinished_copy_change_lead">要在雲端副本複製完成前變更此計劃嗎？</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">要在雲端副本複製完成前重設此計劃嗎？</string>
+  <string name="reading_plan_unfinished_copy_detail">此計劃在你其他裝置上的進度可能尚未同步到這裡。如果繼續，這些進度可能會在你所有的裝置上被取代或刪除。若要保留進度，請取消，並在下次完整同步後再試一次。</string>
+  <string name="reading_plan_awaits_copy_continue">仍要繼續</string>
   <string name="sync_patch_gap_row_title">缺少的變更：%s</string>
   <string name="sync_patch_gap_row_summary">伺服器上缺少來自其他裝置的變更，因此來自您所有裝置的傳入變更都已暫停。輕觸即可在此裝置上略過缺少的變更。</string>
   <string name="sync_skip_gap_lead">要略過「%s」中缺少的變更嗎？</string>
@@ -2453,6 +2482,14 @@ http://www.heartlight.org 准予使用
   <string name="sync_too_old_detail">雲端資料使用的版本比此應用程式支援的更新。其同步功能暫時已關閉；請更新應用程式以重新開啟。</string>
   <string name="backup_replace_lead">以備份取代您的%s？</string>
   <string name="backup_replace_detail">此裝置上現有的內容會被覆寫，且無法回復。</string>
+  <string name="restore_some_left_out_lead">部分內容無法回復</string>
+  <string name="restore_all_newer_lead">此備份是由較新版本的應用程式建立的</string>
+  <string name="restore_nothing_usable_lead">此版本的應用程式無法回復這個備份</string>
+  <string name="restore_all_newer_detail">未回復任何內容。請更新應用程式，然後重新回復此備份。其中包含：\n%s</string>
+  <string name="restore_newer_sections">由較新版本的應用程式建立。請更新應用程式以回復下列內容：\n%s</string>
+  <string name="restore_damaged_sections">備份檔案中已損壞的內容：\n%s</string>
+  <string name="restore_unknown_section">此版本無法辨識的其他內容</string>
+  <string name="restore_the_rest">回復其餘內容</string>
   <string name="reset_database_lead">將「%1$s」重設為初始狀態？</string>
   <string name="reset_database_detail">其中的所有資料會被永久刪除。此操作無法復原。</string>
   <string name="reset_database_button">重設</string>

@@ -166,12 +166,12 @@ class BookmarksLabelResultEventTest {
         field.set(session, bookmarks)
     }
 
-    /** `private fun applyBookmarksManageLabelsResult(result: ManageLabelsResult, writeBookmarkLabels: Boolean = true, session: BookmarksSession? = <current>)`. */
+    /** `private fun applyBookmarksManageLabelsResult(result: ManageLabelsResult, session: BookmarksSession? = <current>)`. */
     private fun applyManageLabelsResult(activity: NavHostComposeActivity, result: ManageLabelsResult) {
         val method = BookmarkHost::class.java.declaredMethods
-            .single { it.name == "applyBookmarksManageLabelsResult" && it.parameterCount == 3 }
+            .single { it.name == "applyBookmarksManageLabelsResult" && it.parameterCount == 2 }
         method.isAccessible = true
-        method.invoke(activity.appHosts.bookmark, result, true, currentBookmarksSession(activity))
+        method.invoke(activity.appHosts.bookmark, result, currentBookmarksSession(activity))
     }
 
     /**

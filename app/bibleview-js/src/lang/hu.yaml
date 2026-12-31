@@ -21,6 +21,7 @@ clearLog: Hiba napló törlése
 editTextPlaceholder: Koppintson a szöveg szerkesztéséhez
 myDocumentEdit: Oldal szerkesztése
 myDocumentEmptyPlaceholder: Koppintson az oldal szerkesztésének megkezdéséhez
+myDocumentPageUnavailable: Ez az oldal most nem szerkeszthető. Lehet, hogy még szinkronizálásra vár.
 inputPlaceholder: Ide írjon
 inputReference: Bibliahivatkozás megadása
 invalidReference: Vers nem található

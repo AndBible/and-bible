@@ -26,8 +26,10 @@ import net.bible.android.database.mydocument.MyDocumentPage
 import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.platform.MarkdownRenderer
 import org.crosswire.jsword.passage.DefaultLeafKeyList
+import fi.sykero.kdom.Element
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.loadKoinModules
@@ -52,7 +54,7 @@ class MyDocumentMarkdownFallbackTest {
         dao.deleteDocumentWithPages(document)
     }
 
-    private suspend fun render(content: String): String {
+    private suspend fun insertPage(content: String) {
         dao.insert(document)
         dao.insertPageWithContent(
             MyDocumentPage(
@@ -61,6 +63,10 @@ class MyDocumentMarkdownFallbackTest {
             ),
             content,
         )
+    }
+
+    private suspend fun render(content: String): String {
+        insertPage(content)
         val backend = createMyDocumentBook(document).backend as MyDocumentBackend
         return backend.readRawContent(backend.initState(), DefaultLeafKeyList("page", "page"))
     }
@@ -83,5 +89,20 @@ class MyDocumentMarkdownFallbackTest {
     @Test
     fun workingRendererIsUsed() = runTest {
         assertEquals("<div class=\"mydoc-markdown\"><h1>T</h1>\n</div>", render("# T"))
+    }
+
+    /** Not only the raw content: a tag that is not closed makes the XML parse of the page remove every tag (#4427). */
+    @Test
+    fun rawVoidTagsKeepTheFormattingOfThePage() = runTest {
+        insertPage("# Words\n\n| Greek | English |\n|---|---|\n| **agape** | love<br>grace |\n\none<hr>two <img src=\"a.png\">")
+        val page = createMyDocumentBook(document)
+            .getOsisIterator(DefaultLeafKeyList("page", "page"), true, false).asSequence().single() as Element
+        assertEquals("Words", page.getChild("h1")?.text)
+        val cells = page.getChild("table")!!.getChild("tbody")!!.getChild("tr")!!.getChildren("td")
+        assertEquals("agape", cells[0].getChild("strong")?.text)
+        assertEquals("lovegrace", cells[1].text)
+        assertNotNull(cells[1].getChild("br"))
+        assertNotNull(page.getChild("p")?.getChild("hr"))
+        assertNotNull(page.getChild("p")?.getChild("img"))
     }
 }

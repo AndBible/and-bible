@@ -100,11 +100,13 @@
         class="bottom-touch-block"
     />
     <!-- Against scrolling by a swipe to the home screen. Not while editing, with or without the keyboard: this would
-         cover the lower end of the editor, whose toolbar would lose its taps to the page (#4398). -->
+         cover the lower end of the editor, whose toolbar would lose its taps to the page (#4398, #4416). For the same
+         reason it lies below an open dialog. -->
     <div
         v-if="appSettings.isBottomWindow && !appSettings.bottomOffset && !isEditing"
         @touchmove.stop.prevent
         class="invisible-bottom-touch-block"
+        :class="{underDialogs: modalOpen}"
     />
     <ChapterNavigationButtons
       v-if="showChapterNavButtons"
@@ -860,6 +862,11 @@ a {
   width: 100%;
   background: transparent;
   z-index: 10;
+
+  // Below the 5 of ModalDialog.
+  &.underDialogs {
+    z-index: 4;
+  }
 }
 
 .bottom-touch-block {

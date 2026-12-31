@@ -149,7 +149,7 @@ class AddonCollectionBookmarkControlTest {
             "label colour" to { control.insertOrUpdateLabel(label().apply { color = 123 }) },
             "deleteLabel" to { control.deleteLabel(label()) },
             "deleteLabels" to { control.deleteLabels(listOf(own.id, l)) },
-            "changeLabelsForBookmark" to { control.changeLabelsForBookmark(bookmark(), listOf(own.id)) },
+            "changeLabelsForBookmarks" to { control.changeLabelsForBookmarks(listOf(bookmark()), listOf(own.id)) },
             "changeLabelsForBookmarks with add-on label" to { control.changeLabelsForBookmarks(listOf(ownBookmark), listOf(l)) },
             "updateStudyPadTextEntry" to { control.updateStudyPadTextEntry(dao.studyPadTextEntryById(entry)!!.studyPadTextEntryEntity.apply { indentLevel = 2 }) },
             "deleteStudyPadTextEntry" to { control.deleteStudyPadTextEntry(entry) },
@@ -176,7 +176,7 @@ class AddonCollectionBookmarkControlTest {
             "add-on bookmark into an own StudyPad" to { control.insertBookmarkToLabel(BibleBookmarkToLabel(b1, own.id)) },
             "add-on primary label on an own bookmark" to { control.setAsPrimaryLabelForBible(ownBookmark.id, l) },
             "add-on primary label through addOrUpdate" to { control.addOrUpdateBibleBookmark(ownBookmark.copy(primaryLabelId = l)) },
-            "add-on label on an own bookmark (batch)" to { control.changeLabelsForBookmark(ownBookmark, listOf(own.id, l)) },
+            "add-on label on an own bookmark (batch)" to { control.changeLabelsForBookmarks(listOf(ownBookmark), listOf(own.id, l)) },
             "own bookmark into an add-on StudyPad" to { control.insertBookmarkToLabel(BibleBookmarkToLabel(ownBookmark.id, l)) },
             "custom icon" to { control.addOrUpdateBibleBookmark(bookmark().apply { customIcon = "heart" }) },
         )

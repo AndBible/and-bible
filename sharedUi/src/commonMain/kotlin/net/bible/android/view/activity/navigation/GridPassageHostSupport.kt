@@ -58,11 +58,23 @@ fun initialGridOptions(navigationControl: NavigationControl, isScripture: Boolea
     groupByCategory = settings.getBoolean("book_grid_group_by_category", false),
     longNames = settings.getBoolean("book_grid_show_long_name", false),
     showProgress = settings.getBoolean("book_grid_show_progress", true),
-    fullScreen = settings.getBoolean("book_grid_full_screen", false),
+    fullScreen = storedFullScreenChoice(settings),
 )
+
+/**
+ * The user's own "Full screen" choice, or null when they never made one. Earlier versions stored false whenever any
+ * other grid option changed, so a stored false counts only with the marker that [persistGridOptions] writes beside a
+ * real choice. A stored true was always a choice: true was never the default.
+ */
+private fun storedFullScreenChoice(settings: AppSettings): Boolean? = when {
+    settings.getBoolean("book_grid_full_screen", false) -> true
+    settings.getBoolean("book_grid_full_screen_chosen", false) -> false
+    else -> null
+}
 
 // ---- buildStep: ports bibleBookButtonInfo / getBibleChaptersButtonInfo / getBibleVersesButtonInfo ----
 
+/** A whole grid step: [gridStepLayout] with its progress bars. */
 @kotlin.native.HiddenFromObjC
 suspend fun buildGridStep(
     step: GridStep,
@@ -74,13 +86,63 @@ suspend fun buildGridStep(
     navigationControl: NavigationControl,
     windowControl: WindowControl,
     isPortrait: Boolean,
-): GridUi = when (step) {
-    GridStep.BOOK -> buildBookStep(opts, baseTitle, workspaceName, navigationControl, windowControl, isPortrait)
-    GridStep.CHAPTER -> buildChapterStep(opts, selectedBookNo, navigationControl, windowControl, isPortrait)
-    GridStep.VERSE -> buildVerseStep(opts, selectedBookNo, selectedChapter, navigationControl, windowControl, isPortrait)
+): GridUi {
+    val layout = gridStepLayout(step, opts, baseTitle, workspaceName, selectedBookNo, selectedChapter,
+        navigationControl, windowControl, isPortrait)
+    if (!opts.showProgress) return layout
+    val v11n = navigationControl.versification
+    return when (step) {
+        GridStep.BOOK -> layout.withProgress { id ->
+            val book = BibleBook.values()[id]
+            ProgressControl.getReadingProgress(v11n, book) to ProgressControl.getMemorizationProgress(v11n, book)
+        }
+        GridStep.CHAPTER -> {
+            val book = BibleBook.values()[selectedBookNo]
+            layout.withProgress { chapter ->
+                (if (ProgressControl.isChapterRead(v11n, book, chapter)) 1f else 0f) to
+                    ProgressControl.getMemorizationProgress(v11n, book, chapter)
+            }
+        }
+        GridStep.VERSE -> {
+            val book = BibleBook.values()[selectedBookNo]
+            val read = if (ProgressControl.isChapterRead(v11n, book, selectedChapter)) 1f else 0f
+            layout.withProgress { verse ->
+                read to if (ProgressControl.isVerseMemorized(v11n, book, selectedChapter, verse)) 1f else 0f
+            }
+        }
+    }
 }
 
-private suspend fun buildBookStep(
+/** The same cells with the reading and memorization progress that [progress] gives for each id. */
+private suspend fun GridUi.withProgress(progress: suspend (Int) -> Pair<Float, Float>): GridUi {
+    val loaded = buttons.filterNotNull().associate { button ->
+        val (read, memorized) = progress(button.id)
+        button.id to button.copy(readProgress = read, memProgress = memorized)
+    }
+    return copy(
+        buttons = buttons.map { it?.let { button -> loaded.getValue(button.id) } },
+        sections = sections?.map { section -> section.map { loaded.getValue(it.id) } },
+    )
+}
+
+/** A grid step without its progress bars: those take several database queries per book or chapter, this takes none. */
+private fun gridStepLayout(
+    step: GridStep,
+    opts: GridOptions,
+    baseTitle: String,
+    workspaceName: String,
+    selectedBookNo: Int,
+    selectedChapter: Int,
+    navigationControl: NavigationControl,
+    windowControl: WindowControl,
+    isPortrait: Boolean,
+): GridUi = when (step) {
+    GridStep.BOOK -> bookLayout(opts, baseTitle, workspaceName, navigationControl, windowControl, isPortrait)
+    GridStep.CHAPTER -> chapterLayout(opts, selectedBookNo, navigationControl, windowControl, isPortrait)
+    GridStep.VERSE -> verseLayout(opts, selectedBookNo, selectedChapter, navigationControl, windowControl, isPortrait)
+}
+
+private fun bookLayout(
     opts: GridOptions,
     baseTitle: String,
     workspaceName: String,
@@ -99,8 +161,6 @@ private suspend fun buildBookStep(
             longLabel = v11n.getLongName(book),
             colorGroup = categoryIndex(book.ordinal),
             isCurrent = book == currentBook,
-            readProgress = if (opts.showProgress) ProgressControl.getReadingProgress(v11n, book) else 0f,
-            memProgress = if (opts.showProgress) ProgressControl.getMemorizationProgress(v11n, book) else 0f,
         )
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = true)
@@ -113,7 +173,7 @@ private suspend fun buildBookStep(
         buttons = ordered, sections = sections)
 }
 
-private suspend fun buildChapterStep(
+private fun chapterLayout(
     opts: GridOptions,
     selectedBookNo: Int,
     navigationControl: NavigationControl,
@@ -129,8 +189,6 @@ private suspend fun buildChapterStep(
         GridButton(
             id = ch, label = ch.toString(), colorGroup = group,
             isCurrent = cur.book == book && ch == cur.chapter,
-            readProgress = if (opts.showProgress && ProgressControl.isChapterRead(v11n, book, ch)) 1f else 0f,
-            memProgress = if (opts.showProgress) ProgressControl.getMemorizationProgress(v11n, book, ch) else 0f,
         )
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = false)
@@ -140,7 +198,7 @@ private suspend fun buildChapterStep(
         showLongNames = false, showProgress = opts.showProgress, showDeutToggle = false, buttons = ordered)
 }
 
-private suspend fun buildVerseStep(
+private fun verseLayout(
     opts: GridOptions,
     selectedBookNo: Int,
     selectedChapter: Int,
@@ -153,13 +211,10 @@ private suspend fun buildVerseStep(
     val verses = try { v11n.getLastVerse(book, selectedChapter) } catch (e: Exception) { 0 }
     val cur = windowControl.activeWindowPageManager.currentVersePage.singleKey as Verse
     val group = categoryIndex(book.ordinal)
-    val chapterRead = opts.showProgress && ProgressControl.isChapterRead(v11n, book, selectedChapter)
     val buttons = (1..verses).map { vs ->
         GridButton(
             id = vs, label = vs.toString(), colorGroup = group,
             isCurrent = vs == cur.verse && selectedChapter == cur.chapter && book == cur.book,
-            readProgress = if (chapterRead) 1f else 0f,
-            memProgress = if (opts.showProgress && ProgressControl.isVerseMemorized(v11n, book, selectedChapter, vs)) 1f else 0f,
         )
     }
     val layout = layoutGrid(buttons.size, isPortrait, isBookGrid = false)
@@ -213,7 +268,10 @@ fun persistGridOptions(o: GridOptions, navigationControl: NavigationControl, set
     settings.setBoolean("book_grid_group_by_category", o.groupByCategory)
     settings.setBoolean("book_grid_show_long_name", o.longNames)
     settings.setBoolean("book_grid_show_progress", o.showProgress)
-    settings.setBoolean("book_grid_full_screen", o.fullScreen)
+    o.fullScreen?.let {
+        settings.setBoolean("book_grid_full_screen", it)
+        settings.setBoolean("book_grid_full_screen_chosen", true)
+    }
     navigationControl.bibleBookSortOrder = if (o.alphabetical) BibleBookSortOrder.ALPHABETICAL else BibleBookSortOrder.BIBLE_BOOK
     // showScripture is in-memory only (classic isCurrentlyShowingScripture) — not persisted.
 }
@@ -351,9 +409,17 @@ class GridPassageControllerFactory(
         var selectedChapter = 1
         val v11n = navigationControl.versification
         val workspaceName = workspaceName()
+        val initialOptions = initialGridOptions(navigationControl, isScripture, settings)
         return GridChoosePassageController(
             scope = scope,
-            initialOptions = initialGridOptions(navigationControl, isScripture, settings),
+            initialOptions = initialOptions,
+            // A failure here is the build's to report: it runs the same code.
+            stepLayout = { step, opts ->
+                runCatching {
+                    gridStepLayout(step, opts, baseTitle, workspaceName, selectedBookNo, selectedChapter,
+                        navigationControl, windowControl, isPortrait())
+                }.getOrNull()
+            },
             buildStep = { step, opts ->
                 buildGridStep(step, opts, baseTitle, workspaceName, selectedBookNo, selectedChapter,
                     navigationControl, windowControl, isPortrait())

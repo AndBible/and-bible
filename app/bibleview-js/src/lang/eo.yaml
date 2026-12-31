@@ -21,6 +21,7 @@ clearLog: Forviŝi erar‑protokolon
 editTextPlaceholder: Frapetu por redakti tekston
 myDocumentEdit: Redakti paĝon
 myDocumentEmptyPlaceholder: Frapetu por komenci redakti tiun ĉi paĝon
+myDocumentPageUnavailable: Ĉi tiu paĝo ne redakteblas nun. Eble ĝi ankoraŭ atendas sinkronigon.
 inputPlaceholder: Skribu tie ĉi
 inputReference: Enigi biblian referencon
 invalidReference: Ne trovis verson

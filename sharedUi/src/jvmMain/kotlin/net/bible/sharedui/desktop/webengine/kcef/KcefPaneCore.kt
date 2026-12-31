@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.desktop.webengine.kcef
 
+import org.cef.handler.CefFocusHandlerAdapter
 import dev.datlag.kcef.KCEF
 import dev.datlag.kcef.KCEFBrowser
 import dev.datlag.kcef.KCEFClient
@@ -61,6 +62,7 @@ internal class KcefPaneCore(
     private val log: (String) -> Unit,
     private val requestFocus: () -> Unit,
     private val onEditableFocus: (Boolean) -> Unit = {},
+    private val onTabbedOut: (forward: Boolean) -> Unit = {},
     private val onBrowserCreated: (CefBrowser) -> Unit = {},
 ) {
     @Volatile
@@ -127,6 +129,11 @@ internal class KcefPaneCore(
                 onLinkNavigation = { link -> SwingUtilities.invokeLater { if (!disposed) onLinkNavigation?.invoke(link) } },
             ),
         )
+        client.addFocusHandler(object : CefFocusHandlerAdapter() {
+            override fun onTakeFocus(browser: CefBrowser?, next: Boolean) {
+                SwingUtilities.invokeLater { if (!disposed) onTabbedOut(next) }
+            }
+        })
         client.addContextMenuHandler(SuppressChromiumMenuHandler())
         client.addLoadHandler(object : CefLoadHandlerAdapter() {
             override fun onLoadStart(browser: CefBrowser?, frame: CefFrame?, transitionType: CefRequest.TransitionType?) {

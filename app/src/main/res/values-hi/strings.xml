@@ -427,6 +427,10 @@
   <string name="download_refreshing_book_list">दस्तावेज़ सर्वर से उपलब्ध दस्तावेज़ों की सूची ताज़ा की जा रही है…</string>
   <string name="download_source_message1">दस्तावेज़ निम्नलिखित स्रोतों से डाउनलोड किए जाते हैं:</string>
   <string name="error_downloading">डाउनलोड करते समय एक त्रुटि हुई। कृपया अपने इंटरनेट कनेक्शन की जाँच करें।</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">डाउनलोड विफल रहा, क्योंकि कनेक्शन बहुत धीमा था या टूट गया। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">प्रतीक्षारत</string>
   <string name="error_downloading_status">%1$s होस्ट करने वाले सर्वर ने %2$s (%3$d) के कारण त्रुटि लौटाई।</string>
   <string name="storage_space_warning">किताब के लिए जगह कम है</string>
   <string name="too_many_jobs">बहुत सारे कार्य चल रहे हैं। कृपया कुछ के समाप्त होने तक प्रतीक्षा करें और पुनः प्रयास करें।</string>
@@ -453,6 +457,7 @@
   <string name="failed_repositories_message">निम्न दस्तावेज़ सर्वर से कनेक्ट नहीं हो सका: \n\n%s\n\n</string>
   <string name="failed_downloads_message">निम्न फ़ाइलों को डाउनलोड नहीं किया जा सका: \ n \ n%s \ n \ n</string>
   <string name="cant_delete_document">इस दस्तावेज़ को हटाया नहीं जा सकता।</string>
+  <string name="addon_needs_newer_app">इस ऐड-ऑन के नवीनतम संस्करण के लिए AndBible का नया संस्करण चाहिए।</string>
   <string name="bad_document_warning">इस दस्तावेज़ में ज्ञात समस्याएँ हैं।</string>
   <!--Install zip file-->
   <string name="install_zip">फ़ाइलों से दस्तावेज़ लोड करें</string>
@@ -581,6 +586,8 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="forward">आगे बढ़ाना</string>
   <string name="tts_lang_not_available">भाषा मौजूद नही</string>
   <string name="tts_engine_not_available">इस डिवाइस पर टेक्स्ट-टू-स्पीच काम नहीं कर रहा है। जाँचें कि सिस्टम की टेक्स्ट-टू-स्पीच सेटिंग्स में कोई स्पीच इंजन इंस्टॉल और चालू है।</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">बोलने की तैयारी…</string>
   <string name="tts_audio_focus_denied">बोलना शुरू नहीं हो सका क्योंकि कोई दूसरा ऐप ऑडियो का उपयोग कर रहा है।</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">बोलने की गति</string>
@@ -1234,6 +1241,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="label_underline">रेखांकन</string>
   <string name="auto_backups_title">स्वचालित बैकअप</string>
   <string name="backup_file_info">ऐप v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">v%1$d पर अपडेट से पहले, %2$s</string>
   <string name="reset_databases_title">डेटाबेस रीसेट करें</string>
   <string name="reset_databases_description">अलग-अलग डेटाबेस को उनकी प्रारंभिक खाली स्थिति में रीसेट करें। यह वापस नहीं किया जा सकता।</string>
   <string name="last_crash_info_title">अंतिम क्रैश जानकारी</string>
@@ -1732,6 +1740,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="prompt_is_text_transformation">टेक्स्ट रूपांतरण</string>
   <string name="prompt_is_text_transformation_description">एक सरलीकृत system prompt का उपयोग करता है जो टेक्स्ट सामग्री को बदलते समय फ़ॉर्मेटिंग (लिंक, हेडिंग, बोल्ड/इटैलिक) को संरक्षित करता है। कोई टूल उपयोग नहीं किया जाता। अनुवाद और संपादन प्रॉम्प्ट के लिए आदर्श।</string>
   <string name="llm_no_document_creation_intercepted">कार्य पूर्ण हुआ (दस्तावेज़ निर्माण अक्षम)</string>
+  <string name="llm_note_page_deleted">पेज हटा दिया गया है, इसलिए पाठ सहेजा नहीं गया।</string>
   <string name="llm_note_updated">नोट अपडेट किया गया</string>
   <string name="specify_before_run_title">कार्य निर्दिष्ट करें</string>
   <string name="specify_before_run_hint">विशिष्ट कार्य का वर्णन करें…</string>
@@ -1991,6 +2000,10 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="my_document_import_document">फ़ाइलें दस्तावेज़ के रूप में आयात करें</string>
   <string name="my_document_import_empty_selection">कोई आयात योग्य फ़ाइल चयनित नहीं</string>
   <string name="my_document_export_success">पेज सफलतापूर्वक निर्यात किए गए</string>
+  <string name="my_document_awaits_sync">यह दस्तावेज़ अभी भी सिंक की प्रतीक्षा में है, इसलिए बदलाव सहेजा नहीं गया। अगला पूरा सिंक होने के बाद फिर से कोशिश करें।</string>
+  <string name="my_document_text_kept_in">पाठ को उसकी अपनी जगह पर सहेजा नहीं जा सका। इसे मेरे दस्तावेज़ में “%s” में एक पेज के रूप में रखा गया है।</string>
+  <string name="study_pad_entry_not_added">प्रविष्टि जोड़ी नहीं जा सकी, क्योंकि यह स्टडी पैड, या इससे पहले वाली प्रविष्टि, अभी इस डिवाइस पर नहीं है। अगर सिंक पूरा नहीं हुआ है, तो अगला पूरा सिंक होने के बाद फिर से कोशिश करें।</string>
+  <string name="unsaved_pages_name">बिना सहेजे पेज</string>
   <string name="ai_doc_choose_page">AI दस्तावेज़ पेज चुनें</string>
   <string name="prefs_show_ai_doc_markers_title">AI दस्तावेज़ मार्कर दिखाएं</string>
   <string name="prefs_show_ai_doc_markers_summary">छंदों से जुड़े AI-जनित दस्तावेज़ पेजों के लिए मार्कर आइकन दिखाएं</string>
@@ -2136,6 +2149,16 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="prompt_favorite_remove">पसंदीदा से हटाएँ</string>
   <string name="window_unmaximise">सभी विंडो पहले जैसी करें</string>
   <string name="window_menu_button">विंडो मेनू</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">विंडो छोटी करें</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">छोटी की गई</string>
+  <string name="window_is_active">सक्रिय विंडो</string>
+  <string name="window_is_links">लिंक विंडो</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">सिंक समूह %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">दस्तावेज़ चुनें</string>
   <string name="paste_from_clipboard">चिपकाएँ</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">खींचने का हैंडल</string>
@@ -2365,6 +2388,8 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="download_bible_as_well_detail">स्ट्रॉन्ग्स नंबरों के लिए इस बाइबल की ज़रूरत है।</string>
   <string name="passphrase_did_not_work">पासफ़्रेज़ काम नहीं आया।</string>
   <string name="try_again">फिर कोशिश करें</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">अपडेट नहीं हो सका: %s।</string>
   <string name="interrupted_downloads_lead">इन दस्तावेज़ों को फिर से डाउनलोड करें?</string>
   <string name="interrupted_downloads_detail">उनका डाउनलोड बाधित हो गया, इसलिए वे इंस्टॉल नहीं हुए।</string>
   <string name="external_link_open_question">इस लिंक को अपने ब्राउज़र में खोलें?</string>
@@ -2446,6 +2471,10 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="sync_fetch_skip_gap_lead">%s में बदलाव छूटे हुए हैं। उन्हें छोड़ दें?</string>
   <string name="sync_fetch_skip_gap_detail">क्लाउड का डेटा कॉपी हो गया, लेकिन दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं, इसलिए आपके सभी डिवाइसों के नए बदलाव उनके आने तक रुके हुए हैं। छोड़े गए बदलाव इस डिवाइस पर कभी नहीं आते, और उन पर निर्भर बाद के बदलाव हटाए जा सकते हैं। आप प्रतीक्षा भी कर सकते हैं और बाद में सिंक सेटिंग्स में उन्हें छोड़ सकते हैं।</string>
   <string name="sync_skip_gap_not_now">अभी नहीं</string>
+  <string name="reading_plan_unfinished_copy_change_lead">क्लाउड कॉपी पूरी होने से पहले इस योजना को बदलें?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">क्लाउड कॉपी पूरी होने से पहले इस योजना को रिसेट करें?</string>
+  <string name="reading_plan_unfinished_copy_detail">आपके अन्य डिवाइस से इस योजना की प्रगति शायद अभी यहाँ नहीं आई है। अगर आप जारी रखते हैं, तो वह आपके सभी डिवाइस पर बदली या हटाई जा सकती है। उसे बनाए रखने के लिए रद्द करें और अगला पूरा सिंक होने के बाद फिर से कोशिश करें।</string>
+  <string name="reading_plan_awaits_copy_continue">फिर भी जारी रखें</string>
   <string name="sync_patch_gap_row_title">छूटे हुए बदलाव: %s</string>
   <string name="sync_patch_gap_row_summary">दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं, इसलिए आपके सभी डिवाइसों से आने वाले बदलाव रुके हुए हैं। इस डिवाइस पर छूटे हुए बदलाव छोड़ने के लिए टैप करें।</string>
   <string name="sync_skip_gap_lead">“%s” में छूटे हुए बदलाव छोड़ दें?</string>
@@ -2455,6 +2484,14 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="sync_too_old_detail">क्लाउड डेटा इस ऐप द्वारा समर्थित संस्करण से नए संस्करण का उपयोग करता है। उसका सिंक अभी के लिए बंद है; उसे फिर चालू करने के लिए ऐप अपडेट करें।</string>
   <string name="backup_replace_lead">अपने %s को बैकअप से बदलें?</string>
   <string name="backup_replace_detail">इस डिवाइस पर जो अभी है, वह अधिलेखित हो जाता है और पुनः प्राप्त नहीं किया जा सकता।</string>
+  <string name="restore_some_left_out_lead">कुछ अनुभाग पुनर्स्थापित नहीं किए जा सकते</string>
+  <string name="restore_all_newer_lead">यह बैकअप ऐप के नए संस्करण से बनाया गया था</string>
+  <string name="restore_nothing_usable_lead">ऐप का यह संस्करण इस बैकअप को पुनर्स्थापित नहीं कर सकता</string>
+  <string name="restore_all_newer_detail">कुछ भी पुनर्स्थापित नहीं हुआ। ऐप को अपडेट करें, फिर इस बैकअप को दोबारा पुनर्स्थापित करें। इसमें शामिल है:\n%s</string>
+  <string name="restore_newer_sections">ऐप के नए संस्करण से बनाए गए। इन्हें पुनर्स्थापित करने के लिए ऐप अपडेट करें:\n%s</string>
+  <string name="restore_damaged_sections">बैकअप फ़ाइल में क्षतिग्रस्त:\n%s</string>
+  <string name="restore_unknown_section">अन्य सामग्री जिसे यह संस्करण नहीं पहचानता</string>
+  <string name="restore_the_rest">बाकी पुनर्स्थापित करें</string>
   <string name="reset_database_lead">“%1$s” को उसकी प्रारंभिक स्थिति में रीसेट करें?</string>
   <string name="reset_database_detail">इसका सारा डेटा स्थायी रूप से हट जाता है। इसे पूर्ववत नहीं किया जा सकता।</string>
   <string name="reset_database_button">रीसेट करें</string>

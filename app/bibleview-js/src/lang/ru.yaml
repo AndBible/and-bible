@@ -21,6 +21,7 @@ clearLog: Очистить журнал ошибок
 editTextPlaceholder: Нажмите, чтобы отредактировать текст
 myDocumentEdit: Редактировать страницу
 myDocumentEmptyPlaceholder: Нажмите, чтобы начать редактирование
+myDocumentPageUnavailable: Сейчас эту страницу нельзя редактировать. Возможно, она всё ещё ожидает синхронизации.
 inputPlaceholder: Пишите здесь
 inputReference: Введите ссылку
 invalidReference: Стих не найден

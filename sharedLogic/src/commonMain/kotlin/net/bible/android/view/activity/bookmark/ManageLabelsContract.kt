@@ -58,8 +58,20 @@ object ManageLabelsContract {
         /** False when the labelled bookmarks take no primary label from this payload (the bookmark list): the editor hides its "main label" switch. */
         val bookmarkPrimaryApplies: Boolean = true,
 
+        /**
+         * What [selectedLabels] was when the bookmark list asked, less the labels deleted since. Unlike the controller's
+         * seeds it survives "Edit labels", where the full screen starts from the sheet's ticks. Null: not asked by the list.
+         */
+        var originalLabels: Set<IdType>? = null,
+
         var reset: Boolean = false,
     ) {
+        /**
+         * False when the ticks are back where they started: the bookmarks of a mixed selection then keep their own labels
+         * instead of each getting the labels of all.
+         */
+        val bookmarkLabelsChanged: Boolean get() = selectedLabels != originalLabels
+
         val showUnassigned: Boolean get() = setOf(Mode.HIDELABELS, Mode.WORKSPACE).contains(mode)
         val showCheckboxes: Boolean get() = setOf(Mode.HIDELABELS, Mode.ASSIGN).contains(mode)
         val hasResetButton: Boolean get() = setOf(Mode.WORKSPACE, Mode.HIDELABELS).contains(mode)

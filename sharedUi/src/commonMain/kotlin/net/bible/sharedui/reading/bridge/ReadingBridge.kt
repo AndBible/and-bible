@@ -355,8 +355,8 @@ class ReadingBridge(
     }
 
     // Family delegations.
-    override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) = bookmarks.saveBookmarkNote(bookmarkId, note, madeFrom)
-    override fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?) = bookmarks.saveGenericBookmarkNote(bookmarkId, note, madeFrom)
+    override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) = bookmarks.saveBookmarkNote(bookmarkId, note, madeFrom, contentType)
+    override fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) = bookmarks.saveGenericBookmarkNote(bookmarkId, note, madeFrom, contentType)
     override fun removeBookmark(bookmarkId: String) = bookmarks.removeBookmark(bookmarkId)
     override fun removeGenericBookmark(bookmarkId: String) = bookmarks.removeGenericBookmark(bookmarkId)
     override fun assignLabels(bookmarkId: String) = bookmarks.assignLabels(bookmarkId)
@@ -372,7 +372,7 @@ class ReadingBridge(
     override fun updateOrderNumber(labelId: String, data: String) = bookmarks.updateOrderNumber(labelId, data)
     override fun setStudyPadCursor(labelId: String, orderNumber: Int) = bookmarks.setStudyPadCursor(labelId, orderNumber)
     override fun updateStudyPadTextEntry(data: String) = bookmarks.updateStudyPadTextEntry(data)
-    override fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?) = bookmarks.updateStudyPadTextEntryText(id, text, madeFrom)
+    override fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?, contentType: String?) = bookmarks.updateStudyPadTextEntryText(id, text, madeFrom, contentType)
     override fun updateBookmarkToLabel(data: String) = bookmarks.updateBookmarkToLabel(data)
     override fun updateGenericBookmarkToLabel(data: String) = bookmarks.updateGenericBookmarkToLabel(data)
     override fun shareBookmarkVerse(bookmarkId: String) = contentFamily.shareBookmarkVerse(bookmarkId)

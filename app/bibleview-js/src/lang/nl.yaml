@@ -21,6 +21,7 @@ clearLog: Leeg fout log
 editTextPlaceholder: Tik hier om tekst te bewerken
 myDocumentEdit: Pagina bewerken
 myDocumentEmptyPlaceholder: Tik om deze pagina te bewerken
+myDocumentPageUnavailable: Deze pagina kan nu niet worden bewerkt. Mogelijk wacht ze nog op synchronisatie.
 inputPlaceholder: Schrijf hier
 inputReference: Voer bijbelverwijzing in
 invalidReference: Vers niet gevonden

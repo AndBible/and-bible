@@ -37,6 +37,7 @@ import net.bible.sharedui.assembly.StartupPhase
 import net.bible.sharedui.desktop.assembly.DESKTOP_DEVICE_SETTINGS_FILE
 import net.bible.sharedui.desktop.assembly.DesktopAppHostPlatform
 import net.bible.sharedui.desktop.assembly.DesktopAppStartup
+import net.bible.sharedui.desktop.assembly.DesktopEditorsExitSave
 import net.bible.sharedui.desktop.assembly.DesktopExitPersistence
 import net.bible.sharedui.desktop.assembly.DesktopHostLifecycle
 import net.bible.sharedui.desktop.assembly.DesktopStartupException
@@ -214,6 +215,8 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
     val windowFullScreen = DesktopWindowFullScreen(onLeftByOs = { HostReadingWindows.leaveFullScreen() }, later = DesktopWindowFullScreen.swingLater())
     val exitRequested = mutableStateOf(false)
     var shutdownEngine: () -> Unit = {}
+    var saveOpenEditors: (onDone: () -> Unit) -> Unit = { it() }
+    val editorsSave = DesktopEditorsExitSave { saveOpenEditors(it) }
     val closeCoordinator = DesktopEngineCloseCoordinator { shutdownEngine() }
     var exitStatus = 0
     val state: DesktopStartupState
@@ -237,6 +240,7 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
         val log: (String) -> Unit = ::desktopEngineLog
         val engine = createDesktopEngine(provider, index.parent, paths, log)
         val panes = DesktopReadingPaneEngine(engine, log, onRendererGone = desktopRendererRecovery())
+        saveOpenEditors = panes::saveOpenEditors
         val platform by lazy { DesktopAppHostPlatform(lifecycle, panes, windowHandle, windowFullScreen = windowFullScreen) }
         val webViews = DesktopBibleWebViews(engine, log)
         state = DesktopStartupState(
@@ -272,6 +276,8 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
 
     val persistence = DesktopExitPersistence(
         persist = {
+            // Done already after a window close; a JVM hook without one (SIGTERM, end of the session) does it here.
+            editorsSave.await()
             // No lifecycle/UI callbacks here: JVM hooks run off AWT. The saver joins any background save itself.
             val settled = runBlocking { state.awaitStartupSettled(STARTUP_SETTLE_TIMEOUT_MS) }
             if (settled) persistAndMarkClean({ DesktopAppStartup.persistBeforeExit() }, state::markCleanExit)
@@ -285,11 +291,11 @@ private fun runApp(args: List<String>, provider: DesktopEngineProvider) {
         val tasks = exitTasksAfterStartup(state)
         val liveTasks by androidx.compose.runtime.rememberUpdatedState(tasks)
         val closeRequests = remember {
-            DesktopCloseRequests(tasks = { liveTasks }, beforeClose = {
-                // Stop acknowledging hand-offs before the sync push; lifecycle saves precede pane removal.
-                DesktopEarlyIncomingFiles.closeInstalled()
-                lifecycle.onExit()
-            })
+            // Stop acknowledging hand-offs before the exit begins; lifecycle saves precede pane removal.
+            DesktopCloseRequests(
+                tasks = { liveTasks }, saveEditors = editorsSave::start,
+                beforeSave = DesktopEarlyIncomingFiles::closeInstalled, beforeClose = lifecycle::onExit,
+            )
         }
         val closing = closeRequests.closing
         val skipRequested = closeRequests.skipRequested

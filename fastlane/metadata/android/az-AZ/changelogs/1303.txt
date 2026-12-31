@@ -1,0 +1,8 @@
+• Qeyddə yazılan son mətn artıq itmir
+• Kopyalanan mətn tam və dəqiqdir
+• Etiketləri dəyişmək StudyPad sırasını pozmur
+• Daha etibarlı CSV idxalı, bərpa və WebDAV sinxronu
+• HTML və Markdown səhifələri düzgün göstərilir
+• Daha yaxşı kitab seçimi, klaviatura və ekran oxuyucusu
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

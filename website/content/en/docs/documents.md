@@ -325,6 +325,13 @@ sort*:
 Tick *Remember these settings* to keep your choices, or use *Reset to defaults*.
 Pull down on the list to refresh the catalogue.
 
+If the list of a repository cannot be updated (no connection, the server does not answer, or
+a network filter blocks it), a line above the list names it, for example
+*Could not update: CrossWire, Lockman (CrossWire).* Until an update succeeds you see the
+documents of the list that AndBible loaded earlier; if there is no earlier list, the documents of
+that repository are missing. Tap *Try again* to update the lists again. *Download errors* in
+the menu (⋮) has more details.
+
 A document that is already installed shows a check mark. When a newer version is in the
 catalogue the row shows an upward arrow, and with the default sort the status
 *Update available* is listed near the top. Tap the row to update it. If you have bookmarks

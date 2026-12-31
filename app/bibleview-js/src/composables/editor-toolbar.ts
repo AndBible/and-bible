@@ -15,6 +15,76 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import {setupWindowEventListener} from "@/utils";
+
+/** The longest time from the end of a touch to its click: a WebView can first wait for a second tap (about 300 ms). */
+const CLICK_DELAY = 1000;
+/** The longest way in px that a browser moves a tap. A click farther away is another one, for example of a mouse. */
+const CLICK_DISTANCE = 48;
+
+/**
+ * Makes a tap that begins on the note editor's toolbar [getBar] act on the toolbar, on the button under the finger (#4416).
+ *
+ * A finger has an area, and Chromium moves a tap to the clickable element that this area covers best. For a tap on the
+ * lower part of a button that can be the space below the toolbar or the page behind the note: the button did nothing, or
+ * the editing ended. The target of `touchstart` can be moved as well, only its coordinates tell where the finger was.
+ *
+ * Listens in the capture phase of the window, so before the document's listeners that end the editing or close the note.
+ */
+export function useToolbarTouches(getBar: () => Element | null | undefined) {
+    /** The toolbar's button under the latest touch, null when it began beside the buttons; undefined: not on the toolbar. */
+    let pressed: HTMLButtonElement | null | undefined;
+    let endedAt: number | null = null;
+    let touchedAt = {x: 0, y: 0};
+
+    function forget() {
+        pressed = undefined;
+        endedAt = null;
+    }
+
+    /** Whether [event] of a touch that began on the toolbar went somewhere else. */
+    function isMovedAway(event: MouseEvent): boolean {
+        // A tap's own click comes after its touchend: one before that is an earlier tap's.
+        if (pressed === undefined || endedAt === null) return false;
+        const distance = Math.hypot(event.clientX - touchedAt.x, event.clientY - touchedAt.y);
+        if (distance > CLICK_DISTANCE || event.timeStamp - endedAt > CLICK_DELAY) {
+            forget();
+            return false;
+        }
+        const target = event.target as Element | null;
+        // Beside the buttons the browser's choice is fine (the nearest button, or the text), within the editor.
+        return pressed ? !pressed.contains(target) : !getBar()?.closest(".editor-container")?.contains(target);
+    }
+
+    setupWindowEventListener("touchstart", (event: TouchEvent) => {
+        forget();
+        const bar = getBar();
+        if (!bar || event.touches.length !== 1) return;
+        const {clientX, clientY} = event.touches[0];
+        touchedAt = {x: clientX, y: clientY};
+        const touched = document.elementFromPoint(clientX, clientY);
+        if (touched && bar.contains(touched)) pressed = touched.closest("button");
+    }, {capture: true, passive: true});
+    setupWindowEventListener("touchend", (event: TouchEvent) => { endedAt = event.timeStamp; }, {capture: true, passive: true});
+    setupWindowEventListener("touchcancel", forget, {capture: true, passive: true});
+    setupWindowEventListener("mousedown", (event: MouseEvent) => {
+        // The focus, and so the keyboard, stays in the text (#4367).
+        if (isMovedAway(event)) event.preventDefault();
+    }, true);
+    setupWindowEventListener("click", (event: MouseEvent) => {
+        // The touch is still down: its own click is yet to come.
+        if (endedAt === null) return;
+        const movedAway = isMovedAway(event);
+        const button = pressed;
+        // Before the click below, which comes back here.
+        forget();
+        if (!movedAway) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (button?.isConnected) button.click();
+    }, true);
+}
+
 /** The nearest ancestor of [el] that scrolls vertically itself, or null when only the document does. */
 export function findScrollContainer(el: Element): HTMLElement | null {
     let node = el.parentElement;

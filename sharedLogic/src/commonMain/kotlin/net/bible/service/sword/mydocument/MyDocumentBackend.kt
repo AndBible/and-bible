@@ -34,6 +34,7 @@ import org.crosswire.jsword.book.sword.state.OpenFileState
 import org.crosswire.jsword.passage.DefaultKeyList
 import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.crosswire.jsword.passage.Key
+import net.bible.sharedlogic.markdown.HtmlPageToXhtml
 import net.bible.sharedlogic.platform.MyDocumentStoreEdge
 import net.bible.sharedlogic.platform.PlatformLocales
 import net.bible.sharedcore.platform.MarkdownRenderer
@@ -64,7 +65,7 @@ class MyDocumentOpenFileState(
  *
  * Content is returned wrapped in OSIS-like tags:
  * - MARKDOWN content: converted to XHTML via commonmark-java, then addAnchors() adds BVA elements
- * - HTML content: <OsisHtml>escaped content</OsisHtml>
+ * - HTML content: converted to XHTML by [HtmlPageToXhtml], then the same; BibleView cleans it with DOMPurify
  * - OSIS content: returned as-is
  *
  * Page list is cached to avoid repeated DB queries during TOC building.
@@ -144,14 +145,14 @@ class MyDocumentBackend(
         val content = page.content ?: ""
 
         // MARKDOWN: converted to XHTML, addAnchors() adds BVA elements for scroll tracking
-        // HTML: wrapped in <html> tag, rendered by Vue.js Html component
+        // HTML: the same; BibleView knows the page to clean by its mydoc-html class (isHtmlPage)
         // OSIS: returned as-is
         // AI footer is rendered by Vue.js OsisDocument component, not embedded in content.
         return when (page.contentType) {
             MyDocumentContentType.MARKDOWN ->
                 "<div class=\"mydoc-markdown\">${markdownToXhtml(content)}</div>"
             MyDocumentContentType.HTML ->
-                "<div class=\"mydoc-html\"><html>${escapeXml11(content)}</html></div>"
+                "<div class=\"mydoc-html\">${HtmlPageToXhtml.toXhtml(content)}</div>"
             MyDocumentContentType.OSIS -> content
         }
     }

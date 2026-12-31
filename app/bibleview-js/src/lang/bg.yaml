@@ -21,6 +21,7 @@ clearLog: Изчисти журнала с грешки
 editTextPlaceholder: Докоснете, за да редактирате текст
 myDocumentEdit: Редактирай страница
 myDocumentEmptyPlaceholder: Докоснете, за да започнете редактиране на тази страница
+myDocumentPageUnavailable: Тази страница не може да се редактира сега. Възможно е все още да чака синхронизиране.
 inputPlaceholder: Пишете тук
 inputReference: Въведете библейска препратка
 invalidReference: Стихът не е намерен

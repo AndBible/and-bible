@@ -16,6 +16,10 @@
  */
 package net.bible.sharedcore.navigation
 
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -1719,6 +1723,62 @@ class DocumentSelectionControllerTest {
         c.select("b", parentDocId = "a")
         selecting(null).select("c", parentDocId = "a")
         assertEquals(listOf("a" to null, "b" to "a", "c" to null), selected)
+    }
+
+    @Test fun failed_repositories_are_published_and_cleared() {
+        val c = controller()
+        assertEquals(emptyList(), c.failedRepositories.value)
+        c.setFailedRepositories(listOf("CrossWire", "Lockman (CrossWire)"))
+        assertEquals(listOf("CrossWire", "Lockman (CrossWire)"), c.failedRepositories.value)
+        c.setFailedRepositories(emptyList())
+        assertEquals(emptyList(), c.failedRepositories.value)
+    }
+
+    @Test fun catalogue_loading_is_true_until_the_last_overlapping_load_ends() = runTest {
+        val c = controller()
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        val a = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { first.await() } }
+        val b = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { second.await() } }
+        assertTrue(c.catalogueLoading.value)
+        first.complete(Unit); a.join()
+        assertTrue(c.catalogueLoading.value)
+        second.complete(Unit); b.join()
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    @Test fun retry_does_not_start_twice_while_a_load_runs() = runTest {
+        val c = controller()
+        c.setFailedRepositories(listOf("CrossWire"))
+        val gate = CompletableDeferred<Unit>()
+        var reloads = 0
+        val reload: suspend () -> Unit = { reloads++; gate.await(); c.setFailedRepositories(emptyList()) }
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { c.retryFailedRepositories(reload) }
+        launch(start = CoroutineStart.UNDISPATCHED) { c.retryFailedRepositories(reload) }
+        assertEquals(1, reloads)
+        gate.complete(Unit); first.join()
+        assertEquals(emptyList(), c.failedRepositories.value)
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    @Test fun retry_is_ignored_while_another_load_runs() = runTest {
+        val c = controller()
+        val gate = CompletableDeferred<Unit>()
+        val load = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { gate.await() } }
+        var reloads = 0
+        c.retryFailedRepositories { reloads++ }
+        assertEquals(0, reloads)
+        gate.complete(Unit); load.join()
+        c.retryFailedRepositories { reloads++ }
+        assertEquals(1, reloads)
+    }
+
+    @Test fun a_cancelled_load_ends_the_loading_state() = runTest {
+        val c = controller()
+        val load = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { awaitCancellation() } }
+        assertTrue(c.catalogueLoading.value)
+        load.cancelAndJoin()
+        assertFalse(c.catalogueLoading.value)
     }
 
     private companion object {

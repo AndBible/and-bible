@@ -1,5 +1,8 @@
 package net.bible.android.view.compose
 
+import androidx.compose.ui.platform.LocalContext
+import net.bible.sharedui.strings.AndroidStrings
+import net.bible.sharedui.strings.LocalStrings
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
@@ -41,14 +44,14 @@ class WindowButtonMonochromeBehaviorTest {
         var density = 1f
         compose.setContent {
             density = LocalDensity.current.density
-            AbTheme(darkTheme = false, colorMode = DisplayColorMode.MONOCHROME) {
+            CompositionLocalProvider(LocalStrings provides AndroidStrings(LocalContext.current)) { AbTheme(darkTheme = false, colorMode = DisplayColorMode.MONOCHROME) {
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                     val c = case.value
                     CompositionLocalProvider(LocalPinIcon provides { painterResource(R.drawable.ic_pin) }) {
                         WindowButton("", false, c.minimised, c.pinned, c.links, 0, c.mode, {}, {})
                     }
                 }
-            }
+            } }
         }
         fun capture(c: Case, block: (Bitmap) -> Unit) {
             compose.runOnIdle { case.value = c }
@@ -98,11 +101,11 @@ class WindowButtonMonochromeBehaviorTest {
         var density = 1f
         compose.setContent {
             density = LocalDensity.current.density
-            AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
+            CompositionLocalProvider(LocalStrings provides AndroidStrings(LocalContext.current)) { AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
                 Box(Modifier.fillMaxSize()) {
                     WindowButton("H", active.value, true, false, false, 0, mode.value, {}, {})
                 }
-            }
+            } }
         }
         for (theme in listOf(false, true)) for (buttonMode in WindowButtonMode.entries) {
             for (selected in listOf(false, true)) {
@@ -151,11 +154,11 @@ class WindowButtonMonochromeBehaviorTest {
         var density = 1f
         compose.setContent {
             density = LocalDensity.current.density
-            AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
+            CompositionLocalProvider(LocalStrings provides AndroidStrings(LocalContext.current)) { AbTheme(darkTheme = dark.value, colorMode = DisplayColorMode.MONOCHROME) {
                 Box(Modifier.fillMaxSize()) {
                     WindowButton(label.value, active.value, false, false, false, 0, mode.value, {}, {})
                 }
-            }
+            } }
         }
         for (theme in listOf(false, true)) for (buttonMode in WindowButtonMode.entries) {
             for (selected in listOf(false, true)) {

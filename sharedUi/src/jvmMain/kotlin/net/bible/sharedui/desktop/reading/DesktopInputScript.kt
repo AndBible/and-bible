@@ -91,7 +91,7 @@ window.addEventListener('keydown', function (e) {
     }
   } else if (e.altKey && !ctrl) {
     if (!ed && (k === 'ArrowLeft' || k === 'ArrowRight')) hit = true;
-  } else if (k === 'F11' && !ctrl && !e.altKey) hit = true;
+  } else if ((k === 'F11' || k === 'F6') && !ctrl && !e.altKey) hit = true;
   if (!hit) return;
   e.preventDefault(); e.stopPropagation();
   var o = d.flags(e); o.type = 'key'; o.key = kk.length === 1 ? kk : k; o.editable = ed; if (selection !== null) o.selection = selection;

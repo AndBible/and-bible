@@ -423,6 +423,10 @@
   <string name="download_refreshing_book_list">Refresh daftar dokumen yang tersedia</string>
   <string name="download_source_message1">Dokumen diunduh dari sumber berikut:</string>
   <string name="error_downloading">Terjadi kesalahan saat mengunduh. Silakan periksa koneksi internet Anda.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Pengunduhan gagal karena koneksi terlalu lambat atau terputus. Periksa koneksi internet Anda dan coba lagi.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Menunggu</string>
   <string name="error_downloading_status">Server yang menjadi tuan rumah %1$s mengembalikan kesalahan karena %2$s (%3$d).</string>
   <string name="storage_space_warning">Kurangnya tempat penyimpanan lokal.</string>
   <string name="too_many_jobs">Terlalu banyak tugas yang sedang berjalan. Silahkan tunggu sampai selesai dan coba lagi.</string>
@@ -449,6 +453,7 @@
   <string name="failed_repositories_message">Tidak dapat terhubung ke server dokumen berikut: \n\n%s\n\n</string>
   <string name="failed_downloads_message">File berikut tidak dapat diunduh:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dokumen ini tidak dapat dihapus.</string>
+  <string name="addon_needs_newer_app">Versi terbaru add-on ini memerlukan versi AndBible yang lebih baru.</string>
   <string name="bad_document_warning">Dokumen ini memiliki masalah yang diketahui.</string>
   <!--Install zip file-->
   <string name="install_zip">Buka Dokumen dari Zip</string>
@@ -573,6 +578,8 @@
   <string name="forward">Maju</string>
   <string name="tts_lang_not_available">Bahasa tidak tersedia.</string>
   <string name="tts_engine_not_available">Teks-ke-ucapan tidak berfungsi di perangkat ini. Pastikan mesin ucapan terpasang dan diaktifkan di pengaturan teks-ke-ucapan sistem.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Bersiap membacakan…</string>
   <string name="tts_audio_focus_denied">Ucapan tidak dapat dimulai karena aplikasi lain sedang memakai audio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kecepatan berbicara</string>
@@ -1175,6 +1182,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="label_underline">Garis bawah</string>
   <string name="auto_backups_title">Cadangan Otomatis</string>
   <string name="backup_file_info">Aplikasi v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Sebelum pembaruan ke v%1$d, %2$s</string>
   <string name="reset_databases_title">Atur Ulang Basis Data</string>
   <string name="reset_databases_description">Atur ulang basis data individual ke kondisi awal yang kosong. Tindakan ini tidak dapat dibatalkan.</string>
   <string name="last_crash_info_title">Info kerusakan terakhir</string>
@@ -1672,6 +1680,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="prompt_is_text_transformation">Transformasi teks</string>
   <string name="prompt_is_text_transformation_description">Menggunakan prompt sistem yang disederhanakan yang mempertahankan format (tautan, judul, tebal/miring) sambil mengubah konten teks. Tidak menggunakan alat. Ideal untuk prompt terjemahan dan pengeditan.</string>
   <string name="llm_no_document_creation_intercepted">Tugas selesai (pembuatan dokumen dinonaktifkan)</string>
+  <string name="llm_note_page_deleted">Halaman telah dihapus, jadi teks tidak disimpan.</string>
   <string name="llm_note_updated">Catatan diperbarui</string>
   <string name="specify_before_run_title">Tentukan tugas</string>
   <string name="specify_before_run_hint">Jelaskan tugas spesifiknya…</string>
@@ -1931,6 +1940,10 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="my_document_import_document">Impor file sebagai dokumen</string>
   <string name="my_document_import_empty_selection">Tidak ada file yang dapat diimpor dipilih</string>
   <string name="my_document_export_success">Halaman berhasil diekspor</string>
+  <string name="my_document_awaits_sync">Dokumen ini masih menunggu sinkronisasi, jadi perubahan tidak disimpan. Coba lagi setelah sinkronisasi lengkap berikutnya.</string>
+  <string name="my_document_text_kept_in">Teks tidak dapat disimpan di tempatnya sendiri. Teks disimpan sebagai halaman di “%s” di Dokumenku.</string>
+  <string name="study_pad_entry_not_added">Entri tidak dapat ditambahkan karena Lembar Studi ini, atau entri sebelumnya, saat ini tidak ada di perangkat ini. Jika sinkronisasi belum selesai, coba lagi setelah sinkronisasi lengkap berikutnya.</string>
+  <string name="unsaved_pages_name">Halaman yang belum disimpan</string>
   <string name="ai_doc_choose_page">Pilih halaman dokumen AI</string>
   <string name="prefs_show_ai_doc_markers_title">Tampilkan penanda dokumen AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Tampilkan ikon penanda untuk halaman dokumen yang dihasilkan AI yang terhubung ke ayat</string>
@@ -2074,6 +2087,16 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="prompt_favorite_remove">Hapus dari favorit</string>
   <string name="window_unmaximise">Pulihkan semua jendela</string>
   <string name="window_menu_button">Menu jendela</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Perkecil jendela</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">diperkecil</string>
+  <string name="window_is_active">jendela aktif</string>
+  <string name="window_is_links">jendela tautan</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grup sinkronisasi %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Pilih dokumen</string>
   <string name="paste_from_clipboard">Tempel</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Gagang seret</string>
@@ -2298,6 +2321,8 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="download_bible_as_well_detail">Nomor Strong tersebut memerlukan Alkitab ini.</string>
   <string name="passphrase_did_not_work">Frasa sandi tidak berhasil.</string>
   <string name="try_again">Coba lagi</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Tidak dapat memperbarui: %s.</string>
   <string name="interrupted_downloads_lead">Unduh dokumen ini lagi?</string>
   <string name="interrupted_downloads_detail">Unduhannya terputus, sehingga dokumen belum terinstal.</string>
   <string name="external_link_open_question">Buka tautan ini di browser Anda?</string>
@@ -2379,6 +2404,10 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="sync_fetch_skip_gap_lead">Perubahan hilang di %s. Lewati?</string>
   <string name="sync_fetch_skip_gap_detail">Data cloud telah disalin, tetapi perubahan dari perangkat lain tidak ada di server, sehingga perubahan yang lebih baru dari semua perangkat Anda dijeda sampai perubahan itu tiba. Perubahan yang dilewati tidak akan pernah tiba di perangkat ini, dan perubahan berikutnya yang bergantung padanya mungkin dibuang. Anda juga dapat menunggu, lalu melewatinya nanti di pengaturan sinkronisasi.</string>
   <string name="sync_skip_gap_not_now">Nanti saja</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Ubah rencana ini sebelum salinan dari cloud selesai?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Atur ulang rencana ini sebelum salinan dari cloud selesai?</string>
+  <string name="reading_plan_unfinished_copy_detail">Kemajuan rencana ini dari perangkat Anda yang lain mungkin belum ada di sini. Jika Anda melanjutkan, kemajuan itu mungkin diganti atau dihapus di semua perangkat Anda. Untuk mempertahankannya, batalkan dan coba lagi setelah sinkronisasi lengkap berikutnya.</string>
+  <string name="reading_plan_awaits_copy_continue">Tetap lanjutkan</string>
   <string name="sync_patch_gap_row_title">Perubahan hilang: %s</string>
   <string name="sync_patch_gap_row_summary">Perubahan dari perangkat lain tidak ada di server, sehingga perubahan masuk dari semua perangkat Anda dijeda. Ketuk untuk melewati perubahan yang hilang di perangkat ini.</string>
   <string name="sync_skip_gap_lead">Lewati perubahan yang hilang di “%s”?</string>
@@ -2388,6 +2417,14 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="sync_too_old_detail">Data cloud memakai versi yang lebih baru daripada yang didukung aplikasi ini. Sinkronisasinya dimatikan untuk sementara; perbarui aplikasi untuk menyalakannya kembali.</string>
   <string name="backup_replace_lead">Ganti %s Anda dengan cadangan?</string>
   <string name="backup_replace_detail">Yang ada di perangkat ini sekarang akan ditimpa dan tidak dapat dipulihkan.</string>
+  <string name="restore_some_left_out_lead">Beberapa bagian tidak dapat dipulihkan</string>
+  <string name="restore_all_newer_lead">Cadangan ini dibuat dengan versi aplikasi yang lebih baru</string>
+  <string name="restore_nothing_usable_lead">Versi aplikasi ini tidak dapat memulihkan cadangan ini</string>
+  <string name="restore_all_newer_detail">Tidak ada yang dipulihkan. Perbarui aplikasi, lalu pulihkan cadangan ini lagi. Cadangan ini berisi:\n%s</string>
+  <string name="restore_newer_sections">Dibuat dengan versi aplikasi yang lebih baru. Perbarui aplikasi untuk memulihkannya:\n%s</string>
+  <string name="restore_damaged_sections">Rusak di dalam file cadangan:\n%s</string>
+  <string name="restore_unknown_section">Konten lain yang tidak dikenali versi ini</string>
+  <string name="restore_the_rest">Pulihkan sisanya</string>
   <string name="reset_database_lead">Atur ulang “%1$s” ke keadaan awal?</string>
   <string name="reset_database_detail">Semua data di dalamnya dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
   <string name="reset_database_button">Atur ulang</string>

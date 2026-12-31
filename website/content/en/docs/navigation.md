@@ -6,9 +6,10 @@ To open a bible reference, simply click on the book name at the top of the scree
 
 [![AndBible Header Reference](images/header-reference.png){ height="100" }](images/header-reference.png)
 
-The *Book Chooser* opens by default as a sheet over the reading view, where you can
-select any book available in the current document. You can also choose a full-screen
-chooser (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
+The *Book Chooser* opens as a sheet over the reading view, where you can
+select any book available in the current document. On a phone where the sheet cannot show
+all the books at once, the chooser opens on the full screen instead. You can choose
+either one yourself (see [Book Chooser Customizations](#book-chooser-customizations)). The keyboard
 shortcuts (**Ctrl+B**, **Ctrl+L** on the desktop, **Cmd+B** on iOS) and a switch to
 a document that does not contain your current reference open the same chooser.
 A Bible with the standard canon offers 66 books; a smaller commentary shows only
@@ -17,7 +18,7 @@ the books available in that commentary.
 After you select the book, the chooser moves on to the chapters, where you can
 select the chapter. When you pick the book you are reading, the chapter you are
 reading (and, at the verse step, the verse) is highlighted and scrolled into
-view, so a long book such as Psalms opens near your place. The default sheet slides up over
+view, so a long book such as Psalms opens near your place. The sheet slides up over
 the lower part of the reading screen, and the book you are reading is outlined:
 
 [![The Choose Book sheet over the reading view](images/book-chapter-chooser.png){ width="200" }](images/book-chapter-chooser.png)
@@ -58,9 +59,13 @@ in the header of the *Book Chooser* at the book step, in both sheet and full-scr
 > - **Show progress bars:** Shows the [reading progress](reading_progress.md#progress-indicators)
 >     bars on the book and chapter buttons.
 > - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
->     instead of in a sheet. The change applies immediately and is remembered; uncheck it to return
->     to the sheet. On supported portrait screens, all 66 books of the standard canon fit at once.
->     On Android 15 and later with three-button navigation, the chooser background extends behind
+>     instead of in a sheet; uncheck it to use the sheet. The change applies immediately and is
+>     remembered. Until you choose, a phone uses the full screen when the sheet cannot show all the
+>     books without scrolling (smaller phones, phones held sideways, or books grouped by category), and
+>     the sheet otherwise. Tablets and computers use the sheet. The full screen never scrolls: the
+>     buttons for the books, chapters and verses share the whole screen, and get smaller when there
+>     are many of them (Psalm 119, or a phone held sideways). On Android 15 and later with
+>     three-button navigation, the chooser background extends behind
 >     the navigation buttons without the system's shaded overlay. General books and maps still use
 >     their entry sheet.
 
@@ -323,7 +328,7 @@ work while a native text field of the app (for example the search field) has foc
 | **Alt+M** | Open the main menu | All |
 | **Alt+O** | Open the ⋮ menu | All |
 | **Alt+Up**, **Alt+Down** | Switch to the previous / next window (also **Alt+Left**, **Alt+Right** on Android and iOS) | All |
-| **Alt+Left** | Go back (same as **Esc**, see [below](#esc-key-as-back)); **Alt+Right** does nothing | Desktop |
+| **Alt+Left** | Go back; unlike **Esc**, also to the previous place in your reading history, for example from a word explanation to the Bible text. **Alt+Right** does nothing | Desktop |
 | Mouse back button | Go back | Desktop |
 | **Ctrl+Tab**, **Ctrl+Shift+Tab** | Switch to the next / previous window | Desktop, iOS |
 | **Ctrl+Plus** (also **Ctrl+=**), **Ctrl+Minus**, **Ctrl+0**, **Ctrl + mouse wheel** (**Cmd+Plus**, **Cmd+=**, **Cmd+Minus**, **Cmd+0** on iOS, no wheel) | Larger text, smaller text, default text size | Desktop, iOS |
@@ -331,13 +336,30 @@ work while a native text field of the app (for example the search field) has foc
 | **Ctrl+,** (**Cmd+,** on iOS, from the reading screen only) | Open *Application preferences* | Desktop, iOS |
 | **Ctrl+S** (**Cmd+S** on macOS and iOS) | Run **Sync now**, or open *Device synchronization* settings if not set up; left to focused editors | Desktop, iOS |
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
-| **Esc** | Go back, see [below](#esc-key-as-back) | All |
+| **Esc** | Close the topmost open thing or screen, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
-| **Up / Down**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
+| **F6**, **Shift+F6** | Move the keyboard focus between the toolbar, the text of the active window and the window buttons at the bottom, see [below](#keyboard-focus) | Desktop |
+| **Tab**, **Shift+Tab** | Move to the next / previous button; in the text, to the next / previous link | Desktop |
+| **Enter** or **Space** on a button | Press it | Desktop |
+| **Menu key** or **Shift+F10** on a button | The same as a long press or a right click: a window button's menu, the document sheet from the title | Desktop |
+| **Up / Down** or **Tab**, **Enter** in the main menu | Move between the items, open the selected one | Desktop |
 | **Page Up / Page Down**, **Home / End** in a menu, list or settings page | Scroll it | Desktop |
 | **Enter** in the search results | Open the highlighted result, or the first one when nothing is highlighted. On desktop the list takes the focus when results appear; elsewhere it does so when you used the keyboard | All |
 | **Enter** in the search field, with the results of the same query shown | With a hardware keyboard (always on desktop; on Android and iOS when the last key you pressed came from a hardware keyboard): open the first result instead of searching again. Nothing happens while the results still load. After you change the query, or with the on-screen keyboard's search key, it searches | All |
 | **Space** | Pause or resume speaking, while speech is not stopped | All |
+
+#### Moving the keyboard focus {#keyboard-focus}
+
+In the desktop app all the main controls of the reading view can be used without a mouse. **Tab** goes through the
+toolbar, the text of each window with its **☰** button, and the window buttons at the bottom. A ring shows which
+button has the focus; in monochrome mode a window button swaps black and white instead.
+
+Inside the text **Tab** steps through its links, such as Strong's numbers and cross-references. From the last link of a
+short text, such as a dictionary entry, it goes on to the next button. With infinite scroll, a Bible text loads more as
+you go and has no such end, so press **F6** to leave it: the focus moves to the window buttons, then to the toolbar and
+back to the text. This works in the note editor, too.
+
+**Esc** closes a menu that you opened from a button with the keyboard, and the focus returns to that button.
 
 When you tap a verse and its action menu is open, **B** adds a bookmark, **N** adds a note and
 **Space** speaks the verse. See [The verse menu](verse_action_dialog.md).

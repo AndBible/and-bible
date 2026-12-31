@@ -165,14 +165,13 @@ describe("pure monochrome compiled styles", () => {
     }
     it("reading links, including clicked references, use ink in pure monochrome", () => {
         const markdown = readFileSync(resolve(directory, "../lib/markdown-render.scss"), "utf8");
-        const markdownCss = compileString(`${markdown}\n.markdown-notes, .mydoc-markdown { @include markdown-content; }\n.night .markdown-notes, .night .mydoc-markdown { @include markdown-content-night; }`).css;
-        const css = rules("../components/BibleView.vue") + rules("../components/OSIS/Reference.vue") +
-            rules("../components/OSIS/Html.vue") + markdownCss;
+        const markdownCss = compileString(`${markdown}\n.markdown-notes, .mydoc-markdown, .mydoc-html { @include markdown-content; }\n.night .markdown-notes, .night .mydoc-markdown, .night .mydoc-html { @include markdown-content-night; }`).css;
+        const css = rules("../components/BibleView.vue") + rules("../components/OSIS/Reference.vue") + markdownCss;
         for (const dark of [false, true]) {
             const theme = `monochrome pureMonochrome${dark ? " night" : ""}`;
             for (const [parent, classes] of [["document", "reference"], ["document", "reference clicked"],
-                ["document", "strongs"], ["document", "morph"], ["document", ""], ["osis-html", ""],
-                ["markdown-notes", ""], ["mydoc-markdown", ""]]) {
+                ["document", "strongs"], ["document", "morph"], ["document", ""],
+                ["markdown-notes", ""], ["mydoc-markdown", ""], ["mydoc-html", ""]]) {
                 const container = stateElement(theme, parent);
                 const link = document.createElement("a");
                 link.className = classes;

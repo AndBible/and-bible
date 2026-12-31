@@ -21,6 +21,7 @@ clearLog: Hata günlüğünü temizle
 editTextPlaceholder: Metni düzenlemek için dokunun
 myDocumentEdit: Sayfayı düzenle
 myDocumentEmptyPlaceholder: Düzenlemeye başlamak için dokunun
+myDocumentPageUnavailable: Bu sayfa şu anda düzenlenemiyor. Hâlâ eşitlenmeyi bekliyor olabilir.
 inputPlaceholder: Buraya yazın
 inputReference: Kutsal Kitap referansını girin
 invalidReference: Ayet bulunamadı

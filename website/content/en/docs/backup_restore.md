@@ -137,6 +137,11 @@ To restore your *AndBible* data:
     backup — for example, only bookmarks or only workspaces — rather than
     restoring everything at once.
 
+If the backup was made with a newer version of the app, AndBible may not be able to
+restore all of it. It then names the sections that it has to leave out, and you can
+restore the rest or cancel. To restore everything, update the app first.
+A section that is damaged in the backup file is also named and left out.
+
 When upgrading or restoring a database from before version 5.0, AndBible migrates
 it to the current database format. If an old reading-plan table is missing or
 lacks its required ID column, that table is skipped so the rest of your data can
@@ -165,6 +170,8 @@ Below the restore buttons the *Backup & Restore* screen may show more sections:
     (for example when it opens a database saved in an older format). Each entry
     shows its date and the app version, with two buttons: *Export*, which saves
     the file elsewhere, and *Restore*, which restores from that file.
+    A backup made when the app was updated shows *Before the update to v…* with
+    the number of the new version: its data is from the version you had before.
 - **Reset Databases** has a button for each database that can be reset to its
     initial empty state. This cannot be undone, so make a backup first.
 - **Last crash info** shows the details of the app's last crash, which is useful

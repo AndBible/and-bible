@@ -48,6 +48,13 @@ class OsisToPlainTextTest {
         assertEquals("text [Footnote: Some manuscripts read X]more", OsisToPlainText.convert(parse(xml)))
     }
 
+    /** #4425 */
+    @Test
+    fun myBibleMarkersAndNumbersAreLeftOut() {
+        val xml = """<div>The king<f>①</f> of<m>N-NSM</m> that land<S>776</S>.</div>"""
+        assertEquals("The king of that land.", OsisToPlainText.convert(parse(xml)))
+    }
+
     @Test
     fun transChange() {
         val xml = """<div><transChange type="added">was</transChange></div>"""

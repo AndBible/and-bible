@@ -1,9 +1,9 @@
-• Las descargas funcionan mejor con conexiones lentas
-• El texto escrito justo antes de salir se guarda
-• La negrita se ve en todas las fuentes
-• Sincronización más segura de notas y planes de lectura
-• La app ya no se bloquea al instalar un documento
-• Otras correcciones y mejoras
+• El último texto escrito en una nota ya no se pierde
+• El texto copiado es completo y exacto
+• Cambiar etiquetas conserva el orden de las pizarras
+• Importación CSV, restauración y WebDAV más seguras
+• Las páginas HTML y Markdown se muestran bien
+• Mejor selector de libros, teclado y lector de pantalla
 
 AndBible 6.0: una sola aplicación de estudio bíblico para tu iPhone, iPad y Mac, ahora también en Windows y Linux.
 

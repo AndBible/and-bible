@@ -85,13 +85,13 @@ private fun isScannerWhitespace(c: Char): Boolean = c.code in 9..13 || c.code in
     c.code == 0x1680 || c.code in 0x2000..0x2006 || c.code in 0x2008..0x200a ||
     c.code == 0x2028 || c.code == 0x2029 || c.code == 0x205f || c.code == 0x3000
 
-private fun codePointText(code: Int): String = if (code <= 0xffff) code.toChar().toString() else {
+internal fun codePointText(code: Int): String = if (code <= 0xffff) code.toChar().toString() else {
     val supplementary = code - 0x10000
     "${(0xd800 + (supplementary shr 10)).toChar()}${(0xdc00 + (supplementary and 0x3ff)).toChar()}"
 }
 
 // TagSoup's Windows table replaces the five undefined C1 slots with U+FFFD.
-private val windowsCodePoints = intArrayOf(
+internal val windowsCodePoints = intArrayOf(
     0x20ac, 0xfffd, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021,
     0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0xfffd, 0x017d, 0xfffd,
     0xfffd, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,

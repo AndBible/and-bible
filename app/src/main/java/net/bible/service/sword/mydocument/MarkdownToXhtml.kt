@@ -18,6 +18,7 @@
 package net.bible.service.sword.mydocument
 
 import net.bible.sharedcore.platform.MarkdownRenderer
+import net.bible.sharedlogic.markdown.HtmlToXhtml
 import org.apache.commons.text.StringEscapeUtils
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
@@ -40,12 +41,17 @@ import org.commonmark.renderer.html.HtmlRenderer
  * far beyond a small post-processing step, so commonmark-java stays and iOS supplies its own renderer.
  */
 object MarkdownToXhtml : MarkdownRenderer {
-    override fun toXhtml(markdown: String): String = convert(markdown)
+    /**
+     * [convert] passes raw HTML through as it is, and one `<br>` that is not closed, for example in a table cell, loses the
+     * formatting of the whole page (#4427). [HtmlToXhtml], the post-processing of iOS and desktop, closes it.
+     */
+    override fun toXhtml(markdown: String): String = HtmlToXhtml.toXhtml(convert(markdown))
 
     private val extensions = listOf(TablesExtension.create())
     private val parser = Parser.builder().extensions(extensions).build()
     private val renderer = HtmlRenderer.builder().extensions(extensions).build()
 
+    /** The output of commonmark-java with its named entities resolved. `MarkdownToXhtmlParityTest` pins it. */
     fun convert(markdown: String): String {
         val document = parser.parse(markdown)
         val html = renderer.render(document)

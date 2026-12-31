@@ -1,0 +1,8 @@
+• Le dernier texte saisi dans une note n'est plus perdu
+• Le texte copié est complet et exact
+• Changer d'étiquettes conserve l'ordre des blocs-notes
+• Import CSV, restauration et WebDAV plus sûrs
+• Les pages HTML et Markdown s'affichent correctement
+• Choix du livre, clavier et lecteur d'écran améliorés
+
+AndBible 6.0 : étude biblique multiplateforme, aussi sur Windows, Mac et Linux, avec interface renouvelée. Sauvegardez avant la mise à jour. Changements : andbible.org

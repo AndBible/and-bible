@@ -393,5 +393,14 @@ class CommonSearchHighlighterTest {
         assertTrue("the vine word" in excerpt.plainText(), excerpt.plainText())
         assertTrue(excerpt.plainText().length < 100, excerpt.plainText())
     }
-}
 
+    /** #4425: a MyBible footnote marker is not shown on the page, so it is not shown in a search result either. */
+    @Test fun myBibleMarkersAndNumbersAreLeftOut() {
+        val osis = osisWith(Text("The king"), Element("f").apply { text = "①" }, Text(" of that land"),
+            Element("S").apply { text = "776" }, Text("."))
+        for (lemmas in listOf(emptyList(), listOf("strong:h0*430"))) {
+            val result = CommonSearchHighlighter.highlight(osis, listOf("land"), lemmas)
+            assertEquals("The king of that land.", result.runs.joinToString("") { it.text })
+        }
+    }
+}

@@ -15,6 +15,8 @@ import net.bible.sharedui.theme.LocalDisableAnimations
 import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.LocalIsDarkTheme
 import net.bible.service.common.DisplayColorMode
+import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.log.LogLevel
 import net.bible.sharedui.theme.abColorScheme
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -162,6 +164,66 @@ class ExitSyncHostTest {
         onNodeWithText("Closing…").assertIsDisplayed()
         assertEquals(1, starts.get())
         assertEquals(1, paneEntries)
+    }
+
+    /** #4401: the pages are asked to save their open notes, so they have to be there until that has ended. */
+    @Test fun thePagesStayUntilTheOpenNotesAreSaved() = runComposeUiTest {
+        var saved: () -> Unit = {}
+        val order = mutableListOf<String>()
+        val closes = DesktopCloseRequests(tasks = { null }, saveEditors = { order += "save"; saved = it }, beforeClose = { order += "lifecycle" })
+        setContent {
+            ExitSyncWindow(closes.closing, "en", closes.skipRequested, closes::requestClose, tasks = null) {
+                DisposableEffect(Unit) { onDispose { order += "pages gone" } }
+            }
+        }
+        waitForIdle()
+        runOnUiThread { closes.requestClose() }
+        waitForIdle()
+        assertEquals(listOf("save"), order)
+        runOnUiThread { closes.requestClose() }
+        waitForIdle()
+        assertEquals(listOf("save"), order, "a second request does not take the pages away")
+        assertTrue(closes.skipRequested, "but it skips the exit sync")
+        runOnUiThread { saved() }
+        waitForIdle()
+        assertEquals(listOf("save", "lifecycle", "pages gone"), order)
+    }
+
+    /** #4401: a failure on the way to the close must not leave a window that cannot be closed. */
+    @Test fun aThrowingBeforeCloseStillClosesAndIsLogged() {
+        var saved: () -> Unit = {}
+        val failure = IllegalStateException("observer")
+        val closes = DesktopCloseRequests(tasks = { null }, saveEditors = { saved = it }, beforeClose = { throw failure })
+        assertEquals(listOf<Throwable?>(failure), loggedErrors {
+            closes.requestClose()
+            assertFalse(closes.closing, "still waits for the save")
+            runCatching { saved() }
+        })
+        assertTrue(closes.closing)
+    }
+
+    @Test fun aThrowingBeforeSaveStillSavesThenClosesAndIsLogged() {
+        val order = mutableListOf<String>()
+        var saved: () -> Unit = {}
+        val failure = IllegalStateException("hand-off listener")
+        val closes = DesktopCloseRequests(
+            tasks = { null }, saveEditors = { order += "save"; saved = it },
+            beforeSave = { throw failure }, beforeClose = { order += "lifecycle" },
+        )
+        assertEquals(listOf<Throwable?>(failure), loggedErrors { runCatching { closes.requestClose() } })
+        assertEquals(listOf("save"), order)
+        assertFalse(closes.closing, "still waits for the save")
+        saved()
+        assertEquals(listOf("save", "lifecycle"), order)
+        assertTrue(closes.closing)
+    }
+
+    private fun loggedErrors(block: () -> Unit): List<Throwable?> {
+        val errors = mutableListOf<Throwable?>()
+        val previous = Log.sinkOverride
+        Log.sinkOverride = { level, _, _, tr -> if (level == LogLevel.ERROR) errors += tr }
+        try { block() } finally { Log.sinkOverride = previous }
+        return errors
     }
 
     @Test fun repeatedCloseBeforeStartupSkipsInvisibleRunnerAndFlushesSettingsOnce() = runComposeUiTest {

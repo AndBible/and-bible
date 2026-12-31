@@ -68,7 +68,7 @@ class IosNextcloudLiveTest {
         } finally {
             NSUserDefaults.standardUserDefaults.removePersistentDomainForName(suite)
             FileSystem.SYSTEM.delete(tmp, mustExist = false)
-            try { adapter.delete(base) } catch (e: Exception) { println("cleanup of $base failed: $e") }
+            try { adapter.deleteFolder(base) } catch (e: Exception) { println("cleanup of $base failed: $e") }
         }
     }
 }

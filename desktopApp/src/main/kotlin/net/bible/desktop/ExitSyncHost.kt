@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.delay
 import net.bible.service.common.DisplayColorMode
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.desktop.DesktopExitTasks
 import net.bible.sharedui.assembly.StartupPhase
 import net.bible.sharedui.desktop.assembly.DesktopUiLanguage
@@ -48,20 +49,46 @@ internal class ExitSyncAppearance {
     }
 }
 
-/** One close transition shared by the WM close action and Quit now in both desktop launchers. */
-internal class DesktopCloseRequests(private val tasks: () -> DesktopExitTasks?, private val beforeClose: () -> Unit = {}) {
+/**
+ * One close transition shared by the WM close action and Quit now in both desktop launchers. [saveEditors] runs while the
+ * pages are still there and calls back when the open notes are saved, or its time is up (#4401); only then does
+ * [closing] take the pages away. A second request meanwhile asks to skip the exit sync, as one during it does.
+ */
+internal class DesktopCloseRequests(
+    private val tasks: () -> DesktopExitTasks?,
+    private val saveEditors: (onDone: () -> Unit) -> Unit = { it() },
+    private val beforeSave: () -> Unit = {},
+    private val beforeClose: () -> Unit = {},
+) {
+    private var requested = false
     var closing by mutableStateOf(false)
         private set
     var skipRequested by mutableStateOf(false)
         private set
 
     fun requestClose() {
-        if (!closing) {
-            beforeClose()
-            closing = true
+        if (!requested) {
+            requested = true
+            logFailure("Preparing to close failed", beforeSave)
+            saveEditors {
+                try {
+                    logFailure("Leaving the app failed", beforeClose)
+                } finally {
+                    closing = true
+                }
+            }
         } else if (!skipRequested) {
             skipRequested = true
             tasks()?.skipRemaining()
+        }
+    }
+
+    /** A step on the way to the close may fail, but the window must still close: [requestClose] is not tried again. */
+    private fun logFailure(message: String, step: () -> Unit) {
+        try {
+            step()
+        } catch (e: Throwable) {
+            Log.e("DesktopCloseRequests", message, e)
         }
     }
 }

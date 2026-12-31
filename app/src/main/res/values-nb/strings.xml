@@ -425,6 +425,10 @@
   <string name="download_refreshing_book_list">Oppdaterer liste over tilgjengelige dokumenter fra dokumentservere…</string>
   <string name="download_source_message1">Dokumenter lastes ned fra følgende kilder:</string>
   <string name="error_downloading">En feil oppstod under nedlasting. Vennligst sjekk internettilkoblingen din.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Nedlastingen mislyktes fordi tilkoblingen var for treg eller ble brutt. Sjekk internettilkoblingen og prøv igjen.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Venter</string>
   <string name="error_downloading_status">Serveren som hoster %1$s returnerte en feil på grunn av %2$s (%3$d).</string>
   <string name="storage_space_warning">Ikke nok lokal lagringsplass.</string>
   <string name="too_many_jobs">For mange oppgaver kjører. Vennligst vent til noen avslutter og prøv igjen.</string>
@@ -451,6 +455,7 @@
   <string name="failed_repositories_message">Kunne ikke koble til modulserver: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Følgende filer kunne ikke lastes ned:\n\n%s\n\n</string>
   <string name="cant_delete_document">Dokumentet kan ikke slettes</string>
+  <string name="addon_needs_newer_app">Den nyeste versjonen av dette tillegget krever en nyere versjon av AndBible.</string>
   <string name="bad_document_warning">Dette dokumentet har kjente problemer.</string>
   <!--Install zip file-->
   <string name="install_zip">Last inn dokumenter fra filer</string>
@@ -569,6 +574,8 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="forward">Spol frem</string>
   <string name="tts_lang_not_available">Språket er ikke tilgjengelig.</string>
   <string name="tts_engine_not_available">Tekst-til-tale fungerer ikke på denne enheten. Kontroller at en talemotor er installert og aktivert i systemets innstillinger for tekst-til-tale.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Forbereder høytlesing…</string>
   <string name="tts_audio_focus_denied">Opplesingen kunne ikke starte fordi en annen app bruker lyden.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Talehastighet</string>
@@ -1178,6 +1185,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="label_underline">Understreket</string>
   <string name="auto_backups_title">Automatiske sikkerhetskopier</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Før oppdateringen til v%1$d, %2$s</string>
   <string name="reset_databases_title">Tilbakestill databaser</string>
   <string name="reset_databases_description">Tilbakestill individuelle databaser til opprinnelig tom tilstand. Dette kan ikke angres.</string>
   <string name="last_crash_info_title">Siste krasjinfo</string>
@@ -1676,6 +1684,7 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="prompt_is_text_transformation">Teksttransformasjon</string>
   <string name="prompt_is_text_transformation_description">Bruker en forenklet systemmelding som bevarer formatering (lenker, overskrifter, fet/kursiv) mens tekstinnholdet transformeres. Ingen verktøy brukes. Ideelt for oversettelse og redigeringsprompter.</string>
   <string name="llm_no_document_creation_intercepted">Oppgave fullført (dokumentoppretting deaktivert)</string>
+  <string name="llm_note_page_deleted">Siden er slettet, så teksten ble ikke lagret.</string>
   <string name="llm_note_updated">Notat oppdatert</string>
   <string name="specify_before_run_title">Spesifiser oppgave</string>
   <string name="specify_before_run_hint">Beskriv den spesifikke oppgaven…</string>
@@ -1935,6 +1944,10 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="my_document_import_document">Importer filer som dokument</string>
   <string name="my_document_import_empty_selection">Ingen importerbare filer valgt</string>
   <string name="my_document_export_success">Sider eksportert</string>
+  <string name="my_document_awaits_sync">Dette dokumentet venter fortsatt på synkronisering, så endringen ble ikke lagret. Prøv igjen etter neste fullførte synkronisering.</string>
+  <string name="my_document_text_kept_in">Teksten kunne ikke lagres på sin egen plass. Den oppbevares som en side i «%s» i Mine dokumenter.</string>
+  <string name="study_pad_entry_not_added">Oppføringen kunne ikke legges til fordi dette studiebrettet, eller oppføringen foran, ikke finnes på denne enheten nå. Hvis synkroniseringen ikke er ferdig, prøv igjen etter neste fullførte synkronisering.</string>
+  <string name="unsaved_pages_name">Ulagrede sider</string>
   <string name="ai_doc_choose_page">Velg KI-dokumentside</string>
   <string name="prefs_show_ai_doc_markers_title">Vis KI-dokumentmarkører</string>
   <string name="prefs_show_ai_doc_markers_summary">Vis markørikon for KI-genererte dokumentsider knyttet til vers</string>
@@ -2080,6 +2093,16 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="prompt_favorite_remove">Fjern fra favoritter</string>
   <string name="window_unmaximise">Gjenopprett alle vinduer</string>
   <string name="window_menu_button">Vindusmeny</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimer vindu</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimert</string>
+  <string name="window_is_active">aktivt vindu</string>
+  <string name="window_is_links">lenkevindu</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">synkroniseringsgruppe %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Velg dokument</string>
   <string name="paste_from_clipboard">Lim inn</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Dragehåndtak</string>
@@ -2309,6 +2332,8 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="download_bible_as_well_detail">Strong-numrene krever denne bibelen.</string>
   <string name="passphrase_did_not_work">Passfrasen fungerte ikke.</string>
   <string name="try_again">Prøv igjen</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Kunne ikke oppdatere: %s.</string>
   <string name="interrupted_downloads_lead">Laste ned disse dokumentene på nytt?</string>
   <string name="interrupted_downloads_detail">Nedlastingen ble avbrutt, så de ble ikke installert.</string>
   <string name="external_link_open_question">Åpne denne lenken i nettleseren din?</string>
@@ -2390,6 +2415,10 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="sync_fetch_skip_gap_lead">Endringer mangler i %s. Hoppe over dem?</string>
   <string name="sync_fetch_skip_gap_detail">Skyens data ble kopiert, men endringer fra en annen enhet mangler på serveren, så nyere endringer fra alle enhetene dine er satt på pause til de kommer. Hoppede over endringer kommer aldri til denne enheten, og senere endringer som avhenger av dem kan bli forkastet. Du kan også vente og hoppe over dem senere i synkroniseringsinnstillingene.</string>
   <string name="sync_skip_gap_not_now">Ikke nå</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Vil du endre denne planen før skykopien er ferdig?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Vil du tilbakestille denne planen før skykopien er ferdig?</string>
+  <string name="reading_plan_unfinished_copy_detail">Fremdriften i denne planen fra de andre enhetene dine mangler kanskje fortsatt her. Hvis du fortsetter, kan den bli erstattet eller slettet på alle enhetene dine. For å beholde den, avbryt og prøv igjen etter neste fullførte synkronisering.</string>
+  <string name="reading_plan_awaits_copy_continue">Fortsett likevel</string>
   <string name="sync_patch_gap_row_title">Manglende endringer: %s</string>
   <string name="sync_patch_gap_row_summary">Endringer fra en annen enhet mangler på serveren, så innkommende endringer fra alle enhetene dine er satt på pause. Trykk for å hoppe over de manglende endringene på denne enheten.</string>
   <string name="sync_skip_gap_lead">Hoppe over de manglende endringene i «%s»?</string>
@@ -2399,6 +2428,14 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="sync_too_old_detail">Skydataene bruker en nyere versjon enn denne appen støtter. Synkroniseringen for dem er slått av for nå; oppdater appen for å slå den på igjen.</string>
   <string name="backup_replace_lead">Erstatte %s med sikkerhetskopien?</string>
   <string name="backup_replace_detail">Det som er på denne enheten nå, overskrives og kan ikke gjenopprettes.</string>
+  <string name="restore_some_left_out_lead">Noen deler kan ikke gjenopprettes</string>
+  <string name="restore_all_newer_lead">Denne sikkerhetskopien ble laget med en nyere versjon av appen</string>
+  <string name="restore_nothing_usable_lead">Denne versjonen av appen kan ikke gjenopprette denne sikkerhetskopien</string>
+  <string name="restore_all_newer_detail">Ingenting ble gjenopprettet. Oppdater appen, og gjenopprett deretter sikkerhetskopien på nytt. Den inneholder:\n%s</string>
+  <string name="restore_newer_sections">Laget med en nyere versjon av appen. Oppdater appen for å gjenopprette dem:\n%s</string>
+  <string name="restore_damaged_sections">Skadet i sikkerhetskopifilen:\n%s</string>
+  <string name="restore_unknown_section">Annet innhold som denne versjonen ikke kjenner til</string>
+  <string name="restore_the_rest">Gjenopprett resten</string>
   <string name="reset_database_lead">Tilbakestille «%1$s» til utgangstilstanden?</string>
   <string name="reset_database_detail">Alle data i den slettes permanent. Dette kan ikke angres.</string>
   <string name="reset_database_button">Tilbakestill</string>

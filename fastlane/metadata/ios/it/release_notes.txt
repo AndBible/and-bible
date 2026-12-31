@@ -1,9 +1,9 @@
-• I download funzionano meglio con connessioni lente
-• Il testo scritto poco prima di uscire viene salvato
-• Il grassetto è visibile in ogni carattere
-• Sincronizzazione più sicura di note e piani di lettura
-• L'app non si blocca più quando si installa un documento
-• Altre correzioni e miglioramenti
+• L'ultimo testo scritto in una nota non va più perso
+• Il testo copiato è completo ed esatto
+• Cambiare etichette mantiene l'ordine degli appunti
+• Importazione CSV, ripristino e WebDAV più sicuri
+• Le pagine HTML e Markdown sono mostrate bene
+• Migliori scelta del libro, tastiera e lettore schermo
 
 AndBible 6.0: un'unica app di studio biblico per iPhone, iPad e Mac, ora anche su Windows e Linux.
 

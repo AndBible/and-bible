@@ -210,9 +210,7 @@
  */
 package net.bible.service.format
 
-import androidx.annotation.VisibleForTesting
-
-@VisibleForTesting val htmlEntityCodePoints = mapOf(
+val htmlEntityCodePoints = mapOf(
     "AElig" to 198,
     "Aacgr" to 902,
     "Aacute" to 193,

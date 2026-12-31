@@ -21,6 +21,7 @@ clearLog: Išvalyti klaidų žurnalą
 editTextPlaceholder: Bakstelėkite, norėdami taisyti tekstą
 myDocumentEdit: Redaguoti puslapį
 myDocumentEmptyPlaceholder: Bakstelėkite, kad pradėtumėte redaguoti šį puslapį
+myDocumentPageUnavailable: Šio puslapio dabar redaguoti negalima. Galbūt jis vis dar laukia sinchronizavimo.
 inputPlaceholder: Rašykite čia
 inputReference: Įveskite Biblijos nuorodą
 invalidReference: Eilutė nerasta

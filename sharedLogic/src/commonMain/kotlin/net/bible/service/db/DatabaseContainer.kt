@@ -661,6 +661,8 @@ class DatabaseContainer private constructor() {
             }
         }
         @Volatile private var _instance: DatabaseContainer? = null
+        /** Whether [container] is still the open instance; never opens one. */
+        internal fun isOpen(container: DatabaseContainer): Boolean = _instance === container
         val instance: DatabaseContainer get() {
             if(!ready && !host.isRunningTests) throw DataBaseNotReady()
             return _instance ?: synchronized(Companion) { // L1-common-ok: atomicfu lock

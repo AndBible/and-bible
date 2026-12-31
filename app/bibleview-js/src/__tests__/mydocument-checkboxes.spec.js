@@ -129,6 +129,23 @@ describe("MyDocument Markdown task lists", () => {
             raw.replace("- [ ] first", "- [x] first"), null);
     });
 
+    it("saves a ticked task at once when the page goes away, and only once (#4423)", async () => {
+        const {wrapper, android} = mountPage();
+        await flushPromises();
+        vi.useFakeTimers();
+
+        window.dispatchEvent(new Event("pagehide"));
+        expect(android.saveMyDocumentPageContent).not.toHaveBeenCalled();
+        await wrapper.find('.mydoc-markdown input[type="checkbox"]').setValue(true);
+        window.dispatchEvent(new Event("pagehide"));
+
+        expect(android.saveMyDocumentPageContent).toHaveBeenCalledWith("MYDOC", "page-id",
+            raw.replace("- [ ] first", "- [x] first"), null);
+        vi.advanceTimersByTime(1000);
+        wrapper.unmount();
+        expect(android.saveMyDocumentPageContent).toHaveBeenCalledOnce();
+    });
+
     it("does not enhance ordinary documents or HTML pages", async () => {
         const ordinary = mountPage({isMyDocument: false});
         await flushPromises();

@@ -117,7 +117,7 @@ import BookmarkButtons from "@/components/BookmarkButtons.vue";
 import {clickWaiter, isInDialogs, setupDocumentEventListener} from "@/utils";
 import {sortBy} from "lodash";
 import {androidKey, globalBookmarksKey, locateTopKey} from "@/types/constants";
-import {BaseBookmark} from "@/types/client-objects";
+import {BaseBookmark, TextContentType} from "@/types/client-objects";
 import {isAiDocMarker, isBibleBookmark, isGenericBookmark, resolveIcon} from "@/composables/bookmarks";
 import {isAddonBookmark} from "@/composables/addon";
 
@@ -244,7 +244,7 @@ const {adjustedColor, strings, sprintf, formatTimestamp, appSettings} = useCommo
  * handler is made in the render, for that render's bookmark. Native skips a bookmark deleted meanwhile.
  */
 function noteSaver(target: BaseBookmark) {
-    return (text: string, madeFrom: string) => android.saveBookmarkNote(target, text, madeFrom);
+    return (text: string, madeFrom: string, contentType: TextContentType) => android.saveBookmarkNote(target, text, madeFrom, contentType);
 }
 
 const originalBookLink = computed<string>(() => {

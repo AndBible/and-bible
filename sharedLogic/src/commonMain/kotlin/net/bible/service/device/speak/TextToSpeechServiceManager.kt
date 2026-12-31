@@ -121,8 +121,9 @@ class TextToSpeechServiceManager constructor(
 
     private val ttsLanguageSupport = TTSLanguageSupport(settings)
     private var uniqueUtteranceNo: Long = 0
-    /** Utterance ids handed to the engine and not yet done, with their sequence numbers, in acceptance order. */
-    private val acceptedUtterances = LinkedHashMap<String, Long>()
+    private class AcceptedUtterance(val number: Long, val isEarcon: Boolean)
+    /** Utterance ids handed to the engine and neither done nor skipped, in acceptance order. */
+    private val acceptedUtterances = LinkedHashMap<String, AcceptedUtterance>()
     private var lastStartedUtteranceNo = -1L
 
     // tts.isSpeaking() returns false when multiple text is queued on some older versions of Android so maintain it manually
@@ -310,7 +311,7 @@ class TextToSpeechServiceManager constructor(
                 withContext(mainDispatcher) {
                     lock.withLock {
                         if (!valid(request) || !isSpeaking) return@withContext
-                        val number = acceptedUtterances[utteranceId] ?: return@withContext
+                        val number = acceptedUtterances[utteranceId]?.number ?: return@withContext
                         if (number <= lastStartedUtteranceNo) return@withContext
                         lastStartedUtteranceNo = number
                         request.provider.startUtterance(utteranceId)
@@ -321,16 +322,25 @@ class TextToSpeechServiceManager constructor(
             }
         }
 
-        override fun onUtteranceDone(utteranceId: String) {
+        override fun onUtteranceDone(utteranceId: String) = finishUtterance(utteranceId) { finished ->
+            // Not simply "the newest number": a failed earcon queued after this one is already gone.
+            acceptedUtterances.values.none { it.number > finished.number }
+        }
+
+        /**
+         * Takes [utteranceId] out of the queue, and queues the next chunk (or stops at the end of the text) when
+         * [isQueueFinished], evaluated under the lock after the removal, says that nothing is left to play.
+         */
+        private fun finishUtterance(utteranceId: String, isQueueFinished: (AcceptedUtterance) -> Boolean) {
             val request = lock.withLock { request() }
             launchRequest(request) {
                 val advance = withContext(mainDispatcher) {
                     lock.withLock {
                         if (!valid(request)) return@withLock false
-                        val number = acceptedUtterances.remove(utteranceId) ?: return@withLock false
+                        val finished = acceptedUtterances.remove(utteranceId) ?: return@withLock false
                         request.provider.finishedUtterance(utteranceId)
                         mSpeakTiming.finished(utteranceId)
-                        !isPaused && isSpeaking && number == uniqueUtteranceNo - 1
+                        !isPaused && isSpeaking && isQueueFinished(finished)
                     }
                 }
                 if (advance) {
@@ -343,10 +353,17 @@ class TextToSpeechServiceManager constructor(
         override fun onUtteranceError(utteranceId: String) {
             lock.withLock {
                 Log.i(TAG, "onError $utteranceId")
-                if (!isSpeaking || isPaused || utteranceId !in acceptedUtterances) return
+                if (!isSpeaking || isPaused) return
+                val failed = acceptedUtterances[utteranceId] ?: return
+                if (failed.isEarcon) {
+                    // Engines need not support earcons (#4432). The error can come ahead of playback, so
+                    // text queued before the sound may still be playing: only an empty queue is finished.
+                    finishUtterance(utteranceId) { acceptedUtterances.isEmpty() }
+                    return
+                }
                 // Synthesis can fail ahead of playback. Preserve the earliest unfinished item,
                 // including delayed errors, before synchronously stopping the native queue.
-                val interrupted = acceptedUtterances.minBy { it.value }.key
+                val interrupted = acceptedUtterances.minBy { it.value.number }.key
                 mSpeakTextProvider.startUtterance(interrupted)
                 pause(willContinueAfterThis = false, fractionCompleted = 0.0)
                 notifier.showError(strings.errorOccurred)
@@ -744,7 +761,7 @@ class TextToSpeechServiceManager constructor(
             withContext(mainDispatcher) {
                 lock.withLock {
                     if (!valid(request) || !isSpeaking || isPaused) return@withContext
-                    acceptedUtterances[utteranceId] = number
+                    acceptedUtterances[utteranceId] = AcceptedUtterance(number, isEarcon = cmd is EarconCommand)
                     cmd.speak(mTts!!, utteranceId)
                 }
             }

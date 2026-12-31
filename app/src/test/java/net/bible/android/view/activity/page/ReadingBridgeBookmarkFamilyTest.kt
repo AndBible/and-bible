@@ -37,6 +37,7 @@ import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
 import net.bible.android.database.bookmarks.BookmarkEntities.Label
+import net.bible.android.database.bookmarks.TextContentType
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
@@ -159,16 +160,41 @@ class ReadingBridgeBookmarkFamilyTest {
         assertTrue(runBlocking { dao.allGenericBookmarks() }.isEmpty())
     }
 
+    /** The type name that the page sends goes with the note, also against the setting (#4400). */
+    @Test fun aNoteIsStoredInTheTypeThatThePageNames() {
+        val bible = bookmark("Ps 119:3")
+        val generic = runBlocking { control.addOrUpdateGenericBookmark(BookmarkEntities.GenericBookmarkWithNotes(
+            key = "key", bookInitials = "Book", ordinalStart = null, ordinalEnd = null, startOffset = null, endOffset = null,
+            playbackSettings = null, new = true,
+        )) }
+        val settings = testAppSettings()
+        val previous = settings.getString("notes_content_type", null)
+        try {
+            for ((type, setting) in listOf(TextContentType.MARKDOWN to "HTML", TextContentType.HTML to "MARKDOWN")) {
+                settings.setString("notes_content_type", setting)
+                bridge.saveBookmarkNote(bible.id.toString(), null, null, null) // no stored type to fall back to
+                bridge.saveGenericBookmarkNote(generic.id.toString(), null, null, null)
+                bridge.saveBookmarkNote(bible.id.toString(), "note", null, type.name)
+                bridge.saveGenericBookmarkNote(generic.id.toString(), "note", null, type.name)
+                drain()
+                assertEquals(type, runBlocking { dao.bibleBookmarkById(bible.id) }?.notesContentType)
+                assertEquals(type, runBlocking { dao.genericBookmarkById(generic.id) }?.notesContentType)
+            }
+        } finally {
+            settings.setString("notes_content_type", previous)
+        }
+    }
+
     @Test fun writesForOneWindowKeepCallOrder() {
         val removed = bookmark("Ps 119:1")
         val renoted = bookmark("Ps 119:2")
         val gate = CompletableDeferred<Unit>()
         val stuck = jsActions.launch(session.window.id) { gate.await() }
         try {
-            bridge.saveBookmarkNote(removed.id.toString(), "note", null)
+            bridge.saveBookmarkNote(removed.id.toString(), "note", null, null)
             bridge.removeBookmark(removed.id.toString())
-            bridge.saveBookmarkNote(renoted.id.toString(), "first", null)
-            bridge.saveBookmarkNote(renoted.id.toString(), "second", null)
+            bridge.saveBookmarkNote(renoted.id.toString(), "first", null, null)
+            bridge.saveBookmarkNote(renoted.id.toString(), "second", null, null)
             runBlocking { delay(200) }
             assertEquals("writes must wait behind the window's queue", removed.id,
                 runBlocking { dao.bibleBookmarkById(removed.id) }?.id)

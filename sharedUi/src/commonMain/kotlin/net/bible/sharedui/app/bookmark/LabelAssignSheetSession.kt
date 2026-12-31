@@ -29,8 +29,7 @@ import net.bible.sharedcore.nav.LabelEditResult
  * [LabelAssignSheetRequests.Request] and wires the sheet's controls to it; host tests drive it directly.
  *
  * - [dismiss] (swipe, scrim, back, ✕): saves when [hasChanges], and the request ends [LabelAssignOutcome.Assigned]
- *   with the saved payload; with nothing changed it writes nothing and ends [LabelAssignOutcome.Cancelled]. A save
- *   would otherwise give every selected bookmark the union of their labels the sheet was seeded with.
+ *   with the saved payload; with nothing changed it writes nothing and ends [LabelAssignOutcome.Cancelled].
  * - [editLabels]: always saves (new labels must exist before the full screen lists them) and ends
  *   [LabelAssignOutcome.Expand].
  * - [newLabel] / [editLabel]: the sheet steps aside ([Phase.EDITING]) while the full-screen label editor is open;
@@ -42,8 +41,6 @@ import net.bible.sharedcore.nav.LabelEditResult
  * @param startEditor opens the editor (`null` = a new label); the sheet is already [Phase.EDITING] when it is called.
  *   A host that cannot open it (the label is gone, no navigation) calls [onEditorFailed]
  * @param applyEditorResult applies the editor's answer to the sheet's working state
- * @param bookmarkLabelsChanged whether the ticks differ from the seeds (`ManageLabelsController.bookmarkLabelsChanged`),
- *   carried by [LabelAssignOutcome.Assigned]
  */
 @kotlin.native.HiddenFromObjC
 class LabelAssignSheetSession(
@@ -52,7 +49,6 @@ class LabelAssignSheetSession(
     private val save: () -> Unit,
     private val startEditor: (labelId: String?) -> Unit,
     private val applyEditorResult: (LabelEditResult) -> Unit,
-    private val bookmarkLabelsChanged: () -> Boolean = { true },
 ) {
     /** Where the sheet is in its life; only [Phase.OPEN] draws it. */
     enum class Phase { OPEN, EDITING, CLOSING }
@@ -82,7 +78,7 @@ class LabelAssignSheetSession(
     /** The save delivered [data]: the request's answer. */
     fun onSaved(data: String) {
         request.finish(
-            if (expand) LabelAssignOutcome.Expand(data) else LabelAssignOutcome.Assigned(data, bookmarkLabelsChanged()),
+            if (expand) LabelAssignOutcome.Expand(data) else LabelAssignOutcome.Assigned(data),
         )
     }
 

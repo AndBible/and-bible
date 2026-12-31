@@ -81,19 +81,22 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
     private val moduleSpecs get() = spec?.modules?.filter { it.download_url.startsWith("https://") }?: emptyList()
     private fun readSpec(): MyBibleRepositorySpec? {
         if(KFiles.isFile(localManifestFile)) {
-            val jsonString = KFiles.readBytes(localManifestFile).decodeToString()
             return try {
-                val spec = MyBibleRepositorySpec.fromJson(jsonString)
-                for(modSpec in spec.modules) {
-                    modSpec.download_url = modSpec.download_url.replace("http://", "https://")
-                }
-                spec
+                parseSpec(localManifestFile)
             } catch (e: SerializationException) {
                 KFiles.delete(localManifestFile)
                 null
             }
         }
         return null
+    }
+
+    private fun parseSpec(manifest: Path): MyBibleRepositorySpec {
+        val spec = MyBibleRepositorySpec.fromJson(KFiles.readBytes(manifest).decodeToString())
+        for(modSpec in spec.modules) {
+            modSpec.download_url = modSpec.download_url.replace("http://", "https://")
+        }
+        return spec
     }
 
     private val fakeDriver = SwordBookDriver.instance()
@@ -145,10 +148,31 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
     // Note: This is completely unused in JSword API currently
     override suspend fun isNewer(book: Book): Boolean = false
 
+    /** The manifest on the device is replaced only by a readable one, not by the block page of a network filter. */
     override suspend fun reloadBookList() {
         val url = parseKnownUrl(manifestUrl)
-        downloader.downloadFileWithProgress(url, localManifestFile, "MyBible manifest")
-        spec = readSpec()
+        // Beside the manifest, so that it can take its place in one step: a half-written one would lose the list.
+        val newManifest = myBibleDir.child("manifest-${kotlin.random.Random.nextLong().toULong()}.tmp")
+        try {
+            KFiles.createDirectories(myBibleDir)
+            // Not reported as a failed file: the exception makes the repository a failed one, which is named instead.
+            if (!downloader.downloadFileWithProgress(url, newManifest, "MyBible manifest", reportError = false))
+                throw InstallException("Could not download $manifestUrl")
+            val newSpec = parseSpec(newManifest)
+            FileSystem.SYSTEM.atomicMove(newManifest, localManifestFile)
+            spec = newSpec
+        } catch (e: SerializationException) {
+            throw InstallException("Unreadable MyBible manifest $manifestUrl", e)
+        } finally {
+            KFiles.delete(newManifest)
+        }
+    }
+
+    private fun createTmpDir(): Path {
+        val tmpDir = environment.cacheDir.toPath().child("mybible")
+        // was File.mkdirs(), which only returned false; a failure still surfaces when the download writes there
+        try { KFiles.createDirectories(tmpDir) } catch (e: IOException) { Log.w(TAG, "Could not create $tmpDir", e) }
+        return tmpDir
     }
 
     override suspend fun indexLastUpdated(): Long = downloader.lastModified(parseKnownUrl(manifestUrl)) ?: 0L
@@ -157,9 +181,7 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
 
     override suspend fun install(book: Book, jobId: String?) {
         Log.i(TAG, "Installing MyBible book ${book.initials}, $jobId")
-        val tmpDir = environment.cacheDir.toPath().child("mybible")
-        // was File.mkdirs(), which only returned false; a failure still surfaces when the download writes there
-        try { KFiles.createDirectories(tmpDir) } catch (e: IOException) { Log.w(TAG, "Could not create $tmpDir", e) }
+        val tmpDir = createTmpDir()
         val url = book.myBibleDownloadUrl
         val moduleSpec = moduleSpecs.find { it.download_url == url } ?: throw InstallException("Spec error")
         val tmpFile = tmpDir.child(moduleSpec.file_name)

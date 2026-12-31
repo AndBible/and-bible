@@ -4,6 +4,7 @@ import fi.sykero.kdom.input.KdomBuilder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class HtmlToXhtmlTest {
     private fun assertWellFormed(fragment: String) {
@@ -21,8 +22,23 @@ class HtmlToXhtmlTest {
     @Test fun voidElementsAreSelfClosedWhetherOrNotAlreadyClosed() {
         assertEquals("<p>a<br />b</p><hr />", HtmlToXhtml.toXhtml("<p>a<br>b</p><hr>"))
         assertEquals("<p>a<br />b</p><hr />", HtmlToXhtml.toXhtml("<p>a<br />b</p><hr/>"))
+        assertEquals("a<br />b<br />c", HtmlToXhtml.toXhtml("a<br></br>b<br> </br>c"))
         assertEquals("""<img src="x.png" alt="x" />""", HtmlToXhtml.toXhtml("""<img src="x.png" alt="x">"""))
         assertEquals("""<img src="x.png" alt="x" />""", HtmlToXhtml.toXhtml("""<img src="x.png" alt="x"/>"""))
+    }
+
+    @Test fun quotedAttributeValuesMayHoldTagCharacters() {
+        for (tag in listOf("""<img alt="a > b" src="x">""", """<img alt="a > b" src="x"/>""")) {
+            assertEquals("""<p><img alt="a > b" src="x" />c</p>""", HtmlToXhtml.toXhtml("<p>${tag}c</p>"))
+        }
+        val out = HtmlToXhtml.toXhtml("<img alt='a <br> \"b\" />' src=\"x\"><hr>")
+        assertEquals("<img alt='a &lt;br> \"b\" />' src=\"x\" /><hr />", out)
+        assertWellFormed(out)
+    }
+
+    @Test fun longAttributesDoNotFail() {
+        val out = HtmlToXhtml.toXhtml("<img alt=\"${"a > ".repeat(50_000)}\"" + " ".repeat(50_000) + "><br" + " x".repeat(50_000))
+        assertTrue(out.startsWith("<img alt=\"a > a"))
     }
 
     @Test fun elementsThatMerelyStartWithAVoidNameAreNotTouched() {
