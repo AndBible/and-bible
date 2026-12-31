@@ -457,6 +457,12 @@ internal class WebView2Pane(
                     var touchX = 0
                     var touchY = 0
                     fun sendTouch(phase: TouchPhase, whenMillis: Long) {
+                        if (phase == TouchPhase.NOTHING) return
+                        if (phase == TouchPhase.LONG_PRESS) {
+                            val css = "${touchX / scale},${touchY / scale}"
+                            evaluate("window.__abDesktop&&window.__abDesktop.longPress&&window.__abDesktop.longPress($css)", null)
+                            return
+                        }
                         val x = touchX
                         val y = touchY
                         val w = size.width
@@ -488,7 +494,7 @@ internal class WebView2Pane(
                                 if (touchPhase != null) {
                                     touchX = x
                                     touchY = y
-                                    if (touchPhase == TouchPhase.DOWN) focus.requestFocus()
+                                    if (event.type == PointerEventType.Press) focus.requestFocus()
                                     sendTouch(touchPhase, (awt as? MouseEvent)?.`when` ?: System.currentTimeMillis())
                                     change.consume()
                                     continue

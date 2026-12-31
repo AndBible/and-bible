@@ -209,13 +209,13 @@ class DesktopSelectionMenuTest {
      * Runs the page's contextmenu listener in node on a fake selection of the word "water" and returns what was called on it.
      * [caret]: where a collapsed selection is in the word, null when the word is selected.
      */
-    private fun selectionCallsOnContextMenu(pointerType: String, caret: Int?): String {
+    private fun selectionCallsOnContextMenu(pointerType: String, caret: Int?, x: Int = 1): String {
         val harness = """
             const listeners = {}, calls = [], posts = [];
             const text = {nodeType: 3, data: 'water'};
             const sel = {
               isCollapsed: ${caret != null}, anchorNode: text, anchorOffset: ${caret ?: 0},
-              getRangeAt: () => ({cloneRange: () => 'word'}),
+              getRangeAt: () => ({cloneRange: () => 'word', getClientRects: () => [{left: 1, right: 1, top: 0, bottom: 20}]}),
               removeAllRanges() { calls.push('clear'); }, addRange(r) { calls.push('set ' + r); },
               modify(how, way, what) { calls.push(how + ' ' + way + ' ' + what); this.isCollapsed = false; },
             };
@@ -226,7 +226,7 @@ class DesktopSelectionMenuTest {
               __abDesktop: {post: o => posts.push(o.type)},
             };
             ${DesktopSelectionMenu.PART}
-            listeners.contextmenu.forEach(fn => fn({pointerType: '$pointerType', clientX: 1, clientY: 1, preventDefault() {}}));
+            listeners.contextmenu.forEach(fn => fn({pointerType: '$pointerType', clientX: $x, clientY: 1, preventDefault() {}}));
             console.log(calls.concat(posts).join(', '));
         """.trimIndent()
         val process = ProcessBuilder("node", "-e", harness).redirectErrorStream(true).start()
@@ -244,11 +244,51 @@ class DesktopSelectionMenuTest {
     fun aLongPressOnTheLastHalfLetterSelectsTheWordToo() {
         assertEquals("extend backward word, clear, set word, contextmenu", selectionCallsOnContextMenu("touch", caret = 5))
         assertEquals("", selectionCallsOnContextMenu("touch", caret = 0), "no word before the finger")
+        assertEquals("", selectionCallsOnContextMenu("touch", caret = 5, x = 300), "a finger beside the text")
     }
 
     @Test
     fun aRightClickLeavesTheSelectionAlone() {
         assertEquals("contextmenu", selectionCallsOnContextMenu("mouse", caret = null))
         assertEquals("", selectionCallsOnContextMenu("mouse", caret = 5))
+    }
+
+    /** What `__abDesktop.longPress` does in node when the word under the finger is at x 10..50, and the finger at [x]. */
+    private fun longPressAt(x: Int): String {
+        val harness = """
+            const calls = [];
+            const text = {nodeType: 3, data: 'the water of'};
+            const range = {startContainer: text, startOffset: 6, getClientRects: () => [{left: 10, right: 50, top: 0, bottom: 20}]};
+            const sel = {
+              isCollapsed: true, chars: 'water ',
+              getRangeAt: () => ({cloneRange: () => range, getClientRects: range.getClientRects}), removeAllRanges() { calls.push('clear'); this.isCollapsed = true; }, addRange() {},
+              modify(how, way, what) { calls.push(how + ' ' + way + ' ' + what); this.isCollapsed = false; if (what === 'character' && way === 'backward') this.chars = this.chars.slice(0, -1); },
+              toString() { return this.chars; },
+            };
+            global.PointerEvent = class { constructor(name, o) { this.name = name; Object.assign(this, o); } };
+            const el = {dispatchEvent: e => calls.push(e.name + ' ' + e.pointerType + ' ' + e.clientX)};
+            global.document = {addEventListener() {}, elementFromPoint: () => el, caretRangeFromPoint: () => range};
+            global.window = {addEventListener() {}, getSelection: () => sel, __abDesktop: {post: o => calls.push(o.type), isEditable: () => false}};
+            ${DesktopSelectionMenu.PART}
+            window.__abDesktop.longPress($x, 10);
+            console.log(calls.join(', '));
+        """.trimIndent()
+        val process = ProcessBuilder("node", "-e", harness).redirectErrorStream(true).start()
+        val out = process.inputStream.bufferedReader().readText().trim()
+        assertEquals(0, process.waitFor(), out)
+        return out
+    }
+
+    @Test
+    fun aLongPressReportedByThePaneSelectsTheWordWithoutTheSpaceAfterItAndOpensTheMenu() {
+        assertEquals(
+            "click, clear, move forward character, move backward word, extend forward word, extend backward character, contextmenu touch 30",
+            longPressAt(30),
+        )
+    }
+
+    @Test
+    fun aLongPressBesideTheTextSelectsNothing() {
+        assertTrue(longPressAt(300).endsWith("clear, contextmenu touch 300"), longPressAt(300))
     }
 }

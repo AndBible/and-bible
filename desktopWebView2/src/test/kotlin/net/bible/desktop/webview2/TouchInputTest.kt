@@ -34,9 +34,12 @@ class TouchInputTest {
         assertNull(route.onRelease())
     }
 
-    @Test fun aLongPressThatWindowsMadeARightClickStaysARightClick() {
-        assertNull(press(touch = true, button = MouseEvent.BUTTON3))
-        assertNull(route.onRelease())
+    @Test fun aLongPressThatWindowsMadeARightClickIsALongPressForThePage() {
+        assertEquals(TouchPhase.LONG_PRESS, press(touch = true, button = MouseEvent.BUTTON3))
+        assertEquals(TouchPhase.NOTHING, route.onMove(), "the finger may still move before it is lifted")
+        assertEquals(TouchPhase.NOTHING, route.onRelease())
+        assertNull(route.onMove())
+        assertNull(press(touch = false, button = MouseEvent.BUTTON3), "the mouse's right button")
     }
 
     @Test fun aPressDuringATouchBelongsToTheTouch() {
