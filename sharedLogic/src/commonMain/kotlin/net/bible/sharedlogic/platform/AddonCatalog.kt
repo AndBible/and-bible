@@ -62,6 +62,17 @@ fun installedStrongsAddonsOf(initials: String): List<Book> = Books.installed().g
  */
 data class StrongsAddonRef(val initials: String, val target: String, val version: String, val path: Path)
 
+/**
+ * An add-on with a Bible knowledge graph. [file] is the path of its database, which may be missing or unusable.
+ */
+data class KnowledgeGraphAddon(val initials: String, val file: String)
+
+/**
+ * An add-on with the texts of the language [lang] for the knowledge graph add-on [forInitials] (compared ignoring
+ * case). [file] is the path of its database, which may be missing or unusable.
+ */
+data class KnowledgeGraphLanguageAddon(val initials: String, val file: String, val lang: String, val forInitials: String)
+
 /** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {
     /** Drops cached add-on lookups; called when installed books change. */
@@ -72,4 +83,10 @@ interface AddonCatalog {
 
     /** Every installed Strong's add-on, also of Bibles that are not installed; several can have the same target. */
     val strongsAddons: List<StrongsAddonRef>
+
+    /** Every installed knowledge graph, in the order of the installed books; the files have not been looked at. */
+    val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = emptyList()
+
+    /** Every installed language add-on of a knowledge graph, also of graphs that are not installed. */
+    val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = emptyList()
 }

@@ -1,5 +1,7 @@
 package net.bible.sharedlogic.addons
 
+import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
@@ -98,6 +100,29 @@ class SharedAddonScannerTest {
             net.bible.sharedlogic.platform.StrongsAddonRef("Full", "TargetBible", "1.2", file),
             net.bible.sharedlogic.platform.StrongsAddonRef("Short", "TargetBible", "0", file),
         ), refs)
+    }
+
+    @Test fun knowledgeGraphBasesFollowThePathRuleOfCollections() {
+        touch("/mods/ok/and-bible/knowledge-graph.sqlite3")
+        touch("/outside.db")
+        fs.allowSymlinks = true
+        fs.createSymlink("/mods/ok/link.db".toPath(), "/outside.db".toPath())
+        fun addon(initials: String, vararg paths: String) = FakeAddonBook(FakeAddonMetaData(
+            initials, "/mods/ok", if (paths.isEmpty()) emptyMap() else mapOf("AndBibleProvidesKnowledgeGraph" to paths.toList()), emptyMap()))
+        val scanner = SharedAddonScanner({ listOf(
+            addon("Graph", "and-bible/knowledge-graph.sqlite3", "other.sqlite3"),
+            addon("Gone", "gone.sqlite3"),
+            addon("Dots", "../../outside.db"),
+            addon("Abs", "/outside.db"),
+            addon("Link", "link.db"),
+            addon("NoFile"),
+        ) }, fs)
+        val catalog: AddonCatalog = SharedAddonCatalog(scanner, SharedPromptPackSource(scanner), SharedCollectionPackSource(scanner))
+        assertEquals(listOf(
+            KnowledgeGraphAddon("Graph", "/mods/ok/and-bible/knowledge-graph.sqlite3".toPath().toString()),
+            KnowledgeGraphAddon("Gone", "/mods/ok/gone.sqlite3".toPath().toString()),
+        ), catalog.knowledgeGraphBases)
+        assertEquals(emptyList(), catalog.knowledgeGraphLanguages)
     }
 
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */
