@@ -114,6 +114,11 @@ consent:
   accept: Accept
   decline: Decline
 footer:
+  social: Follow AndBible
+  social_links:
+    - {name: X, icon: x, url: "https://x.com/AndBible"}
+    - {name: Facebook, icon: facebook, url: "https://www.facebook.com/AndBible"}
+    - {name: YouTube, icon: youtube, url: "https://www.youtube.com/@AndBible"}
   source: Source code
   source_url: "https://github.com/AndBible/and-bible"
   issues: Report an issue

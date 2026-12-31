@@ -1,4 +1,4 @@
-{% from "_macros.html" import nav_icon %}<!doctype html>
+{% from "_macros.html" import nav_icon, social_icon %}<!doctype html>
 <html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
@@ -61,6 +61,10 @@
 </main>
 <footer class="footer">
   <div class="wrap">
+    <nav class="footer__social" aria-label="{{ strings.footer.social }}">
+      <span>{{ strings.footer.social }}</span>
+      {% for s in strings.footer.social_links %}<a href="{{ s.url }}">{{ social_icon(s.icon) }}{{ s.name }}</a>{% endfor %}
+    </nav>
     <ul>
       <li><a href="{{ strings.footer.source_url }}">{{ strings.footer.source }}</a></li>
       <li><a href="{{ strings.footer.issues_url }}">{{ strings.footer.issues }}</a></li>

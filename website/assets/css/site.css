@@ -335,6 +335,10 @@ a.pager__num:hover, a.pager__step:hover { color: var(--accent-ink); border-color
 .footer { margin-top: 64px; padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
 .footer a { color: var(--muted); }
+.footer__social { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 20px; font-size: 1rem; }
+.footer__social span { font-weight: 600; color: var(--ink); }
+.footer__social a { display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; color: var(--ink); text-decoration: none; }
+.social-icon { width: 20px; height: 20px; }
 .footer a:hover { color: var(--accent-ink); }
 
 /* ---- Articles and archives ---- */
