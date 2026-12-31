@@ -1139,6 +1139,7 @@ class BackupControl(
                     val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
                     var skippedAddonItems = 0L
                     var section: String? = null // the one being worked on, for the error
+                    var openingAll = false
                     try {
                         if (names.isNotEmpty()) {
                             replacement.prepare()
@@ -1155,6 +1156,12 @@ class BackupControl(
                         }
                         DatabaseContainer.resetOwned(token)
                         // Room migrates a database on its first access: do it while the old file can still be put back.
+                        // The opening of the container already does it for several, so it cannot tell the one at fault.
+                        if (DatabaseContainer.ready) {
+                            openingAll = true
+                            DatabaseContainer.instance
+                            openingAll = false
+                        }
                         for (fileName in names) {
                             section = fileName
                             if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
@@ -1173,6 +1180,7 @@ class BackupControl(
                     } catch (e: Throwable) {
                         // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
                         Log.e(TAG, "Zip restore failed while committing $names", e)
+                        if (openingAll && e is Exception) section = names.firstOrNull { !restoredFileOpens(it) }
                         dataAsBefore = undoReplacement(replacement, token, e)
                         if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
                         throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore), e)
@@ -1185,6 +1193,15 @@ class BackupControl(
             if (dataAsBefore) turnSyncOnAgain(syncWasOn)
             throw e
         }
+    }
+
+    /** After the databases failed to open, before the old files are back: whether the restored [fileName] is sound. */
+    private suspend fun restoredFileOpens(fileName: String): Boolean = try {
+        DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+        true
+    } catch (e: Exception) {
+        Log.e(TAG, "The restored $fileName does not open", e)
+        false
     }
 
     /** Whether the data is as before, which [section] to leave out in the next try (when it is known), and the reason. */
