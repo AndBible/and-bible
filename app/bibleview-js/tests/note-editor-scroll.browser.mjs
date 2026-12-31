@@ -213,3 +213,54 @@ for (const {width, height, bottomOffset, toolbar} of lowViews) {
         }));
     });
 }
+
+test('the Bible link dialog in a view of 750 x 113 shows its buttons, also with an error, and Enter submits it', async () => {
+    const page = await browser.newPage({viewport: {width: 750, height: 390}, isMobile: true, hasTouch: true});
+    try {
+        page.setDefaultTimeout(10000);
+        await page.addInitScript(() => {
+            window.androidBridge = {
+                postMessage: json => {
+                    const {method, args: [callId, text]} = JSON.parse(json);
+                    if (method === 'parseRef') window.bibleView.response(callId, text === 'John 3:16' ? 'John.3.16' : '');
+                },
+                getActiveLanguages: () => '["en"]',
+            };
+        });
+        await page.goto(`${origin}?lang=en-US`);
+        await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.bookmarks);
+        await page.evaluate(() => {
+            window.bibleView.emit('set_offsets', 0, 0, {immediate: true});
+            window.bibleView.emit('add_or_update_bookmarks', [{
+                id: 'link-note', type: 'bookmark', labels: [], verseRangeAbbreviated: 'Luke 1:46', text: 'My soul',
+                notesContentType: 'HTML', notes: '<div>One line</div>',
+            }]);
+            window.bibleView.emit('bookmark_clicked', 'link-note', {openNotes: true});
+        });
+        await page.locator('.notes-display').tap();
+        await page.locator('.editor-container [contenteditable=true]').waitFor();
+        await page.setViewportSize({width: 750, height: 113});
+        await layoutSettled(page, '[contenteditable=true]');
+        const overlay = await page.locator('.bookmark-title .overlay').boundingBox();
+        const header = await page.locator('.modal-header').boundingBox();
+        assert.ok(overlay.y + overlay.height <= header.y + header.height, 'the fade of the title stays in the header');
+        await page.locator('.pell-button[title="Insert bible reference"]').tap();
+        const input = page.locator('.text-input'), buttons = page.locator('.modal-footer');
+        await input.waitFor();
+        const shown = () => page.waitForFunction(() => {
+            const {bottom} = document.querySelector('.modal-footer').getBoundingClientRect();
+            return bottom <= innerHeight;
+        }, null, {timeout: 3000}).catch(async () => assert.fail(`the buttons are cut off: ${JSON.stringify(await buttons.boundingBox())}`));
+        await shown();
+        await input.fill('nothing');
+        await input.press('Enter');
+        await page.locator('.error').waitFor();
+        await shown();
+        await input.fill('John 3:16');
+        await input.press('Enter');
+        await input.waitFor({state: 'detached'});
+        assert.match(await page.locator('.editor-container [contenteditable=true]').innerHTML(), /osis=John\.3\.16/);
+    } finally {
+        await page.close();
+    }
+});

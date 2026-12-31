@@ -40,7 +40,7 @@
             </slot>
           </div>
         </div>
-        <div ref="body" class="modal-body" @click.stop>
+        <div ref="body" class="modal-body" :class="{'above-footer': $slots.footer}" @click.stop>
           <slot v-if="ready"/>
         </div>
         <div v-if="$slots.footer" class="modal-footer">
@@ -298,6 +298,13 @@ $border-radius2: $border-radius - 1.5pt;
     --max-height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 35px);
   }
 
+  .low &.above-footer {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
   .edit & {
     padding: 0 0;
     margin: 0 0;
@@ -315,6 +322,12 @@ $border-radius2: $border-radius - 1.5pt;
   justify-content: space-around;
   padding-top: 2px;
   padding-bottom: 2px;
+
+  .low & {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   background-color: var(--ab-secondary-container, #acacac);
   color: var(--ab-on-secondary-container, white);
 
