@@ -3,6 +3,7 @@ package net.bible.sharedcore.platform.files
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.win32.StdCallLibrary
+import net.bible.sharedcore.log.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -23,6 +24,7 @@ internal actual fun systemDiskFullMessages(): List<String> = try {
     // An empty text would be found in every message.
     messages.filter { it.isNotBlank() }
 } catch (e: Throwable) { // also a LinkageError of the native library: the English texts remain
+    Log.w("DiskFull", "The system's texts for a full disk are not known", e)
     emptyList()
 }
 
