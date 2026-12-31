@@ -95,6 +95,16 @@ class OldMonolithicRestoreRollbackTest {
         assertEquals("Before restore", runBlocking { DatabaseContainer.instance.workspaceDb.workspaceDao().workspace(repo.id) }?.name)
     }
 
+    /** #4421: the data is as before, so its synchronization is too. */
+    @Test fun aFailedRestoreTurnsTheSynchronizationOnAgain() {
+        val bookmarks = net.bible.service.cloudsync.SyncableDatabaseDefinition.BOOKMARKS
+        bookmarks.setSyncEnabled(CommonUtils.settings, true)
+        backup.copyStagedDatabase = { _, _ -> false }
+        assertFalse(restore())
+        assertTrue(bookmarks.isSyncEnabled(CommonUtils.settings))
+        assertFalse(net.bible.service.cloudsync.SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(CommonUtils.settings))
+    }
+
     @Test fun aMigrationThatThrowsRollsBackToo() {
         val before = fingerprint()
         val real = DatabaseContainer.containerFactory
