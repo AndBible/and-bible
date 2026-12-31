@@ -340,9 +340,10 @@ class RestoreLeftOutSectionsTest {
             val job = async { runCatching { rig.backup.restoreFromLocalBackupFile(rig.host, "/backups/b.abdb.zip".toPath()) } }
             val requests = answerAll(rig, job)
             assertNull(job.await().exceptionOrNull(), "the error must not escape")
-            assertEquals(emptyList(), requests)
+            // A full disk: the plain storage message instead of the host's error report.
+            assertEquals("storageFullTitle", requests.single().title)
         }
-        assertTrue("disk is full" in rig.host.errors.single())
+        assertEquals(emptyList(), rig.host.errors)
     }
 
     /** #4421: cancelled at each kind of question; nothing is replaced, nothing is left, and the next restore can run. */

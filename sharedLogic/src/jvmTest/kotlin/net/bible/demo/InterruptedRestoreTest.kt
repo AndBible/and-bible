@@ -281,7 +281,8 @@ class InterruptedRestoreTest {
         val error = restoreWithTheContainerFailing(okio.IOException("No space left on device")) { probed += it }
         assertEquals(emptyList(), probed)
         val message = error.message.orEmpty()
-        assertTrue("No space left" in message, message)
+        assertTrue("storageFullMessage" in message, message)
+        assertFalse("No space left" in message, message)
         assertFalse(bookmarks in message || workspaces in message, message)
     }
 
