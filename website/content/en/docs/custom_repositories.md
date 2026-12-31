@@ -69,3 +69,6 @@ HTTP URLs are present, HTTPS is tried instead.
 
 - [Crosswire Attic](https://andbible.github.io/data/crosswire-attic-manifest.json)
     — older modules that are no longer in the main Crosswire repository.
+- [AndBible Internal Test](https://andbible.github.io/data/andbible/internal-test/manifest.json)
+    — modules that are still being tested, such as new
+    [Strong’s numbers add-ons](documents.md#strongs-add-ons).
