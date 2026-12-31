@@ -1798,14 +1798,17 @@ final class ReadingUITests: RealAppUITestCase {
         if isPad { maximizePadWindow(app) }
         continueAfterFailure = true
         guard let editor = openNoteEditor(app), settledKeyboard(app, "keyboard-landscape-portrait") != nil else { return }
+        editor.typeText("First line\nSecond line\nThird line")
         device.orientation = .landscapeLeft
         _ = waitUntil(timeout: 4) { false }
         let paneTop = readingPaneFrame(app).minY
         let verseBefore = verse16Number(app)?.frame
-        // On an iPhone the turn ends the typing, not the editor.
-        if !app.keyboards.firstMatch.exists { editor.tap() }
+        // On an iPhone the turn ends the typing, not the editor. The tap is at the end of the last line.
+        if !app.keyboards.firstMatch.exists {
+            editor.staticTexts["Third line"].coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 4, dy: 0)).tap()
+        }
         guard let keyboard = settledKeyboard(app, "keyboard-landscape") else { return }
-        editor.typeText("alpha beta")
+        editor.typeText(" more")
         _ = waitUntil(timeout: 1) { false }
         screenShot("keyboard-landscape-note")
         attachTree(app, "keyboard-landscape-note")
@@ -1814,7 +1817,7 @@ final class ReadingUITests: RealAppUITestCase {
         XCTAssertGreaterThanOrEqual(close.minY, paneTop - 1, "the close button is under the toolbar")
         XCTAssertGreaterThanOrEqual(text.minY, close.maxY - 8, "the text is not below the header")
         XCTAssertGreaterThanOrEqual(min(text.maxY, keyboard.minY) - text.minY, 20, "less than a line of text")
-        XCTAssertEqual(editor.value as? String, "alpha beta")
+        XCTAssertTrue(editor.staticTexts["Third line more"].exists, "the cursor left the end of the note: \(editor.value ?? "nil")")
         // WebKit scrolls to the focused editor here every time; FocusScrollGuard takes it back.
         if !isPad { XCTAssertEqual(verse16Number(app)?.frame.minY ?? .nan, verseBefore?.minY ?? .infinity, accuracy: 2, "the focus moved the text") }
         app.webViews.buttons.firstMatch.tap()
