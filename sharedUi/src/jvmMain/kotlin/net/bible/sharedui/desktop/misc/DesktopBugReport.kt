@@ -78,7 +78,7 @@ class DesktopBugReport(
                 GZIPOutputStream(Files.newOutputStream(path)).use { it.write(bytes, 0, minOf(bytes.size, MAX_REPORT_BYTES)) }
             }
             val result = deliver(path, name, subject)
-            if (result == DeliveryResult.FAILED) error("Report file delivery failed")
+            if (result == DeliveryResult.FAILED || result == DeliveryResult.DISK_FULL) error("Report file delivery failed")
             if (result == DeliveryResult.DELIVERED) {
                 completed = true
                 // The file location the user must attach: their chosen save location; the retained file for recovery.

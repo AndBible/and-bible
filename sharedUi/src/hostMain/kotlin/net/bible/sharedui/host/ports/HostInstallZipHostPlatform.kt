@@ -73,13 +73,7 @@ class HostInstallZipHostPlatform(
             DecisionRequest.ModuleBackupRestore -> InstallUiState.ModuleBackupRestore
             DecisionRequest.EpubUpgrade -> InstallUiState.EpubUpgrade
         }
-        is InstallPhase.Error -> {
-            val key = when (phase.kind) {
-                InstallError.GENERIC -> "error_occurred"
-                InstallError.INVALID_FILE -> "sqlite_invalid_file"
-            }
-            InstallUiState.Error(if (phase.arg == null) table.text(key) else table.fmt(key, phase.arg))
-        }
+        is InstallPhase.Error -> InstallUiState.Error(installErrorText(phase, table))
         InstallPhase.Cancelled -> InstallUiState.Error(table.text("install_zip_canceled"))
     }
 
@@ -101,4 +95,15 @@ class HostInstallZipHostPlatform(
     override fun initialiseIfStartedUninitialised() {
         scope.launch(Dispatchers.Default) { initialise() }
     }
+}
+
+internal fun installErrorText(error: InstallPhase.Error, table: StringTable): String {
+    val key = when (error.kind) {
+        InstallError.GENERIC -> "error_occurred"
+        InstallError.INVALID_FILE -> "sqlite_invalid_file"
+        InstallError.STORAGE_FULL -> "storage_full_message"
+    }
+    val message = if (error.arg == null) table.text(key) else table.fmt(key, error.arg)
+    // The error dialog of the install screen has no title, so the reason of a full storage goes into the text.
+    return if (error.kind == InstallError.STORAGE_FULL) "${table.text("storage_full_title")}\n$message" else message
 }

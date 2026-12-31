@@ -2,6 +2,8 @@
 
 package net.bible.sharedui.host.ports
 
+import net.bible.sharedcore.ui.dialog.AppDialogController
+import net.bible.service.installzip.postStorageFullMessage
 import net.bible.android.control.activity.ActivityCenter
 import net.bible.android.control.activity.ZipInstallActivityAdapter
 import net.bible.service.installzip.terminalEventMessage
@@ -50,9 +52,11 @@ internal class HostInstallTerminalFeedback(
     private val strings: () -> CoreStrings = { KoinPlatform.getKoin().get() },
     private val notifier: () -> UserNotifier = { KoinPlatform.getKoin().get() },
     private val installedChanged: () -> Unit = { DocumentChanges.notifyInstalledChanged() },
+    private val dialogs: () -> AppDialogController = { KoinPlatform.getKoin().get() },
 ) {
     fun handle(phase: InstallPhase) {
         installedChanged()
+        if (postStorageFullMessage(phase, strings(), dialogs)) return
         val message = terminalEventMessage(phase, strings())
         if (message.isNotEmpty()) {
             if (phase is InstallPhase.Error) notifier().showError(message)

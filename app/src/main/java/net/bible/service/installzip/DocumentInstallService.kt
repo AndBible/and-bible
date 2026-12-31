@@ -17,6 +17,7 @@
 
 package net.bible.service.installzip
 
+import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.android.control.document.DocumentChanges
 import android.app.Notification
 import android.app.NotificationManager
@@ -177,7 +178,9 @@ class DocumentInstallService : Service() {
          */
         private fun postTerminalEvents(phase: InstallPhase) {
             DocumentChanges.notifyInstalledChanged()
-            val message = terminalEventMessage(phase, KoinJavaComponent.get(CoreStrings::class.java))
+            val strings: CoreStrings = KoinJavaComponent.get(CoreStrings::class.java)
+            if (postStorageFullMessage(phase, strings) { KoinJavaComponent.get(AppDialogController::class.java) }) return
+            val message = terminalEventMessage(phase, strings)
             if (message.isNotEmpty()) UserMessages.toast(message)
         }
     }

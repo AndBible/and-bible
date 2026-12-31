@@ -21,6 +21,7 @@ import net.bible.test.testCoreStrings
 
 import net.bible.test.testOrderedLauncher
 import net.bible.android.AppDialogControllerResetRule
+import android.content.pm.ProviderInfo
 import android.net.Uri
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
@@ -34,9 +35,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.bible.android.TEST_SDK
 import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.control.bookmark.BookmarkCsvUtils
 import net.bible.android.TestBibleApplication
 import net.bible.android.activity.R
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.platform.TestDocumentProvider
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.test.DatabaseResetter.resetDatabase
@@ -49,6 +52,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.java.KoinJavaComponent
 import org.mockito.Mockito
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -139,6 +143,25 @@ class BookmarkCsvFlowTest {
         advanceUntilIdle()
 
         assertEquals(null, dialogs.pending.value)
+    }
+
+    /** Since Android 10 the mode "w" leaves the rest of a longer file after the new content (#4462). */
+    @Test
+    fun anExportReplacesALargerDocumentCompletely() = runTest(testDispatcher, timeout = 30.seconds) {
+        bodyJobs += checkNotNull(currentCoroutineContext()[Job])
+        val authority = "net.bible.test.csv"
+        val provider = Robolectric.buildContentProvider(TestDocumentProvider::class.java)
+            .create(ProviderInfo().also { it.authority = authority }).get()
+        val document = provider.holds(File.createTempFile("bookmarks-export", ".csv"), "x".repeat(1000))
+        document.deleteOnExit()
+
+        flow.exportToUri(
+            RuntimeEnvironment.getApplication(), Uri.parse("content://$authority/document/bookmarks.csv"),
+            emptyList(), listOf(BookmarkCsvUtils.HEADER_OSIS_REF),
+        )
+        advanceUntilIdle()
+
+        assertEquals(BookmarkCsvUtils.HEADER_OSIS_REF, document.readText().trim())
     }
 }
 

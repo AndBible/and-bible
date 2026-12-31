@@ -51,7 +51,7 @@ class AndroidInstallZipHostPlatform(private val activity: NavHostComposeActivity
         restorePickedBackup(
             pick = { AndroidBackupHost.fromUri(Uri.parse(uri.uri)) },
             restore = { backupControl.restoreAppDatabaseFromSourceWithUI(host, it) },
-            reportError = { message, cause -> host.showErrorReport(message, cause) },
+            reportError = { message, cause -> backupControl.reportFailure(host, message, cause) },
             fallbackError = { context.getString(R.string.error_occurred) },
             afterRestore = { restored = true },
         )

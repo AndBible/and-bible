@@ -17,6 +17,8 @@
 
 package net.bible.android.control.backup
 
+import net.bible.sharedcore.ui.dialog.plainTextToHtml
+import net.bible.sharedcore.platform.files.isDiskFull
 import androidx.room3.useWriterConnection
 import okio.use
 import net.bible.sharedcore.ui.dialog.DialogAnswer
@@ -28,6 +30,7 @@ import okio.Buffer
 import okio.Path
 import okio.IOException
 import okio.Path.Companion.toPath
+import okio.Sink
 import okio.Source
 import okio.buffer
 import okio.ByteString.Companion.decodeHex
@@ -182,7 +185,7 @@ private val GZIP_MAGIC = "1f8b".decodeHex()
 /** Interprets the picker result: a cancelled save picker is neither an error nor a success. */
 @VisibleForTesting fun pickerOutcome(result: DeliveryResult): PickerOutcome = when (result) {
     DeliveryResult.CANCELLED -> PickerOutcome.CANCELLED
-    DeliveryResult.FAILED -> PickerOutcome.FAILED
+    DeliveryResult.FAILED, DeliveryResult.DISK_FULL -> PickerOutcome.FAILED
     DeliveryResult.DELIVERED -> PickerOutcome.DONE
 }
 
@@ -306,9 +309,15 @@ class BackupControl(
 
         // What File.absolutePath gave: a relative path is resolved against the working directory.
         val absolute = if (file.isAbsolute) file else fileSystem.canonicalize(".".toPath()) / file
-        val outcome = pickerOutcome(host.deliver(
+        val delivered = host.deliver(
             absolute.toString(), fileName, saveOrShare, shareMimeType, saveMimeType, subject, message, chooserTitle,
-        ))
+        )
+        val outcome = pickerOutcome(delivered)
+        if (delivered == DeliveryResult.DISK_FULL) {
+            Log.e(TAG, "Storage full while copying to the chosen location")
+            showStorageFull()
+            return false
+        }
         // A cancelled save picker is neither an error nor a success; stay silent.
         if (outcome == PickerOutcome.CANCELLED) return false
         val ok = outcome == PickerOutcome.DONE
@@ -330,19 +339,25 @@ class BackupControl(
 
     /** False when nothing changed; throws [RestoreFailedException] when the old data could not be put back. */
     private suspend fun restoreOldMonolithicDatabaseFromSource(host: BackupHost, source: PickedSource): Boolean {
-        var notUndone: Exception? = null
-        val restored = restoreOldMonolithicDatabase(host.openInput(source), onNotUndone = { notUndone = it })
-        notUndone?.let { throw RestoreFailedException(restoreErrorText(it, section = null, undone = false), it) }
+        var failure: Exception? = null
+        var undone = true
+        val restored = restoreOldMonolithicDatabase(
+            host.openInput(source),
+            onNotUndone = { failure = it; undone = false },
+            onStorageFull = { failure = it },
+        )
+        failure?.let { throw RestoreFailedException(restoreErrorText(it, section = null, undone = undone), it) }
         return restored
     }
 
     /**
      * The old (pre-split, version <= [OLD_DATABASE_VERSION]) single-file database, gzipped or not. Closes [source].
-     * False when it failed; [onNotUndone] gets the reason when the data of before could not be put back either.
+     * False when it failed; [onNotUndone] gets the reason when the data of before could not be put back either, and
+     * [onStorageFull] the reason when it was put back after a full storage.
      */
     @VisibleForTesting
     suspend fun restoreOldMonolithicDatabase(
-        source: Source, onNotUndone: (Exception) -> Unit = {},
+        source: Source, onNotUndone: (Exception) -> Unit = {}, onStorageFull: (Exception) -> Unit = {},
     ): Boolean = withContext(Dispatchers.IO) {
         val tmpFile = internalDbBackupDir / OLD_MONOLITHIC_DATABASE_NAME
         val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
@@ -357,7 +372,7 @@ class BackupControl(
                     // From the first move aside, either finish or roll back with an active coroutine.
                     withContext(NonCancellable) {
                         dataAsBefore = false
-                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone)
+                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone, onStorageFull)
                     }
                 }
             }
@@ -370,7 +385,7 @@ class BackupControl(
 
     /**
      * Test seam (F120): the copy of the validated file into the database directory. An `IOException` (an unreadable
-     * source, a full disk) is the answer `false`, which rolls the restore back.
+     * source) is the answer `false`, which rolls the restore back; a full disk is thrown, to be told to the user.
      */
     @VisibleForTesting
     var copyStagedDatabase: (Path, Path) -> Boolean = { from, to ->
@@ -379,6 +394,7 @@ class BackupControl(
             true
         } catch (e: IOException) {
             Log.e(TAG, "Error copying the staged database", e)
+            if (isDiskFull(e)) throw e
             false
         }
     }
@@ -404,7 +420,7 @@ class BackupControl(
      */
     private suspend fun swapInOldMonolithicDatabase(
         validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
-        onUndone: () -> Unit, onNotUndone: (Exception) -> Unit,
+        onUndone: () -> Unit, onNotUndone: (Exception) -> Unit, onStorageFull: (Exception) -> Unit,
     ): Boolean {
         val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) }, copy = { from, to ->
             if (!copyStagedDatabase(from, to)) throw IOException("Could not copy ${from.name}")
@@ -431,7 +447,10 @@ class BackupControl(
             true
         } catch (e: Throwable) {
             Log.e(TAG, "F120: old monolithic restore failed", e)
-            if (undoReplacement(replacement, token, e)) onUndone() else if (e is Exception) onNotUndone(e)
+            if (undoReplacement(replacement, token, e)) {
+                onUndone()
+                if (e is Exception && isDiskFull(e)) onStorageFull(e)
+            } else if (e is Exception) onNotUndone(e)
             if (e !is Exception) throw e
             false
         }
@@ -464,10 +483,38 @@ class BackupControl(
         DatabaseContainer.recoverInterruptedReplacement(internalDbDir)
     } catch (e: IOException) {
         Log.e(TAG, "An interrupted restore cannot be undone", e)
-        throw RestoreFailedException(strings.restoreNotUndone, e)
+        val text = listOfNotNull(strings.restoreNotUndone, strings.storageFullMessage.takeIf { isDiskFull(e) })
+        throw RestoreFailedException(text.joinToString("\n\n"), e)
+    }
+
+    /**
+     * A failed backup or restore, for the user: the [host]'s error report, but only the plain storage message when the
+     * storage was full. [message] is shown then only when it is a [RestoreFailedException]'s, which says what
+     * happened to the data.
+     */
+    suspend fun reportFailure(host: BackupHost, message: String, cause: Throwable?) {
+        if (cause == null || !isDiskFull(cause)) return host.showErrorReport(message, cause)
+        Log.e(TAG, "Storage full: $message", cause)
+        showStorageFull(if (cause is RestoreFailedException) message else strings.storageFullMessage)
+    }
+
+    private suspend fun showStorageFull(text: String = strings.storageFullMessage) {
+        withContext(Dispatchers.Main) {
+            dialogs.await(AppDialogRequest.Message(
+                title = strings.storageFullTitle, message = plainTextToHtml(text), confirmText = strings.okay,
+            ))
+        }
+    }
+
+    /** For a backup that failed with [e]: tells about a full storage, and rethrows everything else. */
+    private suspend fun showStorageFullOrThrow(e: Exception) {
+        if (!isDiskFull(e)) throw e
+        Log.e(TAG, "Storage full while making a backup", e)
+        showStorageFull()
     }
 
     private suspend fun tellThatRestoreIsNotUndone(e: RestoreFailedException) {
+        if (isDiskFull(e)) return showStorageFull(e.message.orEmpty())
         dialogs.await(AppDialogRequest.Message(title = strings.errorOccurred, message = e.message.orEmpty(), confirmText = strings.okay))
     }
 
@@ -528,6 +575,10 @@ class BackupControl(
     @VisibleForTesting var onPublishStep: (Int) -> Unit = {}
 
     private val fileSystem = FileSystem.SYSTEM
+
+    /** Test seam: where a backup archive or an installed module file is written, so a test can make the storage full. */
+    @VisibleForTesting
+    var openSink: (Path) -> Sink = { fileSystem.sink(it) }
 
     private fun dosTimeNow(): Long =
         dosDateTime(Clock.System.now().toEpochMilliseconds(), KoinPlatform.getKoin().get<DateTimeFormats>())
@@ -708,7 +759,7 @@ class BackupControl(
         // a failed backup must not leave a stale archive that could be shared as a fresh backup
         fileSystem.delete(zipFile, mustExist = false)
         try {
-            ZipWriter(fileSystem.sink(tmp)).use(write)
+            ZipWriter(openSink(tmp)).use(write)
             fileSystem.atomicMove(tmp, zipFile)
         } catch (t: Throwable) {
             fileSystem.delete(tmp, mustExist = false)
@@ -755,6 +806,10 @@ class BackupControl(
         } catch (e: ModuleBackupConflict) {
             showMessage(e.userMessage(strings))
             return@withContext
+        } catch (e: Exception) {
+            dialogs.dismiss(progressId)
+            showStorageFullOrThrow(e)
+            return@withContext
         } finally {
             dialogs.dismiss(progressId)
         }
@@ -780,9 +835,13 @@ class BackupControl(
         val apkPath = env.apkPath ?: return
 
         val tempFile = internalDbBackupDir / strings.apkFile
-        withContext(Dispatchers.IO) {
-            fileSystem.delete(tempFile, mustExist = false)
-            fileSystem.copy(apkPath.toPath(), tempFile)
+        try {
+            withContext(Dispatchers.IO) {
+                fileSystem.delete(tempFile, mustExist = false)
+                fileSystem.copy(apkPath.toPath(), tempFile)
+            }
+        } catch (e: Exception) {
+            return showStorageFullOrThrow(e)
         }
 
         saveOrShare(
@@ -852,6 +911,9 @@ class BackupControl(
         val backupZipFile = try { makeDatabaseBackupFile() } catch (e: RestoreFailedException) {
             tellThatRestoreIsNotUndone(e)
             return@withContext
+        } catch (e: Exception) {
+            showStorageFullOrThrow(e)
+            return@withContext
         } ?: run {
             dialogs.await(AppDialogRequest.Message(title = null, message = strings.errorOccurred, confirmText = strings.okay))
             return@withContext
@@ -862,7 +924,7 @@ class BackupControl(
     suspend fun restoreAppDatabaseViaIntent(host: BackupHost) = restorePickedBackup(
         pick = { host.pickBackupFile() },
         restore = { restoreAppDatabaseFromSourceWithUI(host, it) },
-        reportError = { message, cause -> host.showErrorReport(message, cause) },
+        reportError = { message, cause -> reportFailure(host, message, cause) },
         fallbackError = { strings.errorOccurred },
     )
 
@@ -1029,7 +1091,7 @@ class BackupControl(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error processing backup file", e)
-                throw IOException("Failed to process backup file: ${e.message}")
+                throw IOException("Failed to process backup file: ${e.message}", e)
             }
 
             val sections = ALL_DB_FILENAMES.map { unzipFolder / "db/${it}" }
@@ -1226,6 +1288,10 @@ class BackupControl(
 
     /** Whether the data is as before, which [section] to leave out in the next try (when it is known), and the reason. */
     private fun restoreErrorText(e: Exception, section: String?, undone: Boolean, canLeaveOut: Boolean = false): String {
+        if (isDiskFull(e)) {
+            val data = if (undone) strings.restoreFailedUnchanged else strings.restoreNotUndone
+            return "$data\n\n${strings.storageFullMessage}"
+        }
         val failed = if (!canLeaveOut) null
             else section ?: (e as? DatabaseFilesException)?.names?.firstOrNull { it in ALL_DB_FILENAMES }
         val lines = if (undone) listOfNotNull(
@@ -1233,12 +1299,6 @@ class BackupControl(
         ) else listOf(strings.errorOccurred, strings.restoreNotUndone)
         return (lines + listOfNotNull(e.message?.takeIf { it.isNotBlank() })).joinToString("\n\n")
     }
-
-    /** By the messages of SQLite and the operating systems, as neither okio nor Room has a type for it. */
-    private fun isDiskFull(e: Throwable): Boolean =
-        generateSequence(e) { it.cause.takeIf { cause -> cause !== it } }.any { cause ->
-            DISK_FULL_MESSAGES.any { cause.message.orEmpty().contains(it, ignoreCase = true) }
-        }
 
     suspend fun askIfRestoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path): Boolean?  = withContext(Dispatchers.Main) {
         val stats = if (category == SyncableDatabaseDefinition.BOOKMARKS && DatabaseContainer.ready) {
@@ -1326,6 +1386,7 @@ class BackupControl(
         val confFiles = ArrayList<Path>()
         val targetDirectory = SwordBookPath.getSwordDownloadDir()
         val errors: MutableList<String> = mutableListOf()
+        var firstError: IOException? = null
         // Stage outside the live tree. A durable publish journal lets cold startup remove an interrupted generation.
         val transaction = net.bible.service.installzip.SwordInstallTransaction(targetDirectory, dirs.internalFilesDir, fileSystem)
         val staged = LinkedHashMap<Path, Path>() // final path -> staged sibling
@@ -1416,10 +1477,12 @@ class BackupControl(
                             val part = parts.getOrPut(file) {
                                 if (isEpubEntry) file.parent!! / (file.name + ".part") else transaction.stage(file)
                             }
-                            fileSystem.write(part) { writeAll(zip.entry) }
+                            openSink(part).buffer().use { it.writeAll(zip.entry) }
                         }
                     } catch (e: IOException) {
                         errors.add(file.name)
+                        // Kept as the cause: it tells whether, for one, the storage was full.
+                        if (firstError == null) firstError = e
                         Log.e(TAG, "Error in writing ${file.name}", e)
                     }
                     entryNum++
@@ -1428,7 +1491,7 @@ class BackupControl(
                     }
                 }
                 if (errors.isNotEmpty()) {
-                    throw IOException("Could not write module files: ${errors.joinToString(", ")}")
+                    throw IOException("Could not write module files: ${errors.joinToString(", ")}", firstError)
                 }
             }
             val incomingMyBibleFiles = staged.keys.filter {
@@ -1673,7 +1736,7 @@ class BackupControl(
     suspend fun restoreFromLocalBackupFile(host: BackupHost, file: Path) = restorePickedBackup(
         pick = { PickedSource(NetUtil.fileKUri(file).toString(), file.name, null) },
         restore = { restoreAppDatabaseFromSourceWithUI(host, it) },
-        reportError = { message, cause -> host.showErrorReport(message, cause) },
+        reportError = { message, cause -> reportFailure(host, message, cause) },
         fallbackError = { strings.errorOccurred },
     )
 
@@ -1756,6 +1819,4 @@ class BackupControl(
     }
 
     private val TAG = "BackupControl"
-
-    private val DISK_FULL_MESSAGES = listOf("disk is full", "No space left", "not enough space")
 }

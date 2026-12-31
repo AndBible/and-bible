@@ -95,6 +95,16 @@ class OldMonolithicRestoreRollbackTest {
         assertEquals("Before restore", runBlocking { DatabaseContainer.instance.workspaceDb.workspaceDao().workspace(repo.id) }?.name)
     }
 
+    @Test fun aFullDiskWhileCopyingIsTold() {
+        val before = fingerprint()
+        backup.copyStagedDatabase = { _, _ -> throw okio.IOException("No space left on device") }
+        var told: Exception? = null
+        val restored = runBlocking { backup.restoreOldMonolithicDatabase(fixture().inputStream().source(), onStorageFull = { told = it }) }
+        assertFalse(restored)
+        assertTrue("the full storage must be told", told != null)
+        assertEquals(before, fingerprint())
+    }
+
     /** #4421: the data is as before, so its synchronization is too. */
     @Test fun aFailedRestoreTurnsTheSynchronizationOnAgain() {
         val bookmarks = net.bible.service.cloudsync.SyncableDatabaseDefinition.BOOKMARKS

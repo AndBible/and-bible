@@ -241,6 +241,8 @@ internal class ActivityTestStrings : CoreStrings {
     override val restoreNothingUsableLead = "restoreNothingUsableLead"
     override fun restoreAllNewerDetail(sections: String): String = "restoreAllNewerDetail ${sections}"
     override val restoreFailedUnchanged = "restoreFailedUnchanged"
+    override val storageFullTitle = "storageFullTitle"
+    override val storageFullMessage = "storageFullMessage"
     override fun restoreFailedSection(section: String): String = "restoreFailedSection ${section}"
     override val restoreNotUndone = "restoreNotUndone"
     override fun restoreNewerSections(sections: String): String = "restoreNewerSections ${sections}"

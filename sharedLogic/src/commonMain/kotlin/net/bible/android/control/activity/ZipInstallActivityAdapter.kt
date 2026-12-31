@@ -1,5 +1,6 @@
 package net.bible.android.control.activity
 
+import net.bible.service.installzip.InstallError
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import net.bible.sharedcore.log.Log
@@ -68,7 +69,7 @@ class ZipInstallActivityAdapter(
                 is InstallPhase.Cancelled -> c.cancelled(id)
                 is InstallPhase.Error -> {
                     c.startOrFail(id, ActivityKind.INSTALL, name, if (message.isBlank()) name else "$name: $message",
-                        reportable = true, cause = phase.cause)
+                        reportable = phase.kind != InstallError.STORAGE_FULL, cause = phase.cause)
                 }
                 else -> Unit
             }

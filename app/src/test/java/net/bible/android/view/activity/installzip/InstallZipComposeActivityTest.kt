@@ -367,4 +367,14 @@ class InstallZipComposeActivityTest {
         assertNull(forwarded.action)
         assertNull(forwarded.data)
     }
+
+    /** The install screen's error dialog has no title, so its text gives the reason too. */
+    @Test
+    fun aFullStorageSaysWhatIsFull() {
+        val message = resolveErrorMessage(context, InstallPhase.Error(InstallError.STORAGE_FULL, null))
+        assertEquals(
+            context.getString(R.string.storage_full_title) + "\n" + context.getString(R.string.storage_full_message),
+            message,
+        )
+    }
 }

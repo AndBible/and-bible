@@ -259,6 +259,8 @@ interface CoreStrings {
     val restoreFailedUnchanged: String // R.string.restore_failed_unchanged
     fun restoreFailedSection(section: String): String // R.string.restore_failed_section
     val restoreNotUndone: String // R.string.restore_not_undone
+    val storageFullTitle: String // R.string.storage_full_title
+    val storageFullMessage: String // R.string.storage_full_message
     fun restoreNewerSections(sections: String): String // R.string.restore_newer_sections
     fun restoreDamagedSections(sections: String): String // R.string.restore_damaged_sections
     val restoreUnknownSection: String

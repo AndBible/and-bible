@@ -192,7 +192,8 @@ class DocumentInstallServiceTest {
         val streamSub = DocumentChanges.installedChanged.subscribe { streamLatch.countDown() }
 
         val intent = DocumentInstallService.enqueueIntent(context, listOf(uri))
-        val service = Robolectric.buildService(DocumentInstallService::class.java, intent).create().get()
+        val serviceController = Robolectric.buildService(DocumentInstallService::class.java, intent).create()
+        val service = serviceController.get()
         service.onStartCommand(intent, 0, 1)
 
         assertNotNull(
@@ -207,6 +208,8 @@ class DocumentInstallServiceTest {
             "the real DefaultInstallCommitter/BackupControl stack must have registered the module",
             Books.installed().getBook("TestDict")
         )
+        // Its jobs collector must not outlive this test: it would reach for an Application that is gone.
+        serviceController.destroy()
     }
 
     /**

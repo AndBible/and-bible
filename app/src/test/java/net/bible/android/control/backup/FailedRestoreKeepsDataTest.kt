@@ -18,7 +18,9 @@
 package net.bible.android.control.backup
 
 import android.database.sqlite.SQLiteDatabase
+import android.os.Looper
 import kotlinx.coroutines.async
+import org.robolectric.Shadows.shadowOf
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -398,8 +400,61 @@ class FailedRestoreKeepsDataTest {
             restore()!!.message.orEmpty()
         } finally { backup.atomicMove = real }
         val strings = net.bible.test.testCoreStrings()
-        assertTrue(message, "No space left" in message)
+        assertTrue(message, strings.restoreFailedUnchanged in message)
+        assertTrue(message, strings.storageFullMessage in message)
+        assertTrue("no raw error: $message", "No space left" !in message)
         assertTrue(message, strings.databaseTitle(WorkspaceDatabase.dbFileName) !in message)
+    }
+
+    @Test fun aFullDiskThatCannotBeUndoneDoesNotCallTheDataUnchanged() {
+        val real = backup.atomicMove
+        val message = try {
+            backup.atomicMove = { from, to ->
+                if (to == app.getDatabasePath(WorkspaceDatabase.dbFileName).toOkioPath() && from.parent?.name == "staged") throw IOException("No space left on device")
+                if (from.parent?.name?.endsWith("-restore-rollback") == true) throw IOException("cannot put back")
+                real(from, to)
+            }
+            restore()!!.message.orEmpty()
+        } finally { backup.atomicMove = real }
+        val strings = net.bible.test.testCoreStrings()
+        assertTrue(message, strings.restoreNotUndone in message)
+        assertTrue(message, strings.storageFullMessage in message)
+        assertTrue(message, strings.restoreFailedUnchanged !in message)
+        assertTrue(message, "No space left" !in message)
+    }
+
+    /** Nothing for the developers to fix: the plain message instead of an error or the report dialog. */
+    @Test fun aBackupThatFillsTheDiskGivesThePlainMessage() {
+        val real = backup.openSink
+        val host = RecordingHost()
+        val dialogs = org.koin.core.context.GlobalContext.get().get<net.bible.sharedcore.ui.dialog.AppDialogController>()
+        val strings = net.bible.test.testCoreStrings()
+        try {
+            backup.openSink = { throw IOException("write failed: ENOSPC (No space left on device)") }
+            val shown = runBlocking {
+                val job = async(kotlinx.coroutines.Dispatchers.IO) { backup.startBackupAppDatabase(host) }
+                val pending = kotlinx.coroutines.withTimeout(60_000) {
+                    while (dialogs.pending.value == null && !job.isCompleted) { shadowOf(Looper.getMainLooper()).idle(); delay(10) }
+                    dialogs.pending.value
+                } ?: run { job.await(); error("no dialog") }
+                dialogs.respond(pending.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+                while (!job.isCompleted) { shadowOf(Looper.getMainLooper()).idle(); delay(10) }
+                job.await()
+                pending.request as net.bible.sharedcore.ui.dialog.AppDialogRequest.Message
+            }
+            assertEquals(strings.storageFullTitle, shown.title)
+            assertEquals(strings.storageFullMessage, shown.message)
+            assertEquals(emptyList<String>(), host.errors)
+        } finally { backup.openSink = real; dialogs.cancelAll() }
+    }
+
+    private class RecordingHost : BackupHost {
+        val errors = mutableListOf<String>()
+        override suspend fun deliver(file: String, fileName: String, mode: net.bible.sharedcore.platform.files.SaveOrShare, shareMimeType: String, saveMimeType: String, subject: String?, message: String?, chooserTitle: String) = error("unused")
+        override suspend fun pickBackupFile(mime: String): net.bible.sharedcore.platform.files.PickedSource? = error("unused")
+        override suspend fun openInput(source: net.bible.sharedcore.platform.files.PickedSource): okio.Source = error("unused")
+        override suspend fun restoreModules() = Unit
+        override suspend fun showErrorReport(message: String, cause: Throwable?) { errors += message }
     }
 
     /** Cancelled while it waits for its turn to replace files: nothing was deleted, so the synchronization goes on. */

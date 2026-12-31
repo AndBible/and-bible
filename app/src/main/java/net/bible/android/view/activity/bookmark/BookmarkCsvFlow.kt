@@ -30,6 +30,7 @@ import net.bible.android.control.bookmark.BookmarkCsvUtils.CsvColumn
 import net.bible.android.control.bookmark.CsvColumnTitles
 import net.bible.android.control.report.ErrorReportControl
 import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes
+import net.bible.android.platform.openForReplacing
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.Dialogs
 import net.bible.service.common.CommonUtils
@@ -157,11 +158,12 @@ class BookmarkCsvFlow(private val bookmarkControl: BookmarkControl) {
         return selectedColumns.map { it.key }
     }
 
-    private suspend fun exportToUri(context: Context, uri: Uri, bookmarks: List<BibleBookmarkWithNotes>, selectedColumns: List<String>) = context.run {
+    /** `internal` for `BookmarkCsvFlowTest`, as [importFromUri] is. */
+    internal suspend fun exportToUri(context: Context, uri: Uri, bookmarks: List<BibleBookmarkWithNotes>, selectedColumns: List<String>) = context.run {
         withContext(Dispatchers.IO) {
-            contentResolver.openOutputStream(uri)?.use { outputStream ->
+            contentResolver.openForReplacing(uri).use { outputStream ->
                 BookmarkCsvUtils.exportBookmarksToCsv(outputStream.sink(), bookmarks, bookmarkControl, selectedColumns)
-            } ?: throw IllegalArgumentException("Could not open output stream for URI: $uri")
+            }
             withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,

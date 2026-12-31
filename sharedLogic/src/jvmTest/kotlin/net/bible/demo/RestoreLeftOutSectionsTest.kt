@@ -333,16 +333,29 @@ class RestoreLeftOutSectionsTest {
 
     /** Auto-Backups has no error handling of its own, so an escaping error would crash the app. */
     @Test
-    fun anErrorInAnAutoBackupRestoreIsReported() = runTest(mainDispatcher, timeout = 10.minutes) {
+    fun aFullDiskInAnAutoBackupRestoreGivesThePlainMessage() = runTest(mainDispatcher, timeout = 10.minutes) {
         val (rig, _) = newRig()
         rig.host.over(zipOf(backupZip()))
         withFullDisk(bookmarks, "quick_check") {
             val job = async { runCatching { rig.backup.restoreFromLocalBackupFile(rig.host, "/backups/b.abdb.zip".toPath()) } }
             val requests = answerAll(rig, job)
             assertNull(job.await().exceptionOrNull(), "the error must not escape")
-            assertEquals(emptyList(), requests)
+            // A full disk: the plain storage message instead of the host's error report.
+            assertEquals("storageFullTitle", requests.single().title)
         }
-        assertTrue("disk is full" in rig.host.errors.single())
+        assertEquals(emptyList(), rig.host.errors)
+    }
+
+    @Test
+    fun anotherErrorInAnAutoBackupRestoreGoesToTheErrorReport() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val (rig, _) = newRig()
+        val bytes = zipOf(backupZip())
+        rig.host.over(bytes.copyOf(bytes.size * 3 / 4))
+        val job = async { runCatching { rig.backup.restoreFromLocalBackupFile(rig.host, "/backups/b.abdb.zip".toPath()) } }
+        val requests = answerAll(rig, job)
+        assertNull(job.await().exceptionOrNull(), "the error must not escape")
+        assertEquals(emptyList(), requests)
+        assertEquals(1, rig.host.errors.size, "${rig.host.errors}")
     }
 
     /** #4421: cancelled at each kind of question; nothing is replaced, nothing is left, and the next restore can run. */

@@ -84,7 +84,7 @@ class InstallJobRunner(
         try {
             acquire(openStream, acquireTo) { percent -> onPhase(InstallPhase.Acquiring(percent)) }
         } catch (e: IOException) {
-            return InstallPhase.Error(InstallError.GENERIC, null, e).also(onPhase)
+            return InstallPhase.Error.of(e).also(onPhase)
         }
 
         onPhase(InstallPhase.Inspecting)
@@ -227,7 +227,7 @@ class InstallJobRunner(
     } catch (e: InvalidInstallFile) {
         InstallPhase.Error(InstallError.INVALID_FILE, e.filename, e)
     } catch (e: IOException) {
-        InstallPhase.Error(InstallError.GENERIC, null, e)
+        InstallPhase.Error.of(e)
     }
 
     /** Copies [openStream] to [acquireTo], reporting best-effort percent and honoring cancellation. */
