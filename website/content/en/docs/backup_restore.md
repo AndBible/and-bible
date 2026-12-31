@@ -111,7 +111,8 @@ AndBible finishes the selected restores and imports and clears the restored
 sync configuration, even if the screen is closed. If the restore fails, for example
 because the storage is full, or the app is stopped in the middle of it, AndBible puts
 back the data that was on the device before the restore. Data that you chose to
-*Import* and that was already merged stays.
+*Import* and that was already merged stays. Device synchronization may then be off for
+the data you tried to restore; you can turn it on again in its settings.
 
 To restore your *AndBible* data:
 

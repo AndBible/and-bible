@@ -160,6 +160,32 @@ class DatabaseFileReplacementTest {
         assertEquals(old, content() - "c")
     }
 
+    /** Nothing may be deleted when an original is neither aside nor in its place: the state is not understood. */
+    @Test fun anIncompleteUndoKeepsTheFilesMovedAsideAndIsTriedAgain() {
+        setUpFiles()
+        DatabaseFileReplacement(dbDir).run()
+        fs.atomicMove(workDir / "b", root / "b-elsewhere") // stands for a file the undo cannot see
+        DatabaseFileReplacement.forgetActiveForTest()
+        assertFailsWith<IOException> { DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) }
+        assertTrue(fs.exists(workDir / "pending"), "the next start must try again")
+        fs.atomicMove(root / "b-elsewhere", workDir / "b")
+        DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+        assertEquals(old, content())
+    }
+
+    /** A listing or read that fails must not count as "nothing there". The journal is made unreadable by a directory. */
+    @Test fun anUnreadableJournalKeepsEverything() {
+        setUpFiles()
+        DatabaseFileReplacement(dbDir).run()
+        val journal = workDir / "pending" / "journal.json"
+        fs.delete(journal)
+        fs.createDirectory(journal)
+        DatabaseFileReplacement.forgetActiveForTest()
+        assertFailsWith<IOException> { DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) }
+        assertEquals("old a", fs.read(workDir / "a") { readUtf8() })
+        assertTrue(fs.exists(workDir / "pending"))
+    }
+
     @Test fun unknownFilesInTheWorkFolderAreKeptAside() {
         setUpFiles()
         write(workDir, mapOf("a" to "somebody's"))

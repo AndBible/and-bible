@@ -383,16 +383,16 @@ class BackupControl(
      * untouched. They are deleted only after all of those. Runs inside [DatabaseContainer.replacingDatabases].
      */
     private suspend fun swapInOldMonolithicDatabase(validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement): Boolean {
-        // Not reset(): with no open instance, reset() BUILDS a container (open, migrate) just to close it,
-        // which touches the files about to be snapshotted and runs containerFactory too early.
-        DatabaseContainer.dropInstanceWithoutOpeningOwned(token)
         val replacement = DatabaseFileReplacement(internalDbDir, { from, to -> atomicMove(from, to) }, { from, to ->
             if (!copyStagedDatabase(from, to)) throw IOException("Could not copy ${from.name}")
         })
         return try {
             replacement.prepare()
             replacement.stage(validated, OLD_MONOLITHIC_DATABASE_NAME, consume = false)
-            replacement.replace(wholeDirectory = true)
+            // Not reset(): with no open instance, reset() BUILDS a container (open, migrate) just to close it,
+            // which touches the files about to be moved aside and runs containerFactory too early. The files move under
+            // the container's lock, or another thread could reopen the old ones and carry them along.
+            DatabaseContainer.dropInstanceWithoutOpeningOwned(token) { replacement.replace(wholeDirectory = true) }
             if (DatabaseContainer.ready) {
                 // Opening the container splits the old file, but the split databases are written at version 1 and
                 // Room migrates each one on its first access. sync() touches every database, and afterRestore()

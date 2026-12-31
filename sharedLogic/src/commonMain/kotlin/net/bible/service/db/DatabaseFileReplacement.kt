@@ -19,6 +19,7 @@ package net.bible.service.db
 
 import kotlinx.atomicfu.atomic
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import net.bible.sharedcore.log.Log
 import okio.FileSystem
@@ -91,6 +92,7 @@ internal class DatabaseFileReplacement(
 
     /** Puts the staged files in place of the live ones; [wholeDirectory]: every other file of [dbDir] goes too. */
     fun replace(wholeDirectory: Boolean = false) {
+        fs.createDirectories(dbDir)
         val staged = regularFilesOf(stagedDir)
         val files = if (wholeDirectory) null else staged.flatMap { f -> (listOf("") + SIBLING_SUFFIXES).map { f.name + it } }
         val live = liveFiles(files)
@@ -127,8 +129,8 @@ internal class DatabaseFileReplacement(
     private fun putBack() {
         val journal = try {
             Json.decodeFromString(Journal.serializer(), fs.read(pending / JOURNAL) { readUtf8() })
-        } catch (e: Exception) {
-            // A power loss may tear it. The files moved aside are still the right ones; only delete nothing.
+        } catch (e: SerializationException) {
+            // A power loss may tear it (a failed read is not that, and propagates). The files moved aside are still the right ones; only delete nothing.
             Log.e(TAG, "Unreadable restore journal", e)
             Journal(emptyList(), emptyList())
         }
@@ -137,6 +139,8 @@ internal class DatabaseFileReplacement(
         // An original that is not aside was never moved, or is already back.
         for (f in liveFiles(journal.files)) if (f.name !in journal.originals || f.name in asideNames) fs.delete(f)
         for (f in aside) move(f, dbDir / f.name)
+        val missing = journal.originals.filterNot { fs.exists(dbDir / it) }
+        if (missing.isNotEmpty()) throw IOException("Not put back: $missing")
         // Must succeed: were `pending` seen again after the databases are in use, files made since would be deleted.
         fs.atomicMove(pending, finished)
     }
@@ -156,8 +160,9 @@ internal class DatabaseFileReplacement(
     private fun liveFiles(names: List<String>?): List<Path> =
         regularFilesOf(dbDir).filter { names == null || it.name in names }
 
+    /** Throws when [dir] cannot be listed: taken as empty, the user's files in it would be overwritten or deleted. */
     private fun regularFilesOf(dir: Path): List<Path> =
-        fs.listOrNull(dir).orEmpty().filter { fs.metadataOrNull(it)?.isRegularFile == true }
+        fs.list(dir).filter { fs.metadataOrNull(it)?.isRegularFile == true }
 
     /** `finished` goes last, so that an interrupted delete still tells what the rest is. */
     private fun deleteWorkDir() {
@@ -215,6 +220,7 @@ private fun flushToDisk(file: Path) = FileSystem.SYSTEM.openReadWrite(file, must
  */
 internal fun replaceDatabaseFile(source: Path, target: Path) {
     val fs = FileSystem.SYSTEM
+    flushToDisk(source)
     try {
         fs.atomicMove(source, target)
         return

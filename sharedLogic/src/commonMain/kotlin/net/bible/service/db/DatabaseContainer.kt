@@ -610,7 +610,7 @@ class DatabaseContainer private constructor() {
          * monolithic restore's close before its snapshot (F120).
          *
          * [whileClosed] runs with every database closed and no other thread able to open the container meanwhile: the
-         * undo of a failed restore moves the files there (#4421).
+         * moves of a restore and of its undo happen there (#4421).
          */
         suspend fun dropInstanceWithoutOpeningOwned(
             token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
