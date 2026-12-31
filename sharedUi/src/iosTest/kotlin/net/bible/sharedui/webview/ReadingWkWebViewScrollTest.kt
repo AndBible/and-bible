@@ -1,6 +1,8 @@
 package net.bible.sharedui.webview
 
 import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIEdgeInsetsMake
+import platform.UIKit.UIScrollView
 import platform.UIKit.UIView
 import platform.CoreGraphics.CGPointMake
 import kotlinx.cinterop.useContents
@@ -50,6 +52,7 @@ class ReadingWkWebViewScrollTest {
         fun y() = view.scrollView.contentOffset.useContents { y }
         view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
         assertEquals(808.0, y())
+        view.focusScrollGuard.arm()
         UIView.animateWithDuration(0.25) { view.scrollView.setContentOffset(CGPointMake(0.0, 1144.0), animated = false) }
         assertEquals(808.0, y(), "WebKit scrolled the text away from the verse of the note")
         view.scrollView.setContentOffset(CGPointMake(0.0, 900.0), animated = false)
@@ -63,6 +66,7 @@ class ReadingWkWebViewScrollTest {
         val scrollView = view.scrollView
         scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
         scrollView.setContentOffset(CGPointMake(0.0, 2900.0), animated = false)
+        view.focusScrollGuard.arm()
         UIView.animateWithDuration(0.25) {
             scrollView.setContentSize(CGSizeMake(400.0, 2000.0))
             scrollView.setContentOffset(CGPointMake(0.0, 1200.0), animated = false)
@@ -78,7 +82,65 @@ class ReadingWkWebViewScrollTest {
         val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
         view.scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
         view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
+        view.focusScrollGuard.arm()
         UIView.animateWithDuration(0.3) { view.scrollView.setContentOffset(CGPointMake(-62.0, 808.0), animated = false) }
         assertEquals(-62.0, view.scrollView.contentOffset.useContents { x })
+    }
+
+    private class Guarded(start: Double = 808.0) {
+        var now = 100.0
+        val guard = FocusScrollGuard { now }
+        val scrollView = UIScrollView(CGRectMake(0.0, 0.0, 400.0, 800.0)).also {
+            it.setContentSize(CGSizeMake(400.0, 3700.0))
+            it.delegate = guard
+            it.setContentOffset(CGPointMake(0.0, start), animated = false)
+        }
+
+        fun animatedScrollTo(y: Double): Double {
+            UIView.animateWithDuration(0.25) { scrollView.setContentOffset(CGPointMake(0.0, y), animated = false) }
+            return scrollView.contentOffset.useContents { this.y }
+        }
+    }
+
+    /** The guard is only for WebKit's scroll to an editor: any other animated scroll of the system has to stay. */
+    @Test
+    fun anAnimatedScrollIsOnlyUndoneShortlyAfterAnEditorGotTheFocus() {
+        val view = Guarded()
+        assertEquals(900.0, view.animatedScrollTo(900.0), "before any focus")
+        view.guard.arm()
+        view.now += 0.5
+        assertEquals(900.0, view.animatedScrollTo(1100.0), "just after the focus")
+        view.now += 0.6
+        assertEquals(1100.0, view.animatedScrollTo(1100.0), "a second later")
+    }
+
+    @Test
+    fun theFingerOfTheUserEndsTheGuard() {
+        val view = Guarded()
+        view.guard.arm()
+        view.guard.scrollViewWillBeginDragging(view.scrollView)
+        assertEquals(1100.0, view.animatedScrollTo(1100.0))
+    }
+
+    /** The keyboard changes the height of the view right after the focus, turning the device its width. */
+    @Test
+    fun anotherWidthEndsTheGuardAndAnotherHeightDoesNot() {
+        val view = Guarded()
+        view.guard.arm()
+        assertEquals(808.0, view.animatedScrollTo(1100.0))
+        view.scrollView.setFrame(CGRectMake(0.0, 0.0, 400.0, 400.0))
+        assertEquals(808.0, view.animatedScrollTo(1100.0), "another height")
+        view.scrollView.setFrame(CGRectMake(0.0, 0.0, 800.0, 400.0))
+        assertEquals(1100.0, view.animatedScrollTo(1100.0), "another width")
+    }
+
+    @Test
+    fun aScrollStaysWhenTheOldOffsetIsAboveTheStart() {
+        val view = Guarded()
+        view.scrollView.setContentInset(UIEdgeInsetsMake(50.0, 0.0, 0.0, 0.0))
+        view.scrollView.setContentOffset(CGPointMake(0.0, -50.0), animated = false)
+        view.guard.arm()
+        view.scrollView.setContentInset(UIEdgeInsetsMake(0.0, 0.0, 0.0, 0.0))
+        assertEquals(0.0, view.animatedScrollTo(0.0))
     }
 }

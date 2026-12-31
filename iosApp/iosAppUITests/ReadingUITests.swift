@@ -1789,6 +1789,43 @@ final class ReadingUITests: RealAppUITestCase {
                       "after the rotations: \(readingPaneFrame(app)), at the start: \(paneBefore)")
     }
 
+    /// #4436: a phone on its side has about 110 pt between the toolbar and the keyboard. A note that is edited there shows its
+    /// header with the close button and at least one line of its text.
+    func testNoteEditedInLandscapeShowsItsHeaderAndText() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        guard let editor = openNoteEditor(app), settledKeyboard(app, "keyboard-landscape-portrait") != nil else { return }
+        device.orientation = .landscapeLeft
+        _ = waitUntil(timeout: 4) { false }
+        let paneTop = readingPaneFrame(app).minY
+        let verseBefore = verse16Number(app)?.frame
+        // On an iPhone the turn ends the typing, not the editor.
+        if !app.keyboards.firstMatch.exists { editor.tap() }
+        guard let keyboard = settledKeyboard(app, "keyboard-landscape") else { return }
+        editor.typeText("alpha beta")
+        _ = waitUntil(timeout: 1) { false }
+        screenShot("keyboard-landscape-note")
+        attachTree(app, "keyboard-landscape-note")
+        let close = app.webViews.buttons.firstMatch.frame, text = editor.frame
+        NSLog("%@", "KEYBOARD-INSET landscape note: paneTop=\(paneTop) close=\(close) text=\(text) keyboard=\(keyboard)")
+        XCTAssertGreaterThanOrEqual(close.minY, paneTop - 1, "the close button is under the toolbar")
+        XCTAssertGreaterThanOrEqual(text.minY, close.maxY - 8, "the text is not below the header")
+        XCTAssertGreaterThanOrEqual(min(text.maxY, keyboard.minY) - text.minY, 20, "less than a line of text")
+        XCTAssertEqual(editor.value as? String, "alpha beta")
+        // WebKit scrolls to the focused editor here every time; FocusScrollGuard takes it back.
+        if !isPad { XCTAssertEqual(verse16Number(app)?.frame.minY ?? .nan, verseBefore?.minY ?? .infinity, accuracy: 2, "the focus moved the text") }
+        app.webViews.buttons.firstMatch.tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !editor.exists }, "the close button did not close the note")
+    }
+
+    /// The whole screen; `app.screenshot()` cuts a landscape iPhone to the portrait width.
+    private func screenShot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+
     /// #4436: the keyboard of the toolbar's search field only covers the text, as on Android.
     func testKeyboardOfTheFindFieldShrinksNothing() throws {
         let app = try launchReading()

@@ -51,6 +51,7 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.CValue
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSThread
 import platform.Foundation.setValue
 import platform.UIKit.UIColor
@@ -88,6 +89,9 @@ import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import kotlinx.cinterop.ObjCObjectBase.OverrideInit
 
+/** How long a [FocusScrollGuard] acts: WebKit's scroll came up to 0.1 s after the focus; a slow device gets some more. */
+private const val ARMED_SECONDS = 1.0
+
 /**
  * Undoes WebKit's scroll to a newly focused editor (`_zoomToRevealFocusedElement`), which is not part of its keyboard
  * observers: it runs some time after the focus, or not at all, and `focus({preventScroll: true})` did not stop it on iOS 27.2
@@ -97,18 +101,39 @@ import kotlinx.cinterop.ObjCObjectBase.OverrideInit
  * animation leaves nothing to see. That scroll is only vertical: UIKit's own step to the landscape safe area while the
  * device turns is only horizontal and has to stay. Zooming also animates the offset and is left alone. WebKit passes the
  * events of its scroll view on to a delegate set by the app.
+ *
+ * Other parts of the system can scroll in an animation too, so this only acts for [ARMED_SECONDS] after [arm] (an editor got the
+ * focus), and no longer once the user drags the page or the view gets another width. Another height is the keyboard's own
+ * shrink of the view, which comes in the middle of that time.
  */
 @OptIn(ExperimentalForeignApi::class)
-private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
+internal class FocusScrollGuard(
+    private val uptime: () -> Double = { NSProcessInfo.processInfo.systemUptime },
+) : NSObject(), UIScrollViewDelegateProtocol {
     private var x = 0.0
     private var y = 0.0
     private var scale = 1.0
+    private var armedUntil = 0.0
+    private var armedWidth: Double? = null
+
+    /** An editor of the page has got the focus: WebKit may scroll to it now. */
+    fun arm() {
+        armedUntil = uptime() + ARMED_SECONDS
+        armedWidth = null
+    }
+
+    private fun isArmed(scrollView: UIScrollView): Boolean {
+        val width = scrollView.bounds.useContents { size.width }
+        if (width != (armedWidth ?: width)) armedUntil = 0.0
+        armedWidth = width
+        return uptime() < armedUntil
+    }
 
     override fun scrollViewDidScroll(scrollView: UIScrollView) {
         val (newX, newY) = scrollView.contentOffset.useContents { x to y }
         if (newX == x && newY == y) return
         val zooming = scrollView.zooming || scrollView.zoomBouncing || scrollView.zoomScale != scale
-        if (UIView.inheritedAnimationDuration > 0.0 && newX == x && !zooming && y <= scrollView.maxOffsetY()) {
+        if (isArmed(scrollView) && UIView.inheritedAnimationDuration > 0.0 && newX == x && !zooming && y in scrollView.offsetsY()) {
             scrollView.setContentOffset(CGPointMake(x, y), animated = false)
         } else {
             x = newX
@@ -117,13 +142,19 @@ private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
         }
     }
 
+    override fun scrollViewWillBeginDragging(scrollView: UIScrollView) {
+        armedUntil = 0.0
+    }
+
     override fun scrollViewDidZoom(scrollView: UIScrollView) {
         scale = scrollView.zoomScale
     }
 
-    /** The page can have become shorter inside the animation (a resize): then the old offset is not one to go back to. */
-    private fun UIScrollView.maxOffsetY() =
-        contentSize.useContents { height } + adjustedContentInset.useContents { bottom } - bounds.useContents { size.height }
+    /** The page or its insets can have changed inside the animation (a resize): then the old offset is not one to go back to. */
+    private fun UIScrollView.offsetsY(): ClosedFloatingPointRange<Double> {
+        val (top, bottom) = adjustedContentInset.useContents { top to bottom }
+        return -top..contentSize.useContents { height } + bottom - bounds.useContents { size.height }
+    }
 }
 
 /**
@@ -138,7 +169,7 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
     var isEditing: () -> Boolean = { false }
     private val swallowedPresses = mutableSetOf<platform.UIKit.UIPress>()
     /** Held here: a scroll view does not keep its delegate alive. */
-    private val focusScrollGuard = FocusScrollGuard()
+    internal val focusScrollGuard = FocusScrollGuard()
 
     override fun pressesBegan(presses: Set<*>, withEvent: platform.UIKit.UIPressesEvent?) {
         val unhandled = presses.filterNot { value ->
@@ -231,6 +262,7 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
         // iPhone and iPad keep the native indicator, which is what touch users expect while flicking.
         scrollView.showsVerticalScrollIndicator = !IosAppOnMac.isMac
         if (!IosAppOnMac.correctsInsets) stopKeyboardAvoidance()
+        KeyboardAccessoryBar.install(this)
     }
 
     /**
