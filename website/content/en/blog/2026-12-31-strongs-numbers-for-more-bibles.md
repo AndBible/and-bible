@@ -9,6 +9,7 @@ image: blog/2026/12/strongs-addons-testing.webp
 image_alt: "Strong's numbers for more Bibles: AndBible's download page with the new add-ons, and a word's definition opened from a German Bible"
 tags:
 - news
+- video
 - documents
 - new features
 ---
@@ -22,6 +23,10 @@ We want to change that. We first wrote about this plan in April, in
 published as add-ons for Bibles that already exist. In October we still expected to return to it only in
 2027. Now the plan is moving forward: the first four add-ons are ready for testing, and we would like
 your help with them.
+
+This short video shows how it works:
+
+https://www.youtube.com/watch?v=qdtAiUaXSXg
 
 ## What you can test
 

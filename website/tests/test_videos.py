@@ -35,15 +35,15 @@ def test_feed_and_archive_split_on_the_cutoff_day(tmp_path):
     assert [v.published.isoformat() for v in archive(vids)] == ["2026-10-31"]
 
 
-def test_real_catalog_puts_only_whats_new_in_the_feed():
+def test_real_catalog_feed_has_the_videos_since_november_2026():
     from sitegen import paths
     from sitegen.docs import published_pages
     from sitegen.videos import feed
 
     pages = {p.removesuffix(".md") for p in published_pages(paths.WEBSITE / "zensical.toml")}
     vids = load(paths.DATA / "videos.yaml", pages, posts=set())
-    assert [v.id for v in feed(vids)] == ["t-6xwtEcnTE"]
-    assert feed(vids)[0].docs is None
+    assert [v.id for v in feed(vids)] == ["qdtAiUaXSXg", "t-6xwtEcnTE"]
+    assert all(v.docs is None for v in feed(vids))
 
 
 def write(tmp_path, text):
