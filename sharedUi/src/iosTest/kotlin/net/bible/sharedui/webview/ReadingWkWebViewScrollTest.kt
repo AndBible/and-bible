@@ -1,5 +1,11 @@
 package net.bible.sharedui.webview
 
+import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIWindow
+import platform.Foundation.NSDate
+import platform.Foundation.NSRunLoop
+import platform.Foundation.dateWithTimeIntervalSinceNow
+import platform.Foundation.runUntilDate
 import platform.UIKit.UIView
 import platform.CoreGraphics.CGPointMake
 import kotlinx.cinterop.useContents
@@ -10,6 +16,7 @@ import platform.WebKit.WKWebViewConfiguration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 
 @OptIn(ExperimentalForeignApi::class)
 class ReadingWkWebViewScrollTest {
@@ -44,6 +51,7 @@ class ReadingWkWebViewScrollTest {
     @Test
     fun aScrollInsideAnAnimationIsUndoneAndAPlainOneIsNot() {
         val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
+        view.scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
         fun y() = view.scrollView.contentOffset.useContents { y }
         view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
         assertEquals(808.0, y())
@@ -51,5 +59,43 @@ class ReadingWkWebViewScrollTest {
         assertEquals(808.0, y(), "WebKit scrolled the text away from the verse of the note")
         view.scrollView.setContentOffset(CGPointMake(0.0, 900.0), animated = false)
         assertEquals(900.0, y())
+    }
+
+    /** A resize that leaves the page shorter moves the offset too; going back would show the empty space below the page. */
+    @Test
+    fun aScrollInsideAnAnimationStaysWhenTheOldOffsetIsPastTheEnd() {
+        val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
+        val scrollView = view.scrollView
+        scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
+        scrollView.setContentOffset(CGPointMake(0.0, 2900.0), animated = false)
+        UIView.animateWithDuration(0.25) {
+            scrollView.setContentSize(CGSizeMake(400.0, 2000.0))
+            scrollView.setContentOffset(CGPointMake(0.0, 1200.0), animated = false)
+        }
+        assertEquals(1200.0, scrollView.contentOffset.useContents { y })
+        // Also keeps the view, and with it the guard, alive to this point.
+        assertNotNull(view.scrollView.delegate)
+    }
+
+    /** Turning the device moves the page into the landscape safe area; undoing that lost the reading position. */
+    @Test
+    fun theSidewaysStepOfARotationIsNotUndone() {
+        val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
+        view.scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
+        view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
+        UIView.animateWithDuration(0.3) { view.scrollView.setContentOffset(CGPointMake(-62.0, 808.0), animated = false) }
+        assertEquals(-62.0, view.scrollView.contentOffset.useContents { x })
+    }
+
+    /** The page's own smooth scrolling is `setContentOffset(animated: true)`, which is not a UIView animation. */
+    @Test
+    fun aSmoothScrollIsNotUndone() {
+        val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
+        val window = UIWindow(CGRectMake(0.0, 0.0, 400.0, 800.0)).apply { addSubview(view); hidden = false }
+        view.scrollView.setContentSize(CGSizeMake(400.0, 3700.0))
+        view.scrollView.setContentOffset(CGPointMake(0.0, 500.0), animated = true)
+        NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(1.0))
+        window.hidden = true
+        assertEquals(500.0, view.scrollView.contentOffset.useContents { y })
     }
 }

@@ -1767,7 +1767,7 @@ final class ReadingUITests: RealAppUITestCase {
         let app = try launchReading()
         if isPad { maximizePadWindow(app) }
         continueAfterFailure = true
-        let paneBefore = readingPaneFrame(app)
+        let paneBefore = readingPaneFrame(app), verseBefore = verse16Number(app)?.frame
         guard openNoteEditor(app) != nil, settledKeyboard(app, "keyboard-rotation") != nil else { return }
         for (orientation, step) in [(UIDeviceOrientation.landscapeLeft, "landscape"), (.portrait, "portrait")] {
             device.orientation = orientation
@@ -1780,6 +1780,8 @@ final class ReadingUITests: RealAppUITestCase {
             XCTAssertLessThanOrEqual(pane.maxY, limit + 1, "\(step): the pane reaches under the keyboard")
             if !keyboard.exists { XCTAssertEqual(pane.maxY, limit, accuracy: 1, "\(step): an empty band without a keyboard") }
         }
+        XCTAssertEqual(verse16Number(app)?.frame.minY ?? .nan, verseBefore?.minY ?? .infinity, accuracy: 30,
+                       "the rotations moved the text away from the verse")
         let pane = readingPaneFrame(app)
         screenPoint(pane.midX, pane.minY + 40).tap()
         XCTAssertTrue(waitUntil(timeout: 10) { !app.keyboards.firstMatch.exists }, "the keyboard did not close")
@@ -1813,6 +1815,41 @@ final class ReadingUITests: RealAppUITestCase {
     }
 
     // EVIDENCE-BEGIN
+    func testEvidenceRotationVariants() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        for round in 1...3 { for v in ["plain", "noshrink", "shrink"] {
+            device.orientation = .portrait
+            let app = try launchReading(extraArguments: v == "noshrink" ? ["-simulateMacInsets"] : [])
+            if v == "plain" { _ = verse16Number(app)?.waitForExistence(timeout: 20) }
+            else { guard openNoteEditor(app) != nil, app.keyboards.firstMatch.waitForExistence(timeout: 10) else { return } }
+            _ = waitUntil(timeout: 1.5) { false }
+            NSLog("%@", "K4436 TURN \(round) \(v)")
+            device.orientation = .landscapeLeft
+            Thread.sleep(forTimeInterval: 4)
+            NSLog("%@", "K4436 TURNED \(round) \(v)")
+            app.terminate()
+        } }
+    }
+
+    func testEvidenceRepeatOpen() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        for i in 1...10 {
+            let before = verse16Number(app)?.frame ?? .null
+            guard openNoteEditor(app) != nil else { return }
+            _ = waitUntil(timeout: 1.5) { false }
+            let after = verse16Number(app)?.frame ?? .null
+            NSLog("%@", "K4436 UITEST opened \(i) verse=\(before) -> \(after)")
+            if after.isNull || abs(after.minY - before.minY) > 2 { XCTFail("jump at \(i): \(before) -> \(after)"); return }
+            let pane = readingPaneFrame(app)
+            screenPoint(pane.midX, pane.minY + 40).tap()
+            guard waitUntil(timeout: 10, { !app.keyboards.firstMatch.exists }) else { XCTFail("keyboard stays"); return }
+            _ = waitUntil(timeout: 1) { false }
+        }
+    }
+
     private func evidence(_ app: XCUIApplication, _ step: String) {
         _ = waitUntil(timeout: 2) { false }
         shot(app, "ev-\(step)")

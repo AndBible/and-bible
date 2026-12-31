@@ -94,7 +94,8 @@ import kotlinx.cinterop.ObjCObjectBase.OverrideInit
  * (#4436). The box of a bookmark note is fixed, so that scroll only took its verse out of the view.
  *
  * WebKit scrolls there inside a UIKit animation; the page's own scrolling and the user's finger never do. Going back in the same
- * animation leaves nothing to see. Zooming also animates the offset and is left alone. WebKit passes the events of its
+ * animation leaves nothing to see. That scroll is only vertical: UIKit's own step to the landscape safe area while the
+ * device turns is only horizontal, and undoing it lost the reading position. Zooming also animates the offset and is left alone. WebKit passes the events of its
  * scroll view on to a delegate set by the app.
  */
 @OptIn(ExperimentalForeignApi::class)
@@ -107,7 +108,7 @@ private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
         val (newX, newY) = scrollView.contentOffset.useContents { x to y }
         if (newX == x && newY == y) return
         val zooming = scrollView.zooming || scrollView.zoomBouncing || scrollView.zoomScale != scale
-        if (UIView.inheritedAnimationDuration > 0.0 && !zooming) {
+        if (UIView.inheritedAnimationDuration > 0.0 && newX == x && !zooming && y <= scrollView.maxOffsetY()) {
             scrollView.setContentOffset(CGPointMake(x, y), animated = false)
         } else {
             x = newX
@@ -115,6 +116,14 @@ private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
             scale = scrollView.zoomScale
         }
     }
+
+    override fun scrollViewDidZoom(scrollView: UIScrollView) {
+        scale = scrollView.zoomScale
+    }
+
+    /** The page can have become shorter inside the animation (a resize): then the old offset is not one to go back to. */
+    private fun UIScrollView.maxOffsetY() =
+        contentSize.useContents { height } + adjustedContentInset.useContents { bottom } - bounds.useContents { size.height }
 }
 
 /**
