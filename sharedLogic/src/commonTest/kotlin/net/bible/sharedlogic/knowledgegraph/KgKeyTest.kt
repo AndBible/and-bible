@@ -24,6 +24,8 @@ import kotlin.test.assertNull
 class KgKeyTest {
     private val keys = listOf(
         KgKey.Entity("person:abraham") to "entity/person:abraham",
+        KgKey.Entity("person:abraham/of-ur/") to "entity/person:abraham/of-ur/",
+        KgKey.Entity("/") to "entity//",
         KgKey.Verses(1022002, 1022002) to "verse/1022002-1022002",
         KgKey.Verses(1022001, 1022019) to "verse/1022001-1022019",
         KgKey.Choice(1022003, "H85") to "choice/1022003/H85",
@@ -49,7 +51,7 @@ class KgKeyTest {
     fun malformedStringsGiveNull() {
         val malformed = listOf(
             "", "/", "start/", "start/x", "Start", "nothing/1",
-            "entity", "entity/", "entity/  ", "entity/person:abraham/x",
+            "entity", "entity/", "entity/  ",
             "verse", "verse/", "verse/1022002", "verse/1022002-", "verse/-1022002", "verse/1022003-1022002",
             "verse/1022002-1022002-1022002", "verse/1022002-1022002/x", "verse/+1022002-1022002", "verse/a-b",
             "verse/82001001-82001001", "verse/1000001-1022002", "verse/1022000-1022002", "verse/99999999999-99999999999",

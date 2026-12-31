@@ -58,7 +58,8 @@ sealed interface KgKey {
             val parts = text.split('/')
             val arguments = parts.drop(1)
             return when (parts.first()) {
-                ENTITY -> arguments.singleOrNull()?.takeIf { it.isNotBlank() }?.let { Entity(it) }
+                // The file is anyone's, and its keys can have a slash.
+                ENTITY -> text.substringAfter('/', "").takeIf { it.isNotBlank() }?.let { Entity(it) }
                 VERSE -> arguments.singleOrNull()?.let { parseVerses(it) }
                 CHOICE -> if (arguments.size == 2) parseChoice(arguments[0], arguments[1]) else null
                 WORD -> arguments.singleOrNull()?.let { KgStrongs.normalise(it) }?.let { Word(it) }

@@ -33,7 +33,8 @@ class KgFixtureChecksumTest {
     fun copiesMatchTheChecksumList() {
         val listed = File(directory, "SHA256SUMS").readLines().filter { it.isNotBlank() }
             .associate { it.substringAfter("  ") to it.substringBefore("  ") }
-        val actual = directory.listFiles()!!.filter { it.name != "README.md" && it.name != "SHA256SUMS" }
+        val notCopied = setOf("README.md", "SHA256SUMS", ".gitattributes")
+        val actual = directory.listFiles()!!.filter { it.name !in notCopied }
             .associate { it.name to sha256(it) }
         assertEquals(listed, actual)
     }

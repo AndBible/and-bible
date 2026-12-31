@@ -46,6 +46,9 @@ object KgVerseCodes {
     /**
      * The numbers of the KJVA verses that [verse] stands for, ascending and distinct. Empty when it has no counterpart
      * there. Verse 0 (a psalm title in some versifications) is not used by the format and is left out.
+     *
+     * The conversion goes through KJV, so a deuterocanonical verse of a versification other than KJVA gives nothing.
+     * Format 1 has no data for those books.
      */
     fun encode(verse: Verse): List<Int> = try {
         // Not Verse.toV11n: that makes up a similar verse when there is none.
