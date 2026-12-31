@@ -1667,7 +1667,7 @@ final class ReadingUITests: RealAppUITestCase {
 
     private func openNoteEditor(_ app: XCUIApplication) -> XCUIElement? {
         let number = app.webViews.staticTexts.matching(NSPredicate(format: "label == '16'")).firstMatch
-        guard number.waitForExistence(timeout: 30), number.isHittable else {
+        guard number.waitForExistence(timeout: 30), waitUntil(timeout: 10, { number.isHittable }) else {
             attachTree(app, "note-keyboard-no-verse"); XCTFail("John 3:16 is not hittable"); return nil
         }
         number.tap()
@@ -1717,7 +1717,7 @@ final class ReadingUITests: RealAppUITestCase {
         if isPad { maximizePadWindow(app) }
         continueAfterFailure = true
         guard minimiseSecondWindow(app) else { return }
-        let paneBefore = readingPaneFrame(app)
+        let paneBefore = readingPaneFrame(app), verseBefore = verse16Number(app)?.frame
         guard let editor = openNoteEditor(app) else { return }
         guard let keyboard = settledKeyboard(app, "keyboard-note") else { return }
         editor.typeText("alpha beta")
@@ -1736,6 +1736,8 @@ final class ReadingUITests: RealAppUITestCase {
         // the note's box.
         let x = pane.maxX - 8, bottom = min(keyboard.minY - 130, note.minY - 60)
         guard let lineBefore = verse16Number(app)?.frame else { XCTFail("verse 16 left the view when the note opened"); return }
+        // WebKit scrolls to the focused editor on some openings only; ReadingWkWebViewScrollTest covers that directly.
+        XCTAssertEqual(lineBefore.minY, verseBefore?.minY ?? .nan, accuracy: 2, "opening the note moved the text")
         screenPoint(x, bottom).press(forDuration: 0.05, thenDragTo: screenPoint(x, pane.minY + 40))
         _ = waitUntil(timeout: 2) { false }
         shot(app, "keyboard-note-scrolled")

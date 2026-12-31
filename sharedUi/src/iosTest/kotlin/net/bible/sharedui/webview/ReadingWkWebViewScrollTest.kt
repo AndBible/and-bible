@@ -1,5 +1,8 @@
 package net.bible.sharedui.webview
 
+import platform.UIKit.UIView
+import platform.CoreGraphics.CGPointMake
+import kotlinx.cinterop.useContents
 import kotlinx.cinterop.ExperimentalForeignApi
 import net.bible.sharedui.components.IosAppOnMac
 import platform.CoreGraphics.CGRectMake
@@ -32,5 +35,21 @@ class ReadingWkWebViewScrollTest {
         val webView = ReadingWkWebView(CGRectMake(0.0, 0.0, 320.0, 480.0), WKWebViewConfiguration())
 
         assertEquals(!IosAppOnMac.isMac, webView.scrollView.showsVerticalScrollIndicator)
+    }
+
+    /**
+     * #4436: WebKit answers the focus of a note's editor by scrolling the page to it (`_zoomToRevealFocusedElement`), inside a
+     * UIKit animation. The page's own scrolling and the user's finger are never inside one.
+     */
+    @Test
+    fun aScrollInsideAnAnimationIsUndoneAndAPlainOneIsNot() {
+        val view = ReadingWkWebView(CGRectMake(0.0, 0.0, 400.0, 800.0), WKWebViewConfiguration())
+        fun y() = view.scrollView.contentOffset.useContents { y }
+        view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
+        assertEquals(808.0, y())
+        UIView.animateWithDuration(0.25) { view.scrollView.setContentOffset(CGPointMake(0.0, 1144.0), animated = false) }
+        assertEquals(808.0, y(), "WebKit scrolled the text away from the verse of the note")
+        view.scrollView.setContentOffset(CGPointMake(0.0, 900.0), animated = false)
+        assertEquals(900.0, y())
     }
 }

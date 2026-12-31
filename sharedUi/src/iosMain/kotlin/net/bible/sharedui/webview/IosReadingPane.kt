@@ -78,9 +78,44 @@ import platform.UIKit.UIKeyboardHIDUsageKeyboardDownArrow
 import platform.UIKit.UIKeyboardHIDUsageKeyboardUpArrow
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.UIKit.UIScrollView
+import platform.UIKit.UIScrollViewDelegateProtocol
+import platform.UIKit.UIView
+import platform.CoreGraphics.CGPointMake
+import platform.darwin.NSObject
+import kotlinx.cinterop.useContents
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import kotlinx.cinterop.ObjCObjectBase.OverrideInit
+
+/**
+ * Undoes WebKit's scroll to a newly focused editor (`_zoomToRevealFocusedElement`), which is not part of its keyboard
+ * observers: it runs some time after the focus, or not at all, and `focus({preventScroll: true})` did not stop it on iOS 27.2
+ * (#4436). The box of a bookmark note is fixed, so that scroll only took its verse out of the view.
+ *
+ * WebKit scrolls there inside a UIKit animation; the page's own scrolling and the user's finger never do. Going back in the same
+ * animation leaves nothing to see. Zooming also animates the offset and is left alone. WebKit passes the events of its
+ * scroll view on to a delegate set by the app.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private class FocusScrollGuard : NSObject(), UIScrollViewDelegateProtocol {
+    private var x = 0.0
+    private var y = 0.0
+    private var scale = 1.0
+
+    override fun scrollViewDidScroll(scrollView: UIScrollView) {
+        val (newX, newY) = scrollView.contentOffset.useContents { x to y }
+        if (newX == x && newY == y) return
+        val zooming = scrollView.zooming || scrollView.zoomBouncing || scrollView.zoomScale != scale
+        if (UIView.inheritedAnimationDuration > 0.0 && !zooming) {
+            scrollView.setContentOffset(CGPointMake(x, y), animated = false)
+        } else {
+            x = newX
+            y = newY
+            scale = scrollView.zoomScale
+        }
+    }
+}
 
 /**
  * WKWebView that tells [onAttached] when it gets a window. `BibleViewJsChannel` queues calls while the
@@ -93,6 +128,8 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
     var onAttached: (() -> Unit)? = null
     var isEditing: () -> Boolean = { false }
     private val swallowedPresses = mutableSetOf<platform.UIKit.UIPress>()
+    /** Held here: a scroll view does not keep its delegate alive. */
+    private val focusScrollGuard = FocusScrollGuard()
 
     override fun pressesBegan(presses: Set<*>, withEvent: platform.UIKit.UIPressesEvent?) {
         val unhandled = presses.filterNot { value ->
@@ -200,6 +237,7 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
             UIKeyboardWillHideNotification, UIKeyboardDidHideNotification,
             UIKeyboardWillChangeFrameNotification, UIKeyboardDidChangeFrameNotification,
         )) center.removeObserver(this, name, null)
+        scrollView.delegate = focusScrollGuard
     }
 
     /** Adds the AndBible rows to the system edit menu (see [insertSelectionMenu]); null leaves the menu as WebKit builds it. */
