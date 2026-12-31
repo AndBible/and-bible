@@ -45,14 +45,36 @@ class KgWordLookupTest {
 
     @Test fun referringMentionsOfWhichOnlySomeHaveAPosition() {
         val graph = graph(mention(1, "subject", 1), mention(2, "pronoun", null))
-        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), emptyList()), graph.word(1))
-        assertEquals(KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), emptyList()), graph.word(2))
-        assertEquals(KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), emptyList()), graph.word())
+        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), emptyList(), hasOthers = true), graph.word(1))
+        val choice = KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), emptyList(), hasOthers = true)
+        assertEquals(choice, graph.word(2))
+        assertEquals(choice, graph.word())
     }
 
     @Test fun anUnknownCertaintyCounts() {
         val graph = graph(mention(1, certainty = "rumoured"))
-        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:b")), graph.word())
+        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:b"), isUncertain = true), graph.word())
+    }
+
+    /** Only the rows that lead to the entity count: of the picked position, and only the naming ones when there are any. */
+    @Test fun aResultIsUncertainWhenAllThatLeadsToItIs() {
+        val graph = graph(
+            mention(1, occurrence = 1, certainty = "uncertain"), mention(1, kind = "alias", occurrence = 1, certainty = "guess"),
+            mention(1, occurrence = 2), mention(1, kind = "pronoun", occurrence = 1),
+            mention(2, occurrence = 3, certainty = "uncertain"), mention(2, kind = "title", occurrence = 3, certainty = "inferred"),
+            mention(3, occurrence = 2),
+        )
+        fun result(occurrence: Int?) = graph.word(occurrence).let { Triple(it.entities.singleOrNull(), it.hasOthers, it.isUncertain) }
+        assertEquals(Triple("person:b", true, true), result(1))
+        assertEquals(Triple("person:a", true, false), result(3))
+        assertEquals(Triple(null, true, false), result(2), "a choice is no answer that could be uncertain")
+        assertEquals(Triple(null, true, false), result(null))
+    }
+
+    /** With one entity the position picks nothing, so a certain row at another position counts too. */
+    @Test fun aSingleEntityIsAsCertainAsItsBestRow() {
+        val graph = graph(mention(1, occurrence = 1, certainty = "uncertain"), mention(1, occurrence = 2))
+        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:b")), graph.word(1))
     }
 
     @Test fun alternativeMentionsAndUnknownKindsAreIgnored() {
@@ -69,9 +91,10 @@ class KgWordLookupTest {
     @Test fun candidatesAreAllNamedEntitiesButNotTheReferredOnes() {
         val graph = graph(
             mention(1, occurrence = 1), mention(2, occurrence = 2), mention(3, kind = "pronoun", occurrence = 1))
-        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:a", "person:b")), graph.word(1))
+        assertEquals(
+            KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:a", "person:b"), hasOthers = true), graph.word(1))
         val both = listOf("person:a", "person:b")
-        assertEquals(KgWordResult(Kind.CHOICE, both, both), graph.word(3))
+        assertEquals(KgWordResult(Kind.CHOICE, both, both, hasOthers = true), graph.word(3))
     }
 
     @Test fun withoutASingleVerseOrAValidNumberNothingIsFound() {

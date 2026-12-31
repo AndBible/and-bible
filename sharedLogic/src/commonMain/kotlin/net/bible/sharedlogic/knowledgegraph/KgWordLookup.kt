@@ -22,7 +22,7 @@ import net.bible.sharedlogic.knowledgegraph.KgWordResult.Kind
 
 /** What a tapped word leads to: the function `word` of the dataset tool's reference reader (`kgtool/lookup.py`). */
 internal class KgWordLookup(private val db: SQLiteConnection) {
-    private class Mention(val key: String, val kind: String, val occurrence: Long?)
+    private class Mention(val key: String, val kind: String, val occurrence: Long?, val certainty: Int)
 
     /** [strong] is normalised. */
     fun lookup(verse: Int, strong: String, occurrence: Int?): KgWordResult {
@@ -38,22 +38,28 @@ internal class KgWordLookup(private val db: SQLiteConnection) {
     /** Of several entities the one with the given [occurrence], when that is exactly one; else all. */
     private fun pick(mentions: List<Mention>, occurrence: Int?, candidates: List<String>): KgWordResult {
         val all = mentions.keys()
-        val offered = when {
-            all.size == 1 || occurrence == null -> all
-            else -> mentions.filter { it.occurrence == occurrence.toLong() }.keys().takeIf { it.size == 1 } ?: all
+        val leading = when {
+            all.size == 1 || occurrence == null -> mentions
+            else -> mentions.filter { it.occurrence == occurrence.toLong() }.takeIf { it.keys().size == 1 } ?: mentions
         }
-        return KgWordResult(if (offered.size == 1) Kind.ENTITY else Kind.CHOICE, offered, candidates)
+        val offered = leading.keys()
+        val kind = if (offered.size == 1) Kind.ENTITY else Kind.CHOICE
+        return KgWordResult(
+            kind, offered, candidates, hasOthers = all.size > 1,
+            isUncertain = kind == Kind.ENTITY && leading.all { it.certainty == KgCertainty.UNCERTAIN },
+        )
     }
 
     /** In key order, without repetition. The keys are ASCII, so the order of Kotlin strings is that of the code points. */
     private fun List<Mention>.keys(): List<String> = map { it.key }.distinct().sorted()
 
     private fun mentions(verse: Int, strong: String): List<Mention> = db.query(
-        "SELECT entity.key, mention.kind, mention.occurrence FROM mention JOIN entity ON entity.id = mention.entity " +
+        "SELECT entity.key, mention.kind, mention.occurrence, ${KgSql.certainty("mention")} " +
+            "FROM mention JOIN entity ON entity.id = mention.entity " +
             "WHERE mention.verse = ? AND mention.strong = ? AND mention.certainty <> 'alternative' " +
             "AND octet_length(mention.kind) <= ${KgSql.MAX_WORD} AND ${KgSql.knownEntity()}",
         verse, strong,
-    ) { Mention(it.getText(0), it.getText(1), it.longOrNull(2)) }
+    ) { Mention(it.getText(0), it.getText(1), it.longOrNull(2), it.getLong(3).toInt()) }
 
     private fun linkedTo(strong: String): List<String> = db.query(
         "SELECT entity.key FROM lexeme JOIN entity ON entity.id = lexeme.entity WHERE lexeme.strong = ? AND ${KgSql.knownEntity()}",

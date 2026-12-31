@@ -63,13 +63,27 @@ class KnowledgeGraphOracleTest {
         val entries = entries("word")
         assertTrue(entries.isNotEmpty())
         val failures = entries.mapNotNull { entry ->
-            val wanted = KgWordResult(
+            val wanted = Triple(
                 KgWordResult.Kind.valueOf(entry.text("kind").uppercase()), entry.texts("entities"), entry.texts("candidates"))
             val found = graph.lookupWord(listOf(code(entry.text("verse"))), entry.text("strong"),
                 entry.getValue("occurrence").jsonPrimitive.intOrNull)
-            if (found == wanted) null else "${entry.text("why")}\n  $entry\n  found $found"
+            if (Triple(found.kind, found.entities, found.candidates) == wanted) null else "${entry.text("why")}\n  $entry\n  found $found"
         }
         assertTrue(failures.isEmpty(), "${failures.size} of ${entries.size}:\n" + failures.joinToString("\n"))
+    }
+
+    /** What the reference reader does not say. */
+    @Test fun aWordSaysWhetherItCanMeanOthersAndWhetherItIsUncertain() {
+        fun word(verse: String, strong: String, occurrence: Int?) = graph.lookupWord(listOf(code(verse)), strong, occurrence)
+            .let { listOf(it.kind.name, it.entities.singleOrNull(), it.hasOthers, it.isUncertain) }
+        assertEquals(listOf("ENTITY", "person:gimel", true, false), word("Gen.1.7", "H9021", 1), "a verb, so without candidates")
+        assertEquals(listOf("CHOICE", null, true, false), word("Gen.1.7", "H9021", null))
+        assertEquals(listOf("ENTITY", "person:alef", true, false), word("Gen.1.4", "H9001", 2))
+        assertEquals(listOf("ENTITY", "group:reed-people", true, false), word("Gen.1.17", "H9001", 2))
+        assertEquals(listOf("CHOICE", null, true, false), word("Gen.1.17", "H9001", 1), "both are uncertain, but it is a choice")
+        assertEquals(listOf("ENTITY", "person:alef", false, false), word("Gen.1.1", "H9001", null))
+        assertEquals(listOf("THEMES", null, false, false), word("Gen.1.1", "H9031", null))
+        assertEquals(listOf("NONE", null, false, false), word("Gen.1.1", "H1", null))
     }
 
     /** All rows of a section, read in small parts. */

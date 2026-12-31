@@ -72,7 +72,18 @@ interface KnowledgeGraph {
  * [candidates] are all entities that the verse names with this number, also when the word's position picked one of them, so
  * that the others can be offered too. Empty when the result does not come from words that name an entity.
  */
-data class KgWordResult(val kind: Kind, val entities: List<String>, val candidates: List<String>) {
+data class KgWordResult(
+    val kind: Kind,
+    val entities: List<String>,
+    val candidates: List<String>,
+    /**
+     * The word can mean more than one entity here, also when its position picked one of them, and also when it only refers to
+     * them and [candidates] is empty. The reader must then be offered the page of [KgKey.Choice].
+     */
+    val hasOthers: Boolean = false,
+    /** The one entity of [Kind.ENTITY] is open to doubt: all that says the word means it is uncertain. */
+    val isUncertain: Boolean = false,
+) {
     enum class Kind {
         /** The one entity to open. */
         ENTITY,
