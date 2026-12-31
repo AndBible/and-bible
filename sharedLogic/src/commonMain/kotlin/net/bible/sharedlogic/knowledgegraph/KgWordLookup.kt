@@ -60,13 +60,15 @@ internal class KgWordLookup(private val db: SQLiteConnection) {
     }
 
     private fun linkedTo(strong: String): List<String> = db.prepare(
-        "SELECT entity.key FROM lexeme JOIN entity ON entity.id = lexeme.entity WHERE lexeme.strong = ? AND $KNOWN_ENTITY LIMIT $MAX_ROWS"
+        "SELECT entity.key FROM lexeme JOIN entity ON entity.id = lexeme.entity " +
+            "WHERE lexeme.strong = ? AND $KNOWN_ENTITY LIMIT $MAX_ROWS"
     ).use { st ->
         st.bindText(1, strong)
         st.rows { it.getText(0) }.distinct().sorted()
     }
 
-    private fun <T> SQLiteStatement.rows(row: (SQLiteStatement) -> T): List<T> = buildList { while (step()) add(row(this@rows)) }
+    private fun <T> SQLiteStatement.rows(row: (SQLiteStatement) -> T): List<T> =
+        buildList { while (step()) add(row(this@rows)) }
 
     private companion object {
         /** In bytes; the keys and words of the format are much shorter. */

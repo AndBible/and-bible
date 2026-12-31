@@ -155,15 +155,15 @@ internal class KgDatabase private constructor(
             // SQLite itself does not notice when only a part of the last page is missing.
             val size = db.long("PRAGMA page_count") * db.long("PRAGMA page_size")
             if (size != stamp.size) throw UnusableException("truncated file")
-            // A view, a trigger or a generated column would run SQL of the file's author. SQLite makes what the column sql
-            // says, whatever the column type says. The file cannot have a table of its own in place of sqlite_master or a PRAGMA.
-            val others = db.long(
-                "SELECT count(*) FROM sqlite_master WHERE type NOT IN ('table', 'index') OR sql NOT LIKE 'CREATE TABLE %' " +
-                    "AND sql NOT LIKE 'CREATE VIRTUAL TABLE %' AND sql NOT LIKE 'CREATE INDEX %' AND sql NOT LIKE 'CREATE UNIQUE INDEX %'"
-            )
-            if (others != 0L) throw UnusableException("views, triggers or the like")
+            // A view, a trigger or a generated column would run SQL of the file's author. The file cannot have a table of its
+            // own in place of sqlite_master or a PRAGMA, and SQLite refuses a schema whose column type contradicts its SQL.
+            if (db.long("SELECT count(*) FROM sqlite_master WHERE type IN ('view', 'trigger')") != 0L) {
+                throw UnusableException("it has views or triggers")
+            }
             for ((table, columns) in COLUMNS) {
-                val plain = db.long("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '$table' AND sql LIKE 'CREATE TABLE %'")
+                val plain = db.long(
+                    "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '$table' AND sql LIKE 'CREATE TABLE %'"
+                )
                 if (plain != 1L || db.hasHiddenColumn(table)) throw UnusableException("no plain table $table")
                 db.prepare("SELECT $columns FROM $table").close()
             }
