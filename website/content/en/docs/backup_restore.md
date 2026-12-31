@@ -114,13 +114,18 @@ sync configuration, even if the screen is closed. If the restore fails, for exam
 because the storage is full, or the app is stopped in the middle of it, AndBible puts
 back the data that was on the device before the restore. The old data is deleted only
 after the restored databases have been opened successfully. Data that you chose to
-*Import* and that was already merged stays. If the problem was in one part of the
-backup, the error message names it: restore again and leave that part out.
+*Import* and that was already merged stays. If you restored several parts of the
+backup and the problem was in one of them, the error message names it: restore again
+and leave that part out.
 
-While data is being restored, its device synchronization is turned off. It stays off
-after a successful restore. When a restore fails and the earlier data is back,
-AndBible turns it on again. If the app was stopped in the middle of the restore,
-it may stay off; you can turn it on in its settings.
+While data is being restored, its device synchronization is turned off. This happens
+only after you have answered all the questions, and only for the data that you
+confirmed to restore. It stays off after a successful restore. When a restore fails and
+the earlier data is back, AndBible turns it on again. It may stay off if the app was
+stopped in the middle of the restore, or if the earlier data could not be put back; you
+can turn it on in its settings. The same is true for *Reset Databases*: synchronization
+stays off after a reset, and is turned on again if the reset is cancelled or fails before
+the data is deleted.
 
 If the earlier data cannot be put back, AndBible shows the message
 **AndBible can’t open some of your data** (see above) and keeps the files. Closing

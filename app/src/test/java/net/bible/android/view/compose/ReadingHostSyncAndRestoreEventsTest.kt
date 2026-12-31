@@ -215,6 +215,36 @@ class ReadingHostSyncAndRestoreEventsTest {
     // ——— DatabaseContainer.databaseRestored ———————————————————————————————————————————————————————————————————
 
     /**
+     * #4421: a restore that failed and could not be undone leaves databases that do not open. The reload then goes to
+     * the startup's recovery question instead of crashing the app behind the error message.
+     */
+    @Test
+    fun aRestoreThatLeftNothingToOpenGoesToTheRecoveryQuestion() {
+        val activity = readingHost().get()
+        while (shadowOf(activity).nextStartedActivity != null) Unit
+        val corrupt = net.bible.service.db.CorruptDatabasesException(
+            listOf(net.bible.service.db.CorruptDatabase("workspaces.sqlite3", "workspaces.sqlite3")),
+        )
+        val realFactory = DatabaseContainer.containerFactory
+        val open = DatabaseContainer.detachInstanceForTest()
+        try {
+            DatabaseContainer.containerFactory = { throw corrupt }
+            DatabaseContainer.notifyDatabaseRestored()
+            idleMain()
+        } finally {
+            DatabaseContainer.forgetCorruption()
+            if (open != null) { DatabaseContainer.containerFactory = { open }; DatabaseContainer.instance } // open again
+            DatabaseContainer.containerFactory = realFactory
+        }
+        assertTrue(activity.isFinishing, "the reading host must hand over")
+        assertEquals(
+            net.bible.android.view.activity.StartupActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className,
+        )
+    }
+
+
+    /**
      * Classic: `bookmarkControl.reset(); bibleViewFactory.clear(); windowSync.setResyncRequired();
      * currentWorkspaceId = IdType.empty()`. The last step is the one that matters: it reloads the
      * workspace from the RESTORED database instead of letting the live repository's next save
