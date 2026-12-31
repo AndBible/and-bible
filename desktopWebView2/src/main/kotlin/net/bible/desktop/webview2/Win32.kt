@@ -31,6 +31,8 @@ private interface ShlwapiLibrary : Library {
 
 private interface User32Extra : Library {
     fun SetWindowPos(hwnd: WinDef.HWND, after: WinDef.HWND?, x: Int, y: Int, cx: Int, cy: Int, flags: Int): Boolean
+    fun SetProp(hwnd: WinDef.HWND, name: String, value: Pointer): Boolean
+    fun RemoveProp(hwnd: WinDef.HWND, name: String): Pointer?
 }
 
 /** Win32 helpers for the STA thread (all called on it unless noted). */
@@ -48,6 +50,9 @@ object Win32 {
     const val SWP_HIDEWINDOW = 0x0080
     val HWND_BOTTOM = WinDef.HWND(Pointer(1))
     val HWND_MESSAGE = WinDef.HWND(Pointer(-3))
+
+    private const val TABLET_PROPERTY = "MicrosoftTabletPenServiceProperty"
+    private const val TABLET_DISABLE_PRESSANDHOLD = 1L
 
     private val user32 by lazy { User32.INSTANCE }
     private val user32Extra by lazy { Native.load("user32", User32Extra::class.java, W32APIOptions.DEFAULT_OPTIONS) }
@@ -112,6 +117,21 @@ object Win32 {
     }
 
     /** Gives [hwnd] the keyboard; its thread shares the input queue with this one (the pane's host is its child). */
+    /**
+     * Turns Windows' press-and-hold on or off for [frame] and its child windows (Compose's canvas is one), with the documented
+     * window property; no effect on the mouse. While on (Windows' default), Windows holds a finger's press back until the
+     * finger moves or lifts, and makes a long press a right click at the lift. While off, the press arrives when the finger
+     * lands and a long press stays a held press, which the page needs to select a word (#4438).
+     */
+    fun setPressAndHold(frame: WinDef.HWND, enabled: Boolean) {
+        val apply = { h: WinDef.HWND ->
+            if (enabled) user32Extra.RemoveProp(h, TABLET_PROPERTY)
+            else user32Extra.SetProp(h, TABLET_PROPERTY, Pointer(TABLET_DISABLE_PRESSANDHOLD))
+        }
+        apply(frame)
+        user32.EnumChildWindows(frame, { child, _ -> apply(child); true }, null)
+    }
+
     fun setFocus(hwnd: WinDef.HWND) {
         user32.SetFocus(hwnd)
     }
