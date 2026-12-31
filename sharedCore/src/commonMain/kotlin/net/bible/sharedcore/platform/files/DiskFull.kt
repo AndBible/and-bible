@@ -8,8 +8,10 @@ private val ENGLISH_DISK_FULL_MESSAGES = listOf("disk is full", "No space left",
  */
 internal expect fun systemDiskFullMessages(): List<String>
 
+private val systemMessages by lazy { systemDiskFullMessages() }
+
 /** Replaceable, as a test cannot change the language of its system. */
-internal var diskFullMessagesOfSystem: () -> List<String> = ::systemDiskFullMessages
+internal var diskFullMessagesOfSystem: () -> List<String> = { systemMessages }
 
 /**
  * Whether the storage was full: there is nothing for the developers to fix then. By the messages of SQLite and the

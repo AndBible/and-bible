@@ -34,13 +34,13 @@ class DiskFullSystemMessageTest {
         assertEquals(listOf(thrown), systemDiskFullMessages())
     }
 
-    /** The English texts would hide it here if the system's own were not used, so it answers in another language. */
+    /** The English texts would hide it if the system's own were not used, so it answers in a language that no system has. */
     @Test fun aFullDiskIsRecognisedByTheTextOfTheSystem() {
-        val failure = IOException("/media/usb/backup.zip: Laitteella ei ole vapaata tilaa")
+        val failure = IOException("/media/usb/backup.zip: Xyzzy plugh")
         assertEquals(systemDiskFullMessages(), diskFullMessagesOfSystem())
         assertFalse(isDiskFull(failure))
         val original = diskFullMessagesOfSystem
-        diskFullMessagesOfSystem = { translated }
+        diskFullMessagesOfSystem = { listOf("Xyzzy plugh") }
         try {
             assertTrue(isDiskFull(failure))
         } finally {
