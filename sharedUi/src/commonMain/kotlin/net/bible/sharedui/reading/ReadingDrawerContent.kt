@@ -27,7 +27,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,7 +62,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.bible.sharedcore.reading.DrawerMenuState
-import net.bible.sharedui.components.fingerDragSlop
 import net.bible.sharedui.components.platformScrollbar
 
 /**
@@ -108,7 +106,7 @@ fun ReadingDrawerSheet(
     scrollState: ScrollState = rememberScrollState(),
     open: Boolean = false,
 ) {
-    ModalDrawerSheet(modifier = modifier.width(ReadingDrawerWidth).fingerDragSlop(Orientation.Horizontal), windowInsets = windowInsets) {
+    ModalDrawerSheet(modifier = modifier.width(ReadingDrawerWidth), windowInsets = windowInsets) {
         ReadingDrawerContent(state = state, icon = icon, onItemClick = onItemClick, scrollState = scrollState, open = open)
     }
 }

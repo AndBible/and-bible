@@ -122,8 +122,8 @@ class AgentLogHeaderStructureGuardTest {
         // drag and tap; this cheap source assertion survives alongside it because it names the exact
         // modifier and callback and so fails with a pointed message if either is renamed away.
         assertThat(
-            "the drag handle must carry a vertical draggable modifier",
-            source.contains("orientation = Orientation.Vertical"),
+            "the drag handle must detect vertical drags",
+            source.contains("detectVerticalDragAfterTouchSlop(\n"),
             equalTo(true),
         )
         assertThat(
@@ -132,8 +132,8 @@ class AgentLogHeaderStructureGuardTest {
             equalTo(true),
         )
         assertThat(
-            "the draggable state must actually call onDrag, not just declare the parameter",
-            source.contains("onDrag(-with(density)"),
+            "the drag detector must actually call onDrag, not just declare the parameter",
+            source.contains("currentOnDrag(-deltaPx"),
             equalTo(true),
         )
     }

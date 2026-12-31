@@ -28,9 +28,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -70,6 +68,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,6 +80,7 @@ import net.bible.sharedcore.ai.reading.LogEntryKind
 import net.bible.sharedcore.ai.reading.LogEntryStatus
 import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedui.components.AbListChoiceDialog
+import net.bible.sharedui.components.detectVerticalDragAfterTouchSlop
 import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.reading.readingRailInsetPadding
 import net.bible.sharedui.strings.LocalStrings
@@ -372,24 +372,24 @@ private fun AgentLogDragHandle(
     onDrag: (dragUpDp: Float) -> Unit,
 ) {
     val strings = LocalStrings.current
-    val density = LocalDensity.current
+    // The detector is installed once, while every step of a drag recomposes the panel with new lambdas.
+    val currentOnDragStarted by rememberUpdatedState(onDragStarted)
+    val currentOnDrag by rememberUpdatedState(onDrag)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(AGENT_LOG_DRAG_HANDLE_TAG)
-            .draggable(
-                state = rememberDraggableState { deltaPx ->
+            .pointerInput(Unit) {
+                detectVerticalDragAfterTouchSlop(
+                    // The gesture BOUNDARY, not just its steps: the reducer needs the height the gesture
+                    // started at to restore on a collapse, because each step commits its own height and
+                    // the last one before a collapse is an intermediate pointer position, not a choice
+                    // the user made (whole-branch review, Blocker 1).
+                    onDragStart = { currentOnDragStarted() },
                     // Compose's vertical delta is positive DOWNWARD; the reducer reads positive as
                     // "grow", so the sign is flipped once, here, at the boundary.
-                    onDrag(-with(density) { deltaPx.toDp() }.value)
-                },
-                orientation = Orientation.Vertical,
-                // The gesture BOUNDARY, not just its steps: the reducer needs the height the gesture
-                // started at to restore on a collapse, because each step commits its own height and
-                // the last one before a collapse is an intermediate pointer position, not a choice
-                // the user made (whole-branch review, Blocker 1).
-                onDragStarted = { onDragStarted() },
-            )
+                ) { deltaPx -> currentOnDrag(-deltaPx.toDp().value) }
+            }
             .clickable(onClickLabel = strings.agentLogExpand, onClick = onClick)
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,

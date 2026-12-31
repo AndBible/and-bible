@@ -26,10 +26,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.BottomSheetScaffoldState
+import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -119,10 +119,11 @@ class TouchInDraggableSurfaceTest {
         show(touch) {
             d.state = rememberDrawerState(DrawerValue.Open)
             val menu = DrawerMenuState("App", listOf(DrawerGroup(null, List(rows) { DrawerItem("$it", "Row $it", "") })), "1")
-            ModalNavigationDrawer(
+            AbNavigationDrawer(
                 modifier = Modifier.testTag("all"),
                 drawerState = d.state,
                 gesturesEnabled = d.state.isOpen,
+                scrimColor = DrawerDefaults.scrimColor,
                 drawerContent = {
                     ReadingDrawerSheet(menu, { null }, { clicks++ }, Modifier.testTag("menu"), scrollState = d.scroll, open = true)
                 },
@@ -171,6 +172,23 @@ class TouchInDraggableSurfaceTest {
             val d = showDrawer(touch)
             onNodeWithTag("all").performMouseInput { moveTo(Offset(width - 50f, 300f)); press(); advanceEventTime(50); release() }
             waitForIdle()
+            assertEquals(DrawerValue.Closed, d.state.currentValue, "touch $touch")
+        }
+    }
+
+    /** #4448 */
+    @Test
+    fun aTapOnTheScrimClosesTheMenuAlsoWhenTheFingerTrembles() = runComposeUiTest {
+        val d = showDrawer()
+        trembledTap("all", Offset(700f, 300f))
+        assertEquals(DrawerValue.Closed, d.state.currentValue)
+    }
+
+    @Test
+    fun aSidewaysDragOnTheScrimClosesTheMenu() = listOf(true, false).forEach { touch ->
+        runComposeUiTest {
+            val d = showDrawer(touch)
+            drag("all", Offset(700f, 300f), Offset(-250f, 0f), 2f)
             assertEquals(DrawerValue.Closed, d.state.currentValue, "touch $touch")
         }
     }
