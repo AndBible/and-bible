@@ -133,7 +133,7 @@ In the order of the page. "E" is the entity of the page.
 | `family.mother` | mothers of E | as above | `ref` |
 | `family.partners` | wives, husbands and other partners | relation role: null, `concubine`, `betrothed`. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `family.children` | children of E, in the order of birth as far as it is known | relation role: what E is to the child, as in `family.father` | `ref` |
-| `family.siblings` | brothers and sisters, stated or derived from common parents. Not those that are the same as E (`same-as`) | `half-sibling`; null for a full sibling and when it is not known | `ref` |
+| `family.siblings` | brothers and sisters: those the data states, and those with a common parent by birth. An adoptive, legal or step parent makes no siblings. Entities that are the same as E (`same-as`), and derived ones that are also a parent or child of E, are left out | `half-sibling`; null for a full sibling and when it is not known | `ref` |
 | `family.kin` | other relatives | `ancestor`: the row's entity is an ancestor of E; `descendant`: it is a descendant of E; otherwise a relative of an unstated degree, with the relation role or null. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `sameAs` | entities that are, or may be, the same as E under another name | `same-as`, `possibly-same-as` | `ref` |
 | `memberOf` | groups that E belongs to | | `ref` |
@@ -145,9 +145,9 @@ In the order of the page. "E" is the entity of the page.
 | `events` | events with E, in the order of time | relation role: that of E in the event (`offerer`), or for a place that of the place on a journey (`origin`) | `ref` (the event), `verses`: where the event is told, or null |
 | `participants` | who and what takes part in the event E | relation role: free text such as `offerer` | `ref` |
 | `location` | where the event E happens. Several rows can be a route, in the order of travel; a place can be there twice | relation role: null, `origin`, `waypoint`, `destination` | `ref` (the place) |
-| `before` | what comes directly before the event E | | `ref` (the event) |
-| `after` | what comes directly after it | | `ref` (the event) |
-| `time` | estimated years | `birth`, `event`, `death`: what the years are of | `extra`: `yearFrom`, `yearTo`, and `chronology` when it is known |
+| `before` | what is earlier than the event E: the events that the data names, or else the nearest in time, whatever the gap | | `ref` (the event) |
+| `after` | what is later than it, in the same way | | `ref` (the event) |
+| `time` | estimated years | `birth`, `event`, `death`: what the years are of | `extra`: `yearFrom`, `yearTo`, and `chronology` when the row or the graph names one |
 | `themes` | themes of E | | `ref` (the theme) |
 | `broader` | themes directly above the theme E | | `ref` |
 | `narrower` | themes directly below it | | `ref` |
@@ -174,7 +174,8 @@ it. In `family.partners`, null means husband and wife; `wife` and `husband` do n
   them as estimates and name the `chronology`, the system that they come from.
 - `lat` and `lon` are decimal degrees (WGS 84). `score` is a whole number from 0 to 1000, higher is more likely. All three are strings for
   `Number()`.
-- When the data does not say what comes before or after an event, `before` and `after` have the events that are nearest to it in time.
+- `before` and `after` can be years away from the event, and the JSON does not tell whether the data names them or they are only the nearest in
+  time. So their labels must be neutral, "earlier" and "later", and not say "directly before" or "next".
 
 ### Sections of the other pages
 
@@ -188,6 +189,9 @@ it. In `family.partners`, null means husband and wife; `wife` and `husband` do n
 | `choice` | `candidates` | what the word can mean. There can be only one | | `ref`; `verses`: the first verse of the Bible that names the entity, or null; `extra`: `mentions`, the number of verses that mention it |
 | `word` | `entities` | what is linked to the word, normally themes | | `ref` |
 | `start` | `themes` | the themes at the top of the theme tree | | `ref` |
+
+The rows of `named` and `referred` are in the order of the entities' keys, with all types in one list, and the page has only the first 10. A renderer
+that groups them by type must fetch the rest first (see [Long sections](#long-sections)), or groups and their counts are wrong.
 
 A renderer leaves out a section whose id it does not know.
 
@@ -231,6 +235,8 @@ Readings that the data does not adopt are never rows. Where the data has a text 
 - `notes` of a section: other readings that belong to no single row of it. For example, a woman whom one source makes the mother of
   someone, while the graph follows another source, has that text in `notes` of `family.children`, and no row for the child. See
   [person-with-section-note.json][note].
+
+A reading by which a brother or sister is only a relative, such as a cousin, is a note of the row in `family.siblings`, not of `family.kin`.
 
 ## Sources
 

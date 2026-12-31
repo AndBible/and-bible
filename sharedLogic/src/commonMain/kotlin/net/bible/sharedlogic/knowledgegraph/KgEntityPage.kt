@@ -97,6 +97,12 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             val source: Long,
         )
 
+        // The format: all years that are not alternative come from the one system that `meta` names.
+        val ofModule by lazy {
+            db.query("SELECT value FROM meta WHERE key = 'chronology' AND ${KgSql.filled("value", KgSql.MAX_NAME)}") {
+                it.getText(0)
+            }.firstOrNull()?.ifBlank { null }
+        }
         val rows = db.query(
             "SELECT time.kind, time.sort, coalesce(time.year_from, time.year_to), coalesce(time.year_to, " +
                 "time.year_from), " +
@@ -107,7 +113,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             entity.id,
         ) {
             Time(
-                it.getText(0), it.getLong(1), it.getLong(2), it.getLong(3), it.textOrNull(4)?.ifBlank { null },
+                it.getText(0), it.getLong(1), it.getLong(2), it.getLong(3), it.textOrNull(4)?.ifBlank { null } ?: ofModule,
                 it.getLong(5).toInt(), it.getLong(6),
             )
         }.sortedWith(compareBy(

@@ -57,6 +57,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val onePerEntity: Boolean = false,
         /** Equal relations are different rows: a journey can pass a place twice. */
         val keepsRepeated: Boolean = false,
+        /** Symmetric predicates that make no row here, but whose alternatives are another reading of the rows. */
+        val alsoReadings: List<String> = emptyList(),
         val role: (KgRelation) -> String? = { null },
     ) {
         fun predicateIndex(predicate: String) = (subjectOf + objectOf + either).indexOf(predicate)
@@ -77,14 +79,12 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         "family.mother" to Definition(subjectOf = listOf("mother")) { it.role },
         "family.partners" to Definition(either = listOf("partner")) { it.role },
         "family.children" to Definition(objectOf = PARENT, order = Order.SEQ, onePerEntity = true) { it.role },
-        SIBLINGS to Definition(either = listOf("sibling", HALF_SIBLING), order = Order.SEQ, onePerEntity = true) {
-            HALF_SIBLING.takeIf { half -> it.predicate == half }
-        },
-        "family.kin" to Definition(
-            subjectOf = listOf("ancestor"), objectOf = listOf("ancestor"), either = listOf("relative"),
-        ) {
+        SIBLINGS to Definition(
+            either = listOf("sibling", HALF_SIBLING), order = Order.SEQ, onePerEntity = true, alsoReadings = listOf(RELATIVE),
+        ) { HALF_SIBLING.takeIf { half -> it.predicate == half } },
+        KIN to Definition(subjectOf = listOf("ancestor"), objectOf = listOf("ancestor"), either = listOf(RELATIVE)) {
             when {
-                it.predicate == "relative" -> it.role
+                it.predicate == RELATIVE -> it.role
                 it.subject == entity -> "ancestor"
                 else -> "descendant"
             }
@@ -138,14 +138,30 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val definition = definitions.getValue(id)
         val stored = stored(definition)
         return when (id) {
-            SIBLINGS -> {
-                val same = sameEntities()
-                rows(definition, withDerivedSiblings(stored).filter { it.entity.id !in same })
-            }
+            SIBLINGS -> rows(definition, siblings)
             BEFORE -> rows(definition, stored.ifEmpty { neighbours(later = false) })
             AFTER -> rows(definition, stored.ifEmpty { neighbours(later = true) })
             else -> rows(definition, stored)
         }
+    }
+
+    private val siblings: List<Item> by lazy {
+        val same = sameEntities()
+        withDerivedSiblings(stored(definitions.getValue(SIBLINGS))).filter { it.entity.id !in same }
+    }
+
+    /**
+     * The other readings of the rows of [definition]. That a sibling is only a relative (some take the brothers of Jesus for his
+     * cousins) is one of the sibling, and not of the other kin.
+     */
+    private fun alternatives(definition: Definition): List<KgRelation> {
+        val ofSection = relations.filter { !it.isAdopted && definition.has(it) } +
+            otherReadings.filter { it.predicate in definition.objectOf }
+        val aboutRelatives = relations.filter { !it.isAdopted && it.predicate == RELATIVE }
+        if (aboutRelatives.isEmpty() || RELATIVE !in definition.either + definition.alsoReadings) return ofSection
+        val siblingEntities = siblings.mapTo(HashSet()) { it.entity }
+        val aboutSiblings = aboutRelatives.filter { it.other(entity) in siblingEntities }
+        return if (RELATIVE in definition.alsoReadings) ofSection + aboutSiblings else ofSection - aboutSiblings.toSet()
     }
 
     private fun Definition.has(relation: KgRelation) = relation.predicate in either ||
@@ -171,10 +187,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val itemNotes = items.map { item -> item.relations.mapNotNullTo(ArrayList()) { relationNotes[it.id] } }
         val sectionNotes = ArrayList<String>()
         val sources = items.flatMapTo(HashSet()) { it.sources }
-        val alternatives = relations.filter { !it.isAdopted && definition.has(it) } +
-            otherReadings.filter { it.predicate in definition.objectOf }
         val itemsByKey = itemsByReadingKey(definition, items)
-        for (alternative in alternatives.distinctBy { it.id }.sortedBy { it.id }) {
+        for (alternative in alternatives(definition).distinctBy { it.id }.sortedBy { it.id }) {
             val note = relationNotes[alternative.id] ?: continue
             val item = itemsByKey[readingKey(definition, alternative)]
             (item?.takeIf { it != SEVERAL }?.let { itemNotes[it] } ?: sectionNotes).add(note)
@@ -197,7 +211,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      * is symmetric, else the subject and the predicate.
      */
     private fun readingKey(definition: Definition, alternative: KgRelation): Any =
-        if (alternative.predicate in definition.either) alternative.other(entity)
+        if (alternative.predicate in definition.either + definition.alsoReadings) alternative.other(entity)
         else alternative.predicate to alternative.subject
 
     /** The index of the item that alternatives with a [readingKey] belong to, or [SEVERAL]. */
@@ -227,11 +241,14 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     }
 
     /**
-     * [stored] siblings and those who share an adopted parent with this entity. A stored row wins over a derived one, whose
-     * place in the order it takes when that has one.
+     * [stored] siblings and those who share a parent by birth with this entity. An adoptive, legal or step parent makes no
+     * siblings, and a parent or child of this entity is none, whatever parents they share. A stored row wins over a derived
+     * one, whose place in the order it takes when that has one.
      */
     private fun withDerivedSiblings(stored: List<Item>): List<Item> {
-        val ownParents = OwnParents(relations.filter { it.isAdopted && it.subject == entity && it.predicate in PARENT })
+        val parentsAndChildren = relations.filter { it.isAdopted && it.predicate in PARENT }
+        val ownParents = OwnParents(parentsAndChildren.filter { it.subject == entity && it.role == null })
+        val noSiblings = parentsAndChildren.mapTo(HashSet()) { it.other(entity) }
         if (ownParents.byParent.isEmpty()) return stored
         val parentRows = "relation.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("relation")}"
         val derived = load(
@@ -239,7 +256,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
                 "FROM relation child " +
                 "WHERE child.object IN (${ownParents.byParent.values.joinToString { it.target.id.toString() }}) " +
                 "AND child.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("child")})"
-        ).groupBy { it.subject }.mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
+        ).filter { it.role == null && it.subject !in noSiblings }.groupBy { it.subject }
+            .mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
             .associateBy { it.entity }
         val storedEntities = stored.mapTo(HashSet()) { it.entity }
         return stored.map { Item(it.entity, it.relations, it.role, it.certainty, derived[it.entity]?.seq ?: it.seq) } +
@@ -364,6 +382,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         private const val SIBLINGS = "family.siblings"
         private const val HALF_SIBLING = "half-sibling"
         private const val SAME_AS = "same-as"
+        private const val KIN = "family.kin"
+        private const val RELATIVE = "relative"
         private const val BEFORE = "before"
         private const val AFTER = "after"
         private val PARENT = listOf("father", "mother")

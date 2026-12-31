@@ -143,6 +143,85 @@ class KgPageRulesTest {
         assertEquals(listOf("inferred"), graph.entityPage("person:a").section("family.siblings")!!.items.map { it.certainty })
     }
 
+    /** Jacob adopted the sons of his son Joseph. */
+    @Test fun onlyParentsByBirthMakeSiblings() {
+        val graph = graph {
+            for (name in listOf("jacob", "joseph", "ephraim", "manasseh", "judah")) entity("person:$name")
+            relation("person:joseph", "father", "person:jacob", seq = 11)
+            relation("person:judah", "father", "person:jacob", seq = 4)
+            for ((name, seq) in listOf("manasseh" to 1, "ephraim" to 2)) {
+                relation("person:$name", "father", "person:joseph", seq = seq)
+                relation("person:$name", "father", "person:jacob", role = "adoptive")
+            }
+        }
+        fun siblings(name: String) = graph.entityPage("person:$name").section("family.siblings").keysAndRoles()
+        assertEquals(listOf<Pair<String?, String?>>("person:manasseh" to null), siblings("ephraim"))
+        assertEquals(listOf<Pair<String?, String?>>("person:ephraim" to null), siblings("manasseh"))
+        assertEquals(listOf<Pair<String?, String?>>("person:judah" to null), siblings("joseph"))
+        assertEquals(listOf<Pair<String?, String?>>("person:joseph" to null), siblings("judah"))
+    }
+
+    @Test fun aLegalFatherDecidesNothingAboutTheMothersOtherChildren() {
+        val graph = graph {
+            for (name in listOf("a", "b", "c", "joseph", "mary", "other")) entity("person:$name")
+            relation("person:a", "father", "person:joseph", role = "legal")
+            relation("person:b", "father", "person:joseph")
+            relation("person:c", "father", "person:other")
+            for (name in listOf("a", "b", "c")) relation("person:$name", "mother", "person:mary")
+        }
+        fun siblings(name: String) = graph.entityPage("person:$name").section("family.siblings").keysAndRoles()
+        assertEquals(listOf<Pair<String?, String?>>("person:b" to null, "person:c" to null), siblings("a"))
+        assertEquals(listOf("person:a" to null, "person:c" to "half-sibling"), siblings("b"))
+    }
+
+    /** Whatever the data says, a parent or a child is not shown as a brother. */
+    @Test fun aParentOrChildIsNoDerivedSibling() {
+        val graph = graph {
+            for (name in listOf("e", "parent", "child", "brother", "p")) entity("person:$name")
+            for (name in listOf("e", "parent", "child", "brother")) relation("person:$name", "father", "person:p")
+            relation("person:e", "father", "person:parent", role = "step")
+            relation("person:child", "father", "person:e", role = "legal")
+        }
+        assertEquals(listOf<String?>("person:brother"), graph.entityPage("person:e").section("family.siblings").keys())
+    }
+
+    /** Some take the brothers of Jesus for his cousins. */
+    @Test fun anotherReadingOfASiblingAsARelativeIsANoteOnTheSibling() {
+        val graph = graph {
+            for (name in listOf("e", "derived", "stored", "far", "m")) entity("person:$name")
+            relation("person:e", "mother", "person:m")
+            relation("person:derived", "mother", "person:m")
+            relation("person:e", "sibling", "person:stored")
+            for (name in listOf("derived", "stored", "far")) {
+                relation("person:$name", "relative", "person:e", role = "cousin", certainty = "alternative", note = "A cousin: $name.",
+                    source = 4)
+            }
+        }
+        val e = graph.entityPage("person:e")
+        val siblings = e.section("family.siblings")!!
+        assertEquals(listOf("person:derived" to "A cousin: derived.", "person:stored" to "A cousin: stored."),
+            siblings.items.map { it.ref?.key to it.note })
+        assertEquals(emptyList(), siblings.notes)
+        assertEquals(listOf("A cousin: far."), e.section("family.kin")!!.notes)
+        val derived = graph.entityPage("person:derived")
+        assertEquals("A cousin: derived.", derived.section("family.siblings")!!.items.single().note)
+        assertNull(derived.section("family.kin"))
+        assertEquals(listOf("s1", "s4"), derived.sources.map { it.key })
+    }
+
+    @Test fun yearsWithoutAChronologyHaveThatOfTheModule() {
+        val graph = KgTestGraph().apply {
+            entity("event:e")
+            time("event:e", 1, year = 5)
+        }.open(files, meta = mapOf("chronology" to "the-system"))
+        assertEquals("the-system", graph.entityPage("event:e").section("time")!!.items.single().extra["chronology"])
+        val without = KgTestGraph().apply {
+            entity("event:e")
+            time("event:e", 1, year = 5)
+        }.open(files, "without.sqlite3")
+        assertEquals(setOf("yearFrom", "yearTo"), without.entityPage("event:e").section("time")!!.items.single().extra.keys)
+    }
+
     @Test fun aChildIsOneRowInTheOrderOfBirth() {
         val graph = graph {
             for (name in listOf("p", "a", "b", "c", "d")) entity("person:$name")
