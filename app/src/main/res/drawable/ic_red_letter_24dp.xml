@@ -16,7 +16,8 @@
   -->
 
 <!-- Red letters text option: a speech bubble with quotation marks (spoken words). Drawn in one
-     colour, as it is tinted. The holes use opposite winding, not evenOdd, which needs API 24. -->
+     colour, as it is tinted. The holes use opposite winding, not evenOdd, which needs API 24.
+     The shapes follow the Material icons "chat bubble outline" and "format quote" (Apache 2.0). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

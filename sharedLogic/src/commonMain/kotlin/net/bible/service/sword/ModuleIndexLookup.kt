@@ -24,7 +24,9 @@ import net.bible.sharedcore.log.Log
  *
  * "Does this book have this verse" is asked of every installed book, so a module that cannot answer must be cheap and
  * quiet (#4437): one without the table (MyBible cross-reference and subheading files are registered as Bibles) is not
- * queried at all, and any problem is logged once per connection, not once per key.
+ * queried at all, and each different problem (exception type and message) is logged once per connection, not once per
+ * key. At most [MAX_LOGGED_PROBLEMS] are remembered, and no more are logged after that. A failure is never cached as an
+ * answer: the next call tries again.
  *
  * Not thread-safe: the owning state calls it under its own lock, and [reset]s it when it closes the connection, because
  * the file may be another one the next time (#4293).
@@ -38,7 +40,7 @@ internal class ModuleIndexLookup(
 ) {
     /** In lower case: SQLite table names are case-insensitive. */
     private var tables: Set<String>? = null
-    private var problemLogged = false
+    private val loggedProblems = mutableSetOf<String>()
 
     /** The row id that [query] finds in [table], or -1 when there is none or the module cannot be queried. */
     fun indexOf(table: String, query: () -> Int?): Int = try {
@@ -56,16 +58,18 @@ internal class ModuleIndexLookup(
 
     fun reset() {
         tables = null
-        problemLogged = false
+        loggedProblems.clear()
     }
 
     private fun logOnce(message: String, e: SQLiteException? = null) {
-        if (problemLogged) return
-        problemLogged = true
+        val problem = if (e == null) message else "${e::class.simpleName}: ${e.message}"
+        if (loggedProblems.size >= MAX_LOGGED_PROBLEMS || !loggedProblems.add(problem)) return
         if (e == null) Log.w(tag, message) else Log.e(tag, message, e)
     }
 
     companion object {
+        private const val MAX_LOGGED_PROBLEMS = 8
+
         const val TABLE_NAMES_SQL = "select name from sqlite_master where type in ('table', 'view')"
     }
 }
