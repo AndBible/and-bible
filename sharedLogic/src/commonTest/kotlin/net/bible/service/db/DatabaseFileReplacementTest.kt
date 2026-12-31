@@ -164,11 +164,11 @@ class DatabaseFileReplacementTest {
     @Test fun anIncompleteUndoKeepsTheFilesMovedAsideAndIsTriedAgain() {
         setUpFiles()
         DatabaseFileReplacement(dbDir).run()
-        fs.atomicMove(workDir / "b", root / "b-elsewhere") // stands for a file the undo cannot see
+        fs.atomicMove(workDir / "a-journal", root / "elsewhere") // stands for a file the undo cannot see
         DatabaseFileReplacement.forgetActiveForTest()
         assertFailsWith<IOException> { DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) }
         assertTrue(fs.exists(workDir / "pending"), "the next start must try again")
-        fs.atomicMove(root / "b-elsewhere", workDir / "b")
+        fs.atomicMove(root / "elsewhere", workDir / "a-journal")
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
         assertEquals(old, content())
     }
