@@ -22,7 +22,6 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -71,12 +70,16 @@ internal fun Modifier.touchDragScroll(state: ScrollableState): Modifier = compos
                 state.dispatchRawDelta(-over)
             } ?: return@awaitEachGesture
             velocity.addPointerInputChange(drag)
-            val released = verticalDrag(drag.id) { change ->
+            // Every move up to the lift, unlike `verticalDrag`, which leaves the ones that are not vertical: a sheet around the
+            // list would take the whole drag over with two of them.
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == drag.id } ?: return@awaitEachGesture
+                if (change.isConsumed) return@awaitEachGesture
+                if (!change.pressed) break
                 velocity.addPointerInputChange(change)
                 state.dispatchRawDelta(-change.positionChange().y)
                 change.consume()
             }
-            if (!released) return@awaitEachGesture
             // The lift counts too: after a finger that stopped before it, nothing goes on by itself.
             currentEvent.changes.firstOrNull { it.id == drag.id }?.let(velocity::addPointerInputChange)
             val max = viewConfiguration.maximumFlingVelocity

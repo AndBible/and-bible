@@ -85,12 +85,15 @@ class TouchInDraggableSurfaceTest {
         waitForIdle()
     }
 
-    /** Moves by [by] in small steps, beside the straight line by up to [wobble], and rests before the lift (no fling). */
+    /** Moves by [by] in small steps, beside the straight line by up to [wobble], then a little only sideways, and rests before the lift (no fling). */
     private fun ComposeUiTest.drag(tag: String, from: Offset, by: Offset, wobble: Float = 0f) {
         onNodeWithTag(tag).performMouseInput {
             val across = if (by.x == 0f) Offset(wobble, 0f) else Offset(0f, wobble)
             moveTo(from); press()
             for (i in 1..40) moveTo(from + by * (i / 40f) + across * (if (i % 4 < 2) 1f else 0.5f), 12)
+            // Only sideways, and not at all: such moves scroll nothing, but they are still the list's.
+            val side = if (by.x == 0f) Offset(1f, 0f) else Offset(0f, 1f)
+            for (i in listOf(1, 2, 2, 3)) moveTo(from + by + across + side * i.toFloat(), 12)
             advanceEventTime(500); moveTo(from + by + across); release()
         }
         waitForIdle()
