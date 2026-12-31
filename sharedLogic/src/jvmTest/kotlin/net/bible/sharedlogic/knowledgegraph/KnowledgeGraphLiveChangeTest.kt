@@ -17,6 +17,7 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,6 +58,8 @@ import java.lang.reflect.Proxy
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -75,13 +78,37 @@ class KnowledgeGraphLiveChangeTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val launcher = OrderedLauncher(scope)
 
+    /** The installed add-ons. */
     @Volatile private var bases = emptyList<KnowledgeGraphAddon>()
-    private val service = KnowledgeGraphService { bases }
+    private val listings = AtomicInteger()
+
+    /** Lets whatever has been launched for the graph finish before the list of add-ons is dropped. */
+    @Volatile private var settleBeforeClear = false
+
+    /** Keeps its list until it is told to drop it, as the real catalogs do. */
+    private val catalog = object : AddonCatalog {
+        @Volatile private var cached: List<KnowledgeGraphAddon>? = null
+        override fun clearCaches() {
+            if (settleBeforeClear) runBlocking { withTimeout(30_000) { launcher.join("knowledge-graph-addon") } }
+            cached = null
+        }
+        override val readingPlans = emptyMap<String, AddonReadingPlan>()
+        override val strongsAddons = emptyList<StrongsAddonRef>()
+        override val knowledgeGraphBases: List<KnowledgeGraphAddon>
+            get() {
+                listings.incrementAndGet()
+                return cached ?: bases.also { cached = it }
+            }
+    }
+    private val service = KnowledgeGraphService { catalog.knowledgeGraphBases }
 
     /** The state that the subscribers of the change event saw, one for each event. */
     private val seen = CopyOnWriteArrayList<KgAvailability>()
     private lateinit var subscription: Subscription
     private lateinit var watcher: BookInstallWatcher
+
+    /** A watcher like [watcher] that looks after another graph service. */
+    private lateinit var watcherFor: (KnowledgeGraphService) -> BookInstallWatcher
     private var previousHost: DatabaseHost? = null
     private var savedProvider: StrongsOverlayProvider? = null
     private var clock = 1_700_000_000_000
@@ -103,13 +130,9 @@ class KnowledgeGraphLiveChangeTest {
         val settings = DocumentSyncSettings({ container.documentSyncDb.documentSyncPreferencesDao() },
             { container.documentSyncDb.cloudListingStateDao() }, { container.documentSyncDb.cloudDocumentSyncTimestampDao() },
             launcher, env)
-        val catalog = object : AddonCatalog {
-            override fun clearCaches() = Unit
-            override val readingPlans = emptyMap<String, AddonReadingPlan>()
-            override val strongsAddons = emptyList<StrongsAddonRef>()
-        }
         lateinit var documents: DocumentSync
-        watcher = BookInstallWatcher(launcher, starter, DocumentSyncProvider { documents }, settings, catalog, service)
+        watcherFor = { BookInstallWatcher(launcher, starter, DocumentSyncProvider { documents }, settings, catalog, it) }
+        watcher = watcherFor(service)
         documents = DocumentSync(env, CloudSyncProvider { error("no cloud") }, starter, watcher, settings, { error("no backup") })
         subscription = DocumentChanges.knowledgeGraphChanged.subscribe { seen += service.availability.value }
     }
@@ -246,18 +269,67 @@ class KnowledgeGraphLiveChangeTest {
         assertEquals(0, seen.size)
     }
 
+    /** The catalog has its old list until it is cleared, so a look that came before that would see no change. */
+    @Test fun theGraphIsLookedForAfterTheCachesAreCleared() {
+        settleBeforeClear = true
+        watcher.startListening() // the catalog now has the empty list
+        putGraph("one")
+        added(book("Graph"))
+        assertEquals(available("one"), service.availability.value)
+        dropGraph()
+        removed(book("Graph"))
+        assertEquals(KgAvailability.Absent, service.availability.value)
+    }
+
+    /** [Books] calls its listeners under its own lock, on the main thread too. */
+    @Test fun theLookForTheGraphIsNotMadeInsideTheListener() {
+        fun assertNothingLookedAtBeforeTheReturn(event: () -> Unit) {
+            val gate = CompletableDeferred<Unit>()
+            launcher.launch("knowledge-graph-addon") { gate.await() }
+            val before = listings.get()
+            val state = service.availability.value
+            try {
+                event()
+                assertEquals(before, listings.get())
+                assertEquals(state, service.availability.value)
+            } finally {
+                gate.complete(Unit)
+            }
+            await()
+            assertEquals(before + 1, listings.get())
+        }
+        putGraph("one")
+        assertNothingLookedAtBeforeTheReturn {
+            watcher.listener.bookAdded(BooksEvent(Books.installed(), book("Graph"), true, false))
+        }
+        assertEquals(available("one"), service.availability.value)
+        dropGraph()
+        assertNothingLookedAtBeforeTheReturn {
+            watcher.listener.bookRemoved(BooksEvent(Books.installed(), book("Graph"), false, false))
+        }
+        assertEquals(KgAvailability.Absent, service.availability.value)
+    }
+
     @Test fun aFailingLookForTheGraphDoesNotStopTheStart() {
-        val failing = KnowledgeGraphService { throw AssertionError("broken catalog") }
-        val other = BookInstallWatcher(launcher, unused(), unused(),
-            DocumentSyncSettings({ error("unused") }, { error("unused") }, { error("unused") }, launcher, unused()),
-            object : AddonCatalog {
-                override fun clearCaches() = Unit
-                override val readingPlans = emptyMap<String, AddonReadingPlan>()
-                override val strongsAddons = emptyList<StrongsAddonRef>()
-            }, failing)
+        putGraph("one")
+        val looks = AtomicInteger()
+        val failingOnce = KnowledgeGraphService {
+            if (looks.incrementAndGet() == 1) throw AssertionError("broken catalog")
+            bases
+        }
+        val other = watcherFor(failingOnce)
+        val addon = book("AfterTheFailure")
         try {
             other.startListening()
+            assertEquals(1, looks.get())
+            assertEquals(KgAvailability.Absent, failingOnce.availability.value)
+            Books.installed().addBook(addon)
+            await()
+            assertEquals(2, looks.get())
+            assertEquals(available("one"), failingOnce.availability.value)
         } finally {
+            Books.installed().removeBook(addon)
+            await()
             Books.installed().removeBooksListener(other.listener)
         }
     }
@@ -270,64 +342,84 @@ class KnowledgeGraphLiveChangeTest {
         putGraph("one")
         added(book("Graph"))
         assertEquals("one", shownName())
-        if (File("/proc/self/fd").isDirectory) assertEquals(emptyList(), openHandles())
+        if (File("/proc/self/fd").isDirectory) {
+            var during = 0
+            assertNotNull(KgDatabase.open(path.toString())).read { during = openHandles().size }
+            assertEquals(1, during, "the check sees an open file")
+            assertEquals(emptyList(), openHandles())
+        }
         files.fs.delete(path)
         assertTrue(!files.fs.exists(path))
     }
 
-    /** Runs [change] while other threads keep asking for a page; every call must return a page or nothing. */
-    private fun whilePagesAreRead(change: () -> Unit) {
+    /**
+     * Calls [change] with 0, 1, 2 and so on while other threads keep asking for a page; every call must return a page or
+     * nothing. The changes go on until there have been at least 100 of them and several hundred reads during them.
+     * Returns how many of those reads gave the page of the entity.
+     */
+    private fun whilePagesAreRead(change: (round: Int) -> Unit): Int {
         val stop = AtomicBoolean()
         val calls = AtomicInteger()
+        val entities = AtomicInteger()
         val failures = CopyOnWriteArrayList<Throwable>()
+        val started = CountDownLatch(4)
         val readers = List(4) {
-            thread {
+            thread(isDaemon = true) {
                 try {
+                    var isFirst = true
                     while (!stop.get()) {
                         val page = service.page(KgKey.Entity("person:x"), "en")
                         assertTrue(page is KgPage.Entity || page is KgPage.Unavailable || page is KgPage.NotFound, "$page")
+                        if (page is KgPage.Entity) entities.incrementAndGet()
                         calls.incrementAndGet()
+                        if (isFirst) started.countDown().also { isFirst = false }
                     }
                 } catch (e: Throwable) {
                     failures += e
                 }
             }
         }
+        var during = 0
         try {
-            change()
-            // However fast the changes were, the readers have had their turn.
-            val deadline = System.currentTimeMillis() + 30_000
-            while (calls.get() < 500 && failures.isEmpty() && System.currentTimeMillis() < deadline) Thread.yield()
+            assertTrue(started.await(30, TimeUnit.SECONDS), "the readers did not start: $failures")
+            val callsBefore = calls.get()
+            val entitiesBefore = entities.get()
+            val deadline = System.currentTimeMillis() + 60_000
+            var round = 0
+            while (round < 100 || calls.get() - callsBefore < 500 && failures.isEmpty()) {
+                assertTrue(System.currentTimeMillis() < deadline, "${calls.get() - callsBefore} reads in $round changes")
+                change(round++)
+            }
+            during = entities.get() - entitiesBefore
         } finally {
             stop.set(true)
             readers.forEach { it.join(30_000) }
         }
         assertEquals(emptyList(), failures.toList())
         assertTrue(readers.none { it.isAlive }, "every call returned")
-        assertTrue(calls.get() >= 500, "${calls.get()} calls")
+        return during
     }
 
     @Test fun theFileCanBeReplacedWhilePagesAreRead() {
         putGraph("one")
         added(book("Graph"))
         val contents = listOf("two", "three").map { File(database(it).toString()).readBytes() }
-        whilePagesAreRead {
-            repeat(100) { round ->
-                val bytes = contents[round % 2]
-                if (round % 4 < 2) {
-                    files.fs.delete(path)
-                    Thread.sleep(1)
-                    files.fs.write(path) { write(bytes) }
-                } else {
-                    val next = files.root / "next.sqlite3"
-                    files.fs.write(next) { write(bytes) }
-                    files.fs.atomicMove(next, path)
-                }
-                File(path.toString()).setLastModified(++clock)
-                if (round % 10 == 0) added(book("Graph"))
+        val entities = whilePagesAreRead { round ->
+            val bytes = contents[round % 2]
+            if (round % 4 < 2) {
+                files.fs.delete(path)
+                Thread.sleep(1)
+                files.fs.write(path) { write(bytes) }
+            } else {
+                val next = files.root / "next.sqlite3"
+                files.fs.write(next) { write(bytes) }
+                files.fs.atomicMove(next, path)
             }
-            putGraph("last")
+            File(path.toString()).setLastModified(++clock)
+            if (round % 10 == 0) added(book("Graph"))
         }
+        assertTrue(entities > 0, "no read found the graph between the replacements")
+        putGraph("last")
         added(book("Graph"))
         assertEquals("last", shownName())
         assertEquals(available("last"), service.availability.value)
@@ -359,13 +451,9 @@ class KnowledgeGraphLiveChangeTest {
         added(book("Graph"))
         val good = File(database("two").toString()).readBytes()
         val garbage = "not a database ".repeat(5000).encodeToByteArray()
-        whilePagesAreRead {
-            repeat(200) { round ->
-                overwriteInPlace(if (round % 2 == 0) garbage else good)
-            }
-            overwriteInPlace(garbage)
-            assertTrue(service.page(KgKey.Entity("person:x"), "en") is KgPage.Unavailable)
-        }
+        whilePagesAreRead { round -> overwriteInPlace(if (round % 2 == 0) garbage else good) }
+        overwriteInPlace(garbage)
+        assertTrue(service.page(KgKey.Entity("person:x"), "en") is KgPage.Unavailable)
         overwriteInPlace(good)
         assertEquals("two", shownName())
     }
