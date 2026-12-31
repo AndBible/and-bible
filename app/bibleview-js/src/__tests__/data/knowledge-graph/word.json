@@ -1,0 +1,36 @@
+{
+  "type": "word",
+  "strong": "H9032",
+  "sections": [
+    {
+      "id": "entities",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:craft",
+            "type": "theme",
+            "name": "Craft",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

@@ -18,7 +18,6 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.SQLiteStatement
 import net.bible.sharedlogic.knowledgegraph.KgWordResult.Kind
 
 /** What a tapped word leads to: the function `word` of the dataset tool's reference reader (`kgtool/lookup.py`). */
@@ -49,36 +48,15 @@ internal class KgWordLookup(private val db: SQLiteConnection) {
     /** In key order, without repetition. The keys are ASCII, so the order of Kotlin strings is that of the code points. */
     private fun List<Mention>.keys(): List<String> = map { it.key }.distinct().sorted()
 
-    private fun mentions(verse: Int, strong: String): List<Mention> = db.prepare(
+    private fun mentions(verse: Int, strong: String): List<Mention> = db.query(
         "SELECT entity.key, mention.kind, mention.occurrence FROM mention JOIN entity ON entity.id = mention.entity " +
             "WHERE mention.verse = ? AND mention.strong = ? AND mention.certainty <> 'alternative' " +
-            "AND octet_length(mention.kind) <= $MAX_WORD AND $KNOWN_ENTITY LIMIT $MAX_ROWS"
-    ).use { st ->
-        st.bindLong(1, verse.toLong())
-        st.bindText(2, strong)
-        st.rows { Mention(it.getText(0), it.getText(1), if (it.isNull(2)) null else it.getLong(2)) }
-    }
+            "AND octet_length(mention.kind) <= ${KgSql.MAX_WORD} AND ${KgSql.knownEntity()}",
+        verse, strong,
+    ) { Mention(it.getText(0), it.getText(1), it.longOrNull(2)) }
 
-    private fun linkedTo(strong: String): List<String> = db.prepare(
-        "SELECT entity.key FROM lexeme JOIN entity ON entity.id = lexeme.entity " +
-            "WHERE lexeme.strong = ? AND $KNOWN_ENTITY LIMIT $MAX_ROWS"
-    ).use { st ->
-        st.bindText(1, strong)
-        st.rows { it.getText(0) }.distinct().sorted()
-    }
-
-    private fun <T> SQLiteStatement.rows(row: (SQLiteStatement) -> T): List<T> =
-        buildList { while (step()) add(row(this@rows)) }
-
-    private companion object {
-        /** In bytes; the keys and words of the format are much shorter. */
-        const val MAX_KEY = 200
-        const val MAX_WORD = 50
-
-        /** No word has nearly as many rows. */
-        const val MAX_ROWS = 10_000
-
-        val KNOWN_ENTITY = "entity.type IN (${KgVocabulary.TYPES.joinToString { "'$it'" }}) " +
-            "AND typeof(entity.key) = 'text' AND octet_length(entity.key) <= $MAX_KEY"
-    }
+    private fun linkedTo(strong: String): List<String> = db.query(
+        "SELECT entity.key FROM lexeme JOIN entity ON entity.id = lexeme.entity WHERE lexeme.strong = ? AND ${KgSql.knownEntity()}",
+        strong,
+    ) { it.getText(0) }.distinct().sorted()
 }

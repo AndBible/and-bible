@@ -71,4 +71,53 @@ class KnowledgeGraphOracleTest {
         }
         assertTrue(failures.isEmpty(), "${failures.size} of ${entries.size}:\n" + failures.joinToString("\n"))
     }
+
+    /** All rows of a section, read in small parts. */
+    private fun allRows(key: KgKey, section: String): List<KgItem> = buildList {
+        while (true) addAll(graph.rows(key, section, size, 2, "en").ifEmpty { return@buildList })
+    }
+
+    @Test fun everyVerse() {
+        val entries = entries("verse")
+        assertTrue(entries.isNotEmpty())
+        for (entry in entries) {
+            val key = KgKey.Verses(code(entry.text("first")), code(entry.text("last")))
+            val why = entry.text("why")
+            fun keys(section: String) = allRows(key, section).map { it.ref!!.key }
+            fun keysAndKinds(section: String) = allRows(key, section).map { listOf(it.ref!!.key, it.role!!) }
+            fun pairs(name: String) = entry.getValue(name).jsonArray.map { pair -> pair.jsonArray.map { it.jsonPrimitive.content } }
+            for (section in listOf("named", "referred", "events")) assertEquals(entry.texts(section), keys(section), "$why ($section)")
+            for (section in listOf("themes", "others")) assertEquals(pairs(section), keysAndKinds(section), "$why ($section)")
+
+            val page = graph.page(key, "en") as KgPage.Verses
+            val present = listOf("named", "referred", "events", "themes", "others").filter { entry.getValue(it).jsonArray.isNotEmpty() }
+            assertEquals(present, page.sections.map { it.id }, why)
+            for (section in page.sections) assertEquals(allRows(key, section.id), section.items, why)
+        }
+    }
+
+    @Test fun everyName() {
+        val entries = entries("name")
+        assertTrue(entries.isNotEmpty())
+        // The names of the language xx come from a language module, which is not read here: those entities have their English names.
+        val withoutLanguageModule = mapOf("Alefo" to "Alef")
+        for (entry in entries) {
+            val name = entry.text("display").let { if (entry.text("lang") == "xx") withoutLanguageModule[it] ?: it else it }
+            assertEquals(name, graph.entityPage(entry.text("entity"), entry.text("lang")).name, entry.text("why"))
+        }
+    }
+
+    @Test fun whatTheFormatDoesNotDefineIsOnNoPage() {
+        val skipped = expected.getValue("skipped").jsonObject
+        val words = skipped.texts("entityTypes") + skipped.texts("predicates")
+        assertEquals(listOf("relic", "owes"), words)
+        val entities = graph.search("", emptySet(), "en", 1000).map { KgKey.Entity(it.key) }
+        assertEquals(22, entities.size)
+        val verses = (1..3).map { chapter -> KgKey.Verses(1000001 + chapter * 1000, 1000031 + chapter * 1000) }
+        for (key in entities + verses + KgKey.Start) {
+            val json = graph.page(key, "en").toJson()
+            for (word in words + "anvil") assertTrue(!json.contains(word), "$word in $json")
+        }
+        assertEquals(KgPage.NotFound("entity/relic:anvil"), graph.page(KgKey.Entity("relic:anvil"), "en"))
+    }
 }

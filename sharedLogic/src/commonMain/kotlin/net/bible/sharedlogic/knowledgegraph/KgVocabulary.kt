@@ -27,4 +27,7 @@ internal object KgVocabulary {
 
     /** Kinds of a mention whose word refers to the entity without naming it. */
     val REFERRING_KINDS = setOf("pronoun", "subject")
+
+    /** Kinds of a passage, the strongest first. */
+    val PASSAGE_KINDS = listOf("primary", "secondary", "reference")
 }

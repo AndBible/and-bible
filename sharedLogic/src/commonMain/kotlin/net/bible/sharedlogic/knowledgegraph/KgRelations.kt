@@ -1,0 +1,312 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package net.bible.sharedlogic.knowledgegraph
+
+import androidx.sqlite.SQLiteConnection
+import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
+
+/** A row of `relation` between two different entities of known types. */
+internal class KgRelation(
+    val id: Long,
+    val subject: KgEntityRow,
+    val predicate: String,
+    val target: KgEntityRow,
+    val role: String?,
+    val seq: Long?,
+    /** A number of [KgCertainty]. */
+    val certainty: Int,
+    val source: Long,
+) {
+    val isAdopted get() = certainty != KgCertainty.ALTERNATIVE
+
+    fun other(entity: KgEntityRow) = if (subject == entity) target else subject
+}
+
+/** The sections of an entity's page that come from `relation`. */
+internal class KgRelations(private val db: SQLiteConnection, private val texts: KgTexts, private val entity: KgEntityRow) {
+    private val events = KgEvents(db)
+
+    /** The order of a section's rows. Ties, and [NAME], are by display name, then by key. */
+    private enum class Order { NAME, PREDICATE, SEQ, EVENT }
+
+    /**
+     * Which relations make a section. [subjectOf], [objectOf]: the predicates with this entity as that end. [either]: the
+     * symmetric ones, whose two ends are stored in any order.
+     */
+    private class Definition(
+        val subjectOf: List<String> = emptyList(),
+        val objectOf: List<String> = emptyList(),
+        val either: List<String> = emptyList(),
+        val order: Order = Order.NAME,
+        /** One row for each other entity, whatever relations it has. */
+        val onePerEntity: Boolean = false,
+        /** Equal relations are different rows: a journey can pass a place twice. */
+        val keepsRepeated: Boolean = false,
+        val role: (KgRelation) -> String? = { null },
+    ) {
+        fun predicateIndex(predicate: String) = (subjectOf + objectOf + either).indexOf(predicate)
+    }
+
+    /** A row in the making. Its [relations] are adopted, the strongest first; none when the row is derived from others. */
+    private class Item(
+        val entity: KgEntityRow,
+        val relations: List<KgRelation>,
+        val role: String?,
+        val certainty: Int,
+        val seq: Long?,
+        val sources: List<Long> = relations.map { it.source },
+    )
+
+    private val definitions: Map<String, Definition> = linkedMapOf(
+        "family.father" to Definition(subjectOf = listOf("father")) { it.role },
+        "family.mother" to Definition(subjectOf = listOf("mother")) { it.role },
+        "family.partners" to Definition(either = listOf("partner")) { it.role },
+        "family.children" to Definition(objectOf = PARENT, order = Order.SEQ, onePerEntity = true) { it.role },
+        SIBLINGS to Definition(either = listOf("sibling", HALF_SIBLING), order = Order.SEQ, onePerEntity = true) {
+            HALF_SIBLING.takeIf { half -> it.predicate == half }
+        },
+        "family.kin" to Definition(subjectOf = listOf("ancestor"), objectOf = listOf("ancestor"), either = listOf("relative")) {
+            when {
+                it.predicate == "relative" -> it.role
+                it.subject == entity -> "ancestor"
+                else -> "descendant"
+            }
+        },
+        "sameAs" to Definition(either = listOf("same-as", "possibly-same-as"), order = Order.PREDICATE) { it.predicate },
+        "memberOf" to Definition(subjectOf = listOf("member-of")),
+        "members" to Definition(objectOf = listOf("member-of")),
+        "places" to Definition(subjectOf = LIFE, order = Order.PREDICATE) { it.predicate },
+        "people" to Definition(objectOf = LIFE, order = Order.PREDICATE) { it.predicate },
+        "partOf" to Definition(subjectOf = listOf("part-of")),
+        "parts" to Definition(objectOf = listOf("part-of"), order = Order.SEQ),
+        "events" to Definition(objectOf = listOf("participant", "location"), order = Order.EVENT, onePerEntity = true) { it.role },
+        "participants" to Definition(subjectOf = listOf("participant"), order = Order.SEQ) { it.role },
+        "location" to Definition(subjectOf = listOf("location"), order = Order.SEQ, keepsRepeated = true) { it.role },
+        BEFORE to Definition(objectOf = listOf("precedes")),
+        AFTER to Definition(subjectOf = listOf("precedes")),
+        "themes" to Definition(subjectOf = listOf("theme")),
+        "broader" to Definition(subjectOf = listOf("broader")),
+        "narrower" to Definition(objectOf = listOf("broader")),
+        "related" to Definition(either = listOf("related", "near")) { "near".takeIf { near -> it.predicate == near } },
+        "contrast" to Definition(either = listOf("contrast")),
+        "tagged" to Definition(objectOf = listOf("theme")),
+    )
+
+    /** Those of this entity. */
+    private val relations: List<KgRelation> by lazy {
+        val predicates = KgSql.words(definitions.values.flatMap { it.subjectOf + it.objectOf + it.either }.distinct())
+        load("relation.subject = ${entity.id} AND relation.predicate IN ($predicates)") +
+            load("relation.object = ${entity.id} AND relation.predicate IN ($predicates)")
+    }
+
+    /**
+     * Other readings of the relations in which this entity is the object, such as another mother of this person's child:
+     * they have the subject and the predicate of an adopted relation, but not this entity.
+     */
+    private val otherReadings: List<KgRelation> by lazy {
+        load(
+            "relation.id IN (SELECT reading.id FROM relation own JOIN relation reading " +
+                "ON reading.subject = own.subject AND reading.predicate = own.predicate " +
+                "WHERE own.object = ${entity.id} AND ${adopted("own")} AND reading.certainty = 'alternative')"
+        )
+    }
+
+    private val relationNotes: Map<Long, String> by lazy { texts.relationNotes(relations + otherReadings) }
+
+    /** The rows of the section [id]. */
+    fun rows(id: String): KgRows {
+        val definition = definitions.getValue(id)
+        val stored = stored(definition)
+        return when (id) {
+            SIBLINGS -> rows(definition, withDerivedSiblings(stored))
+            BEFORE -> rows(definition, stored.ifEmpty { neighbours(later = false) })
+            AFTER -> rows(definition, stored.ifEmpty { neighbours(later = true) })
+            else -> rows(definition, stored)
+        }
+    }
+
+    private fun Definition.has(relation: KgRelation) = relation.predicate in either ||
+        relation.predicate in (if (relation.subject == entity) subjectOf else objectOf)
+
+    private fun stored(definition: Definition): List<Item> = relations
+        .filter { it.isAdopted && definition.has(it) }
+        .groupBy {
+            when {
+                definition.onePerEntity -> it.other(entity)
+                definition.keepsRepeated -> it.id
+                else -> Triple(it.other(entity), it.predicate, definition.role(it))
+            }
+        }
+        .values.map { group ->
+            val strongestFirst = group.sortedWith(compareBy({ it.certainty }, { it.seq ?: Long.MAX_VALUE }, { it.id }))
+            val best = strongestFirst.first()
+            Item(best.other(entity), strongestFirst, definition.role(best), best.certainty, group.mapNotNull { it.seq }.minOrNull())
+        }
+
+    private fun rows(definition: Definition, items: List<Item>): KgRows {
+        val itemNotes = items.map { item -> item.relations.mapNotNullTo(ArrayList()) { relationNotes[it.id] } }
+        val sectionNotes = ArrayList<String>()
+        val sources = items.flatMapTo(HashSet()) { it.sources }
+        val alternatives = relations.filter { !it.isAdopted && definition.has(it) } +
+            otherReadings.filter { it.predicate in definition.objectOf }
+        for (alternative in alternatives.distinctBy { it.id }.sortedBy { it.id }) {
+            val note = relationNotes[alternative.id] ?: continue
+            val belongsTo = items.indices.filter { isReadingOf(definition, alternative, items[it]) }
+            (belongsTo.singleOrNull()?.let { itemNotes[it] } ?: sectionNotes).add(note)
+            sources += alternative.source
+        }
+        val order = order(definition, items)
+        val rows = items.indices.sortedWith { a, b -> order.compare(items[a], items[b]) }.map { index ->
+            val item = items[index]
+            KgRow(
+                item.entity, role = item.role, certainty = item.certainty, notes = itemNotes[index].distinct(),
+                verses = if (definition.order == Order.EVENT) events.passages[item.entity.id]?.verses else null,
+            )
+        }
+        if (definition.order == Order.EVENT) items.mapNotNullTo(sources) { events.passages[it.entity.id]?.source }
+        return KgRowList(rows, sources, sectionNotes.distinct())
+    }
+
+    /** [alternative] says something else than the relations of [item]: about the same two entities, or about the same subject. */
+    private fun isReadingOf(definition: Definition, alternative: KgRelation, item: Item): Boolean =
+        if (alternative.predicate in definition.either) {
+            item.entity == alternative.other(entity) &&
+                (item.relations.isEmpty() || item.relations.any { it.predicate in definition.either })
+        } else {
+            item.relations.any { it.predicate == alternative.predicate && it.subject == alternative.subject }
+        }
+
+    private fun order(definition: Definition, items: List<Item>): Comparator<Item> {
+        texts.loadNames(items.map { it.entity })
+        val byName = Comparator<Item> { a, b -> texts.byName.compare(a.entity, b.entity) }
+            .thenBy { it.role.orEmpty() }.thenBy { item -> item.relations.minOfOrNull { it.id } }
+        return when (definition.order) {
+            Order.NAME -> byName
+            Order.PREDICATE -> compareBy<Item> { definition.predicateIndex(it.relations.first().predicate) }.then(byName)
+            Order.SEQ -> compareBy<Item> { it.seq ?: Long.MAX_VALUE }.then(byName)
+            Order.EVENT -> {
+                events.load(items.map { it.entity })
+                Comparator { a, b -> events.byTime.compare(a.entity, b.entity) }
+            }
+        }
+    }
+
+    /**
+     * [stored] siblings and those who share an adopted parent with this entity. A stored row wins over a derived one, which
+     * then only gives it its place in the order.
+     */
+    private fun withDerivedSiblings(stored: List<Item>): List<Item> {
+        val ownParents = relations.filter { it.isAdopted && it.subject == entity && it.predicate in PARENT }
+        if (ownParents.isEmpty()) return stored
+        val parentRows = "relation.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("relation")}"
+        val derived = load(
+            "$parentRows AND relation.subject <> ${entity.id} AND relation.subject IN (SELECT child.subject FROM relation child " +
+                "WHERE child.object IN (${ownParents.joinToString { it.target.id.toString() }}) " +
+                "AND child.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("child")})"
+        ).groupBy { it.subject }.mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
+            .associateBy { it.entity }
+        val storedEntities = stored.mapTo(HashSet()) { it.entity }
+        return stored.map { Item(it.entity, it.relations, it.role, it.certainty, derived[it.entity]?.seq) } +
+            derived.values.filter { it.entity !in storedEntities }
+    }
+
+    /** Null when the two have no parent in common. */
+    private fun derivedSibling(sibling: KgEntityRow, own: List<KgRelation>, others: List<KgRelation>): Item? {
+        // The pairs of rows that give a shared parent, the most certain first.
+        val shared = own.flatMap { mine ->
+            others.filter { it.predicate == mine.predicate && it.target == mine.target }.map { mine to it }
+        }.sortedWith(compareBy(
+            { maxOf(it.first.certainty, it.second.certainty) }, { PARENT.indexOf(it.first.predicate) }, { it.first.id },
+        ))
+        if (shared.isEmpty()) return null
+        val used = ArrayList(shared.first().toList())
+        val sharedKinds = shared.mapTo(HashSet()) { it.first.predicate }
+        val otherParent = PARENT.singleOrNull { it !in sharedKinds }
+        val myOther = own.filter { it.predicate == otherParent }.minByOrNull { it.certainty }
+        val siblingsOther = others.filter { it.predicate == otherParent }.minByOrNull { it.certainty }
+        val isHalf = myOther != null && siblingsOther != null
+        if (isHalf) used += listOf(myOther, siblingsOther)
+        val seq = PARENT.firstNotNullOfOrNull { kind ->
+            shared.filter { it.second.predicate == kind }.mapNotNull { it.second.seq }.minOrNull()
+        }
+        return Item(sibling, emptyList(), HALF_SIBLING.takeIf { isHalf }, used.maxOf { it.certainty }, seq, used.map { it.source })
+    }
+
+    /** The events next to this one by time, for a direction in which the graph names none. */
+    private fun neighbours(later: Boolean): List<Item> =
+        if (entity.type != "event") emptyList()
+        else events.neighbours(entity, later).map { Item(it.entity, emptyList(), null, it.certainty, null, it.sources) }
+
+    /**
+     * The ways from the top of the theme tree to a theme directly above this one, at most [MAX_PATHS], and the ids of the sources
+     * of their relations. Where the wider themes go in a circle, a way starts at the last theme that is not on it yet.
+     */
+    fun themePaths(): Pair<List<List<KgEntityRow>>, Set<Long>> {
+        if (entity.type != "theme") return emptyList<List<KgEntityRow>>() to emptySet()
+        val wider = load(
+            "relation.predicate = 'broader' AND ${adopted("relation")} AND relation.subject IN (" +
+                "WITH RECURSIVE up(id) AS (VALUES (${entity.id}) UNION SELECT step.object FROM up JOIN relation step " +
+                "ON step.subject = up.id WHERE step.predicate = 'broader' AND ${adopted("step")}) SELECT id FROM up)"
+        ).groupBy { it.subject }
+        texts.loadNames(wider.values.flatten().map { it.target })
+        val paths = ArrayList<List<KgEntityRow>>()
+        val sources = HashSet<Long>()
+
+        // Every call adds a path, so the limit on the paths limits the calls too.
+        fun climb(path: List<KgRelation>) {
+            val top = path.lastOrNull()?.target ?: entity
+            val onPath = path.mapTo(HashSet()) { it.target } + entity
+            val next = if (path.size >= MAX_PATH_LENGTH) emptyList() else
+                wider[top].orEmpty().filter { it.target !in onPath }.distinctBy { it.target }
+                    .sortedWith { a, b -> texts.byName.compare(a.target, b.target) }
+            if (next.isEmpty() && path.isNotEmpty()) {
+                paths += path.asReversed().map { it.target }
+                path.mapTo(sources) { it.source }
+            }
+            for (step in next) if (paths.size < MAX_PATHS) climb(path + step)
+        }
+        climb(emptyList())
+        return paths to sources
+    }
+
+    /** The relations for which [where] holds, whose two ends are different and of known types. */
+    private fun load(where: String): List<KgRelation> = db.query(
+        "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
+            "${KgSql.certainty("relation")}, relation.source, ${KgSql.entityColumns("subject")}, ${KgSql.entityColumns("target")} " +
+            "FROM relation JOIN entity subject ON subject.id = relation.subject JOIN entity target ON target.id = relation.object " +
+            "WHERE $where AND relation.subject <> relation.object AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)} " +
+            "AND ${KgSql.knownEntity("subject")} AND ${KgSql.knownEntity("target")}"
+    ) {
+        KgRelation(
+            id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null }, seq = it.longOrNull(3),
+            certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = KgSql.entity(it, 6), target = KgSql.entity(it, 9),
+        )
+    }
+
+    companion object {
+        private const val SIBLINGS = "family.siblings"
+        private const val HALF_SIBLING = "half-sibling"
+        private const val BEFORE = "before"
+        private const val AFTER = "after"
+        private val PARENT = listOf("father", "mother")
+        private val LIFE = listOf("born-in", "lived-in", "died-in")
+
+        const val MAX_PATHS = 10
+        private const val MAX_PATH_LENGTH = 50
+    }
+}

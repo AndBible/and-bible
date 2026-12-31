@@ -1,0 +1,175 @@
+{
+  "type": "entity",
+  "key": "theme:music",
+  "entityType": "theme",
+  "name": "Music",
+  "originalNames": [],
+  "aliases": [],
+  "summary": "Bells and songs.",
+  "description": null,
+  "facts": [],
+  "themePaths": [
+    [
+      {
+        "key": "theme:craft",
+        "type": "theme",
+        "name": "Craft",
+        "summary": null
+      }
+    ]
+  ],
+  "mentionBooks": [],
+  "sections": [
+    {
+      "id": "broader",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:craft",
+            "type": "theme",
+            "name": "Craft",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "related",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:forging",
+            "type": "theme",
+            "name": "Forging",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "words",
+      "items": [
+        {
+          "ref": null,
+          "verses": null,
+          "label": "H9016",
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": null,
+          "label": "H9031",
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 2,
+      "notes": []
+    },
+    {
+      "id": "tagged",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "event:bell-feast",
+            "type": "event",
+            "name": "The bell feast",
+            "summary": "Alef gives the bell at Holm."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 2,
+      "notes": []
+    },
+    {
+      "id": "passages.primary",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001020,
+            "last": 1001022,
+            "osis": "Gen.1.20-Gen.1.22"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "passages.secondary",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001022,
+            "last": 1001030,
+            "osis": "Gen.1.22-Gen.1.30"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

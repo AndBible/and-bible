@@ -45,6 +45,25 @@ interface KnowledgeGraph {
      * number, null when it is not known.
      */
     fun lookupWord(verseCodes: List<Int>, strong: String, occurrence: Int?): KgWordResult
+
+    /**
+     * The page of [key] with its names and texts in the language [lang], a BCP 47 tag, or in English where the graph has none.
+     * Its long sections have only their first rows; [rows] gives all. Never throws, except [CancellationException].
+     */
+    fun page(key: KgKey, lang: String): KgPage
+
+    /**
+     * At most [limit] rows from the position [offset] of the whole section [section] of the page of [key], in the order of the
+     * page. Empty when there is no such page or section, or nothing at that position.
+     */
+    fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem>
+
+    /**
+     * At most [limit] entities of [types] (empty: of all types) with a name in [lang] or English in which a word starts with
+     * [query]. Those with a name that itself starts with it come first; otherwise the order is alphabetical. A blank [query]
+     * gives all.
+     */
+    fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary>
 }
 
 /**
@@ -137,6 +156,15 @@ class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>)
         val number = KgStrongs.normalise(strong) ?: return KgWordResult.NONE
         return graph?.database?.read { KgWordLookup(it).lookup(verse, number, occurrence) } ?: KgWordResult.NONE
     }
+
+    override fun page(key: KgKey, lang: String): KgPage =
+        graph?.database?.read { KgPages(it, lang).page(key) } ?: KgPage.Unavailable(key.toString())
+
+    override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> =
+        graph?.database?.read { KgPages(it, lang).rows(key, section, offset, limit) }.orEmpty()
+
+    override fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary> =
+        graph?.database?.read { KgPages(it, lang).search(query, types, limit) }.orEmpty()
 
     private companion object {
         const val TAG = "KnowledgeGraphService"
