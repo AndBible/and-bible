@@ -26,7 +26,7 @@ your help with them.
 
 This short video shows how it works:
 
-https://www.youtube.com/watch?v=qdtAiUaXSXg
+https://www.youtube.com/watch?v=lKHFvccAyvI
 
 ## What you can test
 

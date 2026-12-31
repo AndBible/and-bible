@@ -42,7 +42,7 @@ def test_real_catalog_feed_has_the_videos_since_november_2026():
 
     pages = {p.removesuffix(".md") for p in published_pages(paths.WEBSITE / "zensical.toml")}
     vids = load(paths.DATA / "videos.yaml", pages, posts=set())
-    assert [v.id for v in feed(vids)] == ["qdtAiUaXSXg", "t-6xwtEcnTE"]
+    assert [v.id for v in feed(vids)] == ["lKHFvccAyvI", "t-6xwtEcnTE"]
     assert all(v.docs is None for v in feed(vids))
 
 
