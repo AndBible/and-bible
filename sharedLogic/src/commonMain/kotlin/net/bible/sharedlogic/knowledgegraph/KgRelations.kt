@@ -133,7 +133,10 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val definition = definitions.getValue(id)
         val stored = stored(definition)
         return when (id) {
-            SIBLINGS -> rows(definition, withDerivedSiblings(stored))
+            SIBLINGS -> {
+                val same = sameEntities()
+                rows(definition, withDerivedSiblings(stored).filter { it.entity.id !in same })
+            }
             BEFORE -> rows(definition, stored.ifEmpty { neighbours(later = false) })
             AFTER -> rows(definition, stored.ifEmpty { neighbours(later = true) })
             else -> rows(definition, stored)
@@ -224,6 +227,17 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         return stored.map { Item(it.entity, it.relations, it.role, it.certainty, derived[it.entity]?.seq) } +
             derived.values.filter { it.entity !in storedEntities }
     }
+
+    /**
+     * The ids of this entity and of all that are `same-as` it, also through others. They have the same parents, but are not
+     * its siblings.
+     */
+    private fun sameEntities(): Set<Long> = db.query(
+        "WITH RECURSIVE same(id) AS (VALUES (${entity.id}) UNION " +
+            "SELECT CASE WHEN step.subject = same.id THEN step.object ELSE step.subject END FROM same JOIN relation step " +
+            "ON step.subject = same.id OR step.object = same.id WHERE step.predicate = 'same-as' AND ${adopted("step")}) " +
+            "SELECT id FROM same"
+    ) { it.getLong(0) }.toSet()
 
     /** Null when the two have no parent in common. */
     private fun derivedSibling(sibling: KgEntityRow, own: List<KgRelation>, others: List<KgRelation>): Item? {

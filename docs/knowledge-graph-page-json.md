@@ -129,7 +129,7 @@ In the order of the page. "E" is the entity of the page.
 | `family.mother` | mothers of E | as above | `ref` |
 | `family.partners` | wives, husbands and other partners | relation role: null, `wife`, `husband`, `concubine`, `betrothed` | `ref` |
 | `family.children` | children of E, in the order of birth as far as it is known | relation role: what E is to the child, as in `family.father` | `ref` |
-| `family.siblings` | brothers and sisters, stated or derived from common parents | `half-sibling`; null for a full sibling and when it is not known | `ref` |
+| `family.siblings` | brothers and sisters, stated or derived from common parents. Not those that are the same as E (`same-as`) | `half-sibling`; null for a full sibling and when it is not known | `ref` |
 | `family.kin` | other relatives | `ancestor`: the row's entity is an ancestor of E; `descendant`: it is a descendant of E; otherwise the relation role of a relative of an unstated degree, or null | `ref` |
 | `sameAs` | entities that are, or may be, the same as E under another name | `same-as`, `possibly-same-as` | `ref` |
 | `memberOf` | groups that E belongs to | | `ref` |

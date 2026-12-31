@@ -17,6 +17,8 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import androidx.sqlite.execSQL
+import net.bible.service.db.openSqlite
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import java.io.File
 import kotlin.test.Test
@@ -97,6 +99,40 @@ class KnowledgeGraphPagesTest {
         assertEquals(listOf("person:dalet" to "concubine", "person:gimel" to null), bet.section("family.partners").keysAndRoles())
         assertEquals(listOf<Pair<String?, String?>>("person:lamed" to "legal"), entity("person:zayin").section("family.children").keysAndRoles())
         assertEquals(listOf<Pair<String?, String?>>("person:zayin" to "legal"), entity("person:lamed").section("family.father").keysAndRoles())
+    }
+
+    /** Entities that are the same person have the same parents, and nobody is their own brother. */
+    @Test fun whoeverIsTheSamePersonIsNoSibling() {
+        val files = KgTestFiles()
+        try {
+            val copy = File((files.root / "graph.sqlite3").toString())
+            File("src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3").copyTo(copy)
+            val names = listOf("same", "chained", "stored", "perhaps", "rejected")
+            val ids = names.withIndex().associate { (index, name) -> name to 101 + index }
+            openSqlite(copy.path).use { db ->
+                for ((name, id) in ids) {
+                    db.execSQL("INSERT INTO entity VALUES ($id, 'person:$name', 'person', NULL)")
+                    if (name != "stored") for ((predicate, parent) in listOf("father" to 10, "mother" to 12)) {
+                        db.execSQL("INSERT INTO relation(subject, predicate, object, certainty, source) VALUES ($id, '$predicate', $parent, 'stated', 2)")
+                    }
+                }
+                fun relate(subject: Int, predicate: String, target: Int, certainty: String = "stated") = db.execSQL(
+                    "INSERT INTO relation(subject, predicate, object, certainty, source) VALUES ($subject, '$predicate', $target, '$certainty', 2)")
+                relate(ids.getValue("same"), "same-as", 8)
+                relate(ids.getValue("same"), "same-as", ids.getValue("chained"), "uncertain")
+                relate(8, "same-as", ids.getValue("stored"))
+                relate(8, "sibling", ids.getValue("stored"))
+                relate(8, "possibly-same-as", ids.getValue("perhaps"))
+                relate(8, "same-as", ids.getValue("rejected"), "alternative")
+            }
+            val changed = KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", copy.path)) }.also { it.refresh() }
+            fun siblings(key: String) = changed.entityPage(key).section("family.siblings").keys()
+            assertEquals(listOf<String?>("person:zayin", "person:perhaps", "person:rejected"), siblings("person:alef"))
+            assertEquals(listOf<String?>("person:zayin", "person:perhaps", "person:rejected"), siblings("person:chained"))
+            assertEquals(5, changed.entityPage("person:zayin").section("family.siblings")!!.total, "they are all his brothers")
+        } finally {
+            files.delete()
+        }
     }
 
     @Test fun eventsAreInTheOrderOfTime() {
