@@ -1,0 +1,8 @@
+• Lataukset toimivat paremmin hitailla yhteyksillä
+• Juuri ennen poistumista kirjoitettu teksti tallentuu
+• Lihavointi näkyy kaikilla fonteilla
+• Muistiinpanojen ja lukusuunnitelmien synkronointi on turvallisempi
+• Sovellus ei enää jumiudu dokumenttia asennettaessa
+• Muita korjauksia ja parannuksia
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

@@ -20,6 +20,7 @@ package net.bible.android.misc
 import kotlinx.serialization.serializer
 import net.bible.android.database.bookmarks.BookmarkOsisFragment
 import net.bible.android.database.json
+import net.bible.service.sword.StrongsUncertain
 import net.bible.sharedlogic.text.HtmlEntities
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.FeatureType
@@ -84,7 +85,8 @@ fun elementToString(e: Element): String {
 class OsisFragment(
     val xml: Element,
     val key: Key,
-    private val book: Book
+    private val book: Book,
+    private val strongsUncertain: StrongsUncertain? = null,
 ) : BookmarkOsisFragment {
     val xmlStr = elementToString(xml)
     private val keyStr: String get () = "${book.initials}--${key.uniqueId}"
@@ -114,7 +116,7 @@ class OsisFragment(
         book.hasFeature(FeatureType.GREEK_DEFINITIONS)
 
     val isMorphDictionary: Boolean get() =
-        book.hasFeature(FeatureType.GREEK_PARSE)
+        book.hasFeature(FeatureType.GREEK_PARSE) || book.hasFeature(FeatureType.HEBREW_PARSE)
 
     val annotateRef: VerseRange? get() {
         val annotateRef = xml.getChild("div")?.getAttribute("annotateRef")?.value ?: return null
@@ -144,6 +146,7 @@ class OsisFragment(
             "language" to wrapString(book.language.code),
             "direction" to wrapString(if(book.isLeftToRight) "ltr" else "rtl"),
             "hasStrongs" to json.encodeToString(serializer(), book.hasFeature(FeatureType.STRONGS_NUMBERS)),
+            "strongsUncertain" to json.encodeToString(serializer(), strongsUncertain),
         )
     }
 }

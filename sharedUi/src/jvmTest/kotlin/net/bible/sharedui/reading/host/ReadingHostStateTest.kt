@@ -298,7 +298,7 @@ class ReadingHostStateTest {
     fun quickDocTabRestoresByIdAndFallsBackToFirstVisible() {
         val settings = MapSettings()
         val state = fixture(settings).state
-        val scope = net.bible.sharedcore.navigation.DocumentSheetScope.BIBLE
+        val scope = net.bible.sharedcore.navigation.DocumentSheetScope.COMMENTARY
         val visible = listOf(
             net.bible.sharedcore.navigation.DocumentQuickTab.RECENT,
             net.bible.sharedcore.navigation.DocumentQuickTab.ALL,
@@ -309,6 +309,26 @@ class ReadingHostStateTest {
         // The saved tab is hidden now: first visible wins, never an index.
         assertEquals("RECENT", state.restoreQuickDocTab(scope, visible.take(1)))
         assertSame(null, state.restoreQuickDocTab(scope, emptyList()))
+    }
+
+    @Test
+    fun bibleSheetOpensOnAllUntilTheUserPicksATab() {
+        val settings = MapSettings()
+        val scope = net.bible.sharedcore.navigation.DocumentSheetScope.BIBLE
+        val recent = net.bible.sharedcore.navigation.DocumentQuickTab.RECENT
+        val forVerse = net.bible.sharedcore.navigation.DocumentQuickTab.FOR_VERSE
+        val all = net.bible.sharedcore.navigation.DocumentQuickTab.ALL
+        val visible = listOf(recent, forVerse, all)
+        assertEquals("ALL", fixture(settings).state.restoreQuickDocTab(scope, visible), "nothing stored")
+
+        // A picked tab survives a restart: a new state over the same settings.
+        fixture(settings).state.persistQuickDocTab(scope, "RECENT")
+        assertEquals("RECENT", fixture(settings).state.restoreQuickDocTab(scope, visible), "the user's pick wins")
+
+        fixture(settings).state.persistQuickDocTab(scope, "FOR_VERSE")
+        assertEquals("ALL", fixture(settings).state.restoreQuickDocTab(scope, listOf(recent, all)), "stored tab hidden")
+        assertEquals("RECENT", fixture(settings).state.restoreQuickDocTab(scope, listOf(recent)), "ALL hidden too")
+        assertSame(null, fixture(settings).state.restoreQuickDocTab(scope, emptyList()))
     }
 
     @Test

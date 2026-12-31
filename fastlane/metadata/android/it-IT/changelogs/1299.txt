@@ -1,0 +1,6 @@
+• L'elenco dei segnalibri mostra subito quelli nuovi, senza riavvio
+• I segnalibri nascosti da un filtro non fanno più parte della selezione
+• I miei documenti è sempre aggiornato, con ogni documento una sola volta
+• Altre correzioni e miglioramenti
+
+AndBible 6.0: un'unica app di studio biblico ovunque, ora anche su Windows, Mac e Linux, con interfaccia rinnovata. Fai un backup prima di aggiornare. Tutte le novità: andbible.org

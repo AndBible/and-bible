@@ -22,6 +22,7 @@ import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Update
 import androidx.room3.Upsert
 import net.bible.android.common.toV11n
@@ -217,6 +218,34 @@ interface BookmarkDao {
     @Update suspend fun update(entity: BibleBookmark)
     @Update suspend fun update(entity: GenericBookmark)
 
+    /** The stored document initials as they are: [BibleBookmark.book] is null when that document is not installed. */
+    @Query("SELECT book FROM BibleBookmark WHERE id=:id")
+    suspend fun bibleBookmarkDocument(id: IdType): String?
+
+    @Query("UPDATE BibleBookmark SET book=:initials WHERE id=:id")
+    suspend fun setBibleBookmarkDocument(id: IdType, initials: String)
+
+    /** Updates everything but the document, which a read-and-save would lose when it is not installed. */
+    @Transaction
+    suspend fun updateKeepingDocument(entity: BibleBookmark) {
+        val initials = bibleBookmarkDocument(entity.id)
+        update(entity)
+        if (initials != null) setBibleBookmarkDocument(entity.id, initials)
+    }
+
+    @Query("UPDATE BibleBookmark SET primaryLabelId=:labelId WHERE id=:id")
+    suspend fun setBiblePrimaryLabel(id: IdType, labelId: IdType?)
+
+    @Query("UPDATE GenericBookmark SET primaryLabelId=:labelId WHERE id=:id")
+    suspend fun setGenericPrimaryLabel(id: IdType, labelId: IdType?)
+
+    /** Writes the primary label only: [bookmark] may be older than its row, or lack a document that is not installed. */
+    suspend fun setPrimaryLabel(bookmark: BaseBookmarkWithNotes, labelId: IdType?) = when(bookmark) {
+        is BibleBookmarkWithNotes -> setBiblePrimaryLabel(bookmark.id, labelId)
+        is GenericBookmarkWithNotes -> setGenericPrimaryLabel(bookmark.id, labelId)
+        else -> throw RuntimeException("Illegal type")
+    }
+
     suspend fun update(entity: BaseBookmark) = when(entity) {
         is BibleBookmark -> update(entity)
         is GenericBookmark -> update(entity)
@@ -405,6 +434,16 @@ interface BookmarkDao {
     @Update suspend fun update(entity: BookmarkEntities.StudyPadTextEntry)
     @Update suspend fun update(entity: BookmarkEntities.StudyPadTextEntryText)
 
+    @Query("UPDATE StudyPadTextEntry SET contentType = :contentType WHERE id = :id")
+    suspend fun updateStudyPadTextEntryContentType(id: IdType, contentType: TextContentType)
+
+    /** Both or neither: a text in the type of another one is shown wrong. */
+    @Transaction
+    suspend fun updateStudyPadTextEntryText(text: BookmarkEntities.StudyPadTextEntryText, contentType: TextContentType) {
+        updateStudyPadTextEntryContentType(text.studyPadTextEntryId, contentType)
+        update(text)
+    }
+
     @Insert suspend fun insert(entity: Label)
     @Insert suspend fun insertLabels(entity: List<Label>): List<Long>
 
@@ -485,18 +524,6 @@ interface BookmarkDao {
         is GenericBookmarkToLabel -> update(entity)
         else -> throw RuntimeException("Illegal type")
     }
-
-    @Query("DELETE FROM BibleBookmarkToLabel WHERE bookmarkId=:bookmarkId")
-    suspend fun clearLabels(bookmarkId: IdType)
-
-    @Query("DELETE FROM GenericBookmarkToLabel WHERE bookmarkId=:bookmarkId")
-    suspend fun clearLabelsGeneric(bookmarkId: IdType)
-    suspend fun clearLabels(bookmark: BaseBookmarkWithNotes) = when(bookmark) {
-        is BibleBookmarkWithNotes -> clearLabels(bookmark.id)
-        is GenericBookmarkWithNotes -> clearLabelsGeneric(bookmark.id)
-        else -> throw RuntimeException("Illegal type")
-    }
-    suspend fun clearLabels(bookmark: BibleBookmarkWithNotes) = clearLabels(bookmark.id)
 
     @Delete suspend fun delete(entities: List<BibleBookmarkToLabel>): Int
 

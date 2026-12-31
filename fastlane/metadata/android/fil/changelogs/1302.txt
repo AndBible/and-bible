@@ -1,0 +1,8 @@
+• Mas maayos ang download sa mabagal na koneksyon
+• Nase-save ang tekstong isinulat bago umalis sa app
+• Kita ang bold sa lahat ng font
+• Mas ligtas na pag-sync ng mga tala at plano sa pagbasa
+• Hindi na nagha-hang ang app sa pag-install ng dokumento
+• Iba pang pag-aayos at pagpapahusay
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

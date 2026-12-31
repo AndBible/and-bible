@@ -45,9 +45,16 @@ import net.bible.service.llm.tools.write.EditMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithMyDocumentPageTool
 import net.bible.service.llm.tools.write.FinishWithStudyPadTool
 import net.bible.service.llm.tools.write.UpdateBookmarkNoteTool
+import net.bible.service.llm.tools.write.UpdateStudyPadTextEntryTool
+import net.bible.android.database.bookmarks.TextContentType
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.llm.tools.read.GetMyDocumentsTool
 import net.bible.service.llm.tools.read.GetMyDocumentPagesTool
 import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.service.sword.mydocument.createMyDocumentBook
+import net.bible.service.common.CommonUtils
+import fi.sykero.kdom.Element
+import org.crosswire.jsword.passage.DefaultLeafKeyList
 import net.bible.test.DatabaseResetter.resetDatabase
 import org.json.JSONObject
 import org.junit.After
@@ -365,6 +372,34 @@ class ToolIntegrationTest {
     }
 
     // === AddStudyPadEntry + GetStudyPadContent ===
+
+    /** An entry without a type is shown and edited in the type of the setting, so the model has to be told that one (#4422). */
+    @Test
+    fun getStudyPadContent_entryWithoutTypeHasTheTypeOfTheSetting() = runBlocking {
+        val labelId = ((CreateLabelTool.execute(buildJsonObject { put("name", "Untyped Pad") }, context) as ToolResult.Success).data as CreateLabelTool.Result).id
+        val entryId = ((AddStudyPadEntryTool.execute(buildJsonObject {
+            put("labelId", labelId.toString())
+            put("text", "old entry")
+        }, context) as ToolResult.Success).data as AddStudyPadEntryTool.Result).entryId
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        dao.update(dao.studyPadTextEntryById(entryId)!!.studyPadTextEntryEntity.copy(contentType = null))
+
+        suspend fun types() = listOf("full", "page").map { mode ->
+            val result = GetStudyPadContentTool.execute(buildJsonObject { put("labelId", labelId.toString()); put("mode", mode) }, context)
+            when (val data = (result as ToolResult.Success).data) {
+                is GetStudyPadContentTool.EntriesResult -> data.entries
+                else -> (data as GetStudyPadContentTool.PageResult).entries
+            }.single().contentType
+        }
+        val settings = CommonUtils.settings
+        val previous = settings.getString("notes_content_type", null)
+        try {
+            for (type in listOf("MARKDOWN", "HTML")) {
+                settings.setString("notes_content_type", type)
+                assertEquals(listOf(type, type), types())
+            }
+        } finally { settings.setString("notes_content_type", previous) }
+    }
 
     @Test
     fun addStudyPadEntry_thenGetContent() = runBlocking {
@@ -1086,6 +1121,90 @@ class ToolIntegrationTest {
             put("pageId", pageId.toString())
         }, context)
         assertTrue(result is ToolResult.Error)
+    }
+
+    // === Edits store the type of the text (#4422) ===
+
+    private val htmlText = """<p>See <a href="osis://?osis=John.3.16">John 3:16</a></p>"""
+
+    @Test
+    fun updateStudyPadTextEntry_storesTheTypeOfTheText() = runBlocking {
+        val labelId = ((CreateLabelTool.execute(buildJsonObject { put("name", "Typed Pad") }, context) as ToolResult.Success).data as CreateLabelTool.Result).id
+        val entryId = ((AddStudyPadEntryTool.execute(buildJsonObject {
+            put("labelId", labelId.toString())
+            put("text", "<p>old</p>")
+            put("contentType", "HTML")
+        }, context) as ToolResult.Success).data as AddStudyPadEntryTool.Result).entryId
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        for ((text, type) in listOf(htmlText to TextContentType.HTML, "# Title\n\n**bold**" to TextContentType.MARKDOWN)) {
+            val result = UpdateStudyPadTextEntryTool.execute(buildJsonObject { put("entryId", entryId.toString()); put("text", text) }, context)
+            assertTrue("$result", result is ToolResult.Success)
+            assertEquals(text to type, dao.studyPadTextEntryById(entryId)!!.let { it.text to it.contentType })
+        }
+    }
+
+    @Test
+    fun editMyDocumentPage_storesTheTypeOfTheContent() = runBlocking {
+        val pageId = ((AddMyDocumentPageTool.execute(buildJsonObject {
+            put("initials", "AIDocuments")
+            put("title", "Typed page")
+            put("content", "<p>old</p>")
+            put("contentType", "HTML")
+        }, context) as ToolResult.Success).data as AddMyDocumentPageTool.Result).pageId
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        for ((text, type) in listOf(htmlText to MyDocumentContentType.HTML, "- one\n- two" to MyDocumentContentType.MARKDOWN)) {
+            val result = EditMyDocumentPageTool.execute(buildJsonObject { put("pageId", pageId.toString()); put("content", text) }, context)
+            assertEquals(type.name, ((result as ToolResult.Success).data as EditMyDocumentPageTool.Result).contentType)
+            assertEquals(text to type, dao.pageByIdWithContent(pageId)!!.let { it.content to it.contentType })
+        }
+    }
+
+    /** Such an answer has marks that look like Markdown, or HTML that is not XML: as Markdown the page would lose all its formatting. */
+    @Test
+    fun editMyDocumentPage_rendersHtmlWithItsFormatting() = runBlocking {
+        val pageId = ((AddMyDocumentPageTool.execute(buildJsonObject {
+            put("initials", "AIDocuments")
+            put("title", "Rendered page")
+            put("content", "<p>old</p>")
+            put("contentType", "HTML")
+        }, context) as ToolResult.Success).data as AddMyDocumentPageTool.Result).pageId
+        val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+        val page = dao.pageById(pageId)!!
+        val book = createMyDocumentBook(dao.documentById(page.documentId)!!)
+        val answers = listOf(
+            "<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><style>p { color: red }</style></head>\n<body>\n<p>one <b>two</b></p>\n</body>\n</html>",
+            """<p>He said *agape*.<br>See <a href="osis://?osis=John.3.16&v11n=KJV">John</a></p>""",
+            "<p>Grace only = enough</p>",
+        )
+        // Through readRawContent and the XML parse.
+        val shown = answers.map { html ->
+            assertTrue(EditMyDocumentPageTool.execute(buildJsonObject { put("pageId", pageId.toString()); put("content", html) }, context) is ToolResult.Success)
+            val content = book.getOsisIterator(DefaultLeafKeyList(page.title, page.pageKey), true, false).asSequence().toList()
+            val p = (content.singleOrNull() as? Element)?.getChild("p")
+            Triple(p?.text, p?.getChild("b")?.text, p?.getChild("a")?.getAttributeValue("href"))
+        }
+        assertEquals(
+            listOf(
+                Triple("one ", "two", null),
+                Triple("He said *agape*.See ", null, "osis://?osis=John.3.16&v11n=KJV"),
+                Triple("Grace only = enough", null, null),
+            ),
+            shown,
+        )
+    }
+
+    @Test
+    fun updateBookmarkNote_storesTheTypeOfTheNote() = runBlocking {
+        val bookmarkId = ((CreateBookmarkTool.execute(buildJsonObject {
+            put("verseRef", "Gen.1.7")
+            put("note", "<p>old</p>")
+            put("noteContentType", "HTML")
+        }, context) as ToolResult.Success).data as CreateBookmarkTool.Result).id
+        val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+        for ((text, type) in listOf(htmlText to TextContentType.HTML, "**bold**" to TextContentType.MARKDOWN)) {
+            UpdateBookmarkNoteTool.execute(buildJsonObject { put("bookmarkId", bookmarkId.toString()); put("note", text) }, context)
+            assertEquals(text to type, dao.bibleBookmarkById(bookmarkId)!!.let { it.notes to it.notesContentType })
+        }
     }
 
     // === MyDocuments: DeleteMyDocumentPage ===

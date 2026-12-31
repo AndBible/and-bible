@@ -1,0 +1,8 @@
+• May nakikitang button sa paghahanap, mas kaunti ang bigong paghahanap
+• Hindi na nagsasara ang tala kapag tinapik ang toolbar nito
+• Ipinapakita ng widget na Listahan ng pakikinig ang lahat ng bookmark
+• Agad lumalabas ang mga bagong bookmark
+• Laging updated ang Aking Mga Dokumento
+• Iba pang pag-aayos at pagpapahusay
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

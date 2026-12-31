@@ -19,31 +19,24 @@ package net.bible.sharedui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import net.bible.sharedui.components.dialog.AbAnswerCard
 import net.bible.sharedui.components.dialog.AbDialogButton
+import net.bible.sharedui.components.dialog.AbDialogCheckboxRow
 import net.bible.sharedui.components.dialog.AbDialogShell
 import net.bible.sharedui.components.dialog.DialogButtonRole
 import net.bible.sharedui.components.dialog.abDialogDetailStyle
-import net.bible.sharedui.theme.LocalDisableAnimations
 
 /**
  * Three or more answers to one question (spec §6.2, class F "answers"), on [AbDialogShell]. A list of ACTIONS belongs
@@ -75,18 +68,10 @@ fun AbOptionsDialog(
         content = {
             if (message != null) AbHtmlText(message, Modifier.testTag("dialog-detail"), style = abDialogDetailStyle())
             if (checkboxLabel != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().toggleable(
-                        value = checked, role = Role.Checkbox, onValueChange = { checked = it },
-                    ).padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Recreate the control at its target state when desktop motion is disabled.
-                    key(if (LocalDisableAnimations.current) checked else Unit) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                    }
-                    Text(checkboxLabel, modifier = Modifier.padding(start = 8.dp))
-                }
+                // Its height comes from the padding; the pointer target is still extended to 48dp.
+                AbDialogCheckboxRow(
+                    checkboxLabel, checked, onCheckedChange = { checked = it }, minHeight = 0.dp, verticalPadding = 8.dp,
+                )
             } else {
                 Column(
                     Modifier.padding(top = if (message != null) 12.dp else 0.dp),

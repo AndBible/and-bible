@@ -29,6 +29,8 @@ import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.search.SearchControl
 import net.bible.android.database.IdType
 import net.bible.service.common.CommonUtils
+import net.bible.sharedui.reading.session.LeavingPages
+import kotlinx.coroutines.MainScope
 import java.lang.ref.WeakReference
 import java.util.UUID
 
@@ -77,6 +79,10 @@ class BibleViewFactory(
 
     /** Live views of the workspace switched away from, waiting for an incoming window to take them over (#3950). */
     private val spareViews = ArrayDeque<BibleView>()
+
+    /** Dropped views whose page still saves its open note editors; see [releaseSpares]. */
+    private val leavingViews = LeavingPages<BibleView>(MainScope()) { Log.w(TAG, it) }
+
     init {
         Log.i(TAG, "New BibleViewFactory ${this.hashCode()}")// ${Log.getStackTraceString(Exception())}")
     }
@@ -117,6 +123,7 @@ class BibleViewFactory(
         }
     }
 
+    /** Destroys every view at once: their Activity is going away, or the database their saves were meant for is. */
     fun clear() {
         Log.i(TAG, "clear")
         for (it in windowBibleViewMap) {
@@ -126,7 +133,12 @@ class BibleViewFactory(
         }
         windowBibleViewMap.clear()
         rendererRecoveryFocus.clear()
-        releaseSpares()
+        for (bw in spareViews) {
+            bw.onDestroy = null
+            bw.doDestroy()
+        }
+        spareViews.clear()
+        leavingViews.disposeAll()
     }
 
     /**
@@ -156,14 +168,17 @@ class BibleViewFactory(
         return spareViews.removeFirstOrNull()
     }
 
-    /** Destroys the parked views of [retireForReuse] that no window took over. */
+    /**
+     * Drops the parked views of [retireForReuse] that no window took over: each is destroyed when its page has saved the
+     * note editors open in it (#4423).
+     */
     fun releaseSpares() {
         if (spareViews.isEmpty()) return
         Log.i(TAG, "releaseSpares ${spareViews.size}")
         while (spareViews.isNotEmpty()) {
             val bw = spareViews.removeFirst()
             bw.onDestroy = null
-            bw.doDestroy()
+            if (bw.isPageReady) leavingViews.leave(bw, ask = bw::leave, dispose = bw::doDestroy) else bw.doDestroy()
         }
     }
 

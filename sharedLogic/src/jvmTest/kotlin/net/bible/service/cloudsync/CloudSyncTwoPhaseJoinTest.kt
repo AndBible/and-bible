@@ -187,6 +187,7 @@ class CloudSyncTwoPhaseJoinTest {
             val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
                 override fun clearCaches() {}
                 override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+                override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
             })
             documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
             assertEquals(true, cloud.signIn())
@@ -401,7 +402,7 @@ class CloudSyncTwoPhaseJoinTest {
         withContext(D.Default) { withTimeout(30_000) { pass.join() } }
         gate.complete(Unit)
         two.forEach { assertTrue(f.enabled(it), "$it stays on") }
-        // The cut-off replace dropped the container; production reopens it from disk, as here.
+        // A cut-off replace may have dropped the container (a merge that was undone keeps it, #4371): reopened from disk then.
         val reopened: DatabaseContainer? = DatabaseContainer.create()
         DatabaseContainer.containerFactory = { reopened!! }
         try {

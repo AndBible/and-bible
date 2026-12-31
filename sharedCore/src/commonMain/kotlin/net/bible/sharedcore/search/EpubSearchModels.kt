@@ -19,12 +19,59 @@ data class EpubResultRow(
     val rowId: String get() = "$keyId#$ordinal"
 }
 
-/** Port of classic EpubSearchResults.adjustSearchText — mode → FTS5 query syntax. */
+/**
+ * Mode → FTS5 query syntax. Outside [EpubSearchMode.FTS] the typed text is data, not query syntax: it goes
+ * into FTS5 string literals, or FTS5 reads `8:18` as a column filter and `don't` as a syntax error (#4353).
+ *
+ * In the word modes a trailing `*` still means a prefix search, and words with nothing the tokenizer indexes
+ * are dropped: an empty string literal matches nothing, so `god -` would find nothing under `AND`.
+ */
 fun adjustSearchText(mode: EpubSearchMode, text: String): String = when (mode) {
-    EpubSearchMode.PHRASE -> "\"$text\""
-    EpubSearchMode.ALL_WORDS -> text.split(' ').joinToString(" AND ")
-    EpubSearchMode.ANY_WORD -> text.split(' ').joinToString(" OR ")
+    EpubSearchMode.PHRASE -> ftsString(text)
+    EpubSearchMode.ALL_WORDS -> ftsWords(text, " AND ")
+    EpubSearchMode.ANY_WORD -> ftsWords(text, " OR ")
     EpubSearchMode.FTS -> text
+}
+
+/** Word separators. The JVM's `\s` is ASCII only, so the Unicode spaces (NBSP, ideographic space) are listed. */
+private val WHITESPACE = Regex("[\\s\u00A0\u2000-\u200A\u202F\u205F\u3000]+")
+
+private fun ftsString(text: String) = "\"" + text.replace("\"", "\"\"") + "\""
+
+private fun ftsWords(text: String, operator: String): String {
+    val typedWords = text.split(WHITESPACE).map { it to it.trimEnd('*') }
+    // Emoji alone: whether one is indexed depends on the tokenizer's Unicode tables, so let it decide.
+    val words = typedWords.filter { (_, word) -> hasTokenChar(word) }
+        .ifEmpty { typedWords.filter { (_, word) -> hasEmoji(word) } }
+    return words.joinToString(operator) { (typed, word) ->
+        if (word.length < typed.length) ftsString(word) + "*" else ftsString(word)
+    }.ifEmpty { ftsString("") } // MATCH '' is a syntax error; MATCH '""' finds nothing
+}
+
+/** High surrogates of the emoji and pictograph blocks (U+1F000..U+1FBFF). */
+private val EMOJI_HIGH_SURROGATES = '\uD83C'..'\uD83E'
+
+private fun hasEmoji(word: String) = word.any { it in EMOJI_HIGH_SURROGATES }
+
+/**
+ * Whether [word] has anything that is surely indexed. Characters of the emoji and pictograph blocks do not
+ * count: `unicode61` indexes some of them (U+1F642) and not others (U+1F600), and one it does not index would
+ * empty an all-words search. Other supplementary characters are taken to be letters, such as rare CJK ideographs.
+ */
+private fun hasTokenChar(word: String): Boolean {
+    var i = 0
+    while (i < word.length) {
+        if (word[i] in EMOJI_HIGH_SURROGATES) i += 2
+        else if (isTokenChar(word[i])) return true
+        else i++
+    }
+    return false
+}
+
+/** Whether FTS5's default `unicode61` tokenizer indexes [c] (letters, numbers, private use). */
+private fun isTokenChar(c: Char): Boolean = c.isLetterOrDigit() || when (c.category) {
+    CharCategory.LETTER_NUMBER, CharCategory.OTHER_NUMBER, CharCategory.PRIVATE_USE, CharCategory.SURROGATE -> true
+    else -> false
 }
 
 /**

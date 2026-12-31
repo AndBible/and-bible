@@ -112,16 +112,15 @@ object Dialogs {
             mainHandler.post { Toast.makeText(application.applicationContext, htmlToSpan(msg), Toast.LENGTH_LONG).show() }
             return
         }
-        dialogs.post(
-            AppDialogRequest.Message(
-                title = null,
-                message = msg.orEmpty(),
-                confirmText = confirmText,
-                dismissText = if (isCancelable) application.getString(R.string.cancel) else null,
-                neutralText = if (reportCallback != null) application.getString(R.string.report_error) else null,
-                cancellable = isCancelable,
-            ),
-        ) { result ->
+        val request = AppDialogRequest.Message(
+            title = null,
+            message = msg.orEmpty(),
+            confirmText = confirmText,
+            dismissText = if (isCancelable) application.getString(R.string.cancel) else null,
+            neutralText = if (reportCallback != null) application.getString(R.string.report_error) else null,
+            cancellable = isCancelable,
+        )
+        val onResult = { result: AppDialogResult ->
             onMain {
                 when (result) {
                     AppDialogResult.Ok -> okayCallback?.invoke()
@@ -129,7 +128,11 @@ object Dialogs {
                     else -> Unit
                 }
             }
+            Unit
         }
+        // An error that the user has not answered yet is not queued again, as in HostUserNotifier on iOS and desktop (#4379).
+        // A message with an action of its own always is: each caller waits for its answer.
+        if (okayCallback == null) dialogs.postUnlessQueued(request, onResult) else dialogs.post(request, onResult)
     }
 
     enum class Result { OK, CANCEL, REPORT, ERROR }

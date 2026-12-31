@@ -26,7 +26,7 @@ class BridgeGenerationPolicyTest {
         override fun runForPageDocument(generation: Long?, call: () -> Unit, drop: () -> Unit) =
             if (generation != null && generation != NO_DOCUMENT_GENERATION && generation == pageDocument) call() else drop()
         override fun scrolledToOrdinal(keyStr: String, ordinal: Int) { calls += "scrolledToOrdinal $ordinal" }
-        override fun saveBookmarkNote(bookmarkId: String, note: String?) { calls += "saveBookmarkNote $note" }
+        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { calls += "saveBookmarkNote $note" }
         override fun requestMoreToEnd(callId: Long) { calls += "requestMoreToEnd $callId" }
     }
 
@@ -55,7 +55,7 @@ class BridgeGenerationPolicyTest {
         val mustPass = setOf(
             "saveBookmarkNote", "saveGenericBookmarkNote", "updateStudyPadTextEntry", "updateStudyPadTextEntryText",
             "saveMyDocumentPageContent", "updateBookmarkToLabel", "updateGenericBookmarkToLabel",
-            "setClientReady", "setEditing", "reportModalState", "console",
+            "setClientReady", "setEditing", "reportModalState", "reportPressInModal", "console",
         )
         assertEquals(emptySet(), mustPass intersect BridgeGenerationPolicy.guarded)
         assertEquals(emptySet(), mustPass - BridgeGenerationPolicy.unguarded)
@@ -127,7 +127,7 @@ class BridgeGenerationPolicyTest {
     @Test fun anUnguardedCallOfAReplacedPageIsHandled() {
         bridge.admitted = NO_DOCUMENT_GENERATION
         assertEquals(BridgeResult.Handled,
-            dispatcher.dispatch("""{"method":"saveBookmarkNote","args":["b","text"],"documentGeneration":3}"""))
+            dispatcher.dispatch("""{"method":"saveBookmarkNote","args":["b","text","old","HTML"],"documentGeneration":3}"""))
         assertEquals(listOf("saveBookmarkNote text"), bridge.calls)
     }
 
@@ -138,7 +138,7 @@ class BridgeGenerationPolicyTest {
             .dispatch("""{"method":"scrolledToOrdinal","args":["k",1],"documentGeneration":1}"""))
         assertTrue(plain.calls.isEmpty())
         assertEquals(BridgeResult.Handled, BridgeDispatcher(plain, {}, {})
-            .dispatch("""{"method":"saveBookmarkNote","args":["b","text"]}"""))
+            .dispatch("""{"method":"saveBookmarkNote","args":["b","text","old","HTML"]}"""))
     }
 
     @Test fun anExplicitlyOpenGateAdmitsEverything() {

@@ -28,14 +28,17 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.db.DatabaseContainer
@@ -46,11 +49,19 @@ import net.bible.sharedcore.platform.desktop.DesktopPaths
 import net.bible.sharedui.assembly.HostStartup
 import net.bible.sharedui.assembly.StartupPhase
 import net.bible.sharedui.desktop.assembly.DesktopAppStartup
+import net.bible.sharedui.desktop.assembly.DesktopReadingHostPlatform
 import net.bible.sharedui.desktop.assembly.DesktopWindowHandle
+import net.bible.sharedui.desktop.webengine.FakeWebEngine
+import net.bible.sharedui.desktop.webview.DesktopReadingPaneEngine
+import net.bible.sharedui.host.reading.HostReadingHost
+import net.bible.sharedui.host.reading.HostReadingWindows
 import okio.Path.Companion.toPath
 import net.bible.sharedlogic.fixtures.StartupFixture
+import net.bible.sharedlogic.platform.NightModeState
 import org.crosswire.common.util.CWProject
 import org.crosswire.common.util.PropertyMap
+import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.system.Versifications
 import org.koin.mp.KoinPlatform
 import java.nio.file.Files
 import java.nio.file.Path
@@ -213,6 +224,69 @@ class HostCopyFromCloudReloadTest {
             hostScope.cancel()
         }
     }
+
+    /**
+     * #4423: turning sync on swaps a database and reloads the windows, also while a note is being typed. The page of the
+     * open note is asked for its unsaved text before it goes, and the text is stored in the database swapped in.
+     */
+    @Test fun theUnsavedTextOfAnOpenNoteSurvivesTheReloadAfterAJoin() {
+        val koin = startDesktop()
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(
+            VerseRangeFactory.fromString(Versifications.instance().getVersification("KJV"), "Ps.33.7"), null, true, null,
+        ).apply { notes = "typed" }
+        runBlocking {
+            val dao = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
+            dao.insert(bookmark.bookmarkEntity)
+            dao.insert(bookmark.noteEntity!!)
+        }
+        val web = FakeWebEngine()
+        val engine = DesktopReadingPaneEngine(web, {}, koin = { koin }, releaseTimeoutMs = 60_000)
+        val hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        val readingScope = HostReadingReady.scope
+        val subscription = installRestoreReload(koin, hostScope)
+        val host = onMain { HostReadingHost(readingScope, HostNavShell(readingScope, NoNavigator), koin, DesktopReadingHostPlatform(FakeWindow()), Day) }
+        try {
+            val page = onMain {
+                HostReadingWindows.bind(host, readingScope, koin, Day, engine)
+                val id = koin.get<WindowControl>().activeWindow.id.toString()
+                val session = HostReadingWindows.sessionFor(id)
+                engine.attach(id, false, HostReadingWindows.bridgeFor(id), {}, { session.jsChannel.flush() })
+                web.live(id).also { it.onMessage("""{"method":"setClientReady","args":[]}""") }
+            }
+            val bookmarks = DatabaseContainer.databaseAccessorsByCategory[SyncableDatabaseDefinition.BOOKMARKS]!!
+            runBlocking { koin.get<CloudSync>().swapInInitialDb(bookmarks, copyOf(bookmarks)) { } }
+            drainReload(hostScope)
+
+            assertTrue(DesktopReadingPaneEngine.SAVE_EDITORS_JS in page.evaluated, "the page is asked to save its open note")
+            assertFalse(page.disposed, "the page lives until it has saved")
+            onMain {
+                page.onMessage("""{"method":"saveBookmarkNote","args":["${bookmark.id}","typed more","typed",null]}""")
+                page.onMessage(DesktopReadingPaneEngine.EDITORS_SAVED)
+            }
+            assertTrue(page.disposed)
+            runBlocking {
+                suspend fun note() = DatabaseContainer.instance.bookmarkDb.bookmarkDao().bibleBookmarksByIds(listOf(bookmark.id)).single().notes
+                withTimeoutOrNull(10_000) { while (note() != "typed more") delay(20) }
+                assertEquals("typed more", note())
+            }
+        } finally {
+            subscription.cancel()
+            hostScope.cancel()
+            onMain { HostReadingWindows.resetForTest(); host.dispose() }
+        }
+    }
+
+    private object NoNavigator : HostNavigator {
+        override fun navigate(route: String) = Unit
+        override fun popBackStack() = false
+        override fun popBackStackTo(route: String, inclusive: Boolean) = false
+    }
+
+    private object Day : NightModeState {
+        override val nightMode = false
+    }
+
+    private fun <T> onMain(block: () -> T): T = runBlocking { withContext(Dispatchers.Main) { block() } }
 
     /**
      * #4101 review: the pre-replace save hops to Main, so it must never wait on a Main that is itself blocked on the

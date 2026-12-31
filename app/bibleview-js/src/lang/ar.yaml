@@ -21,6 +21,7 @@ clearLog: مسح سجل الخطأ
 editTextPlaceholder: انقر لتحرير النص
 myDocumentEdit: تعديل الصفحة
 myDocumentEmptyPlaceholder: انقر لبدء تعديل هذه الصفحة
+myDocumentPageUnavailable: لا يمكن تحرير هذه الصفحة الآن. ربما لا تزال في انتظار المزامنة.
 inputPlaceholder: اكتب هنا
 inputReference: أدخل مرجع الكتاب المقدس
 invalidReference: الآية غير موجودة
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: هل أنت متأكد أنك تريد إزالة ه
 createdAt: "تم إنشاؤه: %s"
 lastUpdatedOn: "آخر تحديث: %s"
 strongsAndMorph: التعريف والصرف
+strongsUncertain: المطابقة غير مؤكدة.
+strongsAlternative: "بديل:"
 externalLink: افتح رابط خارجي
 internalLink: فتح الرابط الداخلي
 referenceLink: افتح رابط المرجع

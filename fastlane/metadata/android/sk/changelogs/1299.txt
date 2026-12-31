@@ -1,0 +1,6 @@
+• Zoznam záložiek ukazuje nové záložky hneď, bez reštartu
+• Záložky skryté filtrom už nie sú súčasťou výberu
+• Moje dokumenty sú vždy aktuálne, každý dokument je uvedený raz
+• Ďalšie opravy a vylepšenia
+
+AndBible 6.0: jedna aplikácia na štúdium Biblie teraz aj na Windows, Mac a Linux, s obnoveným rozhraním. Pred aktualizáciou urobte zálohu. Zmeny: andbible.org

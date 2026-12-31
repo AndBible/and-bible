@@ -34,6 +34,7 @@ import org.crosswire.jsword.book.sword.state.OpenFileState
 import org.crosswire.jsword.passage.DefaultKeyList
 import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.crosswire.jsword.passage.Key
+import net.bible.sharedlogic.markdown.HtmlPageToXhtml
 import net.bible.sharedlogic.platform.MyDocumentStoreEdge
 import net.bible.sharedlogic.platform.PlatformLocales
 import net.bible.sharedcore.platform.MarkdownRenderer
@@ -64,7 +65,7 @@ class MyDocumentOpenFileState(
  *
  * Content is returned wrapped in OSIS-like tags:
  * - MARKDOWN content: converted to XHTML via commonmark-java, then addAnchors() adds BVA elements
- * - HTML content: <OsisHtml>escaped content</OsisHtml>
+ * - HTML content: converted to XHTML by [HtmlPageToXhtml], then the same; BibleView cleans it with DOMPurify
  * - OSIS content: returned as-is
  *
  * Page list is cached to avoid repeated DB queries during TOC building.
@@ -144,18 +145,46 @@ class MyDocumentBackend(
         val content = page.content ?: ""
 
         // MARKDOWN: converted to XHTML, addAnchors() adds BVA elements for scroll tracking
-        // HTML: wrapped in <html> tag, rendered by Vue.js Html component
+        // HTML: the same; BibleView knows the page to clean by its mydoc-html class (isHtmlPage)
         // OSIS: returned as-is
         // AI footer is rendered by Vue.js OsisDocument component, not embedded in content.
         return when (page.contentType) {
-            MyDocumentContentType.MARKDOWN -> {
-                val xhtml = KoinPlatform.getKoin().get<MarkdownRenderer>().toXhtml(content)
-                "<div class=\"mydoc-markdown\">$xhtml</div>"
-            }
+            MyDocumentContentType.MARKDOWN ->
+                "<div class=\"mydoc-markdown\">${markdownToXhtml(content)}</div>"
             MyDocumentContentType.HTML ->
-                "<div class=\"mydoc-html\"><html>${escapeXml11(content)}</html></div>"
+                "<div class=\"mydoc-html\">${HtmlPageToXhtml.toXhtml(content)}</div>"
             MyDocumentContentType.OSIS -> content
         }
+    }
+
+    /**
+     * The rendered page, or its escaped source text when the renderer fails, so that the text stays readable. Catches
+     * errors too: a library call that an old Android lacks is a NoSuchMethodError (#3856). On the JVM that includes the
+     * StackOverflowError of deep nesting; Kotlin/Native cannot catch a stack overflow.
+     */
+    private fun markdownToXhtml(markdown: String): String {
+        val renderer = KoinPlatform.getKoin().get<MarkdownRenderer>()
+        return try {
+            renderer.toXhtml(markdown)
+        } catch (e: Throwable) {
+            Log.e(TAG, "Markdown rendering failed in document $documentId, showing plain text", e)
+            plainTextToXhtml(markdown)
+        }
+    }
+
+    /** Paragraphs at blank lines and line breaks as in the text. No regular expression: it must not fail on odd input. */
+    private fun plainTextToXhtml(text: String): String = buildString {
+        var inParagraph = false
+        for (line in escapeXml11(text).lineSequence()) {
+            if (line.isBlank()) {
+                if (inParagraph) append("</p>")
+                inParagraph = false
+            } else {
+                append(if (inParagraph) "<br />" else "<p>").append(line)
+                inParagraph = true
+            }
+        }
+        if (inParagraph) append("</p>")
     }
 
     override fun getGlobalKeyList(): Key {

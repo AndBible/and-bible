@@ -37,6 +37,11 @@ export type EditAction = {
     content: string | null
 }
 
+/** Set when the tapped word's Strong's number is uncertain. */
+export type StrongsUncertain = {
+    readonly alternatives: string[]
+}
+
 // ClientObjects.kt: OsisFragment
 export type OsisFragment = {
     xml: string,
@@ -54,6 +59,7 @@ export type OsisFragment = {
     readonly language: string,
     readonly direction: "rtl" | "ltr",
     readonly hasStrongs: boolean,
+    readonly strongsUncertain?: StrongsUncertain | null,
 }
 
 export type NumberRange = [start: number, end: number]

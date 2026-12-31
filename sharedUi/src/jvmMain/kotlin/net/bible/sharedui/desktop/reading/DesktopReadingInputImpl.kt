@@ -57,7 +57,7 @@ import java.awt.event.MouseEvent
  * Page scripts: [scriptParts] (default [DesktopInputScript.DEFAULT_PARTS]) composed into one document-start script; add parts
  * and [extensions] together.
  *
- * Swing thread only. Compose keys: Ctrl combos in the preview handler (except h/y/s/b), Alt+arrows, F11 and
+ * Swing thread only. Compose keys: Ctrl combos in the preview handler (except h/y/s/b), Alt+arrows, F6, F11 and
  * Ctrl+H/Y/S/B in the normal one (after a focused field had its chance); Esc is left to Compose, which feeds it
  * to its back handlers itself.
  */
@@ -175,7 +175,7 @@ class DesktopReadingInputImpl(
             swallowTyped = shortcuts.onChord(chord, null)
             return swallowTyped
         }
-        if (!(chord.alt || chord.key == "F11" || chord.key == "Escape") || chord.ctrl) return false
+        if (!(chord.alt || chord.key == "F11" || chord.key == "F6" || chord.key == "Escape") || chord.ctrl) return false
         return shortcuts.onChord(chord, null)
     }
 
@@ -223,6 +223,7 @@ class DesktopReadingInputImpl(
                 Key.Comma -> ","
                 Key.Tab -> "Tab"
                 Key.F11 -> "F11"
+                Key.F6 -> "F6"
                 Key.Escape -> "Escape"
                 Key.DirectionLeft -> "ArrowLeft"
                 Key.DirectionRight -> "ArrowRight"

@@ -21,6 +21,7 @@ clearLog: Kosongkan log ralat
 editTextPlaceholder: Ketuk untuk mengedit teks
 myDocumentEdit: Edit halaman
 myDocumentEmptyPlaceholder: Ketuk untuk mula mengedit halaman ini
+myDocumentPageUnavailable: Halaman ini tidak boleh disunting sekarang. Ia mungkin masih menunggu penyegerakan.
 inputPlaceholder: Tulis di sini
 inputReference: Masukkan rujukan Alkitab
 invalidReference: Ayat tidak ditemui
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Adakah anda pasti ingin membuang penanda buku ini?
 createdAt: "Dibuat: %s"
 lastUpdatedOn: "Dikemas kini terakhir: %s"
 strongsAndMorph: "Definisi & Morfologi"
+strongsUncertain: Padanan kata tidak pasti.
+strongsAlternative: "Alternatif:"
 externalLink: Buka pautan luaran
 internalLink: Buka pautan dalaman
 referenceLink: Buka pautan rujukan

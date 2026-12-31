@@ -33,6 +33,7 @@ import net.bible.service.sword.epub.isEpub
 import net.bible.service.sword.epub.isEpubInstallPending
 import net.bible.service.history.HistoryManager
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.DocumentNotFound
 import net.bible.service.sword.OsisError
 import net.bible.service.sword.SwordContentFacade
@@ -358,7 +359,7 @@ abstract class CurrentPageBase protected constructor(
     val pageEntity: WorkspaceEntities.Page get() {
             return WorkspaceEntities.Page(
                 currentDocument?.initials,
-                key?.getOsisRef(),
+                key?.let { (it as? BookAndKeyList)?.storedRef ?: it.getOsisRef() },
                 anchorOrdinal?.start
             )
         }

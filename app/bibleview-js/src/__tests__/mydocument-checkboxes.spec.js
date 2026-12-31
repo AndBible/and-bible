@@ -74,6 +74,19 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+describe("MyDocument page editing", () => {
+    it("says so when the page to edit is not in the database (unfinished copy, #4375)", async () => {
+        const {wrapper, android} = mountPage({html: "<div></div>"});
+        android.toast = vi.fn();
+        android.getMyDocumentPageRawContent.mockResolvedValue(null);
+        await wrapper.find(".mydoc-placeholder").trigger("click");
+        await flushPromises();
+        expect(android.toast).toHaveBeenCalledOnce();
+        expect(wrapper.find(".mydoc-edit-container").exists()).toBe(false);
+        wrapper.unmount();
+    });
+});
+
 describe("MyDocument Markdown task lists", () => {
     it("renders checkboxes for nested and numbered tasks but not fenced code", async () => {
         const {wrapper} = mountPage();
@@ -114,6 +127,23 @@ describe("MyDocument Markdown task lists", () => {
 
         expect(android.saveMyDocumentPageContent).toHaveBeenCalledWith("MYDOC", "page-id",
             raw.replace("- [ ] first", "- [x] first"), null);
+    });
+
+    it("saves a ticked task at once when the page goes away, and only once (#4423)", async () => {
+        const {wrapper, android} = mountPage();
+        await flushPromises();
+        vi.useFakeTimers();
+
+        window.dispatchEvent(new Event("pagehide"));
+        expect(android.saveMyDocumentPageContent).not.toHaveBeenCalled();
+        await wrapper.find('.mydoc-markdown input[type="checkbox"]').setValue(true);
+        window.dispatchEvent(new Event("pagehide"));
+
+        expect(android.saveMyDocumentPageContent).toHaveBeenCalledWith("MYDOC", "page-id",
+            raw.replace("- [ ] first", "- [x] first"), null);
+        vi.advanceTimersByTime(1000);
+        wrapper.unmount();
+        expect(android.saveMyDocumentPageContent).toHaveBeenCalledOnce();
     });
 
     it("does not enhance ordinary documents or HTML pages", async () => {

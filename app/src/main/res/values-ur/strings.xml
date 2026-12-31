@@ -139,6 +139,8 @@
   <string name="search_submit">تلاش کریں</string>
   <string name="search_clear">تلاش کا متن صاف کریں</string>
   <string name="search_engine_changed_reindex">تلاش کا انجن اپ ڈیٹ ہو گیا ہے۔ تلاش کا انڈیکس دوبارہ بنانا ہوگا؛ اس میں کچھ وقت لگ سکتا ہے۔</string>
+  <string name="search_index_failed">%s کے لیے تلاش کا انڈیکس نہیں بنایا جا سکا</string>
+  <string name="search_index_no_strongs">%s کے تلاش انڈیکس میں کوئی Strong\'s نمبر نہیں ہے، اس لیے ان نمبروں سے تلاش نہیں کی جا سکتی۔</string>
   <string name="search_unsupported_syntax">یہ تلاش ایسا نحو استعمال کرتی ہے جو معاون نہیں ہے: %s</string>
   <string name="search_regex">ریگولر ایکسپریشن (تجرباتی)</string>
   <string name="search_regex_summary">ریگیکس</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">تمام بک مارکس چھپانے کے لیے ہٹا دیں</string>
   <string name="prefs_show_mynotes_summary">میرے نوٹس والی آیات میں آئیکن دکھائیں</string>
   <string name="prefs_show_strongs_summary">یونانی اور عبرانی تعریفات کے لنک</string>
-  <string name="prefs_show_morphology_summary">Robinson\'s یونانی صرف و نحو دکھائیں</string>
+  <string name="prefs_show_morphology_summary">یونانی اور عبرانی صرف و نحو دکھائیں</string>
   <string name="prefs_section_title_summary">غیر عقیدتی حصے کے عنوانات دکھائیں</string>
   <string name="prefs_red_letter_summary">مسیح کے الفاظ سرخ رنگ میں دکھائیں</string>
   <string name="prefs_verse_per_line_title">ہر لائن پر ایک آیت</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">عبرانی لفظ کی تعریفات کے لیے Strongs لغت منتخب کریں</string>
   <string name="choose_strongs_greek_morphology_title">Robinson یونانی صرف و نحو</string>
   <string name="choose_strongs_greek_morphology_summary">Robinson یونانی صرف و نحو تعریفات کے لیے لغت منتخب کریں</string>
+  <string name="strongs_greek_numbering_title">یونانی Strong\'s نمبر بندی</string>
+  <string name="strongs_greek_numbering_summary">کچھ بائبلیں یونانی الفاظ کو ان کی تصریفی شکل کے مطابق نمبر دیتی ہیں، اور کچھ لغوی شکل کے مطابق۔ دکھائے جانے والے نمبر: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">جیسا بائبل میں ہے</string>
+  <string name="strongs_greek_numbering_dictionary_form">لغوی شکل</string>
+  <string name="strongs_greek_numbering_both">دونوں</string>
   <string name="choose_word_lookup_dictionary_title">لفظ تلاش لغات</string>
   <string name="choose_word_lookup_dictionary_summary">الفاظ تلاش کرنے کے لیے لغات منتخب کریں</string>
   <string name="lookup_in_dictionary">لغات میں تلاش کریں</string>
@@ -418,6 +425,10 @@
   <string name="download_refreshing_book_list">دستاویز سرورز سے دستیاب دستاویزات کی فہرست تازہ کی جا رہی ہے…</string>
   <string name="download_source_message1">دستاویزات مندرجہ ذیل ذرائع سے ڈاؤنلوڈ ہوتی ہیں:</string>
   <string name="error_downloading">ڈاؤنلوڈ کرتے وقت خرابی ہوئی۔ براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں۔</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ڈاؤنلوڈ ناکام ہو گیا، کیونکہ کنکشن بہت سست تھا یا منقطع ہو گیا۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">منتظر</string>
   <string name="error_downloading_status">%1$s کی میزبانی کرنے والے سرور نے %2$s (%3$d) کی وجہ سے خرابی واپس کی۔</string>
   <string name="storage_space_warning">مقامی اسٹوریج ناکافی ہے۔</string>
   <string name="too_many_jobs">بہت زیادہ کام چل رہے ہیں۔ براہ کرم کچھ مکمل ہونے کا انتظار کریں اور دوبارہ کوشش کریں۔</string>
@@ -444,6 +455,7 @@
   <string name="failed_repositories_message">مندرجہ ذیل دستاویز سرور سے رابطہ نہ ہو سکا: \n\n%s\n\n</string>
   <string name="failed_downloads_message">مندرجہ ذیل فائلیں ڈاؤنلوڈ نہ ہو سکیں:\n\n%s\n\n</string>
   <string name="cant_delete_document">یہ دستاویز حذف نہیں کی جا سکتی۔</string>
+  <string name="addon_needs_newer_app">اس ایڈ آن کے تازہ ترین ورژن کے لیے AndBible کا نیا ورژن درکار ہے۔</string>
   <string name="bad_document_warning">اس دستاویز میں معلوم مسائل ہیں۔</string>
   <!--Install zip file-->
   <string name="install_zip">فائلوں سے دستاویزات لوڈ کریں</string>
@@ -554,6 +566,8 @@
   <string name="forward">آگے کریں</string>
   <string name="tts_lang_not_available">زبان دستیاب نہیں ہے۔</string>
   <string name="tts_engine_not_available">اس آلے پر ٹیکسٹ ٹو اسپیچ کام نہیں کر رہا۔ جانچیں کہ سسٹم کی ٹیکسٹ ٹو اسپیچ ترتیبات میں اسپیچ انجن انسٹال اور فعال ہے۔</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">بولنے کی تیاری ہو رہی ہے…</string>
   <string name="tts_audio_focus_denied">بولنا شروع نہیں ہو سکا کیونکہ کوئی دوسری ایپ آڈیو استعمال کر رہی ہے۔</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">بولنے کی رفتار</string>
@@ -954,6 +968,7 @@
   <string name="help_search_title">تلاش</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">تلاش متن میں خصوصی کردار جیسے *, AND, OR, NOT شامل ہو سکتے ہیں</string>
+  <string name="help_search_start">جو تلاش کرنا چاہتے ہیں اسے ٹائپ کریں، پھر متن کے ساتھ موجود تلاش کے بٹن پر ٹیپ کریں یا کی بورڈ کی تلاش والی کلید دبائیں۔ جب تک خانہ خالی ہو، یہی بٹن آپ کی حالیہ تلاشیں دکھاتا ہے: کسی کو دوبارہ چلانے کے لیے اس پر ٹیپ کریں۔</string>
   <string name="help_search_bible">منتخب کریں کہ الفاظ کیسے ملائے جائیں: تمام الفاظ ان آیات کو تلاش کرتا ہے جن میں ہر لفظ ہو، کوئی بھی لفظ ان آیات کو جن میں کم از کم ایک لفظ ہو، اور فقرہ ان الفاظ کو اسی ترتیب میں ایک دوسرے کے ساتھ تلاش کرتا ہے۔\n\nتلاش میں آپ * اور ? کو وائلڈ کارڈ کے طور پر بھی استعمال کر سکتے ہیں (مثلاً bless* کا مطلب blessed اور blessing)، AND، OR اور NOT سے الفاظ جوڑ سکتے ہیں، اور Strong کے نمبر براہ راست تلاش کر سکتے ہیں (مثلاً strong:h0430)۔</string>
   <string name="help_search_epub">منتخب کریں کہ الفاظ کیسے ملائے جائیں: تمام الفاظ ان اقتباسات کو تلاش کرتا ہے جن میں ہر لفظ ہو، کوئی بھی لفظ ان اقتباسات کو جن میں کم از کم ایک لفظ ہو، اور فقرہ ان الفاظ کو اسی ترتیب میں ایک دوسرے کے ساتھ تلاش کرتا ہے۔\n\nخام کوئری نحو آپ کا متن بغیر تبدیلی کے تلاش کے انجن کو دیتا ہے، لہٰذا آپ اپنی کوئری لکھ سکتے ہیں: grace AND faith، grace OR faith، grace NOT faith، عین فقرے کے لیے \"hope of glory\"، bless سے شروع ہونے والے کسی بھی لفظ کے لیے bless*، اور دونوں کو قریب قریب تلاش کرنے کے لیے grace NEAR faith۔</string>
   <string name="help_search_details">مزید تفصیل کے لیے %s دیکھیں۔</string>
@@ -1046,6 +1061,7 @@
   <string name="how_to_contribute">حصہ کیسے ڈالیں؟</string>
   <string name="delete_label_only">صرف لیبل حذف کریں</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">کسی دوست کو تجویز کریں</string>
   <string name="tell_friend_message1">میں آپ کو %s تجویز کرنا چاہوں گا۔</string>
   <string name="tell_friend_message2">یہ Android کے لیے ایک طاقتور، لیکن استعمال میں آسان، آف لائن بائبل مطالعہ ایپلیکیشن ہے۔</string>
@@ -1133,6 +1149,7 @@
   <string name="label_underline">انڈر لائن</string>
   <string name="auto_backups_title">خودکار بیک اپس</string>
   <string name="backup_file_info">ایپ v%1$d، %2$s</string>
+  <string name="backup_file_info_before_update">v%1$d پر اپ ڈیٹ سے پہلے، %2$s</string>
   <string name="reset_databases_title">ڈیٹابیسز ری سیٹ کریں</string>
   <string name="reset_databases_description">انفرادی ڈیٹابیسز کو ابتدائی خالی حالت میں ری سیٹ کریں۔ یہ واپس نہیں کیا جا سکتا۔</string>
   <string name="last_crash_info_title">آخری کریش کی معلومات</string>
@@ -1631,6 +1648,7 @@
   <string name="prompt_is_text_transformation">متن تبدیلی</string>
   <string name="prompt_is_text_transformation_description">ایک آسان سسٹم پرامپٹ استعمال کرتا ہے جو فارمیٹنگ (لنکس، سرخیاں، موٹا/ترچھا) محفوظ رکھتے ہوئے متن مواد تبدیل کرتا ہے۔ کوئی ٹولز استعمال نہیں ہوتے۔ ترجمہ اور ترمیم پرامپٹس کے لیے مثالی۔</string>
   <string name="llm_no_document_creation_intercepted">کام مکمل (دستاویز بنانا غیر فعال)</string>
+  <string name="llm_note_page_deleted">صفحہ حذف کر دیا گیا ہے، اس لیے متن محفوظ نہیں ہوا۔</string>
   <string name="llm_note_updated">نوٹ اپ ڈیٹ ہو گیا</string>
   <string name="specify_before_run_title">کام بتائیں</string>
   <string name="specify_before_run_hint">مخصوص کام بیان کریں…</string>
@@ -1890,6 +1908,10 @@
   <string name="my_document_import_document">فائلوں کو دستاویز کے طور پر درآمد کریں</string>
   <string name="my_document_import_empty_selection">کوئی درآمد کرنے کے قابل فائل منتخب نہیں</string>
   <string name="my_document_export_success">صفحات کامیابی سے برآمد ہو گئے</string>
+  <string name="my_document_awaits_sync">یہ دستاویز ابھی سنک کی منتظر ہے، اس لیے تبدیلی محفوظ نہیں ہوئی۔ اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="my_document_text_kept_in">متن کو اس کی اپنی جگہ پر محفوظ نہیں کیا جا سکا۔ اسے میری دستاویزات میں “%s” میں ایک صفحے کے طور پر رکھا گیا ہے۔</string>
+  <string name="study_pad_entry_not_added">اندراج شامل نہیں کیا جا سکا، کیونکہ یہ مطالعہ پیڈ، یا اس سے پہلے والا اندراج، اس وقت اس ڈیوائس پر موجود نہیں ہے۔ اگر سنک مکمل نہیں ہوئی تو اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="unsaved_pages_name">غیر محفوظ شدہ صفحات</string>
   <string name="ai_doc_choose_page">AI دستاویز صفحہ منتخب کریں</string>
   <string name="prefs_show_ai_doc_markers_title">AI دستاویز مارکر دکھائیں</string>
   <string name="prefs_show_ai_doc_markers_summary">آیات سے منسلک AI سے بنے دستاویز صفحات کے مارکر آئیکن دکھائیں</string>
@@ -2035,6 +2057,16 @@
   <string name="prompt_favorite_remove">پسندیدہ سے ہٹائیں</string>
   <string name="window_unmaximise">تمام ونڈوز بحال کریں</string>
   <string name="window_menu_button">ونڈو مینو</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">ونڈو چھوٹی کریں</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">چھوٹی کی ہوئی</string>
+  <string name="window_is_active">فعال ونڈو</string>
+  <string name="window_is_links">لنکس ونڈو</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">سنک گروپ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">دستاویز منتخب کریں</string>
   <string name="paste_from_clipboard">پیسٹ کریں</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">گھسیٹنے کا ہینڈل</string>
@@ -2254,8 +2286,18 @@
   <string name="download_action">ڈاؤنلوڈ کریں</string>
   <string name="download_dont_ask_again">ڈاؤنلوڈ کریں، دوبارہ نہ پوچھیں</string>
   <string name="download_dont_ask_again_consequence">آئندہ ڈاؤنلوڈز اس سوال کے بغیر شروع ہوں گے۔</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s نمبر</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Strong\'s نمبر بھی ڈاؤنلوڈ کریں</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” بھی ڈاؤنلوڈ کریں؟</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong\'s نمبروں کے لیے اس بائبل کی ضرورت ہے۔</string>
   <string name="passphrase_did_not_work">پاس فریز کام نہیں کیا۔</string>
   <string name="try_again">دوبارہ کوشش کریں</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">اپ ڈیٹ نہیں ہو سکا: %s۔</string>
   <string name="interrupted_downloads_lead">یہ دستاویزات دوبارہ ڈاؤنلوڈ کریں؟</string>
   <string name="interrupted_downloads_detail">ان کا ڈاؤنلوڈ رک گیا تھا، اس لیے وہ انسٹال نہیں ہوئیں۔</string>
   <string name="external_link_open_question">یہ لنک اپنے براؤزر میں کھولیں؟</string>
@@ -2337,6 +2379,10 @@
   <string name="sync_fetch_skip_gap_lead">%s میں تبدیلیاں غائب ہیں۔ انہیں چھوڑ دیں؟</string>
   <string name="sync_fetch_skip_gap_detail">کلاؤڈ کا ڈیٹا کاپی ہو گیا، لیکن سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز کی نئی تبدیلیاں ان کے پہنچنے تک رکی ہوئی ہیں۔ چھوڑی گئی تبدیلیاں اس ڈیوائس پر کبھی نہیں پہنچیں گی، اور ان پر منحصر بعد کی تبدیلیاں رد ہو سکتی ہیں۔ آپ انتظار بھی کر سکتے ہیں اور بعد میں سنک کی ترتیبات میں انہیں چھوڑ سکتے ہیں۔</string>
   <string name="sync_skip_gap_not_now">ابھی نہیں</string>
+  <string name="reading_plan_unfinished_copy_change_lead">کلاؤڈ کاپی مکمل ہونے سے پہلے یہ منصوبہ تبدیل کریں؟</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">کلاؤڈ کاپی مکمل ہونے سے پہلے یہ منصوبہ ری سیٹ کریں؟</string>
+  <string name="reading_plan_unfinished_copy_detail">آپ کی دیگر ڈیوائسز سے اس منصوبے کی پیش رفت شاید ابھی یہاں موجود نہیں۔ اگر آپ جاری رکھیں تو وہ آپ کی تمام ڈیوائسز پر بدل یا حذف ہو سکتی ہے۔ اسے برقرار رکھنے کے لیے منسوخ کریں اور اگلی مکمل سنک کے بعد دوبارہ کوشش کریں۔</string>
+  <string name="reading_plan_awaits_copy_continue">پھر بھی جاری رکھیں</string>
   <string name="sync_patch_gap_row_title">غائب تبدیلیاں: %s</string>
   <string name="sync_patch_gap_row_summary">سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں، اس لیے آپ کے تمام ڈیوائسز سے آنے والی تبدیلیاں رکی ہوئی ہیں۔ اس ڈیوائس پر غائب تبدیلیاں چھوڑنے کے لیے تھپتھپائیں۔</string>
   <string name="sync_skip_gap_lead">“%s” میں غائب تبدیلیاں چھوڑ دیں؟</string>
@@ -2346,6 +2392,14 @@
   <string name="sync_too_old_detail">کلاؤڈ ڈیٹا اس ایپ کے معاون ورژن سے نیا ورژن استعمال کرتا ہے۔ اس کا سنک فی الحال بند کر دیا گیا ہے؛ اسے دوبارہ چالو کرنے کے لیے ایپ اپ ڈیٹ کریں۔</string>
   <string name="backup_replace_lead">اپنے %s کو بیک اپ سے بدل دیں؟</string>
   <string name="backup_replace_detail">اس ڈیوائس پر جو کچھ ابھی موجود ہے وہ اوور رائٹ ہو جائے گا اور بحال نہیں کیا جا سکے گا۔</string>
+  <string name="restore_some_left_out_lead">کچھ حصے بحال نہیں کیے جا سکتے</string>
+  <string name="restore_all_newer_lead">یہ بیک اپ ایپ کے نئے ورژن سے بنایا گیا تھا</string>
+  <string name="restore_nothing_usable_lead">ایپ کا یہ ورژن اس بیک اپ کو بحال نہیں کر سکتا</string>
+  <string name="restore_all_newer_detail">کچھ بھی بحال نہیں ہوا۔ ایپ کو اپ ڈیٹ کریں، پھر یہ بیک اپ دوبارہ بحال کریں۔ اس میں شامل ہے:\n%s</string>
+  <string name="restore_newer_sections">ایپ کے نئے ورژن سے بنائے گئے۔ انہیں بحال کرنے کے لیے ایپ اپ ڈیٹ کریں:\n%s</string>
+  <string name="restore_damaged_sections">بیک اپ فائل میں خراب:\n%s</string>
+  <string name="restore_unknown_section">دیگر مواد جسے یہ ورژن نہیں پہچانتا</string>
+  <string name="restore_the_rest">باقی بحال کریں</string>
   <string name="reset_database_lead">“%1$s” کو اس کی ابتدائی حالت پر ری سیٹ کریں؟</string>
   <string name="reset_database_detail">اس میں موجود تمام ڈیٹا مستقل طور پر حذف ہو جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
   <string name="reset_database_button">ری سیٹ کریں</string>

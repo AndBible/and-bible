@@ -27,8 +27,11 @@ import net.bible.android.control.speak.SpeakControl
 import net.bible.android.control.speak.load
 import net.bible.android.control.speak.save
 import net.bible.android.database.IdType
+import net.bible.android.database.bookmarks.BookmarkEntities.BaseBookmarkWithNotes
 import net.bible.android.database.bookmarks.SpeakSettings
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.common.CommonUtils
+import net.bible.service.device.speak.runSpeechStart
 import org.koin.mp.KoinPlatform
 
 /** What the widget buttons do; a seam so tests can record the calls without a speech engine. */
@@ -61,7 +64,7 @@ internal class ControlWidgetSpeakCommands : WidgetSpeakCommands {
         settings.sleepTimer = if (settings.sleepTimer > 0) 0 else settings.lastSleepTimer
         settings.save()
     }
-    override fun speakFromBookmark(id: String) = error("resolved by SpeakFromBookmarkAction")
+    override fun speakFromBookmark(id: String) = error("resolved by the speakFromBookmark function")
 }
 
 /** The commands the actions use; tests replace [override]. */
@@ -74,7 +77,7 @@ object WidgetCommands {
  * Runs a widget button's [block] on the main thread (as the legacy broadcast receivers did), but only when the app
  * could be opened: a damaged-data widget (#4112) must not touch the databases, and its buttons are not drawn anyway.
  */
-private suspend fun runWhenAppOpens(block: suspend () -> Unit) {
+internal suspend fun runWhenAppOpens(block: suspend () -> Unit) {
     val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
     if (!ok) return
     withContext(Dispatchers.Main.immediate) { block() }
@@ -82,7 +85,7 @@ private suspend fun runWhenAppOpens(block: suspend () -> Unit) {
 
 class PlayPauseAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        runWhenAppOpens { WidgetCommands.current.togglePlayPause() }
+        runSpeechStart { WidgetCommands.current.togglePlayPause() }
 }
 
 class PrevVerseAction : ActionCallback {
@@ -115,20 +118,17 @@ class ToggleSleepTimerAction : ActionCallback {
         runWhenAppOpens { WidgetCommands.current.toggleSleepTimer() }
 }
 
-/** Speaks from the speak bookmark whose id is [BOOKMARK_ID]. */
-class SpeakFromBookmarkAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val id = parameters[BOOKMARK_ID] ?: return
-        val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
-        if (!ok) return
-        val override = WidgetCommands.override
-        if (override != null) { override.speakFromBookmark(id); return }
-        val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
-        val dto = bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id)) ?: return
-        withContext(Dispatchers.Main.immediate) { KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto) }
-    }
+/** Speaks from the speak bookmark whose id is [id], when the app could be opened. */
+internal suspend fun speakFromBookmark(id: String) = runSpeechStart {
+    val override = WidgetCommands.override
+    if (override != null) { override.speakFromBookmark(id); return@runSpeechStart }
+    val bookmarks: BookmarkControl = KoinPlatform.getKoin().get()
+    // runSpeechStart runs this on Main already.
+    val dto = bookmarkToSpeak(bookmarks, id) ?: return@runSpeechStart
+    KoinPlatform.getKoin().get<SpeakControl>().speakFromBookmark(dto)
+}
 
-    companion object {
-        val BOOKMARK_ID = ActionParameters.Key<String>("bookmarkId")
-    }
+/** The tap comes at any time, on Main: a restore must not close the database under this read. */
+internal suspend fun bookmarkToSpeak(bookmarks: BookmarkControl, id: String): BaseBookmarkWithNotes? = DatabaseContainer.aiLifetime.useOffCaller {
+    bookmarks.bibleBookmarksByIds(listOf(IdType(id))).firstOrNull() ?: bookmarks.genericBookmarkById(IdType(id))
 }

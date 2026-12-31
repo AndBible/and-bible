@@ -1,0 +1,8 @@
+• Die laaste teks wat in 'n nota getik is, gaan nie meer verlore nie
+• Gekopieerde teks is volledig en presies
+• Etikette verander nie meer die orde in Studie Blokkies nie
+• Veiliger CSV-invoer, herstel en WebDAV-sinkronisering
+• HTML- en Markdown-bladsye in My Dokumente vertoon reg
+• Beter boekkieser, sleutelbord- en skermlesergebruik
+
+AndBible 6.0: een Bybelstudie-toep op elke platform, nou ook op Windows, Mac en Linux. Maak 'n rugsteun voordat jy opdateer. Alle veranderings: andbible.org

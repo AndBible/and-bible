@@ -1,7 +1,7 @@
 # path | monitor call count | audit reason
 # Count includes expect/actual declarations; imports/comments are excluded. New or moved sites need an audit.
 sharedLogic/src/androidMain/kotlin/net/bible/sharedlogic/sync/Monitors.android.kt | 3 | JVM object-monitor identity and wait/notify compatibility; unchanged.
-sharedLogic/src/commonMain/kotlin/net/bible/android/control/download/DownloadQueue.kt | 9 | Short operations on per-set queue/error membership; transfers, prefs and notifications outside.
+sharedLogic/src/commonMain/kotlin/net/bible/android/control/download/DownloadQueue.kt | 26 | Short operations on the request map, its flags (waiting, cancelled, transfer start, first and latest data, told) and the troubles of the servers, on error membership, on the add-ons waiting for their Bible and on the transfers that did not complete; transfers, waiting, job cancellation, prefs and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/ClientPageObjects.kt | 1 | BookName formatting flag must be restored atomically with reference formatting.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/CurrentPageBase.kt | 1 | Per-document render exclusion; same Book target as SwordContentFacade, no process-wide mutex.
 sharedLogic/src/commonMain/kotlin/net/bible/android/control/page/window/WindowRepository.kt | 1 | BookName formatting flag; page/document snapshot outside, only names formatted inside.
@@ -10,7 +10,7 @@ sharedLogic/src/commonMain/kotlin/net/bible/android/control/versification/BookIn
 sharedLogic/src/commonMain/kotlin/net/bible/android/view/activity/page/BibleOverlayText.kt | 2 | BookName short-name scope (title pair and overlay text); caller must not do I/O or invoke host callbacks.
 sharedLogic/src/commonMain/kotlin/net/bible/service/common/BookKeyExtensions.kt | 2 | Scoped BookName full/truncation flags with finally restore; reference formatting only.
 sharedLogic/src/commonMain/kotlin/net/bible/service/common/KdomBuilderPool.kt | 2 | Pool take/return only; builder creation and parsing outside.
-sharedLogic/src/commonMain/kotlin/net/bible/service/download/DownloadManager.kt | 8 | Per-set error membership snapshots/updates; downloads and notifications outside.
+sharedLogic/src/commonMain/kotlin/net/bible/service/download/DownloadManager.kt | 7 | Per-set error membership snapshots/updates (shared sets and one load's own); downloads and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/service/download/GenericFileDownloader.kt | 3 | Per-set URI error membership; I/O and notifications outside.
 sharedLogic/src/commonMain/kotlin/net/bible/service/history/HistoryManager.kt | 9 | Per-manager history state; navigation and persistence outside; no other monitor users share it.
 sharedLogic/src/commonMain/kotlin/net/bible/service/readingplan/ReadingPlanTextFileDao.kt | 2 | Cache lookup/publication only; asset and user-file reads outside.

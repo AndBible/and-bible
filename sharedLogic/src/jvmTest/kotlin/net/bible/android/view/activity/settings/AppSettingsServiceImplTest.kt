@@ -290,6 +290,39 @@ class AppSettingsServiceImplTest {
         assertTrue(db.getBoolean("exact_workspace_color", false))
     }
 
+    @Test fun strongsNumberingRoundTripAndReset() {
+        val s = service()
+        assertEquals(StrongsNumbering.AS_IN_BIBLE, s.snapshot.value.strongsNumbering)
+        for (choice in listOf(StrongsNumbering.BOTH, StrongsNumbering.DICTIONARY_FORM)) {
+            s.setString("strongs_greek_numbering", choice.name)
+            assertEquals(choice, s.snapshot.value.strongsNumbering)
+            assertEquals(choice, service().snapshot.value.strongsNumbering)
+            assertEquals(choice.name, db.getString("strongs_greek_numbering"))
+        }
+        SettingsReset.performReset(db, local, flags)
+        s.refresh()
+        assertEquals(StrongsNumbering.AS_IN_BIBLE, s.snapshot.value.strongsNumbering)
+    }
+
+    /** The windows are reloaded after the write, once for a real change; no other setting reloads them. */
+    @Test fun onlyAChangeOfTheNumberingReloadsTheWindows() {
+        val s = service()
+        val seen = mutableListOf<String?>()
+        flags.onReload = { seen += db.getString("strongs_greek_numbering") }
+        s.setString("strongs_greek_numbering", "AS_IN_BIBLE") // unset before: the same choice
+        SettingsReset.performReset(db, local, flags)
+        s.setString("notes_content_type", "MARKDOWN")
+        assertEquals(emptyList(), seen)
+        s.setString("strongs_greek_numbering", "BOTH")
+        assertEquals(listOf<String?>("BOTH"), seen)
+        s.setString("strongs_greek_numbering", "BOTH")
+        assertEquals(1, seen.size)
+        s.setString("strongs_greek_numbering", "DICTIONARY_FORM")
+        assertEquals(listOf<String?>("BOTH", "DICTIONARY_FORM"), seen)
+        SettingsReset.performReset(db, local, flags)
+        assertEquals(listOf("BOTH", "DICTIONARY_FORM", null), seen)
+    }
+
     @Test fun flagsDefaultsChoicesAndSystemBarNotification() {
         flags.isOnyx = true
         val s = service()
@@ -307,7 +340,7 @@ class AppSettingsServiceImplTest {
     @Test fun resetClearsTheSameKeysOnBothPlatforms() {
         val preserved = listOf("eink_mode", "enable_bluetooth_pref", "volume_keys_scroll", "hide_status_bar")
         val cleared = listOf(
-            "strongs_greek_dictionary", "strongs_hebrew_dictionary", "robinson_greek_morphology",
+            "strongs_greek_dictionary", "strongs_hebrew_dictionary", "robinson_greek_morphology", "strongs_greek_numbering",
             "disabled_word_lookup_dictionaries", "navigate_to_verse_pref", "open_links_in_special_window_pref",
             "screen_keep_on_pref", "auto_fullscreen_pref", "full_screen_hide_buttons_pref", "hide_window_buttons",
             "text_under_window_buttons", "hide_bible_reference_overlay", "show_active_window_indicator", "toolbar_button_actions",
@@ -353,6 +386,8 @@ class AppSettingsServiceImplTest {
         var onWrite: (String) -> Unit = {}
         override fun onSettingChanged(key: String) { writes += key; onWrite(key) }
         override fun onSystemBarSettingChanged() { notifications++ }
+        var onReload: () -> Unit = {}
+        override fun reloadReadingWindows() = onReload()
     }
     private class MemoryLocal : DeviceLocalPrefs {
         private val values = mutableMapOf<String, Any>()

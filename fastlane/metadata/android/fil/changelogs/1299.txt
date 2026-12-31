@@ -1,0 +1,6 @@
+• Agad na ipinapakita ng listahan ang mga bagong bookmark, walang restart
+• Hindi na kasama sa napili ang mga bookmark na itinago ng filter
+• Laging updated ang Aking Mga Dokumento, isang beses lang bawat isa
+• Iba pang pag-aayos at pagpapahusay
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

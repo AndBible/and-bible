@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.padding
@@ -31,6 +32,9 @@ import androidx.compose.ui.unit.offset
  * the main menu; [platformScrollbar] is the matching scrollbar and page keys. False on Android and iOS.
  */
 internal expect val platformDesktopScrolling: Boolean
+
+/** The keyboard's Menu key as the platform reports it. */
+internal expect val platformContextMenuKey: Key
 
 /**
  * The desktop's scroll aids for the vertical scroll container that [state] drives: a draggable scrollbar drawn over the

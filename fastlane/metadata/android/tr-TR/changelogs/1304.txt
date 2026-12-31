@@ -1,0 +1,8 @@
+• Nota yazılan son metin artık kaybolmuyor
+• Kopyalanan metin eksiksiz ve doğru
+• Etiket değiştirmek Çalışma Defterleri sırasını korur
+• Daha güvenli CSV içe aktarma, geri yükleme ve WebDAV
+• HTML ve Markdown sayfaları doğru görüntülenir
+• Daha iyi kitap seçici, klavye ve ekran okuyucu
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

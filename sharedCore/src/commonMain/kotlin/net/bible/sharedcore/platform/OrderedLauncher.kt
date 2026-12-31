@@ -37,6 +37,9 @@ class OrderedLauncher(private val scope: CoroutineScope) {
     /** Waits for the current tail only; later submissions are not included. */
     suspend fun join(key: Any) { synchronized(lock) { tails[key] }?.join() }
 
+    /** As [join], for every key. */
+    suspend fun joinAll() { synchronized(lock) { tails.values.toList() }.forEach { it.join() } }
+
     private companion object {
         const val TAG = "OrderedLauncher"
     }

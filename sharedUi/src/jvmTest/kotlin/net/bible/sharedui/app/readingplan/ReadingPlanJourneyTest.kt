@@ -84,6 +84,8 @@ class ReadingPlanJourneyTest {
         var host by mutableStateOf<ReadingPlanHost?>(null)
         var generation by mutableStateOf(0)
         var language by mutableStateOf("en")
+        val plans = PlanDao()
+        val dialogs = net.bible.sharedcore.ui.dialog.AppDialogController()
         var nav: androidx.navigation.NavHostController? = null
         val route get() = nav?.currentBackStackEntry?.destination?.route?.substringBefore('?')
     }
@@ -111,6 +113,7 @@ class ReadingPlanJourneyTest {
             when (method) {
                 "getString" -> values[args[0] as String] ?: args.getOrNull(1)
                 "setString" -> { values[args[0] as String] = args[1] as String?; Unit }
+                "removeString" -> { values.remove(args[0] as String); Unit }
                 "getBoolean" -> args[1]
                 else -> error("Unexpected settings: $method")
             }
@@ -136,7 +139,7 @@ class ReadingPlanJourneyTest {
                 else -> error("Unexpected calendar: $method")
             }
         }
-        val plans = PlanDao()
+        val plans = journey.plans
         // a plan already under way: started 7 days ago (so day 8 is due today), the user on [currentDay]
         if (currentDay != null) runBlocking {
             plans.updatePlan("plan", DbDate(1_800_000_000_000L - 7 * 86_400_000L), currentDay, IdType())
@@ -200,7 +203,7 @@ class ReadingPlanJourneyTest {
                             override suspend fun openDocuments(mimeTypes: List<String>, multiple: Boolean) = emptyList<DocumentRef>()
                             override suspend fun createDocument(suggestedName: String, mimeType: String): DocumentRef? = null
                             override suspend fun openDocumentTree(): DocumentRef? = null
-                        }, { control }, { speak }, { scope })
+                        }, { control }, { speak }, { scope }, { journey.dialogs })
                     }
                     journey.host = current
                     val deps = remember(current, nav) { current.navDeps(nav) }
@@ -318,6 +321,108 @@ class ReadingPlanJourneyTest {
         onNodeWithText(iosStrings("en").done).performClick()
         waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 2 }
         assertEquals(NavRoutes.dailyReading().substringBefore('?'), journey.route)
+    }
+
+    /** #4372: the copy from the cloud is unfinished, so the plan's real day may be missing: the user decides, once. */
+    @Test fun changingAPlanOfAnUnfinishedCopyAsksFirst() = runJourney(withReading = true) { journey ->
+        journey.plans.config += net.bible.service.cloudsync.COPY_UNTOLD_KEY
+        fun answer(result: net.bible.sharedcore.ui.dialog.AppDialogResult) {
+            waitUntil(timeoutMillis = 10_000) { journey.dialogs.pending.value != null }
+            val shown = journey.dialogs.pending.value!!
+            assertEquals(iosStrings("en").readingPlanUnfinishedCopyChangeLead, (shown.request as net.bible.sharedcore.ui.dialog.AppDialogRequest.Confirm).message)
+            runOnUiThread { journey.dialogs.respond(shown.id, result) }
+            waitForIdle()
+        }
+        fun plan() = runBlocking { journey.plans.getPlan("plan") }
+        waitUntil(timeoutMillis = 10_000) { journey.nav != null }
+        runOnUiThread { journey.nav!!.navigate(NavRoutes.dailyReading()) }
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("1-Year through Bible").performClick()
+        answer(net.bible.sharedcore.ui.dialog.AppDialogResult.Cancel)
+        assertEquals(null, plan(), "cancelled: not started")
+        assertEquals(NavRoutes.READING_PLAN_SELECTOR, journey.route)
+
+        onNodeWithText("1-Year through Bible").performClick()
+        answer(net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 1 && journey.route == NavRoutes.dailyReading().substringBefore('?') }
+        assertEquals(1, plan()?.planCurrentDay)
+
+        // Decided for this plan: Done does not ask again.
+        onNodeWithContentDescription("Gen 1").performClick()
+        onNodeWithContentDescription("Mat 1").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+        onNodeWithText(iosStrings("en").done).performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 2 }
+        assertEquals(null, journey.dialogs.pending.value)
+    }
+
+    /** The plan is open on the old day of the cloud's initial file when the user taps Done. */
+    @Test fun doneInAnUnfinishedCopyChangesNothingWhenCancelled() = runJourney(currentDay = 2) { journey ->
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("1-Year through Bible").performClick() // has progress here: only selected
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 2 }
+        journey.plans.config += net.bible.service.cloudsync.COPY_UNTOLD_KEY
+        onNodeWithContentDescription("Gen 2").performClick()
+        onNodeWithContentDescription("Mat 2").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+        for ((answer, day) in listOf(net.bible.sharedcore.ui.dialog.AppDialogResult.Cancel to 2, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok to 3)) {
+            onNodeWithText(iosStrings("en").done).performClick()
+            waitUntil(timeoutMillis = 10_000) { journey.dialogs.pending.value != null }
+            runOnUiThread { journey.dialogs.respond(journey.dialogs.pending.value!!.id, answer) }
+            waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == day }
+            waitForIdle()
+            assertEquals(day, runBlocking { journey.plans.getPlan("plan") }?.planCurrentDay)
+        }
+    }
+
+    /** A reset deletes the progress on every device, so it asks like the other changes: in the selector and on the day. */
+    @Test fun resetInAnUnfinishedCopyAsksFirst() = runJourney(currentDay = 2, withReading = true) { journey ->
+        openPlanFromReading(journey, expectedDay = 2)
+        journey.plans.config += net.bible.service.cloudsync.COPY_UNTOLD_KEY
+        fun answer(result: net.bible.sharedcore.ui.dialog.AppDialogResult) {
+            waitUntil(timeoutMillis = 10_000) { journey.dialogs.pending.value != null }
+            val shown = journey.dialogs.pending.value!!
+            assertEquals(iosStrings("en").readingPlanUnfinishedCopyResetLead, (shown.request as net.bible.sharedcore.ui.dialog.AppDialogRequest.Confirm).message)
+            runOnUiThread { journey.dialogs.respond(shown.id, result) }
+            waitForIdle()
+        }
+        fun day() = runBlocking { journey.plans.getPlan("plan") }?.planCurrentDay
+        fun resetOnTheDay() = runOnUiThread { journey.host!!.dailyReadingController!!.run { requestReset(); confirm() } }
+
+        runOnUiThread { journey.host!!.onSelectorReset("plan") }
+        answer(net.bible.sharedcore.ui.dialog.AppDialogResult.Cancel)
+        resetOnTheDay()
+        answer(net.bible.sharedcore.ui.dialog.AppDialogResult.Cancel)
+        assertEquals(2, day())
+        assertEquals("plan", journey.host!!.planCodeLoaded, "the plan stays in use")
+        assertEquals(emptySet<String>(), journey.host!!.resetReadingPlanCodes.toSet())
+        assertEquals(NavRoutes.dailyReading().substringBefore('?'), journey.route)
+
+        resetOnTheDay()
+        answer(net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+        waitUntil(timeoutMillis = 10_000) { journey.route == NavRoutes.READING }
+        waitUntil(timeoutMillis = 10_000) { day() == null }
+        assertEquals(setOf("plan"), journey.host!!.resetReadingPlanCodes.toSet())
+    }
+
+    /** The copy finishes while the question is open: the answer was about the old day, so nothing is marked. */
+    @Test fun continuingAfterTheCopyHasFinishedChangesNothing() = runJourney(currentDay = 1) { journey ->
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(androidx.compose.ui.test.hasText("1-Year through Bible")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("1-Year through Bible").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 1 }
+        journey.plans.config += net.bible.service.cloudsync.COPY_UNTOLD_KEY
+        onNodeWithContentDescription("Gen 1").performClick()
+        onNodeWithContentDescription("Mat 1").performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dailyReadingController?.ui?.value?.allRead == true }
+        onNodeWithText(iosStrings("en").done).performClick()
+        waitUntil(timeoutMillis = 10_000) { journey.dialogs.pending.value != null }
+        runBlocking { journey.plans.getPlan("plan")!!.let { journey.plans.updatePlan(it.planCode, it.planStartDate, 3, it.id) } }
+        journey.plans.config.clear()
+        runOnUiThread { journey.dialogs.respond(journey.dialogs.pending.value!!.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok) }
+        waitUntil(timeoutMillis = 10_000) { journey.host?.dayLoaded == 3 }
+        waitForIdle()
+        assertEquals(3, runBlocking { journey.plans.getPlan("plan") }?.planCurrentDay)
+        assertEquals(emptySet<String>(), journey.plans.config, "no decision is stored")
     }
 
     @Test fun doneWithoutANextUnreadDayShowsTheDayList() = runJourney(withReading = true) { journey ->
@@ -448,6 +553,10 @@ class ReadingPlanJourneyTest {
     }
 
     private class PlanDao : ReadingPlanDao {
+        /** The sync configuration of the unfinished copy (#4372). */
+        val config = mutableSetOf<String>()
+        override suspend fun isMarkedWithoutExemption(markKey: String, exemptionKey: String) = markKey in config && exemptionKey !in config
+        override suspend fun addExemption(exemptionKey: String) { config += exemptionKey }
         private val plans = mutableMapOf<String, ReadingPlan>()
         private val statuses = mutableMapOf<Pair<String, Int>, ReadingPlanStatus>()
         override suspend fun getPlan(planCode: String) = plans[planCode]?.copy()

@@ -35,7 +35,43 @@ import org.crosswire.jsword.book.install.Installer
 import org.crosswire.jsword.book.install.sword.AbstractSwordInstaller
 import org.crosswire.jsword.book.install.sword.HttpsSwordInstaller
 import org.crosswire.jsword.book.sword.SwordBookMetaData
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+
+/**
+ * The repositories whose list could not be updated, by name, until a refresh of them succeeds. The app has one
+ * ([net.bible.android.control.download.DownloadControl.repositoryFailures]), so that a failure outlives the page:
+ * a later ordinary load names the repository too, and does not wait for its server again.
+ */
+class RepositoryFailures {
+    /** Name to whether the reason was a non-https address. */
+    private val insecureByName = HashMap<String, Boolean>()
+
+    /** Sorted by code unit. */
+    val names: List<String> get() = withMonitor(insecureByName) { insecureByName.keys.sorted() }
+    val insecureNames: List<String> get() = withMonitor(insecureByName) { insecureByName.filterValues { it }.keys.sorted() }
+
+    operator fun contains(repo: String): Boolean = withMonitor(insecureByName) { repo in insecureByName }
+    internal fun add(repo: String, insecure: Boolean) { withMonitor(insecureByName) { insecureByName[repo] = insecure } }
+    internal fun remove(repo: String) { withMonitor(insecureByName) { insecureByName.remove(repo) } }
+}
+
+/**
+ * The repositories that are out of date in, or missing from, the list of one catalogue load, when this is in the load's coroutine context.
+ * [RepositoryFailures] is shared by all loads, so an overlapping load can change it before this one is shown.
+ */
+class LoadFailures : AbstractCoroutineContextElement(Key) {
+    private val set = HashSet<String>()
+
+    /** Sorted, as [DownloadManager.failedRepos]. */
+    val repositories: List<String> get() = withMonitor(set) { set.sorted() }
+
+    internal fun add(repo: String) { withMonitor(set) { set.add(repo) } }
+
+    companion object Key : CoroutineContext.Key<LoadFailures>
+}
 
 /**
  * Originally copied from BookInstaller it calls Sword routines related to installation and removal of books and indexes
@@ -48,26 +84,29 @@ class DownloadManager(
     private val watcher: BookInstallWatcher,
     private val fileDownloader: GenericFileDownloader,
     private val environment: net.bible.sharedcore.platform.AppEnvironment,
-    private val onFailedReposChange: (() -> Unit)? = null
+    private val failures: RepositoryFailures = RepositoryFailures(),
 ) {
     val customRepositoryDao get() = DatabaseContainer.instance.repoDb.customRepositoryDao()
-    private val failedRepoSet = HashSet<String>()
 
     /** Failed repository names in sorted order, as the former `TreeSet<String>` iterated them. */
-    val failedRepos: List<String> get() = withMonitor(failedRepoSet) { failedRepoSet.sorted() }
-
-    private val insecureRepoSet = HashSet<String>()
+    val failedRepos: List<String> get() = failures.names
 
     /** Failed repositories whose failure was a non-https address (a subset of [failedRepos]), sorted. */
-    val insecureRepos: List<String> get() = withMonitor(insecureRepoSet) { insecureRepoSet.sorted() }
+    val insecureRepos: List<String> get() = failures.insecureNames
 
     private lateinit var installManager: InstallManager
     suspend fun refreshInstallManager() {
-        installManager = InstallManager()
-        for(r in customRepositoryDao.all()) {
+        // Published only when complete: a cancelled caller must not leave the queue without the custom repositories.
+        val repositories = customRepositoryDao.all()
+        val manager = InstallManager()
+        // The factory of kotlin-sword creates the built-in ones, without the protection of their stored catalog.
+        for ((name, installer) in manager.installers.toList()) {
+            if (installer is HttpsSwordInstaller) manager.addInstaller(name, ValidatingSwordInstaller.replacing(installer))
+        }
+        for(r in repositories) {
             val installer = when(r.type) {
                 "sword-https" -> {
-                    HttpsSwordInstaller().apply {
+                    ValidatingSwordInstaller().apply {
                         setHost(r.host)
                         setPackageDirectory(r.packageDirectory)
                         setCatalogDirectory(r.catalogDirectory)
@@ -78,83 +117,86 @@ class DownloadManager(
                 }
                 else -> throw RuntimeException("Invalid repository specification")
             }
-            installManager.addInstaller(r.name, installer)
+            manager.addInstaller(r.name, installer)
         }
-        withMonitor(failedRepoSet) { failedRepoSet.clear() }
-        withMonitor(insecureRepoSet) { insecureRepoSet.clear() }
-        onFailedReposChange?.invoke()
+        installManager = manager
     }
 
-    private fun markFailed(repo: String) {
-        withMonitor(failedRepoSet) { failedRepoSet.add(repo) }
-        onFailedReposChange?.invoke()
-    }
-
-    private fun markInsecure(repo: String) {
-        withMonitor(insecureRepoSet) { insecureRepoSet.add(repo) }
+    private suspend fun markFailed(repo: String, error: Throwable) {
+        // ignore error because some minor repos are unreliable
+        Log.e(TAG, "Error downloading books from $repo", error)
+        currentCoroutineContext()[LoadFailures]?.add(repo)
+        failures.add(repo, insecure = error.hasInsecureUrlCause())
     }
 
     private fun Throwable.hasInsecureUrlCause(): Boolean =
         generateSequence(this) { it.cause }.take(16).any { it is InsecureUrlException }
 
-    private fun markSuccess(repo: String) {
-        withMonitor(insecureRepoSet) { insecureRepoSet.remove(repo) }
-        withMonitor(failedRepoSet) { failedRepoSet.remove(repo) }
-        onFailedReposChange?.invoke()
-    }
-
     fun getInstallerFor(repo: Repository): Installer?
         = installManager.getInstaller(repo.repoName)
 
+    /**
+     * The books of [repo]. When it cannot be updated it counts as failed until a [refresh] of it succeeds, and the
+     * books are those of the earlier list on the device, if there is one.
+     */
     suspend fun getDownloadableBooks(filter: BookFilter?, repo: String, refresh: Boolean): List<Book> {
         var documents: List<Book> = emptyList()
         var installer: Installer? = null
         try {
             // If we know the name of the installer we can get it directly
-            installer = installManager.getInstaller(repo)
-            documents = if (installer == null) {
-                Log.w(TAG, "No installer found for repo $repo, skipping")
-                markFailed(repo)
-                emptyList()
+            installer = installManager.getInstaller(repo) ?: throw InstallException("No installer found for repo $repo")
+            Log.d(TAG, "getting downloadable books")
+            if (!refresh && repo in failures) {
+                Log.i(TAG, "$repo failed to load, waiting for a refresh")
+                currentCoroutineContext()[LoadFailures]?.add(repo)
             } else {
-                // Now we can get the list of books
-                Log.d(TAG, "getting downloadable books")
-
-                // An empty SWORD catalog is valid; only a missing or unreadable cache needs recovery.
-                // The timestamp alone cannot prove presence because the cache may have been cleared.
-                val cacheMissing = if (installer is AbstractSwordInstaller) !installer.hasCachedBookList()
-                    else installer.getBooks().isEmpty()
-                if (refresh || cacheMissing) {
-                    Log.w(TAG, "Reloading book list")
-
-                    val indexLastUpdated = installer.indexLastUpdated()!!
-                    if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
-                        installer.reloadBookList()
-                        settings.setLong("repo-$repo-updated", indexLastUpdated)
-                    }
+                try {
+                    updateBookList(installer, repo, refresh)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    markFailed(repo, e)
                 }
-                // Get a list of all the available books
-                installer.getBooks(filter) //$NON-NLS-1$
             }
-            markSuccess(repo)
+            // Get a list of all the available books
+            documents = installer.getBooks(filter)
         } catch (e: CancellationException) {
             // the caller gave up: not a repository failure
             throw e
         } catch (e: Exception) {
-            if (e.hasInsecureUrlCause()) markInsecure(repo)
-            markFailed(repo)
-            // ignore error because some minor repos are unreliable
-            Log.e(TAG, "Fatal error downloading books from $repo", e)
+            markFailed(repo, e)
         } catch (oom: OutOfMemoryError) { // L1-common-ok: OutOfMemoryError compiles in commonMain
-            markFailed(repo)
             // eBible repo throws OOM errors on smaller devices
-            Log.e(TAG, "Out of memory error downloading books from $repo")
+            markFailed(repo, oom)
         } finally {
             //free memory
             installer?.close()
         }
         Log.i(TAG, "number of documents available:" + documents.size)
         return documents
+    }
+
+    /** Downloads the list of [repo] when there is none on the device, or on a [refresh] when the server has a newer one. */
+    private suspend fun updateBookList(installer: Installer, repo: String, refresh: Boolean) {
+        // An empty SWORD catalog is valid; only a missing or unreadable cache needs recovery.
+        // The timestamp alone cannot prove presence because the cache may have been cleared.
+        val cacheMissing = if (installer is AbstractSwordInstaller) !installer.hasCachedBookList()
+            else installer.getBooks().isEmpty()
+        if (!refresh && !cacheMissing) return
+        Log.w(TAG, "Reloading book list")
+
+        val indexLastUpdated = installer.indexLastUpdated()!!
+        if(cacheMissing || indexLastUpdated == 0L || indexLastUpdated > settings.getLong("repo-$repo-updated", 0)) {
+            installer.reloadBookList()
+            if (installer is AbstractSwordInstaller) {
+                // It only logs a catalog that it cannot store: forget the earlier list, to see what the device has now.
+                installer.close()
+                if (!installer.hasCachedBookList()) throw InstallException("Unreadable catalog of $repo")
+            }
+            settings.setLong("repo-$repo-updated", indexLastUpdated)
+        }
+        // Only here, where the server answered: an ordinary load must not end the failure of an overlapping refresh.
+        failures.remove(repo)
     }
 
     /**
@@ -170,7 +212,9 @@ class DownloadManager(
     suspend fun installBook(repositoryName: String, book: Book) {
         val bookInitials = book.initials
 
-        val installer = installManager.getInstaller(repositoryName)!!
+        val installer = installManager.getInstaller(repositoryName)
+            // Deleted or renamed by the user while the document waited for its turn.
+            ?: throw InstallException("Repository $repositoryName is no longer available")
         val jobId = Progress.INSTALL_BOOK.replace("%s", book.repoIdentity)
         installer.install(book, jobId)
         // Make sure it refreshes existing doc

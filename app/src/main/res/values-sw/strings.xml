@@ -139,6 +139,8 @@
   <string name="search_submit">Tafuta</string>
   <string name="search_clear">Futa maandishi ya utafutaji</string>
   <string name="search_engine_changed_reindex">Injini ya utafutaji imesasishwa. Faharasa ya utafutaji inahitaji kuundwa upya; hii inaweza kuchukua muda.</string>
+  <string name="search_index_failed">Imeshindwa kuunda faharasa ya utafutaji ya %s</string>
+  <string name="search_index_no_strongs">Faharasa ya utafutaji ya %s haina nambari za Strong\'s, kwa hivyo haiwezi kutafutwa kwa kutumia nambari hizo.</string>
   <string name="search_unsupported_syntax">Utafutaji huu unatumia sintaksia isiyoungwa mkono: %s</string>
   <string name="search_regex">Usemi wa kawaida (majaribio)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Ondoa alama ili kuficha alamisho zote</string>
   <string name="prefs_show_mynotes_summary">Onyesha ikoni katika mistari yenye Maelezo Yangu</string>
   <string name="prefs_show_strongs_summary">Viungo vya ufafanuzi wa Kigiriki na Kiebrania</string>
-  <string name="prefs_show_morphology_summary">Onyesha mofolojia ya Kigiriki ya Robinson</string>
+  <string name="prefs_show_morphology_summary">Onyesha mofolojia ya Kigiriki na Kiebrania</string>
   <string name="prefs_section_title_summary">Onyesha vichwa vya sehemu visivyo vya kanuni</string>
   <string name="prefs_red_letter_summary">Onyesha maneno ya Kristo kwa nyekundu</string>
   <string name="prefs_verse_per_line_title">Mstari mmoja kwa kila safu</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Chagua kamusi ya Strongs kwa ufafanuzi wa maneno ya Kiebrania</string>
   <string name="choose_strongs_greek_morphology_title">Mofolojia ya Kigiriki ya Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Chagua kamusi kwa ufafanuzi wa mofolojia ya Kigiriki ya Robinson</string>
+  <string name="strongs_greek_numbering_title">Uwekaji nambari za Strong\'s za Kigiriki</string>
+  <string name="strongs_greek_numbering_summary">Baadhi ya Biblia huweka nambari za maneno ya Kigiriki kulingana na umbo lililonyambuliwa, nyingine kulingana na umbo la kamusi. Nambari zinazoonyeshwa: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kama ilivyo katika Biblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Umbo la kamusi</string>
+  <string name="strongs_greek_numbering_both">Zote mbili</string>
   <string name="choose_word_lookup_dictionary_title">Kamusi za utafutaji wa maneno</string>
   <string name="choose_word_lookup_dictionary_summary">Chagua kamusi kwa utafutaji wa maneno</string>
   <string name="lookup_in_dictionary">Tafuta katika kamusi</string>
@@ -418,6 +425,10 @@
   <string name="download_refreshing_book_list">Inasasisha orodha ya hati zinazopatikana kutoka kwa seva za hati…</string>
   <string name="download_source_message1">Hati zinapakuliwa kutoka kwa vyanzo vifuatavyo:</string>
   <string name="error_downloading">Hitilafu ilitokea wakati wa kupakua. Tafadhali angalia muunganisho wako wa mtandao.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Upakuaji umeshindikana kwa sababu muunganisho ulikuwa wa polepole mno au ulikatika. Angalia muunganisho wako wa intaneti na ujaribu tena.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Inasubiri</string>
   <string name="error_downloading_status">Seva inayohifadhi %1$s ilirudisha hitilafu kutokana na %2$s (%3$d).</string>
   <string name="storage_space_warning">Nafasi ya hifadhi ya ndani haitoshi.</string>
   <string name="too_many_jobs">Kazi nyingi sana zinaendelea. Tafadhali subiri baadhi zikamilike na ujaribu tena.</string>
@@ -444,6 +455,7 @@
   <string name="failed_repositories_message">Haikuweza kuunganika na seva ya hati ifuatayo: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Faili zifuatazo hazikuweza kupakuliwa:\n\n%s\n\n</string>
   <string name="cant_delete_document">Hati hii haiwezi kufutwa.</string>
+  <string name="addon_needs_newer_app">Toleo jipya zaidi la nyongeza hii linahitaji toleo jipya zaidi la AndBible.</string>
   <string name="bad_document_warning">Hati hii ina matatizo yanayojulikana.</string>
   <!--Install zip file-->
   <string name="install_zip">Pakia Hati Kutoka kwa Faili</string>
@@ -561,6 +573,8 @@ Ikiwa muundo wa hati umebadilika, kusasisha hati hii kunaweza kufanya maeneo ya 
   <string name="forward">Mbele</string>
   <string name="tts_lang_not_available">Lugha haipatikani.</string>
   <string name="tts_engine_not_available">Usomaji wa maandishi kwa sauti haufanyi kazi kwenye kifaa hiki. Hakikisha injini ya usemi imesakinishwa na imewashwa katika mipangilio ya usomaji wa maandishi kwa sauti ya mfumo.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Inajiandaa kusoma kwa sauti…</string>
   <string name="tts_audio_focus_denied">Usemi haukuweza kuanza kwa sababu programu nyingine inatumia sauti.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kasi ya kusoma</string>
@@ -967,6 +981,7 @@ Daftari za masomo zimeundwa kufanya iwe rahisi kuandika maelezo ya mahubiri, kua
   <string name="help_search_title">Utafutaji</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Maandishi ya utafutaji yanaweza kuhifadhi wahusika maalum kama *, AND, OR, NOT</string>
+  <string name="help_search_start">Andika unachotaka kupata, kisha gusa kitufe cha utafutaji kilicho kando ya maandishi au bonyeza kitufe cha kutafuta kwenye kibodi. Sehemu hiyo ikiwa tupu, kitufe hicho hicho huonyesha utafutaji wako wa hivi karibuni: gusa mmoja ili kuufanya tena.</string>
   <string name="help_search_bible">Chagua jinsi maneno yanavyolinganishwa: Maneno yote hupata mistari yenye kila neno, Neno lolote hupata yenye angalau neno moja, na Fungu la maneno hupata maneno yaliyo karibu kwa mpangilio huo.\n\nKatika utafutaji unaweza pia kutumia * na ? kama vibadala (kwa mfano bless* inalingana na blessed na blessing), kuunganisha maneno kwa AND, OR na NOT, na kutafuta nambari za Strong moja kwa moja (kwa mfano strong:h0430).</string>
   <string name="help_search_epub">Chagua jinsi maneno yanavyolinganishwa: Maneno yote hupata vifungu vyenye kila neno, Neno lolote hupata vyenye angalau neno moja, na Fungu la maneno hupata maneno yaliyo karibu kwa mpangilio huo.\n\nSintaksia ghafi ya hoja hupitisha maandishi yako kwa injini ya utafutaji bila mabadiliko, kwa hivyo unaweza kuandika hoja yako mwenyewe: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" kwa fungu kamili, bless* kulinganisha neno lolote linaloanza na bless, na grace NEAR faith kuzipata zikiwa karibu.</string>
   <string name="help_search_details">Tafadhali tazama %s kwa maelezo zaidi.</string>
@@ -1062,6 +1077,7 @@ Unaweza kuwezesha upinzani wa dirisha kutoka kwenye menyu ya chaguo (nukta tatu,
   <string name="how_to_contribute">Jinsi ya kuchangia?</string>
   <string name="delete_label_only">Futa lebo peke yake</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Pendekeza kwa rafiki</string>
   <string name="tell_friend_message1">Ningependa kukupendekeza %s.</string>
   <string name="tell_friend_message2">Ni programu ya masomo ya Biblia ya nje ya mtandao yenye nguvu, lakini rahisi kutumia, kwa Android.</string>
@@ -1160,6 +1176,7 @@ tafadhali ripoti matatizo kwa wadumishaji wa maandishi</string>
   <string name="label_underline">Pigia mstari</string>
   <string name="auto_backups_title">Hifadhi za Kiotomatiki</string>
   <string name="backup_file_info">Programu v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Kabla ya kusasisha hadi v%1$d, %2$s</string>
   <string name="reset_databases_title">Weka Upya Hifadhidata</string>
   <string name="reset_databases_description">Weka upya hifadhidata binafsi hadi hali yao ya awali tupu. Hii haiwezi kutenduliwa.</string>
   <string name="last_crash_info_title">Taarifa ya mvunjiko wa mwisho</string>
@@ -1667,6 +1684,7 @@ Usionyeshe ujumbe huu tena</string>
   <string name="prompt_is_text_transformation">Mabadiliko ya maandishi</string>
   <string name="prompt_is_text_transformation_description">Hutumia maagizo ya mfumo yaliyorahisishwa ambayo yanahifadhi muundo (viungo, vichwa, ujasiri/italiki) wakati wa kubadilisha maudhui ya maandishi. Zana hazitumiki. Inafaa kwa maagizo ya tafsiri na uhariri.</string>
   <string name="llm_no_document_creation_intercepted">Kazi imekamilika (uundaji wa hati umezimwa)</string>
+  <string name="llm_note_page_deleted">Ukurasa umefutwa, kwa hivyo maandishi hayakuhifadhiwa.</string>
   <string name="llm_note_updated">Maelezo yamebsasishwa</string>
   <string name="specify_before_run_title">Bainisha kazi</string>
   <string name="specify_before_run_hint">Elezea kazi maalum…</string>
@@ -1926,6 +1944,10 @@ Usionyeshe ujumbe huu tena</string>
   <string name="my_document_import_document">Ingiza faili kama hati</string>
   <string name="my_document_import_empty_selection">Hakuna faili za kuingizwa zilizochaguliwa</string>
   <string name="my_document_export_success">Kurasa zimesafirisha kwa mafanikio</string>
+  <string name="my_document_awaits_sync">Hati hii bado inasubiri usawazishaji, kwa hivyo badiliko halikuhifadhiwa. Jaribu tena baada ya usawazishaji kamili unaofuata.</string>
+  <string name="my_document_text_kept_in">Maandishi hayakuweza kuhifadhiwa mahali pake. Yamehifadhiwa kama ukurasa katika “%s” ndani ya Hati Zangu.</string>
+  <string name="study_pad_entry_not_added">Ingizo halikuweza kuongezwa, kwa sababu Daftari la Masomo hili, au ingizo lililo kabla yake, halipo kwenye kifaa hiki kwa sasa. Ikiwa usawazishaji haujakamilika, jaribu tena baada ya usawazishaji kamili unaofuata.</string>
+  <string name="unsaved_pages_name">Kurasa ambazo hazijahifadhiwa</string>
   <string name="ai_doc_choose_page">Chagua ukurasa wa hati ya AI</string>
   <string name="prefs_show_ai_doc_markers_title">Onyesha alama za hati za AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Onyesha ikoni za alama kwa kurasa za hati zilizoundwa na AI zilizounganishwa na mistari</string>
@@ -2071,6 +2093,16 @@ Usionyeshe ujumbe huu tena</string>
   <string name="prompt_favorite_remove">Ondoa kwenye pendwa</string>
   <string name="window_unmaximise">Rejesha madirisha yote</string>
   <string name="window_menu_button">Menyu ya dirisha</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Punguza dirisha</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">limepunguzwa</string>
+  <string name="window_is_active">dirisha linalotumika</string>
+  <string name="window_is_links">dirisha la viungo</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">kikundi cha usawazishaji %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Chagua hati</string>
   <string name="paste_from_clipboard">Bandika</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Kishikio cha kuburuta</string>
@@ -2290,8 +2322,18 @@ Usionyeshe ujumbe huu tena</string>
   <string name="download_action">Pakua</string>
   <string name="download_dont_ask_again">Pakua, usiulize tena</string>
   <string name="download_dont_ask_again_consequence">Upakuaji utaanza bila swali hili siku zijazo.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Nambari za Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Pakua pia nambari za Strong\'s</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Pakua “%s” pia?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Nambari za Strong\'s zinahitaji Biblia hii.</string>
   <string name="passphrase_did_not_work">Nenosiri halikufanya kazi.</string>
   <string name="try_again">Jaribu tena</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Imeshindwa kusasisha: %s.</string>
   <string name="interrupted_downloads_lead">Pakua hati hizi tena?</string>
   <string name="interrupted_downloads_detail">Upakuaji wake ulikatizwa, kwa hivyo hazikusakinishwa.</string>
   <string name="external_link_open_question">Fungua kiungo hiki kwenye kivinjari chako?</string>
@@ -2373,6 +2415,10 @@ Usionyeshe ujumbe huu tena</string>
   <string name="sync_fetch_skip_gap_lead">Mabadiliko yanakosekana katika %s. Yaruke?</string>
   <string name="sync_fetch_skip_gap_detail">Data ya wingu imenakiliwa, lakini mabadiliko kutoka kifaa kingine hayapo kwenye seva, kwa hivyo mabadiliko mapya zaidi kutoka vifaa vyako vyote yamesimamishwa hadi yafike. Mabadiliko yaliyorukwa hayafiki kamwe kwenye kifaa hiki, na mabadiliko ya baadaye yanayoyategemea yanaweza kutupwa. Unaweza pia kusubiri na kuyaruka baadaye katika mipangilio ya usawazishaji.</string>
   <string name="sync_skip_gap_not_now">Si sasa</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Ubadilishe mpango huu kabla nakala ya wingu haijakamilika?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Uweke upya mpango huu kabla nakala ya wingu haijakamilika?</string>
+  <string name="reading_plan_unfinished_copy_detail">Huenda maendeleo ya mpango huu kutoka kwenye vifaa vyako vingine bado hayajafika hapa. Ukiendelea, yanaweza kubadilishwa au kufutwa kwenye vifaa vyako vyote. Ili kuyahifadhi, ghairi na ujaribu tena baada ya usawazishaji kamili unaofuata.</string>
+  <string name="reading_plan_awaits_copy_continue">Endelea hata hivyo</string>
   <string name="sync_patch_gap_row_title">Mabadiliko yanayokosekana: %s</string>
   <string name="sync_patch_gap_row_summary">Mabadiliko kutoka kifaa kingine hayapo kwenye seva, kwa hivyo mabadiliko yanayoingia kutoka vifaa vyako vyote yamesimamishwa. Gusa ili kuruka mabadiliko yanayokosekana kwenye kifaa hiki.</string>
   <string name="sync_skip_gap_lead">Ruka mabadiliko yanayokosekana katika “%s”?</string>
@@ -2382,6 +2428,14 @@ Usionyeshe ujumbe huu tena</string>
   <string name="sync_too_old_detail">Data ya wingu inatumia toleo jipya zaidi kuliko programu hii inavyoweza kuunga mkono. Usawazishaji wake umezimwa kwa sasa; sasisha programu ili kuuwasha tena.</string>
   <string name="backup_replace_lead">Badilisha %s yako na hifadhi?</string>
   <string name="backup_replace_detail">Kilichopo kwenye kifaa hiki sasa kinaandikwa juu na hakiwezi kurejeshwa.</string>
+  <string name="restore_some_left_out_lead">Baadhi ya sehemu haziwezi kurejeshwa</string>
+  <string name="restore_all_newer_lead">Nakala hii mbadala ilitengenezwa kwa toleo jipya zaidi la programu</string>
+  <string name="restore_nothing_usable_lead">Toleo hili la programu haliwezi kurejesha nakala hii mbadala</string>
+  <string name="restore_all_newer_detail">Hakuna kilichorejeshwa. Sasisha programu, kisha urejeshe nakala hii mbadala tena. Ina:\n%s</string>
+  <string name="restore_newer_sections">Zilitengenezwa kwa toleo jipya zaidi la programu. Sasisha programu ili kuzirejesha:\n%s</string>
+  <string name="restore_damaged_sections">Zilizoharibika katika faili ya nakala mbadala:\n%s</string>
+  <string name="restore_unknown_section">Maudhui mengine ambayo toleo hili halitambui</string>
+  <string name="restore_the_rest">Rejesha zilizobaki</string>
   <string name="reset_database_lead">Weka upya “%1$s” katika hali yake ya awali?</string>
   <string name="reset_database_detail">Data yote ndani yake inafutwa kabisa. Hili haliwezi kutenduliwa.</string>
   <string name="reset_database_button">Weka upya</string>

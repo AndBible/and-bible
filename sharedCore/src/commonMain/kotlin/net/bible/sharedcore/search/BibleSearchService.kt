@@ -17,7 +17,11 @@ interface BibleSearchService {
     fun persistSelection(translationIds: List<String>, strongsSearch: Boolean)
     /** The subset of [translationIds] that lack a usable search index. */
     fun unindexedAmong(translationIds: List<String>): List<String>
-    /** Runs potentially expensive Strong's sentinel queries; callers must dispatch off the UI thread. */
+    /**
+     * The subset of [translationIds] that must be indexed before a Strong's search. A Bible whose usable index holds no
+     * Strong's numbers is left out, unless no other Bible is given that could have hits. Opens the indexes; callers must
+     * dispatch off the UI thread.
+     */
     fun unindexedStrongsAmong(translationIds: List<String>): List<String> = unindexedAmong(translationIds)
 }
 

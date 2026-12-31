@@ -139,6 +139,8 @@
   <string name="search_submit">Procurar</string>
   <string name="search_clear">Limpar texto da pesquisa</string>
   <string name="search_engine_changed_reindex">O motor de pesquisa foi atualizado. É necessário criar novamente o índice de pesquisa; isto pode demorar algum tempo.</string>
+  <string name="search_index_failed">Não foi possível criar o índice de pesquisa de %s</string>
+  <string name="search_index_no_strongs">O índice de pesquisa de %s não contém números de Strong, pelo que não é possível pesquisá-lo por esses números.</string>
   <string name="search_unsupported_syntax">Esta pesquisa utiliza uma sintaxe não suportada: %s</string>
   <string name="search_regex">Expressão regular (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Apague seleção para esconder favoritos</string>
   <string name="prefs_show_mynotes_summary">Mostrar o icon nos versículos com As Minhas Anotações</string>
   <string name="prefs_show_strongs_summary">Ligação para definições em Grego e Hebreu</string>
-  <string name="prefs_show_morphology_summary">Mostrar a morfologia em Grego de Robinson</string>
+  <string name="prefs_show_morphology_summary">Mostrar a morfologia grega e hebraica</string>
   <string name="prefs_section_title_summary">Mostrar títulos de secções não canónicas</string>
   <string name="prefs_red_letter_summary">Mostrar as palavras de Cristo a vermelho</string>
   <string name="prefs_verse_per_line_title">Um versículo por linha</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Escolha o dicionário Strongs para definições de palavras em hebraico</string>
   <string name="choose_strongs_greek_morphology_title">Morfologia grega de Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Escolha o dicionário para as definições de morfologia grega de Robinson</string>
+  <string name="strongs_greek_numbering_title">Numeração de Strong do grego</string>
+  <string name="strongs_greek_numbering_summary">Algumas Bíblias numeram as palavras gregas pela forma flexionada, outras pela forma de dicionário. Números apresentados: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Como na Bíblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de dicionário</string>
+  <string name="strongs_greek_numbering_both">Ambos</string>
   <string name="choose_word_lookup_dictionary_title">Dicionários de pesquisa de palavras</string>
   <string name="choose_word_lookup_dictionary_summary">Escolher dicionários para pesquisar palavras</string>
   <string name="lookup_in_dictionary">Pesquisar nos dicionários</string>
@@ -420,6 +427,10 @@
   <string name="download_refreshing_book_list">Atualizando a lista de documentos disponíveis nos servidores de documentos ...</string>
   <string name="download_source_message1">Os documentos são descarregados a partir das seguintes fontes</string>
   <string name="error_downloading">Ocorreu um erro durante o download. Por favor, verifique sua ligaçao à internet. </string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">A descarga falhou porque a ligação estava demasiado lenta ou foi perdida. Verifique a sua ligação à internet e tente novamente.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">A aguardar</string>
   <string name="error_downloading_status">O servidor que hospeda %1$s devolveu um erro devido a %2$s (%3$d).</string>
   <string name="storage_space_warning">Espaço insuficiente de armazenamento local.</string>
   <string name="too_many_jobs">Muitas tarefas estão sendo executadas. Aguarde a conclusão de algumas e tente novamente.</string>
@@ -446,6 +457,7 @@
   <string name="failed_repositories_message">Não foi possível conectar ao seguinte servidor de documentos: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Não foi possível fazer o download dos seguintes ficheiros:\n\n%s\n\n</string>
   <string name="cant_delete_document">Este documento não pode ser apagado.</string>
+  <string name="addon_needs_newer_app">A versão mais recente deste suplemento precisa de uma versão mais recente do AndBible.</string>
   <string name="bad_document_warning">Este documento tem problemas conhecidos.</string>
   <!--Install zip file-->
   <string name="install_zip">Carregar Documentos a partir de Arquivos</string>
@@ -572,6 +584,8 @@ os locais desses marcadores/notas se movam dentro do documento ou desapareçam c
   <string name="forward">Avançar</string>
   <string name="tts_lang_not_available">Idioma não disponível</string>
   <string name="tts_engine_not_available">A conversão de texto em voz não está a funcionar neste dispositivo. Verifique se existe um motor de voz instalado e ativado nas configurações de texto em voz do sistema.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">A preparar a leitura em voz alta…</string>
   <string name="tts_audio_focus_denied">Não foi possível iniciar a leitura em voz porque outra aplicação está a utilizar o áudio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Velocidade da fala</string>
@@ -990,6 +1004,7 @@ As Áreas de estudo são projetadas para tornar mais fácil escrever notas de se
   <string name="help_search_title">Procurar</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">O texto de pesquisa pode incluir caracteres especiais como *, AND, OR, NOT</string>
+  <string name="help_search_start">Escreva o que pretende encontrar e depois toque no botão de pesquisa junto ao texto ou prima a tecla de pesquisa do teclado. Enquanto o campo estiver vazio, o mesmo botão mostra as suas pesquisas recentes: toque numa para a repetir.</string>
   <string name="help_search_bible">Escolha como as palavras são correspondidas: Todas as palavras encontra versículos que contenham todas as palavras, Qualquer palavra encontra versículos que contenham pelo menos uma, e Expressão encontra as palavras juntas por essa ordem.\n\nNuma pesquisa pode também utilizar * e ? como carateres universais (por exemplo, bless* corresponde a blessed e blessing), combinar termos com AND, OR e NOT, e pesquisar diretamente números de Strong (por exemplo, strong:h0430).</string>
   <string name="help_search_epub">Escolha como as palavras são correspondidas: Todas as palavras encontra passagens que contenham todas as palavras, Qualquer palavra encontra passagens que contenham pelo menos uma, e Expressão encontra as palavras juntas por essa ordem.\n\nA sintaxe de consulta em bruto passa o seu texto ao motor de pesquisa sem alterações, pelo que pode escrever a sua própria consulta: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" para uma expressão exata, bless* para corresponder a qualquer palavra que comece por bless, e grace NEAR faith para as encontrar próximas uma da outra.</string>
   <string name="help_search_details">Para mais pormenores, ver %s.</string>
@@ -1097,6 +1112,7 @@ comentários e mapas etc. como janelas não fixadas. Assim, você poderá facilm
   <string name="how_to_contribute">Como contribuir</string>
   <string name="delete_label_only">Apagar apenas a etiqueta</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Recomende a um amigo</string>
   <string name="tell_friend_message1">Gostaria de recomendar-te %s</string>
   <string name="tell_friend_message2">É uma aplicação de estudo bíblico off-line poderosa, mas fácil de usar, para Android.</string>
@@ -1196,6 +1212,7 @@ por favor comunique qualquer problema à equipa que mantém os textos </string>
   <string name="label_underline">Sublinhar</string>
   <string name="auto_backups_title">Cópias de segurança automáticas</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Antes da atualização para v%1$d, %2$s</string>
   <string name="reset_databases_title">Repor bases de dados</string>
   <string name="reset_databases_description">Repor bases de dados individuais para o estado inicial vazio. Esta ação não pode ser anulada.</string>
   <string name="last_crash_info_title">Informação do último bloqueio</string>
@@ -1709,6 +1726,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="prompt_is_text_transformation">Transformação de texto</string>
   <string name="prompt_is_text_transformation_description">Utiliza um prompt de sistema simplificado que preserva a formatação (ligações, títulos, negrito/itálico) enquanto transforma o conteúdo do texto. Não são utilizadas ferramentas. Ideal para prompts de tradução e edição.</string>
   <string name="llm_no_document_creation_intercepted">Tarefa concluída (criação de documento desativada)</string>
+  <string name="llm_note_page_deleted">A página foi eliminada, por isso o texto não foi guardado.</string>
   <string name="llm_note_updated">Nota atualizada</string>
   <string name="specify_before_run_title">Especificar tarefa</string>
   <string name="specify_before_run_hint">Descreva a tarefa específica…</string>
@@ -1968,6 +1986,10 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="my_document_import_document">Importar ficheiros como documento</string>
   <string name="my_document_import_empty_selection">Nenhum ficheiro importável selecionado</string>
   <string name="my_document_export_success">Páginas exportadas com sucesso</string>
+  <string name="my_document_awaits_sync">Este documento ainda está a aguardar a sincronização, por isso a alteração não foi guardada. Tente novamente após a próxima sincronização completa.</string>
+  <string name="my_document_text_kept_in">Não foi possível guardar o texto no seu lugar. Foi mantido como uma página em “%s” em Os Meus Documentos.</string>
+  <string name="study_pad_entry_not_added">Não foi possível adicionar a entrada, porque esta Área de Estudo, ou a entrada anterior, não está agora neste dispositivo. Se a sincronização não tiver terminado, tente novamente após a próxima sincronização completa.</string>
+  <string name="unsaved_pages_name">Páginas não guardadas</string>
   <string name="ai_doc_choose_page">Escolher página do documento de IA</string>
   <string name="prefs_show_ai_doc_markers_title">Mostrar marcadores de documento de IA</string>
   <string name="prefs_show_ai_doc_markers_summary">Mostrar ícones de marcador para páginas de documentos gerados por IA ligadas a versículos</string>
@@ -2115,6 +2137,16 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="prompt_favorite_remove">Remover dos favoritos</string>
   <string name="window_unmaximise">Restaurar todas as janelas</string>
   <string name="window_menu_button">Menu da janela</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimizar janela</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimizada</string>
+  <string name="window_is_active">janela ativa</string>
+  <string name="window_is_links">janela de ligações</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grupo de sincronização %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Escolher documento</string>
   <string name="paste_from_clipboard">Colar</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Pega de arrastar</string>
@@ -2339,8 +2371,18 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="download_action">Transferir</string>
   <string name="download_dont_ask_again">Transferir, não perguntar novamente</string>
   <string name="download_dont_ask_again_consequence">No futuro, as transferências começam sem esta pergunta.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Números de Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Transferir também os números de Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Transferir também “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Os números de Strong precisam desta Bíblia.</string>
   <string name="passphrase_did_not_work">A frase-passe não funcionou.</string>
   <string name="try_again">Tentar novamente</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Não foi possível atualizar: %s.</string>
   <string name="interrupted_downloads_lead">Transferir novamente estes documentos?</string>
   <string name="interrupted_downloads_detail">A transferência foi interrompida, pelo que não foram instalados.</string>
   <string name="external_link_open_question">Abrir esta ligação no seu navegador?</string>
@@ -2422,6 +2464,10 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="sync_fetch_skip_gap_lead">Faltam alterações em %s. Ignorá-las?</string>
   <string name="sync_fetch_skip_gap_detail">Os dados da nuvem foram copiados, mas faltam no servidor alterações de outro dispositivo, pelo que as alterações mais recentes de todos os seus dispositivos estão em pausa até chegarem. As alterações ignoradas nunca chegam a este dispositivo e as alterações posteriores que dependam delas podem ser descartadas. Também pode aguardar e ignorá-las mais tarde nas definições de sincronização.</string>
   <string name="sync_skip_gap_not_now">Agora não</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Alterar este plano antes de a cópia da nuvem estar concluída?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Repor este plano antes de a cópia da nuvem estar concluída?</string>
+  <string name="reading_plan_unfinished_copy_detail">O progresso deste plano nos seus outros dispositivos pode ainda não estar aqui. Se continuar, poderá ser substituído ou eliminado em todos os seus dispositivos. Para o manter, cancele e tente novamente após a próxima sincronização completa.</string>
+  <string name="reading_plan_awaits_copy_continue">Continuar mesmo assim</string>
   <string name="sync_patch_gap_row_title">Alterações em falta: %s</string>
   <string name="sync_patch_gap_row_summary">Faltam no servidor alterações de outro dispositivo, pelo que as alterações recebidas de todos os seus dispositivos estão em pausa. Toque para ignorar as alterações em falta neste dispositivo.</string>
   <string name="sync_skip_gap_lead">Ignorar as alterações em falta em “%s”?</string>
@@ -2431,6 +2477,14 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="sync_too_old_detail">Os dados da nuvem usam uma versão mais recente do que a suportada por esta aplicação. A sincronização está desativada por agora; atualize a aplicação para a ativar novamente.</string>
   <string name="backup_replace_lead">Substituir os seus %s pela cópia de segurança?</string>
   <string name="backup_replace_detail">O que está agora neste dispositivo é substituído e não pode ser recuperado.</string>
+  <string name="restore_some_left_out_lead">Algumas secções não podem ser restauradas</string>
+  <string name="restore_all_newer_lead">Esta cópia de segurança foi criada com uma versão mais recente da aplicação</string>
+  <string name="restore_nothing_usable_lead">Esta versão da aplicação não consegue restaurar esta cópia de segurança</string>
+  <string name="restore_all_newer_detail">Nada foi restaurado. Atualize a aplicação e volte a restaurar esta cópia de segurança. Contém:\n%s</string>
+  <string name="restore_newer_sections">Criadas com uma versão mais recente da aplicação. Atualize a aplicação para as restaurar:\n%s</string>
+  <string name="restore_damaged_sections">Danificadas no ficheiro da cópia de segurança:\n%s</string>
+  <string name="restore_unknown_section">Outro conteúdo que esta versão não reconhece</string>
+  <string name="restore_the_rest">Restaurar o resto</string>
   <string name="reset_database_lead">Repor “%1$s” ao estado inicial?</string>
   <string name="reset_database_detail">Todos os dados nele contidos são eliminados permanentemente. Esta ação não pode ser anulada.</string>
   <string name="reset_database_button">Repor</string>

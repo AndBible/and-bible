@@ -18,6 +18,8 @@
 package net.bible.android.view.compose.golden
 
 import androidx.compose.runtime.Composable
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziComposeFontScaleOption
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.reading.ReadingSearchBarState
 import net.bible.sharedcore.reading.ToolbarState
@@ -71,21 +73,50 @@ class ReadingToolbarSearchGoldenTest {
     @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "ar")
     fun search_rtl() = captureRtl("ReadingToolbar", "search", heightDp = 56, content = toolbar())
 
-    // An empty query with no history: no clear button, and the leading search icon is inert (not an
-    // IconButton) because there is nothing to drop down.
+    // An empty query with no history: no clear button, and the search button is dimmed.
     @Test fun searchEmptyQuery() =
         captureGolden(
             "ReadingToolbar", "searchEmpty", EDGE_MODE, heightDp = 56,
             content = toolbar(searchBar = bar(query = "", recentTerms = emptyList())),
         )
 
-    // C5: with results loaded and a query in the field, the leading icon becomes the back-to-results
-    // button instead of the history button. If the branch were inverted this golden would show a
-    // clock face.
+    // An empty query with history: the clock face takes the search button's place.
+    @Test fun searchHistory() =
+        captureGolden(
+            "ReadingToolbar", "searchHistory", EDGE_MODE, heightDp = 56,
+            content = toolbar(searchBar = bar(query = "")),
+        )
+
+    // C5: with results loaded for the text in the field, the button goes back to them.
     @Test fun searchWithResults() =
         captureGolden(
             "ReadingToolbar", "searchWithResults", EDGE_MODE, heightDp = 56,
             content = toolbar(searchBar = bar().copy(resultsAvailable = true)),
+        )
+
+    // #4368: typed, not yet searched text shows the search button.
+    private val pending = bar(query = "light of the world").copy(resultsAvailable = true, submitPending = true)
+
+    @Test fun searchPending() =
+        captureMatrix("ReadingToolbar", "searchPending", heightDp = 56, content = toolbar(searchBar = pending))
+
+    @Test
+    @Config(sdk = [TEST_SDK], application = android.app.Application::class, qualifiers = "ar")
+    fun searchPending_rtl() =
+        captureRtl("ReadingToolbar", "searchPending", heightDp = 56, content = toolbar(searchBar = pending))
+
+    @Test
+    fun searchPending_mono() {
+        MONO_MODES.forEach { mode ->
+            captureGolden("ReadingToolbar", "searchPending", mode, heightDp = 56, content = toolbar(searchBar = pending))
+        }
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun searchPendingLargeFont() =
+        captureGolden(
+            "ReadingToolbar", "searchPending_font20", EDGE_MODE, heightDp = 56,
+            captureOptions = listOf(RoborazziComposeFontScaleOption(2f)), content = toolbar(searchBar = pending),
         )
 
     // The field, its icons and its placeholder must inherit the toolbar's content colour

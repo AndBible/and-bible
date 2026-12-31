@@ -53,6 +53,7 @@ import net.bible.android.view.activity.bookmark.ManageLabelsServiceImpl
 import net.bible.android.view.activity.settings.ReadingProgressSettingsServiceImpl
 import net.bible.android.view.activity.settings.TextDisplaySettingsServiceImpl
 import net.bible.sharedcore.settings.TextDisplaySettingsService
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.android.view.activity.settings.SyncSettingsServiceImpl
 import net.bible.sharedcore.settings.ReadingProgressSettingsService
 import net.bible.android.view.activity.workspaces.WorkspaceServiceImpl
@@ -91,6 +92,7 @@ import net.bible.sharedcore.bookmark.LabelEditService
 import net.bible.sharedcore.bookmark.ManageLabelsService
 import net.bible.sharedcore.download.CustomRepositoryService
 import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedcore.progress.ReadingProgressService
 import net.bible.sharedcore.reading.ToolbarStateService
@@ -262,6 +264,7 @@ fun buildSharedBindings() = module {
             // The activity center needs progress without the download screen; DownloadActivitySource.close() releases it.
             startMonitoring = downloads::startMonitoringDownloads,
             stopMonitoring = downloads::stopMonitoringDownloads,
+            cancelFor = downloads::cancelActionFor,
         )
     }.onClose { it?.close() }
     single { net.bible.android.control.activity.DocumentSyncActivitySource(get(), get()) { get() } }.onClose { it?.close() }
@@ -344,7 +347,7 @@ fun buildSharedBindings() = module {
     singleOf(::BibleSearchServiceImpl) { bind<BibleSearchService>() }
     // F26: shared across SearchResultsComposeActivity recreations (history-revert Back) so returning
     // to results doesn't re-run the Lucene search.
-    single { SearchResultsCache() }
+    single { SearchResultsCache(get<AppSettings>()::strongsGreekNumbering) { SwordDocumentFacade.searchIndexesOf(it.translationIds) } }
     singleOf(::SearchIndexServiceImpl) { bind<SearchIndexService>() }
     singleOf(::SpeakSettingsServiceImpl) { bind<SpeakSettingsService>() } onClose { it?.close() }
     singleOf(::SpeakTransportServiceImpl) { bind<SpeakTransportService>() } onClose { it?.close() }

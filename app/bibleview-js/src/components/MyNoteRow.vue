@@ -68,7 +68,7 @@ import EditableText from "@/components/EditableText.vue";
 import AreYouSure from "@/components/modals/AreYouSure.vue";
 import {formatExportLink, isBottomHalfClicked} from "@/utils";
 import {androidKey, exportModeKey} from "@/types/constants";
-import {BibleBookmark} from "@/types/client-objects";
+import {BibleBookmark, TextContentType} from "@/types/client-objects";
 import {isAddonBookmark} from "@/composables/addon";
 
 const props = defineProps<{ bookmark: BibleBookmark }>()
@@ -82,8 +82,8 @@ function editBookmark(event: MouseEvent) {
     ebEmit("bookmark_clicked", props.bookmark.id, {locateTop: isBottomHalfClicked(event)})
 }
 
-function save(newText: string) {
-    android.saveBookmarkNote(props.bookmark, newText);
+function save(newText: string, madeFrom: string, contentType: TextContentType) {
+    android.saveBookmarkNote(props.bookmark, newText, madeFrom, contentType);
 }
 
 const editor = ref<InstanceType<typeof EditableText> | null>(null);

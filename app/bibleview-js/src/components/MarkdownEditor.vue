@@ -35,13 +35,18 @@
     </template>
   </InputText>
   <div @click.stop class="edit-area pell">
+    <!-- Not v-model: it leaves out the word that the keyboard is still composing, so that word was not saved (#4399).
+         The text is that of the field after every input, so rendering again does not write to the field and end the
+         word. Only a change made by the editor itself (toolbar, undo) does. -->
     <textarea
         ref="textareaEl"
         class="md-content"
-        v-model="editText"
+        :value="editText"
+        @input="editText = ($event.target as HTMLTextAreaElement).value"
         @keydown="handleKeyDown"
     />
-    <div ref="actionbarEl" class="pell-actionbar">
+    <!-- mousedown: a press on the bar leaves the focus, and so the keyboard, in the text (#4367) -->
+    <div ref="actionbarEl" class="pell-actionbar" @mousedown.prevent>
       <div ref="headingWrapperEl" class="md-popup-wrapper">
         <button class="pell-button" @click="toggleMenu('heading')"><FontAwesomeIcon :icon="faHeading"/></button>
         <div v-if="showHeadingMenu" class="md-popup-menu" :style="popupMenuStyle">
@@ -72,8 +77,10 @@
       <button class="pell-button" :disabled="!canUndo" @click="undo"><FontAwesomeIcon :icon="faUndo"/></button>
       <button class="pell-button" :disabled="redoStack.length === 0" @click="redo"><FontAwesomeIcon :icon="faRedo"/></button>
       <button class="pell-button" @click="insertBibleLink"><FontAwesomeIcon :icon="faBible"/></button>
-      <span class="pell-divider"/>
-      <button v-if="noteEditorContext && appSettings.llmConfigured" class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      <template v-if="noteEditorContext && appSettings.llmConfigured">
+        <span class="pell-divider"/>
+        <button class="pell-button" @click="triggerAi"><FontAwesomeIcon :icon="faRobot"/></button>
+      </template>
       <button class="pell-button end" @click="closeEditor"><FontAwesomeIcon :icon="faTimes"/></button>
     </div>
     <div class="saved-notice" v-if="!dirty">
@@ -93,7 +100,8 @@ import type {NoteEditorContext} from "@/components/EditableText.vue";
 import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {findScrollContainer, scrollEditorToolbarIntoView} from "@/composables/editor-toolbar";
+import {findScrollContainer, scrollEditorToolbarIntoView, useToolbarTouches} from "@/composables/editor-toolbar";
+import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
@@ -116,13 +124,14 @@ const headingWrapperEl = ref<HTMLElement | null>(null);
 const textStyleWrapperEl = ref<HTMLElement | null>(null);
 const indentWrapperEl = ref<HTMLElement | null>(null);
 
+useToolbarTouches(() => actionbarEl.value);
+
 const inputText = ref<InstanceType<typeof InputText> | null>(null);
 const strings = useStrings();
 const showHelp = ref(false);
 
 const editText = ref(props.text);
-const lastSavedText = ref(props.text);
-const dirty = computed(() => editText.value !== lastSavedText.value);
+const {dirty, save} = useNoteSave(editText, text => emit("save", text));
 const showHeadingMenu = ref(false);
 const showTextStyleMenu = ref(false);
 const showIndentMenu = ref(false);
@@ -299,18 +308,8 @@ function autoResize() {
     }
 }
 
-function save() {
-    if (dirty.value) {
-        emit("save", editText.value);
-        lastSavedText.value = editText.value;
-    }
-}
-
-const debouncedSave = debounce(save, 2000);
-
 watch(editText, () => {
     nextTick(autoResize);
-    debouncedSave();
     if (programmaticChange) {
         programmaticChange = false;
         updateCheckpoint();
@@ -529,7 +528,9 @@ function handleKeyDown(e: KeyboardEvent) {
         return;
     }
 
-    if (e.key === "Enter") {
+    // While a word is composed, Enter accepts it and is no new line. WebKit ends the composition before this key and
+    // marks it with the key code 229 only.
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
         const ta = textareaEl.value;
         if (!ta) return;
         const pos = ta.selectionStart;
@@ -614,7 +615,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    save();
     window.visualViewport?.removeEventListener("resize", onViewportResize);
     document.removeEventListener("click", onDocumentClick, true);
     document.removeEventListener("scroll", onAnyScroll, true);

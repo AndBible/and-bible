@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.graphics.Insets
@@ -31,7 +32,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -105,8 +108,14 @@ class DownloadInGraphArmTest {
     private var progressStops = 0
     private var monitoringStops = 0
 
-    /** How often the arm asked the host whether a catalogue reload was armed -- once per (re)composition. */
+    /** How often the arm asked the host whether a catalogue reload was armed. */
     private var reloadChecks = 0
+
+    /** The host's armed repository reload: taken over by whichever catalogue load runs next, as the host does. */
+    private var reloadPending = false
+
+    /** Set to keep the download question unanswered until the test completes it. */
+    private var gateInProgress: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
 
     /**
      * Host-memoised the way `NavHostComposeActivity.downloadControllerFor` memoises it -- and, like
@@ -125,6 +134,9 @@ class DownloadInGraphArmTest {
     private var sessionBuilds = 0
 
     private val hasBible = MutableStateFlow(false)
+
+    /** Set to keep the catalogue load running until the test completes it. */
+    private var loadInProgress: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
     private fun deps() = DownloadNavDeps(
         exitHost = { exitHostCalls++ },
@@ -156,14 +168,27 @@ class DownloadInGraphArmTest {
             sessionToken = { sessionToken },
             title = "Download",
             topBarActions = {},
-            askIfWantToProceed = { calls.add("gate"); gateAnswer },
+            askIfWantToProceed = { calls.add("gate"); gateInProgress?.await() ?: gateAnswer },
             requestNotificationPermission = { calls.add("permission") },
-            refreshCatalogue = { refresh -> calls.add("refresh=$refresh") },
+            refreshCatalogue = { refresh ->
+                calls.add("refresh=$refresh")
+                if (reloadPending) {
+                    reloadPending = false
+                    calls.add("reload")
+                }
+                loadInProgress?.await()
+            },
             onAutoDownload = { documentIds, downloadRecommended ->
                 calls.add("autoDownload")
                 autoDownloadArgs = documentIds to downloadRecommended
             },
-            reloadCatalogueIfRequested = { reloadChecks++ },
+            reloadCatalogueIfRequested = {
+                reloadChecks++
+                if (reloadPending) {
+                    reloadPending = false
+                    calls.add("reload")
+                }
+            },
             onCancelDownload = {},
             hasBible = hasBible,
             subscribeDownloadProgress = {
@@ -258,6 +283,31 @@ class DownloadInGraphArmTest {
         compose.runOnIdle { hasBible.value = true }
         compose.onNodeWithText(string(R.string.okay)).assertIsEnabled().performClick()
         assertEquals(1, exitHostCalls, "the inset bottom bar must preserve onboarding completion")
+    }
+
+    /** The host keeps the controller after the page is left, so a selection left in it would be there on the next visit. */
+    @Test
+    fun theFirstDownloadOkButtonEndsTheSelection() {
+        setGraph(NavRoutes.download(firstDownload = true))
+        compose.runOnIdle {
+            val c = controller!!
+            c.setDocuments(listOf(DocRow(
+                docId = "KJV", osisId = "KJV", abbreviation = "KJV", name = "King James Version",
+                language = LangOption("en", "English", "en"), repository = "test",
+                category = DocCategory.BIBLE, installStatus = DocInstallStatus.INSTALLED,
+                percentDone = 0, recommended = false, badWarn = false, locked = false,
+                enciphered = false, canDelete = true, installSizeMb = 1.0,
+            )))
+            c.enterSelection()
+            c.toggle("KJV")
+            hasBible.value = true
+        }
+        compose.onNodeWithText(string(R.string.okay)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, exitHostCalls)
+        assertFalse(controller!!.selectionMode.value)
+        assertEquals(emptySet(), controller!!.selectedIds.value)
     }
 
     private fun setGraph(startDestination: String) {
@@ -445,7 +495,7 @@ class DownloadInGraphArmTest {
     fun aRoundTripToAChildDestinationRerunsNothingButTheReloadCheck() {
         setGraph(NavRoutes.download(search = "ESV", documentIds = """[]"""))
         val c = assertNotNull(controller)
-        assertEquals(1, reloadChecks)
+        assertEquals(0, reloadChecks, "a first entry has its own load and nothing to re-check")
 
         // The user moves off what the route seeded; coming back must not undo either.
         compose.runOnIdle { c.setQuery("mine") }
@@ -461,7 +511,84 @@ class DownloadInGraphArmTest {
         )
         assertEquals("mine", c.query.value, "the route's search seed was re-applied over the user's query")
         assertTrue(c.searchModeActive.value, "the search bar the user left open was re-seeded shut")
-        assertEquals(2, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
+        assertEquals(1, reloadChecks, "the entry did not actually recompose, so this test proves nothing")
+    }
+
+    /** #4408: the page names the controller's failed repositories; Try again is a forced reload that cannot start twice. */
+    @Test
+    fun failedRepositoriesAreNamedAndTryAgainReloadsOnce() {
+        setGraph(NavRoutes.download())
+        val c = assertNotNull(controller)
+        val line = ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getString(R.string.could_not_update_repositories, "CrossWire, IBT")
+        compose.onNodeWithText(line).assertDoesNotExist()
+
+        compose.runOnIdle { c.setFailedRepositories(listOf("CrossWire", "IBT")) }
+        compose.onNodeWithText(line).assertExists()
+        calls.clear()
+        val load = kotlinx.coroutines.CompletableDeferred<Unit>()
+        loadInProgress = load
+        compose.onNodeWithText(string(R.string.try_again)).assertIsEnabled().performClick()
+        compose.onNodeWithText(string(R.string.try_again)).assertIsNotEnabled().performClick()
+        assertEquals(listOf("refresh=true"), calls)
+
+        compose.runOnIdle { c.setFailedRepositories(emptyList()); load.complete(Unit) }
+        compose.waitForIdle()
+        compose.onNodeWithText(line).assertDoesNotExist()
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    /** #4387: a reload given back by a cancelled load must not start while the download question is still open. */
+    @Test
+    fun aPendingReloadWaitsForTheDownloadQuestionAndLoadsOnce() {
+        reloadPending = true
+        val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+        gateInProgress = answer
+        setGraph(NavRoutes.download())
+
+        assertEquals(listOf("gate"), calls.filterNot { it.endsWith("+") }, "loaded before the user answered")
+
+        compose.runOnIdle { answer.complete(true) }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "reload", "autoDownload"),
+            calls.filterNot { it.endsWith("+") },
+        )
+    }
+
+    /** The way back from Custom repositories: the reload armed there runs exactly once, without a new question. */
+    @Test
+    fun aReloadArmedInAChildDestinationRunsOnceOnTheWayBack() {
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { navController.navigate(OTHER_DESTINATION) }
+        compose.waitForIdle()
+        reloadPending = true
+        compose.runOnIdle { navController.popBackStack() }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "autoDownload", "reload"),
+            calls.filterNot { it.endsWith("+") },
+        )
+    }
+
+    /** #4387: leaving for a child destination cancels the load, so the way back has to load what never arrived. */
+    @Test
+    fun aLoadCancelledByAChildDestinationRunsAgainOnTheWayBack() {
+        loadInProgress = kotlinx.coroutines.CompletableDeferred()
+        setGraph(NavRoutes.download(downloadRecommended = true))
+
+        compose.runOnIdle { navController.navigate(OTHER_DESTINATION) }
+        compose.waitForIdle()
+        loadInProgress = null
+        compose.runOnIdle { navController.popBackStack() }
+        compose.waitForIdle()
+
+        assertEquals(
+            listOf("gate", "permission", "refresh=false", "refresh=false", "autoDownload"),
+            calls.filterNot { it.endsWith("+") },
+        )
     }
 
     /**
@@ -607,6 +734,65 @@ class DownloadInGraphArmTest {
         assertEquals(1, progressStops, "the progress collector was not released")
         assertEquals(1, monitoringStops, "the monitoring pair was not released")
         assertFalse(exitHostCalls > 0, "navigating to a child must not leave the host")
+    }
+
+    private val orchardWithAddon: List<DocRow> = run {
+        val bible = DocRow(
+            docId = "R1--ORB", osisId = "ORB", abbreviation = "ORB", name = "Orchard Bible",
+            language = LangOption("en", "English", "en"), repository = "R1", category = DocCategory.BIBLE,
+            installStatus = DocInstallStatus.INSTALLED, percentDone = 0, recommended = false, badWarn = false,
+            locked = false, enciphered = false, canDelete = false, installSizeMb = 1.0, initials = "ORB",
+        )
+        val addon = bible.copy(
+            docId = "R2--ORBStrongs", initials = "ORBStrongs", repository = "R2", category = DocCategory.AND_BIBLE,
+            installStatus = DocInstallStatus.NOT_INSTALLED, addonFor = "ORB",
+        )
+        listOf(bible, addon)
+    }
+
+    /** The module's About tells how the numbers were made (#3576), so it opens from the sub-row too. */
+    @Test
+    fun aboutOpensFromAStrongsSubRowForTheAddonItself() {
+        val about = mutableListOf<String>()
+        val c = DocumentSelectionController(
+            langComparator = { _, _ -> 0 },
+            onSelect = {}, onDelete = {}, onAbout = { about += it }, onUnlock = {}, onStickyLanguage = {},
+        )
+        controller = c
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { c.setDocuments(orchardWithAddon) }
+        compose.onNodeWithText(string(R.string.download_strongs_addon)).performTouchInput { longClick() }
+        compose.onNodeWithContentDescription(string(R.string.about)).performClick()
+        assertEquals(listOf("R2--ORBStrongs"), about)
+    }
+
+    /** Strong's add-ons (#3576): a sub-row tells which Bible row it is under, and the checkbox reaches the controller. */
+    @Test
+    fun aStrongsSubRowNamesItsBibleAndTheCheckboxDecidesWhetherItIsDownloaded() {
+        val selected = mutableListOf<Pair<String, String?>>()
+        val downloaded = mutableListOf<String>()
+        val c = DocumentSelectionController(
+            langComparator = { _, _ -> 0 },
+            onSelect = { selected += it to null }, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+            onConfirmDownload = { downloaded += it },
+            onConfirmDownloadWithAddon = { bible, addon -> downloaded += "$bible then $addon" },
+            onSelectSubRow = { docId, parentDocId -> selected += docId to parentDocId },
+        )
+        controller = c
+        setGraph(NavRoutes.download())
+        compose.runOnIdle { c.setDocuments(orchardWithAddon) }
+        compose.onNodeWithText("ORB Orchard Bible").performClick()
+        compose.onNodeWithText(string(R.string.download_strongs_addon)).performClick()
+        compose.onNodeWithContentDescription("Download").performClick()
+        assertEquals(listOf("R1--ORB" to null, "R2--ORBStrongs" to "R1--ORB", "R2--ORBStrongs" to "R1--ORB"), selected)
+
+        compose.runOnIdle { c.requestDownloadConfirm("R1--ORB", "Question", "Extra") }
+        compose.onNodeWithText("Extra").performClick()
+        compose.onNodeWithTag("dialog-confirm").performClick()
+        assertEquals(listOf("R1--ORB"), downloaded)
+        compose.runOnIdle { c.requestDownloadConfirm("R1--ORB", "Question", "Extra") }
+        compose.onNodeWithTag("dialog-confirm").performClick()
+        assertEquals(listOf("R1--ORB", "R1--ORB then R2--ORBStrongs"), downloaded)
     }
 
     private companion object { const val OTHER_DESTINATION = "test/other" }

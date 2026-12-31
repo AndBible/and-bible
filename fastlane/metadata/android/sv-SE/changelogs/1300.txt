@@ -1,0 +1,8 @@
+• En synlig sökknapp och färre misslyckade sökningar
+• Ett tryck på anteckningens verktygsfält stänger den inte längre
+• Widgeten Lyssningslista visar alla sina bokmärken
+• Nya bokmärken syns direkt i listan
+• Mina dokument hålls aktuell
+• Andra rättningar och förbättringar
+
+AndBible 6.0: en bibelstudieapp på alla plattformar, nu även för Windows, Mac och Linux, med nytt gränssnitt. Säkerhetskopiera före uppdateringen. Alla ändringar: andbible.org

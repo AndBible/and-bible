@@ -21,6 +21,7 @@ clearLog: त्रुटि लग खाली गर्नुहोस्
 editTextPlaceholder: पाठ सम्पादन गर्न ट्याप गर्नुहोस्
 myDocumentEdit: पृष्ठ सम्पादन गर्नुहोस्
 myDocumentEmptyPlaceholder: यो पृष्ठ सम्पादन सुरु गर्न ट्याप गर्नुहोस्
+myDocumentPageUnavailable: यो पृष्ठ अहिले सम्पादन गर्न सकिँदैन। यो अझै सिङ्क पर्खिरहेको हुन सक्छ।
 inputPlaceholder: यहाँ लेख्नुहोस्
 inputReference: बाइबल सन्दर्भ प्रविष्ट गर्नुहोस्
 invalidReference: श्लोक फेला परेन
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: के तपाईं यो बुकमार्�
 createdAt: "बनाइयो: %s"
 lastUpdatedOn: "अन्तिम अपडेट: %s"
 strongsAndMorph: परिभाषा र आकारशास्त्र
+strongsUncertain: अनिश्चित मिलान।
+strongsAlternative: "वैकल्पिक:"
 externalLink: बाह्य लिङ्क खोल्नुहोस्
 internalLink: आन्तरिक लिङ्क खोल्नुहोस्
 referenceLink: सन्दर्भ लिङ्क खोल्नुहोस्

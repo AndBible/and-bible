@@ -53,14 +53,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,8 +77,6 @@ import net.bible.sharedcore.navigation.GridOption
 import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.navigation.GridStep
 import net.bible.sharedcore.navigation.GridUi
-import net.bible.sharedcore.navigation.gridCellRows
-import net.bible.sharedcore.navigation.gridCellRowsForSections
 import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbOverflowMenu
 import net.bible.sharedui.components.sheetUserScrollEnabled
@@ -87,16 +93,34 @@ import net.bible.sharedui.theme.isPureMonochrome
  * legible; at today's Material3 default (labelSmall = 11.sp) this works out to 7.15.sp, close to
  * the earlier literal 7.sp so the goldens do not shift for this reason alone.
  */
-private const val LONG_NAME_MIN_FONT_SIZE_FRACTION = 0.65f
+internal const val LONG_NAME_MIN_FONT_SIZE_FRACTION = 0.65f
 
 /** A content-fitted grid's preferred cell height: a 48dp row pitch with the cell's 2dp padding. */
 private val FITTED_CELL_HEIGHT = 44.dp
 
+/** The lowest cell height; below it the grid scrolls instead. */
+private val MIN_CELL_HEIGHT = 40.dp
+
 /** [GridCell]'s padding on each side; part of the row pitch. */
 private val CELL_PADDING = 2.dp
 
+/** The same in the full screen, where every dp of a button counts. */
+internal val FILLED_CELL_PADDING = 1.dp
+
 /** The grid's content padding on each side. */
-private val GRID_PADDING = 4.dp
+internal val GRID_PADDING = 4.dp
+
+/** One progress bar, where the cell has room for it. */
+private val BAR_HEIGHT = 3.dp
+
+/** The space kept between a filled cell's text and its bars. */
+private val BAR_GAP = 1.dp
+
+/** How far below the baseline a letter's descender reaches, as a fraction of the font size. */
+private const val DESCENT_FRACTION = 0.22f
+
+/** Test tag of each of a cell's progress bars. */
+internal const val GRID_PROGRESS_BAR_TAG = "gridProgressBar"
 
 /** The full-span spacer between grouped sections. */
 private val SPACER_HEIGHT = 8.dp
@@ -135,6 +159,17 @@ internal fun currentCellScrollIndex(ui: GridUi, visibleRows: Int): Int {
     return rowStarts[firstRow]
 }
 
+/** The content padding and the row-break spacers between grouped sections (classic group gaps). */
+internal fun gridChromePx(ui: GridUi, density: Density): Int = with(density) {
+    val spacerCount = ((ui.sections?.size ?: 1) - 1).coerceAtLeast(0)
+    GRID_PADDING.roundToPx() * 2 + spacerCount * SPACER_HEIGHT.roundToPx()
+}
+
+/** The lowest height at which a content-fitted [GridChoosePassageContent] shows all of [ui] without scrolling. */
+internal fun fittedGridMinHeightPx(ui: GridUi, density: Density): Int = with(density) {
+    gridRows(ui, ui.columns, minRows = 1) * (MIN_CELL_HEIGHT.roundToPx() + CELL_PADDING.roundToPx() * 2) + gridChromePx(ui, density)
+}
+
 /**
  * The passage grid's six options, as an overflow menu.
  *
@@ -169,8 +204,8 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
             onClick = { close(); onToggle(GridOption.FULL_SCREEN) },
             icon = { Icon(Icons.Filled.Fullscreen, contentDescription = null) },
             checkable = true,
-            checked = options.fullScreen,
-            modifier = Modifier.toggleStateSemantics(options.fullScreen),
+            checked = options.fullScreen == true,
+            modifier = Modifier.toggleStateSemantics(options.fullScreen == true),
         )
     }
 }
@@ -194,6 +229,9 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
  * height, capped by the incoming max height (cells shrink to the 40dp floor before it scrolls).
  * A sheet then grows and shrinks with the step: a one-chapter book is one row, the book list
  * gets all its rows when the bound allows. Safe under an unbounded height, too.
+ *
+ * [fillExactly] (the full screen, #4411): the rows share the whole height of [modifier] to the last pixel and never
+ * scroll, however low that makes them; the texts shrink with them. The caller picks the columns ([fillingColumns]).
  */
 @Composable
 fun GridChoosePassageContent(
@@ -203,7 +241,7 @@ fun GridChoosePassageContent(
     state: LazyGridState = rememberLazyGridState(),
     fitContentHeight: Boolean = false,
     shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
-    compactBookCells: Boolean = false,
+    fillExactly: Boolean = false,
 ) {
     if (ui == null) {
         Box(modifier)
@@ -211,18 +249,12 @@ fun GridChoosePassageContent(
     }
     val sections = ui.sections
     val cols = ui.columns.coerceAtLeast(1)
-    // Row-break spacers between grouped sections (classic group gaps).
-    val spacerCount = if (sections != null) (sections.size - 1).coerceAtLeast(0) else 0
     // Content rows: each section starts on a fresh row (a full-span spacer forces the break),
     // so count rows per section, not across the whole list.
     // A content-fitted grid (sheet) counts only the rows it really has; the full screen keeps the
     // classic fixed row count (GridUi.minRows), so a short book gets normal-sized cells, not huge ones.
     val minRows = if (fitContentHeight) 1 else ui.minRows
-    val contentRows = if (sections != null) {
-        gridCellRowsForSections(sectionSizes = sections.map { it.size }, columns = cols, minRows = minRows)
-    } else {
-        gridCellRows(buttonCount = ui.buttons.size, columns = cols, minRows = minRows)
-    }
+    val contentRows = gridRows(ui, ui.columns, minRows)
     // A new grid (another step, or another book's chapters) opens at the top (#4117), or, when it
     // has a current cell (the chapter or verse being read, #4143), scrolled so that cell is in view.
     // The same LazyGridState survives the step change whenever the next step builds before the next
@@ -241,16 +273,32 @@ fun GridChoosePassageContent(
         // row count. contentPadding is 4dp each side (=8dp) and each spacer is 8dp tall. Each
         // cell's own 2dp padding (GridCell) is part of the row pitch, so it is counted too, and
         // the arithmetic is in whole pixels as the layout rounds each cell and padding (#4143).
-        val cellPadding = if (compactBookCells && ui.step == GridStep.BOOK) 1.dp else CELL_PADDING
+        val cellPadding = if (fillExactly) FILLED_CELL_PADDING else CELL_PADDING
         val cellPaddingPx = with(density) { cellPadding.roundToPx() } * 2
-        val chromePx = with(density) { GRID_PADDING.roundToPx() * 2 + spacerCount * SPACER_HEIGHT.roundToPx() }
+        val chromePx = gridChromePx(ui, density)
         val boundedPx = if (constraints.hasBoundedHeight) constraints.maxHeight else null
         val availablePx = boundedPx?.let { (it - chromePx).coerceAtLeast(0) }
-        val minCell = 40.dp // below this we stop growing and let long (verse) lists scroll instead
+        val minCell = MIN_CELL_HEIGHT // below this we stop shrinking and let long (verse) lists scroll instead
         val gridModifier: Modifier
         val cellHeight: Dp
         val viewportPx: Int?
-        if (fitContentHeight) {
+        var rowHeights: List<Dp>? = null
+        var textScale = 1f
+        var barRoom = 0.dp
+        var filledWidth: Int? = null
+        if (fillExactly && availablePx != null) {
+            val needs = rememberGridCellNeeds(ui)
+            barRoom = progressBarRoom(ui)
+            val rows = filledRows(ui, cols, availablePx, needs, density, cellPaddingPx / 2)
+            val cells = filledRowHeights(availablePx, rows).map { (it - cellPaddingPx).coerceAtLeast(1) }
+            rowHeights = with(density) { cells.map { it.toDp() } }
+            cellHeight = rowHeights.last()
+            val cellWidthPx = (constraints.maxWidth - with(density) { GRID_PADDING.roundToPx() } * 2) / cols - cellPaddingPx
+            textScale = filledTextScale(cellWidthPx, cells.last(), needs)
+            filledWidth = cellWidthPx
+            viewportPx = boundedPx
+            gridModifier = Modifier.fillMaxSize()
+        } else if (fitContentHeight) {
             // Sized to the content (#4133): rows of FITTED_CELL_HEIGHT, shrunk towards minCell
             // when the bound is short, and scrolling only below that.
             val fitted = if (availablePx == null) FITTED_CELL_HEIGHT
@@ -279,6 +327,7 @@ fun GridChoosePassageContent(
                 if (!firstComposition || (atTop && target != 0)) state.requestScrollToItem(target)
             }
         }
+        fun heightOf(row: Int) = rowHeights?.getOrNull(row) ?: cellHeight
         LazyVerticalGrid(
             columns = GridCells.Fixed(cols),
             userScrollEnabled = sheetUserScrollEnabled(state),
@@ -287,9 +336,12 @@ fun GridChoosePassageContent(
             contentPadding = PaddingValues(GRID_PADDING),
         ) {
             if (sections != null) {
+                var nextRow = 0
                 sections.forEachIndexed { i, section ->
+                    val firstRow = nextRow
+                    nextRow += (section.size + cols - 1) / cols
                     items(section.size, key = { "s$i-${section[it].id}" }) { idx ->
-                        GridCell(section[idx], ui, cellHeight, cellPadding, onPick)
+                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
                     }
                     if (i < sections.lastIndex) {
                         item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(SPACER_HEIGHT)) } // group row-break
@@ -300,9 +352,9 @@ fun GridChoosePassageContent(
                     val button = ui.buttons[idx]
                     if (button == null) {
                         // Reserve the grid slot without painting or exposing a focus/click target.
-                        Box(Modifier.padding(cellPadding).fillMaxWidth().height(cellHeight))
+                        Box(Modifier.padding(cellPadding).fillMaxWidth().height(heightOf(idx / cols)))
                     } else {
-                        GridCell(button, ui, cellHeight, cellPadding, onPick)
+                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
                     }
                 }
             }
@@ -311,7 +363,12 @@ fun GridChoosePassageContent(
 }
 
 @Composable
-private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, onPick: (Int) -> Unit) {
+private fun GridCell(
+    b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, barRoom: Dp,
+    /** The cell's width in pixels in the filled grid, null elsewhere. */
+    filledWidth: Int?,
+    onPick: (Int) -> Unit,
+) {
     // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
     // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
     // category signal, see categoryChipColor — and the current cell is a filled primary container.
@@ -326,6 +383,37 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
         b.isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
+    // A long-name cell has the abbreviation (bold) on top and the full name below; these are their sizes.
+    val density = LocalDensity.current
+    val abbrStyle = MaterialTheme.typography.labelMedium.scaled(textScale)
+    val longStyle = MaterialTheme.typography.labelSmall.scaled(textScale)
+    val abbrHeight = with(density) { abbrStyle.lineHeight.toDp() }
+    // A fraction of maxFontSize, not a bare literal, so the two cannot drift apart if the typography
+    // changes; ~0.65x keeps today's ~7sp value (11sp labelSmall * 0.65 = 7.15sp).
+    val minFontSize = longStyle.fontSize * LONG_NAME_MIN_FONT_SIZE_FRACTION
+    // abbrHeight scales with the user's font-scale setting while cellHeight does
+    // not, so at the 40dp minCell floor with a large font scale the bound above
+    // can collapse to a few dp — and since maxLines/width (not height) drive the
+    // ellipsis, a tiny height bound clips the name away entirely instead of
+    // ellipsizing it. Floor at one line rendered at minFontSize, computed from
+    // the style's own lineHeight:fontSize ratio so it scales the same way.
+    val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
+    val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
+    // The bars' room is only for their thickness (they stay below the text either way): a name's one
+    // line comes first in a low cell.
+    val barPadding = minOf(barRoom, (cellHeight - 4.dp - abbrHeight - oneLineAtMinFontSize - 1.dp).coerceAtLeast(0.dp))
+    val longNameMaxHeight = (cellHeight - 4.dp - barPadding - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
+    // The filled grid picks the size itself (fittingStyle); the sheet lets the text do it.
+    val name = b.longLabel?.takeIf { ui.showLongNames }
+    val fitted = if (name == null || filledWidth == null) null else {
+        val measurer = rememberTextMeasurer(cacheSize = 0)
+        remember(name, longStyle, filledWidth, longNameMaxHeight, density) {
+            with(density) {
+                val room = (filledWidth - CELL_TEXT_PADDING.roundToPx() * 2).coerceAtLeast(0)
+                measurer.fittingStyle(name, longStyle, room, longNameMaxHeight.roundToPx(), density)
+            }
+        }
+    }
     Box(modifier = Modifier.padding(cellPadding)) {
         Surface(
             onClick = { onPick(b.id) },
@@ -334,15 +422,11 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
             border = if (b.isCurrent) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
             modifier = Modifier.fillMaxWidth().height(cellHeight).monoBorder(RoundedCornerShape(6.dp)),
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            val label: @Composable () -> Unit = {
                 if (ui.showLongNames) {
-                    // Abbreviation (bold) on top, full name below.
-                    val density = LocalDensity.current
-                    val abbrStyle = MaterialTheme.typography.labelMedium
-                    val longStyle = MaterialTheme.typography.labelSmall
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(2.dp),
+                        modifier = Modifier.padding(bottom = barPadding).padding(CELL_TEXT_PADDING),
                     ) {
                         Text(
                             text = b.label,
@@ -369,30 +453,16 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                             // to classic's smallest step (0.512x) and still legible; overflow=Ellipsis is
                             // the last-resort floor for a name that still doesn't fit at minFontSize over
                             // 2 lines.
-                            val abbrHeight = with(density) { abbrStyle.lineHeight.toDp() }
-                            // A fraction of maxFontSize, not a bare literal, so the two cannot drift
-                            // apart if the typography changes; ~0.65x keeps today's ~7sp value (11sp
-                            // labelSmall * 0.65 = 7.15sp).
-                            val minFontSize = longStyle.fontSize * LONG_NAME_MIN_FONT_SIZE_FRACTION
-                            // abbrHeight scales with the user's font-scale setting while cellHeight does
-                            // not, so at the 40dp minCell floor with a large font scale the bound above
-                            // can collapse to a few dp — and since maxLines/width (not height) drive the
-                            // ellipsis, a tiny height bound clips the name away entirely instead of
-                            // ellipsizing it. Floor at one line rendered at minFontSize, computed from
-                            // the style's own lineHeight:fontSize ratio so it scales the same way.
-                            val lineHeightRatio = longStyle.lineHeight.value / longStyle.fontSize.value
-                            val oneLineAtMinFontSize = with(density) { (minFontSize.value * lineHeightRatio).sp.toDp() }
-                            val longNameMaxHeight = (cellHeight - 4.dp - abbrHeight).coerceAtLeast(oneLineAtMinFontSize)
                             BasicText(
                                 text = it,
-                                style = longStyle.copy(
+                                style = (fitted ?: longStyle).copy(
                                     color = textColor,
                                     textAlign = TextAlign.Center,
                                 ),
                                 modifier = Modifier.heightIn(max = longNameMaxHeight),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                autoSize = TextAutoSize.StepBased(
+                                autoSize = if (fitted != null) null else TextAutoSize.StepBased(
                                     minFontSize = minFontSize,
                                     maxFontSize = longStyle.fontSize,
                                     stepSize = 0.5.sp,
@@ -406,30 +476,91 @@ private fun GridCell(b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp,
                         color = textColor,
                         textAlign = TextAlign.Center,
                         fontWeight = if (b.isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(2.dp),
+                        style = MaterialTheme.typography.labelMedium.scaled(textScale),
+                        modifier = Modifier.padding(CELL_TEXT_PADDING),
                     )
                 }
-                if (ui.showProgress && (b.readProgress > 0f || b.memProgress > 0f)) {
-                    ProgressBars(b.readProgress, b.memProgress, Modifier.align(Alignment.BottomStart).fillMaxWidth(), textColor)
+            }
+            val bars = ui.showProgress && (b.readProgress > 0f || b.memProgress > 0f)
+            if (filledWidth != null && bars) {
+                // The ink of digits ends at the baseline; a name can also have descenders.
+                val lowest = when {
+                    name != null -> (fitted ?: longStyle).fontSize
+                    b.label.all(Char::isDigit) -> null
+                    else -> abbrStyle.fontSize
+                }
+                val descent = lowest?.let { with(density) { (it * DESCENT_FRACTION).toDp() } }
+                TextOverBars(
+                    barCount = listOf(b.readProgress, b.memProgress).count { it > 0f },
+                    descent = descent ?: 0.dp,
+                    text = label,
+                    bars = {
+                        ProgressBars(b.readProgress, b.memProgress, Modifier, textColor,
+                            { Modifier.weight(1f) })
+                    },
+                )
+            } else {
+                Box(contentAlignment = Alignment.Center) {
+                    label()
+                    if (bars) {
+                        ProgressBars(b.readProgress, b.memProgress,
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth(), textColor)
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * A filled cell's [text] in the middle and its [bars] along the bottom, the bars thinner than usual when the cell is so
+ * low that [barCount] of them would reach the text ([descent] below its last baseline). Each keeps at least a pixel; the
+ * text then moves up if it can.
+ */
 @Composable
-private fun ProgressBars(reading: Float, memorization: Float, modifier: Modifier, foreground: Color) {
+private fun TextOverBars(
+    barCount: Int,
+    descent: Dp,
+    text: @Composable () -> Unit,
+    bars: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(text, bars)) { (textMeasurables, barMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val label = textMeasurables.single().measure(loose)
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val centered = (height - label.height) / 2
+        val inkBottom = label[LastBaseline] + descent.roundToPx()
+        val gap = BAR_GAP.roundToPx()
+        // Every bar keeps a pixel; a text that leaves no room for that moves up, by no more than its own padding
+        // beyond the cell's top.
+        val barsHeight = (height - centered - inkBottom - gap).coerceIn(barCount, BAR_HEIGHT.roundToPx() * barCount)
+        val highest = minOf(centered, -CELL_TEXT_PADDING.roundToPx())
+        val top = minOf(centered, height - barsHeight - gap - inkBottom).coerceAtLeast(highest)
+        val barsPlaceable = barMeasurables.single().measure(Constraints.fixed(width, barsHeight))
+        layout(width, height) {
+            label.place((width - label.width) / 2, top)
+            barsPlaceable.place(0, height - barsHeight)
+        }
+    }
+}
+
+/** [barModifier] replaces each bar's usual height in a low filled cell. */
+@Composable
+private fun ProgressBars(
+    reading: Float, memorization: Float, modifier: Modifier, foreground: Color,
+    barModifier: ColumnScope.() -> Modifier = { Modifier.height(BAR_HEIGHT) },
+) {
     Column(modifier) {
-        if (reading > 0f) Bar(reading, if (isPureMonochrome()) foreground else readingColor())
-        if (memorization > 0f) Bar(memorization, if (isPureMonochrome()) foreground else memorizationColor())
+        if (reading > 0f) Bar(reading, if (isPureMonochrome()) foreground else readingColor(), barModifier())
+        if (memorization > 0f) Bar(memorization, if (isPureMonochrome()) foreground else memorizationColor(), barModifier())
     }
 }
 
 @Composable
-private fun Bar(fraction: Float, color: Color) {
-    Box(Modifier.fillMaxWidth().height(3.dp)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(3.dp).clip(RoundedCornerShape(1.dp)).background(color))
+private fun Bar(fraction: Float, color: Color, modifier: Modifier) {
+    Box(modifier.fillMaxWidth().testTag(GRID_PROGRESS_BAR_TAG)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(1.dp)).background(color))
     }
 }
 

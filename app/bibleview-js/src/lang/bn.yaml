@@ -21,6 +21,7 @@ clearLog: ত্রুটি লগ সাফ করুন
 editTextPlaceholder: পাঠ্য সম্পাদনা করতে আলতো চাপুন
 myDocumentEdit: পৃষ্ঠা সম্পাদনা করুন
 myDocumentEmptyPlaceholder: এই পৃষ্ঠা সম্পাদনা শুরু করতে ট্যাপ করুন
+myDocumentPageUnavailable: এই পৃষ্ঠাটি এখন সম্পাদনা করা যাবে না। এটি হয়তো এখনও সিঙ্কের অপেক্ষায় আছে।
 inputPlaceholder: এখানে লিখুন
 inputReference: বাইবেলের রেফারেন্স লিখুন
 invalidReference: পদ পাওয়া যায়নি
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: আপনি কি এই বুকমার্ক 
 createdAt: "তৈরি করা হয়েছে: %s"
 lastUpdatedOn: "সর্বশেষ আপডেট:%s"
 strongsAndMorph: সংজ্ঞা এবং রূপবিদ্যা
+strongsUncertain: শব্দের মিল অনিশ্চিত।
+strongsAlternative: "বিকল্প:"
 externalLink: বাহ্যিক লিঙ্ক খুলুন
 internalLink: অভ্যন্তরীণ লিংক খুলুন
 referenceLink: রেফারেন্স লিঙ্ক খুলুন

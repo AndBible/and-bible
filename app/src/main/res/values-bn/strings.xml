@@ -139,6 +139,8 @@
   <string name="search_submit">অনুসন্ধান করুন</string>
   <string name="search_clear">অনুসন্ধানের লেখা মুছুন</string>
   <string name="search_engine_changed_reindex">অনুসন্ধান ইঞ্জিন আপডেট করা হয়েছে। অনুসন্ধান সূচি আবার তৈরি করতে হবে; এতে কিছুটা সময় লাগতে পারে।</string>
+  <string name="search_index_failed">%s-এর অনুসন্ধান সূচি তৈরি করা যায়নি</string>
+  <string name="search_index_no_strongs">%s-এর অনুসন্ধান সূচিতে কোনো স্ট্রং\'স নম্বর নেই, তাই সেগুলি দিয়ে এতে অনুসন্ধান করা যাবে না।</string>
   <string name="search_unsupported_syntax">এই অনুসন্ধানে এমন সিনট্যাক্স আছে যা সমর্থিত নয়: %s</string>
   <string name="search_regex">রেগুলার এক্সপ্রেশন (পরীক্ষামূলক)</string>
   <string name="search_regex_summary">রেজেক্স</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">সমস্ত বুকমার্কগুলি  লুকানোর জন্য টিক চিহ্নটি তুলে দিন  </string>
   <string name="prefs_show_mynotes_summary">আমার নোট সহ পদের আইকন দেখান </string>
   <string name="prefs_show_strongs_summary"> সংযোগ গ্রীক &amp; ইব্রীয় সংজ্ঞা </string>
-  <string name="prefs_show_morphology_summary">রবীনসনের গ্রীক অঙ্গসংস্থানবিদ্যা দেখান </string>
+  <string name="prefs_show_morphology_summary">গ্রীক ও হিব্রু রূপবিদ্যা দেখান</string>
   <string name="prefs_section_title_summary">নন্ ক্যানোনিকাল বিভাগের শিরোনাম দেখান </string>
   <string name="prefs_red_letter_summary">খ্রীষ্টের কথাগুলি লাল রঙের দেখান </string>
   <string name="prefs_verse_per_line_title">প্রত্যেক লাইনে একটি পদ</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">হিব্রু শব্দ সংজ্ঞার জন্য শক্তিশালী অভিধান চয়ন করুন</string>
   <string name="choose_strongs_greek_morphology_title">রবিনসন গ্রিক রূপবিদ্যা</string>
   <string name="choose_strongs_greek_morphology_summary">রবিনসন গ্রীক রূপবিদ্যা সংজ্ঞার জন্য অভিধান চয়ন করুন</string>
+  <string name="strongs_greek_numbering_title">গ্রীক ভাষার স্ট্রং\'স নম্বরক্রম</string>
+  <string name="strongs_greek_numbering_summary">কিছু বাইবেলে গ্রীক শব্দের নম্বর দেওয়া হয় শব্দের বিভক্তিযুক্ত রূপ অনুযায়ী, অন্যগুলিতে অভিধানের রূপ অনুযায়ী। যে নম্বর দেখানো হয়: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">বাইবেলে যেমন আছে</string>
+  <string name="strongs_greek_numbering_dictionary_form">অভিধানের রূপ</string>
+  <string name="strongs_greek_numbering_both">উভয়</string>
   <string name="choose_word_lookup_dictionary_title">শব্দ অনুসন্ধান অভিধান</string>
   <string name="choose_word_lookup_dictionary_summary">শব্দ অনুসন্ধানের জন্য অভিধান চয়ন করুন</string>
   <string name="lookup_in_dictionary">অভিধানে দেখুন</string>
@@ -422,6 +429,10 @@
   <string name="download_refreshing_book_list">উপলব্ধ নথিগুলির সতেজতা তালিকা</string>
   <string name="download_source_message1">নথিগুলি নিম্নলিখিত উত্স থেকে ডাউনলোড করা হয়:</string>
   <string name="error_downloading">ডাউনলোড করতে একটি ত্রুটি ঘটেছে। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ডাউনলোড ব্যর্থ হয়েছে, কারণ সংযোগ খুব ধীর ছিল বা বিচ্ছিন্ন হয়ে গেছে। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">অপেক্ষমাণ</string>
   <string name="error_downloading_status">হোস্ট যে সার্ভার %1$s এর কারণে একটি ত্রুটি ফিরিয়ে দিয়েছে %2$s (%3$d)।</string>
   <string name="storage_space_warning">অপর্যাপ্ত স্থানীয় সঞ্চয় স্থান।</string>
   <string name="too_many_jobs">অনেক কাজ চলছে। কিছু শেষ করার জন্য অপেক্ষা করুন এবং আবার চেষ্টা করুন.</string>
@@ -448,6 +459,7 @@
   <string name="failed_repositories_message">নিম্নলিখিত ডকুমেন্ট সংগ্রহস্থলের সাথে সংযোগ করতে পারেনি: \n\n %s \n\n </string>
   <string name="failed_downloads_message">নিম্নলিখিত ফাইলগুলি ডাউনলোড করা যায়নি:\n\n %s \n\n</string>
   <string name="cant_delete_document">এই নথি মুছে ফেলা যাবে না.</string>
+  <string name="addon_needs_newer_app">এই অ্যাড-অনের সর্বশেষ সংস্করণের জন্য AndBible-এর নতুন সংস্করণ প্রয়োজন।</string>
   <string name="bad_document_warning">এই নথিতে জানা সমস্যা আছে।</string>
   <!--Install zip file-->
   <string name="install_zip">ফাইল থেকে নথি লোড করুন</string>
@@ -579,6 +591,8 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="forward">অগ্রবর্তী</string>
   <string name="tts_lang_not_available">ভাষা উপলভ্য নয়।</string>
   <string name="tts_engine_not_available">এই ডিভাইসে টেক্সট-টু-স্পিচ কাজ করছে না। সিস্টেমের টেক্সট-টু-স্পিচ সেটিংসে একটি স্পিচ ইঞ্জিন ইনস্টল ও চালু আছে কি না পরীক্ষা করুন।</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">পড়ে শোনানোর প্রস্তুতি চলছে…</string>
   <string name="tts_audio_focus_denied">অন্য একটি অ্যাপ অডিও ব্যবহার করছে বলে পাঠ শুরু করা যায়নি।</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">কথা বলার গতি </string>
@@ -1004,6 +1018,7 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="help_search_title">অনুসন্ধান করুন</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">সার্চ টেক্সটে বিশেষ অক্ষর যেমন *, AND, OR, NOT অন্তর্ভুক্ত থাকতে পারে</string>
+  <string name="help_search_start">আপনি যা খুঁজতে চান তা লিখুন, তারপর লেখার পাশের অনুসন্ধান বোতামে ট্যাপ করুন অথবা কীবোর্ডের অনুসন্ধান কী চাপুন। ঘরটি খালি থাকলে একই বোতাম আপনার সাম্প্রতিক অনুসন্ধানগুলি দেখায়: আবার চালাতে যেকোনো একটিতে ট্যাপ করুন।</string>
   <string name="help_search_bible">শব্দগুলো কীভাবে মেলানো হবে তা বেছে নিন: সব শব্দ মানে প্রতিটি শব্দ আছে এমন পদ খোঁজে, যেকোনো শব্দ মানে অন্তত একটি শব্দ আছে এমন পদ খোঁজে, আর বাক্যাংশ মানে শব্দগুলো ঐ ক্রমে পাশাপাশি আছে এমন পদ খোঁজে।\n\nঅনুসন্ধানের ভেতরে আপনি ওয়াইল্ডকার্ড হিসেবে * ও ? ব্যবহার করতে পারেন (যেমন bless* মিলবে blessed ও blessing-এর সাথে), AND, OR ও NOT দিয়ে শব্দ যুক্ত করতে পারেন, এবং সরাসরি Strong\'s নম্বর খুঁজতে পারেন (যেমন strong:h0430)।</string>
   <string name="help_search_epub">শব্দগুলো কীভাবে মেলানো হবে তা বেছে নিন: সব শব্দ মানে প্রতিটি শব্দ আছে এমন অনুচ্ছেদ খোঁজে, যেকোনো শব্দ মানে অন্তত একটি শব্দ আছে এমন অনুচ্ছেদ খোঁজে, আর বাক্যাংশ মানে শব্দগুলো ঐ ক্রমে পাশাপাশি আছে এমন অনুচ্ছেদ খোঁজে।\n\nকাঁচা কোয়েরি সিনট্যাক্স আপনার লেখা অপরিবর্তিত অবস্থায় অনুসন্ধান ইঞ্জিনে পাঠায়, তাই আপনি নিজের কোয়েরি লিখতে পারেন: grace AND faith, grace OR faith, grace NOT faith, হুবহু বাক্যাংশের জন্য \"hope of glory\", bless দিয়ে শুরু হওয়া যেকোনো শব্দ মেলাতে bless*, এবং কাছাকাছি খুঁজতে grace NEAR faith।</string>
   <string name="help_search_details">আরো বিস্তারিত জানার জন্য দেখুন%s.</string>
@@ -1108,6 +1123,7 @@ http://www.heartlight.org, অনুমতি প্রদান করা হ�
   <string name="how_to_contribute">কিভাবে অবদান রাখতে হবে?</string>
   <string name="delete_label_only">শুধু লেবেল মুছুন</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">একজন বন্ধুকে সুপারিশ করুন</string>
   <string name="tell_friend_message1">আমি আপনাকে %sসুপারিশ করতে চাই.</string>
   <string name="tell_friend_message2">এটি অ্যান্ড্রয়েডের জন্য একটি শক্তিশালী, তবুও ব্যবহার করা সহজ, অফলাইন বাইবেল অধ্যয়ন অ্যাপ্লিকেশন।</string>
@@ -1206,6 +1222,7 @@ Google Play এ এগিয়ে যান</string>
   <string name="label_underline">আন্ডারলাইন করুন</string>
   <string name="auto_backups_title">স্বয়ংক্রিয় ব্যাকআপ</string>
   <string name="backup_file_info">অ্যাপ v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">v%1$d-তে আপডেটের আগে, %2$s</string>
   <string name="reset_databases_title">ডাটাবেস রিসেট করুন</string>
   <string name="reset_databases_description">পৃথক ডাটাবেসগুলি তাদের প্রাথমিক খালি অবস্থায় রিসেট করুন। এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
   <string name="last_crash_info_title">শেষ ক্র্যাশের তথ্য</string>
@@ -1715,6 +1732,7 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="prompt_is_text_transformation">টেক্সট রূপান্তর</string>
   <string name="prompt_is_text_transformation_description">একটি সরলীকৃত সিস্টেম প্রম্পট ব্যবহার করে যা টেক্সট বিষয়বস্তু রূপান্তর করার সময় ফরম্যাটিং (লিঙ্ক, শিরোনাম, বোল্ড/ইটালিক) সংরক্ষণ করে। কোনো টুল ব্যবহার করা হয় না। অনুবাদ ও সম্পাদনা প্রম্পটের জন্য আদর্শ।</string>
   <string name="llm_no_document_creation_intercepted">কাজ সম্পন্ন (নথি তৈরি অক্ষম)</string>
+  <string name="llm_note_page_deleted">পৃষ্ঠাটি মুছে ফেলা হয়েছে, তাই পাঠ্যটি সংরক্ষিত হয়নি।</string>
   <string name="llm_note_updated">নোট আপডেট হয়েছে</string>
   <string name="specify_before_run_title">কাজ নির্দিষ্ট করুন</string>
   <string name="specify_before_run_hint">নির্দিষ্ট কাজটি বর্ণনা করুন…</string>
@@ -1974,6 +1992,10 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="my_document_import_document">ফাইল নথি হিসেবে আমদানি করুন</string>
   <string name="my_document_import_empty_selection">কোনো আমদানিযোগ্য ফাইল নির্বাচন করা হয়নি</string>
   <string name="my_document_export_success">পৃষ্ঠাগুলি সফলভাবে রপ্তানি হয়েছে</string>
+  <string name="my_document_awaits_sync">এই নথিটি এখনও সিঙ্কের অপেক্ষায় আছে, তাই পরিবর্তনটি সংরক্ষিত হয়নি। পরবর্তী সম্পূর্ণ সিঙ্কের পরে আবার চেষ্টা করুন।</string>
+  <string name="my_document_text_kept_in">পাঠ্যটি তার নিজের জায়গায় সংরক্ষণ করা যায়নি। এটি আমার নথিপত্রে “%s”-এ একটি পৃষ্ঠা হিসেবে রাখা হয়েছে।</string>
+  <string name="study_pad_entry_not_added">এন্ট্রিটি যোগ করা যায়নি, কারণ এই স্টাডি প্যাড, অথবা এর আগের এন্ট্রিটি, এখন এই ডিভাইসে নেই। সিঙ্ক শেষ না হয়ে থাকলে, পরবর্তী সম্পূর্ণ সিঙ্কের পরে আবার চেষ্টা করুন।</string>
+  <string name="unsaved_pages_name">অসংরক্ষিত পৃষ্ঠা</string>
   <string name="ai_doc_choose_page">AI নথির পৃষ্ঠা বেছে নিন</string>
   <string name="prefs_show_ai_doc_markers_title">AI নথির মার্কার দেখান</string>
   <string name="prefs_show_ai_doc_markers_summary">পদের সাথে সংযুক্ত AI-উৎপন্ন নথির পৃষ্ঠার মার্কার আইকন দেখান</string>
@@ -2119,6 +2141,16 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="prompt_favorite_remove">প্রিয় থেকে সরান</string>
   <string name="window_unmaximise">সব উইন্ডো পুনরুদ্ধার করুন</string>
   <string name="window_menu_button">উইন্ডো মেনু</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">উইন্ডো ছোট করুন</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">ছোট করা</string>
+  <string name="window_is_active">সক্রিয় উইন্ডো</string>
+  <string name="window_is_links">লিঙ্ক উইন্ডো</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">সিঙ্ক গ্রুপ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">নথি চয়ন করুন</string>
   <string name="paste_from_clipboard">পেস্ট করুন</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">টানার হ্যান্ডেল</string>
@@ -2338,8 +2370,18 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="download_action">ডাউনলোড করুন</string>
   <string name="download_dont_ask_again">ডাউনলোড করুন, আর জিজ্ঞাসা করবেন না</string>
   <string name="download_dont_ask_again_consequence">ভবিষ্যতে এই প্রশ্ন ছাড়াই ডাউনলোড শুরু হবে।</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">স্ট্রং\'স নম্বর</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">স্ট্রং\'স নম্বরও ডাউনলোড করুন</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s”-ও ডাউনলোড করবেন?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">স্ট্রং\'স নম্বরের জন্য এই বাইবেলটি প্রয়োজন।</string>
   <string name="passphrase_did_not_work">পাসফ্রেজটি কাজ করেনি।</string>
   <string name="try_again">আবার চেষ্টা করুন</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">আপডেট করা যায়নি: %s।</string>
   <string name="interrupted_downloads_lead">এই নথিগুলি আবার ডাউনলোড করবেন?</string>
   <string name="interrupted_downloads_detail">সেগুলির ডাউনলোড বাধাপ্রাপ্ত হয়েছিল, তাই ইনস্টল হয়নি।</string>
   <string name="external_link_open_question">এই লিংক আপনার ব্রাউজারে খুলবেন?</string>
@@ -2421,6 +2463,10 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="sync_fetch_skip_gap_lead">%s-এ পরিবর্তন অনুপস্থিত। সেগুলো এড়িয়ে যাবেন?</string>
   <string name="sync_fetch_skip_gap_detail">ক্লাউডের ডেটা কপি করা হয়েছে, কিন্তু সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত, তাই আপনার সব ডিভাইসের নতুন পরিবর্তন সেগুলো না আসা পর্যন্ত স্থগিত আছে। এড়িয়ে যাওয়া পরিবর্তন এই ডিভাইসে কখনো আসবে না, এবং সেগুলোর উপর নির্ভরশীল পরবর্তী পরিবর্তন বাদ পড়তে পারে। আপনি অপেক্ষাও করতে পারেন এবং পরে সিঙ্ক সেটিংসে সেগুলো এড়িয়ে যেতে পারেন।</string>
   <string name="sync_skip_gap_not_now">এখন নয়</string>
+  <string name="reading_plan_unfinished_copy_change_lead">ক্লাউড কপি শেষ হওয়ার আগেই এই পরিকল্পনা পরিবর্তন করবেন?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">ক্লাউড কপি শেষ হওয়ার আগেই এই পরিকল্পনা রিসেট করবেন?</string>
+  <string name="reading_plan_unfinished_copy_detail">আপনার অন্যান্য ডিভাইস থেকে এই পরিকল্পনার অগ্রগতি হয়তো এখনও এখানে আসেনি। আপনি চালিয়ে গেলে, তা আপনার সব ডিভাইসে প্রতিস্থাপিত বা মুছে যেতে পারে। তা রাখতে, বাতিল করুন এবং পরবর্তী সম্পূর্ণ সিঙ্কের পরে আবার চেষ্টা করুন।</string>
+  <string name="reading_plan_awaits_copy_continue">তবুও চালিয়ে যান</string>
   <string name="sync_patch_gap_row_title">অনুপস্থিত পরিবর্তন: %s</string>
   <string name="sync_patch_gap_row_summary">সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত, তাই আপনার সব ডিভাইস থেকে আসা পরিবর্তন স্থগিত আছে। এই ডিভাইসে অনুপস্থিত পরিবর্তন এড়িয়ে যেতে ট্যাপ করুন।</string>
   <string name="sync_skip_gap_lead">“%s”-এর অনুপস্থিত পরিবর্তন এড়িয়ে যাবেন?</string>
@@ -2430,6 +2476,14 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="sync_too_old_detail">ক্লাউডের ডেটা এমন একটি নতুন সংস্করণ ব্যবহার করে যা এই অ্যাপ সমর্থন করে না। এর সিঙ্ক আপাতত বন্ধ করা হয়েছে; আবার চালু করতে অ্যাপ আপডেট করুন।</string>
   <string name="backup_replace_lead">আপনার %s ব্যাকআপ দিয়ে প্রতিস্থাপন করবেন?</string>
   <string name="backup_replace_detail">এই ডিভাইসে এখন যা আছে তা ওভাররাইট হবে এবং পুনরুদ্ধার করা যাবে না।</string>
+  <string name="restore_some_left_out_lead">কিছু বিভাগ পুনরুদ্ধার করা যাবে না</string>
+  <string name="restore_all_newer_lead">এই ব্যাকআপটি অ্যাপের নতুন সংস্করণ দিয়ে তৈরি করা হয়েছে</string>
+  <string name="restore_nothing_usable_lead">অ্যাপের এই সংস্করণ এই ব্যাকআপ পুনরুদ্ধার করতে পারে না</string>
+  <string name="restore_all_newer_detail">কিছুই পুনরুদ্ধার করা হয়নি। অ্যাপটি আপডেট করুন, তারপর এই ব্যাকআপটি আবার পুনরুদ্ধার করুন। এতে রয়েছে:\n%s</string>
+  <string name="restore_newer_sections">অ্যাপের নতুন সংস্করণ দিয়ে তৈরি। এগুলো পুনরুদ্ধার করতে অ্যাপটি আপডেট করুন:\n%s</string>
+  <string name="restore_damaged_sections">ব্যাকআপ ফাইলে ক্ষতিগ্রস্ত:\n%s</string>
+  <string name="restore_unknown_section">অন্যান্য বিষয়বস্তু যা এই সংস্করণ চেনে না</string>
+  <string name="restore_the_rest">বাকিগুলো পুনরুদ্ধার করুন</string>
   <string name="reset_database_lead">“%1$s” তার প্রাথমিক অবস্থায় রিসেট করবেন?</string>
   <string name="reset_database_detail">এর সমস্ত ডেটা স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।</string>
   <string name="reset_database_button">রিসেট</string>

@@ -40,6 +40,8 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 
 ### Required Fields
 
+A new bookmark needs a verse reference: one of these, or one of the other [methods](#verse-reference-methods).
+
 | Column | Description | Example |
 |--------|-------------|---------|
 | `osisRef` | OSIS scripture reference (primary method) | `Gen.1.1-Gen.1.3` |
@@ -57,15 +59,48 @@ AndBible uses **semicolon (`;`) separated** CSV format to handle commas that may
 | `verseStart`    | Starting verse number                           | `1`                            |
 | `chapterEnd`    | Ending chapter number                           | `1`                            |
 | `verseEnd`      | Ending verse number                             | `3`                            |
-| `ordinalStart`  | Starting verse ordinal number                   | `1`                            |
-| `ordinalEnd`    | Ending verse ordinal number                     | `3`                            |
+| `ordinalStart`  | Starting verse ordinal number (KJVA)            | `4`                            |
+| `ordinalEnd`    | Ending verse ordinal number (KJVA)              | `6`                            |
 | `createdAt`     | Creation timestamp (ISO format)                 | `2025-01-15T10:30:00Z`         |
 | `lastUpdatedOn` | Last modification timestamp                     | `2025-01-15T10:30:00Z`         |
 | `startOffset`   | Text selection start position                   | `0`                            |
 | `endOffset`     | Text selection end position                     | `25`                           |
-| `labels`        | Comma-separated label names                     | `Favorite,Study Notes`         |
+| `labels`        | Label names separated by `;`, the field in quotes | `"Favorite;Study Notes"`     |
 | `notes`         | Bookmark notes/comments                         | `Important passage for prayer` |
 | `customIcon`    | Custom icon identifier                          | `star`                         |
+| `wholeVerse`    | Bookmark covers whole verses (`true`) or a text selection (`false`) | `true`   |
+
+`wholeVerse` is the last column of an export. A row is imported as a text selection only when it has both `startOffset` and
+`endOffset` and `wholeVerse` is not `true`. Without both offsets there is no selection to mark, so the bookmark covers whole
+verses whatever the column says. If the column is missing, empty or not `true`/`false` (case is ignored), the offsets decide
+for a new bookmark, and an existing bookmark (see below) keeps its setting.
+
+### Importing over existing bookmarks
+
+A row whose `id` is already in the app changes that bookmark; any other row creates a new one. A change touches only what the
+file holds:
+
+- A field whose column is not in the file stays as it is. Things that have no column (the place, indent and expanded state in
+  Study Pads, playback settings, the format of the note) always stay. A file may even leave out the verse reference.
+- A cell that is the same as in an export of the bookmark changes nothing. Importing a fresh export on the same device
+  therefore changes nothing. A row that changes nothing is not counted as updated.
+- An empty `notes` or `customIcon` cell removes the value. Empty `startOffset` and `endOffset` cells remove the text
+  selection, and the bookmark then covers whole verses. So does a new verse reference in a file that has neither offset
+  column: the old offsets do not fit another verse. An empty date, reference or `labels` cell is ignored.
+- An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
+- `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
+  them. In a new bookmark they are read as KJVA.
+- `ordinalStart` and `ordinalEnd` win over the other reference columns. To move a bookmark to another verse, change the ordinal
+  columns or leave them out of the file; if they still have the old verse, a change in `osisRef` or `bibleRef` has no effect.
+  The same goes for the other columns, in the order of the [methods](#verse-reference-methods): an unchanged `osisRef` wins
+  over an edited `bibleRef`.
+- To make a text selection of a whole-verse bookmark, set `wholeVerse` to `false` and fill both offsets. Offsets alone do not
+  change it.
+- `labels` is the full list: labels missing from it are removed from the bookmark and new ones are added. Labels that stay keep
+  their place in the Study Pad. If the file has no `wholeVerse` column (exports of older app versions), the order of the labels
+  means nothing: the bookmark keeps its primary label if that is still in the list.
+- Labels are found by name. A label that was renamed in the app after the export is therefore created again under its old name,
+  and replaces the renamed one on the bookmark.
 
 ## Verse Reference Methods
 
@@ -75,8 +110,11 @@ AndBible supports multiple ways to specify verse references in your CSV file. Th
 Use `ordinalStart` and `ordinalEnd` columns for the most reliable import:
 ```csv
 ordinalStart;ordinalEnd
-1;3
+4;6
 ```
+The example is Genesis 1:1-3. An ordinal is the position of the verse in the KJVA versification, in which the introductions of
+the Bible, the testaments, the books and the chapters have a number too. If you write a file by hand, leave these columns out
+and use a reference: when a row has both, the ordinals win.
 
 ### 2. OSIS References
 Use the `osisRef` column for standard OSIS format:
@@ -102,13 +140,19 @@ Genesis 1:1-3
 ## Labels and Categories
 
 ### Exporting Labels
-- Labels are exported as comma-separated values in the `labels` column
-- Example: `Favorite,Prayer,Study Notes`
+- Labels are exported in the `labels` column, separated by semicolons (`;`). The semicolon also separates the columns, so a
+  field with several labels is in double quotes
+- Example: `"Favorite;Prayer;Study Notes"`
+- The bookmark's primary label (the one that decides its highlight style) is written first
 
 ### Importing Labels
+- Separate several labels with `;` and put the field in double quotes. A comma does not separate labels:
+  `Favorite,Prayer` is one label with that name
 - Labels that don't exist will be created automatically
 - Label names are case-sensitive
-- Empty or whitespace-only labels are ignored
+- The first label in the field becomes the bookmark's primary label (for an existing bookmark, see also
+  the file without a `wholeVerse` column above)
+- Empty or whitespace-only labels are ignored, and an empty field leaves the labels of an existing bookmark alone
 - New labels are assigned the default system color
 
 ## Sample CSV File
@@ -116,9 +160,9 @@ Genesis 1:1-3
 Here's an example of a complete CSV file:
 
 ```csv
-osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon
-Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;1;1;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;Creation,Favorite;In the beginning God created;
-John.3.16;John 3:16;ESV;John;3;16;3;16;2;26137;26137;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;Salvation,Love;For God so loved the world;
+osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon;wholeVerse
+Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;;true
+John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;;true
 ```
 
 ## Tips and Best Practices
@@ -174,7 +218,7 @@ John.3.16;John 3:16;ESV;John;3;16;3;16;2;26137;26137;2025-01-15T11:00:00Z;2025-0
 ### Date Format
 - Timestamps use ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`
 - All times are stored in UTC timezone
-- Missing timestamps default to current date/time
+- Missing timestamps default to current date/time in a new bookmark; an existing bookmark keeps its own
 
 ### Field Escaping
 - Fields containing semicolons, quotes, or newlines are automatically quoted

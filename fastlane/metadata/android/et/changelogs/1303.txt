@@ -1,0 +1,8 @@
+• Märkmesse viimati kirjutatud tekst ei lähe enam kaotsi
+• Kopeeritud tekst on täielik ja täpne
+• Siltide muutmine säilitab õppetükkide järjekorra
+• Turvalisem CSV-import, taastamine ja WebDAV
+• HTML- ja Markdown-lehed kuvatakse õigesti
+• Parem raamatuvalik, klaviatuur ja ekraanilugeja
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

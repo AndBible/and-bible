@@ -21,6 +21,7 @@ clearLog: ล้างบันทึกข้อผิดพลาด
 editTextPlaceholder: แตะเพื่อแก้ไขข้อความ
 myDocumentEdit: แก้ไขหน้า
 myDocumentEmptyPlaceholder: แตะเพื่อเริ่มแก้ไขหน้านี้
+myDocumentPageUnavailable: ขณะนี้แก้ไขหน้านี้ไม่ได้ อาจยังรอการซิงค์อยู่
 inputPlaceholder: เขียนที่นี่
 inputReference: ป้อนข้อพระคัมภีร์
 invalidReference: ไม่พบข้อพระคัมภีร์
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: คุณแน่ใจหรือไม่ว่�
 createdAt: "สร้างเมื่อ: %s"
 lastUpdatedOn: "อัปเดตล่าสุด: %s"
 strongsAndMorph: คำจำกัดความและสัณฐานวิทยา
+strongsUncertain: การจับคู่คำไม่แน่นอน
+strongsAlternative: "ทางเลือกอื่น:"
 externalLink: เปิดลิงก์ภายนอก
 internalLink: เปิดลิงก์ภายใน
 referenceLink: เปิดลิงก์อ้างอิง

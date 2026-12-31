@@ -120,7 +120,7 @@ class SpeakTransportServiceImpl(
     private fun refreshBookmarkVisibility() {
         visibilityJob?.cancel()
         visibilityJob = scope.launch {
-            bookmarkVisible = rawSpeakBookmarks().isNotEmpty()
+            bookmarkVisible = bookmarkControl.speakBookmarks().isNotEmpty()
             refresh()
         }
     }
@@ -158,17 +158,8 @@ class SpeakTransportServiceImpl(
         bookmarkButtonVisible = bookmarkVisible,
     )
 
-    // Classic SpeakTransportWidget.speakBookmarks (:179-184)
-    private suspend fun rawSpeakBookmarks(): List<BookmarkEntities.BaseBookmarkWithNotes> {
-        val label = bookmarkControl.speakLabel()
-        val bible = bookmarkControl.getBibleBookmarksWithLabel(label)
-            .sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) }
-        val generic = bookmarkControl.getGenericBookmarksWithLabel(label)
-        return bible + generic
-    }
-
     override suspend fun speakBookmarks(): List<SpeakBookmarkRowVd> {
-        val list = rawSpeakBookmarks()
+        val list = bookmarkControl.speakBookmarks()
         bookmarkCache = list.associateBy { it.id.toString() }
         return list.map { SpeakBookmarkRowVd(it.id.toString(), labelOf(it)) }
     }
@@ -181,7 +172,7 @@ class SpeakTransportServiceImpl(
         scope.launch {
             // Only the database read runs off Main; speakFrom touches the speak engine and must run on Main.
             val found = withContext(Dispatchers.Default) {
-                val list = rawSpeakBookmarks()
+                val list = bookmarkControl.speakBookmarks()
                 val map = list.associateBy { it.id.toString() }
                 bookmarkCache = map
                 map[id]

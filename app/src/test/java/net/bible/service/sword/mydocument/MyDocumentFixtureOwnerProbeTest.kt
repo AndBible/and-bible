@@ -15,7 +15,12 @@ import org.koin.core.context.GlobalContext
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Bounded diagnostic of the actual startup registration tail; does not change fixture ownership. */
+/**
+ * Bounded diagnostic of the actual startup registration tail; does not change fixture ownership.
+ *
+ * The held dispatchers queue the block before they signal `reached`: signalled first, the test could advance the
+ * scheduler while it was still empty, and the tail then waited for an advance that never came.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
@@ -44,8 +49,8 @@ class MyDocumentFixtureOwnerProbeTest {
         val retainedLauncher = OrderedLauncher(priorScope)
         MyDocumentBookManager.mainDispatcher = object : CoroutineDispatcher() {
             override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                reached.complete(Unit)
                 held.dispatch(context, block)
+                reached.complete(Unit)
             }
         }
         org.koin.core.context.loadKoinModules(org.koin.dsl.module {
@@ -105,8 +110,8 @@ class MyDocumentFixtureOwnerProbeTest {
         val reached = CompletableDeferred<Unit>()
         MyDocumentBookManager.mainDispatcher = object : CoroutineDispatcher() {
             override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                reached.complete(Unit)
                 held.dispatch(context, block)
+                reached.complete(Unit)
             }
         }
         var tail: Job? = null
@@ -163,8 +168,8 @@ class MyDocumentFixtureOwnerProbeTest {
         val reached = CompletableDeferred<Unit>()
         MyDocumentBookManager.mainDispatcher = object : CoroutineDispatcher() {
             override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                reached.complete(Unit)
                 held.dispatch(context, block)
+                reached.complete(Unit)
             }
         }
         val tail = prior.launch("mydocument-sync") { MyDocumentBookManager.registerAllDocuments() }
@@ -213,8 +218,8 @@ class MyDocumentFixtureOwnerProbeTest {
         val reachedMain = CompletableDeferred<Unit>()
         val dispatcher = object : CoroutineDispatcher() {
             override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-                reachedMain.complete(Unit)
                 heldDispatcher.dispatch(context, block)
+                reachedMain.complete(Unit)
             }
         }
         MyDocumentBookManager.mainDispatcher = dispatcher

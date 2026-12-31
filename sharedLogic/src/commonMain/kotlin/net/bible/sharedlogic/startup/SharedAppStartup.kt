@@ -50,6 +50,8 @@ class StartupHooks(
     val isSwordLoaded: () -> Boolean,
     /** iOS cold-start retries must not observe a partially published dependency graph. Android keeps its legacy path. */
     val isolateKoinPublication: Boolean = false,
+    /** Called with the name of each step just before it runs (Android's crash guard notes it). Must not throw. */
+    val onStep: (String) -> Unit = {},
 )
 
 /** The startup steps shared by Android and iOS, in the order Android has always run them. */
@@ -78,8 +80,10 @@ object SharedAppStartup {
      */
     fun start(hooks: StartupHooks) {
         // This must be done before accessing JSword to prevent default folders being used
+        hooks.onStep("folders")
         hooks.initialiseJSwordFolders()
 
+        hooks.onStep("koin")
         if (KoinPlatform.getKoinOrNull() == null) {
             if (hooks.isolateKoinPublication) {
                 val candidate = org.koin.core.KoinApplication.init()
@@ -106,6 +110,7 @@ object SharedAppStartup {
         val koin = KoinPlatform.getKoin()
 
         // Folder initialisation precedes Koin; install the transport at the first safe point instead.
+        hooks.onStep("koin-services")
         installDownloadTransport(koin)
         configureJswordProgressTexts { KoinPlatform.getKoin().get() }
 
@@ -115,8 +120,10 @@ object SharedAppStartup {
         installErrorListener(hooks.reportJSwordError)
 
         // BookInstallWatcher is Koin-resolved, so it can only start once Koin is up (not inside initialiseJSwordFolders)
+        hooks.onStep("install-watcher")
         if (hooks.isSwordLoaded()) startBookInstallWatcher(koin)
 
+        hooks.onStep("activity-center")
         startActivityCenter(koin)
     }
 

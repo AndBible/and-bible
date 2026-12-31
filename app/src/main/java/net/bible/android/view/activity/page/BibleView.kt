@@ -57,6 +57,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import net.bible.sharedui.reading.bridge.ReadingBridge
 import net.bible.sharedui.reading.bridge.ReadingKeyActions
+import net.bible.sharedui.reading.session.LeavingPages
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.ReadingLinkHandler
 import net.bible.sharedui.reading.session.UriConstants
@@ -120,6 +121,7 @@ import net.bible.sharedui.currentWorkspaceThemeSeedArgb
 import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
+import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.service.sword.epub.isEpub
@@ -474,7 +476,8 @@ class BibleView(
                     selText,
                     SearchType.PHRASE,
                     SearchControl.SearchBibleSection.ALL,
-                    ""
+                    "",
+                    expandStrongs = false, // shown in the search field
                 )
 
                 // F6 Task 8b entry point 7: retarget into the reading view's search when a Compose
@@ -711,6 +714,10 @@ class BibleView(
         get() = session.editingTextInJs
         set(value) { session.editingTextInJs = value }
 
+    var lastPressInModal: Boolean
+        get() = session.lastPressInModal
+        set(value) { session.lastPressInModal = value }
+
     fun stopSelection(removeRanges: Boolean = false) {
         currentSelection = null
         currentSelectionText = null
@@ -872,8 +879,7 @@ class BibleView(
 
     override fun destroy() {
         toBeDestroyed = true
-        gestureListener.destroy()
-        pageTiltScroller.destroy()
+        releaseHost()
         removeJavascriptInterface("androidBridge")
         removeJavascriptInterface("androidEscape")
     }
@@ -948,10 +954,45 @@ class BibleView(
         emit(BibleViewEvents.closeModals())
         modalOpen = false
         editingTextInJs = false
+        lastPressInModal = false
         documentLoader.forgetDocument()
         listenEvents = true
         updateBackgroundColor()
         updateActive()
+    }
+
+    /** Set while the page saves its open editors after [leave]; ends the wait. */
+    private var onLeft: (() -> Unit)? = null
+    private var leaving = false
+
+    /** Whether the page has started and can be asked to save; see [leave]. */
+    val isPageReady: Boolean get() = !session.jsChannel.loading
+
+    /**
+     * Takes this view off the screen for good and asks its page to save the note editors open in it (#4423); [onSaved]
+     * runs when it has, or when its renderer is gone. The owner then calls [doDestroy], also when the page never
+     * answers. Only the page's data writes have an effect meanwhile: the session is disposed.
+     */
+    fun leave(onSaved: () -> Unit) {
+        (parent as? ViewGroup)?.removeView(this)
+        releaseHost()
+        listenEvents = false
+        session.dispose()
+        leaving = true
+        onLeft = onSaved
+        // The page's bridge calls are synchronous, so its saves have reached native before the answer.
+        evaluateJavascript(LeavingPages.SAVE_JS) { left() }
+    }
+
+    private fun left() = onLeft.also { onLeft = null }?.invoke()
+
+    private var hostReleased = false
+
+    private fun releaseHost() {
+        if (hostReleased) return
+        hostReleased = true
+        gestureListener.destroy()
+        pageTiltScroller.destroy()
     }
 
     fun doDestroy() {
@@ -1191,6 +1232,10 @@ class BibleView(
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             Log.i(TAG, "onRenderProcessGone")
+            if (leaving) { // nothing to recover
+                left()
+                return true
+            }
             // removeView can synchronously move input focus to a surviving pane.
             rendererRecoveryFocus.rendererGone(window.id)
             // A dead renderer's WebView cannot be reused. Dispose it (also evicting the factory
@@ -1359,6 +1404,7 @@ class BibleView(
         disableClickToEdit = CommonUtils.settings.disableClickToEdit,
         llmConfigured = CommonUtils.settings.llmConfigured,
         notesContentType = CommonUtils.settings.notesContentType,
+        strongsNumbering = CommonUtils.settings.strongsGreekNumbering(),
         strongHighlights = VideoLook.enabled,
     )
 

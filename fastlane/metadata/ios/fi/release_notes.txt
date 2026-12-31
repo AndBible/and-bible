@@ -1,7 +1,9 @@
-• Lukusuunnitelma: päiväluettelo avautuu nykyisen päivän kohdalta
-• Synkronoitu lukuedistyminen päivittyy avoimiin näkymiin
-• Nopeampi ePub-hakuindeksi, luotettavammat raamatunlinkit
-• Muita korjauksia ja parannuksia
+• Muistiinpanoon viimeksi kirjoitettu teksti ei enää katoa
+• Kopioitu teksti on täydellinen ja tarkka
+• Ryhmien muuttaminen säilyttää opintoalustojen järjestyksen
+• Turvallisempi CSV-tuonti, palautus ja WebDAV
+• HTML- ja Markdown-sivut näkyvät oikein
+• Parempi kirjanvalitsin, näppäimistö- ja ruudunlukutuki
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
 

@@ -33,6 +33,11 @@ fun Strings.appSettingsLabels() = AppSettingsLabels(
     strongsHebrewDictionarySummary = chooseStrongsHebrewDictionarySummary,
     robinsonGreekMorphologyTitle = chooseStrongsGreekMorphologyTitle,
     robinsonGreekMorphologySummary = chooseStrongsGreekMorphologySummary,
+    strongsGreekNumberingTitle = strongsGreekNumberingTitle,
+    strongsGreekNumberingSummary = strongsGreekNumberingSummary,
+    strongsGreekNumberingAsInBible = strongsGreekNumberingAsInBible,
+    strongsGreekNumberingDictionaryForm = strongsGreekNumberingDictionaryForm,
+    strongsGreekNumberingBoth = strongsGreekNumberingBoth,
     disabledWordLookupDictionariesTitle = chooseWordLookupDictionaryTitle,
     disabledWordLookupDictionariesSummary = chooseWordLookupDictionarySummary,
 

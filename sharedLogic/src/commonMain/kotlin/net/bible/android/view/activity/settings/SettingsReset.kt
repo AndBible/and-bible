@@ -16,8 +16,11 @@
  */
 package net.bible.android.view.activity.settings
 
+import net.bible.service.sword.applyStrongsNumberingChange
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.settings.DeviceLocalPrefs
+import net.bible.sharedcore.settings.STRONGS_GREEK_NUMBERING_KEY
+import net.bible.sharedcore.settings.SettingsPlatformFlags
 import org.koin.mp.KoinPlatform
 
 /**
@@ -31,6 +34,7 @@ object SettingsReset {
         "strongs_greek_dictionary",
         "strongs_hebrew_dictionary",
         "robinson_greek_morphology",
+        STRONGS_GREEK_NUMBERING_KEY,
         "disabled_word_lookup_dictionaries",
         "navigate_to_verse_pref",
         "open_links_in_special_window_pref",
@@ -66,17 +70,23 @@ object SettingsReset {
         "trusted_link_domains",
     )
 
-    /** Clears the original typed DB keys and device-local keys; callers own UI refresh. */
+    /**
+     * Clears the original typed DB keys and device-local keys. Callers own the UI refresh, except what a changed
+     * Strong's numbering needs ([applyStrongsNumberingChange]).
+     */
     fun performReset(
         editor: AppSettings = KoinPlatform.getKoin().get(),
         devicePrefs: DeviceLocalPrefs = KoinPlatform.getKoin().get(),
+        platform: SettingsPlatformFlags? = KoinPlatform.getKoinOrNull()?.getOrNull(),
     ) {
-        for(key in RESET_KEYS) {
-            editor.removeString(key)
-            editor.removeBoolean(key)
-            editor.removeLong(key)
-            editor.removeDouble(key)
+        editor.applyStrongsNumberingChange(platform) {
+            for(key in RESET_KEYS) {
+                editor.removeString(key)
+                editor.removeBoolean(key)
+                editor.removeLong(key)
+                editor.removeDouble(key)
+            }
+            for (key in DEVICE_LOCAL_RESET_KEYS) devicePrefs.remove(key)
         }
-        for (key in DEVICE_LOCAL_RESET_KEYS) devicePrefs.remove(key)
     }
 }

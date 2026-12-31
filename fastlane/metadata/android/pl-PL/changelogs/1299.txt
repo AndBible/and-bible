@@ -1,0 +1,6 @@
+• Lista zakładek od razu pokazuje nowe zakładki, bez restartu
+• Zakładki ukryte przez filtr nie należą już do zaznaczenia
+• Moje dokumenty są zawsze aktualne, każdy dokument widnieje raz
+• Inne poprawki i ulepszenia
+
+AndBible 6.0: jedna aplikacja do studiowania Biblii także na Windows, Mac i Linux, z odnowionym interfejsem. Zrób kopię zapasową przed aktualizacją. Zmiany: andbible.org

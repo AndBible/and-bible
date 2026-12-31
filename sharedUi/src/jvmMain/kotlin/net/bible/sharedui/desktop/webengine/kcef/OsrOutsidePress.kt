@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.desktop.webengine.kcef
 
+import net.bible.sharedui.desktop.webengine.PaneFocus
 import java.awt.AWTEvent
 import java.awt.Point
 import java.awt.Rectangle
@@ -25,15 +26,15 @@ import java.awt.event.MouseEvent
 import javax.swing.SwingUtilities
 
 /**
- * Takes the off-screen pane's focus away when the user presses outside it in the same window (toolbar, drawer, overlays
+ * Takes a web pane's Compose focus away when the user presses outside it in the same window (toolbar, drawer, overlays
  * that do not take Compose focus themselves). An AWT toolkit listener sees the press before Compose does, on the EDT; it is
  * installed while the pane's content is composed ([install]) and removed with [uninstall].
  *
  * @param paneRect the pane's bounds on screen (AWT units), null while not laid out
  * @param paneWindow the root window containing the pane, null when unknown
  */
-internal class OsrOutsidePress(
-    private val focus: OsrFocus,
+class OsrOutsidePress(
+    private val focus: PaneFocus,
     private val paneRect: () -> Rectangle?,
     private val paneWindow: () -> Any?,
 ) : AWTEventListener {

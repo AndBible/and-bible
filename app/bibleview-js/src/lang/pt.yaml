@@ -21,6 +21,7 @@ clearLog: Limpar o registo de erros
 editTextPlaceholder: Toque para editar o texto
 myDocumentEdit: Editar página
 myDocumentEmptyPlaceholder: Toque para começar a editar esta página
+myDocumentPageUnavailable: Não é possível editar esta página agora. Pode ainda estar a aguardar a sincronização.
 inputPlaceholder: Escreva aqui
 inputReference: Introduza a referência Bíblica
 invalidReference: Não foi encontrado o versículo
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Tem a certeza que quer remover este marcador?
 createdAt: "Criado %s"
 lastUpdatedOn: "Última atualização %s"
 strongsAndMorph: Definição e morfologia
+strongsUncertain: Correspondência incerta.
+strongsAlternative: "Alternativa:"
 externalLink: Abrir link externo
 internalLink: Abrir ligação interna
 referenceLink: Abrir link de referência

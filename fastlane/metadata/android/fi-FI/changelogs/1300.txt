@@ -1,0 +1,8 @@
+• Näkyvä hakupainike ja vähemmän epäonnistuneita hakuja
+• Muistiinpanon työkalurivin napautus ei enää sulje muistiinpanoa
+• Kuuntelulista-widget näyttää kaikki kirjanmerkkinsä
+• Uudet kirjanmerkit näkyvät luettelossa heti
+• Omat dokumentit pysyy ajan tasalla
+• Muita korjauksia ja parannuksia
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

@@ -52,6 +52,7 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.cloud.CloudDocFilter
 import net.bible.sharedcore.cloud.CloudDocItem
@@ -185,8 +186,10 @@ class CustomRepositoryEditorDeps(
  *   `awaitIntent(...)` then `loadDocuments(true)`. The hop is now an in-graph `navigate` -- an
  *   Intent would launch the host at itself, since `CustomRepositories` is a destination of this very
  *   graph -- and an in-graph hop has no result to await, so the host ARMS the reload when its menu
- *   row navigates and this call performs it on the way back. The arm drives it from an effect that
- *   is deliberately NOT one-shot: every (re)composition of this entry is exactly a return to it.
+ *   row navigates and this call performs it on the way back. The arm calls it from the setup effect
+ *   once this entry's setup has FINISHED, on every later (re)composition: each of those is a return
+ *   to it. Before that it is not called -- [refreshCatalogue] takes the armed reload over itself, and
+ *   nothing may load while [askIfWantToProceed] is unanswered (#4387).
  *
  * - [onCancelDownload] is the per-row cancel button (`:344`), which resolves the row's docId back to
  *   a `Book` through the host's map and calls `downloadControl.cancelDownload`. **The plan's deps
@@ -760,9 +763,12 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         // it on every return would re-ask the download question, re-fire the permission request,
         // re-fetch the catalogue -- and re-enqueue every requested/recommended book, since
         // onAutoDownload's downloadRequestedBooks has no BEING_INSTALLED guard of its own. The key
-        // is stamped BEFORE the first suspension point on purpose: the gate is a modal dialog, so
-        // nothing can navigate away underneath it, and a flag set only on success would re-ask after
-        // a refusal.
+        // does not repeat: the gate and the permission request have a stamp of their own. The load and
+        // the auto-download are stamped only when they have FINISHED: leaving for a child destination
+        // cancels them, and the way back has to run them again (#4387). Once the setup HAS finished, a return
+        // has only classic onCustomRepositories()'s `loadDocuments(true)` follow-up (:899-905) left to do -- see
+        // DownloadDeps.reloadCatalogueIfRequested. It must not have an effect of its own: that one would load
+        // before the gate is answered, and beside the load that follows the answer.
         //
         // The session half of the key matters MOST here: a recreation rebuilds the session empty and
         // this block is what fills it (`refreshCatalogue`, and on onboarding `onAutoDownload`), so a
@@ -776,29 +782,30 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         val gateKey = downloadGateKey(firstDownload, downloadRecommended, search, addons, documentIds)
         var gateAnsweredFor by rememberSaveable { mutableStateOf<String?>(null) }
         var ranEntrySetupFor by rememberSaveable { mutableStateOf<String?>(null) }
+        var finishedEntrySetupFor by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(seedKey) {
-            if (ranEntrySetupFor == seedKey) return@LaunchedEffect
-            ranEntrySetupFor = seedKey
-            if (gateAnsweredFor != gateKey) {
-                if (!d.askIfWantToProceed()) {
-                    navController.popOrExit(backStackEntry, deps.exitHost)
-                    return@LaunchedEffect
-                }
-                gateAnsweredFor = gateKey
+            if (finishedEntrySetupFor == seedKey) {
+                d.reloadCatalogueIfRequested()
+                return@LaunchedEffect
             }
-            d.requestNotificationPermission()
+            if (ranEntrySetupFor != seedKey) {
+                if (gateAnsweredFor != gateKey) {
+                    if (!d.askIfWantToProceed()) {
+                        navController.popOrExit(backStackEntry, deps.exitHost)
+                        return@LaunchedEffect
+                    }
+                    gateAnsweredFor = gateKey
+                }
+                d.requestNotificationPermission()
+                ranEntrySetupFor = seedKey
+            }
             // false = do not FORCE a repository re-fetch; the host still honours its own
             // isRepoBookListOld staleness cache (classic :241-243). Positional because Kotlin
             // forbids named arguments on function types.
             d.refreshCatalogue(false)
             d.onAutoDownload(documentIds, downloadRecommended)
+            finishedEntrySetupFor = seedKey
         }
-
-        // Classic onCustomRepositories()'s `loadDocuments(true)` follow-up (:899-905), re-armed on
-        // the way back from the in-graph hop -- see DownloadDeps.reloadCatalogueIfRequested. NOT
-        // one-shot, deliberately, and that is the whole point of it: a (re)composition of this entry
-        // IS the return to it. The host answers "nothing pending" on a first entry.
-        LaunchedEffect(Unit) { d.reloadCatalogueIfRequested() }
 
         // Classic :253-255: bridge.statuses -> applyProgress, for the lifetime of the screen.
         DisposableEffect(Unit) {
@@ -831,6 +838,8 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
         val searchModeActive by controller.searchModeActive.collectAsState()
         val arrangement by controller.arrangement.collectAsState()
         val repositories by controller.repositories.collectAsState()
+        val failedRepositories by controller.failedRepositories.collectAsState()
+        val catalogueLoading by controller.catalogueLoading.collectAsState()
         val rememberArrangement by controller.rememberArrangement.collectAsState()
         val arrangementIsDefault by controller.arrangementIsDefault.collectAsState()
         val bibleInstalled by d.hasBible.collectAsState()
@@ -898,13 +907,13 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 onRememberChange = controller::setRememberArrangement,
                 onResetArrangement = controller::resetArrangement,
                 onRowClick = { row ->
-                    if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId)
+                    if (selectionMode) controller.toggle(row.docId) else controller.select(row.docId, row.parentDocId)
                 },
                 onRowLongClick = { row ->
                     controller.enterSelection()
                     controller.toggle(row.docId)
                 },
-                onDownload = { controller.select(it.docId) },
+                onDownload = { controller.select(it.docId, it.parentDocId) },
                 onCancel = { row -> d.onCancelDownload(row.docId) },
                 onSelectionAbout = controller::about,
                 onSelectionDelete = controller::delete,
@@ -912,9 +921,25 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                 onSelectionUnlock = controller::unlock,
                 unlockVisible = displayed.firstOrNull { it.docId in selectedIds }?.enciphered == true,
                 deleteVisible = anySelectedDeletable(displayed, selectedIds),
+                failedRepositories = failedRepositories,
+                retryEnabled = !catalogueLoading,
+                onRetry = {
+                    // UNDISPATCHED: the load counts as running before a second tap can be handled.
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        controller.retryFailedRepositories {
+                            isRefreshing = true
+                            try {
+                                d.refreshCatalogue(true)
+                            } finally {
+                                isRefreshing = false
+                            }
+                        }
+                    }
+                },
                 onDismissError = controller::dismissError,
                 onConfirmDialog = controller::confirmDialog,
                 onDismissDialog = controller::dismissDialog,
+                onDownloadExtraChange = controller::setDownloadExtra,
                 onConfirmProceed = controller::confirmProceed,
                 onDismissProceed = controller::dismissProceed,
                 onNavigateUp = { navController.popOrExit(backStackEntry, deps.exitHost) },
@@ -924,7 +949,11 @@ fun NavGraphBuilder.downloadNavGraph(navController: NavHostController, deps: Dow
                     // A bottom bar replaces Scaffold's content bottom inset, so it must also own the IME.
                     if (firstDownload) {
                         Button(
-                            onClick = { navController.popOrExit(backStackEntry, deps.exitHost) },
+                            onClick = {
+                                // The host keeps its controller: a selection would still be there on the next visit.
+                                controller.clearSelection()
+                                navController.popOrExit(backStackEntry, deps.exitHost)
+                            },
                             enabled = bibleInstalled,
                             modifier = Modifier.fillMaxWidth()
                                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))

@@ -1,0 +1,8 @@
+• Un bouton de recherche visible et moins de recherches en échec
+• Toucher la barre d'outils d'une note ne la ferme plus
+• Le widget Liste d'écoute affiche tous ses signets
+• Les nouveaux signets apparaissent aussitôt
+• Mes documents reste à jour
+• Autres corrections et améliorations
+
+AndBible 6.0 : étude biblique multiplateforme, aussi sur Windows, Mac et Linux, avec interface renouvelée. Sauvegardez avant la mise à jour. Changements : andbible.org

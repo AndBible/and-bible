@@ -46,7 +46,8 @@ When you successfully complete a **Word Scramble**, **Word Type** or
 **Word Order** exercise in the [Memorize](memorize.md) view, the verses
 in the exercise are automatically marked as memorized. The marking is also
 saved when you tap **Mark as memorized** in the Memorize view’s menu, even
-if you have not run an exercise.
+if you have not run an exercise. Reopening an exercise that you finished
+earlier does not mark the verses again.
 
 You can also disable the automatic marking, for example if you prefer to
 mark verses manually after reviewing them yourself:

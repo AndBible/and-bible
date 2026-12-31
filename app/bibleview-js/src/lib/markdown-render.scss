@@ -1,5 +1,5 @@
 // Shared styles for rendered markdown content.
-// Used by EditableText.vue (.markdown-notes) and OsisFragment.vue (.mydoc-markdown).
+// Used by EditableText.vue (.markdown-notes) and OsisFragment.vue (.mydoc-markdown, .mydoc-html).
 
 @mixin markdown-content {
     h1, h2, h3, h4, h5, h6 {
@@ -46,6 +46,14 @@
         overflow-x: auto;
     }
 
+    // The block has its own box. On the code in it, which is inline, the padding would indent the first line only and the
+    // background of one line would cover the line above.
+    pre code {
+        padding: 0;
+        background-color: transparent;
+        border-radius: 0;
+    }
+
     a {
         color: var(--link-color);
         text-decoration: underline;
@@ -82,6 +90,10 @@
 
     code, pre {
         background-color: #2d2d2d;
+    }
+
+    pre code {
+        background-color: transparent;
     }
 
     a {

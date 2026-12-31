@@ -851,15 +851,15 @@ class ReadingSearchHostTest {
         assertEquals("PHRASE", CommonUtils.settings.getString("epubSearch-SearchType"))
     }
 
-    /** FTS is stored as an ABSENT value, exactly as classic wrote `searchType?.name`. */
+    /** Raw query syntax is stored explicitly: an absent value means "All words". */
     @Test
-    fun theFtsModePersistsAsNoStoredSearchType() {
+    fun theFtsModePersistsExplicitly() {
         val h = host()
         h.persistEpubSearchMode(EpubSearchMode.PHRASE)
 
         h.persistEpubSearchMode(EpubSearchMode.FTS)
 
-        assertNull(CommonUtils.settings.getString("epubSearch-SearchType"))
+        assertEquals("FTS", CommonUtils.settings.getString("epubSearch-SearchType"))
     }
 
     /**
@@ -1089,6 +1089,63 @@ class ReadingSearchHostTest {
         } finally {
             kjv.indexStatus = previousIndex
             unloadKoinModules(overrideModule)
+            loadKoinModules(module {
+                single<BibleSearchService> { production }
+                single { productionCache }
+            })
+        }
+    }
+
+    /**
+     * #4374: a translation without an index is chosen in the results and the index question is dismissed.
+     * Reopening the search must not present the emptied list as that search's result.
+     */
+    @Test
+    fun dismissingTheIndexQuestionOfAChosenTranslationDoesNotLeaveAnEmptyResultList() {
+        val production = GlobalContext.get().get<BibleSearchService>()
+        val productionCache = GlobalContext.get().get<SearchResultsCache>()
+        val rows = MultiSearchResults(
+            listOf(net.bible.sharedcore.search.SwordResultRow("Gen.1.1", emptyList(),
+                net.bible.sharedcore.search.StyledText.plain("God"))),
+            emptyList(), 1,
+        )
+        val other = unindexedFakeBible("Issue4374Unindexed")
+        val fake = object : BibleSearchService by production {
+            override fun unindexedAmong(translationIds: List<String>) = translationIds.filter { it == other.initials }
+            override suspend fun searchMulti(request: SearchRequest): MultiSearchResults = rows
+        }
+        loadKoinModules(module {
+            single<BibleSearchService> { fake }
+            single { SearchResultsCache() }
+        })
+        val kjv = checkNotNull(Books.installed().getBook("KJV"))
+        val previousIndex = kjv.indexStatus
+        val key = SearchControl.SEARCH_TRANSLATIONS_PREF
+        val saved = CommonUtils.settings.getString(key, null)
+        kjv.indexStatus = IndexStatus.DONE
+        Books.installed().addBook(other)
+        try {
+            val host = host()
+            fun idle() = shadowOf(Looper.getMainLooper()).idle()
+            host.openSearch("grace")
+            idle()
+            assertEquals(rows, host.searchResults.results.value, "sanity")
+
+            host.onSearchTranslationsChosen(listOf(other.initials))
+            idle()
+            assertEquals(ReadingSearchPhase.NeedsIndex(other.initials, forEpub = false), host.searchController.phase.value)
+            host.searchController.closeSheet()
+            idle()
+            assertTrue(host.searchBar.value!!.submitPending, "the Search button is offered")
+
+            host.openSearch()
+            idle()
+            assertTrue(host.searchController.sheetVisible.value)
+            assertEquals(rows, host.searchResults.results.value, "searched again in the indexed translation")
+        } finally {
+            Books.installed().removeBook(other)
+            kjv.indexStatus = previousIndex
+            CommonUtils.settings.setString(key, saved)
             loadKoinModules(module {
                 single<BibleSearchService> { production }
                 single { productionCache }

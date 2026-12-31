@@ -139,6 +139,8 @@
   <string name="search_submit">खोज्नुहोस्</string>
   <string name="search_clear">खोजको पाठ मेट्नुहोस्</string>
   <string name="search_engine_changed_reindex">खोज इन्जिन अद्यावधिक गरिएको छ। खोज सूचकांक फेरि बनाउनुपर्छ; यसमा केही समय लाग्न सक्छ।</string>
+  <string name="search_index_failed">%s को खोज अनुक्रमणिका बनाउन सकिएन</string>
+  <string name="search_index_no_strongs">%s को खोज अनुक्रमणिकामा कुनै Strong\'s नम्बर छैन, त्यसैले त्यसमा ती नम्बरद्वारा खोज्न सकिँदैन।</string>
   <string name="search_unsupported_syntax">यो खोजले समर्थन नगरिएको सिन्ट्याक्स प्रयोग गर्छ: %s</string>
   <string name="search_regex">नियमित अभिव्यक्ति (प्रयोगात्मक)</string>
   <string name="search_regex_summary">रेजेक्स</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">सबै बुकमार्कहरू लुकाउन अनटिक गर्नुहोस्</string>
   <string name="prefs_show_mynotes_summary">मेरा टिप्पणी भएका श्लोकहरूमा आइकन देखाउनुहोस्</string>
   <string name="prefs_show_strongs_summary">ग्रीक र हिब्रू परिभाषाहरूको लिङ्कहरू</string>
-  <string name="prefs_show_morphology_summary">Robinson को ग्रीक आकारशास्त्र देखाउनुहोस्</string>
+  <string name="prefs_show_morphology_summary">ग्रीक र हिब्रू आकारशास्त्र देखाउनुहोस्</string>
   <string name="prefs_section_title_summary">गैर-क्यानोनिकल खण्ड शीर्षकहरू देखाउनुहोस्</string>
   <string name="prefs_red_letter_summary">ख्रीष्टका शब्दहरू रातो रंगमा देखाउनुहोस्</string>
   <string name="prefs_verse_per_line_title">एक श्लोक प्रति रेखा</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">हिब्रू शब्द परिभाषाहरूको लागि Strong\'s शब्दकोश छान्नुहोस्</string>
   <string name="choose_strongs_greek_morphology_title">Robinson ग्रीक आकारशास्त्र</string>
   <string name="choose_strongs_greek_morphology_summary">Robinson ग्रीक आकारशास्त्र परिभाषाहरूको लागि शब्दकोश छान्नुहोस्</string>
+  <string name="strongs_greek_numbering_title">ग्रीक Strong\'s नम्बर प्रणाली</string>
+  <string name="strongs_greek_numbering_summary">केही बाइबलहरूले ग्रीक शब्दहरूलाई रूपान्तरित रूपअनुसार नम्बर दिन्छन्, अरूले शब्दकोश रूपअनुसार। देखाइने नम्बरहरू: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">बाइबलमा भए जस्तै</string>
+  <string name="strongs_greek_numbering_dictionary_form">शब्दकोश रूप</string>
+  <string name="strongs_greek_numbering_both">दुवै</string>
   <string name="choose_word_lookup_dictionary_title">शब्द खोज शब्दकोशहरू</string>
   <string name="choose_word_lookup_dictionary_summary">शब्दहरू खोज्नका लागि शब्दकोशहरू छान्नुहोस्</string>
   <string name="lookup_in_dictionary">शब्दकोशमा खोज्नुहोस्</string>
@@ -418,6 +425,10 @@
   <string name="download_refreshing_book_list">कागजात सर्भरहरूबाट उपलब्ध कागजातहरूको सूची ताजा गर्दैछ…</string>
   <string name="download_source_message1">कागजातहरू निम्न स्रोतहरूबाट डाउनलोड गरिन्छ:</string>
   <string name="error_downloading">डाउनलोड गर्दा त्रुटि भयो। कृपया आफ्नो इन्टरनेट जडान जाँच गर्नुहोस्।</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">डाउनलोड असफल भयो, किनभने जडान धेरै ढिलो थियो वा टुट्यो। आफ्नो इन्टरनेट जडान जाँच गरी फेरि प्रयास गर्नुहोस्।</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">पर्खँदै</string>
   <string name="error_downloading_status">%1$s होस्ट गर्ने सर्भरले %2$s (%3$d) कारण त्रुटि फर्काएको छ।</string>
   <string name="storage_space_warning">अपर्याप्त स्थानीय भण्डारण ठाउँ।</string>
   <string name="too_many_jobs">धेरै कार्यहरू चलिरहेका छन्। कृपया केही सम्पन्न हुनको लागि प्रतीक्षा गर्नुहोस् र पुनः प्रयास गर्नुहोस्।</string>
@@ -444,6 +455,7 @@
   <string name="failed_repositories_message">निम्न कागजात सर्भरमा जडान गर्न सकिएन: \n\n%s\n\n</string>
   <string name="failed_downloads_message">निम्न फाइलहरू डाउनलोड गर्न सकिएन:\n\n%s\n\n</string>
   <string name="cant_delete_document">यो कागजात मेट्न सकिँदैन।</string>
+  <string name="addon_needs_newer_app">यो एड-अनको नवीनतम संस्करणका लागि AndBible को नयाँ संस्करण चाहिन्छ।</string>
   <string name="bad_document_warning">यो कागजातमा ज्ञात समस्याहरू छन्।</string>
   <!--Install zip file-->
   <string name="install_zip">फाइलहरूबाट कागजातहरू लोड गर्नुहोस्</string>
@@ -554,6 +566,8 @@
   <string name="forward">अगाडि जानुहोस्</string>
   <string name="tts_lang_not_available">भाषा उपलब्ध छैन।</string>
   <string name="tts_engine_not_available">यो यन्त्रमा टेक्स्ट-टु-स्पिच काम गरिरहेको छैन। प्रणालीको टेक्स्ट-टु-स्पिच सेटिङहरूमा स्पिच इन्जिन स्थापना र सक्षम गरिएको छ कि छैन जाँच गर्नुहोस्।</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">बोल्ने तयारी गर्दै…</string>
   <string name="tts_audio_focus_denied">अर्को एपले अडियो प्रयोग गरिरहेको हुनाले बोल्न सुरु गर्न सकिएन।</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">बोल्ने गति</string>
@@ -954,6 +968,7 @@
   <string name="help_search_title">खोज</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">खोज पाठमा *, AND, OR, NOT जस्ता विशेष वर्णहरू समावेश गर्न सकिन्छ</string>
+  <string name="help_search_start">तपाईंले खोज्न चाहेको कुरा टाइप गर्नुहोस्, त्यसपछि पाठको छेउमा रहेको खोज बटनमा ट्याप गर्नुहोस् वा किबोर्डको खोज कुञ्जी थिच्नुहोस्। फिल्ड खाली हुँदा, त्यही बटनले तपाईंका हालका खोजहरू देखाउँछ: फेरि खोज्न कुनै एकमा ट्याप गर्नुहोस्।</string>
   <string name="help_search_bible">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका श्लोकहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका श्लोकहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका श्लोकहरू भेट्टाउँछ।\n\nखोजभित्र तपाईं वाइल्डकार्डका रूपमा * र ? पनि प्रयोग गर्न सक्नुहुन्छ (जस्तै bless* ले blessed र blessing भेट्टाउँछ), शब्दहरूलाई AND, OR र NOT ले जोड्न सक्नुहुन्छ, र Strong\'s नम्बरहरू सीधै खोज्न सक्नुहुन्छ (जस्तै strong:h0430)।</string>
   <string name="help_search_epub">शब्दहरू कसरी मिलाइने भनेर छान्नुहोस्: सबै शब्द ले हरेक शब्द भएका खण्डहरू भेट्टाउँछ, कुनै शब्द ले कम्तीमा एउटा शब्द भएका खण्डहरू भेट्टाउँछ, र वाक्यांश ले शब्दहरू त्यही क्रममा एकअर्काको छेउमा भएका खण्डहरू भेट्टाउँछ।\n\nकच्चा क्वेरी सिन्ट्याक्सले तपाईंको पाठ खोज इन्जिनमा जस्ताको तस्तै पठाउँछ, त्यसैले तपाईं आफ्नै क्वेरी लेख्न सक्नुहुन्छ: grace AND faith, grace OR faith, grace NOT faith, ठ्याक्कै वाक्यांशका लागि \"hope of glory\", bless बाट सुरु हुने जुनसुकै शब्द भेट्टाउन bless*, र ती नजिकै भएका भेट्टाउन grace NEAR faith।</string>
   <string name="help_search_details">थप विवरणको लागि कृपया %s हेर्नुहोस्।</string>
@@ -1046,6 +1061,7 @@
   <string name="how_to_contribute">कसरी योगदान गर्ने?</string>
   <string name="delete_label_only">केवल लेबल मेट्नुहोस्</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">साथीलाई सिफारिस गर्नुहोस्</string>
   <string name="tell_friend_message1">म तपाईंलाई %s सिफारिस गर्न चाहन्छु।</string>
   <string name="tell_friend_message2">यो Android को लागि एक शक्तिशाली, तर प्रयोग गर्न सजिलो, अफलाइन बाइबल अध्ययन अनुप्रयोग हो।</string>
@@ -1133,6 +1149,7 @@
   <string name="label_underline">रेखांकन</string>
   <string name="auto_backups_title">स्वत: ब्याकअप</string>
   <string name="backup_file_info">अनुप्रयोग v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">v%1$d मा अद्यावधिक गर्नुअघि, %2$s</string>
   <string name="reset_databases_title">डेटाबेसहरू रिसेट गर्नुहोस्</string>
   <string name="reset_databases_description">व्यक्तिगत डेटाबेसहरू तिनीहरूको प्रारम्भिक खाली अवस्थामा रिसेट गर्नुहोस्। यो पूर्ववत् गर्न सकिँदैन।</string>
   <string name="last_crash_info_title">अन्तिम क्र्याश जानकारी</string>
@@ -1631,6 +1648,7 @@
   <string name="prompt_is_text_transformation">पाठ रूपान्तरण</string>
   <string name="prompt_is_text_transformation_description">एउटा सरलीकृत सिस्टम प्रम्प्ट प्रयोग गर्छ जसले ढाँचा (लिङ्कहरू, शीर्षकहरू, बोल्ड/तिरछो) सुरक्षित राख्दै पाठ सामग्री रूपान्तरण गर्छ। कुनै उपकरणहरू प्रयोग हुँदैनन्। अनुवाद र सम्पादन प्रम्प्टहरूको लागि आदर्श।</string>
   <string name="llm_no_document_creation_intercepted">कार्य सम्पन्न (कागजात बनाउने असक्षम)</string>
+  <string name="llm_note_page_deleted">पृष्ठ मेटिएको छ, त्यसैले पाठ सुरक्षित गरिएन।</string>
   <string name="llm_note_updated">टिप्पणी अपडेट गरियो</string>
   <string name="specify_before_run_title">कार्य निर्दिष्ट गर्नुहोस्</string>
   <string name="specify_before_run_hint">विशेष कार्य वर्णन गर्नुहोस्…</string>
@@ -1890,6 +1908,10 @@
   <string name="my_document_import_document">फाइलहरू कागजातको रूपमा आयात गर्नुहोस्</string>
   <string name="my_document_import_empty_selection">कुनै आयात गर्न योग्य फाइलहरू चयन गरिएनन्</string>
   <string name="my_document_export_success">पृष्ठहरू सफलतापूर्वक निर्यात गरियो</string>
+  <string name="my_document_awaits_sync">यो कागजात अझै सिङ्क पर्खिरहेको छ, त्यसैले परिवर्तन सुरक्षित गरिएन। अर्को पूर्ण सिङ्कपछि फेरि प्रयास गर्नुहोस्।</string>
+  <string name="my_document_text_kept_in">पाठ यसको आफ्नै स्थानमा सुरक्षित गर्न सकिएन। यसलाई मेरा कागजातहरूको “%s” मा एउटा पृष्ठको रूपमा राखिएको छ।</string>
+  <string name="study_pad_entry_not_added">प्रविष्टि थप्न सकिएन, किनभने यो अध्ययन प्याड वा यसअघिको प्रविष्टि अहिले यो उपकरणमा छैन। सिङ्क पूरा भएको छैन भने, अर्को पूर्ण सिङ्कपछि फेरि प्रयास गर्नुहोस्।</string>
+  <string name="unsaved_pages_name">सुरक्षित नगरिएका पृष्ठहरू</string>
   <string name="ai_doc_choose_page">AI कागजात पृष्ठ छान्नुहोस्</string>
   <string name="prefs_show_ai_doc_markers_title">AI कागजात मार्करहरू देखाउनुहोस्</string>
   <string name="prefs_show_ai_doc_markers_summary">श्लोकहरूसँग जोडिएका AI-उत्पन्न कागजात पृष्ठहरूको लागि मार्कर आइकनहरू देखाउनुहोस्</string>
@@ -2035,6 +2057,16 @@
   <string name="prompt_favorite_remove">मनपर्नेबाट हटाउनुहोस्</string>
   <string name="window_unmaximise">सबै विन्डोहरू पुनर्स्थापना गर्नुहोस्</string>
   <string name="window_menu_button">विन्डो मेनु</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">विन्डो न्यूनतम गर्नुहोस्</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">न्यूनतम गरिएको</string>
+  <string name="window_is_active">सक्रिय विन्डो</string>
+  <string name="window_is_links">लिङ्क विन्डो</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">सिङ्क समूह %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">कागजात छान्नुहोस्</string>
   <string name="paste_from_clipboard">टाँस्नुहोस्</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">तान्ने ह्यान्डल</string>
@@ -2254,8 +2286,18 @@
   <string name="download_action">डाउनलोड गर्नुहोस्</string>
   <string name="download_dont_ask_again">डाउनलोड गर्नुहोस्, फेरि नसोध्नुहोस्</string>
   <string name="download_dont_ask_again_consequence">भविष्यमा डाउनलोडहरू यो प्रश्न बिना सुरु हुन्छन्।</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strong\'s नम्बरहरू</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Strong\'s नम्बरहरू पनि डाउनलोड गर्नुहोस्</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">“%s” पनि डाउनलोड गर्ने?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strong\'s नम्बरहरूका लागि यो बाइबल चाहिन्छ।</string>
   <string name="passphrase_did_not_work">पासफ्रेजले काम गरेन।</string>
   <string name="try_again">फेरि प्रयास गर्नुहोस्</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">अद्यावधिक गर्न सकिएन: %s।</string>
   <string name="interrupted_downloads_lead">यी कागजातहरू फेरि डाउनलोड गर्ने?</string>
   <string name="interrupted_downloads_detail">तिनीहरूको डाउनलोड अवरुद्ध भयो, त्यसैले स्थापना भएन।</string>
   <string name="external_link_open_question">यो लिङ्क आफ्नो ब्राउजरमा खोल्ने?</string>
@@ -2337,6 +2379,10 @@
   <string name="sync_fetch_skip_gap_lead">%s मा परिवर्तनहरू छुटेका छन्। तिनलाई छोड्ने?</string>
   <string name="sync_fetch_skip_gap_detail">क्लाउडको डेटा प्रतिलिपि गरियो, तर अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणका नयाँ परिवर्तनहरू तिनी नआउञ्जेल रोकिएका छन्। छोडिएका परिवर्तनहरू यो उपकरणमा कहिल्यै आउँदैनन्, र तिनमा निर्भर पछिका परिवर्तनहरू हटाइन सक्छन्। तपाईं प्रतीक्षा पनि गर्न सक्नुहुन्छ र पछि समन्वय सेटिङहरूमा तिनलाई छोड्न सक्नुहुन्छ।</string>
   <string name="sync_skip_gap_not_now">अहिले होइन</string>
+  <string name="reading_plan_unfinished_copy_change_lead">क्लाउड प्रतिलिपि पूरा हुनुअघि नै यो योजना परिवर्तन गर्ने?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">क्लाउड प्रतिलिपि पूरा हुनुअघि नै यो योजना रिसेट गर्ने?</string>
+  <string name="reading_plan_unfinished_copy_detail">तपाईंका अन्य उपकरणहरूबाट आउने यस योजनाको प्रगति अझै यहाँ नआएको हुन सक्छ। जारी राख्नुभयो भने, त्यो तपाईंका सबै उपकरणहरूमा प्रतिस्थापन हुन वा मेटिन सक्छ। त्यसलाई जोगाउन, रद्द गर्नुहोस् र अर्को पूर्ण सिङ्कपछि फेरि प्रयास गर्नुहोस्।</string>
+  <string name="reading_plan_awaits_copy_continue">जे भए पनि जारी राख्नुहोस्</string>
   <string name="sync_patch_gap_row_title">छुटेका परिवर्तनहरू: %s</string>
   <string name="sync_patch_gap_row_summary">अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्, त्यसैले तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू रोकिएका छन्। यो उपकरणमा छुटेका परिवर्तनहरू छोड्न ट्याप गर्नुहोस्।</string>
   <string name="sync_skip_gap_lead">“%s” मा छुटेका परिवर्तनहरू छोड्ने?</string>
@@ -2346,6 +2392,14 @@
   <string name="sync_too_old_detail">क्लाउड डेटाले यो अनुप्रयोगले समर्थन गर्ने भन्दा नयाँ संस्करण प्रयोग गर्छ। यसको सिङ्क अहिलेका लागि बन्द गरिएको छ; फेरि चालु गर्न अनुप्रयोग अद्यावधिक गर्नुहोस्।</string>
   <string name="backup_replace_lead">तपाईंको %s लाई ब्याकअपले बदल्ने?</string>
   <string name="backup_replace_detail">यो उपकरणमा अहिले भएको कुरा ओभरराइट हुन्छ र पुनःप्राप्त गर्न सकिँदैन।</string>
+  <string name="restore_some_left_out_lead">केही खण्डहरू पुनर्स्थापना गर्न सकिँदैन</string>
+  <string name="restore_all_newer_lead">यो ब्याकअप अनुप्रयोगको नयाँ संस्करणबाट बनाइएको हो</string>
+  <string name="restore_nothing_usable_lead">अनुप्रयोगको यो संस्करणले यो ब्याकअप पुनर्स्थापना गर्न सक्दैन</string>
+  <string name="restore_all_newer_detail">केही पनि पुनर्स्थापना गरिएन। अनुप्रयोग अद्यावधिक गर्नुहोस्, त्यसपछि यो ब्याकअप फेरि पुनर्स्थापना गर्नुहोस्। यसमा छन्:\n%s</string>
+  <string name="restore_newer_sections">अनुप्रयोगको नयाँ संस्करणबाट बनाइएका। तिनलाई पुनर्स्थापना गर्न अनुप्रयोग अद्यावधिक गर्नुहोस्:\n%s</string>
+  <string name="restore_damaged_sections">ब्याकअप फाइलमा बिग्रिएका:\n%s</string>
+  <string name="restore_unknown_section">यो संस्करणले नचिन्ने अन्य सामग्री</string>
+  <string name="restore_the_rest">बाँकी पुनर्स्थापना गर्नुहोस्</string>
   <string name="reset_database_lead">“%1$s” लाई यसको प्रारम्भिक अवस्थामा रिसेट गर्ने?</string>
   <string name="reset_database_detail">यसमा भएको सबै डेटा स्थायी रूपमा मेटिन्छ। यो पूर्ववत् गर्न सकिँदैन।</string>
   <string name="reset_database_button">रिसेट</string>

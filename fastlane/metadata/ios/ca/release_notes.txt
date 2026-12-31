@@ -1,7 +1,9 @@
-• Pla de lectura: la llista de dies s'obre al dia actual
-• El progrés de lectura sincronitzat actualitza les vistes obertes
-• Índex de cerca ePub més ràpid, enllaços bíblics més fiables
-• Altres correccions i millores
+• L'últim text escrit en una nota ja no es perd
+• El text copiat és complet i exacte
+• Canviar etiquetes manté l'ordre dels blocs d'estudi
+• Importació CSV, restauració i WebDAV més segurs
+• Les pàgines HTML i Markdown es mostren bé
+• Millor selector de llibres, teclat i lector de pantalla
 
 AndBible 6.0: una sola aplicació d'estudi bíblic per a l'iPhone, l'iPad i el Mac, ara també a Windows i Linux.
 

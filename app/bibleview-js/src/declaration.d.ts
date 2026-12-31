@@ -31,6 +31,8 @@ type BcvModule = {
     bcv_parser?: BcvParserType
 }
 
+declare module '*.scss';
+
 declare module '*.scss?inline' {
     const content: string;
     export default content;
@@ -69,6 +71,7 @@ type TranslatedStrings = {
     editTextPlaceholder: string
     myDocumentEdit: string
     myDocumentEmptyPlaceholder: string
+    myDocumentPageUnavailable: string
     inputPlaceholder: string
     inputReference: string
     invalidReference: string
@@ -84,6 +87,8 @@ type TranslatedStrings = {
     createdAt: string
     lastUpdatedOn: string
     strongsAndMorph: string
+    strongsUncertain: string
+    strongsAlternative: string
     externalLink: string
     internalLink: string
     referenceLink: string

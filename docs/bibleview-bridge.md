@@ -20,7 +20,7 @@ The iOS host currently uses the common contract for its PoC, not full Android fe
   arguments and calls `BibleBridge`. Android's `BibleJavascriptInterface` implements that
   contract; iOS uses the PoC implementation based on `UnimplementedBibleBridge`.
 
-There are 89 posted methods and one synchronous exception, `getActiveLanguages`.
+There are 90 posted methods and one synchronous exception, `getActiveLanguages`.
 The latter calls the Android endpoint directly; iOS reads injected `__activeLanguages__`
 (with an English fallback). It cannot use a return value from `postMessage`.
 Top-level `undefined` arguments become JSON `null` before posting.
@@ -84,6 +84,12 @@ Calls of such a page must not act on the window that now owns the view (osTicket
   `clear_document` also drops everything still pending for the old content: infinite scroll's buffered chapters,
   queued requests and the scroll correction of a top insert, and a `setup_content` still awaiting the old document's
   render (`documentEpoch()`), so no old work acts on the new DOM under the new generation.
+- A document is built before its `clear_document` is sent, so bookmark, note and StudyPad changes made meanwhile are not
+  in it. `src/composables/changes-while-loading.ts` holds those events from `add_documents` until the document is
+  mounted and then delivers them in order; a bookmark change with an older `lastUpdatedOn` than the document's is
+  dropped (#4376). A new event that changes what a document holds belongs in its `CONTENT_CHANGES` list. The changes
+  that reached the outgoing page before the clear, native sends again right after the document: `ChangesDuringLoad`
+  collects them from `documentRequested` on, for `SessionEventRelay`'s bookmark, StudyPad and AI document changes.
 - Every call is in exactly one `BridgeGenerationPolicy` set (`BridgeGenerationPolicyTest`); `BridgeDispatcher` routes
   by it through the bridge's `DocumentGenerationGate`:
   - `guarded` (default for anything that navigates or acts on the current or active window): dropped at once when
@@ -179,8 +185,12 @@ admission state on main too. WebKit invokes the iOS message handler on main.
 - Calls submitted while loading are dropped, not buffered. Client readiness is marked
   through `runOnMain` before normal event delivery resumes.
 - On main, attached, and with an empty queue, work runs immediately. Off-main, detached,
-  or behind queued work, it is queued FIFO under the channel lock. The first queued item
-  posts a flush when attached; Android's attach callback also flushes queued work.
+  or behind queued work, it is queued FIFO. The first queued item posts a flush when
+  attached; the attach callback also flushes queued work.
+- The channel lock guards only the queue, never running work: work may wait for a lock
+  whose holder calls the channel (`Books` calls its listeners under its lock, #4404).
+  A call made from another thread while main runs work comes after that run.
+- When queued work throws, the calls behind it stay queued in order and get a new flush.
 - `executeNow` bypasses the queue but still checks loading; its caller must ensure main.
 - Suspending `evaluate` runs on the host's main dispatcher and awaits the callback without
   the loading gate (used for selection queries). It is not the normal event path.

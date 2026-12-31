@@ -1,0 +1,8 @@
+• Teks terakhir yang diketik di catatan tidak lagi hilang
+• Teks disalin lengkap dan tepat
+• Mengubah label menjaga urutan Lembar Studi
+• Impor CSV, pemulihan, dan sinkronisasi WebDAV lebih aman
+• Halaman HTML dan Markdown tampil dengan benar
+• Pemilih kitab, papan ketik, dan pembaca layar lebih baik
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

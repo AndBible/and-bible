@@ -1,0 +1,26 @@
+# Calls newer than minSdk that scripts/check-dex-api-level.py may ignore:
+#   <caller class glob>[,<glob>...] <class.member glob>  # reason
+# Only for calls that cannot run on an old Android. A library that needs a newer API is replaced, not listed here.
+
+# Android lint (NewApi) checks these sources: ours in scripts/check-api-level.sh, Google's in their own builds.
+net.bible.*,androidx.*,com.google.android.* android.*  # own code, AndroidX, Play services and Material
+
+# Classes chosen by a version check elsewhere. (A member open to every caller: R8 merged the calling method with others.)
+* android.view.View.setImportantForAutofill                 # Compose AndroidAutofill, created on API 26+
+* android.view.textclassifier.TextClassifier.isDestroyed    # Compose text selection (PlatformSelectionBehaviorsImpl), API 28+
+androidx.compose.* java.time.*                              # material3 CalendarModelImpl/CalendarLocale: API 26+, else LegacyCalendarModelImpl
+androidx.*,com.google.android.*,net.bible.* java.util.function.IntConsumer.accept  # Compose handwriting gestures, API 34
+com.google.android.material.* java.util.Locale*             # BadgeState: Locale.Category behind SDK_INT >= N
+okhttp3.internal.platform.* *                               # Platform.findPlatform picks Android10Platform on API 29+
+okio.* java.nio.file.*                                      # FileSystem.SYSTEM falls back to JvmSystemFileSystem without java.nio.file
+kotlin.internal.jdk8.JDK8PlatformImplementations* java.time.*  # getSystemClock checks for API 26
+
+# Overrides that only a newer Android calls.
+androidx.compose.* java.util.*Map.getOrDefault              # Kotlin's bridge for Map.getOrDefault
+org.crosswire.common.util.PropertyMap java.util.LinkedHashMap.*  # Kotlin's bridges for Map.getOrDefault and remove
+org.crosswire.jsword.book.install.InstallManager$UnmodifiableInstallerView java.util.Map.getOrDefault  # same
+androidx.compose.* java.util.function.Consumer.accept       # scroll capture and translation callbacks (API 31)
+androidx.emoji2.* java.lang.CharSequence.*                  # CharSequence.chars and codePoints
+com.google.android.gms.* java.util.Spliterators.spliterator  # Collection.spliterator
+okio.* java.io.InputStream.transferTo                       # InputStream.transferTo (API 33)
+org.chromium.support_lib_boundary.* java.util.function.*    # androidx.webkit's WebViewBuilder; the app does not use it

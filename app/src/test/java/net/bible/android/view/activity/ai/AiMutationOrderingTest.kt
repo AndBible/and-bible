@@ -209,8 +209,10 @@ class AiMutationOrderingTest {
             val old = owner.launch { service.refresh() }
             captured.await()
             val deletion = owner.launch { service.deleteByIds(setOf(record.id.toString())) }
-            kotlinx.coroutines.withTimeout(5000) { deleted.await() }
+            // The read holds the database's admission (#4407), so the deletion waits for it instead of overtaking it.
+            assertNull("the deletion overtook the read", kotlinx.coroutines.withTimeoutOrNull(500) { deleted.await() })
             release.complete(Unit)
+            kotlinx.coroutines.withTimeout(5000) { deleted.await() }
             old.join(); deletion.join()
             assertNull(real.getById(record.id))
             assertFalse(service.summaries.value.any { it.id == record.id.toString() })

@@ -1,5 +1,5 @@
-# Curated 5-star Google Play reviews shown on the landing page, as a carousel, in file order (20 entries).
-# Source: Google Play listing net.bible.android.activity, fetched 2026-10-03; hand-curated.
+# Curated 5-star Google Play reviews shown on the landing page, as a carousel, in file order (22 entries).
+# Source: Google Play listing net.bible.android.activity, fetched 2026-10-03; hand-curated. Two added 2026-12-25 from the maintainer's Play Console.
 # Wording is the reviewer's own and carries no reviewer names; only obvious typos, capitalisation and punctuation are fixed; a cut is marked with "…".
 # Order = display order: years and topics alternate, the first is a short strong one.
 # Refresh candidates with: uv run python -m sitegen.play_reviews   (see content/README.md)
@@ -9,6 +9,8 @@
   text: "Hands down, my favourite! Easy, quick, no loading, no need for Internet connection, no ads, great customization, sync scrolling of commentary or other versions/languages, a single tap to open or close other documents."
 - year: 2021
   text: "This Bible study app is so good that when I'm studying the Bible and I use desktop software I often find myself going back to my Android device because of ease of use and the many features that it has. It helps me to easily organize my thoughts with labels and study pads. The best Bible app for mobile and tablets, bar none!"
+- year: 2026
+  text: "I love this app. It's smooth and runs well. The interface is well thought out. It is customizable. It has everything you need with lots of open source material. I lean on Strong's and John Gill's commentary and appreciate having those two resources on screen with scripture. This app has been a substantial benefit to me personally, and I am grateful to have found it."
 - year: 2024
   text: "Excellent and highly functional interface. Good resources for Bible study. I keep discovering more things I can do with this app."
 - year: 2026
@@ -21,6 +23,8 @@
   text: "Amazing app! Amazing responsive dev team. Have reported bug in past and BOOM the devs respond and fix!"
 - year: 2022
   text: "Simply phenomenal. This app contains multiple resources that can be used for simple or in-depth studying. It has features and capabilities you'd expect from an expensive, high-end software program. Except this one is free of charge to everyone. … Absolutely amazing! Kudos to the developers."
+- year: 2026
+  text: "Multiplatform, all your devices synced, AI integration, open source, ability to import your EPUB, bblx files, etc... This app is becoming my main Bible study app because it has almost everything I want and it's free."
 - year: 2025
   text: "I have used this app for several years and even though I search for others now and then, I have never found one that I like better. It is the main reason I stay with an Android device."
 - year: 2024

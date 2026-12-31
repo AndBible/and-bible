@@ -21,6 +21,7 @@ clearLog: Tyhjennä virheloki
 editTextPlaceholder: Napsauta muokataksesi tekstiä
 myDocumentEdit: Muokkaa sivua
 myDocumentEmptyPlaceholder: Aloita muokkaamalla tätä sivua napsauttamalla
+myDocumentPageUnavailable: Tätä sivua ei voi muokata nyt. Se saattaa vielä odottaa synkronointia.
 inputPlaceholder: Kirjoita tähän
 inputReference: Anna raamattuviite
 invalidReference: Jaetta ei löytynyt
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Oletko varma että haluat poistaa tämän kirjanmerk
 createdAt: "Luotu: %s"
 lastUpdatedOn: "Viimeksi päivitetty: %s"
 strongsAndMorph: "Määritelmä & Morfologia"
+strongsUncertain: Epävarma sanavastaavuus.
+strongsAlternative: "Vaihtoehto:"
 externalLink: Avaa ulkoinen linkki
 internalLink: Avaa sisäinen linkki
 referenceLink: Avaa viittaus

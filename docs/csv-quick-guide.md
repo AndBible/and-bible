@@ -31,7 +31,7 @@ AndBible uses **semicolon (`;`) separated** format. Key columns:
 - `osisRef` - Scripture reference (e.g., `Gen.1.1-Gen.1.3`)
 - `bibleRef` - Human-readable reference (e.g., `Genesis 1:1-3`)
 - `ordinalStart/End` - Verse numbers for reliable import
-- `labels` - Comma-separated label names
+- `labels` - Label names; several are separated by `;` and the field is in double quotes (`"Creation;Favorite"`)
 - `notes` - Bookmark text/comments
 - `createdAt/lastUpdatedOn` - Timestamps (ISO format)
 
@@ -39,7 +39,7 @@ AndBible uses **semicolon (`;`) separated** format. Key columns:
 
 ```csv
 osisRef;bibleRef;labels;notes
-Gen.1.1;Genesis 1:1;Creation,Favorite;In the beginning
+Gen.1.1;Genesis 1:1;"Creation;Favorite";In the beginning
 John.3.16;John 3:16;Salvation;For God so loved the world
 ```
 

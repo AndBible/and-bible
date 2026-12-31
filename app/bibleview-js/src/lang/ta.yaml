@@ -21,6 +21,7 @@ clearLog: பிழை பதிவை அழிக்கவும்
 editTextPlaceholder: உரையைத் திருத்த தட்டவும்
 myDocumentEdit: பக்கத்தை திருத்து
 myDocumentEmptyPlaceholder: இந்த பக்கத்தை திருத்த தட்டவும்
+myDocumentPageUnavailable: இந்தப் பக்கத்தை இப்போது திருத்த முடியாது. அது இன்னும் ஒத்திசைவுக்காகக் காத்திருக்கலாம்.
 inputPlaceholder: இங்கே எழுதவும்
 inputReference: " விவிலிய குறிப்பு எண்களை உள்ளிடவும்"
 invalidReference: வசனம் கிடைக்கவில்லை
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: இந்தப் புக்மார்க்க
 createdAt: "உருவாக்கியது: %s"
 lastUpdatedOn: "கடைசியாக புதுப்பிக்கப்பட்டது: %s"
 strongsAndMorph: "சொற்பொருள் & சொற்பகுப்பியல்"
+strongsUncertain: உறுதியற்ற சொல் பொருத்தம்.
+strongsAlternative: "மாற்று:"
 externalLink: வெளி இணைப்பைத் திற
 internalLink: உள் இணைப்பைத் திற
 referenceLink: குறிப்பு இணைப்பைத் திற

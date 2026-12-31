@@ -26,7 +26,7 @@
         <div class="settings-trigger" @click="toggleSettings">
           <FontAwesomeIcon :icon="faGear"/>
         </div>
-        <div v-if="settingsOpen" class="settings-popup">
+        <div v-if="settingsOpen" class="settings-popup document-popup">
           <label class="settings-item">
             <input type="checkbox" v-model="typeEverything" @change="updateSettings({memorizeTypeFullWords: typeEverything})" />
             {{ strings.typeEverything }}
@@ -146,10 +146,6 @@ const totalWords = computed(() => {
 
 const isCompleted = computed(() => {
     return currentWordIndex.value >= totalWords.value && totalWords.value > 0;
-});
-
-watch(isCompleted, (completed) => {
-    if (completed) emit('memorize-completed');
 });
 
 // typeEverything, wordVisibility and errorHeatmap mirror the global settings, which also change without the user (a sync).
@@ -290,6 +286,8 @@ function advanceWord() {
     skipPunctuationTokens();
     typedBuffer.value = '';
     saveState();
+    // Reported from the user's action, not by watching isCompleted: restoring and settings change it too (#4360).
+    if (isCompleted.value) emit('memorize-completed');
     scrollToCurrentWord();
 }
 

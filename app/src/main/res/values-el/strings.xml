@@ -139,6 +139,8 @@
   <string name="search_submit">Αναζήτηση</string>
   <string name="search_clear">Εκκαθάριση κειμένου αναζήτησης</string>
   <string name="search_engine_changed_reindex">Η μηχανή αναζήτησης ενημερώθηκε. Το ευρετήριο αναζήτησης πρέπει να δημιουργηθεί ξανά· αυτό μπορεί να διαρκέσει λίγο.</string>
+  <string name="search_index_failed">Δεν ήταν δυνατή η δημιουργία του ευρετηρίου αναζήτησης για το %s</string>
+  <string name="search_index_no_strongs">Το ευρετήριο αναζήτησης του %s δεν περιέχει αριθμούς Strong, επομένως δεν είναι δυνατή η αναζήτηση με βάση αυτούς.</string>
   <string name="search_unsupported_syntax">Αυτή η αναζήτηση χρησιμοποιεί σύνταξη που δεν υποστηρίζεται: %s</string>
   <string name="search_regex">Κανονική έκφραση (πειραματικό)</string>
   <string name="search_regex_summary">Regex</string>
@@ -205,7 +207,7 @@
   <string name="prefs_show_bookmarks_summary">Αποεπίλεξέ το για απόκρυψη σελιδοδεικτών</string>
   <string name="prefs_show_mynotes_summary">Εμφάνιση εικονιδίου στίχων με τη σημείωση μου</string>
   <string name="prefs_show_strongs_summary">Σύνδεσμοι προς Ελληνικους&amp; Εβραϊκους ορισμούς</string>
-  <string name="prefs_show_morphology_summary">Εμφάνιση ελληνικής μορφολογίας του Ρόμπινσον</string>
+  <string name="prefs_show_morphology_summary">Εμφάνιση ελληνικής και εβραϊκής μορφολογίας</string>
   <string name="prefs_section_title_summary">Εμφάνιση μη κανονικων τίτλων τμήματος</string>
   <string name="prefs_red_letter_summary">Εμφάνισε τα λόγια του Χριστού με κόκκινο χρώμα</string>
   <string name="prefs_verse_per_line_title">Ένας στίχος ανά γραμμή</string>
@@ -358,6 +360,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Επιλογή Εβραϊκού λεξικού Strongs για ερμηνεία Εβραϊκών λέξεων</string>
   <string name="choose_strongs_greek_morphology_title">Μορφολογία Ελληνικών Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Επιλογή λεξικού για ερμηνεία Ελληνικών Robinson</string>
+  <string name="strongs_greek_numbering_title">Αρίθμηση Strong των ελληνικών λέξεων</string>
+  <string name="strongs_greek_numbering_summary">Ορισμένες Βίβλοι αριθμούν τις ελληνικές λέξεις με βάση τον κλιτό τύπο, άλλες με βάση τον λεξικό τύπο. Εμφανιζόμενοι αριθμοί: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Όπως στη Βίβλο</string>
+  <string name="strongs_greek_numbering_dictionary_form">Λεξικός τύπος</string>
+  <string name="strongs_greek_numbering_both">Και οι δύο</string>
   <string name="choose_word_lookup_dictionary_title">Λεξικά αναζήτησης λέξεων</string>
   <string name="choose_word_lookup_dictionary_summary">Επιλέξτε λεξικά για αναζήτηση λέξεων</string>
   <string name="lookup_in_dictionary">Αναζήτηση σε λεξικά</string>
@@ -418,6 +425,10 @@
   <string name="download_refreshing_book_list">Ανανεωση λίστας διαθέσιμων εγγράφων από διακομιστές εγγράφων...</string>
   <string name="download_source_message1">Τα έγγραφα λαμβάνονται από τις ακόλουθες πηγές:</string>
   <string name="error_downloading">Σφάλμα κατά τη λήψη. Παρακαλώ ελέγξτε την σύνδεση διαδικτύου σας.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Η λήψη απέτυχε επειδή η σύνδεση ήταν πολύ αργή ή διακόπηκε. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Σε αναμονή</string>
   <string name="error_downloading_status">Ο διακομιστής που φιλοξενεί %1$sανέφερε σφάλμα λόγω %2$s (%3$d).</string>
   <string name="storage_space_warning">Ανεπαρκής τοπικός χώρος αποθήκευσης.</string>
   <string name="too_many_jobs">Πάρα πολλές διεργασίες σε εξέλιξη. Παρακαλώ περιμένετε να τερματιστούν κάποιες και ξαναπροσπαθήστε.</string>
@@ -444,6 +455,7 @@
   <string name="failed_repositories_message">Αδυναμία σύνδεσης στον ακόλουθο διακομιστή εγγράφων: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Τα ακόλουθα αρχεία δεν μπορούσαν να ληφθούν:\n\n%s\n\n</string>
   <string name="cant_delete_document">Αδυναμία διαγραφής εγγράφου.</string>
+  <string name="addon_needs_newer_app">Η τελευταία έκδοση αυτού του πρόσθετου χρειάζεται νεότερη έκδοση του AndBible.</string>
   <string name="bad_document_warning">Αυτό το έγγραφο έχει γνωστά προβλήματα.</string>
   <!--Install zip file-->
   <string name="install_zip">Φόρτωση Εγγράφων από αρχεία</string>
@@ -569,6 +581,8 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="forward">Προώθηση</string>
   <string name="tts_lang_not_available">Η γλώσσα δεν είναι διαθέσιμη.</string>
   <string name="tts_engine_not_available">Η σύνθεση ομιλίας δεν λειτουργεί σε αυτή τη συσκευή. Ελέγξτε ότι υπάρχει εγκατεστημένη και ενεργοποιημένη μηχανή ομιλίας στις ρυθμίσεις σύνθεσης ομιλίας του συστήματος.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Προετοιμασία ομιλίας…</string>
   <string name="tts_audio_focus_denied">Η ομιλία δεν μπόρεσε να ξεκινήσει επειδή μια άλλη εφαρμογή χρησιμοποιεί τον ήχο.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Ταχύτητα ακρόασης</string>
@@ -989,6 +1003,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="help_search_title">Αναζήτηση</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Το κείμενο αναζήτησης μπορεί να περιλαμβάνει ειδικούς χαρακτήρες όπως *, AND, OR, NOT</string>
+  <string name="help_search_start">Πληκτρολογήστε αυτό που θέλετε να βρείτε και έπειτα πατήστε το κουμπί αναζήτησης δίπλα στο κείμενο ή το πλήκτρο αναζήτησης στο πληκτρολόγιο. Όσο το πεδίο είναι κενό, το ίδιο κουμπί εμφανίζει τις πρόσφατες αναζητήσεις σας: πατήστε μία για να την εκτελέσετε ξανά.</string>
   <string name="help_search_bible">Επιλέξτε πώς αντιστοιχίζονται οι λέξεις: Όλες οι λέξεις βρίσκει εδάφια που περιέχουν κάθε λέξη, Οποιαδήποτε λέξη βρίσκει εδάφια που περιέχουν τουλάχιστον μία, και Φράση βρίσκει τις λέξεις η μία δίπλα στην άλλη με αυτή τη σειρά.\n\nΣτην αναζήτηση μπορείτε επίσης να χρησιμοποιήσετε τα * και ? ως μπαλαντέρ (για παράδειγμα το bless* ταιριάζει με τα blessed και blessing), να συνδυάσετε όρους με AND, OR και NOT, και να αναζητήσετε απευθείας αριθμούς Strong (για παράδειγμα strong:h0430).</string>
   <string name="help_search_epub">Επιλέξτε πώς αντιστοιχίζονται οι λέξεις: Όλες οι λέξεις βρίσκει αποσπάσματα που περιέχουν κάθε λέξη, Οποιαδήποτε λέξη βρίσκει αποσπάσματα που περιέχουν τουλάχιστον μία, και Φράση βρίσκει τις λέξεις η μία δίπλα στην άλλη με αυτή τη σειρά.\n\nΗ σύνταξη ακατέργαστου ερωτήματος περνά το κείμενό σας στη μηχανή αναζήτησης αυτούσιο, ώστε να γράψετε το δικό σας ερώτημα: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" για ακριβή φράση, bless* για να ταιριάξει κάθε λέξη που αρχίζει με bless, και grace NEAR faith για να βρείτε τις λέξεις κοντά η μία στην άλλη.</string>
   <string name="help_search_details">Παρακαλώ δείτε %s για περισσότερες λεπτομέρειες</string>
@@ -1095,6 +1110,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="how_to_contribute">Πως μπορώ να συνεισφέρω?</string>
   <string name="delete_label_only">Διαγραφή ετικέτας μόνο</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Προτείνετε σε έναν φίλο</string>
   <string name="tell_friend_message1">Θα ήθελα να σας προτείνω το %s.</string>
   <string name="tell_friend_message2">Είναι μία ισχυρή,εύκολη στη χρήση, εφαρμογή μελέτης της Βίβλου εκτός σύνδεσης για Android.</string>
@@ -1193,6 +1209,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="label_underline">Υπογραμμισμένα</string>
   <string name="auto_backups_title">Αυτόματα αντίγραφα ασφαλείας</string>
   <string name="backup_file_info">Εφαρμογή v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Πριν από την ενημέρωση στην v%1$d, %2$s</string>
   <string name="reset_databases_title">Επαναφορά Βάσεων Δεδομένων</string>
   <string name="reset_databases_description">Επαναφορά μεμονωμένων βάσεων δεδομένων στην αρχική κενή κατάστασή τους. Αυτό δεν μπορεί να αναιρεθεί.</string>
   <string name="last_crash_info_title">Πληροφορίες τελευταίου σφάλματος</string>
@@ -1703,6 +1720,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="prompt_is_text_transformation">Μετατροπή κειμένου</string>
   <string name="prompt_is_text_transformation_description">Χρησιμοποιεί μια απλοποιημένη εντολή συστήματος που διατηρεί τη μορφοποίηση (συνδέσμους, επικεφαλίδες, έντονα/πλάγια) κατά τη μετατροπή του περιεχομένου κειμένου. Δεν χρησιμοποιούνται εργαλεία. Ιδανικό για εντολές μετάφρασης και επεξεργασίας.</string>
   <string name="llm_no_document_creation_intercepted">Η εργασία ολοκληρώθηκε (η δημιουργία εγγράφου είναι απενεργοποιημένη)</string>
+  <string name="llm_note_page_deleted">Η σελίδα έχει διαγραφεί, επομένως το κείμενο δεν αποθηκεύτηκε.</string>
   <string name="llm_note_updated">Η σημείωση ενημερώθηκε</string>
   <string name="specify_before_run_title">Καθορισμός εργασίας</string>
   <string name="specify_before_run_hint">Περιγράψτε τη συγκεκριμένη εργασία…</string>
@@ -1962,6 +1980,10 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="my_document_import_document">Εισαγωγή αρχείων ως έγγραφο</string>
   <string name="my_document_import_empty_selection">Δεν επιλέχθηκαν αρχεία για εισαγωγή</string>
   <string name="my_document_export_success">Οι σελίδες εξήχθησαν με επιτυχία</string>
+  <string name="my_document_awaits_sync">Αυτό το έγγραφο περιμένει ακόμη συγχρονισμό, επομένως η αλλαγή δεν αποθηκεύτηκε. Δοκιμάστε ξανά μετά τον επόμενο πλήρη συγχρονισμό.</string>
+  <string name="my_document_text_kept_in">Το κείμενο δεν μπόρεσε να αποθηκευτεί στη θέση του. Φυλάσσεται ως σελίδα στο «%s» στα Έγγραφά Μου.</string>
+  <string name="study_pad_entry_not_added">Δεν ήταν δυνατή η προσθήκη της καταχώρισης, επειδή αυτό το Μπλοκ Μελέτης ή η καταχώριση πριν από αυτήν δεν βρίσκεται τώρα σε αυτήν τη συσκευή. Αν ο συγχρονισμός δεν έχει ολοκληρωθεί, δοκιμάστε ξανά μετά τον επόμενο πλήρη συγχρονισμό.</string>
+  <string name="unsaved_pages_name">Μη αποθηκευμένες σελίδες</string>
   <string name="ai_doc_choose_page">Επιλογή σελίδας εγγράφου AI</string>
   <string name="prefs_show_ai_doc_markers_title">Εμφάνιση δεικτών εγγράφων AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Εμφάνιση εικονιδίων δεικτών για σελίδες εγγράφων που δημιουργήθηκαν από AI και συνδέονται με στίχους</string>
@@ -2107,6 +2129,16 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="prompt_favorite_remove">Αφαίρεση από τα αγαπημένα</string>
   <string name="window_unmaximise">Επαναφορά όλων των παραθύρων</string>
   <string name="window_menu_button">Μενού παραθύρου</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Ελαχιστοποίηση παραθύρου</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">ελαχιστοποιημένο</string>
+  <string name="window_is_active">ενεργό παράθυρο</string>
+  <string name="window_is_links">παράθυρο συνδέσμων</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">ομάδα συγχρονισμού %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Επιλογή εγγράφου</string>
   <string name="paste_from_clipboard">Επικόλληση</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Λαβή μεταφοράς</string>
@@ -2326,8 +2358,18 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="download_action">Λήψη</string>
   <string name="download_dont_ask_again">Λήψη, χωρίς ερώτηση ξανά</string>
   <string name="download_dont_ask_again_consequence">Στο εξής οι λήψεις ξεκινούν χωρίς αυτήν την ερώτηση.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Αριθμοί Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Λήψη και των αριθμών Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Λήψη και του «%s»;</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Οι αριθμοί Strong χρειάζονται αυτή τη Βίβλο.</string>
   <string name="passphrase_did_not_work">Η φράση πρόσβασης δεν λειτούργησε.</string>
   <string name="try_again">Δοκιμή ξανά</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Δεν ήταν δυνατή η ενημέρωση: %s.</string>
   <string name="interrupted_downloads_lead">Λήψη ξανά αυτών των εγγράφων;</string>
   <string name="interrupted_downloads_detail">Η λήψη τους διακόπηκε, οπότε δεν εγκαταστάθηκαν.</string>
   <string name="external_link_open_question">Άνοιγμα αυτού του συνδέσμου στο πρόγραμμα περιήγησης;</string>
@@ -2409,6 +2451,10 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="sync_fetch_skip_gap_lead">Λείπουν αλλαγές στο %s. Να παραλειφθούν;</string>
   <string name="sync_fetch_skip_gap_detail">Τα δεδομένα του cloud αντιγράφηκαν, αλλά λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή, οπότε οι νεότερες αλλαγές από όλες τις συσκευές σας είναι σε παύση μέχρι να φτάσουν. Οι αλλαγές που παραλείπονται δεν θα φτάσουν ποτέ σε αυτή τη συσκευή και οι μεταγενέστερες αλλαγές που εξαρτώνται από αυτές ενδέχεται να απορριφθούν. Μπορείτε επίσης να περιμένετε και να τις παραλείψετε αργότερα από τις ρυθμίσεις συγχρονισμού.</string>
   <string name="sync_skip_gap_not_now">Όχι τώρα</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Να αλλάξει αυτό το σχέδιο πριν ολοκληρωθεί το αντίγραφο από το cloud;</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Να γίνει επαναφορά αυτού του σχεδίου πριν ολοκληρωθεί το αντίγραφο από το cloud;</string>
+  <string name="reading_plan_unfinished_copy_detail">Η πρόοδος αυτού του σχεδίου από τις άλλες συσκευές σας μπορεί να λείπει ακόμη εδώ. Αν συνεχίσετε, μπορεί να αντικατασταθεί ή να διαγραφεί σε όλες τις συσκευές σας. Για να τη διατηρήσετε, ακυρώστε και δοκιμάστε ξανά μετά τον επόμενο πλήρη συγχρονισμό.</string>
+  <string name="reading_plan_awaits_copy_continue">Συνέχεια παρ’ όλα αυτά</string>
   <string name="sync_patch_gap_row_title">Αλλαγές που λείπουν: %s</string>
   <string name="sync_patch_gap_row_summary">Λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή, οπότε οι εισερχόμενες αλλαγές από όλες τις συσκευές σας είναι σε παύση. Πατήστε για να παραλείψετε τις αλλαγές που λείπουν σε αυτή τη συσκευή.</string>
   <string name="sync_skip_gap_lead">Παράλειψη των αλλαγών που λείπουν στο «%s»;</string>
@@ -2418,6 +2464,14 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="sync_too_old_detail">Τα δεδομένα του cloud χρησιμοποιούν νεότερη έκδοση από αυτήν που υποστηρίζει η εφαρμογή. Ο συγχρονισμός τους είναι προσωρινά απενεργοποιημένος· ενημερώστε την εφαρμογή για να τον ενεργοποιήσετε ξανά.</string>
   <string name="backup_replace_lead">Αντικατάσταση των δεδομένων σας (%s) με το αντίγραφο ασφαλείας;</string>
   <string name="backup_replace_detail">Ό,τι υπάρχει τώρα σε αυτήν τη συσκευή αντικαθίσταται και δεν μπορεί να ανακτηθεί.</string>
+  <string name="restore_some_left_out_lead">Ορισμένες ενότητες δεν μπορούν να επαναφερθούν</string>
+  <string name="restore_all_newer_lead">Αυτό το αντίγραφο ασφαλείας δημιουργήθηκε με νεότερη έκδοση της εφαρμογής</string>
+  <string name="restore_nothing_usable_lead">Αυτή η έκδοση της εφαρμογής δεν μπορεί να επαναφέρει αυτό το αντίγραφο ασφαλείας</string>
+  <string name="restore_all_newer_detail">Δεν έγινε καμία επαναφορά. Ενημερώστε την εφαρμογή και, στη συνέχεια, επαναφέρετε ξανά αυτό το αντίγραφο ασφαλείας. Περιέχει:\n%s</string>
+  <string name="restore_newer_sections">Δημιουργήθηκαν με νεότερη έκδοση της εφαρμογής. Ενημερώστε την εφαρμογή για να τα επαναφέρετε:\n%s</string>
+  <string name="restore_damaged_sections">Κατεστραμμένα στο αρχείο του αντιγράφου ασφαλείας:\n%s</string>
+  <string name="restore_unknown_section">Άλλο περιεχόμενο που αυτή η έκδοση δεν αναγνωρίζει</string>
+  <string name="restore_the_rest">Επαναφορά των υπολοίπων</string>
   <string name="reset_database_lead">Επαναφορά του «%1$s» στην αρχική του κατάσταση;</string>
   <string name="reset_database_detail">Όλα τα δεδομένα του διαγράφονται οριστικά. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
   <string name="reset_database_button">Επαναφορά</string>

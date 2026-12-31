@@ -6,7 +6,8 @@ import net.bible.android.control.page.PageControl
 import net.bible.android.TEST_SDK
 import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.platform.AppSettings
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,19 +24,35 @@ class GridPassageHostSupportOptionsTest {
         settings, net.bible.test.testCoreStrings(),
     )
 
-    @Test fun initialGridOptions_fullScreen_defaults_false() {
-        assertFalse(initialGridOptions(navigationControl, true, settings).fullScreen)
-        settings.setBoolean("book_grid_full_screen", true)
-        assertTrue(initialGridOptions(navigationControl, true, settings).fullScreen)
+    private fun load() = initialGridOptions(navigationControl, true, settings)
+    private fun save(options: GridOptions) = persistGridOptions(options, navigationControl, settings)
+
+    @Test fun fullScreen_is_not_chosen_by_default() = assertNull(load().fullScreen)
+
+    @Test fun fullScreen_choice_is_remembered_both_ways() {
+        save(load().copy(fullScreen = true))
+        assertEquals(true, load().fullScreen)
+        save(load().copy(fullScreen = false))
+        assertEquals(false, load().fullScreen)
     }
 
-    @Test fun persistGridOptions_writes_full_screen() {
-        val options = GridOptions(
-            showScripture = true, alphabetical = false, ltr = false, groupByCategory = false,
-            longNames = false, showProgress = true, fullScreen = true,
-        )
-        persistGridOptions(options, navigationControl, settings)
-        assertTrue(settings.getBoolean("book_grid_full_screen", false))
+    @Test fun saving_another_option_does_not_choose_a_presentation() {
+        save(load().copy(longNames = true))
+        assertTrue(load().longNames)
+        assertNull(load().fullScreen)
+    }
+
+    /** Versions before #4411 stored false whenever any other option changed. */
+    @Test fun a_false_stored_by_an_earlier_version_is_not_a_choice() {
+        settings.setBoolean("book_grid_full_screen", false)
+        assertNull(load().fullScreen)
+    }
+
+    @Test fun a_true_stored_by_an_earlier_version_is_a_choice() {
+        settings.setBoolean("book_grid_full_screen", true)
+        assertEquals(true, load().fullScreen)
+        save(load().copy(fullScreen = false))
+        assertEquals(false, load().fullScreen)
     }
 
     private class MapAppSettings : AppSettings {

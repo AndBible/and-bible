@@ -2,6 +2,7 @@
 
 package net.bible.sharedui.app.download
 
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -466,6 +467,7 @@ class CloudDocumentsHost(
             val plan = try {
                 withContext(Dispatchers.IO) { documentSync.computeSyncPlan(download = true, upload = true, delete = true) }
             } catch (e: Exception) {
+                ensureActive()
                 UserMessages.toast(strings.syncError)
                 return@launch
             } finally {

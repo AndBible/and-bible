@@ -21,6 +21,7 @@ clearLog: Pulisci il registro degli errori
 editTextPlaceholder: Tocca per modificare il testo
 myDocumentEdit: Modifica pagina
 myDocumentEmptyPlaceholder: Tocca per iniziare a modificare questa pagina
+myDocumentPageUnavailable: Questa pagina non può essere modificata ora. Potrebbe essere ancora in attesa della sincronizzazione.
 inputPlaceholder: Scrivi qui
 inputReference: Inserisci un riferimento biblico
 invalidReference: Versetto non trovato
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Sei sicuro di voler eliminare questo segnalibro?
 createdAt: "Creato: %s"
 lastUpdatedOn: "Ultimo aggiornamento: %s"
 strongsAndMorph: Definizione e Morfologia
+strongsUncertain: Corrispondenza incerta.
+strongsAlternative: "Alternativa:"
 externalLink: Apri link esterno
 internalLink: Apri collegamento interno
 referenceLink: Apri link di riferimento

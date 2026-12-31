@@ -1,0 +1,8 @@
+• Un pulsante di ricerca visibile e meno ricerche non riuscite
+• Toccare la barra degli strumenti della nota non la chiude più
+• Il widget Elenco di ascolto mostra tutti i suoi segnalibri
+• I nuovi segnalibri appaiono subito
+• I miei documenti resta aggiornato
+• Altre correzioni e miglioramenti
+
+AndBible 6.0: un'unica app di studio biblico ovunque, ora anche su Windows, Mac e Linux, con interfaccia rinnovata. Fai un backup prima di aggiornare. Tutte le novità: andbible.org

@@ -58,6 +58,23 @@ val DocTypeFilter.iconCategory: DocCategory?
 /**
  * Flattened, framework-free view of one JSword Book. The host owns the docId->Book map.
  * [docId] = Book.initials (command/result key). [osisId] = Book.osisID (search intersection only).
+ *
+ * The fields from [initials] on serve the Strong's add-ons ([attachAddons]). On the download page
+ * [docId] also names the repository, so the module's own name is [initials].
+ *
+ * @property addonFor the initials of the Bible this Strong's add-on serves, null for every other document
+ * @property addonVersionRank orders the repository copies of one add-on, or of the Bible of one, by version; higher is
+ *   newer, -1 is unknown
+ * @property installed a copy of the module is installed, from any repository. Unlike [canDelete] also true for the only
+ *   installed Bible, and unlike [installStatus] also after a failed update
+ * @property installedFromOtherRepo the module is installed, but from another repository than this copy's
+ * @property placeholder the row only tells that the translation is not available; it cannot be downloaded
+ * @property needsNewerApp a Strong's add-on's copy that this app version does not support; there only because the module is
+ *   installed, and never an update
+ * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
+ * @property addonLabel set on a sub-row only, and only when its Bible has several Strong's add-ons: what tells this one from
+ *   the others
+ * @property waiting with [DocInstallStatus.BEING_INSTALLED]: the download waits for its turn or for its Bible, nothing is transferred yet
  */
 data class DocRow(
     val docId: String,
@@ -75,7 +92,20 @@ data class DocRow(
     val enciphered: Boolean,
     val canDelete: Boolean,
     val installSizeMb: Double?,
+    val initials: String = docId,
+    val addonFor: String? = null,
+    val addonVersionRank: Int = -1,
+    val installed: Boolean = false,
+    val installedFromOtherRepo: Boolean = false,
+    val placeholder: Boolean = false,
+    val needsNewerApp: Boolean = false,
+    val parentDocId: String? = null,
+    val addonLabel: String? = null,
+    val waiting: Boolean = false,
 ) : DocSortable {
+    /** Unique in a displayed list, unlike [docId]: one add-on can be a sub-row of several Bible rows. */
+    val listKey: String get() = if (parentDocId == null) docId else "$parentDocId>$docId"
+
     // The row renders "<abbreviation> <name>", so sorting by "name" must lead with the
     // abbreviation or the visible order would not match the chosen criterion.
     override val sortName: String get() = abbreviation
@@ -108,3 +138,142 @@ data class DocRow(
  */
 fun anySelectedDeletable(rows: List<DocRow>, selectedIds: Set<String>): Boolean =
     rows.any { it.docId in selectedIds && it.canDelete }
+
+/**
+ * The repository copy of ONE Strong's add-on that serves the [bible] row, from its [copies] (all with the same
+ * initials): a copy that is being installed or installed wins, then the copy of the Bible's own repository, then the
+ * highest version. A copy that needs a newer app is taken only when there is no other. The result shows the add-on's state as the Bible's reader sees it: installed from anywhere counts
+ * as installed ([DocRow.installedFromOtherRepo]).
+ */
+fun pickAddonCopy(bible: DocRow, copies: List<DocRow>): DocRow? {
+    val copy = copies.minWithOrNull(
+        compareBy<DocRow> { it.needsNewerApp }.thenBy {
+            when (it.installStatus) {
+                DocInstallStatus.BEING_INSTALLED -> 0
+                DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE -> 1
+                else -> 2
+            }
+        }.thenBy { it.repository != bible.repository }.thenByDescending { it.addonVersionRank },
+    ) ?: return null
+    val notInstalled = copy.installStatus == DocInstallStatus.NOT_INSTALLED || copy.installStatus == DocInstallStatus.INSTALL_CANCELLED
+    return if (copy.installedFromOtherRepo && notInstalled) copy.copy(installStatus = DocInstallStatus.INSTALLED) else copy
+}
+
+/** The Strong's add-on copies in [rows] by the lower-case initials of the Bible they serve. */
+private fun addonsByTarget(rows: List<DocRow>): Map<String, List<DocRow>> =
+    rows.filter { it.category == DocCategory.AND_BIBLE && it.parentDocId == null }
+        .mapNotNull { row -> row.addonFor?.let { it.lowercase() to row } }
+        .groupBy({ it.first }, { it.second })
+
+/** A Bible that can have Strong's add-ons: not a [DocRow.placeholder], which stands for a Bible that cannot be had. */
+private val DocRow.isRealBible: Boolean get() = category == DocCategory.BIBLE && !placeholder
+
+private fun DocRow.addonsIn(byTarget: Map<String, List<DocRow>>): List<DocRow> =
+    if (isRealBible) byTarget[initials.lowercase()].orEmpty() else emptyList()
+
+/**
+ * Adds each Strong's add-on directly after every shown row of its Bible; pure, runs after filter, sort and grouping.
+ * The copies come from [all], the whole catalogue: the screen's filters do not apply to them. Several add-ons of one
+ * Bible are ordered by initials. Which rows are [shown] is the business of [computeDisplayedDocuments].
+ */
+fun attachAddons(shown: List<DocRow>, all: List<DocRow>): List<DocRow> {
+    val byTarget = addonsByTarget(all)
+    if (byTarget.isEmpty()) return shown
+    return shown.flatMap { row ->
+        val copiesByInitials = row.addonsIn(byTarget).groupBy { it.initials.lowercase() }
+        val addons = copiesByInitials.entries.sortedBy { it.key }.mapNotNull { (_, copies) -> pickAddonCopy(row, copies) }
+        val sameAbbreviation = addons.distinctBy { it.abbreviation }.size < addons.size
+        listOf(row) + addons.map {
+            val label = if (sameAbbreviation) it.initials else it.abbreviation
+            it.copy(parentDocId = row.docId, addonLabel = label.takeIf { addons.size > 1 })
+        }
+    }
+}
+
+/** This very copy is the installed one, as far as the row tells. */
+private val DocRow.isInstalledCopy: Boolean
+    get() = installStatus == DocInstallStatus.INSTALLED || installStatus == DocInstallStatus.UPGRADE_AVAILABLE ||
+        installed && !installedFromOtherRepo
+
+/**
+ * How the Strong's add-ons of the list [all] are listed (#3576). An add-on is shown only as a sub-row of its Bible, with one
+ * exception: an installed one has a row of its own when no copy of its Bible in the list is installed, so that it can be
+ * updated and removed. The Bible is then not installed, or installed but in no enabled repository.
+ */
+internal class StrongsListing(private val all: List<DocRow>) {
+    private val addons = addonsByTarget(all)
+    private val bibles: Map<String, List<DocRow>> =
+        if (addons.isEmpty()) emptyMap() else all.filter { it.isRealBible }.groupBy { it.initials.lowercase() }.filterKeys { it in addons }
+
+    private fun biblesOf(addon: DocRow): List<DocRow> = bibles[addon.addonFor?.lowercase()].orEmpty()
+
+    fun hasRowOfItsOwn(addon: DocRow): Boolean =
+        addon.installed && biblesOf(addon).none { it.isInstalledCopy || it.installed || it.installedFromOtherRepo }
+
+    /** False for a Strong's add-on that is in no list at all: neither a row of its own nor a Bible to be under. */
+    fun isEverListed(row: DocRow): Boolean = row.addonFor == null || biblesOf(row).isNotEmpty() || hasRowOfItsOwn(row)
+
+    /**
+     * Whether [row], which the filters let through, is listed as an ordinary row. For a Strong's add-on with a row of its own
+     * that is under the type Add-ons ([addonsOnly]); elsewhere its Bible stands for it, if the list has one.
+     */
+    fun isOrdinaryRow(row: DocRow, addonsOnly: Boolean): Boolean =
+        row.addonFor == null || hasRowOfItsOwn(row) && (addonsOnly || biblesOf(row).isEmpty())
+
+    /**
+     * The Bibles that are shown only because a Strong's add-on of theirs matches what they do not: the [repository] filter or
+     * the search ([matchesQuery]). Of the copies that pass [admits] (type and language) one per Bible: a copy of the filtered
+     * repository if there is one, then the installed one, then the newest.
+     */
+    fun biblesBroughtIn(
+        repository: String?,
+        matchesQuery: (DocRow) -> Boolean,
+        admits: (DocRow) -> Boolean,
+    ): Set<String> = bibles.mapNotNullTo(mutableSetOf()) { (target, copies) ->
+        fun inRepository(row: DocRow) = repository == null || row.repository == repository
+        val candidates = copies.filter(admits)
+        if (candidates.any { inRepository(it) && matchesQuery(it) }) return@mapNotNullTo null
+        val ofBible = addons.getValue(target)
+        candidates.filter { bible ->
+            ofBible.any { (inRepository(it) || inRepository(bible)) && (matchesQuery(it) || matchesQuery(bible)) }
+        }.minWithOrNull(
+            compareBy<DocRow> { !inRepository(it) }.thenBy { !it.isInstalledCopy }.thenByDescending { it.addonVersionRank },
+        )?.docId
+    }
+}
+
+/** Installed from any repository or on its way. A copy whose update failed is told by [DocRow.installed]. */
+private val DocRow.isInstalledOrComing: Boolean
+    get() = when (installStatus) {
+        DocInstallStatus.BEING_INSTALLED, DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE -> true
+        else -> installedFromOtherRepo || installed
+    }
+
+/**
+ * The Strong's add-on to offer when [bible] is downloaded, or null: of its add-ons the one that would be used (first by
+ * initials), as the copy its sub-row shows. When that one is installed or on its way, no other one is offered instead.
+ */
+internal fun addonToOffer(bible: DocRow, all: List<DocRow>): DocRow? {
+    val copies = bible.addonsIn(addonsByTarget(all)).groupBy { it.initials.lowercase() }.minByOrNull { it.key }?.value
+    if (copies == null || copies.any { it.isInstalledOrComing }) return null
+    return pickAddonCopy(bible, copies)
+}
+
+/**
+ * The Bible that the Strong's add-on [addon] needs and no repository's copy of which is installed or on its way, or null
+ * when it is not needed or not in the catalogue [all]. An add-on that is itself installed asks for none. Of several
+ * copies it is the row [parentDocId] the add-on was tapped under, else the one in the add-on's own repository, else the
+ * newest.
+ */
+internal fun missingBible(addon: DocRow, parentDocId: String?, all: List<DocRow>): DocRow? {
+    val target = addon.addonFor ?: return null
+    if (all.any { it.addonFor != null && it.installed && it.initials.equals(addon.initials, ignoreCase = true) }) return null
+    val copies = all.filter {
+        it.isRealBible && it.initials.equals(target, ignoreCase = true)
+    }
+    if (copies.any { it.isInstalledOrComing }) return null
+    return copies.minWithOrNull(
+        compareBy<DocRow> { it.docId != parentDocId }.thenBy { it.repository != addon.repository }
+            .thenByDescending { it.addonVersionRank },
+    )
+}

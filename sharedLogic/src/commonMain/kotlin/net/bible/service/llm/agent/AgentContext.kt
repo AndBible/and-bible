@@ -25,6 +25,7 @@ import net.bible.android.database.IdType
 import net.bible.service.llm.AgentTool
 import net.bible.android.database.bookmarks.KJVA
 import org.crosswire.jsword.passage.VerseRange
+import net.bible.service.db.DatabaseContainer
 import okio.ByteString.Companion.encodeUtf8
 
 /** Type of note editor entity for text transformation routing. */
@@ -85,7 +86,9 @@ data class AgentContext(
     /** End ordinal of user's selection in non-Bible documents (for focus indication via §-anchors) */
     val selectionEndOrdinal: Int? = null,
     /** Book key (osisRef) of the source document — used for non-Bible AI doc marker matching */
-    val sourceBookKey: String? = null
+    val sourceBookKey: String? = null,
+    /** [DatabaseContainer.myDocumentsCopies] when the run started, and so of [noteEditorContent]. */
+    val myDocumentsCopies: Long = DatabaseContainer.myDocumentsCopies,
 ) {
     val verseRefString: String?
         get() = selectedVerseRange?.getOsisRef()

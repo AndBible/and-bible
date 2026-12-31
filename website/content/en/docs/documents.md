@@ -20,6 +20,8 @@ row, also gets you to the document list; see [Opening Documents](navigation.md#o
 ## Bibles
 
 Many Bible modules contain Strong’s numbers, footnotes, cross-references, and study notes.
+For some Bibles without Strong’s numbers you can install the numbers separately, see
+[Strong’s numbers as an add-on](#strongs-add-ons).
 
 With **Footnotes** enabled in the text options, tap a note marker to read its
 contents. Notes at the end of a chapter or book work the same way as other notes;
@@ -90,7 +92,7 @@ for earlier verses.
 
 ## Dictionaries
 
-*AndBible* supports Greek and Hebrew Strong’s dictionaries, Robinson’s Greek morphology, and others.
+*AndBible* supports Greek and Hebrew Strong’s dictionaries, Greek and Hebrew [morphology](#morphology), and others.
 
 Strong’s and Robinson dictionaries can be used as the primary lookup for words
 in Strong’s enabled document modules (like KJV, BSB, NASB, NET, etc):
@@ -126,6 +128,81 @@ same window you tapped it in, replacing what that window shows. To change it:
 > - From the top left main menu (☰) click on *Application preferences* and
 >     check the *Links window* option.
 
+### Strong’s numbers as an add-on {#strongs-add-ons}
+
+A Bible that has no Strong’s numbers of its own can get them from an add-on made for that Bible. The add-on
+contains only the numbers, not the text of the Bible, so you need both. With the add-on installed, the Bible works like any Bible with
+Strong’s numbers: the *Strong’s numbers* button appears in the toolbar, you can tap a word to open its
+definition, search by number, and use *Find all occurrences*.
+
+- **Installing.** On the [download page](#download-documents) the add-on is the row *Strong’s numbers*,
+    indented directly under its Bible. When you download the Bible, the question *Download “…”?* has the checkbox
+    *Also download Strong’s numbers*, which is on by default. If you tap the add-on and its Bible is not installed,
+    *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it, and until then
+    the row of the add-on shows *Waiting*; if the
+    Bible’s download fails or you cancel it, the add-on is not downloaded either.
+- **Finding it.** The add-on is listed with its Bible, not under the document type *Add-ons* (for the exceptions, see
+    *Removing* below). If you search for
+    the add-on’s name, or choose a repository that has only the add-on, you see its Bible with the add-on under it.
+- **Searching.** The numbers are part of the search index. After you install, update or remove an
+    add-on, *AndBible* asks to index the Bible again when you next search it.
+- **Uncertain numbers.** An add-on can mark a number as uncertain. In `Links` mode the dotted underline of
+    the word is then reddish; in monochrome mode it is dashed, and darker than the others. In Hebrew Bibles, words
+    with certain numbers have a solid line instead, and only uncertain ones a dotted one (dashes in monochrome
+    mode). In `Text and Links` mode the number is followed by a question mark (`1961?`). When you tap the word, the
+    line *Uncertain alignment.* is shown above the definition, with a link to the alternative number if the add-on
+    gives one. Searches include uncertain numbers and do not mark them.
+- **After an update of the Bible.** If the text of a verse has changed since the add-on was made, that verse is shown
+    without numbers until the add-on is updated.
+- **How the numbers were made** is told in the add-on’s *About* text. In *Choose Document*, tap the add-on’s row
+    under its Bible. On the download page, press and hold the row and tap the information (*About*) icon.
+- **Removing.** On the download page or in *Choose Document*, press and hold the add-on’s row and tap the trash can. The
+    Bible stays, without the numbers. If you delete the Bible, its add-on is deleted too; the question before it names
+    both. An installed add-on is listed under the document type *Add-ons*, where you can update and remove it, in two
+    cases: its Bible is not installed, or, on the download page, its Bible is installed but none of your repositories
+    has it.
+
+If you want to make such an add-on, see the
+[author’s guide](https://github.com/AndBible/and-bible/blob/current-stable/docs/addon-modules.md#strongs-numbers).
+
+### Greek numbering {#greek-strongs-numbering}
+
+Bibles number some common Greek words in different ways. KJV and ESV give many inflected forms a number of their
+own (“was” is G2258), while NASB uses the number of the dictionary form (“to be”, G1510). With *Greek Strong’s
+numbering* in *Application preferences*, in the *Dictionaries* section, you choose what is shown and searched in every
+Bible with Strong’s numbers:
+
+| Choice | Shown | Search and *Find all occurrences* |
+|---|---|---|
+| *As in the Bible* (default) | `2258` | that number only |
+| *Dictionary form* | `1510`, or the Bible’s own number where the dictionary form is not known | every number of the same word |
+| *Both* | `2258/1510`, or only the Bible’s own number where the dictionary form is not known | every number of the same word |
+
+With *Dictionary form* or *Both*, one search finds the word in KJV, ESV and NASB alike. A search for a phrase of several
+numbers always looks for exactly the numbers you gave. Bibles in the MyBible format show their numbers as they are in the
+Bible, whatever you choose here.
+
+### Morphology {#morphology}
+
+Some Bibles with Strong’s numbers, and some [add-ons](#strongs-add-ons), also tell the grammatical form of each Greek or
+Hebrew word as a code: `V-PAI-3S` in Greek, `HVqp3ms` in Hebrew. Turn on *Morphological codes* in the
+[text options](look_and_feel.md#formatting-options). In `Text and Links` mode the code is then shown after the
+Strong’s number. In every mode, tapping the word (in `Text and Links` mode, the number after it) opens the explanation of the code
+beside the Strong’s definition, also when *Morphological codes* is off.
+
+The explanations come from dictionaries that you install on the [download page](#download-documents):
+
+- **Greek:** *Robinson* (Robinson’s Morphological Analysis Codes).
+- **Hebrew and Aramaic:** *OSHM* (Open Scriptures Hebrew Morphology). It explains the codes of the *OSHB* Bible (Open
+    Scriptures Hebrew Bible) and of add-ons. There is nothing to choose in the settings: it is used as soon as it is installed.
+
+A Hebrew code describes the whole written word, including a prefix such as “and” or “in” and a suffix such as “his”.
+Its parts are separated by slashes: `HC/Vqw3ms` is a conjunction and a verb. A few rare codes have no entry in *OSHM*; then only
+the Strong’s definition is shown.
+
+Some Bibles of the King James family have older codes such as `TH8804` for Hebrew verbs. They are shown, but *OSHM* does not
+explain them.
+
 ### Word lookup dictionaries {#word-lookup-dictionaries}
 
 Other (plain) dictionaries, such as an English dictionary, are used for looking up any word you
@@ -134,7 +211,7 @@ select in the text. Select a word and choose *Look up in dictionaries* from the 
 are shown together. The menu row is only offered when at least one lookup dictionary is
 enabled, and a message tells you if the word is not found.
 
-By default every installed dictionary is used, except the Strong’s and Robinson dictionaries above.
+By default every installed dictionary is used, except the Strong’s and morphology dictionaries above.
 To choose which ones are used:
 
 1. From the top left main menu (☰) click *Application preferences*.
@@ -229,6 +306,8 @@ To download a document from the provided repositories:
 4. Search for a document and tap it, or tap the download arrow on its row. *AndBible*
     asks *Download “<name>”?*; confirm with *Download*. A progress bar
     with a cross appears on the row while the download runs; the cross cancels it.
+    You can start several downloads one after the other: three run at the same time, and the
+    others show *Waiting* until it is their turn. The cross cancels a waiting download too.
 
 The list has two chips at the top: the language chip (the globe) and the document type
 chip (*All types*, *Bible*, *Commentary*, *Dictionary*, *Book*, *Map*, *Add-ons*). A line
@@ -246,11 +325,22 @@ sort*:
 Tick *Remember these settings* to keep your choices, or use *Reset to defaults*.
 Pull down on the list to refresh the catalogue.
 
+If the list of a repository cannot be updated (no connection, the server does not answer, or
+a network filter blocks it), a line above the list names it, for example
+*Could not update: CrossWire, Lockman (CrossWire).* Until an update succeeds you see the
+documents of the list that AndBible loaded earlier; if there is no earlier list, the documents of
+that repository are missing. Tap *Try again* to update the lists again. *Download errors* in
+the menu (⋮) has more details.
+
 A document that is already installed shows a check mark. When a newer version is in the
 catalogue the row shows an upward arrow, and with the default sort the status
 *Update available* is listed near the top. Tap the row to update it. If you have bookmarks
 or notes for that document, *AndBible* warns you (*There are bookmarks and/or notes for
 this document.*) and recommends a backup before you continue.
+
+An add-on that needs a newer version of *AndBible* than yours is not in the list. Update
+the app to see it. If you already have the add-on, its row stays, but no update that needs
+a newer *AndBible* is offered.
 
 The language filter starts with your last picked language when it is available in
 the catalogue, otherwise your system language. If neither is available, it shows
@@ -264,10 +354,15 @@ bar that appears. Version history is listed newest first, using
 numeric version order (for example, 1.10 comes before 1.9).
 
 Repository and module downloads require HTTPS. A repository must not redirect a
-secure download to an insecure HTTP address. If a connection cannot be established
-or stops sending data for five seconds, the download times out; a large download
-can continue for longer as long as data keeps arriving. If a download fails, check
-your connection and try again.
+secure download to an insecure HTTP address.
+
+A slow connection does not end a download as long as data keeps arriving; a pause of up
+to 30 seconds is allowed. If the connection is lost, *AndBible* starts the download again
+by itself, at most twice. If that does not help either, it tells you that the connection
+was too slow or was lost. You get this message once, even when several documents from the
+same server fail together; each of them is marked with an error in the list. If the
+connection works again and is then lost once more, you are told again. Check your internet connection
+and download them again.
 
 If the app is closed, or the system stops it, before a download has finished, the
 document is not installed. The next time you open the app it tells you which
@@ -331,7 +426,8 @@ To delete any of the above module types:
 
 1. From the top left main menu (☰), click on “Choose Document”.
     (Alternatively, long-press the title at the top of the screen and choose *All documents…*.)
-2. Search for the document you want to delete, or filter by the document type.
+2. Search for the document you want to delete, or filter by the document type. *All types* leaves out add-ons: choose the
+    type *Add-ons* or search by name.
 3. Click and hold on the document you want to delete.
 4. Once highlighted, click on the trash can icon in the top menu.
 5. Click *Delete* to confirm deletion (the question reads *Delete <name>?*, or *Delete

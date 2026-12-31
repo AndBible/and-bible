@@ -114,10 +114,17 @@ spreadsheets or for moving bookmarks between apps.
     and the notes search if used). First you choose the columns to include in
     *Select CSV Columns*, then where to save the file
     (`bible_bookmarks_<date>.csv`). The app confirms with *Exported N bookmarks to CSV*.
+    A whole-verse bookmark is marked in the *Whole verse* column (`wholeVerse`);
+    leave it selected if the file will be imported again. The first name in the
+    `labels` column is the bookmark's primary label.
 - **Import CSV** asks for a CSV file and creates or updates bookmarks from it.
     The result is shown as *Import completed: N created, M updated*; if some rows
     failed, the first error messages are listed. The easiest way to get a
     suitable file is to export one first.
+    A row with the `id` of a bookmark you already have changes that bookmark, and
+    only in the columns the file has: a missing column leaves its content alone,
+    while an empty cell in the `notes` column deletes the note. Labels that stay on
+    the bookmark keep their place in the Study Pad.
 
 A Study Pad can also export its bookmarks as CSV: see [Sharing](share.md#sharing-a-study-pad).
 

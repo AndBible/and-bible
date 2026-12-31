@@ -13,7 +13,7 @@ import net.bible.sharedcore.log.Log
 import java.util.Locale
 
 /** Android TTS adapter. Initialization is forwarded on the original TTS callback thread. */
-class AndroidSpeakEngine(context: Context, preferredPackage: String?, listener: SpeakEngineListener) : SpeakEngine {
+class AndroidSpeakEngine(context: Context, preferredPackage: String?, private val listener: SpeakEngineListener) : SpeakEngine {
     private val tts: TextToSpeech
 
     init {
@@ -47,7 +47,10 @@ class AndroidSpeakEngine(context: Context, preferredPackage: String?, listener: 
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume)
             putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
         }
-        tts.playEarcon(earcon, TextToSpeech.QUEUE_ADD, params, utteranceId)
+        // A refused earcon may get no progress callback, and speech would wait for it forever.
+        if (tts.playEarcon(earcon, TextToSpeech.QUEUE_ADD, params, utteranceId) == TextToSpeech.ERROR) {
+            listener.onUtteranceError(utteranceId)
+        }
     }
     override fun playSilence(durationMs: Long, utteranceId: String) { tts.playSilentUtterance(durationMs, TextToSpeech.QUEUE_ADD, utteranceId) }
     override fun setLanguage(languageTag: String): SpeakLanguageResult {

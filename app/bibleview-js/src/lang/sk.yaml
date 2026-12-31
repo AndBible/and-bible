@@ -21,6 +21,7 @@ clearLog: Zmazať chybový záznam
 editTextPlaceholder: Ťuknutím upraviť text
 myDocumentEdit: Upraviť stránku
 myDocumentEmptyPlaceholder: Klepnutím začnete upravovať túto stránku
+myDocumentPageUnavailable: Túto stránku teraz nemožno upraviť. Možno ešte čaká na synchronizáciu.
 inputPlaceholder: Sem písať
 inputReference: Vložiť referenciu na Bibliu
 invalidReference: Verš nebol nájdený
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Naozaj chcete odstrániť túto záložku?
 createdAt: "Vytvorená: %s"
 lastUpdatedOn: "Posledná aktualizácia: %s"
 strongsAndMorph: Definícia a Morfológia
+strongsUncertain: Neisté priradenie.
+strongsAlternative: "Alternatíva:"
 externalLink: Otvoriť externý odkaz
 internalLink: Otvoriť interný odkaz
 referenceLink: Otvoriť referenčný odkaz

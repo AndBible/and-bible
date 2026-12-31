@@ -21,10 +21,10 @@ Chat in Finnish; data English. Never push. Rules: header of `website/data/review
 3. **Wording unchanged.** Fix only obvious typos, capitalisation and punctuation; mark every cut with
    `…`; never rephrase; no reviewer names anywhere.
 4. **Edit** `website/data/reviews.yaml`: entries are `year` + `text` only. Aim for 15-25 entries
-   (20 today). File order is display order: interleave years and topics, short strong one first
+   (22 today). File order is display order: interleave years and topics, short strong one first
    (the first slide shown is chosen randomly at runtime). Update the header's count and fetch date.
 5. **Verify.** `make site site-check` (validated by `sitegen/reviews.py`, `tests/test_reviews.py`).
 6. **Optional carousel check** with the site served on :8000 (see `website-maintenance`):
    set up and run as described in `website/README.md` ("Browser checks"): `node website/tests/reviews-carousel.mjs`.
    Playwright or the browser missing and not installable? Say the check was skipped.
-7. **Commit** with the `Claude-Session:` trailer.
+7. **Commit**; name the model, no session data in the message.

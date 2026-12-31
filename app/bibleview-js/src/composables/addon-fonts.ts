@@ -15,7 +15,7 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-import {setupEventBusListener} from "@/eventbus";
+import {emit, setupEventBusListener} from "@/eventbus";
 import {onBeforeMount} from "vue";
 
 export function useAddonFonts() {
@@ -46,6 +46,7 @@ export function useAddonFonts() {
             document.getElementsByTagName("head")[0].appendChild(link)
             elements.push(link);
         }
+        emit("addon_fonts_changed");
     }
 
     onBeforeMount(() => {

@@ -21,6 +21,7 @@ clearLog: 清除错误日志
 editTextPlaceholder: 点击编辑文本
 myDocumentEdit: 编辑页面
 myDocumentEmptyPlaceholder: 点击开始编辑此页面
+myDocumentPageUnavailable: 目前无法编辑此页面。它可能仍在等待同步。
 inputPlaceholder: 在此输入
 inputReference: 输入圣经参考
 invalidReference: 未找到经文
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: 您确定要删除此书签吗？
 createdAt: "创建时间：%s"
 lastUpdatedOn: "最后更新：%s"
 strongsAndMorph: 定义与词形
+strongsUncertain: 原文对应关系不确定。
+strongsAlternative: 另一可能：
 externalLink: 打开外部链接
 internalLink: 打开内部链接
 referenceLink: 打开参考链接

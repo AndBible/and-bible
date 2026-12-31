@@ -18,6 +18,14 @@
 
 package net.bible.sharedui.reading.host
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import net.bible.sharedui.reading.rememberReadingFocusRegions
+import net.bible.sharedui.reading.LocalReadingFocusRegions
+import net.bible.sharedui.components.OverlayPresence
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -393,7 +401,13 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
         searchBarOpen = searchBar != null,
     )
 
-    ModalNavigationDrawer(
+    val focusRegions = rememberReadingFocusRegions()
+    if (focusRegions != null) SideEffect {
+        focusRegions.windowsShown(layout.windows.map { it.id }, layout.activeWindowId)
+        // The search row counts as an overlay for giving the keys back, but it covers nothing.
+        focusRegions.covered = { OverlayPresence.count > if (searchBar != null) 1 else 0 }
+    }
+    CompositionLocalProvider(LocalReadingFocusRegions provides focusRegions) { ModalNavigationDrawer(
         modifier = modifier,
         drawerState = md3DrawerState,
         // No M3 drag-to-OPEN (its anywhere-drag is a new gesture, and the panes' WebViews swallow
@@ -503,7 +517,16 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                     imeBottomPadding = with(LocalDensity.current) { imeBottomPaddingPx.toDp() },
                     onWindowActivated = controller::onWindowActivated,
                     onSeparatorCommitted = controller::onSeparatorCommitted,
-                    pane = { windowId -> pane(windowId, Modifier.fillMaxSize()) },
+                    pane = { windowId ->
+                        val focus = focusRegions?.let { regions ->
+                            // The page is the pane's own business; its name comes from what the window shows.
+                            val window = layout.windows.firstOrNull { it.id == windowId }
+                            val name = window?.let { listOfNotNull(deps.windowTopLabel(it), deps.windowLabel(it)) }
+                                ?.filter { it.isNotBlank() }?.joinToString(", ").orEmpty()
+                            regions.paneModifier(windowId).semantics { if (name.isNotEmpty()) contentDescription = name }
+                        }
+                        pane(windowId, Modifier.fillMaxSize().then(focus ?: Modifier))
+                    },
                     paneBackground = deps.paneBackground,
                     // Read in composition, so it follows the active window and night/monochrome as the panes do.
                     edgeBackground = deps.paneBackground(layout.activeWindowId),
@@ -553,7 +576,8 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                             WindowTabBar(
                                 // ReadingViewScreen passes true only when the strip is the bottom-most
                                 // surface and the column has no IME padding.
-                                modifier = Modifier.readingRailInsetPadding(applyNavBarInset),
+                                modifier = Modifier.readingRailInsetPadding(applyNavBarInset)
+                                    .then(focusRegions?.railModifier ?: Modifier),
                                 model = tabBarModel,
                                 onRestore = controller::onRestore,
                                 // A rail long-press opens the SAME per-window menu as tapping the
@@ -584,7 +608,7 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                 )
             } }
         }
-    }
+    } }
     // Siblings of the screen (not nested inside `key(gen)`, which only needs to scope the panes): an
     // `AlertDialog` AND a `ModalBottomSheet` each overlay regardless of where in the tree they are
     // composed, and at most one non-`None` arm shows at a time. The LLM sheets are subject to
@@ -810,7 +834,9 @@ private fun BoxScope.PaneWindowButtonOverlay(
             // Classic's idle-timer fade (`SplitBibleArea.kt:528-575`), NOT a removal from composition.
             // `targetAlpha` picks the button's resting state; `animateFloatAsState` supplies the tween
             // classic drives via `ViewPropertyAnimator`.
-            val targetAlpha = if (autoHidden) {
+            // A button with the keyboard focus must stay visible.
+            var focused by remember(windowId) { mutableStateOf(false) }
+            val targetAlpha = if (autoHidden && !focused) {
                 paneButtonHiddenAlpha(nightMode, disableAnimations, monochrome)
             } else 1f
             val alpha by animateFloatAsState(
@@ -844,7 +870,10 @@ private fun BoxScope.PaneWindowButtonOverlay(
                     controller.onWindowActivated(windowId)
                     controller.onDismiss(windowId)
                 },
+                menuExpanded = paneMenuWindowId == windowId,
                 modifier = Modifier
+                    .onFocusChanged { focused = it.hasFocus }
+                    .then(LocalReadingFocusRegions.current?.paneButtonModifier(windowId) ?: Modifier)
                     .alpha(alpha)
                     .pointerInput(windowId) {
                         detectVerticalDragGestures(

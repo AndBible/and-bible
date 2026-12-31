@@ -1,0 +1,8 @@
+• Sichtbare Suchtaste und weniger fehlgeschlagene Suchen
+• Tippen auf die Notiz-Werkzeugleiste schließt die Notiz nicht mehr
+• Das Hörliste-Widget zeigt alle seine Lesezeichen
+• Neue Lesezeichen erscheinen sofort in der Liste
+• Meine Dokumente bleibt aktuell
+• Weitere Korrekturen und Verbesserungen
+
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux. Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

@@ -22,6 +22,8 @@ import androidx.annotation.VisibleForTesting
 import net.bible.service.sword.AndBibleAddonFilter
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
+import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
+import net.bible.sharedlogic.platform.StrongsAddonRef
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import java.io.File
@@ -44,12 +46,14 @@ class ProvidedPromptPack(val moduleName: String, val file: File)
 
 object AndBibleAddons {
     private const val TAG = "AndBibleAddons"
-    private var _addons: List<Book>? = null
-    private val addons: List<Book> get() {
-        return _addons ?:
-            Books.installed().getBooks(AndBibleAddonFilter { net.bible.android.platform.AndroidAppEnvironment(net.bible.android.BibleApplication.application).versionNumber }).apply {
-                _addons = this
-            }
+    @Volatile private var _addons: List<Book>? = null
+    private var clears = 0
+    private val addons: List<Book> get() = _addons ?: run {
+        val before = synchronized(this) { clears }
+        val books = Books.installed().getBooks(AndBibleAddonFilter { net.bible.android.platform.AndroidAppEnvironment(net.bible.android.BibleApplication.application).versionNumber })
+        // A list from before the caches were cleared is not kept: it can lack the book that was just installed.
+        synchronized(this) { if (clears == before) _addons = books }
+        books
     }
 
     val providedFonts: Map<String, ProvidedFont> get() {
@@ -125,37 +129,49 @@ object AndBibleAddons {
         return packs
     }
 
-    /**
-     * Collection databases from add-on modules (AndBibleProvidesLabels): one per module, the path must pass the font
-     * path rule and resolve (canonically) to a regular file inside the module directory.
-     */
+    /** Collection databases from add-on modules (AndBibleProvidesLabels): one per module, see [declaredFile]. */
     val providedCollections: List<net.bible.sharedlogic.platform.CollectionPackRef> get() {
         val refs = mutableListOf<net.bible.sharedlogic.platform.CollectionPackRef>()
         for (book in addons) {
             val declared = book.bookMetaData.getValues("AndBibleProvidesLabels")?.firstOrNull() ?: continue
-            if (!isSafeRelativePath(declared)) {
-                Log.e(TAG, "Rejected collection file path '$declared' for module ${book.initials}")
-                continue
-            }
-            val real = try {
-                val base = File(book.bookMetaData.location).canonicalFile
-                val candidate = File(base, declared)
-                if (!candidate.exists()) {
-                    // Declared but missing: still listed, so the reconciler keeps the earlier import (see SharedAddonScanner).
-                    Log.e(TAG, "Unreadable collection file '$declared' for module ${book.initials}")
-                    candidate
-                } else {
-                    candidate.canonicalFile.takeIf { it.path.startsWith(base.path + File.separator) && it.isFile }
-                }
-            } catch (e: java.io.IOException) { null }
-            if (real == null) {
-                Log.e(TAG, "Rejected collection file '$declared' for module ${book.initials}")
-                continue
-            }
-            refs.add(net.bible.sharedlogic.platform.CollectionPackRef(
-                book.initials, book.name, book.bookMetaData.getProperty("Version") ?: "0", real.toOkioPath()))
+            // A missing file is still listed, so the reconciler keeps the earlier import (see SharedAddonScanner).
+            val file = declaredFile(book, declared, "collection") ?: continue
+            refs.add(net.bible.sharedlogic.platform.CollectionPackRef(book.initials, book.name, version(book), file.toOkioPath()))
         }
         return refs
+    }
+
+    /** Strong's databases from add-on modules (AndBibleProvidesStrongs): one per module, see [declaredFile]. */
+    val providedStrongs: List<StrongsAddonRef> get() = addons.mapNotNull { book ->
+        val declared = book.bookMetaData.getValues("AndBibleProvidesStrongs")?.firstOrNull() ?: return@mapNotNull null
+        val target = book.bookMetaData.getProperty(STRONGS_TARGET_KEY) ?: return@mapNotNull null
+        val file = declaredFile(book, declared, "Strong's") ?: return@mapNotNull null
+        StrongsAddonRef(book.initials, target, version(book), file.toOkioPath())
+    }
+
+    private fun version(book: Book): String = book.bookMetaData.getProperty("Version") ?: "0"
+
+    /**
+     * The file that [book] declares by a relative path: the path must pass the font path rule and resolve (canonically)
+     * to a regular file inside the module directory. A missing file is returned too; null when the path is rejected.
+     */
+    private fun declaredFile(book: Book, declared: String, kind: String): File? {
+        if (!isSafeRelativePath(declared)) {
+            Log.e(TAG, "Rejected $kind file path '$declared' for module ${book.initials}")
+            return null
+        }
+        val real = try {
+            val base = File(book.bookMetaData.location).canonicalFile
+            val candidate = File(base, declared)
+            if (!candidate.exists()) {
+                Log.e(TAG, "Unreadable $kind file '$declared' for module ${book.initials}")
+                candidate
+            } else {
+                candidate.canonicalFile.takeIf { it.path.startsWith(base.path + File.separator) && it.isFile }
+            }
+        } catch (e: java.io.IOException) { null }
+        if (real == null) Log.e(TAG, "Rejected $kind file '$declared' for module ${book.initials}")
+        return real
     }
 
     private fun isSafeRelativePath(path: String): Boolean = path.isNotEmpty() && !path.startsWith('/') &&
@@ -167,7 +183,10 @@ object AndBibleAddons {
     val reloaded: Events<Unit> get() = reloadedSource
 
     fun clearCaches() {
-        _addons =null
+        synchronized(this) {
+            clears++
+            _addons = null
+        }
         reloadedSource.emit(Unit)
     }
 

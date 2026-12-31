@@ -21,6 +21,7 @@ clearLog: Очисти дневник грешака
 editTextPlaceholder: Додирни за уређивање текста
 myDocumentEdit: Уреди страницу
 myDocumentEmptyPlaceholder: Тапни да почнеш уређивати ову страницу
+myDocumentPageUnavailable: Ова страница се сада не може уређивати. Можда још чека синхронизацију.
 inputPlaceholder: Напишите овде
 inputReference: Унесите библијску референцу
 invalidReference: Стих није пронађен
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Да ли сте сигурни да желите д
 createdAt: "Направљено: %s"
 lastUpdatedOn: "Последњи пут ажурирано: %s"
 strongsAndMorph: Дефиниција и морфологија
+strongsUncertain: Несигурна подударност речи.
+strongsAlternative: "Алтернатива:"
 externalLink: Отвори спољашњи линк
 internalLink: Отвори унутрашњу везу
 referenceLink: Отвори линк за референцу

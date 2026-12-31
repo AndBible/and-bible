@@ -1,0 +1,8 @@
+• Downloads work better on slow connections
+• Text typed just before leaving the app is saved
+• Bold text is visible in every font
+• Safer sync of notes and reading plans
+• The app no longer freezes when a document is installed
+• Other fixes and improvements
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

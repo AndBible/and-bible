@@ -1,7 +1,9 @@
-• Plan czytania: lista dni otwiera się na bieżącym dniu
-• Zsynchronizowany postęp czytania odświeża otwarte widoki
-• Szybszy indeks wyszukiwania ePub, pewniejsze odnośniki biblijne
-• Inne poprawki i ulepszenia
+• Ostatni tekst wpisany w notatce już nie znika
+• Skopiowany tekst jest pełny i dokładny
+• Zmiana etykiet zachowuje kolejność w bloczkach notatek
+• Bezpieczniejszy import CSV, przywracanie i WebDAV
+• Strony HTML i Markdown wyświetlają się poprawnie
+• Lepszy wybór księgi, klawiatura i czytnik ekranu
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.
 

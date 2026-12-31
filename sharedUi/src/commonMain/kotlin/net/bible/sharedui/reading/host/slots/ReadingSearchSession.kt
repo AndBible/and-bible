@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -61,6 +62,7 @@ import net.bible.sharedcore.search.ReadingSearchRequest
 import net.bible.sharedcore.search.SearchBibleSection
 import net.bible.sharedcore.search.SearchDocumentCategory
 import net.bible.sharedcore.search.unindexedAmong
+import net.bible.sharedcore.search.SearchIndexError
 import net.bible.sharedcore.search.SearchIndexProgressController
 import net.bible.sharedcore.search.SearchIndexService
 import net.bible.sharedcore.search.SearchKind
@@ -347,7 +349,13 @@ internal class ReadingSearchSession(
                 true
             } else false
         },
+        searchFailed = { forEpub -> (if (forEpub) epubSearchResults.failed else searchResults.failed).value },
     )
+
+    /** The cache lives as long as the process, so [dispose] ends this. */
+    private val outdatedResults: Job = scope.launch {
+        services.resultsCache.cleared.drop(1).collect { controller.bibleResultsOutdated() }
+    }
 
     /** Phase-derived inputs for [searchBar], pre-combined so [searchBarCore] stays inside `combine`'s typed overload. */
     private data class SearchBarPhaseInfo(val resultsAvailable: Boolean, val forEpub: Boolean)
@@ -357,7 +365,7 @@ internal class ReadingSearchSession(
             SearchBarPhaseInfo(
                 // Deliberately not `&& !sheetVisible`: while the sheet is open the button merely
                 // re-raises an already-raised sheet, whereas gating on visibility would make the
-                // leading icon change identity every time the sheet is dragged.
+                // action button change identity every time the sheet is dragged.
                 resultsAvailable = p is ReadingSearchPhase.Results,
                 forEpub = forEpubOf(p) == true,
             )
@@ -383,8 +391,16 @@ internal class ReadingSearchSession(
 
     /** What the toolbar renders in search mode, or `null` when search mode is off. */
     val searchBar: StateFlow<ReadingSearchBarState?> =
-        combine(searchBarCore, searchBarPhaseInfo) { core, info ->
-            core?.copy(resultsAvailable = info.resultsAvailable, forEpub = info.forEpub)
+        combine(
+            searchBarCore, searchBarPhaseInfo, controller.searchedQuery, searchResults.failed, epubSearchResults.failed,
+        ) { core, info, searched, bibleFailed, epubFailed ->
+            val failed = if (info.forEpub) epubFailed else bibleFailed
+            core?.copy(
+                resultsAvailable = info.resultsAvailable,
+                forEpub = info.forEpub,
+                // Without a Results phase (an index prompt for the same text) there is nothing to go back to either.
+                submitPending = core.query.isNotBlank() && (!info.resultsAvailable || failed || core.query.trim() != searched),
+            )
         }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
@@ -392,14 +408,15 @@ internal class ReadingSearchSession(
      * own menu/settings flags; none touches the pane subtree.
      */
     val searchBarCallbacks = ReadingSearchBarCallbacks(
-        onQueryChange = { queries.setQuery(it) },
+        onQueryChange = { queries.setQuery(it); controller.queryEdited() },
         onSubmit = { submitFromField() },
         onRecentTermsOpen = { searchRecentMenuOpen.value = true },
         onRecentTermsDismiss = { searchRecentMenuOpen.value = false },
-        // Picking a recent term fills the field, it does not search by itself.
+        // Picking a recent term searches it (#4368). `submit`, not `submitFromField`: a pick never opens a result.
         onRecentTermSelected = { term ->
             searchRecentMenuOpen.value = false
             queries.setQuery(term)
+            controller.submit()
         },
         onOpenSettings = { searchSettingsOpen.value = true },
         onClose = { leaveSearch() },
@@ -733,7 +750,7 @@ internal class ReadingSearchSession(
             val key = epubKeyFor(book, docId, keyId, ordinal)
             if (openResultInLinksWindow.value) platform.showInLinksWindow(book, key)
             else platform.showInActiveWindow(book, key)
-            controller.onResultOpened()
+            controller.onResultOpened(docId)
         } catch (e: Exception) {
             Log.e(TAG, "onEpubSearchResultSelected: bad key '$keyId' in $docId", e)
         }
@@ -755,7 +772,7 @@ internal class ReadingSearchSession(
             val key = book.getKey(referenceName)
             if (openResultInLinksWindow.value) platform.showInLinksWindow(book, key)
             else platform.showInActiveWindow(book, key)
-            controller.onResultOpened()
+            controller.onResultOpened(book.initials)
         } catch (e: Exception) {
             Log.e(TAG, "onSearchResultSelected: bad key '$referenceName' in ${book.initials}", e)
         }
@@ -797,6 +814,7 @@ internal class ReadingSearchSession(
         if (strongsOrigin) {
             if (selection.isEmpty()) return
             explicitTargetId = selection.first()
+            controller.resultsCover(selection.first())
             bibleSearchService.persistSelection(selection, strongsSearch = true)
             validateStrongs(selection) {
                 val missing = strongsValidation?.missing.orEmpty()
@@ -888,6 +906,7 @@ internal class ReadingSearchSession(
      */
     fun dispose() {
         strongsValidationJob?.cancel()
+        outdatedResults.cancel()
         stopSearchIndexFeed()
     }
 
@@ -927,14 +946,19 @@ internal class ReadingSearchSession(
             )
             val selection = searchSelectorPendingIds
             val indexDone = if (statusDone && strongsOrigin) {
-                val remaining = withContext(indexValidationDispatcher) {
-                    bibleSearchService.unindexedStrongsAmong(selection ?: listOfNotNull(searchIndexDocument?.initials))
-                }
-                strongsValidation = StrongsValidation(queries.query.value.trim(), selection ?: searchTranslations.value, remaining)
+                // The whole selection, also after a plain rebuild: a Bible without numbers matters only when it is alone.
+                val searched = selection ?: searchTranslations.value.ifEmpty { listOfNotNull(searchIndexDocument?.initials) }
+                val remaining = withContext(indexValidationDispatcher) { bibleSearchService.unindexedStrongsAmong(searched) }
+                strongsValidation = StrongsValidation(queries.query.value.trim(), searched, remaining)
                 searchIndexDocument?.initials !in remaining
             } else statusDone
             // Re-read rather than reuse the gate's answer: the poll may have straddled a new job's start.
-            if (!indexDone && indexJobs.isEveryJobFinished()) searchIndexProgress.showError()
+            if (!indexDone && indexJobs.isEveryJobFinished()) {
+                // A finished build that Strong's validation rejects is not a failed build: say which it was.
+                val error = if (statusDone) SearchIndexError.NO_STRONGS else SearchIndexError.FAILED
+                Log.e(TAG, "Search index of ${searchIndexDocument?.initials} not usable: $error")
+                searchIndexProgress.showError(error)
+            }
             searchIndexResolution = null
             stopSearchIndexFeed()
             // A selection holding more than one unindexed translation chains to the next one instead

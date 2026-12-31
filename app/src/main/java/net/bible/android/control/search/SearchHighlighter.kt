@@ -23,6 +23,9 @@ import net.bible.sharedcore.log.Log
 import net.bible.service.common.htmlToSpan
 import net.bible.sharedcore.search.StyledRun
 import net.bible.sharedcore.search.StyledText
+import net.bible.sharedcore.search.TEXT_BREAK
+import net.bible.sharedcore.search.isTextBreakElement
+import net.bible.sharedcore.search.resolveTextBreaks
 import net.bible.sharedcore.search.strongsHighlightPatterns
 import net.bible.sharedcore.search.searchExcerpt
 import net.bible.sharedcore.search.searchExcerptAtBold
@@ -59,6 +62,7 @@ object SearchHighlighter : SearchTextHighlighter {
         // A commentary entry from readOsisFragment has no <verse> wrapper: its text is the whole fragment (#4092).
         val verses = osis.getChildren("verse").ifEmpty { listOf(osis) }
         for (verse in verses) {
+            verseString.append(TEXT_BREAK)
             if (isStrongsSearch) {
                 verseString.append(processElementChildrenWithLemmaHighlight(verse, strongsPatterns, false))
             } else {
@@ -67,7 +71,7 @@ object SearchHighlighter : SearchTextHighlighter {
         }
 
         // Cut before htmlToSpan: a commentary entry can be tens of kilobytes (#4092).
-        val marked = verseString.toString().let {
+        val marked = resolveTextBreaks(verseString.toString()).let {
             when {
                 excerptLength == null -> it
                 isStrongsSearch -> searchExcerptAtBold(it, excerptLength)
@@ -127,11 +131,14 @@ object SearchHighlighter : SearchTextHighlighter {
             when (o) {
                 is Element -> {
                     if (!elementsToExclude.contains(o.name)) {
+                        val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
+                        if (isBreak) verseString.append(TEXT_BREAK)
                         if (o.children.isEmpty()) {
                             verseString.append(o.text)
                         } else {
                             verseString.append(processElementChildren(o))
                         }
+                        if (isBreak) verseString.append(TEXT_BREAK)
                     }
                 }
                 is Text -> {
@@ -159,6 +166,8 @@ object SearchHighlighter : SearchTextHighlighter {
             when (o) {
                 is Element -> {
                     if (!elementsToExclude.contains(o.name)) {
+                        val isBreak = isTextBreakElement(o.name, o.getAttributeValue("type"))
+                        if (isBreak) verseString.append(TEXT_BREAK)
                         val currentIsBold = isBold || try {
                             val lemma = o.getAttributeValue("lemma")
                             lemma != null && strongsPatterns.any { it.matcher(lemma.trim()).find() }
@@ -171,6 +180,7 @@ object SearchHighlighter : SearchTextHighlighter {
                         } else {
                             verseString.append(processElementChildrenWithLemmaHighlight(o, strongsPatterns, currentIsBold))
                         }
+                        if (isBreak) verseString.append(TEXT_BREAK)
                     }
                 }
                 is Text -> {

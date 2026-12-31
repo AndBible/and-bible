@@ -1,0 +1,8 @@
+• Ultimul text scris într-o notiță nu se mai pierde
+• Textul copiat este complet și exact
+• Schimbarea etichetelor păstrează ordinea notițelor de studiu
+• Import CSV, restaurare și WebDAV mai sigure
+• Paginile HTML și Markdown se afișează corect
+• Selector de cărți, tastatură și cititor de ecran mai bune
+
+AndBible 6.0: o singură aplicație de studiu biblic acum și pe Windows, Mac și Linux, cu interfață nouă. Fă un backup înainte de actualizare. Modificări: andbible.org

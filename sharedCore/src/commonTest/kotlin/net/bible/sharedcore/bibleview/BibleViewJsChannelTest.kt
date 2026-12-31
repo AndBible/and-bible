@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -112,6 +113,89 @@ class BibleViewJsChannelTest {
         host.isMainThread = false
         channel.executeNow(JsCall("x")) { }
         assertEquals(listOf("x;"), host.evaluated)
+    }
+
+    @Test fun callFromInsideARunningBlockRunsAtOnce() {
+        val order = mutableListOf<String>()
+        channel.runOnMain {
+            order += "outer start"
+            channel.runOnMain { order += "inner" }
+            order += "outer end"
+        }
+        assertEquals(listOf("outer start", "inner", "outer end"), order)
+        assertTrue(host.posted.isEmpty())
+    }
+
+    @Test fun callFromInsideAFlushedBlockWaitsForTheCallsQueuedBeforeIt() {
+        val order = mutableListOf<String>()
+        host.isMainThread = false
+        channel.runOnMain { order += "a"; channel.runOnMain { order += "from a" } }
+        channel.runOnMain { order += "b"; channel.runOnMain { order += "from b" } }
+        host.isMainThread = true
+        host.runPosted()
+        assertEquals(listOf("a", "b", "from a", "from b"), order)
+        assertTrue(host.posted.isEmpty())
+    }
+
+    @Test fun lastFlushedBlockRunsItsNestedCallAtOnce() {
+        val order = mutableListOf<String>()
+        host.isMainThread = false
+        channel.runOnMain { order += "start"; channel.runOnMain { order += "inner" }; order += "end" }
+        host.isMainThread = true
+        host.runPosted()
+        assertEquals(listOf("start", "inner", "end"), order)
+    }
+
+    @Test fun flushInsideABlockRunsTheRestInline() {
+        val order = mutableListOf<String>()
+        host.isMainThread = false
+        channel.runOnMain { order += "a start"; channel.flush(); order += "a end" }
+        channel.runOnMain { order += "b" }
+        host.isMainThread = true
+        host.runPosted()
+        assertEquals(listOf("a start", "b", "a end"), order)
+        assertTrue(host.posted.isEmpty())
+    }
+
+    @Test fun throwingImmediateBlockReachesTheCallerAndLeavesTheChannelUsable() {
+        assertFailsWith<IllegalStateException> { channel.runOnMain { error("boom") } }
+        val order = mutableListOf<String>()
+        channel.runOnMain { order += "main" }
+        host.isMainThread = false
+        channel.runOnMain { order += "queued" }
+        host.isMainThread = true
+        host.runPosted()
+        assertEquals(listOf("main", "queued"), order)
+    }
+
+    @Test fun throwingFlushedBlockLeavesTheRestInOrderWithAFlushOfTheirOwn() {
+        val order = mutableListOf<String>()
+        host.isMainThread = false
+        channel.runOnMain { order += "a" }
+        channel.runOnMain { error("boom") }
+        channel.runOnMain { order += "b" }
+        channel.runOnMain { order += "c" }
+        host.isMainThread = true
+        assertFailsWith<IllegalStateException> { host.runPosted() }
+        assertEquals(listOf("a"), order)
+
+        channel.runOnMain { order += "later" }
+        assertEquals(listOf("a"), order)
+        assertEquals(1, host.posted.size)
+        host.runPosted()
+        assertEquals(listOf("a", "b", "c", "later"), order)
+    }
+
+    @Test fun throwingBlockWhileDetachedKeepsTheRestForTheAttachFlush() {
+        val order = mutableListOf<String>()
+        host.isAttached = false
+        channel.runOnMain { error("boom") }
+        channel.runOnMain { order += "b" }
+        assertFailsWith<IllegalStateException> { channel.flush() }
+        assertTrue(host.posted.isEmpty())
+        host.isAttached = true
+        channel.flush()
+        assertEquals(listOf("b"), order)
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

@@ -300,3 +300,34 @@ final class AppUITests: RealAppUITestCase {
         XCTAssertFalse(element(again, "welcome-screen").exists, "Welcome shown on second relaunch")
     }
 }
+
+/// On an iPhone whose sheet cannot show every book the chooser opens full screen (#4411). Tests that need the sheet
+/// switch to it with the user's own option, which the app then remembers.
+func useSheetForBookChooser(_ app: XCUIApplication) {
+    func tagged(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    let full = tagged("gridKeyChooserFullScreen"), sheet = tagged("ab-quick-sheet")
+    let deadline = Date().addingTimeInterval(15)
+    while !full.exists && !sheet.exists && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    guard full.exists else {
+        XCTAssertTrue(sheet.exists, "the book chooser opened neither as a sheet nor full screen")
+        return
+    }
+    // Compose's tagged container is a childless sibling in the accessibility tree, so the menu button is found by its
+    // place: inside the chooser's frame, in the right half of its title bar (the reading toolbar's "Menu" is on the left).
+    func menuButton() -> XCUIElement? {
+        app.buttons.matching(NSPredicate(format: "label == 'Menu'")).allElementsBoundByIndex
+            .first { full.frame.contains($0.frame) && $0.frame.midX > full.frame.midX }
+    }
+    let menuDeadline = Date().addingTimeInterval(10)
+    while menuButton() == nil && Date() < menuDeadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    guard let menu = menuButton() else { XCTFail("the full-screen book chooser has no options menu"); return }
+    menu.tap()
+    let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Full screen'")).firstMatch
+    XCTAssertTrue(option.waitForExistence(timeout: 10), "the options menu has no 'Full screen' item")
+    option.tap()
+    // Callers look at the sheet at once (screenshots, the accessibility audit): let the full screen go first.
+    let gone = Date().addingTimeInterval(10)
+    while (full.exists || !sheet.exists) && Date() < gone { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+    XCTAssertTrue(sheet.exists, "the book chooser's sheet did not appear after turning 'Full screen' off")
+    RunLoop.current.run(until: Date().addingTimeInterval(1))
+}

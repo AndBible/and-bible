@@ -1,0 +1,6 @@
+• La lista de marcadores muestra los nuevos al instante, sin reiniciar
+• Los marcadores ocultos por un filtro ya no forman parte de la selección
+• Mis Documentos está siempre al día, con cada documento una sola vez
+• Otras correcciones y mejoras
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

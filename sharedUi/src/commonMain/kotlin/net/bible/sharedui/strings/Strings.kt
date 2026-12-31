@@ -40,6 +40,12 @@ interface Strings {
     val chooseStrongsGreekDictionaryTitle: String
     val chooseStrongsGreekMorphologySummary: String
     val chooseStrongsGreekMorphologyTitle: String
+    val strongsGreekNumberingTitle: String
+    /** The raw template: `%s` is the chosen value, which the row draws bold. */
+    val strongsGreekNumberingSummary: String
+    val strongsGreekNumberingAsInBible: String
+    val strongsGreekNumberingDictionaryForm: String
+    val strongsGreekNumberingBoth: String
     val chooseStrongsHebrewDictionarySummary: String
     val chooseStrongsHebrewDictionaryTitle: String
     val chooseWordLookupDictionarySummary: String
@@ -331,6 +337,7 @@ interface Strings {
     val deleteLabelOnly: String               // R.string.delete_label_only
     fun myDocumentPagesTitle(documentName: String): String    // R.string.my_document_pages_title
     val myDocumentExportSuccess: String       // R.string.my_document_export_success
+    val myDocumentAwaitsSync: String                       // R.string.my_document_awaits_sync
     val myDocumentImportEmptySelection: String  // R.string.my_document_import_empty_selection
     val installZipModule: String              // R.string.install_zip_module
     val installZipModuleDiscrete: String      // R.string.install_zip_module_discrete
@@ -338,6 +345,8 @@ interface Strings {
     val errorDownloading: String             // R.string.error_downloading
     val downloadDialogMessage: String             // R.string.download_dialog_message
     val downloadErrors: String             // R.string.download_errors
+    fun couldNotUpdateRepositories(repositories: String): String             // R.string.could_not_update_repositories
+    val tryAgain: String             // R.string.try_again
     fun failedRepositoriesMessage(repositories: String): String             // R.string.failed_repositories_message
     fun failedDownloadsMessage(files: String): String             // R.string.failed_downloads_message
     val documentSyncSigninRequired: String             // R.string.document_sync_signin_required
@@ -525,10 +534,12 @@ interface Strings {
     fun deleteDoc(name: String): String
     val downloadAgain: String
     val cantDeleteDocument: String
+    val addonNeedsNewerApp: String
     val downloadDocuments: String
 
     // Batch 4b — download
     fun moduleSizeMb(mb: Double): String
+    fun moduleSizeKb(kb: Int): String
     val cancel: String
 
     // Settings editor sheets T5 — SettingsEditorSheet header
@@ -594,6 +605,9 @@ interface Strings {
      */
     val helpSearchText2: String
 
+    /** The first paragraph of the toolbar's search help: how a search is started (#4368). */
+    val helpSearchStart: String
+
     /**
      * The Bible-search help body (round 17d). Replaces [helpSearchText2] at the toolbar's help
      * dialog; that string stays for the callers and translations that still reference it.
@@ -619,6 +633,10 @@ interface Strings {
     val searchIndexingThenSearch: String
     /** Appended to the create-index prompt of a document that was indexed by the previous search engine. */
     val searchEngineChangedReindex: String
+    /** Shown when building the search index of a document failed (R.string.search_index_failed). */
+    fun searchIndexFailed(documentName: String): String
+    /** Shown when a built index has no Strong's numbers to search (R.string.search_index_no_strongs). */
+    fun searchIndexNoStrongs(documentName: String): String
     fun searchUnsupportedSyntax(syntax: String): String
 
     /**
@@ -1302,6 +1320,12 @@ interface Strings {
     val railUnmaximise: String                   // R.string.window_unmaximise (tab rail, a window is maximised)
     val railExpandCollapse: String               // R.string.expand_collapse (tab rail chevron)
     val paneWindowMenu: String                   // R.string.window_menu_button (a pane's ☰ window button, for screen readers)
+    val minimizeWindowAction: String             // R.string.window_minimize_action (long press of a pane's ☰ button, for screen readers)
+    val windowIsMinimized: String                // R.string.window_is_minimized (state in a window button's name, for screen readers)
+    val windowIsActive: String                   // R.string.window_is_active (state of a window button, for screen readers)
+    val windowIsLinks: String                    // R.string.window_is_links (state in a window button's name, for screen readers)
+    fun windowSyncGroup(group: Int): String      // R.string.window_sync_group (state in a window button's name, for screen readers)
+    val chooseDocumentAction: String             // R.string.choose_document_action (long press in the toolbar, for screen readers)
     val pasteFromClipboard: String               // R.string.paste_from_clipboard
 
     // R3 (accessibility audit)
@@ -1447,6 +1471,11 @@ interface Strings {
     val downloadAction: String
     val downloadDontAskAgain: String
     val downloadDontAskAgainConsequence: String
+    val downloadStrongsAddon: String
+    val downloadWaiting: String
+    val downloadStrongsAddonToo: String
+    fun downloadBibleAsWellQuestion(name: String): String
+    val downloadBibleAsWellDetail: String
     val interruptedDownloadsLead: String
     val interruptedDownloadsDetail: String
     val externalLinkOpenQuestion: String
@@ -1494,6 +1523,10 @@ interface Strings {
     val webdavForgetCertificateLead: String                // R.string.webdav_forget_certificate_lead
     val webdavForgetCertificateDetail: String              // R.string.webdav_forget_certificate_detail
     val webdavForgetCertificateConfirm: String             // R.string.webdav_forget_certificate_confirm
+    val readingPlanUnfinishedCopyChangeLead: String        // R.string.reading_plan_unfinished_copy_change_lead
+    val readingPlanUnfinishedCopyResetLead: String         // R.string.reading_plan_unfinished_copy_reset_lead
+    val readingPlanUnfinishedCopyDetail: String            // R.string.reading_plan_unfinished_copy_detail
+    val readingPlanAwaitsCopyContinue: String              // R.string.reading_plan_awaits_copy_continue
     fun syncPatchGapRowTitle(category: String): String     // R.string.sync_patch_gap_row_title
     val syncPatchGapRowSummary: String                     // R.string.sync_patch_gap_row_summary
     fun syncSkipGapLead(category: String): String          // R.string.sync_skip_gap_lead

@@ -25,9 +25,13 @@ class FakeSpeakEngine(var languages: Map<Locale, SpeakLanguageResult>) : SpeakEn
     val calls = mutableListOf<String>()
     val requestedLocales = mutableListOf<Locale>()
     val utteranceIds = mutableListOf<String>()
-    override fun speakText(text: String, utteranceId: String) { calls += "speak:$text"; utteranceIds += utteranceId }
-    override fun playEarcon(earcon: String, volume: Float, utteranceId: String) { calls += "earcon:$earcon" }
-    override fun playSilence(durationMs: Long, utteranceId: String) { calls += "silence:$durationMs" }
+    /** Every queued item of any kind, in order: utterance id to its entry in [calls]. */
+    val queue = mutableListOf<Pair<String, String>>()
+    var onEarcon: (String) -> Unit = {}
+    private fun enqueue(utteranceId: String, call: String) { calls += call; queue += utteranceId to call }
+    override fun speakText(text: String, utteranceId: String) { enqueue(utteranceId, "speak:$text"); utteranceIds += utteranceId }
+    override fun playEarcon(earcon: String, volume: Float, utteranceId: String) { enqueue(utteranceId, "earcon:$earcon"); onEarcon(utteranceId) }
+    override fun playSilence(durationMs: Long, utteranceId: String) = enqueue(utteranceId, "silence:$durationMs")
     override fun setLanguage(languageTag: String): SpeakLanguageResult {
         val locale = Locale.forLanguageTag(languageTag)
         requestedLocales += locale
@@ -98,10 +102,10 @@ class TextToSpeechServiceManagerEngineTest : SpeakIntegrationTestBase() {
         })
     }
 
-    private fun start(languages: Map<Locale, SpeakLanguageResult>, success: Boolean = true): Pair<FakeSpeakEngine, RecordingNotifier> {
+    private fun start(languages: Map<Locale, SpeakLanguageResult>, success: Boolean = true, from: String = "Rom.1.1"): Pair<FakeSpeakEngine, RecordingNotifier> {
         engine.languages = languages
         configureFreshControl()
-        speakControl.speakBible(book, (book.getKey("Rom.1.1") as org.crosswire.jsword.passage.RangedPassage).getVerseAt(0))
+        speakControl.speakBible(book, (book.getKey(from) as org.crosswire.jsword.passage.RangedPassage).getVerseAt(0))
         platform.listener!!.onInit(success)
         kotlinx.coroutines.runBlocking { GlobalContext.get().get<net.bible.sharedcore.platform.OrderedLauncher>().join(net.bible.android.control.speak.SPEAK_KEY) }
         return engine to notifier
@@ -332,7 +336,7 @@ class TextToSpeechServiceManagerEngineTest : SpeakIntegrationTestBase() {
         start(supportedFinnish())
         val manager = GlobalContext.get().get<TextToSpeechServiceManager>()
         val listener = platform.listener!!
-        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, Long>>(manager, "acceptedUtterances").keys.toList()
+        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, *>>(manager, "acceptedUtterances").keys.toList()
         if (startFirst) {
             listener.onUtteranceStart(ids.first())
             joinSpeech()
@@ -368,6 +372,124 @@ class TextToSpeechServiceManagerEngineTest : SpeakIntegrationTestBase() {
         assertEquals("A failed chunk must not be treated as fully spoken", failedText, engine.calls.last { it.startsWith("speak:") })
     }
 
+    private fun isEarcon(item: Pair<String, String>) = item.second.startsWith("earcon:")
+
+    private fun assertStillSpeaking() {
+        assertTrue(speakControl.isSpeaking)
+        assertFalse(engine.calls.contains("stop"))
+        assertTrue(notifier.errors.isEmpty())
+    }
+
+    private fun play(items: List<Pair<String, String>>) {
+        items.forEach { (id, _) ->
+            platform.listener!!.onUtteranceStart(id)
+            platform.listener!!.onUtteranceDone(id)
+        }
+        joinSpeech()
+    }
+
+    /** #4432: an engine without earcon support reports an error for the sound; only the sound is skipped. */
+    @Test
+    fun earconErrorInTheMiddleOfTheQueueIsSkipped() {
+        start(supportedFinnish(), from = "Rom.1.31")
+        val manager = GlobalContext.get().get<TextToSpeechServiceManager>()
+        val chunk = engine.queue.toList()
+        val earcon = chunk.indexOfFirst(::isEarcon)
+        assertTrue("Fixture needs an earcon inside the queue: $chunk", earcon in 1 until chunk.lastIndex)
+
+        // The engine synthesizes ahead: the error arrives while the text before the earcon is still spoken.
+        platform.listener!!.onUtteranceStart(chunk.first().first)
+        platform.listener!!.onUtteranceError(chunk[earcon].first)
+        joinSpeech()
+        assertStillSpeaking()
+        val provider = org.robolectric.util.ReflectionHelpers.getField<BibleSpeakTextProvider>(manager, "bibleSpeakTextProvider")
+        assertEquals("The spoken verse must not move", "Rom.1.31", provider.verseRange.start.getOsisRef())
+
+        play(chunk.filterNot(::isEarcon).dropLast(1))
+        assertEquals("The queue is not finished yet", chunk.size, engine.queue.size)
+        chunk.filter(::isEarcon).drop(1).forEach { platform.listener!!.onUtteranceError(it.first) }
+        play(listOf(chunk.last()))
+        assertStillSpeaking()
+        assertTrue("The next chunk must follow", engine.queue.size > chunk.size)
+    }
+
+    /** Starts at a verse whose first chunk ends with an earcon: the chapter-change sound of Romans 2. */
+    private fun startWithEarconLast(): List<Pair<String, String>> {
+        start(supportedFinnish(), from = "Rom.1.18")
+        val chunk = engine.queue.toList()
+        assertTrue("Fixture needs an earcon last in the queue: $chunk", isEarcon(chunk.last()))
+        return chunk
+    }
+
+    @Test
+    fun earconErrorAtTheEndOfTheQueueStartsTheNextChunk() {
+        val chunk = startWithEarconLast()
+        play(chunk.dropLast(1))
+        assertEquals(chunk.size, engine.queue.size)
+        platform.listener!!.onUtteranceError(chunk.last().first)
+        joinSpeech()
+        assertStillSpeaking()
+        assertTrue("The next chunk must follow", engine.queue.size > chunk.size)
+        assertTrue("The announcement after the sound must be spoken", engine.queue[chunk.size].second.startsWith("speak:"))
+    }
+
+    @Test
+    fun earlyEarconErrorAtTheEndOfTheQueueWaitsForTheTextBeforeIt() {
+        val chunk = startWithEarconLast()
+        platform.listener!!.onUtteranceStart(chunk.first().first)
+        platform.listener!!.onUtteranceError(chunk.last().first)
+        joinSpeech()
+        assertStillSpeaking()
+        assertEquals("Earlier text is still being spoken", chunk.size, engine.queue.size)
+        play(chunk.dropLast(1))
+        assertStillSpeaking()
+        assertTrue("The next chunk must follow", engine.queue.size > chunk.size)
+    }
+
+    /** The error can arrive before the call that queues the earcon has returned. */
+    @Test
+    fun earconErrorReportedWhileQueuingIsSkipped() {
+        engine.onEarcon = { platform.listener!!.onUtteranceError(it) }
+        val chunk = startWithEarconLast()
+        assertStillSpeaking()
+        play(chunk.filterNot(::isEarcon))
+        assertStillSpeaking()
+        assertTrue("The next chunk must follow", engine.queue.size > chunk.size)
+    }
+
+    @Test
+    fun textErrorAfterAFailedEarconStillPausesAndShowsTheError() {
+        start(supportedFinnish(), from = "Rom.1.31")
+        val chunk = engine.queue.toList()
+        val earcon = chunk.indexOfFirst(::isEarcon)
+        platform.listener!!.onUtteranceError(chunk[earcon].first)
+        joinSpeech()
+        assertStillSpeaking()
+        platform.listener!!.onUtteranceError(chunk[earcon + 1].first)
+        joinSpeech()
+        assertTrue(speakControl.isPaused)
+        assertEquals(listOf(testCoreStrings().errorOccurred), notifier.errors)
+    }
+
+    @Test
+    fun earconErrorAfterPauseDoesNotContinueSpeech() = earconErrorAfterPause(keepEngine = false)
+
+    /** The engine stays alive here, so its late error still reaches the manager. */
+    @Test
+    fun earconErrorAfterTemporaryPauseDoesNotContinueSpeech() = earconErrorAfterPause(keepEngine = true)
+
+    private fun earconErrorAfterPause(keepEngine: Boolean) {
+        val chunk = startWithEarconLast()
+        play(chunk.dropLast(1))
+        val listener = platform.listener!!
+        speakControl.pause(willContinueAfterThis = keepEngine, toast = false)
+        listener.onUtteranceError(chunk.last().first)
+        joinSpeech()
+        assertTrue(speakControl.isPaused)
+        assertEquals(chunk.size, engine.queue.size)
+        assertTrue(notifier.errors.isEmpty())
+    }
+
     @Test
     fun completedAndUnknownUtteranceErrorsDoNotInterruptPlayback() {
         start(supportedFinnish())
@@ -398,7 +520,7 @@ class TextToSpeechServiceManagerEngineTest : SpeakIntegrationTestBase() {
         joinSpeech()
         val listener = platform.listener!!
         val provider = org.robolectric.util.ReflectionHelpers.getField<BibleSpeakTextProvider>(manager, "bibleSpeakTextProvider")
-        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, Long>>(manager, "acceptedUtterances").keys.toList()
+        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, *>>(manager, "acceptedUtterances").keys.toList()
         // AND-BIBLE-6..9 speak Rom 1:1 and AND-BIBLE-10 a later verse: the smallest string is not the earliest id.
         assertEquals("AND-BIBLE-6", ids.first())
         assertTrue("Fixture must cross the digit boundary: $ids", "AND-BIBLE-10" in ids)
@@ -430,8 +552,9 @@ class TextToSpeechServiceManagerEngineTest : SpeakIntegrationTestBase() {
         val manager = GlobalContext.get().get<TextToSpeechServiceManager>()
         val listener = platform.listener!!
         val provider = org.robolectric.util.ReflectionHelpers.getField<BibleSpeakTextProvider>(manager, "bibleSpeakTextProvider")
-        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, Long>>(manager, "acceptedUtterances").keys.toList()
-        val first = ids.first()
+        val ids = org.robolectric.util.ReflectionHelpers.getField<Map<String, *>>(manager, "acceptedUtterances").keys.toList()
+        // The first item is the title's earcon, whose error is skipped; take the first spoken text.
+        val first = engine.utteranceIds.first()
         listener.onUtteranceStart(first)
         joinSpeech()
         val firstVerse = provider.verseRange.start.getOsisRef()

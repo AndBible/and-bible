@@ -21,6 +21,7 @@ clearLog: Очистить журнал ошибок
 editTextPlaceholder: Нажмите, чтобы отредактировать текст
 myDocumentEdit: Редактировать страницу
 myDocumentEmptyPlaceholder: Нажмите, чтобы начать редактирование
+myDocumentPageUnavailable: Сейчас эту страницу нельзя редактировать. Возможно, она всё ещё ожидает синхронизации.
 inputPlaceholder: Пишите здесь
 inputReference: Введите ссылку
 invalidReference: Стих не найден
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Вы уверены, что хотите удали�
 createdAt: "Созданный: %s"
 lastUpdatedOn: "Последнее обновление: %s"
 strongsAndMorph: Определение и морфология
+strongsUncertain: Сомнительное соответствие.
+strongsAlternative: "Другой вариант:"
 externalLink: Открыть внешнюю ссылку
 internalLink: Открыть внутреннюю ссылку
 referenceLink: Открыть справочную ссылку

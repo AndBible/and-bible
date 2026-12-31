@@ -124,6 +124,11 @@ private fun ActivityRow(item: ActivityItem, onClick: () -> Unit, onDismiss: () -
                     else LocalContentColor.current,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             when {
+                // Text, not an empty bar, as on the document's row in the download list.
+                item.state == ActivityState.RUNNING && item.waiting -> Text(
+                    strings.downloadWaiting, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 item.state == ActivityState.RUNNING -> {
                     if (message != null && item.kind == ActivityKind.AI_AGENT) {
                         Text(message, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

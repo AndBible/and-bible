@@ -46,7 +46,7 @@ class GridFullScreenFitTest {
             AbTheme(darkTheme = false, disableAnimations = true) {
                 state = rememberLazyGridState()
                 Box(Modifier.size(400.dp, 640.dp)) {
-                    GridChoosePassageContent(ui, onPick = {}, state = state)
+                    GridChoosePassageContent(ui, onPick = {}, state = state, fillExactly = true)
                 }
             }
         }

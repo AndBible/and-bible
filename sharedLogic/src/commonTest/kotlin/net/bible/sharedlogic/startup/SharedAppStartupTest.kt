@@ -28,6 +28,7 @@ import org.crosswire.common.util.Reporter
 import org.crosswire.common.util.ReporterEvent
 import org.crosswire.common.util.WebResource
 import org.crosswire.jsword.book.sword.BookType
+import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -38,6 +39,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -49,7 +51,7 @@ class SharedAppStartupTest {
     private class FakeHttp : DownloadHttp {
         override suspend fun head(url: String): HttpHeaders = error("unused")
         override suspend fun headers(url: String): HttpHeaders = error("unused")
-        override suspend fun <T> open(url: String, block: suspend (DownloadResponse) -> T): T = error("unused")
+        override suspend fun <T> open(url: String, idleTimeoutMs: Int?, block: suspend (DownloadResponse) -> T): T = error("unused")
         override suspend fun text(url: String): HttpTextResult = error("unused")
     }
 
@@ -75,6 +77,10 @@ class SharedAppStartupTest {
         isSwordLoaded = { calls += "watcher"; false },
     )
 
+    /** Started watchers stay on JSword's process-wide listener list, and their add-ons with [StrongsOverlays]. */
+    private val watchers = mutableListOf<BookInstallWatcher>()
+    private val savedStrongs = StrongsOverlays.provider
+
     @BeforeTest
     fun setUp() {
         // MyDocumentBookManager's initialiser touches Dispatchers.Main
@@ -87,6 +93,8 @@ class SharedAppStartupTest {
     fun tearDown() {
         org.crosswire.common.progress.ProgressTexts.reset()
         SharedAppStartup.resetForTest()
+        watchers.forEach { org.crosswire.jsword.book.Books.installed().removeBooksListener(it.listener) }
+        StrongsOverlays.provider = savedStrongs
         stopKoin()
         Dispatchers.resetMain()
     }
@@ -223,6 +231,23 @@ class SharedAppStartupTest {
         assertEquals(1, modules)
     }
 
+    /** Android writes these into the crash guard's breadcrumb (#4403): each must be named before its work begins. */
+    @Test
+    fun start_names_each_step_before_it_runs() {
+        val events = mutableListOf<String>()
+        SharedAppStartup.start(StartupHooks(
+            initialiseJSwordFolders = { events += "(folders)" },
+            koinModules = { events += "(koin)"; listOf(testModule) },
+            reportJSwordError = {},
+            isSwordLoaded = { events += "(watcher)"; false },
+            onStep = { events += it },
+        ))
+        assertEquals(
+            listOf("folders", "(folders)", "koin", "(koin)", "koin-services", "install-watcher", "(watcher)", "activity-center"),
+            events,
+        )
+    }
+
     @Test
     fun start_runs_hooks_in_order_and_starts_koin_once() {
         SharedAppStartup.start(hooks())
@@ -325,8 +350,9 @@ class SharedAppStartupTest {
         object : AddonCatalog {
             override fun clearCaches() {}
             override val readingPlans: Map<String, AddonReadingPlan> = emptyMap()
+            override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
         },
-    )
+    ).also { watchers += it }
 
     private fun watcherHooks(watcherFactory: () -> BookInstallWatcher) = StartupHooks(
         initialiseJSwordFolders = {},
@@ -340,6 +366,17 @@ class SharedAppStartupTest {
         var resolved = 0
         SharedAppStartup.start(watcherHooks { resolved++; realWatcher(KoinPlatform.getKoin().get()) })
         assertEquals(1, resolved)
+    }
+
+    /** The add-ons are cached until the watcher hears of a change, so the provider in use must be the running watcher's. */
+    @Test
+    fun strongs_addons_are_registered_with_the_watcher_and_replaced_on_a_restart() {
+        StrongsOverlays.provider = null
+        SharedAppStartup.start(watcherHooks { realWatcher(KoinPlatform.getKoin().get()) })
+        val first = assertNotNull(StrongsOverlays.provider)
+        stopKoin()
+        SharedAppStartup.start(watcherHooks { realWatcher(KoinPlatform.getKoin().get()) })
+        assertNotSame(first, assertNotNull(StrongsOverlays.provider))
     }
 
     @Test

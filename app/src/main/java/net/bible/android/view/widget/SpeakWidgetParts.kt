@@ -59,6 +59,8 @@ internal const val SPEAK_TINY_DP = 40
 /** Number of cells-wide a strip of [width] shows: 1 (play only) .. 5. */
 internal fun stripColumns(width: Dp): Int = SPEAK_BREAKPOINT_DP.indexOfLast { width >= it.dp } + 2
 
+internal val WIDGET_CORNER_RADIUS = 24.dp
+
 /** An action that opens the app the same way the launcher does (through the startup gate, see #887). */
 @Composable
 internal fun openAppAction(): Action {
@@ -66,7 +68,7 @@ internal fun openAppAction(): Action {
     return actionStartActivity(launchIntent(context))
 }
 
-private fun launchIntent(context: Context): Intent =
+internal fun launchIntent(context: Context): Intent =
     context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(Intent.ACTION_MAIN).setPackage(context.packageName)
 
 @Composable
@@ -77,7 +79,7 @@ internal fun str(id: Int): String = LocalContext.current.getString(id)
 internal fun WidgetRoot(onClick: Action, padding: Dp = 12.dp, content: @Composable () -> Unit) {
     Box(
         modifier = GlanceModifier.fillMaxSize().appWidgetBackground().background(GlanceTheme.colors.surface)
-            .cornerRadius(24.dp).clickable(onClick),
+            .cornerRadius(WIDGET_CORNER_RADIUS).clickable(onClick),
     ) {
         // Padding on its own box: children that fill the width then stop at the padding instead of the card's edge.
         Box(modifier = GlanceModifier.fillMaxSize().padding(padding), contentAlignment = Alignment.CenterStart) { content() }
@@ -137,10 +139,7 @@ internal fun Gap(width: Dp = 6.dp) = Spacer(GlanceModifier.width(width))
  */
 @Composable
 fun AttentionGlanceContent() {
-    val context = LocalContext.current
-    val recovery = Intent(context, net.bible.android.view.activity.StartupActivity::class.java)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-    WidgetRoot(actionStartActivity(recovery)) {
+    WidgetRoot(actionStartActivity(recoveryIntent(LocalContext.current))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.glance.Image(
                 provider = androidx.glance.ImageProvider(R.drawable.ic_widget_speaker),
@@ -149,9 +148,13 @@ fun AttentionGlanceContent() {
                 modifier = GlanceModifier.size(24.dp),
             )
             Gap(10.dp)
-            val text = if (net.bible.android.control.report.StartupCrashGuard.safeMode) R.string.startup_crash_lead
-                else R.string.damaged_data_needs_attention
-            WidgetText(str(text), size = 13, maxLines = 3)
+            WidgetText(str(attentionText()), size = 13, maxLines = 3)
         }
     }
 }
+
+internal fun recoveryIntent(context: Context): Intent = Intent(context, net.bible.android.view.activity.StartupActivity::class.java)
+    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+
+internal fun attentionText(): Int =
+    if (net.bible.android.control.report.StartupCrashGuard.safeMode) R.string.startup_crash_lead else R.string.damaged_data_needs_attention

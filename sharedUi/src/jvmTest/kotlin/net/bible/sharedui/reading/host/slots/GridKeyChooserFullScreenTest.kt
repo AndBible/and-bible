@@ -63,7 +63,7 @@ class GridKeyChooserFullScreenTest {
             val count = if (step == GridStep.BOOK) if (options.showScripture) 66 else 73 else 150
             val dimensions = size()
             val layout = layoutGrid(count, isPortrait = dimensions.height > dimensions.width, isBookGrid = step == GridStep.BOOK)
-            val buttons = (0 until count).map { GridButton(it, "$step-$it", isCurrent = activeBook && step == GridStep.BOOK && it == 65) }
+            val buttons = (0 until count).map { GridButton(it, "${step.name.first()}$it", isCurrent = activeBook && step == GridStep.BOOK && it == 65) }
             GridUi(step, "Title-$step", layout.columns, false, false, true,
                 if (step == GridStep.BOOK && options.groupByCategory) buttons
                 else orderGridButtons(buttons, layout.columns, options.ltr),
@@ -142,7 +142,7 @@ class GridKeyChooserFullScreenTest {
     @Test fun groupedBooksRemainReadableWhenViewportCannotFitAllRows() = runChooser(width = 240, height = 400) { c, _, _, _, _ ->
         runOnIdle { c.toggle(GridOption.GROUP_BY_CATEGORY) }
         waitForIdle()
-        val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode()
+        val first = onNode(hasClickAction() and hasText("B0")).fetchSemanticsNode()
         assertTrue(first.boundsInRoot.width >= 32f, "grouped book cells must remain readable even when scrolling is necessary")
     }
 
@@ -152,7 +152,7 @@ class GridKeyChooserFullScreenTest {
         val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertEquals(0f, range.maxValue(), "all eight canonical groups must fit without scrolling")
-        onNode(hasClickAction() and hasText("BOOK-65")).assertExists()
+        onNode(hasClickAction() and hasText("B65")).assertExists()
     }
 
     @Test fun escapeWorksWithoutMakingTheSurfaceAFocusStop() = runChooser { _, closed, outer, _, pressEscape ->
@@ -167,8 +167,8 @@ class GridKeyChooserFullScreenTest {
     }
 
     @Test fun escapeInDialogPopsStepsBeforeClosing() = runChooser { c, closed, outer, _, pressEscape ->
-        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
-        onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
+        onNode(hasClickAction() and hasText("B0")).performClick()
+        onNode(hasClickAction() and hasText("C0")).performClick()
         for (expected in listOf(GridStep.CHAPTER, GridStep.BOOK)) {
             pressEscape()
             waitForIdle()
@@ -183,8 +183,8 @@ class GridKeyChooserFullScreenTest {
     }
 
     @Test fun backWalksVerseChapterBookThenCloses() = runChooser { c, closed, _, _, _ ->
-        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
-        onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
+        onNode(hasClickAction() and hasText("B0")).performClick()
+        onNode(hasClickAction() and hasText("C0")).performClick()
         assertEquals(GridStep.VERSE, c.step.value)
         for (expected in listOf(GridStep.CHAPTER, GridStep.BOOK)) {
             onNodeWithContentDescription(strings.settingsEditorBack).performClick()
@@ -205,7 +205,7 @@ class GridKeyChooserFullScreenTest {
     }
 
     @Test fun togglingOffKeepsStepAndController() = runChooser { c, _, _, _, _ ->
-        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+        onNode(hasClickAction() and hasText("B0")).performClick()
         waitForIdle()
         assertEquals("Title-CHAPTER", c.ui.value?.title)
         runOnIdle { c.toggle(GridOption.FULL_SCREEN) }
@@ -219,20 +219,22 @@ class GridKeyChooserFullScreenTest {
         assertEquals(GridStep.BOOK, c.step.value)
     }
 
-    @Test fun switchingPresentationPreservesGridScrollPosition() = runChooser { c, _, _, _, _ ->
-        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
-        waitForIdle()
-        val grid = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-        grid.performScrollToIndex(60)
-        waitForIdle()
-        val before = grid.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
-        assertTrue(before > 0f)
+    @Test fun switchingFromAScrolledSheetShowsEveryChapter() = runChooser { c, _, _, _, _ ->
+        onNode(hasClickAction() and hasText("B0")).performClick()
         runOnIdle { c.toggle(GridOption.FULL_SCREEN) }
         waitForIdle()
         onNodeWithTag(AbQuickSheetTag).assertExists()
-        val after = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
-        assertTrue(after > 0f, "switching to sheet lost the grid scroll position")
+        val grid = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        fun range() = onNode(grid).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        onNode(grid).performScrollToIndex(60)
+        waitForIdle()
+        assertTrue(range().value() > 0f)
+        runOnIdle { c.toggle(GridOption.FULL_SCREEN) }
+        waitForIdle()
+        onNodeWithTag("gridKeyChooserFullScreen").assertExists()
+        assertEquals(0f to 0f, range().value() to range().maxValue())
+        onNode(hasClickAction() and hasText("C0")).assertExists()
+        onNode(hasClickAction() and hasText("C149")).assertExists()
     }
 
     @Test fun switchingAtTopDoesNotJumpToLateCurrentBook() = runChooser(activeBook = true) { c, _, _, _, _ ->
@@ -245,39 +247,39 @@ class GridKeyChooserFullScreenTest {
         val range = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
             .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertEquals(0f, range.value(), "switching presentation must not recenter on the current book")
-        onNode(hasClickAction() and hasText("BOOK-0")).assertExists()
+        onNode(hasClickAction() and hasText("B0")).assertExists()
     }
 
     @Test fun portraitDialogUsesViewportOrientationWhenModelWasBuiltForLandscapeScreen() =
         runChooser(modelSize = IntSize(1024, 768)) { _, _, _, _, _ ->
-            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
-            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            val first = onNode(hasClickAction() and hasText("B0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("B6")).fetchSemanticsNode().boundsInRoot
             assertEquals(first.left, seventh.left, "portrait has eleven books in its first column, not six")
             assertTrue(seventh.top > first.top, "the seventh book must be below the first")
         }
 
     @Test fun shortPortraitWindowUsesHostOrientationDespiteAppBar() =
         runChooser(width = 360, height = 420, modelSize = IntSize(1024, 768)) { _, _, _, _, _ ->
-            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
-            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            val first = onNode(hasClickAction() and hasText("B0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("B6")).fetchSemanticsNode().boundsInRoot
             assertEquals(first.left, seventh.left, "six portrait columns have eleven books per column")
             assertTrue(seventh.top > first.top, "the seventh book belongs below the first")
         }
 
     @Test fun portraitWindowRelayoutsChapterAndVerseFromLandscapeModel() =
-        runChooser(modelSize = IntSize(1024, 768)) { _, _, _, _, _ ->
-            onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+        runChooser(width = 411, modelSize = IntSize(1024, 768)) { _, _, _, _, _ ->
+            onNode(hasClickAction() and hasText("B0")).performClick()
             for (step in listOf("CHAPTER", "VERSE")) {
                 waitForIdle()
                 onNodeWithTag("gridKeyChooserFullScreen").assertExists()
-                val first = onNode(hasClickAction() and hasText("$step-0")).fetchSemanticsNode().boundsInRoot
-                val eleventh = onNode(hasClickAction() and hasText("$step-10")).fetchSemanticsNode().boundsInRoot
-                val sixteenth = onNode(hasClickAction() and hasText("$step-15")).fetchSemanticsNode().boundsInRoot
+                val first = onNode(hasClickAction() and hasText("${step.first()}0")).fetchSemanticsNode().boundsInRoot
+                val eleventh = onNode(hasClickAction() and hasText("${step.first()}10")).fetchSemanticsNode().boundsInRoot
+                val sixteenth = onNode(hasClickAction() and hasText("${step.first()}15")).fetchSemanticsNode().boundsInRoot
                 assertEquals(first.left, eleventh.left, "$step needs fifteen portrait rows, not ten landscape rows")
                 assertTrue(eleventh.top > first.top)
-                assertTrue(sixteenth.left > first.left, "$step-15 starts the second column")
+                assertTrue(sixteenth.left > first.left, "${step.first()}15 starts the second column")
                 assertEquals(first.top, sixteenth.top)
-                if (step == "CHAPTER") onNode(hasClickAction() and hasText("CHAPTER-0")).performClick()
+                if (step == "CHAPTER") onNode(hasClickAction() and hasText("C0")).performClick()
             }
         }
 
@@ -285,8 +287,8 @@ class GridKeyChooserFullScreenTest {
         runChooser(modelSize = IntSize(360, 640)) { _, _, _, resize, _ ->
             runOnIdle { resize(IntSize.Zero) }
             waitForIdle()
-            val first = onNode(hasClickAction() and hasText("BOOK-0")).fetchSemanticsNode().boundsInRoot
-            val seventh = onNode(hasClickAction() and hasText("BOOK-6")).fetchSemanticsNode().boundsInRoot
+            val first = onNode(hasClickAction() and hasText("B0")).fetchSemanticsNode().boundsInRoot
+            val seventh = onNode(hasClickAction() and hasText("B6")).fetchSemanticsNode().boundsInRoot
             assertEquals(first.left, seventh.left, "an empty window size must not reset the last measured orientation")
             assertTrue(seventh.top > first.top)
         }
@@ -304,7 +306,7 @@ class GridKeyChooserFullScreenTest {
     }
 
     @Test fun resizeKeepsFullScreenAndStep() = runChooser { c, _, _, resize, _ ->
-        onNode(hasClickAction() and hasText("BOOK-0")).performClick()
+        onNode(hasClickAction() and hasText("B0")).performClick()
         waitForIdle()
         assertEquals(10, c.ui.value?.columns)
         runOnIdle { resize(IntSize(640, 360)) }
@@ -312,7 +314,7 @@ class GridKeyChooserFullScreenTest {
         onNodeWithTag("gridKeyChooserFullScreen").assertExists()
         assertEquals(15, c.ui.value?.columns)
         assertEquals(GridStep.CHAPTER, c.step.value)
-        onNode(hasClickAction() and hasText("CHAPTER-0")).assertExists()
+        onNode(hasClickAction() and hasText("C0")).assertExists()
     }
 
     @Test fun deutAndGroupedRebuildInFullScreen() = runChooser { c, _, _, _, _ ->
@@ -324,6 +326,6 @@ class GridKeyChooserFullScreenTest {
         assertFalse(c.options.value.showScripture)
         assertTrue(c.options.value.groupByCategory)
         onNodeWithTag("gridKeyChooserFullScreen").assertExists()
-        onNode(hasClickAction() and hasText("BOOK-0")).assertExists()
+        onNode(hasClickAction() and hasText("B0")).assertExists()
     }
 }

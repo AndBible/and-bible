@@ -21,6 +21,7 @@ clearLog: מחיקת לוג שגיאות
 editTextPlaceholder: לחץ לעריכת הטקסט
 myDocumentEdit: ערוך עמוד
 myDocumentEmptyPlaceholder: הקש להתחלת עריכת עמוד זה
+myDocumentPageUnavailable: לא ניתן לערוך דף זה כעת. ייתכן שהוא עדיין ממתין לסנכרון.
 inputPlaceholder: כתוב כאן
 inputReference: הכנס מראה מקום
 invalidReference: הפסוק לא נמצא
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: אתה בטוח שאתה רוצה למחוק סימ�
 createdAt: "נוצר: %s"
 lastUpdatedOn: "עודכן לאחרונה: %s"
 strongsAndMorph: הגדרה ומורפולוגיה
+strongsUncertain: התאמה לא ודאית.
+strongsAlternative: "חלופה:"
 externalLink: פתח קישור חיצוני
 internalLink: פתיחת קישור פנימי
 referenceLink: פתח קישור מראה מקום

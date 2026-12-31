@@ -28,6 +28,12 @@ interface SpeakPlatform : AudioFocus {
     /** Registers earcons before reporting successful initialization on the engine callback thread. */
     fun createEngine(listener: SpeakEngineListener): SpeakEngine
     fun onPrepareForSpeaking()
+
+    /**
+     * A Play tap came while speech is starting, so it starts nothing. Speech may be starting without what
+     * [onPrepareForSpeaking] takes (an automatic resume, a refused start), and the tap may be what allows it now.
+     */
+    fun onPlayIgnoredWhileStarting() {}
     fun attachMediaControls(control: SpeakControl)
     fun detachMediaControls()
     fun bringReadingToFront()

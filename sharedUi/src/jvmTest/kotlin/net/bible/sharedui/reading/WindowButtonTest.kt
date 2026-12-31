@@ -1,5 +1,7 @@
 package net.bible.sharedui.reading
 
+import net.bible.sharedui.strings.iosStrings
+import net.bible.sharedui.strings.LocalStrings
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -34,13 +36,13 @@ class WindowButtonTest {
     private fun assertRailLabelsFit(density: Float, fontScale: Float) = runComposeUiTest {
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale = fontScale)) {
-                AbTheme {
+                CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                     WindowButton(
                         label = "KJV", topLabel = "Jo 3:16", isActive = true, isMinimised = false,
                         isPinned = false, isLinks = false, syncGroup = 1, mode = WindowButtonMode.Rail,
                         onClick = {}, onLongPress = {},
                     )
-                }
+                } }
             }
         }
         for (text in listOf("Jo 3:16", "KJV")) {
@@ -64,13 +66,13 @@ class WindowButtonTest {
         val calls = mutableListOf<String>()
         var generation by mutableStateOf(1)
         setContent {
-            AbTheme {
+            CompositionLocalProvider(LocalStrings provides iosStrings("en")) { AbTheme {
                 val g = generation
                 WindowButton(
                     label = "KJV", isActive = true, isMinimised = false, isPinned = false, isLinks = false, syncGroup = 0,
                     mode = WindowButtonMode.Rail, onClick = { calls += "click$g" }, onLongPress = { calls += "long$g" },
                 )
-            }
+            } }
         }
         val tab = onNodeWithText("KJV")
         tab.performTouchInput { click() }

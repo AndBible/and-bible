@@ -53,6 +53,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.bible.android.control.activity.ActivityKind
 import net.bible.android.control.event.UserMessages
+import net.bible.android.database.LogEntry
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.database.SyncStatus
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
@@ -210,6 +211,34 @@ const val SUPERSEDED_DEVICE_FOLDER_KEY = "supersededDeviceFolder"
  * removed once the category is joined (also by a join that ran a decision), so a later incident is told again.
  */
 const val JOIN_WAIT_NOTIFIED_KEY = "joinWaitNotified"
+
+/**
+ * Set by the swap of a "Copy from cloud", removed once the category's listeners were told of the join (#4370). They are
+ * told only when the cloud's change files are applied too, which may be a later pass (the download failed, a patch gap
+ * holds it, the app was closed), so the mark is stored: [COPY_UNTOLD], or [COPY_HELD_TOLD] when they know of the initial
+ * file only. This device's own: stripped from an uploaded or downloaded initial file. Kept by a reset of the sync state,
+ * as the copied data stays too; the next finished download tells. Signing out clears it with the whole sync configuration
+ * ([net.bible.android.database.SyncDao.clearSyncConfiguration]).
+ */
+const val COPY_UNTOLD_KEY = "copyUntold"
+private const val COPY_UNTOLD = 1L
+private const val COPY_HELD_TOLD = 2L
+
+/**
+ * When the file of the last "Copy from cloud" was taken into use, by this device's clock: an own log entry from before it
+ * is of an earlier membership of the folder, and came with a change file (#4383). This device's own, stripped like
+ * [COPY_UNTOLD_KEY], and stays after the copy is finished. A page of My Documents reads it only while the copy is
+ * unfinished; a note or StudyPad text reads it at every save that changes another text
+ * ([net.bible.android.control.bookmark.BookmarkControl.isUnseenText]).
+ */
+const val COPY_TIME_KEY = "copyTime"
+
+/**
+ * Reading plans config: followed by a plan code, the user's decision to go on with that plan although the copy is
+ * unfinished ([COPY_UNTOLD_KEY], #4372). This device's own, stripped like it. The next copy replaces the database, and so
+ * asks again.
+ */
+const val COPY_CONTINUED_KEY_PREFIX = "copyContinued:"
 
 /**
  * How long a patch of this install's own must stay missing from its folder's listing before it counts as lost (#4300),
@@ -1155,7 +1184,7 @@ class CloudSync(
                         folder.copy(name = name, rows = rows.size)
                     }
                     else -> {
-                        adapter.delete(folder.id)
+                        adapter.deleteFolder(folder.id)
                         Log.i(TAG, "Deleted the superseded device folder ${folder.id} of ${dbDef.categoryName}")
                         null
                     }
@@ -1366,7 +1395,7 @@ class CloudSync(
             // If there is already sync folder, let's remove it (and its contents)
             if(preliminarySyncFolderId != null) {
                 Log.i(TAG, "Deleting earlier sync folder $preliminarySyncFolderId")
-                adapter.delete(preliminarySyncFolderId)
+                adapter.deleteFolder(preliminarySyncFolderId)
             }
 
             return adapter.createNewFolder(syncFolderName).id.also {
@@ -1518,11 +1547,18 @@ class CloudSync(
             // An initial file from a version that did not strip them carries its creator's folder keys: a swap whose
             // reset failed half-way must not leave this device Ready with the creator's folder.
             stripDeviceFolderKeysFromFile(tmpFile)
+            // Already in the file: a write of the user right after the reopen must see the copy as unfinished (#4372).
+            // A merge puts this device's rows back itself.
+            val copiedAt = patchClockNow()
+            if (replacement == null) markCopyUntoldInFile(tmpFile, copiedAt)
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
                     SyncConfiguration(SYNC_FOLDER_FILE_ID_KEY, stringValue = syncFolderId),
-                ) + deviceFolder.configs() + listOf(
+                ) + deviceFolder.configs() + listOfNotNull(
+                    // A merge ([replacement]) tells its listeners itself ([reactToMerge]).
+                    if (replacement == null) SyncConfiguration(COPY_UNTOLD_KEY, longValue = COPY_UNTOLD) else null,
+                    if (replacement == null) SyncConfiguration(COPY_TIME_KEY, longValue = copiedAt) else null,
                     // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
                     // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
                     SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = patchClockNow() - 1),
@@ -1551,6 +1587,7 @@ class CloudSync(
      * The initial-download swap: close, copy the downloaded file over the local one, reopen. A [downloaded] file that is
      * not an intact database ([requireIntactDatabase]) is refused with [net.bible.service.db.DamagedDatabaseFileException]
      * before the local database is touched (#4112: damage in a download must never replace the local data).
+     * Without a [replacement] it is a "Copy from cloud"; a merge, and the undoing of one, holds its own.
      */
     @VisibleForTesting suspend fun swapInInitialDb(
         dbDef: SyncableDatabaseAccessor<*>,
@@ -1558,6 +1595,7 @@ class CloudSync(
         replacement: AiDatabaseLifetime.Replacement? = null,
         afterReset: suspend () -> Unit,
     ) {
+        val copiesDocuments = replacement == null && dbDef.category == SyncableDatabaseDefinition.MYDOCUMENTS
         try {
             withContext(Dispatchers.IO) { requireIntactDatabase(downloaded.toString()) }
         } catch (e: Exception) {
@@ -1576,12 +1614,15 @@ class CloudSync(
                 withContext(NonCancellable) {
                     // This device's own add-on state (favourites, StudyPad expand state) is not in the file: carry it.
                     val addonState = readAddonLocalState(dbDef)
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     dbDef.localDb.close()
                     FileSystem.SYSTEM.delete(dbDef.localDbPath.toPath(), mustExist = false) // replace the file, not rewrite it in place
                     FileSystem.SYSTEM.copy(downloaded, dbDef.localDbPath.toPath())
                     runCatching { FileSystem.SYSTEM.delete(downloaded) } // best-effort: must not leave the local db closed
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
+                    mergeStageHookForTest?.invoke("swapped")
+                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     afterReset()
                 }
             }
@@ -1600,16 +1641,24 @@ class CloudSync(
         }
     }
 
+    private fun markCopyUntoldInFile(file: Path, copiedAt: Long) {
+        openSqlite(file.toString()).use { conn ->
+            if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
+            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, longValue) VALUES (?, $COPY_UNTOLD), (?, $copiedAt)", COPY_UNTOLD_KEY, COPY_TIME_KEY)
+        }
+    }
+
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
-                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY)
+                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY, COPY_TIME_KEY)
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName LIKE '$COPY_CONTINUED_KEY_PREFIX%'")
         }
     }
 
@@ -1650,6 +1699,8 @@ class CloudSync(
      * 4. [mergeSnapshotIntoLocal] with a merge time that is strictly above `LAST_PATCH_WRITTEN_KEY` (the fetch stored
      *    1 ms below "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
      *    sits above it and the next patch carries the device's winning rows).
+     * 5. the category's listeners hear of the cloud's patches, once and only now ([reactToMerge], #4341): between 2 and 4
+     *    the database lacks the device's own rows, and a failed merge changes nothing for them.
      * The snapshot is deleted at the end, also on failure; the durable copy after success and after every restore.
      *
      * **Trade-off (accepted).** The single replace is held through the network I/O (the initial file and the patches
@@ -1665,7 +1716,8 @@ class CloudSync(
      * only runs when no sync folder was known.
      *
      * **Failure** (any [Throwable] in steps 1-4, [CancelStartedSync] and cancellation included): the pristine copy is
-     * swapped back in through [swapInInitialDb], and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
+     * swapped back in through [swapInInitialDb] (the replace then ends normally, so the other categories' databases stay
+     * open, #4371), and in the same reset the stored folder ids, `LAST_SYNCHRONIZED_KEY`,
      * `LAST_PATCH_WRITTEN_KEY`, `PATCH_GAP_DEVICES_KEY`, the listing state (`PATCH_WATERMARKS_KEY`, `PATCH_DEVICE_WATERMARKS_KEY`, the legacy key,
      * `PATCH_LISTING_TOKENS_KEY`, `PATCH_FULL_LISTINGS_KEY`), `SUPERSEDED_DEVICE_FOLDER_KEY`, `OWN_PATCH_SUSPECTED_LOST_KEY` and the
      * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off, except
@@ -1689,8 +1741,12 @@ class CloudSync(
         val partial = "$original.partial".toPath()
         val snapshot = createTempFile(env.tmpDir.toPath(), "andbible-merge-snapshot-", ".tmp")
         var restoreFailed = false
+        var cancelledMeanwhile = false
         try {
-            return DatabaseContainer.replacingDatabases { token ->
+            // Null: merged. A failure with the device's data put back ends the replace normally and is thrown after it: a
+            // throw out of the replace closes every category's database, also under one waiting for its turn (#4371).
+            val failure = DatabaseContainer.replacingDatabases { token ->
+                val container = DatabaseContainer.instance
                 var pristineReady = false
                 try {
                     mergeStageHookForTest?.invoke("beforePristine")
@@ -1707,13 +1763,16 @@ class CloudSync(
                     // A patch gap fails the merge (#4294): while a gap holds, no patch is applied, so the visible state
                     // is older than the cloud's. A snapshot row older than a held edit would then win, get stamped with
                     // the merge time and be uploaded, overwriting that edit (or resurrecting its delete) everywhere.
-                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true, listingSlots = listingSlots)
+                    var cloudEntries = emptyList<LogEntry>()
+                    val gaps = downloadAndApplyNewPatches(dbDef, skip, emptyFolderListFails = true, listingSlots = listingSlots,
+                        onApplied = { cloudEntries = it })
                     if (gaps.isNotEmpty()) throw PatchGapDuringMerge(gaps)
                     mergeStageHookForTest?.invoke("afterPatches")
                     val watermark = dbDef.dao.getLong(LAST_PATCH_WRITTEN_KEY) ?: 0L
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
-                    mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
+                    val deviceEntries = mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
                     mergeStageHookForTest?.invoke("afterMerge")
+                    reactToMerge(dbDef, cloudEntries, deviceEntries)
                     null
                 } catch (t: Throwable) {
                     Log.e(TAG, "Merge failed for ${dbDef.categoryName}, restoring the device's database", t)
@@ -1732,16 +1791,24 @@ class CloudSync(
                     // Cancelled also when the failure that surfaced is another exception (the cancel can break the merge's IO).
                     val cancelled = t is CancellationException || !currentCoroutineContext().isActive
                     if (!cancelled || restoreFailed) dbDef.category.setSyncEnabled(settings, false)
-                    if (cancelled && !restoreFailed && t !is CancellationException) currentCoroutineContext().ensureActive()
-                    // A gap with the device's data put back ends the replace normally: a throw out of it drops the
-                    // database instance, and the caller's retry (skip and merge) goes on with this accessor.
-                    if (t is PatchGapDuringMerge && !restoreFailed) {
-                        logSyncFailure(dbDef, "merge", t, "patch gap; the device's data is restored")
-                        return@replacingDatabases t.gaps
+                    cancelledMeanwhile = cancelled && !restoreFailed
+                    // A swap that failed half-way dropped the container itself; one the app opened since may hold the
+                    // file the restore replaced, so that one is dropped too.
+                    if (restoreFailed || !DatabaseContainer.isOpen(container)) {
+                        if (cancelledMeanwhile) currentCoroutineContext().ensureActive()
+                        throw t
                     }
-                    throw t
+                    t
                 }
             }
+            if (cancelledMeanwhile) currentCoroutineContext().ensureActive()
+            if (failure is PatchGapDuringMerge) {
+                // The caller's retry (skip and merge) goes on with this accessor.
+                logSyncFailure(dbDef, "merge", failure, "patch gap; the device's data is restored")
+                return failure.gaps
+            }
+            if (failure != null) throw failure
+            return null
         } catch (e: IncompatiblePatchVersion) {
             dialogs.await(tooOldMessage(dbDef))
             throw CancelStartedSync()
@@ -1760,6 +1827,22 @@ class CloudSync(
             if (!restoreFailed) runCatching { FileSystem.SYSTEM.delete(original, mustExist = false) }
             runCatching { FileSystem.SYSTEM.delete(snapshot) }
             if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
+        }
+    }
+
+    /**
+     * Tells the listeners about the merge and the rows the cloud's patches changed ([cloudEntries], empty when the cloud
+     * has only its initial file, #4370), as they are after the merge: where
+     * the device's own row won ([deviceEntries]) its entry replaces the cloud's, so a row the cloud deleted and the device
+     * kept is not reported as deleted. The last step of a merge: it never throws, or the finished merge would be undone
+     * after the listeners heard of it. Also when the pass was cancelled meanwhile: the merge stands.
+     */
+    private suspend fun reactToMerge(dbDef: SyncableDatabaseAccessor<*>, cloudEntries: List<LogEntry>, deviceEntries: List<LogEntry>) {
+        fun key(e: LogEntry) = Triple(e.tableName, e.entityId1, e.entityId2)
+        val deviceWon = deviceEntries.associateBy(::key)
+        withContext(NonCancellable) {
+            try { dbDef.reactToJoin(cloudEntries.map { deviceWon[key(it)] ?: it }, complete = true) }
+            catch (e: Throwable) { Log.e(TAG, "Reacting to merged ${dbDef.categoryName} changes failed", e) }
         }
     }
 
@@ -2093,7 +2176,7 @@ class CloudSync(
                         run.report(strings.syncError, background = background, cause = e)
                     }
                     try {
-                        var gaps = downloadAndApplyNewPatches(dbDef, listingSlots = listingSlots)
+                        var gaps = downloadPatchesAndTell(dbDef, listingSlots = listingSlots)
                         // A fetch join that ends in a hold shows only the cloud's initial file until the gap closes:
                         // offer the skip at once (#4294), as the sync settings would.
                         val fetched = operation == InitialOperation.FETCH_INITIAL && probe.state is JoinState.NeedsDecision
@@ -2104,7 +2187,7 @@ class CloudSync(
                                 dismissText = strings.syncSkipGapNotNow,
                                 destructive = true,
                             )) } == AppDialogResult.Ok) {
-                            gaps = downloadAndApplyNewPatches(dbDef, skip = gaps, listingSlots = listingSlots)
+                            gaps = downloadPatchesAndTell(dbDef, skip = gaps, listingSlots = listingSlots)
                         }
                         if (gaps.isNotEmpty()) {
                             // Persistent (the full listing still shows it): name the category and the way out.
@@ -2254,7 +2337,7 @@ class CloudSync(
             try {
                 // Empty: the skip took effect. A gap left (a hole found meanwhile, or the held folder not listed)
                 // skipped nothing.
-                if (downloadAndApplyNewPatches(dbDef, skip = confirmed).isEmpty()) SkipGapResult.SKIPPED else SkipGapResult.GAP_CHANGED
+                if (downloadPatchesAndTell(dbDef, skip = confirmed).isEmpty()) SkipGapResult.SKIPPED else SkipGapResult.GAP_CHANGED
             } catch (e: CancellationException) {
                 throw e
             } catch (e: MissingSyncFolderIds) {
@@ -2276,6 +2359,34 @@ class CloudSync(
             }
         } } finally {
             skipsRunning.decrementAndGet()
+        }
+    }
+
+    /**
+     * [downloadAndApplyNewPatches] for a joined category, telling its listeners what was applied. The first download
+     * after a "Copy from cloud" ([COPY_UNTOLD_KEY]) tells them of the join instead, once, whatever it applied (#4370). One
+     * that fails or is held back by a patch gap tells them of what is there so far, once, and leaves the mark, so that the
+     * pass that applies the rest completes it. A cancelled one tells nobody: the next pass does.
+     */
+    private suspend fun downloadPatchesAndTell(
+        dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), listingSlots: Semaphore = newFolderListingSlots(),
+    ): List<PatchGap> {
+        val untold = dbDef.dao.getLong(COPY_UNTOLD_KEY)
+            ?: return downloadAndApplyNewPatches(dbDef, skip, listingSlots = listingSlots)
+        var applied = emptyList<LogEntry>()
+        var complete = false
+        try {
+            val gaps = downloadAndApplyNewPatches(dbDef, skip, listingSlots = listingSlots, onApplied = { applied = it })
+            // No listing is committed when the server showed no device folder at all: that pass has seen no patch.
+            complete = gaps.isEmpty() && dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY) != null
+            return gaps
+        } finally {
+            if (currentCoroutineContext().isActive && (complete || applied.isNotEmpty() || untold == COPY_UNTOLD)) withContext(NonCancellable) {
+                try {
+                    dbDef.reactToJoin(applied, complete)
+                    if (complete) dbDef.dao.removeConfig(COPY_UNTOLD_KEY) else dbDef.dao.setConfig(COPY_UNTOLD_KEY, COPY_HELD_TOLD)
+                } catch (e: Exception) { Log.e(TAG, "Reacting to the copied ${dbDef.categoryName} failed", e) }
+            }
         }
     }
 
@@ -2331,10 +2442,13 @@ class CloudSync(
      * folders on the pass that ends it (no database query per listed file: a file numbered at or below the loaded count
      * is dropped without one, a database query only for a file listed for the first time, to log a skipped patch that
      * turned up later).
+     *
+     * [onApplied] gets the applied entries instead of the category's listeners: a join tells them itself, once it is done
+     * ([downloadPatchesAndTell], [reactToMerge]).
      */
     private suspend fun downloadAndApplyNewPatches(
         dbDef: SyncableDatabaseAccessor<*>, skip: List<PatchGap> = emptyList(), emptyFolderListFails: Boolean = false,
-        listingSlots: Semaphore = newFolderListingSlots(),
+        listingSlots: Semaphore = newFolderListingSlots(), onApplied: suspend (List<LogEntry>) -> Unit = { dbDef.reactToUpdates(it) },
     ): List<PatchGap> = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val held = dbDef.dao.getString(PATCH_GAP_DEVICES_KEY).orEmpty().split("\n").filterTo(HashSet()) { it.isNotEmpty() }
@@ -2694,7 +2808,7 @@ class CloudSync(
         // plain insert of the second row broke the primary key and rolled its patch back, failing the pass every time.
         try {
             applyPatchesForDatabase(dbDef, env, *downloadedFiles.toTypedArray(), onApplied = {
-                try { dbDef.reactToUpdates(it) }
+                try { onApplied(it) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { Log.e(TAG, "Reacting to synced ${dbDef.categoryName} changes failed", e) }
             }, inPatchTransaction = { index -> dbDef.dao.addStatuses(listOf(syncStatuses[index])) })

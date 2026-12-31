@@ -1,7 +1,9 @@
-• Olvasási terv: a napok listája az aktuális napnál nyílik meg
-• A szinkronizált olvasási haladás frissíti a nyitott nézeteket
-• Gyorsabb ePub keresőindex, megbízhatóbb bibliai hivatkozások
-• Egyéb javítások és fejlesztések
+• A jegyzetbe utoljára írt szöveg már nem vész el
+• A másolt szöveg teljes és pontos
+• A címkék módosítása megőrzi a jegyzetlapok sorrendjét
+• Biztonságosabb CSV-import, visszaállítás és WebDAV
+• A HTML- és Markdown-oldalak helyesen jelennek meg
+• Jobb könyvválasztó, billentyűzet és képernyőolvasó
 
 AndBible 6.0: egy bibliatanulmányozó alkalmazás iPhone-ra, iPadre és Mac-re, mostantól Windowson és Linuxon is.
 

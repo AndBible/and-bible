@@ -26,6 +26,7 @@ import net.bible.android.database.json
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.bibleview.JsCall
 import net.bible.sharedcore.bibleview.JsExpr
+import net.bible.sharedcore.settings.StrongsNumbering
 
 /**
  * Everything the `set_config` command reads, gathered by the platform (Android reads its
@@ -60,6 +61,7 @@ data class ConfigInputs(
     val disableClickToEdit: Boolean,
     val llmConfigured: Boolean,
     val notesContentType: String,
+    val strongsNumbering: StrongsNumbering,
     /** Whether the platform can speak (TTS); gates BibleView's Listen in Loop independently of the user's modal-button choices. */
     val speakSupported: Boolean = true,
     /** Null preserves Android's separate URL/reload_addons source; host platforms supply their live font catalog. */
@@ -110,6 +112,7 @@ object ConfigCommand {
                         disableClickToEdit:  $disableClickToEdit,
                         llmConfigured: $llmConfigured,
                         notesContentType: "$notesContentType",
+                        strongsNumbering: "${strongsNumbering.name}",
                         speakSupported: $speakSupported,
                         strongHighlights: $strongHighlights,
                         ${fontModuleNames?.let { "fontModuleNames: ${json.encodeToString(it)}," }.orEmpty()}

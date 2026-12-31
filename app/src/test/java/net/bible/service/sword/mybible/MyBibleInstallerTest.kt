@@ -60,6 +60,10 @@ class MyBibleInstallerTest {
     private val bodies = mutableMapOf<String, ByteArray>()
     private var cancelled: CancellationException? = null
     private var downloadCancelled = false
+    private var readFailure: java.io.IOException? = null
+    private var beforeRead: suspend () -> Unit = {}
+    private var offline = false
+    private lateinit var fileDownloader: GenericFileDownloader
 
     @Before fun setUp() {
         temp = Files.createTempDirectory("dl15").toFile()
@@ -72,6 +76,7 @@ class MyBibleInstallerTest {
         WebResource.transport = object : HttpTransport {
             override suspend fun head(uri: URI, timeoutMs: Int) = HttpHead(200, null, -1, 0)
             override suspend fun get(uri: URI, timeoutMs: Int): HttpBody {
+                if (offline) throw java.io.IOException("offline")
                 val bytes = bodies.getValue(uri.path)
                 val input = bytes.inputStream()
                 return object : HttpBody {
@@ -81,6 +86,8 @@ class MyBibleInstallerTest {
                     override suspend fun read(buf: ByteArray): Int {
                         if (uri.path == "/module") {
                             cancelled?.let { throw it }
+                            readFailure?.let { throw it }
+                            beforeRead()
                             if (downloadCancelled) throw org.crosswire.common.util.TransportCancelledException()
                         }
                         return input.read(buf)
@@ -163,6 +170,12 @@ class MyBibleInstallerTest {
         return out.toByteArray()
     }
 
+    private val environment by lazy {
+        object : AppEnvironment by get<AppEnvironment>(AppEnvironment::class.java) {
+            override val cacheDir = temp.path
+        }
+    }
+
     private suspend fun installer(filename: String, payload: ByteArray, downloadUrl: String = "$base/module"): Pair<MyBibleInstaller, Book> {
         bodies["/manifest"] = """{"url":"$base","file_name":"registry.json","description":"test","modules":[{"file_name":"$filename","description":"DL15 dictionary","download_url":"$downloadUrl"}]}""".toByteArray()
         bodies["/module"] = payload
@@ -170,12 +183,65 @@ class MyBibleInstallerTest {
             override suspend fun headers(url: String) = HttpHeaders(200, -1, 0)
         }
         val downloader = GenericFileDownloader(settings = settings, notifier = get(UserNotifier::class.java), strings = get(CoreStrings::class.java), http = http, copyFile = net.bible.service.download.testCopyFile)
-        val environment = object : AppEnvironment by get<AppEnvironment>(AppEnvironment::class.java) {
-            override val cacheDir = temp.path
-        }
+        fileDownloader = downloader
         val installer = MyBibleInstaller("$base/manifest", downloader, environment)
         installer.reloadBookList()
         return installer to installer.getBooks().single()
+    }
+
+    /** #4408: it counted as loaded, so an unreachable repository was never named; also with an earlier list on the device. */
+    @Test fun aRepositoryWhoseManifestCannotBeDownloadedFailsToReload() = runBlocking {
+        val (installer, _) = installer("$id.dictionary.SQLite3", sqlite())
+        offline = true
+        for (earlierList in listOf(true, false)) {
+            if (!earlierList) File(root, "manifest.json").delete()
+            val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
+            assertTrue("earlier list: $earlierList, got $error", error is InstallException)
+            // The page names the repository; its address would stay in "Download errors" after a retry that finds
+            // the list unchanged and so does not download it.
+            assertTrue(fileDownloader.errors.isEmpty())
+        }
+    }
+
+    /** #4408: for example the block page of a network filter. */
+    @Test fun aRepositoryWhoseManifestIsUnreadableFailsToReload() = runBlocking {
+        val (installer, _) = installer("$id.dictionary.SQLite3", sqlite())
+        bodies["/manifest"] = "<html>blocked</html>".toByteArray()
+        val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
+        assertTrue("got $error", error is InstallException)
+    }
+
+    /** #4408: a bad answer names the repository, but does not take the earlier list from the device. */
+    @Test fun aFailedManifestNamesTheRepositoryAndKeepsItsEarlierList() = runBlocking {
+        val (_, book) = installer("$id.dictionary.SQLite3", sqlite())
+        val manifest = bodies.getValue("/manifest")
+        val name = "MyBible fixture $id"
+        val dao = net.bible.service.db.DatabaseContainer.instance.repoDb.customRepositoryDao()
+        dao.insert(net.bible.android.database.CustomRepository(name = name, type = "mybible-https", manifestUrl = "$base/manifest"))
+        val manager = net.bible.service.download.DownloadManager(
+            settings, get(net.bible.android.control.versification.BookInstallWatcher::class.java), fileDownloader, environment,
+        )
+        suspend fun load(refresh: Boolean): List<String> {
+            manager.refreshInstallManager() // reads the list on the device anew
+            return manager.getDownloadableBooks(null, name, refresh).map { it.initials }
+        }
+        try {
+            for (failure in listOf("unreadable", "offline")) {
+                if (failure == "offline") offline = true else bodies["/manifest"] = "<html>blocked</html>".toByteArray()
+                for (refresh in listOf(true, false, true)) {
+                    assertEquals("$failure, refresh $refresh", listOf(book.initials), load(refresh))
+                    assertEquals(listOf(name), manager.failedRepos)
+                }
+                assertEquals(emptyList<String>(), root.list()!!.filter { it.startsWith("manifest-") })
+            }
+            offline = false
+            bodies["/manifest"] = manifest
+            assertEquals(listOf(book.initials), load(refresh = true))
+            assertTrue(manager.failedRepos.isEmpty())
+        } finally {
+            dao.delete(dao.all().single { it.name == name })
+            settings.removeLong("repo-$name-updated")
+        }
     }
 
     private fun assertInstalledDictionary() {
@@ -268,6 +334,31 @@ class MyBibleInstallerTest {
         } finally {
             snapshot.restore()
         }
+    }
+
+    /** #4379: the queue must see the reason, to try again and to tell it; it was reported as the user's cancel. */
+    @Test fun aLostConnectionIsAnErrorWithItsReasonAndNotACancel() = runBlocking {
+        val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
+        readFailure = net.bible.sharedcore.http.DownloadTimeoutException(null)
+        val error = runCatching { installer.install(book, "INSTALL_BOOK-lost-$id") }.exceptionOrNull()
+        assertTrue("got $error", error is InstallException && error !is org.crosswire.jsword.book.install.DownloadCancelledException)
+        assertTrue(generateSequence(error) { it.cause }.any { it is net.bible.sharedcore.http.DownloadTimeoutException })
+        // The next attempt starts clean.
+        readFailure = null
+        installer.install(book, "INSTALL_BOOK-lost-$id")
+        assertInstalledDictionary()
+    }
+
+    @Test fun cancellingTheJobStopsTheTransfer() = runBlocking {
+        val (installer, book) = installer("$id.dictionary.SQLite3", sqlite())
+        val jobId = "INSTALL_BOOK-cancel-$id"
+        beforeRead = {
+            org.crosswire.common.progress.JobManager.findJob(jobId)!!.cancel()
+            kotlinx.coroutines.awaitCancellation()
+        }
+        val error = runCatching { kotlinx.coroutines.withTimeout(10_000) { installer.install(book, jobId) } }.exceptionOrNull()
+        assertTrue("got $error", error is org.crosswire.jsword.book.install.DownloadCancelledException)
+        assertEquals(null, Books.installed().getBook("MyBible-${id}_dictionary"))
     }
 
     @Test fun rawSqliteDownloadRegistersReadableDictionary() = runBlocking {
@@ -385,7 +476,8 @@ class MyBibleInstallerTest {
             installer.install(book)
             fail("Cancellation must propagate")
         } catch (actual: CancellationException) {
-            assertSame(cancellation, actual)
+            // Not the same instance: the scope that the user's cancel ends hands out a copy.
+            assertEquals(cancellation.message, actual.message)
         }
         assertNull(Books.installed().getBook("MyBible-${id}_dictionary"))
         assertFalse(root.walkTopDown().any { it.isFile && it.name.contains(id) })

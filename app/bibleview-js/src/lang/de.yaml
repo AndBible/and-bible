@@ -21,6 +21,7 @@ clearLog: Lösche Fehlerprotokoll
 editTextPlaceholder: Antippen um Text zu bearbeiten
 myDocumentEdit: Seite bearbeiten
 myDocumentEmptyPlaceholder: Tippen Sie hier, um diese Seite zu bearbeiten
+myDocumentPageUnavailable: Diese Seite kann jetzt nicht bearbeitet werden. Möglicherweise wartet sie noch auf die Synchronisierung.
 inputPlaceholder: Hier schreiben
 inputReference: Querverweis einfügen
 invalidReference: Vers wurde nicht gefunden
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Bist du sicher, dass du dieses Lesezeichen entfernen
 createdAt: "Erstellt: %s"
 lastUpdatedOn: "Zuletzt aktualisiert: %s"
 strongsAndMorph: Begriffserklärungen und Morphologie
+strongsUncertain: Unsichere Zuordnung.
+strongsAlternative: "Alternative:"
 externalLink: Externe Verknüpfung öffnen
 internalLink: Internen Link öffnen
 referenceLink: Querverweis öffnen

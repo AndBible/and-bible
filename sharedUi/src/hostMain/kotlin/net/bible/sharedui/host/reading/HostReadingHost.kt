@@ -704,6 +704,7 @@ class HostReadingHost(
         val decorated = koin.get<net.bible.android.control.search.SearchControl>().decorateSearchString(
             text, org.crosswire.jsword.index.search.SearchType.PHRASE,
             net.bible.android.control.search.SearchControl.SearchBibleSection.ALL, "",
+            expandStrongs = false, // shown in the search field
         )
         searchState.openSearch(decorated, preDecorated = true)
     }

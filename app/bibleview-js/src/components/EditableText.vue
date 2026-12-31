@@ -18,8 +18,11 @@
 <template>
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
-      <MarkdownEditor v-if="isMarkdown" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="isMarkdown ? 'MARKDOWN' : 'HTML'" @save="textChanged" @close="editMode = false"/>
+      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
+           element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
+      <div class="below-toolbar" @mousedown.prevent @click.stop/>
     </div>
     <template v-else>
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
@@ -62,7 +65,8 @@ const props = withDefaults(defineProps<{
     editDirectly?: boolean
     showPlaceholder?: boolean
     text: Nullable<string>
-    contentType?: Nullable<TextContentType>
+    /** OSIS: only a My Documents page. */
+    contentType?: Nullable<TextContentType | "OSIS">
     maxEditorHeight?: string
     constraintDisplayHeight?: boolean
     disableClickToEdit?: boolean
@@ -82,9 +86,10 @@ const props = withDefaults(defineProps<{
 })
 
 const appSettings = inject(appSettingsKey)!;
+/** The content type of [editText] when it was typed here; null when it is the text of the props. */
+const typedType = ref<Nullable<TextContentType>>(null);
 const isMarkdown = computed(() =>
-    props.contentType === "MARKDOWN" ||
-    (props.contentType == null && appSettings.notesContentType === "MARKDOWN")
+    (typedType.value ?? props.contentType ?? appSettings.notesContentType) === "MARKDOWN"
 );
 
 const displayHtml = computed(() => {
@@ -92,13 +97,21 @@ const displayHtml = computed(() => {
     if (isMarkdown.value) {
         return DOMPurify.sanitize(markdownParser.parse(editText.value) as string, PURIFY_CONFIG);
     }
-    return editText.value;
+    // Also HTML can come from an AI model (#4422).
+    return DOMPurify.sanitize(editText.value, PURIFY_CONFIG);
 });
 
 const editMode = ref<boolean>(props.editDirectly);
-const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); font-size: var(--font-size);`);
+const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
 const exportMode = inject(exportModeKey, ref(false));
+/** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
+let madeFrom = "";
+/**
+ * What the open editor writes. It stays the same until the editor is opened again: the content type of a note goes away
+ * when the note is emptied (#4400), and another one can come from the setting or from another device.
+ */
+const editorType = ref<TextContentType>("HTML");
 
 function cancelFunc() {
     editMode.value = false;
@@ -109,6 +122,8 @@ watch(editMode, (mode, oldValue) => {
         emit("closed", editText.value);
     }
     else {
+        madeFrom = editText.value || "";
+        editorType.value = isMarkdown.value ? "MARKDOWN" : "HTML";
         emit("opened")
         if (cancelFunc !== cancelOpen) {
             cancelOpen()
@@ -118,6 +133,11 @@ watch(editMode, (mode, oldValue) => {
 }, {immediate: true})
 watch(() => props.text, t => {
     editText.value = t;
+    typedType.value = null;
+})
+// The same text in another type (an AI edit, #4422). A text typed here that native has not told back keeps its own type.
+watch(() => props.contentType, () => {
+    if (editText.value === props.text) typedType.value = null;
 })
 
 watch(exportMode, mode => {
@@ -128,7 +148,9 @@ watch(exportMode, mode => {
 
 function textChanged(newText: string) {
     editText.value = newText
-    emit("save", newText);
+    typedType.value = editorType.value;
+    emit("save", newText, madeFrom, editorType.value);
+    madeFrom = newText;
 }
 
 // AndBible internal URLs in "scheme://..." form — routed through the WebView's
@@ -187,22 +209,31 @@ defineExpose({editMode});
   }
 }
 
+.below-toolbar {
+  height: var(--below-toolbar-height);
+}
+
 .editor-container {
+  // From the centre of a 27 px button to the end of this space is 25.5 px: the lower half of a 48 px touch target.
+  --below-toolbar-height: 12px;
   max-width: 100%;
   padding-top: 8pt;
-  padding-bottom: 3pt;
   padding-inline-start: 0;
 
   &.constraintDisplayHeight {
     padding-top: 0;
-    padding-bottom: 0;
+    // Here the space is taken from the text, and a very low view (landscape with the keyboard) has none to spare.
+    // The same limit as for the space above the buttons in editor-common.scss.
+    @media not all and (min-height: 260px) {
+      --below-toolbar-height: 0px;
+    }
     // Bound the focused field itself, not just its parent. Android WebView can scroll the
     // Bible document when revealing the caret in a field that extends outside the viewport.
     // Long text scrolls inside the field, leaving room for the entire formatting toolbar.
     :deep(.edit-area), :deep(.html-editor) {
       display: flex;
       flex-direction: column;
-      max-height: var(--max-height);
+      max-height: calc(var(--max-height) - var(--below-toolbar-height));
       min-height: 0;
     }
 

@@ -21,6 +21,7 @@ clearLog: エラーログをクリア
 editTextPlaceholder: タップしてテキストを編集
 myDocumentEdit: ページを編集
 myDocumentEmptyPlaceholder: タップしてこのページの編集を開始
+myDocumentPageUnavailable: このページは現在編集できません。まだ同期待ちの可能性があります。
 inputPlaceholder: ここに入力
 inputReference: 聖書の参照を入力
 invalidReference: 節が見つかりません
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: このブックマークを削除してもよろし�
 createdAt: "作成日時: %s"
 lastUpdatedOn: "最終更新: %s"
 strongsAndMorph: 定義と形態論
+strongsUncertain: 対応関係は不確かです。
+strongsAlternative: "別の候補:"
 externalLink: 外部リンクを開く
 internalLink: 内部リンクを開く
 referenceLink: 参照リンクを開く

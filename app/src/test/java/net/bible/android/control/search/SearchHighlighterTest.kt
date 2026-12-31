@@ -57,6 +57,15 @@ class SearchHighlighterTest {
     }
 
     @Test
+    fun `every number of a Strongs group is bold`() {
+        val osis = osisWith(lemmaWord("strong:G2258", Text("was")), Text(" "), lemmaWord("strong:G1510", Text("is")), Text(" "), lemmaWord("strong:G26", Text("love")))
+
+        val result = SearchHighlighter.highlight(osis, terms = emptyList(), lemmaTerms = listOf("+(strong:g0*2258 strong:g0*1510)"))
+
+        assertEquals(listOf("was", "is"), result.runs.filter { it.bold }.map { it.text })
+    }
+
+    @Test
     fun `strongs lemma match produces a bold run`() {
         val word = Element("w").apply {
             setAttribute("lemma", "strong:H0430")
@@ -203,6 +212,22 @@ class SearchHighlighterTest {
         val android = SearchHighlighter.highlight(osis, listOf("vines"), emptyList(), 40)
         assertEquals(CommonSearchHighlighter.highlight(osis, listOf("vines"), emptyList(), 40), android)
         assertTrue(android.plainText(), android.plainText().contains("true vine"))
+    }
+
+    /** #4393: paragraphs, poetry lines and line breaks of one verse are separate words, inline markup is not. */
+    @Test
+    fun commonParity_blockBoundariesSeparateWords() {
+        fun block(name: String, text: String) = Element(name).apply { addContent(Text(text)) }
+        val line = Element("milestone").apply { setAttribute("type", "line") }
+        val osis = osisWith(
+            block("p", "one"), block("l", "two"), Element("lb"), Text("three"), line,
+            lemmaWord("strong:H0430", Text("four")), Element("lb"), Text(", be"), block("hi", "fo"), Text("re"),
+        )
+        val expected = "one two three four, before"
+        assertEquals(expected, SearchHighlighter.highlight(osis, listOf("three"), emptyList()).plainText())
+        assertEquals(expected, SearchHighlighter.highlight(osis, emptyList(), listOf("strong:h0*430")).plainText())
+        assertParity(osis, listOf("two three"), emptyList())
+        assertParity(osis, emptyList(), listOf("strong:h0*430"))
     }
 
     /** Intentional divergence: Android runs the verse through Html.fromHtml, Common treats kdom text as already decoded. */

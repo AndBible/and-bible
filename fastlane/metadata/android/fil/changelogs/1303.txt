@@ -1,0 +1,8 @@
+• Hindi na nawawala ang huling na-type sa tala
+• Kumpleto at eksakto ang kinopyang teksto
+• Napapanatili ang ayos ng Study Pad sa pagpalit ng label
+• Mas ligtas na CSV import, restore at WebDAV sync
+• Tama na ang pagpapakita ng mga pahinang HTML at Markdown
+• Mas mahusay na pagpili ng aklat, keyboard at screen reader
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

@@ -1,7 +1,9 @@
-• Reading plan: the day list opens at the current day
-• Synced reading progress updates open views
-• Faster ePub search index, more reliable Bible links
-• Other fixes and improvements
+• The last text typed in a note is no longer lost
+• Copied text is complete and exact
+• Changing labels keeps StudyPads in order
+• Safer CSV import, backup restore and WebDAV sync
+• HTML and Markdown pages in My Documents display correctly
+• Better book chooser, keyboard use and screen reader support
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 

@@ -43,15 +43,15 @@ modules:
     sources:
       - type: git
         url: https://github.com/AndBible/and-bible.git
-        commit: d3a45f30f4beccd0b93e53eb4bcbecdb3d231339
+        commit: ed56f67b52b60b405f868fbc6076fb901953e93c
         disable-submodules: true
       - type: git
         url: https://github.com/AndBible/kotlin-sword.git
-        commit: aeb830f031f91e40a98e4d527c4ce73323061bb3
+        commit: 13c957a3e73edcc02861aca2450723a2e74aacd7
         dest: kotlin-sword
       - type: git
         url: https://github.com/Sykero-Software/kdom.git
-        commit: 15cc4a5836224b50e3a2716c5de82ef11a1e790c
+        commit: e2ad8fdd4a8e19f3b5ddcc57b5b78b06e12c3a16
         dest: kdom
       - type: file
         url: https://services.gradle.org/distributions/gradle-9.5.1-all.zip

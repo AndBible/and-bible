@@ -180,4 +180,14 @@ class ShareVersesOptionsTest {
         assertTrue(withEllipsis.contains("..."))
         assertTrue(!withoutEllipsis.contains("..."))
     }
+
+    /** Verses that start with a paragraph break keep the blank line before them (#4429). */
+    @Test fun paragraphBreakAtTheStartOfAVerseKeepsTheVersesApart() {
+        val input = threeVerses.copy(verses = threeVerses.verses.map { it.copy(rawText = PARAGRAPH_GAP + " " + it.rawText) })
+        for (newlines in listOf(false, true)) for (numbers in listOf(false, true)) for (selectionOnly in listOf(false, true)) {
+            val options = ShareVersesOptions(showVerseNumbers = numbers, showSelectionOnly = selectionOnly,
+                separateVersesWithNewlines = newlines, advertiseApp = false)
+            assertEquals(options.buildText(threeVerses), options.buildText(input), "$options")
+        }
+    }
 }

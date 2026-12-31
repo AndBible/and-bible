@@ -139,6 +139,8 @@
   <string name="search_submit">ค้นหา</string>
   <string name="search_clear">ล้างข้อความค้นหา</string>
   <string name="search_engine_changed_reindex">เครื่องมือค้นหาได้รับการอัปเดตแล้ว ต้องสร้างดัชนีการค้นหาใหม่ ซึ่งอาจใช้เวลาสักครู่</string>
+  <string name="search_index_failed">ไม่สามารถสร้างดัชนีการค้นหาของ %s ได้</string>
+  <string name="search_index_no_strongs">ดัชนีการค้นหาของ %s ไม่มีหมายเลข Strong\'s จึงค้นหาด้วยหมายเลขเหล่านี้ไม่ได้</string>
   <string name="search_unsupported_syntax">การค้นหานี้ใช้ไวยากรณ์ที่ไม่รองรับ: %s</string>
   <string name="search_regex">นิพจน์ปกติ (ทดลอง)</string>
   <string name="search_regex_summary">Regex</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">ยกเลิกการเลือกเพื่อซ่อนที่คั่นหน้าทั้งหมด</string>
   <string name="prefs_show_mynotes_summary">แสดงไอคอนในข้อที่มีบันทึกของฉัน</string>
   <string name="prefs_show_strongs_summary">ลิงก์ไปยังคำจำกัดความภาษากรีกและฮีบรู</string>
-  <string name="prefs_show_morphology_summary">แสดงสัณฐานวิทยาภาษากรีกของ Robinson</string>
+  <string name="prefs_show_morphology_summary">แสดงสัณฐานวิทยาภาษากรีกและฮีบรู</string>
   <string name="prefs_section_title_summary">แสดงหัวข้อส่วนที่ไม่ใช่พระคัมภีร์</string>
   <string name="prefs_red_letter_summary">แสดงพระวจนะของพระคริสต์ด้วยตัวอักษรสีแดง</string>
   <string name="prefs_verse_per_line_title">หนึ่งข้อต่อบรรทัด</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">เลือกพจนานุกรม Strongs สำหรับคำจำกัดความภาษาฮีบรู</string>
   <string name="choose_strongs_greek_morphology_title">สัณฐานวิทยากรีก Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">เลือกพจนานุกรมสำหรับคำจำกัดความสัณฐานวิทยากรีก Robinson</string>
+  <string name="strongs_greek_numbering_title">การกำหนดหมายเลข Strong\'s ภาษากรีก</string>
+  <string name="strongs_greek_numbering_summary">พระคัมภีร์บางฉบับกำหนดหมายเลขคำภาษากรีกตามรูปคำที่ผันแล้ว บางฉบับตามรูปคำในพจนานุกรม หมายเลขที่แสดง: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">ตามที่อยู่ในพระคัมภีร์</string>
+  <string name="strongs_greek_numbering_dictionary_form">รูปคำในพจนานุกรม</string>
+  <string name="strongs_greek_numbering_both">ทั้งสองแบบ</string>
   <string name="choose_word_lookup_dictionary_title">พจนานุกรมค้นหาคำ</string>
   <string name="choose_word_lookup_dictionary_summary">เลือกพจนานุกรมสำหรับค้นหาคำ</string>
   <string name="lookup_in_dictionary">ค้นหาในพจนานุกรม</string>
@@ -416,6 +423,10 @@
   <string name="download_refreshing_book_list">กำลังรีเฟรชรายการเอกสารจากเซิร์ฟเวอร์…</string>
   <string name="download_source_message1">เอกสารดาวน์โหลดจากแหล่งต่อไปนี้:</string>
   <string name="error_downloading">เกิดข้อผิดพลาดขณะดาวน์โหลด กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ดาวน์โหลดไม่สำเร็จ เนื่องจากการเชื่อมต่อช้าเกินไปหรือขาดหาย กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">กำลังรอ</string>
   <string name="error_downloading_status">เซิร์ฟเวอร์ที่ให้บริการ %1$s ส่งคืนข้อผิดพลาดเนื่องจาก %2$s (%3$d)</string>
   <string name="storage_space_warning">พื้นที่จัดเก็บในเครื่องไม่เพียงพอ</string>
   <string name="too_many_jobs">มีงานที่กำลังทำงานอยู่มากเกินไป กรุณารอให้งานบางส่วนเสร็จสิ้นแล้วลองใหม่</string>
@@ -442,6 +453,7 @@
   <string name="failed_repositories_message">ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์เอกสารต่อไปนี้: \n\n%s\n\n</string>
   <string name="failed_downloads_message">ไม่สามารถดาวน์โหลดไฟล์ต่อไปนี้:\n\n%s\n\n</string>
   <string name="cant_delete_document">ไม่สามารถลบเอกสารนี้ได้</string>
+  <string name="addon_needs_newer_app">ส่วนเสริมนี้เวอร์ชันล่าสุดต้องใช้ AndBible เวอร์ชันใหม่กว่า</string>
   <string name="bad_document_warning">เอกสารนี้มีปัญหาที่ทราบอยู่แล้ว</string>
   <!--Install zip file-->
   <string name="install_zip">โหลดเอกสารจากไฟล์</string>
@@ -552,6 +564,8 @@
   <string name="forward">ไปข้างหน้า</string>
   <string name="tts_lang_not_available">ไม่รองรับภาษานี้</string>
   <string name="tts_engine_not_available">การอ่านออกเสียงไม่ทำงานบนอุปกรณ์นี้ โปรดตรวจสอบว่าติดตั้งและเปิดใช้งานเอนจินเสียงพูดในการตั้งค่าการอ่านออกเสียงของระบบแล้ว</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">กำลังเตรียมอ่านออกเสียง…</string>
   <string name="tts_audio_focus_denied">ไม่สามารถเริ่มอ่านออกเสียงได้เพราะแอปอื่นกำลังใช้เสียงอยู่</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">ความเร็วในการอ่าน</string>
@@ -951,6 +965,7 @@
   <string name="help_search_title">ค้นหา</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">ข้อความค้นหาสามารถใช้อักขระพิเศษเช่น *, AND, OR, NOT</string>
+  <string name="help_search_start">พิมพ์สิ่งที่ต้องการค้นหา แล้วแตะปุ่มค้นหาข้างข้อความ หรือกดปุ่มค้นหาบนแป้นพิมพ์ เมื่อช่องว่างอยู่ ปุ่มเดียวกันนี้จะแสดงการค้นหาล่าสุดของคุณ: แตะรายการใดรายการหนึ่งเพื่อค้นหาอีกครั้ง</string>
   <string name="help_search_bible">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาข้อที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาข้อที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nในการค้นหา คุณยังใช้ * และ ? เป็นอักขระตัวแทนได้ (เช่น bless* ตรงกับ blessed และ blessing) รวมคำด้วย AND, OR และ NOT และค้นหาหมายเลขสตรองโดยตรงได้ (เช่น strong:h0430)</string>
   <string name="help_search_epub">เลือกวิธีจับคู่คำ: คำทั้งหมด จะค้นหาตอนที่มีทุกคำ คำใดคำหนึ่ง จะค้นหาตอนที่มีอย่างน้อยหนึ่งคำ และ วลี จะค้นหาคำที่อยู่ติดกันตามลำดับนั้น\n\nไวยากรณ์คิวรีดิบ จะส่งข้อความของคุณไปยังเครื่องมือค้นหาโดยไม่เปลี่ยนแปลง คุณจึงเขียนคิวรีเองได้: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" สำหรับวลีที่ตรงทุกคำ, bless* เพื่อจับคู่คำที่ขึ้นต้นด้วย bless และ grace NEAR faith เพื่อค้นหาคำที่อยู่ใกล้กัน</string>
   <string name="help_search_details">กรุณาดู %s สำหรับรายละเอียดเพิ่มเติม</string>
@@ -1043,6 +1058,7 @@
   <string name="how_to_contribute">วิธีมีส่วนร่วม?</string>
   <string name="delete_label_only">ลบเฉพาะป้ายกำกับ</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">แนะนำให้เพื่อน</string>
   <string name="tell_friend_message1">ฉันอยากแนะนำ %s ให้คุณ</string>
   <string name="tell_friend_message2">เป็นแอปศึกษาพระคัมภีร์แบบออฟไลน์ที่ทรงพลังและใช้งานง่ายสำหรับ Android</string>
@@ -1130,6 +1146,7 @@
   <string name="label_underline">ขีดเส้นใต้</string>
   <string name="auto_backups_title">สำรองข้อมูลอัตโนมัติ</string>
   <string name="backup_file_info">แอป v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">ก่อนอัปเดตเป็น v%1$d, %2$s</string>
   <string name="reset_databases_title">รีเซ็ตฐานข้อมูล</string>
   <string name="reset_databases_description">รีเซ็ตฐานข้อมูลแต่ละรายการให้กลับสู่สถานะว่างเปล่าเริ่มต้น การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
   <string name="last_crash_info_title">ข้อมูลการขัดข้องครั้งล่าสุด</string>
@@ -1627,6 +1644,7 @@
   <string name="prompt_is_text_transformation">การแปลงข้อความ</string>
   <string name="prompt_is_text_transformation_description">ใช้พรอมต์ระบบแบบง่ายที่รักษาการจัดรูปแบบ (ลิงก์ หัวข้อ ตัวหนา/เอียง) ขณะแปลงเนื้อหาข้อความ ไม่ใช้เครื่องมือ เหมาะสำหรับพรอมต์การแปลและการแก้ไข</string>
   <string name="llm_no_document_creation_intercepted">งานเสร็จสมบูรณ์ (ปิดการสร้างเอกสาร)</string>
+  <string name="llm_note_page_deleted">หน้านี้ถูกลบแล้ว จึงไม่ได้บันทึกข้อความ</string>
   <string name="llm_note_updated">อัปเดตบันทึกแล้ว</string>
   <string name="specify_before_run_title">ระบุงาน</string>
   <string name="specify_before_run_hint">อธิบายงานที่ต้องการ…</string>
@@ -1886,6 +1904,10 @@
   <string name="my_document_import_document">นำเข้าไฟล์เป็นเอกสาร</string>
   <string name="my_document_import_empty_selection">ไม่มีไฟล์ที่นำเข้าได้ถูกเลือก</string>
   <string name="my_document_export_success">ส่งออกหน้าสำเร็จ</string>
+  <string name="my_document_awaits_sync">เอกสารนี้ยังรอการซิงค์อยู่ จึงไม่ได้บันทึกการเปลี่ยนแปลง ลองอีกครั้งหลังจากการซิงค์ครบถ้วนครั้งถัดไป</string>
+  <string name="my_document_text_kept_in">ไม่สามารถบันทึกข้อความไว้ในตำแหน่งเดิมได้ ข้อความถูกเก็บเป็นหน้าหนึ่งใน “%s” ในเอกสารของฉัน</string>
+  <string name="study_pad_entry_not_added">ไม่สามารถเพิ่มรายการได้ เนื่องจากแผ่นบันทึกการศึกษานี้ หรือรายการก่อนหน้า ไม่อยู่ในอุปกรณ์นี้ในขณะนี้ หากการซิงค์ยังไม่เสร็จ ให้ลองอีกครั้งหลังจากการซิงค์ครบถ้วนครั้งถัดไป</string>
+  <string name="unsaved_pages_name">หน้าที่ยังไม่ได้บันทึก</string>
   <string name="ai_doc_choose_page">เลือกหน้าเอกสาร AI</string>
   <string name="prefs_show_ai_doc_markers_title">แสดงเครื่องหมายเอกสาร AI</string>
   <string name="prefs_show_ai_doc_markers_summary">แสดงไอคอนเครื่องหมายสำหรับหน้าเอกสารที่ AI สร้างและเชื่อมโยงกับข้อพระคัมภีร์</string>
@@ -2029,6 +2051,16 @@
   <string name="prompt_favorite_remove">นำออกจากรายการโปรด</string>
   <string name="window_unmaximise">คืนค่าทุกหน้าต่าง</string>
   <string name="window_menu_button">เมนูหน้าต่าง</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">ย่อหน้าต่าง</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">ย่ออยู่</string>
+  <string name="window_is_active">หน้าต่างที่ใช้งานอยู่</string>
+  <string name="window_is_links">หน้าต่างลิงก์</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">กลุ่มซิงค์ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">เลือกเอกสาร</string>
   <string name="paste_from_clipboard">วาง</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">ที่จับสำหรับลาก</string>
@@ -2243,8 +2275,18 @@
   <string name="download_action">ดาวน์โหลด</string>
   <string name="download_dont_ask_again">ดาวน์โหลดและไม่ต้องถามอีก</string>
   <string name="download_dont_ask_again_consequence">ต่อไปการดาวน์โหลดจะเริ่มโดยไม่ถามคำถามนี้</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">หมายเลข Strong\'s</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">ดาวน์โหลดหมายเลข Strong\'s ด้วย</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">ดาวน์โหลด “%s” ด้วยไหม</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">หมายเลข Strong\'s ต้องใช้พระคัมภีร์ฉบับนี้</string>
   <string name="passphrase_did_not_work">วลีรหัสผ่านไม่ถูกต้อง</string>
   <string name="try_again">ลองอีกครั้ง</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">อัปเดตไม่ได้: %s</string>
   <string name="interrupted_downloads_lead">ดาวน์โหลดเอกสารเหล่านี้อีกครั้งไหม</string>
   <string name="interrupted_downloads_detail">การดาวน์โหลดถูกขัดจังหวะ จึงยังไม่ได้ติดตั้ง</string>
   <string name="external_link_open_question">เปิดลิงก์นี้ในเบราว์เซอร์ของคุณไหม</string>
@@ -2326,6 +2368,10 @@
   <string name="sync_fetch_skip_gap_lead">การเปลี่ยนแปลงใน %s ขาดหายไป ข้ามหรือไม่?</string>
   <string name="sync_fetch_skip_gap_detail">คัดลอกข้อมูลจากคลาวด์แล้ว แต่การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงที่ใหม่กว่าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราวจนกว่าจะมาถึง การเปลี่ยนแปลงที่ข้ามจะไม่มาถึงอุปกรณ์นี้เลย และการเปลี่ยนแปลงในภายหลังที่ขึ้นอยู่กับสิ่งเหล่านั้นอาจถูกทิ้ง คุณยังรอได้ แล้วข้ามภายหลังในการตั้งค่าการซิงค์</string>
   <string name="sync_skip_gap_not_now">ไว้ภายหลัง</string>
+  <string name="reading_plan_unfinished_copy_change_lead">เปลี่ยนแผนนี้ก่อนที่การคัดลอกจากคลาวด์จะเสร็จหรือไม่</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">รีเซ็ตแผนนี้ก่อนที่การคัดลอกจากคลาวด์จะเสร็จหรือไม่</string>
+  <string name="reading_plan_unfinished_copy_detail">ความคืบหน้าของแผนนี้จากอุปกรณ์อื่นของคุณอาจยังมาไม่ถึงอุปกรณ์นี้ หากดำเนินการต่อ ความคืบหน้านั้นอาจถูกแทนที่หรือลบในอุปกรณ์ทั้งหมดของคุณ หากต้องการเก็บไว้ ให้ยกเลิกแล้วลองอีกครั้งหลังจากการซิงค์ครบถ้วนครั้งถัดไป</string>
+  <string name="reading_plan_awaits_copy_continue">ดำเนินการต่อ</string>
   <string name="sync_patch_gap_row_title">การเปลี่ยนแปลงที่ขาดหาย: %s</string>
   <string name="sync_patch_gap_row_summary">การเปลี่ยนแปลงจากอุปกรณ์อื่นขาดหายไปบนเซิร์ฟเวอร์ การเปลี่ยนแปลงขาเข้าจากอุปกรณ์ทั้งหมดของคุณจึงหยุดชั่วคราว แตะเพื่อข้ามการเปลี่ยนแปลงที่ขาดหายบนอุปกรณ์นี้</string>
   <string name="sync_skip_gap_lead">ข้ามการเปลี่ยนแปลงที่ขาดหายใน “%s” หรือไม่?</string>
@@ -2335,6 +2381,14 @@
   <string name="sync_too_old_detail">ข้อมูลในคลาวด์ใช้เวอร์ชันที่ใหม่กว่าที่แอปนี้รองรับ การซิงค์ข้อมูลนี้ถูกปิดไว้ชั่วคราว อัปเดตแอปเพื่อเปิดใหม่อีกครั้ง</string>
   <string name="backup_replace_lead">แทนที่%sของคุณด้วยข้อมูลสำรองไหม</string>
   <string name="backup_replace_detail">ข้อมูลที่อยู่ในอุปกรณ์นี้ตอนนี้จะถูกเขียนทับและไม่สามารถกู้คืนได้</string>
+  <string name="restore_some_left_out_lead">บางส่วนไม่สามารถกู้คืนได้</string>
+  <string name="restore_all_newer_lead">ข้อมูลสำรองนี้สร้างด้วยแอปเวอร์ชันใหม่กว่า</string>
+  <string name="restore_nothing_usable_lead">แอปเวอร์ชันนี้ไม่สามารถกู้คืนข้อมูลสำรองนี้ได้</string>
+  <string name="restore_all_newer_detail">ไม่มีการกู้คืนข้อมูลใด ๆ อัปเดตแอปแล้วกู้คืนข้อมูลสำรองนี้อีกครั้ง ข้อมูลสำรองประกอบด้วย:\n%s</string>
+  <string name="restore_newer_sections">สร้างด้วยแอปเวอร์ชันใหม่กว่า อัปเดตแอปเพื่อกู้คืน:\n%s</string>
+  <string name="restore_damaged_sections">ส่วนที่เสียหายในไฟล์สำรอง:\n%s</string>
+  <string name="restore_unknown_section">เนื้อหาอื่นที่เวอร์ชันนี้ไม่รู้จัก</string>
+  <string name="restore_the_rest">กู้คืนส่วนที่เหลือ</string>
   <string name="reset_database_lead">รีเซ็ต “%1$s” กลับสู่สถานะเริ่มต้นไหม</string>
   <string name="reset_database_detail">ข้อมูลทั้งหมดในนั้นจะถูกลบอย่างถาวร ไม่สามารถยกเลิกการกระทำนี้ได้</string>
   <string name="reset_database_button">รีเซ็ต</string>

@@ -139,6 +139,8 @@
   <string name="search_submit">Hledat</string>
   <string name="search_clear">Vymazat hledaný text</string>
   <string name="search_engine_changed_reindex">Vyhledávací jádro bylo aktualizováno. Vyhledávací index je třeba vytvořit znovu; to může chvíli trvat.</string>
+  <string name="search_index_failed">Nepodařilo se vytvořit vyhledávací index pro %s</string>
+  <string name="search_index_no_strongs">Vyhledávací index dokumentu %s neobsahuje žádná Strongova čísla, takže v něm podle nich nelze hledat.</string>
   <string name="search_unsupported_syntax">Toto hledání používá nepodporovanou syntaxi: %s</string>
   <string name="search_regex">Regulární výraz (experimentální)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Zruš zaškrtnutí pro skrytí všech záložek</string>
   <string name="prefs_show_mynotes_summary">Zobrazit ikony u veršů s poznámkami</string>
   <string name="prefs_show_strongs_summary">Odkazy na řecké a hebrejské definice</string>
-  <string name="prefs_show_morphology_summary">Zobrazit Robinsonovu řeckou morfologii</string>
+  <string name="prefs_show_morphology_summary">Zobrazit řeckou a hebrejskou morfologii</string>
   <string name="prefs_section_title_summary">Zobrazit nadpisy nekanonických oddílů</string>
   <string name="prefs_red_letter_summary">Zobrazit Ježíšova slova červeně</string>
   <string name="prefs_verse_per_line_title">Jeden verš na řádek</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Vybrat Strongův slovník definicí hebrejských slov</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonova řecká morfologie</string>
   <string name="choose_strongs_greek_morphology_summary">Vybrat slovník Robinsonových řeckých morfologií</string>
+  <string name="strongs_greek_numbering_title">Číslování řeckých slov podle Stronga</string>
+  <string name="strongs_greek_numbering_summary">Některé Bible číslují řecká slova podle tvaru v textu, jiné podle slovníkového tvaru. Zobrazená čísla: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Jako v Bibli</string>
+  <string name="strongs_greek_numbering_dictionary_form">Slovníkový tvar</string>
+  <string name="strongs_greek_numbering_both">Obojí</string>
   <string name="choose_word_lookup_dictionary_title">Slovníky pro vyhledávání slov</string>
   <string name="choose_word_lookup_dictionary_summary">Vybrat slovníky pro vyhledávání slov</string>
   <string name="lookup_in_dictionary">Vyhledat ve slovnících</string>
@@ -422,6 +429,10 @@
   <string name="download_refreshing_book_list">Obnovuji seznam dostupných dokumentů ze serverů…</string>
   <string name="download_source_message1">Dokumenty jsou staženy z následujícího zdroje:</string>
   <string name="error_downloading">Chyba při stahování dokumentu. Prosím zkontrolujte připojení k Internetu.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Stahování se nezdařilo, protože připojení bylo příliš pomalé nebo se přerušilo. Zkontrolujte připojení k internetu a zkuste to znovu.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Čeká</string>
   <string name="error_downloading_status">Server zpřístupňující %1$s odpověděl chybou %2$s (%3$d).</string>
   <string name="storage_space_warning">Nedostatek místa k uložení dat.</string>
   <string name="too_many_jobs">Spuštěno příliš mnoho úloh. Prosím vyčkejte na dokončení některé úlohy a zkuste to znovu.</string>
@@ -448,6 +459,7 @@
   <string name="failed_repositories_message">Nelze se spojit s následujícím serverem: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Následující soubory nemohly být staženy:\n\n%s\n\n</string>
   <string name="cant_delete_document">Tento dokument nemůže být odstraněn.</string>
+  <string name="addon_needs_newer_app">Nejnovější verze tohoto doplňku vyžaduje novější verzi aplikace AndBible.</string>
   <string name="bad_document_warning">Tento dokument má známé problémy.</string>
   <!--Install zip file-->
   <string name="install_zip">Načíst dokumenty ze souborů</string>
@@ -581,6 +593,8 @@
   <string name="forward">Dopředu</string>
   <string name="tts_lang_not_available">Jazyk není dostupný.</string>
   <string name="tts_engine_not_available">Převod textu na řeč na tomto zařízení nefunguje. Zkontrolujte, zda je v systémovém nastavení převodu textu na řeč nainstalován a povolen hlasový modul.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Příprava čtení nahlas…</string>
   <string name="tts_audio_focus_denied">Mluvení se nepodařilo spustit, protože zvuk používá jiná aplikace.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Rychlost předčítání</string>
@@ -1018,6 +1032,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="help_search_title">Hledat</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Vyhledávací dotaz může obsahovat speciální znaky a slova jako *, ?, ~, AND, OR, NOT</string>
+  <string name="help_search_start">Napište, co chcete najít, a pak klepněte na tlačítko hledání vedle textu nebo stiskněte klávesu hledání na klávesnici. Dokud je pole prázdné, totéž tlačítko zobrazuje vaše nedávná hledání: klepnutím na některé z nich ho spustíte znovu.</string>
   <string name="help_search_bible">Vyberte, jak se slova shodují: Všechna slova najde verše obsahující každé slovo, Libovolné slovo najde verše obsahující alespoň jedno a Fráze najde slova vedle sebe v daném pořadí.\n\nV rámci hledání můžete také použít * a ? jako zástupné znaky (například bless* najde blessed i blessing), kombinovat výrazy pomocí AND, OR a NOT a hledat přímo Strongova čísla (například strong:h0430).</string>
   <string name="help_search_epub">Vyberte, jak se slova shodují: Všechna slova najde pasáže obsahující každé slovo, Libovolné slovo najde pasáže obsahující alespoň jedno a Fráze najde slova vedle sebe v daném pořadí.\n\nSyntaxe nezpracovaného dotazu předává váš text vyhledávacímu jádru beze změny, takže můžete napsat vlastní dotaz: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pro přesnou frázi, bless* pro shodu s libovolným slovem začínajícím na bless a grace NEAR faith pro nalezení slov blízko sebe.</string>
   <string name="help_search_details">Pro více detailů viz. %s .</string>
@@ -1128,6 +1143,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="how_to_contribute">Jak se zapojit a přispět?</string>
   <string name="delete_label_only">Smazat pouze štítek</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Doporučit</string>
   <string name="tell_friend_message1">Doporučuji tuto aplikaci - %s.</string>
   <string name="tell_friend_message2">Je to aplikace pro Android k offline studiu Bible – obsáhlá, ale s jednoduchým ovládáním.</string>
@@ -1237,6 +1253,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="label_underline">Podtržení</string>
   <string name="auto_backups_title">Automatické zálohy</string>
   <string name="backup_file_info">Aplikace v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Před aktualizací na v%1$d, %2$s</string>
   <string name="reset_databases_title">Resetovat databáze</string>
   <string name="reset_databases_description">Resetovat jednotlivé databáze do jejich počátečního prázdného stavu. Tuto akci nelze vrátit zpět.</string>
   <string name="last_crash_info_title">Informace o posledním pádu</string>
@@ -1758,6 +1775,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prompt_is_text_transformation">Transformace textu</string>
   <string name="prompt_is_text_transformation_description">Používá zjednodušený systémový prompt, který zachovává formátování (odkazy, nadpisy, tučné/kurzívní písmo) při transformaci textového obsahu. Nepoužívají se žádné nástroje. Ideální pro překlady a editační prompty.</string>
   <string name="llm_no_document_creation_intercepted">Úkol dokončen (vytváření dokumentů zakázáno)</string>
+  <string name="llm_note_page_deleted">Stránka byla smazána, takže text nebyl uložen.</string>
   <string name="llm_note_updated">Poznámka aktualizována</string>
   <string name="specify_before_run_title">Zadejte úkol</string>
   <string name="specify_before_run_hint">Popište konkrétní úkol…</string>
@@ -2017,6 +2035,10 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="my_document_import_document">Importovat soubory jako dokument</string>
   <string name="my_document_import_empty_selection">Nebyly vybrány žádné importovatelné soubory</string>
   <string name="my_document_export_success">Stránky byly úspěšně exportovány</string>
+  <string name="my_document_awaits_sync">Tento dokument stále čeká na synchronizaci, takže změna nebyla uložena. Zkuste to znovu po příští úplné synchronizaci.</string>
+  <string name="my_document_text_kept_in">Text se nepodařilo uložit na jeho místo. Je uchován jako stránka v dokumentu „%s“ v Mých dokumentech.</string>
+  <string name="study_pad_entry_not_added">Položku se nepodařilo přidat, protože tato studijní složka nebo položka před ní teď v tomto zařízení není. Pokud synchronizace ještě neskončila, zkuste to znovu po příští úplné synchronizaci.</string>
+  <string name="unsaved_pages_name">Neuložené stránky</string>
   <string name="ai_doc_choose_page">Vybrat stránku dokumentu AI</string>
   <string name="prefs_show_ai_doc_markers_title">Zobrazit značky dokumentů AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Zobrazit ikony značek pro stránky dokumentů generovaných AI propojených s verši</string>
@@ -2166,6 +2188,16 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="prompt_favorite_remove">Odebrat z oblíbených</string>
   <string name="window_unmaximise">Obnovit všechna okna</string>
   <string name="window_menu_button">Nabídka okna</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimalizovat okno</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimalizováno</string>
+  <string name="window_is_active">aktivní okno</string>
+  <string name="window_is_links">okno odkazů</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">synchronizační skupina %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Vybrat dokument</string>
   <string name="paste_from_clipboard">Vložit</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Úchyt pro tažení</string>
@@ -2395,8 +2427,18 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="download_action">Stáhnout</string>
   <string name="download_dont_ask_again">Stáhnout a příště se neptat</string>
   <string name="download_dont_ask_again_consequence">Stahování se v budoucnu spustí bez této otázky.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongova čísla</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Stáhnout také Strongova čísla</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Stáhnout také „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongova čísla vyžadují tuto Bibli.</string>
   <string name="passphrase_did_not_work">Přístupová fráze nefungovala.</string>
   <string name="try_again">Zkusit znovu</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Nepodařilo se aktualizovat: %s.</string>
   <string name="interrupted_downloads_lead">Stáhnout tyto dokumenty znovu?</string>
   <string name="interrupted_downloads_detail">Jejich stahování bylo přerušeno, a proto nebyly nainstalovány.</string>
   <string name="external_link_open_question">Otevřít tento odkaz v prohlížeči?</string>
@@ -2478,6 +2520,10 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_fetch_skip_gap_lead">V %s chybí změny. Přeskočit je?</string>
   <string name="sync_fetch_skip_gap_detail">Data z cloudu byla zkopírována, ale na serveru chybí změny z jiného zařízení, takže novější změny ze všech vašich zařízení jsou pozastaveny, dokud nedorazí. Přeskočené změny na toto zařízení nikdy nedorazí a pozdější změny, které na nich závisejí, mohou být zahozeny. Můžete také počkat a přeskočit je později v nastavení synchronizace.</string>
   <string name="sync_skip_gap_not_now">Teď ne</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Změnit tento plán dříve, než bude dokončena kopie z cloudu?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Resetovat tento plán dříve, než bude dokončena kopie z cloudu?</string>
+  <string name="reading_plan_unfinished_copy_detail">Postup v tomto plánu z vašich ostatních zařízení tu možná ještě chybí. Pokud budete pokračovat, může být nahrazen nebo smazán na všech vašich zařízeních. Chcete-li ho zachovat, zrušte akci a zkuste to znovu po příští úplné synchronizaci.</string>
+  <string name="reading_plan_awaits_copy_continue">Přesto pokračovat</string>
   <string name="sync_patch_gap_row_title">Chybějící změny: %s</string>
   <string name="sync_patch_gap_row_summary">Na serveru chybí změny z jiného zařízení, proto jsou příchozí změny ze všech vašich zařízení pozastaveny. Klepnutím přeskočíte chybějící změny na tomto zařízení.</string>
   <string name="sync_skip_gap_lead">Přeskočit chybějící změny v „%s“?</string>
@@ -2487,6 +2533,14 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_too_old_detail">Data v cloudu používají novější verzi, než tato aplikace podporuje. Synchronizace je prozatím vypnuta; pro její opětovné zapnutí aplikaci aktualizujte.</string>
   <string name="backup_replace_lead">Nahradit %s zálohou?</string>
   <string name="backup_replace_detail">Co je nyní v tomto zařízení, bude přepsáno a nelze to obnovit.</string>
+  <string name="restore_some_left_out_lead">Některé části nelze obnovit</string>
+  <string name="restore_all_newer_lead">Tato záloha byla vytvořena v novější verzi aplikace</string>
+  <string name="restore_nothing_usable_lead">Tato verze aplikace nemůže tuto zálohu obnovit</string>
+  <string name="restore_all_newer_detail">Nic nebylo obnoveno. Aktualizujte aplikaci a potom tuto zálohu obnovte znovu. Obsahuje:\n%s</string>
+  <string name="restore_newer_sections">Vytvořeno v novější verzi aplikace. Chcete-li je obnovit, aktualizujte aplikaci:\n%s</string>
+  <string name="restore_damaged_sections">Poškozeno v souboru zálohy:\n%s</string>
+  <string name="restore_unknown_section">Jiný obsah, který tato verze nezná</string>
+  <string name="restore_the_rest">Obnovit zbytek</string>
   <string name="reset_database_lead">Resetovat „%1$s“ do výchozího stavu?</string>
   <string name="reset_database_detail">Všechna data v ní budou trvale smazána. Toto nelze vrátit zpět.</string>
   <string name="reset_database_button">Resetovat</string>

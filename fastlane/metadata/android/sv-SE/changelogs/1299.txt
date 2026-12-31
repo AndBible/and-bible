@@ -1,0 +1,6 @@
+• Bokmärkeslistan visar nya bokmärken direkt, utan omstart
+• Bokmärken som döljs av ett filter ingår inte längre i urvalet
+• Mina dokument är alltid aktuell, och varje dokument visas en gång
+• Andra rättningar och förbättringar
+
+AndBible 6.0: en bibelstudieapp på alla plattformar, nu även för Windows, Mac och Linux, med nytt gränssnitt. Säkerhetskopiera före uppdateringen. Alla ändringar: andbible.org

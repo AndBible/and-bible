@@ -17,9 +17,10 @@
 
 <template>
   <div :id="`frag-${uniqueId}`" :lang="fragment.language" :dir="fragment.direction"
-       :style="{fontFamily: config.fontFamily === 'sans-serif' ? undefined : cssFontFamily(config.fontFamily)}">
+       :style="config.fontFamily === 'sans-serif' ? undefined
+         : {fontFamily: cssFontFamily(config.fontFamily), '--bold-shadow': 'var(--font-bold-shadow)'}">
     <div :class="[`sword-${fragment.bookInitials}`, {'italic-non-strongs': fragment.hasStrongs && config.nonStrongsWordItalic}]">
-      <OsisSegment :is-native-html="isNativeHtml" :osis-template="template"/>
+      <OsisSegment :is-native-html="isNativeHtml || htmlPage" :osis-template="template"/>
     </div>
   </div>
 </template>
@@ -27,6 +28,7 @@
 <script setup lang="ts">
 import {computed, inject, onMounted, provide, ref, toRefs, watch} from "vue";
 import {cssFontFamily, highlightVerseRange, osisToTemplateString} from "@/utils";
+import {cleanHtmlPage, isHtmlPage} from "@/composables/slot-html-content";
 import OsisSegment from "@/components/documents/OsisSegment.vue";
 import {useCommon} from "@/composables";
 import {customCssKey, osisFragmentKey, hideTitlesKey} from "@/types/constants";
@@ -74,8 +76,11 @@ onMounted(() => {
     refreshHighlight();
 });
 
+const htmlPage = computed(() => isHtmlPage(props.fragment.xml));
+
 const template = computed(() => {
     const xml = props.fragment.xml;
+    if (htmlPage.value) return cleanHtmlPage(xml);
     return (!props.doNotConvert && !props.isNativeHtml) ? osisToTemplateString(xml) : xml;
 });
 
@@ -102,9 +107,11 @@ const {config} = useCommon();
   font-weight: bold;
 }
 
-.mydoc-markdown {
+.mydoc-markdown, .mydoc-html {
     @include md.markdown-content;
+}
 
+.mydoc-markdown {
     ul > li.mydoc-task-item {
         list-style-type: none;
     }
@@ -121,15 +128,15 @@ const {config} = useCommon();
     }
 }
 
-.night .mydoc-markdown {
+.night .mydoc-markdown, .night .mydoc-html {
     @include md.markdown-content-night;
 }
 
-.monochrome .mydoc-markdown {
+.monochrome .mydoc-markdown, .monochrome .mydoc-html {
     @include md.markdown-content-monochrome;
 }
 
-.monochrome.night .mydoc-markdown {
+.monochrome.night .mydoc-markdown, .monochrome.night .mydoc-html {
     @include md.markdown-content-monochrome-night;
 }
 

@@ -1,0 +1,8 @@
+• Atsisiuntimai geriau veikia esant lėtam ryšiui
+• Prieš pat išeinant įvestas tekstas išsaugomas
+• Pusjuodis tekstas matomas visais šriftais
+• Saugesnis pastabų ir skaitymo planų sinchronizavimas
+• Programa nebestringa diegiant dokumentą
+• Kiti pataisymai ir patobulinimai
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

@@ -659,6 +659,16 @@ cat \$HOME/$(q "$WORKDIR/.mac-owner") 2>/dev/null") || {
     sed -i "s/^source_revision=.*/source_revision=$SOURCE_REVISION/; s/^source_dirty=.*/source_dirty=$SOURCE_DIRTY/" "$RUNDIR/meta"
 }
 
+# evidence_drop <kind/stepN>: remove a stage of this run after its copy succeeded, then the parents it leaves empty.
+# q ends every word with a space, so its output must never stand inside double quotes: the path then names nothing,
+# rm -rf stays silent and the copies pile up (30 GiB by 2026-12-24).
+evidence_drop() {
+    remote "$(locked_guard)
+cd \"\$TREE/build/.mac-evidence\" || exit 74
+rm -rf $(q "$TOKEN/$1") || exit 74
+rmdir $(q "$TOKEN/${1%/*}" "$TOKEN") 2>/dev/null || :"
+}
+
 step_script_sim_crashes() {
     local n=$1
     cat <<EOF
@@ -677,8 +687,7 @@ step_post_sim_crashes() {
     mkdir -p "$OUT"
     [ -L "$OUT/crashes" ] || rm -rf "$OUT/crashes"
     ln -sfn "runs/$RUN_ID/crashes/step$n/crashes" "$OUT/crashes"
-    remote "$(locked_guard)
-rm -rf \"\$TREE\"/$(q "build/.mac-evidence/$TOKEN/crashes/step$n")"
+    evidence_drop "crashes/step$n"
 }
 
 step_script_sync() { echo ':'; }
@@ -822,8 +831,7 @@ $(artifact_script after "$n")" || return $?
     fetch "build/.mac-evidence/$TOKEN/run/step$n/" "$ev" || return $?
     remote "$(locked_guard)
 $(scratch_receipt_script capture "$n")" || return $?
-    remote "$(locked_guard)
-rm -rf \"\$TREE/build/.mac-evidence/$(q "$TOKEN/run/step$n")\""
+    evidence_drop "run/step$n"
 }
 
 source_metadata() {
@@ -1146,8 +1154,7 @@ step_post_native_tests() {
         fi
     done
     [ "$failed" = 0 ] || return "$failed"
-    remote "$(locked_guard)
-rm -rf \"\$TREE/build/.mac-evidence/$(q "$TOKEN/native/step$n")\"" || return $?
+    evidence_drop "native/step$n" || return $?
     echo "mac-remote: native-tests exit $rc; evidence under ${ev#"$repo"/}"
 }
 

@@ -139,6 +139,8 @@
   <string name="search_submit">検索</string>
   <string name="search_clear">検索テキストを消去</string>
   <string name="search_engine_changed_reindex">検索エンジンが更新されました。検索インデックスを再作成する必要があります。時間がかかる場合があります。</string>
+  <string name="search_index_failed">%sの検索インデックスを作成できませんでした</string>
+  <string name="search_index_no_strongs">%sの検索インデックスにはストロング番号が含まれていないため、ストロング番号で検索できません。</string>
   <string name="search_unsupported_syntax">この検索にはサポートされていない構文が使われています: %s</string>
   <string name="search_regex">正規表現（試験的）</string>
   <string name="search_regex_summary">正規表現</string>
@@ -203,7 +205,7 @@
   <string name="prefs_show_bookmarks_summary">チェックを外すとすべてのブックマークを非表示にします</string>
   <string name="prefs_show_mynotes_summary">マイノートがある節にアイコンを表示します</string>
   <string name="prefs_show_strongs_summary">ギリシャ語・ヘブライ語の定義へのリンク</string>
-  <string name="prefs_show_morphology_summary">ロビンソンのギリシャ語形態論を表示します</string>
+  <string name="prefs_show_morphology_summary">ギリシャ語とヘブライ語の形態論を表示します</string>
   <string name="prefs_section_title_summary">正典外のセクションタイトルを表示します</string>
   <string name="prefs_red_letter_summary">キリストの言葉を赤字で表示します</string>
   <string name="prefs_verse_per_line_title">1行1節</string>
@@ -356,6 +358,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">ヘブライ語の語義用ストロングス辞書を選択します</string>
   <string name="choose_strongs_greek_morphology_title">ロビンソンギリシャ語形態論</string>
   <string name="choose_strongs_greek_morphology_summary">ロビンソンギリシャ語形態論の語義用辞書を選択します</string>
+  <string name="strongs_greek_numbering_title">ギリシャ語のストロング番号の付け方</string>
+  <string name="strongs_greek_numbering_summary">聖書によって、ギリシャ語の単語に活用形で番号を付けるものと、辞書形で付けるものがあります。表示する番号: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">聖書のとおり</string>
+  <string name="strongs_greek_numbering_dictionary_form">辞書形</string>
+  <string name="strongs_greek_numbering_both">両方</string>
   <string name="choose_word_lookup_dictionary_title">語句検索辞書</string>
   <string name="choose_word_lookup_dictionary_summary">語句検索用の辞書を選択します</string>
   <string name="lookup_in_dictionary">辞書で調べる</string>
@@ -416,6 +423,10 @@
   <string name="download_refreshing_book_list">ドキュメントサーバーから利用可能なドキュメントのリストを更新しています…</string>
   <string name="download_source_message1">ドキュメントは以下のソースからダウンロードされます：</string>
   <string name="error_downloading">ダウンロード中にエラーが発生しました。インターネット接続を確認してください。</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">接続が遅すぎるか切断されたため、ダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">待機中</string>
   <string name="error_downloading_status">%1$s をホストするサーバーが %2$s (%3$d) によるエラーを返しました。</string>
   <string name="storage_space_warning">ローカルストレージの空き容量が不足しています。</string>
   <string name="too_many_jobs">タスクが多すぎます。いくつか完了するまでお待ちください。</string>
@@ -442,6 +453,7 @@
   <string name="failed_repositories_message">以下のドキュメントサーバーに接続できませんでした：\n\n%s\n\n</string>
   <string name="failed_downloads_message">以下のファイルをダウンロードできませんでした：\n\n%s\n\n</string>
   <string name="cant_delete_document">このドキュメントは削除できません。</string>
+  <string name="addon_needs_newer_app">このアドオンの最新版には、より新しいバージョンの AndBible が必要です。</string>
   <string name="bad_document_warning">この文書には既知の問題があります。</string>
   <!--Install zip file-->
   <string name="install_zip">ファイルからドキュメントを読み込む</string>
@@ -552,6 +564,8 @@
   <string name="forward">早送り</string>
   <string name="tts_lang_not_available">この言語は利用できません。</string>
   <string name="tts_engine_not_available">このデバイスでは音声読み上げが機能していません。システムの音声読み上げ設定で、音声エンジンがインストールされ有効になっていることを確認してください。</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">読み上げを準備しています…</string>
   <string name="tts_audio_focus_denied">別のアプリが音声を使用しているため、読み上げを開始できませんでした。</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">読み上げ速度</string>
@@ -951,6 +965,7 @@
   <string name="help_search_title">検索</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">検索テキストには *, AND, OR, NOT などの特殊文字を使用できます</string>
+  <string name="help_search_start">探したい語句を入力し、テキストの横にある検索ボタンをタップするか、キーボードの検索キーを押します。入力欄が空の間は、同じボタンで最近の検索が表示されます。項目をタップすると、もう一度検索できます。</string>
   <string name="help_search_bible">単語の一致方法を選択します。「すべての単語」はすべての単語を含む節、「いずれかの単語」は少なくとも1つの単語を含む節、「フレーズ」は単語がその順序で連続している節を検索します。\n\n検索では、ワイルドカードとして * と ? を使用したり（例: bless* は blessed や blessing に一致）、AND、OR、NOT で語を組み合わせたり、ストロング番号を直接検索したり（例: strong:h0430）することもできます。</string>
   <string name="help_search_epub">単語の一致方法を選択します。「すべての単語」はすべての単語を含む箇所、「いずれかの単語」は少なくとも1つの単語を含む箇所、「フレーズ」は単語がその順序で連続している箇所を検索します。\n\n「生のクエリ構文」は入力したテキストをそのまま検索エンジンに渡すので、独自のクエリを書けます: grace AND faith、grace OR faith、grace NOT faith、完全一致のフレーズには \"hope of glory\"、bless で始まる任意の単語に一致させるには bless*、近くにある語を探すには grace NEAR faith。</string>
   <string name="help_search_details">詳細については %s をご参照ください。</string>
@@ -1043,6 +1058,7 @@
   <string name="how_to_contribute">貢献するには？</string>
   <string name="delete_label_only">ラベルのみ削除</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">友達に勧める</string>
   <string name="tell_friend_message1">%s をお勧めします。</string>
   <string name="tell_friend_message2">Android向けの強力で使いやすいオフライン聖書研究アプリです。</string>
@@ -1130,6 +1146,7 @@
   <string name="label_underline">下線</string>
   <string name="auto_backups_title">自動バックアップ</string>
   <string name="backup_file_info">アプリ v%1$d、%2$s</string>
+  <string name="backup_file_info_before_update">v%1$d への更新前、%2$s</string>
   <string name="reset_databases_title">データベースをリセット</string>
   <string name="reset_databases_description">個々のデータベースを初期の空の状態にリセットします。この操作は元に戻せません。</string>
   <string name="last_crash_info_title">最後のクラッシュ情報</string>
@@ -1627,6 +1644,7 @@
   <string name="prompt_is_text_transformation">テキスト変換</string>
   <string name="prompt_is_text_transformation_description">テキスト内容を変換しながら書式（リンク、見出し、太字/斜体）を保持する簡略化されたシステムプロンプトを使用します。ツールは使用しません。翻訳・編集プロンプトに最適です。</string>
   <string name="llm_no_document_creation_intercepted">タスク完了（ドキュメント作成は無効）</string>
+  <string name="llm_note_page_deleted">ページが削除されたため、テキストは保存されませんでした。</string>
   <string name="llm_note_updated">ノートを更新しました</string>
   <string name="specify_before_run_title">タスクを指定</string>
   <string name="specify_before_run_hint">具体的なタスクを説明してください…</string>
@@ -1886,6 +1904,10 @@
   <string name="my_document_import_document">ファイルをドキュメントとしてインポート</string>
   <string name="my_document_import_empty_selection">インポート可能なファイルが選択されていません</string>
   <string name="my_document_export_success">ページを正常にエクスポートしました</string>
+  <string name="my_document_awaits_sync">このドキュメントはまだ同期待ちのため、変更は保存されませんでした。次に同期が完了した後で、もう一度お試しください。</string>
+  <string name="my_document_text_kept_in">テキストを本来の場所に保存できませんでした。マイドキュメントの「%s」にページとして保管されています。</string>
+  <string name="study_pad_entry_not_added">このスタディパッドまたは直前の項目が現在この端末にないため、項目を追加できませんでした。同期が終わっていない場合は、次に同期が完了した後で、もう一度お試しください。</string>
+  <string name="unsaved_pages_name">未保存のページ</string>
   <string name="ai_doc_choose_page">AIドキュメントのページを選択</string>
   <string name="prefs_show_ai_doc_markers_title">AIドキュメントマーカーを表示</string>
   <string name="prefs_show_ai_doc_markers_summary">節にリンクされたAI生成ドキュメントページのマーカーアイコンを表示します</string>
@@ -2029,6 +2051,16 @@
   <string name="prompt_favorite_remove">お気に入りから削除</string>
   <string name="window_unmaximise">すべてのウィンドウを元に戻す</string>
   <string name="window_menu_button">ウィンドウメニュー</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">ウィンドウを最小化</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">最小化</string>
+  <string name="window_is_active">アクティブなウィンドウ</string>
+  <string name="window_is_links">リンクウィンドウ</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">同期グループ %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">ドキュメントを選択</string>
   <string name="paste_from_clipboard">貼り付け</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">ドラッグハンドル</string>
@@ -2243,8 +2275,18 @@
   <string name="download_action">ダウンロード</string>
   <string name="download_dont_ask_again">ダウンロードして今後確認しない</string>
   <string name="download_dont_ask_again_consequence">今後は、この確認なしでダウンロードが始まります。</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">ストロング番号</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">ストロング番号もダウンロード</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">「%s」もダウンロードしますか？</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">ストロング番号を使うには、この聖書が必要です。</string>
   <string name="passphrase_did_not_work">パスフレーズが正しくありません。</string>
   <string name="try_again">もう一度試す</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">更新できませんでした：%s</string>
   <string name="interrupted_downloads_lead">これらのドキュメントをもう一度ダウンロードしますか？</string>
   <string name="interrupted_downloads_detail">ダウンロードが中断されたため、インストールされませんでした。</string>
   <string name="external_link_open_question">このリンクをブラウザで開きますか？</string>
@@ -2326,6 +2368,10 @@
   <string name="sync_fetch_skip_gap_lead">%s に見つからない変更があります。スキップしますか？</string>
   <string name="sync_fetch_skip_gap_detail">クラウドのデータをコピーしましたが、別のデバイスからの変更がサーバー上に見つからないため、すべてのデバイスからの新しい変更は届くまで一時停止されます。スキップした変更はこのデバイスには届かず、それに依存する後続の変更も破棄される場合があります。待ってから、後で同期設定でスキップすることもできます。</string>
   <string name="sync_skip_gap_not_now">今はしない</string>
+  <string name="reading_plan_unfinished_copy_change_lead">クラウドからのコピーが完了する前に、このプランを変更しますか？</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">クラウドからのコピーが完了する前に、このプランをリセットしますか？</string>
+  <string name="reading_plan_unfinished_copy_detail">他の端末でのこのプランの進捗が、まだこの端末に反映されていない可能性があります。続行すると、その進捗がすべての端末で置き換えられたり削除されたりすることがあります。進捗を残すには、キャンセルして、次に同期が完了した後でもう一度お試しください。</string>
+  <string name="reading_plan_awaits_copy_continue">このまま続行</string>
   <string name="sync_patch_gap_row_title">見つからない変更: %s</string>
   <string name="sync_patch_gap_row_summary">別のデバイスからの変更がサーバー上に見つからないため、すべてのデバイスからの受信変更は一時停止されています。タップすると、このデバイスで見つからない変更をスキップします。</string>
   <string name="sync_skip_gap_lead">「%s」の見つからない変更をスキップしますか？</string>
@@ -2335,6 +2381,14 @@
   <string name="sync_too_old_detail">クラウドのデータは、このアプリが対応しているより新しいバージョンを使用しています。このデータの同期は現在オフになっています。再びオンにするには、アプリを更新してください。</string>
   <string name="backup_replace_lead">%sをバックアップで置き換えますか？</string>
   <string name="backup_replace_detail">この端末の現在のデータは上書きされ、復元できません。</string>
+  <string name="restore_some_left_out_lead">一部の項目は復元できません</string>
+  <string name="restore_all_newer_lead">このバックアップは新しいバージョンのアプリで作成されています</string>
+  <string name="restore_nothing_usable_lead">このバージョンのアプリでは、このバックアップを復元できません</string>
+  <string name="restore_all_newer_detail">何も復元されませんでした。アプリを更新してから、このバックアップをもう一度復元してください。含まれる内容：\n%s</string>
+  <string name="restore_newer_sections">新しいバージョンのアプリで作成されています。復元するにはアプリを更新してください：\n%s</string>
+  <string name="restore_damaged_sections">バックアップファイル内で破損している項目：\n%s</string>
+  <string name="restore_unknown_section">このバージョンでは認識できないその他の内容</string>
+  <string name="restore_the_rest">残りを復元</string>
   <string name="reset_database_lead">「%1$s」を初期状態にリセットしますか？</string>
   <string name="reset_database_detail">この中のデータはすべて完全に削除されます。この操作は元に戻せません。</string>
   <string name="reset_database_button">リセット</string>

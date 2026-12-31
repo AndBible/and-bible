@@ -62,7 +62,7 @@ class DesktopNextcloudLiveTest {
                     throw error
                 } finally {
                     try {
-                        adapter.delete(folder)
+                        adapter.deleteFolder(folder)
                     } catch (cleanupError: Throwable) {
                         if (failure == null) throw cleanupError
                         failure.addSuppressed(cleanupError)
@@ -78,10 +78,10 @@ class DesktopNextcloudLiveTest {
         // Pin through the real sign-in path before checking authentication failures directly.
         assertTrue(WebDavCloudAdapter(config, pinnedState, ui, "fixture", factory::create).signIn())
         assertFailsWith<DavAuthException> {
-            factory.create(config.copy(username = "$username "), pinnedState).propfind("", 0)
+            factory.create(config.copy(username = "$username "), pinnedState).propfind("", 0, collection = true)
         }
         assertFailsWith<DavAuthException> {
-            factory.create(config.copy(password = password + "wrong"), pinnedState).propfind("", 0)
+            factory.create(config.copy(password = password + "wrong"), pinnedState).propfind("", 0, collection = true)
         }
         assertFailsWith<PlainHttpRefusedException> {
             factory.create(config.copy(serverUrl = config.serverUrl.replace("https://", "http://")), pinnedState)

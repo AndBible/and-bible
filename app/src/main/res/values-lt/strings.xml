@@ -139,6 +139,8 @@
   <string name="search_submit">Ieškoti</string>
   <string name="search_clear">Išvalyti paieškos tekstą</string>
   <string name="search_engine_changed_reindex">Paieškos variklis atnaujintas. Paieškos indeksą reikia sukurti iš naujo; tai gali užtrukti.</string>
+  <string name="search_index_failed">Nepavyko sukurti %s paieškos indekso</string>
+  <string name="search_index_no_strongs">%s paieškos indekse nėra Strongo numerių, todėl pagal juos ieškoti negalima.</string>
   <string name="search_unsupported_syntax">Šioje paieškoje naudojama nepalaikoma sintaksė: %s</string>
   <string name="search_regex">Reguliarioji išraiška (eksperimentinė)</string>
   <string name="search_regex_summary">Reguliarioji išraiška</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Nuimkite žymėjimą, norėdami paslėpti visas žymes</string>
   <string name="prefs_show_mynotes_summary">Rodyti piktogramą eilutėse su mano pastabomis</string>
   <string name="prefs_show_strongs_summary">Nuorodos į graikų ir hebrajų apibrėžtis</string>
-  <string name="prefs_show_morphology_summary">Rodyti Robinsono graikų morfologiją</string>
+  <string name="prefs_show_morphology_summary">Rodyti graikų ir hebrajų kalbų morfologiją</string>
   <string name="prefs_section_title_summary">Rodyti nekanonines skyrių antraštes</string>
   <string name="prefs_red_letter_summary">Rodyti Kristaus žodžius raudona spalva</string>
   <string name="prefs_verse_per_line_title">Po vieną eilutę eilutėje</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Pasirinkite hebrajiškų žodžių apibrėžimų Strongo žodyną</string>
   <string name="choose_strongs_greek_morphology_title">Robinsono graikų morfologija</string>
   <string name="choose_strongs_greek_morphology_summary">Pasirinkite žodyną Robinsono graikų morfologijos apibrėžimams</string>
+  <string name="strongs_greek_numbering_title">Graikiškų žodžių Strongo numeracija</string>
+  <string name="strongs_greek_numbering_summary">Vienose Biblijose graikiški žodžiai numeruojami pagal kaitomąją formą, kitose – pagal žodyninę formą. Rodomi numeriai: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kaip Biblijoje</string>
+  <string name="strongs_greek_numbering_dictionary_form">Žodyninė forma</string>
+  <string name="strongs_greek_numbering_both">Abu</string>
   <string name="choose_word_lookup_dictionary_title">Žodžių peržvalgos žodynai</string>
   <string name="choose_word_lookup_dictionary_summary">Pasirinkti žodynus žodžių paieškai</string>
   <string name="lookup_in_dictionary">Ieškoti žodyne</string>
@@ -422,6 +429,10 @@
   <string name="download_refreshing_book_list">Atnaujinamas pasiekiamų dokumentų sąrašas iš dokumentų serverių...</string>
   <string name="download_source_message1">Dokumentai yra atsiunčiami iš šių šaltinių:</string>
   <string name="error_downloading">Atsiunčiant įvyko klaida. Patikrinkite interneto ryšį.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Atsisiųsti nepavyko, nes ryšys buvo per lėtas arba nutrūko. Patikrinkite interneto ryšį ir bandykite dar kartą.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Laukiama</string>
   <string name="error_downloading_status">Serveris, kuriame yra %1$s, grąžino klaidą dėl %2$s (%3$d).</string>
   <string name="storage_space_warning">Nepakanka vietos vietinėje saugykloje.</string>
   <string name="too_many_jobs">Vykdoma per daug užduočių. Prašome palaukti, kol kai kurios bus baigtos ir bandyti vėl.</string>
@@ -448,6 +459,7 @@
   <string name="failed_repositories_message">Nepavyko prisijungti prie šių dokumentų saugyklų: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Nepavyko atsisiųsti šių failų:\n\n%s\n\n</string>
   <string name="cant_delete_document">Šis dokumentas negali būti ištrintas.</string>
+  <string name="addon_needs_newer_app">Naujausiai šio priedo versijai reikia naujesnės AndBible versijos.</string>
   <string name="bad_document_warning">Šiame dokumente yra žinomų problemų.</string>
   <!--Install zip file-->
   <string name="install_zip">Įkelti dokumentus iš failų</string>
@@ -583,6 +595,8 @@
   <string name="forward">Į priekį</string>
   <string name="tts_lang_not_available">Nėra kalbos.</string>
   <string name="tts_engine_not_available">Teksto vertimas į kalbą šiame įrenginyje neveikia. Patikrinkite, ar sistemos teksto vertimo į kalbą nustatymuose įdiegtas ir įjungtas kalbos variklis.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Ruošiamasi skaityti balsu…</string>
   <string name="tts_audio_focus_denied">Kalbos paleisti nepavyko, nes garsą naudoja kita programa.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Kalbėjimo greitis</string>
@@ -1016,6 +1030,7 @@ Naujai žymei pridėti pastabas galite Biblijos rodinyje paspaudę ant paryškin
   <string name="help_search_title">Paieška</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Ieškomame tekste gali būti ypatingi simboliai, pvz.: *, AND, OR, NOT</string>
+  <string name="help_search_start">Įveskite, ką norite rasti, tada bakstelėkite paieškos mygtuką šalia teksto arba paspauskite paieškos klavišą klaviatūroje. Kol laukas tuščias, tas pats mygtukas rodo naujausias paieškas: bakstelėkite vieną, kad ją pakartotumėte.</string>
   <string name="help_search_bible">Pasirinkite, kaip atitinkami žodžiai: Visi žodžiai randa eilutes, kuriose yra kiekvienas žodis, Bet kuris žodis randa eilutes, kuriose yra bent vienas, o Frazė randa žodžius, einančius vienas po kito ta tvarka.\n\nPaieškoje taip pat galite naudoti * ir ? kaip pakaitos simbolius (pavyzdžiui, bless* atitinka blessed ir blessing), jungti sąlygas naudodami AND, OR ir NOT bei tiesiogiai ieškoti Strongo numerių (pavyzdžiui, strong:h0430).</string>
   <string name="help_search_epub">Pasirinkite, kaip atitinkami žodžiai: Visi žodžiai randa ištraukas, kuriose yra kiekvienas žodis, Bet kuris žodis randa ištraukas, kuriose yra bent vienas, o Frazė randa žodžius, einančius vienas po kito ta tvarka.\n\nTiesioginė užklausos sintaksė perduoda jūsų tekstą paieškos varikliui nepakeistą, todėl galite rašyti savo užklausą: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" tiksliai frazei, bless* kad atitiktų bet kurį žodį, prasidedantį bless, ir grace NEAR faith, kad rastumėte juos šalia vienas kito.</string>
   <string name="help_search_details">Išsamesnei informacijai, žiūrėkite %s.</string>
@@ -1123,6 +1138,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="how_to_contribute">Kaip talkinti?</string>
   <string name="delete_label_only">Ištrinti tik etiketę</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Rekomenduoti draugui</string>
   <string name="tell_friend_message1">Norėčiau tau parekomenduoti %s.</string>
   <string name="tell_friend_message2">Tai – galinga, bet lengva naudoti Biblijos studijų programėlė, skirta „Android“.</string>
@@ -1232,6 +1248,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="label_underline">Pabraukimas</string>
   <string name="auto_backups_title">Automatinės atsarginės kopijos</string>
   <string name="backup_file_info">Programa v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Prieš atnaujinimą į v%1$d, %2$s</string>
   <string name="reset_databases_title">Atstatyti duomenų bazes</string>
   <string name="reset_databases_description">Atstatyti atskiras duomenų bazes į pradinę tuščią būseną. Šio veiksmo negalima atšaukti.</string>
   <string name="last_crash_info_title">Paskutinės avarijos informacija</string>
@@ -1754,6 +1771,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="prompt_is_text_transformation">Teksto transformacija</string>
   <string name="prompt_is_text_transformation_description">Naudoja supaprastintą sistemos raginimą, kuris išsaugo formatavimą (nuorodas, antraštes, paryškintą/kursyvą) transformuodamas teksto turinį. Įrankiai nenaudojami. Idealiai tinka vertimo ir redagavimo raginimams.</string>
   <string name="llm_no_document_creation_intercepted">Užduotis atlikta (dokumento kūrimas išjungtas)</string>
+  <string name="llm_note_page_deleted">Puslapis ištrintas, todėl tekstas neįrašytas.</string>
   <string name="llm_note_updated">Pastaba atnaujinta</string>
   <string name="specify_before_run_title">Nurodyti užduotį</string>
   <string name="specify_before_run_hint">Aprašykite konkrečią užduotį…</string>
@@ -2013,6 +2031,10 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="my_document_import_document">Importuoti failus kaip dokumentą</string>
   <string name="my_document_import_empty_selection">Nepasirinkta jokių importuojamų failų</string>
   <string name="my_document_export_success">Puslapiai sėkmingai eksportuoti</string>
+  <string name="my_document_awaits_sync">Šis dokumentas vis dar laukia sinchronizavimo, todėl pakeitimas neįrašytas. Bandykite dar kartą po kito visiško sinchronizavimo.</string>
+  <string name="my_document_text_kept_in">Teksto nepavyko įrašyti į jo vietą. Jis išsaugotas kaip puslapis dokumente „%s“, esančiame „Mano dokumentai“.</string>
+  <string name="study_pad_entry_not_added">Įrašo pridėti nepavyko, nes šios užrašų knygelės arba prieš jį esančio įrašo dabar nėra šiame įrenginyje. Jei sinchronizavimas nebaigtas, bandykite dar kartą po kito visiško sinchronizavimo.</string>
+  <string name="unsaved_pages_name">Neįrašyti puslapiai</string>
   <string name="ai_doc_choose_page">Pasirinkti DI dokumento puslapį</string>
   <string name="prefs_show_ai_doc_markers_title">Rodyti DI dokumentų žymeklius</string>
   <string name="prefs_show_ai_doc_markers_summary">Rodyti žymeklio piktogramas DI sugeneruotiems dokumentų puslapiams, susietiems su eilutėmis</string>
@@ -2162,6 +2184,16 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="prompt_favorite_remove">Pašalinti iš mėgstamų</string>
   <string name="window_unmaximise">Atkurti visus langus</string>
   <string name="window_menu_button">Lango meniu</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimizuoti langą</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">sumažintas</string>
+  <string name="window_is_active">aktyvus langas</string>
+  <string name="window_is_links">nuorodų langas</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">sinchronizavimo grupė %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Pasirinkti dokumentą</string>
   <string name="paste_from_clipboard">Įklijuoti</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Vilkimo rankenėlė</string>
@@ -2391,8 +2423,18 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="download_action">Atsisiųsti</string>
   <string name="download_dont_ask_again">Atsisiųsti, daugiau neklausti</string>
   <string name="download_dont_ask_again_consequence">Ateityje atsisiuntimai prasidės be šio klausimo.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongo numeriai</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Taip pat atsisiųsti Strongo numerius</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Atsisiųsti ir „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Strongo numeriams reikia šios Biblijos.</string>
   <string name="passphrase_did_not_work">Slaptafrazė netiko.</string>
   <string name="try_again">Bandyti dar kartą</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Nepavyko atnaujinti: %s.</string>
   <string name="interrupted_downloads_lead">Atsisiųsti šiuos dokumentus iš naujo?</string>
   <string name="interrupted_downloads_detail">Jų atsisiuntimas buvo nutrauktas, todėl jie nebuvo įdiegti.</string>
   <string name="external_link_open_question">Atverti šią nuorodą naršyklėje?</string>
@@ -2474,6 +2516,10 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="sync_fetch_skip_gap_lead">Trūksta pakeitimų: %s. Praleisti juos?</string>
   <string name="sync_fetch_skip_gap_detail">Debesies duomenys nukopijuoti, bet serveryje trūksta kito įrenginio pakeitimų, todėl naujesni pakeitimai iš visų jūsų įrenginių pristabdyti, kol jie atkeliaus. Praleisti pakeitimai niekada nepasieks šio įrenginio, o vėlesni nuo jų priklausantys pakeitimai gali būti atmesti. Taip pat galite palaukti ir praleisti juos vėliau sinchronizavimo nustatymuose.</string>
   <string name="sync_skip_gap_not_now">Ne dabar</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Keisti šį planą, kol debesies kopija dar nebaigta?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Nustatyti šį planą iš naujo, kol debesies kopija dar nebaigta?</string>
+  <string name="reading_plan_unfinished_copy_detail">Šio plano eigos iš kitų jūsų įrenginių čia dar gali trūkti. Jei tęsite, ji gali būti pakeista arba ištrinta visuose jūsų įrenginiuose. Norėdami ją išsaugoti, atšaukite ir bandykite dar kartą po kito visiško sinchronizavimo.</string>
+  <string name="reading_plan_awaits_copy_continue">Vis tiek tęsti</string>
   <string name="sync_patch_gap_row_title">Trūkstami pakeitimai: %s</string>
   <string name="sync_patch_gap_row_summary">Serveryje trūksta kito įrenginio pakeitimų, todėl gaunami pakeitimai iš visų jūsų įrenginių pristabdyti. Palieskite, kad praleistumėte trūkstamus pakeitimus šiame įrenginyje.</string>
   <string name="sync_skip_gap_lead">Praleisti trūkstamus pakeitimus „%s“?</string>
@@ -2483,6 +2529,14 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="sync_too_old_detail">Debesies duomenys naudoja naujesnę versiją, nei palaiko ši programa. Jų sinchronizavimas kol kas išjungtas; atnaujinkite programą, kad vėl jį įjungtumėte.</string>
   <string name="backup_replace_lead">Pakeisti jūsų %s atsargine kopija?</string>
   <string name="backup_replace_detail">Tai, kas dabar yra šiame įrenginyje, bus perrašyta ir jos atkurti nebus galima.</string>
+  <string name="restore_some_left_out_lead">Kai kurių skyrių atkurti negalima</string>
+  <string name="restore_all_newer_lead">Ši atsarginė kopija sukurta naujesne programėlės versija</string>
+  <string name="restore_nothing_usable_lead">Ši programėlės versija negali atkurti šios atsarginės kopijos</string>
+  <string name="restore_all_newer_detail">Niekas neatkurta. Atnaujinkite programėlę ir tada dar kartą atkurkite šią atsarginę kopiją. Joje yra:\n%s</string>
+  <string name="restore_newer_sections">Sukurta naujesne programėlės versija. Norėdami juos atkurti, atnaujinkite programėlę:\n%s</string>
+  <string name="restore_damaged_sections">Sugadinta atsarginės kopijos faile:\n%s</string>
+  <string name="restore_unknown_section">Kitas turinys, kurio ši versija nepažįsta</string>
+  <string name="restore_the_rest">Atkurti likusius</string>
   <string name="reset_database_lead">Atstatyti „%1$s“ į pradinę būseną?</string>
   <string name="reset_database_detail">Visi jame esantys duomenys ištrinami visam laikui. To atšaukti negalima.</string>
   <string name="reset_database_button">Atstatyti</string>

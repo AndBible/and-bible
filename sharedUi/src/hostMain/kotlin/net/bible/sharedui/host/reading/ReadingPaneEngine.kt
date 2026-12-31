@@ -57,6 +57,10 @@ interface ReadingPaneEngine {
     /** Moves the existing transport without recreating its page. */
     fun rekey(fromId: String, toId: String) {}
 
-    /** Drops the window's web view for good (window closed); the session is disposed by the caller. */
+    /**
+     * Drops the window's web view for good (window closed); the session is disposed by the caller. The page first saves
+     * the note editors open in it (#4423), also when a sync join has replaced a database: a save names its note and the
+     * text it was made from, so it does not replace a text that the user has not seen.
+     */
     fun release(windowId: String)
 }

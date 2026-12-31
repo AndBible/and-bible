@@ -21,6 +21,7 @@ clearLog: Rensa logg med felmeddelanden
 editTextPlaceholder: Tryck för att ändra texten
 myDocumentEdit: Redigera sida
 myDocumentEmptyPlaceholder: Tryck för att börja redigera den här sidan
+myDocumentPageUnavailable: Den här sidan kan inte redigeras nu. Den kanske fortfarande väntar på synkronisering.
 inputPlaceholder: Skriv här
 inputReference: Ange bibelreferens
 invalidReference: Versen hittades inte
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Är du säker på att du vill radera detta bokmärke
 createdAt: "Skapat: %s"
 lastUpdatedOn: "Senast uppdaterat: %s"
 strongsAndMorph: "Definition & Morfologi"
+strongsUncertain: Osäker ordkoppling.
+strongsAlternative: "Alternativ:"
 externalLink: Öppna extern länk
 internalLink: Öppna intern länk
 referenceLink: Öppna referenslänk

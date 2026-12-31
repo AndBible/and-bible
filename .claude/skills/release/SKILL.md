@@ -26,11 +26,18 @@ packaging time (the git tag's kind), so the suffix matters only for Android. If 
 stable or production release (or the request does not say which), ask before bumping. Why: 2026-12-13, internal
 6.0.1292 went out as `-beta` when the maintainer meant the stable build.
 
+**Every internal release is beta-ready** (maintainer, 2026-12-30). The cycle is internal -> beta -> production with the same
+binary, so whatever the beta needs must be in the internal build: the UI strings are translated and the store texts are
+written, translated and committed **before** `make release-internal` ("Beta readiness" below). The only exception: the
+maintainer says that this internal build is not meant to be published. Then skip the translations and say so in the
+status entry; a later beta needs a new version. Why: 6.0.1303 went to the internal tracks with 30 untranslated UI strings
+and had to be replaced by 1304 before the beta.
+
 | The maintainer asks for | Sequence (container unless marked host) |
 |---|---|
-| New stable release ("uusi stable-release", "stable-build", "tee tuotantoversio") | `make bump-version SUFFIX=` (empties the suffix; a new versionCode) -> copy the changelogs to the new `<versionCode>.txt` and store texts (below) -> `make release-internal` -> maintainer tests -> then the stable-cycle beta (`make release-promote TO=beta`) or, with the maintainer's explicit confirmation, production. |
-| Internal only ("tee release", "julkaise internal") | `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. In a stable cycle a GitHub beta is worth making only when the Windows or Linux builds need testing before production (maintainer, 2026-12-22); it is not a precondition of `release-promote`. |
-| Stable-cycle beta ("nosta betaan", "julkaise beta") | `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
+| New stable release ("uusi stable-release", "stable-build", "tee tuotantoversio") | `make bump-version SUFFIX=` (empties the suffix; a new versionCode), with the beta readiness steps (below) around it -> `make release-internal` -> maintainer tests -> then the stable-cycle beta (`make release-promote TO=beta`) or, with the maintainer's explicit confirmation, production. |
+| Internal only ("tee release", "julkaise internal") | Beta readiness (below; skipped only when the maintainer says the build is not meant to be published), with `make bump-version` if the version is new; `make release-internal`. Host `make github-release-test` or `github-release-beta` only when they say so. In a stable cycle a GitHub beta is worth making only when the Windows or Linux builds need testing before production (maintainer, 2026-12-22); it is not a precondition of `release-promote`. |
+| Stable-cycle beta ("nosta betaan", "julkaise beta") | The internal build at HEAD is beta-ready and tested: only `make release-promote TO=beta`. No such build yet: `make bump-version` (with `SUFFIX=` only when the cycle switches back from `-beta`; the bump keeps the current suffix otherwise) -> store texts (below; **fix the changelog first**: platform-neutral, 500 characters, no "iPhone"/"Android"; `release-promote` refuses a changelog that breaks either store's rules) -> `make release-internal` -> maintainer tests -> host `make github-release-beta COMMIT=<sha>` -> `make release-promote TO=beta` (before it: fix the changelog if the preflight lists it). |
 | Production ("julkaise tuotantoon", "promote") | `make release-promote TO=production` (the build is on the beta track). Its store texts were committed before the beta; rerun `make release-texts` (and the texts step) only if HEAD changed since. After both stores approve, host `make github-release COMMIT=<sha>`. |
 | First 6.0 launch (both stores at once) | Checklist first (`references/production-checklist.md`). `make release-promote TO=production HOLD=1` -> both reviews approved -> `make release-publish`: it asks whether Play Console shows the release approved and ready; after the confirmation it releases iOS and prints "click Publish in Play Console now" -> the maintainer clicks Publish within minutes -> host `make github-release COMMIT=<sha>` (the Windows Store submission is committed by CI), Flathub merge. Managed publishing off afterwards. |
 | Straight to production (urgent fix, skip beta) | Store texts (below) first. The maintainer confirms the exception explicitly, then `make release-promote TO=production FROM=internal`. After approval, host `make github-release COMMIT=<sha>`. Never without that confirmation. |
@@ -42,7 +49,16 @@ stable or production release (or the request does not say which), ask before bum
 | Apt repository | As the Flatpak repository, right after it: `publish.yml` in `AndBible/deb` once the production `.deb` is public, only when `APT_REPO_ENABLED` is `true`; the line is `Apt:`. See [Apt repository](../../../docs/desktop-release.md#apt-repository-debandbibleorg). |
 | Flathub | Parked (2026-12-19): Flathub forbids AI-assisted manifests; nothing to do. The `flathub-update` job and release-script waiter run only when the repo variable `FLATHUB_ENABLED` is `true` (`docs/desktop-release.md`, "Flathub"). |
 
-### Store texts (before any beta or production build)
+### Beta readiness (before every internal release)
+
+1. **UI strings, before the bump:** `python3 .claude/skills/update-translations/scan_languages.py --needs-work --tier 1,2` must list no
+   language. Otherwise translate the missing strings (skill `update-translations`), validate, run the tests they can move
+   (`:strings-gen:test`, BibleView `test:ci` when its language files changed, the goldens of screens that show a new
+   string in another language) and commit.
+2. **Bump, then the store texts** (next section), committed. `make release-texts` exits 0.
+3. `make release-internal`. After it nothing that ships in the binary may still be owed for the beta.
+
+### Store texts (before every internal release)
 
 After the bump, before `make release-internal`:
 
@@ -133,7 +149,7 @@ Every release goes through the internal tracks first; GitHub comes only after th
    AppStream release, the changelog `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (summary of the
    commits since the previous bump above the carried footer) and one commit `Increment version to <versionName>`. No
    tag, no push. Without a terminal it accepts the generated changelog (`YES=1` does the same): read it, fix it in a
-   new commit if needed, before step 2. The changelog is what Play, F-Droid and the GitHub release show.
+   new commit if needed, before step 2. The UI translations come before the bump and the store texts after it ("Beta readiness" above). The changelog is what Play, F-Droid and the GitHub release show.
 2. **Internal release** (container): this skill, `make release-internal`. On an upload that passed it sets the local
    tag `internal-<versionCode>` at the built commit and the summary prints
    `github: after testing, on the host: make github-release-beta COMMIT=<sha>` (target from `versionNameSuffix`; an empty suffix, the stable cycle, prints `github-release-beta` first and a second line for `make github-release` after store approval).

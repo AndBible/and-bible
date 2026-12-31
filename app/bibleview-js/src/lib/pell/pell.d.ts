@@ -24,7 +24,10 @@ type Action = string |
         icon: string[]
         title: string
         state?: () => boolean
-        result: () => boolean | Promise
+        /** Runs the action. The editor then puts the focus and the caret back into the text, unless [managesFocus]. */
+        result: () => unknown
+        /** The action moves the focus itself (it closes the editor or opens a dialog). */
+        managesFocus?: boolean
     }
 
 type PellSettings = {

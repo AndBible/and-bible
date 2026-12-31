@@ -1,0 +1,8 @@
+• Poslední text napsaný v poznámce se už neztratí
+• Zkopírovaný text je úplný a přesný
+• Změna štítků zachová pořadí ve studijních složkách
+• Bezpečnější import CSV, obnova a synchronizace WebDAV
+• Stránky HTML a Markdown se zobrazují správně
+• Lepší výběr knihy, klávesnice a čtečka obrazovky
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

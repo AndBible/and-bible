@@ -105,6 +105,7 @@ interface LlmStrings {
     val llmErrorEmptyResponse: String
     val llmErrorUnknown: String
     val llmNoDocumentCreationIntercepted: String
+    val llmNotePageDeleted: String
     val llmNoteUpdated: String
     fun llmParseError(a1: String): String
     fun llmParseErrorAnthropic(a1: String): String

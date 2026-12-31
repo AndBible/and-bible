@@ -23,7 +23,9 @@ import net.bible.service.llm.LlmStrings
 import org.koin.mp.KoinPlatform
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.TextContentType
+import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.service.llm.AgentTool
+import net.bible.service.llm.AiNoteText
 import net.bible.service.llm.ToolCategory
 import net.bible.service.llm.agent.AgentContext
 import net.bible.service.llm.tools.Tool
@@ -57,6 +59,7 @@ object UpdateBookmarkNoteTool : Tool, KoinComponent {
     override val description = """
         Update the note text of an existing bookmark.
         This replaces the entire note content. For appending, get the current note first and combine.
+        If the current note has HTML tags, write HTML and keep its links and formatting; otherwise write Markdown.
     """.trimIndent()
 
     override val parametersSchema = yamlToJson("""
@@ -110,8 +113,12 @@ object UpdateBookmarkNoteTool : Tool, KoinComponent {
             val previousNoteLength = bookmark.notes?.length ?: 0
 
             // Update note fields directly on bookmark (sets provenance and content type)
-            bookmark.notes = note
-            bookmark.notesContentType = TextContentType.MARKDOWN
+            // Without a note yet: what the open editor writes.
+            val hadHtml = if (bookmark.notes == null) context.noteEditorContentType == TextContentType.HTML.name
+                else bookmarkControl.textPageType(bookmark.notesContentType) != MyDocumentContentType.MARKDOWN
+            val new = AiNoteText.of(note, noteIsMarkup = hadHtml)
+            bookmark.notes = new.text
+            bookmark.notesContentType = new.contentType
             bookmark.notesSourcePromptId = context.promptId
 
             // Ensure AI label is present on the bookmark
@@ -123,7 +130,7 @@ object UpdateBookmarkNoteTool : Tool, KoinComponent {
 
             typedSuccess(Result(
                 bookmarkId = args.bookmarkId,
-                noteLength = note.length,
+                noteLength = new.text.length,
                 previousNoteLength = previousNoteLength
             ))
         } catch (e: Exception) {

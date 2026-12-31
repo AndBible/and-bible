@@ -21,9 +21,12 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.database.bookmarks.BookmarkEntities.Label
 import net.bible.android.control.readingplan.ReadingPlanControl
 import net.bible.android.platform.AndroidLocalCalendar
 import net.bible.android.platform.androidSaxTextPolicy
+import net.bible.service.db.assertReleasesAdmissionWithoutTheCallersThread
+import net.bible.service.db.assertWaitsForADatabaseReplacement
 import net.bible.test.DatabaseResetter.resetDatabase
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
@@ -173,5 +176,23 @@ class ControlVerseWidgetSourcesTest {
         assertEquals(kjv.v11nName, list.getValue("KJV").v11nName)
         assertEquals(list.getValue("KJV"), sources.bible("KJV"))
         assertNull(sources.bible("GONE"))
+    }
+
+    private fun userLabel() = runBlocking { bookmarkControl.insertOrUpdateLabel(Label(name = "Comfort", new = true)) }
+
+    @Test fun aLabelsVersesAreNotReadWhileTheDatabasesAreReplaced() {
+        val label = userLabel()
+        assertWaitsForADatabaseReplacement { assertNotNull(sources.label(label.id)) }
+    }
+
+    @Test fun theLabelListIsNotReadWhileTheDatabasesAreReplaced() {
+        val label = userLabel()
+        assertWaitsForADatabaseReplacement { assertEquals(listOf(label.id to "Comfort"), sources.labels()) }
+    }
+
+    @Test fun theLabelReadsNeverHoldTheDatabasesForABlockedCaller() {
+        val label = userLabel()
+        assertReleasesAdmissionWithoutTheCallersThread { sources.label(label.id) }
+        assertReleasesAdmissionWithoutTheCallersThread { sources.labels() }
     }
 }

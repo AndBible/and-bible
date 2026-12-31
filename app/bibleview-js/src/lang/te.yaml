@@ -21,6 +21,7 @@ clearLog: లోపాల లాగ్‌ను క్లియర్ చేయ�
 editTextPlaceholder: వచనాన్ని సవరించడానికి నొక్కండి
 myDocumentEdit: పేజీ సవరించు
 myDocumentEmptyPlaceholder: ఈ పేజీని సవరించడం ప్రారంభించడానికి తాకండి
+myDocumentPageUnavailable: ఈ పేజీని ఇప్పుడు సవరించలేరు. ఇది ఇంకా సింక్ కోసం వేచి ఉండవచ్చు.
 inputPlaceholder: ఇక్కడ వ్రాయండి
 inputReference: బైబిల్ రిఫరెన్సెస్ నమోదు చేయండి
 invalidReference: వచనం దొరకలేదు
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: మీరు ఖచ్చితంగా ఈ బు�
 createdAt: "సృష్టించబడింది: %s"
 lastUpdatedOn: "చివరిగా నవీకరించబడింది: %s"
 strongsAndMorph: "నిర్వచనం & పదనిర్మాణం"
+strongsUncertain: అనిశ్చిత పద సరిపోలిక.
+strongsAlternative: "ప్రత్యామ్నాయం:"
 externalLink: బాహ్య లింక్‌ని తెరవండి
 internalLink: అంతర్గత లింక్‌ను తెరవండి
 referenceLink: రిఫరెన్స్ లింక్‌ని తెరవండి

@@ -1,0 +1,8 @@
+• Viden gumb za iskanje in manj neuspelih iskanj
+• Dotik orodne vrstice zapiska ne zapre več zapiska
+• Pripomoček Seznam za poslušanje pokaže vse svoje zaznamke
+• Novi zaznamki se takoj pojavijo na seznamu
+• Moji dokumenti ostanejo posodobljeni
+• Drugi popravki in izboljšave
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

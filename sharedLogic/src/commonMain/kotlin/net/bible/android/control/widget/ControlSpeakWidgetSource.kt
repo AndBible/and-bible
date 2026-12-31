@@ -16,6 +16,7 @@
  */
 package net.bible.android.control.widget
 
+import net.bible.sharedcore.reading.withoutPageGaps
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.update
 import kotlinx.coroutines.Dispatchers
@@ -207,16 +208,12 @@ class ControlSpeakWidgetSource(
             if (phase == SpeakPhase.STOPPED || shownBook == null) null
             else runCatching {
                 v.versification.next(v)?.let {
-                    SwordContentFacade.getCanonicalText(shownBook, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy).trim().ifEmpty { null }
+                    SwordContentFacade.getCanonicalText(shownBook, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy).withoutPageGaps().trim().ifEmpty { null }
                 }
             }.getOrNull()
         }
 
-        val speakBookmarks = bookmarkControl.speakLabel().let { label ->
-            bookmarkControl.getBibleBookmarksWithLabel(label)
-                .sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) } +
-                bookmarkControl.getGenericBookmarksWithLabel(label)
-        }
+        val speakBookmarks = bookmarkControl.speakBookmarks()
         var currentId: String? = null
         val rows = speakBookmarks.map { b ->
             when (b) {

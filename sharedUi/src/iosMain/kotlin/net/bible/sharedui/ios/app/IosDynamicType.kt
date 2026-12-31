@@ -4,6 +4,7 @@ package net.bible.sharedui.ios.app
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import net.bible.sharedui.components.TWO_ROW_BAR_FONT_SCALE_CAP
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplication
@@ -30,7 +31,7 @@ fun iosFontScale(category: String): Float = when (category) {
 }
 
 @kotlin.native.HiddenFromObjC
-const val IOS_BAR_FONT_SCALE_CAP: Float = 23f / 17f
+const val IOS_BAR_FONT_SCALE_CAP: Float = TWO_ROW_BAR_FONT_SCALE_CAP
 
 /** Main-thread observer of the reference scale, not a multiplier for Compose's built-in density. */
 internal class IosDynamicTypeObserver(

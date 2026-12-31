@@ -1,7 +1,9 @@
-• Leesplan: de dagenlijst opent bij de huidige dag
-• Gesynchroniseerde leesvoortgang werkt open weergaven bij
-• Snellere ePub-zoekindex, betrouwbaardere Bijbellinks
-• Andere oplossingen en verbeteringen
+• De laatst getypte tekst in een notitie gaat niet verloren
+• Gekopieerde tekst is volledig en exact
+• Labels wijzigen behoudt de volgorde van studiemappen
+• Veiliger CSV-import, herstel en WebDAV
+• HTML- en Markdown-pagina's worden goed getoond
+• Betere boekkeuze, toetsenbord en schermlezer
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.
 

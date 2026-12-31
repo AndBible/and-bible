@@ -21,6 +21,7 @@ clearLog: Изчисти журнала с грешки
 editTextPlaceholder: Докоснете, за да редактирате текст
 myDocumentEdit: Редактирай страница
 myDocumentEmptyPlaceholder: Докоснете, за да започнете редактиране на тази страница
+myDocumentPageUnavailable: Тази страница не може да се редактира сега. Възможно е все още да чака синхронизиране.
 inputPlaceholder: Пишете тук
 inputReference: Въведете библейска препратка
 invalidReference: Стихът не е намерен
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Сигурни ли сте, че искате да �
 createdAt: "Създадено: %s"
 lastUpdatedOn: "Последно обновено: %s"
 strongsAndMorph: Определение и морфология
+strongsUncertain: Несигурно съответствие.
+strongsAlternative: "Алтернатива:"
 externalLink: Отвори външна връзка
 internalLink: Отвори вътрешна връзка
 referenceLink: Отвори препратка

@@ -21,6 +21,7 @@ clearLog: Ryd fejllog
 editTextPlaceholder: Tryk for at redigere tekst
 myDocumentEdit: Redigér side
 myDocumentEmptyPlaceholder: Tryk for at begynde at redigere denne side
+myDocumentPageUnavailable: Denne side kan ikke redigeres nu. Den venter måske stadig på synkronisering.
 inputPlaceholder: Skriv her
 inputReference: Angiv bibelsk reference
 invalidReference: Vers ikke fundet
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Er du sikker på, at du vil fjerne dette bogmærke?
 createdAt: "Oprettet: %s"
 lastUpdatedOn: "Sidst opdateret: %s"
 strongsAndMorph: "Definition & Morfologi"
+strongsUncertain: Usikker sammenstilling.
+strongsAlternative: "Alternativ:"
 externalLink: Åbn eksternt link
 internalLink: Åbn internt link
 referenceLink: Åbn referencelink

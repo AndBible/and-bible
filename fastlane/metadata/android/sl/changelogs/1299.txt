@@ -1,0 +1,6 @@
+• Seznam zaznamkov takoj pokaže nove, brez ponovnega zagona
+• Zaznamki, ki jih skrije filter, niso več del izbire
+• Moji dokumenti so vedno posodobljeni, vsak dokument je naveden enkrat
+• Drugi popravki in izboljšave
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

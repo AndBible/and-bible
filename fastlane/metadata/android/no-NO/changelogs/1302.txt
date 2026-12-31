@@ -1,0 +1,8 @@
+• Nedlastinger virker bedre på trege forbindelser
+• Tekst skrevet rett før du forlater appen, blir lagret
+• Fet tekst er synlig i alle skrifttyper
+• Tryggere synkronisering av notater og leseplaner
+• Appen fryser ikke lenger når et dokument installeres
+• Andre rettelser og forbedringer
+
+AndBible 6.0: én bibelstudieapp på alle plattformer, nå også for Windows, Mac og Linux, med nytt grensesnitt. Ta sikkerhetskopi før du oppdaterer. Alle endringer: andbible.org

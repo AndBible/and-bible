@@ -141,6 +141,8 @@
   <string name="search_submit">חיפוש</string>
   <string name="search_clear">ניקוי טקסט החיפוש</string>
   <string name="search_engine_changed_reindex">מנוע החיפוש עודכן. יש ליצור מחדש את אינדקס החיפוש; פעולה זו עשויה להימשך זמן מה.</string>
+  <string name="search_index_failed">לא ניתן היה ליצור אינדקס חיפוש עבור %s</string>
+  <string name="search_index_no_strongs">אינדקס החיפוש של %s אינו מכיל מספרי סטרונג, ולכן לא ניתן לחפש בו לפיהם.</string>
   <string name="search_unsupported_syntax">החיפוש משתמש בתחביר שאינו נתמך: %s</string>
   <string name="search_regex">ביטוי רגולרי (ניסיוני)</string>
   <string name="search_regex_summary">Regex</string>
@@ -211,7 +213,7 @@
   <string name="prefs_show_bookmarks_summary">בטל סימון כדי להסתיר את כל הסימניות</string>
   <string name="prefs_show_mynotes_summary">הצגת אייקון ליד פסוקים שכתבתי להם פתקית</string>
   <string name="prefs_show_strongs_summary">קישורים לעברית ויוונית</string>
-  <string name="prefs_show_morphology_summary">הצגת יוונית של רובינסון</string>
+  <string name="prefs_show_morphology_summary">הצגת מורפולוגיה יוונית ועברית</string>
   <string name="prefs_section_title_summary">הצג כותרות נושאיות (אינן חלק מהטקסט המקורי)</string>
   <string name="prefs_red_letter_summary">הצג את דברי המשיח באדום</string>
   <string name="prefs_verse_per_line_title">כל פסוק בשורה נפרדת</string>
@@ -366,6 +368,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">בחר מילון סטרונג לפרשנות מילים בעברית</string>
   <string name="choose_strongs_greek_morphology_title">רובינסון - מורפולוגיה יונית</string>
   <string name="choose_strongs_greek_morphology_summary">בחר מילון עבור מורפולוגיה יונית של רובינסון</string>
+  <string name="strongs_greek_numbering_title">מספור סטרונג ליוונית</string>
+  <string name="strongs_greek_numbering_summary">יש תנ\"כים הממספרים מילים יווניות לפי הצורה הנטויה, ואחרים לפי הצורה המילונית. המספרים המוצגים: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">כמו בתנ\"ך</string>
+  <string name="strongs_greek_numbering_dictionary_form">צורה מילונית</string>
+  <string name="strongs_greek_numbering_both">שניהם</string>
   <string name="choose_word_lookup_dictionary_title">מילוני חיפוש מילים</string>
   <string name="choose_word_lookup_dictionary_summary">בחר מילונים לחיפוש מילים</string>
   <string name="lookup_in_dictionary">חפש במילונים</string>
@@ -426,6 +433,10 @@
   <string name="download_refreshing_book_list">מעדכן רשימת מסמכים משרתי המסמכים...</string>
   <string name="download_source_message1">ניתן להוריד מסמכים מהמקורות הבאים:</string>
   <string name="error_downloading">אירעה תקלה בזמן ההורדה. נא לבדוק את החיבור לאינטרנט.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">ההורדה נכשלה כי החיבור היה איטי מדי או אבד. נא לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">ממתין</string>
   <string name="error_downloading_status">השרת המארח את %1$s החזיר שגיאה בשל %2$s (%3$d).</string>
   <string name="storage_space_warning">אין מספיק מקום אחסון.</string>
   <string name="too_many_jobs">יותר מדי משימות רצות כרגע. נא להמתין עד שחלקן יסתיימו ולנסות שוב.</string>
@@ -452,6 +463,7 @@
   <string name="failed_repositories_message">נכשלה ההתחברות אל שרת המסמכים הבא: \n\n%s\n\n</string>
   <string name="failed_downloads_message">לא ניתן להוריד את הקבצים:\n\n%s\n\n</string>
   <string name="cant_delete_document">לא ניתן למחוק את המסמך הזה</string>
+  <string name="addon_needs_newer_app">הגרסה האחרונה של תוסף זה דורשת גרסה חדשה יותר של AndBible.</string>
   <string name="bad_document_warning">במסמך זה ידועות בעיות.</string>
   <!--Install zip file-->
   <string name="install_zip">טעינת מסמכים מתוך קבצים</string>
@@ -578,6 +590,8 @@
   <string name="forward">קדימה</string>
   <string name="tts_lang_not_available">שפה זו אינה זמינה.</string>
   <string name="tts_engine_not_available">הקראת טקסט אינה פועלת במכשיר זה. ודאו שמנוע דיבור מותקן ומופעל בהגדרות הקראת הטקסט של המערכת.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">מתכונן להקראה…</string>
   <string name="tts_audio_focus_denied">לא ניתן היה להתחיל את ההקראה מפני שאפליקציה אחרת משתמשת באודיו.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">מהירות הקראה</string>
@@ -993,6 +1007,7 @@
   <string name="help_search_title">חיפוש</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">טקסט החיפוש יכול לכלול תווים מיוחדים כמו *, AND, OR, NOT</string>
+  <string name="help_search_start">הקלידו את מה שברצונכם למצוא, ואז הקישו על לחצן החיפוש שליד הטקסט או לחצו על מקש החיפוש במקלדת. כל עוד השדה ריק, אותו לחצן מציג את החיפושים האחרונים שלכם: הקישו על אחד מהם כדי להריץ אותו שוב.</string>
   <string name="help_search_bible">בחרו כיצד המילים מותאמות: \"כל המילים\" מוצא פסוקים המכילים כל מילה, \"מילה כלשהי\" מוצא פסוקים המכילים לפחות מילה אחת, ו\"צירוף\" מוצא את המילים זו לצד זו בסדר הזה.\n\nבתוך חיפוש אפשר גם להשתמש ב-* וב-? כתווים כלליים (למשל bless* מתאים ל-blessed ול-blessing), לשלב ביטויים עם AND, OR ו-NOT, ולחפש ישירות מספרי סטרונג (למשל strong:h0430).</string>
   <string name="help_search_epub">בחרו כיצד המילים מותאמות: \"כל המילים\" מוצא קטעים המכילים כל מילה, \"מילה כלשהי\" מוצא קטעים המכילים לפחות מילה אחת, ו\"צירוף\" מוצא את המילים זו לצד זו בסדר הזה.\n\nתחביר שאילתה גולמי מעביר את הטקסט שלכם למנוע החיפוש ללא שינוי, כך שאפשר לכתוב שאילתה משלכם: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" לצירוף מדויק, bless* כדי להתאים כל מילה שמתחילה ב-bless, ו-grace NEAR faith כדי למצוא אותן קרוב זו לזו.</string>
   <string name="help_search_details">ראה %s לפרטים נוספים.</string>
@@ -1091,6 +1106,7 @@
   <string name="how_to_contribute">איך לתרום?</string>
   <string name="delete_label_only">מחק תווית בלבד</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">להמליץ לחבר/ה</string>
   <string name="tell_friend_message1">רציתי להמליץ לך על %s.</string>
   <string name="tell_friend_message2">זהו יישום ללימוד כתבי הקודש, יכול לעבוד ללא חיבור לאינטרנט, רב-יכולות - ועם זאת קל לשימוש, עבור אנדרואיד.</string>
@@ -1187,6 +1203,7 @@
   <string name="label_underline">קו תחתי</string>
   <string name="auto_backups_title">גיבויים אוטומטיים</string>
   <string name="backup_file_info">אפליקציה v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">לפני העדכון לגרסה v%1$d, %2$s</string>
   <string name="reset_databases_title">איפוס מסדי נתונים</string>
   <string name="reset_databases_description">אפס מסדי נתונים נבחרים למצב ריק ראשוני. לא ניתן לבטל פעולה זו.</string>
   <string name="last_crash_info_title">מידע על הקריסה האחרונה</string>
@@ -1689,6 +1706,7 @@
   <string name="prompt_is_text_transformation">המרת טקסט</string>
   <string name="prompt_is_text_transformation_description">משתמש בהנחיית מערכת פשוטה יותר שמשמרת עיצוב (קישורים, כותרות, מודגש/נטוי) תוך המרת תוכן הטקסט. לא נעשה שימוש בכלים. אידיאלי להנחיות תרגום ועריכה.</string>
   <string name="llm_no_document_creation_intercepted">המשימה הושלמה (יצירת מסמך מושבתת)</string>
+  <string name="llm_note_page_deleted">הדף נמחק, ולכן הטקסט לא נשמר.</string>
   <string name="llm_note_updated">ההערה עודכנה</string>
   <string name="specify_before_run_title">ציין משימה</string>
   <string name="specify_before_run_hint">תאר את המשימה הספציפית…</string>
@@ -1948,6 +1966,10 @@
   <string name="my_document_import_document">ייבא קבצים כמסמך</string>
   <string name="my_document_import_empty_selection">לא נבחרו קבצים ניתנים לייבוא</string>
   <string name="my_document_export_success">העמודים יוצאו בהצלחה</string>
+  <string name="my_document_awaits_sync">מסמך זה עדיין ממתין לסנכרון, ולכן השינוי לא נשמר. נא לנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="my_document_text_kept_in">לא ניתן היה לשמור את הטקסט במקומו. הוא נשמר כדף במסמך “%s” ב„המסמכים שלי”.</string>
+  <string name="study_pad_entry_not_added">לא ניתן היה להוסיף את הרשומה, כי פנקס הלימוד הזה, או הרשומה שלפניה, אינם נמצאים כעת במכשיר זה. אם הסנכרון לא הסתיים, נא לנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="unsaved_pages_name">דפים שלא נשמרו</string>
   <string name="ai_doc_choose_page">בחר עמוד מסמך בינה מלאכותית</string>
   <string name="prefs_show_ai_doc_markers_title">הצג סמני מסמך בינה מלאכותית</string>
   <string name="prefs_show_ai_doc_markers_summary">הצג סמלי סמן עבור עמודי מסמך שנוצרו על ידי בינה מלאכותית ומקושרים לפסוקים</string>
@@ -2097,6 +2119,16 @@
   <string name="prompt_favorite_remove">הסרה מהמועדפים</string>
   <string name="window_unmaximise">שחזור כל החלונות</string>
   <string name="window_menu_button">תפריט החלון</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">מזעור החלון</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">ממוזער</string>
+  <string name="window_is_active">חלון פעיל</string>
+  <string name="window_is_links">חלון קישורים</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">קבוצת סנכרון %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">בחירת מסמך</string>
   <string name="paste_from_clipboard">הדבקה</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">ידית גרירה</string>
@@ -2326,8 +2358,18 @@
   <string name="download_action">הורד</string>
   <string name="download_dont_ask_again">הורד, אל תשאל שוב</string>
   <string name="download_dont_ask_again_consequence">בעתיד ההורדות יתחילו ללא שאלה זו.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">מספרי סטרונג</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">להוריד גם את מספרי סטרונג</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">להוריד גם את “%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">מספרי סטרונג זקוקים לתנ\"ך הזה.</string>
   <string name="passphrase_did_not_work">ביטוי הסיסמה לא עבד.</string>
   <string name="try_again">נסה שוב</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">לא ניתן היה לעדכן: %s.</string>
   <string name="interrupted_downloads_lead">להוריד שוב את המסמכים האלה?</string>
   <string name="interrupted_downloads_detail">הורדתם הופסקה, ולכן הם לא הותקנו.</string>
   <string name="external_link_open_question">לפתוח קישור זה בדפדפן?</string>
@@ -2409,6 +2451,10 @@
   <string name="sync_fetch_skip_gap_lead">חסרים שינויים ב-%s. לדלג עליהם?</string>
   <string name="sync_fetch_skip_gap_detail">נתוני הענן הועתקו, אך חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים חדשים יותר מכל המכשירים שלך מושהים עד שיגיעו. שינויים שדולגו לעולם לא יגיעו למכשיר זה, ושינויים מאוחרים יותר שתלויים בהם עלולים להימחק. אפשר גם להמתין ולדלג עליהם מאוחר יותר בהגדרות הסנכרון.</string>
   <string name="sync_skip_gap_not_now">לא עכשיו</string>
+  <string name="reading_plan_unfinished_copy_change_lead">לשנות את התוכנית לפני שההעתקה מהענן הסתיימה?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">לאפס את התוכנית לפני שההעתקה מהענן הסתיימה?</string>
+  <string name="reading_plan_unfinished_copy_detail">ייתכן שההתקדמות בתוכנית זו מהמכשירים האחרים שלך עדיין חסרה כאן. אם תמשיכו, היא עלולה להיות מוחלפת או להימחק בכל המכשירים שלך. כדי לשמור אותה, יש לבטל ולנסות שוב אחרי הסנכרון המלא הבא.</string>
+  <string name="reading_plan_awaits_copy_continue">להמשיך בכל זאת</string>
   <string name="sync_patch_gap_row_title">שינויים חסרים: %s</string>
   <string name="sync_patch_gap_row_summary">חסרים בשרת שינויים ממכשיר אחר, ולכן שינויים נכנסים מכל המכשירים שלך מושהים. הקש כדי לדלג על השינויים החסרים במכשיר זה.</string>
   <string name="sync_skip_gap_lead">לדלג על השינויים החסרים ב-“%s”?</string>
@@ -2418,6 +2464,14 @@
   <string name="sync_too_old_detail">נתוני הענן משתמשים בגרסה חדשה יותר ממה שהיישום תומך בו. הסנכרון שלהם כבוי לעת עתה; עדכן את היישום כדי להפעיל אותו שוב.</string>
   <string name="backup_replace_lead">להחליף את %s שלך בגיבוי?</string>
   <string name="backup_replace_detail">מה שנמצא כעת במכשיר זה יידרס ולא ניתן יהיה לשחזר אותו.</string>
+  <string name="restore_some_left_out_lead">לא ניתן לשחזר חלק מהקטעים</string>
+  <string name="restore_all_newer_lead">גיבוי זה נוצר בגרסה חדשה יותר של היישום</string>
+  <string name="restore_nothing_usable_lead">גרסה זו של היישום אינה יכולה לשחזר את הגיבוי הזה</string>
+  <string name="restore_all_newer_detail">דבר לא שוחזר. נא לעדכן את היישום ואז לשחזר שוב את הגיבוי. הוא מכיל:\n%s</string>
+  <string name="restore_newer_sections">נוצרו בגרסה חדשה יותר של היישום. יש לעדכן את היישום כדי לשחזר אותם:\n%s</string>
+  <string name="restore_damaged_sections">פגומים בקובץ הגיבוי:\n%s</string>
+  <string name="restore_unknown_section">תוכן אחר שגרסה זו אינה מכירה</string>
+  <string name="restore_the_rest">שחזור השאר</string>
   <string name="reset_database_lead">לאפס את “%1$s” למצבו ההתחלתי?</string>
   <string name="reset_database_detail">כל הנתונים שבו יימחקו לצמיתות. לא ניתן לבטל פעולה זו.</string>
   <string name="reset_database_button">איפוס</string>

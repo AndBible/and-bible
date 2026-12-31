@@ -129,7 +129,10 @@ Only run Android builds when testing Android-specific integration.
 - Run: `scripts/check-api-level.sh` (Android lint, `NewApi` + `InlinedApi` only; compiles the debug build first)
 - Fails when code calls an API newer than `minSdk` (23) without a version check. The unit tests cannot see this: they
   run on `TEST_SDK` 33. To test such a branch, use `@Config(sdk = [23])`, where Robolectric has the real API 23 classes.
-- Not covered: pure JVM code (kotlin-sword, kdom, libraries).
+- Not covered: pure JVM code (kotlin-sword, kdom, libraries). For those, and always after adding or updating a
+  dependency, run `./gradlew :app:checkDexApiLevelStandardGithubRelease`: it builds with R8 and compares the shipped code
+  with the SDK's API database ([docs/r8-obfuscation.md](docs/r8-obfuscation.md), "Calls newer than minSdk"). Robolectric
+  cannot show such a call: its `java.*` classes are the JDK's, also with `@Config(sdk = [23])`.
 - There is no baseline: fix the finding, or suppress it on the smallest scope with the reason beside it.
 
 ## Key Files
@@ -212,6 +215,9 @@ Internal releases (Google Play internal + TestFlight internal, one YubiKey touch
   and the `making-videos` skill, symlinked from `.claude/skills/making-videos`) lives in the private
   `AndBible/and-bible-videos`, mounted at `website/video` with `update = none`. Fetch it with
   `git submodule update --init --checkout website/video`. The public site reads only `website/data/`.
+- The tool that makes Strong's number add-ons lives in the private `AndBible/strongs-tagger`, mounted at
+  `tools/strongs-tagger` with `update = none`. Fetch it with
+  `git submodule update --init --checkout tools/strongs-tagger`. No build of the app needs it.
 - Specs, plans and history live in the private `AndBible/and-bible-superpowers`, mounted at
   `docs/superpowers` with `update = none` (CI and contributors skip it). Fetch it with
   `git submodule update --init --checkout docs/superpowers`.

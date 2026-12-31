@@ -212,6 +212,7 @@ fun ReadingViewScreen(
     syncRunning: kotlinx.coroutines.flow.StateFlow<Boolean>? = null,
 ) {
     val density = LocalDensity.current
+    val focusRegions = LocalReadingFocusRegions.current
     // Whether the column carries IME padding is this screen's own decision (not Compose's `ime`
     // inset), so the bars drop their nav-bar inset exactly when the column already clears it.
     val columnPadsIme = imeBottomPadding > 0.dp
@@ -245,6 +246,7 @@ fun ReadingViewScreen(
                     overflowIcon = overflowIcon,
                     activity = activity,
                     syncRunning = syncRunning,
+                    modifier = focusRegions?.toolbarModifier ?: Modifier,
                 )
             }
             SplitContent(

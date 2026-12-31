@@ -21,6 +21,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import net.bible.android.database.IdType
 
 data class DailyReadingCount(
@@ -140,4 +141,16 @@ interface GlobalReadingProgressSettingsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun set(settings: GlobalReadingProgressSettings)
+
+    /**
+     * Applies [transform] to the stored row (the defaults when there is none) and returns the result. A result equal to
+     * the stored row is not written: the row's trigger would log it as this device's newest edit.
+     */
+    @Transaction
+    suspend fun update(transform: (GlobalReadingProgressSettings) -> GlobalReadingProgressSettings): GlobalReadingProgressSettings {
+        val before = get() ?: GlobalReadingProgressSettings()
+        val after = transform(before)
+        if (after != before) set(after)
+        return after
+    }
 }

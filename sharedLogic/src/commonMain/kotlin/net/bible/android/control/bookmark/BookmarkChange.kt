@@ -7,6 +7,7 @@ import net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkToLabe
 import net.bible.android.database.bookmarks.BookmarkEntities.GenericBookmarkToLabel
 import net.bible.android.database.bookmarks.BookmarkEntities.Label
 import net.bible.android.database.bookmarks.BookmarkEntities.StudyPadTextEntryWithText
+import net.bible.android.database.bookmarks.TextContentType
 
 /**
  * One change to bookmarks, labels or StudyPads, emitted by [BookmarkControl.changes]. One sealed
@@ -19,7 +20,9 @@ sealed interface BookmarkChange {
     data class BookmarksDeleted(val bookmarkIds: List<IdType>) : BookmarkChange
     data class LabelUpserted(val label: Label) : BookmarkChange
     data class LabelsDeleted(val labelIds: List<IdType>) : BookmarkChange
-    data class NoteModified(val bookmarkId: IdType, val notes: String?, val lastUpdatedOn: Long) : BookmarkChange
+    data class NoteModified(
+        val bookmarkId: IdType, val notes: String?, val contentType: TextContentType?, val lastUpdatedOn: Long,
+    ) : BookmarkChange
     data class BookmarkToLabelUpserted(val bookmarkToLabel: BaseBookmarkToLabel) : BookmarkChange
     data class StudyPadOrder(
         val labelId: IdType,

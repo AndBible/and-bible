@@ -20,6 +20,9 @@ package net.bible.service.llm.tools.read
 import kotlinx.serialization.Serializable
 import net.bible.android.database.IdType
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.android.control.bookmark.BookmarkControl
+import net.bible.android.database.bookmarks.TextContentType
+import org.koin.mp.KoinPlatform
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.llm.AgentTool
 import net.bible.service.llm.ToolCategory
@@ -145,6 +148,10 @@ object GetStudyPadContentTool : Tool {
 
     private val dao get() = DatabaseContainer.instance.bookmarkDb.bookmarkDao()
 
+    /** An old entry has no type and follows the setting. The model is to write its edit in this type (#4422). */
+    private fun effectiveContentType(type: TextContentType?): String =
+        KoinPlatform.getKoin().get<BookmarkControl>().textPageType(type).name
+
     override fun formatArgsForLog(arguments: JsonObject): String? {
         val labelId = arguments.optString("labelId", "").takeIf { it.isNotBlank() } ?: return null
         val mode = arguments.optString("mode", "full")
@@ -193,7 +200,7 @@ object GetStudyPadContentTool : Tool {
                 id = entry.id,
                 orderNumber = entry.orderNumber,
                 text = entry.text,
-                contentType = entry.contentType?.name ?: "HTML"
+                contentType = effectiveContentType(entry.contentType)
             )))
         }
 
@@ -359,7 +366,7 @@ object GetStudyPadContentTool : Tool {
                         id = entry.id,
                         orderNumber = entry.orderNumber,
                         text = entry.text,
-                        contentType = entry.contentType?.name ?: "HTML"
+                        contentType = effectiveContentType(entry.contentType)
                     )
                 }
                 is EntryStub.BibleBookmark -> {

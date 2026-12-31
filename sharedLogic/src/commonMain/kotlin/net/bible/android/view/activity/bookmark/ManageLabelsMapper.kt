@@ -116,6 +116,8 @@ object ManageLabelsMapper {
         replace(data.changedLabels, changed)
         replace(data.deletedLabels, deleted)
         replace(data.deletedLabelsWithOrphanedBookmarks, deletedWithOrphaned)
+        // Deleting a label removes it from its bookmarks: no change of the ticks.
+        data.originalLabels = data.originalLabels?.let { it - data.deletedLabels - data.deletedLabelsWithOrphanedBookmarks }
         data.autoAssignPrimaryLabel = autoAssignPrimary?.let { IdType(it) }
         data.bookmarkPrimaryLabel = bookmarkPrimary?.let { IdType(it) }
         return data

@@ -1,0 +1,8 @@
+• Den senast skrivna texten i en anteckning försvinner inte
+• Kopierad text är fullständig och exakt
+• Ändrade etiketter behåller ordningen i studieblock
+• Säkrare CSV-import, återställning och WebDAV
+• HTML- och Markdown-sidor visas korrekt
+• Bättre bokväljare, tangentbord och skärmläsare
+
+AndBible 6.0: en bibelstudieapp på alla plattformar, nu även för Windows, Mac och Linux, med nytt gränssnitt. Säkerhetskopiera före uppdateringen. Alla ändringar: andbible.org

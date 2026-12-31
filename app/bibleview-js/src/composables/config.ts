@@ -25,6 +25,8 @@ import {TextContentType} from "@/types/client-objects";
 import Color from "color";
 
 export type StrongsMode = 0 | 1 | 2
+/** Which number a word with an inflected and a dictionary form number shows, e.g. 2258, 1510 or 2258/1510. */
+export type StrongsNumbering = "AS_IN_BIBLE" | "DICTIONARY_FORM" | "BOTH"
 export const strongsModes: Record<string, StrongsMode> = {hidden: 0, inline: 1, links: 2}
 
 export let errorBox = false;
@@ -228,6 +230,7 @@ export type AppSettings = {
      * false keeps the normal look.
      */
     strongHighlights: boolean,
+    strongsNumbering: StrongsNumbering,
 }
 
 export type CalculatedConfig = Ref<{
@@ -343,6 +346,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         fontModuleNames: null,
         themeColors: null,
         strongHighlights: false,
+        strongsNumbering: "AS_IN_BIBLE",
     });
 
     function calcMmInPx() {
@@ -408,7 +412,11 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         return false;
     }
 
-    function getNeedBookmarkRefresh(newConfig: Config) {
+    function getNeedBookmarkRefresh(newConfig: Config, newAppSettings: AppSettings) {
+        // Changes the text of the Strong's links, inside which a bookmark highlight may be drawn
+        const {strongsNumbering} = newAppSettings;
+        if (strongsNumbering !== undefined && strongsNumbering !== appSettings.strongsNumbering) return true;
+
         // Anything that changes DOM in a significant way needs bookmark refresh
         const keys: (keyof Config)[] = [
             "showAnnotations", "showChapterNumbers", "showVerseNumbers", "strongsMode", "showMorphology",
@@ -437,7 +445,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
             // Any non-initial change may reflow text (a hand-kept key list kept going stale), so the
             // listener measures the reading position before the change and restores it only if it moved.
             const needsRefreshLocation = !initial && (isBible || documentType.value === "osis");
-            const needBookmarkRefresh = getNeedBookmarkRefresh(newConfig);
+            const needBookmarkRefresh = getNeedBookmarkRefresh(newConfig, newAppSettings);
 
             if (needsRefreshLocation) emit("config_changed", defer)
 

@@ -139,6 +139,8 @@
   <string name="search_submit">Cerca</string>
   <string name="search_clear">Esborra el text de cerca</string>
   <string name="search_engine_changed_reindex">El motor de cerca s\'ha actualitzat. Cal tornar a crear l\'índex de cerca; això pot trigar una estona.</string>
+  <string name="search_index_failed">No s\'ha pogut crear l\'índex de cerca de %s</string>
+  <string name="search_index_no_strongs">L\'índex de cerca de %s no conté números de Strong, de manera que no s\'hi pot cercar per aquests números.</string>
   <string name="search_unsupported_syntax">Aquesta cerca utilitza una sintaxi no admesa: %s</string>
   <string name="search_regex">Expressió regular (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Desmarqueu per amagar tots els marcadors</string>
   <string name="prefs_show_mynotes_summary">Mostra la icona als versets amb una nota pròpia</string>
   <string name="prefs_show_strongs_summary">Enllaços a les definicions gregues i hebrees</string>
-  <string name="prefs_show_morphology_summary">Mostra la morfologia grega de Robinson</string>
+  <string name="prefs_show_morphology_summary">Mostra la morfologia grega i hebrea</string>
   <string name="prefs_section_title_summary">Mostra els títols de secció no canònics</string>
   <string name="prefs_red_letter_summary">Mostra les paraules de Crist en vermell</string>
   <string name="prefs_verse_per_line_title">Un verset per línia</string>
@@ -360,6 +362,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Tria el diccionari de Strong per a les definicions de paraules hebrees</string>
   <string name="choose_strongs_greek_morphology_title">Morfologia grega de Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Tria el diccionari per a les definicions de morfologia grega de Robinson</string>
+  <string name="strongs_greek_numbering_title">Numeració de Strong del grec</string>
+  <string name="strongs_greek_numbering_summary">Algunes Bíblies numeren les paraules gregues segons la forma flexionada, d\'altres segons la forma de diccionari. Números que es mostren: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Com a la Bíblia</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de diccionari</string>
+  <string name="strongs_greek_numbering_both">Tots dos</string>
   <string name="choose_word_lookup_dictionary_title">Diccionaris de cerca de paraules</string>
   <string name="choose_word_lookup_dictionary_summary">Tria els diccionaris per cercar paraules</string>
   <string name="lookup_in_dictionary">Cerca als diccionaris</string>
@@ -420,6 +427,10 @@
   <string name="download_refreshing_book_list">S\'està actualitzant la llista de documents disponibles des dels servidors de documents…</string>
   <string name="download_source_message1">Els documents es baixen de les fonts següents:</string>
   <string name="error_downloading">S\'ha produït un error en baixar. Comproveu la connexió a Internet.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">La baixada ha fallat perquè la connexió era massa lenta o s\'ha perdut. Comprova la connexió a Internet i torna-ho a provar.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">En espera</string>
   <string name="error_downloading_status">El servidor que allotja %1$s ha retornat un error a causa de %2$s (%3$d).</string>
   <string name="storage_space_warning">No hi ha prou espai d\'emmagatzematge local.</string>
   <string name="too_many_jobs">Hi ha massa tasques en execució. Espereu que n\'acabin algunes i torneu a provar.</string>
@@ -446,6 +457,7 @@
   <string name="failed_repositories_message">No s\'ha pogut connectar al servidor de documents següent: \n\n%s\n\n</string>
   <string name="failed_downloads_message">No s\'han pogut baixar els fitxers següents:\n\n%s\n\n</string>
   <string name="cant_delete_document">Aquest document no es pot suprimir.</string>
+  <string name="addon_needs_newer_app">La darrera versió d\'aquesta addició necessita una versió més recent de l\'AndBible.</string>
   <string name="bad_document_warning">Aquest document té problemes coneguts.</string>
   <!--Install zip file-->
   <string name="install_zip">Carrega documents des de fitxers</string>
@@ -556,6 +568,8 @@
   <string name="forward">Avança</string>
   <string name="tts_lang_not_available">L\'idioma no està disponible.</string>
   <string name="tts_engine_not_available">La síntesi de veu no funciona en aquest dispositiu. Comprova que hi hagi un motor de veu instal·lat i activat a la configuració de síntesi de veu del sistema.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">S\'està preparant la lectura en veu alta…</string>
   <string name="tts_audio_focus_denied">No s\'ha pogut iniciar la lectura perquè una altra aplicació està utilitzant l\'àudio.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Velocitat de la parla</string>
@@ -957,6 +971,7 @@
   <string name="help_search_title">Cerca</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">El text de cerca pot incloure caràcters especials com *, AND, OR, NOT</string>
+  <string name="help_search_start">Escriu el que vols trobar i toca el botó de cerca que hi ha al costat del text o prem la tecla de cerca del teclat. Mentre el camp és buit, el mateix botó mostra les cerques recents: toca\'n una per tornar-la a executar.</string>
   <string name="help_search_bible">Tria com es combinen les paraules: Totes les paraules troba versets que continguin cada paraula, Qualsevol paraula en troba que continguin almenys una, i Frase troba les paraules una al costat de l\'altra en aquest ordre.\n\nDins d\'una cerca també pots utilitzar * i ? com a comodins (per exemple, beneir* coincideix amb beneït i beneint), combinar termes amb AND, OR i NOT, i cercar directament números de Strong (per exemple, strong:h0430).</string>
   <string name="help_search_epub">Tria com es combinen les paraules: Totes les paraules troba passatges que continguin cada paraula, Qualsevol paraula en troba que continguin almenys una, i Frase troba les paraules una al costat de l\'altra en aquest ordre.\n\nLa sintaxi de consulta en brut passa el teu text al motor de cerca sense canvis, de manera que pots escriure la teva pròpia consulta: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" per a una frase exacta, bless* per coincidir amb qualsevol paraula que comenci per bless, i grace NEAR faith per trobar-les prop l\'una de l\'altra.</string>
   <string name="help_search_details">Consulta %s per a més detalls.</string>
@@ -1049,6 +1064,7 @@
   <string name="how_to_contribute">Com col·laborar?</string>
   <string name="delete_label_only">Suprimeix només l\'etiqueta</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Recomanar a un amic</string>
   <string name="tell_friend_message1">M\'agradaria recomanar-te %s.</string>
   <string name="tell_friend_message2">És una potent i fàcil d\'usar aplicació d\'estudi bíblic sense connexió per a Android.</string>
@@ -1136,6 +1152,7 @@
   <string name="label_underline">Subratllat</string>
   <string name="auto_backups_title">Còpies de seguretat automàtiques</string>
   <string name="backup_file_info">App v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Abans de l\'actualització a la v%1$d, %2$s</string>
   <string name="reset_databases_title">Restableix les bases de dades</string>
   <string name="reset_databases_description">Restableix les bases de dades individuals al seu estat inicial buit. Aquesta acció no es pot desfer.</string>
   <string name="last_crash_info_title">Informació de l\'últim error</string>
@@ -1635,6 +1652,7 @@
   <string name="prompt_is_text_transformation">Transformació de text</string>
   <string name="prompt_is_text_transformation_description">Usa un missatge del sistema simplificat que preserva el format (enllaços, títols, negreta/cursiva) mentre transforma el contingut del text. No s\'usen eines. Ideal per a preguntes de traducció i edició.</string>
   <string name="llm_no_document_creation_intercepted">Tasca completada (creació de documents desactivada)</string>
+  <string name="llm_note_page_deleted">La pàgina s\'ha suprimit, de manera que el text no s\'ha desat.</string>
   <string name="llm_note_updated">Nota actualitzada</string>
   <string name="specify_before_run_title">Especifica la tasca</string>
   <string name="specify_before_run_hint">Descriu la tasca concreta…</string>
@@ -1894,6 +1912,10 @@
   <string name="my_document_import_document">Importa fitxers com a document</string>
   <string name="my_document_import_empty_selection">No s\'han seleccionat fitxers importables</string>
   <string name="my_document_export_success">Les pàgines s\'han exportat correctament</string>
+  <string name="my_document_awaits_sync">Aquest document encara està esperant la sincronització, de manera que el canvi no s\'ha desat. Torna-ho a provar després de la pròxima sincronització completa.</string>
+  <string name="my_document_text_kept_in">No s\'ha pogut desar el text al seu lloc. S\'ha conservat com a pàgina a «%s» a Els meus documents.</string>
+  <string name="study_pad_entry_not_added">No s\'ha pogut afegir l\'entrada perquè aquest bloc d\'estudi, o l\'entrada anterior, ara no és en aquest dispositiu. Si la sincronització no ha acabat, torna-ho a provar després de la pròxima sincronització completa.</string>
+  <string name="unsaved_pages_name">Pàgines no desades</string>
   <string name="ai_doc_choose_page">Tria la pàgina del document de la IA</string>
   <string name="prefs_show_ai_doc_markers_title">Mostra els marcadors dels documents de la IA</string>
   <string name="prefs_show_ai_doc_markers_summary">Mostra icones de marcador per a les pàgines de documents generats per la IA vinculades a versets</string>
@@ -2041,6 +2063,16 @@
   <string name="prompt_favorite_remove">Elimina de les preferides</string>
   <string name="window_unmaximise">Restaura totes les finestres</string>
   <string name="window_menu_button">Menú de la finestra</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimitza la finestra</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimitzada</string>
+  <string name="window_is_active">finestra activa</string>
+  <string name="window_is_links">finestra d\'enllaços</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grup de sincronització %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Tria un document</string>
   <string name="paste_from_clipboard">Enganxa</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Nansa d\'arrossegament</string>
@@ -2265,8 +2297,18 @@
   <string name="download_action">Baixa</string>
   <string name="download_dont_ask_again">Baixa i no ho tornis a preguntar</string>
   <string name="download_dont_ask_again_consequence">En el futur, les baixades començaran sense aquesta pregunta.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Números de Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Baixa també els números de Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Vols baixar també «%s»?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Els números de Strong necessiten aquesta Bíblia.</string>
   <string name="passphrase_did_not_work">La frase de contrasenya no ha funcionat.</string>
   <string name="try_again">Torna-ho a provar</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">No s\'ha pogut actualitzar: %s.</string>
   <string name="interrupted_downloads_lead">Vols tornar a baixar aquests documents?</string>
   <string name="interrupted_downloads_detail">La seva baixada es va interrompre, per això no es van instal·lar.</string>
   <string name="external_link_open_question">Vols obrir aquest enllaç al navegador?</string>
@@ -2348,6 +2390,10 @@
   <string name="sync_fetch_skip_gap_lead">Falten canvis a %s. Vols ometre\'ls?</string>
   <string name="sync_fetch_skip_gap_detail">S\'han copiat les dades del núvol, però falten al servidor canvis d\'un altre dispositiu, de manera que els canvis més nous de tots els teus dispositius estan en pausa fins que arribin. Els canvis omesos no arriben mai a aquest dispositiu, i els canvis posteriors que en depenguin es poden descartar. També pots esperar i ometre\'ls més tard a la configuració de sincronització.</string>
   <string name="sync_skip_gap_not_now">Ara no</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Vols canviar aquest pla abans que acabi la còpia del núvol?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Vols reiniciar aquest pla abans que acabi la còpia del núvol?</string>
+  <string name="reading_plan_unfinished_copy_detail">Pot ser que aquí encara hi falti el progrés d\'aquest pla dels teus altres dispositius. Si continues, es podria substituir o suprimir en tots els teus dispositius. Per conservar-lo, cancel·la i torna-ho a provar després de la pròxima sincronització completa.</string>
+  <string name="reading_plan_awaits_copy_continue">Continua igualment</string>
   <string name="sync_patch_gap_row_title">Canvis que falten: %s</string>
   <string name="sync_patch_gap_row_summary">Falten al servidor canvis d\'un altre dispositiu, de manera que els canvis entrants de tots els teus dispositius estan en pausa. Toca per ometre els canvis que falten en aquest dispositiu.</string>
   <string name="sync_skip_gap_lead">Vols ometre els canvis que falten a «%s»?</string>
@@ -2357,6 +2403,14 @@
   <string name="sync_too_old_detail">Les dades del núvol usen una versió més nova de la que admet aquesta aplicació. La sincronització per a aquestes dades està desactivada de moment; actualitza l\'aplicació per tornar-la a activar.</string>
   <string name="backup_replace_lead">Vols substituir els teus %s per la còpia de seguretat?</string>
   <string name="backup_replace_detail">El que hi ha ara en aquest dispositiu se sobreescriu i no es pot recuperar.</string>
+  <string name="restore_some_left_out_lead">Algunes seccions no es poden restaurar</string>
+  <string name="restore_all_newer_lead">Aquesta còpia de seguretat s\'ha fet amb una versió més recent de l\'aplicació</string>
+  <string name="restore_nothing_usable_lead">Aquesta versió de l\'aplicació no pot restaurar aquesta còpia de seguretat</string>
+  <string name="restore_all_newer_detail">No s\'ha restaurat res. Actualitza l\'aplicació i torna a restaurar aquesta còpia de seguretat. Conté:\n%s</string>
+  <string name="restore_newer_sections">Fetes amb una versió més recent de l\'aplicació. Actualitza l\'aplicació per restaurar-les:\n%s</string>
+  <string name="restore_damaged_sections">Malmeses al fitxer de còpia de seguretat:\n%s</string>
+  <string name="restore_unknown_section">Altre contingut que aquesta versió no coneix</string>
+  <string name="restore_the_rest">Restaura la resta</string>
   <string name="reset_database_lead">Vols restablir «%1$s» al seu estat inicial?</string>
   <string name="reset_database_detail">Totes les dades que conté se suprimeixen de manera permanent. Això no es pot desfer.</string>
   <string name="reset_database_button">Restableix</string>

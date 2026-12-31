@@ -76,7 +76,7 @@
   <string name="help_watch_in_order">Переглядайте навчальні відео по черзі</string>
   <string name="help_play_video">Відтворити відео: %1$s</string>
   <string name="administration">Адміністрування</string>
-  <string name="rate_application">Оцінка та огдяд</string>
+  <string name="rate_application">Оцінка та огляд</string>
   <string name="chooce_document">Вибрати ресурс</string>
   <!--Passage navigation-->
   <string name="choosePassageBookName">Вибрати книгу</string>
@@ -139,6 +139,8 @@
   <string name="search_submit">Шукати</string>
   <string name="search_clear">Очистити текст пошуку</string>
   <string name="search_engine_changed_reindex">Пошуковий рушій оновлено. Потрібно знову створити пошуковий індекс; це може тривати певний час.</string>
+  <string name="search_index_failed">Не вдалося створити пошуковий індекс для %s</string>
+  <string name="search_index_no_strongs">Пошуковий індекс %s не містить номерів Стронга, тому пошук за ними неможливий.</string>
   <string name="search_unsupported_syntax">Цей пошук використовує непідтримуваний синтаксис: %s</string>
   <string name="search_regex">Регулярний вираз (експериментально)</string>
   <string name="search_regex_summary">Regex</string>
@@ -209,7 +211,7 @@
   <string name="prefs_show_bookmarks_summary">Зніміть прапорець, щоб сховати всі закладки</string>
   <string name="prefs_show_mynotes_summary">Показати піктограму у віршах з Мої примітки</string>
   <string name="prefs_show_strongs_summary">Посилання на грецькі та івритські визначення</string>
-  <string name="prefs_show_morphology_summary">Показати грецьку морфологію Робінсона</string>
+  <string name="prefs_show_morphology_summary">Показувати грецьку та єврейську морфологію</string>
   <string name="prefs_section_title_summary">Показати неканонічні назви розділів</string>
   <string name="prefs_red_letter_summary">Показати слова Христа червоним кольором</string>
   <string name="prefs_verse_per_line_title">Один вірш на рядок</string>
@@ -363,6 +365,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Виберіть словник Стронга для визначення єврейських слів</string>
   <string name="choose_strongs_greek_morphology_title">Грецька морфологія Робінзона</string>
   <string name="choose_strongs_greek_morphology_summary">Виберіть словник для визначення грецької морфології Робінзона</string>
+  <string name="strongs_greek_numbering_title">Грецька нумерація Стронга</string>
+  <string name="strongs_greek_numbering_summary">Деякі Біблії нумерують грецькі слова за відмінюваною формою, інші — за словниковою формою. Показані номери: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Як у Біблії</string>
+  <string name="strongs_greek_numbering_dictionary_form">Словникова форма</string>
+  <string name="strongs_greek_numbering_both">Обидва</string>
   <string name="choose_word_lookup_dictionary_title">Словники для пошуку слів</string>
   <string name="choose_word_lookup_dictionary_summary">Вибрати словники для пошуку слів</string>
   <string name="lookup_in_dictionary">Знайти у словниках</string>
@@ -423,6 +430,10 @@
   <string name="download_refreshing_book_list">Оновлення списку доступних ресурсів із серверів ресурсів…</string>
   <string name="download_source_message1">Ресурси завантажуються з слідуючих джерел:</string>
   <string name="error_downloading">Під час завантаження сталася помилка. Перевірте підключення до Інтернету.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Не вдалося завантажити: з’єднання було занадто повільним або перервалося. Перевірте підключення до інтернету та спробуйте ще раз.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Очікування</string>
   <string name="error_downloading_status">Сервер, на якому розміщено %1$s повернув помилку через %2$s (%3$d).</string>
   <string name="storage_space_warning">Недостатньо місця на пристрої.</string>
   <string name="too_many_jobs">Виконується забагато завдань. Зачекайте, поки деякі закінчаться, і спробуйте ще раз.</string>
@@ -449,6 +460,7 @@
   <string name="failed_repositories_message">Не вдалося підключитися до сервера ресурсів: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Не вдалося завантажити файли:\n\n%s\n\n</string>
   <string name="cant_delete_document">Цей ресурс не можна видалити.</string>
+  <string name="addon_needs_newer_app">Для останньої версії цього доповнення потрібна новіша версія AndBible.</string>
   <string name="bad_document_warning">Цей ресурс має відомі проблеми.</string>
   <!--Install zip file-->
   <string name="install_zip">Завантажувати ресурси з файлів</string>
@@ -581,6 +593,8 @@
   <string name="forward">Вперед</string>
   <string name="tts_lang_not_available">Мова недоступна.</string>
   <string name="tts_engine_not_available">Перетворення тексту на мовлення не працює на цьому пристрої. Переконайтеся, що мовленнєвий рушій встановлено й увімкнено в системних налаштуваннях перетворення тексту на мовлення.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Підготовка до озвучення…</string>
   <string name="tts_audio_focus_denied">Не вдалося почати озвучення, бо інший застосунок використовує звук.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Швидкість озвучення</string>
@@ -1013,6 +1027,7 @@
   <string name="help_search_title">Пошук</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Текст пошуку може містити спеціальні символи: *, AND, OR, NOT</string>
+  <string name="help_search_start">Введіть те, що хочете знайти, а потім торкніться кнопки пошуку поруч із текстом або натисніть клавішу пошуку на клавіатурі. Поки поле порожнє, та сама кнопка показує ваші недавні пошуки: торкніться одного, щоб виконати його знову.</string>
   <string name="help_search_bible">Виберіть, як зіставляються слова: «Усі слова» знаходить вірші, що містять кожне слово, «Будь-яке слово» — вірші, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\nУ пошуку також можна використовувати * та ? як символи підстановки (наприклад, bless* знаходить blessed і blessing), поєднувати терміни за допомогою AND, OR і NOT та шукати номери Стронга безпосередньо (наприклад, strong:h0430).</string>
   <string name="help_search_epub">Виберіть, як зіставляються слова: «Усі слова» знаходить уривки, що містять кожне слово, «Будь-яке слово» — уривки, що містять принаймні одне, а «Фраза» — слова поруч у цьому порядку.\n\n«Необроблений синтаксис запиту» передає ваш текст пошуковому рушію без змін, тож можна писати власний запит: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" для точної фрази, bless* для будь-якого слова, що починається з bless, і grace NEAR faith, щоб знайти їх поруч.</string>
   <string name="help_search_details">Будь ласка, перегляньте %s для отримання додаткової інформації</string>
@@ -1120,6 +1135,7 @@
   <string name="how_to_contribute">Як внести свій внесок?</string>
   <string name="delete_label_only">Видалити лише мітку</string>
   <string name="module_size_megabytes">%.1f MB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Порекомендувати другові</string>
   <string name="tell_friend_message1">Рекомендую тобі додаток %s для глибокого і зручного вивчення Біблії.</string>
   <string name="tell_friend_message2">Це потужний, але простий у використанні додаток для вивчення Біблії в автономному режимі для Android.</string>
@@ -1229,6 +1245,7 @@
   <string name="label_underline">Підкреслити</string>
   <string name="auto_backups_title">Автоматичне резервне копіювання</string>
   <string name="backup_file_info">Додаток v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Перед оновленням до v%1$d, %2$s</string>
   <string name="reset_databases_title">Скинути бази даних</string>
   <string name="reset_databases_description">Скинути окремі бази даних до початкового порожнього стану. Це неможливо скасувати.</string>
   <string name="last_crash_info_title">Інформація про останній збій</string>
@@ -1748,6 +1765,7 @@
   <string name="prompt_is_text_transformation">Перетворення тексту</string>
   <string name="prompt_is_text_transformation_description">Використовує спрощений системний промпт, який зберігає форматування (посилання, заголовки, жирний/курсив) під час перетворення тексту. Інструменти не використовуються. Ідеально для промптів перекладу та редагування.</string>
   <string name="llm_no_document_creation_intercepted">Завдання виконано (створення ресурсу вимкнено)</string>
+  <string name="llm_note_page_deleted">Сторінку видалено, тому текст не збережено.</string>
   <string name="llm_note_updated">Примітку оновлено</string>
   <string name="specify_before_run_title">Вказати завдання</string>
   <string name="specify_before_run_hint">Опишіть конкретне завдання…</string>
@@ -2007,6 +2025,10 @@
   <string name="my_document_import_document">Імпортувати файли як ресурс</string>
   <string name="my_document_import_empty_selection">Не вибрано файлів для імпорту</string>
   <string name="my_document_export_success">Сторінки успішно експортовано</string>
+  <string name="my_document_awaits_sync">Цей документ ще очікує на синхронізацію, тому зміну не збережено. Спробуйте ще раз після наступної повної синхронізації.</string>
+  <string name="my_document_text_kept_in">Не вдалося зберегти текст на його місці. Його збережено як сторінку в «%s» у розділі «Мої ресурси».</string>
+  <string name="study_pad_entry_not_added">Не вдалося додати запис, оскільки цього StudyPad або запису перед ним зараз немає на цьому пристрої. Якщо синхронізацію не завершено, спробуйте ще раз після наступної повної синхронізації.</string>
+  <string name="unsaved_pages_name">Незбережені сторінки</string>
   <string name="ai_doc_choose_page">Вибрати сторінку ресурсу ШІ</string>
   <string name="prefs_show_ai_doc_markers_title">Показувати позначки ресурсів ШІ</string>
   <string name="prefs_show_ai_doc_markers_summary">Показувати піктограми позначок для сторінок ресурсів, згенерованих ШІ, пов\'язаних із віршами</string>
@@ -2156,6 +2178,16 @@
   <string name="prompt_favorite_remove">Вилучити з улюблених</string>
   <string name="window_unmaximise">Відновити всі вікна</string>
   <string name="window_menu_button">Меню вікна</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Згорнути вікно</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">згорнуто</string>
+  <string name="window_is_active">активне вікно</string>
+  <string name="window_is_links">вікно посилань</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">група синхронізації %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Вибрати ресурс</string>
   <string name="paste_from_clipboard">Вставити</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Маркер перетягування</string>
@@ -2385,8 +2417,18 @@
   <string name="download_action">Завантажити</string>
   <string name="download_dont_ask_again">Завантажити, більше не питати</string>
   <string name="download_dont_ask_again_consequence">Надалі завантаження починатимуться без цього запитання.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Номери Стронга</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Також завантажити номери Стронга</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Завантажити також «%s»?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Для номерів Стронга потрібна ця Біблія.</string>
   <string name="passphrase_did_not_work">Парольна фраза не підійшла.</string>
   <string name="try_again">Спробувати ще раз</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Не вдалося оновити: %s.</string>
   <string name="interrupted_downloads_lead">Завантажити ці ресурси знову?</string>
   <string name="interrupted_downloads_detail">Їх завантаження було перервано, тому їх не встановлено.</string>
   <string name="external_link_open_question">Відкрити це посилання у браузері?</string>
@@ -2468,6 +2510,10 @@
   <string name="sync_fetch_skip_gap_lead">У %s бракує змін. Пропустити їх?</string>
   <string name="sync_fetch_skip_gap_detail">Дані з хмари скопійовано, але на сервері бракує змін з іншого пристрою, тому новіші зміни з усіх ваших пристроїв призупинено, доки вони не надійдуть. Пропущені зміни ніколи не надійдуть на цей пристрій, а пізніші зміни, що від них залежать, можуть бути відкинуті. Ви також можете зачекати й пропустити їх пізніше в налаштуваннях синхронізації.</string>
   <string name="sync_skip_gap_not_now">Не зараз</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Змінити цей план, доки хмарну копію не завантажено повністю?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Скинути цей план, доки хмарну копію не завантажено повністю?</string>
+  <string name="reading_plan_unfinished_copy_detail">Прогрес цього плану з інших ваших пристроїв може тут поки бути відсутнім. Якщо продовжити, його може бути замінено або видалено на всіх ваших пристроях. Щоб зберегти його, скасуйте дію та спробуйте ще раз після наступної повної синхронізації.</string>
+  <string name="reading_plan_awaits_copy_continue">Усе одно продовжити</string>
   <string name="sync_patch_gap_row_title">Відсутні зміни: %s</string>
   <string name="sync_patch_gap_row_summary">На сервері бракує змін з іншого пристрою, тому вхідні зміни з усіх ваших пристроїв призупинено. Торкніться, щоб пропустити відсутні зміни на цьому пристрої.</string>
   <string name="sync_skip_gap_lead">Пропустити відсутні зміни в «%s»?</string>
@@ -2477,6 +2523,14 @@
   <string name="sync_too_old_detail">Дані в хмарі використовують новішу версію, ніж підтримує цей додаток. Синхронізацію для них поки що вимкнено; оновіть додаток, щоб увімкнути її знову.</string>
   <string name="backup_replace_lead">Замінити ваші %s резервною копією?</string>
   <string name="backup_replace_detail">Те, що зараз на цьому пристрої, буде перезаписано й не підлягатиме відновленню.</string>
+  <string name="restore_some_left_out_lead">Деякі розділи неможливо відновити</string>
+  <string name="restore_all_newer_lead">Цю резервну копію створено в новішій версії застосунку</string>
+  <string name="restore_nothing_usable_lead">Ця версія застосунку не може відновити цю резервну копію</string>
+  <string name="restore_all_newer_detail">Нічого не відновлено. Оновіть застосунок, а потім відновіть цю копію ще раз. Вона містить:\n%s</string>
+  <string name="restore_newer_sections">Створені в новішій версії застосунку. Оновіть застосунок, щоб відновити їх:\n%s</string>
+  <string name="restore_damaged_sections">Пошкоджені у файлі резервної копії:\n%s</string>
+  <string name="restore_unknown_section">Інший вміст, невідомий цій версії</string>
+  <string name="restore_the_rest">Відновити решту</string>
   <string name="reset_database_lead">Скинути «%1$s» до початкового стану?</string>
   <string name="reset_database_detail">Усі дані в ній буде остаточно видалено. Цю дію неможливо скасувати.</string>
   <string name="reset_database_button">Скинути</string>

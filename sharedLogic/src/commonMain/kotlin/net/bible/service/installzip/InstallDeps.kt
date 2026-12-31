@@ -52,9 +52,12 @@ import org.crosswire.jsword.book.sword.SwordGenBook
 import org.koin.mp.KoinPlatform
 
 /** Mirrors classic `InstallZip.installStudyPads`'s unzip + stats step, operating on the
- *  already-acquired local file instead of re-opening the original uri. */
+ *  already-acquired local file instead of re-opening the original uri. The folder is not the one of a database restore
+ *  ([BackupControl]), which empties its own while this import may still wait for the user's answer; a leftover of an
+ *  import that was killed is deleted first. */
 suspend fun studyPadStatsFor(localFile: Path, backup: BackupControl, strings: CoreStrings): Pair<String, Path> {
-    val unzipFolder = backup.internalDbBackupDir / "unzip"
+    val unzipFolder = backup.internalDbBackupDir / "unzip-studypad"
+    FileSystem.SYSTEM.deleteRecursively(unzipFolder, mustExist = false)
     unzip(localFile, unzipFolder)
     val dbFile = unzipFolder / "db/${BookmarkDatabase.dbFileName}"
     val stats = bookmarksDbStats(SyncableDatabaseDefinition.BOOKMARKS, dbFile, strings)

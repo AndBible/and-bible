@@ -77,7 +77,8 @@ class BookmarkCsvHostFlowTest {
         val export = async { flow().exportBookmarksCsv(bookmarks()) }
         runCurrent()
         val english = choice()
-        assertEquals(18, english.options.size)
+        assertEquals(19, english.options.size)
+        assertEquals(table.text("bookmark_style_tag_whole_verse"), english.options.single { it.value == "wholeVerse" }.label)
         assertFalse("notes" in english.selectedIds)
         assertTrue("osisRef" in english.selectedIds)
         table = hostStringTable("fi")
@@ -89,7 +90,7 @@ class BookmarkCsvHostFlowTest {
         dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.SelectedMany(listOf("osisRef", "notes")))
         export.await()
         assertEquals("bible_bookmarks_2026-10-19_14-05.csv", selectedName)
-        assertEquals(16, settings.getStringSet("csv_export_unchecked_columns").size)
+        assertEquals(17, settings.getStringSet("csv_export_unchecked_columns").size)
         assertFalse("notes" in settings.getStringSet("csv_export_unchecked_columns"))
         assertTrue(messages.isEmpty())
     }
@@ -99,7 +100,7 @@ class BookmarkCsvHostFlowTest {
         runCurrent()
         dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.Cancel)
         export.await()
-        assertEquals(18, settings.getStringSet("csv_export_unchecked_columns").size)
+        assertEquals(19, settings.getStringSet("csv_export_unchecked_columns").size)
         assertEquals(0, creates)
     }
 

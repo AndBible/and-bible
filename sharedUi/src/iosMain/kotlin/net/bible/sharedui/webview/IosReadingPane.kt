@@ -42,6 +42,8 @@ import net.bible.sharedui.reading.readingShortcutScript
 import net.bible.sharedui.reading.host.DrawerEdgeHitTarget
 import net.bible.sharedui.reading.host.ReadingPaneFactory
 import net.bible.sharedui.reading.session.BibleWindowSession
+import net.bible.sharedui.reading.session.LeavingPages
+import kotlinx.coroutines.MainScope
 import platform.Foundation.NSLocale
 import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
@@ -366,21 +368,20 @@ object IosReadingWebViews {
     /** Whether a WebView entry is cached for the window (without creating one). */
     internal fun hasEntry(windowId: String): Boolean = entries.containsKey(windowId)
 
+    /** Released web views whose page still saves its open note editors; see [release]. */
+    private val leaving = LeavingPages<ReadingEntry>(MainScope()) { nsLog("bridge: $it") }
+
     /**
-     * Drops the window's WebView for good (window closed): unregisters the handler. The owner must also
-     * `dispose()` the window's [BibleWindowSession]; this does not.
+     * Drops the window's WebView for good (window closed): it leaves the screen at once and hears nothing of the window
+     * any more. A page that has started keeps its `"bridge"` handler until it has saved the note editors open in it
+     * (#4423, [LeavingPages]). The owner must also `dispose()` the window's [BibleWindowSession], before this; this does
+     * not. Of a disposed session's page only the data writes still have an effect.
      */
     fun release(windowId: String) {
         checkMain()
         val entry = entries.remove(windowId) ?: return
         releases++
-        removeConsoleHandler(entry.webView.configuration.userContentController)
         entry.webView.configuration.userContentController.removeScriptMessageHandlerForName(READING_ESCAPE_HANDLER_NAME)
-        if (entry.handlerCount > 0) {
-            entry.webView.configuration.userContentController.removeScriptMessageHandlerForName("bridge")
-            entry.handlerCount = 0
-        }
-        entry.handler = null
         if (entry.selectionHandler != null) {
             entry.webView.configuration.userContentController.removeScriptMessageHandlerForName(SELECTION_HANDLER_NAME)
             entry.selectionHandler = null
@@ -391,7 +392,6 @@ object IosReadingWebViews {
         // Detach the dropped web view: a window rebuilt under the same id must not hear its late termination callbacks.
         entry.navDelegate.released = true
         entry.webView.navigationDelegate = null
-        entry.webView.stopLoading()
         entry.webView.removeFromSuperview()
         entry.webView.stopMacTweaks()
         entry.webView.onWindowOwnershipObserved = null
@@ -399,10 +399,28 @@ object IosReadingWebViews {
         entry.webView.onAttached = null
         entry.webView.isEditing = { false }
         entry.webView.bibleSchemeHandler?.currentDocument = { null }
+        val handler = entry.handler
+        if (handler == null || entry.session?.jsChannel?.loading != false) return dropPage(entry)
+        leaving.leave(entry, ask = { answered ->
+            handler.onEditorsSaved = answered
+            entry.webView.evaluateJavaScript(SAVE_EDITORS_JS) { _, error -> if (error != null) answered() }
+        }, dispose = { dropPage(entry) })
+    }
+
+    private fun dropPage(entry: ReadingEntry) {
+        removeConsoleHandler(entry.webView.configuration.userContentController)
+        if (entry.handlerCount > 0) {
+            entry.webView.configuration.userContentController.removeScriptMessageHandlerForName("bridge")
+            entry.handlerCount = 0
+        }
+        entry.handler?.onEditorsSaved = null
+        entry.handler = null
+        entry.webView.stopLoading()
     }
 
     internal fun resetForTest() {
         for (id in entries.keys.toList()) release(id)
+        leaving.disposeAll()
         bundleLoader = { webView, lang, dark -> loadBibleBundle(webView, lang, dark) }
         activeLanguages = { "[\"en\"]" }
         diagnosticSink = { IosRuntimeDiagnostics.emit(it) }
@@ -526,6 +544,8 @@ internal fun attachReadingGestures(windowId: String, gestures: HostReadingGestur
         windowId,
         entry.webView,
         gestures,
+        isEditing = { entry.session?.editingTextInJs == true },
+        lastPressInModal = { entry.session?.lastPressInModal == true },
         emit = { call -> entry.session?.emit(call) },
     ).also { it.attach() }
 }

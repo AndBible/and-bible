@@ -21,6 +21,7 @@ clearLog: 清除錯誤記錄
 editTextPlaceholder: 點擊編輯文字
 myDocumentEdit: 編輯頁面
 myDocumentEmptyPlaceholder: 點擊開始編輯此頁面
+myDocumentPageUnavailable: 目前無法編輯此頁面。它可能仍在等待同步。
 inputPlaceholder: 在此輸入
 inputReference: 輸入聖經參考
 invalidReference: 未找到經文
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: 您確定要刪除此書籤嗎？
 createdAt: "建立時間：%s"
 lastUpdatedOn: "最後更新：%s"
 strongsAndMorph: 定義與詞形
+strongsUncertain: 原文對應關係不確定。
+strongsAlternative: 另一可能：
 externalLink: 開啟外部連結
 internalLink: 開啟內部連結
 referenceLink: 開啟參考連結

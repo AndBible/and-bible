@@ -21,6 +21,7 @@ clearLog: Vee fout lêer uit
 editTextPlaceholder: Tik om teks te wysig
 myDocumentEdit: Wysig bladsy
 myDocumentEmptyPlaceholder: Tik hier om hierdie bladsy te begin wysig
+myDocumentPageUnavailable: Hierdie bladsy kan nie nou gewysig word nie. Dit wag dalk nog vir sinchronisasie.
 inputPlaceholder: Skryf hier
 inputReference: oer Bybel verwysing in
 invalidReference: Vers nie gevind
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Is jy seker jy wil hierdie boekmerk verwyder?
 createdAt: "Geskep: %s"
 lastUpdatedOn: "Laas opgedateer: %s"
 strongsAndMorph: "Definisie & Morfologie"
+strongsUncertain: Onsekere woordkoppeling.
+strongsAlternative: "Alternatief:"
 externalLink: Maak eksterne skakel oop
 internalLink: Maak interne skakel oop
 referenceLink: Maak verwysings skakel oop

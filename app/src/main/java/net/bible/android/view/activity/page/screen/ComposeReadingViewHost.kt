@@ -449,8 +449,8 @@ class ComposeReadingViewHost(private val activity: ReadingHostActivity) : KoinCo
      * The last tab the user picked, as a tab ID — never an index. An empty tab is HIDDEN, so
      * `visible`'s shape differs between openings (no MRU yet, no commentary for this verse, …) and a
      * stored index would restore a different tab the first time that happened. A stored id that
-     * names no currently-visible tab simply falls back to the first visible one. Each [scope] keeps
-     * its own saved tab ([DocumentSheetScope.tabSettingKey]).
+     * names no currently-visible tab falls back to the Bible sheet's All tab, or the first visible
+     * one ([ReadingHostState.restoreQuickDocTab]). Each [scope] keeps its own saved tab ([DocumentSheetScope.tabSettingKey]).
      */
     internal fun restoreQuickDocTab(scope: DocumentSheetScope, visible: List<DocumentQuickTab>): String? =
         hostState.restoreQuickDocTab(scope, visible)

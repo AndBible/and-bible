@@ -14,6 +14,8 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import net.bible.service.db.assertReleasesAdmissionWithoutTheCallersThread
+import net.bible.service.db.assertWaitsForADatabaseReplacement
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.GlobalContext
@@ -138,6 +140,24 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
 
         assertTrue("dismiss must stop the speech", speakControl.isStopped)
         assertFalse("dismiss must hide the bar even though speech was live", transport.state.value.visible)
+    }
+
+    /** As for the widgets: closing a database under the read, which runs on the app scope, crashes the process. */
+    @Test
+    fun theBookmarksAreNotReadWhileTheDatabasesAreReplaced() {
+        val transport = SpeakTransportServiceImpl(transportScope, fakePlatform, GlobalContext.get().get<AdvancedSpeakSettings>(), speakControl, bookmarkControl)
+        this.transport = transport
+        awaitTransport()
+        assertWaitsForADatabaseReplacement { transport.speakBookmarks() }
+    }
+
+    /** The Speak bar's bookmark button reads on Main. */
+    @Test
+    fun theBookmarkReadNeverHoldsTheDatabasesForABlockedCaller() {
+        val transport = SpeakTransportServiceImpl(transportScope, fakePlatform, GlobalContext.get().get<AdvancedSpeakSettings>(), speakControl, bookmarkControl)
+        this.transport = transport
+        awaitTransport()
+        assertReleasesAdmissionWithoutTheCallersThread { transport.speakBookmarks() }
     }
 
     @Test

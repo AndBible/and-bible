@@ -21,6 +21,7 @@ clearLog: "Supprimer le journal d'erreur"
 editTextPlaceholder: Tapez pour éditer le texte
 myDocumentEdit: Modifier la page
 myDocumentEmptyPlaceholder: Appuyez pour commencer à modifier cette page
+myDocumentPageUnavailable: Cette page ne peut pas être modifiée pour le moment. Elle est peut-être encore en attente de synchronisation.
 inputPlaceholder: Écrire ici
 inputReference: Entrer les références bibliques
 invalidReference: Verset non trouvé
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Êtes-vous certain de vouloir supprimer ce signet 
 createdAt: "Créé : %s"
 lastUpdatedOn: "Dernière mise à jour : %s"
 strongsAndMorph: "Définition & morphologie"
+strongsUncertain: Correspondance incertaine.
+strongsAlternative: "Autre possibilité :"
 externalLink: Ouvrir un lien externe
 internalLink: Ouvrir le lien interne
 referenceLink: Ouvrir un lien de référence

@@ -183,9 +183,15 @@ class CloudSyncRejoinTest {
             uploadFailure?.let { uploadFailure = null; throw it } // stored, but the answer is lost
             return created
         }
-        /** Thrown (once) by the next [delete]. */
+        /** Thrown (once) by the next [delete] or [deleteFolder]. */
         var deleteFailure: Throwable? = null
+        /** For files: a folder is refused, as nginx refuses its DELETE without a trailing slash (#4371). */
         override suspend fun delete(id: String) {
+            if (id in folderIds) throw okio.IOException("409 Conflict: $id is a folder")
+            remove(id)
+        }
+        override suspend fun deleteFolder(id: String) = remove(id)
+        private fun remove(id: String) {
             deleteFailure?.let { deleteFailure = null; throw it }
             val gone = entries.filter { it.id == id || it.parentId == id }.map { it.id }.toSet()
             entries.removeAll { it.id in gone }
@@ -238,6 +244,7 @@ class CloudSyncRejoinTest {
             val watcher = BookInstallWatcher(launcher, starter, provider, docSettings, object : AddonCatalog {
                 override fun clearCaches() {}
                 override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
+                override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
             })
             documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
             assertEquals(true, cloud.signIn())
@@ -569,9 +576,13 @@ class CloudSyncRejoinTest {
     private suspend fun createNew(f: Fixture) =
         f.cloud.executeJoin(f.db, f.cloud.probeJoin(f.db), CloudSync.InitialOperation.CREATE_NEW, backgroundErrors = true)
 
-    /** A local edit, then a pass. */
+    /**
+     * A local edit, then a pass, in a later millisecond than the edit: an edit stamped in the millisecond its patch is read
+     * is sent again with the next patch on purpose (a no-op resend), an upload the tests that count uploads do not expect.
+     */
     private suspend fun edit(f: Fixture, label: String) {
         f.dao.insert(BookmarkEntities.Label(name = label))
+        Thread.sleep(2)
         f.cloud.synchronize()
     }
 
@@ -896,7 +907,7 @@ class CloudSyncRejoinTest {
         val oldFolder = ownFolderId(f)
         val oldName = ownFolderName(f)
         val syncFolder = checkNotNull(f.db.dao.getString(SYNC_FOLDER_FILE_ID_KEY))
-        f.adapter.delete(oldFolder)
+        f.adapter.deleteFolder(oldFolder)
         val other = f.adapter.createNewFolder("other-device", syncFolder)
         uploadAs(f, other.id, 1, "other-1")
         f.cloud.forgetDeviceFolderChecksForTest() // a new process
@@ -934,7 +945,7 @@ class CloudSyncRejoinTest {
         createNew(f)
         edit(f, "own-1")
         val oldFolder = ownFolderId(f)
-        f.adapter.delete(oldFolder)
+        f.adapter.deleteFolder(oldFolder)
         f.adapter.uploads.clear()
         edit(f, "own-2")
         assertEquals(emptyList(), f.adapter.uploads)
@@ -1013,7 +1024,7 @@ class CloudSyncRejoinTest {
         edit(f, "own-1")
         val folder = ownFolderId(f)
         uploadAs(f, folder, 2, "twin-2")
-        f.adapter.onRefusal = { f.adapter.delete(folder) }
+        f.adapter.onRefusal = { f.adapter.deleteFolder(folder) }
         f.adapter.uploads.clear()
 
         val errors = reportedErrors { edit(f, "own-2") }
@@ -1084,7 +1095,7 @@ class CloudSyncRejoinTest {
         edit(f, "own-1")
         edit(f, "own-2")
         val oldFolder = ownFolderId(f)
-        f.adapter.delete(oldFolder)
+        f.adapter.deleteFolder(oldFolder)
         f.cloud.forgetDeviceFolderChecksForTest()
         f.adapter.uploads.clear()
         f.adapter.uploadFailure = okio.IOException("connection reset")
@@ -1572,7 +1583,7 @@ class CloudSyncRejoinTest {
         assertEquals(heldName, f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held at X's gap")
         assertTrue("other-1" !in f.labels())
 
-        f.adapter.delete(x.id)
+        f.adapter.deleteFolder(x.id)
         f.cloud.synchronize()
         assertEquals(heldName, f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "gone, but not made again yet: still held")
 
@@ -1611,7 +1622,7 @@ class CloudSyncRejoinTest {
         f.cloud.synchronize()
         assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
 
-        f.adapter.delete(x.id)
+        f.adapter.deleteFolder(x.id)
         f.cloud.synchronize()
 
         assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
@@ -1945,7 +1956,7 @@ class CloudSyncRejoinTest {
     @Test fun emptyReplacementDoesNotReleaseTheHold() = withFixture(webDav = true) { f ->
         val (x, syncFolder) = heldAtX(f)
         f.adapter.createNewFolder("device-x-22222222", syncFolder)
-        f.adapter.delete(x.id)
+        f.adapter.deleteFolder(x.id)
         f.cloud.synchronize()
         assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "still held")
     }
@@ -1980,7 +1991,7 @@ class CloudSyncRejoinTest {
         f.cloud.synchronize()
         assertEquals("device-x-11111111", f.db.dao.getString(PATCH_GAP_DEVICES_KEY), "sanity: held")
 
-        f.adapter.delete(x.id)
+        f.adapter.deleteFolder(x.id)
         f.cloud.synchronize()
 
         assertTrue(f.db.dao.getString(PATCH_GAP_DEVICES_KEY).isNullOrEmpty(), "released: ${f.db.dao.getString(PATCH_GAP_DEVICES_KEY)}")

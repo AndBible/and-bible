@@ -21,6 +21,7 @@ clearLog: त्रुटि संग्रह साफ़ करें
 editTextPlaceholder: टेक्स्ट संपादित करने के लिए टैप करें
 myDocumentEdit: पेज संपादित करें
 myDocumentEmptyPlaceholder: इस पेज को संपादित करना शुरू करने के लिए टैप करें
+myDocumentPageUnavailable: इस पेज को अभी संपादित नहीं किया जा सकता। हो सकता है कि यह अभी भी सिंक की प्रतीक्षा में हो।
 inputPlaceholder: यहाँ लिखें
 inputReference: बाइबिल संदर्भ दर्ज करें
 invalidReference: " छंद नहीं मिला"
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: क्या आप वाकई इस बुकम
 createdAt: "बनाया गया: %s"
 lastUpdatedOn: "पिछली बार अपडेट किया गया: %s"
 strongsAndMorph: परिभाषा और आकृति विज्ञान
+strongsUncertain: शब्द-मिलान अनिश्चित है।
+strongsAlternative: "विकल्प:"
 externalLink: बाहरी लिंक खोलें
 internalLink: आंतरिक लिंक खोलें
 referenceLink: संदर्भ लिंक खोलें

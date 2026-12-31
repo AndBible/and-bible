@@ -166,6 +166,8 @@
     <string name="search_submit">Search</string>
     <string name="search_clear">Clear search text</string>
     <string name="search_engine_changed_reindex">The search engine has been updated. The search index needs to be created again; this may take a while.</string>
+    <string name="search_index_failed">Could not create the search index for %s</string>
+    <string name="search_index_no_strongs">The search index of %s contains no Strong\'s numbers, so it cannot be searched by them.</string>
     <string name="search_unsupported_syntax">This search uses syntax that is not supported: %s</string>
     <string name="search_regex">Regular expression (experimental)</string>
     <string name="search_regex_summary">Regex</string>
@@ -242,7 +244,7 @@
 
     <string name="prefs_show_mynotes_summary">Show icon in verses with My Note</string>
     <string name="prefs_show_strongs_summary">Links to Greek &amp; Hebrew definitions</string>
-    <string name="prefs_show_morphology_summary">Show Robinson\'s Greek morphology</string>
+    <string name="prefs_show_morphology_summary">Show Greek and Hebrew morphology</string>
     <string name="prefs_section_title_summary">Show non-canonical section titles</string>
     <string name="prefs_red_letter_summary">Show words of Christ in red</string>
 
@@ -413,6 +415,11 @@
     <string name="choose_strongs_hebrew_dictionary_summary">Choose Strongs dictionary for Hebrew word definitions</string>
     <string name="choose_strongs_greek_morphology_title">Robinson Greek morphology</string>
     <string name="choose_strongs_greek_morphology_summary">Choose dictionary for Robinson Greek morphology definitions</string>
+    <string name="strongs_greek_numbering_title">Greek Strong\'s numbering</string>
+    <string name="strongs_greek_numbering_summary">Some Bibles number Greek words by inflected form, others by dictionary form. Numbers shown: %s</string>
+    <string name="strongs_greek_numbering_as_in_bible">As in the Bible</string>
+    <string name="strongs_greek_numbering_dictionary_form">Dictionary form</string>
+    <string name="strongs_greek_numbering_both">Both</string>
     <string name="choose_word_lookup_dictionary_title">Word lookup dictionaries</string>
     <string name="choose_word_lookup_dictionary_summary">Choose dictionaries for looking up words</string>
     <string name="lookup_in_dictionary">Look up in dictionaries</string>
@@ -484,6 +491,10 @@
     <string name="download_refreshing_book_list">Refreshing list of available documents from document servers…</string>
     <string name="download_source_message1">Documents are downloaded from the following sources:</string>
     <string name="error_downloading">An error occurred while downloading.  Please check your internet connection.</string>
+    <!-- Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document. -->
+    <string name="error_downloading_connection">Downloading failed, because the connection was too slow or was lost. Check your internet connection and try again.</string>
+    <!-- Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short. -->
+    <string name="download_waiting">Waiting</string>
     <string name="error_downloading_status">The server which hosts %1$s returned an error due to %2$s (%3$d).</string>
     <string name="storage_space_warning">Insufficient local storage space.</string>
     <string name="too_many_jobs">Too many tasks are running.  Please wait for some to finish and try again.</string>
@@ -510,6 +521,7 @@
     <string name="failed_repositories_message">Could not connect to the following document server: \n\n%s\n\n</string>
     <string name="failed_downloads_message">The following files could not be downloaded:\n\n%s\n\n</string>
     <string name="cant_delete_document">This document can not be deleted.</string>
+    <string name="addon_needs_newer_app">The latest version of this add-on needs a newer version of AndBible.</string>
     <string name="bad_document_warning">This document has known problems.</string>
 
     <!--  Install zip file -->
@@ -652,6 +664,8 @@
     <string name="forward">Forward</string>
     <string name="tts_lang_not_available">Language is not available.</string>
     <string name="tts_engine_not_available">Text-to-speech is not working on this device. Check that a speech engine is installed and enabled in the system\'s text-to-speech settings.</string>
+    <!-- Shown in the speech notification between the tap that starts speech and the first words -->
+    <string name="speak_preparing">Preparing to speak…</string>
     <string name="tts_audio_focus_denied">Speech could not start because another app is using the audio.</string>
 
     <!-- Speak - Bible -->
@@ -1137,6 +1151,7 @@
     <string name="help_search_title">Search</string>
     <!-- TODO: to be removed -->
     <string name="help_search_text2">Search text can include special characters like *, AND, OR, NOT</string>
+    <string name="help_search_start">Type what you want to find, then tap the search button next to the text or press the search key on the keyboard. While the field is empty, the same button shows your recent searches: tap one to run it again.</string>
     <string name="help_search_bible">Choose how the words are matched: All words finds verses containing every word, Any word finds verses containing at least one, and Phrase finds the words next to each other in that order.\n\nWithin a search you can also use * and ? as wildcards (for example bless* matches blessed and blessing), combine terms with AND, OR and NOT, and search Strong\'s numbers directly (for example strong:h0430).</string>
     <string name="help_search_epub">Choose how the words are matched: All words finds passages containing every word, Any word finds passages containing at least one, and Phrase finds the words next to each other in that order.\n\nRaw query syntax passes your text to the search engine unchanged, so you can write your own query: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" for an exact phrase, bless* to match any word starting with bless, and grace NEAR faith to find them close together.</string>
     <string name="help_search_details">Please see %s for more details.</string>
@@ -1253,6 +1268,7 @@
     <string name="how_to_contribute">How to contribute?</string>
     <string name="delete_label_only">Delete label only</string>
     <string name="module_size_megabytes">%.1f MB</string>
+    <string name="module_size_kilobytes">%d kB</string>
     <string name="tell_friend_title">Recommend to a friend</string>
     <string name="tell_friend_message1">I would like to recommend %s to you.</string>
     <string name="tell_friend_message2">It is a powerful, yet easy to use, offline Bible study application for Android.</string>
@@ -1364,6 +1380,7 @@
     <string name="label_underline">Underline</string>
     <string name="auto_backups_title">Auto-Backups</string>
     <string name="backup_file_info">App v%1$d, %2$s</string>
+    <string name="backup_file_info_before_update">Before the update to v%1$d, %2$s</string>
     <string name="reset_databases_title">Reset Databases</string>
     <string name="reset_databases_description">Reset individual databases to their initial empty state. This cannot be undone.</string>
     <string name="last_crash_info_title">Last crash info</string>
@@ -1907,6 +1924,7 @@
     <string name="prompt_is_text_transformation">Text transformation</string>
     <string name="prompt_is_text_transformation_description">Uses a simplified system prompt that preserves formatting (links, headings, bold/italic) while transforming text content. No tools are used. Ideal for translation and editing prompts.</string>
     <string name="llm_no_document_creation_intercepted">Task completed (document creation disabled)</string>
+    <string name="llm_note_page_deleted">The page has been deleted, so the text was not saved.</string>
     <string name="llm_note_updated">Note updated</string>
     <string name="specify_before_run_title">Specify task</string>
     <string name="specify_before_run_hint">Describe the specific task…</string>
@@ -2181,6 +2199,10 @@
     <string name="my_document_import_document">Import files as document</string>
     <string name="my_document_import_empty_selection">No importable files selected</string>
     <string name="my_document_export_success">Pages exported successfully</string>
+    <string name="my_document_awaits_sync">This document is still waiting for sync, so the change was not saved. Try again after the next complete sync.</string>
+    <string name="my_document_text_kept_in">The text could not be saved in its own place. It is kept as a page in “%s” in My Documents.</string>
+    <string name="study_pad_entry_not_added">The entry could not be added, because this StudyPad, or the entry before it, is not on this device now. If sync is not finished, try again after the next complete sync.</string>
+    <string name="unsaved_pages_name">Unsaved pages</string>
     <string name="ai_doc_choose_page">Choose AI document page</string>
     <string name="prefs_show_ai_doc_markers_title">Show AI document markers</string>
     <string name="prefs_show_ai_doc_markers_summary">Show marker icons for AI-generated document pages linked to verses</string>
@@ -2329,6 +2351,16 @@
     <string name="prompt_favorite_remove">Remove from favourites</string>
     <string name="window_unmaximise">Restore all windows</string>
     <string name="window_menu_button">Window menu</string>
+    <!-- Read by screen readers only: what a long press on a window's menu button does -->
+    <string name="window_minimize_action">Minimize window</string>
+    <!-- Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window" -->
+    <string name="window_is_minimized">minimized</string>
+    <string name="window_is_active">active window</string>
+    <string name="window_is_links">links window</string>
+    <!-- Read by screen readers only, after a window button's name. %d is the number of the synchronization group -->
+    <string name="window_sync_group">sync group %d</string>
+    <!-- Read by screen readers only: what a long press on the title, Bible or commentary button does -->
+    <string name="choose_document_action">Choose document</string>
     <string name="paste_from_clipboard">Paste</string>
     <!-- R3 (accessibility audit) -->
     <string name="sheet_drag_handle">Drag handle</string>
@@ -2550,8 +2582,18 @@
     <string name="download_action">Download</string>
     <string name="download_dont_ask_again">Download, don’t ask again</string>
     <string name="download_dont_ask_again_consequence">Downloads start without this question in the future.</string>
+    <!-- Download list: a row under a Bible, for the add-on that supplies its Strong's numbers. -->
+    <string name="download_strongs_addon">Strong\'s numbers</string>
+    <!-- Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers. -->
+    <string name="download_strongs_addon_too">Also download Strong\'s numbers</string>
+    <!-- The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible. -->
+    <string name="download_bible_as_well_question">Download “%s” as well?</string>
+    <!-- Shown under the question "Download “…” as well?": why the Bible is needed. -->
+    <string name="download_bible_as_well_detail">The Strong\'s numbers need this Bible.</string>
     <string name="passphrase_did_not_work">The passphrase did not work.</string>
     <string name="try_again">Try again</string>
+    <!-- One line above the list of Download Documents. %s is a comma-separated list of repository names. -->
+    <string name="could_not_update_repositories">Could not update: %s.</string>
     <string name="interrupted_downloads_lead">Download these documents again?</string>
     <string name="interrupted_downloads_detail">Their download was interrupted, so they were not installed.</string>
     <string name="external_link_open_question">Open this link in your browser?</string>
@@ -2633,6 +2675,10 @@
     <string name="sync_fetch_skip_gap_lead">Changes are missing in %s. Skip them?</string>
     <string name="sync_fetch_skip_gap_detail">The cloud’s data was copied, but changes from another device are missing on the server, so newer changes from all your devices are paused until they arrive. Skipped changes never arrive on this device, and later changes that depend on them may be dropped. You can also wait, and skip them later in the sync settings.</string>
     <string name="sync_skip_gap_not_now">Not now</string>
+    <string name="reading_plan_unfinished_copy_change_lead">Change this plan before the cloud copy is finished?</string>
+    <string name="reading_plan_unfinished_copy_reset_lead">Reset this plan before the cloud copy is finished?</string>
+    <string name="reading_plan_unfinished_copy_detail">This plan’s progress from your other devices may still be missing here. If you continue, it may be replaced or deleted on all your devices. To keep it, cancel and try again after the next complete sync.</string>
+    <string name="reading_plan_awaits_copy_continue">Continue anyway</string>
     <string name="sync_patch_gap_row_title">Missing changes: %s</string>
     <string name="sync_patch_gap_row_summary">Changes from another device are missing on the server, so incoming changes from all your devices are paused. Tap to skip the missing changes on this device.</string>
     <string name="sync_skip_gap_lead">Skip the missing changes in “%s”?</string>
@@ -2642,6 +2688,14 @@
     <string name="sync_too_old_detail">The cloud data uses a newer version than this app supports. Sync for it is turned off for now; update the app to turn it on again.</string>
     <string name="backup_replace_lead">Replace your %s with the backup?</string>
     <string name="backup_replace_detail">What is on this device now is overwritten and cannot be recovered.</string>
+    <string name="restore_some_left_out_lead">Some sections cannot be restored</string>
+    <string name="restore_all_newer_lead">This backup was made with a newer version of the app</string>
+    <string name="restore_nothing_usable_lead">This version of the app cannot restore this backup</string>
+    <string name="restore_all_newer_detail">Nothing was restored. Update the app, then restore this backup again. It contains:\n%s</string>
+    <string name="restore_newer_sections">Made with a newer version of the app. Update the app to restore them:\n%s</string>
+    <string name="restore_damaged_sections">Damaged in the backup file:\n%s</string>
+    <string name="restore_unknown_section">Other content that this version does not know</string>
+    <string name="restore_the_rest">Restore the rest</string>
     <string name="reset_database_lead">Reset “%1$s” to its initial state?</string>
     <string name="reset_database_detail">All data in it is permanently deleted. This cannot be undone.</string>
     <string name="reset_database_button">Reset</string>

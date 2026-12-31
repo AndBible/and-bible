@@ -549,4 +549,149 @@ class DesktopReadingPaneEngineTest {
             app.close()
         }
     }
+
+    private val saved = DesktopReadingPaneEngine.EDITORS_SAVED
+    private fun askedToSave(id: String) = DesktopReadingPaneEngine.SAVE_EDITORS_JS in fake.pane(id).evaluated
+
+    @Test
+    fun openEditorsAreSavedWhenEveryReadyPageHasAnswered() {
+        attach("w1"); attach("w2"); attach("loading")
+        fake.pane("w1").onMessage(readyMessage)
+        fake.pane("w2").onMessage(readyMessage)
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertTrue(askedToSave("w1") && askedToSave("w2"))
+        assertTrue("new Event('pagehide')" in DesktopReadingPaneEngine.SAVE_EDITORS_JS, "what note-save.ts listens to")
+        assertFalse(askedToSave("loading"), "a page without its script has no editor and would never answer")
+        fake.pane("w1").onMessage(saved)
+        fake.pane("w1").onMessage(saved)
+        assertEquals(0, done, "one page answers for itself only")
+        fake.pane("w2").onMessage(saved)
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun savingOpenEditorsWithoutAPageEndsAtOnce() {
+        attach("loading")
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun aPageThatIsGoneIsNotWaitedFor() {
+        attach("w1")
+        fake.pane("w1").onMessage(readyMessage)
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertEquals(0, done)
+        fake.pane("w1").crash()
+        assertEquals(1, done)
+    }
+
+    /** What the page sends when it is asked to save (#4417): the text of its open editor, then the answer. */
+    private fun answerWithNote(pane: net.bible.sharedui.desktop.webengine.FakePane, note: String) {
+        if (!pane.disposed) pane.onMessage("""{"method":"saveBookmarkNote","args":["b1","$note",null,null]}""")
+        if (!pane.disposed) pane.onMessage(saved)
+    }
+
+    private val notes = mutableListOf<String>()
+    private fun noteBridge(name: String) = object : UnimplementedBibleBridge({}, {}) {
+        override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { notes += "$name:$bookmarkId:$note" }
+    }
+
+    private fun attachReady(id: String, e: DesktopReadingPaneEngine = engine, input: DesktopReadingInput = DesktopReadingInput.None): net.bible.sharedui.desktop.webengine.FakePane {
+        e.attach(id, false, noteBridge(id), {}, {}, input)
+        return fake.live(id).also { it.onMessage(readyMessage) }
+    }
+
+    @Test
+    fun aReleasedPageSavesItsOpenEditorsBeforeItIsDisposed() {
+        val pane = attachReady("w1")
+        engine.release("w1")
+        assertEquals(null, engine.paneFor("w1"), "the window goes from the screen at once")
+        assertTrue(DesktopReadingPaneEngine.SAVE_EDITORS_JS in pane.evaluated)
+        answerWithNote(pane, "last")
+        assertEquals(listOf("w1:b1:last"), notes)
+        assertTrue(pane.disposed)
+    }
+
+    @Test
+    fun aReleasedPageThatNeverAnswersIsDisposedAfterTheTimeout() {
+        val e = DesktopReadingPaneEngine(fake, { logs += it }, lang = { "fi" }, releaseTimeoutMs = 200)
+        val pane = attachReady("w1", e)
+        val start = System.nanoTime()
+        javax.swing.SwingUtilities.invokeAndWait { e.release("w1") }
+        assertFalse(pane.disposed)
+        while (!pane.disposed && System.nanoTime() - start < 10_000_000_000) Thread.sleep(5)
+        assertTrue(pane.disposed)
+        assertTrue(System.nanoTime() - start >= 150_000_000, "it had its time")
+    }
+
+    @Test
+    fun aReleasedPageWithoutAnEditorScriptOrWithADeadRendererIsDisposedAtOnce() {
+        attach("loading")
+        engine.release("loading")
+        assertTrue(fake.pane("loading").disposed)
+        val gone = mutableListOf<String>()
+        val e = DesktopReadingPaneEngine(fake, { logs += it }, lang = { "fi" }, onRendererGone = { gone += it })
+        val pane = attachReady("w1", e)
+        e.release("w1")
+        pane.crash()
+        assertTrue(pane.disposed)
+        assertEquals(emptyList(), gone, "a closed window is not recovered")
+        assertEquals(1, fake.panes.count { it.id == "w1" })
+    }
+
+    @Test
+    fun aWindowReopenedMeanwhileGetsItsOwnPageAndTheOldOneStillSaves() {
+        val inputEvents = mutableListOf<String>()
+        val input = object : DesktopReadingInput {
+            override fun handleMessage(windowId: String, text: String) = (text == "gesture").also { if (it) inputEvents += "gesture" }
+            override fun onPaneDisposed(windowId: String, pane: net.bible.sharedui.desktop.webengine.DesktopWebPane) { inputEvents += "disposed" }
+        }
+        val old = attachReady("w1", input = input)
+        engine.release("w1")
+        assertEquals(listOf("disposed"), inputEvents, "the reading input forgets the window at once")
+        engine.attach("w1", false, noteBridge("reopened"), {}, {}, input)
+        val new = engine.paneFor("w1") as net.bible.sharedui.desktop.webengine.FakePane
+        assertNotSame(old, new)
+        old.onMessage("gesture")
+        old.navigate("osis://Gen.1.1")
+        answerWithNote(old, "last")
+        assertEquals(listOf("w1:b1:last"), notes)
+        assertEquals(listOf("disposed"), inputEvents, "the old page does not act on the new window, nor is it told twice")
+        assertTrue(old.disposed)
+        assertFalse(new.disposed)
+        assertSame(new, engine.paneFor("w1"))
+    }
+
+    @Test
+    fun closingTheAppWaitsForAPageThatIsStillSaving() {
+        val pane = attachReady("w1")
+        engine.release("w1")
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        assertEquals(0, done)
+        answerWithNote(pane, "last")
+        assertEquals(1, done)
+        assertEquals(listOf("w1:b1:last"), notes)
+        engine.saveOpenEditors { done++ }
+        assertEquals(2, done, "a disposed page is not asked again")
+    }
+
+    @Test
+    fun aWindowClosedWhileTheAppIsSavingAnswersBothInOrder() {
+        val pane = attachReady("w1")
+        var done = 0
+        engine.saveOpenEditors { done++ }
+        engine.release("w1")
+        answerWithNote(pane, "one")
+        assertEquals(1, done)
+        assertFalse(pane.disposed, "its answer to the release is still to come")
+        answerWithNote(pane, "two")
+        assertTrue(pane.disposed)
+        assertEquals(listOf("w1:b1:one", "w1:b1:two"), notes)
+        assertEquals(1, done)
+    }
 }

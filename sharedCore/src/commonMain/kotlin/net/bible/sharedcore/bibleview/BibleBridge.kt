@@ -21,8 +21,12 @@ interface BibleBridge {
     fun goToPreviousChapter()
     fun parseRef(callId: Long, s: String)
     fun refChooserDialog(callId: Long)
-    fun saveBookmarkNote(bookmarkId: String, note: String?)
-    fun saveGenericBookmarkNote(bookmarkId: String, note: String?)
+    /**
+     * [madeFrom]: the text the editor started from, or saved last; null when not known. The two below have it too.
+     * [contentType]: what the editor writes, "HTML" or "MARKDOWN" (#4400); null when not known. The two below have it too.
+     */
+    fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?)
+    fun saveGenericBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?)
     fun removeBookmark(bookmarkId: String)
     fun removeGenericBookmark(bookmarkId: String)
     fun assignLabels(bookmarkId: String)
@@ -50,7 +54,7 @@ interface BibleBridge {
     fun setStudyPadCursor(labelId: String, orderNumber: Int)
     fun toast(text: String)
     fun updateStudyPadTextEntry(data: String)
-    fun updateStudyPadTextEntryText(id: String, text: String)
+    fun updateStudyPadTextEntryText(id: String, text: String, madeFrom: String?, contentType: String?)
     fun updateBookmarkToLabel(data: String)
     fun updateGenericBookmarkToLabel(data: String)
     fun shareBookmarkVerse(bookmarkId: String)
@@ -89,6 +93,8 @@ interface BibleBridge {
     fun setBookmarkCustomIcon(bookmarkId: String, value: String?)
     fun setGenericBookmarkCustomIcon(bookmarkId: String, value: String?)
     fun reportModalState(value: Boolean)
+    /** A finger landed on the page: whether on an open dialog ([value]) or on the document. Sent for every press. */
+    fun reportPressInModal(value: Boolean)
     fun setBookmarkWholeVerse(bookmarkId: String, value: Boolean)
     fun setGenericBookmarkWholeVerse(bookmarkId: String, value: Boolean)
     fun toggleCompareDocument(documentId: String)

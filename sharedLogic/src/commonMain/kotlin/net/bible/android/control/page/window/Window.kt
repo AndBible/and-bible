@@ -32,6 +32,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.PassageChangeMediator
 import net.bible.android.control.page.CurrentCommentaryPage
 import net.bible.android.control.page.CurrentPageManager
@@ -141,6 +142,12 @@ class Window (
         }
     }
 
+    private val strongsAddonChanges: Subscription = DocumentChanges.strongsAddonChanged.subscribeOnMain { target ->
+        if (!displayedBook?.initials.equals(target, ignoreCase = true)) return@subscribeOnMain
+        // A hidden window loads nothing: forget what it displays, so that it loads when it is shown.
+        if (isVisible) loadText() else displayedBook = null
+    }
+
     init {
         pageManager.window = this
         speakSubscription = SpeakChanges.changes.subscribe { change ->
@@ -247,6 +254,7 @@ class Window (
     fun destroy(destroyView: Boolean = true) {
         speakSubscription.cancel()
         documentUpdates.cancel()
+        strongsAddonChanges.cancel()
         pageManager.destroy()
         if (destroyView) bibleView?.destroy()
     }

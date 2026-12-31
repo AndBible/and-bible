@@ -88,6 +88,7 @@ fun settingsDrawableRes(key: String): Int? = when (key) {
     "strongs_greek_dictionary" -> R.drawable.ic_strongs_greek
     "strongs_hebrew_dictionary" -> R.drawable.ic_strongs_hebrew
     "robinson_greek_morphology" -> R.drawable.ic_morphology_24dp
+    "strongs_greek_numbering" -> R.drawable.ic_strongs_greek // #3576, Compose-only (no classic settings.xml row)
     "disabled_word_lookup_dictionaries" -> R.drawable.ic_dictionary_24dp
     "navigate_to_verse_pref" -> R.drawable.ic_chapter_verse_numbers_24dp
     "open_links_in_special_window_pref" -> R.drawable.ic_link_window_24dp

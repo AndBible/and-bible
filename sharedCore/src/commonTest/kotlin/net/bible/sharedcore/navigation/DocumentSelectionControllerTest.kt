@@ -16,6 +16,10 @@
  */
 package net.bible.sharedcore.navigation
 
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -231,6 +235,52 @@ class DocumentSelectionControllerTest {
         assertTrue(c.selectionMode.value); assertEquals(setOf("a"), c.selectedIds.value)
         c.setTypeFilter(DocTypeFilter.COMMENTARY) // list changes -> exit selection
         assertFalse(c.selectionMode.value); assertTrue(c.selectedIds.value.isEmpty())
+    }
+
+    @Test fun a_reload_keeps_the_selection_of_documents_that_still_exist() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+
+        c.setDocuments(listOf(row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE), row("d", DocCategory.BIBLE)))
+        assertTrue(c.selectionMode.value, "the next tap must select, not start a download")
+        assertEquals(setOf("b"), c.selectedIds.value)
+
+        c.setDocuments(listOf(row("d", DocCategory.BIBLE)))
+        assertFalse(c.selectionMode.value, "nothing selected is left")
+        assertEquals(emptySet(), c.selectedIds.value)
+    }
+
+    @Test fun a_reload_does_not_leave_a_hidden_document_selected() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, en), row("b", DocCategory.BIBLE, en)))
+        c.setLanguage(en)
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        assertEquals(setOf("b"), c.selectedIds.value)
+    }
+
+    @Test fun the_initial_language_keeps_the_selection_it_shows() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, fi), row("b", DocCategory.BIBLE, en)))
+        c.enterSelection(); c.toggle("a"); c.toggle("b")
+        c.setInitialLanguage(en)
+        assertEquals(setOf("b"), c.selectedIds.value)
+        c.setLanguage(en)
+        assertFalse(c.selectionMode.value, "a language the user picks ends the selection")
+    }
+
+    @Test fun a_confirmed_delete_and_an_unlock_end_the_selection() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
+        c.enterSelection(); c.toggle("a")
+        c.requestDeleteConfirm("Delete?")
+        c.confirmDialog()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
+
+        c.enterSelection(); c.toggle("b")
+        c.unlock()
+        assertFalse(c.selectionMode.value); assertEquals(emptySet(), c.selectedIds.value)
     }
 
     @Test fun setLanguage_reports_sticky() {
@@ -510,7 +560,7 @@ class DocumentSelectionControllerTest {
         assertTrue(c.selectionMode.value); assertEquals(setOf("a"), c.selectedIds.value)
 
         // A progress update on the OTHER row -> it becomes BEING_INSTALLED but stays at its index.
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
 
         assertEquals(listOf("a", "b"), c.displayed.value.map { it.docId }) // no re-sort, no float
         val bRow = c.displayed.value.first { it.docId == "b" }
@@ -524,13 +574,13 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
         c.setTypeFilter(DocTypeFilter.ALL)
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false, installed = false)
         val before = c.displayed.value
         // Same status+percent -> no change, same list instance (early return).
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 40, canDelete = false, installed = false)
         assertTrue(before === c.displayed.value)
         // Unknown docId -> no change.
-        c.updateDownloadStatus("does-not-exist", DocInstallStatus.INSTALLED, 100, canDelete = false)
+        c.updateDownloadStatus("does-not-exist", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
         assertTrue(before === c.displayed.value)
     }
 
@@ -548,7 +598,7 @@ class DocumentSelectionControllerTest {
         assertFalse(c.displayed.value.first { it.docId == "a" }.canDelete)
         assertFalse(anySelectedDeletable(c.displayed.value, setOf("a")))
 
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 100, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
 
         assertTrue(c.displayed.value.first { it.docId == "a" }.canDelete)
         assertTrue(c.documents.value.first { it.docId == "a" }.canDelete)
@@ -568,12 +618,22 @@ class DocumentSelectionControllerTest {
         c.setDocuments(listOf(row("a", DocCategory.BIBLE, status = DocInstallStatus.INSTALLED)))
         assertFalse(c.displayed.value.single().canDelete)
 
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true, installed = true)
         assertTrue(c.displayed.value.single().canDelete)
 
         val before = c.displayed.value
-        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = true, installed = true)
         assertTrue(before === c.displayed.value)
+    }
+
+    @Test fun updateDownloadStatus_applies_installed_even_when_nothing_else_changed() {
+        val c = controller()
+        c.setDocuments(listOf(row("a", DocCategory.BIBLE, status = DocInstallStatus.INSTALLED)))
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = false, installed = true)
+        assertTrue(c.displayed.value.single().installed)
+        assertTrue(c.documents.value.single().installed)
+        c.updateDownloadStatus("a", DocInstallStatus.INSTALLED, 0, canDelete = false, installed = false)
+        assertFalse(c.displayed.value.single().installed)
     }
 
     /**
@@ -591,12 +651,12 @@ class DocumentSelectionControllerTest {
         )
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 0, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 0, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 45, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 45, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
         assertEquals(45, c.displayed.value[2].percentDone)
-        c.updateDownloadStatus("c", DocInstallStatus.INSTALLED, 100, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
         assertEquals(DocInstallStatus.INSTALLED, c.displayed.value[2].installStatus)
     }
@@ -605,7 +665,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         c.setDocuments(listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE)))
         assertEquals(2, c.resultCount.value)
-        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 10, canDelete = false)
+        c.updateDownloadStatus("a", DocInstallStatus.BEING_INSTALLED, 10, canDelete = false, installed = false)
         assertEquals(2, c.resultCount.value)
     }
 
@@ -615,7 +675,7 @@ class DocumentSelectionControllerTest {
         c.setTypeFilter(DocTypeFilter.BIBLE)
         assertEquals(listOf("a"), c.displayed.value.map { it.docId })
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
 
         assertEquals(listOf("a"), c.displayed.value.map { it.docId })
         assertEquals(
@@ -629,7 +689,7 @@ class DocumentSelectionControllerTest {
         val c = controller()
         val rows = listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE))
         c.setDocuments(rows)
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
         // A refresh re-pushes the master list, which is where classic re-sorts too.
@@ -642,7 +702,7 @@ class DocumentSelectionControllerTest {
         c.setDocuments(
             listOf(row("a", DocCategory.BIBLE), row("b", DocCategory.BIBLE), row("c", DocCategory.BIBLE)),
         )
-        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false)
+        c.updateDownloadStatus("c", DocInstallStatus.BEING_INSTALLED, 20, canDelete = false, installed = false)
         assertEquals(2, c.displayed.value.indexOfFirst { it.docId == "c" })
 
         c.setTypeFilter(DocTypeFilter.BIBLE)
@@ -655,7 +715,7 @@ class DocumentSelectionControllerTest {
         c.enterSelection()
         c.toggle("a")
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false, installed = false)
 
         assertTrue(c.selectionMode.value)
         assertEquals(setOf("a"), c.selectedIds.value)
@@ -683,12 +743,12 @@ class DocumentSelectionControllerTest {
         c.enterSelection(); c.toggle("a")
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" })
 
-        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.BEING_INSTALLED, 30, canDelete = false, installed = false)
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" })
 
         // Cancel: getDocumentStatus() reverts to NOT_INSTALLED. This is the exact transition
         // refreshRowStatus() feeds through updateDownloadStatus() after the fix.
-        c.updateDownloadStatus("b", DocInstallStatus.NOT_INSTALLED, 0, canDelete = false)
+        c.updateDownloadStatus("b", DocInstallStatus.NOT_INSTALLED, 0, canDelete = false, installed = false)
 
         assertEquals(1, c.displayed.value.indexOfFirst { it.docId == "b" }) // row did not move
         assertEquals(DocInstallStatus.NOT_INSTALLED, c.displayed.value[1].installStatus)
@@ -1002,5 +1062,726 @@ class DocumentSelectionControllerTest {
         c.setQuery("")
         assertEquals("other", c.arrangement.value.repository)
         assertEquals(fi, c.selectedLanguage.value)
+    }
+
+    // --- Strong's add-on sub-rows (#3576) ---
+
+    private fun bible(
+        initials: String, repo: String = "R1", lang: LangOption = en,
+        status: DocInstallStatus = DocInstallStatus.NOT_INSTALLED,
+    ) = row("$repo--$initials", DocCategory.BIBLE, lang, status, abbr = initials)
+        .copy(osisId = initials, name = "Bible $initials", repository = repo, initials = initials)
+
+    private fun addon(
+        target: String, initials: String = "${target}Strongs", repo: String = "R1", rank: Int = 0,
+        status: DocInstallStatus = DocInstallStatus.NOT_INSTALLED, lang: LangOption = en,
+    ) = row("$repo--$initials", DocCategory.AND_BIBLE, lang, status, abbr = initials).copy(
+        osisId = initials, name = "Numbers for $target", repository = repo, initials = initials,
+        addonFor = target, addonVersionRank = rank,
+    )
+
+    private fun DocumentSelectionController.keys() = displayed.value.map { it.listKey }
+    private fun DocumentSelectionController.groupedKeys() = grouped.value.map { g -> g.rows.map { it.listKey } }
+    private fun DocumentSelectionController.sub(key: String) = displayed.value.single { it.listKey == key }
+
+    private fun allGroupingsController() = DocumentSelectionController(
+        langComparator = compareBy { it.displayName },
+        onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+        applicableGroupKeys = DocGroupBy.entries,
+    )
+
+    @Test fun an_addon_follows_its_bible_in_all_bible_and_search() {
+        val c = controller()
+        c.setDocuments(listOf(addon("Beta"), bible("Alpha"), bible("Beta"), bible("Gamma")))
+        val expected = listOf("R1--Alpha", "R1--Beta", "R1--Beta>R1--BetaStrongs", "R1--Gamma")
+        assertEquals(expected, c.keys())
+        c.setTypeFilter(DocTypeFilter.BIBLE)
+        assertEquals(expected, c.keys())
+        c.setQuery("Bible Beta")
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        assertEquals("R1--Beta", c.displayed.value.last().parentDocId)
+        assertEquals("R1--BetaStrongs", c.displayed.value.last().docId)
+    }
+
+    @Test fun an_addon_follows_its_bible_under_every_sort_and_grouping() {
+        val c = allGroupingsController()
+        c.setDocuments(listOf(
+            // Every sortable property of the add-on differs from its Bible's, so sorting it by itself would move it.
+            addon("Beta", initials = "AAA", status = DocInstallStatus.INSTALLED, repo = "R2", lang = fi)
+                .copy(installSizeMb = 0.1, recommended = true),
+            bible("Alpha").copy(installSizeMb = 5.0), bible("Beta").copy(installSizeMb = 9.0),
+            bible("Gamma", lang = fi).copy(installSizeMb = 1.0), row("Comm", DocCategory.COMMENTARY),
+        ))
+        for (key in DocSortKey.entries) for (descending in listOf(false, true)) for (groupBy in DocGroupBy.entries) {
+            c.resetArrangement()
+            c.setGroupBy(groupBy)
+            c.moveSortCriterion(c.arrangement.value.sort.indexOfFirst { it.key == key }, 0)
+            if (descending) c.toggleSortDirection(key)
+            val case = "$key descending=$descending $groupBy"
+            assertEquals(c.keys().indexOf("R1--Beta") + 1, c.keys().indexOf("R1--Beta>R2--AAA"), case)
+            val group = c.groupedKeys().single { "R1--Beta" in it }
+            assertEquals(group.indexOf("R1--Beta") + 1, group.indexOf("R1--Beta>R2--AAA"), case)
+            assertEquals(5, c.groupedKeys().sumOf { it.size }, case)
+        }
+    }
+
+    @Test fun grouped_by_status_an_installed_addon_stays_with_its_bible_and_makes_no_group() {
+        val c = allGroupingsController()
+        c.setGroupBy(DocGroupBy.STATUS)
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", status = DocInstallStatus.INSTALLED)))
+        assertEquals(listOf(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs")), c.groupedKeys())
+        assertEquals(listOf<DocGroupKey>(DocGroupKey.Status(3)), c.grouped.value.map { it.key })
+    }
+
+    @Test fun the_target_is_compared_by_initials_ignoring_case_and_only_with_bibles() {
+        val all = listOf(
+            bible("FinTest"), addon("fintest", initials = "Add"),
+            row("R1--FINTEST-c", DocCategory.COMMENTARY).copy(initials = "FinTest"),
+        )
+        assertEquals(
+            listOf("R1--FinTest", "R1--FinTest>R1--Add", "R1--FINTEST-c"),
+            attachAddons(all.filter { it.addonFor == null }, all).map { it.listKey },
+        )
+    }
+
+    @Test fun the_copy_of_the_bibles_own_repository_wins_over_a_newer_one() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", repo = "R2", rank = 9), addon("Beta", repo = "R1", rank = 1)))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+    }
+
+    @Test fun without_an_own_repository_copy_the_highest_version_wins() {
+        val c = controller()
+        c.setDocuments(listOf(
+            bible("Beta"), addon("Beta", repo = "R2", rank = 1), addon("Beta", repo = "R3", rank = 2),
+            addon("Beta", repo = "R4", rank = -1),
+        ))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R3--BetaStrongs"), c.keys())
+    }
+
+    @Test fun the_copies_of_one_addon_are_matched_ignoring_case() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", initials = "add", repo = "R2", rank = 1), addon("BETA", initials = "ADD", repo = "R3", rank = 2)))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R3--ADD"), c.keys())
+    }
+
+    @Test fun an_installed_or_upgradable_or_downloading_copy_wins_over_the_own_repository() {
+        for (status in listOf(DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE, DocInstallStatus.BEING_INSTALLED)) {
+            val c = controller()
+            c.setDocuments(listOf(
+                bible("Beta", repo = "R1"), bible("Beta", repo = "R2"),
+                addon("Beta", repo = "R1", rank = 9), addon("Beta", repo = "R3", rank = 1, status = status),
+            ))
+            assertEquals(status, c.sub("R1--Beta>R3--BetaStrongs").installStatus)
+            assertEquals(status, c.sub("R2--Beta>R3--BetaStrongs").installStatus)
+        }
+    }
+
+    @Test fun an_addon_installed_from_a_repository_outside_the_catalogue_shows_as_installed() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta").copy(installedFromOtherRepo = true)))
+        assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
+        // A download or its failure is still visible.
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 20, canDelete = true, installed = true)
+        assertEquals(DocInstallStatus.BEING_INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = true, installed = true)
+        assertEquals(DocInstallStatus.ERROR_DOWNLOADING, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
+    }
+
+    @Test fun two_different_addons_give_two_sub_rows_ordered_by_initials_ignoring_case() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", initials = "Zeta"), addon("Beta", initials = "alef")))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--alef", "R1--Beta>R1--Zeta"), c.keys())
+    }
+
+    @Test fun only_the_sub_rows_of_a_bible_with_several_addons_name_themselves() {
+        val c = controller()
+        c.setDocuments(listOf(
+            bible("Alpha"), addon("Alpha", repo = "R1"), addon("Alpha", initials = "ALPHASTRONGS", repo = "R2"),
+            bible("Beta"), addon("Beta", initials = "One"), addon("Beta", initials = "Two"),
+        ))
+        fun marked() = c.displayed.value.filter { it.addonLabel != null }.map { it.listKey }
+        val expected = listOf("R1--Beta>R1--One", "R1--Beta>R1--Two")
+        assertEquals(expected, marked(), "two copies of one add-on are not two add-ons")
+        c.updateDownloadStatus("R1--One", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        assertEquals(expected, marked())
+    }
+
+    @Test fun addons_of_one_bible_are_named_by_abbreviation_or_by_initials_when_it_is_the_same() {
+        val c = controller()
+        c.setDocuments(listOf(
+            bible("Alpha"), addon("Alpha", initials = "A1").copy(abbreviation = "Old"), addon("Alpha", initials = "A2").copy(abbreviation = "New"),
+            bible("Beta"), addon("Beta", initials = "B1").copy(abbreviation = "Num"), addon("Beta", initials = "B2").copy(abbreviation = "Num"),
+        ))
+        assertEquals(listOf("Old", "New", "B1", "B2"), c.displayed.value.mapNotNull { it.addonLabel })
+    }
+
+    @Test fun the_addon_type_does_not_list_an_addon_that_has_its_bible() {
+        val bibles = listOf(bible("Beta"), bible("Alpha", status = DocInstallStatus.INSTALLED).copy(installed = true))
+        val addons = listOf(
+            addon("Beta", repo = "R1"), addon("Beta", repo = "R2"),
+            addon("Alpha", status = DocInstallStatus.INSTALLED).copy(installed = true),
+        )
+        val c = controller()
+        c.setDocuments(bibles + addons + row("font", DocCategory.AND_BIBLE))
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("font"), c.keys())
+        assertEquals(1, c.resultCount.value)
+    }
+
+    private fun installedAddon(target: String, repo: String = "R1") =
+        addon(target, repo = repo, status = DocInstallStatus.INSTALLED).copy(installed = true, canDelete = true)
+
+    @Test fun an_addon_installed_without_its_bible_is_listed_under_the_addon_type() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+        assertTrue(c.displayed.value.single().let { it.canDelete && it.parentDocId == null })
+        assertEquals(1, c.resultCount.value)
+        // Its Bible is installed: no longer an orphan.
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), installedAddon("Beta")))
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun an_addon_installed_without_its_bible_is_found_by_search_also_when_the_bible_is_nowhere() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Alpha"), c.keys(), "All types leaves add-ons out")
+        c.setQuery("BetaStrongs")
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+        // When the Bible is in the list, the search shows the add-on under it, and once.
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        c.pickTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+    }
+
+    /** No enabled repository offers the Bible: there is no row to be under, installed or not. */
+    @Test fun an_installed_addon_whose_installed_bible_is_not_in_the_list_has_a_row_of_its_own() {
+        val c = controller()
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        c.setDocuments(listOf(installedAddon("Beta").copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE)))
+        val row = c.displayed.value.single()
+        assertEquals("R1--BetaStrongs", row.listKey)
+        assertTrue(row.canDelete)
+        assertEquals(DocInstallStatus.UPGRADE_AVAILABLE, row.installStatus)
+    }
+
+    /** Each way in which a copy in the list tells that the Bible is installed. */
+    @Test fun an_addon_whose_installed_bible_is_in_the_list_is_only_a_sub_row() {
+        val copies = listOf(
+            bible("Beta", status = DocInstallStatus.INSTALLED), bible("Beta").copy(installed = true),
+            bible("Beta").copy(installedFromOtherRepo = true),
+        )
+        for (copy in copies) {
+            val c = controller()
+            c.setTypeFilter(DocTypeFilter.ADDON)
+            c.setDocuments(listOf(bible("Beta", repo = "R2"), copy, installedAddon("Beta")))
+            assertEquals(emptyList(), c.keys(), "$copy")
+        }
+    }
+
+    @Test fun an_addon_not_installed_and_without_its_bible_is_not_listed_anywhere() {
+        val c = controller()
+        // A placeholder only tells that the translation cannot be had.
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta").copy(placeholder = true), addon("Beta", repo = "R7", lang = fi)))
+        assertEquals(setOf("R1--Alpha", "R1--Beta"), c.keys().toSet())
+        for (type in DocTypeFilter.entries) {
+            c.setTypeFilter(type)
+            assertTrue(c.keys().none { "BetaStrongs" in it }, "$type")
+        }
+        c.setQuery("BetaStrongs")
+        assertEquals(emptyList(), c.keys())
+        assertEquals(listOf("R1"), c.repositories.value)
+        assertEquals(listOf(en), c.languages.value)
+        assertTrue(seededSearchFoundNothing("BetaStrongs", loading = false, catalogue = c.documents.value), "the link says so")
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        assertFalse(seededSearchFoundNothing("BetaStrongs", loading = false, catalogue = c.documents.value))
+    }
+
+    /** The language filter looks at the Bible, so the language of a sub-row alone would give an empty list. */
+    @Test fun the_language_of_an_addon_is_offered_only_when_it_has_a_row_of_its_own() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", lang = fi)))
+        assertEquals(listOf(en), c.languages.value)
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta").copy(language = fi)))
+        assertEquals(setOf(en, fi), c.languages.value.toSet())
+    }
+
+    @Test fun a_repository_that_holds_only_the_addon_shows_its_bible() {
+        val c = allGroupingsController()
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta", repo = "R2")))
+        for (groupBy in DocGroupBy.entries) {
+            c.setGroupBy(groupBy)
+            c.setRepositoryFilter("R2")
+            assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys(), "$groupBy")
+            assertEquals(listOf(c.keys()), c.groupedKeys(), "$groupBy")
+            assertEquals(1, c.resultCount.value, "$groupBy")
+        }
+        // The Bible that is shown can be searched for by its own name.
+        c.setQuery("Bible Beta")
+        assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys())
+        c.setQuery("Bible Alpha")
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun language_and_type_look_at_the_bible_that_an_addon_brings_in() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta", lang = fi), addon("Beta", repo = "R2", lang = en)))
+        c.setRepositoryFilter("R2")
+        c.setLanguage(en)
+        assertEquals(emptyList(), c.keys())
+        c.setLanguage(fi)
+        assertEquals(2, c.keys().size)
+        c.setTypeFilter(DocTypeFilter.BIBLE)
+        assertEquals(2, c.keys().size)
+        for (type in listOf(DocTypeFilter.COMMENTARY, DocTypeFilter.ADDON)) {
+            c.setTypeFilter(type)
+            assertEquals(emptyList(), c.keys(), "$type")
+        }
+    }
+
+    @Test fun of_several_copies_the_installed_bible_is_brought_in_else_the_newest() {
+        val r1 = bible("Beta", repo = "R1").copy(addonVersionRank = 1)
+        val r2 = bible("Beta", repo = "R2").copy(addonVersionRank = 2)
+        val r3 = bible("Beta", repo = "R3").copy(addonVersionRank = 0)
+        fun found(vararg bibles: DocRow, repo: String? = null): List<String> {
+            val c = controller()
+            c.setDocuments(bibles.toList() + addon("Beta", repo = "R9") + addon("Beta", repo = "R1"))
+            c.setQuery("BetaStrongs")
+            c.setRepositoryFilter(repo)
+            return c.displayed.value.filter { it.parentDocId == null }.map { it.docId }
+        }
+        assertEquals(listOf("R2--Beta"), found(r1, r2, r3))
+        // The other repositories' rows tell that the module is installed from elsewhere.
+        fun DocRow.elsewhere() = copy(installed = true, installedFromOtherRepo = true)
+        assertEquals(
+            listOf("R3--Beta"),
+            found(r1.elsewhere(), r2.elsewhere(), r3.copy(installStatus = DocInstallStatus.INSTALLED, installed = true)),
+        )
+        assertEquals(listOf("R1--Beta"), found(r1, r2, r3, repo = "R1"), "the filtered repository's own copy")
+    }
+
+    @Test fun a_copy_for_a_newer_app_is_a_sub_row_but_gives_way_to_any_other_copy() {
+        val newer = installedAddon("Beta").copy(needsNewerApp = true)
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), newer))
+        assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta>R1--BetaStrongs").installStatus)
+        assertTrue(c.sub("R1--Beta>R1--BetaStrongs").canDelete)
+        val update = installedAddon("Beta", repo = "R2").copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE)
+        c.setDocuments(listOf(bible("Beta").copy(installed = true), newer, update))
+        assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys())
+    }
+
+    @Test fun a_download_leaves_the_rows_in_place_whatever_brought_them_in() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), addon("Alpha", repo = "R2"), bible("Beta"), addon("Beta", repo = "R2")))
+        c.setRepositoryFilter("R2")
+        val order = listOf("R1--Alpha", "R1--Alpha>R2--AlphaStrongs", "R1--Beta", "R1--Beta>R2--BetaStrongs")
+        assertEquals(order, c.keys())
+        for (docId in listOf("R1--Beta", "R2--BetaStrongs")) for (status in listOf(DocInstallStatus.BEING_INSTALLED, DocInstallStatus.INSTALLED)) {
+            c.updateDownloadStatus(docId, status, 50, canDelete = true, installed = status == DocInstallStatus.INSTALLED)
+            assertEquals(order, c.keys(), "$docId $status")
+            assertEquals(listOf(order), c.groupedKeys(), "$docId $status")
+        }
+        // An add-on without its Bible: the row stays, under the type Add-ons, while the Bible is installed.
+        c.setRepositoryFilter(null)
+        c.setDocuments(listOf(bible("Beta"), installedAddon("Beta")))
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        assertEquals(listOf("R1--BetaStrongs"), c.keys())
+    }
+
+    @Test fun an_ordinary_addon_is_listed_as_before() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), row("font", DocCategory.AND_BIBLE).copy(repository = "R2")))
+        assertEquals(listOf("R1--Beta"), c.keys())
+        c.setTypeFilter(DocTypeFilter.ADDON)
+        assertEquals(listOf("font"), c.keys())
+        c.setRepositoryFilter("R2")
+        assertEquals(listOf("font"), c.keys())
+        c.setQuery("font")
+        assertEquals(listOf("font"), c.keys())
+    }
+
+    @Test fun a_hidden_bible_brings_no_sub_row() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta", lang = fi), bible("Alpha"), addon("Beta")))
+        c.setLanguage(en)
+        assertEquals(listOf("R1--Alpha"), c.keys())
+        c.setLanguage(null)
+        c.setTypeFilter(DocTypeFilter.COMMENTARY)
+        assertEquals(emptyList(), c.keys())
+    }
+
+    @Test fun the_filters_do_not_apply_to_the_addon_copies() {
+        val c = allGroupingsController()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", repo = "R2", lang = fi)))
+        c.setLanguage(en)
+        c.setRepositoryFilter("R1")
+        c.setTypeFilter(DocTypeFilter.BIBLE)
+        assertEquals(listOf("R1--Beta", "R1--Beta>R2--BetaStrongs"), c.keys())
+    }
+
+    @Test fun a_search_matching_both_lists_the_addon_once_in_every_grouping() {
+        val c = allGroupingsController()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+        c.setQuery("Beta")
+        for (groupBy in DocGroupBy.entries) {
+            c.setGroupBy(groupBy)
+            assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys(), "$groupBy")
+            assertEquals(listOf(c.keys()), c.groupedKeys(), "$groupBy")
+            assertEquals(1, c.resultCount.value, "$groupBy")
+        }
+    }
+
+    @Test fun a_search_for_the_addons_name_shows_its_bible_with_the_addon() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), bible("Alpha"), addon("Beta")))
+        c.seedSearch("BetaStrongs")
+        assertEquals(listOf("R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        assertEquals(1, c.resultCount.value)
+    }
+
+    @Test fun the_result_count_excludes_sub_rows() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta"), addon("Alpha")))
+        assertEquals(4, c.displayed.value.size)
+        assertEquals(2, c.resultCount.value)
+    }
+
+    @Test fun a_status_update_reaches_every_copy_of_the_sub_row_and_keeps_order_and_selection() {
+        val c = allGroupingsController()
+        c.setGroupBy(DocGroupBy.REPOSITORY)
+        c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), bible("Alpha", "R2"), addon("Beta", repo = "R3")))
+        val order = c.keys()
+        val groups = c.groupedKeys()
+        c.enterSelection(); c.toggle("R3--BetaStrongs")
+
+        c.updateDownloadStatus("R3--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 30, canDelete = true, installed = true)
+
+        assertEquals(order, c.keys())
+        assertEquals(groups, c.groupedKeys())
+        for (rows in listOf(c.displayed.value, c.grouped.value.flatMap { it.rows })) {
+            val subs = rows.filter { it.docId == "R3--BetaStrongs" }
+            assertEquals(listOf(30, 30), subs.map { it.percentDone })
+            assertTrue(subs.all { it.canDelete && it.parentDocId != null })
+        }
+        assertEquals(setOf("R3--BetaStrongs"), c.selectedIds.value)
+        assertTrue(c.selectionMode.value)
+    }
+
+    @Test fun installing_one_copy_turns_the_sub_row_of_another_repository_installed_too() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+        assertEquals("R2--BetaStrongs", c.displayed.value.single { it.parentDocId == "R2--Beta" }.docId)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        val subs = c.displayed.value.filter { it.parentDocId != null }
+        assertEquals(listOf(DocInstallStatus.INSTALLED, DocInstallStatus.INSTALLED), subs.map { it.installStatus })
+        assertTrue(subs.all { it.canDelete })
+        assertEquals(c.displayed.value, c.grouped.value.flatMap { it.rows })
+    }
+
+    @Test fun a_selected_copy_that_a_download_replaces_does_not_stay_selected_unseen() {
+        for (alsoBible in listOf(false, true)) {
+            val c = controller()
+            c.setDocuments(listOf(bible("Beta", "R1"), bible("Beta", "R2"), addon("Beta", repo = "R1"), addon("Beta", repo = "R2")))
+            c.enterSelection()
+            c.toggle("R1--BetaStrongs")
+            if (alsoBible) c.toggle("R1--Beta")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.BEING_INSTALLED, 5, canDelete = false, installed = false)
+            assertTrue("R1--BetaStrongs" in c.selectedIds.value, "still shown, so still selected")
+            c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALL_CANCELLED, 0, canDelete = false, installed = false)
+            c.updateDownloadStatus("R2--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+            assertEquals(setOf("R2--BetaStrongs"), c.displayed.value.filter { it.parentDocId != null }.map { it.docId }.toSet())
+            assertEquals(if (alsoBible) setOf("R1--Beta") else emptySet(), c.selectedIds.value)
+            assertEquals(alsoBible, c.selectionMode.value)
+        }
+    }
+
+    @Test fun a_status_update_of_the_bible_leaves_its_sub_row_alone() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Alpha"), bible("Beta"), addon("Beta")))
+        val sub = c.sub("R1--Beta>R1--BetaStrongs")
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = true, installed = true)
+        assertEquals(listOf("R1--Alpha", "R1--Beta", "R1--Beta>R1--BetaStrongs"), c.keys())
+        assertEquals(DocInstallStatus.INSTALLED, c.sub("R1--Beta").installStatus)
+        assertEquals(sub, c.sub("R1--Beta>R1--BetaStrongs"))
+    }
+
+    @Test fun attaching_without_a_strongs_addon_changes_nothing() {
+        val shown = listOf(bible("Alpha"), row("font", DocCategory.AND_BIBLE))
+        assertSame(shown, attachAddons(shown, shown))
+    }
+
+    // --- Strong's add-on in the download question (#3576) ---
+
+    private fun question(vararg rows: DocRow, docId: String = "R1--Beta"): DocumentSelectionDialog.ConfirmDownload {
+        val c = controller()
+        c.setDocuments(rows.toList())
+        c.requestDownloadConfirm(docId, "Download?", ADDON_LABEL)
+        return c.dialog.value as DocumentSelectionDialog.ConfirmDownload
+    }
+
+    @Test fun a_bible_with_an_uninstalled_addon_offers_it_checked() {
+        assertEquals(
+            DocumentSelectionDialog.ConfirmDownload("Download?", DownloadExtra("R1--BetaStrongs", ADDON_LABEL, checked = true)),
+            question(bible("Beta"), addon("beta", initials = "BetaStrongs"), addon("Alpha")),
+        )
+    }
+
+    @Test fun an_addon_whose_download_failed_or_was_cancelled_is_offered() {
+        for (status in listOf(DocInstallStatus.ERROR_DOWNLOADING, DocInstallStatus.INSTALL_CANCELLED)) {
+            assertEquals("R1--BetaStrongs", question(bible("Beta"), addon("Beta", status = status)).extra?.docId, "$status")
+        }
+    }
+
+    @Test fun without_an_addon_the_question_is_the_ordinary_one() {
+        val ordinary = DocumentSelectionDialog.ConfirmDownload("Download?")
+        assertEquals(ordinary, question(bible("Beta"), addon("Alpha")))
+        // Only a Bible has add-ons: a commentary may share the initials, and the add-on itself is no Bible.
+        assertEquals(ordinary, question(bible("Beta").copy(category = DocCategory.COMMENTARY), addon("Beta")))
+        assertEquals(ordinary, question(bible("Beta"), addon("Beta"), docId = "R1--BetaStrongs"))
+        // The host leaves addonFor out for an add-on that needs a newer app.
+        assertEquals(ordinary, question(bible("Beta"), addon("Beta").copy(addonFor = null)))
+        // The document chooser gives no label.
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.requestDownloadConfirm("R1--Beta", "Download?")
+        assertEquals(ordinary, c.dialog.value)
+    }
+
+    @Test fun an_addon_installed_from_any_repository_or_on_its_way_is_not_offered() {
+        for (status in listOf(DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE, DocInstallStatus.BEING_INSTALLED)) {
+            assertNull(question(bible("Beta"), addon("Beta"), addon("Beta", repo = "R2", status = status)).extra, "$status")
+        }
+        assertNull(question(bible("Beta"), addon("Beta").copy(installedFromOtherRepo = true)).extra, "a repository not listed")
+        // A failed update: the old version is still installed.
+        assertNull(question(bible("Beta"), addon("Beta", status = DocInstallStatus.ERROR_DOWNLOADING).copy(installed = true)).extra)
+    }
+
+    @Test fun of_two_addons_the_one_whose_initials_sort_first_is_offered() {
+        assertEquals("R1--aNumbers", question(bible("Beta"), addon("Beta", "BNumbers"), addon("Beta", "aNumbers")).extra?.docId)
+        // It is the one that would be used, so when it is installed the other one is not offered.
+        assertNull(question(bible("Beta"), addon("Beta", "BNumbers"), addon("Beta", "aNumbers", status = DocInstallStatus.INSTALLED)).extra)
+    }
+
+    @Test fun the_offered_copy_is_the_one_of_the_sub_row() {
+        val copies = arrayOf(addon("Beta", repo = "R1", rank = 0), addon("Beta", repo = "R2", rank = 1), addon("Beta", repo = "R3", rank = 2))
+        assertEquals("R1--BetaStrongs", question(bible("Beta"), *copies).extra?.docId)
+        assertEquals("R3--BetaStrongs", question(bible("Beta", repo = "R9"), *copies, docId = "R9--Beta").extra?.docId)
+    }
+
+    /** [confirmed] gets "a" for a document, and "a then b" for a Bible with the add-on that waits for it. */
+    private fun downloading(confirmed: MutableList<String>) = DocumentSelectionController(
+        langComparator = compareBy { it.displayName },
+        onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+        onConfirmDownload = { confirmed += it },
+        onConfirmDownloadWithAddon = { bible, addon -> confirmed += "$bible then $addon" },
+    )
+
+    @Test fun confirming_downloads_the_bible_and_then_the_addon() {
+        val confirmed = mutableListOf<String>()
+        val c = downloading(confirmed)
+        c.setDocuments(listOf(addon("Beta"), bible("Beta")))
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        c.confirmDialog()
+        assertEquals(listOf("R1--Beta then R1--BetaStrongs"), confirmed)
+        assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+        c.confirmDialog()
+        assertEquals(1, confirmed.size)
+    }
+
+    @Test fun confirming_unchecked_downloads_only_the_bible() {
+        val confirmed = mutableListOf<String>()
+        val c = downloading(confirmed)
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        c.setDownloadExtra(false)
+        assertEquals(false, (c.dialog.value as DocumentSelectionDialog.ConfirmDownload).extra?.checked)
+        c.confirmDialog()
+        assertEquals(listOf("R1--Beta"), confirmed)
+        // The choice belongs to that question only.
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        c.setDownloadExtra(false)
+        c.setDownloadExtra(true)
+        c.confirmDialog()
+        assertEquals(listOf("R1--Beta", "R1--Beta then R1--BetaStrongs"), confirmed)
+    }
+
+    @Test fun cancelling_the_question_downloads_neither() {
+        val confirmed = mutableListOf<String>()
+        val c = downloading(confirmed)
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        c.dismissDialog()
+        c.confirmDialog()
+        assertEquals(emptyList(), confirmed)
+    }
+
+    @Test fun setting_the_checkbox_does_nothing_without_one() {
+        val c = controller()
+        c.setDownloadExtra(true)
+        assertEquals(DocumentSelectionDialog.None, c.dialog.value)
+        c.requestDownloadConfirm("KJV", "Download KJV")
+        c.setDownloadExtra(true)
+        assertEquals(DocumentSelectionDialog.ConfirmDownload("Download KJV"), c.dialog.value)
+    }
+
+    private fun missingBible(vararg rows: DocRow, docId: String = "R1--BetaStrongs", parent: String? = null): String? {
+        val c = controller()
+        c.setDocuments(rows.toList())
+        return c.missingBibleOf(docId, parent)?.docId
+    }
+
+    @Test fun an_addon_misses_its_bible_only_when_no_copy_of_it_is_installed_or_on_its_way() {
+        assertEquals("R1--beta", missingBible(bible("beta"), addon("Beta")))
+        for (status in listOf(DocInstallStatus.INSTALLED, DocInstallStatus.UPGRADE_AVAILABLE, DocInstallStatus.BEING_INSTALLED)) {
+            assertNull(missingBible(bible("Beta"), bible("BETA", repo = "R2", status = status), addon("Beta"), parent = "R1--Beta"), "$status")
+        }
+        assertNull(missingBible(bible("Beta").copy(installedFromOtherRepo = true), addon("Beta")), "a repository not listed")
+    }
+
+    /** The only installed Bible cannot be deleted, so canDelete does not tell that it is installed. */
+    @Test fun a_bible_whose_update_failed_is_not_missing() {
+        val failed = bible("Beta", status = DocInstallStatus.ERROR_DOWNLOADING)
+        assertNull(missingBible(failed.copy(installed = true, canDelete = false), addon("Beta")))
+        assertEquals("R1--Beta", missingBible(failed, addon("Beta")), "a failed first download")
+    }
+
+    @Test fun a_bible_installed_on_this_page_is_not_missing_after_its_update_fails() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        assertEquals("R1--Beta", c.missingBibleOf("R1--BetaStrongs", null)?.docId)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
+        c.updateDownloadStatus("R1--Beta", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = false, installed = true)
+        assertNull(c.missingBibleOf("R1--BetaStrongs", null))
+    }
+
+    @Test fun an_addon_installed_on_this_page_is_not_offered_after_its_update_fails() {
+        val c = controller()
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.INSTALLED, 100, canDelete = false, installed = true)
+        c.updateDownloadStatus("R1--BetaStrongs", DocInstallStatus.ERROR_DOWNLOADING, 0, canDelete = false, installed = true)
+        c.requestDownloadConfirm("R1--Beta", "Download?", ADDON_LABEL)
+        assertEquals(DocumentSelectionDialog.ConfirmDownload("Download?"), c.dialog.value)
+    }
+
+    @Test fun an_installed_addon_does_not_ask_for_its_missing_bible() {
+        val installed = addon("Beta", status = DocInstallStatus.INSTALLED).copy(installed = true)
+        assertNull(missingBible(bible("Beta"), installed))
+        assertNull(missingBible(bible("Beta"), installed.copy(installStatus = DocInstallStatus.UPGRADE_AVAILABLE), parent = "R1--Beta"))
+        // Another repository's copy of it, in the add-on filter.
+        assertNull(missingBible(bible("Beta"), installed, addon("beta", "BETASTRONGS", repo = "R2"), docId = "R2--BETASTRONGS"))
+        // Another add-on of the same Bible says nothing about this one.
+        assertEquals("R1--Beta", missingBible(bible("Beta"), installed, addon("Beta", "Other"), docId = "R1--Other"))
+    }
+
+    @Test fun a_bible_in_no_repository_is_not_asked_for() {
+        assertNull(missingBible(bible("Alpha"), addon("Beta")))
+        assertNull(missingBible(bible("Beta").copy(category = DocCategory.COMMENTARY), addon("Beta")))
+        assertNull(missingBible(bible("Beta").copy(placeholder = true), addon("Beta"), parent = "R1--Beta"), "a row that cannot be downloaded")
+        assertNull(missingBible(bible("Beta"), addon("Beta"), docId = "R1--Beta"), "a Bible misses none")
+    }
+
+    @Test fun the_missing_bible_is_the_tapped_one_then_the_addons_repository_then_the_newest() {
+        val r1 = bible("Beta", repo = "R1").copy(addonVersionRank = 0)
+        val r2 = bible("Beta", repo = "R2").copy(addonVersionRank = 2)
+        val r3 = bible("Beta", repo = "R3").copy(addonVersionRank = 1)
+        assertEquals("R3--Beta", missingBible(r1, r2, r3, addon("Beta"), parent = "R3--Beta"))
+        assertEquals("R1--Beta", missingBible(r3, r2, r1, addon("Beta")))
+        assertEquals("R2--Beta", missingBible(r1, r2, r3, addon("Beta", repo = "R9"), docId = "R9--BetaStrongs"))
+    }
+
+    @Test fun confirming_the_bible_question_downloads_the_bible_and_then_the_addon() {
+        val confirmed = mutableListOf<String>()
+        val c = downloading(confirmed)
+        c.setDocuments(listOf(bible("Beta"), addon("Beta")))
+        c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?", "Why")
+        assertEquals(DocumentSelectionDialog.ConfirmDownload("As well?", detail = "Why"), c.dialog.value)
+        c.confirmDialog()
+        assertEquals(listOf("R1--Beta then R1--BetaStrongs"), confirmed)
+        c.requestDownloadWithBibleConfirm("R1--BetaStrongs", "R1--Beta", "As well?")
+        c.dismissDialog()
+        c.confirmDialog()
+        assertEquals(1, confirmed.size, "Cancel downloads nothing")
+    }
+
+    @Test fun selecting_a_sub_row_names_its_bible_row() {
+        val selected = mutableListOf<Pair<String, String?>>()
+        fun selecting(onSelectSubRow: ((String, String) -> Unit)?) = if (onSelectSubRow == null) DocumentSelectionController(
+            langComparator = compareBy { it.displayName }, onSelect = { selected += it to null },
+            onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+        ) else DocumentSelectionController(
+            langComparator = compareBy { it.displayName }, onSelect = { selected += it to null },
+            onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {}, onSelectSubRow = onSelectSubRow,
+        )
+        val c = selecting { docId, parent -> selected += docId to parent }
+        c.select("a")
+        c.select("b", parentDocId = "a")
+        selecting(null).select("c", parentDocId = "a")
+        assertEquals(listOf("a" to null, "b" to "a", "c" to null), selected)
+    }
+
+    @Test fun failed_repositories_are_published_and_cleared() {
+        val c = controller()
+        assertEquals(emptyList(), c.failedRepositories.value)
+        c.setFailedRepositories(listOf("CrossWire", "Lockman (CrossWire)"))
+        assertEquals(listOf("CrossWire", "Lockman (CrossWire)"), c.failedRepositories.value)
+        c.setFailedRepositories(emptyList())
+        assertEquals(emptyList(), c.failedRepositories.value)
+    }
+
+    @Test fun catalogue_loading_is_true_until_the_last_overlapping_load_ends() = runTest {
+        val c = controller()
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        val a = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { first.await() } }
+        val b = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { second.await() } }
+        assertTrue(c.catalogueLoading.value)
+        first.complete(Unit); a.join()
+        assertTrue(c.catalogueLoading.value)
+        second.complete(Unit); b.join()
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    @Test fun retry_does_not_start_twice_while_a_load_runs() = runTest {
+        val c = controller()
+        c.setFailedRepositories(listOf("CrossWire"))
+        val gate = CompletableDeferred<Unit>()
+        var reloads = 0
+        val reload: suspend () -> Unit = { reloads++; gate.await(); c.setFailedRepositories(emptyList()) }
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { c.retryFailedRepositories(reload) }
+        launch(start = CoroutineStart.UNDISPATCHED) { c.retryFailedRepositories(reload) }
+        assertEquals(1, reloads)
+        gate.complete(Unit); first.join()
+        assertEquals(emptyList(), c.failedRepositories.value)
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    @Test fun retry_is_ignored_while_another_load_runs() = runTest {
+        val c = controller()
+        val gate = CompletableDeferred<Unit>()
+        val load = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { gate.await() } }
+        var reloads = 0
+        c.retryFailedRepositories { reloads++ }
+        assertEquals(0, reloads)
+        gate.complete(Unit); load.join()
+        c.retryFailedRepositories { reloads++ }
+        assertEquals(1, reloads)
+    }
+
+    @Test fun a_cancelled_load_ends_the_loading_state() = runTest {
+        val c = controller()
+        val load = launch(start = CoroutineStart.UNDISPATCHED) { c.trackCatalogueLoad { awaitCancellation() } }
+        assertTrue(c.catalogueLoading.value)
+        load.cancelAndJoin()
+        assertFalse(c.catalogueLoading.value)
+    }
+
+    private companion object {
+        const val ADDON_LABEL = "Also the numbers"
     }
 }

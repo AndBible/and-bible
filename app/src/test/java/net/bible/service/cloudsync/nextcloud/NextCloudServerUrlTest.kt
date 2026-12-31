@@ -18,12 +18,10 @@ import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeoutException
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class NextCloudServerUrlTest {
     class SignInActivity : ActivityBase()
 

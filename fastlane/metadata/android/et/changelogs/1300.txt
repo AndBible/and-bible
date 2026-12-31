@@ -1,0 +1,8 @@
+• Nähtav otsingunupp ja vähem ebaõnnestunud otsinguid
+• Märkme tööriistariba puudutamine ei sulge enam märget
+• Kuulamisloendi vidin näitab kõiki oma järjehoidjaid
+• Uued järjehoidjad ilmuvad loendisse kohe
+• Minu dokumendid püsib ajakohane
+• Muud parandused ja täiustused
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

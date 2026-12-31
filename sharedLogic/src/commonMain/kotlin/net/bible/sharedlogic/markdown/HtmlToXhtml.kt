@@ -19,24 +19,24 @@ package net.bible.sharedlogic.markdown
 import net.bible.sharedlogic.text.HtmlEntities
 
 /**
- * Post-processing of generated HTML into XHTML that is safe for the OSIS/XML pipeline, the counterpart of
- * `ensureXhtmlCompatible` in `MarkdownToXhtml` (`:app`). Pure string work so it is tested on the JVM although the
- * Markdown parser feeding it (JetBrains markdown) only exists on iOS.
+ * Post-processing of generated HTML into XHTML that is safe for the OSIS/XML pipeline, for the Markdown renderers of all
+ * platforms: `MarkdownToXhtml` (Android, commonmark-java) and `HostMarkdownRenderer` (iOS and desktop, JetBrains markdown).
  *
  * Steps: strip the `<body>` wrapper the JetBrains generator adds; make void elements self-closing; keep the five XML
  * built-in entities and numeric references; replace every HTML4 named entity by its character (the common `HtmlEntities` table, a port of
- * commons-text `unescapeHtml4`, as Android does). Deviation: a name that is not an HTML4 entity is escaped
- * (`&amp;name;`) so the result is always well-formed XML instead of failing the parse later.
+ * commons-text `unescapeHtml4`). A name that is not an HTML4 entity is escaped (`&amp;name;`) so that it does
+ * not fail the XML parse later.
  */
 object HtmlToXhtml {
     private val xmlBuiltIn = setOf("amp", "lt", "gt", "quot", "apos")
     private val entityRegex = Regex("&([a-zA-Z][a-zA-Z0-9]*);")
-    private val voidRegex = Regex("<(br|hr|img|input|wbr|col)\\b([^<>]*?)\\s*/?>", RegexOption.IGNORE_CASE)
+    private val voidStartRegex = Regex("<(br|hr|img|input|wbr|col)\\b", RegexOption.IGNORE_CASE)
+    private val endTagRegex = Regex("\\s*</([a-z]+)>", RegexOption.IGNORE_CASE)
     private val bodyRegex = Regex("^\\s*<body\\b[^>]*>(.*)</body>\\s*$", RegexOption.DOT_MATCHES_ALL)
 
     fun toXhtml(html: String): String {
         val unwrapped = bodyRegex.matchEntire(html)?.groupValues?.get(1) ?: html
-        val selfClosed = voidRegex.replace(unwrapped) { "<${it.groupValues[1]}${it.groupValues[2]} />" }
+        val selfClosed = closeVoidTags(unwrapped)
         return entityRegex.replace(selfClosed) { m ->
             val name = m.groupValues[1]
             when {
@@ -44,5 +44,34 @@ object HtmlToXhtml {
                 else -> HtmlEntities.unescapeHtml4(m.value).takeIf { it != m.value } ?: "&amp;$name;"
             }
         }
+    }
+
+    private fun closeVoidTags(html: String): String = buildString(html.length + 16) {
+        var pos = 0
+        for (start in voidStartRegex.findAll(html)) {
+            if (start.range.first < pos) continue // in an attribute value of the tag before
+            val attributesStart = start.range.last + 1
+            val end = tagEnd(html, attributesStart) ?: continue
+            val name = start.groupValues[1]
+            val attributes = html.substring(attributesStart, end).trimEnd().removeSuffix("/").trimEnd().replace("<", "&lt;")
+            append(html, pos, start.range.first).append('<').append(name).append(attributes).append(" />")
+            val endTag = endTagRegex.matchAt(html, end + 1)?.takeIf { it.groupValues[1].equals(name, ignoreCase = true) }
+            pos = endTag?.let { it.range.last + 1 } ?: (end + 1)
+        }
+        append(html, pos, html.length)
+    }
+
+    /** The index of the `>` that ends the tag; one in a quoted value does not. Null when the tag does not end. */
+    private fun tagEnd(html: String, attributesStart: Int): Int? {
+        var i = attributesStart
+        while (i < html.length) {
+            when (val c = html[i]) {
+                '>' -> return i
+                '<' -> return null
+                '"', '\'' -> i = html.indexOf(c, i + 1).takeIf { it >= 0 } ?: return null
+            }
+            i++
+        }
+        return null
     }
 }

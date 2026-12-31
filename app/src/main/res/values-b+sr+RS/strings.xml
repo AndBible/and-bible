@@ -139,6 +139,8 @@
   <string name="search_submit">Претражи</string>
   <string name="search_clear">Обриши текст претраге</string>
   <string name="search_engine_changed_reindex">Претраживач је ажуриран. Индекс претраге мора поново да се направи; ово може потрајати.</string>
+  <string name="search_index_failed">Није могуће направити индекс претраге за %s</string>
+  <string name="search_index_no_strongs">Индекс претраге за %s не садржи Стронгове бројеве, па се по њима не може претраживати.</string>
   <string name="search_unsupported_syntax">Ова претрага користи синтаксу која није подржана: %s</string>
   <string name="search_regex">Регуларни израз (експериментално)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Одштриклирај да се сакрију сви обележивачи</string>
   <string name="prefs_show_mynotes_summary">Прикажи иконицу у стиховима са Мојом белешком</string>
   <string name="prefs_show_strongs_summary">Везе ка дефиницијама на грчком и хебрејском</string>
-  <string name="prefs_show_morphology_summary">Прикажи Робинсонову грчку морфологију</string>
+  <string name="prefs_show_morphology_summary">Прикажи грчку и хебрејску морфологију</string>
   <string name="prefs_section_title_summary">Прикажи неканонске наслове делова</string>
   <string name="prefs_red_letter_summary">Прикажи Христове речи црвеном бојом</string>
   <string name="prefs_verse_per_line_title">Један стих по реду</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Изабери Стронгов речник за дефиниције хебрејских речи</string>
   <string name="choose_strongs_greek_morphology_title">Робинсонова грчка морфологија</string>
   <string name="choose_strongs_greek_morphology_summary">Изабери речник за дефиниције Робинсонове грчке морфологије</string>
+  <string name="strongs_greek_numbering_title">Стронгова нумерација грчког</string>
+  <string name="strongs_greek_numbering_summary">Неке Библије нумеришу грчке речи према промењеном облику, а друге према речничком облику. Приказани бројеви: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Као у Библији</string>
+  <string name="strongs_greek_numbering_dictionary_form">Речнички облик</string>
+  <string name="strongs_greek_numbering_both">Оба</string>
   <string name="choose_word_lookup_dictionary_title">Речници за тражење речи</string>
   <string name="choose_word_lookup_dictionary_summary">Изабери речнике за тражење речи</string>
   <string name="lookup_in_dictionary">Потражи у речницима</string>
@@ -422,6 +429,10 @@
   <string name="download_refreshing_book_list">Освежавам листу доступних докумената са документ-сервера...</string>
   <string name="download_source_message1">Документа се преузимају са следећих извора:</string>
   <string name="error_downloading">Грешка приликом преузимања. Проверите везу са интернетом.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Преузимање није успело јер је веза била преспора или је прекинута. Проверите интернет везу и покушајте поново.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">На чекању</string>
   <string name="error_downloading_status">Хост сервер %1$s је наишао на грешку услед %2$s (%3$d).</string>
   <string name="storage_space_warning">Недовољно простора на локалном складишту.</string>
   <string name="too_many_jobs">Превише задатака се извршава. Молим сачекајте да се неки заврше па пробајте поново.</string>
@@ -448,6 +459,7 @@
   <string name="failed_repositories_message">Неуспело повезивање на ризнице следећег документа: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Следеће датотеке не могу бити преузете:n\n%s\n\n</string>
   <string name="cant_delete_document">Овај документ се не може избрисати</string>
+  <string name="addon_needs_newer_app">За најновију верзију овог додатка потребна је новија верзија апликације AndBible.</string>
   <string name="bad_document_warning">Овај документ има познатих проблема.</string>
   <!--Install zip file-->
   <string name="install_zip">Учитај документа из Менаџера фајлова</string>
@@ -580,6 +592,8 @@
   <string name="forward">Премотај унапред</string>
   <string name="tts_lang_not_available">Језик није доступан.</string>
   <string name="tts_engine_not_available">Претварање текста у говор не ради на овом уређају. Проверите да ли је говорни механизам инсталиран и омогућен у системским поставкама претварања текста у говор.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Припрема изговора…</string>
   <string name="tts_audio_focus_denied">Говор није могао да почне јер друга апликација користи звук.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Брзина изговора</string>
@@ -1017,6 +1031,7 @@
   <string name="help_search_title">Претрага</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Текст претраге може садржати специјалне знакове попут *, И, ИЛИ, НЕ</string>
+  <string name="help_search_start">Унесите оно што желите да нађете, а затим додирните дугме за претрагу поред текста или притисните тастер за претрагу на тастатури. Док је поље празно, исто дугме приказује недавне претраге: додирните неку да је поново покренете.</string>
   <string name="help_search_bible">Изаберите како се речи упоређују: Све речи налази стихове који садрже сваку реч, Било која реч налази стихове који садрже бар једну, а Фраза налази речи једну поред друге тим редоследом.\n\nУнутар претраге можете користити и * и ? као џокер знакове (на пример bless* одговара речима blessed и blessing), комбиновати изразе са AND, OR и NOT и директно претраживати Стронгове бројеве (на пример strong:h0430).</string>
   <string name="help_search_epub">Изаберите како се речи упоређују: Све речи налази одломке који садрже сваку реч, Било која реч налази одломке који садрже бар једну, а Фраза налази речи једну поред друге тим редоследом.\n\nСирова синтакса упита прослеђује ваш текст претраживачу непромењен, па можете написати сопствени упит: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" за тачну фразу, bless* за сваку реч која почиње са bless и grace NEAR faith да их нађете блиске једну другој.</string>
   <string name="help_search_details">Погледајте %s за више детаља.</string>
@@ -1127,6 +1142,7 @@
   <string name="how_to_contribute">Како можете допринети?</string>
   <string name="delete_label_only">Обриши само ознаку</string>
   <string name="module_size_megabytes">%.1fMB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Препоручите пријатељу</string>
   <string name="tell_friend_message1">Желим ти препоручити %s</string>
   <string name="tell_friend_message2">Моћна, а лака за коришћење, офлајн апликацаја за Учење Библије на Андроид телефонима.</string>
@@ -1225,6 +1241,7 @@
   <string name="label_underline">Подвуци</string>
   <string name="auto_backups_title">Аутоматске резервне копије</string>
   <string name="backup_file_info">Апликација в%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Пре ажурирања на v%1$d, %2$s</string>
   <string name="reset_databases_title">Ресетуј базе података</string>
   <string name="reset_databases_description">Ресетуј поједине базе података на почетно празно стање. Ово се не може поништити.</string>
   <string name="last_crash_info_title">Информације о последњем падању</string>
@@ -1736,6 +1753,7 @@
   <string name="prompt_is_text_transformation">Трансформација текста</string>
   <string name="prompt_is_text_transformation_description">Користи поједностављени системски упит који чува форматирање (линкови, наслови, подебљано/курзив) уз трансформацију текстуалног садржаја. Алатке се не користе. Идеално за упите превода и уређивања.</string>
   <string name="llm_no_document_creation_intercepted">Задатак завршен (креирање документа онемогућено)</string>
+  <string name="llm_note_page_deleted">Страница је обрисана, па текст није сачуван.</string>
   <string name="llm_note_updated">Белешка ажурирана</string>
   <string name="specify_before_run_title">Прецизирај задатак</string>
   <string name="specify_before_run_hint">Опиши конкретни задатак…</string>
@@ -1995,6 +2013,10 @@
   <string name="my_document_import_document">Увези фајлове као документ</string>
   <string name="my_document_import_empty_selection">Нису изабрани фајлови за увоз</string>
   <string name="my_document_export_success">Странице успешно извезене</string>
+  <string name="my_document_awaits_sync">Овај документ још чека синхронизацију, па измена није сачувана. Покушајте поново након следеће потпуне синхронизације.</string>
+  <string name="my_document_text_kept_in">Текст није могао да се сачува на свом месту. Чува се као страница у документу „%s“ у Мојим документима.</string>
+  <string name="study_pad_entry_not_added">Унос није могао да се дода јер ова радна свеска или унос пре њега тренутно није на овом уређају. Ако синхронизација није завршена, покушајте поново након следеће потпуне синхронизације.</string>
+  <string name="unsaved_pages_name">Несачуване странице</string>
   <string name="ai_doc_choose_page">Изабери страницу АИ документа</string>
   <string name="prefs_show_ai_doc_markers_title">Прикажи маркере АИ докумената</string>
   <string name="prefs_show_ai_doc_markers_summary">Прикажи иконе маркера за АИ-генерисане странице докумената повезане са стиховима</string>
@@ -2142,6 +2164,16 @@
   <string name="prompt_favorite_remove">Уклони из омиљених</string>
   <string name="window_unmaximise">Врати све прозоре</string>
   <string name="window_menu_button">Мени прозора</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Минимизирај прозор</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">минимизиран</string>
+  <string name="window_is_active">активни прозор</string>
+  <string name="window_is_links">прозор за линкове</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">група усклађивања %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Изабери документ</string>
   <string name="paste_from_clipboard">Налепи</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Ручка за превлачење</string>
@@ -2366,8 +2398,18 @@
   <string name="download_action">Преузми</string>
   <string name="download_dont_ask_again">Преузми, не питај поново</string>
   <string name="download_dont_ask_again_consequence">Преузимања убудуће почињу без овог питања.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Стронгови бројеви</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Преузми и Стронгове бројеве</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Преузети и „%s“?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Стронговим бројевима је потребна ова Библија.</string>
   <string name="passphrase_did_not_work">Лозинка није радила.</string>
   <string name="try_again">Покушај поново</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Није могуће ажурирати: %s.</string>
   <string name="interrupted_downloads_lead">Поново преузети ове документе?</string>
   <string name="interrupted_downloads_detail">Њихово преузимање је прекинуто, па нису инсталирани.</string>
   <string name="external_link_open_question">Отворити ову везу у прегледачу?</string>
@@ -2449,6 +2491,10 @@
   <string name="sync_fetch_skip_gap_lead">У %s недостају промене. Прескочити их?</string>
   <string name="sync_fetch_skip_gap_detail">Подаци из облака су копирани, али на серверу недостају промене са другог уређаја, па су новије промене са свих ваших уређаја паузиране док не стигну. Прескочене промене никада неће стићи на овај уређај, а касније промене које зависе од њих могу бити одбачене. Можете и да сачекате и прескочите их касније у подешавањима синхронизације.</string>
   <string name="sync_skip_gap_not_now">Не сада</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Изменити овај план пре него што се копија из облака заврши?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Ресетовати овај план пре него што се копија из облака заврши?</string>
+  <string name="reading_plan_unfinished_copy_detail">Напредак овог плана са ваших других уређаја можда још недостаје овде. Ако наставите, могао би бити замењен или обрисан на свим вашим уређајима. Да бисте га сачували, откажите и покушајте поново након следеће потпуне синхронизације.</string>
+  <string name="reading_plan_awaits_copy_continue">Ипак настави</string>
   <string name="sync_patch_gap_row_title">Недостајуће промене: %s</string>
   <string name="sync_patch_gap_row_summary">На серверу недостају промене са другог уређаја, па су долазне промене са свих ваших уређаја паузиране. Додирните да бисте прескочили недостајуће промене на овом уређају.</string>
   <string name="sync_skip_gap_lead">Прескочити недостајуће промене у „%s“?</string>
@@ -2458,6 +2504,14 @@
   <string name="sync_too_old_detail">Подаци у облаку користе новију верзију него што ова апликација подржава. Синхронизација за њих је засад искључена; ажурирајте апликацију да бисте је поново укључили.</string>
   <string name="backup_replace_lead">Заменити ваше: %s резервном копијом?</string>
   <string name="backup_replace_detail">Оно што је сада на овом уређају биће преписано и не може се повратити.</string>
+  <string name="restore_some_left_out_lead">Неке секције није могуће вратити</string>
+  <string name="restore_all_newer_lead">Ова резервна копија је направљена новијом верзијом апликације</string>
+  <string name="restore_nothing_usable_lead">Ова верзија апликације не може да врати ову резервну копију</string>
+  <string name="restore_all_newer_detail">Ништа није враћено. Ажурирајте апликацију, а затим поново вратите ову резервну копију. Она садржи:\n%s</string>
+  <string name="restore_newer_sections">Направљено новијом верзијом апликације. Ажурирајте апликацију да бисте их вратили:\n%s</string>
+  <string name="restore_damaged_sections">Оштећено у датотеци резервне копије:\n%s</string>
+  <string name="restore_unknown_section">Остали садржај који ова верзија не препознаје</string>
+  <string name="restore_the_rest">Врати остало</string>
   <string name="reset_database_lead">Ресетовати „%1$s“ на почетно стање?</string>
   <string name="reset_database_detail">Сви подаци у њој се трајно бришу. Ово се не може опозвати.</string>
   <string name="reset_database_button">Ресет</string>

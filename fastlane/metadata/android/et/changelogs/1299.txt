@@ -1,0 +1,6 @@
+• Järjehoidjate loend näitab uusi kohe, ilma taaskäivituseta
+• Filtriga peidetud järjehoidjad ei kuulu enam valikusse
+• Minu dokumendid on alati ajakohane, iga dokument on loendis üks kord
+• Muud parandused ja täiustused
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

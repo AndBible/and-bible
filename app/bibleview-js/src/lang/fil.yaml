@@ -21,6 +21,7 @@ clearLog: Burahin ang log ng error
 editTextPlaceholder: I-tap upang i-edit ang teksto
 myDocumentEdit: I-edit ang pahina
 myDocumentEmptyPlaceholder: I-tap upang simulan ang pag-edit ng pahinang ito
+myDocumentPageUnavailable: Hindi ma-edit ang pahinang ito ngayon. Maaaring naghihintay pa ito ng sync.
 inputPlaceholder: Sumulat dito
 inputReference: Ilagay ang sanggunian sa Bibliya
 invalidReference: Hindi nahanap ang talata
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Sigurado ka bang nais mong alisin ang bookmark na it
 createdAt: "Nilikha: %s"
 lastUpdatedOn: "Huling na-update: %s"
 strongsAndMorph: Kahulugan at Morpholohiya
+strongsUncertain: Hindi tiyak ang pagtutugma.
+strongsAlternative: "Alternatibo:"
 externalLink: Buksan ang external na link
 internalLink: Buksan ang panloob na link
 referenceLink: Buksan ang reference na link

@@ -19,7 +19,10 @@ package net.bible.android.control.search
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.service.common.CommonUtils
 import net.bible.service.sword.SwordContentFacade
+import net.bible.sharedcore.settings.STRONGS_GREEK_NUMBERING_KEY
+import net.bible.sharedcore.settings.StrongsNumbering
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.index.search.SearchType
@@ -68,6 +71,23 @@ class SearchControlFtsTest {
     @Test fun strongsNumberSearchFindsTheVerse() {
         val hits = runBlocking { control.getMultiSearchResults(listOf("KJV"), "strong:h7225").mainSearchResults }
         assertTrue(hits.map { it.normalizedVerse.getName() }.toString(), hits.any { it.normalizedVerse.getName() == "Genesis 1:1" })
+    }
+
+    /** The KJV numbers "was" in John 1:1 by its form (G2258): the dictionary number finds it only with the setting. */
+    @Test fun theNumberingSettingWidensAStrongsSearchToTheFamily() {
+        val saved = CommonUtils.settings.getString(STRONGS_GREEK_NUMBERING_KEY, null)
+        try {
+            CommonUtils.settings.setString(STRONGS_GREEK_NUMBERING_KEY, null)
+            assertTrue("John 1:1" !in search("strong:g1510", SearchType.ANY_WORDS))
+            for (numbering in listOf(StrongsNumbering.DICTIONARY_FORM, StrongsNumbering.BOTH)) {
+                CommonUtils.settings.setString(STRONGS_GREEK_NUMBERING_KEY, numbering.name)
+                for (type in listOf(SearchType.ANY_WORDS, SearchType.ALL_WORDS, SearchType.PHRASE)) {
+                    assertTrue("$numbering $type", "John 1:1" in search("strong:g1510", type))
+                }
+            }
+        } finally {
+            CommonUtils.settings.setString(STRONGS_GREEK_NUMBERING_KEY, saved)
+        }
     }
 
     /** The probe `LinkControl` runs: a verse range plus a Strong's number must not fail and must find the verse. */

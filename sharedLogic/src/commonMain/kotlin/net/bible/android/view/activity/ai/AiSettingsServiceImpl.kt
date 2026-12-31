@@ -17,8 +17,8 @@
 package net.bible.android.view.activity.ai
 
 import androidx.annotation.VisibleForTesting
-import kotlinx.coroutines.sync.withLock
 import net.bible.service.llm.collectOwned
+import net.bible.service.llm.reloadAfterAiDatabaseReplacement
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.platform.AppCoroutineScope
 import org.koin.core.component.inject
@@ -48,6 +48,7 @@ import net.bible.sharedcore.ai.AiSettingsSnapshot
 class AiSettingsServiceImpl(private val strings: LlmStrings) : AiSettingsService, KoinComponent {
     private val settings: AiSettings by inject()
     private val appScope: AppCoroutineScope by inject()
+    private val cloudSync: net.bible.service.cloudsync.CloudSync by inject()
     private val localeSupport: LocaleSupport by inject()
     private val providerDao get() = DatabaseContainer.instance.aiSettingsDb.llmProviderConfigDao()
     private val modelDao get() = DatabaseContainer.instance.aiSettingsDb.llmConfiguredModelDao()
@@ -58,25 +59,23 @@ class AiSettingsServiceImpl(private val strings: LlmStrings) : AiSettingsService
     private val _ready = MutableStateFlow(false)
     override val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
-    private val refreshMutex = kotlinx.coroutines.sync.Mutex()
-
     init {
         appScope.launch { settings.ensureLoaded(); refresh() }
         // The application job owns subscriptions as well as refresh work.
         settings.configChanged.collectOwned(appScope) { refresh() }
 
         settings.defaultModelChanged.collectOwned(appScope) { refresh() }
+        appScope.reloadAfterAiDatabaseReplacement(settings, cloudSync) { refresh() }
     }
 
     private suspend fun build(): AiSettingsSnapshot {
-        val (models, providerCount, providerNames) = run {
-            Triple(modelDao.all(), providerDao.getCount(), providerDao.all().map { it.displayName })
-        }
+        val models = modelDao.all()
+        val providerNames = providerDao.all().map { it.displayName }
         val defaultModelId = settings.defaultModelId
         val defaultModel = models.firstOrNull { it.id == defaultModelId } ?: models.firstOrNull()
 
         return AiSettingsSnapshot(
-            providerCount = providerCount,
+            providerCount = providerNames.size,
             providerNames = providerNames,
             modelCount = models.size,
             defaultModelLabel = defaultModel?.modelId,
@@ -185,7 +184,8 @@ class AiSettingsServiceImpl(private val strings: LlmStrings) : AiSettingsService
     override fun builtInTextTransformationSystemPromptText(): String =
         strings.defaultTextTransformationSystemPrompt
 
-    override suspend fun refresh() = refreshMutex.withLock {
+    /** The admission also serialises refreshes, so an older read never overwrites a newer one. */
+    override suspend fun refresh() = DatabaseContainer.aiLifetime.useOffCaller {
         _snapshot.value = build()
         _ready.value = true
     }

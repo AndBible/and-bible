@@ -21,6 +21,7 @@ clearLog: Puhasta vealogi
 editTextPlaceholder: Puuduta teksti lisamiseks
 myDocumentEdit: Muuda lehte
 myDocumentEmptyPlaceholder: Puuduta, et alustada selle lehe muutmist
+myDocumentPageUnavailable: Seda lehekülge ei saa praegu muuta. See võib veel oodata sünkroonimist.
 inputPlaceholder: Kirjuta siia
 inputReference: Sisesta Piibli kirjakoht
 invalidReference: Salmi ei leitud
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Kas oled kindel, et soovid seda järjehoidjat kustut
 createdAt: "Loodud: %s"
 lastUpdatedOn: "Viimati uuendatud: %s"
 strongsAndMorph: Definisioon ja morfoloogia
+strongsUncertain: Ebakindel vastavus.
+strongsAlternative: "Alternatiiv:"
 externalLink: Ava väline link
 internalLink: Ava sisemine link
 referenceLink: Ava viide

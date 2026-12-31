@@ -139,6 +139,8 @@
   <string name="search_submit">Pretraži</string>
   <string name="search_clear">Očisti tekst pretrage</string>
   <string name="search_engine_changed_reindex">Pretraživač je ažuriran. Indeks pretrage potrebno je ponovno izraditi; to može potrajati.</string>
+  <string name="search_index_failed">Nije moguće izraditi indeks pretraživanja za %s</string>
+  <string name="search_index_no_strongs">Indeks pretraživanja za %s ne sadrži Strongove brojeve, pa se po njima ne može pretraživati.</string>
   <string name="search_unsupported_syntax">Ova pretraga koristi sintaksu koja nije podržana: %s</string>
   <string name="search_regex">Regularni izraz (eksperimentalno)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Otkvači da se sakriju svi straničnici</string>
   <string name="prefs_show_mynotes_summary">Prikaži ikonu u redcima sa Mojom bilješkom</string>
   <string name="prefs_show_strongs_summary">Poveznice na grčke i hebrejske definicije</string>
-  <string name="prefs_show_morphology_summary">Prikaži Robinsonovu grčku morfologiju</string>
+  <string name="prefs_show_morphology_summary">Prikaži grčku i hebrejsku morfologiju</string>
   <string name="prefs_section_title_summary">Prikaži nekanonske naslove odjeljaka</string>
   <string name="prefs_red_letter_summary">Prikaži Kristove riječi crvenom bojom</string>
   <string name="prefs_verse_per_line_title">Jedan redak po liniji</string>
@@ -361,6 +363,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Odaberite Strongov rječnik za definicije hebrejskih riječi</string>
   <string name="choose_strongs_greek_morphology_title">Robinsonova grčka morfologija</string>
   <string name="choose_strongs_greek_morphology_summary">Odaberite rječnik za definicije Robinsonove grčke morfologije</string>
+  <string name="strongs_greek_numbering_title">Strongovo numeriranje grčkih riječi</string>
+  <string name="strongs_greek_numbering_summary">Neke Biblije numeriraju grčke riječi prema promijenjenom (flektiranom) obliku, a druge prema rječničkom obliku. Prikazani brojevi: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Kao u Bibliji</string>
+  <string name="strongs_greek_numbering_dictionary_form">Rječnički oblik</string>
+  <string name="strongs_greek_numbering_both">Oboje</string>
   <string name="choose_word_lookup_dictionary_title">Rječnici za traženje riječi</string>
   <string name="choose_word_lookup_dictionary_summary">Odaberi rječnike za traženje riječi</string>
   <string name="lookup_in_dictionary">Potraži u rječnicima</string>
@@ -421,6 +428,10 @@
   <string name="download_refreshing_book_list">Osvježavam listu dostupnih dokumenata sa dokument-poslužitelja...</string>
   <string name="download_source_message1">Dokumenit se preuzimaju sa sljedećih izvora:</string>
   <string name="error_downloading">Pogreška tijekom preuzimanja. Provjerite vezu sa internetom</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Preuzimanje nije uspjelo jer je veza bila prespora ili je prekinuta. Provjerite internetsku vezu i pokušajte ponovno.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">Na čekanju</string>
   <string name="error_downloading_status">Domaćin poslužitelj %1$s je naišao na pogrešku uslijed %2$s(%3$d)</string>
   <string name="storage_space_warning">Nedovoljno prostora za pohranu.</string>
   <string name="too_many_jobs">Previše zadataka se izvršava. Molim pričekajte da se neki završe, pa pokušajte ponovno</string>
@@ -447,6 +458,7 @@
   <string name="failed_repositories_message">Neuspjelo povezivanje na repozitorij sljedećeg dokumenta: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Sljedeće datoteke ne mogu biti preuzete:n\n%s\n\n</string>
   <string name="cant_delete_document">Ovaj dokument se ne može izbrisati</string>
+  <string name="addon_needs_newer_app">Za najnoviju verziju ovog dodatka potrebna je novija verzija AndBiblea.</string>
   <string name="bad_document_warning">Ovaj dokument ima poznate probleme.</string>
   <!--Install zip file-->
   <string name="install_zip">Učitaj dokumente iz Datoteka</string>
@@ -574,6 +586,8 @@ dovesti do trajnog gubitka ovih straničnika/bilješki ili pak pomjeranja njihov
   <string name="forward">Premotaj unaprijed</string>
   <string name="tts_lang_not_available">Jezik nije dostupan.</string>
   <string name="tts_engine_not_available">Pretvorba teksta u govor ne radi na ovom uređaju. Provjerite je li govorni mehanizam instaliran i omogućen u sistemskim postavkama pretvorbe teksta u govor.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Priprema izgovora…</string>
   <string name="tts_audio_focus_denied">Govor nije mogao započeti jer druga aplikacija koristi zvuk.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Brzina izgovora</string>
@@ -1005,6 +1019,7 @@ Pored straničnika, moguće je i unijeti tekst po želji u radnoj bilježnici.</
   <string name="help_search_title">Pretraži</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Tekst za pretraživanje može sadržavati posebne znakove kao *, AND, OR, NOT</string>
+  <string name="help_search_start">Upišite što želite pronaći, a zatim dodirnite gumb za pretraživanje pokraj teksta ili pritisnite tipku za pretraživanje na tipkovnici. Dok je polje prazno, isti gumb prikazuje nedavne pretrage: dodirnite jednu kako biste je ponovno pokrenuli.</string>
   <string name="help_search_bible">Odaberite kako se riječi podudaraju: Sve riječi pronalazi redke koji sadrže svaku riječ, Bilo koja riječ pronalazi redke koji sadrže barem jednu, a Izraz pronalazi riječi jednu uz drugu tim redoslijedom.\n\nUnutar pretrage možete koristiti i * i ? kao zamjenske znakove (na primjer bless* odgovara riječima blessed i blessing), kombinirati pojmove pomoću AND, OR i NOT te izravno pretraživati Strongove brojeve (na primjer strong:h0430).</string>
   <string name="help_search_epub">Odaberite kako se riječi podudaraju: Sve riječi pronalazi odlomke koji sadrže svaku riječ, Bilo koja riječ pronalazi odlomke koji sadrže barem jednu, a Izraz pronalazi riječi jednu uz drugu tim redoslijedom.\n\nSirova sintaksa upita prosljeđuje vaš tekst pretraživaču nepromijenjen, pa možete napisati vlastiti upit: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" za točan izraz, bless* za podudaranje s bilo kojom riječi koja počinje s bless i grace NEAR faith za pronalaženje riječi blizu jedne drugoj.</string>
   <string name="help_search_details">Molimo pogledajte %s za više detalja.</string>
@@ -1113,6 +1128,7 @@ biblijske dokumente uvijek otvorene i brzo se prebacivati sa komentara i
   <string name="how_to_contribute">Kako možete doprinijeti?</string>
   <string name="delete_label_only">Obriši samo oznaku</string>
   <string name="module_size_megabytes">%.1fMB</string>
+  <string name="module_size_kilobytes">%d kB</string>
   <string name="tell_friend_title">Preporučite prijatelju</string>
   <string name="tell_friend_message1">Želim ti preporučiti %s.</string>
   <string name="tell_friend_message2">Moćna, a lagana za korištenje (izvanmrežni rad), aplikacija za studiranje Biblije na Android telefonima.</string>
@@ -1211,6 +1227,7 @@ molimo prijavite problem održavateljima tekstova</string>
   <string name="label_underline">Podcrtaj</string>
   <string name="auto_backups_title">Automatske sigurnosne kopije</string>
   <string name="backup_file_info">Aplikacija v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Prije ažuriranja na v%1$d, %2$s</string>
   <string name="reset_databases_title">Poništi baze podataka</string>
   <string name="reset_databases_description">Poništi pojedinačne baze podataka na početno prazno stanje. Ovo se ne može poništiti.</string>
   <string name="last_crash_info_title">Podaci o zadnjem rušenju</string>
@@ -1722,6 +1739,7 @@ Ne prikazuj ovu poruku ponovno.
   <string name="prompt_is_text_transformation">Transformacija teksta</string>
   <string name="prompt_is_text_transformation_description">Koristi pojednostavljenu sistemsku uputu koja čuva oblikovanje (poveznice, naslove, podebljano/ukošeno) pri transformaciji sadržaja teksta. Alati se ne koriste. Idealno za upute za prijevod i uređivanje.</string>
   <string name="llm_no_document_creation_intercepted">Zadatak dovršen (stvaranje dokumenta onemogućeno)</string>
+  <string name="llm_note_page_deleted">Stranica je obrisana, pa tekst nije spremljen.</string>
   <string name="llm_note_updated">Bilješka ažurirana</string>
   <string name="specify_before_run_title">Odredi zadatak</string>
   <string name="specify_before_run_hint">Opišite konkretni zadatak…</string>
@@ -1981,6 +1999,10 @@ Ne prikazuj ovu poruku ponovno.
   <string name="my_document_import_document">Uvezi datoteke kao dokument</string>
   <string name="my_document_import_empty_selection">Nema odabranih datoteka za uvoz</string>
   <string name="my_document_export_success">Stranice su uspješno izvezene</string>
+  <string name="my_document_awaits_sync">Ovaj dokument još čeka sinkronizaciju, pa promjena nije spremljena. Pokušajte ponovno nakon sljedeće potpune sinkronizacije.</string>
+  <string name="my_document_text_kept_in">Tekst nije bilo moguće spremiti na njegovo mjesto. Sačuvan je kao stranica u dokumentu „%s” u Mojim dokumentima.</string>
+  <string name="study_pad_entry_not_added">Unos nije bilo moguće dodati jer ova radna bilježnica ili unos prije njega trenutačno nije na ovom uređaju. Ako sinkronizacija nije dovršena, pokušajte ponovno nakon sljedeće potpune sinkronizacije.</string>
+  <string name="unsaved_pages_name">Nespremljene stranice</string>
   <string name="ai_doc_choose_page">Odaberite stranicu AI dokumenta</string>
   <string name="prefs_show_ai_doc_markers_title">Prikaži oznake AI dokumenata</string>
   <string name="prefs_show_ai_doc_markers_summary">Prikaži ikone oznaka za AI-generirane stranice dokumenata povezane s redcima</string>
@@ -2128,6 +2150,16 @@ Ne prikazuj ovu poruku ponovno.
   <string name="prompt_favorite_remove">Ukloni iz omiljenih</string>
   <string name="window_unmaximise">Vrati sve prozore</string>
   <string name="window_menu_button">Izbornik prozora</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Umanji prozor</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">umanjen</string>
+  <string name="window_is_active">aktivni prozor</string>
+  <string name="window_is_links">prozor za poveznice</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grupa usklađivanja %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Odaberi dokument</string>
   <string name="paste_from_clipboard">Zalijepi</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Ručka za povlačenje</string>
@@ -2352,8 +2384,18 @@ Ne prikazuj ovu poruku ponovno.
   <string name="download_action">Preuzmi</string>
   <string name="download_dont_ask_again">Preuzmi, ne pitaj ponovno</string>
   <string name="download_dont_ask_again_consequence">Preuzimanja će ubuduće započinjati bez ovog pitanja.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Strongovi brojevi</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Preuzmi i Strongove brojeve</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Preuzeti i „%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Za Strongove brojeve potrebna je ova Biblija.</string>
   <string name="passphrase_did_not_work">Lozinka nije radila.</string>
   <string name="try_again">Pokušaj ponovno</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Nije bilo moguće ažurirati: %s.</string>
   <string name="interrupted_downloads_lead">Ponovno preuzeti ove dokumente?</string>
   <string name="interrupted_downloads_detail">Njihovo preuzimanje je prekinuto pa nisu instalirani.</string>
   <string name="external_link_open_question">Otvoriti ovu poveznicu u pregledniku?</string>
@@ -2435,6 +2477,10 @@ Ne prikazuj ovu poruku ponovno.
   <string name="sync_fetch_skip_gap_lead">U %s nedostaju promjene. Preskočiti ih?</string>
   <string name="sync_fetch_skip_gap_detail">Podaci iz oblaka su kopirani, ali na poslužitelju nedostaju promjene s drugog uređaja, pa su novije promjene sa svih vaših uređaja pauzirane dok ne stignu. Preskočene promjene nikada neće stići na ovaj uređaj, a kasnije promjene koje ovise o njima mogu biti odbačene. Možete i pričekati te ih kasnije preskočiti u postavkama sinkronizacije.</string>
   <string name="sync_skip_gap_not_now">Ne sada</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Promijeniti ovaj plan prije nego što se dovrši kopija iz oblaka?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Poništiti ovaj plan prije nego što se dovrši kopija iz oblaka?</string>
+  <string name="reading_plan_unfinished_copy_detail">Napredak ovog plana s vaših drugih uređaja možda još nedostaje ovdje. Ako nastavite, mogao bi biti zamijenjen ili obrisan na svim vašim uređajima. Da biste ga sačuvali, odustanite i pokušajte ponovno nakon sljedeće potpune sinkronizacije.</string>
+  <string name="reading_plan_awaits_copy_continue">Ipak nastavi</string>
   <string name="sync_patch_gap_row_title">Nedostajuće promjene: %s</string>
   <string name="sync_patch_gap_row_summary">Na poslužitelju nedostaju promjene s drugog uređaja, pa su dolazne promjene sa svih vaših uređaja pauzirane. Dodirnite za preskakanje nedostajućih promjena na ovom uređaju.</string>
   <string name="sync_skip_gap_lead">Preskočiti nedostajuće promjene u „%s”?</string>
@@ -2444,6 +2490,14 @@ Ne prikazuj ovu poruku ponovno.
   <string name="sync_too_old_detail">Podaci u oblaku koriste noviju verziju od one koju ova aplikacija podržava. Usklađivanje za njih je za sada isključeno; ažurirajte aplikaciju da biste ga ponovno uključili.</string>
   <string name="backup_replace_lead">Zamijeniti vaše %s sigurnosnom kopijom?</string>
   <string name="backup_replace_detail">Ono što je sada na ovom uređaju prepisuje se i ne može se povratiti.</string>
+  <string name="restore_some_left_out_lead">Neke odjeljke nije moguće vratiti</string>
+  <string name="restore_all_newer_lead">Ova sigurnosna kopija izrađena je novijom verzijom aplikacije</string>
+  <string name="restore_nothing_usable_lead">Ova verzija aplikacije ne može vratiti ovu sigurnosnu kopiju</string>
+  <string name="restore_all_newer_detail">Ništa nije vraćeno. Ažurirajte aplikaciju, a zatim ponovno vratite ovu sigurnosnu kopiju. Ona sadrži:\n%s</string>
+  <string name="restore_newer_sections">Izrađeno novijom verzijom aplikacije. Ažurirajte aplikaciju da biste ih vratili:\n%s</string>
+  <string name="restore_damaged_sections">Oštećeno u datoteci sigurnosne kopije:\n%s</string>
+  <string name="restore_unknown_section">Ostali sadržaj koji ova verzija ne prepoznaje</string>
+  <string name="restore_the_rest">Vrati ostalo</string>
   <string name="reset_database_lead">Vratiti „%1$s” u početno stanje?</string>
   <string name="reset_database_detail">Svi podaci u njemu trajno se brišu. Ovo se ne može poništiti.</string>
   <string name="reset_database_button">Poništi</string>

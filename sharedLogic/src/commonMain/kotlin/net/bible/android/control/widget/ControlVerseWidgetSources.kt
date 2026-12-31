@@ -16,11 +16,13 @@
  */
 package net.bible.android.control.widget
 
+import net.bible.sharedcore.reading.withoutPageGaps
 import net.bible.android.common.toV11n
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.readingplan.ReadingPlanControl
 import net.bible.android.database.IdType
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.format.SaxTextPolicy
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
@@ -70,20 +72,23 @@ class ControlVerseWidgetSources(
     private fun displayName(id: IdType, name: String, modules: Map<IdType, String>): String =
         modules[id]?.let { coreStrings.addonLabelWithModule(name, it) } ?: name
 
-    /** Add-on collection labels are offered like the user's own ones (their verses come read-only from the module). */
-    override suspend fun labels(): List<Pair<IdType, String>> {
+    /**
+     * Add-on collection labels are offered like the user's own ones (their verses come read-only from the module).
+     * A widget reads at any time, so this and [label] take the admission: a restore must not close the database under them.
+     */
+    override suspend fun labels(): List<Pair<IdType, String>> = DatabaseContainer.aiLifetime.useOffCaller {
         val modules = bookmarkControl.addonLabelModuleNames()
-        return bookmarkControl.assignableLabels().filter { !it.isSpecialLabel }.map { it.id to displayName(it.id, it.name, modules) }
+        bookmarkControl.assignableLabels().filter { !it.isSpecialLabel }.map { it.id to displayName(it.id, it.name, modules) }
     }
 
-    override suspend fun label(labelId: IdType): LabelVerses? {
-        val label = bookmarkControl.labelById(labelId)?.takeIf { !it.isSpecialLabel } ?: return null
+    override suspend fun label(labelId: IdType): LabelVerses? = DatabaseContainer.aiLifetime.useOffCaller {
+        val label = bookmarkControl.labelById(labelId)?.takeIf { !it.isSpecialLabel } ?: return@useOffCaller null
         val refs = bookmarkControl.getBibleBookmarksWithLabel(label)
             .sortedWith { a, b -> a.verseRange.start.compareTo(b.verseRange.start) }
             .map {
                 VerseRef(it.playbackSettings?.bookId, it.verseRange.versification.name, it.verseRange.start.ordinal, it.verseRange.end.ordinal)
             }
-        return LabelVerses(displayName(label.id, label.name, bookmarkControl.addonLabelModuleNames()), refs)
+        LabelVerses(displayName(label.id, label.name, bookmarkControl.addonLabelModuleNames()), refs)
     }
 
     override suspend fun partOrdinals(part: VerseSource.RandomPart, bible: VerseBible): VerseOrdinals {
@@ -152,7 +157,7 @@ class ControlVerseWidgetSources(
         val book = swordBook(bible.initials) ?: return ""
         val range = range(ref, book.versification) ?: return ""
         return try {
-            range.map { SwordContentFacade.getCanonicalText(book, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy) }
+            range.map { SwordContentFacade.getCanonicalText(book, it, true, strings = coreStrings, saxTextPolicy = saxTextPolicy).withoutPageGaps() }
                 .joinToString(" ") { it.trim() }.trim()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

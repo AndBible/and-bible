@@ -180,6 +180,20 @@ class InstallZipFixtureTest {
         assertTrue(unzipFolder.toFile().resolve("db/bookmarks.sqlite3").isFile)
     }
 
+    /** #4414 review: a restore empties its own folder at any time, and a killed import's files must not be used. */
+    @Test fun studyPadIsUnpackedAloneAndApartFromADatabaseRestore() = runBlocking {
+        val backup = testBackupControl()
+        val zip = fixture("studypad-export.abdb.zip")
+        val first = studyPadStatsFor(zip, backup, testCoreStrings()).second.toFile()
+        assertFalse("shared with BackupControl's restore", first.name == "unzip")
+        val leftover = File(first, "db/leftover.sqlite3").apply { writeText("x") }
+        val second = studyPadStatsFor(zip, backup, testCoreStrings()).second.toFile()
+        assertFalse(leftover.exists())
+        assertTrue(File(second, "db/bookmarks.sqlite3").isFile)
+        second.deleteRecursively()
+        Unit
+    }
+
     @Test fun oldReleaseStudyPadExportIsDetectedAndImported() = runBlocking {
         val zip = fixture("old-release/studypad-export.abdb.zip")
         assertEquals(BackupFileType.ZIP, determineLocalFileType(zip))

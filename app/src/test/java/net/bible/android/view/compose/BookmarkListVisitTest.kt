@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.control.bookmark.BookmarkChange
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.view.activity.base.firstTime
@@ -14,6 +15,7 @@ import net.bible.android.view.activity.comingFromStartupActivity
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.bookmark.BookmarksController
+import net.bible.sharedcore.bookmark.ManageLabelsController
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.app.bookmark.LabelAssignOutcome
 import net.bible.test.ReadingFixtureOwners
@@ -239,7 +241,7 @@ class BookmarkListVisitTest {
         awaitHostRoute(activity, NavRoutes.MANAGE_LABELS_PATTERN, ::advance)
     }
 
-    private fun managerOrNull(activity: NavHostComposeActivity): net.bible.sharedcore.bookmark.ManageLabelsController? {
+    private fun managerOrNull(activity: NavHostComposeActivity): ManageLabelsController? {
         val pair = activity.appHosts.bookmark.javaClass.declaredFields.single { it.name == "manageLabelsSession" }
             .apply { isAccessible = true }.get(activity.appHosts.bookmark) as Pair<*, *>?
         return (pair?.second as net.bible.sharedui.app.bookmark.ManageLabelsSession?)?.controller
@@ -248,6 +250,69 @@ class BookmarkListVisitTest {
     private fun tickAndSave(activity: NavHostComposeActivity, label: BookmarkEntities.Label) {
         await("the label manager loads") { managerOrNull(activity)?.currentLabelItems()?.any { it.name == label.name } == true }
         managerOrNull(activity)!!.apply { toggleChecked(label.id.toString()); save() }
+    }
+
+    /**
+     * Two bookmarks with a label each: [inSheet] in the assign sheet, then "Edit labels", then [inFullScreen] in the
+     * full-screen list, then Back. Returns the labels of both and how many bookmarks were announced as changed.
+     */
+    private fun assignMixedSelection(
+        inSheet: ManageLabelsController.() -> Unit = {},
+        inFullScreen: ManageLabelsController.() -> Unit = {},
+    ): Triple<Set<String>, Set<String>, Int> {
+        val a = bookmark("Psalms 119:1", label("Red"))
+        val b = bookmark("John 3:16", label("Blue"))
+        label("Green")
+        val activity = readingHost()
+        val list = openList(activity, a, b)
+        list.enterSelection(a.id.toString())
+        list.toggleSelection(b.id.toString())
+        var written = 0
+        val subscription = control.changes.subscribe { if (it is BookmarkChange.BookmarksUpserted) written += it.bookmarks.size }
+        try {
+            list.assignSelected()
+            val host = activity.appHosts.bookmark
+            fun loaded() = managerOrNull(activity)?.takeIf { it.currentLabelItems().size >= 2 }
+            await("the assign sheet loads") { host.assignSheet != null && loaded() != null }
+            val inSheetController = loaded()!!
+            inSheetController.inSheet()
+            host.assignSheet!!.editLabels()
+            awaitHostRoute(activity, NavRoutes.MANAGE_LABELS_PATTERN, ::advance)
+            await("the full-screen list loads") { loaded().let { it != null && it !== inSheetController } }
+            loaded()!!.inFullScreen()
+            activity.onBackPressedDispatcher.onBackPressed()
+            awaitHostRoute(activity, NavRoutes.BOOKMARKS_PATTERN, ::advance)
+            await("the answer is applied and the list reloaded") { list.selection.value.isEmpty() && !list.loading.value }
+        } finally {
+            subscription.cancel()
+        }
+        return Triple(labelsOf(a), labelsOf(b), written)
+    }
+
+    private fun ManageLabelsController.toggle(name: String) =
+        toggleChecked(currentLabelItems().single { it.name == name }.id)
+
+    /** Issue #4424: the lists start from the labels of the whole selection; that alone is no change to any bookmark. */
+    @Test fun editLabelsThenBackLeavesAMixedSelectionAsItWas() =
+        assertEquals(Triple(setOf("Red"), setOf("Blue"), 0), assignMixedSelection())
+
+    @Test fun aTickTakenBackInTheFullScreenLeavesAMixedSelectionAsItWas() =
+        assertEquals(Triple(setOf("Red"), setOf("Blue"), 0), assignMixedSelection({ toggle("Green") }, { toggle("Green") }))
+
+    @Test fun aLabelDeletedInTheSheetIsNoChangeToTheOtherBookmarks() = assertEquals(
+        Triple(setOf("Red"), emptySet<String>(), 0),
+        assignMixedSelection({ applyLabelDeleted(currentLabelItems().single { it.name == "Blue" }.id, orphaned = false) }),
+    )
+
+    @Test fun aTickInTheFullScreenReachesEveryBookmarkOfAMixedSelection() {
+        val all = setOf("Red", "Blue", "Green")
+        assertEquals(Triple(all, all, 2), assignMixedSelection(inFullScreen = { toggle("Green") }))
+    }
+
+    /** The full screen starts from the sheet's ticks: it must not take them for the labels the bookmarks have. */
+    @Test fun aTickInTheSheetSurvivesEditLabelsAndBack() {
+        val all = setOf("Red", "Blue", "Green")
+        assertEquals(Triple(all, all, 2), assignMixedSelection(inSheet = { toggle("Green") }))
     }
 
     /** An assignment confirmed in the sheet is written even if the list is gone by then. */
@@ -264,7 +329,7 @@ class BookmarkListVisitTest {
         repeat(40) { advance(); compose.waitForIdle() }
 
         val data = ManageLabelsContract.ManageLabelsData.fromJSON(request.data).apply { selectedLabels.add(grace.id) }
-        request.finish(LabelAssignOutcome.Assigned(data.toJSON(), bookmarkLabelsChanged = true))
+        request.finish(LabelAssignOutcome.Assigned(data.toJSON()))
 
         await("the assignment reaches the bookmark") { labelsOf(target) == setOf("Grace") }
         await("the finished visit is dropped") { listOrNull(activity) == null }
@@ -342,7 +407,7 @@ class BookmarkListVisitTest {
         val reopened = openList(activity, target)
 
         val data = ManageLabelsContract.ManageLabelsData.fromJSON(request.data).apply { selectedLabels.add(grace.id) }
-        request.finish(LabelAssignOutcome.Assigned(data.toJSON(), bookmarkLabelsChanged = true))
+        request.finish(LabelAssignOutcome.Assigned(data.toJSON()))
 
         awaitHostCondition("the visible list shows the new label", ::advance, timeoutMs = 20_000) {
             reopened.rows.value.singleOrNull()?.labelColors == listOf(grace.color)

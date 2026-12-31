@@ -44,8 +44,9 @@ class HostReadingGesturesActivationTest {
 
     private val activated = mutableListOf<String>()
     private var touched = 0
+    private val fullScreen = ReadingFullScreen()
     private val gestures = HostReadingGestures(
-        ReadingFullScreen(), NoSettings, { false }, { _, _ -> },
+        fullScreen, NoSettings, { false }, { _, _ -> },
         onPaneTouched = { touched++ }, onPaneActivated = { activated += it },
     )
 
@@ -63,5 +64,34 @@ class HostReadingGesturesActivationTest {
     @Test fun aPressAlsoCountsAsATouchForTheWindowButtons() {
         gestures.onPanePressed("a", "tap")
         assertEquals(1, touched)
+    }
+
+    /** Two presses; [inModal] is where the first one landed. The page reports a press only after native has seen it. */
+    private fun doubleTap(
+        inModal: Boolean = false,
+        editing: Boolean = false,
+        editingAtSecond: Boolean = editing,
+        editingNow: Boolean = editingAtSecond,
+    ): Boolean {
+        gestures.onDoubleTapPress(editing, previousPressInModal = false)
+        gestures.onDoubleTapPress(editingAtSecond, previousPressInModal = inModal)
+        return gestures.onDoubleTap(editingNow)
+    }
+
+    /** #4367: the two taps of a double tap on a note editor or inside another modal belong to the page (iPhone, iPad). */
+    @Test fun aDoubleTapWhileEditingOrInsideAModalIsThePages() {
+        fullScreen.set(true)
+        assertEquals(false, doubleTap(inModal = true))
+        assertEquals(false, doubleTap(editing = true))
+        assertEquals(false, doubleTap(editing = true, editingAtSecond = false), "the first tap ended the editing")
+        assertEquals(false, doubleTap(editing = false, editingNow = true), "the first tap started the editing")
+        assertEquals(true, fullScreen.state.value)
+    }
+
+    @Test fun aDoubleTapOnTheTextLeavesFullScreenAlsoAfterOneInsideAModal() {
+        fullScreen.set(true)
+        assertEquals(false, doubleTap(inModal = true))
+        assertEquals(true, doubleTap())
+        assertEquals(false, fullScreen.state.value)
     }
 }

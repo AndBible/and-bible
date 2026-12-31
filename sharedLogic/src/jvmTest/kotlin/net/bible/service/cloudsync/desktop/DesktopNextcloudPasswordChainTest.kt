@@ -90,7 +90,7 @@ class DesktopNextcloudPasswordChainTest {
                 assertEquals(password, config.password)
                 val http = createWebDavHttpClient(OkHttp.create(), config.username, config.password)
                 try {
-                    WebDavClient(http, config.serverUrl, config.username, config.password, { 0 }).propfind("", 0)
+                    WebDavClient(http, config.serverUrl, config.username, config.password, { 0 }).propfind("", 0, collection = true)
                 } finally { http.close() }
                 assertEquals(expected, authorizations.last(), "password of length ${password.length}")
             } finally { server.stop(0) }

@@ -21,6 +21,7 @@ clearLog: Futa kumbukumbu ya hitilafu
 editTextPlaceholder: Gonga kuhariri maandishi
 myDocumentEdit: Hariri ukurasa
 myDocumentEmptyPlaceholder: Gonga kuanza kuhariri ukurasa huu
+myDocumentPageUnavailable: Ukurasa huu hauwezi kuhaririwa sasa. Huenda bado unasubiri usawazishaji.
 inputPlaceholder: Andika hapa
 inputReference: Ingiza rejeleo la Biblia
 invalidReference: Mstari haukupatikana
@@ -36,6 +37,8 @@ removeBookmarkConfirmation: Je, una uhakika unataka kuondoa alamisho hii?
 createdAt: "Iliundwa: %s"
 lastUpdatedOn: "Ilisasishwa mara ya mwisho: %s"
 strongsAndMorph: Ufafanuzi na Mofolojia
+strongsUncertain: Ulinganishaji usio na uhakika.
+strongsAlternative: "Mbadala:"
 externalLink: Fungua kiungo cha nje
 internalLink: Fungua kiungo cha ndani
 referenceLink: Fungua kiungo cha rejeleo

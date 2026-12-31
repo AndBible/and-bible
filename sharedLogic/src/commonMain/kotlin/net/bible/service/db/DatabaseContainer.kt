@@ -26,7 +26,9 @@ import androidx.room3.RoomDatabase
 import androidx.room3.useWriterConnection
 import net.bible.android.database.BookmarkDatabase
 import net.bible.android.database.DocumentSyncDatabase
+import net.bible.android.database.IdType
 import net.bible.android.database.LogEntry
+import net.bible.android.database.LogEntryTypes
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.android.database.OldMonolithicAppDatabase
@@ -460,12 +462,18 @@ class DatabaseContainer private constructor() {
         /** Fires on the sync thread after a cloud sync applied reading-plan changes (replaces `ReadingPlansUpdatedViaSyncEvent`). */
         val readingPlansSynced: Events<List<LogEntry>> get() = _readingPlansSynced
 
-        private val _myDocumentsSynced = EventSource<List<LogEntry>>()
+        /**
+         * MyDocument [entries] a sync applied. Not [complete]: change files of a "Copy from cloud" are still to be
+         * applied, so a document without a row may be in one of them.
+         */
+        data class MyDocumentsSynced(val entries: List<LogEntry>, val complete: Boolean = true)
+
+        private val _myDocumentsSynced = EventSource<MyDocumentsSynced>()
         /**
          * Fires on the sync thread after a cloud sync applied MyDocument changes.
          * Not reset between tests: the `MyDocumentBookManager` object subscribes once per JVM.
          */
-        val myDocumentsSynced: Events<List<LogEntry>> get() = _myDocumentsSynced
+        val myDocumentsSynced: Events<MyDocumentsSynced> get() = _myDocumentsSynced
 
         private var _workspacesSynced = EventSource<List<LogEntry>>()
         /** Fires on the sync thread after a cloud sync applied workspace changes (replaces the retired WorkspacesUpdatedViaSyncEvent bus event). */
@@ -515,6 +523,17 @@ class DatabaseContainer private constructor() {
          * it has reloaded. Deliberately NOT bumped by `reset`: tests reset between classes (C1).
          */
         val replaceEpoch: Long get() = replaceEpochCounter.value
+
+        private val myDocumentsCopyCounter = atomic(0L)
+
+        /**
+         * Grows when a "Copy from cloud" puts the cloud's My Documents in place of this device's, in this process: a text
+         * from before it is not an edit of the pages there now ([net.bible.service.sword.mydocument.MyDocumentBookManager]).
+         * It grows twice, before the old database closes and after the new one is open, so nothing read or written in
+         * between counts as current afterwards. A merge does not count: it puts this device's rows back.
+         */
+        val myDocumentsCopies: Long get() = myDocumentsCopyCounter.value
+        internal fun countMyDocumentsCopy() { myDocumentsCopyCounter.incrementAndGet() }
 
         /** Every BackupControl path that closes, copies over or deletes database files runs inside this. */
         suspend fun <T> replacingDatabases(block: suspend (net.bible.service.llm.AiDatabaseLifetime.Replacement) -> T): T {
@@ -577,7 +596,7 @@ class DatabaseContainer private constructor() {
 
         /** Tests share one JVM: `DatabaseResetter.resetDatabase()` calls this so no epoch leaks into the next class (C1). */
         @VisibleForTesting
-        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; containerFactory = { host.openContainer() } }
+        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
 
         /** Test seam: lets a test make opening the container throw (a migration failing after a restore). */
         @VisibleForTesting
@@ -642,6 +661,8 @@ class DatabaseContainer private constructor() {
             }
         }
         @Volatile private var _instance: DatabaseContainer? = null
+        /** Whether [container] is still the open instance; never opens one. */
+        internal fun isOpen(container: DatabaseContainer): Boolean = _instance === container
         val instance: DatabaseContainer get() {
             if(!ready && !host.isRunningTests) throw DataBaseNotReady()
             return _instance ?: synchronized(Companion) { // L1-common-ok: atomicfu lock
@@ -705,6 +726,12 @@ class DatabaseContainer private constructor() {
 
         val databaseAccessorsByCategory get() = databaseAccessors.associateBy { it.category }
         fun getDatabaseAccessorFactories(container: DatabaseContainer): List<() -> SyncableDatabaseAccessor<*>> = container.run {
+            val reactToPlans: suspend (List<LogEntry>) -> Unit = {
+                CurrentReadingPlan(
+                    DatabaseAppSettings({ settingsStore }, { true }),
+                ).reconcile(readingPlanDb.readingPlanDao())
+                _readingPlansSynced.emit(it)
+            }
             listOf(
                 { SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,
@@ -733,12 +760,9 @@ class DatabaseContainer private constructor() {
                     _resetLocalDb = { resetReadingPlanDb() },
                     localDbPath = host.databasePath(ReadingPlanDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.READINGPLANS,
-                    _reactToUpdates = {
-                        CurrentReadingPlan(
-                            DatabaseAppSettings({ settingsStore }, { true }),
-                        ).reconcile(readingPlanDb.readingPlanDao())
-                        _readingPlansSynced.emit(it)
-                    },
+                    _reactToUpdates = reactToPlans,
+                    // The selected plan may be in a change file not applied yet: checked (and told) only when all are.
+                    _reactToJoin = { applied, complete -> if (complete) reactToPlans(applied) },
                 )
                 },
                 { SyncableDatabaseAccessor(
@@ -748,7 +772,14 @@ class DatabaseContainer private constructor() {
                     _resetLocalDb = { resetMyDocumentDb() },
                     localDbPath = host.databasePath(MyDocumentDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.MYDOCUMENTS,
-                    _reactToUpdates = { _myDocumentsSynced.emit(it) },
+                    _reactToUpdates = { _myDocumentsSynced.emit(MyDocumentsSynced(it)) },
+                    // Every document counts as changed: the initial file's rows are not in the applied list.
+                    _reactToJoin = { applied, complete ->
+                        val listed = applied.filter { it.tableName == "MyDocument" }.mapTo(HashSet()) { it.entityId1 }
+                        _myDocumentsSynced.emit(MyDocumentsSynced(applied + myDocumentDb.myDocumentDao().allDocuments().filter { it.id !in listed }.map {
+                            LogEntry("MyDocument", it.id, IdType.empty(), LogEntryTypes.UPSERT, 0L, host.deviceIdentifier)
+                        }, complete))
+                    },
                 ) },
                 { SyncableDatabaseAccessor(
                     deviceId = host.deviceIdentifier,
@@ -767,6 +798,7 @@ class DatabaseContainer private constructor() {
                     localDbPath = host.databasePath(ProgressDatabase.dbFileName),
                     category = SyncableDatabaseDefinition.PROGRESS,
                     _reactToUpdates = { ProgressControl.onSynced(it) },
+                    _reactToJoin = { applied, _ -> ProgressControl.onSynced(applied, joined = true) },
                 ) },
             )
         }

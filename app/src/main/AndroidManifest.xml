@@ -157,6 +157,15 @@
             android:name="net.bible.service.sword.index.SearchIndexingService"
             android:foregroundServiceType="dataSync" />
 
+        <!-- The rows of the Listening list home-screen widget and their taps (#4345). -->
+        <service
+            android:name="net.bible.android.view.widget.ListeningListRowsService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+        <receiver
+            android:name="net.bible.android.view.widget.ListeningRowReceiver"
+            android:exported="false" />
+
         <receiver
             android:name="net.bible.service.device.speak.TextToSpeechNotificationManager$NotificationReceiver"
             android:exported="true" />

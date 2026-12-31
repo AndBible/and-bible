@@ -1,7 +1,9 @@
-• Okuma Planı: gün listesi geçerli günde açılır
-• Eşitlenen okuma ilerlemesi açık görünümleri günceller
-• Daha hızlı ePub arama dizini, daha güvenilir bağlantılar
-• Diğer düzeltmeler ve iyileştirmeler
+• Nota yazılan son metin artık kaybolmuyor
+• Kopyalanan metin eksiksiz ve doğru
+• Etiket değiştirmek Çalışma Defterleri sırasını korur
+• Daha güvenli CSV içe aktarma, geri yükleme ve WebDAV
+• HTML ve Markdown sayfaları doğru görüntülenir
+• Daha iyi kitap seçici, klavye ve ekran okuyucu
 
 AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
 

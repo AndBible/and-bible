@@ -44,7 +44,6 @@ import Foreign from "@/components/OSIS/Foreign.vue";
 import Figure from "@/components/OSIS/Figure.vue";
 import A from "@/components/OSIS/A.vue";
 import Abbr from "@/components/OSIS/Abbr.vue";
-import Html from "@/components/OSIS/Html.vue";
 import BibleViewAnchor from "@/components/BibleViewAnchor.vue";
 import AndBibleLink from "@/components/OSIS/AndBibleLink.vue";
 import Pb from "@/components/MyBible/Pb.vue";
@@ -60,7 +59,7 @@ import Ol from "@/components/MyBible/Ol.vue";
 import Strong from "@/components/MyBible/Strong.vue";
 
 import {Component, defineComponent, h} from "vue";
-import {osisToTemplateString} from "@/utils";
+import {osisToTemplateString, removeCode} from "@/utils";
 import epubRef from "@/components/ePub/EpubRef.vue";
 
 const teiComponents = {
@@ -80,7 +79,6 @@ const osisComponents = {
     Verse, W, Div, Chapter, Reference, Note, TransChange,
     DivineName, Seg, Milestone, Title, Q, Hi, CatchWord, List, Item, P,
     Cell, L, Lb, Lg, Row, Table, Foreign, Figure, A, Abbr,
-    Html,      // For MyDocument HTML content rendering
 }
 
 const allComponents = {
@@ -98,7 +96,8 @@ function prefixComponents(components: Record<string, Component>): Record<string,
 
 function getComponents(isNativeHtml: boolean): Record<string, Component> {
     if(isNativeHtml) {
-        return {BVA: BibleViewAnchor, epubRef, reference: Reference, epubA: A, ...andBibleComponents}
+        // bva: in an HTML page of My Documents, whose tags are in lower case after its cleaning
+        return {BVA: BibleViewAnchor, bva: BibleViewAnchor, epubRef, reference: Reference, epubA: A, ...andBibleComponents}
     } else {
         return prefixComponents(allComponents)
     }
@@ -107,8 +106,10 @@ function getComponents(isNativeHtml: boolean): Record<string, Component> {
 // Document content is data (module text, EPUB and MyDocument HTML), not a Vue template written by
 // us. With the default delimiters, mustache braces occurring in that content would be compiled as
 // interpolation expressions and silently render as nothing. Delimiters that cannot occur in real
-// content turn interpolation off, so the braces are rendered as the literal text they are.
-const noInterpolationDelimiters: [string, string] = ["{{andbible-no-interpolation}}", "{{/andbible-no-interpolation}}"]
+// content turn interpolation off, so the braces are rendered as the literal text they are. They are
+// random, so that content cannot be written with them.
+const delimiterId = Math.random();
+const noInterpolationDelimiters: [string, string] = [`{{${delimiterId}}}`, `{{/${delimiterId}}}`]
 
 export default defineComponent({
     name: "OsisSegment",
@@ -118,8 +119,9 @@ export default defineComponent({
         isNativeHtml: {type: Boolean, default: false},
     },
     render() {
+        const xml = removeCode(this.osisTemplate);
         return h({
-            template: this.convert ? osisToTemplateString(this.osisTemplate) : this.osisTemplate,
+            template: this.convert ? osisToTemplateString(xml) : xml,
             components: getComponents(this.isNativeHtml),
             compilerOptions: {
                 whitespace: 'preserve',

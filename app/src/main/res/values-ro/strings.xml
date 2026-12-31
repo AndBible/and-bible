@@ -139,6 +139,8 @@
   <string name="search_submit">Caută</string>
   <string name="search_clear">Șterge textul căutat</string>
   <string name="search_engine_changed_reindex">Motorul de căutare a fost actualizat. Indexul de căutare trebuie creat din nou; aceasta poate dura ceva timp.</string>
+  <string name="search_index_failed">Nu s-a putut crea indexul de căutare pentru %s</string>
+  <string name="search_index_no_strongs">Indexul de căutare pentru %s nu conține numere Strong, așa că nu se poate căuta după ele.</string>
   <string name="search_unsupported_syntax">Această căutare folosește o sintaxă neacceptată: %s</string>
   <string name="search_regex">Expresie regulată (experimental)</string>
   <string name="search_regex_summary">Regex</string>
@@ -207,7 +209,7 @@
   <string name="prefs_show_bookmarks_summary">Debifează pentru a ascunde semnele de carte</string>
   <string name="prefs_show_mynotes_summary">Arată simbolul în versetele cu Notițele mele</string>
   <string name="prefs_show_strongs_summary">Legături la definițiile din greacă și ebraică</string>
-  <string name="prefs_show_morphology_summary">Arată morfologia greacă a lui Robinson</string>
+  <string name="prefs_show_morphology_summary">Arată morfologia greacă și ebraică</string>
   <string name="prefs_section_title_summary">Arată titlurile pasajelor din biblie</string>
   <string name="prefs_red_letter_summary">Arată cuvintele lui Isus în roșu</string>
   <string name="prefs_verse_per_line_title">Un verset pe rînd</string>
@@ -362,6 +364,11 @@
   <string name="choose_strongs_hebrew_dictionary_summary">Alege dicționarul Strong pentru definițiile cuvintelor ebraice</string>
   <string name="choose_strongs_greek_morphology_title">Morfologia greacă a lui Robinson</string>
   <string name="choose_strongs_greek_morphology_summary">Alege dicționarul Robinson pentru definițiile morfologiei grecești</string>
+  <string name="strongs_greek_numbering_title">Numerotarea Strong pentru greacă</string>
+  <string name="strongs_greek_numbering_summary">Unele Biblii numerotează cuvintele grecești după forma flexionată, altele după forma de dicționar. Numere afișate: %s</string>
+  <string name="strongs_greek_numbering_as_in_bible">Ca în Biblie</string>
+  <string name="strongs_greek_numbering_dictionary_form">Forma de dicționar</string>
+  <string name="strongs_greek_numbering_both">Ambele</string>
   <string name="choose_word_lookup_dictionary_title">Dicționare pentru căutarea cuvintelor</string>
   <string name="choose_word_lookup_dictionary_summary">Alege dicționare pentru căutarea cuvintelor</string>
   <string name="lookup_in_dictionary">Caută în dicționare</string>
@@ -422,6 +429,10 @@
   <string name="download_refreshing_book_list">Se actualizează lista de documente de la servere…</string>
   <string name="download_source_message1">Documentele sînt descărcate din următoarele surse:</string>
   <string name="error_downloading">A apărut o eroare în timpul descărcării. Verifică conexiunea la internet.</string>
+  <!--Shown once when one or more documents could not be downloaded, and in the activity list below the name of each such document.-->
+  <string name="error_downloading_connection">Descărcarea a eșuat deoarece conexiunea a fost prea lentă sau s-a întrerupt. Verifică conexiunea la internet și încearcă din nou.</string>
+  <!--Download list: shown on the row of a document that waits for other downloads to finish, in place of its progress bar. Keep it short.-->
+  <string name="download_waiting">În așteptare</string>
   <string name="error_downloading_status">Serverul care găzduiește %1$s a generat o eroare din cauza %2$s (%3$d).</string>
   <string name="storage_space_warning">Spațiu de stocare insuficient.</string>
   <string name="too_many_jobs">Se execută prea multe operații. Așteaptă să se termine unele și apoi încearcă din nou.</string>
@@ -448,6 +459,7 @@
   <string name="failed_repositories_message">Nu s-a putut conecta la următorul server: \n\n%s\n\n</string>
   <string name="failed_downloads_message">Următoarele fișiere nu au putut fi descărcate:\n\n%s\n\n</string>
   <string name="cant_delete_document">Acest document nu poate fi șters.</string>
+  <string name="addon_needs_newer_app">Cea mai recentă versiune a acestui supliment necesită o versiune mai nouă de AndBible.</string>
   <string name="bad_document_warning">Acest document are probleme cunoscute.</string>
   <!--Install zip file-->
   <string name="install_zip">Folosește documente din fișiere</string>
@@ -581,6 +593,8 @@
   <string name="forward">Înainte</string>
   <string name="tts_lang_not_available">Limba nu e disponibilă.</string>
   <string name="tts_engine_not_available">Sinteza vocală nu funcționează pe acest dispozitiv. Verifică dacă un motor vocal este instalat și activat în preferințele de sinteză vocală ale sistemului.</string>
+  <!--Shown in the speech notification between the tap that starts speech and the first words-->
+  <string name="speak_preparing">Se pregătește citirea audio…</string>
   <string name="tts_audio_focus_denied">Citirea vocală nu a putut porni deoarece o altă aplicație folosește sunetul.</string>
   <!--Speak - Bible-->
   <string name="speak_speed_title">Viteza de vorbire</string>
@@ -1022,6 +1036,7 @@
   <string name="help_search_title">Caută</string>
   <!--TODO: to be removed-->
   <string name="help_search_text2">Căutarea textului poate include caractere speciale precum *, AND, OR, NOT</string>
+  <string name="help_search_start">Scrieți ce doriți să găsiți, apoi atingeți butonul de căutare de lângă text sau apăsați tasta de căutare de pe tastatură. Cât timp câmpul este gol, același buton afișează căutările recente: atingeți una pentru a o relua.</string>
   <string name="help_search_bible">Alege cum se potrivesc cuvintele: Toate cuvintele găsește versete care conțin fiecare cuvânt, Orice cuvânt găsește versete care conțin cel puțin unul, iar Expresie găsește cuvintele unul lângă altul, în această ordine.\n\nÎn cadrul unei căutări poți folosi și * și ? ca metacaractere (de exemplu bless* se potrivește cu blessed și blessing), poți combina termeni cu AND, OR și NOT și poți căuta direct numere Strong (de exemplu strong:h0430).</string>
   <string name="help_search_epub">Alege cum se potrivesc cuvintele: Toate cuvintele găsește pasaje care conțin fiecare cuvânt, Orice cuvânt găsește pasaje care conțin cel puțin unul, iar Expresie găsește cuvintele unul lângă altul, în această ordine.\n\nSintaxa de interogare brută trimite textul tău motorului de căutare neschimbat, deci îți poți scrie propria interogare: grace AND faith, grace OR faith, grace NOT faith, \"hope of glory\" pentru o expresie exactă, bless* pentru a potrivi orice cuvânt care începe cu bless și grace NEAR faith pentru a le găsi apropiate.</string>
   <string name="help_search_details">A se vedea %s pentru mai multe detalii.</string>
@@ -1132,6 +1147,7 @@
   <string name="how_to_contribute">Cum să contribui?</string>
   <string name="delete_label_only">Șterge doar eticheta</string>
   <string name="module_size_megabytes">%.1f Mo</string>
+  <string name="module_size_kilobytes">%d ko</string>
   <string name="tell_friend_title">Recomandă unui prieten</string>
   <string name="tell_friend_message1">Îți recomand %s.</string>
   <string name="tell_friend_message2">Este o aplicație pentru Android ușor de folosit și care nu are nevoie de conexiune la internet pentru a studia biblia.</string>
@@ -1241,6 +1257,7 @@
   <string name="label_underline">Subliniat</string>
   <string name="auto_backups_title">Copii de rezervă automate</string>
   <string name="backup_file_info">Aplicație v%1$d, %2$s</string>
+  <string name="backup_file_info_before_update">Înainte de actualizarea la v%1$d, %2$s</string>
   <string name="reset_databases_title">Restabilește bazele de date</string>
   <string name="reset_databases_description">Restabilește bazele de date individuale la starea inițială goală. Această acțiune nu poate fi anulată.</string>
   <string name="last_crash_info_title">Informații despre ultima blocare</string>
@@ -1761,6 +1778,7 @@
   <string name="prompt_is_text_transformation">Transformare de text</string>
   <string name="prompt_is_text_transformation_description">Folosește un prompt de sistem simplificat care păstrează formatarea (linkuri, titluri, bold/italic) în timp ce transformă conținutul textului. Nu se folosesc instrumente. Ideal pentru comenzi de traducere și editare.</string>
   <string name="llm_no_document_creation_intercepted">Sarcină finalizată (crearea documentului dezactivată)</string>
+  <string name="llm_note_page_deleted">Pagina a fost ștearsă, așa că textul nu a fost salvat.</string>
   <string name="llm_note_updated">Notiță actualizată</string>
   <string name="specify_before_run_title">Specifică sarcina</string>
   <string name="specify_before_run_hint">Descrie sarcina specifică…</string>
@@ -2020,6 +2038,10 @@
   <string name="my_document_import_document">Importă fișiere ca document</string>
   <string name="my_document_import_empty_selection">Niciun fișier importabil selectat</string>
   <string name="my_document_export_success">Paginile au fost exportate cu succes</string>
+  <string name="my_document_awaits_sync">Acest document încă așteaptă sincronizarea, așa că modificarea nu a fost salvată. Încearcă din nou după următoarea sincronizare completă.</string>
+  <string name="my_document_text_kept_in">Textul nu a putut fi salvat la locul lui. Este păstrat ca pagină în „%s” în Documentele mele.</string>
+  <string name="study_pad_entry_not_added">Intrarea nu a putut fi adăugată, deoarece această notiță de studiu sau intrarea de dinaintea ei nu se află acum pe acest dispozitiv. Dacă sincronizarea nu s-a terminat, încearcă din nou după următoarea sincronizare completă.</string>
+  <string name="unsaved_pages_name">Pagini nesalvate</string>
   <string name="ai_doc_choose_page">Alege pagina documentului AI</string>
   <string name="prefs_show_ai_doc_markers_title">Afișează marcatori documente AI</string>
   <string name="prefs_show_ai_doc_markers_summary">Afișează pictogramele marcatorilor pentru paginile de documente generate de AI legate de versete</string>
@@ -2167,6 +2189,16 @@
   <string name="prompt_favorite_remove">Elimină din favorite</string>
   <string name="window_unmaximise">Restabilește toate ferestrele</string>
   <string name="window_menu_button">Meniul ferestrei</string>
+  <!--Read by screen readers only: what a long press on a window's menu button does-->
+  <string name="window_minimize_action">Minimizează fereastra</string>
+  <!--Read by screen readers only, after a window button's name, e.g. "Gen 1, KJV, minimized, links window"-->
+  <string name="window_is_minimized">minimizată</string>
+  <string name="window_is_active">fereastră activă</string>
+  <string name="window_is_links">fereastră de trimiteri</string>
+  <!--Read by screen readers only, after a window button's name. %d is the number of the synchronization group-->
+  <string name="window_sync_group">grup de sincronizare %d</string>
+  <!--Read by screen readers only: what a long press on the title, Bible or commentary button does-->
+  <string name="choose_document_action">Alege documentul</string>
   <string name="paste_from_clipboard">Lipește</string>
   <!--R3 (accessibility audit)-->
   <string name="sheet_drag_handle">Mâner de tragere</string>
@@ -2391,8 +2423,18 @@
   <string name="download_action">Descarcă</string>
   <string name="download_dont_ask_again">Descarcă, nu mai întreba</string>
   <string name="download_dont_ask_again_consequence">Pe viitor, descărcările pornesc fără această întrebare.</string>
+  <!--Download list: a row under a Bible, for the add-on that supplies its Strong's numbers.-->
+  <string name="download_strongs_addon">Numere Strong</string>
+  <!--Checkbox in the question "Download “…”?" for a Bible that has an add-on with Strong's numbers.-->
+  <string name="download_strongs_addon_too">Descarcă și numerele Strong</string>
+  <!--The user is downloading Strong's numbers for a Bible that is not installed. %s is the name of that Bible.-->
+  <string name="download_bible_as_well_question">Descarci și „%s”?</string>
+  <!--Shown under the question "Download “…” as well?": why the Bible is needed.-->
+  <string name="download_bible_as_well_detail">Numerele Strong au nevoie de această Biblie.</string>
   <string name="passphrase_did_not_work">Fraza de acces nu a funcționat.</string>
   <string name="try_again">Încearcă din nou</string>
+  <!--One line above the list of Download Documents. %s is a comma-separated list of repository names.-->
+  <string name="could_not_update_repositories">Nu s-a putut actualiza: %s.</string>
   <string name="interrupted_downloads_lead">Descarci din nou aceste documente?</string>
   <string name="interrupted_downloads_detail">Descărcarea lor a fost întreruptă, deci nu au fost instalate.</string>
   <string name="external_link_open_question">Deschizi acest link în browser?</string>
@@ -2474,6 +2516,10 @@
   <string name="sync_fetch_skip_gap_lead">Lipsesc modificări în %s. Le omiți?</string>
   <string name="sync_fetch_skip_gap_detail">Datele din cloud au fost copiate, dar pe server lipsesc modificări de la un alt dispozitiv, așa că modificările mai noi de la toate dispozitivele tale sunt în pauză până sosesc. Modificările omise nu vor ajunge niciodată pe acest dispozitiv, iar modificările ulterioare care depind de ele pot fi ignorate. Poți și să aștepți și să le omiți mai târziu, în setările de sincronizare.</string>
   <string name="sync_skip_gap_not_now">Nu acum</string>
+  <string name="reading_plan_unfinished_copy_change_lead">Modifici acest plan înainte de finalizarea copierii din cloud?</string>
+  <string name="reading_plan_unfinished_copy_reset_lead">Resetezi acest plan înainte de finalizarea copierii din cloud?</string>
+  <string name="reading_plan_unfinished_copy_detail">Este posibil ca progresul acestui plan de pe celelalte dispozitive ale tale să lipsească încă aici. Dacă continui, acesta poate fi înlocuit sau șters de pe toate dispozitivele tale. Pentru a-l păstra, renunță și încearcă din nou după următoarea sincronizare completă.</string>
+  <string name="reading_plan_awaits_copy_continue">Continuă oricum</string>
   <string name="sync_patch_gap_row_title">Modificări lipsă: %s</string>
   <string name="sync_patch_gap_row_summary">Pe server lipsesc modificări de la un alt dispozitiv, așa că modificările primite de la toate dispozitivele tale sunt în pauză. Atinge pentru a omite modificările lipsă pe acest dispozitiv.</string>
   <string name="sync_skip_gap_lead">Omiți modificările lipsă din „%s”?</string>
@@ -2483,6 +2529,14 @@
   <string name="sync_too_old_detail">Datele din cloud folosesc o versiune mai nouă decât cea acceptată de această aplicație. Sincronizarea lor este oprită deocamdată; actualizează aplicația ca să o pornești din nou.</string>
   <string name="backup_replace_lead">Înlocuiești %s cu copia de rezervă?</string>
   <string name="backup_replace_detail">Ce este acum pe acest dispozitiv este suprascris și nu poate fi recuperat.</string>
+  <string name="restore_some_left_out_lead">Unele secțiuni nu pot fi recuperate</string>
+  <string name="restore_all_newer_lead">Această copie de rezervă a fost făcută cu o versiune mai nouă a aplicației</string>
+  <string name="restore_nothing_usable_lead">Această versiune a aplicației nu poate recupera această copie de rezervă</string>
+  <string name="restore_all_newer_detail">Nu s-a recuperat nimic. Actualizează aplicația, apoi recuperează din nou această copie de rezervă. Ea conține:\n%s</string>
+  <string name="restore_newer_sections">Făcute cu o versiune mai nouă a aplicației. Actualizează aplicația pentru a le recupera:\n%s</string>
+  <string name="restore_damaged_sections">Deteriorate în fișierul copiei de rezervă:\n%s</string>
+  <string name="restore_unknown_section">Alt conținut pe care această versiune nu îl cunoaște</string>
+  <string name="restore_the_rest">Recuperează restul</string>
   <string name="reset_database_lead">Restabilești „%1$s” la starea inițială?</string>
   <string name="reset_database_detail">Toate datele din ea sunt șterse definitiv. Această acțiune nu poate fi anulată.</string>
   <string name="reset_database_button">Restabilește</string>

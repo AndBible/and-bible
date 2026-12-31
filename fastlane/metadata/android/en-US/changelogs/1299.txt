@@ -1,0 +1,6 @@
+• The bookmark list shows new bookmarks right away, without a restart
+• Bookmarks hidden by a filter are no longer part of the selection
+• My Documents always opens with up-to-date content, each document listed once
+• Other fixes and improvements
+
+AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org
