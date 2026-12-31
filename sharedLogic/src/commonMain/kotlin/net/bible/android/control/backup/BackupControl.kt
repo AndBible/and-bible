@@ -328,12 +328,22 @@ class BackupControl(
         return ok
     }
 
-    private suspend fun restoreOldMonolithicDatabaseFromSource(host: BackupHost, source: PickedSource): Boolean =
-        restoreOldMonolithicDatabase(host.openInput(source))
+    /** False when nothing changed; throws [RestoreFailedException] when the old data could not be put back. */
+    private suspend fun restoreOldMonolithicDatabaseFromSource(host: BackupHost, source: PickedSource): Boolean {
+        var notUndone: Exception? = null
+        val restored = restoreOldMonolithicDatabase(host.openInput(source), onNotUndone = { notUndone = it })
+        notUndone?.let { throw RestoreFailedException(restoreErrorText(it, section = null, undone = false), it) }
+        return restored
+    }
 
-    /** The old (pre-split, version <= [OLD_DATABASE_VERSION]) single-file database, gzipped or not. Closes [source]. */
+    /**
+     * The old (pre-split, version <= [OLD_DATABASE_VERSION]) single-file database, gzipped or not. Closes [source].
+     * False when it failed; [onNotUndone] gets the reason when the data of before could not be put back either.
+     */
     @VisibleForTesting
-    suspend fun restoreOldMonolithicDatabase(source: Source): Boolean = withContext(Dispatchers.IO) {
+    suspend fun restoreOldMonolithicDatabase(
+        source: Source, onNotUndone: (Exception) -> Unit = {},
+    ): Boolean = withContext(Dispatchers.IO) {
         val tmpFile = internalDbBackupDir / OLD_MONOLITHIC_DATABASE_NAME
         val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
         var dataAsBefore = true
@@ -347,7 +357,7 @@ class BackupControl(
                     // From the first move aside, either finish or roll back with an active coroutine.
                     withContext(NonCancellable) {
                         dataAsBefore = false
-                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true })
+                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone)
                     }
                 }
             }
@@ -393,7 +403,8 @@ class BackupControl(
      * untouched ([onUndone]). They are deleted only after all of those. Runs inside [DatabaseContainer.replacingDatabases].
      */
     private suspend fun swapInOldMonolithicDatabase(
-        validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement, onUndone: () -> Unit,
+        validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
+        onUndone: () -> Unit, onNotUndone: (Exception) -> Unit,
     ): Boolean {
         val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) }, copy = { from, to ->
             if (!copyStagedDatabase(from, to)) throw IOException("Could not copy ${from.name}")
@@ -420,7 +431,7 @@ class BackupControl(
             true
         } catch (e: Throwable) {
             Log.e(TAG, "F120: old monolithic restore failed", e)
-            if (undoReplacement(replacement, token, e)) onUndone()
+            if (undoReplacement(replacement, token, e)) onUndone() else if (e is Exception) onNotUndone(e)
             if (e !is Exception) throw e
             false
         }
@@ -1190,7 +1201,9 @@ class BackupControl(
                         if (openingAll && e is Exception) section = names.firstOrNull { !restoredFileOpens(it) }
                         dataAsBefore = undoReplacement(replacement, token, e)
                         if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
-                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore), e)
+                        // Leaving a section out helps only when others remain, and none is at fault for a full disk.
+                        val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
+                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
                     }
                     // Add-on collection rows of an imported backup belong to their module, so they are not imported.
                     if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
@@ -1212,13 +1225,20 @@ class BackupControl(
     }
 
     /** Whether the data is as before, which [section] to leave out in the next try (when it is known), and the reason. */
-    private fun restoreErrorText(e: Exception, section: String?, undone: Boolean): String {
-        val failed = section ?: (e as? DatabaseFilesException)?.names?.firstOrNull { it in ALL_DB_FILENAMES }
+    private fun restoreErrorText(e: Exception, section: String?, undone: Boolean, canLeaveOut: Boolean = false): String {
+        val failed = if (!canLeaveOut) null
+            else section ?: (e as? DatabaseFilesException)?.names?.firstOrNull { it in ALL_DB_FILENAMES }
         val lines = if (undone) listOfNotNull(
             strings.restoreFailedUnchanged, failed?.let { strings.restoreFailedSection(strings.databaseTitle(it)) },
         ) else listOf(strings.errorOccurred, strings.restoreNotUndone)
         return (lines + listOfNotNull(e.message?.takeIf { it.isNotBlank() })).joinToString("\n\n")
     }
+
+    /** By the messages of SQLite and the operating systems, as neither okio nor Room has a type for it. */
+    private fun isDiskFull(e: Throwable): Boolean =
+        generateSequence(e) { it.cause.takeIf { cause -> cause !== it } }.any { cause ->
+            DISK_FULL_MESSAGES.any { cause.message.orEmpty().contains(it, ignoreCase = true) }
+        }
 
     suspend fun askIfRestoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path): Boolean?  = withContext(Dispatchers.Main) {
         val stats = if (category == SyncableDatabaseDefinition.BOOKMARKS && DatabaseContainer.ready) {
@@ -1736,4 +1756,6 @@ class BackupControl(
     }
 
     private val TAG = "BackupControl"
+
+    private val DISK_FULL_MESSAGES = listOf("disk is full", "No space left", "not enough space")
 }

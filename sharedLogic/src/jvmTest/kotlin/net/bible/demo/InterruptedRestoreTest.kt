@@ -208,4 +208,55 @@ class InterruptedRestoreTest {
         assertEquals(old, version(dbDir / workspaces))
         assertFalse(fs.exists(workDir))
     }
+
+    /** Runs [body] with the databases open through the whole of [DatabaseContainer.create], as in the app. */
+    private suspend fun withDatabasesOpen(body: suspend () -> Unit) {
+        val previousFactory = DatabaseContainer.containerFactory
+        try {
+            DatabaseContainer.containerFactory = { kotlinx.coroutines.runBlocking { DatabaseContainer.create() } }
+            DatabaseContainer.ready = true
+            DatabaseContainer.sync() // every database file exists
+            body()
+        } finally { DatabaseContainer.containerFactory = previousFactory }
+    }
+
+    /** Opening the container migrates every synchronized database, so the failing one must be found before that. */
+    @Test fun theErrorNamesTheSectionThatDoesNotOpenAndNotTheFirstOne() = runTest(mainDispatcher, timeout = 10.minutes) {
+        withDatabasesOpen {
+            val unzipped = root / "unzip"
+            fs.createDirectories(unzipped / "db")
+            fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
+            database(unzipped / "db" / workspaces, 1) // a sound file, but its migrations from version 1 need tables
+            val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(bookmarks, workspaces), unzipped, restoreAll) } }
+            answerAll(job)
+            val message = assertNotNull(job.await().exceptionOrNull(), "the restore must fail").message.orEmpty()
+            assertTrue(workspaces in message, message)
+            assertFalse(bookmarks in message, message)
+        }
+    }
+
+    /** Like the restore of a ZIP, the restore of a single-file backup says when the old data could not be put back. */
+    @Test fun anOldSingleFileRestoreThatCannotBeUndoneSaysSo() = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
+        val backup = database(root / "old.db", 69) // no tables: it cannot be split
+        val previousFactory = DatabaseContainer.containerFactory
+        val realMove = rig.backup.atomicMove
+        try {
+            DatabaseContainer.containerFactory = { kotlinx.coroutines.runBlocking { DatabaseContainer.create() } }
+            rig.backup.atomicMove = { from, to ->
+                if (from.parent == workDir) throw okio.IOException("cannot put back")
+                realMove(from, to)
+            }
+            rig.host.over(fs.read(backup) { readByteArray() })
+            val picked = net.bible.sharedcore.platform.files.PickedSource("test://old.db", "old.db", null)
+            val job = async { runCatching { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host, picked) } }
+            answerAll(job)
+            val error = assertNotNull(job.await().exceptionOrNull(), "a plain failure would hide it")
+            assertTrue("restoreNotUndone" in error.message.orEmpty(), "$error")
+            assertEquals(emptyList(), rig.notices.errors)
+        } finally {
+            DatabaseContainer.containerFactory = previousFactory
+            rig.backup.atomicMove = realMove
+        }
+    }
 }

@@ -18,6 +18,10 @@
 package net.bible.android.control.backup
 
 import android.database.sqlite.SQLiteDatabase
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.bible.android.BibleApplication
 import net.bible.android.TEST_SDK
@@ -167,7 +171,7 @@ class FailedRestoreKeepsDataTest {
 
     private val settings get() = net.bible.test.testAppSettings()
 
-    /** As when the user is signed in to a cloud: a restore then turns the synchronization off before its questions. */
+    /** As when the user is signed in to a cloud: a restore then waits for a running sync pass. */
     private fun <T> whileSignedIn(body: () -> T): T {
         val cloud = org.koin.core.context.GlobalContext.get().get<net.bible.service.cloudsync.CloudSync>()
         val field = cloud.javaClass.getDeclaredField("_adapter").apply { isAccessible = true }
@@ -254,5 +258,171 @@ class FailedRestoreKeepsDataTest {
         val strings = net.bible.test.testCoreStrings()
         assertTrue(message, strings.databaseTitle(WorkspaceDatabase.dbFileName) in message)
         assertTrue(message, strings.databaseTitle(BookmarkDatabase.dbFileName) !in message)
+    }
+
+    /** What a question sees and what the restore must keep of a category. */
+    private class Answers(val confirm: Map<SyncableDatabaseDefinition, Boolean>, val onQuestion: () -> Unit = {}) : BackupControl.RestorePrompts {
+        override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: okio.Path): Boolean { onQuestion(); return true }
+        override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition): Boolean { onQuestion(); return confirm.getValue(category) }
+    }
+
+    private fun restore(prompts: BackupControl.RestorePrompts) =
+        runBlocking { backup.restoreSelectedFiles(selection, unzipFolder.toOkioPath(), prompts) }
+
+    private var workspaceSyncState: String?
+        get() = runBlocking { DatabaseContainer.instance.workspaceDb.syncDao().getConfig("sync-state")?.stringValue }
+        set(value) = runBlocking { DatabaseContainer.instance.workspaceDb.syncDao().setConfig("sync-state", value!!) }
+    private var bookmarkSyncState: String?
+        get() = runBlocking { DatabaseContainer.instance.bookmarkDb.syncDao().getConfig("sync-state")?.stringValue }
+        set(value) = runBlocking { DatabaseContainer.instance.bookmarkDb.syncDao().setConfig("sync-state", value!!) }
+
+    /** #4421 second review: "Restore", then "No" at the "are you sure": nothing of that category is touched. */
+    @Test fun aCategoryThatIsNotConfirmedKeepsItsSynchronization() {
+        for (c in listOf(SyncableDatabaseDefinition.BOOKMARKS, SyncableDatabaseDefinition.WORKSPACES)) c.setSyncEnabled(settings, true)
+        workspaceSyncState = "live"
+        restore(Answers(mapOf(SyncableDatabaseDefinition.BOOKMARKS to true, SyncableDatabaseDefinition.WORKSPACES to false)))
+        assertTrue("backup-label" in labelNames)
+        assertTrue("live-ws" in workspaceNames)
+        assertEquals("the confirmed one", false, SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+        assertEquals("the declined one", true, SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(settings))
+        assertEquals("live", workspaceSyncState)
+    }
+
+    /** The end of the process while a question is open must not leave the synchronization off. */
+    @Test fun noSwitchChangesWhileAQuestionIsOpen() {
+        val both = listOf(SyncableDatabaseDefinition.BOOKMARKS, SyncableDatabaseDefinition.WORKSPACES)
+        for (c in both) c.setSyncEnabled(settings, true)
+        val seen = mutableListOf<List<Boolean>>()
+        whileSignedIn { restore(Answers(both.associateWith { true }) { seen += both.map { it.isSyncEnabled(settings) } }) }
+        assertEquals(List(4) { listOf(true, true) }, seen)
+        assertEquals(listOf(false, false), both.map { it.isSyncEnabled(settings) })
+    }
+
+    @Test fun aConfirmedRestoreClearsTheSyncStateOfTheBackup() {
+        bookmarkSyncState = "of the backup"
+        runBlocking { DatabaseContainer.sync() }
+        DatabaseContainer.reset()
+        app.getDatabasePath(BookmarkDatabase.dbFileName).copyTo(source(BookmarkDatabase.dbFileName), overwrite = true)
+        assertEquals(null, restore())
+        assertEquals(null, bookmarkSyncState)
+    }
+
+    /** Runs [body] with a sync pass under way that ends, after [duringThePass], once somebody waits for it; another one follows. */
+    private fun <T> whileASyncPassRuns(duringThePass: () -> Unit, duringTheNextPass: () -> Unit = {}, body: () -> T): T {
+        val cloud = org.koin.core.context.GlobalContext.get().get<net.bible.service.cloudsync.CloudSync>()
+        val field = cloud.javaClass.getDeclaredField("syncStarted").apply { isAccessible = true }
+        val original = field.get(cloud)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Job() + kotlinx.coroutines.Dispatchers.IO)
+        fun pass(work: () -> Unit) = scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) { work(); true }
+        field.set(cloud, pass {
+            duringThePass()
+            field.set(cloud, pass(duringTheNextPass))
+        })
+        try { return whileSignedIn(body) } finally { scope.cancel(); field.set(cloud, original) }
+    }
+
+    /** A failed merge turns a category off and a join turns one on: an undone restore goes back to that, not before it. */
+    @Test fun anUndoneRestoreKeepsWhatTheLastSyncPassDecided() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        SyncableDatabaseDefinition.WORKSPACES.setSyncEnabled(settings, false)
+        makeTheMigrationFail()
+        val error = whileASyncPassRuns(duringThePass = {
+            SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, false)
+            SyncableDatabaseDefinition.WORKSPACES.setSyncEnabled(settings, true)
+        }) { restore() }
+        assertFailedWithTheOldData(error)
+        assertEquals("turned off by the pass", false, SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+        assertEquals("turned on by the pass", true, SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(settings))
+    }
+
+    /** A pass that starts between the wait for the last one and the switches going off can still join a category. */
+    @Test fun aCategoryJoinedByALatePassIsOffDuringTheRestoreAndOnAfterItsUndo() {
+        SyncableDatabaseDefinition.WORKSPACES.setSyncEnabled(settings, false)
+        makeTheMigrationFail()
+        val real = backup.atomicMove
+        val duringTheRestore = mutableListOf<Boolean>()
+        val error = try {
+            backup.atomicMove = { from, to ->
+                if (from.parent?.name == "db") duringTheRestore += SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(settings)
+                real(from, to)
+            }
+            whileASyncPassRuns(duringThePass = {}, duringTheNextPass = { SyncableDatabaseDefinition.WORKSPACES.setSyncEnabled(settings, true) }) { restore() }
+        } finally { backup.atomicMove = real }
+        assertFailedWithTheOldData(error)
+        assertEquals(listOf(false, false), duringTheRestore)
+        assertTrue(SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(settings))
+    }
+
+    /** Cancelled after the last answer, while it waits for its turn to replace files. */
+    @Test fun aRestoreCancelledBeforeTheReplacementTurnsTheSynchronizationOnAgain() {
+        val both = listOf(SyncableDatabaseDefinition.BOOKMARKS, SyncableDatabaseDefinition.WORKSPACES)
+        for (c in both) c.setSyncEnabled(settings, true)
+        runBlocking {
+            kotlinx.coroutines.withTimeout(60_000) {
+                DatabaseContainer.replacingDatabases {
+                    val restore = launch(kotlinx.coroutines.Dispatchers.IO) {
+                        backup.restoreSelectedFiles(selection, unzipFolder.toOkioPath(), Answers(both.associateWith { true }))
+                    }
+                    while (both.any { it.isSyncEnabled(settings) }) delay(10)
+                    restore.cancel()
+                    restore.join()
+                }
+            }
+        }
+        assertTrue("live-label" in labelNames)
+        assertTrue("live-ws" in workspaceNames)
+        assertEquals(listOf(true, true), both.map { it.isSyncEnabled(settings) })
+    }
+
+    /** Trying again without the only section is no advice. */
+    @Test fun theErrorOfASingleSectionDoesNotSuggestLeavingItOut() {
+        makeTheMigrationFail()
+        val message = runCatching {
+            runBlocking {
+                backup.restoreSelectedFiles(listOf(WorkspaceDatabase.dbFileName), unzipFolder.toOkioPath(), Answers(mapOf(SyncableDatabaseDefinition.WORKSPACES to true)))
+            }
+        }.exceptionOrNull()!!.message.orEmpty()
+        val strings = net.bible.test.testCoreStrings()
+        assertTrue(message, strings.restoreFailedUnchanged in message)
+        assertTrue(message, strings.restoreFailedSection(strings.databaseTitle(WorkspaceDatabase.dbFileName)) !in message)
+    }
+
+    /** No section is at fault when the storage is full. */
+    @Test fun theErrorOfAFullDiskNamesNoSection() {
+        val real = backup.atomicMove
+        val message = try {
+            backup.atomicMove = { from, to ->
+                if (to == app.getDatabasePath(WorkspaceDatabase.dbFileName).toOkioPath() && from.parent?.name == "staged") throw IOException("No space left on device")
+                real(from, to)
+            }
+            restore()!!.message.orEmpty()
+        } finally { backup.atomicMove = real }
+        val strings = net.bible.test.testCoreStrings()
+        assertTrue(message, "No space left" in message)
+        assertTrue(message, strings.databaseTitle(WorkspaceDatabase.dbFileName) !in message)
+    }
+
+    /** Cancelled while it waits for its turn to replace files: nothing was deleted, so the synchronization goes on. */
+    @Test fun aResetCancelledBeforeTheDeleteTurnsTheSynchronizationOnAgain() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        val dialogs = net.bible.sharedcore.ui.dialog.AppDialogController()
+        val koin = org.koin.core.context.GlobalContext.get()
+        val resetter = BackupControl(
+            dialogs, net.bible.test.testCoreStrings(), net.bible.android.platform.AndroidAppEnvironment(app), settings, koin.get(), koin.get(), koin.get(),
+        )
+        runBlocking {
+            kotlinx.coroutines.withTimeout(60_000) {
+                DatabaseContainer.replacingDatabases {
+                    val reset = launch(kotlinx.coroutines.Dispatchers.IO) { resetter.resetDatabase(BookmarkDatabase.dbFileName, SyncableDatabaseDefinition.BOOKMARKS) }
+                    while (dialogs.pending.value == null) delay(10)
+                    dialogs.respond(dialogs.pending.value!!.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok)
+                    while (SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings)) delay(10)
+                    reset.cancel()
+                    reset.join()
+                }
+            }
+        }
+        assertTrue("live-label" in labelNames)
+        assertTrue(SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
     }
 }
