@@ -54,6 +54,13 @@ import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSThread
 import platform.Foundation.setValue
 import platform.UIKit.UIColor
+import platform.Foundation.NSNotificationCenter
+import platform.UIKit.UIKeyboardDidChangeFrameNotification
+import platform.UIKit.UIKeyboardDidHideNotification
+import platform.UIKit.UIKeyboardDidShowNotification
+import platform.UIKit.UIKeyboardWillChangeFrameNotification
+import platform.UIKit.UIKeyboardWillHideNotification
+import platform.UIKit.UIKeyboardWillShowNotification
 import platform.UIKit.UIKeyboardHIDUsageKeyboardComma
 import platform.UIKit.UIKeyboardHIDUsageKeyboardEqualSign
 import platform.UIKit.UIKeyboardHIDUsageKeyboardHyphen
@@ -177,6 +184,22 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
         // native indicator never shows for the Mac wheel path), so the native one is hidden to avoid two bars.
         // iPhone and iPad keep the native indicator, which is what touch users expect while flicking.
         scrollView.showsVerticalScrollIndicator = !IosAppOnMac.isMac
+        if (!IosAppOnMac.correctsInsets) stopKeyboardAvoidance()
+    }
+
+    /**
+     * Ends WebKit's own keyboard avoidance: the reading column already ends at the keyboard (`ReadingOffsets.setKeyboard`)
+     * and the page keeps its editors in view itself, as on Android. WebKit does not know that the view is about to
+     * shrink and scrolled the Bible text away from the verse whose note was opened (iPad: John 3:16 to 3:34, #4436).
+     * Not where the insets are corrected to no keyboard ([IosAppOnMac]): the view does not shrink there.
+     */
+    private fun stopKeyboardAvoidance() {
+        val center = NSNotificationCenter.defaultCenter
+        for (name in listOf(
+            UIKeyboardWillShowNotification, UIKeyboardDidShowNotification,
+            UIKeyboardWillHideNotification, UIKeyboardDidHideNotification,
+            UIKeyboardWillChangeFrameNotification, UIKeyboardDidChangeFrameNotification,
+        )) center.removeObserver(this, name, null)
     }
 
     /** Adds the AndBible rows to the system edit menu (see [insertSelectionMenu]); null leaves the menu as WebKit builds it. */

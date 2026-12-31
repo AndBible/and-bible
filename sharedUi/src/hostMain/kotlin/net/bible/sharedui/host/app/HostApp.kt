@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.unit.dp
+import net.bible.sharedui.components.softwareKeyboardShown
 import net.bible.sharedui.reading.host.LocalReadingTopSafeInset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -853,7 +854,9 @@ private fun MeasureReadingOffsets(host: HostReadingHost) {
     val density = LocalDensity.current
     val bottomPx = WindowInsets.navigationBars.getBottom(density)
     // Only through `WindowInsets.ime`: on a Mac it is corrected to 0 (`MacWindowInsets`); a desktop host has none.
-    val imePx = WindowInsets.ime.getBottom(density)
+    // On iOS it can also outlive the keyboard, so it only counts while the system shows one.
+    val keyboardShown by softwareKeyboardShown()
+    val imePx = if (keyboardShown) WindowInsets.ime.getBottom(density) else 0
     val searchFieldFocused by host.searchFieldFocused.collectAsState()
     val containerSize = LocalWindowInfo.current.containerSize
     // Full screen removes the toolbar that pads the top; the notch / island safe area stays (see ReadingOffsets.top),

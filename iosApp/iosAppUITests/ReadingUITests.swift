@@ -1757,7 +1757,8 @@ final class ReadingUITests: RealAppUITestCase {
         shot(app, "keyboard-closed")
     }
 
-    /// #4436: turning the device with the keyboard up fits the view to the new keyboard, and the full height comes back.
+    /// #4436: turning the device with the keyboard up leaves no empty band. On an iPhone the turn ends the editing and
+    /// closes the keyboard (also without the shrink); UIKit then announces a landscape keyboard that never stays.
     func testKeyboardShrinkFollowsRotation() throws {
         let device = XCUIDevice.shared
         addTeardownBlock { device.orientation = .portrait }
@@ -1772,8 +1773,10 @@ final class ReadingUITests: RealAppUITestCase {
             shot(app, "keyboard-rotation-\(step)")
             let pane = readingPaneFrame(app), keyboard = app.keyboards.firstMatch
             NSLog("%@", "KEYBOARD-INSET \(step): pane=\(pane) keyboard=\(keyboard.exists ? keyboard.frame : .null)")
-            guard keyboard.exists else { XCTFail("\(step): the keyboard closed with the rotation"); continue }
-            XCTAssertLessThanOrEqual(pane.maxY, keyboard.frame.minY + 1, "\(step): the pane reaches under the keyboard")
+            // Without a keyboard the pane reaches the bottom edge of the app.
+            let limit = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+            XCTAssertLessThanOrEqual(pane.maxY, limit + 1, "\(step): the pane reaches under the keyboard")
+            if !keyboard.exists { XCTAssertEqual(pane.maxY, limit, accuracy: 1, "\(step): an empty band without a keyboard") }
         }
         let pane = readingPaneFrame(app)
         screenPoint(pane.midX, pane.minY + 40).tap()
@@ -1853,8 +1856,9 @@ final class ReadingUITests: RealAppUITestCase {
         screenPoint(p.maxX - (isPad ? 122 : 46), link.exists ? link.frame.midY : p.minY + 92).tap()
         _ = waitUntil(timeout: 2) { false }
         shot(app, "ev-studypad-menu"); attachTree(app, "ev-studypad-menu")
-        let plus = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'plus' OR label CONTAINS 'Add'")).firstMatch
-        if plus.exists { plus.tap() }
+        // The menu's first icon (add a text entry) has no label: found by its place.
+        screenPoint(p.minX + (isPad ? 385 : 40), (link.exists ? link.frame.midY : p.minY + 92)).tap()
+        _ = waitUntil(timeout: 3) { false }
         evidence(app, "studypad-edit"); attachTree(app, "ev-studypad-edit")
     }
 

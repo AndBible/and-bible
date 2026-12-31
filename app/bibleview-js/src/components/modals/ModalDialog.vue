@@ -90,11 +90,10 @@ async function resetPosition(horizontal = false) {
     if (props.locateTop) {
         m.style.top = `calc(var(--top-offset) + var(--modal-top))`;
     } else {
-        m.style.top = "";
-        m.style.bottom = `calc(var(--bottom-offset) + var(--modal-top))`;
-        await nextTick();
-        m.style.top = `${m.offsetTop}px`;
-        m.style.bottom = "";
+        // From innerHeight, not by pinning the bottom and reading offsetTop: while iOS shrinks the web view for the
+        // keyboard, fixed boxes are still laid out against an older, taller viewport (#4436).
+        const margin = parseFloat(getComputedStyle(m).getPropertyValue("--modal-top")) || 0;
+        m.style.top = `${window.innerHeight - appSettings.bottomOffset - margin - m.offsetHeight}px`;
     }
     await nextTick();
     height.value = m.clientHeight;
