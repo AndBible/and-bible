@@ -22,6 +22,13 @@ class TestDocumentProvider : ContentProvider() {
     var size: Long? = 0
     var queryFails = false
     var refusesTruncation = false
+    /** Opens nothing and gives no error either. */
+    var givesNoStream = false
+    /** How many of the next documents or folders the provider cannot create. */
+    var failingCreations = 0
+    /** Opens its document through a pipe, as a cloud provider does. */
+    var pipe: ParcelFileDescriptor? = null
+    var refusesReading = false
     private var file: File? = null
 
     fun holds(file: File, content: String): File {
@@ -31,7 +38,10 @@ class TestDocumentProvider : ContentProvider() {
         return file
     }
 
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
+        if (mode == "r" && refusesReading) throw FileNotFoundException("not downloaded")
+        if (mode != "r" && givesNoStream) return null
+        if (mode != "r") pipe?.let { return it }
         if (refusesTruncation && 't' in mode) throw IllegalArgumentException("Unsupported mode: $mode")
         return ParcelFileDescriptor.open(file ?: throw FileNotFoundException("$uri"), ParcelFileDescriptor.parseMode(mode))
     }
@@ -42,6 +52,9 @@ class TestDocumentProvider : ContentProvider() {
     }
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        if (method == "android:createDocument") return Bundle().apply {
+            if (failingCreations-- <= 0) putParcelable("uri", DocumentsContract.buildDocumentUriUsingTree(TREE, "created"))
+        }
         @Suppress("DEPRECATION")
         deleted += extras!!.getParcelable<Uri>("uri")!!
         if (refuses) throw FileNotFoundException("cannot delete")
@@ -53,4 +66,9 @@ class TestDocumentProvider : ContentProvider() {
     override fun insert(uri: Uri, values: ContentValues?) = null
     override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
     override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+
+    companion object {
+        const val TREE_AUTHORITY = "net.bible.test.tree"
+        val TREE: Uri = DocumentsContract.buildTreeDocumentUri(TREE_AUTHORITY, "folder")
+    }
 }

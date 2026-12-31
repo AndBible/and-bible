@@ -11,7 +11,8 @@ import net.bible.android.control.backup.BackupControl
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPageWithContent
 import net.bible.android.platform.AndroidBackupHost
-import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.android.platform.replaceDocument
+import net.bible.android.view.activity.base.ActivityBase
 import net.bible.sharedcore.platform.files.SaveOrShare
 import net.bible.sharedui.app.ports.DocumentFolderExport
 import net.bible.sharedui.app.ports.DocumentRef
@@ -20,6 +21,7 @@ import net.bible.sharedui.app.ports.ImportedPage
 import net.bible.sharedui.app.ports.MyDocumentFiles
 import okio.Path.Companion.toOkioPath
 import java.io.File
+import java.io.IOException
 
 /**
  * [MyDocumentFiles] over `ContentResolver` and `DocumentFile`: the file I/O of the My Documents screens, moved
@@ -29,7 +31,7 @@ import java.io.File
  * before its own injected members and host overlays exist.
  */
 class AndroidMyDocumentFiles(
-    private val activity: NavHostComposeActivity,
+    private val activity: ActivityBase,
     private val backupControl: () -> BackupControl,
     private val askDestination: suspend () -> SaveOrShare?,
 ) : MyDocumentFiles {
@@ -108,16 +110,21 @@ class AndroidMyDocumentFiles(
     override suspend fun exportDocumentsToFolder(documents: List<DocumentFolderExport>, tree: DocumentRef): Boolean =
         withContext(Dispatchers.IO) {
             val treeDoc = DocumentFile.fromTreeUri(activity, Uri.parse(tree.uri)) ?: return@withContext false
-            for (document in documents) {
-                val subDir = treeDoc.createDirectory(document.folderName) ?: continue
+            forEachThenThrow(documents) { document ->
+                val subDir = treeDoc.createDirectory(document.folderName)
+                    ?: throw IOException("Could not create the folder ${document.folderName}")
                 writePagesInto(subDir, document.pages)
             }
             true
         }
 
-    /** The per-page write loop, shared by the single and batch export. Runs on the caller's (IO) dispatcher. */
-    private fun writePagesInto(dir: DocumentFile, pages: List<MyDocumentPageWithContent>) {
-        for ((index, page) in pages.withIndex()) {
+    /**
+     * The per-page write loop, shared by the single and batch export. Runs on the caller's (IO) dispatcher.
+     *
+     * @throws IOException when a page could not be written; the others are
+     */
+    private suspend fun writePagesInto(dir: DocumentFile, pages: List<MyDocumentPageWithContent>) {
+        forEachThenThrow(pages.withIndex()) { (index, page) ->
             val ext = if (page.contentType == MyDocumentContentType.HTML) "html" else "md"
             val mimeType = if (ext == "html") "text/html" else "text/markdown"
             val orderPrefix = String.format("%02d", index + 1)
@@ -126,10 +133,23 @@ class AndroidMyDocumentFiles(
                 .take(50)
                 .ifEmpty { activity.getString(R.string.my_document_export_fallback_name) }
             val entryName = "$orderPrefix-$sanitizedTitle.$ext"
-            val file = dir.createFile(mimeType, entryName) ?: continue
-            activity.contentResolver.openOutputStream(file.uri)?.use { out ->
+            val file = dir.createFile(mimeType, entryName) ?: throw IOException("Could not create the file $entryName")
+            activity.contentResolver.replaceDocument(file.uri) { out ->
                 out.write((page.content ?: "").toByteArray(Charsets.UTF_8))
             }
         }
+    }
+
+    /** Exports what can be exported, then throws the first failure: nothing may be left out in silence (#4463). */
+    private suspend fun <T> forEachThenThrow(items: Iterable<T>, export: suspend (T) -> Unit) {
+        var failure: IOException? = null
+        for (item in items) {
+            try {
+                export(item)
+            } catch (e: IOException) {
+                failure?.addSuppressed(e) ?: run { failure = e }
+            }
+        }
+        failure?.let { throw it }
     }
 }
