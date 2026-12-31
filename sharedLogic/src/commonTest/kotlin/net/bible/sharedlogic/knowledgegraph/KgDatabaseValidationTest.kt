@@ -143,11 +143,12 @@ class KgDatabaseValidationTest {
         val needed = listOf(
             "name_entity", "mention_entity", "passage_entity", "time_entity", "relation_subj", "relation_obj",
         )
-        fun without(name: String, vararg sql: String) = files.database("$name-${sql.size}.sqlite3", sql = sql.toList(),
+        fun without(name: String, sql: String? = null) = files.database(
+            "$name-${sql?.split(' ')?.get(2) ?: "none"}.sqlite3", sql = listOfNotNull(sql),
             indexes = KgTestFiles.INDEXES.filter { !it.startsWith("CREATE INDEX $name ") })
         val names = KgTestFiles.INDEXES.map { it.split(' ')[2] }
-        assertEquals((names - needed.toSet()).map { "$it-0.sqlite3" }, usable(names.map { without(it) }))
-        assertEquals(listOf("relation_subj-1.sqlite3"), usable(listOf(
+        assertEquals((names - needed.toSet()).map { "$it-none.sqlite3" }, usable(names.map { without(it) }))
+        assertEquals(listOf("relation_subj-other.sqlite3"), usable(listOf(
             without("relation_subj", "CREATE INDEX other ON relation(subject)"),
             without("relation_obj", "CREATE INDEX part ON relation(object) WHERE seq IS NULL"),
             without("relation_subj", "CREATE INDEX nocase ON relation(subject COLLATE NOCASE)"),

@@ -73,8 +73,8 @@ class KgHostileGraphTest {
     }
 
     /**
-     * `person:e` is the same as the first of [ROWS] persons, each the same as the next. The last of them has the father of
-     * `person:e`, and so has `person:f`.
+     * `person:e` is the same as the first of [ROWS] persons, each the same as the next. The last of them has the father
+     * of `person:e`, and so has `person:f`.
      */
     private val chain = listOf(
         "$NUMBERS INSERT INTO entity SELECT 100 + i, 'person:' || i, 'person', NULL FROM n",

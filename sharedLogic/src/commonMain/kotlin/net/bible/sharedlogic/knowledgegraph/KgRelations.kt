@@ -89,7 +89,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
                 else -> "descendant"
             }
         },
-        "sameAs" to Definition(either = listOf("same-as", "possibly-same-as"), order = Order.PREDICATE) { it.predicate },
+        "sameAs" to Definition(either = listOf(SAME_AS, "possibly-same-as"), order = Order.PREDICATE) { it.predicate },
         "memberOf" to Definition(subjectOf = listOf("member-of")),
         "members" to Definition(objectOf = listOf("member-of")),
         "places" to Definition(subjectOf = LIFE, order = Order.PREDICATE) { it.predicate },
@@ -251,13 +251,21 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      * its siblings.
      */
     private fun sameEntities(): Set<Long> {
-        // Not one step with OR: with false statistics in the file SQLite would read the whole table for each entity.
-        fun step(from: String, to: String) = "SELECT step.$to FROM same JOIN relation step ON step.$from = same.id " +
-            "WHERE step.predicate = 'same-as' AND ${adopted("step")}"
-        return db.query(
-            "WITH RECURSIVE same(id) AS (VALUES (${entity.id}) UNION ${step("subject", "object")} " +
-                "UNION ${step("object", "subject")}) SELECT id FROM same"
-        ) { it.getLong(0) }.toSet()
+        val same = linkedSetOf(entity.id)
+        if (relations.none { it.isAdopted && it.predicate == SAME_AS }) return same
+        // All rows at once, not a recursive query: with false statistics in the file SQLite ignores the indexes, and would
+        // read the whole table again for every entity.
+        val neighbours = HashMap<Long, MutableList<Long>>()
+        db.query(
+            "SELECT relation.subject, relation.object FROM relation WHERE relation.predicate = '$SAME_AS' " +
+                "AND ${adopted("relation")}"
+        ) { it.getLong(0) to it.getLong(1) }.forEach { (one, other) ->
+            neighbours.getOrPut(one) { ArrayList() } += other
+            neighbours.getOrPut(other) { ArrayList() } += one
+        }
+        val open = ArrayDeque(same)
+        while (open.isNotEmpty()) neighbours[open.removeFirst()].orEmpty().forEach { if (same.add(it)) open += it }
+        return same
     }
 
     /** The rows of this entity's parents: of a repeated one only the most certain. */
@@ -355,6 +363,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
 
         private const val SIBLINGS = "family.siblings"
         private const val HALF_SIBLING = "half-sibling"
+        private const val SAME_AS = "same-as"
         private const val BEFORE = "before"
         private const val AFTER = "after"
         private val PARENT = listOf("father", "mother")
