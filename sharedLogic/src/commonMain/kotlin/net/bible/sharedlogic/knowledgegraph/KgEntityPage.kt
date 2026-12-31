@@ -77,12 +77,12 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             if (shown.isEmpty()) return@flatMap emptyList()
             val alternatives = inUserLanguage(other)
             (shown + alternatives).mapTo(sources) { it.source }
-            val alternativeValues = alternatives.map { it.value }.distinct().sorted()
+            val alternativeValues = alternatives.map { it.value }.distinct().sorted().take(MAX_ALTERNATIVES)
             shown.groupBy { it.value }.toList().sortedBy { it.first }.map { (value, same) ->
                 KgFact(key, value, KgCertainty.word(same.minOf { it.certainty }), alternativeValues)
             }
         }
-        return facts to sources
+        return facts.take(MAX_FACTS) to sources
     }
 
     /** Values without a language, and prose in the best language that there is. */
@@ -163,6 +163,10 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             "members", "places", "people", "partOf", "parts", "events", "participants", "location", "before", "after",
         )
         val RELATIONS_AFTER_TIME = listOf("themes", "broader", "narrower", "related", "contrast")
+
+        /** No entity has nearly as many. Every fact repeats the alternatives of its key, so both numbers are limited. */
+        const val MAX_FACTS = 500
+        const val MAX_ALTERNATIVES = 50
 
         /** In the order of a life. */
         val TIME_KINDS = listOf("birth", "event", "death")

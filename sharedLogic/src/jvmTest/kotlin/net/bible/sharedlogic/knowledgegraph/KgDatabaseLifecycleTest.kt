@@ -20,6 +20,7 @@ package net.bible.sharedlogic.knowledgegraph
 import androidx.sqlite.SQLiteConnection
 import kotlinx.coroutines.CancellationException
 import net.bible.service.db.openSqliteImmutable
+import net.bible.sharedcore.log.Log
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import okio.Path
 import java.io.File
@@ -54,7 +55,8 @@ class KgDatabaseLifecycleTest {
 
     private var clock = 1_700_000_000_000
 
-    private fun service() = KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { it.refresh() }
+    private fun service() =
+        KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { it.refresh() }
 
     private fun KnowledgeGraph.word() = lookupWord(listOf(1001001), "H1", null)
 
@@ -156,6 +158,43 @@ class KgDatabaseLifecycleTest {
         assertNull(KgDatabase.open(path.toString()))
         assertNotOpen()
         files.fs.delete(path)
+    }
+
+    @Test fun aStatementThatTheBlockLeavesOpenIsClosed() {
+        install("person:a")
+        val database = assertNotNull(KgDatabase.open(path.toString()))
+        assertNull(database.read { db -> db.prepare("SELECT key FROM entity").step(); error("broken") })
+        assertNotOpen()
+        val key = database.read { db -> db.prepare("SELECT key FROM entity").let { it.step(); it.getText(0) } }
+        assertEquals("person:a", key)
+        assertNotOpen()
+        files.fs.delete(path)
+    }
+
+    /** A page of a book makes many lookups. */
+    @Test fun aFailureIsLoggedOnceForEachStateOfTheFile() {
+        install("person:a")
+        val service = service()
+        val logged = ArrayList<String>()
+        val previous = Log.sinkOverride
+        Log.sinkOverride = { _, _, message, _ -> if (path.toString() in message) logged += message }
+        fun logs(change: () -> Unit): Int {
+            change()
+            logged.clear()
+            repeat(3) { service.word() }
+            return logged.size
+        }
+        try {
+            assertEquals(0, logs { })
+            assertEquals(1, logs { files.fs.delete(path) }, "gone")
+            assertEquals(0, logs { }, "still gone")
+            assertEquals(1, logs { install("person:b", format = "2") }, "another format")
+            assertEquals(1, logs { install("person:c", format = "3") }, "yet another")
+            assertEquals(0, logs { install("person:d") }, "valid")
+            assertEquals(1, logs { files.fs.delete(path) }, "gone again")
+        } finally {
+            Log.sinkOverride = previous
+        }
     }
 
     /** Damage that opening does not show. */

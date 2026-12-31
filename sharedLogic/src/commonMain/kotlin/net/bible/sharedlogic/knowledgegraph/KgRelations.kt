@@ -120,9 +120,9 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      */
     private val otherReadings: List<KgRelation> by lazy {
         load(
-            "relation.id IN (SELECT reading.id FROM relation own JOIN relation reading " +
-                "ON reading.subject = own.subject AND reading.predicate = own.predicate " +
-                "WHERE own.object = ${entity.id} AND ${adopted("own")} AND reading.certainty = 'alternative')"
+            // Not a join: that would pair every row with every other when the same relation is repeated.
+            "relation.certainty = 'alternative' AND (relation.subject, relation.predicate) IN " +
+                "(SELECT own.subject, own.predicate FROM relation own WHERE own.object = ${entity.id} AND ${adopted("own")})"
         )
     }
 
@@ -167,10 +167,11 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val sources = items.flatMapTo(HashSet()) { it.sources }
         val alternatives = relations.filter { !it.isAdopted && definition.has(it) } +
             otherReadings.filter { it.predicate in definition.objectOf }
+        val itemsByKey = itemsByReadingKey(definition, items)
         for (alternative in alternatives.distinctBy { it.id }.sortedBy { it.id }) {
             val note = relationNotes[alternative.id] ?: continue
-            val belongsTo = items.indices.filter { isReadingOf(definition, alternative, items[it]) }
-            (belongsTo.singleOrNull()?.let { itemNotes[it] } ?: sectionNotes).add(note)
+            val item = itemsByKey[readingKey(definition, alternative)]
+            (item?.takeIf { it != SEVERAL }?.let { itemNotes[it] } ?: sectionNotes).add(note)
             sources += alternative.source
         }
         val order = order(definition, items)
@@ -185,14 +186,23 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         return KgRowList(rows, sources, sectionNotes.distinct())
     }
 
-    /** [alternative] says something else than the relations of [item]: about the same two entities, or about the same subject. */
-    private fun isReadingOf(definition: Definition, alternative: KgRelation, item: Item): Boolean =
-        if (alternative.predicate in definition.either) {
-            item.entity == alternative.other(entity) &&
-                (item.relations.isEmpty() || item.relations.any { it.predicate in definition.either })
-        } else {
-            item.relations.any { it.predicate == alternative.predicate && it.subject == alternative.subject }
+    /**
+     * What an [alternative] relation has in common with those it is another reading of: the other entity when the predicate is
+     * symmetric, else the subject and the predicate.
+     */
+    private fun readingKey(definition: Definition, alternative: KgRelation): Any =
+        if (alternative.predicate in definition.either) alternative.other(entity) else alternative.predicate to alternative.subject
+
+    /** The index of the item that alternatives with a [readingKey] belong to, or [SEVERAL]. */
+    private fun itemsByReadingKey(definition: Definition, items: List<Item>): Map<Any, Int> {
+        val found = HashMap<Any, Int>()
+        items.forEachIndexed { index, item ->
+            val keys = item.relations.mapTo(HashSet()) { readingKey(definition, it) }
+            if (item.relations.isEmpty()) keys += item.entity // a derived sibling
+            for (key in keys) found[key] = if (key in found) SEVERAL else index
         }
+        return found
+    }
 
     private fun order(definition: Definition, items: List<Item>): Comparator<Item> {
         texts.loadNames(items.map { it.entity })
@@ -214,12 +224,12 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      * then only gives it its place in the order.
      */
     private fun withDerivedSiblings(stored: List<Item>): List<Item> {
-        val ownParents = relations.filter { it.isAdopted && it.subject == entity && it.predicate in PARENT }
-        if (ownParents.isEmpty()) return stored
+        val ownParents = OwnParents(relations.filter { it.isAdopted && it.subject == entity && it.predicate in PARENT })
+        if (ownParents.byParent.isEmpty()) return stored
         val parentRows = "relation.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("relation")}"
         val derived = load(
             "$parentRows AND relation.subject <> ${entity.id} AND relation.subject IN (SELECT child.subject FROM relation child " +
-                "WHERE child.object IN (${ownParents.joinToString { it.target.id.toString() }}) " +
+                "WHERE child.object IN (${ownParents.byParent.values.joinToString { it.target.id.toString() }}) " +
                 "AND child.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("child")})"
         ).groupBy { it.subject }.mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
             .associateBy { it.entity }
@@ -239,11 +249,22 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
             "SELECT id FROM same"
     ) { it.getLong(0) }.toSet()
 
+    /** The rows of this entity's parents: of a repeated one only the most certain. */
+    private class OwnParents(rows: List<KgRelation>) {
+        private val strongestLast = rows.sortedWith(compareBy({ it.certainty }, { it.id })).asReversed()
+
+        /** By predicate and parent. */
+        val byParent: Map<Pair<String, KgEntityRow>, KgRelation> = strongestLast.associateBy { it.predicate to it.target }
+
+        /** The most certain father and mother. */
+        val byPredicate: Map<String, KgRelation> = strongestLast.associateBy { it.predicate }
+    }
+
     /** Null when the two have no parent in common. */
-    private fun derivedSibling(sibling: KgEntityRow, own: List<KgRelation>, others: List<KgRelation>): Item? {
+    private fun derivedSibling(sibling: KgEntityRow, own: OwnParents, others: List<KgRelation>): Item? {
         // The pairs of rows that give a shared parent, the most certain first.
-        val shared = own.flatMap { mine ->
-            others.filter { it.predicate == mine.predicate && it.target == mine.target }.map { mine to it }
+        val shared = others.mapNotNull { theirs ->
+            own.byParent[theirs.predicate to theirs.target]?.let { it to theirs }
         }.sortedWith(compareBy(
             { maxOf(it.first.certainty, it.second.certainty) }, { PARENT.indexOf(it.first.predicate) }, { it.first.id },
         ))
@@ -251,7 +272,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val used = ArrayList(shared.first().toList())
         val sharedKinds = shared.mapTo(HashSet()) { it.first.predicate }
         val otherParent = PARENT.singleOrNull { it !in sharedKinds }
-        val myOther = own.filter { it.predicate == otherParent }.minByOrNull { it.certainty }
+        val myOther = own.byPredicate[otherParent]
         val siblingsOther = others.filter { it.predicate == otherParent }.minByOrNull { it.certainty }
         val isHalf = myOther != null && siblingsOther != null
         if (isHalf) used += listOf(myOther, siblingsOther)
@@ -313,6 +334,9 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     }
 
     companion object {
+        /** In place of the index of an item. */
+        private const val SEVERAL = -1
+
         private const val SIBLINGS = "family.siblings"
         private const val HALF_SIBLING = "half-sibling"
         private const val BEFORE = "before"

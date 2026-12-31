@@ -44,14 +44,16 @@ class KgDatabaseValidationTest {
         return service.availability.value
     }
 
-    private fun usable(paths: List<Path>): List<String> = paths.filter { availability(it) != KgAvailability.Absent }.map { it.name }
+    private fun usable(paths: List<Path>): List<String> =
+        paths.filter { availability(it) != KgAvailability.Absent }.map { it.name }
 
     @Test fun nothingIsAvailableBeforeTheFirstRefresh() {
         addons = listOf(KnowledgeGraphAddon("A", files.database("a.sqlite3").toString()))
         assertEquals(KgAvailability.Absent, service.availability.value)
         assertEquals(KgWordResult.NONE, service.lookupWord(listOf(1001001), "H1", null))
         assertTrue(service.refresh())
-        assertEquals(KgAvailability.Available(setOf("person", "theme"), setOf("times"), "1.0"), service.availability.value)
+        val available = KgAvailability.Available(setOf("person", "theme"), setOf("times"), "1.0")
+        assertEquals(available, service.availability.value)
         assertFalse(service.refresh(), "nothing changed")
         addons = emptyList()
         assertTrue(service.refresh())
@@ -61,15 +63,21 @@ class KgDatabaseValidationTest {
 
     @Test fun anotherFormatIsRefused() {
         val formats = listOf("2", "0", "-1", "one", "", "1.5", "99999999999999999999", null)
-        assertEquals(emptyList(), usable(formats.mapIndexed { i, format -> files.database("$i-$format.sqlite3", mapOf("format" to format)) }))
+        val databases = formats.mapIndexed { i, format ->
+            files.database("$i-$format.sqlite3", mapOf("format" to format))
+        }
+        assertEquals(emptyList(), usable(databases))
     }
 
     /** Their SQL is that of the file's author, which can take for ever or fill the memory. */
     @Test fun aFileWithViewsOrTriggersIsRefused() {
         assertEquals(emptyList(), usable(listOf(
             files.database("view.sqlite3", sql = listOf("CREATE VIEW extra AS SELECT 1 AS x")),
-            files.database("entity-view.sqlite3", tables = mapOf("entity" to "CREATE VIEW entity AS SELECT 1 AS id, 'a' AS key, 'person' AS type, 'm' AS gender")),
-            files.database("trigger.sqlite3", sql = listOf("CREATE TRIGGER t AFTER INSERT ON name BEGIN DELETE FROM text; END")),
+            files.database("entity-view.sqlite3", tables = mapOf(
+                "entity" to "CREATE VIEW entity AS SELECT 1 AS id, 'a' AS key, 'person' AS type, 'm' AS gender")),
+            files.database("trigger.sqlite3", sql = listOf(
+                "CREATE TRIGGER t AFTER INSERT ON name BEGIN DELETE FROM text; END")),
+            // SQLite itself refuses this one ("malformed database schema"), so the reader needs no check for it.
             files.database("disguised-view.sqlite3", sql = listOf(
                 "CREATE VIEW extra AS SELECT 1 AS x", "PRAGMA writable_schema = ON",
                 "UPDATE sqlite_master SET type = 'table' WHERE name = 'extra'")),
@@ -78,13 +86,16 @@ class KgDatabaseValidationTest {
 
     @Test fun tablesOfTheFormatMustBePlain() {
         assertEquals(emptyList(), usable(listOf(
-            files.database("generated-meta.sqlite3", tables = mapOf("meta" to "CREATE TABLE meta (key TEXT, value TEXT AS ('1'))"),
+            files.database("generated-meta.sqlite3",
+                tables = mapOf("meta" to "CREATE TABLE meta (key TEXT, value TEXT AS ('1'))"),
                 sql = listOf("INSERT INTO meta VALUES ('format')")),
-            files.database("generated-entity.sqlite3",
-                tables = mapOf("entity" to "CREATE TABLE entity (id INTEGER PRIMARY KEY, key TEXT, type TEXT, gender TEXT AS (hex(zeroblob(10))))")),
-            files.database("virtual-meta.sqlite3", tables = mapOf("meta" to "CREATE VIRTUAL TABLE meta USING fts5(key, value)"),
+            files.database("generated-entity.sqlite3", tables = mapOf("entity" to
+                "CREATE TABLE entity (id INTEGER PRIMARY KEY, key TEXT, type TEXT, gender TEXT AS (hex(zeroblob(9))))")),
+            files.database("virtual-meta.sqlite3",
+                tables = mapOf("meta" to "CREATE VIRTUAL TABLE meta USING fts5(key, value)"),
                 sql = listOf("INSERT INTO meta VALUES ('format', '1')")),
-            files.database("virtual-entity.sqlite3", tables = mapOf("entity" to "CREATE VIRTUAL TABLE entity USING fts5(id, key, type, gender)")),
+            files.database("virtual-entity.sqlite3",
+                tables = mapOf("entity" to "CREATE VIRTUAL TABLE entity USING fts5(id, key, type, gender)")),
         )))
     }
 
@@ -94,28 +105,76 @@ class KgDatabaseValidationTest {
             files.database("no-$table.sqlite3", tables = mapOf("meta" to meta, table to null),
                 sql = if (meta == null) emptyList() else listOf("INSERT INTO meta VALUES ('format', '1')"))
         }
-        val withoutColumn = files.database("no-gender.sqlite3",
-            tables = mapOf("entity" to "CREATE TABLE entity (id INTEGER PRIMARY KEY, key TEXT NOT NULL, type TEXT NOT NULL)"))
+        val withoutColumn = files.database("no-gender.sqlite3", tables = mapOf(
+            "entity" to "CREATE TABLE entity (id INTEGER PRIMARY KEY, key TEXT NOT NULL, type TEXT NOT NULL)"))
         assertEquals(14, withoutTable.size)
         assertEquals(emptyList(), usable(withoutTable + withoutColumn))
     }
 
+    /** With one id in thousands of rows a join by it takes for ever. */
+    @Test fun theKeysOfTheFormatAreNeeded() {
+        fun changed(name: String, table: String, from: String, to: String): Path {
+            val sql = KgTestFiles.TABLES.getValue(table)
+            check(from in sql)
+            val indexes = KgTestFiles.INDEXES.filter { " ON $table(" in it }
+            return files.database("$name.sqlite3", tables = mapOf(table to sql.replace(from, to)), sql = indexes)
+        }
+        val id = "id INTEGER PRIMARY KEY"
+        assertEquals(listOf("same.sqlite3", "lower-case.sqlite3"), usable(listOf(
+            changed("same", "entity", id, id),
+            changed("lower-case", "entity", id, "id integer primary key"),
+            changed("entity", "entity", id, "id INTEGER"),
+            changed("entity-text", "entity", id, "id TEXT PRIMARY KEY"),
+            changed("entity-pair", "entity", "$id, key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT",
+                "id INTEGER, key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT, PRIMARY KEY (id, key)"),
+            changed("source", "source", id, "id INTEGER"),
+            changed("relation", "relation", id, "id INTEGER"),
+            changed("text", "text", ", PRIMARY KEY (entity, lang, kind)) WITHOUT ROWID", ")"),
+            changed("text-order", "text", "(entity, lang, kind)", "(lang, kind, entity)"),
+            changed("note", "relation_note", ", PRIMARY KEY (relation, lang)) WITHOUT ROWID", ")"),
+        )))
+    }
+
+    /** Without them each of thousands of ids takes a look at a whole table. */
+    @Test fun theIndexesByEntityAreNeeded() {
+        val needed = listOf(
+            "name_entity", "mention_entity", "passage_entity", "time_entity", "relation_subj", "relation_obj",
+        )
+        fun without(name: String, vararg sql: String) = files.database("$name-${sql.size}.sqlite3", sql = sql.toList(),
+            indexes = KgTestFiles.INDEXES.filter { !it.startsWith("CREATE INDEX $name ") })
+        val names = KgTestFiles.INDEXES.map { it.split(' ')[2] }
+        assertEquals((names - needed.toSet()).map { "$it-0.sqlite3" }, usable(names.map { without(it) }))
+        assertEquals(listOf("relation_subj-1.sqlite3"), usable(listOf(
+            without("relation_subj", "CREATE INDEX other ON relation(subject)"),
+            without("relation_obj", "CREATE INDEX part ON relation(object) WHERE seq IS NULL"),
+            without("time_entity", "CREATE INDEX second ON time(sort, entity)"),
+        )))
+    }
+
     @Test fun unknownTablesColumnsAndIndexesAreIgnored() {
         val path = files.database("more.sqlite3", mapOf("extra" to "x"),
-            tables = mapOf("entity" to "CREATE TABLE entity (more TEXT, id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT)"),
-            sql = listOf("CREATE TABLE extra (x TEXT)", "CREATE VIRTUAL TABLE words USING fts5(word)", "CREATE INDEX name_name ON name(name COLLATE NOCASE)",
-                "CREATE UNIQUE INDEX extra_x ON extra(x)"))
+            tables = mapOf("entity" to "CREATE TABLE entity (more TEXT, id INTEGER PRIMARY KEY, " +
+                "key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT)"),
+            sql = listOf(
+                "CREATE TABLE extra (x TEXT)", "CREATE UNIQUE INDEX extra_x ON extra(x)",
+                "CREATE VIRTUAL TABLE words USING fts5(word)", "CREATE INDEX \"it's\" ON name(lower(name))",
+            ))
         assertIs<KgAvailability.Available>(availability(path))
     }
 
     @Test fun unknownTypesAndFeaturesAreLeftOut() {
         val path = files.database("a.sqlite3", mapOf(
-            "types" to "place,relic, event,person,,Theme", "features" to "routes,smells,locations", "datasetVersion" to "2.3"))
-        assertEquals(KgAvailability.Available(setOf("place", "event", "person"), setOf("routes", "locations"), "2.3"), availability(path))
+            "types" to "place,relic, event,person,,Theme", "features" to "routes,smells,locations",
+            "datasetVersion" to "2.3"))
+        assertEquals(
+            KgAvailability.Available(setOf("place", "event", "person"), setOf("routes", "locations"), "2.3"),
+            availability(path),
+        )
     }
 
     @Test fun missingOrHugeMetaValuesCountAsEmpty() {
-        val path = files.database("a.sqlite3", mapOf("types" to null, "features" to null, "created" to null), sql = listOf(
+        val absent = mapOf("types" to null, "features" to null, "created" to null)
+        val path = files.database("a.sqlite3", absent, sql = listOf(
             "UPDATE meta SET value = hex(zeroblob(1000000)) WHERE key = 'datasetVersion'"))
         assertEquals(KgAvailability.Available(emptySet(), emptySet(), ""), availability(path))
     }

@@ -70,8 +70,9 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
         val offered = KgWordLookup(db).lookup(verse, strong, null)
         if (offered.kind != KgWordResult.Kind.ENTITY && offered.kind != KgWordResult.Kind.CHOICE) return null
         val mentions = mentions("mention.verse = ? AND mention.strong = ?", verse, strong)
+        val keys = offered.entities.toSet()
         // As the lookup does: rows that refer to an entity count only when none names one.
-        val rows = mentions.filter { it.isNaming }.ifEmpty { mentions }.groupBy { it.entity }.filterKeys { it.key in offered.entities }
+        val rows = mentions.filter { it.isNaming }.ifEmpty { mentions }.groupBy { it.entity }.filterKeys { it.key in keys }
         if (rows.isEmpty()) return null
         return mapOf("candidates" to { candidates(rows) })
     }

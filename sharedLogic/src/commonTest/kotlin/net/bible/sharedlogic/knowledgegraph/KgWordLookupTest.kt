@@ -38,8 +38,8 @@ class KgWordLookupTest {
         return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { it.refresh() }
     }
 
-    private fun mention(entity: Int, kind: String = "name", occurrence: Int? = null, certainty: String = "stated", strong: String = "H1") =
-        "INSERT INTO mention VALUES ($verse, '$strong', $occurrence, $entity, '$kind', '$certainty', 1)"
+    private fun mention(entity: Int, kind: String = "name", occurrence: Int? = null, certainty: String = "stated") =
+        "INSERT INTO mention VALUES ($verse, 'H1', $occurrence, $entity, '$kind', '$certainty', 1)"
 
     private fun KnowledgeGraph.word(occurrence: Int? = null) = lookupWord(listOf(verse), "H1", occurrence)
 
@@ -51,7 +51,8 @@ class KgWordLookupTest {
     }
 
     @Test fun anUnknownCertaintyCounts() {
-        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:b")), graph(mention(1, certainty = "rumoured")).word())
+        val graph = graph(mention(1, certainty = "rumoured"))
+        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:b")), graph.word())
     }
 
     @Test fun alternativeMentionsAndUnknownKindsAreIgnored() {
@@ -66,9 +67,11 @@ class KgWordLookupTest {
     }
 
     @Test fun candidatesAreAllNamedEntitiesButNotTheReferredOnes() {
-        val graph = graph(mention(1, occurrence = 1), mention(2, occurrence = 2), mention(3, kind = "pronoun", occurrence = 1))
+        val graph = graph(
+            mention(1, occurrence = 1), mention(2, occurrence = 2), mention(3, kind = "pronoun", occurrence = 1))
         assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:a", "person:b")), graph.word(1))
-        assertEquals(KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), listOf("person:a", "person:b")), graph.word(3))
+        val both = listOf("person:a", "person:b")
+        assertEquals(KgWordResult(Kind.CHOICE, both, both), graph.word(3))
     }
 
     @Test fun withoutASingleVerseOrAValidNumberNothingIsFound() {
@@ -82,7 +85,10 @@ class KgWordLookupTest {
     }
 
     @Test fun anOversizedKeyIsNotRead() {
-        val graph = graph("INSERT INTO entity VALUES (9, 'person:' || hex(zeroblob(1000000)), 'person', NULL)", mention(9), mention(1))
+        val graph = graph(
+            "INSERT INTO entity VALUES (9, 'person:' || hex(zeroblob(1000000)), 'person', NULL)",
+            mention(9), mention(1),
+        )
         assertEquals(listOf("person:b"), graph.word().entities)
     }
 }

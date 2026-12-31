@@ -18,6 +18,7 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteStatement
 import kotlinx.coroutines.CancellationException
 import net.bible.service.db.openSqliteImmutable
 import net.bible.sharedcore.log.Log
@@ -57,20 +58,45 @@ internal class KgDatabase private constructor(
     /** The state of the file that was found valid last. */
     @Volatile private var validStamp = stamp
 
+    /** The state of the file in which reading failed last and was logged. */
+    @Volatile private var logged: Failure? = null
+
+    /** [stamp] is null when there is no file. */
+    private class Failure(val stamp: KgFileStamp?)
+
     /**
-     * The result of [block] on a connection to the file as it is now; null, with a log entry, when the file is gone, damaged
-     * or no longer valid, or when [block] fails. Throws nothing but [CancellationException].
+     * The result of [block] on a connection to the file as it is now; null when the file is gone, damaged or no longer
+     * valid, or when [block] fails, which is logged once for each state of the file. Throws nothing but
+     * [CancellationException].
      *
-     * [block] closes its statements, and bounds the texts it reads with `octet_length`: SQLite gives a text of any length.
+     * Statements that [block] leaves open are closed after it. [block] bounds the texts it reads with `octet_length`: SQLite
+     * gives a text of any length.
      */
-    fun <T> read(block: (SQLiteConnection) -> T): T? = orNull(file) {
+    fun <T> read(block: (SQLiteConnection) -> T): T? = orNull(file, ::isNewFailure) {
         withConnection(file, connect) { db, current ->
             if (current != validStamp) {
                 validate(db, current)
                 validStamp = current
             }
-            block(db)
+            block(db).also { if (logged?.stamp != current) logged = null }
         }
+    }
+
+    private fun isNewFailure(): Boolean {
+        val current = try { stampOf(file) } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        val previous = logged
+        if (previous != null && previous.stamp == current) return false
+        logged = Failure(current)
+        return true
+    }
+
+    /** Closes with the connection all statements made with it: SQLite keeps the file open for as long as one is left. */
+    private class ClosingConnection(private val db: SQLiteConnection) : SQLiteConnection by db {
+        private val statements = ArrayList<SQLiteStatement>()
+
+        override fun prepare(sql: String): SQLiteStatement = db.prepare(sql).also { statements += it }
+
+        override fun close() = db.use { statements.forEach { it.close() } }
     }
 
     private class UnusableException(message: String) : Exception(message)
@@ -107,6 +133,27 @@ internal class KgDatabase private constructor(
             "time" to "entity, kind, sort, year_from, year_to, chronology, certainty, source",
         )
 
+        /**
+         * The primary keys that a file must have. A lookup is a join by `id`, or takes the rows of many ids; when an id has
+         * thousands of rows, or finding them takes a look at the whole table, a small file could keep the app busy for ever.
+         */
+        private val KEYS = mapOf(
+            "source" to listOf("id"),
+            "entity" to listOf("id"),
+            "relation" to listOf("id"),
+            "text" to listOf("entity", "lang", "kind"),
+            "relation_note" to listOf("relation", "lang"),
+        )
+
+        /** The columns by which rows are looked up for many ids: each must be the first one of an index, as the format says. */
+        private val INDEXED = mapOf(
+            "name" to listOf("entity"),
+            "mention" to listOf("entity"),
+            "passage" to listOf("entity"),
+            "time" to listOf("entity"),
+            "relation" to listOf("subject", "object"),
+        )
+
         /** The database in [file], or null when it is missing, damaged or of another format. Tests replace [connect]. */
         fun open(file: String, connect: (path: String) -> SQLiteConnection = ::openSqliteImmutable): KgDatabase? {
             val path = file.toPath()
@@ -118,15 +165,16 @@ internal class KgDatabase private constructor(
             }
         }
 
-        private inline fun <T> orNull(file: Path, action: () -> T): T? = try {
+        /** The result of [action], or null when it fails; that is logged when [isNews]. */
+        private inline fun <T> orNull(file: Path, isNews: () -> Boolean = { true }, action: () -> T): T? = try {
             action()
         } catch (e: CancellationException) {
             throw e
         } catch (e: UnusableException) {
-            Log.w(TAG, "The knowledge graph $file is not used: ${e.message}")
+            if (isNews()) Log.w(TAG, "The knowledge graph $file is not used: ${e.message}")
             null
         } catch (e: Exception) {
-            Log.w(TAG, "The knowledge graph $file cannot be read", e)
+            if (isNews()) Log.w(TAG, "The knowledge graph $file cannot be read", e)
             null
         }
 
@@ -137,7 +185,7 @@ internal class KgDatabase private constructor(
             repeat(MAX_CONNECTION_ATTEMPTS) {
                 val stamp = stampOf(file)
                 if (stamp.size > MAX_FILE_SIZE) throw UnusableException("${stamp.size} bytes")
-                connect(file.toString()).use { db ->
+                ClosingConnection(connect(file.toString())).use { db ->
                     // The file can be replaced between the two steps; the connection keeps the one it has opened.
                     if (stampOf(file) == stamp) return action(db, stamp)
                 }
@@ -146,7 +194,7 @@ internal class KgDatabase private constructor(
         }
 
         private fun stampOf(file: Path): KgFileStamp {
-            val metadata = FileSystem.SYSTEM.metadata(file)
+            val metadata = FileSystem.SYSTEM.metadataOrNull(file) ?: throw UnusableException("there is no file")
             if (!metadata.isRegularFile) throw UnusableException("not a file")
             return KgFileStamp(metadata.size ?: 0, metadata.lastModifiedAtMillis)
         }
@@ -162,13 +210,32 @@ internal class KgDatabase private constructor(
             }
             for ((table, columns) in COLUMNS) {
                 val plain = db.long(
-                    "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '$table' AND sql LIKE 'CREATE TABLE %'"
+                    "SELECT count(*) FROM sqlite_master " +
+                        "WHERE type = 'table' AND name = '$table' AND sql LIKE 'CREATE TABLE %'"
                 )
-                if (plain != 1L || db.hasHiddenColumn(table)) throw UnusableException("no plain table $table")
+                val found = db.pragma("table_xinfo", table)
+                if (plain != 1L || found.any { it["hidden"] != "0" }) throw UnusableException("no plain table $table")
                 db.prepare("SELECT $columns FROM $table").close()
+                validateKeys(db, table, found)
             }
             val format = db.metaValue("format")
             if (format?.toLongOrNull() !in FORMATS) throw UnusableException("format $format")
+        }
+
+        /** [columns] are the rows of `table_xinfo`. */
+        private fun validateKeys(db: SQLiteConnection, table: String, columns: List<Map<String, String?>>) {
+            fun isInteger(column: String) =
+                columns.any { it["name"] == column && it["type"].equals("INTEGER", ignoreCase = true) }
+
+            KEYS[table]?.let { wanted ->
+                val key = columns.filter { it["pk"] != "0" }.sortedBy { it["pk"]?.toInt() }.map { it["name"] }
+                if (key != wanted || !isInteger(wanted.first())) throw UnusableException("$table has another primary key")
+            }
+            INDEXED[table]?.let { wanted ->
+                val first = db.pragma("index_list", table).filter { it["partial"] == "0" }
+                    .mapTo(HashSet()) { db.pragma("index_info", it["name"].orEmpty()).firstOrNull()?.get("name") }
+                wanted.forEach { if (it !in first || !isInteger(it)) throw UnusableException("$table has no index of $it") }
+            }
         }
 
         private fun readMeta(db: SQLiteConnection) = KgMeta(
@@ -191,12 +258,14 @@ internal class KgDatabase private constructor(
                 if (st.step()) st.getText(0) else null
             }
 
-        private fun SQLiteConnection.hasHiddenColumn(table: String): Boolean = prepare("PRAGMA table_xinfo($table)").use { st ->
-            val hidden = st.getColumnNames().indexOf("hidden")
-            var found = false
-            while (st.step()) found = found || st.getLong(hidden) != 0L
-            found
-        }
+        /** The rows that the pragma [name] gives for [argument], by the names of the columns. */
+        private fun SQLiteConnection.pragma(name: String, argument: String): List<Map<String, String?>> =
+            prepare("PRAGMA $name('${argument.replace("'", "''")}')").use { st ->
+                val columns = st.getColumnNames()
+                buildList {
+                    while (st.step()) add(columns.withIndex().associate { (i, column) -> column to st.textOrNull(i) })
+                }
+            }
 
         /** The number in the first row. */
         private fun SQLiteConnection.long(sql: String): Long = prepare(sql).use {
