@@ -453,11 +453,11 @@ class BackupControl(
         DatabaseContainer.recoverInterruptedReplacement(internalDbDir)
     } catch (e: IOException) {
         Log.e(TAG, "An interrupted restore cannot be undone", e)
-        throw RestoreFailedException("${strings.errorOccurred}\n\n${strings.restoreNotUndone}", e)
+        throw RestoreFailedException(strings.restoreNotUndone, e)
     }
 
     private suspend fun tellThatRestoreIsNotUndone(e: RestoreFailedException) {
-        dialogs.await(AppDialogRequest.Message(title = null, message = e.message.orEmpty(), confirmText = strings.okay))
+        dialogs.await(AppDialogRequest.Message(title = strings.errorOccurred, message = e.message.orEmpty(), confirmText = strings.okay))
     }
 
     /** Test seam: the renames of a restore, so a test can make any of them (also the put-back of a rollback) fail. */

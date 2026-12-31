@@ -151,7 +151,7 @@ class InterruptedRestoreTest {
         val job = async { runCatching { rig.backup.startBackupAppDatabase(rig.host) } }
         val requests = answerAll(job)
         assertNull(job.await().exceptionOrNull())
-        assertTrue("restoreNotUndone" in (requests.single() as AppDialogRequest.Message).message.orEmpty(), "$requests")
+        assertEquals("restoreNotUndone", (requests.single() as AppDialogRequest.Message).message)
         assertTrue(fs.list(rig.backup.internalDbBackupDir).none { it.name.endsWith(".zip") })
     }
 
@@ -171,7 +171,7 @@ class InterruptedRestoreTest {
         val job = async { runCatching { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) } }
         val requests = answerAll(job)
         assertNull(job.await().exceptionOrNull())
-        assertTrue("restoreNotUndone" in requests.filterIsInstance<AppDialogRequest.Message>().single().message.orEmpty(), "$requests")
+        assertEquals("restoreNotUndone", requests.filterIsInstance<AppDialogRequest.Message>().single().message)
         assertEquals(new, version(dbDir / bookmarks))
         assertEquals(emptyList(), rig.notices.errors, "no success message")
     }
