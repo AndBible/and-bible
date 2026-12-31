@@ -84,4 +84,24 @@ describe("popup position when the view is resized", () => {
         await resize(1092, 755);
         expect(bottom()).toBe(1092 - 20 - MARGIN);
     });
+
+    // A phone on its side with the keyboard leaves about 100 px.
+    it("keeps its header with the close button in a view that is too low for it", async () => {
+        appSettings.topOffset = 12;
+        await resize(HEIGHT, HEIGHT);
+        expect(parseFloat(content().style.top)).toBe(12);
+    });
+
+    it("has the low layout only while the visible part of the view is low", async () => {
+        const classes = () => ["low", "very-low"].filter(c => content().classList.contains(c));
+        await resize(200, 200);
+        expect(classes()).toEqual([]);
+        appSettings.bottomOffset = 40;
+        await flushPromises();
+        expect(classes()).toEqual(["low"]);
+        await resize(100, 100);
+        expect(classes()).toEqual(["low", "very-low"]);
+        await resize(1092, 1092);
+        expect(classes()).toEqual([]);
+    });
 });

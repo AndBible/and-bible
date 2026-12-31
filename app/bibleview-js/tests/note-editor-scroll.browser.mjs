@@ -161,3 +161,55 @@ for (const kind of ['textarea', 'contenteditable']) {
         });
     }
 }
+
+// #4436: a phone on its side with the on-screen keyboard leaves about 100 px, 60 px with the window buttons.
+const lowViews = [
+    {width: 750, height: 100, bottomOffset: 0, toolbar: true}, {width: 750, height: 140, bottomOffset: 0, toolbar: true},
+    {width: 393, height: 190, bottomOffset: 40, toolbar: true}, {width: 750, height: 100, bottomOffset: 40, toolbar: false},
+];
+for (const {width, height, bottomOffset, toolbar} of lowViews) {
+    test(`a note edited in a view of ${width} x ${height}, ${bottomOffset} px of it covered, shows its close button and the line of the cursor`, async () => {
+        await Promise.all([['MARKDOWN', 'textarea'], ['HTML', '[contenteditable=true]']].map(async ([format, selector]) => {
+            const page = await browser.newPage({viewport: {width, height: 390}, isMobile: true, hasTouch: true});
+            try {
+                await page.goto(`${origin}?lang=en-US`);
+                await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.bookmarks);
+                await page.evaluate(({format, bottomOffset}) => {
+                    window.bibleView.emit('set_offsets', 0, bottomOffset, {immediate: true});
+                    const paragraphs = Array.from({length: 6}, (_, i) => `Paragraph ${i + 1}`);
+                    window.bibleView.emit('add_or_update_bookmarks', [{
+                        id: 'low-note', type: 'bookmark', labels: [],
+                        verseRangeAbbreviated: 'Luke 1:46', text: 'My soul magnifies the Lord',
+                        notesContentType: format,
+                        notes: format === 'MARKDOWN' ? paragraphs.join('\n\n') : paragraphs.map(p => `<p>${p}</p>`).join(''),
+                    }]);
+                    window.bibleView.emit('bookmark_clicked', 'low-note', {openNotes: true});
+                }, {format, bottomOffset});
+                await page.locator('.notes-display p').first().tap();
+                const field = page.locator(`.editor-container ${selector}`);
+                await field.waitFor();
+                // The cursor goes to the end, which is out of the low field until the note shows it.
+                await page.keyboard.press('Control+End');
+                await page.setViewportSize({width, height});
+                await layoutSettled(page, selector);
+                const box = async selector => {
+                    const {y, height} = await page.locator(selector).first().boundingBox();
+                    return {top: y, bottom: y + height};
+                };
+                const visibleBottom = height - bottomOffset;
+                const close = await box('.modal-toolbar button'), text = await box(`.editor-container ${selector}`);
+                const state = `${format} ${JSON.stringify({close, text})}`;
+                assert.ok(close.top >= 0 && close.bottom <= visibleBottom, `the close button is in view: ${state}`);
+                const line = await field.evaluate(el => parseFloat(getComputedStyle(el).fontSize) * 1.2);
+                assert.ok(Math.min(text.bottom, visibleBottom) - text.top >= line, `a full line of text is in view: ${state}`);
+                const fromEnd = await field.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop);
+                // Below the last line: the padding, and in HTML the margin of its paragraph.
+                assert.ok(fromEnd <= (format === 'HTML' ? 21 : 5), `the field shows the line of the cursor: ${fromEnd} px from its end, ${state}`);
+                assert.equal(await page.locator('.editor-container .pell-actionbar').isVisible(), toolbar);
+                if (toolbar) assert.ok((await box('.editor-container .pell-actionbar')).bottom <= visibleBottom, `the toolbar is in view: ${state}`);
+            } finally {
+                await page.close();
+            }
+        }));
+    });
+}

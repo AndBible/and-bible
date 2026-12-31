@@ -15,6 +15,7 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
+import {onBeforeUnmount, onMounted} from "vue";
 import {setupWindowEventListener} from "@/utils";
 
 /** The longest time from the end of a touch to its click: a WebView can first wait for a second tap (about 300 ms). */
@@ -144,6 +145,35 @@ function cursorTop(): number | null {
     const line = focusNode instanceof Element ? focusNode.childNodes[selection.focusOffset] ?? focusNode : null;
     const rect = range.getClientRects?.()[0] ?? (line instanceof Element ? line.getBoundingClientRect() : null);
     return rect?.height ? rect.top : null;
+}
+
+/**
+ * Keeps the line of the cursor in view in [getField], the text of a note in a low popup (`ModalDialog`, #4436): the field
+ * shrinks to a line or two when the on-screen keyboard opens, and browsers do not scroll it for that.
+ */
+export function useCursorInLowField(getField: () => HTMLElement | null | undefined) {
+    let observer: ResizeObserver | undefined;
+
+    function reveal() {
+        const field = getField();
+        if (!field || document.activeElement !== field || !field.closest(".low")) return;
+        const top = cursorTop();
+        if (top === null) return;
+        const {fontSize, lineHeight} = getComputedStyle(field);
+        const bottom = top + (parseFloat(lineHeight) || parseFloat(fontSize) * 1.4);
+        const fieldTop = field.getBoundingClientRect().top;
+        const fieldBottom = fieldTop + field.clientHeight;
+        if (top < fieldTop) field.scrollTop -= fieldTop - top;
+        else if (bottom > fieldBottom) field.scrollTop += Math.min(bottom - fieldBottom, top - fieldTop);
+    }
+
+    onMounted(() => {
+        const field = getField();
+        if (!field || typeof ResizeObserver === "undefined") return;
+        observer = new ResizeObserver(reveal);
+        observer.observe(field);
+    });
+    onBeforeUnmount(() => observer?.disconnect());
 }
 
 /**

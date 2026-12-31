@@ -246,6 +246,19 @@ defineExpose({editMode});
     :deep(.pell-actionbar) {
       flex-shrink: 0;
     }
+
+    // Every pixel is for the text in a low view (ModalDialog, #4436).
+    .low & :deep(.pell-content) {
+      margin-top: 0;
+    }
+
+    .very-low & :deep(.pell-actionbar) {
+      display: none;
+    }
+
+    .very-low & :deep(.saved-notice) {
+      bottom: 0;
+    }
   }
 }
 
