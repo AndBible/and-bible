@@ -42,7 +42,6 @@ import platform.objc.sel_registerName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertSame
 
 private val webKitsBar = UIView()
 private val webKitsAnswer = staticCFunction { _: COpaquePointer?, _: COpaquePointer? ->
@@ -67,7 +66,7 @@ class KeyboardAccessoryBarTest {
         val original = method_setImplementation(method, webKitsAnswer.reinterpret())
         try {
             assertNull(barIn(UIUserInterfaceSizeClassCompact))
-            assertSame(webKitsBar, barIn(UIUserInterfaceSizeClassRegular))
+            assertEquals<Any?>(webKitsBar, barIn(UIUserInterfaceSizeClassRegular))
         } finally {
             method_setImplementation(method, original)
         }
