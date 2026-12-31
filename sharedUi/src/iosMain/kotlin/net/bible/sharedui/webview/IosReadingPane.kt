@@ -114,20 +114,17 @@ internal class FocusScrollGuard(
     private var y = 0.0
     private var scale = 1.0
     private var armedUntil = 0.0
-    private var armedWidth: Double? = null
+    private var armedWidth = 0.0
 
     /** An editor of the page has got the focus: WebKit may scroll to it now. */
-    fun arm() {
+    fun arm(scrollView: UIScrollView) {
         armedUntil = uptime() + ARMED_SECONDS
-        armedWidth = null
+        armedWidth = scrollView.width()
     }
 
-    private fun isArmed(scrollView: UIScrollView): Boolean {
-        val width = scrollView.bounds.useContents { size.width }
-        if (width != (armedWidth ?: width)) armedUntil = 0.0
-        armedWidth = width
-        return uptime() < armedUntil
-    }
+    private fun isArmed(scrollView: UIScrollView) = uptime() < armedUntil && scrollView.width() == armedWidth
+
+    private fun UIScrollView.width() = bounds.useContents { size.width }
 
     override fun scrollViewDidScroll(scrollView: UIScrollView) {
         val (newX, newY) = scrollView.contentOffset.useContents { x to y }

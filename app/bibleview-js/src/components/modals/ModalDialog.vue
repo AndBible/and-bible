@@ -88,7 +88,7 @@ const visibleHeight = ref(Infinity);
 /** A phone on its side with the on-screen keyboard (#4436): a one-line header and hardly any margins. */
 const low = computed(() => visibleHeight.value < LOW_VIEW);
 /** Not even that leaves a line of text (it grows with the font size) next to an editor's toolbar: the toolbar goes. */
-const veryLow = computed(() => visibleHeight.value < 70 + 1.6 * (config.fontSize ?? 16) * (appSettings.fontSizeMultiplier ?? 1));
+const veryLow = computed(() => low.value && visibleHeight.value < 70 + 1.6 * (config.fontSize ?? 16) * (appSettings.fontSizeMultiplier ?? 1));
 
 function viewHeight() {
     // Height times scale: the page can be pinch-zoomed on iOS, and fixed boxes do not follow the zoom.

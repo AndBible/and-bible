@@ -39,8 +39,8 @@ import platform.objc.sel_registerName
  * There is none on a phone on its side: it takes about 60 pt, and 45 pt of the reading view were left, less than the
  * header of a note. A tap outside the note ends the editing too. Upright and on an iPad the bar stays.
  *
- * The question is also the earliest sign that an editor of the page gets the focus, with a hardware keyboard too: it arms
- * the [FocusScrollGuard].
+ * The question also comes when an editor of the page gets the focus, before WebKit scrolls to it and with a hardware keyboard
+ * too: it arms the [FocusScrollGuard]. It can come at other times as well, which is why the guard has its own limits.
  *
  * This overrides the public `UIResponder.inputAccessoryView`, which WebKit asks its web view for. The Kotlin bindings do
  * not have it, so the method is added to the class at run time; [install] is for a subclass of ours, not for WebKit's class.
@@ -54,7 +54,7 @@ internal object KeyboardAccessoryBar {
         // An exception that leaves a UIKit callback ends the app.
         val lowScreen = try {
             val webView = self?.let { interpretObjCPointerOrNull<UIView>(it.rawValue) } as? ReadingWkWebView
-            webView?.focusScrollGuard?.arm()
+            webView?.let { it.focusScrollGuard.arm(it.scrollView) }
             webView?.traitCollection?.verticalSizeClass == UIUserInterfaceSizeClassCompact
         } catch (_: Throwable) {
             false

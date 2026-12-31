@@ -103,5 +103,10 @@ describe("popup position when the view is resized", () => {
         expect(classes()).toEqual(["low", "very-low"]);
         await resize(1092, 1092);
         expect(classes()).toEqual([]);
+        // The largest text needs more than a low view for a line of its own; the toolbar still stays in a view that is not low.
+        appSettings.fontSizeMultiplier = 5;
+        appSettings.bottomOffset = 0;
+        await resize(190, 190);
+        expect(classes()).toEqual([]);
     });
 });
