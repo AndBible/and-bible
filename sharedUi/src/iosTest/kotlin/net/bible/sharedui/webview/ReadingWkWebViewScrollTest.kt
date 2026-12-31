@@ -143,14 +143,16 @@ class ReadingWkWebViewScrollTest {
         assertEquals(1100.0, view.animatedScrollTo(1100.0))
     }
 
+    /** UIKit itself moves the page when its inset goes; the old offset would show the empty space above the page. */
     @Test
     fun aScrollStaysWhenTheOldOffsetIsAboveTheStart() {
         val view = Guarded()
+        fun y() = view.scrollView.contentOffset.useContents { y }
         view.scrollView.setContentInset(UIEdgeInsetsMake(50.0, 0.0, 0.0, 0.0))
         view.scrollView.setContentOffset(CGPointMake(0.0, -50.0), animated = false)
+        assertEquals(-50.0, y())
         view.guard.arm(view.scrollView)
-        view.scrollView.setContentInset(UIEdgeInsetsMake(0.0, 0.0, 0.0, 0.0))
-        assertEquals(-50.0, view.scrollView.contentOffset.useContents { y }, "UIKit moved the offset itself: nothing is tested")
-        assertEquals(0.0, view.animatedScrollTo(0.0))
+        UIView.animateWithDuration(0.25) { view.scrollView.setContentInset(UIEdgeInsetsMake(0.0, 0.0, 0.0, 0.0)) }
+        assertEquals(0.0, y())
     }
 }
