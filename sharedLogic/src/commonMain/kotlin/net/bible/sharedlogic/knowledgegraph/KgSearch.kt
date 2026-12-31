@@ -28,13 +28,15 @@ internal class KgSearch(private val db: SQLiteConnection, private val texts: KgT
     fun search(query: String, types: Set<String>, limit: Int): List<KgEntitySummary> {
         if (limit <= 0) return emptyList()
         val wanted = foldForSearch(query).trim().replace(spaces, " ")
-        val entities = db.query("SELECT ${KgSql.entityColumns()} FROM entity WHERE ${KgSql.knownEntity()}") { KgSql.entity(it) }
+        val entities = db
+            .query("SELECT ${KgSql.entityColumns()} FROM entity WHERE ${KgSql.knownEntity()}") { KgSql.entity(it) }
             .filter { types.isEmpty() || it.type in types }
         val found = if (wanted.isEmpty()) entities.associateWith { 0 } else {
             val names = texts.allNames()
             buildMap {
                 for (entity in entities) {
-                    names[entity.id].orEmpty().mapNotNull { rank(foldForSearch(it), wanted) }.minOrNull()?.let { put(entity, it) }
+                    val ranks = names[entity.id].orEmpty().mapNotNull { rank(foldForSearch(it), wanted) }
+                    ranks.minOrNull()?.let { put(entity, it) }
                 }
             }
         }
@@ -63,7 +65,7 @@ internal class KgSearch(private val db: SQLiteConnection, private val texts: KgT
     private companion object {
         val spaces = Regex("""\s+""")
 
-        /** Whether a Greek capital sigma becomes a final one depends on what follows, which a part of a word does not have. */
+        /** Whether a Greek capital sigma becomes a final one depends on what follows, which a part of a word lacks. */
         fun foldForSearch(text: String) = text.lowercase().replace('ς', 'σ')
     }
 }

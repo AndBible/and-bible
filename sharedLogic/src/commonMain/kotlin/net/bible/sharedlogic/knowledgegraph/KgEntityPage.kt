@@ -64,8 +64,10 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
     /** The facts and the ids of their sources. */
     private fun facts(): Pair<List<KgFact>, Set<Long>> {
         val rows = db.query(
-            "SELECT attribute.key, attribute.value, ${KgSql.bounded("attribute.lang", KgSql.MAX_WORD)}, ${KgSql.certainty("attribute")}, " +
-                "attribute.source FROM attribute WHERE attribute.entity = ? AND ${KgSql.filled("attribute.key", KgSql.MAX_KEY)} " +
+            "SELECT attribute.key, attribute.value, ${KgSql.bounded("attribute.lang", KgSql.MAX_WORD)}, " +
+                "${KgSql.certainty("attribute")}, " +
+                "attribute.source FROM attribute WHERE attribute.entity = ? " +
+                "AND ${KgSql.filled("attribute.key", KgSql.MAX_KEY)} " +
                 "AND ${KgSql.filled("attribute.value", KgSql.MAX_NAME)} " +
                 "AND (attribute.lang IS NULL OR octet_length(attribute.lang) <= ${KgSql.MAX_WORD})",
             entity.id,
@@ -86,7 +88,8 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
     }
 
     /** Values without a language, and prose in the best language that there is. */
-    private fun inUserLanguage(rows: List<Attribute>) = rows.filter { it.lang == null } + texts.inBestLanguage(rows) { it.lang }
+    private fun inUserLanguage(rows: List<Attribute>) =
+        rows.filter { it.lang == null } + texts.inBestLanguage(rows) { it.lang }
 
     private fun time(): KgRows {
         class Time(
@@ -95,8 +98,10 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
         )
 
         val rows = db.query(
-            "SELECT time.kind, time.sort, coalesce(time.year_from, time.year_to), coalesce(time.year_to, time.year_from), " +
-                "${KgSql.bounded("time.chronology", KgSql.MAX_NAME)}, ${KgSql.certainty("time")}, time.source FROM time " +
+            "SELECT time.kind, time.sort, coalesce(time.year_from, time.year_to), coalesce(time.year_to, " +
+                "time.year_from), " +
+                "${KgSql.bounded("time.chronology", KgSql.MAX_NAME)}, ${KgSql.certainty("time")}, time.source " +
+                "FROM time " +
                 "WHERE time.entity = ? AND time.kind IN (${KgSql.words(TIME_KINDS)}) AND ${adopted("time")} " +
                 "AND coalesce(time.year_from, time.year_to) IS NOT NULL",
             entity.id,
@@ -106,7 +111,8 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 it.getLong(5).toInt(), it.getLong(6),
             )
         }.sortedWith(compareBy(
-            { TIME_KINDS.indexOf(it.kind) }, { it.sort }, { it.from }, { it.to }, { it.chronology.orEmpty() }, { it.certainty },
+            { TIME_KINDS.indexOf(it.kind) }, { it.sort }, { it.from }, { it.to }, { it.chronology.orEmpty() },
+            { it.certainty },
         ))
         return KgRowList(
             rows.map {
@@ -122,7 +128,8 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 
     private fun words(): KgRows {
         val rows = db.query(
-            "SELECT lexeme.strong, lexeme.source FROM lexeme WHERE lexeme.entity = ? AND ${KgSql.filled("lexeme.strong", KgSql.MAX_WORD)}",
+            "SELECT lexeme.strong, lexeme.source FROM lexeme WHERE lexeme.entity = ? " +
+                "AND ${KgSql.filled("lexeme.strong", KgSql.MAX_WORD)}",
             entity.id,
         ) { KgStrongs.normalise(it.getText(0)) to it.getLong(1) }.filter { it.first != null }
         // Shorter numbers are smaller ones.
@@ -136,7 +143,9 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 "GROUP BY passage.first, passage.last ORDER BY passage.first, passage.last",
             entity.id, kind,
         ) { KgRow(verses = kgVerseRange(it.getLong(0).toInt(), it.getLong(1).toInt()), certainty = it.getLong(2).toInt()) }
-        val sources = db.query("SELECT DISTINCT passage.source FROM passage WHERE $PASSAGES", entity.id, kind) { it.getLong(0) }
+        val sources = db.query("SELECT DISTINCT passage.source FROM passage WHERE $PASSAGES", entity.id, kind) {
+            it.getLong(0)
+        }
         return KgRowList(rows, sources.toSet())
     }
 
@@ -145,13 +154,15 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 
         val rows = db.query(
             "SELECT location.lat, location.lon, location.score, ${KgSql.bounded("location.label", KgSql.MAX_NAME)}, " +
-                "${KgSql.certainty("location")}, location.source FROM location WHERE location.entity = ? AND ${adopted("location")} " +
+                "${KgSql.certainty("location")}, location.source FROM location WHERE location.entity = ? " +
+                "AND ${adopted("location")} " +
                 "AND location.lat BETWEEN -90 AND 90 AND location.lon BETWEEN -180 AND 180 " +
                 "ORDER BY location.score DESC, location.label, location.lat, location.lon, location.source",
             entity.id,
         ) {
             Location(KgRow(label = it.textOrNull(3)?.ifBlank { null }, certainty = it.getLong(4).toInt(), extra = mapOf(
-                "lat" to it.getDouble(0).toString(), "lon" to it.getDouble(1).toString(), "score" to it.getLong(2).toString(),
+                "lat" to it.getDouble(0).toString(), "lon" to it.getDouble(1).toString(),
+                "score" to it.getLong(2).toString(),
             )), it.getLong(5))
         }
         return KgRowList(rows.map { it.row }, rows.mapTo(HashSet()) { it.source })
@@ -159,8 +170,9 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 
     private companion object {
         val RELATIONS_BEFORE_TIME = listOf(
-            "family.father", "family.mother", "family.partners", "family.children", "family.siblings", "family.kin", "sameAs", "memberOf",
-            "members", "places", "people", "partOf", "parts", "events", "participants", "location", "before", "after",
+            "family.father", "family.mother", "family.partners", "family.children", "family.siblings", "family.kin",
+            "sameAs", "memberOf", "members", "places", "people", "partOf", "parts", "events", "participants",
+            "location", "before", "after",
         )
         val RELATIONS_AFTER_TIME = listOf("themes", "broader", "narrower", "related", "contrast")
 
@@ -179,7 +191,9 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 private class KgMentionRows(private val db: SQLiteConnection, private val entity: KgEntityRow) : KgRows {
     /** In the order of the format's books, which is that of the rows. */
     val books: List<KgBookCount> = db.query(
-        "SELECT mention.verse / 1000000 AS book, count(DISTINCT mention.verse) FROM mention WHERE $MENTIONS GROUP BY book ORDER BY book", entity.id,
+        "SELECT mention.verse / 1000000 AS book, count(DISTINCT mention.verse) FROM mention WHERE $MENTIONS " +
+            "GROUP BY book ORDER BY book",
+        entity.id,
     ) { it.getLong(0).toInt() to it.getLong(1).toInt() }.let { counts ->
         var offset = 0
         counts.map { (book, count) -> KgBookCount(KgVerseCodes.BOOKS[book - 1], count, offset).also { offset += count } }
@@ -193,15 +207,20 @@ private class KgMentionRows(private val db: SQLiteConnection, private val entity
     }
 
     override fun slice(offset: Int, limit: Int): List<KgRow> = db.query(
-        "SELECT mention.verse, max(mention.kind IN (${KgSql.words(KgVocabulary.NAMING_KINDS)})), min(${KgSql.certainty("mention")}) " +
+        // The certainty of the names, when there are any: a certain pronoun does not make an uncertain name certain.
+        "SELECT mention.verse, max($IS_NAMING), " +
+            "coalesce(min(CASE WHEN $IS_NAMING THEN ${KgSql.certainty("mention")} END), " +
+            "min(${KgSql.certainty("mention")})) " +
             "FROM mention WHERE $MENTIONS GROUP BY mention.verse ORDER BY mention.verse LIMIT ? OFFSET ?",
         entity.id, limit, offset,
     ) {
         val verse = it.getLong(0).toInt()
-        KgRow(verses = kgVerseRange(verse, verse), role = "referred".takeIf { _ -> it.getLong(1) == 0L }, certainty = it.getLong(2).toInt())
+        val isNaming = it.getLong(1) != 0L
+        KgRow(verses = kgVerseRange(verse, verse), role = if (isNaming) null else "referred", certainty = it.getLong(2).toInt())
     }
 
     private companion object {
+        val IS_NAMING = "mention.kind IN (${KgSql.words(KgVocabulary.NAMING_KINDS)})"
         val MENTIONS = "mention.entity = ? AND ${KgSql.MENTION}"
     }
 }

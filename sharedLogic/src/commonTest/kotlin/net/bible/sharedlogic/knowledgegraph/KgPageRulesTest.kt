@@ -454,10 +454,57 @@ class KgPageRulesTest {
         val page = graph.page(KgKey.Verses(1001005, 1001006), "en") as KgPage.Verses
         assertEquals(listOf("named", "themes"), page.sections.map { it.id })
         val theme = page.sections[1].items.single()
-        assertEquals(Triple("Gen.1.4-Gen.1.7", "primary", "stated"), Triple(theme.verses?.osis, theme.role, theme.certainty))
-        assertEquals("inferred", page.sections[0].items.single().certainty)
+        assertEquals(Triple("Gen.1.4-Gen.1.7", "primary", "uncertain"), Triple(theme.verses?.osis, theme.role, theme.certainty))
+        assertEquals("uncertain", page.sections[0].items.single().certainty, "the pronoun does not make the name certain")
         assertEquals(listOf("s1", "s2", "s3"), page.sources.map { it.key })
         assertEquals("Gen.1.5-Gen.1.6", page.verses.osis)
+    }
+
+    @Test fun certaintyIsThatOfWhatTheRowSays() {
+        val graph = graph {
+            for (key in listOf("event:e", "place:p", "person:a", "person:b")) entity(key)
+            for (key in listOf("event:e", "place:p")) {
+                passage(key, 1001001, 1001009, kind = "reference")
+                passage(key, 1001001, 1001002, kind = "secondary", certainty = "uncertain")
+                passage(key, 1001003, 1001004, kind = "secondary", certainty = "inferred")
+            }
+            mention(1001001, "person:a", kind = "pronoun")
+            mention(1001001, "person:a", kind = "alias", certainty = "uncertain")
+            mention(1001001, "person:a", kind = "title", certainty = "inferred")
+            mention(1001002, "person:a", kind = "pronoun")
+            mention(1001002, "person:a", kind = "name", certainty = "uncertain")
+            mention(1001003, "person:a", kind = "pronoun", certainty = "uncertain")
+            mention(1001003, "person:a", kind = "subject")
+            mention(1001001, "person:b", kind = "pronoun", certainty = "uncertain")
+            mention(1001001, "person:b", kind = "subject", certainty = "inferred")
+        }
+        val page = graph.page(KgKey.Verses(1001001, 1001009), "en") as KgPage.Verses
+        assertEquals(
+            listOf("named" to "inferred", "referred" to "inferred", "events" to "inferred", "others" to "inferred"),
+            page.sections.map { it.id to it.items.single().certainty },
+        )
+        assertEquals(
+            listOf(null to "inferred", null to "uncertain", "referred" to "stated"),
+            graph.entityPage("person:a").section("mentions")!!.items.map { it.role to it.certainty },
+        )
+    }
+
+    /** Known parents add siblings, and must not change the order of those that are stored. */
+    @Test fun storedSiblingsKeepTheirOrder() {
+        for (withParent in listOf(false, true)) {
+            val graph = KgTestGraph().apply {
+                for (name in listOf("e", "a", "b", "c", "f")) entity("person:$name")
+                relation("person:e", "sibling", "person:a", seq = 3)
+                relation("person:b", "sibling", "person:e", seq = 1)
+                relation("person:e", "sibling", "person:c", seq = 9)
+                if (withParent) {
+                    relation("person:e", "father", "person:f")
+                    relation("person:c", "father", "person:f", seq = 2)
+                }
+            }.open(files, "$withParent.sqlite3")
+            val expected = if (withParent) listOf("b", "c", "a") else listOf("b", "a", "c")
+            assertEquals(expected.map { "person:$it" }, graph.entityPage("person:e").section("family.siblings").keys(), "$withParent")
+        }
     }
 
     @Test fun aVersePageWithoutAnythingHasNoSections() {

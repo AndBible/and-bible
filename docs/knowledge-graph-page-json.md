@@ -18,7 +18,8 @@ KG_PAGES_UPDATE=1 ./gradlew :sharedLogic:jvmTest --tests "net.bible.sharedlogic.
 - Every property described here is always there. One without a value is `null`, `[]` or `{}`.
 - The order of every list is the order to show it in. The same data always gives the same JSON.
 - All texts are plain text from a file that anyone can have made. Never insert them as HTML.
-- Texts are in the user's language when the graph has them in it, else in English. A name without either is the entity's key.
+- Each text is in the user's language when the graph has it, else in that language without its region, else in English: `pt-BR`, then `pt`,
+  then `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
 - Words of the data (`type`, `kind`, `role`, `certainty`, keys of facts, section ids) are not texts for the user: the renderer has
   a translated label for those it knows. What to do with others is said below.
 - Verses are in the KJVA versification. They must be converted before they are shown or opened in a Bible with another one.
@@ -34,6 +35,9 @@ A page is asked for by its key, a string. Links between pages are made from the 
 | `choice/<verse>/<strong>` | what a word of a verse can mean | a verse number and a Strong's number: `choice/1022003/H85` |
 | `word/<strong>` | what is linked to a word of the original language | a Strong's number: `word/G5485` |
 | `start` | the start page | |
+
+There is no page that lists the entities of a type, such as all people. That list comes from the search (`KnowledgeGraph.search`) with that type
+and an empty query; its rows are refs, as in `ref` below.
 
 ## Pages
 
@@ -127,10 +131,10 @@ In the order of the page. "E" is the entity of the page.
 |---|---|---|---|
 | `family.father` | fathers of E | relation role: null, `legal`, `adoptive`, `step` | `ref` |
 | `family.mother` | mothers of E | as above | `ref` |
-| `family.partners` | wives, husbands and other partners | relation role: null, `wife`, `husband`, `concubine`, `betrothed` | `ref` |
+| `family.partners` | wives, husbands and other partners | relation role: null, `concubine`, `betrothed`. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `family.children` | children of E, in the order of birth as far as it is known | relation role: what E is to the child, as in `family.father` | `ref` |
 | `family.siblings` | brothers and sisters, stated or derived from common parents. Not those that are the same as E (`same-as`) | `half-sibling`; null for a full sibling and when it is not known | `ref` |
-| `family.kin` | other relatives | `ancestor`: the row's entity is an ancestor of E; `descendant`: it is a descendant of E; otherwise the relation role of a relative of an unstated degree, or null | `ref` |
+| `family.kin` | other relatives | `ancestor`: the row's entity is an ancestor of E; `descendant`: it is a descendant of E; otherwise a relative of an unstated degree, with the relation role or null. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `sameAs` | entities that are, or may be, the same as E under another name | `same-as`, `possibly-same-as` | `ref` |
 | `memberOf` | groups that E belongs to | | `ref` |
 | `members` | members of E | | `ref` |
@@ -151,11 +155,20 @@ In the order of the page. "E" is the entity of the page.
 | `contrast` | contrasting themes | | `ref` |
 | `words` | words of the original languages linked to E | | `label`: the Strong's number, `G5485` |
 | `tagged` | what has the theme E | | `ref` |
-| `passages.primary` | passages that tell of the event, or are centrally about the theme | | `verses` |
+| `passages.primary` | passages that tell of the event E, or are centrally about E. This and the next two sections are most often on events and themes, but an entity of any type can have them | | `verses` |
 | `passages.secondary` | passages in which E is present but not central | | `verses` |
 | `passages.reference` | later passages that refer back to E | | `verses` |
 | `locations` | possible positions of the place E, the most likely first | | `label`: the name of the position, or null; `extra`: `lat`, `lon`, `score` |
-| `mentions` | verses that mention E, in the order of the Bible | null: the verse names E; `referred`: it only refers to E, for example with a pronoun | `verses` (one verse) |
+| `mentions` | verses that mention E, in the order of the Bible | null: the verse names E; `referred`: it only refers to E, for example with a pronoun. `certainty` is that of the names when there are any | `verses` (one verse) |
+
+#### Roles of symmetric relations
+
+The relation role in `family.partners`, and that of a relative in `family.kin`, describes the relationship and not the person in the row. It is
+the same from both sides: when a woman is a man's concubine, his page has her with the role `concubine`, and her page has him with the
+role `concubine` too. So a label must name the relationship ("concubinage", "betrothal") or be neutral, and never call the person in the row by
+it. In `family.partners`, null means husband and wife; `wife` and `husband` do not occur as roles.
+
+#### Values
 
 - `yearFrom` and `yearTo` are whole numbers in astronomical years: 1 is AD 1, 0 is 1 BC, -1 is 2 BC. A single year has both equal. Show
   them as estimates and name the `chronology`, the system that they come from.
@@ -201,7 +214,14 @@ offset 11 and limit 2.
 - `inferred`: not said in so many words but generally accepted. Show it plainly.
 - `uncertain`: the best reading there is, but open to doubt. Mark it, with a word and not by colour alone.
 
-It is about the row: that this is the father, that the event is told there. `verses` beside a `ref` only help to find the entity.
+It is about what the row says: that this is the father, that the verse names this person. Where several rows of the data make one row of the page, it is
+the certainty of the strongest one that says the same as the row:
+
+- In `events`, `themes` and `others` of a `verses` page: among the passages of the kind in `role`. An uncertain `primary` passage stays uncertain, also when
+  the entity has a stated `secondary` passage there.
+- In `named`, and in `mentions` when `role` is null: among the words that name the entity. A certain pronoun does not make an uncertain name certain.
+
+On an entity page the certainty of a row in `events` is about the entity's part in the event, not about the passage in `verses`.
 
 ## Notes
 

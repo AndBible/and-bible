@@ -76,9 +76,9 @@ class KgTestGraph {
 
     fun lexeme(entity: String, strong: String, source: Int = 1) = insert("lexeme", id(entity), strong, source)
 
-    fun open(files: KgTestFiles): KnowledgeGraph {
+    fun open(files: KgTestFiles, name: String = "graph.sqlite3"): KnowledgeGraph {
         for (source in 1..9) insert("source", source, "s$source", "Source $source", "CC0", "https://example.org/$source", "By $source")
-        val path = files.database("graph.sqlite3", sql = sql)
+        val path = files.database(name, sql = sql)
         return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { check(it.refresh()) }
     }
 }

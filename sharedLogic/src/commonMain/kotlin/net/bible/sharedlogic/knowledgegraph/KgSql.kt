@@ -76,7 +76,8 @@ internal object KgSql {
 
     /** The verse code in [column] is one of the format: see [KgVerseCodes.osisId]. */
     fun validVerse(column: String) =
-        "$column BETWEEN 1000000 AND ${KgVerseCodes.BOOKS.size}999999 AND $column / 1000 % 1000 > 0 AND $column % 1000 > 0"
+        "$column BETWEEN 1000000 AND ${KgVerseCodes.BOOKS.size}999999 AND $column / 1000 % 1000 > 0 " +
+            "AND $column % 1000 > 0"
 
     /** The row of `passage` is a range of verses inside one book. */
     val VALID_PASSAGE = "${validVerse("passage.first")} AND ${validVerse("passage.last")} " +

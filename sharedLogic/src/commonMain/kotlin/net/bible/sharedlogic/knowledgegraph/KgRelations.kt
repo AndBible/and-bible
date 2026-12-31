@@ -80,7 +80,9 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         SIBLINGS to Definition(either = listOf("sibling", HALF_SIBLING), order = Order.SEQ, onePerEntity = true) {
             HALF_SIBLING.takeIf { half -> it.predicate == half }
         },
-        "family.kin" to Definition(subjectOf = listOf("ancestor"), objectOf = listOf("ancestor"), either = listOf("relative")) {
+        "family.kin" to Definition(
+            subjectOf = listOf("ancestor"), objectOf = listOf("ancestor"), either = listOf("relative"),
+        ) {
             when {
                 it.predicate == "relative" -> it.role
                 it.subject == entity -> "ancestor"
@@ -94,7 +96,9 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         "people" to Definition(objectOf = LIFE, order = Order.PREDICATE) { it.predicate },
         "partOf" to Definition(subjectOf = listOf("part-of")),
         "parts" to Definition(objectOf = listOf("part-of"), order = Order.SEQ),
-        "events" to Definition(objectOf = listOf("participant", "location"), order = Order.EVENT, onePerEntity = true) { it.role },
+        "events" to Definition(objectOf = listOf("participant", "location"), order = Order.EVENT, onePerEntity = true) {
+            it.role
+        },
         "participants" to Definition(subjectOf = listOf("participant"), order = Order.SEQ) { it.role },
         "location" to Definition(subjectOf = listOf("location"), order = Order.SEQ, keepsRepeated = true) { it.role },
         BEFORE to Definition(objectOf = listOf("precedes")),
@@ -122,7 +126,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         load(
             // Not a join: that would pair every row with every other when the same relation is repeated.
             "relation.certainty = 'alternative' AND (relation.subject, relation.predicate) IN " +
-                "(SELECT own.subject, own.predicate FROM relation own WHERE own.object = ${entity.id} AND ${adopted("own")})"
+                "(SELECT own.subject, own.predicate FROM relation own WHERE own.object = ${entity.id} " +
+                "AND ${adopted("own")})"
         )
     }
 
@@ -158,7 +163,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         .values.map { group ->
             val strongestFirst = group.sortedWith(compareBy({ it.certainty }, { it.seq ?: Long.MAX_VALUE }, { it.id }))
             val best = strongestFirst.first()
-            Item(best.other(entity), strongestFirst, definition.role(best), best.certainty, group.mapNotNull { it.seq }.minOrNull())
+            val seq = group.mapNotNull { it.seq }.minOrNull()
+            Item(best.other(entity), strongestFirst, definition.role(best), best.certainty, seq)
         }
 
     private fun rows(definition: Definition, items: List<Item>): KgRows {
@@ -187,11 +193,12 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     }
 
     /**
-     * What an [alternative] relation has in common with those it is another reading of: the other entity when the predicate is
-     * symmetric, else the subject and the predicate.
+     * What an [alternative] relation has in common with those it is another reading of: the other entity when the predicate
+     * is symmetric, else the subject and the predicate.
      */
     private fun readingKey(definition: Definition, alternative: KgRelation): Any =
-        if (alternative.predicate in definition.either) alternative.other(entity) else alternative.predicate to alternative.subject
+        if (alternative.predicate in definition.either) alternative.other(entity)
+        else alternative.predicate to alternative.subject
 
     /** The index of the item that alternatives with a [readingKey] belong to, or [SEVERAL]. */
     private fun itemsByReadingKey(definition: Definition, items: List<Item>): Map<Any, Int> {
@@ -220,21 +227,22 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     }
 
     /**
-     * [stored] siblings and those who share an adopted parent with this entity. A stored row wins over a derived one, which
-     * then only gives it its place in the order.
+     * [stored] siblings and those who share an adopted parent with this entity. A stored row wins over a derived one, whose
+     * place in the order it takes when that has one.
      */
     private fun withDerivedSiblings(stored: List<Item>): List<Item> {
         val ownParents = OwnParents(relations.filter { it.isAdopted && it.subject == entity && it.predicate in PARENT })
         if (ownParents.byParent.isEmpty()) return stored
         val parentRows = "relation.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("relation")}"
         val derived = load(
-            "$parentRows AND relation.subject <> ${entity.id} AND relation.subject IN (SELECT child.subject FROM relation child " +
+            "$parentRows AND relation.subject <> ${entity.id} AND relation.subject IN (SELECT child.subject " +
+                "FROM relation child " +
                 "WHERE child.object IN (${ownParents.byParent.values.joinToString { it.target.id.toString() }}) " +
                 "AND child.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("child")})"
         ).groupBy { it.subject }.mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
             .associateBy { it.entity }
         val storedEntities = stored.mapTo(HashSet()) { it.entity }
-        return stored.map { Item(it.entity, it.relations, it.role, it.certainty, derived[it.entity]?.seq) } +
+        return stored.map { Item(it.entity, it.relations, it.role, it.certainty, derived[it.entity]?.seq ?: it.seq) } +
             derived.values.filter { it.entity !in storedEntities }
     }
 
@@ -244,9 +252,10 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      */
     private fun sameEntities(): Set<Long> = db.query(
         "WITH RECURSIVE same(id) AS (VALUES (${entity.id}) UNION " +
-            "SELECT CASE WHEN step.subject = same.id THEN step.object ELSE step.subject END FROM same JOIN relation step " +
-            "ON step.subject = same.id OR step.object = same.id WHERE step.predicate = 'same-as' AND ${adopted("step")}) " +
-            "SELECT id FROM same"
+            "SELECT CASE WHEN step.subject = same.id THEN step.object ELSE step.subject END FROM same " +
+            "JOIN relation step " +
+            "ON step.subject = same.id OR step.object = same.id WHERE step.predicate = 'same-as' " +
+            "AND ${adopted("step")}) SELECT id FROM same"
     ) { it.getLong(0) }.toSet()
 
     /** The rows of this entity's parents: of a repeated one only the most certain. */
@@ -279,7 +288,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val seq = PARENT.firstNotNullOfOrNull { kind ->
             shared.filter { it.second.predicate == kind }.mapNotNull { it.second.seq }.minOrNull()
         }
-        return Item(sibling, emptyList(), HALF_SIBLING.takeIf { isHalf }, used.maxOf { it.certainty }, seq, used.map { it.source })
+        val role = HALF_SIBLING.takeIf { isHalf }
+        return Item(sibling, emptyList(), role, used.maxOf { it.certainty }, seq, used.map { it.source })
     }
 
     /** The events next to this one by time, for a direction in which the graph names none. */
@@ -288,8 +298,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         else events.neighbours(entity, later).map { Item(it.entity, emptyList(), null, it.certainty, null, it.sources) }
 
     /**
-     * The ways from the top of the theme tree to a theme directly above this one, at most [MAX_PATHS], and the ids of the sources
-     * of their relations. Where the wider themes go in a circle, a way starts at the last theme that is not on it yet.
+     * The ways from the top of the theme tree to a theme directly above this one, at most [MAX_PATHS], and the ids of the
+     * sources of their relations. Where the wider themes go in a circle, a way starts at the last theme that is not on it yet.
      */
     fun themePaths(): Pair<List<List<KgEntityRow>>, Set<Long>> {
         if (entity.type != "theme") return emptyList<List<KgEntityRow>>() to emptySet()
@@ -322,14 +332,18 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     /** The relations for which [where] holds, whose two ends are different and of known types. */
     private fun load(where: String): List<KgRelation> = db.query(
         "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
-            "${KgSql.certainty("relation")}, relation.source, ${KgSql.entityColumns("subject")}, ${KgSql.entityColumns("target")} " +
-            "FROM relation JOIN entity subject ON subject.id = relation.subject JOIN entity target ON target.id = relation.object " +
-            "WHERE $where AND relation.subject <> relation.object AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)} " +
+            "${KgSql.certainty("relation")}, relation.source, ${KgSql.entityColumns("subject")}, " +
+            "${KgSql.entityColumns("target")} " +
+            "FROM relation JOIN entity subject ON subject.id = relation.subject JOIN entity target " +
+            "ON target.id = relation.object " +
+            "WHERE $where AND relation.subject <> relation.object " +
+            "AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)} " +
             "AND ${KgSql.knownEntity("subject")} AND ${KgSql.knownEntity("target")}"
     ) {
         KgRelation(
             id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null }, seq = it.longOrNull(3),
-            certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = KgSql.entity(it, 6), target = KgSql.entity(it, 9),
+            certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = KgSql.entity(it, 6),
+            target = KgSql.entity(it, 9),
         )
     }
 

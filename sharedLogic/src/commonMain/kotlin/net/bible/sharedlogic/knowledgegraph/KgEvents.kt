@@ -39,7 +39,8 @@ internal class KgEvents(private val db: SQLiteConnection) {
         val ids = events.map { it.id }
         sorts += sorts(events)
         db.queryIds(ids, sql = {
-            "SELECT passage.entity, passage.first, passage.last, passage.source FROM passage WHERE passage.entity IN ($it) " +
+            "SELECT passage.entity, passage.first, passage.last, passage.source FROM passage " +
+                "WHERE passage.entity IN ($it) " +
                 "AND passage.kind = 'primary' AND ${adopted("passage")} AND ${KgSql.VALID_PASSAGE} " +
                 "ORDER BY passage.first, passage.last, passage.source"
         }) { it.getLong(0) to Passage(kgVerseRange(it.getLong(1).toInt(), it.getLong(2).toInt()), it.getLong(3)) }
@@ -48,11 +49,11 @@ internal class KgEvents(private val db: SQLiteConnection) {
 
     /** The earliest place in time of each of [events] that has one, by the id of the event. */
     fun sorts(events: Collection<KgEntityRow>): Map<Long, Long> = db.queryIds(events.map { it.id }, sql = {
-        "SELECT time.entity, min(time.sort) FROM time WHERE time.entity IN ($it) AND time.kind = 'event' AND ${adopted("time")} " +
-            "GROUP BY time.entity"
+        "SELECT time.entity, min(time.sort) FROM time WHERE time.entity IN ($it) AND time.kind = 'event' " +
+            "AND ${adopted("time")} GROUP BY time.entity"
     }) { it.getLong(0) to it.getLong(1) }.toMap()
 
-    /** Events with a place in time first, then the others by their first passage; ties by key. For events that are loaded. */
+    /** Events with a place in time first, then the others by their first passage; ties by key. [load] them first. */
     val byTime: Comparator<KgEntityRow> = Comparator { a, b ->
         val first = sorts[a.id]
         val second = sorts[b.id]
@@ -65,15 +66,16 @@ internal class KgEvents(private val db: SQLiteConnection) {
     }
 
     /**
-     * The events with the nearest later or earlier place in time than [event] has. Its own parts and the wholes it belongs to
-     * are not next to it, whatever their time.
+     * The events with the nearest later or earlier place in time than [event] has. Its own parts and the wholes it belongs
+     * to are not next to it, whatever their time.
      */
     fun neighbours(event: KgEntityRow, later: Boolean): List<Neighbour> {
         val own = times("entity.id = ${event.id}", "").firstOrNull() ?: return emptyList()
         val step = "WHERE step.predicate = 'part-of' AND ${adopted("step")}"
         val family = "WITH RECURSIVE whole(id) AS (VALUES (${event.id}) UNION SELECT step.object FROM whole JOIN relation step " +
             "ON step.subject = whole.id $step), " +
-            "part(id) AS (VALUES (${event.id}) UNION SELECT step.subject FROM part JOIN relation step ON step.object = part.id $step), "
+            "part(id) AS (VALUES (${event.id}) UNION SELECT step.subject FROM part JOIN relation step " +
+            "ON step.object = part.id $step), "
         val others = times("entity.id NOT IN (SELECT id FROM whole) AND entity.id NOT IN (SELECT id FROM part)", family,
             if (later) "= (SELECT min(sort) FROM times WHERE nth = 1 AND sort > ?)"
             else "= (SELECT max(sort) FROM times WHERE nth = 1 AND sort < ?)",
@@ -81,10 +83,17 @@ internal class KgEvents(private val db: SQLiteConnection) {
         return others.map { Neighbour(it.entity, maxOf(it.certainty, own.certainty), listOf(own.source, it.source)) }
     }
 
-    /** The place in time of every event for which [where] holds: its earliest one, as in [byTime], from the most certain row. */
-    private fun times(where: String, with: String, sort: String = "IS NOT NULL", vararg arguments: Any): List<Time> = db.query(
-        with.ifEmpty { "WITH " } + "times AS (SELECT ${KgSql.entityColumns()}, time.sort AS sort, ${KgSql.certainty("time")} AS certainty, " +
-            "time.source AS source, row_number() OVER (PARTITION BY entity.id ORDER BY time.sort, ${KgSql.certainty("time")}, time.source) AS nth " +
+    /**
+     * The place in time of every event for which [where] holds: its earliest one, as in [byTime], from the most certain
+     * row.
+     */
+    private fun times(
+        where: String, with: String, sort: String = "IS NOT NULL", vararg arguments: Any,
+    ): List<Time> = db.query(
+        with.ifEmpty { "WITH " } +
+            "times AS (SELECT ${KgSql.entityColumns()}, time.sort AS sort, ${KgSql.certainty("time")} AS certainty, " +
+            "time.source AS source, row_number() OVER (PARTITION BY entity.id ORDER BY time.sort, " +
+            "${KgSql.certainty("time")}, time.source) AS nth " +
             "FROM time JOIN entity ON entity.id = time.entity WHERE time.kind = 'event' AND ${adopted("time")} " +
             "AND entity.type = 'event' AND ${KgSql.knownEntity()} AND $where) " +
             "SELECT id, key, type, sort, certainty, source FROM times WHERE nth = 1 AND sort $sort", *arguments,

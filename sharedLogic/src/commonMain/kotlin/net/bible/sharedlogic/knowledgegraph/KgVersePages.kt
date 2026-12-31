@@ -23,9 +23,14 @@ import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
 /** The rows of the pages that start from verses or a word of the original language, and of the start page. */
 internal class KgVersePages(private val db: SQLiteConnection, private val texts: KgTexts) {
     private class Mention(val entity: KgEntityRow, val isNaming: Boolean, val certainty: Int, val source: Long)
-    private class Passage(val entity: KgEntityRow, val verses: KgVerseRange, val kind: String, val certainty: Int, val source: Long)
+    private class Passage(
+        val entity: KgEntityRow, val verses: KgVerseRange, val kind: String, val certainty: Int, val source: Long,
+    )
 
-    /** What the verses from [first] to [last] hold: the function `verse` of the dataset tool's reference reader (`kgtool/lookup.py`). */
+    /**
+     * What the verses from [first] to [last] hold: the function `verse` of the dataset tool's reference reader
+     * (`kgtool/lookup.py`).
+     */
     fun verses(first: Int, last: Int): KgSections {
         val mentions by lazy {
             mentions("mention.verse BETWEEN ? AND ?", first, last).groupBy { it.entity }.toList().sortedBy { it.first.key }
@@ -35,7 +40,10 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
         fun mentioned(named: Boolean): KgRows {
             val chosen = mentions.filter { (_, rows) -> rows.any { it.isNaming } == named }
             return KgRowList(
-                chosen.map { (entity, rows) -> KgRow(entity, certainty = rows.minOf { it.certainty }) },
+                chosen.map { (entity, rows) ->
+                    // A certain pronoun does not make an uncertain name certain.
+                    KgRow(entity, certainty = rows.filter { it.isNaming == named }.minOf { it.certainty })
+                },
                 chosen.flatMapTo(HashSet()) { (_, rows) -> rows.map { it.source } },
             )
         }
@@ -43,10 +51,13 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
         fun overlapping(order: Comparator<KgRow>, belongs: (String) -> Boolean): KgRows {
             val chosen = passages.filterKeys { belongs(it.type) }
             val rows = chosen.map { (entity, rows) ->
-                val strongest = KgVocabulary.PASSAGE_KINDS.first { kind -> rows.any { it.kind == kind } }
-                KgRow(entity, verses = rows.first { it.kind == strongest }.verses, role = strongest, certainty = rows.minOf { it.certainty })
+                // Everything in the row is about its strongest kind, the certainty too.
+                val kind = KgVocabulary.PASSAGE_KINDS.first { kind -> rows.any { it.kind == kind } }
+                val ofKind = rows.filter { it.kind == kind }
+                KgRow(entity, verses = ofKind.first().verses, role = kind, certainty = ofKind.minOf { it.certainty })
             }
-            return KgRowList(rows.sortedWith(order), chosen.values.flatMapTo(HashSet()) { ofEntity -> ofEntity.map { it.source } })
+            val sources = chosen.values.flatMapTo(HashSet()) { ofEntity -> ofEntity.map { it.source } }
+            return KgRowList(rows.sortedWith(order), sources)
         }
 
         val strongestFirst = compareBy<KgRow>({ KgVocabulary.PASSAGE_KINDS.indexOf(it.role) }, { it.entity?.key })
@@ -65,7 +76,7 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
         return compareBy({ sorts[it.entity?.id] == null }, { sorts[it.entity?.id] }, { it.entity?.key })
     }
 
-    /** The entities that the word [strong] of [verse] can mean: all that [KgWordLookup] offers, or null when it offers none. */
+    /** The entities that the word [strong] of [verse] can mean: all that [KgWordLookup] offers, null when it offers none. */
     fun choice(verse: Int, strong: String): KgSections? {
         val offered = KgWordLookup(db).lookup(verse, strong, null)
         if (offered.kind != KgWordResult.Kind.ENTITY && offered.kind != KgWordResult.Kind.CHOICE) return null
@@ -94,7 +105,8 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
                 val all = everywhere[entity.id]
                 KgRow(
                     entity, certainty = mentions.getValue(entity).minOf { it.certainty },
-                    verses = all?.firstNaming?.let { kgVerseRange(it, it) }, extra = mapOf("mentions" to (all?.count ?: 0).toString()),
+                    verses = all?.firstNaming?.let { kgVerseRange(it, it) },
+                    extra = mapOf("mentions" to (all?.count ?: 0).toString()),
                 )
             },
             sources.toSet(),
@@ -108,19 +120,25 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
                 "WHERE lexeme.strong = ? AND ${KgSql.knownEntity()}", strong,
         ) { KgSql.entity(it) to it.getLong(3) }
         if (rows.isEmpty()) return null
-        return mapOf("entities" to { KgRowList(byName(rows.map { it.first }).map { KgRow(it) }, rows.mapTo(HashSet()) { it.second }) })
+        return mapOf("entities" to {
+            KgRowList(byName(rows.map { it.first }).map { KgRow(it) }, rows.mapTo(HashSet()) { it.second })
+        })
     }
 
     fun typeCounts(): List<KgTypeCount> =
-        db.query("SELECT entity.type, count(*) FROM entity WHERE ${KgSql.knownEntity()} GROUP BY entity.type ORDER BY entity.type") {
-            KgTypeCount(it.getText(0), it.getLong(1).toInt())
-        }
+        db.query(
+            "SELECT entity.type, count(*) FROM entity WHERE ${KgSql.knownEntity()} GROUP BY entity.type " +
+                "ORDER BY entity.type"
+        ) { KgTypeCount(it.getText(0), it.getLong(1).toInt()) }
 
     fun start(): KgSections = mapOf("themes" to {
         val top = db.query(
-            "SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.type = 'theme' AND ${KgSql.knownEntity()} AND NOT EXISTS (" +
-                "SELECT 1 FROM relation JOIN entity wider ON wider.id = relation.object WHERE relation.subject = entity.id " +
-                "AND relation.object <> entity.id AND relation.predicate = 'broader' AND ${adopted("relation")} AND ${KgSql.knownEntity("wider")})"
+            "SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.type = 'theme' AND ${KgSql.knownEntity()} " +
+                "AND NOT EXISTS (" +
+                "SELECT 1 FROM relation JOIN entity wider ON wider.id = relation.object " +
+                "WHERE relation.subject = entity.id " +
+                "AND relation.object <> entity.id AND relation.predicate = 'broader' AND ${adopted("relation")} " +
+                "AND ${KgSql.knownEntity("wider")})"
         ) { KgSql.entity(it) }
         KgRowList(byName(top).map { KgRow(it) }, emptySet())
     })
@@ -132,19 +150,24 @@ internal class KgVersePages(private val db: SQLiteConnection, private val texts:
 
     /** One row for each entity, way of mentioning, certainty and source. */
     private fun mentions(where: String, vararg arguments: Any): List<Mention> = db.query(
-        "SELECT DISTINCT ${KgSql.entityColumns()}, mention.kind IN (${KgSql.words(KgVocabulary.NAMING_KINDS)}), ${KgSql.certainty("mention")}, " +
-            "mention.source FROM mention JOIN entity ON entity.id = mention.entity WHERE $where AND ${KgSql.MENTION} AND ${KgSql.knownEntity()}",
+        "SELECT DISTINCT ${KgSql.entityColumns()}, mention.kind IN (${KgSql.words(KgVocabulary.NAMING_KINDS)}), " +
+            "${KgSql.certainty("mention")}, " +
+            "mention.source FROM mention JOIN entity ON entity.id = mention.entity WHERE $where " +
+            "AND ${KgSql.MENTION} AND ${KgSql.knownEntity()}",
         *arguments,
     ) { Mention(KgSql.entity(it), it.getLong(3) != 0L, it.getLong(4).toInt(), it.getLong(5)) }
 
     /** Those that share a verse with the range, in the order of the Bible. */
     private fun passages(first: Int, last: Int): List<Passage> = db.query(
-        "SELECT ${KgSql.entityColumns()}, passage.first, passage.last, passage.kind, ${KgSql.certainty("passage")}, passage.source " +
+        "SELECT ${KgSql.entityColumns()}, passage.first, passage.last, passage.kind, " +
+            "${KgSql.certainty("passage")}, passage.source " +
             "FROM passage JOIN entity ON entity.id = passage.entity WHERE passage.first <= ? AND passage.last >= ? " +
-            "AND passage.kind IN (${KgSql.words(KgVocabulary.PASSAGE_KINDS)}) AND ${adopted("passage")} AND ${KgSql.VALID_PASSAGE} " +
+            "AND passage.kind IN (${KgSql.words(KgVocabulary.PASSAGE_KINDS)}) AND ${adopted("passage")} " +
+            "AND ${KgSql.VALID_PASSAGE} " +
             "AND ${KgSql.knownEntity()} ORDER BY passage.first, passage.last, passage.source",
         last, first,
     ) {
-        Passage(KgSql.entity(it), kgVerseRange(it.getLong(3).toInt(), it.getLong(4).toInt()), it.getText(5), it.getLong(6).toInt(), it.getLong(7))
+        val verses = kgVerseRange(it.getLong(3).toInt(), it.getLong(4).toInt())
+        Passage(KgSql.entity(it), verses, it.getText(5), it.getLong(6).toInt(), it.getLong(7))
     }
 }

@@ -32,18 +32,24 @@ internal class KgPages(private val db: SQLiteConnection, lang: String) {
         is KgKey.Word -> KgStrongs.normalise(key.strong)?.let { strong ->
             versePages.word(strong)?.let { page(it) { sections, sources -> KgPage.Word(strong, sections, sources) } }
         }
-        KgKey.Start -> page(versePages.start()) { sections, sources -> KgPage.Start(versePages.typeCounts(), sections, sources) }
+        KgKey.Start -> page(versePages.start()) { sections, sources ->
+            KgPage.Start(versePages.typeCounts(), sections, sources)
+        }
     } ?: KgPage.NotFound(key.toString())
 
     private fun versesPage(key: KgKey.Verses): KgPage? {
         if (!key.isValid()) return null
-        return page(sections(key).orEmpty()) { sections, sources -> KgPage.Verses(kgVerseRange(key.first, key.last), sections, sources) }
+        return page(sections(key).orEmpty()) { sections, sources ->
+            KgPage.Verses(kgVerseRange(key.first, key.last), sections, sources)
+        }
     }
 
     private fun choicePage(key: KgKey.Choice): KgPage? {
         val strong = KgStrongs.normalise(key.strong) ?: return null
         val content = sections(key) ?: return null
-        return page(content) { sections, sources -> KgPage.Choice(kgVerseRange(key.verse, key.verse), strong, sections, sources) }
+        return page(content) { sections, sources ->
+            KgPage.Choice(kgVerseRange(key.verse, key.verse), strong, sections, sources)
+        }
     }
 
     private fun page(content: KgSections, build: (List<KgSection>, List<KgSource>) -> KgPage): KgPage {
@@ -73,8 +79,9 @@ internal class KgPages(private val db: SQLiteConnection, lang: String) {
     private fun KgKey.Verses.isValid() = KgVerseCodes.osisId(first) != null && KgVerseCodes.osisId(last) != null
 
     private fun entity(key: String): KgEntityRow? =
-        db.query("SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.key = ? AND ${KgSql.knownEntity()}", key) { KgSql.entity(it) }
-            .firstOrNull()
+        db.query("SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.key = ? AND ${KgSql.knownEntity()}", key) {
+            KgSql.entity(it)
+        }.firstOrNull()
 }
 
 /** Turns rows into what a page shows. */
@@ -97,18 +104,21 @@ internal class KgPageAssembler(private val db: SQLiteConnection, private val tex
         return rows.map { row ->
             KgItem(
                 ref = row.entity?.let { refs.getValue(it) }, verses = row.verses, label = row.label, role = row.role,
-                certainty = KgCertainty.word(row.certainty), note = row.notes.joinToString("\n").ifEmpty { null }, extra = row.extra,
+                certainty = KgCertainty.word(row.certainty), note = row.notes.joinToString("\n").ifEmpty { null },
+                extra = row.extra,
             )
         }
     }
 
     /** The sources with the given [ids], in the order of the ids. */
     fun sources(ids: Set<Long>): List<KgSource> = db.queryIds(ids.sorted(), sql = {
-        "SELECT source.key, source.title, source.licence, ${KgSql.bounded("source.url", MAX_URL)}, source.attribution FROM source " +
-            "WHERE source.id IN ($it) AND ${KgSql.bounds("source.key", "source.title", "source.licence", "source.attribution")} ORDER BY source.id"
+        "SELECT source.key, source.title, source.licence, ${KgSql.bounded("source.url", MAX_URL)}, " +
+            "source.attribution FROM source " +
+            "WHERE source.id IN ($it) " +
+            "AND ${KgSql.bounds("source.key", "source.title", "source.licence", "source.attribution")} ORDER BY source.id"
     }) { row ->
         // The address becomes a link, and must not be a script.
-        val url = row.textOrNull(3)?.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
+        val url = row.textOrNull(3)?.takeIf { url -> WEB.any { url.startsWith(it, ignoreCase = true) } }
         KgSource(row.getText(0), row.getText(1), row.getText(2), url, row.getText(4))
     }
 
@@ -116,5 +126,6 @@ internal class KgPageAssembler(private val db: SQLiteConnection, private val tex
         /** How many rows of a section are on the page itself. */
         const val SECTION_LIMIT = 10
         const val MAX_URL = 2_000
+        val WEB = listOf("https://", "http://")
     }
 }
