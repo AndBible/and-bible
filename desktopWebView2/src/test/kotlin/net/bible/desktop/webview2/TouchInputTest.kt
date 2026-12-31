@@ -59,6 +59,14 @@ class TouchInputTest {
         assertEquals(0x48000 or 0x2000, TouchPhase.CANCEL.flags)
     }
 
+    @Test fun aHeldUpEventKeepsItsOwnTime() {
+        assertEquals(1000, ticksOf(whenMillis = 50_000, nowMillis = 50_000, nowTicks = 1000))
+        assertEquals(700, ticksOf(whenMillis = 49_700, nowMillis = 50_000, nowTicks = 1000))
+        assertEquals(1000, ticksOf(whenMillis = 50_010, nowMillis = 50_000, nowTicks = 1000), "never in the future")
+        assertEquals(-4000, ticksOf(whenMillis = 0, nowMillis = 50_000, nowTicks = 1000), "the clock was set")
+        assertEquals(Int.MAX_VALUE, ticksOf(whenMillis = 49_999, nowMillis = 50_000, nowTicks = Int.MIN_VALUE), "the count wraps")
+    }
+
     @Test fun aPointIsPackedWithXInTheLowHalf() {
         assertEquals(0x0000_0002_0000_0001L, packPoint(1, 2))
         assertEquals(-1L shl 32 or 0xFFFF_FFFFL, packPoint(-1, -1))

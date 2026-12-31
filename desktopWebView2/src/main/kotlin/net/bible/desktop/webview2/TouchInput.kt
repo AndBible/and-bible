@@ -52,6 +52,16 @@ internal class TouchRoute {
 internal fun packPoint(x: Int, y: Int): Long = (x.toLong() and 0xFFFFFFFFL) or (y.toLong() shl 32)
 
 /**
+ * The Windows tick count of an event that AWT stamped [whenMillis], from both clocks read now. Chromium takes the speed of a
+ * flick from it: stamped when they are sent, events held up by a busy moment would look like a very fast finger.
+ */
+internal fun ticksOf(whenMillis: Long, nowMillis: Long, nowTicks: Int): Int =
+    nowTicks - (nowMillis - whenMillis).coerceIn(0, MAX_EVENT_AGE_MILLIS).toInt()
+
+/** An older stamp means that the system clock was set meanwhile. */
+private const val MAX_EVENT_AGE_MILLIS = 5000L
+
+/**
  * Sends a finger to the page as real touch input, so that Chromium itself scrolls (with inertia), taps and selects on a
  * long press. STA thread only.
  */
@@ -60,8 +70,8 @@ internal class TouchSender(private val environment3: ComPtr, private val composi
 
     fun close() = environment3.release()
 
-    /** [x], [y]: physical pixels in the pane, [w], [h]: its size. */
-    fun send(phase: TouchPhase, x: Int, y: Int, w: Int, h: Int) {
+    /** [x], [y]: physical pixels in the pane, [w], [h]: its size; [whenMillis]: the AWT time of the event. */
+    fun send(phase: TouchPhase, x: Int, y: Int, w: Int, h: Int, whenMillis: Long) {
         val info = environment3.getPtr(Wv2.Env3.CreateCoreWebView2PointerInfo) ?: return
         try {
             val p = Wv2.PointerInfo
@@ -79,7 +89,7 @@ internal class TouchSender(private val environment3: ComPtr, private val composi
             info.call(p.put_HimetricLocation, point)
             info.call(p.put_PixelLocationRaw, point)
             info.call(p.put_HimetricLocationRaw, point)
-            info.call(p.put_Time, Kernel32.INSTANCE.GetTickCount())
+            info.call(p.put_Time, ticksOf(whenMillis, System.currentTimeMillis(), Kernel32.INSTANCE.GetTickCount()))
             info.call(p.put_HistoryCount, 1)
             info.call(p.put_TouchMask, TOUCH_MASK_CONTACTAREA)
             info.call(p.put_TouchContact, contact)

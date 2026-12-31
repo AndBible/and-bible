@@ -456,12 +456,12 @@ internal class WebView2Pane(
                     val touch = TouchRoute()
                     var touchX = 0
                     var touchY = 0
-                    fun sendTouch(phase: TouchPhase) {
+                    fun sendTouch(phase: TouchPhase, whenMillis: Long) {
                         val x = touchX
                         val y = touchY
                         val w = size.width
                         val h = size.height
-                        sta.post { sendTouch(phase, x, y, w, h) }
+                        sta.post { sendTouch(phase, x, y, w, h, whenMillis) }
                     }
                     try {
                         awaitPointerEventScope {
@@ -489,7 +489,7 @@ internal class WebView2Pane(
                                     touchX = x
                                     touchY = y
                                     if (touchPhase == TouchPhase.DOWN) focus.requestFocus()
-                                    sendTouch(touchPhase)
+                                    sendTouch(touchPhase, (awt as? MouseEvent)?.`when` ?: System.currentTimeMillis())
                                     change.consume()
                                     continue
                                 }
@@ -528,7 +528,7 @@ internal class WebView2Pane(
                             }
                         }
                     } finally {
-                        touch.onCancel()?.let(::sendTouch)
+                        touch.onCancel()?.let { sendTouch(it, System.currentTimeMillis()) }
                     }
                 },
         )
@@ -578,9 +578,9 @@ internal class WebView2Pane(
         if (touchSender != null) lastFrame?.let { Win32.setPressAndHold(it, enabled) }
     }
 
-    private fun sendTouch(phase: TouchPhase, x: Int, y: Int, w: Int, h: Int) {
+    private fun sendTouch(phase: TouchPhase, x: Int, y: Int, w: Int, h: Int, whenMillis: Long) {
         try {
-            touchSender?.send(phase, x, y, w, h)
+            touchSender?.send(phase, x, y, w, h, whenMillis)
         } catch (e: ComException) {
             log("touch input is off: $e")
             touchSender?.close()
