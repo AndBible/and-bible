@@ -88,7 +88,7 @@ class AndroidBackupHost(private val activityProvider: () -> ActivityBase) : Back
  */
 internal fun copyToChosenDocument(resolver: ContentResolver, file: File, destination: Uri): DeliveryResult =
     FileInputStream(file).use { input ->
-        val out = resolver.openOutputStream(destination)!!
+        val out = resolver.openForReplacing(destination)
         var complete = false
         try {
             out.use { input.copyTo(it) }

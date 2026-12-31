@@ -1,11 +1,7 @@
 package net.bible.android.platform
 
-import android.content.ContentProvider
-import android.content.ContentValues
 import android.content.pm.ProviderInfo
 import android.net.Uri
-import android.os.Bundle
-import android.provider.DocumentsContract
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.sharedcore.platform.files.DeliveryResult
@@ -23,7 +19,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
-import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.OutputStream
 
@@ -36,10 +31,10 @@ class ChosenDocumentCopyTest {
     private val authority = "net.bible.test.documents"
     private val destination = Uri.parse("content://$authority/document/backup.zip")
     private val resolver get() = RuntimeEnvironment.getApplication().contentResolver
-    private lateinit var provider: DeletingProvider
+    private lateinit var provider: TestDocumentProvider
 
     @Before fun setup() {
-        provider = Robolectric.buildContentProvider(DeletingProvider::class.java)
+        provider = Robolectric.buildContentProvider(TestDocumentProvider::class.java)
             .create(ProviderInfo().also { it.authority = authority }).get()
     }
 
@@ -106,20 +101,25 @@ class ChosenDocumentCopyTest {
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
-    class DeletingProvider : ContentProvider() {
-        val deleted = mutableListOf<Uri>()
-        var refuses = false
-        override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
-            @Suppress("DEPRECATION")
-            deleted += extras!!.getParcelable<Uri>("uri")!!
-            if (refuses) throw FileNotFoundException("cannot delete")
-            return Bundle()
-        }
-        override fun onCreate() = true
-        override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
-        override fun getType(uri: Uri): String = DocumentsContract.Document.MIME_TYPE_DIR
-        override fun insert(uri: Uri, values: ContentValues?) = null
-        override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
-        override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+    /** Since Android 10 the mode "w" leaves the rest of a longer file after the new content (#4462). */
+    @Test fun aLargerDocumentIsReplacedCompletely() {
+        val document = provider.holds(folder.newFile(), "an older and much longer backup")
+        assertEquals(DeliveryResult.DELIVERED, copy())
+        assertEquals("the backup", document.readText())
+    }
+
+    @Test fun aNewDocumentIsWrittenAlsoWhenTheProviderCannotTruncate() {
+        val document = provider.holds(folder.newFile(), "")
+        provider.refusesTruncation = true
+        assertEquals(DeliveryResult.DELIVERED, copy())
+        assertEquals("the backup", document.readText())
+    }
+
+    @Test fun aDocumentWithContentIsLeftAloneWhenTheProviderCannotTruncate() {
+        val document = provider.holds(folder.newFile(), "an older and much longer backup")
+        provider.refusesTruncation = true
+        assertThrows(IllegalArgumentException::class.java) { copy() }
+        assertEquals("an older and much longer backup", document.readText())
+        assertEquals(emptyList<Uri>(), provider.deleted)
     }
 }
