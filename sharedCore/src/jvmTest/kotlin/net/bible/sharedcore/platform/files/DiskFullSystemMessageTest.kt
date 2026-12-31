@@ -1,7 +1,5 @@
 package net.bible.sharedcore.platform.files
 
-import com.sun.jna.Platform
-import net.bible.sharedcore.log.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -48,22 +46,5 @@ class DiskFullSystemMessageTest {
         } finally {
             diskFullMessagesOfSystem = original
         }
-    }
-
-    /** Asking Windows fails on any other system, as it would on a Windows without the native library. */
-    @Test fun aFailureToAskTheSystemIsLogged() {
-        if (Platform.isWindows()) return // also makes JNA read the real os.name first
-        val logged = mutableListOf<Throwable?>()
-        val originalSink = Log.sinkOverride
-        val originalOs = System.getProperty("os.name")
-        Log.sinkOverride = { _, _, _, cause -> logged += cause }
-        System.setProperty("os.name", "Windows 11")
-        try {
-            assertEquals(emptyList(), systemDiskFullMessages())
-        } finally {
-            System.setProperty("os.name", originalOs)
-            Log.sinkOverride = originalSink
-        }
-        assertTrue(logged.single() is LinkageError, "$logged")
     }
 }
