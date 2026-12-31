@@ -63,11 +63,10 @@ internal object KeyboardAccessoryBar {
     }
 
     /** WebKit's own answer. */
-    private val webKits: COpaquePointer? by lazy { class_getMethodImplementation(WKWebView.`class`(), selector) }
+    private val webKits: COpaquePointer? get() = class_getMethodImplementation(WKWebView.`class`(), selector)
 
     /** Call from the initialiser: later the object can have a class made by key-value observing. */
     fun install(webView: ReadingWkWebView) {
-        webKits
         // Does nothing when the class has the method already, so from the second web view on.
         class_addMethod(object_getClass(webView), selector, accessoryView.reinterpret(), TYPES)
     }
