@@ -17,8 +17,11 @@ Tap a word in the King James Version, and AndBible shows you the Greek or Hebrew
 it. That works because the KJV has **Strong's numbers**: each word carries the number of the
 original word in Strong's dictionary. Most Bibles in other languages have no such numbers.
 
-We want to change that. The first four add-ons are ready for testing, and we would like your
-help with them.
+We want to change that. We first wrote about this plan in April, in
+[The Road Ahead – Q2/Q3 2026](/2026/04/11/the-road-ahead-q2-q3-2026/): numbers made with the help of AI, and
+published as add-ons for Bibles that already exist. In October we still expected to return to it only in
+2027. Now the plan is moving forward: the first four add-ons are ready for testing, and we would like
+your help with them.
 
 ## What you can test
 
