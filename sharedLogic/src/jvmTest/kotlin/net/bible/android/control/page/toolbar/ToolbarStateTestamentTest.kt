@@ -36,6 +36,13 @@ import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.UserNotifier
+import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.versification.BibleBook
 import org.crosswire.jsword.versification.system.Versifications
@@ -46,6 +53,7 @@ import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -63,6 +71,9 @@ class ToolbarStateTestamentTest {
     private lateinit var window: Window
     private lateinit var service: ToolbarStateServiceImpl
     private var speak: SpeakControl? = null
+    private val installed = mutableListOf<Book>()
+    private val setAside = mutableListOf<Book>()
+    private var containsCalls = 0
     private val nightModeReads = java.util.concurrent.atomic.AtomicInteger()
     private val nightModeProbe = object : net.bible.sharedlogic.platform.NightModeState {
         override val nightMode: Boolean get() { nightModeReads.incrementAndGet(); return false }
@@ -116,6 +127,8 @@ class ToolbarStateTestamentTest {
 
     @AfterTest
     fun tearDown() {
+        installed.forEach { Books.installed().removeBook(it) }
+        setAside.forEach { Books.installed().addBook(it) }
         if (::service.isInitialized) service.close()
         if (::window.isInitialized) window.destroy()
         speak?.release()
@@ -165,6 +178,68 @@ class ToolbarStateTestamentTest {
         val deadline = System.currentTimeMillis() + 5_000
         while (nightModeReads.get() == before && System.currentTimeMillis() < deadline) Thread.sleep(25)
         assertTrue(nightModeReads.get() > before, "the debounced window sync never ran")
+    }
+
+    /**
+     * #4437: the default buttons only need to know whether there is any Bible or commentary. Asking each of many books
+     * for the verse (a database query for a MyBible module) on every verse change made scrolling stutter.
+     */
+    @Test
+    fun aVerseChangeDoesNotAskTheInstalledBooksForTheVerse() {
+        installMany(bibles = 70, commentaries = 40)
+        navigateTo(BibleBook.MATT)
+        assertTrue(service.toolbar.value.showBible)
+        assertTrue(service.toolbar.value.showCommentary)
+        assertEquals(0, containsCalls)
+    }
+
+    @Test
+    fun aVerseChangeWithSwapButtonsAsksOnlyUntilASuggestionIsFound() {
+        values["toolbar_button_actions"] = "swap-menu"
+        installMany(bibles = 70, commentaries = 40)
+        navigateTo(BibleBook.MATT)
+        assertTrue(service.toolbar.value.showBible)
+        assertTrue(service.toolbar.value.showCommentary)
+        // The commentary button leads back to the commentary page's own document, which needs no question.
+        assertEquals(1, containsCalls, "the first Bible has the verse")
+    }
+
+    @Test
+    fun lockedBiblesAloneDoNotShowTheBibleButton() {
+        setAsideInstalledBooks()
+        install("Locked", "Biblical Texts", extraConf = "CipherKey=\n")
+        navigateTo(BibleBook.MATT)
+        assertFalse(service.toolbar.value.showBible)
+        install("Open", "Biblical Texts")
+        navigateTo(BibleBook.MARK)
+        assertTrue(service.toolbar.value.showBible)
+    }
+
+    /** The modules of the developer's or CI's `~/.sword`; put back in [tearDown]. */
+    private fun setAsideInstalledBooks() {
+        val books = Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE || it.bookCategory == BookCategory.COMMENTARY }.toList()
+        books.forEach { Books.installed().removeBook(it) }
+        setAside += books
+    }
+
+    private fun installMany(bibles: Int, commentaries: Int) {
+        setAsideInstalledBooks()
+        repeat(bibles) { install("ManyBible$it", "Biblical Texts") }
+        repeat(commentaries) { install("ManyCommentary$it", "Commentaries") }
+    }
+
+    private fun install(initials: String, category: String, extraConf: String = "") {
+        val book = SwordBook(
+            SwordBookMetaData(
+                "[$initials]\nModDrv=RawText\nDescription=$initials\nCategory=$category\nVersification=KJV\n$extraConf".encodeToByteArray(),
+                "$initials.conf",
+            ),
+            object : NullBackend() {
+                override fun contains(key: Key?): Boolean { containsCalls++; return true }
+            },
+        )
+        Books.installed().addBook(book)
+        installed += book
     }
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =

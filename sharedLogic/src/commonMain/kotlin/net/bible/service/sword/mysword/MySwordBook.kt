@@ -28,6 +28,7 @@ import net.bible.sharedlogic.platform.ReadOnlyModuleDbOpener
 import net.bible.service.db.queryFirst
 import net.bible.service.db.queryRows
 import net.bible.service.db.textOrNull
+import net.bible.service.sword.ModuleIndexLookup
 import net.bible.service.sword.SqliteSwordDriver
 import net.bible.service.sword.isRtlLanguage
 import org.crosswire.jsword.book.Book
@@ -130,8 +131,18 @@ class SqliteVerseBackendState(private val sqliteFile: Path): OpenFileState {
     fun <T> firstRow(sql: String, vararg args: Any?, row: (SQLiteStatement) -> T): T? =
         withMonitor(this) { sqlDb.queryFirst(sql, *args, row = row) }
 
+    private val indexLookup = ModuleIndexLookup(TAG, sqliteFile.name) {
+        rows(ModuleIndexLookup.TABLE_NAMES_SQL) { it.getText(0) }
+    }
+
+    /** The row id that [sql] finds in [table], or -1; see [ModuleIndexLookup]. */
+    fun indexIn(table: String, sql: String, vararg args: Any?): Int = withMonitor(this) {
+        indexLookup.indexOf(table) { firstRow(sql, *args) { it.getInt(0) } }
+    }
+
     override fun close() {
         withMonitor(this) {
+            indexLookup.reset()
             Log.i(TAG, "close database ${sqliteFile.name}")
             _sqlDb?.close()
             _sqlDb = null
@@ -265,39 +276,34 @@ class SqliteBackend(val state: SqliteVerseBackendState, metadata: SwordBookMetaD
 
     private fun indexOfBible(that: Key): Int {
         val verse = KeyUtil.getVerse(that)
-        return state.firstRow("select _rowid_ from bible WHERE book = ? AND chapter = ? AND verse = ?",
-            "${bibleBookToMySwordInt[verse.book]}", "${verse.chapter}", "${verse.verse}") { it.getInt(0) } ?: -1
+        return state.indexIn("bible", "select _rowid_ from bible WHERE book = ? AND chapter = ? AND verse = ?",
+            "${bibleBookToMySwordInt[verse.book]}", "${verse.chapter}", "${verse.verse}")
     }
 
     private fun indexOfDictionary(that: Key): Int {
         if(that !is DefaultLeafKeyList) return -1;
         val keyName = that.getName()
-        return state.firstRow("select _rowid_ from dictionary WHERE word = ?", keyName) { it.getInt(0) } ?: -1
+        return state.indexIn("dictionary", "select _rowid_ from dictionary WHERE word = ?", keyName)
     }
 
     private fun indexOfCommentary(that: Key): Int {
         val verse = KeyUtil.getVerse(that)
-        return state.firstRow(
+        return state.indexIn("commentary",
             """select _rowid_ from commentary WHERE book = ? AND 
                             ((chapter = ? AND fromverse <= ? AND
                             toverse >= ?) OR
                             (chapter = ? AND fromverse = ? AND (toverse IS NULL or toverse = 0)))
 
                             """,
-            "${bibleBookToMySwordInt[verse.book]}", "${verse.chapter}", "${verse.verse}", "${verse.verse}", "${verse.chapter}", "${verse.verse}") { it.getInt(0) } ?: -1
+            "${bibleBookToMySwordInt[verse.book]}", "${verse.chapter}", "${verse.verse}", "${verse.verse}", "${verse.chapter}", "${verse.verse}")
     }
 
     override fun indexOf(that: Key?): Int =
-        try  {
-            when(bookMetaData.bookCategory) {
-                BookCategory.BIBLE -> indexOfBible(that!!)
-                BookCategory.COMMENTARY -> indexOfCommentary(that!!)
-                BookCategory.DICTIONARY -> indexOfDictionary(that!!)
-                else -> -1
-            }
-        } catch (e: SQLiteException) {
-            Log.e(TAG, "Error in indexOf", e)
-            -1
+        when(bookMetaData.bookCategory) {
+            BookCategory.BIBLE -> indexOfBible(that!!)
+            BookCategory.COMMENTARY -> indexOfCommentary(that!!)
+            BookCategory.DICTIONARY -> indexOfDictionary(that!!)
+            else -> -1
         }
 
     private fun readBible(state: SqliteVerseBackendState, key: Key): String {

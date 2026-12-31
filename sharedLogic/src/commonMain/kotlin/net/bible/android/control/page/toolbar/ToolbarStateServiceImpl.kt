@@ -108,8 +108,9 @@ class ToolbarStateServiceImpl(
         val page = windowControl.activeWindowPageManager.currentPage
         val setting = settings.getString("toolbar_button_actions", "default")
         val swap = setting?.startsWith("swap-") == true
-        val showBible = if (swap) documentControl.suggestedBible != null else documentControl.biblesForVerse.isNotEmpty()
-        val showCommentary = if (swap) documentControl.suggestedCommentary != null else documentControl.commentariesForVerse.isNotEmpty()
+        // Runs on the main thread for every verse scrolled past: ask for no list of books sorted by verse here (#4437).
+        val showBible = if (swap) documentControl.suggestedBible != null else documentControl.hasBibles
+        val showCommentary = if (swap) documentControl.suggestedCommentary != null else documentControl.hasCommentaries
         val title = pageTitlesFor(titleKey())
         return ToolbarState(
             pageTitle = title.first ?: "",
