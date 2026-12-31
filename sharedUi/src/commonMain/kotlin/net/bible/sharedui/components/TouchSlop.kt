@@ -37,8 +37,8 @@ import androidx.compose.ui.platform.LocalViewConfiguration
  * win every gesture over the list around it. A mouse keeps its own slop. Android and iOS only call [content].
  *
  * [content] must put the given modifier on the component. Everything in it gets the changed slop; where that is not wanted,
- * provide the outer `LocalViewConfiguration` again. For the content of a sheet, which is a window of its own, use
- * [fingerDragSlop].
+ * provide the outer `LocalViewConfiguration` again. For the content of a sheet use [fingerDragSlop]:
+ * a modal sheet is a window of its own, which this does not reach.
  */
 @Composable
 internal expect fun FingerTouchSlop(content: @Composable (Modifier) -> Unit)

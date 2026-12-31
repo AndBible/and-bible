@@ -95,7 +95,7 @@ internal fun Modifier.touchDragScroll(state: ScrollableState): Modifier = compos
 
 /**
  * Compose's draggables take a mouse's drag over after an eighth of a dp, and on Windows they take a finger for a mouse. As
- * their slop cannot be set for the sheets, which are windows with their own composition locals, the moves are hidden from
+ * their slop cannot be set for the modal sheets, which are windows with their own composition locals, the moves are hidden from
  * them instead: consumed on the way up (Main pass) from the content to the draggable, and given back on the way down again
  * (Final pass), before the content looks whether its press was taken from it. So a tap that trembles still clicks.
  *
