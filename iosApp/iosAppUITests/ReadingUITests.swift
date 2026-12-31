@@ -1814,7 +1814,6 @@ final class ReadingUITests: RealAppUITestCase {
         return e.exists ? e : nil
     }
 
-
     func testNoteEditorOptionLeftControl() throws {
         let app = try launchReading()
         guard let editor = openNoteEditor(app) else { return }
