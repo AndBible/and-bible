@@ -868,6 +868,8 @@ private fun MeasureReadingOffsets(host: HostReadingHost) {
         host.offsets.setKeyboard(imePx, bottomPx, searchFieldFocused)
         host.offsets.setContainerSize(containerSize.width, containerSize.height)
     }
+    // The offsets outlive this route: a keyboard that was up when the user left must not shorten the next first layout.
+    DisposableEffect(host) { onDispose { host.offsets.setKeyboard(0, 0, searchFieldFocused = false) } }
 }
 
 /**
