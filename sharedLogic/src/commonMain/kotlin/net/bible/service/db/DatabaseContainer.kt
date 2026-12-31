@@ -74,6 +74,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.settings.store.SettingsStore
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
@@ -274,7 +275,7 @@ class DatabaseContainer private constructor() {
          */
         suspend fun create(): DatabaseContainer {
             // #4421: before anything looks at the files, as a restore that was cut off may have moved them aside.
-            DatabaseFileReplacement.recoverInterruptedReplacement(host.databasePath(OLD_MONOLITHIC_DATABASE_NAME).toPath().parent!!)
+            undoInterruptedRestore()
             // #4112: a damaged user-data file is reported before anything (backup, migration, Room) touches it.
             checkForCorruptDatabases()
             var container: DatabaseContainer? = null
@@ -300,6 +301,51 @@ class DatabaseContainer private constructor() {
                 // The file checks read whole databases: never on the caller's (possibly Main) thread.
                 throw withContext(Dispatchers.IO) { damageFoundLater(e) } ?: e
             }
+        }
+
+        /**
+         * #4421: databases that a cut-off restore moved aside and that cannot be put back are reported like damaged ones:
+         * the hosts then offer a report, Backup & Restore and the reset, and no empty database takes their place.
+         */
+        private fun undoInterruptedRestore() {
+            val dbDir = host.databasePath(OLD_MONOLITHIC_DATABASE_NAME).toPath().parent!!
+            try {
+                DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+            } catch (e: IOException) {
+                Log.e(TAG, "An interrupted restore cannot be undone", e)
+                val names = (e as? DatabaseFilesException)?.names ?: ALL_DB_FILENAMES.toList()
+                throw CorruptDatabasesException(names.map { CorruptDatabase(it, host.databasePath(it)) }, e)
+            }
+            DatabaseFileReplacement.deletePartialCopies(dbDir)
+        }
+
+        /**
+         * For work on the database files of [dbDir] outside the container (a backup or a reset with the databases
+         * closed): undoes a restore that was cut off (#4421). Does nothing while they are open, as opening them did it.
+         * Throws an [IOException] when that is not possible; the files are then not what the user takes them for.
+         */
+        internal fun recoverInterruptedReplacement(dbDir: Path) = synchronized(Companion) { // L1-common-ok: atomicfu lock
+            if (_instance == null) DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+        }
+
+        /**
+         * Opens, and so migrates, the restored database [fileName] at [path] once and closes it again: the check of a
+         * restore made with the databases closed (#4421). Only this one file, as another one may be the damaged data
+         * that the user is recovering from. Throws what the opening throws.
+         */
+        internal suspend fun openOnce(fileName: String, path: String) {
+            val db: RoomDatabase = when (fileName) {
+                BookmarkDatabase.dbFileName -> buildAppDatabase<BookmarkDatabase>(path, *bookmarkMigrations)
+                ReadingPlanDatabase.dbFileName -> buildAppDatabase<ReadingPlanDatabase>(path, *readingPlanMigrations)
+                WorkspaceDatabase.dbFileName -> buildAppDatabase<WorkspaceDatabase>(path, *workspacesMigrations)
+                RepoDatabase.dbFileName -> buildAppDatabase<RepoDatabase>(path)
+                SettingsDatabase.dbFileName -> buildAppDatabase<SettingsDatabase>(path)
+                AiSettingsDatabase.dbFileName -> buildAppDatabase<AiSettingsDatabase>(path, *aiSettingsMigrations)
+                MyDocumentDatabase.dbFileName -> buildAppDatabase<MyDocumentDatabase>(path, *myDocumentMigrations)
+                ProgressDatabase.dbFileName -> buildAppDatabase<ProgressDatabase>(path, *progressMigrations)
+                else -> throw IllegalStateException("Unknown database file: $fileName")
+            }
+            try { db.useWriterConnection { } } finally { db.close() }
         }
 
         /**
@@ -349,7 +395,8 @@ class DatabaseContainer private constructor() {
          * The user's "reset damaged data" choice (#4112): each of [databases] that is still damaged is moved, with its
          * siblings, to `<name>.corrupt-<timestamp>` (never deleted), so the next [create] recreates it empty. A file
          * that is healthy again (restored meanwhile) or missing is left alone; a suspect ([CorruptDatabase.confirmed]
-         * false: no check could see its damage) is moved whenever it exists. Returns the new names of the moved files.
+         * false: no check could see its damage) is moved whenever it exists. When a cut-off restore could not be undone
+         * (#4421), that is given up first: its folder, with every file in it, is kept under such a name too. Returns the new names of the moved files.
          * Throws [CorruptDatabaseResetException] when a damaged file cannot be moved ([moveAside] is the test seam).
          * Call with the databases closed (a failed [create] closes what it opened).
          */
@@ -357,6 +404,13 @@ class DatabaseContainer private constructor() {
             databases: List<CorruptDatabase>,
             moveAside: (String) -> String? = { moveCorruptAside(it) },
         ): List<String> = try {
+            databases.firstOrNull()?.let { db ->
+                try {
+                    DatabaseFileReplacement.setStuckReplacementAside(db.path.toPath().parent!!) { corruptTarget(it.toString()).toPath() }
+                } catch (e: IOException) {
+                    throw CorruptDatabaseResetException(db, e)
+                }
+            }
             databases.mapNotNull { db ->
                 val stillToMove = if (db.confirmed) isDamagedDatabase(db.path) else FileSystem.SYSTEM.exists(db.path.toPath())
                 if (!stillToMove) return@mapNotNull null

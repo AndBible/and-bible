@@ -204,7 +204,7 @@ internal fun moveCorruptAside(path: String, error: Throwable? = null): String? {
 private fun renamed(from: String, to: String): Boolean =
     try { FileSystem.SYSTEM.atomicMove(from.toPath(), to.toPath()); true } catch (_: IOException) { false }
 
-private fun corruptTarget(path: String): String {
+internal fun corruptTarget(path: String): String {
     val file = path.toPath()
     val stamp = DatabaseContainer.host.formatTimestamp(kotlin.time.Clock.System.now().toEpochMilliseconds(), "yyyyMMdd-HHmmss", deviceLocale = false)
     fun candidate(suffix: String): Path = file.parent?.resolve("${file.name}.corrupt-$suffix") ?: "${file.name}.corrupt-$suffix".toPath()
@@ -242,6 +242,7 @@ val USER_DATA_DB_FILENAMES: Set<String> by lazy { (ALL_DB_FILENAMES.toList() + O
  * One damaged database file found at startup: its file name in the database directory and its full path.
  * [confirmed] is false for a suspect: opening failed with an SQLite corruption error that no check could pin on a
  * file, so every existing user-data file is named (#4112); the user's reset then moves each suspect aside (kept).
+ * It may also be a file that a cut-off restore replaced and that cannot be put back (#4421): missing, or not the old one.
  */
 data class CorruptDatabase(val fileName: String, val path: String, val confirmed: Boolean = true)
 

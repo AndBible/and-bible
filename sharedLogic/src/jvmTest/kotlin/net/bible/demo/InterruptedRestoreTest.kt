@@ -1,0 +1,211 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+package net.bible.demo
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import net.bible.android.control.backup.BackupControl
+import net.bible.android.database.BookmarkDatabase
+import net.bible.android.database.WorkspaceDatabase
+import net.bible.service.cloudsync.SyncableDatabaseDefinition
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.DatabaseFileReplacement
+import net.bible.service.db.DatabaseHost
+import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.newTestDir
+import net.bible.service.db.openSqlite
+import net.bible.sharedcore.platform.DateTimeFormats
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.openZip
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+
+/**
+ * #4421: Backup & Restore with the databases closed (the crash gate, the damaged-data screen) after a restore was cut
+ * off. Every database here is a small SQLite file; "old" is what was on the device, "new" what the restore put there.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class InterruptedRestoreTest {
+    private val mainDispatcher = StandardTestDispatcher()
+    private var previousHost: DatabaseHost? = null
+    private val fs = FileSystem.SYSTEM
+    private val bookmarks = BookmarkDatabase.dbFileName
+    private val workspaces = WorkspaceDatabase.dbFileName
+    private val root = newTestDir().toPath()
+    private val dbDir = root / "databases"
+    private val workDir = DatabaseFileReplacement.workDirOf(dbDir)
+    private lateinit var rig: DemoBackupRig
+
+    @BeforeTest fun setUp() {
+        previousHost = try { DatabaseContainer.host } catch (_: IllegalStateException) { null }
+        Dispatchers.setMain(mainDispatcher)
+        startKoin { modules(module { single<DateTimeFormats> { FixedDateTimeFormats } }) }
+        fs.createDirectories(dbDir)
+        DatabaseContainer.installHost(FakeDatabaseHost(dbDir.toString()))
+        DatabaseContainer.ready = false
+        rig = DemoBackupRig(dbDir.toString())
+    }
+
+    @AfterTest fun tearDown() {
+        DatabaseFileReplacement.forgetActiveForTest()
+        stopKoin()
+        Dispatchers.resetMain()
+        DatabaseContainer.ready = false
+        DatabaseContainer.forgetReplacesForTest()
+        DatabaseContainer.detachInstanceForTest()
+        previousHost?.let { DatabaseContainer.installHost(it) }
+    }
+
+    /** [content] is the `user_version`, which tells the files apart. */
+    private fun database(path: Path, content: Int): Path = path.also {
+        fs.createDirectories(it.parent!!)
+        openSqlite(it.toString()).use { c -> c.prepare("PRAGMA user_version = $content").use { s -> s.step() } }
+    }
+    private fun version(path: Path) = openSqlite(path.toString()).use { c -> c.prepare("PRAGMA user_version").use { it.step(); it.getInt(0) } }
+
+    private val old = 1001
+    private val new = 2002
+
+    /** The restore of both databases was cut off with the first one replaced and the second only moved aside. */
+    private fun cutOffRestore() {
+        for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
+        DatabaseFileReplacement(dbDir).apply {
+            prepare()
+            for (name in listOf(bookmarks, workspaces)) stage(database(root / "source" / name, new), name, consume = true)
+            replace()
+        }
+        fs.delete(dbDir / workspaces)
+        DatabaseFileReplacement.forgetActiveForTest() // the new process
+    }
+
+    private fun makeUndoImpossible() {
+        val journal = workDir / "pending" / "journal.json"
+        fs.delete(journal)
+        fs.createDirectory(journal)
+    }
+
+    private suspend fun TestScope.answerAll(vararg jobs: Job): List<AppDialogRequest> {
+        val requests = mutableListOf<AppDialogRequest>()
+        while (jobs.any { !it.isCompleted }) {
+            advanceUntilIdle()
+            rig.dialogs.pending.value?.takeIf { it.request !is AppDialogRequest.Progress }?.let {
+                requests += it.request
+                rig.dialogs.respond(it.id, AppDialogResult.Ok)
+            }
+            withContext(Dispatchers.Default) { delay(20) }
+        }
+        return requests
+    }
+
+    @Test fun aBackupHoldsTheDataOfBeforeTheInterruptedRestore() {
+        cutOffRestore()
+        val zip = fs.openZip(assertNotNull(rig.backup.zipDatabaseFiles()))
+        for (name in listOf(bookmarks, workspaces)) {
+            val copy = root / "from-zip-$name"
+            fs.write(copy) { zip.read("/db/$name".toPath()) { this@write.writeAll(this) } }
+            assertEquals(old, version(copy), name)
+        }
+    }
+
+    @Test fun aBackupThatCannotUndoTheRestoreSaysSoAndMakesNoFile() = runTest(mainDispatcher, timeout = 10.minutes) {
+        cutOffRestore()
+        makeUndoImpossible()
+        val job = async { runCatching { rig.backup.startBackupAppDatabase(rig.host) } }
+        val requests = answerAll(job)
+        assertNull(job.await().exceptionOrNull())
+        assertTrue("restoreNotUndone" in (requests.single() as AppDialogRequest.Message).message.orEmpty(), "$requests")
+        assertTrue(fs.list(rig.backup.internalDbBackupDir).none { it.name.endsWith(".zip") })
+    }
+
+    @Test fun aResetIsNotUndoneByTheNextStart() = runTest(mainDispatcher, timeout = 10.minutes) {
+        cutOffRestore()
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+        assertEquals(old, version(dbDir / workspaces), "the other database is put back first")
+        DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) // the next start
+        assertFalse(fs.exists(dbDir / bookmarks), "the reset must last")
+    }
+
+    @Test fun aResetThatCannotUndoTheRestoreSaysSoAndTouchesNothing() = runTest(mainDispatcher, timeout = 10.minutes) {
+        cutOffRestore()
+        makeUndoImpossible()
+        val job = async { runCatching { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) } }
+        val requests = answerAll(job)
+        assertNull(job.await().exceptionOrNull())
+        assertTrue("restoreNotUndone" in requests.filterIsInstance<AppDialogRequest.Message>().single().message.orEmpty(), "$requests")
+        assertEquals(new, version(dbDir / bookmarks))
+        assertEquals(emptyList(), rig.notices.errors, "no success message")
+    }
+
+    private val restoreAll = object : BackupControl.RestorePrompts {
+        override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) = true
+        override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) = true
+    }
+
+    /** The old file goes only after the new one has been opened and migrated, although the databases are closed. */
+    @Test fun aRestoredDatabaseThatDoesNotOpenIsNotKeptWithTheDatabasesClosed() = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
+        val unzipped = root / "unzip"
+        database(unzipped / "db" / workspaces, 1) // a sound file, but its migrations from version 1 need tables
+        val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(workspaces), unzipped, restoreAll) } }
+        answerAll(job)
+        assertNotNull(job.await().exceptionOrNull(), "the restore must fail")
+        assertEquals(old, version(dbDir / workspaces))
+        assertFalse(fs.exists(workDir))
+    }
+
+    /** A single-file backup of an old version is split and migrated at its first open. */
+    @Test fun anOldSingleFileBackupThatDoesNotOpenIsNotKeptWithTheDatabasesClosed() = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
+        val backup = database(root / "old.db", 69) // no tables: it cannot be split
+        val previousFactory = DatabaseContainer.containerFactory
+        try {
+            DatabaseContainer.containerFactory = { kotlinx.coroutines.runBlocking { DatabaseContainer.create() } }
+            val job = async { rig.backup.restoreOldMonolithicDatabase(fs.source(backup)) }
+            answerAll(job)
+            assertFalse(job.await())
+        } finally { DatabaseContainer.containerFactory = previousFactory }
+        assertEquals(old, version(dbDir / bookmarks))
+        assertEquals(old, version(dbDir / workspaces))
+        assertFalse(fs.exists(workDir))
+    }
+}

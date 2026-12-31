@@ -256,6 +256,9 @@ interface CoreStrings {
     val restoreAllNewerLead: String
     val restoreNothingUsableLead: String
     fun restoreAllNewerDetail(sections: String): String // R.string.restore_all_newer_detail
+    val restoreFailedUnchanged: String // R.string.restore_failed_unchanged
+    fun restoreFailedSection(section: String): String // R.string.restore_failed_section
+    val restoreNotUndone: String // R.string.restore_not_undone
     fun restoreNewerSections(sections: String): String // R.string.restore_newer_sections
     fun restoreDamagedSections(sections: String): String // R.string.restore_damaged_sections
     val restoreUnknownSection: String

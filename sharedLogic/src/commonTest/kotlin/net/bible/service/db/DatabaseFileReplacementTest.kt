@@ -2,11 +2,16 @@ package net.bible.service.db
 
 import kotlinx.coroutines.test.runTest
 import net.bible.android.database.BookmarkDatabase
+import net.bible.android.database.ReadingPlanDatabase
+import net.bible.android.database.WorkspaceDatabase
 import net.bible.android.database.bookmarks.BookmarkEntities
+import okio.FileHandle
 import okio.FileSystem
+import okio.ForwardingFileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import okio.Sink
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,9 +28,13 @@ class DatabaseFileReplacementTest {
     private val source = root / "source"
     private val workDir = DatabaseFileReplacement.workDirOf(dbDir)
 
-    /** `a` with a journal, `b`, no `c`; `other` is outside the restore of a, b and c. */
-    private val old = mapOf("a" to "old a", "a-journal" to "old a journal", "b" to "old b", "other" to "other")
-    private val new = mapOf("a" to "new a", "b" to "new b", "c" to "new c")
+    private val a = BookmarkDatabase.dbFileName
+    private val b = WorkspaceDatabase.dbFileName
+    private val c = ReadingPlanDatabase.dbFileName
+
+    /** [a] with a journal, [b], no [c]; `other` is outside the restore of the three. */
+    private val old = mapOf(a to "old a", "$a-journal" to "old a journal", b to "old b", "other" to "other")
+    private val new = mapOf(a to "new a", b to "new b", c to "new c")
 
     private class Killed : Error()
 
@@ -54,15 +63,50 @@ class DatabaseFileReplacementTest {
         replace(wholeDirectory)
     }
 
-    /** Runs [body] with a move that throws [error] instead of its [n]th move; false when there were fewer. */
-    private fun failingAtMove(n: Int, error: () -> Throwable, body: (DatabaseFileReplacement) -> Unit): Boolean {
-        var moves = 0
-        val replacement = DatabaseFileReplacement(dbDir, move = { from, to ->
-            if (moves++ == n) throw error()
-            fs.atomicMove(from, to)
-        })
-        body(replacement)
-        return moves > n
+    /** The process ends at the [n]th change to the disk, whatever it is: that change and all later ones fail. */
+    private inner class DyingFileSystem(private val n: Int) : ForwardingFileSystem(fs) {
+        private var changes = 0
+        val died get() = changes > n
+        private fun change() { if (changes++ >= n) throw Killed() }
+        override fun atomicMove(source: Path, target: Path) { change(); super.atomicMove(source, target) }
+        override fun delete(path: Path, mustExist: Boolean) { change(); super.delete(path, mustExist) }
+        override fun createDirectory(dir: Path, mustCreate: Boolean) { change(); super.createDirectory(dir, mustCreate) }
+        override fun sink(file: Path, mustCreate: Boolean): Sink { change(); return super.sink(file, mustCreate) }
+        override fun openReadWrite(file: Path, mustCreate: Boolean, mustExist: Boolean): FileHandle {
+            change()
+            return super.openReadWrite(file, mustCreate, mustExist)
+        }
+    }
+
+    /** Another disk behind [dbDir]: nothing can be renamed into or out of it. */
+    private inner class TwoDisks(delegate: FileSystem = fs) : ForwardingFileSystem(delegate) {
+        override fun atomicMove(source: Path, target: Path) {
+            if ((source.parent == dbDir) != (target.parent == dbDir)) throw IOException("cross-device link")
+            super.atomicMove(source, target)
+        }
+    }
+
+    /**
+     * Ends the process at every change to the disk that [body] makes, one after the other, and lets the next start clean
+     * up. [check] gets the files then. Returns how many points there were.
+     */
+    private fun killedEverywhere(
+        prepare: () -> Unit = {}, body: (FileSystem) -> Unit, wrap: (FileSystem) -> FileSystem = { it }, check: (String) -> Unit,
+    ): Int {
+        var n = 0
+        while (true) {
+            setUpFiles()
+            prepare()
+            val dying = DyingFileSystem(n)
+            runCatching { body(wrap(dying)) }.exceptionOrNull()?.let { if (it !is Killed) throw it }
+            DatabaseFileReplacement.forgetActiveForTest() // the new process
+            DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+            DatabaseFileReplacement.deletePartialCopies(dbDir)
+            check("killed at change $n")
+            assertEquals(emptyList(), fs.list(root).filter { it.name.startsWith(workDir.name) }, "killed at change $n")
+            if (!dying.died) return n
+            n++
+        }
     }
 
     @Test fun aCommittedReplacementLeavesOnlyTheNewFiles() {
@@ -76,33 +120,97 @@ class DatabaseFileReplacementTest {
         assertFalse(fs.exists(workDir))
     }
 
-    @Test fun afterTheProcessEndsAtAnyMoveTheOldFilesComeBack() {
-        for (whole in listOf(false, true)) {
-            var n = 0
-            do {
-                setUpFiles()
-                val killed = failingAtMove(n, ::Killed) { r -> runCatching { r.run(whole) } }
-                DatabaseFileReplacement.forgetActiveForTest() // the new process
-                DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-                assertEquals(old, content(), "whole=$whole, killed at move $n")
-                assertFalse(fs.exists(workDir), "whole=$whole, killed at move $n")
-                n++
-            } while (killed)
-            assertTrue(n > 6, "precondition: the moves were exercised ($n)")
+    @Test fun aRestoreCutOffAnywhereLeavesTheOldFilesOrAfterItsCommitTheNewOnes() {
+        for (twoDisks in listOf(false, true)) for (whole in listOf(false, true)) {
+            var committed = false
+            val restored = if (whole) new else new + ("other" to "other")
+            val points = killedEverywhere(
+                body = { DatabaseFileReplacement(dbDir, it).apply { run(whole); commit() } },
+                wrap = { if (twoDisks) TwoDisks(it) else it },
+            ) { at ->
+                val now = content()
+                if (now == restored) committed = true
+                assertEquals(if (committed) restored else old, now, "twoDisks=$twoDisks, whole=$whole, $at")
+            }
+            assertTrue(committed, "the last run is not cut off")
+            assertTrue(points > 20, "precondition: the changes were exercised ($points)")
         }
     }
 
-    @Test fun anUndoInterruptedAtAnyMoveIsFinishedByTheNextStart() {
-        var n = 0
-        do {
-            setUpFiles()
-            DatabaseFileReplacement(dbDir).run()
-            val killed = failingAtMove(n, ::Killed) { r -> runCatching { r.undo() } }
-            DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-            assertEquals(old, content(), "killed at move $n")
-            n++
-        } while (killed)
-        assertTrue(n > 3, "precondition: the moves were exercised ($n)")
+    @Test fun anUndoCutOffAnywhereIsFinishedByTheNextStart() {
+        for (twoDisks in listOf(false, true)) {
+            val wrap = { f: FileSystem -> if (twoDisks) TwoDisks(f) else f }
+            val points = killedEverywhere(
+                prepare = { DatabaseFileReplacement(dbDir, wrap(fs)).run() },
+                body = { DatabaseFileReplacement(dbDir, it).undo() },
+                wrap = wrap,
+            ) { at -> assertEquals(old, content(), "twoDisks=$twoDisks, $at") }
+            assertTrue(points > 6, "precondition: the changes were exercised ($points)")
+        }
+    }
+
+    /** `databases` as a symbolic link or a mount. */
+    @Test fun aRestoreWorksWhenTheDatabasesAreOnAnotherDisk() {
+        setUpFiles()
+        DatabaseFileReplacement(dbDir, TwoDisks()).apply { run(); commit() }
+        assertEquals(new + ("other" to "other"), content())
+        setUpFiles()
+        DatabaseFileReplacement(dbDir, TwoDisks()).apply { run(); undo() }
+        assertEquals(old, content())
+        assertFalse(fs.exists(workDir))
+    }
+
+    @Test fun aCommitThatFailsCanBeUndone() {
+        setUpFiles()
+        var failed = false
+        val r = DatabaseFileReplacement(dbDir, move = { from, to ->
+            if (to.name == "finished" && !failed) { failed = true; throw IOException("read-only") }
+            fs.atomicMove(from, to)
+        })
+        r.run()
+        assertFailsWith<IOException> { r.commit() }
+        r.undo()
+        assertEquals(old, content())
+        assertFalse(fs.exists(workDir))
+    }
+
+    /** A rename is not on the disk before its directory is: a power loss soon after may bring the old name back. */
+    @Test fun aPowerLossThatTakesTheRenameOfTheCommitBackDoesNotUndoTheRestore() {
+        setUpFiles()
+        val keepsTheOldFiles = object : ForwardingFileSystem(fs) {
+            override fun delete(path: Path, mustExist: Boolean) {
+                if (fs.exists(workDir / "finished")) throw IOException("the power is gone")
+                super.delete(path, mustExist)
+            }
+        }
+        DatabaseFileReplacement(dbDir, keepsTheOldFiles).apply { run(); commit() }
+        fs.atomicMove(workDir / "finished", workDir / "pending")
+        DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+        assertEquals(new + ("other" to "other"), content())
+        assertFalse(fs.exists(workDir))
+    }
+
+    /** One file that cannot be put back must not cost the others. */
+    @Test fun anUndoPutsBackWhatItCan() {
+        setUpFiles()
+        DatabaseFileReplacement(dbDir).run()
+        val r = DatabaseFileReplacement(dbDir, move = { from, to -> if (from.name == a) throw IOException("locked") else fs.atomicMove(from, to) })
+        assertEquals(listOf(a), assertFailsWith<DatabaseFilesException> { r.undo() }.names)
+        assertEquals("old b", content()[b])
+        assertFalse("$a-journal" in content(), "not beside a missing or new database")
+        DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+        assertEquals(old, content())
+    }
+
+    @Test fun aPartialCopyOfAKilledProcessIsDeletedAtTheNextOpening() = runTest(timeout = 10.minutes) {
+        val previousHost = try { DatabaseContainer.host } catch (_: IllegalStateException) { null }
+        try {
+            DatabaseContainer.installHost(FakeDatabaseHost(dbDir.toString()))
+            write(dbDir, mapOf("$a.incoming" to "half"))
+            val container = DatabaseContainer.create()
+            DatabaseContainer.aiLifetime.replace { container.closeAllOwned(it) }
+            assertFalse("$a.incoming" in fs.list(dbDir).map { it.name })
+        } finally { previousHost?.let { DatabaseContainer.installHost(it) } }
     }
 
     @Test fun aFailedCopyLeavesTheLiveFilesAndUndoCleansUp() {
@@ -126,7 +234,7 @@ class DatabaseFileReplacementTest {
         setUpFiles()
         val r = DatabaseFileReplacement(dbDir, copy = { _, to -> fs.write(to) { writeUtf8("n") } })
         r.prepare()
-        assertFailsWith<IOException> { r.stage(source / "a", "a", consume = false) }
+        assertFailsWith<IOException> { r.stage(source / a, a, consume = false) }
         r.undo()
         assertEquals(old, content())
     }
@@ -136,7 +244,7 @@ class DatabaseFileReplacementTest {
         val r = DatabaseFileReplacement(dbDir)
         r.run()
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-        assertEquals("new a", content()["a"])
+        assertEquals("new a", content()[a])
         r.undo()
         assertEquals(old, content())
     }
@@ -147,28 +255,31 @@ class DatabaseFileReplacementTest {
         fs.atomicMove(workDir / "pending", workDir / "finished") // killed right after the commit
         DatabaseFileReplacement.forgetActiveForTest()
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-        assertEquals("new a", content()["a"])
+        assertEquals("new a", content()[a])
         assertFalse(fs.exists(workDir))
     }
 
     @Test fun aTornJournalStillPutsTheOldFilesBack() {
         setUpFiles()
         DatabaseFileReplacement(dbDir).run()
+        // Written since by SQLite: beside the old databases it would replay one of them ("$b" had none of its own).
+        for (name in listOf(a, b)) fs.write(dbDir / "$name-journal") { writeUtf8("new journal") }
         fs.write(workDir / "pending" / "journal.json") { writeUtf8("{") }
         DatabaseFileReplacement.forgetActiveForTest()
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-        assertEquals(old, content() - "c")
+        assertEquals(old, content() - c)
     }
 
     /** Nothing may be deleted when an original is neither aside nor in its place: the state is not understood. */
     @Test fun anIncompleteUndoKeepsTheFilesMovedAsideAndIsTriedAgain() {
         setUpFiles()
         DatabaseFileReplacement(dbDir).run()
-        fs.atomicMove(workDir / "a-journal", root / "elsewhere") // stands for a file the undo cannot see
+        fs.atomicMove(workDir / b, root / "elsewhere") // stands for a file the undo cannot see
+        fs.delete(dbDir / b)
         DatabaseFileReplacement.forgetActiveForTest()
         assertFailsWith<IOException> { DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) }
         assertTrue(fs.exists(workDir / "pending"), "the next start must try again")
-        fs.atomicMove(root / "elsewhere", workDir / "a-journal")
+        fs.atomicMove(root / "elsewhere", workDir / b)
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
         assertEquals(old, content())
     }
@@ -182,17 +293,17 @@ class DatabaseFileReplacementTest {
         fs.createDirectory(journal)
         DatabaseFileReplacement.forgetActiveForTest()
         assertFailsWith<IOException> { DatabaseFileReplacement.recoverInterruptedReplacement(dbDir) }
-        assertEquals("old a", fs.read(workDir / "a") { readUtf8() })
+        assertEquals("old a", fs.read(workDir / a) { readUtf8() })
         assertTrue(fs.exists(workDir / "pending"))
     }
 
     @Test fun unknownFilesInTheWorkFolderAreKeptAside() {
         setUpFiles()
-        write(workDir, mapOf("a" to "somebody's"))
+        write(workDir, mapOf(a to "somebody's"))
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
         DatabaseFileReplacement(dbDir).apply { run(); commit() }
         val aside = fs.list(root).single { it.name.startsWith(workDir.name) }
-        assertEquals("somebody's", content(aside)["a"])
+        assertEquals("somebody's", content(aside)[a])
     }
 
     /** The real opening of the databases in a new process, after one that ended with the restored file in place. */
@@ -224,9 +335,32 @@ class DatabaseFileReplacementTest {
 
     @Test fun replaceDatabaseFileKeepsTheTargetWhenTheSourceIsGone() {
         setUpFiles()
-        assertFailsWith<IOException> { replaceDatabaseFile(source / "missing", dbDir / "a") }
+        assertFailsWith<IOException> { replaceDatabaseFile(source / "missing", dbDir / a) }
         assertEquals(old, content())
-        replaceDatabaseFile(source / "a", dbDir / "a")
-        assertEquals("new a", content()["a"])
+        replaceDatabaseFile(source / a, dbDir / a)
+        assertEquals("new a", content()[a])
+    }
+
+    /** The download is on another disk, and the copy next to the live file fails, is short, or cannot be renamed. */
+    @Test fun replaceDatabaseFileFromAnotherDiskKeepsTheTargetUntilTheCopyIsWhole() {
+        class Failing(val copyFails: Boolean, val renameFails: Boolean) : ForwardingFileSystem(TwoDisks()) {
+            override fun sink(file: Path, mustCreate: Boolean): Sink {
+                if (!copyFails) return super.sink(file, mustCreate)
+                super.sink(file, mustCreate).close() // what a full disk leaves
+                throw IOException("No space left on device")
+            }
+            override fun atomicMove(source: Path, target: Path) {
+                if (renameFails && source.name.endsWith(".incoming")) throw IOException("cannot rename")
+                super.atomicMove(source, target)
+            }
+        }
+        setUpFiles()
+        for (failing in listOf(Failing(copyFails = true, renameFails = false), Failing(copyFails = false, renameFails = true))) {
+            assertFailsWith<IOException> { replaceDatabaseFile(source / a, dbDir / a, failing) }
+            assertEquals(old, content(), "nothing changed and no partial copy left")
+            assertEquals("new a", fs.read(source / a) { readUtf8() })
+        }
+        replaceDatabaseFile(source / a, dbDir / a, TwoDisks())
+        assertEquals(old + (a to "new a"), content())
     }
 }

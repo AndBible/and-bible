@@ -151,9 +151,7 @@ class FailedRestoreKeepsDataTest {
 
     /** Room migrates a database on its first access, after the container has opened. */
     @Test fun theMigrationOfARestoredDatabaseFails() {
-        SQLiteDatabase.openDatabase(source(WorkspaceDatabase.dbFileName).path, null, SQLiteDatabase.OPEN_READWRITE).use {
-            it.version = 1 // the migrations from version 1 cannot run on today's schema
-        }
+        makeTheMigrationFail()
         assertFailedWithTheOldData(restore())
     }
 
@@ -161,4 +159,100 @@ class FailedRestoreKeepsDataTest {
         assertFailedWithTheOldData(restore(import = SyncableDatabaseDefinition.WORKSPACES) {
             source(WorkspaceDatabase.dbFileName).writeText("not a database")
         })
+
+    private fun makeTheMigrationFail() =
+        SQLiteDatabase.openDatabase(source(WorkspaceDatabase.dbFileName).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.version = 1 // the migrations from version 1 cannot run on today's schema
+        }
+
+    private val settings get() = net.bible.test.testAppSettings()
+
+    /** As when the user is signed in to a cloud: a restore then turns the synchronization off before its questions. */
+    private fun <T> whileSignedIn(body: () -> T): T {
+        val cloud = org.koin.core.context.GlobalContext.get().get<net.bible.service.cloudsync.CloudSync>()
+        val field = cloud.javaClass.getDeclaredField("_adapter").apply { isAccessible = true }
+        val original = field.get(cloud)
+        val type = net.bible.service.cloudsync.CloudAdapter::class.java
+        field.set(cloud, java.lang.reflect.Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
+            if (method.name == "getSignedIn") true else error("no cloud access in a restore: ${method.name}")
+        })
+        try { return body() } finally { field.set(cloud, original) }
+    }
+
+    /** #4421 review: the data is as before, so its synchronization is too; a category that was off stays off. */
+    @Test fun aFailedAndUndoneRestoreTurnsTheSynchronizationOnAgain() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        SyncableDatabaseDefinition.WORKSPACES.setSyncEnabled(settings, false)
+        val real = DatabaseContainer.containerFactory
+        val duringTheRestore = mutableListOf<Boolean>()
+        try {
+            DatabaseContainer.containerFactory = {
+                real().also { duringTheRestore += it.settingsStore.getBoolean("sync_enable_bookmarks", false) }
+            }
+            assertFailedWithTheOldData(whileSignedIn { restore { makeTheMigrationFail() } })
+        } finally { DatabaseContainer.containerFactory = real }
+        assertTrue(duringTheRestore.isNotEmpty())
+        assertTrue(SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+        assertEquals(false, SyncableDatabaseDefinition.WORKSPACES.isSyncEnabled(settings))
+        assertTrue("no database may open with it on before the undo is complete: $duringTheRestore", true !in duringTheRestore)
+    }
+
+    /** The last step of all: the sync state is already cleared and the switch off. */
+    @Test fun theCommitFails() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        val real = backup.atomicMove
+        var duringTheRestore: Boolean? = null
+        try {
+            backup.atomicMove = { from, to ->
+                if (to.name == "finished" && duringTheRestore == null) {
+                    duringTheRestore = SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings)
+                    throw IOException("cannot commit")
+                }
+                real(from, to)
+            }
+            assertFailedWithTheOldData(restore())
+        } finally { backup.atomicMove = real }
+        assertEquals("no sync pass may see the restored data", false, duringTheRestore)
+        assertTrue(SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+    }
+
+    /** The restored files may still be in place then: nothing of them may be uploaded. */
+    @Test fun aRestoreThatCannotBeUndoneLeavesTheSynchronizationOff() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        val real = backup.atomicMove
+        var error: Throwable? = null
+        try {
+            backup.atomicMove = { from, to ->
+                if (from.parent?.name?.endsWith("-restore-rollback") == true) throw IOException("cannot put back")
+                real(from, to)
+            }
+            error = restore { makeTheMigrationFail() }
+        } finally { backup.atomicMove = real }
+        assertNotNull(error)
+        assertTrue(error!!.message.orEmpty(), net.bible.test.testCoreStrings().restoreNotUndone in error.message.orEmpty())
+        // The next opening of the databases puts everything back.
+        assertTrue("live-label" in labelNames)
+        assertEquals(false, SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+    }
+
+    @Test fun aRestoreCancelledAtAQuestionTurnsTheSynchronizationOnAgain() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        whileSignedIn { restore { throw kotlin.coroutines.cancellation.CancellationException("the screen is gone") } }
+        assertTrue(SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+    }
+
+    @Test fun aRestoreThatSucceedsLeavesTheSynchronizationOff() {
+        SyncableDatabaseDefinition.BOOKMARKS.setSyncEnabled(settings, true)
+        assertEquals(null, restore())
+        assertEquals(false, SyncableDatabaseDefinition.BOOKMARKS.isSyncEnabled(settings))
+    }
+
+    /** The error says which section to leave out, and that nothing was lost. */
+    @Test fun theErrorNamesTheSectionThatFailed() {
+        makeTheMigrationFail()
+        val message = restore()!!.message.orEmpty()
+        val strings = net.bible.test.testCoreStrings()
+        assertTrue(message, strings.databaseTitle(WorkspaceDatabase.dbFileName) in message)
+        assertTrue(message, strings.databaseTitle(BookmarkDatabase.dbFileName) !in message)
+    }
 }
