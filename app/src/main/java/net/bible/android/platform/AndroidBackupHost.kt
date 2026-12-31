@@ -84,23 +84,33 @@ class AndroidBackupHost(private val activityProvider: () -> ActivityBase) : Back
 
 /**
  * Copies the backup [file] into the document the user chose. A failure after the document was opened for writing
- * removes it, so that the incomplete file cannot be taken for a good backup.
+ * removes it if it was new, so that the incomplete file cannot be taken for a good backup. A document that had content,
+ * or may have had, stays: a cloud provider may still have the old backup intact.
  */
 internal fun copyToChosenDocument(resolver: ContentResolver, file: File, destination: Uri): DeliveryResult =
     FileInputStream(file).use { input ->
-        val out = resolver.openForReplacing(destination)
+        val wasEmpty = resolver.isKnownEmpty(destination)
+        val out = try {
+            resolver.openForReplacing(destination, wasEmpty)
+        } catch (ex: Exception) {
+            return copyFailure(ex)
+        }
         var complete = false
         try {
             out.use { input.copyTo(it) }
             complete = true
             DeliveryResult.DELIVERED
         } catch (ex: IOException) {
-            Log.e("BackupControl", ex.message ?: "Error occurred in backuping db")
-            if (isDiskFull(ex)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
+            copyFailure(ex)
         } finally {
-            if (!complete) removeIncompleteDocument(resolver, destination)
+            if (!complete && wasEmpty) removeIncompleteDocument(resolver, destination)
         }
     }
+
+private fun copyFailure(ex: Exception): DeliveryResult {
+    Log.e("BackupControl", "Error copying the backup to the chosen document", ex)
+    return if (isDiskFull(ex)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
+}
 
 /** Best effort: the failure of the copy is what the user must hear about. */
 private fun removeIncompleteDocument(resolver: ContentResolver, document: Uri) {

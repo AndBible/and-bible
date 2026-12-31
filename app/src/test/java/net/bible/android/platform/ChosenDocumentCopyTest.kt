@@ -95,9 +95,36 @@ class ChosenDocumentCopyTest {
         assertEquals(listOf(destination), provider.deleted)
     }
 
-    @Test fun nothingIsRemovedWhenTheDocumentCannotBeOpened() {
+    @Test fun aDocumentThatHadContentStaysWhenTheCopyFails() {
+        provider.size = 5
+        failingWith(IOException("broken pipe"))
+        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    @Test fun aDocumentOfUnknownSizeStaysWhenTheCopyFails() {
+        provider.size = null
+        failingWith(IOException("broken pipe"))
+        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    @Test fun aFailingSizeQueryIsAnUnknownSize() {
+        provider.queryFails = true
+        failingWith(IOException("No space left on device"))
+        assertEquals(DeliveryResult.DISK_FULL, copy())
+        assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    @Test fun aDocumentThatCannotBeOpenedIsAFailedCopy() {
         destinationIs { throw IllegalStateException("cannot open") }
-        assertThrows(IllegalStateException::class.java) { copy() }
+        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    @Test fun aFullStorageIsRecognisedWhenOpening() {
+        destinationIs { throw IOException("open failed: ENOSPC (No space left on device)") }
+        assertEquals(DeliveryResult.DISK_FULL, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
@@ -118,7 +145,7 @@ class ChosenDocumentCopyTest {
     @Test fun aDocumentWithContentIsLeftAloneWhenTheProviderCannotTruncate() {
         val document = provider.holds(folder.newFile(), "an older and much longer backup")
         provider.refusesTruncation = true
-        assertThrows(IllegalArgumentException::class.java) { copy() }
+        assertEquals(DeliveryResult.FAILED, copy())
         assertEquals("an older and much longer backup", document.readText())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
