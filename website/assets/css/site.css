@@ -335,6 +335,9 @@ a.pager__num:hover, a.pager__step:hover { color: var(--accent-ink); border-color
 .footer { margin-top: 64px; padding: 32px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
 .footer ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
 .footer a { color: var(--muted); }
+.footer ul { align-items: center; }
+.footer__social a { display: block; padding: 4px; margin: -4px; }  /* a larger touch target in the same space */
+.social-icon { display: block; width: 18px; height: 18px; }
 .footer a:hover { color: var(--accent-ink); }
 
 /* ---- Articles and archives ---- */

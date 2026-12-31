@@ -141,6 +141,8 @@ definition, search by number, and use *Find all occurrences*.
     *AndBible* offers to download the Bible as well. The Bible is downloaded first and the add-on after it, and until then
     the row of the add-on shows *Waiting*; if the
     Bible’s download fails or you cancel it, the add-on is not downloaded either.
+- **Add-ons in testing** are in a separate repository, which you add under
+    [Custom repositories](custom_repositories.md#some-custom-repositories).
 - **Finding it.** The add-on is listed with its Bible, not under the document type *Add-ons* (for the exceptions, see
     *Removing* below). If you search for
     the add-on’s name, or choose a repository that has only the add-on, you see its Bible with the add-on under it.
