@@ -18,6 +18,7 @@
 package net.bible.sharedui.search
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import net.bible.sharedui.components.AbErrorDialog
 import net.bible.sharedui.components.AbLoadingIndicator
 import net.bible.sharedui.components.LocalAbSheetHeightCapped
+import net.bible.sharedui.components.fingerDragSlop
 import net.bible.sharedui.components.keepScrollInSheetBody
 import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
@@ -157,7 +159,7 @@ fun SearchSheetContent(
         }
     }
     Column(
-        Modifier.fillMaxWidth().onKeyEvent { event ->
+        Modifier.fillMaxWidth().fingerDragSlop(Orientation.Vertical).onKeyEvent { event ->
             // #4197: focus elsewhere in the sheet (it never moved to the list after a mouse-started search) must not
             // leave Enter dead. Bubble phase: a focused button or row consumed its own Enter first, and the list's
             // own handler has already taken it when the list is focused.

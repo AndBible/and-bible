@@ -140,6 +140,7 @@ internal actual fun Modifier.platformScrollbar(
                 }
             }
         }
+        .touchDragScroll(state)
         .drawWithContent {
             drawContent()
             val thumb = thumb(adapter, size.height) ?: return@drawWithContent

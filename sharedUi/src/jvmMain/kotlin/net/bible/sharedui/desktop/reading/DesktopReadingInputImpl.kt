@@ -49,6 +49,7 @@ import java.awt.event.MouseEvent
  * - `key`: `key`, `ctrl`, `alt`, `shift`, `editable`, optional `selection` (JSON string of the page selection) -> [DesktopShortcuts]
  * - `mouse`: `button` (DOM 3 = back, 4 = forward)
  * - `wheel`: `dx`, `dy` (pixels), stamped with [clockMillis] when handled (the page clocks are per document) -> [DesktopReadingGestures]
+ * - `touch`: `step` (start, move, end, cancel), `x`, `y` (viewport pixels): a finger, on Windows -> [DesktopReadingGestures.onTouch]
  * - `zoom`: `dy` (Ctrl+wheel step; negative = larger) -> the font size shortcut
  * - `click` -> [DesktopReadingGestures.onClick]
  * Other types go to [extensions] (a handler per type name: `(windowId, message) -> Unit`); a message with the envelope
@@ -131,6 +132,12 @@ class DesktopReadingInputImpl(
                 m["dy"]?.jsonPrimitive?.doubleOrNull ?: 0.0,
                 clockMillis(),
             )
+            "touch" -> TOUCH_STEPS[m["step"]?.jsonPrimitive?.contentOrNull]?.let { step ->
+                gestures.onTouch(
+                    windowId, step, m["x"]?.jsonPrimitive?.doubleOrNull ?: return, m["y"]?.jsonPrimitive?.doubleOrNull ?: return,
+                    clockMillis(),
+                )
+            }
             "zoom" -> shortcuts.onZoom(m["dy"]?.jsonPrimitive?.doubleOrNull ?: 0.0, m["steps"]?.jsonPrimitive?.intOrNull ?: 1)
             "click" -> gestures.onClick(windowId)
             else -> if (type != null) extensions[type]?.invoke(windowId, m)
@@ -235,3 +242,6 @@ class DesktopReadingInputImpl(
         }
     }
 }
+
+/** The steps of [DesktopInputScript.TOUCH_PART]. */
+private val TOUCH_STEPS = DesktopReadingGestures.TouchStep.entries.associateBy { it.name.lowercase() }

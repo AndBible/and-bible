@@ -264,6 +264,12 @@ menu, right-click the check mark that marks a chapter as read to open the read h
 selected text in the Bible to open the selection menu. A left click on a verse opens the verse menu. A
 horizontal mouse wheel or a sideways touchpad gesture acts as a swipe gesture.
 
+On a Windows computer with a touch screen, a finger works in the Bible text much as on a phone: drag up or
+down to scroll, swipe sideways to change the chapter (or the page), tap a verse to open the verse menu, and
+press and hold a word to select that word and open the selection menu. A finger selects one word only; to select
+more text, use the mouse. The main menu, other menus, lists and settings pages also scroll with a finger.
+On Linux a finger still works as a mouse.
+
 ## Update checks
 
 The Microsoft Store version, the Linux snap, the Flatpak and stable releases from the

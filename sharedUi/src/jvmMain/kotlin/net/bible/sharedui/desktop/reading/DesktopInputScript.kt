@@ -170,13 +170,27 @@ window.addEventListener('keydown', function (e) {
 })();
 """
 
+    /**
+     * A finger's path. Only WebView2 gets touch events (#4438). Passive: Chromium scrolls and selects by itself, and its touch
+     * events go on while it scrolls. Bubble phase: an element that takes the touch for itself (a drag handle) stops it.
+     */
+    const val TOUCH_PART: String = """
+['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (name) {
+  window.addEventListener(name, function (e) {
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t || e.touches.length > 1) return;
+    window.__abDesktop.post({type: 'touch', step: e.defaultPrevented ? 'cancel' : name.substring(5), x: t.clientX, y: t.clientY});
+  }, {passive: true});
+});
+"""
+
     /** Report the press before the page's click action, without interfering with selection or links. */
     const val CLICK_PART: String = """
 window.addEventListener('mousedown', function () { window.__abDesktop.post({type: 'click'}); }, {passive: true, capture: true});
 """
 
     /** The parts every pane gets. Task 3 adds the context menu part beside them. */
-    val DEFAULT_PARTS: List<String> = listOf(KEY_PART, ESCAPE_PART, MOUSE_PART, WHEEL_PART, ZOOM_PART, CLICK_PART)
+    val DEFAULT_PARTS: List<String> = listOf(KEY_PART, ESCAPE_PART, MOUSE_PART, WHEEL_PART, ZOOM_PART, TOUCH_PART, CLICK_PART)
 
     /** The document-start script for [parts]: the preamble, then each part in its own try/catch. */
     fun compose(parts: List<String> = DEFAULT_PARTS): String = buildString {

@@ -1,6 +1,7 @@
 package net.bible.sharedui.components
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.ui.Modifier
 
@@ -13,3 +14,5 @@ internal actual fun Modifier.platformScrollbar(
     pageKeysWithoutFocus: Boolean,
     coversLists: Boolean,
 ): Modifier = this
+
+internal actual fun Modifier.fingerDragSlop(orientation: Orientation): Modifier = this
