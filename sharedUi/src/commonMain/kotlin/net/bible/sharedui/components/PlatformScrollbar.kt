@@ -58,10 +58,10 @@ internal expect fun Modifier.platformScrollbar(
 ): Modifier
 
 /**
- * For the content of something that Material lets be dragged along [orientation], such as a sheet or the open drawer: a
- * finger on Windows moves it only after the touch slop, as on a phone (#4438). Without this a finger has the slop of a
- * mouse there, next to nothing, and a list in the content can never scroll. Returns the receiver unchanged on Android and
- * iOS, and does nothing for a mouse.
+ * For the content of a sheet that Material lets be dragged along [orientation]: a finger on Windows moves it only after the
+ * touch slop, as on a phone (#4438). Without this a finger has the slop of a mouse there, next to nothing, and a list in the
+ * content can never scroll. Returns the receiver unchanged on Android and iOS, and does nothing for a mouse. Where the
+ * draggable is not a window of its own, [FingerTouchSlop] does the same for all of it.
  */
 internal expect fun Modifier.fingerDragSlop(orientation: Orientation): Modifier
 

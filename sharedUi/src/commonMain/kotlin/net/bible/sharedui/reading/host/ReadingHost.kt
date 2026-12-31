@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import net.bible.sharedui.components.AbNavigationDrawer
+import net.bible.sharedui.components.detectVerticalDragAfterTouchSlop
 import net.bible.sharedui.reading.rememberReadingFocusRegions
 import net.bible.sharedui.reading.LocalReadingFocusRegions
 import net.bible.sharedui.components.OverlayPresence
@@ -30,7 +32,6 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -44,7 +45,6 @@ import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -57,7 +57,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -407,7 +406,7 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
         // The search row counts as an overlay for giving the keys back, but it covers nothing.
         focusRegions.covered = { OverlayPresence.count > if (searchBar != null) 1 else 0 }
     }
-    CompositionLocalProvider(LocalReadingFocusRegions provides focusRegions) { ModalNavigationDrawer(
+    CompositionLocalProvider(LocalReadingFocusRegions provides focusRegions) { AbNavigationDrawer(
         modifier = modifier,
         drawerState = md3DrawerState,
         // No M3 drag-to-OPEN (its anywhere-drag is a new gesture, and the panes' WebViews swallow
@@ -690,6 +689,18 @@ private const val SearchSheetExpandRetryMillis = 50L
  */
 private val PaneButtonDragThresholdDp = 28.dp
 
+/** Swipe up or down on the pane ☰ button: calls [onAction] at the end of a drag that was long enough, never with `None`. */
+internal fun Modifier.paneButtonDrag(windowId: String, onAction: (PaneButtonAction) -> Unit): Modifier = pointerInput(windowId) {
+    var dragged = 0f
+    detectVerticalDragAfterTouchSlop(
+        onDragStart = { dragged = 0f },
+        onDragEnd = {
+            val action = paneButtonDragAction(dragged, PaneButtonDragThresholdDp.toPx())
+            if (action != PaneButtonAction.None) onAction(action)
+        },
+    ) { dragged += it }
+}
+
 /**
  * Keeps the (always-present) search sheet in step with the session's `sheetVisible`, both ways.
  *
@@ -828,9 +839,6 @@ private fun BoxScope.PaneWindowButtonOverlay(
 ) {
     Box(Modifier.align(Alignment.TopEnd)) {
         if (showButton && window != null) {
-            var accumDy by remember(windowId) { mutableFloatStateOf(0f) }
-            val density = LocalDensity.current
-            val thresholdPx = remember(density) { with(density) { PaneButtonDragThresholdDp.toPx() } }
             // Classic's idle-timer fade (`SplitBibleArea.kt:528-575`), NOT a removal from composition.
             // `targetAlpha` picks the button's resting state; `animateFloatAsState` supplies the tween
             // classic drives via `ViewPropertyAnimator`.
@@ -875,24 +883,9 @@ private fun BoxScope.PaneWindowButtonOverlay(
                     .onFocusChanged { focused = it.hasFocus }
                     .then(LocalReadingFocusRegions.current?.paneButtonModifier(windowId) ?: Modifier)
                     .alpha(alpha)
-                    .pointerInput(windowId) {
-                        detectVerticalDragGestures(
-                            onDragEnd = {
-                                when (paneButtonDragAction(accumDy, thresholdPx)) {
-                                    PaneButtonAction.Maximise -> {
-                                        controller.onWindowActivated(windowId)
-                                        controller.onMaximise(windowId)
-                                    }
-                                    PaneButtonAction.Minimise -> {
-                                        controller.onWindowActivated(windowId)
-                                        controller.onDismiss(windowId)
-                                    }
-                                    PaneButtonAction.None -> {}
-                                }
-                                accumDy = 0f
-                            },
-                            onDragCancel = { accumDy = 0f },
-                        ) { change, dragAmount -> change.consume(); accumDy += dragAmount }
+                    .paneButtonDrag(windowId) { action ->
+                        controller.onWindowActivated(windowId)
+                        if (action == PaneButtonAction.Maximise) controller.onMaximise(windowId) else controller.onDismiss(windowId)
                     },
             )
         }

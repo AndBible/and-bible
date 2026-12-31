@@ -22,6 +22,8 @@ import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -32,6 +34,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -122,4 +126,33 @@ internal actual fun Modifier.fingerDragSlop(orientation: Orientation): Modifier 
 private fun PointerInputChange.giveBack() {
     consumed.positionChange = false
     consumed.downChange = false
+}
+
+/**
+ * Compose's draggables use `touchSlop * 0.125 / 18` for a mouse (`mouseToTouchSlopRatio` in its `DragGestureDetector.kt`,
+ * internal there). `TouchOnSliderTest` fails if that changes.
+ */
+private const val TouchToMouseSlop = 18f / 0.125f
+
+/** Gives a finger that arrives as a mouse the touch slop. Read at every move, so a press can set [finger] in time. */
+private class FingerSlopConfiguration(private val outer: ViewConfiguration) : ViewConfiguration by outer {
+    var finger = false
+    override val touchSlop: Float get() = if (finger) outer.touchSlop * TouchToMouseSlop else outer.touchSlop
+}
+
+@Composable
+internal actual fun FingerTouchSlop(content: @Composable (Modifier) -> Unit) {
+    val isTouch = LocalTouchPress.current
+    val outer = LocalViewConfiguration.current
+    val configuration = remember(outer) { FingerSlopConfiguration(outer) }
+    CompositionLocalProvider(LocalViewConfiguration provides configuration) {
+        content(
+            Modifier.pointerInput(configuration, isTouch) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    configuration.finger = isTouch(currentEvent)
+                }
+            },
+        )
+    }
 }
