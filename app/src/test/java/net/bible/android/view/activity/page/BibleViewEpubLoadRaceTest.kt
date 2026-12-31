@@ -1,5 +1,11 @@
 package net.bible.android.view.activity.page
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import org.koin.core.context.loadKoinModules
+import org.koin.dsl.module
 import okio.Path.Companion.toOkioPath
 import android.net.Uri
 import com.nhaarman.mockitokotlin2.*
@@ -250,6 +256,27 @@ class BibleViewEpubLoadRaceTest {
             assertTrue("First configuration must contain persisted favourites: $script", script.contains("favouriteLabels: [\"${label.id}\"]"))
         } finally {
             load.cancel()
+        }
+    }
+
+    @Test fun readerConfigurationCarriesTheKnowledgeGraph() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val graph = mock<KnowledgeGraph>()
+        whenever(graph.availability).thenReturn(MutableStateFlow(KgAvailability.Available(setOf("person"), emptySet(), "1")))
+        loadKoinModules(module { single<KnowledgeGraph> { graph } })
+        try {
+            view.jsChannel.markClientReady()
+            val load = launch(Dispatchers.IO) { view.loadDocument(doc("first")) }
+            try {
+                load.join()
+                view.jsChannel.flush()
+                val script = org.robolectric.Shadows.shadowOf(view).lastEvaluatedJavascript
+                assertTrue(script, script.contains("knowledgeGraph: {\"available\":true,\"types\":[\"person\"],\"features\":[]}"))
+            } finally {
+                load.cancel()
+            }
+        } finally {
+            loadKoinModules(module { single<KnowledgeGraph> { get<KnowledgeGraphService>() } })
         }
     }
 
