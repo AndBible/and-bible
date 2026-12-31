@@ -340,7 +340,7 @@ class BackupControl(
         try {
             if (!unpackOldMonolithicDatabase(source, tmpFile)) return@withContext false
             // A running sync may need replacement admission to finish. Never wait for it while owning that gate.
-            for (def in SyncableDatabaseDefinition.ALL) beforeRestore(def, syncWasOn)
+            beforeRestore(SyncableDatabaseDefinition.ALL.toList(), syncWasOn)
             reloadingAfterReplace {
                 DatabaseContainer.replacingDatabases { token ->
                     currentCoroutineContext().ensureActive()
@@ -910,19 +910,31 @@ class BackupControl(
         SectionState.DAMAGED
     }
 
-    /** Turns the synchronization of [category] off; one that was on is added to [syncWasOn], for [turnSyncOnAgain]. */
+    /**
+     * Turns the synchronization of [categories] off; those that were on are added to [syncWasOn], for [turnSyncOnAgain].
+     * Call it after the last question: the end of the process leaves them off.
+     */
     private suspend fun beforeRestore(
-        category: SyncableDatabaseDefinition, syncWasOn: MutableSet<SyncableDatabaseDefinition> = mutableSetOf(),
+        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>,
     ) {
-        if (!DatabaseContainer.ready) return
-        // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
-        if (DatabaseContainer.isOpen && category.isSyncEnabled(settings)) {
-            syncWasOn += category
-            category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
+        if (!DatabaseContainer.ready || categories.isEmpty()) return
+        fun turnOff() {
+            // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
+            if (DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
+                syncWasOn += category
+                category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
+            }
         }
+        // First, as the running pass may itself turn a category off (a failed merge) or on (a join).
         if (cloudSync.signedIn) {
             notifier.showInfo(strings.disablingSync)
             cloudSync.waitUntilFinished()
+        }
+        turnOff()
+        // One that started just before the switches went off. What it turns off itself in that moment cannot be seen.
+        if (cloudSync.signedIn) {
+            cloudSync.waitUntilFinished()
+            turnOff()
         }
     }
 
@@ -1066,39 +1078,32 @@ class BackupControl(
         suspend fun confirmOverwrite(category: SyncableDatabaseDefinition): Boolean
     }
 
-    /**
-     * What the user chose for every selected file of a zip restore. [restoredSelection] keeps the old flow's
-     * semantics: a category answered "Restore" is in it (and had [beforeRestore]) even when its "are you sure"
-     * was then answered No.
-     */
+    /** What the user chose, and confirmed, for every selected file of a zip restore. */
     internal class RestorePlan(
         val toRestore: List<Pair<String, Path>>,
         val toImport: List<Pair<SyncableDatabaseDefinition, Path>>,
-        val restoredSelection: List<SyncableDatabaseDefinition>,
-    )
+    ) {
+        /** The synchronized ones of [toRestore]. */
+        val restoredCategories get() = toRestore.mapNotNull { SyncableDatabaseDefinition.filenameToCategory[it.first] }
+    }
 
     /**
      * Phase 1 of the zip restore (D1 final review I1): asks every question for every selected file of
      * [unzipFolder]`/db/` BEFORE any database is closed. Under Room 3 a closed database never reopens, so the old
      * flow (close and overwrite file N, then wait on the user's answer for file N+1) crashed any DAO call made
-     * while a dialog was up. Nothing is closed, copied or imported here.
+     * while a dialog was up. Nothing is closed, copied or imported here, and no synchronization is turned off (#4421).
      */
     internal suspend fun collectRestoreDecisions(
-        selection: List<String>, unzipFolder: Path, prompts: RestorePrompts, syncWasOn: MutableSet<SyncableDatabaseDefinition> = mutableSetOf(),
+        selection: List<String>, unzipFolder: Path, prompts: RestorePrompts,
     ): RestorePlan {
         val toRestore = ArrayList<Pair<String, Path>>()
         val toImport = ArrayList<Pair<SyncableDatabaseDefinition, Path>>()
-        val restoredSelection = ArrayList<SyncableDatabaseDefinition>()
         for (fileName in selection) {
             val category = SyncableDatabaseDefinition.filenameToCategory[fileName]
             val f = unzipFolder / "db/${fileName}"
             val restore = if (category != null) prompts.restoreOrImport(category, f) else true
             if (restore == null) continue
             if (restore) {
-                if (category != null) {
-                    restoredSelection.add(category)
-                    beforeRestore(category, syncWasOn)
-                }
                 val areYouSure = if (category != null) prompts.confirmOverwrite(category) else true
                 if (!areYouSure) continue
                 toRestore.add(fileName to f)
@@ -1106,7 +1111,7 @@ class BackupControl(
                 toImport.add(category!! to f)
             }
         }
-        return RestorePlan(toRestore, toImport, restoredSelection)
+        return RestorePlan(toRestore, toImport)
     }
 
     /**
@@ -1130,7 +1135,9 @@ class BackupControl(
         val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
         var dataAsBefore = true
         try {
-            val plan = collectRestoreDecisions(selection, unzipFolder, prompts, syncWasOn)
+            val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
+            // A running sync may need replacement admission to finish: wait for it before asking for that.
+            beforeRestore(plan.restoredCategories, syncWasOn)
             DatabaseContainer.replacingDatabases { token ->
                 currentCoroutineContext().ensureActive()
                 withContext(NonCancellable) {
@@ -1174,7 +1181,7 @@ class BackupControl(
                         section = null
                         if (DatabaseContainer.ready) {
                             DatabaseContainer.instance
-                            afterRestore(plan.restoredSelection)
+                            afterRestore(plan.restoredCategories)
                         }
                         if (names.isNotEmpty()) replacement.commit()
                     } catch (e: Throwable) {
@@ -1671,28 +1678,36 @@ class BackupControl(
 
         withContext(Dispatchers.IO) {
             reloadingAfterReplace {
-                if (syncCategory != null) beforeRestore(syncCategory)
-                DatabaseContainer.replacingDatabases { token ->
-                    // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
-                    currentCoroutineContext().ensureActive()
-                    withContext(NonCancellable) {
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
-                        }
+                val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
+                var dataAsBefore = true
+                try {
+                    beforeRestore(listOfNotNull(syncCategory), syncWasOn)
+                    DatabaseContainer.replacingDatabases { token ->
+                        // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
+                        currentCoroutineContext().ensureActive()
+                        withContext(NonCancellable) {
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                            }
 
-                        deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+                            dataAsBefore = false
+                            deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 
-                        DatabaseContainer.resetOwned(token)
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance
-                            if (syncCategory != null) {
-                                afterRestore(listOf(syncCategory))
+                            DatabaseContainer.resetOwned(token)
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance
+                                if (syncCategory != null) {
+                                    afterRestore(listOf(syncCategory))
+                                }
                             }
                         }
                     }
+                } catch (e: Throwable) {
+                    if (dataAsBefore) turnSyncOnAgain(syncWasOn)
+                    throw e
                 }
             }
-            }
+        }
 
         showMessage(strings.resetDatabaseSuccess)
     }
