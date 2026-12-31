@@ -17,6 +17,9 @@
 
 package net.bible.service.installzip
 
+import net.bible.sharedcore.ui.dialog.plainTextToHtml
+import net.bible.sharedcore.ui.dialog.AppDialogRequest
+import net.bible.sharedcore.ui.dialog.AppDialogController
 import okio.use
 import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.IO
@@ -95,6 +98,18 @@ fun terminalEventMessage(event: InstallPhase, strings: CoreStrings): String = wh
         InstallError.GENERIC -> strings.errorOccurred
     }
     else -> ""
+}
+
+/**
+ * A full storage gets the titled message of a failed backup or restore instead of the passing terminal one;
+ * false for every other [event], which is left to the caller.
+ */
+fun postStorageFullMessage(event: InstallPhase, strings: CoreStrings, dialogs: () -> AppDialogController): Boolean {
+    if ((event as? InstallPhase.Error)?.kind != InstallError.STORAGE_FULL) return false
+    dialogs().postUnlessQueued(AppDialogRequest.Message(
+        title = strings.storageFullTitle, message = plainTextToHtml(strings.storageFullMessage), confirmText = strings.okay,
+    ))
+    return true
 }
 
 /** True for a `*.SQLite3` entry directly at the archive root (no directory part). Backslashes must already be normalised. */

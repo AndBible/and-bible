@@ -722,4 +722,15 @@ class ModuleArchiveExtractionTest {
         assertFalse("Traversal entry must not be written", escaped.exists())
         assertFalse(File("/tmp/evil-absolute.dat").exists())
     }
+
+    /** The most usual place for the storage to fill: the cause must survive the per-file error collection. */
+    @Test fun aFullDiskWhileWritingAModuleFileKeepsItsCause() {
+        val zip = buildZip("full-disk.zip", listOf("modules/texts/fulldisk/data.bin" to ByteArray(10)))
+        val backup = net.bible.test.testBackupControl()
+        backup.openSink = { throw okio.IOException("write failed: ENOSPC (No space left on device)") }
+        val error = runCatching {
+            kotlinx.coroutines.runBlocking { backup.extractAndRegisterModuleArchive({ zip.source() }) }
+        }.exceptionOrNull()
+        assertTrue("$error", error != null && net.bible.sharedcore.platform.files.isDiskFull(error))
+    }
 }

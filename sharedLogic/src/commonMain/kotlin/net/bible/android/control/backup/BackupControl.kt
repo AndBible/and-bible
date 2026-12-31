@@ -576,7 +576,7 @@ class BackupControl(
 
     private val fileSystem = FileSystem.SYSTEM
 
-    /** Test seam: where a backup archive is written, so a test can make the storage full. */
+    /** Test seam: where a backup archive or an installed module file is written, so a test can make the storage full. */
     @VisibleForTesting
     var openSink: (Path) -> Sink = { fileSystem.sink(it) }
 
@@ -1386,6 +1386,7 @@ class BackupControl(
         val confFiles = ArrayList<Path>()
         val targetDirectory = SwordBookPath.getSwordDownloadDir()
         val errors: MutableList<String> = mutableListOf()
+        var firstError: IOException? = null
         // Stage outside the live tree. A durable publish journal lets cold startup remove an interrupted generation.
         val transaction = net.bible.service.installzip.SwordInstallTransaction(targetDirectory, dirs.internalFilesDir, fileSystem)
         val staged = LinkedHashMap<Path, Path>() // final path -> staged sibling
@@ -1476,10 +1477,12 @@ class BackupControl(
                             val part = parts.getOrPut(file) {
                                 if (isEpubEntry) file.parent!! / (file.name + ".part") else transaction.stage(file)
                             }
-                            fileSystem.write(part) { writeAll(zip.entry) }
+                            openSink(part).buffer().use { it.writeAll(zip.entry) }
                         }
                     } catch (e: IOException) {
                         errors.add(file.name)
+                        // Kept as the cause: it tells whether, for one, the storage was full.
+                        if (firstError == null) firstError = e
                         Log.e(TAG, "Error in writing ${file.name}", e)
                     }
                     entryNum++
@@ -1488,7 +1491,7 @@ class BackupControl(
                     }
                 }
                 if (errors.isNotEmpty()) {
-                    throw IOException("Could not write module files: ${errors.joinToString(", ")}")
+                    throw IOException("Could not write module files: ${errors.joinToString(", ")}", firstError)
                 }
             }
             val incomingMyBibleFiles = staged.keys.filter {
