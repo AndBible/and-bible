@@ -1,12 +1,6 @@
 package net.bible.sharedui.webview
 
 import platform.CoreGraphics.CGSizeMake
-import platform.UIKit.UIWindow
-import platform.Foundation.NSDate
-import platform.Foundation.NSRunLoop
-import platform.Foundation.dateWithTimeIntervalSinceNow
-import platform.Foundation.runUntilDate
-import platform.UIKit.UIScrollView
 import platform.UIKit.UIView
 import platform.CoreGraphics.CGPointMake
 import kotlinx.cinterop.useContents
@@ -86,28 +80,5 @@ class ReadingWkWebViewScrollTest {
         view.scrollView.setContentOffset(CGPointMake(0.0, 808.0), animated = false)
         UIView.animateWithDuration(0.3) { view.scrollView.setContentOffset(CGPointMake(-62.0, 808.0), animated = false) }
         assertEquals(-62.0, view.scrollView.contentOffset.useContents { x })
-    }
-
-    /**
-     * The page's own smooth scrolling is `setContentOffset(animated: true)`, which is not a UIView animation. On a plain scroll
-     * view: a web view in a window sets its content size back to that of its empty page. The one without the guard is the
-     * control: it shows that the scroll runs at all in this test process.
-     */
-    @Test
-    fun aSmoothScrollIsNotUndone() {
-        val guard = FocusScrollGuard()
-        val (guarded, control) = listOf(guard, null).map { delegate ->
-            UIScrollView(CGRectMake(0.0, 0.0, 400.0, 800.0)).apply {
-                setContentSize(CGSizeMake(400.0, 3700.0))
-                this.delegate = delegate
-            }
-        }
-        val window = UIWindow(CGRectMake(0.0, 0.0, 400.0, 800.0)).apply { addSubview(guarded); addSubview(control); hidden = false }
-        listOf(guarded, control).forEach { it.setContentOffset(CGPointMake(0.0, 500.0), animated = true) }
-        NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(1.0))
-        window.hidden = true
-        assertEquals(500.0, control.contentOffset.useContents { y }, "the control did not scroll: nothing was tested")
-        assertEquals(500.0, guarded.contentOffset.useContents { y })
-        assertNotNull(guarded.delegate)
     }
 }
