@@ -19,10 +19,15 @@ private interface Kernel32Messages : StdCallLibrary {
 }
 
 /** The texts that the JVM puts in the exception of a write to a full disk, in the language of the system. */
-internal actual fun systemDiskFullMessages(): List<String> = try {
-    val messages = if (System.getProperty("os.name").startsWith("Windows")) windowsMessages() else listOfNotNull(devFullMessage())
+internal actual fun systemDiskFullMessages(): List<String> = usableMessages {
+    if (System.getProperty("os.name").startsWith("Windows")) windowsMessages() else listOfNotNull(devFullMessage())
+}
+
+/** The texts of [askSystem] that can be searched for. When there are none, only the English ones are recognised. */
+internal fun usableMessages(askSystem: () -> List<String>): List<String> = try {
     // An empty text would be found in every message.
-    messages.filter { it.isNotBlank() }
+    askSystem().filter { it.isNotBlank() }
+        .also { if (it.isEmpty()) Log.w("DiskFull", "The system gives no text for a full disk") }
 } catch (e: Throwable) { // also a LinkageError of the native library: the English texts remain
     Log.w("DiskFull", "The system's texts for a full disk are not known", e)
     emptyList()

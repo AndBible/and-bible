@@ -23,7 +23,9 @@ import net.bible.test.testOrderedLauncher
 import net.bible.android.AppDialogControllerResetRule
 import android.content.pm.ProviderInfo
 import android.net.Uri
+import android.system.OsConstants
 import java.io.File
+import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,6 +41,7 @@ import net.bible.android.control.bookmark.BookmarkCsvUtils
 import net.bible.android.TestBibleApplication
 import net.bible.android.activity.R
 import net.bible.android.control.page.window.WindowControl
+import net.bible.android.platform.ShadowSync
 import net.bible.android.platform.TestDocumentProvider
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
@@ -70,7 +73,7 @@ import org.robolectric.annotation.Config
  * nothing pumps.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK], shadows = [ShadowSync::class])
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BookmarkCsvFlowTest {
     private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
@@ -92,6 +95,7 @@ class BookmarkCsvFlowTest {
 
     @After
     fun tearDown() {
+        ShadowSync.reset()
         finishCsvFixture(bodyJobs) {
             dialogs.cancelAll()
             resetDatabase()
@@ -162,6 +166,28 @@ class BookmarkCsvFlowTest {
         advanceUntilIdle()
 
         assertEquals(BookmarkCsvUtils.HEADER_OSIS_REF, document.readText().trim())
+        assertEquals("synced before the CSV writer closed the document", 1, ShadowSync.synced)
+    }
+
+    /** Android's stream drops the errors of its `close()` (#4463). */
+    @Test
+    fun aStorageThatFailsAfterTheLastWriteIsAFailedExport() = runTest(testDispatcher, timeout = 30.seconds) {
+        bodyJobs += checkNotNull(currentCoroutineContext()[Job])
+        val authority = "net.bible.test.csv"
+        Robolectric.buildContentProvider(TestDocumentProvider::class.java)
+            .create(ProviderInfo().also { it.authority = authority }).get()
+            .holds(File.createTempFile("bookmarks-export", ".csv"), "").deleteOnExit()
+        ShadowSync.errno = OsConstants.EIO
+
+        val failure = runCatching {
+            flow.exportToUri(
+                RuntimeEnvironment.getApplication(), Uri.parse("content://$authority/document/bookmarks.csv"),
+                emptyList(), listOf(BookmarkCsvUtils.HEADER_OSIS_REF),
+            )
+        }.exceptionOrNull()
+        advanceUntilIdle()
+
+        assertTrue("$failure", failure is IOException && "EIO" in failure.message.orEmpty())
     }
 }
 
