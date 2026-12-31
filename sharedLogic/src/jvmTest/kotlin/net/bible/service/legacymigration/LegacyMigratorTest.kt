@@ -143,6 +143,22 @@ class LegacyMigratorTest {
         for ((path, size) in sources) assertEquals(File(path).length(), size, path)
     }
 
+    /** #4421: a backup restored from the migration's own screen and cut off; its undo must not take the adopted files. */
+    @Test
+    fun aCutOffRestoreIsUndoneBeforeTheFilesAreAdopted() {
+        val e = env()
+        val restored = e.platform.documents / "bookmarks.sqlite3"
+        FileSystem.SYSTEM.write(restored) { writeUtf8("restored") }
+        FileSystem.SYSTEM.createDirectories(e.databases)
+        net.bible.service.db.DatabaseFileReplacement(e.databases).apply { prepare(); stage(restored, restored.name, consume = true); replace() }
+        FileSystem.SYSTEM.delete(e.databases / restored.name) // cut off before it got into place
+        net.bible.service.db.DatabaseFileReplacement.forgetActiveForTest()
+
+        assertIs<LegacyMigrationOutcome.Migrated>(run(e.platform))
+        net.bible.service.db.DatabaseFileReplacement.recoverInterruptedReplacement(e.databases) // the first opening
+        assertEquals(baseline, databaseSummary(e.databases))
+    }
+
     @Test
     fun secondRunIsAlreadyDone() {
         val e = env()

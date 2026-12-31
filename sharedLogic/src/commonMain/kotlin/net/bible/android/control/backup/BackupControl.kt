@@ -17,6 +17,7 @@
 
 package net.bible.android.control.backup
 
+import androidx.room3.useWriterConnection
 import okio.use
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import net.bible.sharedcore.ui.dialog.toAnswers
@@ -53,6 +54,9 @@ import net.bible.android.database.SyncableRoomDatabase
 import net.bible.service.db.ALL_DB_FILENAMES
 import net.bible.service.installzip.moduleArchiveTargetName
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.DatabaseFileReplacement
+import net.bible.service.db.DatabaseFilesException
+import net.bible.service.db.hasSupportedSchemaFormat
 import net.bible.service.db.DatabaseContainer.Companion.maxDatabaseVersion
 import net.bible.service.db.DamagedDatabaseFileException
 import net.bible.service.db.isCorruptionError
@@ -196,6 +200,9 @@ private val GZIP_MAGIC = "1f8b".decodeHex()
     platformPrompt: suspend () -> SaveOrShare?,
 ): SaveOrShare? = if (chooseDestination != null) chooseDestination() else platformPrompt()
 
+/** A database restore failed, or one that was cut off could not be undone; [message] is for the user (#4421). */
+class RestoreFailedException(message: String, cause: Throwable) : Exception(message, cause)
+
 class BackupControl(
     private val dialogs: AppDialogController,
     private val strings: CoreStrings,
@@ -321,25 +328,41 @@ class BackupControl(
         return ok
     }
 
-    private suspend fun restoreOldMonolithicDatabaseFromSource(host: BackupHost, source: PickedSource): Boolean =
-        restoreOldMonolithicDatabase(host.openInput(source))
+    /** False when nothing changed; throws [RestoreFailedException] when the old data could not be put back. */
+    private suspend fun restoreOldMonolithicDatabaseFromSource(host: BackupHost, source: PickedSource): Boolean {
+        var notUndone: Exception? = null
+        val restored = restoreOldMonolithicDatabase(host.openInput(source), onNotUndone = { notUndone = it })
+        notUndone?.let { throw RestoreFailedException(restoreErrorText(it, section = null, undone = false), it) }
+        return restored
+    }
 
-    /** The old (pre-split, version <= [OLD_DATABASE_VERSION]) single-file database, gzipped or not. Closes [source]. */
+    /**
+     * The old (pre-split, version <= [OLD_DATABASE_VERSION]) single-file database, gzipped or not. Closes [source].
+     * False when it failed; [onNotUndone] gets the reason when the data of before could not be put back either.
+     */
     @VisibleForTesting
-    suspend fun restoreOldMonolithicDatabase(source: Source): Boolean = withContext(Dispatchers.IO) {
+    suspend fun restoreOldMonolithicDatabase(
+        source: Source, onNotUndone: (Exception) -> Unit = {},
+    ): Boolean = withContext(Dispatchers.IO) {
         val tmpFile = internalDbBackupDir / OLD_MONOLITHIC_DATABASE_NAME
+        val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
+        var dataAsBefore = true
         try {
             if (!unpackOldMonolithicDatabase(source, tmpFile)) return@withContext false
             // A running sync may need replacement admission to finish. Never wait for it while owning that gate.
-            for (def in SyncableDatabaseDefinition.ALL) beforeRestore(def)
+            beforeRestore(SyncableDatabaseDefinition.ALL.toList(), syncWasOn)
             reloadingAfterReplace {
                 DatabaseContainer.replacingDatabases { token ->
                     currentCoroutineContext().ensureActive()
                     // From the first move aside, either finish or roll back with an active coroutine.
-                    withContext(NonCancellable) { swapInOldMonolithicDatabase(tmpFile, token) }
+                    withContext(NonCancellable) {
+                        dataAsBefore = false
+                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone)
+                    }
                 }
             }
         } finally {
+            if (dataAsBefore) turnSyncOnAgain(syncWasOn)
             deleteQuietly(tmpFile)
         }
     }
@@ -373,79 +396,86 @@ class BackupControl(
         return version <= OLD_DATABASE_VERSION
     }
 
-    /** F120's snapshot: a SIBLING of [internalDbDir], because `Context.databaseList()` lists subdirectories too. */
-    private val restoreRollbackDir: Path get() = internalDbDir.parent!! / "db-restore-rollback"
-
     /**
      * F120. Puts the validated old database [validated] in place of the current databases. Those are moved
-     * aside first and moved back if the copy, the rename, opening and splitting, any Room migration (every
-     * database is opened) or [afterRestore] fails, so a failure returns false with the user's data untouched.
-     * The snapshot is deleted only after all of those. Runs inside [DatabaseContainer.replacingDatabases].
+     * aside first ([DatabaseFileReplacement]) and moved back if the copy, the rename, opening and splitting, any Room
+     * migration (every database is opened) or [afterRestore] fails, so a failure returns false with the user's data
+     * untouched ([onUndone]). They are deleted only after all of those. Runs inside [DatabaseContainer.replacingDatabases].
      */
-    private suspend fun swapInOldMonolithicDatabase(validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement): Boolean {
-        // Not reset(): with no open instance, reset() BUILDS a container (open, migrate) just to close it,
-        // which touches the files about to be snapshotted and runs containerFactory too early.
-        DatabaseContainer.dropInstanceWithoutOpeningOwned(token)
-        val rollbackDir = restoreRollbackDir
-        if (fileSystem.exists(rollbackDir)) {
-            // An earlier restore died before cleaning up; its snapshot may be the user's only copy.
-            val aside = rollbackDir.parent!! / "${rollbackDir.name}-${Clock.System.now().toEpochMilliseconds()}"
-            if (!moveFile(rollbackDir, aside)) {
-                Log.e(TAG, "F120: cannot move the leftover $rollbackDir aside; restore aborted")
-                return false
-            }
-        }
-        if (!moveAllFiles(internalDbDir, rollbackDir)) {
-            Log.e(TAG, "F120: could not move the current databases aside; nothing changed")
-            deleteQuietly(rollbackDir)
-            return false
-        }
-        val ok = try {
-            val staged = internalDbDir / "$OLD_MONOLITHIC_DATABASE_NAME.staging"
-            val placed = copyStagedDatabase(validated, staged) &&
-                fileLength(staged) == fileLength(validated) &&
-                moveFile(staged, internalDbDir / OLD_MONOLITHIC_DATABASE_NAME)
-            if (placed && DatabaseContainer.ready) {
+    private suspend fun swapInOldMonolithicDatabase(
+        validated: Path, token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
+        onUndone: () -> Unit, onNotUndone: (Exception) -> Unit,
+    ): Boolean {
+        val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) }, copy = { from, to ->
+            if (!copyStagedDatabase(from, to)) throw IOException("Could not copy ${from.name}")
+        })
+        return try {
+            replacement.prepare()
+            replacement.stage(validated, OLD_MONOLITHIC_DATABASE_NAME, consume = false)
+            // Not reset(): with no open instance, reset() BUILDS a container (open, migrate) just to close it,
+            // which touches the files about to be moved aside and runs containerFactory too early. The files move under
+            // the container's lock, or another thread could reopen the old ones and carry them along.
+            DatabaseContainer.dropInstanceWithoutOpeningOwned(token) { replacement.replace(wholeDirectory = true) }
+            if (DatabaseContainer.ready) {
                 // Opening the container splits the old file, but the split databases are written at version 1 and
                 // Room migrates each one on its first access. sync() touches every database, and afterRestore()
                 // is the first real use; both run here so a throwing migration is still rolled back.
                 DatabaseContainer.sync()
                 afterRestore()
+            } else {
+                // The databases stay closed, but the old ones go only when the new ones are known to open (#4421).
+                val opened = DatabaseContainer.containerFactory()
+                try { opened.sync() } finally { opened.closeAllOwned(token) }
             }
-            placed
-        } catch (e: Exception) {
+            replacement.commit()
+            true
+        } catch (e: Throwable) {
             Log.e(TAG, "F120: old monolithic restore failed", e)
+            if (undoReplacement(replacement, token, e)) onUndone() else if (e is Exception) onNotUndone(e)
+            if (e !is Exception) throw e
             false
         }
-        if (!ok) {
-            // The instance may be fully open (or half built if `instance` threw after `_instance` was set); close it
-            // before the files are deleted and moved.
-            DatabaseContainer.dropInstanceWithoutOpeningOwned(token)
-            rollBackOldMonolithicRestore(rollbackDir)
-            return false
-        }
-        deleteTreeQuietly(rollbackDir)
-        return true
     }
 
-    private fun fileLength(file: Path): Long = fileSystem.metadataOrNull(file)?.size ?: 0L
-
-    /** Test seam: the rename behind [moveFile], so a test can make the put-back of a rollback fail too. */
-    @VisibleForTesting
-    var atomicMove: (Path, Path) -> Unit = { from, to -> FileSystem.SYSTEM.atomicMove(from, to) }
-
-    /** `File.renameTo`: false instead of an exception when the move fails. */
-    private fun moveFile(from: Path, to: Path): Boolean = try {
-        atomicMove(from, to)
+    /**
+     * Closes the databases and puts the files of before the failed restore back (#4421). Never throws: [cause] is what
+     * the user must hear about, and files that could not be put back are kept for the next opening of the databases.
+     * False in that case.
+     */
+    private suspend fun undoReplacement(
+        replacement: DatabaseFileReplacement,
+        token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
+        cause: Throwable,
+    ): Boolean = try {
+        DatabaseContainer.dropInstanceWithoutOpeningOwned(token) { replacement.undo() }
         true
-    } catch (e: IOException) {
+    } catch (e: Throwable) {
+        Log.e(TAG, "Could not put the databases of before the restore back; they are kept", e)
+        cause.addSuppressed(e)
         false
     }
 
     /**
-     * `File.delete`: a failure is logged, not thrown. Not recursive: okio refuses a non-empty directory, so a
-     * snapshot directory that still holds a user database is kept (F120).
+     * Before the files are read or deleted with the databases closed: a restore that was cut off is undone first, or a
+     * backup would hold a mix of old and restored data and the next start would undo a reset (#4421). Throws
+     * [RestoreFailedException] when it cannot be undone.
      */
+    private fun undoInterruptedRestore() = try {
+        DatabaseContainer.recoverInterruptedReplacement(internalDbDir)
+    } catch (e: IOException) {
+        Log.e(TAG, "An interrupted restore cannot be undone", e)
+        throw RestoreFailedException(strings.restoreNotUndone, e)
+    }
+
+    private suspend fun tellThatRestoreIsNotUndone(e: RestoreFailedException) {
+        dialogs.await(AppDialogRequest.Message(title = strings.errorOccurred, message = e.message.orEmpty(), confirmText = strings.okay))
+    }
+
+    /** Test seam: the renames of a restore, so a test can make any of them (also the put-back of a rollback) fail. */
+    @VisibleForTesting
+    var atomicMove: (Path, Path) -> Unit = { from, to -> FileSystem.SYSTEM.atomicMove(from, to) }
+
+    /** `File.delete`: a failure is logged, not thrown. */
     private fun deleteQuietly(path: Path) {
         try {
             fileSystem.delete(path, mustExist = false)
@@ -460,38 +490,6 @@ class BackupControl(
             fileSystem.deleteRecursively(path, mustExist = false)
         } catch (e: IOException) {
             Log.w(TAG, "Could not delete $path", e)
-        }
-    }
-
-    private fun regularFilesOf(dir: Path): List<Path> =
-        fileSystem.listOrNull(dir).orEmpty().filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
-
-    /** Moves every file of [from] into [to]. On a failed move, puts back the ones already moved and returns false. */
-    private fun moveAllFiles(from: Path, to: Path): Boolean {
-        try {
-            fileSystem.createDirectories(to)
-        } catch (e: IOException) {
-            Log.w(TAG, "Could not create $to", e)
-        }
-        val moved = mutableListOf<Path>()
-        for (f in regularFilesOf(from)) {
-            val target = to / f.name
-            if (!moveFile(f, target)) {
-                moved.forEach { moveFile(it, from / it.name) }
-                return false
-            }
-            moved += target
-        }
-        return true
-    }
-
-    /** Deletes whatever the failed attempt created and moves the snapshot back; keeps the snapshot if that fails. */
-    private fun rollBackOldMonolithicRestore(rollbackDir: Path) {
-        regularFilesOf(internalDbDir).forEach { deleteQuietly(it) }
-        if (moveAllFiles(rollbackDir, internalDbDir)) {
-            deleteTreeQuietly(rollbackDir)
-        } else {
-            Log.e(TAG, "F120: could not move the pre-restore databases back; they are kept in $rollbackDir")
         }
     }
 
@@ -804,6 +802,7 @@ class BackupControl(
      * open, then zips them ([zipDatabaseFiles]).
      */
     suspend fun makeDatabaseBackupFile(): Path? {
+        undoInterruptedRestore()
         if(env.isInitialized && DatabaseContainer.ready) {
             // The live snapshot stops speech, whose platform cleanup must run on Main.
             withContext(Dispatchers.Main) { windowControl.windowRepository.saveIntoDb() }
@@ -820,9 +819,11 @@ class BackupControl(
     /**
      * Zips the database files as they are on disk, with the backup manifest; null when there are none. Without
      * [makeDatabaseBackupFile]'s vacuum and checkpoint: the pre-migration safety backup runs while the container is
-     * still being built, when the databases are not open yet.
+     * still being built, when the databases are not open yet. Throws [RestoreFailedException] rather than zip files
+     * that a cut-off restore left half replaced.
      */
     fun zipDatabaseFiles(): Path? {
+        undoInterruptedRestore()
         val zipFile = internalDbBackupDir / DATABASE_BACKUP_NAME
         fileSystem.delete(zipFile, mustExist = false)
 
@@ -848,7 +849,10 @@ class BackupControl(
     }
 
     suspend fun startBackupAppDatabase(host: BackupHost) = withContext(Dispatchers.IO) {
-        val backupZipFile = makeDatabaseBackupFile()?: run {
+        val backupZipFile = try { makeDatabaseBackupFile() } catch (e: RestoreFailedException) {
+            tellThatRestoreIsNotUndone(e)
+            return@withContext
+        } ?: run {
             dialogs.await(AppDialogRequest.Message(title = null, message = strings.errorOccurred, confirmText = strings.okay))
             return@withContext
         }
@@ -901,6 +905,7 @@ class BackupControl(
     private fun sectionState(file: Path): SectionState = try {
         when {
             !isSqliteFile(file) -> SectionState.DAMAGED
+            !hasSupportedSchemaFormat(file) -> SectionState.DAMAGED // SQLite could not even read its version
             readUserVersion(file.toString()) > maxDatabaseVersion(file.name) -> SectionState.NEWER
             else -> {
                 requireIntactDatabase(file.toString())
@@ -916,11 +921,43 @@ class BackupControl(
         SectionState.DAMAGED
     }
 
-    private suspend fun beforeRestore(category: SyncableDatabaseDefinition) {
-        if(DatabaseContainer.ready && cloudSync.signedIn) {
-            category.setSyncEnabled(settings, false)
+    /**
+     * Turns the synchronization of [categories] off; those that were on are added to [syncWasOn], for [turnSyncOnAgain].
+     * Call it after the last question: the end of the process leaves them off.
+     */
+    private suspend fun beforeRestore(
+        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>,
+    ) {
+        if (!DatabaseContainer.ready || categories.isEmpty()) return
+        fun turnOff() {
+            // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
+            if (DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
+                syncWasOn += category
+                category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
+            }
+        }
+        // First, as the running pass may itself turn a category off (a failed merge) or on (a join).
+        if (cloudSync.signedIn) {
             notifier.showInfo(strings.disablingSync)
             cloudSync.waitUntilFinished()
+        }
+        turnOff()
+        // One that started just before the switches went off. What it turns off itself in that moment cannot be seen.
+        if (cloudSync.signedIn) {
+            cloudSync.waitUntilFinished()
+            turnOff()
+        }
+    }
+
+    /**
+     * After a restore that changed nothing or was undone (#4421). Never before: a sync pass in between would upload
+     * restored data that is about to go. The data of before still has its own sync state, so it goes on from there.
+     */
+    private fun turnSyncOnAgain(categories: Set<SyncableDatabaseDefinition>) {
+        try {
+            for (c in categories) c.setSyncEnabled(settings, true)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not turn the synchronization of $categories on again", e)
         }
     }
 
@@ -987,6 +1024,7 @@ class BackupControl(
                 fileSystem.createDirectories(unzipFolder)
                 host.openInput(source).use { input -> fileSystem.write(tmpFile) { writeAll(input) } }
                 net.bible.service.common.ArchiveUtils.unzip(tmpFile, unzipFolder)
+                deleteQuietly(tmpFile) // its space is needed more by the restore
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1051,37 +1089,32 @@ class BackupControl(
         suspend fun confirmOverwrite(category: SyncableDatabaseDefinition): Boolean
     }
 
-    /**
-     * What the user chose for every selected file of a zip restore. [restoredSelection] keeps the old flow's
-     * semantics: a category answered "Restore" is in it (and had [beforeRestore]) even when its "are you sure"
-     * was then answered No.
-     */
+    /** What the user chose, and confirmed, for every selected file of a zip restore. */
     internal class RestorePlan(
         val toRestore: List<Pair<String, Path>>,
         val toImport: List<Pair<SyncableDatabaseDefinition, Path>>,
-        val restoredSelection: List<SyncableDatabaseDefinition>,
-    )
+    ) {
+        /** The synchronized ones of [toRestore]. */
+        val restoredCategories get() = toRestore.mapNotNull { SyncableDatabaseDefinition.filenameToCategory[it.first] }
+    }
 
     /**
      * Phase 1 of the zip restore (D1 final review I1): asks every question for every selected file of
      * [unzipFolder]`/db/` BEFORE any database is closed. Under Room 3 a closed database never reopens, so the old
      * flow (close and overwrite file N, then wait on the user's answer for file N+1) crashed any DAO call made
-     * while a dialog was up. Nothing is closed, copied or imported here.
+     * while a dialog was up. Nothing is closed, copied or imported here, and no synchronization is turned off (#4421).
      */
-    internal suspend fun collectRestoreDecisions(selection: List<String>, unzipFolder: Path, prompts: RestorePrompts): RestorePlan {
+    internal suspend fun collectRestoreDecisions(
+        selection: List<String>, unzipFolder: Path, prompts: RestorePrompts,
+    ): RestorePlan {
         val toRestore = ArrayList<Pair<String, Path>>()
         val toImport = ArrayList<Pair<SyncableDatabaseDefinition, Path>>()
-        val restoredSelection = ArrayList<SyncableDatabaseDefinition>()
         for (fileName in selection) {
             val category = SyncableDatabaseDefinition.filenameToCategory[fileName]
             val f = unzipFolder / "db/${fileName}"
             val restore = if (category != null) prompts.restoreOrImport(category, f) else true
             if (restore == null) continue
             if (restore) {
-                if (category != null) {
-                    restoredSelection.add(category)
-                    beforeRestore(category)
-                }
                 val areYouSure = if (category != null) prompts.confirmOverwrite(category) else true
                 if (!areYouSure) continue
                 toRestore.add(fileName to f)
@@ -1089,52 +1122,123 @@ class BackupControl(
                 toImport.add(category!! to f)
             }
         }
-        return RestorePlan(toRestore, toImport, restoredSelection)
+        return RestorePlan(toRestore, toImport)
     }
 
     /**
      * The zip restore after the user picked the sections: asks every question first ([collectRestoreDecisions]),
-     * then closes and overwrites every file to restore in one stretch with no user prompt in between, calls
+     * then replaces every file to restore in one stretch with no user prompt in between, calls
      * [DatabaseContainer.reset] at once, runs the imports (they need the new container) and finally clears the
      * restored categories' sync state ([afterRestore]). After replacement admission, cancellation cannot split
      * this commit or release the replacement gate before finalization; prompts and admission remain cancellable.
+     *
+     * #4421: a failure anywhere (a full disk, a failed move, a restored database that does not open or migrate, a failed
+     * import) puts every replaced database back, turns the synchronization that was on before on again, and is thrown as
+     * [RestoreFailedException], which names the section. See [DatabaseFileReplacement], which also covers the end of the
+     * process. With the databases closed each restored one is opened once, so that here too the old file goes only when
+     * the new one is known to open. Only the rows of an import that had already succeeded stay: nothing was replaced for them.
      */
     @VisibleForTesting suspend fun restoreSelectedFiles(
         selection: List<String>,
         unzipFolder: Path,
         prompts: RestorePrompts,
     ) = reloadingAfterReplace {
-        val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
-        DatabaseContainer.replacingDatabases { token ->
-            currentCoroutineContext().ensureActive()
-            withContext(NonCancellable) {
-                try {
-                    for ((fileName, f) in plan.toRestore) {
-                        Log.i(TAG, "Restoring $fileName")
-                        if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
-                        val targetFilePath = env.databasePath(fileName)
-                        fileSystem.copy(f, targetFilePath.toPath())
-                        for (leftover in listOf("-journal", "-shm", "-wal", ".lck")) {
-                            deleteQuietly("$targetFilePath$leftover".toPath())
-                        }
-                    }
-                    DatabaseContainer.resetOwned(token)
+        val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
+        var dataAsBefore = true
+        try {
+            val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
+            // A running sync may need replacement admission to finish: wait for it before asking for that.
+            beforeRestore(plan.restoredCategories, syncWasOn)
+            DatabaseContainer.replacingDatabases { token ->
+                currentCoroutineContext().ensureActive()
+                withContext(NonCancellable) {
+                    dataAsBefore = false
+                    val names = plan.toRestore.map { it.first }
+                    val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
                     var skippedAddonItems = 0L
-                    for ((category, f) in plan.toImport) skippedAddonItems += importDatabaseFile(category, f)
-                    if (DatabaseContainer.ready) {
-                        DatabaseContainer.instance
-                        afterRestore(plan.restoredSelection)
+                    var section: String? = null // the one being worked on, for the error
+                    var openingAll = false
+                    try {
+                        if (names.isNotEmpty()) {
+                            replacement.prepare()
+                            for ((fileName, f) in plan.toRestore) {
+                                section = fileName
+                                replacement.stage(f, fileName, consume = true)
+                            }
+                            section = null
+                            for (fileName in names) {
+                                Log.i(TAG, "Restoring $fileName")
+                                if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                            }
+                            replacement.replace()
+                        }
+                        DatabaseContainer.resetOwned(token)
+                        // Room migrates a database on its first access: do it while the old file can still be put back.
+                        // The opening of the container already does it for several, so it cannot tell the one at fault.
+                        if (DatabaseContainer.ready) {
+                            openingAll = true
+                            DatabaseContainer.instance
+                            openingAll = false
+                        }
+                        for (fileName in names) {
+                            section = fileName
+                            if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
+                            else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+                        }
+                        for ((category, f) in plan.toImport) {
+                            section = category.filename
+                            skippedAddonItems += importDatabaseFile(category, f)
+                        }
+                        section = null
+                        if (DatabaseContainer.ready) {
+                            DatabaseContainer.instance
+                            afterRestore(plan.restoredCategories)
+                        }
+                        if (names.isNotEmpty()) replacement.commit()
+                    } catch (e: Throwable) {
+                        // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
+                        Log.e(TAG, "Zip restore failed while committing $names", e)
+                        if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
+                        dataAsBefore = undoReplacement(replacement, token, e)
+                        if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
+                        // Leaving a section out helps only when others remain, and none is at fault for a full disk.
+                        val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
+                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
                     }
                     // Add-on collection rows of an imported backup belong to their module, so they are not imported.
                     if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
-                } catch (e: Throwable) {
-                    // The host may already be destroyed when this fails; the log is the only trace of the half-done commit.
-                    Log.e(TAG, "Zip restore failed while committing ${plan.toRestore.map { it.first }}", e)
-                    throw e
                 }
             }
+        } catch (e: Throwable) {
+            if (dataAsBefore) turnSyncOnAgain(syncWasOn)
+            throw e
         }
     }
+
+    /** After the databases failed to open, before the old files are back: whether the restored [fileName] is sound. */
+    private suspend fun restoredFileOpens(fileName: String): Boolean = try {
+        DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+        true
+    } catch (e: Throwable) { // an Error here must not skip the undo
+        Log.e(TAG, "The restored $fileName does not open", e)
+        false
+    }
+
+    /** Whether the data is as before, which [section] to leave out in the next try (when it is known), and the reason. */
+    private fun restoreErrorText(e: Exception, section: String?, undone: Boolean, canLeaveOut: Boolean = false): String {
+        val failed = if (!canLeaveOut) null
+            else section ?: (e as? DatabaseFilesException)?.names?.firstOrNull { it in ALL_DB_FILENAMES }
+        val lines = if (undone) listOfNotNull(
+            strings.restoreFailedUnchanged, failed?.let { strings.restoreFailedSection(strings.databaseTitle(it)) },
+        ) else listOf(strings.errorOccurred, strings.restoreNotUndone)
+        return (lines + listOfNotNull(e.message?.takeIf { it.isNotBlank() })).joinToString("\n\n")
+    }
+
+    /** By the messages of SQLite and the operating systems, as neither okio nor Room has a type for it. */
+    private fun isDiskFull(e: Throwable): Boolean =
+        generateSequence(e) { it.cause.takeIf { cause -> cause !== it } }.any { cause ->
+            DISK_FULL_MESSAGES.any { cause.message.orEmpty().contains(it, ignoreCase = true) }
+        }
 
     suspend fun askIfRestoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path): Boolean?  = withContext(Dispatchers.Main) {
         val stats = if (category == SyncableDatabaseDefinition.BOOKMARKS && DatabaseContainer.ready) {
@@ -1585,31 +1689,45 @@ class BackupControl(
             destructive = true,
         )
         if (!confirmed) return
+        try {
+            withContext(Dispatchers.IO) { undoInterruptedRestore() }
+        } catch (e: RestoreFailedException) {
+            tellThatRestoreIsNotUndone(e)
+            return
+        }
 
         withContext(Dispatchers.IO) {
             reloadingAfterReplace {
-                if (syncCategory != null) beforeRestore(syncCategory)
-                DatabaseContainer.replacingDatabases { token ->
-                    // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
-                    currentCoroutineContext().ensureActive()
-                    withContext(NonCancellable) {
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
-                        }
+                val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
+                var dataAsBefore = true
+                try {
+                    beforeRestore(listOfNotNull(syncCategory), syncWasOn)
+                    DatabaseContainer.replacingDatabases { token ->
+                        // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
+                        currentCoroutineContext().ensureActive()
+                        withContext(NonCancellable) {
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                            }
 
-                        deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+                            dataAsBefore = false
+                            deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 
-                        DatabaseContainer.resetOwned(token)
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance
-                            if (syncCategory != null) {
-                                afterRestore(listOf(syncCategory))
+                            DatabaseContainer.resetOwned(token)
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance
+                                if (syncCategory != null) {
+                                    afterRestore(listOf(syncCategory))
+                                }
                             }
                         }
                     }
+                } catch (e: Throwable) {
+                    if (dataAsBefore) turnSyncOnAgain(syncWasOn)
+                    throw e
                 }
             }
-            }
+        }
 
         showMessage(strings.resetDatabaseSuccess)
     }
@@ -1638,4 +1756,6 @@ class BackupControl(
     }
 
     private val TAG = "BackupControl"
+
+    private val DISK_FULL_MESSAGES = listOf("disk is full", "No space left", "not enough space")
 }

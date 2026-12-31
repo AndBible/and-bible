@@ -1113,7 +1113,7 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         // Bootstrapped during a restore: the repository holds provisional state. If the restore already ended, its
         // notification may have gone out before this host listened, so reload now (else the notification does it).
         if (repository.staleAfterRestore && !DatabaseContainer.replacing) {
-            lifecycleScope.launch { readingCommands.applyRestoredDatabase() }
+            lifecycleScope.launch { reloadRestoredDatabase() }
         }
         readingAppBootstrap.setSoftKeyboardMode()
         beforeNotices()
@@ -2768,8 +2768,19 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         })
         hostSubscriptions.add(DatabaseContainer.databaseRestored.subscribeOnMain {
             if (!readingAppBootstrapped) return@subscribeOnMain
-            lifecycleScope.launch { readingCommands.applyRestoredDatabase() }
+            lifecycleScope.launch { reloadRestoredDatabase() }
         })
+    }
+
+    /**
+     * #4421: after a restore that failed and could not be undone the databases do not open. The startup's recovery
+     * question then takes over, as for any damaged user data; this host would crash on its next database call.
+     */
+    private suspend fun reloadRestoredDatabase() = try {
+        readingCommands.applyRestoredDatabase()
+    } catch (e: Exception) {
+        e.corruptDatabasesOrNull() ?: throw e
+        routeToDamagedDataRecovery()
     }
 
     /**

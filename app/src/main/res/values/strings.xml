@@ -2695,6 +2695,12 @@
     <string name="restore_newer_sections">Made with a newer version of the app. Update the app to restore them:\n%s</string>
     <string name="restore_damaged_sections">Damaged in the backup file:\n%s</string>
     <string name="restore_unknown_section">Other content that this version does not know</string>
+    <!-- #4421: a database restore failed and everything was put back. -->
+    <string name="restore_failed_unchanged">The restore failed. The data it was replacing is as it was before.</string>
+    <!-- #4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces. -->
+    <string name="restore_failed_section">The problem was in “%1$s”. You can try again without it to restore the rest.</string>
+    <!-- #4421: a database restore failed or was cut off, and the data from before it could not be put back. -->
+    <string name="restore_not_undone">The data from before an unfinished restore could not be put back. It is kept on this device. Close and open the app to try again.</string>
     <string name="restore_the_rest">Restore the rest</string>
     <string name="reset_database_lead">Reset “%1$s” to its initial state?</string>
     <string name="reset_database_detail">All data in it is permanently deleted. This cannot be undone.</string>

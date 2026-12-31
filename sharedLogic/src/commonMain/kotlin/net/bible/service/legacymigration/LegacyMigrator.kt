@@ -279,6 +279,8 @@ class LegacyMigrator(
             stage = Stage.ADOPT
             current = current.copy(phase = MigrationPhase.STAGED)
             states.write(current)
+            // Else the next opening of the databases would undo a cut-off restore over the adopted files (#4421).
+            net.bible.service.db.DatabaseFileReplacement.recoverInterruptedReplacement(platform.databasesDir)
             val plan = adopter.plan(staged, replaceExisting)
             current = current.copy(phase = MigrationPhase.ADOPTING, plan = plan, moved = emptyList())
             states.write(current) // the intent is on disk before the first move
