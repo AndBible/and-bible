@@ -219,18 +219,21 @@ class DesktopSelectionMenu(
       return x >= r.left - d && x <= r.right + d && y >= r.top - d && y <= r.bottom + d;
     });
   }
-  // A long press (#4438). Chromium puts its own handles and "Copy" bar on a word it selected by touch; they lie over this menu
-  // and take no touch in a WebView2 pane. A selection the page sets has neither. And Chromium selects nothing when the finger
-  // is on the last half letter of a word, where the text position is already after the word.
-  function settleTouchSelection(sel, x, y) {
+  // A long press (#4438): Chromium selects nothing when the finger is on the last half letter of a word, where the text
+  // position is already after the word.
+  function completeTouchSelection(sel, x, y) {
     var n = sel.anchorNode;
-    if (sel.isCollapsed) {
-      if (!n || n.nodeType !== 3 || !/\S/.test(n.data.charAt(sel.anchorOffset - 1)) || !isNear(sel.getRangeAt(0), x, y)) return;
-      sel.modify('extend', 'backward', 'word');
-    }
+    if (!sel.isCollapsed || !n || n.nodeType !== 3) return;
+    if (/\S/.test(n.data.charAt(sel.anchorOffset - 1)) && isNear(sel.getRangeAt(0), x, y)) sel.modify('extend', 'backward', 'word');
+  }
+  // Chromium puts its own handles and "Copy" bar on a word it selected by touch; they lie over this menu and take no touch in
+  // a WebView2 pane. They go with the selection and do not come back with one that the page sets, if a frame is drawn between.
+  function dropTouchHandles(sel) {
     var range = sel.getRangeAt(0).cloneRange();
     sel.removeAllRanges();
-    sel.addRange(range);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { if (sel.isCollapsed) { sel.removeAllRanges(); sel.addRange(range); } });
+    });
   }
   // A long press that Windows reported only when the finger was lifted (WebView2Pane): select the word here, and go on as
   // Chromium does after its own long press.
@@ -257,12 +260,14 @@ class DesktopSelectionMenu(
     if (e.defaultPrevented) return;
     try {
       var sel = window.getSelection ? window.getSelection() : null;
-      if (sel && e.pointerType === 'touch') settleTouchSelection(sel, e.clientX, e.clientY);
+      var touch = e.pointerType === 'touch';
+      if (sel && touch) completeTouchSelection(sel, e.clientX, e.clientY);
       if (!sel || sel.isCollapsed || !window.bibleView || !window.bibleView.querySelection) return;
       var q = window.bibleView.querySelection();
       if (q === null || q === undefined) return;
       e.preventDefault();
       window.__abDesktop.post({type: 'contextmenu', x: e.clientX, y: e.clientY, selection: JSON.stringify(q)});
+      if (touch) dropTouchHandles(sel);
     } catch (x) {}
   }, false);
 })();

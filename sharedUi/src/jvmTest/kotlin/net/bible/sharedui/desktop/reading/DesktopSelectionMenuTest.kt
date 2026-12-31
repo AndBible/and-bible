@@ -211,23 +211,26 @@ class DesktopSelectionMenuTest {
      */
     private fun selectionCallsOnContextMenu(pointerType: String, caret: Int?, x: Int = 1): String {
         val harness = """
-            const listeners = {}, calls = [], posts = [];
+            const listeners = {}, calls = [];
             const text = {nodeType: 3, data: 'water'};
             const sel = {
               isCollapsed: ${caret != null}, anchorNode: text, anchorOffset: ${caret ?: 0},
               getRangeAt: () => ({cloneRange: () => 'word', getClientRects: () => [{left: 1, right: 1, top: 0, bottom: 20}]}),
-              removeAllRanges() { calls.push('clear'); }, addRange(r) { calls.push('set ' + r); },
+              removeAllRanges() { calls.push('clear'); this.isCollapsed = true; }, addRange(r) { calls.push('set ' + r); },
               modify(how, way, what) { calls.push(how + ' ' + way + ' ' + what); this.isCollapsed = false; },
             };
             global.document = {addEventListener() {}};
             global.window = {
               addEventListener: (name, fn) => { (listeners[name] = listeners[name] || []).push(fn); },
               getSelection: () => sel, bibleView: {querySelection: () => ({})},
-              __abDesktop: {post: o => posts.push(o.type)},
+              __abDesktop: {post: o => calls.push(o.type)},
             };
+            const frames = [];
+            global.requestAnimationFrame = fn => frames.push(fn);
             ${DesktopSelectionMenu.PART}
             listeners.contextmenu.forEach(fn => fn({pointerType: '$pointerType', clientX: $x, clientY: 1, preventDefault() {}}));
-            console.log(calls.concat(posts).join(', '));
+            while (frames.length) { calls.push('frame'); frames.shift()(); }
+            console.log(calls.join(', '));
         """.trimIndent()
         val process = ProcessBuilder("node", "-e", harness).redirectErrorStream(true).start()
         val out = process.inputStream.bufferedReader().readText().trim()
@@ -236,13 +239,13 @@ class DesktopSelectionMenuTest {
     }
 
     @Test
-    fun aLongPressSetsTheSelectionAnewSoThatEdgeDropsItsOwnBarAndHandles() {
-        assertEquals("clear, set word, contextmenu", selectionCallsOnContextMenu("touch", caret = null))
+    fun aLongPressSetsTheSelectionAnewAFrameLaterSoThatEdgeDropsItsOwnBarAndHandles() {
+        assertEquals("contextmenu, clear, frame, frame, clear, set word", selectionCallsOnContextMenu("touch", caret = null))
     }
 
     @Test
     fun aLongPressOnTheLastHalfLetterSelectsTheWordToo() {
-        assertEquals("extend backward word, clear, set word, contextmenu", selectionCallsOnContextMenu("touch", caret = 5))
+        assertEquals("extend backward word, contextmenu, clear, frame, frame, clear, set word", selectionCallsOnContextMenu("touch", caret = 5))
         assertEquals("", selectionCallsOnContextMenu("touch", caret = 0), "no word before the finger")
         assertEquals("", selectionCallsOnContextMenu("touch", caret = 5, x = 300), "a finger beside the text")
     }
