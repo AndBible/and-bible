@@ -273,6 +273,8 @@ class DatabaseContainer private constructor() {
          * (#4112). Suspends instead of blocking; the host's `openContainer` bridges it.
          */
         suspend fun create(): DatabaseContainer {
+            // #4421: before anything looks at the files, as a restore that was cut off may have moved them aside.
+            DatabaseFileReplacement.recoverInterruptedReplacement(host.databasePath(OLD_MONOLITHIC_DATABASE_NAME).toPath().parent!!)
             // #4112: a damaged user-data file is reported before anything (backup, migration, Room) touches it.
             checkForCorruptDatabases()
             var container: DatabaseContainer? = null
@@ -606,15 +608,27 @@ class DatabaseContainer private constructor() {
          * Failure-path variant of `reset`: closes only an instance that already exists (the test bridge builds on
          * this). A restore whose migration threw must not build a container just to close it. Also the old
          * monolithic restore's close before its snapshot (F120).
+         *
+         * [whileClosed] runs with every database closed and no other thread able to open the container meanwhile: the
+         * undo of a failed restore moves the files there (#4421).
          */
-        suspend fun dropInstanceWithoutOpeningOwned(token: net.bible.service.llm.AiDatabaseLifetime.Replacement) {
+        suspend fun dropInstanceWithoutOpeningOwned(
+            token: net.bible.service.llm.AiDatabaseLifetime.Replacement,
+            whileClosed: (() -> Unit)? = null,
+        ) {
             aiLifetime.requireOwner(token)
             val current = synchronized(Companion) { _instance } // L1-common-ok: atomicfu lock
             try { current?.settingsStore?.flush() }
             finally {
                 synchronized(Companion) { // L1-common-ok: atomicfu lock
                     try { current?.closeDatabasesAfterFlush() }
-                    finally { if (_instance === current) _instance = null }
+                    finally {
+                        if (_instance === current) _instance = null
+                        if (whileClosed != null) {
+                            // One that another thread opened since [current] was read.
+                            try { _instance?.closeDatabasesAfterFlush() } finally { _instance = null; whileClosed() }
+                        }
+                    }
                 }
             }
         }

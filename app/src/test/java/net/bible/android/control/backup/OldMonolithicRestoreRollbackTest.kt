@@ -43,7 +43,7 @@ class OldMonolithicRestoreRollbackTest {
     private val app get() = BibleApplication.application
     private val dbDir: File get() = app.getDatabasePath(OLD_MONOLITHIC_DATABASE_NAME).parentFile!!
     private val rollbackParent: File get() = dbDir.parentFile!!
-    private val rollbackDir: File get() = File(rollbackParent, "db-restore-rollback")
+    private val rollbackDir: File get() = File(rollbackParent, "${dbDir.name}-restore-rollback")
     private val realCopy = backup.copyStagedDatabase
     private var wasReady = false
 
@@ -66,7 +66,7 @@ class OldMonolithicRestoreRollbackTest {
         DatabaseResetter.resetDatabase()
         DatabaseContainer.ready = wasReady
         repo.clear()
-        rollbackParent.listFiles()!!.filter { it.name.startsWith("db-restore-rollback") }.forEach { it.deleteRecursively() }
+        rollbackParent.listFiles()!!.filter { it.name.startsWith(rollbackDir.name) }.forEach { it.deleteRecursively() }
     }
 
     private fun fixture(version: Int = 69): File {
@@ -240,7 +240,7 @@ class OldMonolithicRestoreRollbackTest {
         rollbackDir.mkdirs(); File(rollbackDir, "workspaces.sqlite3").writeText("old")
         backup.copyStagedDatabase = { _, _ -> false }
         restore()
-        val kept = rollbackParent.listFiles()!!.filter { it.name.startsWith("db-restore-rollback-") }
+        val kept = rollbackParent.listFiles()!!.filter { it.name.startsWith("${rollbackDir.name}-") }
         assertEquals(1, kept.size)
         assertEquals("old", File(kept.single(), "workspaces.sqlite3").readText())
         assertEquals("the pre-restore databases are back", before, fingerprint())

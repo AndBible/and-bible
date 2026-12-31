@@ -161,6 +161,21 @@ class CloudSyncInitialSwapTest {
         downloaded.delete()
     }
 
+    /** #4421: the local file is replaced only by a whole copy; here the checked download is gone before it is copied. */
+    @Test fun aDownloadThatCannotBeCopiedLeavesTheLocalData() {
+        val downloaded = downloadNamed("C")
+        DatabaseContainer.onWorkspaceDrainEntered = { downloaded.delete() }
+        val failure = try {
+            runCatching {
+                runBlocking { org.koin.java.KoinJavaComponent.get<CloudSync>(CloudSync::class.java).swapInInitialDb(workspaces, downloaded.toOkioPath()) { error("must not run") } }
+            }.exceptionOrNull()
+        } finally { DatabaseContainer.onWorkspaceDrainEntered = null }
+        org.junit.Assert.assertTrue("$failure", failure is okio.IOException)
+        val name = runBlocking { DatabaseContainer.instance.workspaceDb.workspaceDao().workspace(repo.id) }?.name
+        assertEquals("the local data must be kept", "A", name)
+        assertEquals(emptyList<String>(), workspaces.localDbFile.parentFile!!.list()!!.filter { it.endsWith(".incoming") })
+    }
+
     /** The post is what triggers `loadFromDb` and ends the save freeze: a lone swap must release exactly once. */
     @Test fun aLoneSwapPostsTheRefreshExactlyOnce() {
         val streamed = mutableListOf<Unit>()

@@ -108,9 +108,10 @@ it to stay on the welcome screen and try again with a readable backup file.
 
 You can cancel before database replacement begins. Once replacement starts,
 AndBible finishes the selected restores and imports and clears the restored
-sync configuration, even if the screen is closed. This protects against a
-partly completed restore; it does not protect against the app process being
-stopped or the device losing power.
+sync configuration, even if the screen is closed. If the restore fails, for example
+because the storage is full, or the app is stopped in the middle of it, AndBible puts
+back the data that was on the device before the restore. Data that you chose to
+*Import* and that was already merged stays.
 
 To restore your *AndBible* data:
 

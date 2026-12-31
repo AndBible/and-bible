@@ -230,6 +230,16 @@ class RestoreLeftOutSectionsTest {
         assertTrue(out.has(SettingsDatabase.dbFileName))
     }
 
+    /** #4421: SQLite answers "unsupported file format" (SQLITE_ERROR, not a corruption code) for such a header. */
+    @Test
+    fun aSectionWithAnUnsupportedSchemaFormatIsCalledDamaged() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val out = restore(backupZip().change(bookmarks) { it.copyOf().also { b -> b[47] = 9 } }) // the last byte of the schema format number
+        assertTrue(out.restored)
+        assertEquals("restoreDamagedSections • $bookmarks", out.questions.single().detail)
+        assertFalse(out.has(bookmarks), "the damaged section must not be copied")
+        assertTrue(out.has(workspaces))
+    }
+
     @Test
     fun aNewerAndADamagedSectionGetTheirOwnReasons() = runTest(mainDispatcher, timeout = 10.minutes) {
         val out = restore(
@@ -333,6 +343,41 @@ class RestoreLeftOutSectionsTest {
             assertEquals(emptyList(), requests)
         }
         assertTrue("disk is full" in rig.host.errors.single())
+    }
+
+    /** #4421: cancelled at each kind of question; nothing is replaced, nothing is left, and the next restore can run. */
+    @Test
+    fun cancellingWhileAQuestionIsOpenChangesNothing() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val zip = zipOf(backupZip())
+        for (kind in listOf(AppDialogRequest.MultiChoice::class, AppDialogRequest.Options::class, AppDialogRequest.Confirm::class)) {
+            val (rig, dir) = newRig()
+            val live = java.nio.file.Path.of(dir, bookmarks)
+            Files.write(live, "the live data".encodeToByteArray())
+            val job = async { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(zip), picked) }
+            while (true) {
+                assertFalse(job.isCompleted, "precondition: $kind is asked")
+                advanceUntilIdle()
+                val shown = rig.dialogs.pending.value
+                if (shown != null && kind.isInstance(shown.request)) break
+                when (val request = shown?.request) {
+                    is AppDialogRequest.MultiChoice -> rig.dialogs.respond(shown.id, AppDialogResult.SelectedMany(request.options.map { it.value }))
+                    is AppDialogRequest.Options -> rig.dialogs.respond(shown.id, AppDialogResult.Selected("restore"))
+                    else -> {}
+                }
+                withContext(Dispatchers.Default) { delay(20) }
+            }
+            job.cancel()
+            while (!job.isCompleted) { advanceUntilIdle(); withContext(Dispatchers.Default) { delay(20) } }
+            assertTrue(job.isCancelled, "$kind")
+            assertNull(rig.dialogs.pending.value, "$kind: no dialog may stay open")
+            assertEquals("the live data", Files.readAllBytes(live).decodeToString(), "$kind")
+            assertEquals(listOf(bookmarks), Files.list(java.nio.file.Path.of(dir)).use { l -> l.map { it.fileName.toString() }.toList() }, "$kind")
+            assertFalse(Files.exists(rig.unzipFolder), "$kind")
+
+            val again = async { rig.backup.restoreAppDatabaseFromSourceWithUI(rig.host.over(zip), picked) }
+            answerAll(rig, again)
+            assertTrue(again.await(), "$kind: the next restore must run")
+        }
     }
 
     /** Both restores unpack into the same folder, so the second must wait until the first has finished with it. */

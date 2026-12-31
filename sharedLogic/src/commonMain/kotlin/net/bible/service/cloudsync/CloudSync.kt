@@ -67,6 +67,7 @@ import net.bible.service.llm.AiDatabaseLifetime
 import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
 import net.bible.service.db.queryLong
+import net.bible.service.db.replaceDatabaseFile
 import net.bible.service.db.requireIntactDatabase
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
@@ -1584,7 +1585,7 @@ class CloudSync(
     }
 
     /**
-     * The initial-download swap: close, copy the downloaded file over the local one, reopen. A [downloaded] file that is
+     * The initial-download swap: close, put the downloaded file in place of the local one, reopen. A [downloaded] file that is
      * not an intact database ([requireIntactDatabase]) is refused with [net.bible.service.db.DamagedDatabaseFileException]
      * before the local database is touched (#4112: damage in a download must never replace the local data).
      * Without a [replacement] it is a "Copy from cloud"; a merge, and the undoing of one, holds its own.
@@ -1616,9 +1617,8 @@ class CloudSync(
                     val addonState = readAddonLocalState(dbDef)
                     if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     dbDef.localDb.close()
-                    FileSystem.SYSTEM.delete(dbDef.localDbPath.toPath(), mustExist = false) // replace the file, not rewrite it in place
-                    FileSystem.SYSTEM.copy(downloaded, dbDef.localDbPath.toPath())
-                    runCatching { FileSystem.SYSTEM.delete(downloaded) } // best-effort: must not leave the local db closed
+                    replaceDatabaseFile(downloaded, dbDef.localDbPath.toPath()) // the local data stays until the new file is whole (#4421)
+                    runCatching { FileSystem.SYSTEM.delete(downloaded, mustExist = false) } // best-effort: must not leave the local db closed
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
                     mergeStageHookForTest?.invoke("swapped")
