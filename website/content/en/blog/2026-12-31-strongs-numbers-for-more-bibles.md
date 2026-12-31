@@ -123,7 +123,7 @@ The user guide tells more: [Strong's numbers as an add-on](/docs/documents/#stro
 ## Tell us what you find
 
 - **Wrong or missing numbers:** please write to
-  [the feedback issue on GitHub](https://github.com/AndBible/and-bible/issues/FEEDBACK_ISSUE). Tell us the Bible,
+  [the feedback issue on GitHub](https://github.com/AndBible/and-bible/issues/4454). Tell us the Bible,
   the verse and the word, and the right number if you know it. This is the best place, because
   nothing gets lost there.
 - **Which Bible should be next?** Suggest a Bible that you would like to have Strong's numbers and
