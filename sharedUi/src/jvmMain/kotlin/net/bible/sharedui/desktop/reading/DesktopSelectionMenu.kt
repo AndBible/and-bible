@@ -36,7 +36,7 @@ import net.bible.sharedui.host.reading.HostSelectionMenu
 import net.bible.sharedui.host.reading.SelectionMenuRow
 
 /**
- * AndBible's selection menu on a right-click in a desktop reading pane (D3a). The menu is a DOM menu drawn by the page at
+ * AndBible's selection menu on a right-click, or on Windows a long press, in a desktop reading pane (D3a). The menu is a DOM menu drawn by the page at
  * the pointer ([PART]); this class is the Kotlin side. The logic is the hoisted [HostSelectionMenu] (same rows, labels and
  * actions as iOS).
  *
@@ -212,12 +212,26 @@ class DesktopSelectionMenu(
     },
     close: close
   };
+  // A long press (#4438). Chromium puts its own handles and "Copy" bar on a word it selected by touch; they lie over this menu
+  // and take no touch in a WebView2 pane. A selection the page sets has neither. And Chromium selects nothing when the finger
+  // is on the last half letter of a word, where the text position is already after the word.
+  function settleTouchSelection(sel) {
+    var n = sel.anchorNode;
+    if (sel.isCollapsed) {
+      if (!n || n.nodeType !== 3 || !/\S/.test(n.data.charAt(sel.anchorOffset - 1))) return;
+      sel.modify('extend', 'backward', 'word');
+    }
+    var range = sel.getRangeAt(0).cloneRange();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
   // The page's own contextmenu handlers (bubble, e.g. read history) win: they prevent the default first.
   window.addEventListener('contextmenu', function (e) {
     if (menu) close();
     if (e.defaultPrevented) return;
     try {
       var sel = window.getSelection ? window.getSelection() : null;
+      if (sel && e.pointerType === 'touch') settleTouchSelection(sel);
       if (!sel || sel.isCollapsed || !window.bibleView || !window.bibleView.querySelection) return;
       var q = window.bibleView.querySelection();
       if (q === null || q === undefined) return;

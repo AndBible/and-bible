@@ -204,4 +204,51 @@ class DesktopSelectionMenuTest {
         override fun syncNow() {}
         override fun escapeAllowed(windowId: String) = true
     }
+
+    /**
+     * Runs the page's contextmenu listener in node on a fake selection of the word "water" and returns what was called on it.
+     * [caret]: where a collapsed selection is in the word, null when the word is selected.
+     */
+    private fun selectionCallsOnContextMenu(pointerType: String, caret: Int?): String {
+        val harness = """
+            const listeners = {}, calls = [], posts = [];
+            const text = {nodeType: 3, data: 'water'};
+            const sel = {
+              isCollapsed: ${caret != null}, anchorNode: text, anchorOffset: ${caret ?: 0},
+              getRangeAt: () => ({cloneRange: () => 'word'}),
+              removeAllRanges() { calls.push('clear'); }, addRange(r) { calls.push('set ' + r); },
+              modify(how, way, what) { calls.push(how + ' ' + way + ' ' + what); this.isCollapsed = false; },
+            };
+            global.document = {addEventListener() {}};
+            global.window = {
+              addEventListener: (name, fn) => { (listeners[name] = listeners[name] || []).push(fn); },
+              getSelection: () => sel, bibleView: {querySelection: () => ({})},
+              __abDesktop: {post: o => posts.push(o.type)},
+            };
+            ${DesktopSelectionMenu.PART}
+            listeners.contextmenu.forEach(fn => fn({pointerType: '$pointerType', clientX: 1, clientY: 1, preventDefault() {}}));
+            console.log(calls.concat(posts).join(', '));
+        """.trimIndent()
+        val process = ProcessBuilder("node", "-e", harness).redirectErrorStream(true).start()
+        val out = process.inputStream.bufferedReader().readText().trim()
+        assertEquals(0, process.waitFor(), out)
+        return out
+    }
+
+    @Test
+    fun aLongPressSetsTheSelectionAnewSoThatEdgeDropsItsOwnBarAndHandles() {
+        assertEquals("clear, set word, contextmenu", selectionCallsOnContextMenu("touch", caret = null))
+    }
+
+    @Test
+    fun aLongPressOnTheLastHalfLetterSelectsTheWordToo() {
+        assertEquals("extend backward word, clear, set word, contextmenu", selectionCallsOnContextMenu("touch", caret = 5))
+        assertEquals("", selectionCallsOnContextMenu("touch", caret = 0), "no word before the finger")
+    }
+
+    @Test
+    fun aRightClickLeavesTheSelectionAlone() {
+        assertEquals("contextmenu", selectionCallsOnContextMenu("mouse", caret = null))
+        assertEquals("", selectionCallsOnContextMenu("mouse", caret = 5))
+    }
 }
