@@ -714,7 +714,7 @@ fun iosReadingPaneFactory(
             UIKitView(
                 // Detach from any previous (disposed) interop holder before re-parenting the cached view.
                 factory = { entry.webView.apply { removeFromSuperview() } },
-                modifier = Modifier.matchParentSize().testTag("pane-$windowId")
+                modifier = Modifier.matchParentSize().webViewMinHeight().testTag("pane-$windowId")
                     .semantics { this[PaneAttachGeneration] = attachGeneration }
                     .wheelScrollsWebView(windowId, entry.webView),
                 update = {},
