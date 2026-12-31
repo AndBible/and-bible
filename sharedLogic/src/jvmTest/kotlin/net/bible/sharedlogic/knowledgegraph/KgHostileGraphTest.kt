@@ -21,6 +21,7 @@ import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
@@ -36,15 +37,19 @@ class KgHostileGraphTest {
 
     /** The page of `person:e`, with [sql] in the file. The entities 1 to 4 are `person:e`, `f`, `g` and `h`. */
     private fun page(vararg sql: String): KgPage.Entity {
-        val entities = listOf("e", "f", "g", "h").mapIndexed { i, name ->
-            "INSERT INTO entity VALUES (${i + 1}, 'person:$name', 'person', NULL)"
-        }
-        val path = files.database("graph.sqlite3", sql = entities + sql)
-        val graph = KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }
+        val graph = graph(sql.toList())
         assertTrue(graph.refresh())
         val (page, time) = measureTimedValue { graph.page(KgKey.Entity("person:e"), "en") }
         assertTrue(time < 15.seconds, "$time")
         return page as KgPage.Entity
+    }
+
+    private fun graph(sql: List<String>, indexes: List<String> = KgTestFiles.INDEXES): KnowledgeGraphService {
+        val entities = listOf("e", "f", "g", "h").mapIndexed { i, name ->
+            "INSERT INTO entity VALUES (${i + 1}, 'person:$name', 'person', NULL)"
+        }
+        val path = files.database("graph.sqlite3", sql = entities + sql, indexes = indexes)
+        return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }
     }
 
     /** [ROWS] rows for the columns of `relation` after the id; in them `i` is the number of the row. */
@@ -65,6 +70,34 @@ class KgHostileGraphTest {
             relations(ROWS, "2, 'father', 3, NULL, NULL, 'stated'"),
         )
         assertEquals(listOf<String?>("person:f"), page.section("family.siblings").keys())
+    }
+
+    /**
+     * `person:e` is the same as the first of [ROWS] persons, each the same as the next. The last of them has the father of
+     * `person:e`, and so has `person:f`.
+     */
+    private val chain = listOf(
+        "$NUMBERS INSERT INTO entity SELECT 100 + i, 'person:' || i, 'person', NULL FROM n",
+        relations(0, "CASE i WHEN 1 THEN 1 ELSE 99 + i END, 'same-as', 100 + i, NULL, NULL, 'stated'"),
+    ) + listOf(1, 2, 100 + ROWS).mapIndexed { i, child ->
+        "INSERT INTO relation VALUES (${ROWS + 1 + i}, $child, 'father', 3, NULL, NULL, 'stated', 1)"
+    }
+
+    /** An author can run ANALYZE, so such a file is used; but its numbers can be anything. */
+    @Test fun aLongChainWithFalseStatistics() {
+        val page = page(*chain.toTypedArray(), "ANALYZE",
+            "UPDATE sqlite_stat1 SET stat = '1000000 1000000 1000000' WHERE tbl = 'relation'")
+        assertEquals(listOf<String?>("person:1"), page.section("sameAs").keys())
+        assertEquals(listOf<String?>("person:f"), page.section("family.siblings").keys())
+    }
+
+    /** SQLite does not use these indexes to look up a number. */
+    @Test fun aLongChainWithIndexesOfAnotherCollationIsRefused() {
+        val indexes = KgTestFiles.INDEXES.map {
+            it.replace("relation(subject", "relation(subject COLLATE NOCASE")
+                .replace("relation(object", "relation(object COLLATE NOCASE")
+        }
+        assertFalse(graph(chain, indexes).refresh())
     }
 
     @Test fun manyNotesOnManyRows() {

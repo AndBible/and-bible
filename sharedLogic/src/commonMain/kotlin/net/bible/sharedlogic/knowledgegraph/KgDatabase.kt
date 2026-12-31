@@ -94,9 +94,20 @@ internal class KgDatabase private constructor(
     private class ClosingConnection(private val db: SQLiteConnection) : SQLiteConnection by db {
         private val statements = ArrayList<SQLiteStatement>()
 
-        override fun prepare(sql: String): SQLiteStatement = db.prepare(sql).also { statements += it }
+        override fun prepare(sql: String): SQLiteStatement = ClosingStatement(db.prepare(sql)).also { statements += it }
 
         override fun close() = db.use { statements.forEach { it.close() } }
+    }
+
+    /** Can be closed twice, whatever the driver says to that. */
+    private class ClosingStatement(private val statement: SQLiteStatement) : SQLiteStatement by statement {
+        private var isClosed = false
+
+        override fun close() {
+            if (isClosed) return
+            isClosed = true
+            statement.close()
+        }
     }
 
     private class UnusableException(message: String) : Exception(message)
@@ -227,13 +238,22 @@ internal class KgDatabase private constructor(
             fun isInteger(column: String) =
                 columns.any { it["name"] == column && it["type"].equals("INTEGER", ignoreCase = true) }
 
+            val indexes = db.pragma("index_list", table)
+
+            /** Null when the index has another collation: SQLite does not use it to look up a number. */
+            fun firstColumn(index: Map<String, String?>): String? = db.pragma("index_xinfo", index["name"].orEmpty())
+                .firstOrNull()?.takeIf { it["coll"].equals("BINARY", ignoreCase = true) }?.get("name")
+
             KEYS[table]?.let { wanted ->
                 val key = columns.filter { it["pk"] != "0" }.sortedBy { it["pk"]?.toInt() }.map { it["name"] }
-                if (key != wanted || !isInteger(wanted.first())) throw UnusableException("$table has another primary key")
+                // An INTEGER PRIMARY KEY is the table itself, without an index.
+                val isUsed = indexes.filter { it["origin"] == "pk" }.all { firstColumn(it) == wanted.first() }
+                if (key != wanted || !isInteger(wanted.first()) || !isUsed) {
+                    throw UnusableException("$table has another primary key")
+                }
             }
             INDEXED[table]?.let { wanted ->
-                val first = db.pragma("index_list", table).filter { it["partial"] == "0" }
-                    .mapTo(HashSet()) { db.pragma("index_info", it["name"].orEmpty()).firstOrNull()?.get("name") }
+                val first = indexes.filter { it["partial"] == "0" }.mapTo(HashSet()) { firstColumn(it) }
                 wanted.forEach { if (it !in first || !isInteger(it)) throw UnusableException("$table has no index of $it") }
             }
         }

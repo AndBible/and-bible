@@ -131,6 +131,9 @@ class KgDatabaseValidationTest {
             changed("relation", "relation", id, "id INTEGER"),
             changed("text", "text", ", PRIMARY KEY (entity, lang, kind)) WITHOUT ROWID", ")"),
             changed("text-order", "text", "(entity, lang, kind)", "(lang, kind, entity)"),
+            changed("text-nocase", "text", "entity INTEGER NOT NULL", "entity INTEGER NOT NULL COLLATE NOCASE"),
+            changed("entity-nocase", "entity", "$id, key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT)",
+                "id INTEGER COLLATE NOCASE PRIMARY KEY, key TEXT NOT NULL, type TEXT NOT NULL, gender TEXT) WITHOUT ROWID"),
             changed("note", "relation_note", ", PRIMARY KEY (relation, lang)) WITHOUT ROWID", ")"),
         )))
     }
@@ -147,6 +150,7 @@ class KgDatabaseValidationTest {
         assertEquals(listOf("relation_subj-1.sqlite3"), usable(listOf(
             without("relation_subj", "CREATE INDEX other ON relation(subject)"),
             without("relation_obj", "CREATE INDEX part ON relation(object) WHERE seq IS NULL"),
+            without("relation_subj", "CREATE INDEX nocase ON relation(subject COLLATE NOCASE)"),
             without("time_entity", "CREATE INDEX second ON time(sort, entity)"),
         )))
     }

@@ -18,6 +18,7 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteStatement
 import kotlinx.coroutines.CancellationException
 import net.bible.service.db.openSqliteImmutable
 import net.bible.sharedcore.log.Log
@@ -169,6 +170,33 @@ class KgDatabaseLifecycleTest {
         assertEquals("person:a", key)
         assertNotOpen()
         files.fs.delete(path)
+    }
+
+    /** Closing a statement twice is an error in some drivers. */
+    @Test fun aStatementIsClosedOnlyOnce() {
+        install("person:a")
+        var closed = 0
+        val database = assertNotNull(KgDatabase.open(path.toString()) { file ->
+            val db = openSqliteImmutable(file)
+            object : SQLiteConnection by db {
+                override fun prepare(sql: String): SQLiteStatement {
+                    val statement = db.prepare(sql)
+                    return object : SQLiteStatement by statement {
+                        private var isClosed = false
+
+                        override fun close() {
+                            check(!isClosed) { "closed twice" }
+                            isClosed = true
+                            closed++
+                            statement.close()
+                        }
+                    }
+                }
+            }
+        })
+        closed = 0
+        assertEquals("person:a", database.read { it.entity() })
+        assertEquals(1, closed)
     }
 
     /** A page of a book makes many lookups. */

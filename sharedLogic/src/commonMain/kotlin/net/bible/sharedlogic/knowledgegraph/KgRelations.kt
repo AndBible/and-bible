@@ -250,13 +250,15 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      * The ids of this entity and of all that are `same-as` it, also through others. They have the same parents, but are not
      * its siblings.
      */
-    private fun sameEntities(): Set<Long> = db.query(
-        "WITH RECURSIVE same(id) AS (VALUES (${entity.id}) UNION " +
-            "SELECT CASE WHEN step.subject = same.id THEN step.object ELSE step.subject END FROM same " +
-            "JOIN relation step " +
-            "ON step.subject = same.id OR step.object = same.id WHERE step.predicate = 'same-as' " +
-            "AND ${adopted("step")}) SELECT id FROM same"
-    ) { it.getLong(0) }.toSet()
+    private fun sameEntities(): Set<Long> {
+        // Not one step with OR: with false statistics in the file SQLite would read the whole table for each entity.
+        fun step(from: String, to: String) = "SELECT step.$to FROM same JOIN relation step ON step.$from = same.id " +
+            "WHERE step.predicate = 'same-as' AND ${adopted("step")}"
+        return db.query(
+            "WITH RECURSIVE same(id) AS (VALUES (${entity.id}) UNION ${step("subject", "object")} " +
+                "UNION ${step("object", "subject")}) SELECT id FROM same"
+        ) { it.getLong(0) }.toSet()
+    }
 
     /** The rows of this entity's parents: of a repeated one only the most certain. */
     private class OwnParents(rows: List<KgRelation>) {
