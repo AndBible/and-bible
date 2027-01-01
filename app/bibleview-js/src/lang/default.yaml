@@ -309,6 +309,14 @@ kgTimelineOf: Events of %s
 kgTimelineShowAll: Show all events
 # Above a list of events with years. %s is the system of dating, for example "Ussher's chronology".
 kgYearsAreEstimates: Years are estimates (%s)
+# Marks for what is open to doubt about an event in such a list. Beside its year:
+kgTimelineYearUncertain: year uncertain
+# In the place of the year when there is none: when it happened is not certain.
+kgTimelineTimeUncertain: time uncertain
+# Beside the name of the event, in the list of one person: that this person had a part in it is not certain.
+kgTimelinePartUncertain: involvement uncertain
+# The same in the list of one place: that it happened there is not certain.
+kgTimelinePlaceUncertain: place uncertain
 # Buttons above and below the events that are shown. They add more of the same list.
 kgTimelineEarlier: Show earlier events
 kgTimelineLater: Show later events

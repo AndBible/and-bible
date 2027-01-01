@@ -111,11 +111,13 @@ data class KgTimelineItem(
     /** An astronomical year: 1 BC is 0. Null, as [yearTo], when the graph gives none. */
     val yearFrom: Long?,
     val yearTo: Long?,
-    /** The weaker one of the place in time and of what makes the item a part of this timeline. */
-    val certainty: String,
+    /** That of the years, or without any that of the position in time. It says nothing of the event itself. */
+    val timeCertainty: String,
+    /** That of what makes the item a part of the timeline of a person or place. `stated` when there can be no doubt about it. */
+    val partCertainty: String,
     /** The OSIS id of the book of [passage]. */
     val book: String?,
-    /** What to show: see [KgVerseNames]. The OSIS id when no names were asked for. */
+    /** What to show, a name in full: see [KgVerseNames]. The OSIS id when no names were asked for. */
     val bookName: String?,
     /** Where the event is told first in the Bible. */
     val passage: KgVerseRange?,

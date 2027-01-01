@@ -319,6 +319,10 @@ type TranslatedStrings = {
     kgTimelineOf: string
     kgTimelineShowAll: string
     kgYearsAreEstimates: string
+    kgTimelineYearUncertain: string
+    kgTimelineTimeUncertain: string
+    kgTimelinePartUncertain: string
+    kgTimelinePlaceUncertain: string
     kgTimelineEarlier: string
     kgTimelineLater: string
 }

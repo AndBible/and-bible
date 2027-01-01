@@ -84,9 +84,9 @@ val VerseRange.abbreviated: String get() = withMonitor(bookNameMonitor) {
     }
 }
 
-/** The names of the verses of knowledge graph pages in the numbers of [versification], short as [abbreviated]. */
+/** The names of the verses of knowledge graph pages in the numbers of [versification], short as [abbreviated], and of their books. */
 fun knowledgeGraphVerseNames(versification: Versification) =
-    KgVerseNames(versification, { it.abbreviated }, { versification.getShortName(it) })
+    KgVerseNames(versification, { it.abbreviated }, { versification.getShortName(it) }, { versification.getLongName(it) })
 
 interface Document {
     suspend fun contentMap(): Map<String, Any>

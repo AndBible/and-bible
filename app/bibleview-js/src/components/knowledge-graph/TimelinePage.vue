@@ -20,7 +20,7 @@
   of the page with its links can be reached.
 -->
 <template>
-  <KgPageFrame :icon="faTimeline" :kind="strings.kgTimeline" :title="title" :sources="page.sources">
+  <KgPageFrame class="kg-timeline-page" :icon="faTimeline" :kind="strings.kgTimeline" :title="title" :sources="page.sources">
     <p>
       <a v-if="page.scope" class="kg-open-page" :href="kgLink('entity/' + page.scope.key)">{{ strings.kgOpenPage }}</a>
       <a v-else class="kg-open-page" :href="kgLink('start')">{{ strings.kgOpenStart }}</a>
@@ -39,16 +39,21 @@
           <ul role="list">
             <li
               v-for="item in group.items" :id="isAnchor(item) ? 'kg-timeline-anchor' : undefined" :key="timelineItemKey(item)"
-              class="kg-event" :class="{'kg-anchor': isAnchor(item), 'kg-open-to-doubt': item.certainty === 'uncertain'}"
+              class="kg-event" :class="{'kg-anchor': isAnchor(item), 'kg-open-to-doubt': isTimeDoubtful(item) || isPartDoubtful(item)}"
               :data-opens-here="isAnchor(item) ? '' : undefined"
             >
               <span class="kg-rail" aria-hidden="true"><span class="kg-dot"/></span>
               <div class="kg-event-text">
                 <a :href="kgLink('entity/' + item.ref.key)" :aria-current="isAnchor(item) ? 'true' : undefined"><bdi dir="auto">{{ item.ref.name }}</bdi></a>
                 <template v-if="item.kind !== 'event'">{{ " " }}<span class="kg-role kg-muted">{{ item.kind === "birth" ? strings.kgSection_time_birth : strings.kgSection_time_death }}</span></template>
-                <template v-if="item.certainty === 'uncertain'">{{ " " }}<span class="kg-uncertain">{{ strings.kgCertainty_uncertain }}</span></template>
-                <div v-if="years(item) || item.passage" class="kg-when">
-                  <span v-if="years(item)" class="kg-year">{{ years(item) }}</span>
+                <template v-if="isPartDoubtful(item)">{{ " " }}<span class="kg-uncertain">{{ partUncertain }}</span></template>
+                <!-- A doubt about the time belongs to this line: beside the name it would be one about the event. -->
+                <div v-if="years(item) || isTimeDoubtful(item) || item.passage" class="kg-when">
+                  <span v-if="years(item) || isTimeDoubtful(item)" class="kg-time">
+                    <span v-if="years(item)" class="kg-year">{{ years(item) }}</span>
+                    {{ " " }}
+                    <span v-if="isTimeDoubtful(item)" class="kg-uncertain">{{ years(item) ? strings.kgTimelineYearUncertain : strings.kgTimelineTimeUncertain }}</span>
+                  </span>
                   {{ " " }}
                   <a v-if="item.passage" class="kg-passage" :href="kgVerseLink(item.passage)"><bdi dir="auto">{{ item.passage.name }}</bdi></a>
                 </div>
@@ -91,6 +96,10 @@ const firstGroup = computed(() => groups.value.findIndex(group => group.items.in
 
 const anchorItem = props.page.items.find(({ref}) => ref.key === props.page.anchor);
 const isAnchor = (item: KgTimelineItem) => item === anchorItem;
+
+const isTimeDoubtful = ({timeCertainty}: KgTimelineItem) => timeCertainty === "uncertain";
+const isPartDoubtful = ({partCertainty}: KgTimelineItem) => partCertainty === "uncertain";
+const partUncertain = props.page.scope?.type === "place" ? strings.kgTimelinePlaceUncertain : strings.kgTimelinePartUncertain;
 
 /** The chronology is said once for all, so not here. */
 const years = ({yearFrom, yearTo}: KgTimelineItem) =>
@@ -165,7 +174,7 @@ onBeforeUnmount(() => observer?.disconnect());
   .kg-event {
     display: flex;
   }
-  // A line through all events, with a dot for each. Hollow when the event is open to doubt.
+  // A line through all events, with a dot for each. Hollow when its time or its place in this list is open to doubt.
   .kg-rail {
     --kg-rail-line: 1px solid var(--kg-line);
     flex: none;
@@ -217,11 +226,21 @@ onBeforeUnmount(() => observer?.disconnect());
   .kg-when {
     font-size: var(--kg-small);
   }
-  .kg-year {
+  .kg-time {
     margin-inline-end: 0.6em;
+    > .kg-uncertain {
+      font-size: inherit; // the line is small already
+    }
   }
   .kg-earlier {
     margin-bottom: 0.5em;
+  }
+}
+// What is below the events. If the browser kept one of these in its place when events come above it, the end of the list
+// would stay near and all of the timeline be read at once. The empty end of the page is in BibleView.vue.
+.kg-timeline-page {
+  .kg-later, .kg-sources {
+    overflow-anchor: none;
   }
 }
 .kg-page .kg-chronology {

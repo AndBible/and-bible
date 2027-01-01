@@ -13,7 +13,7 @@ import {kgLink} from "@/utils/knowledge-graph";
 const PERSON = {key: "person:x", type: "person", name: "X", summary: null};
 const event = (name, values = {}) => ({
     ref: {key: `event:${name}`, type: "event", name, summary: null}, kind: "event", sort: 1, yearFrom: null, yearTo: null,
-    certainty: "stated", book: null, bookName: null, passage: null, ...values,
+    timeCertainty: "stated", partCertainty: "stated", book: null, bookName: null, passage: null, ...values,
 });
 const life = kind => event("x", {ref: PERSON, kind});
 const year = (yearFrom, yearTo = yearFrom) => event("e", {yearFrom, yearTo});
@@ -94,10 +94,44 @@ describe("what a timeline shows", () => {
         expect(text(show(timeline({chronology: "constructor", items: [year(1)]})))).toContain("Years are estimates (constructor)");
     });
 
-    it("marks what is uncertain by a word and a hollow dot", () => {
-        const wrapper = show(timeline({items: [event("a", {certainty: "uncertain"}), event("b"), event("c", {certainty: "inferred"})]}));
-        expect(rows(wrapper)).toEqual(["a uncertain", "b", "c"]);
-        expect(wrapper.findAll(".kg-event").map(e => e.classes("kg-open-to-doubt"))).toEqual([true, false, false]);
+    const DOUBTFUL_TIME = {timeCertainty: "uncertain"}, DOUBTFUL_PART = {partCertainty: "uncertain"};
+    /** The texts beside the name of the only event, and those of the line below it, in the order a screen reader has them. */
+    const beside = (item, scope = null) => {
+        const wrapper = show(timeline({scope, items: [item]}));
+        const below = wrapper.find(".kg-when");
+        const all = rows(wrapper)[0];
+        const second = below.exists() ? text(below).trim() : "";
+        return [all.slice(0, all.length - second.length).trim(), second];
+    };
+
+    it("marks a doubtful year beside the year, and not the event", () => {
+        const passage = {first: 1, last: 1, osis: "Gen.21.2", name: "Gen 21:2"};
+        expect(beside(event("Birth of Isaac", {...DOUBTFUL_TIME, yearFrom: -1895, yearTo: -1895, passage})))
+            .toEqual(["Birth of Isaac", "about 1896 BC year uncertain Gen 21:2"]);
+        expect(beside(event("x", {ref: PERSON, kind: "birth", ...DOUBTFUL_TIME, yearFrom: 1, yearTo: 1}), PERSON))
+            .toEqual(["X Birth", "about AD 1 year uncertain"]);
+    });
+
+    it("says of an event without a year that its time is doubtful, and not the event", () => {
+        expect(beside(event("a", DOUBTFUL_TIME))).toEqual(["a", "time uncertain"]);
+    });
+
+    it("marks a doubtful part in an event beside the event, and says what is doubtful", () => {
+        const item = event("a", {...DOUBTFUL_PART, yearFrom: 1, yearTo: 1});
+        expect(beside(item, PERSON)).toEqual(["a involvement uncertain", "about AD 1"]);
+        expect(beside(item, {...PERSON, key: "place:x", type: "place"})).toEqual(["a place uncertain", "about AD 1"]);
+    });
+
+    it("marks each of two doubts in its own place", () => {
+        expect(beside(event("a", {...DOUBTFUL_PART, ...DOUBTFUL_TIME, yearFrom: 1, yearTo: 1}), PERSON))
+            .toEqual(["a involvement uncertain", "about AD 1 year uncertain"]);
+    });
+
+    it("has a hollow dot for either doubt only", () => {
+        const items = [event("a", DOUBTFUL_TIME), event("b", DOUBTFUL_PART), event("c"), event("d", {timeCertainty: "inferred", partCertainty: "inferred"})];
+        const wrapper = show(timeline({scope: PERSON, items}));
+        expect(wrapper.findAll(".kg-event").map(e => e.classes("kg-open-to-doubt"))).toEqual([true, true, false, false]);
+        expect(rows(wrapper).slice(2)).toEqual(["c", "d"]);
     });
 
     it("says which are a birth and a death", () => {
@@ -166,21 +200,22 @@ describe("the links of a timeline", () => {
 });
 
 describe("a timeline opened at an event", () => {
-    const setupContent = async () => {
+    /** Where the page scrolls to when a document of [type] is set up with [jump]. */
+    const setupContent = async (jump = {}, type = "knowledge-graph") => {
         wrappers.push(mount(defineComponent({
             setup() {
                 useScroll({}, {disableAnimations: true}, ref({topOffset: 0}),
-                    {highlightOrdinal: () => {}, resetHighlights: () => {}}, ref(Promise.resolve()));
+                    {highlightOrdinal: () => {}, resetHighlights: () => {}}, ref(Promise.resolve()), [{type}]);
                 return () => h("div", {id: "top"});
             },
         }), {attachTo: document.body}));
         vi.spyOn(window, "scrollTo").mockImplementation(() => {});
         vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () {
-            return {top: this.classList.contains("kg-anchor") ? 700 : 0, bottom: 0, left: 0, right: 0, width: 0, height: 0};
+            return {top: this.classList.contains("kg-anchor") ? 700 : this.classList.contains("target") ? 300 : 0, bottom: 0, left: 0, right: 0, width: 0, height: 0};
         });
         // jsdom has none, and the log of the scroll reads it.
-        document.querySelectorAll("#top, .kg-anchor").forEach(e => { e.innerText = ""; e.style.lineHeight = e.style.fontSize = "20px"; });
-        emit("setup_content", {jumpToOrdinal: null, jumpToAnchor: null, jumpToId: null, topOffset: 0, bottomOffset: 0});
+        document.querySelectorAll("#top, .kg-anchor, .target").forEach(e => { e.innerText = ""; e.style.lineHeight = e.style.fontSize = "20px"; });
+        emit("setup_content", {jumpToOrdinal: null, jumpToAnchor: null, jumpToId: null, topOffset: 0, bottomOffset: 0, ...jump});
         await flushPromises();
         return window.scrollTo.mock.calls.at(-1)[1];
     };
@@ -196,6 +231,25 @@ describe("a timeline opened at an event", () => {
         const wrapper = show(timeline({items: [event("a")]}));
         expect(wrapper.find(".kg-anchor, [aria-current]").exists()).toBe(false);
         expect(await setupContent()).toBe(0);
+    });
+
+    it.each([
+        ["verse", "o-5", {jumpToOrdinal: 5}], ["anchor", "o-5", {jumpToAnchor: 5}], ["id", "there", {jumpToId: "there"}],
+    ])("goes to the %s that was asked for instead", async (_name, id, jump) => {
+        show(timeline({items: [event("a"), event("b")], anchor: "event:b"}));
+        const target = document.createElement("div");
+        Object.assign(target, {id, className: "target"});
+        document.body.appendChild(target);
+        try {
+            expect(await setupContent(jump)).toBe(300);
+        } finally {
+            target.remove();
+        }
+    });
+
+    it("is the only document that can say where it opens: the HTML of a module cannot", async () => {
+        show(timeline({items: [event("a"), event("b")], anchor: "event:b"}));
+        for (const type of ["osis", "bible", "multi", "notes"]) expect(await setupContent({}, type), type).toBe(0);
     });
 });
 
@@ -284,6 +338,17 @@ describe("the parts of a long timeline", () => {
         expect(wrapper.find(".kg-earlier").exists()).toBe(false);
         expect(first.isConnected).toBe(true);
         expect(wrapper.get(".kg-anchor").text()).toBe("e180");
+    });
+
+    it("reads the earlier events once when its button is tapped twice", async () => {
+        const kgTimelineRows = reader(all);
+        const wrapper = show(timeline({total: 250, offset: 130, items: all.slice(130, 230)}), {kgTimelineRows});
+        const button = wrapper.get(".kg-earlier button");
+        button.element.click();
+        button.element.click();
+        await flushPromises();
+        expect(kgTimelineRows.mock.calls.map(c => c.slice(1))).toEqual([[30, 100]]);
+        expect(names(wrapper)).toEqual(all.slice(30, 230).map(i => i.ref.name));
     });
 
     it("leaves the rows of every book in place when earlier ones come, also when they join the first group", async () => {

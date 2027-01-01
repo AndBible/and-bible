@@ -47,7 +47,8 @@ class KgTimelineQueryTest {
         }.timeline()
         assertEquals(listOf("first", "a", "b", "late"), page.items.names())
         assertEquals(listOf(0L, -1999L, null, null), page.items.map { it.yearFrom })
-        assertEquals(listOf("stated", "uncertain", "stated", "stated"), page.items.map { it.certainty })
+        assertEquals(listOf("stated", "uncertain", "stated", "stated"), page.items.map { it.timeCertainty })
+        assertEquals(setOf("stated"), page.items.mapTo(HashSet()) { it.partCertainty })
         assertEquals(listOf(null, "Gen", null, null), page.items.map { it.book })
         assertEquals("Gen.12.1-Gen.12.3", page.items[1].passage?.osis)
         assertEquals(listOf<Any?>(null, "ussher", 4, 0, null), page.run { listOf(scope, chronology, total, offset, anchor) })
@@ -86,14 +87,28 @@ class KgTimelineQueryTest {
         assertEquals(listOf(KgViewLink("timeline", "timeline/all")), (graph.page(KgKey.Start, "en") as KgPage.Start).views)
     }
 
-    @Test fun anUncertainPartInAnEventIsMarkedInTheTimelineOfThatPerson() {
+    @Test fun theDoubtOfAPartInAnEventIsNotThatOfItsTime() {
         val graph = graph {
-            entity("person:p"); entity("event:sure"); entity("event:maybe"); time("event:sure", 1); time("event:maybe", 2)
+            entity("person:p"); entity("event:sure"); entity("event:maybe"); entity("event:when"); entity("place:x")
+            time("event:sure", 1); time("event:maybe", 2); time("event:when", 3, year = 3, certainty = "uncertain")
+            time("person:p", 4, kind = "death", certainty = "inferred")
             relation("event:sure", "participant", "person:p", "one", certainty = "uncertain"); relation("event:sure", "participant", "person:p", "other")
-            relation("event:maybe", "participant", "person:p", certainty = "uncertain")
+            relation("event:maybe", "participant", "person:p", certainty = "uncertain"); relation("event:when", "participant", "person:p")
+            relation("event:when", "location", "place:x", certainty = "uncertain")
         }
-        assertEquals(listOf("stated", "uncertain"), graph.timeline(KgScope.Entity("person:p")).items.map { it.certainty })
-        assertEquals(listOf("stated", "stated"), graph.timeline().items.map { it.certainty })
+        fun KgScope.doubts() = graph.timeline(this).items.map { Triple(it.ref.name, it.timeCertainty, it.partCertainty) }
+        assertEquals(
+            listOf(
+                Triple("sure", "stated", "stated"), Triple("maybe", "stated", "uncertain"), Triple("when", "uncertain", "stated"),
+                Triple("p", "inferred", "stated"),
+            ),
+            KgScope.Entity("person:p").doubts(),
+        )
+        assertEquals(listOf(Triple("when", "uncertain", "uncertain")), KgScope.Entity("place:x").doubts())
+        assertEquals(
+            listOf(Triple("sure", "stated", "stated"), Triple("maybe", "stated", "stated"), Triple("when", "uncertain", "stated")),
+            KgScope.All.doubts(),
+        )
     }
 
     @Test fun aLongTimelineOpensAroundTheAnchorAndGivesTheRestInParts() {

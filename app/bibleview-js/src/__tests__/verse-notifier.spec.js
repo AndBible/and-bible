@@ -110,6 +110,19 @@ describe("useVerseNotifier", () => {
         expect(scrolledToOrdinal).not.toHaveBeenCalled();
     });
 
+    it("finds the verse on a page that has only ordinals for scrolling", async () => {
+        const {scrolledToOrdinal} = mountNotifier();
+        const element = makeOrdinalElement(7, "Doc.1");
+        element.className = "";
+        delete element.dataset.ordinal;
+        element.dataset.scrollOrdinal = "7";
+        document.elementFromPoint.mockReturnValue(element);
+        scrollTo(500);
+        expect(document.elementFromPoint).toHaveBeenCalled();
+        await nextTick();
+        expect(scrolledToOrdinal).toHaveBeenCalledWith("Doc.1", 7);
+    });
+
     it.each(["isCrossReference", "isFootNote", "isOther"])(
         "does not sync back to the previous verse through its %s superscript (#4219)", async noteClass => {
             const {currentVerse, isScrolling, scrolledToOrdinal} = mountNotifier();
