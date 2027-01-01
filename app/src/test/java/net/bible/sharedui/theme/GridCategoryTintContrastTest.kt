@@ -94,6 +94,17 @@ class GridCategoryTintContrastTest {
                 assertAllCategoriesReadable("seed #${hexOf(seed)} ${if (dark) "dark" else "light"}", seed, dark, DisplayColorMode.NORMAL)
     }
 
+    /** #4470 tuned only the groups that were too close to a neighbour. */
+    @Test
+    fun `the soft look keeps the classic tint of every other category`() {
+        for (dark in listOf(false, true)) for (seed in listOf(null, 0xFFFF0000.toInt(), 0xFF336699.toInt())) {
+            val surfaceVariant = abColorScheme(seed, dark, DisplayColorMode.NORMAL).surfaceVariant.toArgb()
+            val tuned = if (dark) setOf(1, 5, 8) else setOf(4, 5)
+            for (group in GROUPS - tuned) assertEquals("dark=$dark, category $group",
+                hexOf(classicTint(surfaceVariant, group)), hexOf(categoryChipArgb(surfaceVariant, group, DisplayColorMode.NORMAL)))
+        }
+    }
+
     @Test
     fun `COLOR_EINK keeps every category readable`() {
         assertAllCategoriesReadable("COLOR_EINK light", 0xFFFF8000.toInt(), false, DisplayColorMode.COLOR_EINK)

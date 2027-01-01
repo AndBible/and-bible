@@ -37,7 +37,8 @@ private fun tint(base: Long, fraction: Float = 0.5f, contrast: Double = 1.0) = C
  * Mostly the classic `getBookColorAndGroup` palette; the minor prophets and the gospels are tuned, because their classic
  * yellow and orange end up as almost the same cream here (#4470). `GridCategoryDifferenceTest` has the limits.
  *
- * Major prophets and Revelation become the same pink. They are never next to each other in a Bible order.
+ * Major prophets and Revelation become the same pink, and history and the gospels nearly the same peach (as they did
+ * before). Neither pair is next to each other in a Bible order, only in the alphabetical one.
  */
 private val TINTS_LIGHT = listOf(
     tint(0xFFCCCCFE), // 0 Pentateuch

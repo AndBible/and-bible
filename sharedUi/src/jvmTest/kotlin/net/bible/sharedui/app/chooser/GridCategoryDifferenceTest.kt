@@ -68,7 +68,7 @@ private const val MIN_SOFT_SUCCESSIVE = 10.0
 /** Malachi and Matthew, the pair that a reader could not tell apart (5.6 in the light theme, 9.6 in the dark one). */
 private const val MIN_SOFT_MINOR_PROPHETS_GOSPELS = 12.0
 
-/** Two groups that meet only with some column counts or book orders: no pair is closer than the closest one before. */
+/** Two groups that meet only with some column counts or book orders. Pairs of two untouched classic tints set this limit. */
 private const val MIN_SOFT_TOUCHING = 5.9
 
 /** `GridButton.colorGroup` -> its name; -1 is the deuterocanonical books. */
