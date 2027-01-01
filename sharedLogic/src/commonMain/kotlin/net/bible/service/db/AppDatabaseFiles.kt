@@ -53,8 +53,10 @@ internal const val MERGE_ORIGINAL_SUFFIX = ".merge-original"
 internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
 
 /**
- * What belongs to the content of one database file and must never outlive it (#4443): a restore or a reset takes these
- * away with the file, or they would be applied to the data that replaced it.
+ * What belongs to the content of one database file and must not outlive it (#4443): a restore moves these away with the
+ * file, or they would be applied to the data that replaced it ([deleteUnfinishedMerge] is the reset's part). The
+ * exception is a damaged file set aside ([moveCorruptAside]): the copy from before an unfinished merge is then the
+ * user's only whole one, so it stays, and the next sync pass puts it back.
  */
 internal val CONTENT_BOUND_SUFFIXES = SIBLING_SUFFIXES + listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)
 

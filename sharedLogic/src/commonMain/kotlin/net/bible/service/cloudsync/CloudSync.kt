@@ -1919,8 +1919,8 @@ class CloudSync(
         syncMutex.withLock {  }
     }
 
-    /** True while [withoutSyncPasses] holds the sync lock. Written only under that lock. */
-    @kotlin.concurrent.Volatile private var passesRefused = false
+    /** Above 0 while a [withoutSyncPasses] waits for or holds the sync lock (raised before it locks, as [skipsRunning]). */
+    private val passesRefused = atomic(0)
 
     /**
      * Runs [block], a restore or a reset, with no sync pass under way: waits for the running one and refuses those that
@@ -1932,9 +1932,9 @@ class CloudSync(
      * lock, then [DatabaseContainer.replacingDatabases]; so never call this inside a replacement. Not reentrant, and
      * [block] must not wait for a pass.
      */
-    internal suspend fun <T> withoutSyncPasses(block: suspend () -> T): T = syncMutex.withLock {
-        passesRefused = true
-        try { block() } finally { passesRefused = false }
+    internal suspend fun <T> withoutSyncPasses(block: suspend () -> T): T {
+        passesRefused.incrementAndGet()
+        try { return syncMutex.withLock { block() } } finally { passesRefused.decrementAndGet() }
     }
 
     /** Drops the adapter so the next foreground sync signs in again (and can prompt), keeping all sync state. */
@@ -1990,12 +1990,12 @@ class CloudSync(
             return@withContext false
         }
         documentSettings.ensureLoaded()
+        if (passesRefused.value > 0) {
+            // Nothing runs, as above. The next pass takes what this one would have.
+            Log.i(TAG, "Not synchronizing: databases are being replaced")
+            return@withContext false
+        }
         if(syncMutex.isLocked) {
-            if (passesRefused) {
-                // Nothing runs, as above. The next pass takes what this one would have.
-                Log.i(TAG, "Not synchronizing: databases are being replaced")
-                return@withContext false
-            }
             // A skip (skipPatchGaps) is no pass: the caller expects one, so wait for the skip and run it afterwards.
             if (!skipRunning) {
                 Log.i(TAG, "Already synchronizing")
