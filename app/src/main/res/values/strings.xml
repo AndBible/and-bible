@@ -2702,6 +2702,7 @@
     <!-- #4421: title and text of the message shown when the storage is full. The title gives the reason. -->
     <string name="storage_full_title">Not enough free space</string>
     <string name="storage_full_message">Free up some space and try again.</string>
+    <string name="chosen_file_incomplete">The chosen file may now be incomplete.</string>
     <!-- #4421: a database restore failed or was cut off, and the data from before it could not be put back. -->
     <string name="restore_not_undone">The data from before an unfinished restore could not be put back. It is kept on this device. Close and open the app to try again.</string>
     <string name="restore_the_rest">Restore the rest</string>

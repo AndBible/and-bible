@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.platform.files.PartlyReplacedException
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterOutputStream
@@ -44,6 +45,7 @@ private val EMPTY_CHECK_LIMIT = 10.seconds
  * that does not tell within [emptyCheckLimit] whether the document is empty counts as "may have had".
  *
  * @throws IOException when the document cannot be opened (for whatever reason of the provider), written or synced
+ * @throws PartlyReplacedException for such a failure after the opening, if the document was not known to be empty
  */
 internal suspend fun ContentResolver.replaceDocument(
     document: Uri,
@@ -51,14 +53,19 @@ internal suspend fun ContentResolver.replaceDocument(
     write: suspend (OutputStream) -> Unit,
 ) {
     val wasEmpty = isKnownEmpty(document, emptyCheckLimit)
+    var opened = false
     var complete = false
     try {
         openForReplacing(document, wasEmpty).use { stream ->
+            opened = true
             write(UnclosedStream(stream))
             stream.flush()
             sync(stream)
         }
         complete = true
+    } catch (e: IOException) {
+        if (opened && !wasEmpty) throw PartlyReplacedException(e)
+        throw e
     } finally {
         if (!complete && wasEmpty) removeIncompleteDocument(document)
     }

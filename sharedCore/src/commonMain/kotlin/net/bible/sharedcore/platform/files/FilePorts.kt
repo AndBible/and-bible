@@ -20,8 +20,23 @@ enum class DeliveryDestinations {
     /** Windows, Linux: no share sheet; the only destination is the save dialog. */
     SAVE_ONLY,
 }
-/** [DISK_FULL] is a failure that the user can fix, so it is not offered for reporting. */
-enum class DeliveryResult { DELIVERED, CANCELLED, FAILED, DISK_FULL }
+/**
+ * [DISK_FULL] is a failure that the user can fix, so it is not offered for reporting. The `_INCOMPLETE` values are the
+ * same failures after the save had started to overwrite a file that was not known to be empty: the user must be told
+ * that the chosen file may no longer be good.
+ */
+enum class DeliveryResult { DELIVERED, CANCELLED, FAILED, DISK_FULL, FAILED_INCOMPLETE, DISK_FULL_INCOMPLETE }
+
+/** A save failed after it had started to overwrite a file that was not known to be empty. */
+class PartlyReplacedException(cause: Throwable) : okio.IOException(cause.message, cause)
+
+/** The result of a delivery that failed with [e]. */
+fun failedDeliveryResult(e: Throwable): DeliveryResult = when {
+    e is PartlyReplacedException && isDiskFull(e) -> DeliveryResult.DISK_FULL_INCOMPLETE
+    e is PartlyReplacedException -> DeliveryResult.FAILED_INCOMPLETE
+    isDiskFull(e) -> DeliveryResult.DISK_FULL
+    else -> DeliveryResult.FAILED
+}
 enum class BackupFileType { SQLITE3, ZIP, UNKNOWN }
 
 interface FilePicker {

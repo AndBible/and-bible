@@ -81,8 +81,29 @@ class DesktopDeliveryFailureTest {
                     }
                 }
             })
-            assertEquals(DeliveryResult.FAILED, delivery.deliver(source.toString(), "target", SaveOrShare.SAVE, "application/zip", "application/zip", null, null, ""))
+            assertEquals(DeliveryResult.FAILED_INCOMPLETE, delivery.deliver(source.toString(), "target", SaveOrShare.SAVE, "application/zip", "application/zip", null, null, ""))
             assertEquals("", Files.readString(target))
+        } finally { Files.deleteIfExists(source); Files.deleteIfExists(target); Files.deleteIfExists(directory) }
+    }
+
+    @Test
+    fun portalFullDiskWhileOverwritingLeavesTheFileIncomplete() = portalFailsMidStream("original", "No space left on device", DeliveryResult.DISK_FULL_INCOMPLETE)
+
+    @Test
+    fun portalFailureOnAnEmptyTargetHadNothingToLose() = portalFailsMidStream("", "injected failure", DeliveryResult.FAILED)
+
+    private fun portalFailsMidStream(old: String, error: String, expected: DeliveryResult) = runTest {
+        val directory = Files.createTempDirectory("portal-failure")
+        val source = Files.writeString(directory.resolve("source"), "new data")
+        val target = Files.writeString(directory.resolve("target"), old)
+        try {
+            val delivery = DesktopFileDelivery(chooser(target), isPortalPath = { true }, openInput = { path ->
+                val input: InputStream = Files.newInputStream(path)
+                if (path == source) input else object : FilterInputStream(input) {
+                    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = throw IOException(error)
+                }
+            })
+            assertEquals(expected, delivery.deliver(source.toString(), "target", SaveOrShare.SAVE, "application/zip", "application/zip", null, null, ""))
         } finally { Files.deleteIfExists(source); Files.deleteIfExists(target); Files.deleteIfExists(directory) }
     }
 }
