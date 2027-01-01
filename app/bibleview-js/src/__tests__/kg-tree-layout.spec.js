@@ -19,7 +19,7 @@ import {describe, expect, it} from "vitest";
 import {boxSize, GAP_X, layoutTree, MARGIN, MAX_BOX_W, MIN_BOX_W, PAD} from "@/utils/kg-tree-layout";
 import {check} from "./helpers/kg-tree-check";
 import treeData from "./data/knowledge-graph/tree.json";
-import sample from "./data/knowledge-graph/tree-sample.json";
+import sample from "./data/knowledge-graph-families.json";
 
 // Builders. A person is a key; the name is the key unless said otherwise.
 
