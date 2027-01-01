@@ -7,14 +7,24 @@ import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.sharedcore.log.Log
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import kotlin.concurrent.thread
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val TAG = "ChosenDocument"
+
+/** How long the storage may take to tell whether a document is empty. */
+private val EMPTY_CHECK_LIMIT = 10.seconds
 
 /**
  * Replaces the content of a document the user chose with what [write] writes, and returns only when the storage has it.
@@ -23,13 +33,21 @@ private const val TAG = "ChosenDocument"
  * Android's stream drops the errors of its `close()`, so the document is synced before that: a storage that was pulled
  * out after the last write would otherwise look like a good save (#4463). [write] may close the stream it gets.
  *
+ * "Has it" goes only as far as the system can tell. Behind a pipe there is nothing to sync, and a provider may upload
+ * the content after the document was closed: a failure there cannot be seen, and the save counts as good.
+ *
  * A failure removes the document if it was empty before, so that an incomplete file cannot be taken for a good one. A
- * document that had content, or may have had, stays: a cloud provider may still have the old content intact.
+ * document that had content, or may have had, stays: a cloud provider may still have the old content intact. A storage
+ * that does not tell within [emptyCheckLimit] whether the document is empty counts as "may have had".
  *
  * @throws IOException when the document cannot be opened (for whatever reason of the provider), written or synced
  */
-internal suspend fun ContentResolver.replaceDocument(document: Uri, write: suspend (OutputStream) -> Unit) {
-    val wasEmpty = isKnownEmpty(document)
+internal suspend fun ContentResolver.replaceDocument(
+    document: Uri,
+    emptyCheckLimit: Duration = EMPTY_CHECK_LIMIT,
+    write: suspend (OutputStream) -> Unit,
+) {
+    val wasEmpty = isKnownEmpty(document, emptyCheckLimit)
     var complete = false
     try {
         openForReplacing(document, wasEmpty).use { stream ->
@@ -49,8 +67,15 @@ private class UnclosedStream(stream: OutputStream) : FilterOutputStream(stream) 
     override fun close() = flush()
 }
 
-/** The answers of a descriptor that has nothing to sync, such as the pipe of a cloud provider. */
-private val SYNC_NOT_SUPPORTED = setOf(OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS)
+/**
+ * The answers of a descriptor that has nothing to sync, such as the pipe of a cloud provider. `EBADF` is among them
+ * because a document served through `StorageManager.openProxyFileDescriptor` goes through `FuseAppLoop`, which turns
+ * the `ENOSYS` of a provider without `onFsync` into `EBADF`. The descriptor itself cannot be a closed one here: the
+ * writer given to [replaceDocument] gets a stream that does not close it.
+ */
+private val SYNC_NOT_SUPPORTED = setOf(
+    OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS, OsConstants.EBADF,
+)
 
 private fun sync(stream: OutputStream) {
     if (stream !is FileOutputStream) return
@@ -88,10 +113,23 @@ private fun ContentResolver.open(document: Uri, mode: String): OutputStream =
     openOutputStream(document, mode) ?: throw FileNotFoundException("Could not open output stream for URI: $document")
 
 /**
+ * [readsAsEmpty] with a time limit. A cloud provider may block in it for ever and cancelling a coroutine does not
+ * interrupt that, so it runs on a thread of its own that the save only waits for. An answer after [limit] goes nowhere,
+ * and no answer means "not known to be empty".
+ */
+private suspend fun ContentResolver.isKnownEmpty(document: Uri, limit: Duration): Boolean {
+    val answer = CompletableDeferred<Boolean>()
+    thread(isDaemon = true, name = "$TAG-empty-check") { answer.complete(readsAsEmpty(document)) }
+    // On a real dispatcher, as the limit is about a real thread: a test dispatcher would skip it.
+    return withContext(Dispatchers.IO) { withTimeoutOrNull(limit) { answer.await() } }
+        ?: false.also { Log.w(TAG, "No answer in $limit whether the document is empty") }
+}
+
+/**
  * Whether the document has no content: its size is told as 0 and reading it gives nothing. The size alone is not
  * enough, as a cloud provider may tell 0 for an upload that it has not finished. False when either is not known.
  */
-private fun ContentResolver.isKnownEmpty(document: Uri): Boolean = try {
+private fun ContentResolver.readsAsEmpty(document: Uri): Boolean = try {
     val sizeIsZero = query(document, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
         val column = it.getColumnIndex(OpenableColumns.SIZE)
         column >= 0 && it.moveToFirst() && !it.isNull(column) && it.getLong(column) == 0L

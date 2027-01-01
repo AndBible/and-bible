@@ -4,18 +4,25 @@ import android.content.pm.ProviderInfo
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.system.OsConstants
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.sharedcore.platform.files.DeliveryResult
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -25,13 +32,21 @@ import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** A backup that could not be copied completely must not stay where it looks like a good one (#4421). */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK], shadows = [ShadowSync::class])
 class ChosenDocumentCopyTest {
     @get:Rule val folder = TemporaryFolder()
+    @get:Rule val timeout: Timeout = Timeout.seconds(120)
 
     private val authority = "net.bible.test.documents"
     private val destination = Uri.parse("content://$authority/document/backup.zip")
@@ -179,7 +194,7 @@ class ChosenDocumentCopyTest {
     }
 
     @Test fun aStorageThatCannotSyncStillSaves() {
-        for (errno in listOf(OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS)) {
+        for (errno in listOf(OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS, OsConstants.EBADF)) {
             val document = provider.holds(folder.newFile(), "")
             ShadowSync.errno = errno
             ShadowSync.synced = 0
@@ -245,6 +260,77 @@ class ChosenDocumentCopyTest {
         destinationIs { throw IllegalStateException("cannot open") }
         assertEquals(DeliveryResult.FAILED, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    /** Lets a test block the provider and tells whether what the check had opened was closed again. */
+    private inner class BlockedRead {
+        val release = CountDownLatch(1)
+        val started = CountDownLatch(1)
+        val closed = CountDownLatch(1)
+
+        init {
+            shadowOf(resolver).registerInputStreamSupplier(destination) {
+                object : InputStream() {
+                    override fun read(): Int {
+                        started.countDown()
+                        release.await()
+                        return -1
+                    }
+                    override fun close() = closed.countDown()
+                }
+            }
+        }
+    }
+
+    /**
+     * A save that fails while writing. It is not a child of the test's scope, which would wait for it before the test
+     * could release a blocked provider: a hang must be a failure and not a stuck run.
+     */
+    private fun failingSave(limit: Duration) = CoroutineScope(Dispatchers.IO).async {
+        runCatching { resolver.replaceDocument(destination, limit) { throw IOException("broken pipe") } }
+    }
+
+    private fun assertFailedSaveKeepsTheDocument() = runBlocking {
+        val result = withTimeoutOrNull(5.seconds) { failingSave(100.milliseconds).await() }
+        assertEquals("the save finished", "broken pipe", result?.exceptionOrNull()?.message)
+        assertEquals(emptyList<Uri>(), provider.deleted)
+    }
+
+    @Test fun aReadThatNeverAnswersDoesNotHoldTheSave() {
+        val read = BlockedRead()
+        try {
+            assertFailedSaveKeepsTheDocument()
+            read.release.countDown()
+            assertTrue("the late stream is closed", read.closed.await(5, TimeUnit.SECONDS))
+            assertEquals("a late answer has no effect", emptyList<Uri>(), provider.deleted)
+        } finally {
+            read.release.countDown()
+        }
+    }
+
+    @Test fun aSizeQueryThatNeverAnswersDoesNotHoldTheSave() {
+        val release = CountDownLatch(1)
+        provider.queryWaitsFor = release
+        try {
+            assertFailedSaveKeepsTheDocument()
+        } finally {
+            release.countDown()
+        }
+    }
+
+    @Test fun aSaveCanBeCancelledWhileTheStorageDoesNotAnswer() {
+        val read = BlockedRead()
+        try {
+            runBlocking {
+                val save = failingSave(1.minutes)
+                assertTrue(read.started.await(5, TimeUnit.SECONDS))
+                save.cancel()
+                assertNotNull("cancelled at once", withTimeoutOrNull(5.seconds) { save.join() })
+                assertEquals(emptyList<Uri>(), provider.deleted)
+            }
+        } finally {
+            read.release.countDown()
+        }
     }
 
     @Test fun aProviderThatGivesNoStreamIsAFailedCopy() {
