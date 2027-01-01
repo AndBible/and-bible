@@ -20,14 +20,16 @@
 //   kg-tree-place:   the boxes get their places across and their rows; large groups are folded when there is no room
 //   kg-tree-nets:    what is joined with what
 //   kg-tree-connect: the lines, and with them the heights of the rows
+//   kg-tree-bridges: where lines of couples cross
 //   here:            the marks beside the boxes, and the frame around it all
 
 import {KgTreeLink, KgTreePage} from "@/types/knowledge-graph";
 import {assign, Family, read, Tree} from "@/utils/kg-tree-family";
-import {Group, groupKey, Node, Placer} from "@/utils/kg-tree-place";
+import {Group, Node, Placer} from "@/utils/kg-tree-place";
 import {netsOf} from "@/utils/kg-tree-nets";
 import {connect} from "@/utils/kg-tree-connect";
-import {boxSize, MARGIN, MARK_H} from "@/utils/kg-tree-sizes";
+import {bridgesOf} from "@/utils/kg-tree-bridges";
+import {boxSize, groupSize, MARGIN, MARK_H} from "@/utils/kg-tree-sizes";
 
 export * from "@/utils/kg-tree-sizes";
 
@@ -36,6 +38,8 @@ export interface TreeRole {
     role: string
     /** Of a parent link of a child with more than one parent: the key of that parent; else null. */
     of: string | null
+    /** Of a group: only some of its people have it. */
+    some?: true
 }
 
 export interface TreeMark {
@@ -47,6 +51,8 @@ export interface TreeMark {
      * the doubt can be told of the right parent. Else null.
      */
     uncertainOf: string | null
+    /** Of a group: only the links of some of its people are uncertain. */
+    some?: true
 }
 
 /** Children who are shown as one box. */
@@ -69,7 +75,7 @@ export interface TreeBox {
     /** Stands below somebody as their partner. */
     isPartner: boolean
     group: TreeGroup | null
-    /** What stands at the line above the box: of the parent and sibling links, and of the link to the partner above. */
+    /** What stands at the line above the box; of a group what is said of its people. Of a person: of the parent and sibling links, and of the link to the partner above. */
     above: TreeMark
     /** At the line below: of the other partner links, and "ancestor" for a far ancestor. */
     below: TreeMark
@@ -94,8 +100,18 @@ export interface TreeLayout {
     lines: TreeLine[]
     /** Where four ways of one family meet, which would look like two unrelated lines crossing. */
     joints: TreePoint[]
+    /** On the lines of children who are not of the partner above their parent, where such a line starts. */
+    rings: TreePoint[]
+    /** Where the lines of two couples cross: the net whose line goes over the other one. */
+    bridges: TreeBridge[]
+    /** How many nets were left out because there are too many long lines. */
+    omitted: number
     width: number
     height: number
+}
+
+export interface TreeBridge extends TreePoint {
+    net: number
 }
 
 export interface TreeOptions {
@@ -103,6 +119,8 @@ export interface TreeOptions {
     room?: number
     /** The keys of the groups that the reader has opened. */
     opened?: ReadonlySet<string>
+    /** The keys of people who were visible before the reader asked for more. They are not folded. */
+    kept?: ReadonlySet<string>
     /** The text of a group and of a mark, from which the widths of the boxes are estimated. */
     groupText?: (group: TreeGroup) => string
     markText?: (mark: TreeMark) => string
@@ -143,12 +161,30 @@ function marks(family: Family, tree: Tree): { above: TreeMark[], below: TreeMark
     return {above: finish(above, doubtfulParent), below: finish(below, () => null)};
 }
 
+/** What is said of several people together. */
+function commonMark(marks: TreeMark[]): TreeMark {
+    const roles = new Map<string, { role: TreeRole, count: number }>();
+    for (const role of marks.flatMap(mark => mark.roles)) {
+        const id = JSON.stringify([role.role, role.of]);
+        roles.set(id, {role, count: (roles.get(id)?.count ?? 0) + 1});
+    }
+    const some = (count: number) => count < marks.length ? {some: true as const} : {};
+    const doubts = marks.filter(mark => mark.uncertain);
+    const isSame = doubts.every(mark => mark.uncertainOf === doubts[0].uncertainOf);
+    return {
+        roles: [...roles.values()].map(({role, count}) => ({...role, ...some(count)})),
+        uncertain: doubts.length > 0, uncertainOf: doubts.length > 0 && isSame ? doubts[0].uncertainOf : null,
+        ...doubts.length > 0 ? some(doubts.length) : {},
+    };
+}
+
 const hasMark = (mark: TreeMark) => mark.roles.length > 0 || mark.uncertain;
-const NO_MARK: TreeMark = {roles: [], uncertain: false, uncertainOf: null};
+const noMark = (): TreeMark => ({roles: [], uncertain: false, uncertainOf: null});
 
 /** Moves everything so that it starts at the margin, and measures it. */
-function frame(boxes: TreeBox[], lines: TreeLine[], joints: TreePoint[]): TreeLayout {
-    if (boxes.length === 0) return {boxes, lines, joints, width: 2 * MARGIN, height: 2 * MARGIN};
+function frame(boxes: TreeBox[], drawing: Pick<TreeLayout, "lines" | "joints" | "rings" | "omitted">): TreeLayout {
+    const {lines, joints, rings, omitted} = drawing;
+    if (boxes.length === 0) return {boxes, lines, joints, rings, bridges: [], omitted, width: 2 * MARGIN, height: 2 * MARGIN};
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
     const include = (x: number, y: number) => {
         left = Math.min(left, x);
@@ -161,22 +197,25 @@ function frame(boxes: TreeBox[], lines: TreeLine[], joints: TreePoint[]): TreeLa
         include(box.x + box.w, box.y + box.h + (hasMark(box.below) ? MARK_H : 0));
     }
     // No two lines share a point object: it would be moved twice.
-    const points = lines.flatMap(line => line.points).concat(joints);
+    const points = lines.flatMap(line => line.points).concat(joints, rings);
     points.forEach(p => include(p.x, p.y));
     for (const item of [...boxes, ...points]) {
         item.x += MARGIN - left;
         item.y += MARGIN - top;
     }
-    return {boxes, lines, joints, width: right - left + 2 * MARGIN, height: bottom - top + 2 * MARGIN};
+    return {
+        boxes, lines, joints, rings, bridges: bridgesOf(lines), omitted,
+        width: right - left + 2 * MARGIN, height: bottom - top + 2 * MARGIN,
+    };
 }
 
 export function layoutTree(page: KgTreePage, options: TreeOptions = {}): TreeLayout {
     const {
-        room = Infinity, opened = new Set<string>(),
+        room = Infinity, opened = new Set<string>(), kept = new Set<string>(),
         groupText = group => `${group.people.length} ${group.word}`, markText = () => "",
     } = options;
     const family = read(page);
-    if (family.keys.length === 0) return frame([], [], []);
+    if (family.keys.length === 0) return frame([], {lines: [], joints: [], rings: [], omitted: 0});
     const tree = assign(family);
     const {above, below} = marks(family, tree);
     const textOf = (mark: TreeMark) => hasMark(mark) ? markText(mark) : "";
@@ -185,22 +224,27 @@ export function layoutTree(page: KgTreePage, options: TreeOptions = {}): TreeLay
         const [first, second] = [above, below].map(list => textOf(list[id]));
         return boxSize(name, id === family.focus, first.length > second.length ? first : second);
     });
-    const groupOf = ({column, word}: Group): TreeGroup => ({word, people: column.children.map(child => family.keys[child.id])});
-    const placer = new Placer(family, tree, opened, id => sizes[id], group => boxSize(groupText(groupOf(group))));
+    const groupOf = ({people, word}: Group): TreeGroup => ({word, people: people.map(id => family.keys[id])});
+    const markOfGroup = ({people}: Group) => commonMark(people.map(id => above[id]));
+    const aboveOf = ({id, group}: Node) => group ? markOfGroup(group) : above[id];
+    const belowOf = ({id, group}: Node) => group ? noMark() : below[id];
+    const placer = new Placer(
+        family, tree, {opened, kept, saidOf: id => JSON.stringify(above[id])}, id => sizes[id],
+        group => groupSize(groupText(groupOf(group)), textOf(markOfGroup(group))));
     const places = placer.placeWithin(room - 2 * MARGIN);
     const nodes = places.nodes.filter(Boolean);
-    const {tops, lines, joints} = connect(nodes, netsOf(family, tree, places), ({id}) => ({
-        above: above[id] && hasMark(above[id]) ? MARK_H : 0, below: below[id] && hasMark(below[id]) ? MARK_H : 0,
+    const {tops, ...drawing} = connect(nodes, netsOf(family, tree, places), node => ({
+        above: hasMark(aboveOf(node)) ? MARK_H : 0, below: hasMark(belowOf(node)) ? MARK_H : 0,
     }));
 
     const partners = new Set(tree.down.flatMap(unit => unit.columns).filter(c => c.partner).map(c => c.id));
     // People in the order of the page, each group after the one that it hangs from.
     const order = ({id, group}: Node) => group ? (group.column.id ?? group.unit.id) + 0.5 : id;
     const boxes = [...nodes].sort((a, b) => order(a) - order(b)).map((node): TreeBox => ({
-        key: node.group ? groupKey(family, node.group.unit, node.group.column) : family.keys[node.id],
+        key: node.group ? node.group.key : family.keys[node.id],
         x: node.x, y: tops.get(node)!, w: node.w, h: node.h, isFocus: node.id === family.focus,
         isPartner: partners.has(node.id), group: node.group ? groupOf(node.group) : null,
-        above: above[node.id] ?? NO_MARK, below: below[node.id] ?? NO_MARK,
+        above: aboveOf(node), below: belowOf(node),
     }));
-    return frame(boxes, lines, joints);
+    return frame(boxes, drawing);
 }

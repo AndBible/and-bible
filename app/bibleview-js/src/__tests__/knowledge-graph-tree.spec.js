@@ -25,6 +25,7 @@ import TreePage from "@/components/knowledge-graph/TreePage.vue";
 import {androidKey, appSettingsKey, calculatedConfigKey, configKey, stringsKey} from "@/types/constants";
 import {kgLink} from "@/utils/knowledge-graph";
 import {layoutTree} from "@/utils/kg-tree-layout";
+import sample from "./data/knowledge-graph-families.json";
 
 // The real layout, which one test changes to get a mark that few families have.
 vi.mock("@/utils/kg-tree-layout", async importOriginal => {
@@ -215,6 +216,45 @@ describe("the family tree page", () => {
         const doubtful = show(tree(["x", "w"], [link("x", "w", "partner", {certainty: "uncertain"})])).wrapper;
         expect(doubtful.find(".kg-tree-lines path.kg-double.kg-dashed").exists()).toBe(true);
         expect(doubtful.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDouble, strings.kgTreeDashed]);
+    });
+
+    it("draws each couple with lines of its own, and a gap around the one that goes over another", async () => {
+        geometry(360);
+        const {wrapper} = show({...tree(["x"], []), ...sample.terahLater});
+        await flushPromises();
+        const paths = wrapper.findAll(".kg-tree-lines path").map(p => ({style: p.classes().join(" "), d: p.attributes("d")}));
+        const {lines, bridges} = vi.mocked(layoutTree).mock.results.at(-1).value;
+        const nets = [...new Set(lines.filter(l => l.kind === "partner").map(l => l.net))].sort((a, b) => a - b);
+        const starts = net => lines.filter(l => l.net === net).map(l => `M${l.points[0].x} ${l.points[0].y}L`);
+        const doubles = paths.filter(p => p.style === "kg-double");
+        expect(doubles.length).toBe(nets.length);
+        expect(paths.filter(p => p.style === "kg-inside").map(p => p.d)).toEqual(doubles.map(p => p.d));
+        doubles.forEach(({d}, i) => nets.forEach((net, j) => expect(starts(net).every(start => d.includes(start))).toBe(i === j)));
+        // The gap is over the lines drawn before, and under those of its own couple.
+        expect(bridges.length).toBeGreaterThan(0);
+        for (const {net, x, y} of bridges) {
+            const at = paths.findIndex(p => p.style === "kg-gap" && p.d.includes(`M${x} ${y}h`));
+            expect(at).toBe(paths.indexOf(doubles[nets.indexOf(net)]) - 1);
+        }
+    });
+
+    it("marks the line of a child of one partner alone with a ring, and explains it", () => {
+        const child = (...parents) => show(tree(["x", "w", "k"],
+            [link("x", "w", "partner"), ...parents.map(p => link("k", p, "parent"))])).wrapper;
+        const [both, one] = [child("x", "w"), child("w")];
+        expect([both, one].map(w => w.findAll(".kg-tree-lines circle.kg-ring").length)).toEqual([0, 1]);
+        expect(both.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDouble]);
+        expect(one.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDouble, strings.kgTreeRing]);
+        expect(one.findAll(".kg-tree-legend circle.kg-ring")).toHaveLength(1);
+    });
+
+    it("says when lines are left out, and where all relations are", () => {
+        expect(show(family()).wrapper.find(".kg-tree-omitted").exists()).toBe(false);
+        const real = vi.mocked(layoutTree).getMockImplementation();
+        vi.mocked(layoutTree).mockImplementationOnce((page, options) => ({...real(page, options), omitted: 2}));
+        const sentence = show(family()).wrapper.get(".kg-tree-omitted").text();
+        expect(sentence).toBe(strings.kgTreeOmitted);
+        expect(sentence).toContain(strings.kgTreeAsText);
     });
 
     it("has no double line for parents who are no partners", () => {
@@ -533,6 +573,48 @@ describe("the place and size of the tree", () => {
         const {wrapper} = show(manyChildren(gender));
         await flushPromises();
         expect(groupOf(wrapper).text()).toBe(name);
+    });
+
+    it("says of a group what is true of all in it, and of some", async () => {
+        geometry(360);
+        const said = async values => {
+            const page = manyChildren("m");
+            page.links = page.links.map(l => l.to === "person:x" && l.kind === "parent" ? {...l, ...values(+l.from.slice(8))} : l);
+            const {wrapper} = show(page);
+            await flushPromises();
+            const box = wrapper.get(".kg-tree-group");
+            return [box.get(".kg-tree-mark").text().replace(/\s+/g, " "), box.get("button").attributes("aria-label"),
+                box.get("button").attributes("title"), wrapper.findAll(".kg-tree-legend > div").map(text).includes(strings.kgTreeSomeMeans)];
+        };
+        expect(await said(() => ({role: "adoptive"})))
+            .toEqual(["adoptive (x)", "12 sons, adoptive (x)", "12 sons, adoptive (x)", false]);
+        expect(await said(i => i % 2 ? {certainty: "uncertain"} : {role: i % 4 ? "legal" : "adoptive"})).toEqual([
+            "some adoptive, some legal some uncertain", ...Array(2).fill("12 sons, some adoptive (x), some legal (x), some uncertain (x)"), true]);
+    });
+
+    it("folds nobody who was visible before more was asked for", async () => {
+        geometry(360);
+        const sons = CHILDREN.slice(0, 5);
+        const grandchildren = ["g0", "g1", "g2"];
+        const page = (...more) => tree(["x", "son", ...sons, ...more],
+            [link("son", "x", "parent"), ...sons.map(c => link(c, "son", "parent")), ...more.map(g => link(g, "c0", "parent"))], {moreDown: true});
+        const later = show(page(), vi.fn(async () => page(...grandchildren))).wrapper;
+        await flushPromises();
+        expect(names(later)).toEqual(["x", "son", ...sons]);
+        await press(later, strings.kgTreeLater);
+        expect(names(later)).toEqual(["x", "son", ...sons, ...grandchildren]);
+        // A page that opens with all of them has them in one box.
+        const opened = show(page(...grandchildren)).wrapper;
+        await flushPromises();
+        expect(groupOf(opened).text()).toBe("5 children");
+    });
+
+    it("still folds after a press what was folded before it", async () => {
+        geometry(360);
+        const {wrapper} = show({...manyChildren(), moreUp: true}, vi.fn(async () => manyChildren()));
+        await flushPromises();
+        await press(wrapper, strings.kgTreeEarlier);
+        expect(groupOf(wrapper).exists()).toBe(true);
     });
 
     it("opens a group when it is pressed, and gives the keyboard to the first of them", async () => {

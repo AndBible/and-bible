@@ -17,7 +17,7 @@
 
 import {describe, expect, it} from "vitest";
 import {boxSize, GAP_X, layoutTree, MARGIN, MAX_BOX_W, MIN_BOX_W, PAD} from "@/utils/kg-tree-layout";
-import {check} from "./helpers/kg-tree-check";
+import {check, checkLayout} from "./helpers/kg-tree-check";
 import treeData from "./data/knowledge-graph/tree.json";
 import sample from "./data/knowledge-graph-families.json";
 
@@ -252,6 +252,228 @@ describe("family tree layout: what is uncertain", () => {
     });
 });
 
+// Terah -> Nahor, Haran; Haran -> Milcah; Nahor = Milcah. [parents] are those of K.
+const milcah = (...parents) => page(["terah", "nahor", "haran", "milcah", "k"],
+    parent("nahor", "terah", {seq: 1}), parent("haran", "terah", {seq: 2}), parent("milcah", "haran"), partner("nahor", "milcah"),
+    parents.map(p => parent("k", p)));
+
+describe("family tree layout: a child of one of two partners", () => {
+    it("starts with a ring when the partner above is not a parent", () => {
+        const both = check(milcah("nahor", "milcah"));
+        const one = check(milcah("milcah"));
+        expect([both.rings.length, one.rings.length]).toEqual([0, 1]);
+        const milcahBox = box(one, "milcah");
+        expect(one.rings[0].y).toBeGreaterThan(milcahBox.y + milcahBox.h);
+        expect(Math.abs(one.rings[0].x - middleOf(one, "milcah"))).toBeLessThan(milcahBox.w / 2);
+    });
+
+    it("has a ring also beside children of both, and for children in one box", () => {
+        const mixed = check(page(["f", "w", "own", "other"],
+            partner("f", "w"), parent("own", "f"), parent("own", "w"), parent("other", "w")));
+        expect(mixed.rings).toHaveLength(1);
+        const folded = parents => check(page(["f", "w", ...keysOf("c", 9)], partner("f", "w"), childrenOf(parents, "c", 9)), {room: 200});
+        expect([folded(["w"]), folded(["f", "w"])].map(l => [groupsOf(l).length, l.rings.length])).toEqual([[1, 1], [1, 0]]);
+    });
+
+    it("needs no ring when the lines come from two parents", () => {
+        const layout = check(page(["f", "w", "x", "k"], partner("f", "w"), partner("w", "x"), parent("k", "w"), parent("k", "x")));
+        expect(layout.rings).toEqual([]);
+        expect([...netsAt(layout, "k", "top")[0].bottom].sort()).toEqual(["w", "x"]);
+    });
+
+    it("draws lines from all parents when a third one is in the tree, whose line alone would hide one", () => {
+        const family = (...parents) => check(page(["f", "w", "x", "k"], partner("f", "w"), partner("w", "x"), parents.map(p => parent("k", p))));
+        expect([...netsAt(family("f", "w", "x"), "k", "top")[0].bottom].sort()).toEqual(["f", "w", "x"]);
+    });
+});
+
+describe("family tree layout: couples whose lines cross", () => {
+    it("has a bridge where the lines of two couples cross", () => {
+        // Abraham and Sarah, Nahor and Milcah, as in the tree of Terah with later generations.
+        const layout = check(page(["terah", "abraham", "haran", "nahor", "sarah", "iscah", "lot", "milcah", "isaac", "k"],
+            ["abraham", "haran", "nahor", "sarah"].map(c => parent(c, "terah")), ["iscah", "lot", "milcah"].map(c => parent(c, "haran")),
+            partner("abraham", "sarah"), partner("milcah", "nahor"), parent("isaac", "abraham"), parent("isaac", "sarah"),
+            parent("k", "milcah"), parent("k", "nahor")), {room: 340});
+        expect(layout.bridges.length).toBeGreaterThan(0);
+    });
+
+    it("has none where no lines cross, and none within one family", () => {
+        expect(check(page(["f", "a", "b", "c"], ["a", "b", "c"].map(w => partner("f", w)))).bridges).toEqual([]);
+    });
+
+    it("keeps the double lines of two couples that pass side by side apart", () => {
+        // Two chains of couples that are joined through the same gap.
+        let pairs = 0;
+        let nearest = Infinity;
+        for (let seed = 1; seed <= 200; seed++) {
+            const keys = keysOf("n", 9);
+            const layout = layoutTree(page(keys, keys.slice(1).map((k, i) => parent(k, keys[(i * seed) % (i + 1)])),
+                range(4, i => partner(keys[(seed + i * 3) % 9], keys[(seed * 5 + i * 7 + 1) % 9]))));
+            const upright = layout.lines.filter(l => l.kind === "partner" && l.points[0].x === l.points[1].x);
+            for (const a of upright) for (const b of upright) {
+                const [from, to] = [a, b].map(l => l.points.map(p => p.y).sort((m, n) => m - n));
+                if (a.net >= b.net || Math.min(from[1], to[1]) - Math.max(from[0], to[0]) < 25) continue;
+                pairs++;
+                nearest = Math.min(nearest, Math.abs(a.points[0].x - b.points[0].x));
+            }
+        }
+        expect(nearest).toBeGreaterThanOrEqual(8.9);
+        expect(pairs).toBeGreaterThan(5);
+    });
+});
+
+describe("family tree layout: what a folded group says", () => {
+    const six = more => page(["f", ...keysOf("c", 6)], range(6, i => parent(`c${i}`, "f", {seq: i, ...more(i)})));
+    const markOf = layout => groupsOf(layout)[0].above;
+
+    it("leaves out a child whose link is uncertain", () => {
+        const layout = check(six(i => i === 3 ? unsure : {}), {room: 200});
+        expect(groupsOf(layout).map(b => b.group.people)).toEqual([["c0", "c1", "c2", "c4", "c5"]]);
+        expect(box(layout, "c3").above.uncertain).toBe(true);
+        expect(markOf(layout)).toEqual({roles: [], uncertain: false, uncertainOf: null});
+    });
+
+    it("says that some are uncertain when there is no room to leave them out", () => {
+        const layout = check(six(i => i % 2 ? unsure : {}), {room: 110});
+        expect(groupsOf(layout).map(b => b.group.people.length)).toEqual([6]);
+        expect(markOf(layout)).toEqual({roles: [], uncertain: true, uncertainOf: null, some: true});
+        // Not all are, so the line is whole.
+        expect(layout.lines.some(l => l.dashed)).toBe(false);
+    });
+
+    it("says that all are uncertain, with a broken line", () => {
+        const layout = check(six(() => unsure), {room: 110});
+        expect(markOf(layout)).toEqual({roles: [], uncertain: true, uncertainOf: null});
+        expect(layout.lines.every(l => l.dashed)).toBe(true);
+    });
+
+    it("has the role that all of them have, and says whose it is", () => {
+        const adopted = check(six(() => ({role: "adoptive"})), {room: 110});
+        expect(markOf(adopted).roles).toEqual([{role: "adoptive", of: null}]);
+        const legal = check(page(["f", "w", ...keysOf("c", 5)], partner("f", "w"),
+            keysOf("c", 5).flatMap(c => [parent(c, "f", {role: "legal"}), parent(c, "w")])), {room: 120});
+        expect(markOf(legal).roles).toEqual([{role: "legal", of: "f"}]);
+    });
+
+    it("says which role only some have", () => {
+        const layout = check(six(i => i % 2 ? {role: "adoptive"} : {}), {room: 110});
+        expect(markOf(layout).roles).toEqual([{role: "adoptive", of: null, some: true}]);
+    });
+
+    it("has a box for each kind when there are many of both, which are opened together", () => {
+        const input = page(["f", ...keysOf("c", 10)], range(10, i => parent(`c${i}`, "f", i < 5 ? unsure : {})));
+        const layout = check(input, {room: 200});
+        const groups = groupsOf(layout);
+        expect(groups.map(b => [b.group.people.length, b.above.uncertain])).toEqual([[5, true], [5, false]]);
+        expect(new Set(groups.map(b => b.key)).size).toBe(2);
+        groups.forEach(({key}) => expect(groupsOf(check(input, {room: 200, opened: new Set([key])}))).toEqual([]));
+    });
+
+    it("makes room for its words", () => {
+        const width = text => box(check(six(() => unsure), {room: 110, markText: mark => mark.uncertain ? text : ""}), "f") && groupsOf(
+            check(six(() => unsure), {room: 110, markText: mark => mark.uncertain ? text : ""}))[0].w;
+        expect(width("a long description")).toBeGreaterThan(width("a"));
+    });
+});
+
+describe("family tree layout: what was visible before", () => {
+    const grandsons = keysOf("g", 5);
+    const before = page(["f", "son", ...grandsons], parent("son", "f"), childrenOf("son", "g", 5));
+    const after = page(["f", "son", ...grandsons, ...keysOf("x", 3)], parent("son", "f"), childrenOf("son", "g", 5), childrenOf("g0", "x", 3));
+
+    it("is not folded when more is shown", () => {
+        const options = {room: 345};
+        expect(groupsOf(check(before, options))).toEqual([]);
+        // Without knowing what was visible they would be.
+        expect(groupsOf(check(after, options)).map(b => b.group.people.length)).toEqual([5]);
+        const layout = check(after, {...options, kept: new Set(["f", "son", ...grandsons])});
+        grandsons.forEach(g => expect(box(layout, g)).toBeDefined());
+    });
+
+    it("is not hidden by folding those from whom it hangs, and new groups are folded as before", () => {
+        const input = page(["f", ...keysOf("c", 5), "w", ...keysOf("x", 6)], childrenOf("f", "c", 5), partner("c0", "w"),
+            childrenOf(["c0", "w"], "x", 6));
+        const layout = check(page(["top", ...input.people.map(p => p.ref.key)], parent("f", "top"), input.links),
+            {room: 200, kept: new Set(["w"])});
+        expect(box(layout, "w")).toBeDefined();
+        expect(groupsOf(layout).map(b => b.group.people.length)).toEqual([6]);
+    });
+});
+
+describe("the check of the drawings", () => {
+    // Uncertain, certain and folded children, a role, two couples and two kinds of partners.
+    const input = page(["f", "w", "v", "z", "a", "b", "d", ...keysOf("c", 5), ...keysOf("e", 4)],
+        partner("f", "w", unsure), partner("f", "v", {role: "concubine"}), partner("a", "b"),
+        ["a", "b"].map(k => [parent(k, "f"), parent(k, "w")]), parent("d", "f", unsure), parent("d", "w"),
+        keysOf("c", 5).map(k => [parent(k, "f"), parent(k, "v", unsure)]), parent("z", "w"),
+        keysOf("e", 4).map(k => parent(k, "a", {role: "adoptive"})));
+    const drawn = () => layoutTree(input, {room: 220});
+    const fails = change => {
+        const layout = drawn();
+        change(layout);
+        expect(() => checkLayout(input, layout)).toThrow();
+    };
+    const atTopOf = (layout, line, key) => line.points.some(p => Math.abs(p.y - box(layout, key).y) < 0.01
+        && p.x > box(layout, key).x && p.x < box(layout, key).x + box(layout, key).w);
+
+    it("accepts what is drawn", () => {
+        checkLayout(input, drawn());
+        expect(groupsOf(drawn()).length).toBeGreaterThan(1);
+    });
+
+    it.each(["partner", "parent"])("sees when all lines of the kind %s are broken, or none", kind => {
+        fails(layout => layout.lines.filter(l => l.kind === kind).forEach(l => l.dashed = true));
+        fails(layout => layout.lines.filter(l => l.kind === kind).forEach(l => l.dashed = false));
+    });
+
+    it("sees one certain child with a broken line, and one uncertain child with a whole one", () => {
+        for (const [key, dashed] of [["a", true], ["d", false]]) {
+            fails(layout => layout.lines.filter(l => l.kind === "parent" && atTopOf(layout, l, key)).forEach(l => l.dashed = dashed));
+        }
+    });
+
+    it("sees when the level lines are broken, or those between two boxes", () => {
+        const isLevel = l => l.points[0].y === l.points[1].y;
+        fails(layout => layout.lines.filter(isLevel).forEach(l => l.dashed = true));
+        const couple = page(["p", "a", "b"], parent("a", "p"), parent("b", "p"), partner("a", "b"));
+        const layout = layoutTree(couple);
+        checkLayout(couple, layout);
+        layout.lines.filter(l => l.kind === "partner").forEach(l => l.dashed = true);
+        expect(() => checkLayout(couple, layout)).toThrow();
+    });
+
+    it("sees when marks are missing, wrong or too many", () => {
+        const none = () => ({roles: [], uncertain: false, uncertainOf: null});
+        fails(layout => layout.boxes.forEach(b => { b.above = none(); b.below = none(); }));
+        for (const marked of drawn().boxes.filter(b => b.above.uncertain || b.above.roles.length > 0)) {
+            fails(layout => layout.boxes.find(b => b.key === marked.key).above = none());
+        }
+        fails(layout => box(layout, "a").above = {roles: [], uncertain: true, uncertainOf: null});
+        fails(layout => box(layout, "d").above.uncertainOf = "w");
+        fails(layout => box(layout, "b").below = {roles: [{role: "concubine", of: null}], uncertain: false, uncertainOf: null});
+    });
+
+    it("sees a wrong word of a group", () => {
+        fails(layout => groupsOf(layout)[0].group.word = "sons");
+        fails(layout => groupsOf(layout).forEach(b => b.above.some = true));
+        fails(layout => groupsOf(layout).forEach(b => b.above.roles.forEach(role => role.some = true)));
+    });
+
+    it("sees when a child of one partner looks like a child of both, and the other way round", () => {
+        const [both, one] = [milcah("nahor", "milcah"), milcah("milcah")];
+        expect(() => checkLayout(one, layoutTree(both))).toThrow();
+        expect(() => checkLayout(both, layoutTree(one))).toThrow();
+        expect(() => checkLayout(one, {...layoutTree(one), rings: []})).toThrow();
+    });
+
+    it("sees a crossing without a bridge, and lines that are left out without a word", () => {
+        const layout = layoutTree(sample.terahLater, {room: 400});
+        checkLayout(sample.terahLater, layout);
+        expect(() => checkLayout(sample.terahLater, {...layout, bridges: []})).toThrow();
+        fails(l => l.lines = l.lines.filter(line => line.net !== l.lines[0].net));
+    });
+});
+
 describe("family tree layout: the size of it", () => {
     it("makes boxes about as wide as the names, and gives long ones more lines", () => {
         expect(boxSize("Lot").w).toBe(MIN_BOX_W);
@@ -477,6 +699,9 @@ describe("family tree layout: many long lines", () => {
         expect(performance.now() - start).toBeLessThan(5000);
         const layout = check(input, {}, true);
         expect(layout.lines.length).toBeLessThan(30000);
+        // Only the longest chain with the most links has more than are drawn.
+        expect(layout.omitted > 0).toBe(layout.nets.filter(n => n.kind === "partner").length < new Set(input.links
+            .filter(l => l.kind === "partner" && l.from !== l.to).map(l => [l.from, l.to].sort().join(" "))).size);
     }, 60000);
 });
 
@@ -496,7 +721,8 @@ describe("family tree layout: random small graphs", () => {
             const links = range(next(24), () => link(
                 ["parent", "parent", "parent", "partner", "sibling", "ancestor"][next(6)],
                 keys[next(keys.length)], keys[next(keys.length)],
-                {certainty: next(4) === 0 ? "uncertain" : "stated", seq: next(3) === 0 ? next(5) : null}));
+                {certainty: next(4) === 0 ? "uncertain" : "stated", seq: next(3) === 0 ? next(5) : null,
+                    role: next(5) === 0 ? ["legal", "adoptive"][next(2)] : null}));
             // Sibling links of a real page start at the focus.
             links.filter(l => l.kind === "sibling").forEach(l => l.from = keys[0]);
             try {

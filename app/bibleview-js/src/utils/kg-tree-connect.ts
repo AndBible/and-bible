@@ -23,7 +23,7 @@
 import type {TreeLine, TreePoint} from "@/utils/kg-tree-layout";
 import type {End, Net} from "@/utils/kg-tree-nets";
 import type {Node} from "@/utils/kg-tree-place";
-import {APART, ASIDE, CLEAR, highest, LANE, LEAST_CLEAR, lowest, PAD} from "@/utils/kg-tree-sizes";
+import {APART, APART_DOUBLE, ASIDE, CLEAR, highest, LANE, LEAST_CLEAR, lowest, PAD, RING} from "@/utils/kg-tree-sizes";
 
 const middle = (node: Node) => node.x + node.w / 2;
 const point = (x: number, y: number): TreePoint => ({x, y});
@@ -56,12 +56,20 @@ interface Route {
 
 const channelOf = ({node, side}: End) => side === "top" ? node.band : node.band + 1;
 
+/** The lines of partners are double. */
+const isDouble = ({net}: Route) => net.kind === "partner";
+/** How far apart the lines of two nets are that pass side by side. */
+const between = (a: Route, b: Route) => isDouble(a) && isDouble(b) ? APART_DOUBLE : APART;
+
+/** What so many lines side by side need, when some of them are double. */
+const widthOf = (lines: number, doubles: number) => (lines - 1) * APART + Math.max(0, doubles - 1) * (APART_DOUBLE - APART);
+
 /** Places that are taken across each channel, in order. */
 class Taken {
-    private channels = new Map<number, { x: number, owner: object }[]>();
+    private channels = new Map<number, { x: number, owner: Route }[]>();
 
     /** The place nearest to [wanted] between [low] and [high] that is [step] from the lines of others in [channels]. */
-    claim(owner: object, channels: number[], wanted: number, low: number, high: number, step: number, towards = 0): number {
+    claim(owner: Route, channels: number[], wanted: number, low: number, high: number, step: number, towards = 0): number {
         const start = Math.min(high, Math.max(low, wanted));
         const sides = towards < 0 ? [-1, 1] : [1, -1];
         for (let apart = step; ; apart /= 2) {
@@ -87,15 +95,18 @@ class Taken {
         return low;
     }
 
-    private isFree(owner: object, channel: number, x: number, apart: number): boolean {
+    private isFree(owner: Route, channel: number, x: number, apart: number): boolean {
         const list = this.channels.get(channel) ?? [];
-        for (let i = this.indexOf(list, x - apart * 0.99); i < list.length && list[i].x < x + apart * 0.99; i++) {
-            if (list[i].owner !== owner) return false;
+        // When it is crowded, double lines come closer together too.
+        const needed = (other: Route) => 0.99 * Math.max(apart, Math.min(1, apart / APART) * between(owner, other));
+        const most = Math.max(apart, APART_DOUBLE);
+        for (let i = this.indexOf(list, x - most); i < list.length && list[i].x < x + most; i++) {
+            if (list[i].owner !== owner && Math.abs(list[i].x - x) < needed(list[i].owner)) return false;
         }
         return true;
     }
 
-    private occupy(owner: object, channel: number, x: number) {
+    private occupy(owner: Route, channel: number, x: number) {
         const list = this.channels.get(channel) ?? [];
         this.channels.set(channel, list);
         list.splice(this.indexOf(list, x), 0, {x, owner});
@@ -150,21 +161,24 @@ function choosePasses(route: Route, rows: Node[][]) {
 
 /** Moves boxes aside where more lines pass between two of them than there is room for. */
 function makeRoom(rows: Node[][], passes: Pass[]) {
-    const count = new Map<string, { pass: Pass, lines: number }>();
+    const count = new Map<string, { pass: Pass, lines: number, doubles: number }>();
     for (const pass of passes) {
         if (pass.gap === 0 || pass.gap === rows[pass.band].length) continue;
         const id = `${pass.band} ${pass.gap}`;
-        const entry = count.get(id) ?? {pass, lines: 0};
+        const entry = count.get(id) ?? {pass, lines: 0, doubles: 0};
         entry.lines++;
+        if (isDouble(pass.route)) entry.doubles++;
         count.set(id, entry);
     }
     // Everything from the box after the gap on is moved, in all rows: so what is below each other stays so.
     const moves: { from: number, by: number }[] = [];
     const moved = (x: number) => moves.reduce((sum, move) => move.from <= x ? sum + move.by : sum, x);
-    const gaps = [...count.values()].map(({pass: {band, gap}, lines}) =>
-        ({left: rows[band][gap - 1], right: rows[band][gap], lines})).sort((a, b) => a.right.x - b.right.x);
-    for (const {left, right, lines} of gaps) {
-        const missing = 2 * CLEAR + (lines - 1) * APART - (moved(right.x) - moved(left.x) - left.w);
+    const gaps = [...count.values()].map(({pass: {band, gap}, lines, doubles}) => ({
+        left: rows[band][gap - 1], right: rows[band][gap],
+        wanted: 2 * CLEAR + widthOf(lines, doubles),
+    })).sort((a, b) => a.right.x - b.right.x);
+    for (const {left, right, wanted} of gaps) {
+        const missing = wanted - (moved(right.x) - moved(left.x) - left.w);
         if (missing > 0) moves.push({from: right.x, by: missing});
     }
     if (moves.length === 0) return;
@@ -197,15 +211,18 @@ function placePasses(rows: Node[][], passes: Pass[], taken: Taken) {
     for (const list of [...byGap.values()].sort((a, b) => a[0].band - b[0].band)) {
         const {band, gap} = list[0];
         const {low, high} = gapEnds(rows[band], gap, CLEAR);
-        const isTight = high - low < 2 * APART * list.length;
+        const isTight = high - low < 2 * (widthOf(list.length, list.filter(pass => isDouble(pass.route)).length) + APART);
         // Those that go straight on first: their places are free, so that not each has to be looked for again.
         const isOn = ({route}: Pass) => last.get(route)?.band === band - 1;
         list.sort((a, b) => Number(isOn(b)) - Number(isOn(a)) || a.wanted - b.wanted);
         if (isTight) list.sort((a, b) => a.wanted - b.wanted);
+        /** Where each would be if they stood as close together as they can, as a part of the whole. */
+        const shares = list.map(() => 0);
+        for (let i = 1; i < list.length; i++) shares[i] = shares[i - 1] + between(list[i - 1].route, list[i].route);
         list.forEach((pass, i) => {
             const before = isOn(pass) ? last.get(pass.route)! : null;
             const straight = before?.wanted === pass.wanted ? before.x : pass.wanted;
-            const wanted = isTight && list.length > 1 ? low + i * (high - low) / (list.length - 1) : straight;
+            const wanted = isTight && list.length > 1 ? low + shares[i] / shares[list.length - 1] * (high - low) : straight;
             // A little more room than is asked for, so that there is always a free place.
             const ends = gapEnds(rows[band], gap, LEAST_CLEAR);
             const reach = 2 * APART * (passes.length + rows.length + 1);
@@ -283,8 +300,14 @@ function placeRows(rows: Node[][], count: Map<number, number>, markRoom: MarkRoo
     return lanes;
 }
 
-function draw(route: Route, net: number, lanes: number[], tops: Map<Node, number>, lines: TreeLine[], joints: TreePoint[]) {
-    const {kind, ends, level} = route.net;
+interface Drawing {
+    lines: TreeLine[]
+    joints: TreePoint[]
+    rings: TreePoint[]
+}
+
+function draw(route: Route, net: number, lanes: number[], tops: Map<Node, number>, markRoom: MarkRoom, {lines, joints, rings}: Drawing) {
+    const {kind, ends, level, isOfPartnerAlone} = route.net;
     const dotted = kind === "ancestor";
     const add = (points: TreePoint[], uncertain: boolean) =>
         lines.push({net, kind, points, dotted, dashed: uncertain && !dotted});
@@ -308,6 +331,7 @@ function draw(route: Route, net: number, lanes: number[], tops: Map<Node, number
         for (const {x, end} of uprights) {
             if (!end) continue;
             const edge = tops.get(end.node)! + (end.side === "bottom" ? end.node.h : 0);
+            if (isOfPartnerAlone && end.side === "bottom") rings.push(point(x, edge + markRoom(end.node).below + RING));
             add(end.side === "bottom" ? [point(x, edge), point(x, y)] : [point(x, y), point(x, edge)], end.uncertain);
         }
         const {left, right} = spanOf(uprights);
@@ -334,8 +358,7 @@ export function connect(nodes: Node[], nets: Net[], markRoom: MarkRoom) {
     crossing.forEach(route => placeEnds(route, taken));
     const tops = new Map<Node, number>();
     const lanes = placeRows(rows, assignLanes(crossing), markRoom, tops);
-    const lines: TreeLine[] = [];
-    const joints: TreePoint[] = [];
-    crossing.concat(routes.filter(route => route.net.level)).forEach((route, i) => draw(route, i, lanes, tops, lines, joints));
-    return {tops, lines, joints};
+    const drawing: Drawing = {lines: [], joints: [], rings: []};
+    crossing.concat(routes.filter(route => route.net.level)).forEach((route, i) => draw(route, i, lanes, tops, markRoom, drawing));
+    return {...drawing, tops, omitted: upright.length - crossing.length};
 }

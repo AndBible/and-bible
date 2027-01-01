@@ -314,12 +314,20 @@ kgOpenPageOf: Open the page of %s
 kgTreeDashed: "Broken line: uncertain"
 kgTreeDotted: "Dotted line: an ancestor, with an unknown number of generations between"
 kgTreeDouble: "Double line: partners"
+# About a line that goes down from somebody who stands below their partner.
+kgTreeRing: "Ring: a child whose other parent is not known to be the partner above"
+# When a tree has too many lines to draw them all. "The tree as text" is the name of a part of the page, see below.
+kgTreeOmitted: "Some long lines are left out. “The tree as text” has all relations."
 # A box in the tree that stands for several children of the same parents and opens when pressed. %s is how many they
 # are, 4 or more. If the form of the word depends on the number in your language, write it as "Sons: %s". The last one is
 # for both sexes, and when it is not known who are sons and who daughters.
 kgTreeSons: "%s sons"
 kgTreeDaughters: "%s daughters"
 kgTreeChildren: "%s children"
+# At such a box, when something is true of only some of the children in it. %s is for example "uncertain", "adoptive" or
+# "legal (Joseph)". The second one explains it below the tree.
+kgTreeSome: "some %s"
+kgTreeSomeMeans: "“some”: true of some of the children in the box; press it to see of whom"
 # A role of a parent in the tree, when the child has more than one parent. %1$s is the role, such as "legal"; %2$s is
 # the name of the parent whose role it is.
 kgTreeRoleOf: "%1$s (%2$s)"

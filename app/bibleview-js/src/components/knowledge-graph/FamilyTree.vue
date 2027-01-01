@@ -38,6 +38,7 @@
         <svg class="kg-tree-lines" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`">
           <path v-for="(path, index) in paths" :key="index" :d="path.d" :class="path.style"/>
           <circle v-for="(joint, index) in layout.joints" :key="`joint${index}`" :cx="joint.x" :cy="joint.y" r="2.5"/>
+          <circle v-for="(ring, index) in layout.rings" :key="`ring${index}`" class="kg-ring" :cx="ring.x" :cy="ring.y" r="3"/>
         </svg>
         <ul class="kg-tree-people" :aria-label="sprintf(strings.kgTreeOf, page.focus.name)">
           <li
@@ -48,7 +49,7 @@
               :aria-current="box.isFocus ? 'true' : undefined"
               :style="{'--x': em(box.x), top: em(box.y), width: em(box.w), height: em(box.h)}"
           >
-            <button v-if="box.group" type="button" class="kg-tree-name" @click.stop="openGroup(box, $event)">
+            <button v-if="box.group" type="button" class="kg-tree-name" :aria-label="box.label" :title="box.title" @click.stop="openGroup(box, $event)">
               <bdi dir="auto">{{ box.name }}</bdi>
             </button>
             <a v-else class="kg-tree-name" :href="box.href" :aria-label="box.label" :title="box.title"><bdi dir="auto">{{ box.name }}</bdi></a>
@@ -69,12 +70,14 @@
   </div>
   <div v-if="legend.length > 0" class="kg-tree-legend">
     <div v-for="line in legend" :key="line.text">
-      <svg aria-hidden="true" viewBox="0 0 40 8">
+      <svg v-if="line.styles.length > 0" aria-hidden="true" viewBox="0 0 40 8">
         <path v-for="style in line.styles" :key="style" d="M1 4H39" :class="style"/>
+        <circle v-if="line.hasRing" class="kg-ring" cx="8" cy="4" r="3"/>
       </svg>
       {{ line.text }}
     </div>
   </div>
+  <p v-if="layout.omitted > 0" class="kg-tree-omitted">{{ strings.kgTreeOmitted }}</p>
 </template>
 
 <script setup lang="ts">
@@ -84,7 +87,7 @@ import {faChevronLeft, faChevronRight, faMagnifyingGlassMinus, faMagnifyingGlass
 import {KgTreePage} from "@/types/knowledge-graph";
 import {useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
-import {layoutTree, TreeBox, TreeGroup, TreeMark, TreeRole} from "@/utils/kg-tree-layout";
+import {layoutTree, TreeBox, TreeGroup, TreeMark} from "@/utils/kg-tree-layout";
 
 const props = defineProps<{ page: KgTreePage, busy: boolean }>();
 
@@ -105,28 +108,43 @@ const ruler = ref<HTMLElement>();
 const room = ref(Infinity);
 /** The groups that the reader has opened. */
 const opened = ref<ReadonlySet<string>>(new Set());
+/** Who was visible before the reader asked for more: nobody of them is folded away by that. */
+const kept = ref<ReadonlySet<string>>(new Set());
 
 const hasTree = computed(() => props.page.links.length > 0);
 
 const names = computed(() => new Map(props.page.people.map(person => [person.ref?.key, person.ref?.name])));
 const nameOf = (key: string) => names.value.get(key) ?? key;
 
+/** "some legal" in a group of whom not all are. */
+const ofSome = (word: string, some?: boolean) => some ? sprintf(strings.kgTreeSome, word) : word;
+
 /** "legal (Joseph)" when it has to be said whose a word is. */
 const said = (word: string, of: string | null) => of === null ? word : sprintf(strings.kgTreeRoleOf, word, nameOf(of));
 
-const roleText = ({role, of}: TreeRole) => said(roleLabel(role), of);
+/** [text] is all of it; the others are what stands at the box, where a group does not say whose what is of some is. */
 
 function wordsOf(mark: TreeMark) {
-    const roles = mark.roles.map(roleText).join(", ");
-    const doubt = mark.uncertain ? said(strings.kgCertainty_uncertain, mark.uncertainOf) : "";
-    return {roles, doubt, text: [roles, doubt].filter(Boolean).join(" ")};
+    const words = (isShort: boolean) => {
+        const say = (word: string, of: string | null, some?: boolean) => ofSome(isShort && some ? word : said(word, of), some);
+        const roles = mark.roles.map(({role, of, some}) => say(roleLabel(role), of, some));
+        return {
+            roles: [...new Set(roles)].join(", "),
+            doubt: mark.uncertain ? say(strings.kgCertainty_uncertain, mark.uncertainOf, mark.some) : "",
+        };
+    };
+    const {roles, doubt} = words(false);
+    return {...words(true), text: [roles, doubt].filter(Boolean).join(mark.some ? ", " : " ")};
 }
 
 const groupText = ({word, people}: TreeGroup) => sprintf(
     {sons: strings.kgTreeSons, daughters: strings.kgTreeDaughters, children: strings.kgTreeChildren}[word], people.length);
 
 const layout = computed(() => layoutTree(props.page, {
-    room: room.value / MIN_FIT, opened: opened.value, groupText, markText: mark => wordsOf(mark).text,
+    room: room.value / MIN_FIT, opened: opened.value, kept: kept.value, groupText, markText: mark => {
+        const {roles, doubt} = wordsOf(mark);
+        return [roles, doubt].filter(Boolean).join(" ");
+    },
 }));
 
 const fittingZoom = computed(() => Math.max(MIN_FIT, Math.min(1, room.value / layout.value.width)));
@@ -136,7 +154,11 @@ const zoom = computed(() => ownZoom.value ?? fittingZoom.value);
 
 const boxes = computed(() => (hasTree.value ? layout.value.boxes : []).map(box => {
     const marks = (["above", "below"] as const).map(side => ({side, ...wordsOf(box[side])})).filter(mark => mark.text !== "");
-    if (box.group) return {...box, name: groupText(box.group), marks, label: undefined, title: undefined, href: undefined};
+    if (box.group) {
+        const name = groupText(box.group);
+        const label = [name, ...marks.map(mark => mark.text)].join(", ");
+        return {...box, name, marks, label, title: label, href: undefined};
+    }
     const name = nameOf(box.key);
     // The person in the middle is there already, so a press leads to the page.
     const label = sprintf(box.isFocus ? strings.kgOpenPageOf : strings.kgTreeOf, name);
@@ -151,28 +173,53 @@ const focusMiddle = computed(() => {
     return focus ? focus.y + focus.h / 2 : 0;
 });
 
-/** Each style in one path. The lines of partners are double: a wide one, and a narrow one that empties its middle. */
+type Lines = typeof layout.value.lines;
+
+const pathOf = (lines: Lines) =>
+    lines.map(({points}) => points.map(({x, y}, i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("")).join("");
+
+const byNet = <T extends { net: number }>(list: T[]) => {
+    const nets = new Map<number, T[]>();
+    for (const item of list) {
+        if (!nets.has(item.net)) nets.set(item.net, []);
+        nets.get(item.net)!.push(item);
+    }
+    return nets;
+};
+
+/**
+ * The lines of partners are double: a wide one, and a narrow one that empties its middle. Each couple has its own two,
+ * one couple after the other, or else all would look joined where they cross. There the upper one has a gap around it:
+ * a square, as it is so short. Each other style is one path.
+ */
 const paths = computed(() => {
-    const pathOf = (isShown: (line: typeof layout.value.lines[number]) => boolean) => layout.value.lines.filter(isShown)
-        .map(({points}) => points.map(({x, y}, i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("")).join("");
-    const firm = pathOf(line => line.kind === "partner" && !line.dashed);
-    const doubtful = pathOf(line => line.kind === "partner" && line.dashed);
+    const {lines, bridges} = layout.value;
+    const gaps = byNet(bridges);
+    const couples = [...byNet(lines.filter(line => line.kind === "partner"))].sort(([a], [b]) => a - b).flatMap(([net, own]) => [
+        {style: "kg-gap", d: (gaps.get(net) ?? []).map(({x, y}) => `M${x} ${y}h0.01`).join("")},
+        {style: "kg-double", d: pathOf(own.filter(line => !line.dashed))},
+        {style: "kg-double kg-dashed", d: pathOf(own.filter(line => line.dashed))},
+        {style: "kg-inside", d: pathOf(own)},
+    ]);
+    const others = lines.filter(line => line.kind !== "partner");
     return [
-        {style: "kg-double", d: firm},
-        {style: "kg-double kg-dashed", d: doubtful},
-        {style: "kg-inside", d: firm + doubtful},
-        {style: "kg-plain", d: pathOf(line => line.kind !== "partner" && !line.dashed && !line.dotted)},
-        {style: "kg-dashed", d: pathOf(line => line.kind !== "partner" && line.dashed)},
-        {style: "kg-dotted", d: pathOf(line => line.dotted)},
+        ...couples,
+        {style: "kg-plain", d: pathOf(others.filter(line => !line.dashed && !line.dotted))},
+        {style: "kg-dashed", d: pathOf(others.filter(line => line.dashed))},
+        {style: "kg-dotted", d: pathOf(others.filter(line => line.dotted))},
     ].filter(path => path.d !== "");
 });
 
 const legend = computed(() => {
     const has = (word: string) => paths.value.some(path => path.style.includes(word));
+    const {rings, boxes: all} = layout.value;
+    const hasSome = all.some(({above}) => above.some || above.roles.some(role => role.some));
     return [
         {styles: ["kg-double", "kg-inside"], text: strings.kgTreeDouble, shown: has("kg-double")},
+        {styles: ["kg-plain"], hasRing: true, text: strings.kgTreeRing, shown: rings.length > 0},
         {styles: ["kg-dashed"], text: strings.kgTreeDashed, shown: has("kg-dashed")},
         {styles: ["kg-dotted"], text: strings.kgTreeDotted, shown: has("kg-dotted")},
+        {styles: [], text: strings.kgTreeSomeMeans, shown: hasSome},
     ].filter(line => line.shown);
 });
 
@@ -324,8 +371,18 @@ onBeforeUnmount(() => {
     cancelAnimationFrame(measureFrame);
 });
 
+/** Who has a box of their own in what is on the screen. Before it is measured nothing is. */
+let visible: string[] = [];
+watch(layout, ({boxes: all}) => {
+    visible = measured ? all.filter(box => !box.group).map(box => box.key) : [];
+}, {immediate: true, flush: "post"});
+
+// Runs before the new page is drawn, so [visible] is still of the old one.
 watch(() => props.page, (page, old) => {
-    if (page.focus.key !== old.focus.key) {
+    if (page.focus.key === old.focus.key) {
+        kept.value = new Set([...kept.value, ...visible]);
+    } else {
+        kept.value = new Set();
         opened.value = new Set();
         ownZoom.value = null;
     }
@@ -464,6 +521,12 @@ watch(() => props.page, (page, old) => {
     &.kg-double.kg-dashed {
         stroke-dasharray: 2px 9px;
     }
+    // Nothing but its square ends, which are as long as it is thick.
+    &.kg-gap {
+        stroke: var(--background-color);
+        stroke-width: 9px;
+        stroke-linecap: square;
+    }
     &.kg-inside {
         stroke: var(--background-color);
         stroke-width: 2.5px;
@@ -473,6 +536,14 @@ watch(() => props.page, (page, old) => {
 
 .kg-tree-lines circle {
     fill: currentColor;
+}
+
+.kg-tree-lines circle.kg-ring,
+.kg-tree-legend circle.kg-ring {
+    fill: var(--background-color);
+    stroke: currentColor;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
 }
 
 .kg-tree-lines {
@@ -620,6 +691,11 @@ watch(() => props.page, (page, old) => {
             margin-inline-start: 0;
         }
     }
+}
+
+.kg-tree-omitted {
+    margin: 0.4em 0 0;
+    font-size: var(--kg-small);
 }
 
 .kg-tree-legend {

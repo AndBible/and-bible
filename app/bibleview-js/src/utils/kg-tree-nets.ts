@@ -36,6 +36,8 @@ export interface Net {
     level?: boolean
     /** Across: where it should go down to further rows. */
     riser?: number
+    /** The children of a partner who are not of the person above that partner. */
+    isOfPartnerAlone?: boolean
 }
 
 interface Kid {
@@ -44,6 +46,8 @@ interface Kid {
     sources: Map<number, Relation[]>
     uncertain: boolean
     column?: Column
+    /** Of a partner and of the one above, which the line from the partner says alone. */
+    isOfBoth: boolean
 }
 
 export function netsOf(family: Family, tree: Tree, places: Places): Net[] {
@@ -100,9 +104,23 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
     for (const unit of tree.down) {
         for (const column of unit.columns) column.children.forEach(child => placeOf.set(child.id, {unit, column}));
     }
-    /** Partners below somebody with whom all their children are: a line from the partner alone says enough. */
-    const tellsBoth = (unit: DownUnit, column: Column) => column.partner !== undefined
-        && family.children[column.id!].every(r => !nodes[r.from] || family.parents[r.from].some(p => p.to === unit.id));
+    /** Whether lines of partners come to somebody from other people above than the one of the [unit]. */
+    const hasOtherAbove = (unit: DownUnit, id: number) => family.partners[id].map(r => nodes[otherOf(r, id)])
+        .some(other => other && other.id !== unit.id && other.band < nodes[id].band);
+    /**
+     * Partners below somebody with whom all their children are, and with nobody else who is shown: a line from the
+     * partner alone says enough.
+     */
+    const tellsBoth = (unit: DownUnit, column: Column) => {
+        if (!column.partner || hasOtherAbove(unit, column.id!)) return false;
+        const here = new Set(column.children.map(child => child.id));
+        return family.children[column.id!].filter(r => nodes[r.from] || here.has(r.from)).every(({from}) => {
+            const parents = family.parents[from].map(r => r.to).filter(id => nodes[id]);
+            return parents.length === 2 && parents.includes(unit.id);
+        });
+    };
+    /** Those who stand below their partner. */
+    const isBelow = new Set(tree.down.flatMap(unit => unit.columns).filter(c => c.partner).map(c => c.id!));
 
     const groups = new Map<string, Kid[]>();
     const add = (kid: Kid, name = "") => {
@@ -117,18 +135,18 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
         const place = placeOf.get(id);
         const implied = place && tellsBoth(place.unit, place.column) ? place.unit.id : null;
         add({
-            node: nodes[id], column: place?.column, uncertain: relations.some(r => r.uncertain),
+            node: nodes[id], column: place?.column, isOfBoth: implied !== null, uncertain: relations.some(r => r.uncertain),
             sources: new Map(relations.filter(r => r.to !== implied).map(r => [r.to, [r]])),
         }, implied === null ? "" : `with ${implied}`);
     }
     for (const node of nodes.filter(n => n?.group)) {
-        const {unit, column} = node.group!;
-        const links = column.children.map(child => family.parents[child.id]);
+        const {unit, column, people} = node.group!;
+        const links = people.map(id => family.parents[id]);
         const implied = tellsBoth(unit, column) ? unit.id : null;
         // They all have the same parents.
         const from = links[0].map(r => r.to).filter(id => id !== implied);
         add({
-            node, column, uncertain: links.every(list => list.some(r => r.uncertain)),
+            node, column, isOfBoth: implied !== null, uncertain: links.every(list => list.some(r => r.uncertain)),
             sources: new Map(from.filter(id => nodes[id]).map(id => [id, links.flat().filter(r => r.to === id)])),
         }, `group ${node.id}`);
     }
@@ -138,6 +156,7 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
         const column = kids.map(kid => kid.column).find(Boolean);
         return {
             kind: "parent", riser: column && risers.get(column),
+            isOfPartnerAlone: ends.length === 1 && isBelow.has(ends[0].node.id) && !kids[0].isOfBoth,
             ends: [...ends, ...kids.map(({node, uncertain}): End => ({node, side: "top", uncertain}))],
         };
     });

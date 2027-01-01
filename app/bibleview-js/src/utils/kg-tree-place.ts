@@ -23,8 +23,12 @@ import {CLEAR, GAP_X, highest, MIN_FOLD} from "@/utils/kg-tree-sizes";
 
 /** Children who are shown as one box. */
 export interface Group {
+    /** A name that no person has. */
+    key: string
     unit: DownUnit
     column: Column
+    /** All children of the column, or those of whom the same is said. In the order of the column. */
+    people: number[]
     /** What they are called together: "children" unless the sex of all is known and the same. */
     word: "sons" | "daughters" | "children"
 }
@@ -47,6 +51,8 @@ export type Size = { w: number, h: number }
 interface Measures {
     /** The groups that are not folded whatever their size. */
     opened: ReadonlySet<string>
+    /** Only children of whom the same is said are folded together. */
+    isExact: boolean
     /** Groups of this size and larger are one box. */
     foldFrom: number
     /** So many children without a family of their own stand side by side, the others below them. */
@@ -55,9 +61,19 @@ interface Measures {
     maxWidth: number
 }
 
+/** What the reader and the page before tell about the folding. */
+export interface Folding {
+    /** The keys of the groups that the reader has opened. */
+    opened: ReadonlySet<string>
+    /** The keys of people who were visible before the reader asked for more: nobody of them is hidden. */
+    kept: ReadonlySet<string>
+    /** What the words at a child say. Children of whom other things are said are better not in one box. */
+    saidOf: (id: number) => string
+}
 
-export const groupKey = (family: Family, unit: DownUnit, column: Column) =>
-    JSON.stringify([unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]));
+/** Of the group with the number [index] among those of a column. */
+const keyOf = (family: Family, unit: DownUnit, column: Column, index: number) =>
+    JSON.stringify([...[unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]), ...index > 0 ? [index] : []]);
 
 /** A rectangle with a part of the tree in it, [bands] rows high. */
 interface Part {
@@ -134,26 +150,36 @@ export class Placer {
     private nodes: Node[] = [];
     private risers: Places["risers"] = new Map();
     private groups = 0;
+    /** The units in which somebody is who must stay visible. */
+    private kept = new Set<DownUnit>();
 
     constructor(
-        private family: Family, private tree: Tree, private opened: ReadonlySet<string>,
+        private family: Family, private tree: Tree, private folding: Folding,
         private sizeOf: (id: number) => Size, private sizeOfGroup: (group: Group) => Size,
     ) {
+        const isKept = (id: number | null) => id !== null && folding.kept.has(family.keys[id]);
+        // From the last generation on, so that all below a unit are known before it.
+        for (const unit of [...tree.down].reverse()) {
+            if (isKept(unit.id) || unit.columns.some(c => isKept(c.id) || c.children.some(child => this.kept.has(child)))) {
+                this.kept.add(unit);
+            }
+        }
     }
 
     /**
      * Nothing is changed when the tree fits into [room]. Else the large groups of children are folded, the largest
      * first, then children stand below each other, and last also partners and whole families. Opening a group folds no
-     * other.
+     * other. Children of whom other things are said stay out of the groups when there is room for them.
      */
     placeWithin(room: number): Places {
         const sizes = this.tree.down.flatMap(unit => unit.columns.map(c => c.children.length)).filter(n => n >= MIN_FOLD);
         const folds = [...new Set(sizes)].sort((a, b) => b - a);
         const {down, up, rest} = this.tree;
         const partWith = (measures: Partial<Measures>) => this.downPart(
-            down[0], {opened: this.opened, foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity, ...measures});
-        const foldFrom = [Infinity, ...folds].find(from => partWith({foldFrom: from, opened: new Set()}).width <= room) ?? MIN_FOLD;
-        const steps = [{foldFrom}, ...[3, 2, 1].map(perLine => ({foldFrom, perLine})), {foldFrom, perLine: 3, maxWidth: room}];
+            down[0], {opened: this.folding.opened, isExact: false, foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity, ...measures});
+        const choices = [true, false].flatMap(isExact => [Infinity, ...folds].map(foldFrom => ({foldFrom, isExact})));
+        const fold = choices.find(choice => partWith({...choice, opened: new Set()}).width <= room) ?? {foldFrom: MIN_FOLD, isExact: false};
+        const steps = [fold, ...[3, 2, 1].map(perLine => ({...fold, perLine})), {...fold, perLine: 3, maxWidth: room}];
         let part = partWith(steps[0]);
         for (let i = 1; i < steps.length && part.width > room; i++) part = partWith(steps[i]);
         part.place(0, 0);
@@ -202,13 +228,13 @@ export class Placer {
 
     /** Children without a partner stand as low as those of the partners. */
     private columnPart(unit: DownUnit, column: Column, hasPartners: boolean, measures: Measures): Part {
-        // The families of the children of the focus are there because the reader asked for them.
-        const isAsked = unit.id === this.family.focus && column.children.some(child => child.columns.length > 0);
-        const folded = column.children.length >= measures.foldFrom && !isAsked && haveSameParents(this.family, column)
-            && !measures.opened.has(groupKey(this.family, unit, column));
-        const parts = folded
-            ? [this.groupPart({unit, column, word: wordFor(this.family, column)})]
-            : column.children.map(child => this.downPart(child, measures));
+        const groups = this.groupsOf(unit, column, measures);
+        const parts = column.children.flatMap(child => {
+            const group = groups.find(({people}) => people.includes(child.id));
+            if (!group) return [this.downPart(child, measures)];
+            // It stands where the first of them would.
+            return group.people[0] === child.id ? [this.groupPart(group)] : [];
+        });
         const perShelf = parts.every(part => part.single) ? measures.perLine : Infinity;
         const block = blockOf(parts, perShelf, measures.maxWidth);
         const w = column.id === null ? 0 : this.sizeOf(column.id).w;
@@ -221,6 +247,24 @@ export class Placer {
                 if (block.riser !== undefined) this.risers.set(column, block.riser);
             },
         };
+    }
+
+    /** The children of a column who are folded. */
+    private groupsOf(unit: DownUnit, column: Column, {foldFrom, isExact, opened}: Measures): Group[] {
+        const {family, folding} = this;
+        const {children} = column;
+        // The families of the children of the focus are there because the reader asked for them.
+        const isAsked = unit.id === family.focus && children.some(child => child.columns.length > 0);
+        if (children.length < foldFrom || isAsked || children.some(child => this.kept.has(child)) || !haveSameParents(family, column)) return [];
+        const kinds = new Map<string, number[]>();
+        for (const {id} of children) {
+            const kind = isExact ? folding.saidOf(id) : "";
+            kinds.set(kind, [...kinds.get(kind) ?? [], id]);
+        }
+        const groups = [...kinds.values()].filter(people => people.length >= MIN_FOLD)
+            .map((people, index): Group => ({unit, column, people, word: wordFor(family, people), key: keyOf(family, unit, column, index)}));
+        // All of a column are opened together.
+        return groups.some(group => opened.has(group.key)) ? [] : groups;
     }
 
     /** On both sides of the focus; those for whom there is no [room] above it. Returns how many lines are above. */
@@ -281,8 +325,8 @@ function haveSameParents(family: Family, {children}: Column): boolean {
     return children.every(({id}) => family.parents[id].length === first.size && family.parents[id].every(r => first.has(r.to)));
 }
 
-function wordFor(family: Family, column: Column): Group["word"] {
-    const genders = new Set(column.children.map(child => family.genders[child.id]));
+function wordFor(family: Family, people: number[]): Group["word"] {
+    const genders = new Set(people.map(id => family.genders[id]));
     if (genders.size !== 1) return "children";
     return genders.has("m") ? "sons" : genders.has("f") ? "daughters" : "children";
 }

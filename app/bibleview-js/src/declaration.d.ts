@@ -321,9 +321,13 @@ type TranslatedStrings = {
     kgTreeDashed: string
     kgTreeDotted: string
     kgTreeDouble: string
+    kgTreeRing: string
+    kgTreeOmitted: string
     kgTreeSons: string
     kgTreeDaughters: string
     kgTreeChildren: string
+    kgTreeSome: string
+    kgTreeSomeMeans: string
     kgTreeRoleOf: string
     kgTreeAsText: string
     kgTreeParents: string

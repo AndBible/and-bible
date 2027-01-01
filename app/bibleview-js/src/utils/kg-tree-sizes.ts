@@ -21,6 +21,8 @@
 const BOX_HEIGHTS = [28, 37, 53];
 export const MIN_BOX_W = 56;
 export const MAX_BOX_W = 124;
+/** Of a box that stands for several children, as the words above it can be longer. */
+const MAX_GROUP_W = 200;
 /** Between the letters and the sides of a box, both together. */
 const BOX_PADDING = 12;
 export const GAP_X = 10;
@@ -37,6 +39,10 @@ export const CLEAR = 5;
 export const LEAST_CLEAR = 3;
 /** Between lines that pass between the same two boxes. */
 export const APART = 5;
+/** Between two of them that are double. */
+export const APART_DOUBLE = 9;
+/** From the edge of a box, or its mark, to the middle of a ring on a line. */
+export const RING = 4;
 /** How far aside a second line leaves a box. */
 export const ASIDE = 12;
 export const MAX_LINKS = 5000;
@@ -67,7 +73,7 @@ const textWidth = (text: string) =>
 const markWidth = (text: string) => text === "" ? 0 : textWidth(text) * 0.86 - GAP_X + 12;
 
 /** A box about as wide as the name; a long name gets more lines. [mark] is what stands above or below the box. */
-export function boxSize(name: string, bold = false, mark = ""): { w: number, h: number } {
+export function boxSize(name: string, bold = false, mark = "", maxWidth = MAX_BOX_W): { w: number, h: number } {
     const factor = bold ? 1.1 : 1;
     const room = MAX_BOX_W - BOX_PADDING;
     const lines: number[] = [];
@@ -80,8 +86,10 @@ export function boxSize(name: string, bold = false, mark = ""): { w: number, h: 
     // A single word that is too long is broken.
     const count = lines.reduce((sum, width) => sum + Math.max(1, Math.ceil(width / room)), 0);
     const wanted = Math.max(MIN_BOX_W, highest(lines) + BOX_PADDING, markWidth(mark));
-    return {w: Math.min(MAX_BOX_W, Math.ceil(wanted)), h: BOX_HEIGHTS[Math.min(count, BOX_HEIGHTS.length) - 1]};
+    return {w: Math.min(maxWidth, Math.ceil(wanted)), h: BOX_HEIGHTS[Math.min(count, BOX_HEIGHTS.length) - 1]};
 }
+
+export const groupSize = (text: string, mark: string) => boxSize(text, false, mark, MAX_GROUP_W);
 
 // Not Math.min(...list): a list of the data can be too long for that.
 export const lowest = (list: number[]) => list.reduce((a, b) => Math.min(a, b), Infinity);
