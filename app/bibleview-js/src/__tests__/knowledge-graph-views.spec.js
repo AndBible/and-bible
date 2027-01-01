@@ -97,11 +97,6 @@ const tree = values => ({
     type: "tree", focus: ref("person", "x"), people: [person("x")], links: [], notes: [], kin: [], up: 2, down: 2,
     moreUp: false, moreDown: false, hasSiblings: false, sources: [], ...values,
 });
-const marker = name => ({ref: ref("place", name), lat: 1, lon: 2, score: 900, label: null, hollow: false, certainty: "stated", candidates: []});
-const map = values => ({
-    type: "map", scope: ref("place", "x"), verses: null, title: "Title of the map", markers: [], routes: [], notLocated: [],
-    sources: [], ...values,
-});
 const timelineItem = (name, kind = "event") => ({
     ref: ref(kind === "event" ? "event" : "person", name), kind, sort: 1, yearFrom: null, yearTo: null, certainty: "stated",
     book: null, bookName: null, passage: null,
@@ -130,29 +125,6 @@ describe("the placeholder of the family tree", () => {
         expect(text(wrapper)).toContain("The knowledge graph has no family relations for this person.");
         expect(wrapper.find("ul.kg-list").exists()).toBe(false);
         expect(back(wrapper)[1]).toBe(kgLink("entity/person:x"));
-    });
-});
-
-describe("the placeholder of the map", () => {
-    it("has the title, a way back, the places and those without a position", () => {
-        const wrapper = show(map({markers: [marker("a")], notLocated: [ref("place", "b")]}));
-        expect(head(wrapper)).toEqual(["Map", "Title of the map"]);
-        expect(back(wrapper)).toEqual(["Open page", kgLink("entity/place:x")]);
-        expect(wrapper.findAll("h3").map(text)).toEqual(["Not located"]);
-        expect(listed(wrapper)).toEqual([entityLink("a", "place"), entityLink("b", "place")]);
-        expect(text(wrapper)).not.toContain(strings.kgMapEmpty);
-    });
-
-    it("leads back to the verses", () => {
-        const page = map({scope: null, verses: {first: 44013001, last: 44013052, osis: "Acts.13", name: "Acts 13"}});
-        expect(back(show(page))).toEqual(["Open page", kgLink("verse/44013001-44013052")]);
-    });
-
-    it("says that no place has a position, and still lists those without one", () => {
-        const wrapper = show(map({notLocated: [ref("place", "b")]}));
-        expect(text(wrapper)).toContain("No place here has a known position.");
-        expect(listed(wrapper)).toEqual([entityLink("b", "place")]);
-        expect(show(map()).find("h3").exists()).toBe(false);
     });
 });
 

@@ -38,6 +38,7 @@
     <p v-if="page.description && !compact" dir="auto">{{ page.description }}</p>
 
     <KgViewLinks v-if="!compact" :views="views"/>
+    <PlaceThumb v-if="!compact" :page="page"/>
 
     <template v-if="compact">
       <div v-if="family.length > 0" class="kg-section kg-grid">
@@ -87,6 +88,7 @@ import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgSection from "@/components/knowledge-graph/KgSection.vue";
 import KgViewLinks from "@/components/knowledge-graph/KgViewLinks.vue";
+import PlaceThumb from "@/components/knowledge-graph/PlaceThumb.vue";
 import {KgEntityPage, KgSection as Section, KgViewLink} from "@/types/knowledge-graph";
 import {isFamily, isRtlLanguage, kgStrongLink, LAYOUT, SECTION_ORDER, TYPE_ICONS, useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";

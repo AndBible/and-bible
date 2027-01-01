@@ -252,6 +252,8 @@ export type CalculatedConfig = Ref<{
     topMargin: number
     marginLeft: number
     marginRight: number
+    /** The height of the window without the toolbars. */
+    pageHeight: number
 }>
 
 export function useConfig(documentType: Ref<BibleViewDocumentType>) {

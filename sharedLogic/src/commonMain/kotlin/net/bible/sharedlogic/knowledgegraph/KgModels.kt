@@ -305,7 +305,8 @@ fun KgPage.toJson(): String = pageJson.encodeToString(KgPage.serializer(), this)
 
 /** The tabs of a Strong's document, their pages written as by [KgPage.toJson]. */
 @JvmName("tabsToJson")
-fun List<KgTab>.toJson(): String = pageJson.encodeToString(ListSerializer(KgTab.serializer()), this)
+fun List<KgTab>.toJson(): String =
+    pageJson.encodeToString(ListSerializer(KgTab.serializer()), this).escapeJsLineEnds()
 
 /** The answer of [KnowledgeGraph.rows], written as in a page. */
 fun List<KgItem>.toJson(): String =
