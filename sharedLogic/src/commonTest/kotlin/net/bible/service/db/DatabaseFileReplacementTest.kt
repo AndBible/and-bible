@@ -53,7 +53,12 @@ class DatabaseFileReplacementTest {
         for ((name, text) in files) fs.write(dir / name) { writeUtf8(text) }
     }
 
-    private fun content(dir: Path = dbDir) = fs.list(dir).associate { it.name to fs.read(it) { readUtf8() } }
+    /** The copy that a restore sets aside (#4480) is called [KEPT] here, and its note is left out. */
+    private fun content(dir: Path = dbDir) = fs.list(dir).filterNot { it.name.endsWith(".merge-note") }
+        .associate { (if (MERGE_KEPT_INFIX in it.name) KEPT else it.name) to fs.read(it) { readUtf8() } }
+    private val KEPT = "the kept copy"
+    /** The copy from before the unfinished merge of [b] may be the only place with the user's newest data. */
+    private val kept = mapOf(KEPT to "b before its merge")
 
     private fun setUpFiles() {
         fs.deleteRecursively(workDir, mustExist = false)
@@ -116,18 +121,18 @@ class DatabaseFileReplacementTest {
     @Test fun aCommittedReplacementLeavesOnlyTheNewFiles() {
         setUpFiles()
         DatabaseFileReplacement(dbDir).apply { run(); commit() }
-        assertEquals(new + ("other" to "other"), content(), "the old journal must not stay beside the new a")
+        assertEquals(new + kept + ("other" to "other"), content(), "the old journal must not stay beside the new a")
         assertFalse(fs.exists(workDir))
         setUpFiles()
         DatabaseFileReplacement(dbDir).apply { run(wholeDirectory = true); commit() }
-        assertEquals(new, content())
+        assertEquals(new + kept, content())
         assertFalse(fs.exists(workDir))
     }
 
     @Test fun aRestoreCutOffAnywhereLeavesTheOldFilesOrAfterItsCommitTheNewOnes() {
         for (twoDisks in listOf(false, true)) for (whole in listOf(false, true)) {
             var committed = false
-            val restored = if (whole) new else new + ("other" to "other")
+            val restored = kept + if (whole) new else new + ("other" to "other")
             val points = killedEverywhere(
                 body = { DatabaseFileReplacement(dbDir, it).apply { run(whole); commit() } },
                 wrap = { if (twoDisks) TwoDisks(it) else it },
@@ -157,7 +162,7 @@ class DatabaseFileReplacementTest {
     @Test fun aRestoreWorksWhenTheDatabasesAreOnAnotherDisk() {
         setUpFiles()
         DatabaseFileReplacement(dbDir, TwoDisks()).apply { run(); commit() }
-        assertEquals(new + ("other" to "other"), content())
+        assertEquals(new + kept + ("other" to "other"), content())
         setUpFiles()
         DatabaseFileReplacement(dbDir, TwoDisks()).apply { run(); undo() }
         assertEquals(old, content())
@@ -190,7 +195,7 @@ class DatabaseFileReplacementTest {
         DatabaseFileReplacement(dbDir, keepsTheOldFiles).apply { run(); commit() }
         fs.atomicMove(workDir / "finished", workDir / "pending")
         DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
-        assertEquals(new + ("other" to "other"), content())
+        assertEquals(new + kept + ("other" to "other"), content())
         assertFalse(fs.exists(workDir))
     }
 

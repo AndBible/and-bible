@@ -1,5 +1,7 @@
 package net.bible.service.legacymigration.adopt
 
+import net.bible.service.db.CONTENT_BOUND_SUFFIXES
+import net.bible.service.db.MERGE_ORIGINAL_SUFFIX
 import net.bible.service.db.openSqlite
 import net.bible.service.legacymigration.LegacyMigrationException
 import net.bible.service.legacymigration.LegacyMigrationException.Kind
@@ -134,6 +136,8 @@ internal class Adopter(
      * means pending content, so the answer is false; so it is for a file that cannot be opened or read.
      */
     private fun isEmptyDatabase(path: Path): Boolean {
+        // The user's data may be in the copy from before an unfinished cloud merge only (#4480).
+        if (fs.exists(side(path, MERGE_ORIGINAL_SUFFIX))) return false
         for (suffix in PENDING_SUFFIXES) {
             val sideFile = side(path, suffix)
             if (fs.exists(sideFile) && (fs.metadataOrNull(sideFile)?.size ?: 0L) > 0L) return false
@@ -170,8 +174,11 @@ internal class Adopter(
 
     private companion object {
         val SIDE_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
-        /** Side files kept together with a replaced database (the `.lck` is only a lock marker and is not kept). */
-        val KEPT_SIDE_SUFFIXES = listOf("-journal", "-wal", "-shm")
+        /**
+         * Side files kept together with a replaced database (the `.lck` is only a lock marker and is not kept). The copy
+         * from before an unfinished cloud merge belongs to the replaced data, not to the adopted (#4480).
+         */
+        val KEPT_SIDE_SUFFIXES = CONTENT_BOUND_SUFFIXES - ".lck"
         val PENDING_SUFFIXES = listOf("-journal", "-wal")
 
         /** `<path><suffix>` as a sibling path. */

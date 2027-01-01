@@ -61,6 +61,8 @@ import net.bible.service.common.ReadingProgressSettingsStore
 import net.bible.service.common.RecentDocumentsStore
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.InterruptedMergeRecovery
+import net.bible.service.db.MERGE_ORIGINAL_SUFFIX
 import net.bible.service.db.exec
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqlite
@@ -566,6 +568,33 @@ class CloudSyncMergeReactionTest {
         assertTrue(pass.isCancelled)
         assertMerged(f)
         assertEquals(1, seen.size)
+    }
+
+    /** #4480: databases that are opened during a merge (another thread) do not take it for one that was cut off. */
+    @Test fun anOpeningDuringTheMergeLeavesItsCopyAlone() = withFixture { f ->
+        for (fails in listOf(true, false)) {
+            cloudOfOtherPlans(f)
+            val copy = (f.db(readingPlans).localDbPath + MERGE_ORIGINAL_SUFFIX).toPath()
+            val copyStayed = mutableMapOf<String, Boolean>()
+            f.cloud.mergeStageHookForTest = {
+                if (it in listOf("afterPristine", "swapped", "afterPatches", "afterMerge")) {
+                    InterruptedMergeRecovery.ofApp().recoverAll()
+                    // Only the first "swapped": the second one is the failed merge itself moving its copy back.
+                    copyStayed.getOrPut(it) { FileSystem.SYSTEM.exists(copy) }
+                }
+                if (fails && it == "afterMerge") throw IOException("network down")
+            }
+            if (fails) assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) }
+            else f.join(readingPlans, InitialOperation.MERGE)
+            f.cloud.mergeStageHookForTest = null
+
+            assertEquals(listOf("afterPristine", "swapped", "afterPatches", "afterMerge").associateWith { true }, copyStayed)
+            assertFalse(FileSystem.SYSTEM.exists(copy), "the merge deletes its copy itself")
+            if (fails) {
+                assertEquals(devicePlan, f.plans.getPlan(PLAN))
+                assertNull(f.plans.getPlan("patched"), "the cloud's data is out again")
+            } else assertMerged(f)
+        }
     }
 
     // --- The cloud has only its initial file (#4370) ---

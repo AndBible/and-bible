@@ -54,7 +54,9 @@ internal class DatabaseFilesException(val names: List<String>, cause: IOExceptio
  * - regular files: the live files moved aside;
  * - `pending/journal.json` ([Journal]): written before the first live file moves. While `pending` exists the old files are
  *   the valid ones, and [recoverInterruptedReplacement] (every [DatabaseContainer.create]) puts them back;
- * - `finished/`: `pending` renamed, by [commit] or at the end of an undo. Everything else here is garbage.
+ * - `finished/`: `pending` renamed, by [commit] or at the end of an undo. Everything else here is garbage, except the copy
+ *   from before an unfinished cloud merge: it may be the only place with the user's newest data, so it is set aside in
+ *   [dbDir] first ([keepMergeCopies], #4480).
  *
  * An undo that fails keeps everything and throws: [DatabaseContainer.create] then reports the databases as damaged ones,
  * so that the user gets the recovery screen. From there a reset ([setStuckReplacementAside]) or a new restore ([prepare])
@@ -140,7 +142,7 @@ internal class DatabaseFileReplacement(
     fun commit() {
         if (fs.exists(pending)) finish()
         active.value = null
-        deleteWorkDir()
+        deleteFinished()
     }
 
     /**
@@ -224,8 +226,41 @@ internal class DatabaseFileReplacement(
             Log.w(TAG, "A restore was interrupted; putting the earlier databases back")
             putBack()
             deleteWorkDir()
-        } else if (fs.exists(finished) || regularFilesOf(workDir).isEmpty()) {
+        } else if (fs.exists(finished)) {
+            deleteFinished()
+        } else if (regularFilesOf(workDir).isEmpty()) {
             deleteWorkDir()
+        }
+    }
+
+    /** Deletes what a finished replacement left, once [keepMergeCopies] has taken its part; the next start tries again. */
+    private fun deleteFinished() {
+        try {
+            keepMergeCopies()
+        } catch (e: IOException) {
+            Log.e(TAG, "The data from before a cloud merge stays in $workDir", e)
+            return
+        }
+        deleteWorkDir()
+    }
+
+    /**
+     * Sets the copies from before a merge aside ([MERGE_KEPT_INFIX]: the next opening of the databases makes them automatic
+     * backups and tells the user), and returns what the recovery of an earlier merge had set aside when the whole
+     * directory was replaced. Does nothing after an undo, which has put them back.
+     */
+    private fun keepMergeCopies() {
+        for (f in regularFilesOf(workDir)) when {
+            f.name.endsWith(MERGE_ORIGINAL_SUFFIX) -> {
+                val name = f.name.removeSuffix(MERGE_ORIGINAL_SUFFIX)
+                val kept = InterruptedMergeRecovery.keptName(fs, dbDir, name)
+                // The restore turns the sync off itself.
+                InterruptedMergeRecovery(dbDir, { "" }, fs).writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept, syncOff = true))
+                val journal = workDir / (f.name + "-journal")
+                if (fs.exists(journal)) transfer(journal, dbDir / "$kept-journal")
+                transfer(f, dbDir / kept)
+            }
+            MERGE_KEPT_INFIX in f.name -> transfer(f, dbDir / f.name)
         }
     }
 
@@ -354,7 +389,7 @@ private fun copyWhole(fs: FileSystem, source: Path, target: Path, copy: (Path, P
 }
 
 /** Without this a full disk or a power loss could still cost the content after the rename (iOS: hands it to the system). */
-private fun flushToDisk(fs: FileSystem, file: Path) = fs.openReadWrite(file, mustExist = true).use { it.flush() }
+internal fun flushToDisk(fs: FileSystem, file: Path) = fs.openReadWrite(file, mustExist = true).use { it.flush() }
 
 /**
  * Moves [source] over [target], or, on another file system, copies it next to [target] first. [target] has its old

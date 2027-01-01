@@ -235,6 +235,12 @@ interface CoreStrings {
     fun syncPatchGap(contents: String): String
     /** The server refused this device's patch upload of [contents] in several passes in a row (#4294 follow-up). */
     fun syncUploadRefused(contents: String): String
+    /** An interrupted cloud merge of [contents] was undone at the next opening of the databases (#4480). */
+    fun syncMergeUndone(contents: String): String
+    /** Follows [syncMergeUndone] when edits made meanwhile were set aside in the automatic backup [backup]. */
+    fun syncMergeEditsKept(backup: String): String
+    /** The data of [contents] stayed as it was; what it was before an interrupted merge is in the automatic backup [backup]. */
+    fun syncMergeOriginalKept(contents: String, backup: String): String
     fun syncMergePatchGap(contents: String): String
     /**
      * An automatic pass leaves [contents] unjoined because its cloud folder is missing or has no initial file yet

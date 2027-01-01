@@ -273,13 +273,15 @@ class DatabaseContainer private constructor() {
 
     companion object : SynchronizedObject() {
         /**
-         * Opens the container in the one order that matters: corruption check, backup, orphan delete, legacy split,
-         * construct, trigger setup, settings load. Throws [CorruptDatabasesException] for damaged user-data files
+         * Opens the container in the one order that matters: interrupted restore, interrupted cloud merges, corruption
+         * check, backup, orphan delete, legacy split, construct, trigger setup, settings load. Throws [CorruptDatabasesException] for damaged user-data files
          * (#4112). Suspends instead of blocking; the host's `openContainer` bridges it.
          */
         suspend fun create(): DatabaseContainer {
             // #4421: before anything looks at the files, as a restore that was cut off may have moved them aside.
             undoInterruptedRestore()
+            // #4480: before anything can be edited, whether sync is on or off.
+            withContext(Dispatchers.IO) { endInterruptedMerges() }
             // #4112: a damaged user-data file is reported before anything (backup, migration, Room) touches it.
             checkForCorruptDatabases()
             var container: DatabaseContainer? = null
@@ -295,6 +297,7 @@ class DatabaseContainer private constructor() {
                     }
                 }
                 container.settingsStore.load()
+                turnSyncOffAfterInterruptedMerges(container)
                 return container
             } catch (e: Exception) {
                 // Nothing this failed open built may stay open: the recovery (reset, restore) and the checks below
@@ -323,13 +326,35 @@ class DatabaseContainer private constructor() {
             DatabaseFileReplacement.deletePartialCopies(dbDir)
         }
 
+        /** #4480: puts the data from before every merge that was cut off back; what it set aside becomes automatic backups. */
+        private fun endInterruptedMerges() = InterruptedMergeRecovery.ofApp().run {
+            recoverAll()
+            publishKept(host.dbBackupPath.toPath()) { InterruptedMergeRecovery.backupName(it, host) }
+        }
+
+        /** #4480: the switch is in another database, so a [MergeNote] remembers it until it is off; the user is told later. */
+        private suspend fun turnSyncOffAfterInterruptedMerges(container: DatabaseContainer) {
+            val merges = InterruptedMergeRecovery.ofApp()
+            for (category in SyncableDatabaseDefinition.ALL) try {
+                val note = merges.readNote(category.filename)?.takeUnless { it.syncOff } ?: continue
+                container.settingsStore.setBoolean(category.syncEnabledKey, false)
+                container.settingsStore.flush()
+                merges.writeNote(category.filename, note.copy(syncOff = true))
+            } catch (e: IOException) {
+                Log.e(TAG, "The sync of $category could not be turned off after an interrupted merge", e)
+            }
+        }
+
         /**
          * For work on the database files of [dbDir] outside the container (a backup or a reset with the databases
-         * closed): undoes a restore that was cut off (#4421). Does nothing while they are open, as opening them did it.
+         * closed): undoes a restore that was cut off (#4421) and ends cut-off merges (#4480). Does nothing while they are open, as opening them did it.
          * Throws an [IOException] when that is not possible; the files are then not what the user takes them for.
          */
         internal fun recoverInterruptedReplacement(dbDir: Path) = synchronized(Companion) { // L1-common-ok: atomicfu lock
-            if (_instance == null) DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+            if (_instance == null) {
+                DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+                endInterruptedMerges()
+            }
         }
 
         /**

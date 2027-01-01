@@ -2667,6 +2667,12 @@
     <string name="sync_too_old_lead">This app is too old to sync %s.</string>
     <string name="sync_patch_gap">Sync of %s is paused: changes from another device are missing on the server. Incoming changes from all your devices are paused until the missing changes arrive or you skip them; your changes on this device are still uploaded. To skip them, open the sync settings.</string>
     <string name="sync_upload_refused_report">Your changes to %s could not be uploaded in several syncs in a row: the server refuses the new file. Changes from your other devices still arrive. Please report this problem to the developers.</string>
+    <!-- #4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts. -->
+    <string name="sync_merge_undone">%s: merging with the cloud was interrupted. This device’s own data from before the merge is back, and its sync is off. To merge again, turn its sync on.</string>
+    <!-- #4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list. -->
+    <string name="sync_merge_edits_kept">What was changed on this device after the interruption is in the auto-backup %s. You can import it in Backup &amp; Restore.</string>
+    <!-- #4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list. -->
+    <string name="sync_merge_original_kept">%1$s: merging with the cloud was interrupted earlier. The data now on this device has not been changed, and its sync is off. This device’s data from before the merge is in the auto-backup %2$s. You can import it in Backup &amp; Restore.</string>
     <string name="sync_join_waits">Sync of %s is waiting: its data in the cloud is missing or not complete (another device may still be copying its data to the cloud). Nothing on this device has changed. To decide what to do, open the sync settings.</string>
     <string name="sync_merge_patch_gap">%s could not be merged: changes from another device are missing on the server. This device’s data is unchanged and its sync is off. Turn its sync on again to merge without the missing changes, or copy the cloud’s data instead, which replaces this device’s own data.</string>
     <string name="sync_merge_skip_gap_lead">Skip the missing changes and merge %s?</string>

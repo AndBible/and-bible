@@ -46,8 +46,8 @@ internal val SIBLING_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
 
 /**
  * The copy of a database from before a cloud "Merge data", kept beside it until the merge ends; [MERGE_PARTIAL_SUFFIX]
- * while it is being written. Left by a merge that was cut off, the next sync pass puts it in place of the database
- * (`CloudSync.recoverInterruptedMerge`).
+ * while it is being written. Left by a merge that was cut off, the next opening of the databases puts it in place of the
+ * database ([InterruptedMergeRecovery]).
  */
 internal const val MERGE_ORIGINAL_SUFFIX = ".merge-original"
 internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
@@ -56,9 +56,9 @@ internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
  * What belongs to the content of one database file and must not outlive it (#4443): a restore moves these away with the
  * file, or they would be applied to the data that replaced it ([deleteUnfinishedMerge] is the reset's part). The
  * exception is a damaged file set aside ([moveCorruptAside]): the copy from before an unfinished merge is then the
- * user's only whole one, so it stays, and the next sync pass puts it back.
+ * user's only whole one, so it stays, and the next opening, which comes before anything is written, puts it back.
  */
-internal val CONTENT_BOUND_SUFFIXES = SIBLING_SUFFIXES + listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)
+internal val CONTENT_BOUND_SUFFIXES = SIBLING_SUFFIXES + listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX, "$MERGE_ORIGINAL_SUFFIX-journal")
 
 /**
  * The configuration every app database is built with: the bundled SQLite driver ([sqliteDriverFactory]),
@@ -242,11 +242,13 @@ fun userVersionOrZero(path: String): Int =
 /**
  * Ends the unfinished cloud merge of the database [name], if any, before the user's reset deletes that database (#4443).
  * Throws when that fails. Call it first: cut off in between, the reset can be repeated, whereas a copy that outlives
- * the database would replace whatever is added to the new one.
+ * the database would replace whatever is added to the new one. What is still to be told about it goes too.
  */
 internal fun deleteUnfinishedMerge(name: String) {
     val path = DatabaseContainer.host.databasePath(name)
     for (suffix in listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)) FileSystem.SYSTEM.delete((path + suffix).toPath(), mustExist = false)
+    FileSystem.SYSTEM.delete((path + MERGE_REPLACED_SUFFIX).toPath(), mustExist = false)
+    InterruptedMergeRecovery.ofApp().deleteNote(name)
 }
 
 /** [android.content.Context.deleteDatabase], plus Room 3's `<name>.lck` lock file, which it does not know about. */

@@ -39,6 +39,7 @@ import net.bible.android.database.bookmarks.BookmarkSortOrder
 import net.bible.android.database.bookmarks.BookmarkType
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.database.bookmarks.LabelType
+import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.common.GlobalTextDisplaySettingsStore
 import net.bible.service.common.ReadingProgressSettingsStore
@@ -129,6 +130,10 @@ object ReadingAppInit {
     @VisibleForTesting internal var loadDocumentSyncSettings: suspend () -> Unit = {
         KoinPlatform.getKoin().get<DocumentSyncSettings>().ensureLoaded()
     }
+    /** #4480: no-op without the Koin graph (tests). */
+    @VisibleForTesting internal var tellInterruptedMerges: suspend () -> Unit = {
+        KoinPlatform.getKoinOrNull()?.getOrNull<CloudSync>()?.tellInterruptedMerges()
+    }
     @VisibleForTesting internal var installManualBooks: suspend () -> Unit = ::installManualBooksFromKoin
     @VisibleForTesting internal var hasInstalledBible: () -> Boolean = {
         Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty()
@@ -171,6 +176,7 @@ object ReadingAppInit {
             platform.sweepOrphanSearchIndexes()
             initialized = true
         }
+        tellInterruptedMerges()
         unlockStoredCipherKeys()
     }
 
