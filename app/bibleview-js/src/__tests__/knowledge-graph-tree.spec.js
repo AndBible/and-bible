@@ -690,6 +690,21 @@ describe("the place and size of the tree", () => {
         expect(await at(100)).toEqual([]);
     });
 
+    it("keeps a sideways drag from turning the page while it goes on at a side, and only then", async () => {
+        const screen = geometry();
+        const {wrapper} = show(family());
+        await flushPromises();
+        const isOwn = () => wrapper.get(".kg-tree-scroll").element.matches("[data-own-gestures]");
+        expect(isOwn()).toBe(true);
+        screen.left = -400;
+        await wrapper.get(".kg-tree-scroll").trigger("scroll");
+        expect(isOwn()).toBe(true);
+        screen.width = 1000;
+        screen.left = 100;
+        await wrapper.get(".kg-tree-scroll").trigger("scroll");
+        expect(isOwn()).toBe(false);
+    });
+
     it("is measured again when the window or the text changes size", async () => {
         const screen = geometry(1200);
         const {wrapper} = show(manyChildren());

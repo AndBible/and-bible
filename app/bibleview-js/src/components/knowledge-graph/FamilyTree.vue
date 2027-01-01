@@ -31,7 +31,8 @@
     </template>
   </div>
   <div v-show="hasTree" class="kg-tree-frame">
-    <div ref="scroller" class="kg-tree-scroll" @scroll.passive="lookAtEdges">
+    <!-- A drag that scrolls the tree sideways must not turn the page too; a tree that fits leaves the swipe to the app. -->
+    <div ref="scroller" class="kg-tree-scroll" :data-own-gestures="sidesWithMore.length > 0 ? '' : undefined" @scroll.passive="lookAtEdges">
       <!-- Its width in pixels changes when the size of the text does. The zoom does not move it. -->
       <div ref="ruler" class="kg-tree-ruler" aria-hidden="true"/>
       <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">
