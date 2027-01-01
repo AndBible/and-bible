@@ -2521,6 +2521,15 @@
   <string name="restore_newer_sections">செயலியின் புதிய பதிப்பில் உருவாக்கப்பட்டவை. அவற்றை மீட்டமைக்கச் செயலியைப் புதுப்பிக்கவும்:\n%s</string>
   <string name="restore_damaged_sections">காப்பு நகல் கோப்பில் சேதமடைந்தவை:\n%s</string>
   <string name="restore_unknown_section">இந்தப் பதிப்பு அறியாத பிற உள்ளடக்கம்</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">மீட்டமைப்பு தோல்வியடைந்தது. மாற்றப்படவிருந்த தரவு முன்பு இருந்தபடியே உள்ளது.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">“%1$s” பகுதியில் சிக்கல் ஏற்பட்டது. மீதமுள்ளவற்றை மீட்டமைக்க, அது இல்லாமல் மீண்டும் முயலலாம்.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">போதுமான காலி இடம் இல்லை</string>
+  <string name="storage_full_message">சிறிது இடத்தைக் காலி செய்து மீண்டும் முயலவும்.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">முடிவடையாத மீட்டமைப்புக்கு முன்பிருந்த தரவைத் திரும்ப வைக்க முடியவில்லை. அது இந்தச் சாதனத்தில் வைக்கப்பட்டுள்ளது. மீண்டும் முயல, பயன்பாட்டை மூடித் திறக்கவும்.</string>
   <string name="restore_the_rest">மீதமுள்ளவற்றை மீட்டமை</string>
   <string name="reset_database_lead">“%1$s” ஐ அதன் தொடக்க நிலைக்கு மீட்டமைக்கவா?</string>
   <string name="reset_database_detail">அதிலுள்ள அனைத்துத் தரவும் நிரந்தரமாக நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.</string>

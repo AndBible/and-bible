@@ -2523,6 +2523,15 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="restore_newer_sections">Gjorda med en nyare version av appen. Uppdatera appen för att återställa dem:\n%s</string>
   <string name="restore_damaged_sections">Skadade i säkerhetskopian:\n%s</string>
   <string name="restore_unknown_section">Annat innehåll som den här versionen inte känner till</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Återställningen misslyckades. Data som skulle ersättas är som den var före.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problemet fanns i ”%1$s”. Du kan försöka igen utan den för att återställa resten.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Inte tillräckligt med ledigt utrymme</string>
+  <string name="storage_full_message">Frigör utrymme och försök igen.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Data från före en oavslutad återställning kunde inte läggas tillbaka. Den finns kvar på den här enheten. Stäng och öppna appen för att försöka igen.</string>
   <string name="restore_the_rest">Återställ resten</string>
   <string name="reset_database_lead">Återställa ”%1$s” till ursprungsläget?</string>
   <string name="reset_database_detail">Alla data i den raderas permanent. Detta kan inte ångras.</string>

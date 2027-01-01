@@ -2484,6 +2484,15 @@ jelentse be az észlelt problémát</string>
   <string name="restore_newer_sections">Az alkalmazás újabb verziójával készültek. Visszaállításukhoz frissítse az alkalmazást:\n%s</string>
   <string name="restore_damaged_sections">Sérült a biztonsági mentés fájljában:\n%s</string>
   <string name="restore_unknown_section">Egyéb tartalom, amelyet ez a verzió nem ismer</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">A visszaállítás nem sikerült. A lecserélni kívánt adatok változatlanok maradtak.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">A hiba itt történt: „%1$s”. Megpróbálhatja újra enélkül, hogy a többit visszaállítsa.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nincs elég szabad hely</string>
+  <string name="storage_full_message">Szabadítson fel helyet, és próbálja újra.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Egy befejezetlen visszaállítás előtti adatokat nem sikerült visszatenni. Az adatok megmaradnak ezen az eszközön. Az újrapróbáláshoz zárja be, majd nyissa meg újra az alkalmazást.</string>
   <string name="restore_the_rest">A többi visszaállítása</string>
   <string name="reset_database_lead">Visszaállítja a(z) „%1$s” kezdeti állapotát?</string>
   <string name="reset_database_detail">A benne lévő összes adat véglegesen törlődik. Ez nem vonható vissza.</string>

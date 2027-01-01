@@ -2435,6 +2435,15 @@ Courtesy of Wholesome Words, http://www.wholesomewords.org/, permission granted
   <string name="restore_newer_sections">Laget med en nyere versjon av appen. Oppdater appen for å gjenopprette dem:\n%s</string>
   <string name="restore_damaged_sections">Skadet i sikkerhetskopifilen:\n%s</string>
   <string name="restore_unknown_section">Annet innhold som denne versjonen ikke kjenner til</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Gjenopprettingen mislyktes. Dataene som skulle erstattes, er som før.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problemet var i «%1$s». Du kan prøve igjen uten denne for å gjenopprette resten.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ikke nok ledig plass</string>
+  <string name="storage_full_message">Frigjør litt plass og prøv igjen.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Dataene fra før en uferdig gjenoppretting kunne ikke legges tilbake. De er tatt vare på på denne enheten. Lukk og åpne appen for å prøve igjen.</string>
   <string name="restore_the_rest">Gjenopprett resten</string>
   <string name="reset_database_lead">Tilbakestille «%1$s» til utgangstilstanden?</string>
   <string name="reset_database_detail">Alle data i den slettes permanent. Dette kan ikke angres.</string>

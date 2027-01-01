@@ -2484,6 +2484,15 @@ http://www.heartlight.org 准予使用
   <string name="restore_newer_sections">由更新版本的应用创建。请更新应用以恢复以下内容：\n%s</string>
   <string name="restore_damaged_sections">备份文件中已损坏的内容：\n%s</string>
   <string name="restore_unknown_section">此版本无法识别的其他内容</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">恢复失败。原本要被替换的数据保持原样。</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">问题出在“%1$s”。您可以不包含此项再试一次，以恢复其余内容。</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">可用空间不足</string>
+  <string name="storage_full_message">请释放一些空间，然后重试。</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">无法还原未完成的恢复操作之前的数据。这些数据仍保存在本设备上。请关闭并重新打开应用后再试。</string>
   <string name="restore_the_rest">恢复其余内容</string>
   <string name="reset_database_lead">将“%1$s”重置为初始状态？</string>
   <string name="reset_database_detail">其中的所有数据将被永久删除。此操作无法撤销。</string>

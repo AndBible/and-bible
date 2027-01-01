@@ -2536,6 +2536,15 @@
   <string name="restore_newer_sections">Făcute cu o versiune mai nouă a aplicației. Actualizează aplicația pentru a le recupera:\n%s</string>
   <string name="restore_damaged_sections">Deteriorate în fișierul copiei de rezervă:\n%s</string>
   <string name="restore_unknown_section">Alt conținut pe care această versiune nu îl cunoaște</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Restaurarea a eșuat. Datele care urmau să fie înlocuite sunt ca înainte.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problema a fost la „%1$s”. Poți încerca din nou fără această parte, ca să restaurezi restul.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Spațiu liber insuficient</string>
+  <string name="storage_full_message">Eliberează spațiu și încearcă din nou.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Datele de dinaintea unei restaurări neterminate nu au putut fi puse la loc. Sunt păstrate pe acest dispozitiv. Închide și deschide aplicația pentru a încerca din nou.</string>
   <string name="restore_the_rest">Recuperează restul</string>
   <string name="reset_database_lead">Restabilești „%1$s” la starea inițială?</string>
   <string name="reset_database_detail">Toate datele din ea sunt șterse definitiv. Această acțiune nu poate fi anulată.</string>

@@ -2488,6 +2488,15 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="restore_newer_sections">Gemaakt met een nieuwere versie van de app. Werk de app bij om ze te herstellen:\n%s</string>
   <string name="restore_damaged_sections">Beschadigd in het back-upbestand:\n%s</string>
   <string name="restore_unknown_section">Andere inhoud die deze versie niet kent</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Het herstellen is mislukt. De gegevens die vervangen zouden worden, zijn nog zoals ze waren.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Het probleem zat in ‘%1$s’. Je kunt het opnieuw proberen zonder dit onderdeel om de rest te herstellen.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Niet genoeg vrije ruimte</string>
+  <string name="storage_full_message">Maak wat ruimte vrij en probeer het opnieuw.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">De gegevens van vóór een onvoltooid herstel konden niet worden teruggezet. Ze worden op dit apparaat bewaard. Sluit en open de app om het opnieuw te proberen.</string>
   <string name="restore_the_rest">De rest herstellen</string>
   <string name="reset_database_lead">“%1$s” terugzetten naar de beginstatus?</string>
   <string name="reset_database_detail">Alle gegevens erin worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.</string>

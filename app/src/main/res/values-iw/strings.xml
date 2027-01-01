@@ -2471,6 +2471,15 @@
   <string name="restore_newer_sections">נוצרו בגרסה חדשה יותר של היישום. יש לעדכן את היישום כדי לשחזר אותם:\n%s</string>
   <string name="restore_damaged_sections">פגומים בקובץ הגיבוי:\n%s</string>
   <string name="restore_unknown_section">תוכן אחר שגרסה זו אינה מכירה</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">השחזור נכשל. הנתונים שעמדו להיות מוחלפים נשארו כפי שהיו.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">הבעיה הייתה ב\"%1$s\". אפשר לנסות שוב בלעדיו כדי לשחזר את השאר.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">אין מספיק מקום פנוי</string>
+  <string name="storage_full_message">פנו מקום ונסו שוב.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">לא ניתן היה להחזיר את הנתונים שהיו לפני שחזור שלא הושלם. הם שמורים במכשיר זה. סגרו ופתחו את האפליקציה כדי לנסות שוב.</string>
   <string name="restore_the_rest">שחזור השאר</string>
   <string name="reset_database_lead">לאפס את “%1$s” למצבו ההתחלתי?</string>
   <string name="reset_database_detail">כל הנתונים שבו יימחקו לצמיתות. לא ניתן לבטל פעולה זו.</string>

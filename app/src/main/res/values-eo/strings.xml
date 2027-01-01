@@ -2452,6 +2452,15 @@ Ne montri tion ĉi denove</string>
   <string name="restore_newer_sections">Faritaj per pli nova versio de la aplikaĵo. Ĝisdatigu la aplikaĵon por restarigi ilin:\n%s</string>
   <string name="restore_damaged_sections">Difektitaj en la savkopia dosiero:\n%s</string>
   <string name="restore_unknown_section">Alia enhavo, kiun ĉi tiu versio ne konas</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">La restarigo fiaskis. La datumoj, kiujn ĝi estis anstataŭigonta, restas kiel antaŭe.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">La problemo estis en „%1$s“. Vi povas reprovi sen ĝi por restarigi la ceterajn.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ne sufiĉas libera spaco</string>
+  <string name="storage_full_message">Liberigu iom da spaco kaj reprovu.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Ne eblis remeti la datumojn de antaŭ nefinita restarigo. Ili estas konservataj en ĉi tiu aparato. Fermu kaj malfermu la aplikaĵon por reprovi.</string>
   <string name="restore_the_rest">Restarigi la ceteron</string>
   <string name="reset_database_lead">Ĉu reagordi “%1$s” al ĝia komenca stato?</string>
   <string name="reset_database_detail">Ĉiuj datumoj en ĝi estas porĉiame forigitaj. Tio ne povas esti malfarita.</string>

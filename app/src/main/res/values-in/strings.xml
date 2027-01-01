@@ -2424,6 +2424,15 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="restore_newer_sections">Dibuat dengan versi aplikasi yang lebih baru. Perbarui aplikasi untuk memulihkannya:\n%s</string>
   <string name="restore_damaged_sections">Rusak di dalam file cadangan:\n%s</string>
   <string name="restore_unknown_section">Konten lain yang tidak dikenali versi ini</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Pemulihan gagal. Data yang hendak diganti tetap seperti sebelumnya.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Masalahnya ada pada “%1$s”. Anda dapat mencoba lagi tanpa bagian itu untuk memulihkan sisanya.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ruang kosong tidak cukup</string>
+  <string name="storage_full_message">Kosongkan sebagian ruang lalu coba lagi.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Data dari sebelum pemulihan yang belum selesai tidak dapat dikembalikan. Data itu disimpan di perangkat ini. Tutup lalu buka aplikasi untuk mencoba lagi.</string>
   <string name="restore_the_rest">Pulihkan sisanya</string>
   <string name="reset_database_lead">Atur ulang “%1$s” ke keadaan awal?</string>
   <string name="reset_database_detail">Semua data di dalamnya dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>

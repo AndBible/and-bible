@@ -2453,6 +2453,15 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="restore_newer_sections">Tehtud rakenduse uuema versiooniga. Nende taastamiseks uuenda rakendust:\n%s</string>
   <string name="restore_damaged_sections">Varukoopiafailis rikutud:\n%s</string>
   <string name="restore_unknown_section">Muu sisu, mida see versioon ei tunne</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Taastamine ebaõnnestus. Andmed, mida asendati, on samad nagu enne.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Probleem oli üksuses „%1$s“. Ülejäänu taastamiseks võid proovida uuesti ilma selleta.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Vaba ruumi pole piisavalt</string>
+  <string name="storage_full_message">Vabasta ruumi ja proovi uuesti.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Lõpetamata taastamise eelseid andmeid ei õnnestunud tagasi panna. Need on selles seadmes alles. Uuesti proovimiseks sulge ja ava rakendus.</string>
   <string name="restore_the_rest">Taasta ülejäänu</string>
   <string name="reset_database_lead">Nullida „%1$s” algolekusse?</string>
   <string name="reset_database_detail">Kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.</string>

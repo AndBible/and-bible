@@ -2540,6 +2540,15 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="restore_newer_sections">Vytvořeno v novější verzi aplikace. Chcete-li je obnovit, aktualizujte aplikaci:\n%s</string>
   <string name="restore_damaged_sections">Poškozeno v souboru zálohy:\n%s</string>
   <string name="restore_unknown_section">Jiný obsah, který tato verze nezná</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Obnova se nezdařila. Data, která měla být nahrazena, zůstala jako předtím.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problém byl v části „%1$s“. Můžete to zkusit znovu bez ní a obnovit zbytek.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nedostatek volného místa</string>
+  <string name="storage_full_message">Uvolněte místo a zkuste to znovu.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Data z doby před nedokončenou obnovou se nepodařilo vrátit. Zůstávají uložena v tomto zařízení. Zavřete a otevřete aplikaci a zkuste to znovu.</string>
   <string name="restore_the_rest">Obnovit zbytek</string>
   <string name="reset_database_lead">Resetovat „%1$s“ do výchozího stavu?</string>
   <string name="reset_database_detail">Všechna data v ní budou trvale smazána. Toto nelze vrátit zpět.</string>

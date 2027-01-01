@@ -2457,6 +2457,15 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="restore_newer_sections">Mit einer neueren Version der App erstellt. Aktualisiere die App, um sie wiederherzustellen:\n%s</string>
   <string name="restore_damaged_sections">In der Sicherungsdatei beschädigt:\n%s</string>
   <string name="restore_unknown_section">Andere Inhalte, die diese Version nicht kennt</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Die Wiederherstellung ist fehlgeschlagen. Die Daten, die ersetzt werden sollten, sind unverändert.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Das Problem lag in „%1$s“. Sie können es ohne diesen Teil erneut versuchen, um den Rest wiederherzustellen.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nicht genügend freier Speicherplatz</string>
+  <string name="storage_full_message">Geben Sie Speicherplatz frei und versuchen Sie es erneut.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Die Daten von vor einer unvollständigen Wiederherstellung konnten nicht zurückgespielt werden. Sie bleiben auf diesem Gerät erhalten. Schließen und öffnen Sie die App, um es erneut zu versuchen.</string>
   <string name="restore_the_rest">Den Rest wiederherstellen</string>
   <string name="reset_database_lead">„%1$s“ auf den Ausgangszustand zurücksetzen?</string>
   <string name="reset_database_detail">Alle Daten darin werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</string>

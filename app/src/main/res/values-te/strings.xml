@@ -2496,6 +2496,15 @@ Don\'t show this message again
   <string name="restore_newer_sections">యాప్ కొత్త వెర్షన్‌తో తయారు చేయబడినవి. వాటిని పునరుద్ధరించడానికి యాప్‌ను అప్‌డేట్ చేయండి:\n%s</string>
   <string name="restore_damaged_sections">బ్యాకప్ ఫైల్‌లో దెబ్బతిన్నవి:\n%s</string>
   <string name="restore_unknown_section">ఈ వెర్షన్‌కు తెలియని ఇతర కంటెంట్</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">పునరుద్ధరణ విఫలమైంది. అది భర్తీ చేస్తున్న డేటా మునుపటిలాగే ఉంది.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">సమస్య “%1$s”లో ఉంది. మిగిలినవి పునరుద్ధరించడానికి దీన్ని వదిలి మళ్లీ ప్రయత్నించవచ్చు.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">తగినంత ఖాళీ స్థలం లేదు</string>
+  <string name="storage_full_message">కొంత స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">పూర్తికాని పునరుద్ధరణకు ముందున్న డేటాను తిరిగి ఉంచలేకపోయాము. అది ఈ పరికరంలో భద్రంగా ఉంది. మళ్లీ ప్రయత్నించడానికి యాప్‌ను మూసి తెరవండి.</string>
   <string name="restore_the_rest">మిగిలినవి పునరుద్ధరించు</string>
   <string name="reset_database_lead">“%1$s”ను దాని ప్రారంభ స్థితికి రీసెట్ చేయాలా?</string>
   <string name="reset_database_detail">దానిలోని మొత్తం డేటా శాశ్వతంగా తొలగించబడుతుంది. దీన్ని రద్దు చేయలేరు.</string>

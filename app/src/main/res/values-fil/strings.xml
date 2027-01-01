@@ -2399,6 +2399,15 @@
   <string name="restore_newer_sections">Ginawa gamit ang mas bagong bersyon ng app. I-update ang app para ma-restore ang mga ito:\n%s</string>
   <string name="restore_damaged_sections">Sira sa backup file:\n%s</string>
   <string name="restore_unknown_section">Iba pang nilalaman na hindi kilala ng bersyong ito</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Nabigo ang pag-restore. Ang data na pinapalitan nito ay gaya pa rin ng dati.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Nasa “%1$s” ang problema. Maaari mong subukang muli nang wala ito para ma-restore ang iba pa.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Kulang ang libreng espasyo</string>
+  <string name="storage_full_message">Magbakante ng espasyo at subukang muli.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Hindi naibalik ang data mula bago ang isang hindi natapos na pag-restore. Nakatago ito sa device na ito. Isara at buksan ang app para subukang muli.</string>
   <string name="restore_the_rest">I-restore ang iba pa</string>
   <string name="reset_database_lead">I-reset ang “%1$s” sa paunang estado nito?</string>
   <string name="reset_database_detail">Permanenteng matatanggal ang lahat ng data dito. Hindi na ito maibabalik.</string>

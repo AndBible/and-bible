@@ -2399,6 +2399,15 @@
   <string name="restore_newer_sections">अनुप्रयोगको नयाँ संस्करणबाट बनाइएका। तिनलाई पुनर्स्थापना गर्न अनुप्रयोग अद्यावधिक गर्नुहोस्:\n%s</string>
   <string name="restore_damaged_sections">ब्याकअप फाइलमा बिग्रिएका:\n%s</string>
   <string name="restore_unknown_section">यो संस्करणले नचिन्ने अन्य सामग्री</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">पुनर्स्थापना असफल भयो। प्रतिस्थापन हुन लागेको डेटा पहिले जस्तै छ।</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">समस्या “%1$s” मा थियो। बाँकी पुनर्स्थापना गर्न तपाईं यसलाई छोडेर फेरि प्रयास गर्न सक्नुहुन्छ।</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">पर्याप्त खाली ठाउँ छैन</string>
+  <string name="storage_full_message">केही ठाउँ खाली गरेर फेरि प्रयास गर्नुहोस्।</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">अधुरो पुनर्स्थापनाअघिको डेटा फिर्ता राख्न सकिएन। त्यो यस यन्त्रमा सुरक्षित छ। फेरि प्रयास गर्न एप बन्द गरेर खोल्नुहोस्।</string>
   <string name="restore_the_rest">बाँकी पुनर्स्थापना गर्नुहोस्</string>
   <string name="reset_database_lead">“%1$s” लाई यसको प्रारम्भिक अवस्थामा रिसेट गर्ने?</string>
   <string name="reset_database_detail">यसमा भएको सबै डेटा स्थायी रूपमा मेटिन्छ। यो पूर्ववत् गर्न सकिँदैन।</string>

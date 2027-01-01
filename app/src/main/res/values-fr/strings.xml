@@ -2504,6 +2504,15 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="restore_newer_sections">Créées avec une version plus récente de l\'application. Mettez à jour l\'application pour les restaurer :\n%s</string>
   <string name="restore_damaged_sections">Endommagées dans le fichier de sauvegarde :\n%s</string>
   <string name="restore_unknown_section">Autre contenu que cette version ne connaît pas</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">La restauration a échoué. Les données qu’elle remplaçait sont telles qu’avant.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Le problème venait de « %1$s ». Vous pouvez réessayer sans cet élément pour restaurer le reste.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Espace libre insuffisant</string>
+  <string name="storage_full_message">Libérez de l’espace et réessayez.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Les données d’avant une restauration inachevée n’ont pas pu être remises en place. Elles sont conservées sur cet appareil. Fermez puis rouvrez l’application pour réessayer.</string>
   <string name="restore_the_rest">Restaurer le reste</string>
   <string name="reset_database_lead">Réinitialiser « %1$s » à son état initial ?</string>
   <string name="reset_database_detail">Toutes les données qu\'elle contient sont définitivement supprimées. Cette action est irréversible.</string>

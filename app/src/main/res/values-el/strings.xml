@@ -2471,6 +2471,15 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="restore_newer_sections">Δημιουργήθηκαν με νεότερη έκδοση της εφαρμογής. Ενημερώστε την εφαρμογή για να τα επαναφέρετε:\n%s</string>
   <string name="restore_damaged_sections">Κατεστραμμένα στο αρχείο του αντιγράφου ασφαλείας:\n%s</string>
   <string name="restore_unknown_section">Άλλο περιεχόμενο που αυτή η έκδοση δεν αναγνωρίζει</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Η επαναφορά απέτυχε. Τα δεδομένα που θα αντικαθιστούσε παραμένουν όπως ήταν πριν.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Το πρόβλημα ήταν στο «%1$s». Μπορείτε να δοκιμάσετε ξανά χωρίς αυτό, για να επαναφέρετε τα υπόλοιπα.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Δεν υπάρχει αρκετός ελεύθερος χώρος</string>
+  <string name="storage_full_message">Ελευθερώστε χώρο και δοκιμάστε ξανά.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Δεν ήταν δυνατή η αποκατάσταση των δεδομένων που υπήρχαν πριν από μια ημιτελή επαναφορά. Διατηρούνται σε αυτήν τη συσκευή. Κλείστε και ανοίξτε την εφαρμογή για να δοκιμάσετε ξανά.</string>
   <string name="restore_the_rest">Επαναφορά των υπολοίπων</string>
   <string name="reset_database_lead">Επαναφορά του «%1$s» στην αρχική του κατάσταση;</string>
   <string name="reset_database_detail">Όλα τα δεδομένα του διαγράφονται οριστικά. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>

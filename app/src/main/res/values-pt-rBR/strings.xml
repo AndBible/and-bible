@@ -2496,6 +2496,15 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <string name="restore_newer_sections">Feitas com uma versão mais nova do aplicativo. Atualize o aplicativo para restaurá-las:\n%s</string>
   <string name="restore_damaged_sections">Danificadas no arquivo de backup:\n%s</string>
   <string name="restore_unknown_section">Outro conteúdo que esta versão não reconhece</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">A restauração falhou. Os dados que seriam substituídos continuam como antes.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">O problema foi em “%1$s”. Você pode tentar novamente sem esse item para restaurar o restante.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Espaço livre insuficiente</string>
+  <string name="storage_full_message">Libere espaço e tente novamente.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Não foi possível recolocar os dados anteriores a uma restauração inacabada. Eles estão guardados neste dispositivo. Feche e abra o app para tentar novamente.</string>
   <string name="restore_the_rest">Restaurar o restante</string>
   <string name="reset_database_lead">Redefinir “%1$s” ao estado inicial?</string>
   <string name="reset_database_detail">Todos os dados nele são excluídos permanentemente. Isso não pode ser desfeito.</string>

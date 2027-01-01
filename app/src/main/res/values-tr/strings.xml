@@ -2525,6 +2525,15 @@
   <string name="restore_newer_sections">Uygulamanın daha yeni bir sürümüyle oluşturulmuş. Geri yüklemek için uygulamayı güncelleyin:\n%s</string>
   <string name="restore_damaged_sections">Yedek dosyasında hasarlı olanlar:\n%s</string>
   <string name="restore_unknown_section">Bu sürümün tanımadığı diğer içerik</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Geri yükleme başarısız oldu. Değiştirilecek olan veriler önceki haliyle duruyor.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Sorun “%1$s” bölümündeydi. Geri kalanını geri yüklemek için bu bölüm olmadan yeniden deneyebilirsiniz.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Yeterli boş alan yok</string>
+  <string name="storage_full_message">Biraz yer açıp yeniden deneyin.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Tamamlanmamış bir geri yüklemeden önceki veriler yerine konulamadı. Bu veriler bu cihazda saklanıyor. Yeniden denemek için uygulamayı kapatıp açın.</string>
   <string name="restore_the_rest">Kalanları geri yükle</string>
   <string name="reset_database_lead">“%1$s” ilk durumuna sıfırlansın mı?</string>
   <string name="reset_database_detail">İçindeki tüm veriler kalıcı olarak silinir. Bu işlem geri alınamaz.</string>

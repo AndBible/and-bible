@@ -2529,6 +2529,15 @@ informe los problemas a los mantenedores de texto
   <string name="restore_newer_sections">Creadas con una versión más reciente de la aplicación. Actualiza la aplicación para restaurarlas:\n%s</string>
   <string name="restore_damaged_sections">Dañadas en el archivo de copia de seguridad:\n%s</string>
   <string name="restore_unknown_section">Otro contenido que esta versión no reconoce</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">La restauración ha fallado. Los datos que iba a sustituir siguen como estaban.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">El problema estaba en «%1$s». Puedes intentarlo de nuevo sin ello para restaurar el resto.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">No hay suficiente espacio libre</string>
+  <string name="storage_full_message">Libera espacio e inténtalo de nuevo.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">No se pudieron recuperar los datos anteriores a una restauración sin terminar. Se conservan en este dispositivo. Cierra y abre la aplicación para intentarlo de nuevo.</string>
   <string name="restore_the_rest">Restaurar el resto</string>
   <string name="reset_database_lead">¿Restablecer “%1$s” a su estado inicial?</string>
   <string name="reset_database_detail">Todos los datos que contiene se borran de forma permanente. Esto no se puede deshacer.</string>

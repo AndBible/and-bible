@@ -2410,6 +2410,15 @@
   <string name="restore_newer_sections">Fetes amb una versió més recent de l\'aplicació. Actualitza l\'aplicació per restaurar-les:\n%s</string>
   <string name="restore_damaged_sections">Malmeses al fitxer de còpia de seguretat:\n%s</string>
   <string name="restore_unknown_section">Altre contingut que aquesta versió no coneix</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">La restauració ha fallat. Les dades que s\'estaven substituint són com abans.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">El problema era a «%1$s». Pots tornar-ho a provar sense aquesta part per restaurar la resta.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">No hi ha prou espai lliure</string>
+  <string name="storage_full_message">Allibera espai i torna-ho a provar.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">No s\'han pogut recuperar les dades d\'abans d\'una restauració inacabada. Es conserven en aquest dispositiu. Tanca i obre l\'aplicació per tornar-ho a provar.</string>
   <string name="restore_the_rest">Restaura la resta</string>
   <string name="reset_database_lead">Vols restablir «%1$s» al seu estat inicial?</string>
   <string name="reset_database_detail">Totes les dades que conté se suprimeixen de manera permanent. Això no es pot desfer.</string>

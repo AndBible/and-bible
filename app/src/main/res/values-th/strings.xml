@@ -2388,6 +2388,15 @@
   <string name="restore_newer_sections">สร้างด้วยแอปเวอร์ชันใหม่กว่า อัปเดตแอปเพื่อกู้คืน:\n%s</string>
   <string name="restore_damaged_sections">ส่วนที่เสียหายในไฟล์สำรอง:\n%s</string>
   <string name="restore_unknown_section">เนื้อหาอื่นที่เวอร์ชันนี้ไม่รู้จัก</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">การกู้คืนล้มเหลว ข้อมูลที่กำลังจะถูกแทนที่ยังคงเหมือนเดิม</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">ปัญหาอยู่ที่ “%1$s” คุณสามารถลองอีกครั้งโดยไม่รวมส่วนนี้เพื่อกู้คืนส่วนที่เหลือ</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">พื้นที่ว่างไม่เพียงพอ</string>
+  <string name="storage_full_message">เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">ไม่สามารถนำข้อมูลก่อนการกู้คืนที่ไม่เสร็จสมบูรณ์กลับคืนได้ ข้อมูลนั้นยังเก็บอยู่ในอุปกรณ์นี้ ปิดแล้วเปิดแอปเพื่อลองอีกครั้ง</string>
   <string name="restore_the_rest">กู้คืนส่วนที่เหลือ</string>
   <string name="reset_database_lead">รีเซ็ต “%1$s” กลับสู่สถานะเริ่มต้นไหม</string>
   <string name="reset_database_detail">ข้อมูลทั้งหมดในนั้นจะถูกลบอย่างถาวร ไม่สามารถยกเลิกการกระทำนี้ได้</string>

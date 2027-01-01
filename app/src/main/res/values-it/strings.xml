@@ -2491,6 +2491,15 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="restore_newer_sections">Create con una versione più recente dell\'app. Aggiorna l\'app per ripristinarle:\n%s</string>
   <string name="restore_damaged_sections">Danneggiate nel file di backup:\n%s</string>
   <string name="restore_unknown_section">Altri contenuti che questa versione non riconosce</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Il ripristino non è riuscito. I dati che doveva sostituire sono rimasti come prima.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Il problema era in «%1$s». Puoi riprovare escludendolo per ripristinare il resto.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Spazio libero insufficiente</string>
+  <string name="storage_full_message">Libera un po\' di spazio e riprova.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Non è stato possibile rimettere al loro posto i dati precedenti a un ripristino non completato. Sono conservati su questo dispositivo. Chiudi e riapri l\'app per riprovare.</string>
   <string name="restore_the_rest">Ripristina il resto</string>
   <string name="reset_database_lead">Riportare «%1$s» allo stato iniziale?</string>
   <string name="reset_database_detail">Tutti i dati al suo interno vengono eliminati definitivamente. Questa azione non può essere annullata.</string>

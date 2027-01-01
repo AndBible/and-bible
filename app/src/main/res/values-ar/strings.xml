@@ -2496,6 +2496,15 @@
   <string name="restore_newer_sections">أُنشئت بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها:\n%s</string>
   <string name="restore_damaged_sections">تالفة في ملف النسخة الاحتياطية:\n%s</string>
   <string name="restore_unknown_section">محتوى آخر لا يعرفه هذا الإصدار</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">فشلت الاستعادة. البيانات التي كان سيتم استبدالها باقية كما كانت.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">كانت المشكلة في «%1$s». يمكنك المحاولة مرة أخرى بدونه لاستعادة الباقي.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">لا توجد مساحة خالية كافية</string>
+  <string name="storage_full_message">أخلِ بعض المساحة وحاول مرة أخرى.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">تعذّرت إعادة البيانات السابقة لعملية استعادة لم تكتمل. وهي محفوظة على هذا الجهاز. أغلق التطبيق وافتحه للمحاولة مرة أخرى.</string>
   <string name="restore_the_rest">استعادة الباقي</string>
   <string name="reset_database_lead">إعادة تعيين “%1$s” إلى حالتها الأولية؟</string>
   <string name="reset_database_detail">تُحذف جميع البيانات الموجودة فيها نهائيًا. لا يمكن التراجع عن هذا.</string>

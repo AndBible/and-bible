@@ -2388,6 +2388,15 @@
   <string name="restore_newer_sections">Dibuat dengan versi aplikasi yang lebih baharu. Kemas kini aplikasi untuk memulihkannya:\n%s</string>
   <string name="restore_damaged_sections">Rosak dalam fail sandaran:\n%s</string>
   <string name="restore_unknown_section">Kandungan lain yang tidak dikenali oleh versi ini</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Pemulihan gagal. Data yang hendak digantikan kekal seperti sebelumnya.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Masalah berlaku pada “%1$s”. Anda boleh cuba lagi tanpanya untuk memulihkan yang lain.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ruang kosong tidak mencukupi</string>
+  <string name="storage_full_message">Kosongkan sedikit ruang dan cuba lagi.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Data sebelum pemulihan yang tidak selesai tidak dapat dikembalikan. Data itu disimpan pada peranti ini. Tutup dan buka aplikasi untuk mencuba lagi.</string>
   <string name="restore_the_rest">Pulihkan yang selebihnya</string>
   <string name="reset_database_lead">Set semula “%1$s” kepada keadaan awalnya?</string>
   <string name="reset_database_detail">Semua data di dalamnya dipadamkan secara kekal. Ini tidak boleh dibuat asal.</string>

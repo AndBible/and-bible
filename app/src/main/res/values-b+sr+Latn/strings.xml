@@ -2510,6 +2510,15 @@ Nemojte više prikazivati ovu poruku ponovo</string>
   <string name="restore_newer_sections">Napravljeno novijom verzijom aplikacije. Ažurirajte aplikaciju da biste ih vratili:\n%s</string>
   <string name="restore_damaged_sections">Oštećeno u datoteci rezervne kopije:\n%s</string>
   <string name="restore_unknown_section">Ostali sadržaj koji ova verzija ne prepoznaje</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Vraćanje nije uspelo. Podaci koji su se zamenjivali ostali su kakvi su bili.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problem je bio u „%1$s“. Možete pokušati ponovo bez toga da biste vratili ostalo.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nema dovoljno slobodnog prostora</string>
+  <string name="storage_full_message">Oslobodite prostor i pokušajte ponovo.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Podaci od pre nedovršenog vraćanja nisu mogli da se vrate. Sačuvani su na ovom uređaju. Zatvorite i otvorite aplikaciju da biste pokušali ponovo.</string>
   <string name="restore_the_rest">Vrati ostalo</string>
   <string name="reset_database_lead">Povratiti „%1$s“ na početno stanje?</string>
   <string name="reset_database_detail">Svi podaci u njemu se trajno brišu. Ovo se ne može poništiti.</string>

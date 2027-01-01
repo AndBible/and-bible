@@ -2530,6 +2530,15 @@
   <string name="restore_newer_sections">Створені в новішій версії застосунку. Оновіть застосунок, щоб відновити їх:\n%s</string>
   <string name="restore_damaged_sections">Пошкоджені у файлі резервної копії:\n%s</string>
   <string name="restore_unknown_section">Інший вміст, невідомий цій версії</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Відновлення не вдалося. Дані, які мали бути замінені, залишилися такими, як були.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Проблема була в «%1$s». Можна спробувати ще раз без цієї частини, щоб відновити решту.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Недостатньо вільного місця</string>
+  <string name="storage_full_message">Звільніть трохи місця та спробуйте ще раз.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Не вдалося повернути дані, що були до незавершеного відновлення. Вони зберігаються на цьому пристрої. Закрийте й відкрийте додаток, щоб спробувати ще раз.</string>
   <string name="restore_the_rest">Відновити решту</string>
   <string name="reset_database_lead">Скинути «%1$s» до початкового стану?</string>
   <string name="reset_database_detail">Усі дані в ній буде остаточно видалено. Цю дію неможливо скасувати.</string>

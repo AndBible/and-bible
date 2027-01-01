@@ -2399,6 +2399,15 @@
   <string name="restore_newer_sections">ایپ کے نئے ورژن سے بنائے گئے۔ انہیں بحال کرنے کے لیے ایپ اپ ڈیٹ کریں:\n%s</string>
   <string name="restore_damaged_sections">بیک اپ فائل میں خراب:\n%s</string>
   <string name="restore_unknown_section">دیگر مواد جسے یہ ورژن نہیں پہچانتا</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">بحالی ناکام رہی۔ جس ڈیٹا کو تبدیل کیا جا رہا تھا وہ پہلے جیسا ہی ہے۔</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">مسئلہ ”%1$s“ میں تھا۔ باقی ڈیٹا بحال کرنے کے لیے آپ اس کے بغیر دوبارہ کوشش کر سکتے ہیں۔</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">خالی جگہ ناکافی ہے</string>
+  <string name="storage_full_message">کچھ جگہ خالی کریں اور دوبارہ کوشش کریں۔</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">نامکمل بحالی سے پہلے کا ڈیٹا واپس نہیں رکھا جا سکا۔ وہ اس ڈیوائس پر محفوظ ہے۔ دوبارہ کوشش کرنے کے لیے ایپ بند کر کے کھولیں۔</string>
   <string name="restore_the_rest">باقی بحال کریں</string>
   <string name="reset_database_lead">“%1$s” کو اس کی ابتدائی حالت پر ری سیٹ کریں؟</string>
   <string name="reset_database_detail">اس میں موجود تمام ڈیٹا مستقل طور پر حذف ہو جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>

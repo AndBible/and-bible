@@ -2530,6 +2530,15 @@ Tega sporočila ne prikaži več
   <string name="restore_newer_sections">Narejeno z novejšo različico aplikacije. Za obnovitev posodobite aplikacijo:\n%s</string>
   <string name="restore_damaged_sections">Poškodovano v datoteki varnostne kopije:\n%s</string>
   <string name="restore_unknown_section">Druga vsebina, ki je ta različica ne pozna</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Obnovitev ni uspela. Podatki, ki naj bi bili zamenjani, so ostali takšni kot prej.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Težava je bila v razdelku »%1$s«. Poskusite lahko znova brez njega in obnovite preostalo.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ni dovolj prostora</string>
+  <string name="storage_full_message">Sprostite nekaj prostora in poskusite znova.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Podatkov izpred nedokončane obnovitve ni bilo mogoče vrniti. Shranjeni so v tej napravi. Zaprite in znova odprite aplikacijo ter poskusite znova.</string>
   <string name="restore_the_rest">Obnovi preostalo</string>
   <string name="reset_database_lead">Ponastavim “%1$s” v začetno stanje?</string>
   <string name="reset_database_detail">Vsi podatki v njej so trajno izbrisani. Tega ni mogoče razveljaviti.</string>

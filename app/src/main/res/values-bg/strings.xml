@@ -2399,6 +2399,15 @@
   <string name="restore_newer_sections">Направени с по-нова версия на приложението. Актуализирайте приложението, за да ги възстановите:\n%s</string>
   <string name="restore_damaged_sections">Повредени във файла на резервното копие:\n%s</string>
   <string name="restore_unknown_section">Друго съдържание, непознато за тази версия</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Възстановяването беше неуспешно. Данните, които се заменяха, са каквито бяха преди.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Проблемът беше в „%1$s“. Можете да опитате отново без него, за да възстановите останалото.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Няма достатъчно свободно място</string>
+  <string name="storage_full_message">Освободете място и опитайте отново.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Данните отпреди незавършено възстановяване не можаха да бъдат върнати. Те се пазят на това устройство. Затворете и отворете приложението, за да опитате отново.</string>
   <string name="restore_the_rest">Възстанови останалото</string>
   <string name="reset_database_lead">Да се върне ли „%1$s“ в първоначалното си състояние?</string>
   <string name="reset_database_detail">Всички данни в нея се изтриват завинаги. Това не може да бъде отменено.</string>

@@ -2491,6 +2491,15 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="restore_newer_sections">ऐप के नए संस्करण से बनाए गए। इन्हें पुनर्स्थापित करने के लिए ऐप अपडेट करें:\n%s</string>
   <string name="restore_damaged_sections">बैकअप फ़ाइल में क्षतिग्रस्त:\n%s</string>
   <string name="restore_unknown_section">अन्य सामग्री जिसे यह संस्करण नहीं पहचानता</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">पुनर्स्थापना विफल रही। जिस डेटा को बदला जा रहा था, वह पहले जैसा ही है।</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">समस्या “%1$s” में थी। बाकी को पुनर्स्थापित करने के लिए आप इसके बिना फिर कोशिश कर सकते हैं।</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">पर्याप्त खाली जगह नहीं है</string>
+  <string name="storage_full_message">कुछ जगह खाली करें और फिर कोशिश करें।</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">अधूरी पुनर्स्थापना से पहले का डेटा वापस नहीं रखा जा सका। वह इस डिवाइस पर सुरक्षित है। फिर कोशिश करने के लिए ऐप बंद करके खोलें।</string>
   <string name="restore_the_rest">बाकी पुनर्स्थापित करें</string>
   <string name="reset_database_lead">“%1$s” को उसकी प्रारंभिक स्थिति में रीसेट करें?</string>
   <string name="reset_database_detail">इसका सारा डेटा स्थायी रूप से हट जाता है। इसे पूर्ववत नहीं किया जा सकता।</string>

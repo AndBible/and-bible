@@ -2542,6 +2542,15 @@ Režim opakovania bol vypnutý, pretože
   <string name="restore_newer_sections">Vytvorené v novšej verzii aplikácie. Ak ich chcete obnoviť, aktualizujte aplikáciu:\n%s</string>
   <string name="restore_damaged_sections">Poškodené v súbore zálohy:\n%s</string>
   <string name="restore_unknown_section">Iný obsah, ktorý táto verzia nepozná</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Obnovenie zlyhalo. Údaje, ktoré sa mali nahradiť, zostali ako predtým.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problém bol v časti „%1$s“. Môžete to skúsiť znova bez nej a obnoviť zvyšok.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nedostatok voľného miesta</string>
+  <string name="storage_full_message">Uvoľnite miesto a skúste to znova.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Údaje spred nedokončeného obnovenia sa nepodarilo vrátiť. Zostávajú uložené v tomto zariadení. Zatvorte a otvorte aplikáciu a skúste to znova.</string>
   <string name="restore_the_rest">Obnoviť zvyšok</string>
   <string name="reset_database_lead">Vrátiť “%1$s” do pôvodného stavu?</string>
   <string name="reset_database_detail">Všetky údaje v nej sa natrvalo vymažú. Toto sa nedá vrátiť späť.</string>

@@ -2433,6 +2433,15 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="restore_newer_sections">Tehty sovelluksen uudemmalla versiolla. Päivitä sovellus palauttaaksesi ne:\n%s</string>
   <string name="restore_damaged_sections">Vioittuneet varmuuskopiotiedostossa:\n%s</string>
   <string name="restore_unknown_section">Muu sisältö, jota tämä versio ei tunne</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Palautus epäonnistui. Tiedot, joita oltiin korvaamassa, ovat ennallaan.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Ongelma oli kohdassa ”%1$s”. Voit yrittää uudelleen ilman sitä ja palauttaa loput.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Vapaa tila ei riitä</string>
+  <string name="storage_full_message">Vapauta tilaa ja yritä uudelleen.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Keskeytynyttä palautusta edeltäneitä tietoja ei voitu palauttaa. Ne säilytetään tällä laitteella. Yritä uudelleen sulkemalla ja avaamalla sovellus.</string>
   <string name="restore_the_rest">Palauta loput</string>
   <string name="reset_database_lead">Nollataanko ”%1$s” alkutilaan?</string>
   <string name="reset_database_detail">Kaikki sen tiedot poistetaan pysyvästi. Tätä ei voi perua.</string>

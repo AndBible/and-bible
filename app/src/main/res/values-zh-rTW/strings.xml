@@ -2489,6 +2489,15 @@ http://www.heartlight.org 准予使用
   <string name="restore_newer_sections">由較新版本的應用程式建立。請更新應用程式以回復下列內容：\n%s</string>
   <string name="restore_damaged_sections">備份檔案中已損壞的內容：\n%s</string>
   <string name="restore_unknown_section">此版本無法辨識的其他內容</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">還原失敗。原本要被取代的資料維持原狀。</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">問題出在「%1$s」。你可以略過它再試一次，以還原其餘部分。</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">可用空間不足</string>
+  <string name="storage_full_message">請釋出一些空間，然後再試一次。</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">未完成的還原之前的資料無法放回原處。這些資料仍保留在此裝置上。請關閉並重新開啟應用程式再試一次。</string>
   <string name="restore_the_rest">回復其餘內容</string>
   <string name="reset_database_lead">將「%1$s」重設為初始狀態？</string>
   <string name="reset_database_detail">其中的所有資料會被永久刪除。此操作無法復原。</string>

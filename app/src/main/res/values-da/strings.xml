@@ -2399,6 +2399,15 @@
   <string name="restore_newer_sections">Lavet med en nyere version af appen. Opdatér appen for at gendanne dem:\n%s</string>
   <string name="restore_damaged_sections">Beskadiget i sikkerhedskopifilen:\n%s</string>
   <string name="restore_unknown_section">Andet indhold, som denne version ikke kender</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Gendannelsen mislykkedes. De data, den skulle erstatte, er som før.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problemet var i ”%1$s”. Du kan prøve igen uden den for at gendanne resten.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Ikke nok ledig plads</string>
+  <string name="storage_full_message">Frigør noget plads, og prøv igen.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Dataene fra før en ufuldført gendannelse kunne ikke lægges tilbage. De opbevares på denne enhed. Luk appen, og åbn den igen for at prøve igen.</string>
   <string name="restore_the_rest">Gendan resten</string>
   <string name="reset_database_lead">Nulstil »%1$s« til dens oprindelige tilstand?</string>
   <string name="reset_database_detail">Alle data i den slettes permanent. Dette kan ikke fortrydes.</string>

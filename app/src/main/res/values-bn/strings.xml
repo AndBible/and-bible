@@ -2483,6 +2483,15 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="restore_newer_sections">অ্যাপের নতুন সংস্করণ দিয়ে তৈরি। এগুলো পুনরুদ্ধার করতে অ্যাপটি আপডেট করুন:\n%s</string>
   <string name="restore_damaged_sections">ব্যাকআপ ফাইলে ক্ষতিগ্রস্ত:\n%s</string>
   <string name="restore_unknown_section">অন্যান্য বিষয়বস্তু যা এই সংস্করণ চেনে না</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">পুনরুদ্ধার ব্যর্থ হয়েছে। যে ডেটা প্রতিস্থাপন করা হচ্ছিল তা আগের মতোই আছে।</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">সমস্যাটি ছিল “%1$s”-এ। বাকিটা পুনরুদ্ধার করতে এটি বাদ দিয়ে আবার চেষ্টা করতে পারেন।</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">যথেষ্ট খালি জায়গা নেই</string>
+  <string name="storage_full_message">কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">একটি অসমাপ্ত পুনরুদ্ধারের আগের ডেটা ফিরিয়ে রাখা যায়নি। তা এই ডিভাইসে রাখা আছে। আবার চেষ্টা করতে অ্যাপটি বন্ধ করে খুলুন।</string>
   <string name="restore_the_rest">বাকিগুলো পুনরুদ্ধার করুন</string>
   <string name="reset_database_lead">“%1$s” তার প্রাথমিক অবস্থায় রিসেট করবেন?</string>
   <string name="reset_database_detail">এর সমস্ত ডেটা স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।</string>

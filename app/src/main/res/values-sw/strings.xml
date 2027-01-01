@@ -2435,6 +2435,15 @@ Usionyeshe ujumbe huu tena</string>
   <string name="restore_newer_sections">Zilitengenezwa kwa toleo jipya zaidi la programu. Sasisha programu ili kuzirejesha:\n%s</string>
   <string name="restore_damaged_sections">Zilizoharibika katika faili ya nakala mbadala:\n%s</string>
   <string name="restore_unknown_section">Maudhui mengine ambayo toleo hili halitambui</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Urejeshaji umeshindikana. Data iliyokuwa ikibadilishwa iko kama ilivyokuwa awali.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Tatizo lilikuwa katika “%1$s”. Unaweza kujaribu tena bila sehemu hiyo ili kurejesha zilizobaki.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Nafasi tupu haitoshi</string>
+  <string name="storage_full_message">Futa baadhi ya vitu kupata nafasi, kisha ujaribu tena.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Data ya kabla ya urejeshaji ambao haukukamilika haikuweza kurudishwa. Imehifadhiwa kwenye kifaa hiki. Funga na ufungue programu ili ujaribu tena.</string>
   <string name="restore_the_rest">Rejesha zilizobaki</string>
   <string name="reset_database_lead">Weka upya “%1$s” katika hali yake ya awali?</string>
   <string name="reset_database_detail">Data yote ndani yake inafutwa kabisa. Hili haliwezi kutenduliwa.</string>

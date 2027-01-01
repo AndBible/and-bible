@@ -2388,6 +2388,15 @@
   <string name="restore_newer_sections">Được tạo bằng phiên bản ứng dụng mới hơn. Hãy cập nhật ứng dụng để khôi phục:\n%s</string>
   <string name="restore_damaged_sections">Bị hỏng trong tệp sao lưu:\n%s</string>
   <string name="restore_unknown_section">Nội dung khác mà phiên bản này không nhận biết được</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Khôi phục không thành công. Dữ liệu đang được thay thế vẫn như trước.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Sự cố nằm ở “%1$s”. Bạn có thể thử lại mà bỏ qua mục đó để khôi phục phần còn lại.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Không đủ dung lượng trống</string>
+  <string name="storage_full_message">Hãy giải phóng dung lượng rồi thử lại.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Không thể đưa lại dữ liệu có trước lần khôi phục chưa hoàn tất. Dữ liệu đó được giữ trên thiết bị này. Hãy đóng rồi mở lại ứng dụng để thử lại.</string>
   <string name="restore_the_rest">Khôi phục phần còn lại</string>
   <string name="reset_database_lead">Đặt lại “%1$s” về trạng thái ban đầu?</string>
   <string name="reset_database_detail">Toàn bộ dữ liệu trong đó bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.</string>

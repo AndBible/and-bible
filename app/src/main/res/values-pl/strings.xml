@@ -2466,6 +2466,15 @@ Nie wyświetlaj tego ponownie</string>
   <string name="restore_newer_sections">Utworzone w nowszej wersji aplikacji. Zaktualizuj aplikację, aby je przywrócić:\n%s</string>
   <string name="restore_damaged_sections">Uszkodzone w pliku kopii zapasowej:\n%s</string>
   <string name="restore_unknown_section">Inna zawartość, której ta wersja nie zna</string>
+  <!--#4421: a database restore failed and everything was put back.-->
+  <string name="restore_failed_unchanged">Przywracanie nie powiodło się. Dane, które miały zostać zastąpione, pozostały bez zmian.</string>
+  <!--#4421: %1$s is the part of the backup that could not be restored, e.g. Workspaces.-->
+  <string name="restore_failed_section">Problem wystąpił w części „%1$s”. Możesz spróbować ponownie bez niej, aby przywrócić resztę.</string>
+  <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
+  <string name="storage_full_title">Za mało wolnego miejsca</string>
+  <string name="storage_full_message">Zwolnij trochę miejsca i spróbuj ponownie.</string>
+  <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
+  <string name="restore_not_undone">Nie udało się odtworzyć danych sprzed niedokończonego przywracania. Są przechowywane na tym urządzeniu. Zamknij i otwórz aplikację, aby spróbować ponownie.</string>
   <string name="restore_the_rest">Przywróć pozostałe</string>
   <string name="reset_database_lead">Zresetować „%1$s” do stanu początkowego?</string>
   <string name="reset_database_detail">Wszystkie dane w niej zostaną trwale usunięte. Tej operacji nie można cofnąć.</string>
