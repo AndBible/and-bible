@@ -21,7 +21,7 @@ import {Deferred, rangeInside, setupDocumentEventListener, sleep, stubsFor} from
 import {onMounted, reactive, Ref} from "vue";
 import {calculateOffsetToVerse, ReachedRootError} from "@/dom";
 import {isFunction, union} from "lodash";
-import {Config, errorBox} from "@/composables/config";
+import {Config, errorBox, StrongsTabKind} from "@/composables/config";
 import {AsyncFunc, StudyPadEntryType, JSONString, LogEntry, Nullable, ReadingSource} from "@/types/common";
 import {
     BaseBookmark,
@@ -630,6 +630,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.setLimitAmbiguousModalSize(value);
     }
 
+    function setStrongsLastTabKind(kind: StrongsTabKind) {
+        window.android.setStrongsLastTabKind(kind);
+    }
+
     function shareHtml(value: string) {
         window.android.shareHtml(value);
     }
@@ -721,6 +725,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         shareHtml,
         helpBookmarks,
         setLimitAmbiguousModalSize,
+        setStrongsLastTabKind,
         setEditing,
         reportInputFocus,
         documentShown,
