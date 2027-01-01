@@ -1,9 +1,11 @@
 package net.bible.android.platform
 
+import net.bible.sharedcore.platform.files.isDiskFull
 import net.bible.sharedcore.platform.files.PickedSource
 import net.bible.sharedcore.platform.files.SaveOrShare
 import net.bible.sharedcore.platform.files.DeliveryResult
 import android.app.Activity
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -52,16 +54,7 @@ class AndroidBackupHost(private val activityProvider: () -> ActivityBase) : Back
             val dialogs = KoinJavaComponent.get<AppDialogController>(AppDialogController::class.java)
             val progressId = dialogs.show(AppDialogRequest.Progress(title = null, message = BibleApplication.application.getString(R.string.please_wait)))
             try {
-                val out = BibleApplication.application.contentResolver.openOutputStream(destinationUri)!!
-                val inputStream = FileInputStream(file)
-                var ok = true
-                try {
-                    out.use { inputStream.copyTo(out) }
-                } catch (ex: IOException) {
-                    Log.e("BackupControl", ex.message ?: "Error occurred in backuping db")
-                    ok = false
-                }
-                if (ok) DeliveryResult.DELIVERED else DeliveryResult.FAILED
+                copyToChosenDocument(BibleApplication.application.contentResolver, File(file), destinationUri)
             } finally {
                 dialogs.dismiss(progressId)
             }
@@ -86,6 +79,15 @@ class AndroidBackupHost(private val activityProvider: () -> ActivityBase) : Back
     companion object {
         fun fromUri(uri: Uri): PickedSource = PickedSource(uri.toString(), null, null)
     }
+}
+
+/** Copies the backup [file] into the document the user chose; see [replaceDocument] for a copy that fails. */
+internal suspend fun copyToChosenDocument(resolver: ContentResolver, file: File, destination: Uri): DeliveryResult = try {
+    FileInputStream(file).use { input -> resolver.replaceDocument(destination) { input.copyTo(it) } }
+    DeliveryResult.DELIVERED
+} catch (ex: IOException) {
+    Log.e("BackupControl", "Error copying the backup to the chosen document", ex)
+    if (isDiskFull(ex)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
 }
 
 /** A save URI wins over the result code; share sheets commonly return CANCELED after sending. */

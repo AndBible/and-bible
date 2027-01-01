@@ -58,6 +58,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class BackupControlSelectDatabaseSectionsTest {
+    // testBackupControl(), not the Koin single: that one may hold the strings of an earlier test's application (another language).
     private val dialogs: AppDialogController get() = KoinJavaComponent.get(AppDialogController::class.java)
     @get:Rule val dialogReset = AppDialogControllerResetRule()
 
@@ -73,7 +74,7 @@ class BackupControlSelectDatabaseSectionsTest {
             net.bible.android.database.BookmarkDatabase.dbFileName,
             net.bible.android.database.ReadingPlanDatabase.dbFileName,
         )
-        val result = async { org.koin.java.KoinJavaComponent.get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java).selectDatabaseSections(available) }
+        val result = async { net.bible.test.testBackupControl().selectDatabaseSections(available) }
         yield()
 
         val request = dialogs.pending.value!!.request as AppDialogRequest.MultiChoice
@@ -91,7 +92,7 @@ class BackupControlSelectDatabaseSectionsTest {
     fun cancelReturnsAnEmptyList() = runTest(timeout = 30.seconds) {
         val context = RuntimeEnvironment.getApplication()
         val available = listOf(net.bible.android.database.BookmarkDatabase.dbFileName)
-        val result = async { org.koin.java.KoinJavaComponent.get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java).selectDatabaseSections(available) }
+        val result = async { net.bible.test.testBackupControl().selectDatabaseSections(available) }
         yield()
 
         dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.Cancel)
@@ -105,7 +106,7 @@ class BackupControlSelectDatabaseSectionsTest {
             net.bible.android.database.BookmarkDatabase.dbFileName,
             net.bible.android.database.ReadingPlanDatabase.dbFileName,
         )
-        val result = async { org.koin.java.KoinJavaComponent.get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java).selectDatabaseSections(available) }
+        val result = async { net.bible.test.testBackupControl().selectDatabaseSections(available) }
         yield()
 
         dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.SelectedMany(listOf("1")))

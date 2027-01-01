@@ -137,7 +137,10 @@ internal class WelcomeFlow(private val host: NavHostComposeActivity) : WelcomeHo
                     org.koin.java.KoinJavaComponent.get<BackupControl>(BackupControl::class.java)
                         .restoreAppDatabaseFromSourceWithUI(backupHost, it)
                 },
-                reportError = { message, cause -> backupHost.showErrorReport(message, cause) },
+                reportError = { message, cause ->
+                    org.koin.java.KoinJavaComponent.get<BackupControl>(BackupControl::class.java)
+                        .reportFailure(backupHost, message, cause)
+                },
                 fallbackError = { host.getString(R.string.error_occurred) },
                 afterRestore = { host.welcomeAfterFlow() },
             )

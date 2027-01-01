@@ -251,6 +251,7 @@ class ReadingInsetOwnershipTest {
         val contentPx = with(compose.density) { 40.dp.roundToPx() }
         val b = bounds("agent")
         assertEquals(contentPx.toFloat(), b.bottom - b.top, 1f)
+        assertEquals("the panel sits on the keyboard, not under it", bounds("root").bottom - imePx, b.bottom, 1f)
     }
 
     // F67: the agent panel is up. It owns the nav bar inside its own surface, so the strip sits on

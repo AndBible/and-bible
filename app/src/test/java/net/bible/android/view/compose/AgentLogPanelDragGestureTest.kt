@@ -51,8 +51,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The one thing the pure `:sharedCore` reducer tests cannot see: that the handle's `draggable` and
- * `clickable` are actually WIRED to the reducer — including `onDragStarted`, whose absence is what
+ * The one thing the pure `:sharedCore` reducer tests cannot see: that the handle's drag detector and
+ * `clickable` are actually WIRED to the reducer — including `onDragStart`, whose absence is what
  * made a drag-to-collapse forget the user's height (whole-branch review, Blocker 1).
  *
  * Drives the real [AgentLogPanel] through [AGENT_LOG_DRAG_HANDLE_TAG], the same idiom

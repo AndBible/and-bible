@@ -393,20 +393,23 @@ fun AbSliderRow(
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text(displayLabel, style = MaterialTheme.typography.bodyMedium)
         }
-        Slider(
-            value = dragValue,
-            onValueChange = {
-                // step <= 1 keeps the continuous thumb (behaviour-neutral for sliders that never
-                // asked for snapping); only the committed/previewed value is rounded below.
-                dragValue = if (step > 1) snapSliderValue(it, step, valueRange).toFloat() else it
-                onPreviewValueChange?.invoke(dragValue.roundToInt())
-            },
-            valueRange = valueRange,
-            onValueChangeFinished = {
-                onValueChange(dragValue.roundToInt())
-                onValueChangeFinished?.invoke()
-            },
-        )
+        FingerTouchSlop { slop ->
+            Slider(
+                modifier = slop,
+                value = dragValue,
+                onValueChange = {
+                    // step <= 1 keeps the continuous thumb (behaviour-neutral for sliders that never
+                    // asked for snapping); only the committed/previewed value is rounded below.
+                    dragValue = if (step > 1) snapSliderValue(it, step, valueRange).toFloat() else it
+                    onPreviewValueChange?.invoke(dragValue.roundToInt())
+                },
+                valueRange = valueRange,
+                onValueChangeFinished = {
+                    onValueChange(dragValue.roundToInt())
+                    onValueChangeFinished?.invoke()
+                },
+            )
+        }
     }
 }
 

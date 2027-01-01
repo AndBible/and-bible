@@ -93,6 +93,24 @@ describe("WordType.vue", () => {
         }
     });
 
+    // iOS and Android 11+: the reading view shrinks for the keyboard after the focus, and nothing else scrolls (#4436).
+    it("shows the current word again when the view shrinks for the keyboard, but only while typing", async () => {
+        const wrapper = createWrapper({modeConfig: {typeConfig: {currentWordIndex: 1}}});
+        document.body.appendChild(wrapper.element);
+        const word = wrapper.findAll(".type-word")[1].element;
+        word.scrollIntoView = vi.fn();
+        try {
+            window.dispatchEvent(new Event("resize"));
+            expect(word.scrollIntoView).not.toHaveBeenCalled();
+
+            wrapper.find(".type-hidden-input").element.focus();
+            window.dispatchEvent(new Event("resize"));
+            expect(word.scrollIntoView).toHaveBeenCalledWith({behavior: "auto", block: "nearest"});
+        } finally {
+            wrapper.unmount();
+        }
+    });
+
     it("keeps the focused input beside the active word through restore, advance, completion, and reset", async () => {
         const wrapper = createWrapper({
             textItems: [{ key: "verse1", text: "For God so" }],

@@ -306,7 +306,8 @@ fun ReadingViewScreen(
             Box(
                 Modifier
                     .align(Alignment.BottomStart)
-                    .padding(bottom = bottomBarsHeightDp.dp)
+                    // The column's padding too: the panel sits on the space the column reserved for it.
+                    .padding(bottom = imeBottomPadding + bottomBarsHeightDp.dp)
             ) {
                 // Round 12b §3: the bottom-most VISIBLE bar consumes the bottom navigation-bar inset
                 // inside its own painted surface. The speak bar is below the panel, so it wins

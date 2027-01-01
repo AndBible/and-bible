@@ -18,6 +18,7 @@ package net.bible.sharedui.desktop.reading
 
 import net.bible.android.view.activity.page.SwipeAction
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedui.desktop.reading.DesktopReadingGestures.TouchStep
 import net.bible.sharedui.host.reading.HostReadingGestures
 import net.bible.sharedui.reading.host.ReadingFullScreen
 import kotlin.test.Test
@@ -132,5 +133,80 @@ class DesktopReadingGesturesTest {
         val none = DesktopReadingGestures({ null })
         none.onWheel("w1", 1.0, 1.0, 1L)
         none.onClick("w1")
+    }
+
+    // ---- a finger (#4438) ----
+
+    /** Moves the finger evenly through [to] in ten steps that take [millis], and lifts it. */
+    private fun finger(from: Pair<Double, Double>, to: Pair<Double, Double>, millis: Long = 200, restMillis: Long = 0) {
+        gestures.onTouch("w1", TouchStep.START, from.first, from.second, 1000)
+        for (i in 1..10) gestures.onTouch(
+            "w1", TouchStep.MOVE, from.first + (to.first - from.first) * i / 10, from.second + (to.second - from.second) * i / 10,
+            1000 + restMillis + millis * i / 10,
+        )
+        gestures.onTouch("w1", TouchStep.END, to.first, to.second, 1000 + restMillis + millis)
+    }
+
+    @Test fun aSidewaysFingerSwipeTurnsTheChapterOnce() {
+        finger(400.0 to 300.0, 200.0 to 310.0)
+        assertEquals(listOf("w1" to SwipeAction.NextChapter), swipes)
+        finger(200.0 to 300.0, 400.0 to 290.0)
+        assertEquals(listOf("w1" to SwipeAction.NextChapter, "w1" to SwipeAction.PreviousChapter), swipes)
+    }
+
+    @Test fun aVerticalScrollNeverTurnsTheChapterEvenWhenItEndsSideways() {
+        gestures.onTouch("w1", TouchStep.START, 400.0, 300.0, 0)
+        gestures.onTouch("w1", TouchStep.MOVE, 400.0, 270.0, 50)
+        gestures.onTouch("w1", TouchStep.MOVE, 200.0, 280.0, 150)
+        gestures.onTouch("w1", TouchStep.END, 100.0, 290.0, 200)
+        assertEquals(emptyList(), swipes)
+    }
+
+    @Test fun aShortSlowOrSlantedSidewaysDragIsNoSwipe() {
+        finger(400.0 to 300.0, 365.0 to 300.0)
+        finger(400.0 to 300.0, 200.0 to 300.0, millis = 1500)
+        finger(400.0 to 300.0, 300.0 to 345.0)
+        assertEquals(emptyList(), swipes)
+    }
+
+    @Test fun aFingerThatRestedFirstSelectsTextAndIsNoSwipeOrScroll() {
+        settings.setBoolean("auto_fullscreen_pref", true)
+        finger(400.0 to 300.0, 200.0 to 300.0, restMillis = 600)
+        finger(400.0 to 300.0, 400.0 to 100.0, restMillis = 600)
+        assertEquals(emptyList(), swipes)
+        assertFalse(fullScreen.state.value)
+    }
+
+    @Test fun aFingerScrollDrivesAutoFullScreenAsOnAndroid() {
+        settings.setBoolean("auto_fullscreen_pref", true)
+        finger(400.0 to 400.0, 400.0 to 200.0)
+        assertTrue(fullScreen.state.value, "reading on hides the bars")
+        finger(400.0 to 200.0, 400.0 to 400.0)
+        assertFalse(fullScreen.state.value)
+    }
+
+    @Test fun aFingerActivatesItsWindowWhenItLands() {
+        gestures.onTouch("w2", TouchStep.START, 10.0, 10.0, 0)
+        assertEquals(listOf("w2"), activated)
+    }
+
+    @Test fun aCancelledTouchIsForgotten() {
+        gestures.onTouch("w1", TouchStep.START, 400.0, 300.0, 0)
+        gestures.onTouch("w1", TouchStep.MOVE, 300.0, 300.0, 50)
+        gestures.onTouch("w1", TouchStep.CANCEL, 300.0, 300.0, 60)
+        gestures.onTouch("w1", TouchStep.END, 100.0, 300.0, 100)
+        assertEquals(emptyList(), swipes)
+    }
+
+    @Test fun thePagesTouchMessagesReachTheGestures() {
+        var now = 0L
+        val input = DesktopReadingInputImpl(gestures = gestures, installMouseListener = {}, clockMillis = { now })
+        fun send(step: String, x: Int) = assertTrue(
+            input.handleMessage("w1", """{"desktopInput":{"type":"touch","step":"$step","x":$x,"y":300}}"""),
+        )
+        send("start", 400); now = 100; send("move", 300); now = 200; send("end", 200)
+        assertEquals(listOf("w1" to SwipeAction.NextChapter), swipes)
+        send("nonsense", 0)
+        assertEquals(1, swipes.size)
     }
 }

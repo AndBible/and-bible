@@ -24,7 +24,7 @@
       <slot name="buttons"/>
     </template>
     <slot name="content">
-      <input class="text-input" ref="inputElement" :placeholder="strings.inputPlaceholder" v-model="text"/>
+      <input class="text-input" ref="inputElement" :placeholder="strings.inputPlaceholder" v-model="text" @keydown.enter="onEnter"/>
       <div v-if="error" class="error">{{ error }}</div>
     </slot>
     <template #footer>
@@ -62,6 +62,15 @@ function ok() {
     promise!.resolve(text.value);
 }
 
+function onEnter(event: KeyboardEvent) {
+    // This Enter only confirms the word of an input method; Safari marks it with the key code alone.
+    if (event.isComposing || event.keyCode === 229) return;
+    // The key must not also make a new line in the editor, which gets the focus back.
+    event.preventDefault();
+    // Still held down from the button that opened the dialog.
+    if (!event.repeat) ok();
+}
+
 function cancel() {
     promise!.resolve();
 }
@@ -71,7 +80,7 @@ const {strings} = useCommon();
 defineExpose({inputText, setText: (v: string) => text.value = v});
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .text-input {
     padding: 5pt;
     margin: 5pt;
@@ -79,5 +88,17 @@ defineExpose({inputText, setText: (v: string) => text.value = v});
 
 .error {
     color: red;
+}
+
+// Leaves room for the buttons between the toolbar and the on-screen keyboard (ModalDialog, #4436).
+.low {
+    .text-input {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .error {
+        display: inline-block;
+    }
 }
 </style>

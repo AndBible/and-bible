@@ -136,6 +136,39 @@ describe.each([
     });
 });
 
+// #4436: the keyboard leaves a small view, and the toolbar is at the end of a note longer than that.
+describe("the cursor of a long inline note stays in view", () => {
+    function caretAt(top) {
+        const rect = {top, bottom: top + 20, left: 10, right: 10, width: 0, height: 20};
+        vi.spyOn(window, "getSelection").mockReturnValue({
+            rangeCount: 1, focusNode: document.querySelector(".pell-content"),
+            getRangeAt: () => ({getClientRects: () => [rect], getBoundingClientRect: () => rect}),
+        });
+    }
+
+    it("scrolls no farther than the cursor allows", async () => {
+        await mountEditor(HtmlEditor, {inModal: false});
+        caretAt(300);
+        keyboardResizesViewport();
+        expect(scrollBy).toHaveBeenCalledTimes(1);
+        expect(scrollBy.mock.calls[0][0].top).toBe(300 - appSettings.topOffset - 8);
+    });
+
+    it("does not scroll when the cursor is already at the top", async () => {
+        await mountEditor(HtmlEditor, {inModal: false});
+        caretAt(4);
+        keyboardResizesViewport();
+        expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it("shows the toolbar when the cursor is near it", async () => {
+        await mountEditor(HtmlEditor, {inModal: false});
+        caretAt(1950);
+        keyboardResizesViewport();
+        expect(scrollBy.mock.calls[0][0].top).toBe(2040 - (window.innerHeight - 50) + 8);
+    });
+});
+
 describe("MarkdownEditor auto-resize inside the bookmark modal", () => {
     it("keeps the editor container's scroll position while typing", async () => {
         await mountEditor(MarkdownEditor, {inModal: true});

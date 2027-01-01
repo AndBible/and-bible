@@ -36,7 +36,7 @@ import net.bible.sharedui.host.reading.HostSelectionMenu
 import net.bible.sharedui.host.reading.SelectionMenuRow
 
 /**
- * AndBible's selection menu on a right-click in a desktop reading pane (D3a). The menu is a DOM menu drawn by the page at
+ * AndBible's selection menu on a right-click, or on Windows a long press, in a desktop reading pane (D3a). The menu is a DOM menu drawn by the page at
  * the pointer ([PART]); this class is the Kotlin side. The logic is the hoisted [HostSelectionMenu] (same rows, labels and
  * actions as iOS).
  *
@@ -212,17 +212,62 @@ class DesktopSelectionMenu(
     },
     close: close
   };
+  // Whether the caret [range] is at the finger: for a finger beside the text it is the nearest position, maybe far away.
+  function isNear(range, x, y) {
+    return Array.prototype.some.call(range.getClientRects(), function (r) {
+      var d = (r.bottom - r.top) / 2;
+      return x >= r.left - d && x <= r.right + d && y >= r.top - d && y <= r.bottom + d;
+    });
+  }
+  // A long press (#4438): Chromium selects nothing when the finger is on the last half letter of a word, where the text
+  // position is already after the word.
+  function completeTouchSelection(sel, x, y) {
+    var n = sel.anchorNode;
+    if (!sel.isCollapsed || !n || n.nodeType !== 3) return;
+    if (/\S/.test(n.data.charAt(sel.anchorOffset - 1)) && isNear(sel.getRangeAt(0), x, y)) sel.modify('extend', 'backward', 'word');
+  }
+  // Chromium puts its own handles and "Copy" bar on a word it selected by touch; they lie over this menu and take no touch in
+  // a WebView2 pane. They go with the selection and do not come back with one that the page sets, if a frame is drawn between.
+  function dropTouchHandles(sel) {
+    var range = sel.getRangeAt(0).cloneRange();
+    sel.removeAllRanges();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { if (sel.isCollapsed) { sel.removeAllRanges(); sel.addRange(range); } });
+    });
+  }
+  // A long press that Windows reported only when the finger was lifted (WebView2Pane): select the word here, and go on as
+  // Chromium does after its own long press.
+  window.__abDesktop.longPress = function (x, y) {
+    window.__abDesktop.post({type: 'click'});
+    var el = document.elementFromPoint(x, y), sel = window.getSelection(), at = document.caretRangeFromPoint(x, y);
+    if (!el) return;
+    if (at && at.startContainer.nodeType === 3 && !window.__abDesktop.isEditable(el)) {
+      sel.removeAllRanges();
+      if (isNear(at, x, y)) {
+        sel.addRange(at);
+        if (/\S/.test(at.startContainer.data.charAt(at.startOffset))) sel.modify('move', 'forward', 'character');
+        sel.modify('move', 'backward', 'word');
+        sel.modify('extend', 'forward', 'word');
+        // On Windows a word step takes the space after the word too.
+        for (var i = 0; i < 5 && /\s$/.test(String(sel)); i++) sel.modify('extend', 'backward', 'character');
+      }
+    }
+    el.dispatchEvent(new PointerEvent('contextmenu', {bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'touch'}));
+  };
   // The page's own contextmenu handlers (bubble, e.g. read history) win: they prevent the default first.
   window.addEventListener('contextmenu', function (e) {
     if (menu) close();
     if (e.defaultPrevented) return;
     try {
       var sel = window.getSelection ? window.getSelection() : null;
+      var touch = e.pointerType === 'touch';
+      if (sel && touch) completeTouchSelection(sel, e.clientX, e.clientY);
       if (!sel || sel.isCollapsed || !window.bibleView || !window.bibleView.querySelection) return;
       var q = window.bibleView.querySelection();
       if (q === null || q === undefined) return;
       e.preventDefault();
       window.__abDesktop.post({type: 'contextmenu', x: e.clientX, y: e.clientY, selection: JSON.stringify(q)});
+      if (touch) dropTouchHandles(sel);
     } catch (x) {}
   }, false);
 })();

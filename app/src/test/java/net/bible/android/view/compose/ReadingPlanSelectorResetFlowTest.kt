@@ -104,8 +104,12 @@ class ReadingPlanSelectorResetFlowTest {
         compose.onNodeWithText(planName).performTouchInput { longClick() }
         idle()
         compose.onNode(hasText("Reset") and hasClickAction()).performClick()
-        idle()
-        assertEquals("fixture: the reset removed the selected plan", "", readingPlanSetting())
+        // The reset runs in the host's own coroutine, which may outlive one idle() under load (#3947).
+        net.bible.test.awaitHostCondition(
+            "fixture: the reset removed the selected plan",
+            advanceComposition = { compose.waitForIdle() },
+        ) { readingPlanSetting() == "" }
+        idle() // what follows the reset (onReset) has run too
         return Fixture(controller, planName)
     }
 

@@ -89,7 +89,7 @@ class IosBookmarkHostPlatformTest {
         withTimeout(5000) { while (dialogs.pending.value == null) delay(1) }
         val shown = dialogs.pending.value!!
         val request = (shown.request as AppDialogRequest.Localized).resolve() as AppDialogRequest.MultiChoice
-        assertEquals(18, request.options.size)
+        assertEquals(19, request.options.size)
         dialogs.respond(shown.id, AppDialogResult.SelectedMany(request.options.map { it.value }))
         job.await()
     }

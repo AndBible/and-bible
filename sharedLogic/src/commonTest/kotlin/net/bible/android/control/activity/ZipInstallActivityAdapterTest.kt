@@ -68,6 +68,12 @@ class ZipInstallActivityAdapterTest {
         assertEquals(1, center.unreadFailures.value)
     }
 
+    @Test fun aFullStorageIsNotReportable() {
+        adapter.onJobs(listOf(job(InstallPhase.Committing(10))))
+        adapter.onTerminal("j1", InstallPhase.Error(InstallError.STORAGE_FULL, null, cause = IllegalStateException("x")), "Full")
+        assertEquals(false, center.items.value.single().reportable)
+    }
+
     @Test fun zipInstallFailureIsReportableWithCause() {
         val cause = IllegalStateException("bad archive")
         adapter.onJobs(listOf(job(InstallPhase.Committing(10))))

@@ -41,6 +41,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import net.bible.sharedui.desktop.webengine.DesktopWebPane
 import net.bible.sharedui.desktop.webengine.NativePaneAttachment
 import java.awt.event.MouseEvent
+import net.bible.sharedui.desktop.input.AwtTouch
 import java.awt.event.MouseWheelEvent
 import java.util.Timer
 import java.util.TimerTask
@@ -55,7 +56,8 @@ import kotlin.math.roundToInt
  *   through and every Compose overlay drawn above it covers it. While the pane is not in a Compose window the host lives in
  *   a hidden parking window: re-entering composition re-parents it, never recreates it.
  * - Input: the Compose canvas above receives the mouse; [Content] forwards it with `SendMouseInput`. A press moves Win32
- *   focus into WebView2 (`MoveFocus`), whose own input window then takes the keyboard and IME directly.
+ *   focus into WebView2 (`MoveFocus`), whose own input window then takes the keyboard and IME directly. A finger, which AWT
+ *   reports as a mouse, goes to the page as touch instead ([TouchRoute], [TouchSender]).
  * - Focus: the pane is a Compose focus target ([PaneFocus]), and the page's Win32 focus follows that. AWT takes the page's
  *   focus for a temporary loss, so Compose keeps the pane focused meanwhile; when another control gets the Compose focus,
  *   the frame gets the keyboard back (#4389).
@@ -84,10 +86,27 @@ internal class WebView2Pane(
     private var visual: ComPtr? = null
     private var composition: ComPtr? = null
     private var controller: ComPtr? = null
+
+    /** Null when the runtime takes no touch input: a finger is then a mouse, as AWT says. Written on the STA thread. */
+    @Volatile
+    private var touchSender: TouchSender? = null
+    private val touchFailures = TouchFailures<TouchEvent>(
+        send = { phase, e -> touchSender?.send(phase, e.x, e.y, e.w, e.h, e.whenMillis) },
+        log = log,
+        giveUp = {
+            // Without touch input Windows' own press-and-hold is the only way to a long press.
+            pressAndHold.turnOn(this)
+            touchSender?.close()
+            touchSender = null
+        },
+    )
     private var webView: ComPtr? = null
     private val whenReady = ArrayList<(ComPtr) -> Unit>()
     private var lastBounds = Bounds(0, 0, 1, 1)
     private var attachedTo: WinDef.HWND? = null
+
+    /** The last frame the pane was in: a pane that leaves it gives the focus up only after it is detached. */
+    private var lastFrame: WinDef.HWND? = null
     private val visibility = PaneVisibility { visible -> controller?.call(Wv2.Controller.put_IsVisible, if (visible) 1 else 0) }
     private var backgroundArgb: Int? = null
 
@@ -109,6 +128,9 @@ internal class WebView2Pane(
     /** The Compose density, applied as the rasterization scale (also when the controller is created later). */
     @Volatile
     private var scale = 1.0
+
+    /** A finger at [x], [y] of a pane of the size [w] x [h] (physical pixels); [whenMillis]: the AWT time of the event. */
+    private class TouchEvent(val x: Int, val y: Int, val w: Int, val h: Int, val whenMillis: Long)
 
     private data class Bounds(val x: Int, val y: Int, val w: Int, val h: Int)
 
@@ -166,6 +188,8 @@ internal class WebView2Pane(
 
     private fun onControllerCreated(comp: ComPtr) {
         composition = comp
+        if (AwtTouch.available) touchSender = runtime.environment.query(Wv2.Iids.Environment3)?.let { TouchSender(it, comp) }
+        if (focus.isFocused && !focus.keysLent) holdFingers()
         comp.check(Wv2.Composition.put_RootVisualTarget, "put_RootVisualTarget", visual!!.ptr)
         dcomp!!.check(Wv2.Dcomp.Commit, "IDCompositionDevice::Commit")
         // Runtime >= RuntimeCheck.MIN_MAJOR always has Controller3 (the rasterization scale lives there).
@@ -207,6 +231,11 @@ internal class WebView2Pane(
             settings.query(Wv2.Iids.Settings3)?.let {
                 // F5, Ctrl+F, Ctrl+P etc. belong to the page script and the app, not to Edge.
                 it.call(Wv2.Settings.put_AreBrowserAcceleratorKeysEnabled, 0)
+                it.release()
+            }
+            settings.query(Wv2.Iids.Settings6)?.let {
+                // A sideways swipe is the app's (next chapter), not Edge's "back".
+                it.call(Wv2.Settings.put_IsSwipeNavigationEnabled, 0)
                 it.release()
             }
         } finally {
@@ -437,54 +466,93 @@ internal class WebView2Pane(
                 .onFocusChanged { focus.onFocusChanged(it.isFocused) }
                 .focusable()
                 .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull() ?: continue
-                            val x = change.position.x.roundToInt()
-                            val y = change.position.y.roundToInt()
-                            val awt = event.awtEventOrNull
-                            var keys = 0
-                            if (event.buttons.isPrimaryPressed) keys = keys or Wv2.Mouse.VK_LEFT
-                            if (event.buttons.isSecondaryPressed) keys = keys or Wv2.Mouse.VK_RIGHT
-                            if (event.buttons.isTertiaryPressed) keys = keys or Wv2.Mouse.VK_MIDDLE
-                            if (event.keyboardModifiers.isShiftPressed) keys = keys or Wv2.Mouse.VK_SHIFT
-                            if (event.keyboardModifiers.isCtrlPressed) keys = keys or Wv2.Mouse.VK_CONTROL
-                            val button = (awt as? MouseEvent)?.button ?: MouseEvent.NOBUTTON
-                            val clicks = (awt as? MouseEvent)?.clickCount ?: 1
-                            val kind: Int? = when (event.type) {
-                                PointerEventType.Move, PointerEventType.Enter -> Wv2.Mouse.MOVE
-                                PointerEventType.Exit -> Wv2.Mouse.LEAVE
-                                PointerEventType.Press -> when (button) {
-                                    MouseEvent.BUTTON1 -> if (clicks >= 2 && clicks % 2 == 0) Wv2.Mouse.LEFT_DOUBLE_CLICK else Wv2.Mouse.LEFT_DOWN
-                                    MouseEvent.BUTTON2 -> Wv2.Mouse.MIDDLE_DOWN
-                                    MouseEvent.BUTTON3 -> Wv2.Mouse.RIGHT_DOWN
-                                    else -> null // back/forward: the app's toolkit-wide listener navigates
+                    var eventX = 0
+                    var eventY = 0
+                    var eventMillis = 0L
+                    var touchX = 0
+                    var touchY = 0
+                    val touch = TouchRoute { phase ->
+                        // A finger is cancelled where it was last: the event that shows its end is not its own.
+                        if (phase != TouchPhase.CANCEL) {
+                            touchX = eventX
+                            touchY = eventY
+                        }
+                        if (phase == TouchPhase.LONG_PRESS) {
+                            val css = "${touchX / scale},${touchY / scale}"
+                            evaluate("window.__abDesktop&&window.__abDesktop.longPress&&window.__abDesktop.longPress($css)", null)
+                        } else {
+                            val e = TouchEvent(touchX, touchY, size.width, size.height, eventMillis)
+                            sta.post { touchFailures.step(phase, e) }
+                        }
+                    }
+                    try {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull() ?: continue
+                                val x = change.position.x.roundToInt()
+                                val y = change.position.y.roundToInt()
+                                val awt = event.awtEventOrNull
+                                var keys = 0
+                                if (event.buttons.isPrimaryPressed) keys = keys or Wv2.Mouse.VK_LEFT
+                                if (event.buttons.isSecondaryPressed) keys = keys or Wv2.Mouse.VK_RIGHT
+                                if (event.buttons.isTertiaryPressed) keys = keys or Wv2.Mouse.VK_MIDDLE
+                                if (event.keyboardModifiers.isShiftPressed) keys = keys or Wv2.Mouse.VK_SHIFT
+                                if (event.keyboardModifiers.isCtrlPressed) keys = keys or Wv2.Mouse.VK_CONTROL
+                                val button = (awt as? MouseEvent)?.button ?: MouseEvent.NOBUTTON
+                                val clicks = (awt as? MouseEvent)?.clickCount ?: 1
+                                val pressed = event.buttons.isPrimaryPressed || event.buttons.isSecondaryPressed
+                                eventX = x
+                                eventY = y
+                                eventMillis = (awt as? MouseEvent)?.`when` ?: System.currentTimeMillis()
+                                val isFinger = when (event.type) {
+                                    PointerEventType.Press -> touch.onPress(touchSender != null && AwtTouch.isTouch(event), button)
+                                    PointerEventType.Move, PointerEventType.Enter, PointerEventType.Exit -> touch.onMove(pressed)
+                                    PointerEventType.Release -> touch.onRelease()
+                                    else -> false
                                 }
-                                PointerEventType.Release -> when (button) {
-                                    MouseEvent.BUTTON1 -> Wv2.Mouse.LEFT_UP
-                                    MouseEvent.BUTTON2 -> Wv2.Mouse.MIDDLE_UP
-                                    MouseEvent.BUTTON3 -> Wv2.Mouse.RIGHT_UP
+                                if (isFinger) {
+                                    if (event.type == PointerEventType.Press) focus.requestFocus()
+                                    change.consume()
+                                    continue
+                                }
+                                val kind: Int? = when (event.type) {
+                                    PointerEventType.Move, PointerEventType.Enter -> Wv2.Mouse.MOVE
+                                    PointerEventType.Exit -> Wv2.Mouse.LEAVE
+                                    PointerEventType.Press -> when (button) {
+                                        MouseEvent.BUTTON1 -> if (clicks >= 2 && clicks % 2 == 0) Wv2.Mouse.LEFT_DOUBLE_CLICK else Wv2.Mouse.LEFT_DOWN
+                                        MouseEvent.BUTTON2 -> Wv2.Mouse.MIDDLE_DOWN
+                                        MouseEvent.BUTTON3 -> Wv2.Mouse.RIGHT_DOWN
+                                        else -> null // back/forward: the app's toolkit-wide listener navigates
+                                    }
+                                    PointerEventType.Release -> when (button) {
+                                        MouseEvent.BUTTON1 -> Wv2.Mouse.LEFT_UP
+                                        MouseEvent.BUTTON2 -> Wv2.Mouse.MIDDLE_UP
+                                        MouseEvent.BUTTON3 -> Wv2.Mouse.RIGHT_UP
+                                        else -> null
+                                    }
+                                    PointerEventType.Scroll -> null
                                     else -> null
                                 }
-                                PointerEventType.Scroll -> null
-                                else -> null
-                            }
-                            if (event.type == PointerEventType.Scroll) {
-                                val wheel = awt as? MouseWheelEvent
-                                val notches = wheel?.preciseWheelRotation ?: change.scrollDelta.y.toDouble()
-                                val horizontal = wheel?.isShiftDown == true
-                                val data = (-notches * WHEEL_DELTA).roundToInt()
-                                sta.post { sendMouse(if (horizontal) Wv2.Mouse.HORIZONTAL_WHEEL else Wv2.Mouse.WHEEL, keys, data, x, y) }
-                                change.consume()
-                                continue
-                            }
-                            if (kind != null) {
-                                if (event.type == PointerEventType.Press) focus.requestFocus()
-                                sta.post { sendMouse(kind, keys, 0, x, y) }
-                                change.consume()
+                                if (event.type == PointerEventType.Scroll) {
+                                    val wheel = awt as? MouseWheelEvent
+                                    val notches = wheel?.preciseWheelRotation ?: change.scrollDelta.y.toDouble()
+                                    val horizontal = wheel?.isShiftDown == true
+                                    val data = (-notches * WHEEL_DELTA).roundToInt()
+                                    sta.post { sendMouse(if (horizontal) Wv2.Mouse.HORIZONTAL_WHEEL else Wv2.Mouse.WHEEL, keys, data, x, y) }
+                                    change.consume()
+                                    continue
+                                }
+                                if (kind != null) {
+                                    if (event.type == PointerEventType.Press) focus.requestFocus()
+                                    sta.post { sendMouse(kind, keys, 0, x, y) }
+                                    change.consume()
+                                }
                             }
                         }
+                    } finally {
+                        eventMillis = System.currentTimeMillis()
+                        touch.cancel()
                     }
                 },
         )
@@ -498,9 +566,7 @@ internal class WebView2Pane(
 
     private fun sendMouse(kind: Int, keys: Int, data: Int, x: Int, y: Int) {
         val comp = composition ?: return
-        // POINT is 8 bytes, passed by value in one register: x in the low half.
-        val point = (x.toLong() and 0xFFFFFFFFL) or (y.toLong() shl 32)
-        comp.call(Wv2.Composition.SendMouseInput, kind, keys, data, point)
+        comp.call(Wv2.Composition.SendMouseInput, kind, keys, data, packPoint(x, y))
     }
 
     private fun setPageFocus(focused: Boolean) {
@@ -508,6 +574,7 @@ internal class WebView2Pane(
         val toFrame = focus.keysLent || !DesktopWebPaneKeys.paneFocused
         sta.post {
             if (focused) pageFocus.want() else pageFocus.giveUp(toFrame)
+            if (focused) holdFingers() else pressAndHold.turnOn(this)
         }
     }
 
@@ -518,11 +585,21 @@ internal class WebView2Pane(
     private fun attach(frame: WinDef.HWND) {
         val h = host ?: return
         attachedTo = frame
+        lastFrame = frame
         pageFocus.attached(frame)
         Win32.setParent(h, frame)
         place(lastBounds, force = true)
         visibility.setAttached(true)
+        if (focus.isFocused && !focus.keysLent) holdFingers()
         if (visibility.visible) controller?.call(Wv2.Controller.NotifyParentWindowPositionChanged)
+    }
+
+    /**
+     * While the page has the focus its long press is a held finger; elsewhere (a text field, a menu) it stays the right click
+     * that Windows makes of it, and so it does when the page gets no touch input.
+     */
+    private fun holdFingers() {
+        if (touchSender != null) lastFrame?.let { pressAndHold.turnOff(it, this) }
     }
 
     private fun frameStateChanged(extendedState: Int) {
@@ -598,6 +675,9 @@ internal class WebView2Pane(
         replies.close()
         attachment.close {
             whenReady.clear()
+            pressAndHold.turnOn(this)
+            touchSender?.close()
+            touchSender = null
             controller?.call(Wv2.Controller.Close)
             listOf(webView, controller, composition, visual, target, dcomp).forEach { it?.release() }
             webView = null; controller = null; composition = null; visual = null; target = null; dcomp = null
@@ -611,6 +691,9 @@ internal class WebView2Pane(
     fun browserProcessId(): Int? = runCatching { sta.call { webView?.getInt(Wv2.WebView.get_BrowserProcessId) } }.getOrNull()
 
     private companion object {
+        /** Shared by all panes; their frames may be too. STA thread only. */
+        val pressAndHold = PressAndHold<WinDef.HWND, WebView2Pane>(Win32::setPressAndHold)
+
         /** Evaluate timeouts of all panes; never cancelled (a pane's dispose answers its own pending calls). */
         val evalTimer = Timer("webview2-eval", true)
 

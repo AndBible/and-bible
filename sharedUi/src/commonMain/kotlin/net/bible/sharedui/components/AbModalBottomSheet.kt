@@ -1,6 +1,7 @@
 package net.bible.sharedui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -179,7 +180,8 @@ private fun AbModalBottomSheetWindow(
         // The cap lives HERE, once: every sheet's content (drag handle included) is measured with at most
         // maxHeightFraction of the height the sheet window offers (#4207). Scroll regions inside are flexible
         // (`sheetFlexible`), so the header and footer rows stay and the list takes the rest.
-        Column(Modifier.fillMaxWidth().abSheetHeightCap(maxHeightFraction, minCapHeight).keepScrollInSheetBody()) {
+        Column(Modifier.fillMaxWidth().abSheetHeightCap(maxHeightFraction, minCapHeight).keepScrollInSheetBody()
+            .fingerDragSlop(Orientation.Vertical)) {
             if (showDragHandle) {
                 AbSheetDragHandle(
                     description = handleDescription,

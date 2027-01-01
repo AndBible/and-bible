@@ -32,8 +32,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.unit.dp
+import net.bible.sharedui.components.softwareKeyboardShown
 import net.bible.sharedui.reading.host.LocalReadingTopSafeInset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -710,7 +712,7 @@ private fun HostAppContent(
                 restorePickedBackup(
                     pick = { source },
                     restore = { koin.get<BackupControl>().restoreAppDatabaseFromSourceWithUI(host, it) },
-                    reportError = { message, cause -> host.showErrorReport(message, cause) },
+                    reportError = { message, cause -> koin.get<BackupControl>().reportFailure(host, message, cause) },
                     fallbackError = { koin.get<net.bible.sharedcore.platform.CoreStrings>().errorOccurred },
                     afterRestore = { afterIncomingRestore(navController.currentDestination?.route, welcome.afterRestore) },
                 )
@@ -842,7 +844,8 @@ private fun HostReadingDestination(
 
 /**
  * Feeds the real layout into the document offsets: the bottom safe-area inset (home indicator) in dp = CSS px, read from
- * the same `WindowInsets.navigationBars` the reading rail pads itself with. The other terms (agent log,
+ * the same `WindowInsets.navigationBars` the reading rail pads itself with, and the on-screen keyboard, which shrinks the
+ * reading column (#4436). The other terms (agent log,
  * speak bar) are reported by the host's own slots; the host pushes `set_offsets` to every window when the sum changes,
  * and when the container size changes (rotation: the bottom window can change while the inset stays the same).
  */
@@ -850,6 +853,11 @@ private fun HostReadingDestination(
 private fun MeasureReadingOffsets(host: HostReadingHost) {
     val density = LocalDensity.current
     val bottomPx = WindowInsets.navigationBars.getBottom(density)
+    // Only through `WindowInsets.ime`: on a Mac it is corrected to 0 (`MacWindowInsets`); a desktop host has none.
+    // On iOS it can also outlive the keyboard, so it only counts while the system shows one.
+    val keyboardShown by softwareKeyboardShown()
+    val imePx = if (keyboardShown) WindowInsets.ime.getBottom(density) else 0
+    val searchFieldFocused by host.searchFieldFocused.collectAsState()
     val containerSize = LocalWindowInfo.current.containerSize
     // Full screen removes the toolbar that pads the top; the notch / island safe area stays (see ReadingOffsets.top),
     // and so does the Mac's window-controls band, which the iOS host moves out of the safe area for the toolbar.
@@ -857,8 +865,11 @@ private fun MeasureReadingOffsets(host: HostReadingHost) {
     SideEffect {
         host.offsets.setSystemTopInset(topPx / density.density)
         host.offsets.setSystemBottomInset(bottomPx / density.density)
+        host.offsets.setKeyboard(imePx, bottomPx, searchFieldFocused)
         host.offsets.setContainerSize(containerSize.width, containerSize.height)
     }
+    // The offsets outlive this route: a keyboard that was up when the user left must not shorten the next first layout.
+    DisposableEffect(host) { onDispose { host.offsets.setKeyboard(0, 0, searchFieldFocused = false) } }
 }
 
 /**

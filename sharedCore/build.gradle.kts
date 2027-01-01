@@ -82,6 +82,7 @@ kotlin {
             implementation(libs.dbus.java.core)
             runtimeOnly(libs.dbus.java.transport.native.unixsocket)
             implementation(libs.java.keyring)   // desktop OS secret store (DesktopSecretStore)
+            implementation(libs.jna)            // Windows' own text for a full disk (DiskFull.jvm.kt)
         }
         jvmTest {
             kotlin.srcDir("src/iosTest/kotlin/net/bible/sharedcore/platform/sync/runner")

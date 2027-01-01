@@ -81,7 +81,8 @@ val packageTargets = setOf("linux-x64", "windows-x64")
 
 // sun.awt.X11 is only needed by the windowed-pane fallback (X11 focus helper); off-screen rendering does not use it.
 // java.desktop has no sun.awt.X11 on Windows, where the JVM would warn about the unknown package on every start.
-val kcefJvmArgs = if (isWindowsHost) emptyList() else listOf(
+// Windows needs only AWT's mark that tells a finger from the mouse (AwtTouch, #4438).
+val kcefJvmArgs = if (isWindowsHost) listOf("--add-exports", "java.desktop/sun.awt=ALL-UNNAMED") else listOf(
     "--add-opens", "java.desktop/sun.awt=ALL-UNNAMED", "--add-opens", "java.desktop/java.awt.peer=ALL-UNNAMED",
     "--add-opens", "java.desktop/sun.awt.X11=ALL-UNNAMED",
 )

@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import net.bible.android.control.PageChange
 import net.bible.android.control.PassageChangeMediator
@@ -761,6 +762,9 @@ class HostReadingHost(
     /** Whether the reading search bar (Find) is open; the panes' resume focus claim yields to it (#4196). */
     internal val isSearchBarOpen: Boolean get() = searchState.searchBar.value != null
 
+    /** Whether the toolbar's search field has the focus, and so the keyboard (see [ReadingOffsets.setKeyboard]). */
+    internal val searchFieldFocused: StateFlow<Boolean> get() = searchState.searchFieldFocused
+
     /** Android's `restorePaneFocus`: not while the search field is open (it keeps the focus). */
     private fun restorePaneFocus() {
         if (!shouldRestorePaneFocusOnDrawerClose(searchBarOpen = searchState.searchBar.value != null)) return
@@ -770,6 +774,7 @@ class HostReadingHost(
     private fun buildDeps(icons: ReadingToolbarIcons, paneIcons: HostPaneIcons?): ReadingHostDeps = ReadingHostDeps(
         state = hostState,
         onRailLayoutChanged = offsets::setRailLayout,
+        imeBottomPaddingPx = offsets.imeBottomPaddingPx,
         controller = readingViewController,
         toolbar = koin.get<ToolbarStateService>().toolbar,
         fullScreen = fullScreen.state,

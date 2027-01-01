@@ -136,7 +136,14 @@ class DocumentControl constructor(
      * the documents that have the verse use [biblesContainingVerse].
      */
     val biblesForVerse : List<Book>
-        get () = SwordDocumentFacade.unlockedBibles.sortedByDescending { bookFilter.test(it) }
+        get () = SwordDocumentFacade.unlockedBibles.matchingFirst(bookFilter)
+
+    /**
+     * Whether [biblesForVerse] has anything. For the toolbar, which asks on every verse change while scrolling: no book
+     * is asked for the verse, which is a database query per MyBible, MySword or e-Sword module (#4437).
+     */
+    val hasBibles: Boolean
+        get() = SwordDocumentFacade.unlockedBibles.isNotEmpty()
 
     /** Unlocked Bibles that actually contain the current verse (#4085); used by the "This verse" tab only. */
     val biblesContainingVerse : List<Book>
@@ -148,10 +155,14 @@ class DocumentControl constructor(
      */
     val commentariesForVerse: List<Book>
         get () {
-            val docs = SwordDocumentFacade.getBooks(BookCategory.COMMENTARY).filter { !it.isLocked }.sortedByDescending { commentaryFilter.test(it) }.toMutableList()
+            val docs = SwordDocumentFacade.getBooks(BookCategory.COMMENTARY).filter { !it.isLocked }.matchingFirst(commentaryFilter).toMutableList()
             docs.addAll(pseudoCommentaries())
             return docs
         }
+
+    /** Whether [commentariesForVerse] has anything; like [hasBibles], asks no book for the verse (#4437). */
+    val hasCommentaries: Boolean
+        get() = pseudoCommentaries().isNotEmpty() || SwordDocumentFacade.getBooks(BookCategory.COMMENTARY).any { !it.isLocked }
 
     /** Unlocked commentaries that contain the current verse, plus the pseudo-documents (they have no verse index); "This verse" tab only (#4085). */
     val commentariesContainingVerse: List<Book>
@@ -160,6 +171,12 @@ class DocumentControl constructor(
             docs.addAll(pseudoCommentaries())
             return docs
         }
+
+    /** The books [filter] accepts, then the others, each group in its old order. Tests each book once; a sort would test two per comparison. */
+    private fun List<Book>.matchingFirst(filter: Filter<Book>): List<Book> {
+        val (matching, others) = partition { filter.test(it) }
+        return matching + others
+    }
 
     private fun pseudoCommentaries() =
         fakeBookFactory.pseudoDocuments.filter { it.bookCategory == BookCategory.COMMENTARY && !it.hideFromSelector }

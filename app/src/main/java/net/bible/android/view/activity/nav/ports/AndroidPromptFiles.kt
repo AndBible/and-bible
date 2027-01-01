@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.bible.android.SharedConstants
+import net.bible.android.platform.replaceDocument
 import net.bible.service.common.AndBibleAddons
 import net.bible.service.sword.csvprompt.addCsvPromptBook
 import net.bible.sharedui.app.ai.PromptFiles
@@ -28,8 +29,7 @@ class AndroidPromptFiles(private val activity: Activity) : PromptFiles {
 
     override suspend fun write(ref: DocumentRef, text: String) {
         withContext(Dispatchers.IO) {
-            contentResolver.openOutputStream(Uri.parse(ref.uri))?.use { it.write(text.encodeToByteArray()) }
-                ?: throw IllegalArgumentException("Could not open output stream")
+            contentResolver.replaceDocument(Uri.parse(ref.uri)) { it.write(text.encodeToByteArray()) }
         }
     }
 

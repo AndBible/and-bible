@@ -108,7 +108,7 @@ class HostWelcomeHostPlatform(
             net.bible.android.control.backup.restorePickedBackup(
                 pick = { host.pickBackupFile() },
                 restore = { koin.get<BackupControl>().restoreAppDatabaseFromSourceWithUI(host, it) },
-                reportError = { message, cause -> host.showErrorReport(message, cause) },
+                reportError = { message, cause -> koin.get<BackupControl>().reportFailure(host, message, cause) },
                 fallbackError = { table.text("error_occurred") },
                 afterRestore = { afterRestore() },
             )

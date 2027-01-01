@@ -20,7 +20,8 @@ enum class DeliveryDestinations {
     /** Windows, Linux: no share sheet; the only destination is the save dialog. */
     SAVE_ONLY,
 }
-enum class DeliveryResult { DELIVERED, CANCELLED, FAILED }
+/** [DISK_FULL] is a failure that the user can fix, so it is not offered for reporting. */
+enum class DeliveryResult { DELIVERED, CANCELLED, FAILED, DISK_FULL }
 enum class BackupFileType { SQLITE3, ZIP, UNKNOWN }
 
 interface FilePicker {

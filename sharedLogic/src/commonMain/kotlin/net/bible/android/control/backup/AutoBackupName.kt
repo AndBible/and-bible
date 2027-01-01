@@ -17,6 +17,16 @@
 
 package net.bible.android.control.backup
 
+/** What an automatic backup is called while it is being copied; only a copy that got whole is renamed (#4465). */
+internal const val INCOMPLETE_BACKUP_SUFFIX = ".andbible-incomplete"
+
+/**
+ * Whether [fileName] is a copy that is still being made, or one that a killed process left behind: not a backup, so it
+ * is not listed, and the next safety backup removes it.
+ */
+internal fun isIncompleteBackup(fileName: String): Boolean =
+    fileName.startsWith("dbBackup-") && fileName.endsWith(INCOMPLETE_BACKUP_SUFFIX)
+
 /**
  * The name of an automatic backup: `dbBackup-{appVersion}-{v1}-{v2}-...-{yyyyMMdd}-{HHmmss}.abdb.zip`. [appVersion] is the
  * app that wrote it, [versions] the database versions it found, in `ALL_DB_FILENAMES` order (0 = no file; names from

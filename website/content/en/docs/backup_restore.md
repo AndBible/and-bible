@@ -34,7 +34,9 @@ deleted at that point. You can choose:
   starts that data empty. Your other data is not touched. The saved files stay
   on the device, but AndBible does not restore them automatically; restore a
   known-good backup to recover the data. If the damaged file cannot be moved,
-  AndBible says so and changes nothing.
+  AndBible says so and changes nothing. If the message is about a restore that was
+  cut off, the files of that restore are kept in the same way, and data that is
+  still sound is left as it is.
 - **Close** (Android only): closes the app without changing anything. On
   desktop, close the window. iOS has no Close choice: leave the app as usual.
   The message appears again at the next start.
@@ -108,9 +110,31 @@ it to stay on the welcome screen and try again with a readable backup file.
 
 You can cancel before database replacement begins. Once replacement starts,
 AndBible finishes the selected restores and imports and clears the restored
-sync configuration, even if the screen is closed. This protects against a
-partly completed restore; it does not protect against the app process being
-stopped or the device losing power.
+sync configuration, even if the screen is closed. If the restore fails, for example
+because the storage is full, or the app is stopped in the middle of it, AndBible puts
+back the data that was on the device before the restore. The old data is deleted only
+after the restored databases have been opened successfully. Data that you chose to
+*Import* and that was already merged stays. When the storage is full, a backup or restore tells you to free up
+space and try again, and does not offer an error report. If you restored several parts of the
+backup and the problem was in one of them, the error message names it: restore again
+and leave that part out.
+
+While data is being restored, its device synchronization is turned off. This happens
+only after you have answered all the questions, and only for the data that you
+confirmed to restore. It stays off after a successful restore. A restore made from the
+recovery screen does not turn it off. When a restore fails and
+the earlier data is back, AndBible turns it on again. It may stay off if the app was
+stopped in the middle of the restore, or if the earlier data could not be put back; you
+can turn it on in its settings. The same is true for *Reset Databases*: synchronization
+stays off after a reset, and is turned on again if the reset is cancelled or fails before
+the data is deleted.
+
+If the earlier data cannot be put back, AndBible keeps the files. Closing and opening the
+app tries again. If that fails too, the reopened app shows the message
+**AndBible can’t open some of your data** (see above), where you can also restore a
+backup, or choose *Reset damaged data* to go on without that data. On Android the message
+can also appear right after the failed restore. As long as the earlier data is not back,
+AndBible does not make a database backup, as it would not hold all of your data.
 
 To restore your *AndBible* data:
 

@@ -17,6 +17,7 @@
 
 package net.bible.service.installzip
 
+import net.bible.sharedcore.platform.files.isDiskFull
 import okio.Path
 import okio.Source
 
@@ -35,7 +36,7 @@ data class InstallSource(
 /** The opened original source of a job. [sizeHint] is the best-effort total size in bytes (0 when unknown), used only for progress. */
 data class InstallStream(val source: Source, val sizeHint: Long)
 
-enum class InstallError { GENERIC, INVALID_FILE }
+enum class InstallError { GENERIC, INVALID_FILE, STORAGE_FULL }
 
 enum class SqliteBookType { MYBIBLE, MYSWORD, ESWORD }
 
@@ -71,7 +72,13 @@ sealed class InstallPhase {
     data class Committing(val percent: Int) : InstallPhase()
     object Done : InstallPhase()
     /** [arg] is an optional format argument (e.g. filename). */
-    data class Error(val kind: InstallError, val arg: String?, val cause: Throwable? = null) : InstallPhase()
+    data class Error(val kind: InstallError, val arg: String?, val cause: Throwable? = null) : InstallPhase() {
+        companion object {
+            /** For an unexpected [cause]: a full storage is told apart, as the user can fix it. */
+            fun of(cause: Throwable) =
+                Error(if (isDiskFull(cause)) InstallError.STORAGE_FULL else InstallError.GENERIC, null, cause)
+        }
+    }
     object Cancelled : InstallPhase()
 }
 

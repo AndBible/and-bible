@@ -17,6 +17,8 @@
 
 package net.bible.service.installzip
 
+import okio.IOException
+import net.bible.sharedcore.platform.files.isDiskFull
 import okio.use
 import net.bible.android.control.backup.BackupControl
 import net.bible.android.database.BookmarkDatabase
@@ -126,6 +128,8 @@ class DefaultInstallCommitter(
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             Log.e("InstallCommitter", "Could not install EPUB $displayName", e)
+            // Not the file's fault: an IOException reaches the runner, which tells the user about the storage.
+            if (isDiskFull(e)) throw IOException("Could not install EPUB $displayName", e)
             false
         } finally {
             releaseEpubStagingDir(staging)

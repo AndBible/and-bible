@@ -11,6 +11,7 @@ object Wv2 {
         val Controller2 = Iid("c979903e-d4ca-4228-92eb-47ee3fa96eab")
         val Controller3 = Iid("f9614724-5d2b-41dc-aef7-73d62b51543b")
         val Settings3 = Iid("fdb5ab74-af33-4854-84f0-0a631deb5eba")
+        val Settings6 = Iid("11cb3acd-9bc8-43b8-83bf-f40753714f87")
         val WebView2_11 = Iid("0be78e56-c193-4051-b943-23b460c08bdb")
         val CreateEnvironmentCompleted = Iid("4e8a3389-c9d8-4bd2-b6b5-124fee6cc14d")
         val CreateCompositionControllerCompleted = Iid("02fab84b-1428-4fb7-ad45-1b2e64736184")
@@ -34,6 +35,11 @@ object Wv2 {
         const val CreateCoreWebView2CompositionController = 9
     }
 
+    /** ICoreWebView2Environment3's own methods. */
+    object Env3 {
+        const val CreateCoreWebView2PointerInfo = 10
+    }
+
     /** ICoreWebView2Controller(2, 3). */
     object Controller {
         const val put_IsVisible = 4
@@ -55,6 +61,7 @@ object Wv2 {
     object Composition {
         const val put_RootVisualTarget = 4
         const val SendMouseInput = 5
+        const val SendPointerInput = 6
         const val get_SystemCursorId = 8
         const val add_CursorChanged = 9
     }
@@ -89,6 +96,9 @@ object Wv2 {
 
         /** ICoreWebView2Settings3. */
         const val put_AreBrowserAcceleratorKeysEnabled = 24
+
+        /** ICoreWebView2Settings6. */
+        const val put_IsSwipeNavigationEnabled = 32
     }
 
     object WebMessageArgs {
@@ -133,6 +143,32 @@ object Wv2 {
 
     object ContextMenuArgs {
         const val put_Handled = 8
+    }
+
+    /** ICoreWebView2PointerInfo. */
+    object PointerInfo {
+        const val put_PointerKind = 4
+        const val put_PointerId = 6
+        const val put_FrameId = 8
+        const val put_PointerFlags = 10
+        const val put_PointerDeviceRect = 12
+        const val put_DisplayRect = 14
+        const val put_PixelLocation = 16
+        const val put_HimetricLocation = 18
+        const val put_PixelLocationRaw = 20
+        const val put_HimetricLocationRaw = 22
+        const val put_Time = 24
+        const val put_HistoryCount = 26
+        const val put_TouchMask = 50
+        const val put_TouchContact = 52
+        const val put_TouchContactRaw = 54
+    }
+
+    /** COREWEBVIEW2_POINTER_EVENT_KIND values. */
+    object PointerEvent {
+        const val UPDATE = 581
+        const val DOWN = 582
+        const val UP = 583
     }
 
     /** COREWEBVIEW2_MOUSE_EVENT_KIND values. */

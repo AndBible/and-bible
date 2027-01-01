@@ -146,6 +146,25 @@ class DocumentControlVerseTest {
         assertEquals(true, commentaries.indexOf("ThisCommentary") < commentaries.indexOf("OtherCommentary"))
     }
 
+    /** #4437: the answer is a database query for a MyBible module, so a list asks each book once, not once per comparison. */
+    @Test
+    fun verseListsAskEachBookOnceAndKeepTheInstalledOrderWithinBothGroups() {
+        val asked = mutableListOf<String>()
+        repeat(20) { i ->
+            val verse = if (i % 3 == 0) "Rom.8.1" else "Gen.1.1"
+            install(book("Bible${'A' + i}", verse, onContains = { asked += it }))
+            install(book("Comm${'A' + i}", verse, category = "Commentaries", onContains = { asked += it }))
+        }
+        manager.currentBible.doSetKey(Verse(kjv, BibleBook.ROM, 8, 1))
+        fun expected(prefix: String) = (0 until 20).sortedBy { it % 3 != 0 }.map { "$prefix${'A' + it}" }
+
+        assertEquals(expected("Bible"), control.biblesForVerse.map { it.initials })
+        assertEquals(20, asked.size)
+        asked.clear()
+        assertEquals(expected("Comm"), control.commentariesForVerse.filter { it in added }.map { it.initials })
+        assertEquals(20, asked.size)
+    }
+
     // --- suggestedBible (#4271): a window can show a Bible that is not installed here (synced from another device)
 
     /** Makes the commentary page the current one, so the Bible page is not shown (`currentPage` has a private setter). */
@@ -226,12 +245,13 @@ class DocumentControlVerseTest {
         added += book
     }
 
-    private fun book(initials: String, vararg verses: String, versification: String = "KJV", category: String = "Biblical Texts") =
+    private fun book(initials: String, vararg verses: String, versification: String = "KJV", category: String = "Biblical Texts",
+                     onContains: (String) -> Unit = {}) =
         SwordBook(SwordBookMetaData(
             "[$initials]\nModDrv=RawText\nDescription=$initials\nCategory=$category\nVersification=$versification\n".encodeToByteArray(),
             "$initials.conf",
         ), object : NullBackend() {
-            override fun contains(key: Key?) = key?.getOsisID() in verses
+            override fun contains(key: Key?): Boolean { onContains(initials); return key?.getOsisID() in verses }
         })
 
     private inline fun <reified T> proxy(crossinline call: (String, Array<out Any?>) -> Any?): T =

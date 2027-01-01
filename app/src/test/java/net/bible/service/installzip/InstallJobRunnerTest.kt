@@ -67,6 +67,26 @@ class InstallJobRunnerTest {
         org.junit.Assert.assertSame(original, terminal.cause)
     }
 
+    @Test fun aFullStorageWhileAcquiringIsToldApart() = runBlocking {
+        val terminal = runner(FakeCommitter()).runJob(
+            src("module.zip"), tmp(), { throw IOException("write failed: ENOSPC (No space left on device)") }, { false },
+            { error("not studypad") }, { error("not zip") }, { false }, {}, { true },
+        ) as InstallPhase.Error
+        assertEquals(InstallError.STORAGE_FULL, terminal.kind)
+    }
+
+    @Test fun aFullStorageWhileCommittingIsToldApartThroughTheCauseChain() = runBlocking {
+        val committer = object : InstallCommitter by FakeCommitter() {
+            override suspend fun commitSwordZip(localFile: Path, totalEntries: Int, onProgress: (Int) -> Unit) =
+                throw IOException("Could not extract", IOException("No space left on device"))
+        }
+        val terminal = runner(committer).runJob(
+            src("m.zip"), tmp(), { stream("d") }, { false }, { error("") },
+            { InstallInspector.SwordZipScan(emptyList(), 3, false, false) }, { false }, {}, { true },
+        ) as InstallPhase.Error
+        assertEquals(InstallError.STORAGE_FULL, terminal.kind)
+    }
+
     @Test fun decodedUriFallbackRetainsFilename() = runBlocking {
         val fixtures = listOf(
             "content://x/document/primary%3ADownload%2Ffoo.zip",

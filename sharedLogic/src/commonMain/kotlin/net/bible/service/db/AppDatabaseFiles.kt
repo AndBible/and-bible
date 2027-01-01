@@ -29,6 +29,8 @@ import kotlinx.coroutines.IO
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
+import okio.buffer
+import okio.use
 import net.bible.sharedcore.log.Log
 import okio.IOException
 import kotlin.concurrent.Volatile
@@ -40,7 +42,7 @@ private const val SQLITE_CORRUPT = 11
 private const val SQLITE_NOTADB = 26
 
 /** Files SQLite and Room 3 keep beside a database (Room 3's `.lck` is its open/migration lock file). */
-private val SIBLING_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
+internal val SIBLING_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
 
 /**
  * The configuration every app database is built with: the bundled SQLite driver ([sqliteDriverFactory]),
@@ -170,6 +172,16 @@ fun requireIntactDatabase(path: String) {
     if (problems.isNotEmpty()) throw DamagedDatabaseFileException(path, problems.take(3).joinToString("; "))
 }
 
+/**
+ * Whether SQLite can read the schema format (0 to 4, bytes 44 to 47 of the header) of the database [file]. It fails
+ * with a plain SQLITE_ERROR ("unsupported file format") otherwise, which [isCorruptionError] cannot tell from others.
+ */
+internal fun hasSupportedSchemaFormat(file: Path): Boolean = FileSystem.SYSTEM.source(file).buffer().use {
+    if (!it.request(48)) return@use false
+    it.skip(44)
+    it.readInt() in 0..4
+}
+
 /** Moves [path] and its siblings to `<name>.corrupt-<timestamp>[-n]`; the new name, or null if the move failed. */
 internal fun moveCorruptAside(path: String, error: Throwable? = null): String? {
     val fs = FileSystem.SYSTEM
@@ -192,7 +204,7 @@ internal fun moveCorruptAside(path: String, error: Throwable? = null): String? {
 private fun renamed(from: String, to: String): Boolean =
     try { FileSystem.SYSTEM.atomicMove(from.toPath(), to.toPath()); true } catch (_: IOException) { false }
 
-private fun corruptTarget(path: String): String {
+internal fun corruptTarget(path: String): String {
     val file = path.toPath()
     val stamp = DatabaseContainer.host.formatTimestamp(kotlin.time.Clock.System.now().toEpochMilliseconds(), "yyyyMMdd-HHmmss", deviceLocale = false)
     fun candidate(suffix: String): Path = file.parent?.resolve("${file.name}.corrupt-$suffix") ?: "${file.name}.corrupt-$suffix".toPath()
@@ -230,6 +242,7 @@ val USER_DATA_DB_FILENAMES: Set<String> by lazy { (ALL_DB_FILENAMES.toList() + O
  * One damaged database file found at startup: its file name in the database directory and its full path.
  * [confirmed] is false for a suspect: opening failed with an SQLite corruption error that no check could pin on a
  * file, so every existing user-data file is named (#4112); the user's reset then moves each suspect aside (kept).
+ * It may also be a file that a cut-off restore replaced and that cannot be put back (#4421): missing, or not the old one.
  */
 data class CorruptDatabase(val fileName: String, val path: String, val confirmed: Boolean = true)
 

@@ -110,6 +110,58 @@ class BackupControlDeliveryTest {
         assertEquals(listOf(RuntimeEnvironment.getApplication().getString(R.string.error_occurred)), host.errors)
         assertNull(dialogs.pending.value)
     }
+    private val app get() = RuntimeEnvironment.getApplication()
+
+    /** Answers the plain storage message and returns it. */
+    private fun kotlinx.coroutines.test.TestScope.answerStorageMessage(): AppDialogRequest.Message {
+        advanceUntilIdle()
+        val pending = checkNotNull(dialogs.pending.value) { "no message" }
+        dialogs.respond(pending.id, AppDialogResult.Ok)
+        advanceUntilIdle()
+        return pending.request as AppDialogRequest.Message
+    }
+
+    private fun assertStorageMessage(message: AppDialogRequest.Message, text: String = app.getString(R.string.storage_full_message)) {
+        assertEquals(app.getString(R.string.storage_full_title), message.title)
+        assertEquals(text, message.message)
+        assertNull(message.neutralText)
+        assertNull(message.dismissText)
+    }
+
+    @Test fun fullDiskDeliveryGivesThePlainMessageWithoutReport() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.DISK_FULL)
+        val result = async { deliver(host) }
+        assertStorageMessage(answerStorageMessage())
+        assertFalse(result.await())
+        assertTrue(host.errors.isEmpty())
+    }
+
+    @Test fun aFullDiskDeepInTheCauseChainGivesThePlainMessage() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.CANCELLED)
+        val cause = RuntimeException("outer", okio.IOException("middle", IllegalStateException("database or disk is full (code 13)")))
+        val report = async { backup.reportFailure(host, "outer", cause) }
+        assertStorageMessage(answerStorageMessage())
+        report.await()
+        assertTrue(host.errors.isEmpty())
+    }
+
+    @Test fun aFailedRestoreOfAFullDiskKeepsWhatItSaysAboutTheData() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.CANCELLED)
+        val text = app.getString(R.string.restore_failed_unchanged) + "\n\n" + app.getString(R.string.storage_full_message)
+        val failure = RestoreFailedException(text, okio.IOException("No space left on device"))
+        val report = async { backup.reportFailure(host, text, failure) }
+        assertStorageMessage(answerStorageMessage(), net.bible.sharedcore.ui.dialog.plainTextToHtml(text))
+        report.await()
+        assertTrue(host.errors.isEmpty())
+    }
+
+    @Test fun anotherFailureStillGivesTheReportDialog() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.CANCELLED)
+        backup.reportFailure(host, "broken", okio.IOException("corrupt zip"))
+        assertEquals(listOf("broken"), host.errors)
+        assertNull(dialogs.pending.value)
+    }
+
     @Test fun deliveredSaveShowsSuccessAndPreservesDistinctMimes() = runTest(dispatcher) {
         val host = Host(DeliveryResult.DELIVERED)
         val result = async { deliver(host) }
