@@ -390,6 +390,36 @@ class KgHostileGraphTest {
         assertEquals(emptyList(), view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), viewGraph(*rows)).routes)
     }
 
+    /**
+     * 500 journeys of one person, all told in one verse, that share a part with [LINKS] parts of its own, and these all have the
+     * same single part with a way. No limit on the stops ends the search early.
+     */
+    @Test fun aMapOfManyJourneysThatShareManyWaysToOneLeg() {
+        val (journeys, n) = numbers(500) to numbers(LINKS)
+        val graph = viewGraph(
+            "INSERT INTO entity VALUES (1, 'person:e', 'person', NULL), (2, 'place:a', 'place', NULL), (3, 'place:b', 'place', NULL), " +
+                "(4, 'event:shared', 'event', NULL), (5, 'event:leg', 'event', NULL)",
+            "INSERT INTO location VALUES (2, 1, 1, 900, NULL, 'stated', 1), (3, 2, 2, 900, NULL, 'stated', 1)",
+            "$journeys INSERT INTO entity SELECT 100 + i, 'event:journey' || i, 'event', NULL FROM n",
+            "$n INSERT INTO entity SELECT 1000 + i, 'event:part' || i, 'event', NULL FROM n",
+            "$journeys INSERT INTO relation SELECT i, 100 + i, 'participant', 1, NULL, NULL, 'stated', 1 FROM n",
+            "$journeys INSERT INTO relation SELECT 1000 + i, 4, 'part-of', 100 + i, NULL, NULL, 'stated', 1 FROM n",
+            "$journeys INSERT INTO passage SELECT 100 + i, 1001001, 1001001, 'primary', 'stated', 1 FROM n",
+            "$n INSERT INTO relation SELECT 10000 + i, 1000 + i, 'part-of', 4, NULL, i, 'stated', 1 FROM n",
+            "$n INSERT INTO relation SELECT ${10000 + LINKS} + i, 5, 'part-of', 1000 + i, NULL, NULL, 'stated', 1 FROM n",
+            "INSERT INTO relation VALUES (501, 5, 'location', 2, NULL, 1, 'stated', 1), (502, 5, 'location', 3, NULL, 2, 'stated', 1)",
+        )
+        for (scope in listOf(KgScope.Entity("person:e"), KgScope.Verses(1001001, 1001031))) {
+            val map = view<KgPage.Map>(KgKey.Map(scope), graph)
+            assertEquals(2, map.markers.size)
+            // Some of the journeys are drawn, until the work that the routes may take is done.
+            assertTrue(map.routes.size in 1..50, "${map.routes.size}")
+            assertEquals(setOf(listOf<String?>("event:leg")), map.routes.mapTo(HashSet()) { route -> route.legs.map { it.event?.key } })
+        }
+        assertEquals(listOf("map"), (timed { graph.page(KgKey.Entity("person:e"), "en") } as KgPage.Entity).views.map { it.kind })
+        assertEquals(1, (timed { graph.page(KgKey.Verses(1001001, 1001002), "en") } as KgPage.Verses).views.count { it.label == "chapter" })
+    }
+
     /** Ten levels of events, each a part of all those above it, and nothing with a way but what is too deep to be followed. */
     @Test fun aMapOfJourneysWithVeryManyWaysDown() {
         val (width, levels) = 70 to 12

@@ -197,11 +197,12 @@ A leg:
 | Property | Content |
 |---|---|
 | `event` | a ref: the part of the journey that this leg is. Null when the journey has no parts; then it has one leg |
-| `certainty` | the weaker one of the `certainty` of the route and that of the leg being a part of the journey. When the leg is on this map for a reason of its own too (the person was surely on this leg, but only perhaps on the whole journey), it is not weaker than that |
+| `certainty` | the weaker one of two: that the leg is a part of the journey, and that it belongs on this map. The latter is the `certainty` of the route, or that of a surer reason of its own (the person was surely on this leg, but only perhaps on the whole journey). Such a reason does not make it a surer part of the journey |
 | `stops` | at least two, in the order of travel: `place`, the key of an entity; `role`, `origin`, `waypoint`, `destination`, another text or null; `uncertain`, true when it is uncertain that the journey went there. It says nothing of the `certainty` of the leg |
 
 - A place can be there several times. It has a position when a marker has the same key; otherwise it is in `notLocated`.
-- All legs together have at most 1,000 stops. What is beyond that has no lines, but its places have markers.
+- All legs together have at most 1,000 stops, and a graph with very many ways from journeys to their parts is not looked through to the end. What is
+  beyond that has no lines, but its places have markers.
 - Draw a leg whose `certainty` is `uncertain` with a broken line, and show the text of the certainty ([Certainty](#certainty)) where the leg or the route
   is named: the line alone does not say it. Where only a stop is `uncertain`, the same goes for the lines to and from that stop. Do not take the doubt
   from the markers: a place can be certain here for another reason, such as that the person lived there, while the journey is not.

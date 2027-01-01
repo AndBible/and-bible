@@ -233,7 +233,11 @@ export interface KgStop {
 export interface KgLeg {
     /** The part of the journey that the leg is; null for a journey without parts. */
     event: KgRef | null
-    /** That the leg belongs on this map. An uncertain one is to be drawn with a broken line, and with the text of the certainty. */
+    /**
+     * The weaker one of two: that the leg is a part of the journey, by the surest way, and that it belongs on this map. The latter is the
+     * certainty of the route, or that of a surer reason of its own. The doubt about a single place is in its "uncertain". An uncertain
+     * leg is to be drawn with a broken line, and with the text of the certainty.
+     */
     certainty: KgCertainty
     /** In the order of travel, at least two. */
     stops: KgStop[]

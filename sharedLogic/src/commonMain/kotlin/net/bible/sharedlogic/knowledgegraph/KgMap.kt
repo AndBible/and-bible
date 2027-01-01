@@ -26,10 +26,17 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     private class Leg(val event: KgEntityRow, val certainty: Int, val stops: List<Stop>)
     private class Part(val event: KgEntityRow, val certainty: Int, val source: Long)
     private class Route(val event: KgEntityRow, val certainty: Int, val legs: List<Leg>)
+
+    /** How many more times a part of an event may be looked at. */
+    private class Visits(private var left: Int) {
+        val areSpent get() = left <= 0
+        fun spend(): Boolean = (left > 0).also { if (it) left-- }
+    }
+
     private class Position(val lat: Double, val lon: Double, val score: Int, val label: String?, val certainty: Int, val source: Long)
 
-    /** What a map is of. */
-    private class Content {
+    /** What a map is of. Its places are the same without [withRoutes]. */
+    private class Content(val withRoutes: Boolean) {
         /** Each place with the certainty of the surest way by which it is here, those of routes first. */
         val places = LinkedHashMap<KgEntityRow, Int>()
         val routes = ArrayList<Route>()
@@ -40,18 +47,20 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
         }
     }
 
-    fun hasMarkers(entity: KgEntityRow): Boolean = hasMaps && hasPosition(content(entity).places.keys)
-    fun hasMarkers(first: Int, last: Int): Boolean = hasMaps && hasPosition(content(first, last).places.keys)
+    fun hasMarkers(entity: KgEntityRow): Boolean = hasMaps && hasPosition(content(entity, withRoutes = false).places.keys)
+    fun hasMarkers(first: Int, last: Int): Boolean = hasMaps && hasPosition(content(first, last, withRoutes = false).places.keys)
 
     /** The map of [entity], or of the verses from [first] to [last]. Without places when the graph has no positions at all. */
     fun page(entity: KgEntityRow, assembler: KgPageAssembler): KgPage {
         val ref = texts.refs(listOf(entity)).getValue(entity)
-        return page(if (hasMaps) content(entity) else Content(), ref, null, ref.name, setOf(entity), assembler)
+        val content = if (hasMaps) content(entity, withRoutes = true) else Content(withRoutes = false)
+        return page(content, ref, null, ref.name, setOf(entity), assembler)
     }
 
     fun page(first: Int, last: Int, assembler: KgPageAssembler): KgPage {
         val verses = kgVerseRange(first, last)
-        return page(if (hasMaps) content(first, last) else Content(), null, verses, verses.name, emptySet(), assembler)
+        val content = if (hasMaps) content(first, last, withRoutes = true) else Content(withRoutes = false)
+        return page(content, null, verses, verses.name, emptySet(), assembler)
     }
 
     private val hasMaps get() = "locations" in features
@@ -102,7 +111,7 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     }
 
     /** A place itself, where an event happens, or the places of someone's life and of the events with them. */
-    private fun content(entity: KgEntityRow): Content = Content().apply {
+    private fun content(entity: KgEntityRow, withRoutes: Boolean): Content = Content(withRoutes).apply {
         when (entity.type) {
             "place" -> add(entity, KgCertainty.STATED)
             "event" -> addEvents(mapOf(entity to KgCertainty.STATED))
@@ -121,7 +130,7 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     }
 
     /** The places that the verses mention, and those of the events that are told in them. */
-    private fun content(first: Int, last: Int): Content = Content().apply {
+    private fun content(first: Int, last: Int, withRoutes: Boolean): Content = Content(withRoutes).apply {
         class Found(val entity: KgEntityRow, val certainty: Int, val source: Long, val isNaming: Boolean)
 
         val events = db.query(
@@ -165,7 +174,7 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
             val ofThis = maxOf(location.certainty, certainty)
             ofEvents[location.target] = minOf(ofEvents[location.target] ?: ofThis, ofThis)
         }
-        if ("routes" in features) {
+        if (withRoutes && "routes" in features) {
             routes += Journeys(events, certainties, parts, locations).routes(starts)
             routes.sortWith { a, b -> order.compare(a.event, b.event) }
         }
@@ -175,8 +184,8 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     }
 
     /**
-     * Finds the routes of [events]. Journeys can share parts, and then each has them. The work is bounded all the same: a journey
-     * is only looked through when it gives a leg, and all legs together have at most [MAX_STOPS] stops.
+     * Finds the routes of [events]. Journeys can share parts, and then each has them and looks through them again. So not only
+     * the stops of all legs together are limited, to [MAX_STOPS], but also the work, to [MAX_VISITS]: when that is spent, the routes end.
      */
     private class Journeys(
         private val events: Map<KgEntityRow, Int>, private val certainties: Map<KgEntityRow, Int>,
@@ -204,8 +213,9 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
         private val parts = parts.mapValues { (_, ofWhole) -> ofWhole.filter { it.event in steps } }
 
         private var stops = 0
+        private val visits = Visits(MAX_VISITS)
 
-        /** A leg of the route at hand did not fit, and the route ends before it. */
+        /** A leg of the route at hand did not fit, or the visits are spent, and the route ends before it. */
         private var isCut = false
 
         /** The routes of [starts], the events that are no part of another one first. */
@@ -213,40 +223,55 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
             val routes = ArrayList<Route>()
             val onRoutes = HashSet<KgEntityRow>()
             for (event in starts) {
+                if (visits.areSpent) break
                 if (event in onRoutes || !leadsToWay(event, 0)) continue
                 val certainty = certainties.getValue(event)
+                val certaintyOfLegs = certaintyOfLegs(event, certainty)
+                // They can still become surer.
+                if (visits.areSpent) break
                 val legs = ArrayList<Leg>()
                 val seen = HashSet<KgEntityRow>()
                 isCut = false
-                addLegs(event, certainties(mapOf(event to certainty), events, parts), 0, seen, legs)
-                // Only for want of room.
-                if (legs.isEmpty()) break
+                addLegs(event, certaintyOfLegs, 0, seen, legs)
+                // There was no room for the first one. A shorter journey can still fit.
+                if (legs.isEmpty()) continue
                 onRoutes += seen
                 routes += Route(event, certainty, legs)
             }
             return routes
         }
 
+        /**
+         * How sure it is that the parts of [journey], which is here with [certainty], belong to its route: that they are parts of it,
+         * and that they are here, be it for a reason of their own. The one does not make up for doubt about the other.
+         */
+        private fun certaintyOfLegs(journey: KgEntityRow, certainty: Int): (KgEntityRow) -> Int {
+            val asParts = certainties(mapOf(journey to KgCertainty.STATED), emptyMap(), parts, visits)
+            val here = certainties(mapOf(journey to certainty), events, parts, visits)
+            return { maxOf(asParts.getValue(it), here.getValue(it)) }
+        }
+
         private fun leadsToWay(event: KgEntityRow, depth: Int) = steps[event]?.let { depth + it <= MAX_DEPTH } ?: false
 
         /**
          * Adds to [legs] those of [event] in order: those of its parts, or else its own way. Those in [seen] are on the route
-         * already. [certainties] are those of the parts of this journey.
+         * already. [certainty] gives that of a part in this journey.
          */
         private fun addLegs(
-            event: KgEntityRow, certainties: Map<KgEntityRow, Int>, depth: Int, seen: MutableSet<KgEntityRow>, legs: MutableList<Leg>,
+            event: KgEntityRow, certainty: (KgEntityRow) -> Int, depth: Int, seen: MutableSet<KgEntityRow>, legs: MutableList<Leg>,
         ) {
             if (!seen.add(event)) return
             val before = legs.size
             for (part in parts[event].orEmpty()) {
+                if (!visits.spend()) isCut = true
                 if (isCut) return
-                if (leadsToWay(part.event, depth + 1)) addLegs(part.event, certainties, depth + 1, seen, legs)
+                if (leadsToWay(part.event, depth + 1)) addLegs(part.event, certainty, depth + 1, seen, legs)
             }
             if (isCut || legs.size > before) return
             val way = ways[event] ?: return
             if (stops + way.size > MAX_STOPS) isCut = true else {
                 stops += way.size
-                legs += Leg(event, certainties.getValue(event), way)
+                legs += Leg(event, certainty(event), way)
             }
         }
 
@@ -305,18 +330,24 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
         const val MAX_STOPS = 1_000
         const val MAX_CANDIDATES = 20
 
+        /** Far more than the journeys of a real graph need, and done in less than a second. */
+        const val MAX_VISITS = 250_000
+
         /**
          * How sure it is that each of [starts] and of their [parts] belongs here, by the surest way: as a part, or for the reason
          * of its own that it has in [own]. Parts are followed as deep as for the routes, and again only when they have become surer.
+         * When [visits] are spent, what was found until then.
          */
         fun certainties(
             starts: Map<KgEntityRow, Int>, own: Map<KgEntityRow, Int>, parts: Map<KgEntityRow, List<Part>>,
+            visits: Visits = Visits(Int.MAX_VALUE),
         ): Map<KgEntityRow, Int> {
             val found = LinkedHashMap(starts)
             var level: Set<KgEntityRow> = starts.keys
             for (depth in 1..MAX_DEPTH) {
                 val next = LinkedHashSet<KgEntityRow>()
                 for (event in level) for (part in parts[event].orEmpty()) {
+                    if (!visits.spend()) return found
                     val asPart = maxOf(found.getValue(event), part.certainty)
                     val ofPart = minOf(asPart, own[part.event] ?: asPart)
                     if (ofPart >= (found[part.event] ?: Int.MAX_VALUE)) continue

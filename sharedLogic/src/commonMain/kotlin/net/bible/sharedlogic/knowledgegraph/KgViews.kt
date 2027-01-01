@@ -93,8 +93,8 @@ data class KgLeg(
     /** The part of the journey that the leg is; null for a journey without parts. */
     val event: KgRef?,
     /**
-     * The weaker one of the [KgRoute.certainty] and of that the leg is a part of the journey, by the surest way; not weaker than that of a reason
-     * of its own for which the leg is on this map. The doubt about a single place is in its [KgStop.uncertain].
+     * The weaker one of two: that the leg is a part of the journey, by the surest way, and that it belongs on this map. The latter is the
+     * [KgRoute.certainty], or that of a surer reason of its own. The doubt about a single place is in its [KgStop.uncertain].
      */
     val certainty: String,
     /** In the order of travel, at least two. */
