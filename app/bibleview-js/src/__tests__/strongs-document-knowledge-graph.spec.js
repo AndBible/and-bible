@@ -240,6 +240,22 @@ describe("knowledge graph tabs of the Strong's document", () => {
         });
     });
 
+    it("is no name when it refers to someone and has themes", async () => {
+        const {wrapper, android} = show({knowledgeGraph: [tab(person, {referring: true}), tab(word, {key: "word/G1"})]});
+        expect(labels(wrapper)).toEqual(["dict_a", "dict_b", person.name, "Themes"]);
+        expect(front(wrapper)).toEqual(["dict_a"]);
+        await choose(wrapper, "Themes");
+        await choose(wrapper, "dict_b");
+        expect(android.setStrongsLastTabKind).not.toHaveBeenCalled();
+    });
+
+    it("keeps the saved tab while the graph cannot be read", async () => {
+        const {wrapper, android} = show({state: {selectedKgTab: "entity/person:alef"}});
+        await choose(wrapper, "dict_b");
+        expect(android.saveState).toHaveBeenLastCalledWith(
+            {selectedStrongsDict: "DICT_B", selectedMorphDict: undefined, selectedKgTab: "entity/person:alef"});
+    });
+
     it("gives the number with a label that is there twice", () => {
         const {wrapper} = show({knowledgeGraph: [
             tab(choice, {key: "choice/1/H1", strong: "H1"}), PERSON, tab(choice, {key: "choice/1/H2", strong: "H2"}),

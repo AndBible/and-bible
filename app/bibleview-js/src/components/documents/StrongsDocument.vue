@@ -28,7 +28,7 @@
       <div v-if="frontKgTab" :key="frontKgTab.id">
         <EntityPage v-if="frontKgTab.page.type === 'entity'" compact
                     :page="frontKgTab.page" :uncertain="frontKgTab.uncertain"/>
-        <ChoicePage v-else-if="frontKgTab.page.type === 'choice'" 
+        <ChoicePage v-else-if="frontKgTab.page.type === 'choice'"
                     :page="frontKgTab.page" :page-key="frontKgTab.key" :uncertain="frontKgTab.uncertain"/>
         <WordPage v-else-if="frontKgTab.page.type === 'word'"
                   :page="frontKgTab.page" :page-key="frontKgTab.key" :uncertain="frontKgTab.uncertain"/>
@@ -168,7 +168,8 @@ const kgTabs = computed(() =>
     (props.document.knowledgeGraph ?? []).map(tab => ({...tab, id: `kg:${tab.key}`})));
 
 /** The tapped word names nothing: it is a verb or a pronoun, and the reader is more likely after the dictionary. */
-const isNoName = computed(() => kgTabs.value.length > 0 && kgTabs.value.every(tab => tab.referring));
+const isNoName = computed(() => kgTabs.value.some(tab => tab.referring)
+    && kgTabs.value.every(tab => tab.referring || tab.page.type === "word"));
 
 const strongsTabsConfig = computed<Tab[]>(() => {
     const labels = kgTabs.value.map(kgTabLabel);
@@ -271,10 +272,12 @@ const hasBothColumns = computed(() => {
 });
 
 function saveState() {
+    // Without the tabs, such as when the graph could not be read in time, what was saved stays.
+    const selectedKgTab = kgTabs.value.length > 0 ? frontKgTab.value?.key ?? null : props.document.state?.selectedKgTab;
     android.saveState({
         selectedStrongsDict: selectedStrongsDict.value,
         selectedMorphDict: selectedMorphDict.value,
-        ...(kgTabs.value.length > 0 ? {selectedKgTab: frontKgTab.value?.key ?? null} : {}),
+        ...(selectedKgTab === undefined ? {} : {selectedKgTab}),
     });
 }
 
