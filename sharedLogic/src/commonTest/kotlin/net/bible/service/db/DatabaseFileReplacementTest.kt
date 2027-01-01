@@ -32,8 +32,12 @@ class DatabaseFileReplacementTest {
     private val b = WorkspaceDatabase.dbFileName
     private val c = ReadingPlanDatabase.dbFileName
 
-    /** [a] with a journal, [b], no [c]; `other` is outside the restore of the three. */
-    private val old = mapOf(a to "old a", "$a-journal" to "old a journal", b to "old b", "other" to "other")
+    /** [a] with a journal, [b] with an unfinished cloud merge (#4443), no [c]; `other` is outside the restore of the three. */
+    private val old = mapOf(
+        a to "old a", "$a-journal" to "old a journal",
+        b to "old b", "$b.merge-original" to "b before its merge", "$b.merge-original.partial" to "b bef",
+        "other" to "other",
+    )
     private val new = mapOf(a to "new a", b to "new b", c to "new c")
 
     private class Killed : Error()

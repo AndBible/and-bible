@@ -63,6 +63,8 @@ import net.bible.service.common.createTempFile
 import net.bible.service.cloudsync.merge.mergeSnapshotIntoLocal
 import net.bible.service.cloudsync.merge.prepareMergeSnapshot
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.MERGE_ORIGINAL_SUFFIX
+import net.bible.service.db.MERGE_PARTIAL_SUFFIX
 import net.bible.service.llm.AiDatabaseLifetime
 import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
@@ -1738,7 +1740,7 @@ class CloudSync(
         // death after the swap-in would otherwise lose the device's data). It is written as `.partial` and renamed
         // once complete, so `.merge-original` exists only if it is whole; see [recoverInterruptedMerge].
         val original = mergeOriginalPath(dbDef)
-        val partial = "$original.partial".toPath()
+        val partial = mergePartialPath(dbDef)
         val snapshot = createTempFile(env.tmpDir.toPath(), "andbible-merge-snapshot-", ".tmp")
         var restoreFailed = false
         var cancelledMeanwhile = false
@@ -1846,7 +1848,8 @@ class CloudSync(
         }
     }
 
-    private fun mergeOriginalPath(dbDef: SyncableDatabaseAccessor<*>): Path = "${dbDef.localDbPath}.merge-original".toPath()
+    private fun mergeOriginalPath(dbDef: SyncableDatabaseAccessor<*>): Path = "${dbDef.localDbPath}$MERGE_ORIGINAL_SUFFIX".toPath()
+    private fun mergePartialPath(dbDef: SyncableDatabaseAccessor<*>): Path = "${dbDef.localDbPath}$MERGE_PARTIAL_SUFFIX".toPath()
 
     /** Removes every sync key a join writes (folder ids, watermarks, the adapter's keys); exact because a join runs only when no folder is known. */
     private suspend fun removeSyncState(dbDef: SyncableDatabaseAccessor<*>) {
@@ -1862,7 +1865,7 @@ class CloudSync(
 
     private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
         val original = mergeOriginalPath(dbDef)
-        return FileSystem.SYSTEM.exists(original) || FileSystem.SYSTEM.exists("$original.partial".toPath())
+        return FileSystem.SYSTEM.exists(original) || FileSystem.SYSTEM.exists(mergePartialPath(dbDef))
     }
 
     /**
@@ -1876,7 +1879,7 @@ class CloudSync(
      */
     private suspend fun recoverInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>, background: Boolean) {
         val original = mergeOriginalPath(dbDef)
-        val partial = "$original.partial".toPath()
+        val partial = mergePartialPath(dbDef)
         val hasOriginal = FileSystem.SYSTEM.exists(original)
         if (!hasOriginal && !FileSystem.SYSTEM.exists(partial)) return
         Log.e(TAG, "Recovering an interrupted merge of ${dbDef.categoryName} (original copy present: $hasOriginal)")

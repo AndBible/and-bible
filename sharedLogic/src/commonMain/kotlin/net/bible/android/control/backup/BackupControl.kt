@@ -85,6 +85,7 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 import net.bible.service.db.bookmarksDbStats
 import net.bible.service.db.deleteAppDatabase
+import net.bible.service.db.deleteUnfinishedMerge
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
 import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
@@ -1787,6 +1788,7 @@ class BackupControl(
                                 DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
                             }
 
+                            deleteUnfinishedMerge(dbFileName)
                             dataAsBefore = false
                             deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 

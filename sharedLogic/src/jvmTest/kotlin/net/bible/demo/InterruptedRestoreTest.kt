@@ -182,6 +182,45 @@ class InterruptedRestoreTest {
         override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) = true
     }
 
+    private fun unfinishedMerge(name: String) = listOf("$name.merge-original", "$name.merge-original.partial").map { dbDir / it }
+
+    /** #4443: the next sync pass would put the copy from before the merge in place of the restored data. */
+    @Test fun aRestoreEndsTheUnfinishedMergeOfItsDatabaseOnly() = runTest(mainDispatcher, timeout = 10.minutes) {
+        withDatabasesOpen {
+            val unzipped = root / "unzip"
+            fs.createDirectories(unzipped / "db")
+            fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
+            for (f in unfinishedMerge(bookmarks) + unfinishedMerge(workspaces)) fs.write(f) { writeUtf8("before the merge") }
+            val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(bookmarks), unzipped, restoreAll) } }
+            answerAll(job)
+            assertNull(job.await().exceptionOrNull())
+            assertEquals(emptyList(), unfinishedMerge(bookmarks).filter { fs.exists(it) })
+            assertEquals(unfinishedMerge(workspaces), unfinishedMerge(workspaces).filter { fs.exists(it) }, "not restored: its data is still in there")
+        }
+    }
+
+    /** #4443: an undone restore leaves the unfinished merge, which holds the only whole copy of the device's data. */
+    @Test fun aFailedRestoreKeepsTheUnfinishedMerge() = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
+        for (f in unfinishedMerge(workspaces)) fs.write(f) { writeUtf8("before the merge") }
+        val unzipped = root / "unzip"
+        database(unzipped / "db" / workspaces, 1) // a sound file, but its migrations from version 1 need tables
+        val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(workspaces), unzipped, restoreAll) } }
+        answerAll(job)
+        assertNotNull(job.await().exceptionOrNull(), "the restore must fail")
+        for (f in unfinishedMerge(workspaces)) assertEquals("before the merge", fs.read(f) { readUtf8() })
+    }
+
+    /** #4443: the data the user deleted would come back over what was added since. */
+    @Test fun aResetEndsTheUnfinishedMerge() = runTest(mainDispatcher, timeout = 10.minutes) {
+        database(dbDir / bookmarks, old)
+        for (f in unfinishedMerge(bookmarks)) fs.write(f) { writeUtf8("before the merge") }
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+        assertEquals(emptyList(), (unfinishedMerge(bookmarks) + (dbDir / bookmarks)).filter { fs.exists(it) })
+    }
+
     /** The old file goes only after the new one has been opened and migrated, although the databases are closed. */
     @Test fun aRestoredDatabaseThatDoesNotOpenIsNotKeptWithTheDatabasesClosed() = runTest(mainDispatcher, timeout = 10.minutes) {
         for (name in listOf(bookmarks, workspaces)) database(dbDir / name, old)
