@@ -136,14 +136,11 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
             ofBase.map { it.source }
     }
 
-    /** All names by which the user can look for each of [entities]: also those of the fallback languages. */
-    fun allNames(entities: Collection<KgEntityRow>): Map<KgEntityRow, List<String>> {
-        val ofBase = baseNames()
-        val translated = module?.allNames().orEmpty()
-        return entities.associateWith { ofBase[it.id].orEmpty() + translated[it.key].orEmpty() }
-    }
+    /** All names of the language module by which the user can look for an entity, by the key of the entity. */
+    fun allTranslatedNames(): Map<String, List<String>> = module?.allNames().orEmpty()
 
-    private fun baseNames(): Map<Long, List<String>> = db.query(
+    /** All names of the graph itself by which the user can look for an entity, by its id: also those of the fallback languages. */
+    fun allNames(): Map<Long, List<String>> = db.query(
         "SELECT name.entity, name.name FROM name WHERE name.lang IN ($languageMarks) " +
             "AND name.kind IN (${KgSql.words(NAME_KINDS)}) " +
             "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)}", *languageArguments,

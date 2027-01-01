@@ -263,6 +263,23 @@ class KgHostileGraphTest {
         assertEquals("label 1", page.section("locations")!!.items.first().label)
     }
 
+    /**
+     * The keys are different bytes, none of them valid UTF-8, and all are read as the same text. The language module has as
+     * many names for that one.
+     */
+    @Test fun manyKeysThatAreReadAsTheSame() {
+        val count = ROWS / 2
+        val key = "printf('ED%02X%02XED%02X%02X', 160 + i / 64 % 32, 128 + i % 64, 160 + i / 131072 % 32, 128 + i / 2048 % 64)"
+        val language = files.languageDatabase("language.sqlite3", sql = listOf(
+            "${numbers(count)} INSERT INTO name SELECT char(65533, 65533), 'alias', 'x' || i FROM n"))
+        val graph = graph(listOf("${numbers(count)} INSERT INTO entity SELECT 100 + i, CAST(unhex($key) AS TEXT), 'person', NULL FROM n"),
+            languages = listOf(KnowledgeGraphLanguageAddon("Xx", language.toString(), "xx", "Graph")))
+        assertTrue(graph.refresh())
+        val (found, time) = measureTimedValue { graph.search("x1", emptySet(), "xx", 10) }
+        assertTrue(time < 15.seconds, "$time")
+        assertEquals(List(10) { "\uFFFD\uFFFD" }, found.map { it.key })
+    }
+
     @Test fun manyFactsWithManyAlternatives() {
         val page = page(
             "$NUMBERS INSERT INTO attribute SELECT 1, 'role', i, NULL, 'stated', 1 FROM n",

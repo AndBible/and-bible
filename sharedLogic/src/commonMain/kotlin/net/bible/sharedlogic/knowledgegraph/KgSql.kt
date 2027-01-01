@@ -79,8 +79,8 @@ internal object KgSql {
         "$column BETWEEN 1000000 AND ${KgVerseCodes.BOOKS.size}999999 AND $column / 1000 % 1000 > 0 " +
             "AND $column % 1000 > 0"
 
-    /** The row of `passage` is a range of verses inside one book. */
-    val VALID_PASSAGE = "${validVerse("passage.first")} AND ${validVerse("passage.last")} " +
+    /** The row of `passage` is a range of verses inside one book. With a plus SQLite does not use this to choose an index. */
+    val VALID_PASSAGE = "${validVerse("+passage.first")} AND ${validVerse("+passage.last")} " +
         "AND passage.first <= passage.last AND passage.first / 1000000 = passage.last / 1000000"
 
     /** The row of `mention` counts and is of a known kind. */

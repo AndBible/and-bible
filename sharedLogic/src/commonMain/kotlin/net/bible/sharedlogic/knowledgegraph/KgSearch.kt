@@ -32,11 +32,13 @@ internal class KgSearch(private val db: SQLiteConnection, private val texts: KgT
             .query("SELECT ${KgSql.entityColumns()} FROM entity WHERE ${KgSql.knownEntity()}") { KgSql.entity(it) }
             .filter { types.isEmpty() || it.type in types }
         val found = if (wanted.isEmpty()) entities.associateWith { 0 } else {
-            val names = texts.allNames(entities)
+            fun best(names: List<String>) = names.mapNotNull { rank(foldForSearch(it), wanted) }.minOrNull()
+            val ranks = texts.allNames().mapValues { best(it.value) }
+            // For each key once: keys that are not valid UTF-8 can be different in the file and the same when they are read.
+            val translatedRanks = texts.allTranslatedNames().mapValues { best(it.value) }
             buildMap {
                 for (entity in entities) {
-                    val ranks = names.getValue(entity).mapNotNull { rank(foldForSearch(it), wanted) }
-                    ranks.minOrNull()?.let { put(entity, it) }
+                    listOfNotNull(ranks[entity.id], translatedRanks[entity.key]).minOrNull()?.let { put(entity, it) }
                 }
             }
         }
