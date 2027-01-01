@@ -2,6 +2,10 @@ package net.bible.sharedlogic.addons
 
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonCredit
+import net.bible.sharedlogic.platform.knowledgeGraphLanguageAddon
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import okio.Path.Companion.toPath
@@ -194,6 +198,20 @@ class SharedAddonScannerTest {
         for (text in listOf(cut.title, cut.licence, cut.attribution)) {
             assertTrue(text.length in 500..2000 && endless.startsWith(text) && !text.last().isHighSurrogate(), "${text.length}")
         }
+    }
+
+    /** The metadata of an installed module has default values for some keys, a licence among them: they are not what the conf says. */
+    @Test fun aCreditIsNeverADefaultValueOfTheMetadata() {
+        fun credit(vararg conf: String): AddonCredit {
+            val lines = listOf("[Fi]", "ModDrv=RawGenBook", "Category=And Bible", "Lang=fi",
+                "AndBibleProvidesKnowledgeGraphLanguage=fi.sqlite3", "AndBibleKnowledgeGraphFor=Graph") + conf
+            val book = SwordBook(SwordBookMetaData(lines.joinToString("\n").encodeToByteArray(), "fi.conf"), NullBackend())
+            return book.knowledgeGraphLanguageAddon { it }!!.credit
+        }
+        assertEquals(AddonCredit("Fi", licence = "", attribution = ""), credit())
+        assertEquals(AddonCredit("Graph: Finnish", "CC BY", "Short"),
+            credit("Description=Graph: Finnish", "DistributionLicense=CC BY", "ShortCopyright=Short", "Copyright=Long"))
+        assertEquals(AddonCredit("Fi", "Public Domain", "Long"), credit("DistributionLicense=Public Domain", "Copyright=Long"))
     }
 
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */

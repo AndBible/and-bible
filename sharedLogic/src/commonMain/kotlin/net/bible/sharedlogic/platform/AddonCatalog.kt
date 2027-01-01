@@ -102,8 +102,9 @@ fun Book.knowledgeGraphLanguageAddon(file: (declared: String) -> String?): Knowl
 private const val MAX_CREDIT = 2_000
 
 private fun Book.credit(): AddonCredit {
+    // Not getProperty: for a key that the conf does not have it gives SWORD's default, as the licence "Public Domain".
     fun text(vararg keys: String): String {
-        val text = keys.firstNotNullOfOrNull { key -> bookMetaData.getProperty(key)?.trim()?.ifEmpty { null } }.orEmpty()
+        val text = keys.firstNotNullOfOrNull { key -> bookMetaData.getValues(key)?.firstOrNull()?.trim()?.ifEmpty { null } }.orEmpty()
         // Not half of a character that takes two.
         return if (text.length <= MAX_CREDIT) text else text.take(MAX_CREDIT).let { if (it.last().isHighSurrogate()) it.dropLast(1) else it }
     }

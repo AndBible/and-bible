@@ -82,6 +82,19 @@ class KgLanguageTest {
         assertEquals(listOf(ofB), graph.rows(KgKey.Entity("person:b"), "family.partners", 0, 5, "xx"))
     }
 
+    /** A page is both in the language of the app and with the verses as the reader's Bible has them, and so are its other rows. */
+    @Test fun aTranslatedPageHasItsVersesNamed() {
+        val graph = graph(smallModule) { small(); passage("person:a", 19003001, 19003001) }
+        val names = KgVerseNames(ofRange = { "verse ${it.getOsisRef()}" }, ofBook = { it.osis })
+        val key = KgKey.Entity("person:a")
+        val page = assertIs<KgPage.Entity>(graph.page(key, "xx", names))
+        assertEquals("Xann", page.name)
+        val passages = page.sections.single { section -> section.items.any { it.verses != null } }
+        assertEquals("verse Ps.3.1", passages.items.single().verses?.name)
+        assertEquals(passages.items, graph.rows(key, passages.id, 0, 5, "xx", names))
+        assertEquals("A xote.", graph.rows(key, "family.partners", 0, 5, "xx", names).single().note)
+    }
+
     private val credit = AddonCredit("Graph: X", "CC BY", "By the translators")
     private val creditedSource = KgSource("module:Graphxx", "Graph: X", "CC BY", null, "By the translators")
 
