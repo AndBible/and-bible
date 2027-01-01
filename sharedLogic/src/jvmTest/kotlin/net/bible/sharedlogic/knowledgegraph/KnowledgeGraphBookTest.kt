@@ -30,6 +30,9 @@ import org.crosswire.jsword.book.Books
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -79,6 +82,39 @@ class KnowledgeGraphBookTest {
         KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
         KnowledgeGraphBookManager.syncRegistration { available }
         assertSame(book, installed())
+    }
+
+    /** The graph goes between the reading of the state and the registration. */
+    @Test fun aChangeDuringARegistrationIsNotLost() {
+        var reads = 0
+        KnowledgeGraphBookManager.syncRegistration { if (reads++ == 0) available else KgAvailability.Absent }
+        assertNull(installed())
+        reads = 0
+        KnowledgeGraphBookManager.syncRegistration { if (reads++ == 0) KgAvailability.Absent else available }
+        assertNull(installed(), "the first reading matched: the caller of the later change registers")
+        KnowledgeGraphBookManager.syncRegistration { available }
+        reads = 0
+        KnowledgeGraphBookManager.syncRegistration { if (reads++ == 0) KgAvailability.Absent else available }
+        assertSame(KnowledgeGraphBookManager.book, installed())
+    }
+
+    @Test fun concurrentRegistrationsEndAtTheLastState() {
+        repeat(50) { round ->
+            val state = AtomicReference<KgAvailability>(KgAvailability.Absent)
+            val start = CountDownLatch(1)
+            val threads = (0 until 4).map { n ->
+                thread {
+                    start.await()
+                    repeat(20) {
+                        state.set(if ((it + n) % 2 == 0) available else KgAvailability.Absent)
+                        KnowledgeGraphBookManager.syncRegistration { state.get() }
+                    }
+                }
+            }
+            start.countDown()
+            threads.forEach { it.join() }
+            assertEquals(state.get() == available, installed() != null, "round $round")
+        }
     }
 
     @Test fun theBookIsFoundByItsExactInitialsAlsoWhenNotRegistered() {

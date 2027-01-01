@@ -312,12 +312,11 @@ abstract class CurrentPageBase protected constructor(
         // The document-selection host stores this category-specific default.
         val savedDefaultBook = SwordDocumentFacade.getDocumentByInitials(
             settings.getString("default-${documentCategory.bookCategory.name}", ""))
+            // The knowledge graph is no default: a window that never opened it must not save it, and keep it.
+            ?.takeUnless { it.isKnowledgeGraph }
 
-        return savedDefaultBook ?: {
-            val books = SwordDocumentFacade.getBooks(documentCategory.bookCategory).filter { !it.isLocked }
-            // The knowledge graph only when there is nothing else.
-            books.firstOrNull { !it.isKnowledgeGraph } ?: books.firstOrNull()
-        }()
+        return savedDefaultBook ?: SwordDocumentFacade.getBooks(documentCategory.bookCategory)
+            .firstOrNull { !it.isLocked && !it.isKnowledgeGraph }
     }
 
     override fun setCurrentDocument(doc: Book?) {

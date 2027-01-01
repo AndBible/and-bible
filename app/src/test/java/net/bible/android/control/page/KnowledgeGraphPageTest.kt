@@ -33,7 +33,11 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.link.LinkControl
+import com.nhaarman.mockitokotlin2.mock
+import com.nhaarman.mockitokotlin2.whenever
 import net.bible.android.control.page.window.Window
+import net.bible.android.control.page.window.WindowView
+import net.bible.android.control.page.window.WindowLayout.WindowState
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.android.database.WorkspaceEntities
@@ -41,7 +45,9 @@ import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.documents.isSyncableDocument
 import net.bible.service.common.CommonUtils
+import net.bible.service.history.HistoryItem
 import net.bible.service.history.HistoryManager
+import net.bible.service.history.HistoryPlatform
 import net.bible.service.llm.tools.AiDocumentFilter
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
@@ -56,6 +62,7 @@ import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.test.DatabaseResetter
 import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.book.sword.SwordBookMetaData
@@ -223,6 +230,76 @@ class KnowledgeGraphPageTest {
         assertTrue(window.pageManager.currentPage === page)
         assertEquals("start", page.key!!.getOsisRef())
         assertTrue(shownPage() is KgPage.Start)
+    }
+
+    @Test fun `choosing the book from an entity page opens the start page and records the entity`() {
+        installAddon()
+        open(alef)
+        val recording = HistoryManager(CommonUtils.windowControl, object : HistoryPlatform {
+            override fun screenHistoryItem(window: Window, screenToken: Any?): HistoryItem? = null
+            override fun isOnReadingScreen() = true
+            override fun leaveCurrentScreen() = Unit
+        })
+        try {
+            window.pageManager.setCurrentDocument(installed)
+            assertEquals("start", page.key!!.getOsisRef())
+            assertEquals(listOf(alef.getOsisRef()), recording.getEntities(window.id).map { it.key })
+        } finally {
+            HistoryManager.resetInstanceForTest()
+        }
+    }
+
+    @Test fun `choosing the book from a Bible opens the start page`() {
+        installAddon()
+        open(alef)
+        window.pageManager.setCurrentDocument(window.pageManager.currentBible.currentDocument)
+        assertTrue(window.pageManager.isBibleShown)
+        window.pageManager.setCurrentDocument(installed)
+        assertTrue(window.pageManager.currentPage === page)
+        assertEquals("start", page.key!!.getOsisRef())
+    }
+
+    @Test fun `the book is never a default document`() {
+        installAddon()
+        // Nothing but the graph, whatever general books the test environment has.
+        val others = Books.installed().getBooks { it.bookCategory == BookCategory.GENERAL_BOOK && !it.isKnowledgeGraph }
+        others.forEach { Books.installed().removeBook(it) }
+        val setting = "default-${BookCategory.GENERAL_BOOK.name}"
+        val previous = CommonUtils.settings.getString(setting, null)
+        try {
+            assertNull(page.currentDocument)
+            CommonUtils.settings.setString(setting, KnowledgeGraphBookManager.INITIALS)
+            assertNull(page.currentDocument)
+        } finally {
+            CommonUtils.settings.setString(setting, previous)
+            others.forEach { Books.installed().addBook(it) }
+        }
+    }
+
+    @Test fun `a hidden window loads the changed page when it is shown`() {
+        installAddon()
+        open(alef)
+        window.loadText()
+        window.windowState = WindowState.MINIMISED
+        val generation = window.contentLoadGeneration
+        removeAddon()
+        assertEquals("nothing is loaded while hidden", generation, window.contentLoadGeneration)
+        window.windowState = WindowState.VISIBLE
+        // A view that is up to date: only a forgotten document makes the window load again.
+        window.bibleView = mock<WindowView>().also { whenever(it.lastUpdated).thenReturn(Long.MAX_VALUE) }
+        window.updateOrScroll()
+        assertTrue(window.contentLoadGeneration > generation)
+    }
+
+    @Test fun `a change during the first load loads the window again`() {
+        installAddon()
+        open(alef)
+        val before = window.contentLoadGeneration
+        window.loadText()
+        val first = window.contentLoadGeneration
+        assertTrue(first > before)
+        removeAddon()
+        assertTrue(window.contentLoadGeneration > first)
     }
 
     @Test fun `a page without a key shows the start page`() {

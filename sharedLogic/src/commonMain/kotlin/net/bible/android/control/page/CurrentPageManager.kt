@@ -17,7 +17,6 @@
 
 package net.bible.android.control.page
 
-import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.log.Log
 
@@ -185,10 +184,8 @@ open class CurrentPageManager constructor(
                 // must be in this order because History needs to grab the current doc before change
                 nextPage.setCurrentDocument(nextDocument)
                 currentPage = nextPage
-                // There is no key chooser for the knowledge graph: it opens at its start page.
-                if (nextDocument.isKnowledgeGraph && nextPage.key !is KnowledgeGraphBookKey) {
-                    nextPage.doSetKey(nextPage.fallbackKey())
-                }
+                // There is no key chooser for the knowledge graph: choosing it always opens its start page.
+                if (nextDocument.isKnowledgeGraph) nextPage.doSetKey(nextPage.fallbackKey())
 
                 // page will change due to above
                 // if there is a valid share key or the doc (hence the key) in the next page is the same then show the page straight away

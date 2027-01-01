@@ -100,7 +100,7 @@ object KnowledgeGraphBookManager {
             "Description=$name\n" +
             "Abbreviation=$name\n" +
             "Category=Generic Books\n" +
-            "Lang=${defaultLanguageCode()}\n" +
+            "Lang=${knowledgeGraphLanguage()}\n" +
             "Version=1.0\n" +
             "Encoding=UTF-8\n" +
             "SourceType=OSIS\n" +
