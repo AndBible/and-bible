@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -71,6 +72,7 @@ import net.bible.sharedui.components.fingerDragSlop
 import net.bible.sharedui.components.keepScrollInSheetBody
 import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
+import net.bible.sharedui.components.topBarCutoutSides
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.readingShortcut
 import net.bible.sharedui.reading.searchFieldUsesCommandKeys
@@ -196,8 +198,11 @@ fun SearchSheetContent(
             // count and the buttons leave (the translation chip, #4303), so the count keeps only its own width
             // (at most 40 %) instead of sharing the spare space with it.
             val countMaxWidth = maxWidth * 0.4f
+            // Over the whole screen the header is at the window's top edge: with the status bar hidden, clear a camera
+            // hole over its ends sideways, as the toolbar does.
+            val cutoutSides = if (coversScreen) Modifier.windowInsetsPadding(topBarCutoutSides()) else Modifier
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                Modifier.fillMaxWidth().then(cutoutSides).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

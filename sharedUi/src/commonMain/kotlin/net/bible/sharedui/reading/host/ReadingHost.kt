@@ -25,6 +25,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import net.bible.sharedui.components.AbNavigationDrawer
 import net.bible.sharedui.components.detectVerticalDragAfterTouchSlop
+import net.bible.sharedui.components.topBarCutoutTop
+import net.bible.sharedui.components.windowControls
 import net.bible.sharedui.reading.rememberReadingFocusRegions
 import net.bible.sharedui.reading.LocalReadingFocusRegions
 import net.bible.sharedui.components.OverlayPresence
@@ -43,7 +45,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -695,7 +696,10 @@ private const val SearchSheetMaxHeightFraction = 0.6f
  * `BoxWithConstraints` supplies that ceiling in Dp without reaching for a platform configuration.
  *
  * With [fullScreen], all of the height below the status bar, also for a short or still loading list. The toolbar's
- * colour stays behind the status bar, whose icons are tinted for it.
+ * colour stays behind the status bar, whose icons are tinted for it. The top edge is the toolbar's own
+ * (`statusBars` and [topBarCutoutTop]): with the status bar hidden the toolbar is drawn into a cutout, and so is the
+ * list. The window buttons of the iOS app on a Mac have no status bar above them and the toolbar only steps aside for
+ * them, so there the sheet covers the window to its top edge and the [content] starts below their band.
  *
  * The 1.dp FLOOR is load-bearing: an empty sheet measures to zero, and M3 publishes no `Expanded` anchor for a
  * zero-height sheet at all, so an `expand()` landing before the first layout pass would be a silent no-op.
@@ -704,10 +708,11 @@ private const val SearchSheetMaxHeightFraction = 0.6f
 @Composable
 fun SearchSheetFrame(fullScreen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    val topInset = with(density) { WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(density).toDp() }
+    val topInset = with(density) { WindowInsets.statusBars.union(topBarCutoutTop()).getTop(density).toDp() }
+    val controlsBand = (windowControls().top.dp - topInset).coerceAtLeast(0.dp)
     BoxWithConstraints(modifier) {
         Box(
-            if (fullScreen) Modifier.fillMaxWidth().height((maxHeight - topInset).coerceAtLeast(1.dp))
+            if (fullScreen) Modifier.fillMaxWidth().height((maxHeight - topInset).coerceAtLeast(1.dp)).padding(top = controlsBand)
             else Modifier.heightIn(min = 1.dp, max = maxHeight * SearchSheetMaxHeightFraction)
         ) { content() }
     }

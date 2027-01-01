@@ -69,6 +69,27 @@ class ResultsWindowLimitTest {
         assertEquals(half * 2 to ResultsWindowLimit(half, half + 5), open(rows(half + 5, "KJV", "ESV")))
     }
 
+    /** Only the shown half (Bible text or the other books) goes to the window, so only it is counted. */
+    @Test
+    fun theMessageCountsTheShownHalfWhenBothHaveHits() {
+        val scripture = rows(MAX_ENTRIES_IN_WINDOW + 3, "KJV")
+        val other = rows(MAX_ENTRIES_IN_WINDOW + 7, "KJV")
+        for ((toggle, total) in listOf(false to scripture.size, true to other.size)) {
+            val f = SearchFixture()
+            try {
+                f.platform.documents["KJV"] = fakeSearchBook("KJV")
+                f.bible.search = { MultiSearchResults(scripture, other, scripture.size + other.size) }
+                f.state.openSearch("light")
+                if (toggle) f.state.searchResults.toggleScripture()
+                f.state.openSearchResultsInWindow()
+                assertEquals(ResultsWindowLimit(MAX_ENTRIES_IN_WINDOW, total), f.state.windowLimit.value, "toggled=$toggle")
+            } finally {
+                f.state.dispose()
+                f.scope.cancel()
+            }
+        }
+    }
+
     @Test
     fun rowsStayWhole() {
         assertEquals(2, rowsWithinWindowLimit(listOf(2, 2, 2), limit = 5))
