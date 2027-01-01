@@ -25,6 +25,10 @@ import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedlogic.knowledgegraph.KgTab
 import net.bible.sharedlogic.knowledgegraph.KgWordTap
+import net.bible.sharedlogic.knowledgegraph.KNOWLEDGE_GRAPH_ONLY_LIMIT
+import net.bible.sharedlogic.knowledgegraph.knowledgeGraphReadLimit
+import net.bible.sharedlogic.knowledgegraph.readKnowledgeGraph
+import kotlin.time.Duration
 import net.bible.sharedlogic.knowledgegraph.wordTabs
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
@@ -122,12 +126,12 @@ class CurrentGeneralBookPage internal constructor(
         return KnowledgeGraphDocument(page, kgKey.toString())
     }
 
-    private suspend fun knowledgeGraphTabs(tap: KgWordTap): List<KgTab> {
+    private suspend fun knowledgeGraphTabs(tap: KgWordTap, limit: Duration): List<KgTab> {
         val versification = pageManager.currentBible.versification
-        val tabs = withContext(Dispatchers.IO) {
+        val tabs = readKnowledgeGraph(limit) {
             KoinPlatform.getKoin().get<KnowledgeGraph>()
                 .wordTabs(tap, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
-        }
+        }.orEmpty()
         knowledgeGraphVersification = versification
         return tabs
     }
@@ -183,7 +187,8 @@ class CurrentGeneralBookPage internal constructor(
                 }
                 val bookAndKeys = key.filterIsInstance<BookAndKey>()
                 val frags = bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = true) }
-                val tabs = key.wordTap?.let { knowledgeGraphTabs(it) }.orEmpty()
+                val readLimit = if (frags.isEmpty()) KNOWLEDGE_GRAPH_ONLY_LIMIT else knowledgeGraphReadLimit
+                val tabs = key.wordTap?.let { knowledgeGraphTabs(it, readLimit) }.orEmpty()
                 // If everything dropped (every document in the assembled key is uninstalled),
                 // fall back to today's behaviour -- showing every card -- rather than an empty page.
                 // The tabs of the knowledge graph are a page of their own.

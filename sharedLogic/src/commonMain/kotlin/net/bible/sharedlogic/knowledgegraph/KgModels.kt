@@ -195,6 +195,8 @@ sealed class KgPage {
         val verses: KgVerseRange,
         /** The normalised Strong's number of the word. */
         val strong: String,
+        /** As [KgWordResult.isReferring]. */
+        val referring: Boolean,
         val sections: List<KgSection>,
         val sources: List<KgSource>,
     ) : KgPage()

@@ -103,11 +103,14 @@ class BookAndKeyListTitleTest {
         assertEquals("AndBibleKnowledgeGraph:1001001,H9001,;1001001,H9011,2", BookAndKeyList().apply { wordTap = tap }.storedRef)
         assertEquals("null:Gen.1.1", references("Gen.1.1").storedRef)
         assertEquals(tap, KgWordTap.fromStoredForm(tap.storedForm))
+        val unsure = KgWordTap(tap.words.map { it.copy(isUnsure = true) })
+        assertEquals("1001001,H9001,,unsure;1001001,H9011,2,unsure", unsure.storedForm)
+        assertEquals(unsure, KgWordTap.fromStoredForm(unsure.storedForm))
     }
 
     @Test fun aMalformedStoredWordTapIsIgnored() {
         for (stored in listOf("", "1001001,H9001", "x,H9001,", "0,H9001,", "1001001,Q1,", "1001001,H9001,x",
-            "1001001,H9001,0", "1001001,H9001,;", "1001001,H9001,,")) {
+            "1001001,H9001,0", "1001001,H9001,;", "1001001,H9001,,", "1001001,H9001,,sure", "1001001,H9001,,unsure,")) {
             assertNull(KgWordTap.fromStoredForm(stored), stored)
         }
     }

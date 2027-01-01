@@ -18,26 +18,32 @@ package net.bible.sharedlogic.knowledgegraph
 
 /** The words of a tap that the knowledge graph has something for. */
 data class KgWordTap(val words: List<Word>) {
-    /** [verse] is a [KgVerseCodes] number and [strong] is normalised. */
-    data class Word(val verse: Int, val strong: String, val occurrence: Int?)
+    /**
+     * [verse] is a [KgVerseCodes] number and [strong] is normalised. [isUnsure]: the Bible text itself marks the number as
+     * uncertain.
+     */
+    data class Word(val verse: Int, val strong: String, val occurrence: Int?, val isUnsure: Boolean = false)
 
-    /** As stored in a window's page: `verse,strong,occurrence;...`. Has neither `:` nor `||`. */
+    /** As stored in a window's page: `verse,strong,occurrence;...`, or `verse,strong,occurrence,unsure`. Has neither `:` nor `||`. */
     internal val storedForm: String
-        get() = words.joinToString(";") { "${it.verse},${it.strong},${it.occurrence ?: ""}" }
+        get() = words.joinToString(";") { "${it.verse},${it.strong},${it.occurrence ?: ""}" + if (it.isUnsure) ",$UNSURE" else "" }
 
     companion object {
+        private const val UNSURE = "unsure"
+
         /** Reads [storedForm]; null when [stored] is malformed. */
         internal fun fromStoredForm(stored: String): KgWordTap? =
             KgWordTap(stored.split(';').map { parseWord(it) ?: return null })
 
         private fun parseWord(text: String): Word? {
             val parts = text.split(',')
-            if (parts.size != 3) return null
+            val isUnsure = parts.size == 4 && parts[3] == UNSURE
+            if (parts.size != 3 && !isUnsure) return null
             val verse = parts[0].toIntOrNull()?.takeIf { KgVerseCodes.osisId(it) != null } ?: return null
             val strong = KgStrongs.normalise(parts[1]) ?: return null
             val occurrence = parts[2].toIntOrNull()?.takeIf { it > 0 }
             if (occurrence == null && parts[2].isNotEmpty()) return null
-            return Word(verse, strong, occurrence)
+            return Word(verse, strong, occurrence, isUnsure)
         }
     }
 }

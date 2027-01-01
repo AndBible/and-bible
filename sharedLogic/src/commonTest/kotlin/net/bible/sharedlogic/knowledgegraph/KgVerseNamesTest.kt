@@ -81,6 +81,6 @@ class KgVerseNamesTest {
 
         val range = kgVerseRange(19003001, 19003001)
         assertEquals("MT Ps.3.2", (names("MT").applyTo(KgPage.Verses(range, sections, emptyList())) as KgPage.Verses).verses.name)
-        assertEquals("MT Ps.3.2", (names("MT").applyTo(KgPage.Choice(range, "H1", sections, emptyList())) as KgPage.Choice).verses.name)
+        assertEquals("MT Ps.3.2", (names("MT").applyTo(KgPage.Choice(range, "H1", false, sections, emptyList())) as KgPage.Choice).verses.name)
     }
 }

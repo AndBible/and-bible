@@ -55,7 +55,14 @@ import net.bible.sharedcore.bibleview.JsHost
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.OrderedLauncher
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import net.bible.sharedlogic.knowledgegraph.KgWordResult
 import net.bible.sharedlogic.knowledgegraph.KgWordTap
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.knowledgeGraphReadLimit
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedui.reading.bridge.ReadingNavigator
@@ -111,7 +118,11 @@ class KnowledgeGraphWordTapTest {
     private val page get() = window.pageManager.currentGeneralBook
     private val shownList get() = window.pageManager.currentPage.key as BookAndKeyList
 
+    private val readLimit = knowledgeGraphReadLimit
+
     @Before fun setUp() {
+        // The host can be slow.
+        knowledgeGraphReadLimit = 1.minutes
         DatabaseResetter.resetDatabase()
         val starter = object : DocumentSyncStarter {
             override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) = Unit
@@ -138,6 +149,7 @@ class KnowledgeGraphWordTapTest {
     }
 
     @After fun tearDown() {
+        knowledgeGraphReadLimit = readLimit
         try {
             removeAddon()
         } finally {
@@ -293,6 +305,80 @@ class KnowledgeGraphWordTapTest {
             assertEquals("word", it["page"]!!.jsonObject.text("type"))
             assertNull(it.text("choiceKey"))
         }
+    }
+
+    @Test fun `a verb gives a tab that refers to its subject, also in a restored window`() {
+        installAddon()
+        tapWord("Gen.1.6", "H9021")
+        fun check() = tabs().single().let {
+            assertEquals("entity/person:alef", it.text("key"))
+            assertTrue(it["referring"]!!.jsonPrimitive.boolean)
+        }
+        check()
+        repo.saveIntoDb(false)
+        runBlocking { repo.persistence.awaitPersisted() }
+        runBlocking { repo.loadFromDb(repo.id) }
+        check()
+        tapWord("Gen.1.7", "H9021")
+        tabs().single().let {
+            assertEquals("choice/1001007/H9021", it.text("key"))
+            assertTrue(it["page"]!!.jsonObject["referring"]!!.jsonPrimitive.boolean)
+        }
+    }
+
+    @Test fun `a number that the text marks as unsure gives an uncertain tab, also in a restored window`() {
+        installAddon()
+        tap("strong=H09001&strong-unsure=H09001&strong-alt=H09001.H0935&kg-verse=Gen.1.1&kg-v11n=KJVA&kg-occ=1")
+        assertTrue(tabs().single().uncertain)
+        repo.saveIntoDb(false)
+        runBlocking { repo.persistence.awaitPersisted() }
+        runBlocking { repo.loadFromDb(repo.id) }
+        assertTrue(tabs().single().uncertain)
+        tap("strong=H9001&strong=H9011&strong-unsure=H9011&kg-verse=Gen.1.1&kg-v11n=KJVA&kg-occ=1,1")
+        assertEquals(listOf(false, true), tabs().map { it.uncertain })
+    }
+
+    /** Runs [test] while each lookup of the graph takes until [end], or [seconds]. */
+    private fun withSlowGraph(seconds: Long, test: () -> Unit) {
+        val koin = org.koin.mp.KoinPlatform.getKoin()
+        val graph = koin.get<KnowledgeGraph>()
+        val end = CountDownLatch(1)
+        koin.loadModules(listOf(org.koin.dsl.module { single<KnowledgeGraph> {
+            object : KnowledgeGraph by graph {
+                override fun lookupWord(verseCodes: List<Int>, strong: String, occurrence: Int?): KgWordResult {
+                    end.await(seconds, TimeUnit.SECONDS)
+                    return graph.lookupWord(verseCodes, strong, occurrence)
+                }
+            }
+        } }))
+        try {
+            knowledgeGraphReadLimit = 200.milliseconds
+            test()
+        } finally {
+            end.countDown()
+            koin.loadModules(listOf(org.koin.dsl.module { single<KnowledgeGraph> { graph } }))
+        }
+    }
+
+    @Test fun `tabs that cannot be read in time leave the dictionary`() {
+        installAddon()
+        tap("strong=H0430")
+        val plain = documentMap()
+        tapWord("Gen.1.1", "H0430", "H9001")
+        withSlowGraph(seconds = 20) {
+            val started = System.currentTimeMillis()
+            val map = documentMap()
+            assertTrue("given up in time", System.currentTimeMillis() - started < 15_000)
+            assertNull(map["knowledgeGraph"])
+            assertEquals(plain["type"], map["type"])
+            assertTrue(map["osisFragments"].toString() != "[]")
+        }
+    }
+
+    @Test fun `tabs are waited for longer when no dictionary has the word`() {
+        installAddon()
+        tapWord("Gen.1.1", "H9001")
+        withSlowGraph(seconds = 1) { assertEquals(listOf("entity/person:alef"), tabKeys()) }
     }
 
     @Test fun `a number without a mention leaves the key and the document as without the graph`() {

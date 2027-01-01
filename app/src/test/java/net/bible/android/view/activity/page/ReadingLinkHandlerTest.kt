@@ -62,6 +62,9 @@ import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KgWordResult
 import net.bible.sharedlogic.knowledgegraph.KgWordTap
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.knowledgeGraphReadLimit
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import org.robolectric.Shadows.shadowOf
 import org.crosswire.jsword.book.sword.SwordBookDriver
 import org.crosswire.jsword.book.sword.SwordBookMetaDataJvm
@@ -87,6 +90,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -129,7 +133,11 @@ class ReadingLinkHandlerTest {
     private lateinit var handler: ReadingLinkHandler
     private var epubOpened = 0
 
+    private val readLimit = knowledgeGraphReadLimit
+
     @Before fun setUp() {
+        // The host can be slow.
+        knowledgeGraphReadLimit = 1.minutes
         repo = net.bible.test.testWindowRepository()
         windowControl.windowRepository = repo
         repo.initializeAtEdge()
@@ -162,6 +170,7 @@ class ReadingLinkHandlerTest {
     private lateinit var session: BibleWindowSession
 
     @After fun tearDown() {
+        knowledgeGraphReadLimit = readLimit
         hostScope.cancel()
         DatabaseResetter.resetDatabase(repo.scope, hostScope)
     }
@@ -683,5 +692,59 @@ class ReadingLinkHandlerTest {
         answer.countDown()
         awaitTaps()
         assertEquals(listOf("H433"), wordTapShown?.words?.map { it.strong })
+    }
+
+    @Test fun anUnsureNumberIsPassedOnAsUnsure() {
+        val handler = tapHandler(graph { _, _, _ -> found })
+        assertTrue(handler.handle("ab-w://?strong=H01961&strong-unsure=H01961&strong-alt=H01961.H0935&strong=H0430" +
+            "&kg-verse=Gen.22.1&kg-v11n=KJV&kg-occ=1,1"))
+        awaitTaps()
+        assertEquals(listOf("H1961" to true, "H430" to false), wordTapShown?.words?.map { it.strong to it.isUnsure })
+    }
+
+    /** Handles the tap of a word whose lookup lasts until [meanwhile] is over. */
+    private fun tapDuring(meanwhile: () -> Unit) {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val handler = tapHandler(graph { _, _, _ -> asked.countDown(); answer.await(10, TimeUnit.SECONDS); found })
+        try {
+            assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(asked.await(10, TimeUnit.SECONDS))
+            meanwhile()
+        } finally {
+            answer.countDown()
+        }
+        awaitTaps()
+    }
+
+    @Test fun aWindowThatBecameActiveDuringTheLookupKeepsItsPage() {
+        val tapped = repo.activeWindow
+        val other = repo.addNewWindow(tapped)
+        repo.activeWindow = tapped
+        val before = shown(other)
+        tapDuring { repo.activeWindow = other }
+        assertEquals(before, shown(other))
+        assertNull((tapped.pageManager.currentPage.key as? BookAndKeyList)?.wordTap)
+    }
+
+    @Test fun theWordOpensWhenItsOwnWindowBecameActiveDuringTheLookup() {
+        val tapped = repo.activeWindow
+        repo.activeWindow = repo.addNewWindow(tapped)
+        tapDuring { repo.activeWindow = tapped }
+        assertEquals(listOf("H430"), (tapped.pageManager.currentPage.key as? BookAndKeyList)?.wordTap?.words?.map { it.strong })
+    }
+
+    @Test fun aLookupThatDoesNotEndKeepsTodaysRoute() {
+        val end = CountDownLatch(1)
+        try {
+            knowledgeGraphReadLimit = 200.milliseconds
+            val started = System.currentTimeMillis()
+            val handler = tapHandler(graph { _, _, _ -> end.await(20, TimeUnit.SECONDS); found })
+            assertTodaysRoute(handler, "strong=H0430", kgTap, atOnce = false)
+            assertTrue("given up in time", System.currentTimeMillis() - started < 15_000)
+        } finally {
+            end.countDown()
+        }
     }
 }

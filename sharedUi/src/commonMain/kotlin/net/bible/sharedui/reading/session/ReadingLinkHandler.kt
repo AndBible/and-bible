@@ -19,11 +19,8 @@
 
 package net.bible.sharedui.reading.session
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import net.bible.android.control.link.WindowMode
 import net.bible.android.control.link.BibleLink
 import net.bible.android.control.search.SearchControl
@@ -34,7 +31,9 @@ import net.bible.service.sword.epub.EpubBackend
 import net.bible.sharedcore.log.Log
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgTappedNumber
 import net.bible.sharedlogic.knowledgegraph.KgVerseCodes
+import net.bible.sharedlogic.knowledgegraph.readKnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.wordTap
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import org.koin.mp.KoinPlatform
@@ -114,25 +113,21 @@ class ReadingLinkHandler(
         }
     }
 
-    /** Looks up [tapped] off the main thread and then opens the word, with the graph's tabs if it has any. */
-    private fun openWithKnowledgeGraph(links: List<BibleLink>, strongs: List<String>, tapped: TappedWord) {
+    /** Looks up the [numbers] of a word off the main thread and then opens it, with the graph's tabs if it has any. */
+    private fun openWithKnowledgeGraph(links: List<BibleLink>, verse: Verse, numbers: List<KgTappedNumber>) {
         // The number [handle] gives this link when it accepts it.
         val tap = acceptedLinks + 1
         // Read now: the context menu's choice is reset as soon as this synchronous URL handler returns.
         val windowMode = linkControl.windowMode
         val ticket = session.documentTicket()
+        val activeWindow = session.windowControl.activeWindow
         session.scope.launch(Dispatchers.Main) {
-            val wordTap = try {
-                withContext(Dispatchers.IO) {
-                    knowledgeGraph().wordTap(KgVerseCodes.encode(tapped.verse), strongs, tapped.occurrences)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Looking up a tapped word failed", e)
-                null
-            }
+            val wordTap = readKnowledgeGraph { knowledgeGraph().wordTap(KgVerseCodes.encode(verse), numbers) }
             if (!session.holdsDocument(ticket) || tap != acceptedLinks) return@launch
+            // A link opens from the active window: in another one than at the tap, the word would replace a page that the
+            // reader did not tap. The word's own window can become active by the tap itself.
+            val activeNow = session.windowControl.activeWindow
+            if (activeNow !== activeWindow && activeNow !== session.windowOrNull) return@launch
             if (wordTap == null) openDictionaries(links, windowMode) else linkControl.openWordTap(links, wordTap, windowMode)
         }
     }
@@ -198,7 +193,11 @@ class ReadingLinkHandler(
                 if (tapped == null) {
                     openDictionaries(links, linkControl.windowMode)
                 } else {
-                    openWithKnowledgeGraph(links, link.query[PARAM_STRONG].orEmpty(), tapped)
+                    val numbers = link.query[PARAM_STRONG].orEmpty().mapIndexed { index, strong ->
+                        KgTappedNumber(strong, tapped.occurrences.getOrNull(index),
+                            isUnsure = comparableStrongsNumber(strong) in uncertainties)
+                    }
+                    openWithKnowledgeGraph(links, tapped.verse, numbers)
                 }
                 true
             }

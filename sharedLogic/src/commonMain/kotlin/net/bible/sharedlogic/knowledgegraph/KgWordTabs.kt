@@ -24,28 +24,37 @@ data class KgTab(
     /** The key of [page]. */
     val key: String,
     val page: KgPage,
-    /** Whether the word means the entity of [page] is open to doubt. */
+    /** The normalised Strong's number that led to [page]. */
+    val strong: String,
+    /** Whether the word means what [page] shows is open to doubt. */
     val uncertain: Boolean,
+    /** As [KgWordResult.isReferring]. */
+    val referring: Boolean,
     /** The key of the page with all that the word can mean here, when [page] is only one of them. */
     val choiceKey: String?,
+    /** As [referring], for the page of [choiceKey]. */
+    val choiceReferring: Boolean,
 )
 
 /**
- * The words of a tap that the graph has something for, null when there are none. [occurrences] are the positions of the
- * words of [strongs], in the same order; one that is missing is not known.
+ * A Strong's number of a tapped word. [occurrence] is as in [KnowledgeGraph.lookupWord]; [isUnsure]: the Bible text marks the
+ * number as uncertain.
  */
-fun KnowledgeGraph.wordTap(verseCodes: List<Int>, strongs: List<String>, occurrences: List<Int?>): KgWordTap? {
+data class KgTappedNumber(val strong: String, val occurrence: Int? = null, val isUnsure: Boolean = false)
+
+/** The [numbers] of a tapped word that the graph has something for, null when there are none. */
+fun KnowledgeGraph.wordTap(verseCodes: List<Int>, numbers: List<KgTappedNumber>): KgWordTap? {
     val verse = verseCodes.singleOrNull() ?: return null
-    val words = strongs.mapIndexedNotNull { index, strong ->
-        val occurrence = occurrences.getOrNull(index)
-        if (lookupWord(verseCodes, strong, occurrence).kind == KgWordResult.Kind.NONE) return@mapIndexedNotNull null
-        KgStrongs.normalise(strong)?.let { KgWordTap.Word(verse, it, occurrence) }
+    val words = numbers.mapNotNull { (strong, occurrence, isUnsure) ->
+        if (lookupWord(verseCodes, strong, occurrence).kind == KgWordResult.Kind.NONE) return@mapNotNull null
+        KgStrongs.normalise(strong)?.let { KgWordTap.Word(verse, it, occurrence, isUnsure) }
     }
     return if (words.isEmpty()) null else KgWordTap(words)
 }
 
 /**
- * The tabs of [tap], in the order of its words and one for each page. The words are looked up again: the graph can have
+ * The tabs of [tap], one for each page: what the word names, then what it only refers to, then themes, and in each group
+ * in the order of the words. The words are looked up again: the graph can have
  * changed since the tap. [lang] and [names] are as in [KnowledgeGraph.page]. Reads files.
  */
 fun KnowledgeGraph.wordTabs(tap: KgWordTap, lang: String, names: KgVerseNames?): List<KgTab> {
@@ -60,17 +69,24 @@ fun KnowledgeGraph.wordTabs(tap: KgWordTap, lang: String, names: KgVerseNames?):
             KgWordResult.Kind.NONE -> continue
         }
         val isEntity = result.kind == KgWordResult.Kind.ENTITY
-        val uncertain = isEntity && result.isUncertain
+        val uncertain = word.isUnsure || (isEntity && result.isUncertain)
         val choiceKey = choice.toString().takeIf { isEntity && result.hasOthers }
         val previous = tabs[key]
-        if (previous != null) {
-            tabs[key] = previous.copy(
-                uncertain = previous.uncertain && uncertain, choiceKey = previous.choiceKey ?: choiceKey)
-            continue
-        }
-        val page = page(key, lang, names)
+        val page = previous?.page ?: page(key, lang, names)
         if (page is KgPage.NotFound || page is KgPage.Unavailable) continue
-        tabs[key] = KgTab(key.toString(), page, uncertain, choiceKey)
+        val tab = KgTab(key.toString(), page, word.strong, uncertain, referring = result.isReferring, choiceKey,
+            choiceReferring = choiceKey != null && result.isReferring)
+        tabs[key] = previous?.mergedWith(tab) ?: tab
     }
-    return tabs.values.toList()
+    return tabs.values.sortedBy { if (it.page is KgPage.Word) 2 else if (it.referring) 1 else 0 }
+}
+
+/** One tab for two numbers of a word that lead to the same page: the one that names it or is certain decides. */
+private fun KgTab.mergedWith(other: KgTab): KgTab {
+    val choice = listOf(this, other).filter { it.choiceKey != null }.minByOrNull { if (it.choiceReferring) 1 else 0 }
+    return copy(
+        strong = if (referring) other.strong else strong,
+        uncertain = uncertain && other.uncertain, referring = referring && other.referring,
+        choiceKey = choice?.choiceKey, choiceReferring = choice?.choiceReferring ?: false,
+    )
 }
