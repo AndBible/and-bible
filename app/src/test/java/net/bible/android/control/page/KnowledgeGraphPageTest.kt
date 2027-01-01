@@ -33,6 +33,9 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.link.LinkControl
+import net.bible.android.view.activity.nav.NavResultIntents
+import net.bible.android.view.activity.page.KeyChooserResults
+import net.bible.sharedcore.nav.KeyChooserResult
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.whenever
 import net.bible.android.control.page.window.Window
@@ -324,6 +327,25 @@ class KnowledgeGraphPageTest {
         assertTrue(first > before)
         removeAddon()
         assertTrue(window.contentLoadGeneration > first)
+    }
+
+    @Test fun `a chooser answer opens its page also when the add-on was removed meanwhile`() {
+        val extras = NavResultIntents.forKeyChooser(
+            KeyChooserResult(key = alef.getOsisRef(), book = KnowledgeGraphBookManager.INITIALS)
+        ).extras
+        fun choose() {
+            window.pageManager.setCurrentDocument(window.pageManager.currentBible.currentDocument)
+            assertTrue(KeyChooserResults.apply(window.pageManager, extras, null))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(window.pageManager.currentPage === page)
+            assertEquals(KnowledgeGraphBookManager.INITIALS, page.currentDocument?.initials)
+            assertTrue(page.currentDocument!!.isKnowledgeGraph)
+            assertEquals(alef, page.key)
+        }
+        installAddon()
+        choose()
+        removeAddon()
+        choose()
     }
 
     @Test fun `a page without a key shows the start page`() {

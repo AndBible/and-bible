@@ -30,6 +30,7 @@ class ReadingResultKindRoutingTest {
     @Test
     fun everyNewRouteMapsToItsKindWithOrWithoutArguments() {
         assertEquals(ReadingResultKind.KeyChooser, ReadingResultKind.forRoute(NavRoutes.CHOOSE_DICTIONARY_WORD))
+        assertEquals(ReadingResultKind.KeyChooser, ReadingResultKind.forRoute(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER))
         assertEquals(ReadingResultKind.ChooseDocument, ReadingResultKind.forRoute(NavRoutes.chooseDocument()))
         assertEquals(ReadingResultKind.ChooseDocument, ReadingResultKind.forRoute(NavRoutes.chooseDocument("BIBLE")))
         assertEquals(ReadingResultKind.Workspace, ReadingResultKind.forRoute(NavRoutes.WORKSPACE_SELECTOR))

@@ -19,6 +19,7 @@
 package net.bible.sharedui.host.reading
 
 import kotlinx.coroutines.CoroutineScope
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import org.koin.core.Koin
 import net.bible.sharedui.strings.keyed.StringTable
 import net.bible.sharedcore.reading.ToolbarStateService
@@ -300,7 +301,10 @@ class PageManagerChooserTarget(
             return
         }
         val initials = result.book ?: return
-        val book = Books.installed().getBook(initials) ?: fakeBooks().giveDoesNotExist(initials)
+        // The knowledge graph module can be removed while its chooser is open: its book still shows an "unavailable" page.
+        val book = Books.installed().getBook(initials)
+            ?: KnowledgeGraphBookManager.bookFor(initials)
+            ?: fakeBooks().giveDoesNotExist(initials)
         pageManager.setCurrentDocumentAndKey(book, book.getKey(result.key))
     }
 

@@ -18,6 +18,7 @@
 package net.bible.android.view.activity.page
 
 import android.os.Bundle
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -197,7 +198,9 @@ object KeyChooserResults {
             val bookAndKey = BookAndKeySerialized.fromJSON(it).resolve(fakeBookFactory)
             return bookAndKey.document to bookAndKey
         }
+        // The knowledge graph module can be removed while its chooser is open: its book still shows an "unavailable" page.
         val book = Books.installed().getBook(chosen.bookInitials)
+            ?: KnowledgeGraphBookManager.bookFor(chosen.bookInitials)
             ?: fakeBookFactory.giveDoesNotExist(chosen.bookInitials!!)
         val key = try {
             book.getKey(chosen.osisRef)

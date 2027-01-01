@@ -45,6 +45,9 @@ import net.bible.sharedui.nav.NavResultChannel
 import net.bible.sharedui.navigation.nav.ChooseDictionaryWordDeps
 import net.bible.sharedui.navigation.nav.ChooseDocumentDeps
 import net.bible.sharedui.navigation.nav.ChooserNavDeps
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedui.navigation.KnowledgeGraphChooserController
+import net.bible.sharedui.navigation.nav.KnowledgeGraphChooserDeps
 import net.bible.sharedui.strings.Strings
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
@@ -106,9 +109,9 @@ internal fun chooseDocumentInitialTypeFilter(type: String?, settings: AppSetting
 }
 
 /**
- * The chooser cluster's deps builder and host baggage: dictionary word and choose document. Ported from the classic
- * chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key screens, #4172:
- * those keys are chosen in the reading view's quick sheets).
+ * The chooser cluster's deps builder and host baggage: dictionary word, knowledge graph and choose document. Ported
+ * from the classic chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key
+ * screens, #4172: those keys are chosen in the reading view's quick sheets).
  *
  * `KeyChooserResults` is a frozen `page` contract (A/B boundary), so the result channels stay declared in the
  * activity (the reading destination's collectors read them) and are passed to [navDeps]. Every service sits behind a
@@ -127,6 +130,7 @@ class ChooserHost(
     private val downloadControlProvider: () -> DownloadControl,
     private val fakeBookFactoryProvider: () -> FakeBookFactory,
     private val coreStringsProvider: () -> CoreStrings,
+    private val knowledgeGraphProvider: () -> KnowledgeGraph,
 ) {
     private val appSettings: AppSettings by lazy(appSettingsProvider)
     private val windowControl: WindowControl by lazy(windowControlProvider)
@@ -151,6 +155,10 @@ class ChooserHost(
             controllerFor = { onResult -> chooseDictionaryWordControllerFor(onResult) },
             loadRows = { loadChooseDictionaryRows() },
             loadSnippet = { keyId -> chooseDictionarySnippet(keyId) },
+        ),
+        knowledgeGraphChooser = KnowledgeGraphChooserDeps(
+            title = coreStringsProvider().knowledgeGraphDocumentName,
+            controllerFor = { KnowledgeGraphChooserController(knowledgeGraphProvider()) },
         ),
         chooseDocument = ChooseDocumentDeps(
             title = strings.chooseDocumentTitle,

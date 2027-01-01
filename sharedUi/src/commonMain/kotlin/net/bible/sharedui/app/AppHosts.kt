@@ -33,6 +33,7 @@ import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.settings.AppSettingsService
 import net.bible.sharedcore.workspaces.WorkspaceService
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.android.control.backup.BackupControl
 import net.bible.sharedcore.platform.AppDirectories
 import net.bible.sharedcore.platform.AppEnvironment
@@ -171,6 +172,7 @@ class AppHosts(
             downloadControlProvider = { koin.get<DownloadControl>() },
             fakeBookFactoryProvider = { koin.get<FakeBookFactory>() },
             coreStringsProvider = { koin.get<CoreStrings>() },
+            knowledgeGraphProvider = { koin.get<KnowledgeGraph>() },
         )
     }
 
