@@ -299,6 +299,19 @@ class KgPageRulesTest {
         assertEquals(listOf("s1", "s4"), graph.entityPage("person:without-rows").sources.map { it.key })
     }
 
+    /** The place in time, here the other way round than the years, is not in the JSON and does not count. */
+    @Test fun otherYearsAreLimitedForEachRoleAndInTheOrderOfTheYears() {
+        val page = graph {
+            entity("person:a")
+            for (year in 1..60) {
+                time("person:a", 100 - year, year, kind = "birth", certainty = "alternative", source = if (year > 50) 4 else 1)
+            }
+            time("person:a", 200, 90, kind = "death", certainty = "alternative", source = 5)
+        }.entityPage("person:a")
+        assertEquals((1L..50L).toList() + 90L, page.section("time").otherYears().map { it.second.first })
+        assertEquals(listOf("s1", "s5"), page.sources.map { it.key })
+    }
+
     @Test fun aSelectionWithoutVersesHasAPage() {
         val graph = graph { entity("person:a") }
         val key = assertNotNull(KgKey.parse(KgKey.NoVerses.toString()))

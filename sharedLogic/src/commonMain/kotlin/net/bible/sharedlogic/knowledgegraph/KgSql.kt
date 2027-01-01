@@ -119,12 +119,21 @@ internal fun <T> SQLiteConnection.queryIds(
 ): List<T> = ids.distinct().chunked(CHUNK).flatMap { query(sql(it.joinToString()), *arguments, row = row) }
 
 /**
- * Those of [ids] that are entities of known types, by id. Read on their own and not joined to other tables: where the
- * statistics in the file say that `entity` is tiny, SQLite makes every pair of its rows before it reads the other table.
+ * Those of [ids] that are entities of known types, by id. Read one at a time and neither joined to other tables nor with a
+ * list for `IN`: where the statistics in the file say that `entity` is tiny, SQLite reads all of it for every row or list.
+ * Only for a single id it does not ask the statistics.
  */
-internal fun SQLiteConnection.entities(ids: Collection<Long>): Map<Long, KgEntityRow> = queryIds(ids, sql = {
-    "SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.id IN ($it) AND ${KgSql.knownEntity()}"
-}) { KgSql.entity(it) }.associateBy { it.id }
+internal fun SQLiteConnection.entities(ids: Collection<Long>): Map<Long, KgEntityRow> {
+    val found = HashMap<Long, KgEntityRow>()
+    prepare("SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.id = ? AND ${KgSql.knownEntity()}").use { statement ->
+        for (id in ids.toSet()) {
+            statement.bindLong(1, id)
+            if (statement.step()) found[id] = KgSql.entity(statement)
+            statement.reset()
+        }
+    }
+    return found
+}
 
 /**
  * The adopted relations of one [predicate], as ids. All are read at once to be followed in memory, and not with a recursive

@@ -183,7 +183,7 @@ it. In `family.partners`, null means husband and wife; `wife` and `husband` do n
 
 #### Other years
 
-`otherYears` of the section `time` has the estimates that others give and the graph does not adopt, at most 50:
+`otherYears` of the section `time` has the estimates that others give and the graph does not adopt, at most 50 for each `role`:
 
 ```json
 "otherYears": [{"role": "event", "yearFrom": -80, "yearTo": -80, "chronology": "almanac-count"}]

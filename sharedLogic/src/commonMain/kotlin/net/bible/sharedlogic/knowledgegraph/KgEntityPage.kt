@@ -109,7 +109,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 "${KgSql.bounded("time.chronology", KgSql.MAX_NAME)}, ${KgSql.certainty("time")}, time.source " +
                 "FROM time " +
                 "WHERE time.entity = ? AND time.kind IN (${KgSql.words(TIME_KINDS)}) " +
-                "AND coalesce(time.year_from, time.year_to) IS NOT NULL",
+                "AND coalesce(time.year_from, time.year_to) IS NOT NULL AND time.certainty IS NOT NULL",
             entity.id,
         ) {
             Time(
@@ -120,6 +120,11 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             { TIME_KINDS.indexOf(it.kind) }, { it.sort }, { it.from }, { it.to }, { it.chronology.orEmpty() },
             { it.certainty },
         )).partition { it.certainty == KgCertainty.ALTERNATIVE }
+        val otherYears = others.groupBy { KgOtherYears(it.kind, it.from, it.to, it.chronology) }.entries
+            .sortedWith(compareBy(
+                { TIME_KINDS.indexOf(it.key.role) }, { it.key.yearFrom }, { it.key.yearTo }, { it.key.chronology.orEmpty() },
+            ))
+            .groupBy { it.key.role }.values.flatMap { it.take(MAX_ALTERNATIVES) }
         return KgRowList(
             adopted.map {
                 KgRow(role = it.kind, certainty = it.certainty, extra = buildMap {
@@ -128,8 +133,8 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                     (it.chronology ?: ofModule)?.let { name -> put("chronology", name) }
                 })
             },
-            (adopted + others).mapTo(HashSet()) { it.source },
-            otherYears = others.map { KgOtherYears(it.kind, it.from, it.to, it.chronology) }.distinct().take(MAX_ALTERNATIVES),
+            (adopted + otherYears.flatMap { it.value }).mapTo(HashSet()) { it.source },
+            otherYears = otherYears.map { it.key },
         )
     }
 

@@ -151,6 +151,17 @@ class KgHostileGraphTest {
         }
     }
 
+    /** As many relations as are read at once, each between two other themes. */
+    @Test fun manyEntitiesWithFalseStatistics() {
+        val count = KgSql.MAX_ROWS
+        val page = page(
+            "${numbers(2 * count)} INSERT INTO entity SELECT 100 + i, 'theme:' || i, 'theme', NULL FROM n",
+            "${numbers(count)} INSERT INTO relation SELECT i, 100 + i, 'broader', ${100 + count} + i, NULL, NULL, 'stated', 1 FROM n",
+            *falseStatistics.last().toTypedArray(), key = "theme:1",
+        )
+        assertEquals(listOf(listOf("theme:${count + 1}")), page.themePaths.map { path -> path.map { it.key } })
+    }
+
     /** SQLite does not use these indexes to look up a number. */
     @Test fun aLongChainWithIndexesOfAnotherCollationIsRefused() {
         val indexes = KgTestFiles.INDEXES.map {
