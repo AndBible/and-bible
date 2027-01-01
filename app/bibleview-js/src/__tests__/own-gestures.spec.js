@@ -39,10 +39,10 @@ afterEach(() => {
 });
 
 /** [x] is where the finger is, [down] how many fingers are on the screen after the event. */
-function touch(type, element, x = 0, down = type === "touchstart" ? 1 : 0) {
+function touch(type, element, x = 0, down = type === "touchstart" ? 1 : 0, y = 0) {
     const event = new Event(type, {bubbles: true});
     Object.defineProperty(event, "touches", {value: {length: down}});
-    Object.defineProperty(event, "changedTouches", {value: [{clientX: x}]});
+    Object.defineProperty(event, "changedTouches", {value: [{clientX: x, clientY: y}]});
     (typeof element === "string" ? wrapper.find(element).element : element).dispatchEvent(event);
 }
 const swipe = (selector, by = 200) => {
@@ -81,6 +81,26 @@ describe("page turns from native", () => {
         expect(takeOwnSwipe()).toBe(false);
         swipe("i");
         expect(takeOwnSwipe()).toBe(true);
+    });
+
+    it("are held back once for each of two quick swipes", () => {
+        swipe("i");
+        vi.advanceTimersByTime(350);
+        swipe("i");
+        vi.advanceTimersByTime(280);
+        expect([takeOwnSwipe(), takeOwnSwipe(), takeOwnSwipe()]).toEqual([true, true, false]);
+        // The one for the first comes while the second goes on.
+        swipe("i");
+        touch("touchstart", "i", 300);
+        expect(takeOwnSwipe()).toBe(true);
+        touch("touchend", "i", 100);
+        expect([takeOwnSwipe(), takeOwnSwipe()]).toEqual([true, false]);
+    });
+
+    it("are let through after a movement that is more up or down", () => {
+        touch("touchstart", "i", 300);
+        touch("touchend", "i", 250, 0, 300);
+        expect(takeOwnSwipe()).toBe(false);
     });
 
     it("are let through after a tap, and long after a swipe", () => {

@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import {computed, onUnmounted, shallowRef, watch} from "vue";
 import {useCommon} from "@/composables";
+import {LIKELY_SCORE} from "@/composables/kg-map-doubt";
 import {KgEntityPage} from "@/types/knowledge-graph";
 import {hasPosition, LatLng, thumbPath} from "@/utils/kg-map";
 import {kgLink} from "@/utils/knowledge-graph";
@@ -45,8 +46,6 @@ const {android, strings} = useCommon();
 /** Of the picture, in the units of its own coordinates. */
 const SIZE = 100;
 const SPAN_DEGREES = 6;
-/** Below this score out of 1000, a position is drawn as doubtful. */
-const LIKELY = 500;
 
 const place = computed(() => {
     const {entityType, views, sections} = props.page;
@@ -58,7 +57,7 @@ const place = computed(() => {
     const lat = number(best.extra.lat);
     const lon = number(best.extra.lon);
     if (!hasPosition({lat, lon})) return null;
-    const hollow = best.certainty === "uncertain" || !(number(best.extra.score) >= LIKELY);
+    const hollow = best.certainty === "uncertain" || !(number(best.extra.score) >= LIKELY_SCORE);
     return {mapKey: map.key, lat, lon, hollow};
 });
 

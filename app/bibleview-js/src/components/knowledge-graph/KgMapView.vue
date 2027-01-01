@@ -96,8 +96,12 @@ const zoom = ref<number>();
 const still = appSettings.disableAnimations || appSettings.einkMode;
 const viewOptions = still ? {animate: false} : {};
 /** In pixels: room on the right for the names, which prefer that side, and on the side of the buttons for those. */
-const fitPadding = (): {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} =>
-    ({paddingTopLeft: [appSettings.rightToLeft ? 56 : 12, 12], paddingBottomRight: [56, 12]});
+const fitPadding = (): {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} => {
+    const buttons = isLow.value ? 136 : 56;
+    return appSettings.rightToLeft
+        ? {paddingTopLeft: [buttons, 12], paddingBottomRight: [56, 12]}
+        : {paddingTopLeft: [12, 12], paddingBottomRight: [buttons, 12]};
+};
 
 /** A mark with its name. */
 interface Named {

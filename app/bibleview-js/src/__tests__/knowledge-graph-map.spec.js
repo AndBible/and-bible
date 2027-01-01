@@ -748,6 +748,8 @@ describe("the places", () => {
         const other = marker("b", 11, 21);
         await show(map({markers: [antioch("x", "In Syria"), antioch("y", "In Pisidia"), {...other, ref: {...other.ref, summary: "Alone"}}]}));
         expect(all(".kg-map-places > ul > li").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia", "b"]);
+        expect(all(".kg-map-show").map(b => b.attributes("aria-label")))
+            .toEqual(["Show Antioch on the map: In Syria", "Show Antioch on the map: In Pisidia", "Show b on the map"]);
         await click(all(".kg-map-place")[0]);
         expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia"]);
     });
