@@ -69,6 +69,15 @@ internal const val RESULT_LIMIT = 200
 /** The most themes listed at the top, and directly below one theme. */
 internal const val THEME_LIMIT = 500
 
+/** The longest text that is searched for, in characters. */
+internal const val QUERY_LIMIT = 200
+
+/** [text] up to [QUERY_LIMIT]: it is saved with the screen, and Android crashes an app that saves too much. */
+internal fun cutQuery(text: String): String {
+    if (text.length <= QUERY_LIMIT) return text
+    return text.take(if (text[QUERY_LIMIT - 1].isHighSurrogate()) QUERY_LIMIT - 1 else QUERY_LIMIT)
+}
+
 /** Browsing and searching the entities of the knowledge graph. Nothing is read before [run]. */
 class KnowledgeGraphChooserController(
     private val graph: KnowledgeGraph,
@@ -105,7 +114,8 @@ class KnowledgeGraphChooserController(
     )
     val state: StateFlow<KgChooserState> = mutableState.asStateFlow()
 
-    fun setQuery(q: String) {
+    fun setQuery(text: String) {
+        val q = cutQuery(text)
         mutableState.update { it.copy(query = q) }
         requests.update { it.copy(query = q) }
     }
@@ -189,7 +199,7 @@ class KnowledgeGraphChooserController(
         }
         val types = setOfNotNull(request.type)
         if (request.query.isBlank()) {
-            // The search reads and sorts all names in any case, so a limit would save next to nothing.
+            // All are listed. A limit would save only the summaries of the rest: all names are read and sorted in any case.
             return Result(graph.search("", types, lang, Int.MAX_VALUE).distinctBy { it.key }.map { KgChooserRow(it.key, it) })
         }
         val found = graph.search(request.query, types, lang, RESULT_LIMIT + 1)

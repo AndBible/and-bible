@@ -17,21 +17,36 @@
 
 package net.bible.sharedui.navigation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.ExpandLess
@@ -47,18 +62,35 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedui.components.AbLoadingIndicator
 import net.bible.sharedui.components.AbScaffold
@@ -69,9 +101,13 @@ import net.bible.sharedui.components.rememberControllerText
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.Strings
+import net.bible.sharedui.theme.LocalDisableAnimations
 
 /** Deeper levels of the theme tree are not indented further. */
 private const val MAX_INDENT = 5
+
+internal const val CHIPS_BEFORE = "chipsBefore"
+internal const val CHIPS_AFTER = "chipsAfter"
 
 @Composable
 fun KnowledgeGraphChooserScreen(
@@ -99,18 +135,17 @@ fun KnowledgeGraphChooserScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             AbSearchField(
                 value = queryText.text,
-                onValueChange = { queryText.edit(it, onQueryChange) },
+                onValueChange = { queryText.edit(cutQuery(it), onQueryChange) },
                 placeholder = strings.knowledgeGraphSearchHint,
             )
+            if (state.isAvailable) TypeChips(state, onTypeChange)
             if (state.isLoading) {
                 // Not in the list: without its rows that one would lose the scroll position that was saved.
-                if (state.isAvailable) TypeChips(state, onTypeChange)
                 AbLoadingIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                 return@Column
             }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().volumeScrollTarget(listState)) {
                 // Int keys, so that they cannot be the id of a row.
-                if (state.isAvailable) item(key = 0) { TypeChips(state, onTypeChange) }
                 when {
                     !state.isAvailable -> item(key = 1) { Message(strings.knowledgeGraphNotInstalled) }
                     state.rows.isEmpty() -> item(key = 2) { Message(strings.knowledgeGraphNoMatches) }
@@ -131,18 +166,97 @@ fun KnowledgeGraphChooserScreen(
     }
 }
 
+/**
+ * The types on one row that scrolls sideways. An arrow on each side where the row goes on says so, and scrolls there. It
+ * covers a part of the row, so the chosen and the focused chip are kept clear of it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TypeChips(state: KgChooserState, onTypeChange: (String?) -> Unit) {
     val strings = LocalStrings.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
-        for (type in listOf(null) + state.types) {
-            FilterChip(
-                selected = state.type == type,
-                onClick = { onTypeChange(type) },
-                label = { Text(if (type == null) strings.all else strings.plural(type)) },
-                colors = abFilterChipColors(),
-            )
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val isInstant = LocalDisableAnimations.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val arrowWidth = with(LocalDensity.current) { ARROW_WIDTH.toPx() }
+    val padding = with(LocalDensity.current) { 16.dp.toPx() }
+    var width by remember { mutableIntStateOf(0) }
+    var rowWidth by remember { mutableIntStateOf(0) }
+    val places = remember { mutableMapOf<String?, Rect>() }
+
+    suspend fun show(type: String?) {
+        val place = places[type] ?: return
+        val start = padding + if (isRtl) rowWidth - place.right else place.left
+        // A chip in a large font can need the whole width.
+        val margin = ((width - place.width) / 2).coerceIn(0f, arrowWidth)
+        val first = start + place.width + margin - width
+        val last = start - margin
+        val target = (if (first < last) scroll.value.toFloat().coerceIn(first, last) else last).roundToInt()
+        if (target == scroll.value) return
+        if (isInstant) scroll.scrollTo(target) else scroll.animateScrollTo(target)
+    }
+
+    // Also when the screen comes back, which can be in another width.
+    LaunchedEffect(state.type, width, rowWidth) { if (width > 0 && rowWidth > 0) show(state.type) }
+    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min).onSizeChanged { width = it.width }) {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides NoScroll) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(scroll)
+                    .padding(horizontal = 16.dp).onSizeChanged { rowWidth = it.width },
+            ) {
+                for (type in listOf(null) + state.types) {
+                    FilterChip(
+                        selected = state.type == type,
+                        onClick = { onTypeChange(type) },
+                        label = { Text(if (type == null) strings.all else strings.plural(type), maxLines = 1) },
+                        colors = abFilterChipColors(),
+                        modifier = Modifier.onPlaced { places[type] = it.boundsInParent() }
+                            .onFocusChanged { if (it.isFocused) scope.launch { show(type) } },
+                    )
+                }
+            }
         }
+        if (scroll.canScrollBackward) ScrollArrow(scroll, isForward = false, Modifier.align(Alignment.CenterStart))
+        if (scroll.canScrollForward) ScrollArrow(scroll, isForward = true, Modifier.align(Alignment.CenterEnd))
+    }
+}
+
+private val ARROW_WIDTH = 48.dp
+
+/** The row's own scrolling knows nothing of the arrows, and animates also when animations are off. */
+@OptIn(ExperimentalFoundationApi::class)
+private object NoScroll : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = 0f
+}
+
+/** For the eye and the pointer only: the keyboard and a screen reader reach every chip of the row without it. */
+@Composable
+private fun ScrollArrow(scroll: ScrollState, isForward: Boolean, modifier: Modifier) {
+    val scope = rememberCoroutineScope()
+    val isInstant = LocalDisableAnimations.current
+    val background = MaterialTheme.colorScheme.background
+    val fade = listOf(background.copy(alpha = 0f), background, background)
+    val isAtRight = isForward == (LocalLayoutDirection.current == LayoutDirection.Ltr)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .width(ARROW_WIDTH)
+            .fillMaxHeight()
+            .background(Brush.horizontalGradient(if (isAtRight) fade else fade.reversed()))
+            .pointerInput(scroll, isForward, isInstant) {
+                detectTapGestures {
+                    val distance = scroll.viewportSize * 0.6f * if (isForward) 1 else -1
+                    scope.launch { if (isInstant) scroll.scrollBy(distance) else scroll.animateScrollBy(distance) }
+                }
+            }
+            .testTag(if (isForward) CHIPS_AFTER else CHIPS_BEFORE),
+    ) {
+        Icon(
+            if (isForward) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

@@ -26,6 +26,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -441,6 +457,17 @@ class KnowledgeGraphChooserTest {
         assertEquals(listOf("p"), controller.names)
     }
 
+    /** What is typed is saved with the screen, and Android limits how much an app can save. */
+    @Test fun aHugeTextIsCutWhereItIsSetAndSaved() = runTest {
+        val controller = controller(Installation().graph)
+        query(controller, "x".repeat(100_000))
+        assertEquals(QUERY_LIMIT, controller.state.value.query.length)
+        assertEquals(QUERY_LIMIT, controller.save().first()!!.length)
+        // Not through the middle of a surrogate pair.
+        query(controller, "x".repeat(QUERY_LIMIT - 1) + "\uD83D\uDE00")
+        assertEquals("x".repeat(QUERY_LIMIT - 1), controller.state.value.query)
+    }
+
     @Test fun listensBeforeTheFirstLoadAndStopsWhenCancelled() = runTest {
         var reads = 0
         val graph = FakeGraph().apply {
@@ -499,6 +526,20 @@ class KnowledgeGraphChooserTest {
         assertEquals(listOf<KgKey>(KgKey.Entity("person:alef")), selected)
     }
 
+    /** The field saves its text too, and must show what is searched for. */
+    @Test fun theFieldTakesNoMoreThanIsSearchedFor() = runComposeUiTest {
+        show(Installation().graph)
+        val field = onNode(hasSetTextAction())
+        fun length(): Int {
+            waitForIdle()
+            return field.fetchSemanticsNode().config[SemanticsProperties.EditableText].length
+        }
+        field.performTextInput("x".repeat(QUERY_LIMIT + 100))
+        assertEquals(QUERY_LIMIT, length())
+        field.performTextInput("y") // one more changes nothing in the controller
+        assertEquals(QUERY_LIMIT, length())
+    }
+
     @Test fun chipsAndTheTree() = runComposeUiTest {
         show(Installation().graph)
         click("Themes")
@@ -530,6 +571,144 @@ class KnowledgeGraphChooserTest {
         assertFalse(SemanticsActions.Expand in row("Craft"))
         assertEquals("Level 2", row("Music")[SemanticsProperties.StateDescription])
         assertFalse(SemanticsActions.Expand in row("Music") || SemanticsActions.Collapse in row("Music"))
+    }
+
+    private val chipNames = listOf("All", "People", "Places", "Events", "Themes", "Groups", "Spiritual beings", "Things")
+
+    /** The screen as wide as a phone. */
+    private fun ComposeUiTest.showNarrow(
+        type: String? = null,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+        fontScale: Float = 1f,
+        width: Dp = 360.dp,
+    ) {
+        val controller = KnowledgeGraphChooserController(Installation().graph, { "en" }, { events }, Dispatchers.Unconfined)
+        controller.restore(listOf("", type))
+        mount {
+            LaunchedEffect(controller) { controller.run() }
+            val state by controller.state.collectAsState()
+            CompositionLocalProvider(
+                LocalLayoutDirection provides direction,
+                LocalDensity provides Density(LocalDensity.current.density, fontScale),
+            ) {
+                Box(Modifier.size(width, 640.dp)) {
+                    KnowledgeGraphChooserScreen(
+                        "Knowledge graph", state, controller::setQuery, controller::setType, controller::toggle,
+                        onSelect = { selected += it }, onBack = {},
+                    )
+                }
+            }
+        }
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.chip(name: String) = onNode(hasText(name) and isSelectable())
+    private fun SemanticsNodeInteraction.whole() = fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
+    private fun ComposeUiTest.hasMore(tag: String) = onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    private fun ComposeUiTest.assertWhollyVisible(name: String) {
+        waitForIdle()
+        val chip = chip(name)
+        assertEquals(chip.whole(), chip.fetchSemanticsNode().boundsInRoot, "$name is cut")
+        for (tag in listOf(CHIPS_BEFORE, CHIPS_AFTER).filter { hasMore(it) }) {
+            assertFalse(chip.whole().overlaps(onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot), "$name is under $tag")
+        }
+    }
+
+    @Test fun theChipsAreOneRowThatStaysWhileTheListScrolls() = runComposeUiTest {
+        showNarrow()
+        assertEquals(1, chipNames.map { chip(it).whole().top }.distinct().size)
+        scrollTo("The homeward walk")
+        onNodeWithText("Alef").assertDoesNotExist()
+        assertWhollyVisible("All")
+        onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    @Test fun theRowOfChipsSaysOnWhichSidesItGoesOn() = runComposeUiTest {
+        showNarrow()
+        assertFalse(hasMore(CHIPS_BEFORE))
+        assertTrue(hasMore(CHIPS_AFTER))
+        onNodeWithTag(CHIPS_AFTER).performClick()
+        waitForIdle()
+        assertTrue(hasMore(CHIPS_BEFORE))
+        repeat(3) {
+            if (hasMore(CHIPS_AFTER)) onNodeWithTag(CHIPS_AFTER).performClick()
+            waitForIdle()
+        }
+        assertFalse(hasMore(CHIPS_AFTER))
+        assertWhollyVisible("Things")
+        repeat(3) {
+            if (hasMore(CHIPS_BEFORE)) onNodeWithTag(CHIPS_BEFORE).performClick()
+            waitForIdle()
+        }
+        assertFalse(hasMore(CHIPS_BEFORE))
+        assertWhollyVisible("All")
+    }
+
+    @Test fun aRowOfChipsThatFitsSaysNothing() = runComposeUiTest {
+        showNarrow(width = 1000.dp)
+        assertWhollyVisible("Things")
+        assertFalse(hasMore(CHIPS_BEFORE) || hasMore(CHIPS_AFTER))
+    }
+
+    @Test fun theChosenChipIsVisibleWhenTheScreenComesBack() = runComposeUiTest {
+        showNarrow(type = "thing")
+        assertWhollyVisible("Things")
+        assertTrue(hasMore(CHIPS_BEFORE))
+    }
+
+    @Test fun theChosenChipIsVisibleInTheMiddleOfTheRow() = runComposeUiTest {
+        showNarrow(type = "theme")
+        assertWhollyVisible("Themes")
+    }
+
+    @Test fun theChosenChipIsVisibleFromRightToLeft() = runComposeUiTest {
+        showNarrow(type = "thing", direction = LayoutDirection.Rtl)
+        assertWhollyVisible("Things")
+        assertTrue(chip("Things").whole().left < chip("Groups").whole().left)
+        assertTrue(onNodeWithTag(CHIPS_BEFORE).fetchSemanticsNode().boundsInRoot.left > 180)
+    }
+
+    @Test fun theChosenChipIsVisibleInALargeFont() = runComposeUiTest {
+        showNarrow(type = "group", fontScale = 2f)
+        assertWhollyVisible("Groups")
+    }
+
+    @Test fun aChipThatTheKeyboardReachesIsVisible() = runComposeUiTest {
+        showNarrow()
+        for (name in chipNames + chipNames.reversed()) {
+            chip(name).performSemanticsAction(SemanticsActions.RequestFocus)
+            assertWhollyVisible(name)
+        }
+    }
+
+    /** As on Android with "Disable animations" on. */
+    private val instantMotion = object : MotionDurationScale { override val scaleFactor = 0f }
+
+    @Test fun everyChosenChipIsVisibleWithoutAnimations() {
+        for (type in listOf(null, "person", "place", "event", "theme", "group", "being", "thing").withIndex()) {
+            runComposeUiTest(effectContext = instantMotion) {
+                showNarrow(type = type.value, width = 320.dp)
+                assertWhollyVisible(chipNames[type.index])
+            }
+        }
+    }
+
+    @Test fun aChipThatTheKeyboardReachesIsVisibleWithoutAnimations() = runComposeUiTest(effectContext = instantMotion) {
+        showNarrow(width = 320.dp)
+        for (name in chipNames + chipNames.reversed()) {
+            chip(name).performSemanticsAction(SemanticsActions.RequestFocus)
+            assertWhollyVisible(name)
+        }
+    }
+
+    /** The arrows are for the eye and the pointer: a screen reader finds all chips without them. */
+    @Test fun theArrowsAreNothingToAScreenReader() = runComposeUiTest {
+        showNarrow()
+        val arrow = onNodeWithTag(CHIPS_AFTER).fetchSemanticsNode()
+        assertFalse(SemanticsActions.OnClick in arrow.config)
+        assertFalse(SemanticsProperties.ContentDescription in arrow.config)
+        for (name in chipNames) chip(name).assertExists()
     }
 
     @Test fun noMatches() = runComposeUiTest {
