@@ -39,7 +39,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 
     fun page(assembler: KgPageAssembler): KgPage {
         val originalNames = texts.originalNames(entity)
-        val aliases = texts.aliases(entity)
+        val (aliases, aliasSources) = texts.aliases(entity)
         val summary = texts.summary(entity)
         val description = texts.description(entity)
         val (facts, factSources) = facts()
@@ -49,10 +49,10 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
         val name = texts.name(entity)
         val content = assembler.assemble(sections)
         val sources = content.sources + factSources + pathSources + texts.refSources(pathEntities.distinct()) +
-            (originalNames + aliases).map { it.source } + listOfNotNull(name.source, summary?.source, description?.source)
+            originalNames.map { it.source } + aliasSources + listOfNotNull(name, summary, description).flatMap { it.sources }
         return KgPage.Entity(
             key = entity.key, entityType = entity.type, name = name.text,
-            originalNames = originalNames.map { it.name }, aliases = aliases.map { it.name },
+            originalNames = originalNames.map { it.name }, aliases = aliases,
             summary = summary?.text, description = description?.text, facts = facts,
             themePaths = themePaths.map { path -> path.map { pathRefs.getValue(it) } },
             mentionBooks = mentions.books, sections = content.sections, sources = assembler.sources(sources),
@@ -162,8 +162,9 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
     }
 
     private fun locations(): KgRows {
-        class Location(val row: KgRow, val source: Long)
+        class Location(val row: KgRow, val sources: List<Long>)
 
+        val translated = texts.locationLabels(entity)
         val rows = db.query(
             "SELECT location.lat, location.lon, location.score, ${KgSql.bounded("location.label", KgSql.MAX_NAME)}, " +
                 "${KgSql.certainty("location")}, location.source FROM location WHERE location.entity = ? " +
@@ -172,12 +173,14 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 "ORDER BY location.score DESC, location.label, location.lat, location.lon, location.source",
             entity.id,
         ) {
-            Location(KgRow(label = it.textOrNull(3)?.ifBlank { null }, certainty = it.getLong(4).toInt(), extra = mapOf(
+            val translation = translated[it.getDouble(0) to it.getDouble(1)]
+            val label = translation ?: it.textOrNull(3)?.ifBlank { null }
+            Location(KgRow(label = label, certainty = it.getLong(4).toInt(), extra = mapOf(
                 "lat" to it.getDouble(0).toString(), "lon" to it.getDouble(1).toString(),
                 "score" to it.getLong(2).toString(),
-            )), it.getLong(5))
+            )), listOfNotNull(it.getLong(5), KgTexts.MODULE.takeIf { translation != null }))
         }
-        return KgRowList(rows.map { it.row }, rows.mapTo(HashSet()) { it.source })
+        return KgRowList(rows.map { it.row }, rows.flatMapTo(HashSet()) { it.sources })
     }
 
     private companion object {

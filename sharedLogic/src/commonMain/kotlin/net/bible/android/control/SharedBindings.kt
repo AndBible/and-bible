@@ -239,7 +239,9 @@ fun buildSharedBindings() = module {
     // AndroidAddonCatalog's binding). The add-ons are listed, and files read, only at refresh().
     single {
         val koin = getKoin()
-        KnowledgeGraphService { koin.get<AddonCatalog>().knowledgeGraphBases }
+        KnowledgeGraphService(languages = { koin.get<AddonCatalog>().knowledgeGraphLanguages }) {
+            koin.get<AddonCatalog>().knowledgeGraphBases
+        }
     } bind KnowledgeGraph::class
     single { BookInstallWatcher(get(), get(), get(), get(), get(), get<KnowledgeGraphService>()) }
 

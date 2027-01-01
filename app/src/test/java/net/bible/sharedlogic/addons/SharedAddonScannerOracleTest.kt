@@ -235,6 +235,31 @@ class SharedAddonScannerOracleTest {
         assertEquals(SharedAddonScanner({ books }).knowledgeGraphBases(), android)
     }
 
+    @Test fun knowledgeGraphLanguagesMatchAndroid() {
+        fun addon(initials: String, dir: String, path: String, create: Boolean = true, vararg single: Pair<String, String>): Book {
+            val location = folder.newFolder(dir)
+            if (create) File(location, path).also { it.parentFile.mkdirs() }.writeText("x")
+            return StubBook(Meta(initials, location, mapOf("AndBibleProvidesKnowledgeGraphLanguage" to listOf(path, "second.db")), single.toMap()))
+        }
+        val target = "AndBibleKnowledgeGraphFor" to "Graph"
+        val books = listOf(
+            addon("Fi", "a", "and-bible/fi.sqlite3", true, target, "Lang" to "fi"),
+            addon("Missing", "m", "gone.db", false, target, "Lang" to "pt-BR"),
+            addon("Dots", "d", "../x.db", true, target, "Lang" to "fi"),
+            addon("NoTarget", "n", "fi.db", true, "Lang" to "fi"),
+            book("None", "o"),
+        )
+        inject(books)
+        val android = net.bible.android.platform.AndroidAddonCatalog()
+        assertEquals(
+            listOf(listOf("Fi", "a/and-bible/fi.sqlite3", "fi", "Graph"), listOf("Missing", "m/gone.db", "pt-BR", "Graph")),
+            android.knowledgeGraphLanguages.map {
+                listOf(it.initials, File(it.file).relativeTo(folder.root.canonicalFile).path, it.lang, it.forInitials)
+            },
+        )
+        assertEquals(SharedAddonScanner({ books }).knowledgeGraphLanguages(), android.knowledgeGraphLanguages)
+    }
+
     @Test fun collectionsMatchAndroid() {
         val books = listOf(
             book("A", "a", labels = "db/a.sqlite3", version = "1.2"),

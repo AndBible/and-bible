@@ -17,6 +17,7 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -165,6 +166,78 @@ class KgPageRulesTest {
         }
     }
 
+    /** What makes `b` a full sibling is that the two fathers are one person, which only the sources 4 and 5 say. */
+    @Test fun theSourcesOfAParentsNamesAreShown() {
+        fun sources(link: String) = KgTestGraph().apply {
+            for (name in listOf("e", "b", "m", "f", "f2", "f3", "f9")) entity("person:$name")
+            for (child in listOf("e", "b")) relation("person:$child", "mother", "person:m")
+            relation("person:e", "father", "person:f")
+            relation("person:b", "father", "person:f3", source = 6)
+            relation("person:f2", link, "person:f", source = 4)
+            relation("person:f2", link, "person:f3", source = 5)
+            relation("person:f3", link, "person:f9", source = 7) // says nothing about the two
+        }.open(files, "$link.sqlite3").entityPage("person:e").let { page -> page.section("family.siblings").keysAndRoles() to page.sources.map { it.key } }
+        assertEquals(listOf<Pair<String?, String?>>("person:b" to null) to listOf("s1", "s4", "s5", "s6"), sources("same-as"))
+        assertEquals(listOf<Pair<String?, String?>>("person:b" to "half-sibling") to listOf("s1", "s6"), sources("possibly-same-as"))
+    }
+
+    /** The only parent that they have in common has two names. */
+    @Test fun aParentWithTwoNamesMakesSiblings() {
+        val graph = graph {
+            for (name in listOf("e", "b", "doubt", "c", "half", "m1", "m2", "f", "f2", "f3", "f4")) entity("person:$name")
+            relation("person:f", "same-as", "person:f2", source = 4)
+            relation("person:f3", "same-as", "person:f", certainty = "uncertain", source = 5)
+            relation("person:f", "possibly-same-as", "person:f4")
+            relation("person:e", "father", "person:f")
+            relation("person:e", "mother", "person:m1")
+            relation("person:b", "father", "person:f2", seq = 2)
+            relation("person:doubt", "father", "person:f3", seq = 1)
+            relation("person:c", "father", "person:f4")
+            relation("person:half", "father", "person:f2", seq = 3)
+            relation("person:half", "mother", "person:m2")
+        }
+        fun siblings(name: String) = graph.entityPage("person:$name").section("family.siblings")?.items.orEmpty()
+            .map { Triple(it.ref?.key, it.role, it.certainty) }
+        assertEquals(listOf(
+            Triple("person:doubt", null, "uncertain"), Triple("person:b", null, "stated"), Triple("person:half", "half-sibling", "stated"),
+        ), siblings("e"))
+        assertEquals(listOf(
+            Triple("person:doubt", null, "uncertain"), Triple("person:half", null, "stated"), Triple("person:e", null, "stated"),
+        ), siblings("b"))
+        assertEquals(emptyList(), siblings("c"))
+        assertEquals(listOf("s1", "s4", "s5"), graph.entityPage("person:e").sources.map { it.key })
+    }
+
+    /** A shorter way between two names that is less certain does not make the sibling less certain. */
+    @Test fun theMostCertainWayBetweenTwoNamesCounts() {
+        val graph = graph {
+            for (name in listOf("e", "b", "f", "f2", "f3")) entity("person:$name")
+            relation("person:f", "same-as", "person:f3", certainty = "uncertain", source = 6)
+            relation("person:f", "same-as", "person:f2", certainty = "inferred", source = 4)
+            relation("person:f2", "same-as", "person:f3", source = 5)
+            relation("person:e", "father", "person:f")
+            relation("person:b", "father", "person:f3")
+        }
+        val page = graph.entityPage("person:e")
+        assertEquals(listOf("person:b" to "inferred"), page.section("family.siblings")!!.items.map { it.ref?.key to it.certainty })
+        assertEquals(listOf("s1", "s4", "s5"), page.sources.map { it.key })
+    }
+
+    /** `a` and `b` are both known to be the father of `e`, and only the name `b` leads to `c` without a doubt. */
+    @Test fun theNamesOfEveryParentCount() {
+        val graph = graph {
+            for (name in listOf("e", "x", "a", "b", "c")) entity("person:$name")
+            relation("person:e", "father", "person:a")
+            relation("person:e", "father", "person:b")
+            relation("person:a", "same-as", "person:b", certainty = "uncertain", source = 4)
+            relation("person:b", "same-as", "person:c", source = 5)
+            relation("person:x", "father", "person:c")
+        }
+        val page = graph.entityPage("person:e")
+        assertEquals(listOf("person:x" to "stated"), page.section("family.siblings")!!.items.map { it.ref?.key to it.certainty })
+        assertEquals(listOf("s1", "s5"), page.sources.map { it.key })
+    }
+
     /** One shared parent is certain, so they are siblings whatever the other one is. */
     @Test fun theMostCertainSharedParentCounts() {
         val graph = graph {
@@ -254,6 +327,20 @@ class KgPageRulesTest {
             time("event:e", 1, year = 5)
         }.open(files, "without.sqlite3")
         assertEquals(setOf("yearFrom", "yearTo"), without.entityPage("event:e").section("time")!!.items.single().extra.keys)
+    }
+
+    /** A file can leave out the NOT NULL of the format. It is not known whether such years are the adopted ones. */
+    @Test fun yearsWithoutACertaintyAreIgnored() {
+        val table = KgTestFiles.TABLES.getValue("time").let { sql -> sql.replace("certainty TEXT NOT NULL", "certainty TEXT").also { check(it != sql) } }
+        val path = files.database("nulls.sqlite3", tables = mapOf("time" to table), sql = listOf(
+            "CREATE INDEX time_entity ON time(entity)",
+            "INSERT INTO entity VALUES (1, 'person:a', 'person', NULL)",
+            "INSERT INTO time VALUES (1, 'birth', 1, 5, 5, NULL, NULL, 1), (1, 'death', 2, 9, 9, NULL, 'stated', 1)",
+        ))
+        val graph = KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { assertTrue(it.refresh()) }
+        val time = graph.entityPage("person:a").section("time")!!
+        assertEquals(listOf<String?>("death"), time.items.map { it.role })
+        assertEquals(emptyList(), time.otherYears)
     }
 
     private fun KgSection?.otherYears() = this?.otherYears.orEmpty().map { Triple(it.role, it.yearFrom to it.yearTo, it.chronology) }

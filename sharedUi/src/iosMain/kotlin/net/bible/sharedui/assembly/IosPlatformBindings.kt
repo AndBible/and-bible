@@ -249,7 +249,7 @@ internal fun buildIosPlatformBindings(config: IosAppConfig, parts: IosPlatformPa
         // --- locale, calendar, text
         single<DateTimeFormats> { IosDateTimeFormats() }
         single<LocalCalendar> { IosLocalCalendar() }
-        single<PlatformLocales> { IosPlatformLocales() }
+        single<PlatformLocales> { IosPlatformLocales(languageTagProvider = { resolveDeviceLanguageTag(parts.deviceSettings, ::iosPreferredLanguages) }) }
         single<LocaleSupport> { IosLocaleSupport }
         single<SentenceBreaker> { IosSentenceBreaker }
         single<HtmlToPlainText> { CommonHtmlToPlainText }

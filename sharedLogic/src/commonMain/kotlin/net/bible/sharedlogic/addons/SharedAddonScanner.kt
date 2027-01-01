@@ -26,10 +26,12 @@ import net.bible.sharedlogic.platform.AddonReadingPlan
 import net.bible.sharedlogic.platform.CollectionPackRef
 import net.bible.sharedlogic.platform.CollectionPackSource
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import net.bible.sharedlogic.platform.PromptPackRef
 import net.bible.sharedlogic.platform.PromptPackSource
 import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.platform.StrongsAddonRef
+import net.bible.sharedlogic.platform.knowledgeGraphLanguageAddon
 import okio.FileSystem
 import okio.Path
 import org.crosswire.common.util.NetUtil
@@ -184,6 +186,11 @@ class SharedAddonScanner(
         KnowledgeGraphAddon(book.initials, file.toString(), baseMap?.toString())
     }
 
+    /** One database per module (first `AndBibleProvidesKnowledgeGraphLanguage` value) for one graph, see [declaredFile]. */
+    fun knowledgeGraphLanguages(): List<KnowledgeGraphLanguageAddon> = addons.mapNotNull { book ->
+        book.knowledgeGraphLanguageAddon { book.declaredFile(it, "knowledge graph language")?.toString() }
+    }
+
     private val Book.version: String get() = bookMetaData.getProperty("Version") ?: "0"
 
     /**
@@ -242,6 +249,8 @@ class SharedAddonCatalog(
     override val strongsAddons: List<StrongsAddonRef> get() = scanner.strongsAddons()
 
     override val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = scanner.knowledgeGraphBases()
+
+    override val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = scanner.knowledgeGraphLanguages()
 }
 
 /** [PromptPackSource] over a [SharedAddonScanner]; [reloaded] is its own event, fired by [SharedAddonCatalog.clearCaches]. */
