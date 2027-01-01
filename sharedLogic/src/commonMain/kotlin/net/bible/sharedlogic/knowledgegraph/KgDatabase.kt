@@ -219,6 +219,10 @@ internal class KgDatabase private constructor(
             if (db.long("SELECT count(*) FROM sqlite_master WHERE type IN ('view', 'trigger')") != 0L) {
                 throw UnusableException("it has views or triggers")
             }
+            // By the numbers in them SQLite can take an index for useless and read a whole table for every row of another one.
+            if (db.long("SELECT count(*) FROM sqlite_master WHERE substr(lower(name), 1, 11) = 'sqlite_stat'") != 0L) {
+                throw UnusableException("it has planner statistics")
+            }
             for ((table, columns) in COLUMNS) {
                 val plain = db.long(
                     "SELECT count(*) FROM sqlite_master " +

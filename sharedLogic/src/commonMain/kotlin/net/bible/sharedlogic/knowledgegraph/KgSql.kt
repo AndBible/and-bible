@@ -120,8 +120,7 @@ internal fun <T> SQLiteConnection.queryIds(
 
 /**
  * Those of [ids] that are entities of known types, by id. Read one at a time and neither joined to other tables nor with a
- * list for `IN`: where the statistics in the file say that `entity` is tiny, SQLite reads all of it for every row or list.
- * Only for a single id it does not ask the statistics.
+ * list for `IN`: whatever SQLite takes for the size of `entity`, it does not read all of it for a single id.
  */
 internal fun SQLiteConnection.entities(ids: Collection<Long>): Map<Long, KgEntityRow> {
     val found = HashMap<Long, KgEntityRow>()
@@ -137,8 +136,7 @@ internal fun SQLiteConnection.entities(ids: Collection<Long>): Map<Long, KgEntit
 
 /**
  * The adopted relations of one [predicate], as ids. All are read at once to be followed in memory, and not with a recursive
- * query: that compares every step with every other one when it is used in a condition, and with false statistics in the
- * file SQLite ignores the indexes and reads the whole table again for every step.
+ * query: that compares every step with every other one when it is used in a condition.
  */
 internal class KgLinks(db: SQLiteConnection, predicate: String) {
     private val objects = HashMap<Long, MutableList<Long>>()
@@ -155,16 +153,13 @@ internal class KgLinks(db: SQLiteConnection, predicate: String) {
     }
 
     /** [id] and all that it leads to from subject to object, also through others. */
-    fun upFrom(id: Long): Set<Long> = reached(listOf(id)) { objects[it].orEmpty() }
+    fun upFrom(id: Long): Set<Long> = reached(id) { objects[it].orEmpty() }
 
     /** [id] and all that lead to it. */
-    fun downFrom(id: Long): Set<Long> = reached(listOf(id)) { subjects[it].orEmpty() }
+    fun downFrom(id: Long): Set<Long> = reached(id) { subjects[it].orEmpty() }
 
-    /** [ids] and all that are linked with one of them in any direction. */
-    fun around(ids: Collection<Long>): Set<Long> = reached(ids) { objects[it].orEmpty() + subjects[it].orEmpty() }
-
-    private fun reached(ids: Collection<Long>, next: (Long) -> List<Long>): Set<Long> {
-        val found = HashSet(ids)
+    private fun reached(id: Long, next: (Long) -> List<Long>): Set<Long> {
+        val found = hashSetOf(id)
         val open = ArrayDeque(found)
         while (open.isNotEmpty()) next(open.removeFirst()).forEach { if (found.add(it)) open += it }
         return found

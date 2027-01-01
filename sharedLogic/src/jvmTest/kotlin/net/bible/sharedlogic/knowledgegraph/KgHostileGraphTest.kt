@@ -106,21 +106,55 @@ class KgHostileGraphTest {
         "INSERT INTO relation VALUES (${ROWS + 1 + i}, $child, 'father', 3, NULL, NULL, 'stated', 1)"
     }
 
-    /** An author can run ANALYZE, so such a file is used; but its numbers can be anything. */
-    @Test fun aLongChainWithFalseStatistics() {
-        val page = page(*chain.toTypedArray(), "ANALYZE",
-            "UPDATE sqlite_stat1 SET stat = '1000000 1000000 1000000' WHERE tbl = 'relation'")
+    @Test fun aLongChainOfNames() {
+        val page = page(*chain.toTypedArray())
         assertEquals(listOf<String?>("person:1"), page.section("sameAs").keys())
         assertEquals(listOf<String?>("person:f"), page.section("family.siblings").keys())
     }
 
-    /** Numbers by which SQLite takes the indexes for useless, or one table for tiny. */
-    private val falseStatistics = listOf(
-        emptyList(),
-        listOf("ANALYZE", "UPDATE sqlite_stat1 SET stat = '1000000 1000000 1000000'"),
-        listOf("ANALYZE", "UPDATE sqlite_stat1 SET stat = '1000000 1000000 1000000' WHERE tbl <> 'entity'",
-            "UPDATE sqlite_stat1 SET stat = '1 1' WHERE tbl = 'entity'"),
-    )
+    /** As [chain], but it is the father of `person:e` who has all the names, and `person:f` is a child of the last of them. */
+    @Test fun aLongChainOfNamesOfAFather() {
+        val page = page(
+            "$NUMBERS INSERT INTO entity SELECT 100 + i, 'person:' || i, 'person', NULL FROM n",
+            relations(0, "CASE i WHEN 1 THEN 3 ELSE 99 + i END, 'same-as', 100 + i, NULL, NULL, 'stated'"),
+            "INSERT INTO relation VALUES (${ROWS + 1}, 1, 'father', 3, NULL, NULL, 'stated', 1)",
+            "INSERT INTO relation VALUES (${ROWS + 2}, 2, 'father', ${100 + ROWS}, NULL, NULL, 'stated', 1)",
+        )
+        assertEquals(listOf<String?>("person:f"), page.section("family.siblings").keys())
+    }
+
+    /** [LINKS] siblings, each through another name of the one father, and every name has a source of its own. */
+    @Test fun manySiblingsThroughManyNamesOfAFather() {
+        val n = numbers(LINKS)
+        val page = page(
+            "$n INSERT INTO entity SELECT 100 + i, 'person:name' || i, 'person', NULL FROM n",
+            "$n INSERT INTO entity SELECT ${100 + LINKS} + i, 'person:child' || i, 'person', NULL FROM n",
+            "$n INSERT INTO source SELECT 100 + i, 's' || i, 'S', 'CC0', NULL, 'By' FROM n",
+            "INSERT INTO relation VALUES (${3 * LINKS}, 1, 'father', 3, NULL, NULL, 'stated', 1)",
+            "$n INSERT INTO relation SELECT i, CASE i WHEN 1 THEN 3 ELSE 99 + i END, 'same-as', 100 + i, NULL, NULL, 'stated', 100 + i FROM n",
+            "$n INSERT INTO relation SELECT $LINKS + i, ${100 + LINKS} + i, 'father', 100 + i, NULL, NULL, 'stated', 1 FROM n",
+        )
+        assertEquals(LINKS, page.section("family.siblings")?.total)
+        assertEquals(LINKS, page.sources.size)
+    }
+
+    /**
+     * Their numbers can be anything, and by them SQLite takes an index for useless or a table for tiny. The format has none.
+     * SQLite reads them from a table with a name in capitals too.
+     */
+    @Test fun aFileWithStatisticsIsRefused() {
+        val row = "INSERT INTO entity VALUES (10, 'person:x', 'person', NULL)"
+        fun renamed(name: String) = listOf("PRAGMA writable_schema = ON",
+            "UPDATE sqlite_master SET name = '$name', tbl_name = '$name', sql = replace(sql, 'sqlite_stat1', '$name') " +
+                "WHERE name = 'sqlite_stat1'")
+        assertTrue(graph(listOf(row)).refresh())
+        assertFalse(graph(listOf(row, "ANALYZE")).refresh())
+        for (name in listOf("SQLITE_STAT1", "Sqlite_Stat1", "sqlite_stat9")) {
+            assertFalse(graph(listOf(row, "ANALYZE") + renamed(name)).refresh(), name)
+        }
+        // A name that only looks like one of them.
+        assertTrue(graph(listOf("CREATE TABLE sqliteXstat1 (tbl, idx, stat)")).refresh())
+    }
 
     /** The entities 100 + i, each of which is [predicate] the next one, and [sql]. */
     private fun chainOf(type: String, predicate: String, vararg sql: String) = listOf(
@@ -130,36 +164,44 @@ class KgHostileGraphTest {
     ) + sql
 
     /** Every event is a part of the next one. Those outside the chain are `event:early` and `event:late`. */
-    @Test fun aLongChainOfPartsWithFalseStatistics() {
+    @Test fun aLongChainOfParts() {
         val chain = chainOf("event", "part-of",
             "${numbers(LINKS)} INSERT INTO time SELECT 100 + i, 'event', i, NULL, NULL, NULL, 'stated', 1 FROM n",
             "INSERT INTO entity VALUES (10, 'event:early', 'event', NULL), (11, 'event:late', 'event', NULL)",
             "INSERT INTO time VALUES (10, 'event', -5, NULL, NULL, NULL, 'stated', 1), " +
                 "(11, 'event', $LINKS + 5, NULL, NULL, NULL, 'stated', 1)")
-        for (statistics in falseStatistics) for (event in listOf(1, LINKS / 2, LINKS)) {
-            val page = page(*(chain + statistics).toTypedArray(), key = "event:$event")
-            assertEquals(listOf<String?>("event:early"), page.section("before").keys(), "$event $statistics")
-            assertEquals(listOf<String?>("event:late"), page.section("after").keys(), "$event $statistics")
+        for (event in listOf(1, LINKS / 2, LINKS)) {
+            val page = page(*chain.toTypedArray(), key = "event:$event")
+            assertEquals(listOf<String?>("event:early"), page.section("before").keys(), "$event")
+            assertEquals(listOf<String?>("event:late"), page.section("after").keys(), "$event")
         }
     }
 
     /** The way up is cut, so that it starts at a theme that is not at the top. */
-    @Test fun aLongChainOfThemesWithFalseStatistics() {
-        for (statistics in falseStatistics) {
-            val page = page(*(chainOf("theme", "broader") + statistics).toTypedArray(), key = "theme:0")
-            assertEquals(listOf((50 downTo 1).map { "theme:$it" }), page.themePaths.map { path -> path.map { it.key } }, "$statistics")
-        }
+    @Test fun aLongChainOfThemes() {
+        val page = page(*chainOf("theme", "broader").toTypedArray(), key = "theme:0")
+        assertEquals(listOf((50 downTo 1).map { "theme:$it" }), page.themePaths.map { path -> path.map { it.key } })
     }
 
     /** As many relations as are read at once, each between two other themes. */
-    @Test fun manyEntitiesWithFalseStatistics() {
+    @Test fun manyEntities() {
         val count = KgSql.MAX_ROWS
         val page = page(
             "${numbers(2 * count)} INSERT INTO entity SELECT 100 + i, 'theme:' || i, 'theme', NULL FROM n",
             "${numbers(count)} INSERT INTO relation SELECT i, 100 + i, 'broader', ${100 + count} + i, NULL, NULL, 'stated', 1 FROM n",
-            *falseStatistics.last().toTypedArray(), key = "theme:1",
+            key = "theme:1",
         )
         assertEquals(listOf(listOf("theme:${count + 1}")), page.themePaths.map { path -> path.map { it.key } })
+    }
+
+    /** Only the last theme of the chain has no wider one. */
+    @Test fun theStartPageOfALongChainOfThemes() {
+        val graph = graph(chainOf("theme", "broader"))
+        assertTrue(graph.refresh())
+        val (page, time) = measureTimedValue { graph.page(KgKey.Start, "en") as KgPage.Start }
+        assertTrue(time < 15.seconds, "$time")
+        assertEquals(listOf("themes" to listOf<String?>("theme:$LINKS")), page.sections.map { it.id to it.keys() })
+        assertEquals(listOf(KgTypeCount("person", 4), KgTypeCount("theme", LINKS + 1)), page.types)
     }
 
     /** SQLite does not use these indexes to look up a number. */
