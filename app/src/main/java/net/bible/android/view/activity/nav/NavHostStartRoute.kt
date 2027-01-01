@@ -252,7 +252,8 @@ internal data class ReadingResultRequest(val code: Int, val windowId: String? = 
  *    and the same code would be somebody else's. What a key chooser was awaited for is known without the continuation
  *    (open the answer in the window that asked), so that request becomes one at `STD_REQUEST_CODE`.
  *  - A kept request names its window, and is answered there: a recreated host, and any reload of the workspace, makes the
- *    first visible window the active one.
+ *    first visible window the active one. When that window is closed or hidden, only a chosen key still belongs to it
+ *    (`NavHostComposeActivity.answerRestoredRequest`).
  *  - Any other awaited answer is dropped as one that nobody asked for.
  */
 internal class ReadingResultRequests {
@@ -365,20 +366,25 @@ internal fun <T> readingResultCollector(
  *     behind may have a live, parked `awaitChosenKey`/`awaitIntent` deferred from the ORIGINAL
  *     launch that pushed it — popping it via `popUpTo` rather than `NavResultChannel.deliver` never
  *     completes that deferred, which then hangs for the life of the Activity. [claim]ing it here and
- *     handing the request code to [resolveOrphanedMyDocumentPagesAwait] lets the caller complete it
+ *     handing the request to [resolveOrphanedMyDocumentPagesAwait] lets the caller complete it
  *     (with `RESULT_CANCELED`, mirroring backing out of `Pages` with nothing chosen), so its "no key
  *     -> go back in history" arm stays reachable rather than dangling. Safe to attempt
  *     unconditionally: a switch reached through `MyDocuments` (the ordinary `MyDocuments -> open doc
  *     -> Pages` path) never recorded this kind async in the first place, so [claim] returns null and
  *     nothing is called.
+ *
+ * When the host was recreated while `Pages` was open, its request names the window that asked and waits for no
+ * continuation ([ReadingResultRequests]): the `MyDocuments` request then takes over that window, so that the chosen
+ * document opens there, and a cancel goes back in the history there.
  */
 internal fun beforeSwitchMyDocument(
     requests: ReadingResultRequests,
     enteredFromReading: Boolean,
-    resolveOrphanedMyDocumentPagesAwait: (requestCode: Int) -> Unit,
+    resolveOrphanedMyDocumentPagesAwait: (ReadingResultRequest) -> Unit,
 ) {
+    val left = requests.claim(ReadingResultKind.MyDocumentPages)
     if (enteredFromReading) {
-        requests.record(ReadingResultKind.MyDocuments, ActivityBase.STD_REQUEST_CODE)
+        requests.record(ReadingResultKind.MyDocuments, ActivityBase.STD_REQUEST_CODE, left?.takeUnless { it.isAsync }?.windowId)
     }
-    requests.claim(ReadingResultKind.MyDocumentPages)?.let { resolveOrphanedMyDocumentPagesAwait(it.code) }
+    left?.let(resolveOrphanedMyDocumentPagesAwait)
 }

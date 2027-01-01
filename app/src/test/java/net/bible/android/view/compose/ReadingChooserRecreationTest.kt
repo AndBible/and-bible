@@ -20,6 +20,8 @@ import android.content.Intent
 import android.os.Looper
 import androidx.activity.result.ActivityResult
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.test.core.app.ApplicationProvider
@@ -30,6 +32,7 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.Window
+import net.bible.android.activity.R
 import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
@@ -52,7 +55,9 @@ import net.bible.sharedcore.nav.BookmarkResult
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
 import net.bible.sharedcore.nav.MyDocumentPagesResult
+import net.bible.sharedcore.nav.MyDocumentsResult
 import net.bible.sharedcore.nav.NavRoutes
+import net.bible.sharedcore.nav.ReadingProgressResult
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedui.nav.NavResultChannel
 import net.bible.test.ReadingFixtureOwners
@@ -375,6 +380,128 @@ class ReadingChooserRecreationTest {
         assertNull(other)
         assertShowsAlef(window(asked))
         waiting.cancel()
+    }
+
+    /** "Switch document" in the list of pages: the list of documents takes over the request. */
+    private fun switchDocument() {
+        compose.onNodeWithContentDescription(activity.getString(R.string.my_documents_switch_document)).performClick()
+        awaitHostRoute(activity, NavRoutes.MY_DOCUMENTS_PATTERN) { compose.waitForIdle() }
+        idle()
+    }
+
+    @Test fun aDocumentSwitchedToAfterTheRecreationOpensInTheWindowThatAsked() {
+        val asked = openHost()
+        openMyDocument(asked)
+        recreate()
+        switchDocument()
+        choose("myDocumentsResults", MyDocumentsResult.Selected(MY_DOCUMENT, "page"))
+        assertEquals(MY_DOCUMENT, documentOf(window(asked)))
+        assertEquals("page", window(asked).pageManager.currentPage.key?.getOsisRef())
+        assertTheOtherWindowIsUntouched(asked)
+    }
+
+    @Test fun aSwitchOfDocumentCancelledAfterTheRecreationGoesBackInTheWindowThatAsked() {
+        val asked = openHost()
+        asked.pageManager.setCurrentDocumentAndKey(book("KJV"), psalm(139))
+        history.addHistoryItem(asked)
+        openMyDocument(asked)
+        recreate()
+        switchDocument()
+        choose("myDocumentsResults", MyDocumentsResult.Cancelled)
+        assertEquals("KJV", documentOf(window(asked)))
+        assertEquals(psalm(139), window(asked).pageManager.currentPage.singleKey)
+        assertTheOtherWindowIsUntouched(asked)
+    }
+
+    private fun launch(route: String, pattern: String) {
+        activity.startActivityForResult(NavHostComposeActivity.intentFor(activity, route), ActivityBase.STD_REQUEST_CODE)
+        awaitHostRoute(activity, pattern) { compose.waitForIdle() }
+        idle()
+    }
+
+    private fun bookmarkLists(window: Window) = history.getHistory(window.id).count { it is IntentHistoryItem }
+
+    private fun chooseBookmark() =
+        choose("bookmarkResults", BookmarkResult(verse = "Ps.139.1", description = "Bookmarks", labelNo = 0, listPosition = 0))
+
+    private fun closeTheWindow(asked: Window): Window {
+        activity.hostWindowRepository.close(window(asked))
+        idle()
+        return activity.hostWindowRepository.windowList.single()
+    }
+
+    /** Any window can show a bookmark: with the one that asked gone, the active one does, and has the list in its history. */
+    @Test fun aBookmarkChosenAfterTheWindowThatAskedWasClosedOpensInTheActiveWindow() {
+        val asked = openHost()
+        launch(NavRoutes.bookmarks(), NavRoutes.BOOKMARKS_PATTERN)
+        recreate()
+        val left = closeTheWindow(asked)
+        chooseBookmark()
+        assertEquals(psalm(139), left.pageManager.currentPage.singleKey)
+        assertEquals(1, bookmarkLists(left))
+    }
+
+    @Test fun aReadingProgressChapterChosenAfterTheWindowThatAskedWasClosedOpensInTheActiveWindow() {
+        val asked = openHost()
+        launch(NavRoutes.readingProgress(0), NavRoutes.READING_PROGRESS_PATTERN)
+        recreate()
+        val left = closeTheWindow(asked)
+        choose("readingProgressResults", ReadingProgressResult.Chapter("PS", 139))
+        assertEquals(psalm(139), left.pageManager.currentPage.singleKey)
+    }
+
+    @Test fun aMyDocumentChosenAfterTheWindowThatAskedWasClosedOpensInTheActiveWindow() {
+        val asked = openHost()
+        openMyDocument(asked)
+        recreate()
+        switchDocument()
+        val left = closeTheWindow(asked)
+        choose("myDocumentsResults", MyDocumentsResult.Selected(MY_DOCUMENT, "page"))
+        assertEquals(MY_DOCUMENT, documentOf(left))
+    }
+
+    /** A key is chosen for the page of one window, so nothing opens in another. */
+    @Test fun anEntityChosenAfterTheWindowThatAskedWasClosedOpensNowhere() {
+        val asked = openHost()
+        openKnowledgeGraphChooser(asked)
+        recreate()
+        val left = closeTheWindow(asked)
+        chooseAlef()
+        assertEquals("KJV", documentOf(left))
+        assertEquals(psalm(1), left.pageManager.currentPage.singleKey)
+    }
+
+    private fun assertABookmarkOfAHiddenWindowOpensInTheActiveOne(isRecreated: Boolean) {
+        val asked = openHost()
+        launch(NavRoutes.bookmarks(), NavRoutes.BOOKMARKS_PATTERN)
+        if (isRecreated) recreate()
+        activity.hostWindowRepository.minimise(window(asked))
+        idle()
+        val other = activity.hostWindowRepository.windowList.single { it.id != asked.id }
+        chooseBookmark()
+        assertEquals(other.id, activity.hostWindowRepository.activeWindow.id)
+        assertEquals(psalm(139), other.pageManager.currentPage.singleKey)
+        assertEquals(1, bookmarkLists(other))
+        assertEquals(psalm(1), window(asked).pageManager.currentPage.singleKey)
+        assertEquals(0, bookmarkLists(window(asked)))
+    }
+
+    @Test fun aBookmarkChosenAfterTheWindowThatAskedWasHiddenOpensInTheActiveWindow() =
+        assertABookmarkOfAHiddenWindowOpensInTheActiveOne(isRecreated = false)
+
+    @Test fun aBookmarkChosenAfterTheRecreationAndAHiddenWindowThatAskedOpensInTheActiveWindow() =
+        assertABookmarkOfAHiddenWindowOpensInTheActiveOne(isRecreated = true)
+
+    /** A key goes to the page it was chosen for, also when that is not on screen. */
+    @Test fun anEntityChosenAfterTheWindowThatAskedWasHiddenOpensInThatWindow() {
+        val asked = openHost()
+        openKnowledgeGraphChooser(asked)
+        recreate()
+        activity.hostWindowRepository.minimise(window(asked))
+        idle()
+        chooseAlef()
+        assertShowsAlef(window(asked))
+        assertTheOtherWindowIsUntouched(asked)
     }
 
     private companion object {

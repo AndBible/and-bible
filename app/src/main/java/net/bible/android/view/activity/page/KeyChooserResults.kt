@@ -212,6 +212,10 @@ object KeyChooserResults {
         return book to key
     }
 
+    /** Whether [extras] carry an answer that [apply] applies. */
+    fun isKeyChoice(extras: Bundle?): Boolean =
+        extras != null && chosenKeyFrom(extras.getString(ActivityResultKind.EXTRA)) { extras.getString(it) } != null
+
     /**
      * Apply a `RESULT_OK` key-chooser result carried by [extras] to [pageManager].
      *

@@ -2027,8 +2027,8 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      */
     private fun onSwitchMyDocumentFromPages() {
         val enteredFromReading = navController?.previousBackStackEntry?.destination?.route == NavRoutes.READING
-        beforeSwitchMyDocument(readingResultRequests, enteredFromReading) { requestCode ->
-            onActivityResult(requestCode, Activity.RESULT_CANCELED, null)
+        beforeSwitchMyDocument(readingResultRequests, enteredFromReading) { request ->
+            deliverReadingResult(request, Activity.RESULT_CANCELED, null)
         }
     }
 
@@ -2074,7 +2074,8 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
                 // the result -- here.
                 try {
                     val resultIntent = NavResultIntents.forBookmarks(result)
-                    // The list goes to the history of the active window: that must be the one that asked.
+                    // The list goes to the history of the active window, where the bookmark opens: the one that asked,
+                    // unless that was closed or hidden meanwhile ([answerRestoredRequest]).
                     request.windowId?.let { hostWindowRepository.getWindow(IdType(it)) }
                         ?.let { activateWindowOf(it.pageManager.currentPage) }
                     historyTraversal.historyManager.addHistoryItem(null, resultIntent)
@@ -2140,19 +2141,19 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
     /**
      * Answer a request that was open when the host was recreated ([ReadingResultRequests]), in the window that asked:
      * what `AndroidKeyChooserLauncher.awaitChosenKey` and the `STD_REQUEST_CODE` arms do.
+     *
+     * A chosen key is for the page of that window: it opens there also when the window is hidden, and nowhere when it was
+     * closed. Any other answer (bookmark, reading progress, my document) opens in the active window, which is the one that
+     * asked if that is on screen, just as it does when the host was not recreated.
      */
     private fun answerRestoredRequest(windowId: String, resultCode: Int, data: Intent?) {
-        val window = hostWindowRepository.getWindow(IdType(windowId))
-        if (window == null) {
-            Log.w(TAG_READING_RESULTS, "The window that asked was closed; its answer is dropped.")
-            return
-        }
-        val pageManager = window.pageManager
-        val isOnScreen = activateWindowOf(pageManager.currentPage)
-        if (resultCode == RESULT_CANCELED) {
-            if (isOnScreen && pageManager.currentPage.key == null) goBackInHistory()
-        } else if (!KeyChooserResults.apply(pageManager, data?.extras, lifecycleScope)) {
-            applyInGraphStdResult(resultCode, data)
+        val pageManager = hostWindowRepository.getWindow(IdType(windowId))?.pageManager
+        val isOnScreen = pageManager != null && activateWindowOf(pageManager.currentPage)
+        when {
+            resultCode == RESULT_CANCELED -> if (isOnScreen && pageManager.currentPage.key == null) goBackInHistory()
+            !KeyChooserResults.isKeyChoice(data?.extras) -> applyInGraphStdResult(resultCode, data)
+            pageManager == null -> Log.w(TAG_READING_RESULTS, "The window that asked was closed; the chosen key is dropped.")
+            else -> KeyChooserResults.apply(pageManager, data?.extras, lifecycleScope)
         }
     }
 

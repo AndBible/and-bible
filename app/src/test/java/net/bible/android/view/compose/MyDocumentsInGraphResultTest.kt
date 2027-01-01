@@ -539,8 +539,8 @@ class MyDocumentsInGraphResultTest {
                 // method does, just not gone through the Activity to reach it.
                 val enteredFromReading =
                     navController.previousBackStackEntry?.destination?.route == NavRoutes.READING
-                beforeSwitchMyDocument(requests, enteredFromReading) { requestCode ->
-                    resolvedOrphanRequestCode = requestCode
+                beforeSwitchMyDocument(requests, enteredFromReading) { request ->
+                    resolvedOrphanRequestCode = request.code
                 }
             },
         )
