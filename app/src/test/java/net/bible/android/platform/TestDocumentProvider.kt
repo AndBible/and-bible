@@ -32,6 +32,9 @@ class TestDocumentProvider : ContentProvider() {
     var refusesReading = false
     /** The size query waits for this, as that of a cloud provider may. */
     var queryWaitsFor: CountDownLatch? = null
+    /** Counted down when a size query starts to wait; [queryThread] is then set. */
+    val queryStarted = CountDownLatch(1)
+    @Volatile var queryThread: Thread? = null
     /** Runs when a document or folder is asked for; [created] counts them. */
     var onCreation: () -> Unit = {}
     var created = 0
@@ -53,7 +56,11 @@ class TestDocumentProvider : ContentProvider() {
     }
 
     override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): MatrixCursor {
-        queryWaitsFor?.await()
+        queryWaitsFor?.let {
+            queryThread = Thread.currentThread()
+            queryStarted.countDown()
+            it.await()
+        }
         if (queryFails) throw UnsupportedOperationException("query")
         return MatrixCursor(arrayOf(OpenableColumns.SIZE)).apply { addRow(arrayOf(size)) }
     }

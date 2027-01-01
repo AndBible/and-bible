@@ -23,6 +23,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.robolectric.Robolectric
@@ -37,6 +38,7 @@ import java.io.IOException
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK], shadows = [ShadowSync::class])
 class AndroidMyDocumentFilesTest {
     @get:Rule val folder = TemporaryFolder()
+    @get:Rule val timeout: Timeout = Timeout.seconds(120)
 
     private lateinit var provider: TestDocumentProvider
     private lateinit var document: File
@@ -104,7 +106,9 @@ class AndroidMyDocumentFilesTest {
         provider.created
     }
 
+    /** The first page fails as well: a cancellation seen only while a page is written would stop the loop anyway. */
     @Test fun aCancelledExportWritesNoFurtherPage() {
+        provider.failingCreations = 1
         assertEquals(1, creationsOfACancelledExport { files.exportPagesToFolder(listOf(page, page), tree) })
     }
 

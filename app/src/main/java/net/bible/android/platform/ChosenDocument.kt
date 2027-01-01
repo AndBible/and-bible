@@ -36,6 +36,9 @@ private val EMPTY_CHECK_LIMIT = 10.seconds
  * "Has it" goes only as far as the system can tell. Behind a pipe there is nothing to sync, and a provider may upload
  * the content after the document was closed: a failure there cannot be seen, and the save counts as good.
  *
+ * Only the check whether the document is empty has a time limit. Opening, writing, syncing and closing it can still block
+ * on a provider that does not answer, and a save cancelled during the check can leave a new, empty document.
+ *
  * A failure removes the document if it was empty before, so that an incomplete file cannot be taken for a good one. A
  * document that had content, or may have had, stays: a cloud provider may still have the old content intact. A storage
  * that does not tell within [emptyCheckLimit] whether the document is empty counts as "may have had".
@@ -68,13 +71,12 @@ private class UnclosedStream(stream: OutputStream) : FilterOutputStream(stream) 
 }
 
 /**
- * The answers of a descriptor that has nothing to sync, such as the pipe of a cloud provider. `EBADF` is among them
- * because a document served through `StorageManager.openProxyFileDescriptor` goes through `FuseAppLoop`, which turns
- * the `ENOSYS` of a provider without `onFsync` into `EBADF`. The descriptor itself cannot be a closed one here: the
- * writer given to [replaceDocument] gets a stream that does not close it.
+ * The answers of a descriptor that has nothing to sync, such as the pipe of a cloud provider. `EBADF` is not one of
+ * them: `FuseAppLoop`, behind `StorageManager.openProxyFileDescriptor`, answers it for any failure of the provider
+ * that is not an `ErrnoException`. A proxy provider without `onFsync` answers `EINVAL`.
  */
 private val SYNC_NOT_SUPPORTED = setOf(
-    OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS, OsConstants.EBADF,
+    OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS,
 )
 
 private fun sync(stream: OutputStream) {
@@ -115,27 +117,37 @@ private fun ContentResolver.open(document: Uri, mode: String): OutputStream =
 /**
  * [readsAsEmpty] with a time limit. A cloud provider may block in it for ever and cancelling a coroutine does not
  * interrupt that, so it runs on a thread of its own that the save only waits for. An answer after [limit] goes nowhere,
- * and no answer means "not known to be empty".
+ * and no answer means "not known to be empty". Once the wait has ended, the thread starts no read of the document,
+ * which is being written by then.
  */
 private suspend fun ContentResolver.isKnownEmpty(document: Uri, limit: Duration): Boolean {
     val answer = CompletableDeferred<Boolean>()
-    thread(isDaemon = true, name = "$TAG-empty-check") { answer.complete(readsAsEmpty(document)) }
-    // On a real dispatcher, as the limit is about a real thread: a test dispatcher would skip it.
-    return withContext(Dispatchers.IO) { withTimeoutOrNull(limit) { answer.await() } }
-        ?: false.also { Log.w(TAG, "No answer in $limit whether the document is empty") }
+    thread(isDaemon = true, name = "$TAG-empty-check") {
+        answer.complete(readsAsEmpty(document, stillAwaited = { answer.isActive }))
+    }
+    return try {
+        // On a real dispatcher, as the limit is about a real thread: a test dispatcher would skip it.
+        withContext(Dispatchers.IO) { withTimeoutOrNull(limit) { answer.await() } }
+            ?: false.also { Log.w(TAG, "No answer in $limit whether the document is empty") }
+    } finally {
+        answer.cancel() // After the time limit or a cancellation; an answered one stays as it is.
+    }
 }
 
 /**
  * Whether the document has no content: its size is told as 0 and reading it gives nothing. The size alone is not
- * enough, as a cloud provider may tell 0 for an upload that it has not finished. False when either is not known.
+ * enough, as a cloud provider may tell 0 for an upload that it has not finished. False when either is not known, or
+ * when [stillAwaited] tells that nobody waits for the answer.
+ *
+ * Runs on a thread of its own, where anything thrown would reach the app's crash handler: everything is caught.
  */
-private fun ContentResolver.readsAsEmpty(document: Uri): Boolean = try {
+private fun ContentResolver.readsAsEmpty(document: Uri, stillAwaited: () -> Boolean): Boolean = try {
     val sizeIsZero = query(document, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
         val column = it.getColumnIndex(OpenableColumns.SIZE)
         column >= 0 && it.moveToFirst() && !it.isNull(column) && it.getLong(column) == 0L
     } ?: false
-    sizeIsZero && openInputStream(document)?.use { it.read() == -1 } ?: false
-} catch (e: Exception) {
+    sizeIsZero && stillAwaited() && openInputStream(document)?.use { stillAwaited() && it.read() == -1 } ?: false
+} catch (e: Throwable) {
     Log.w(TAG, "Not known whether the document is empty", e)
     false
 }
