@@ -17,7 +17,7 @@
 <template>
   <KgItemList
       v-if="items.length > 0"
-      :items="items" :display="display" :summary="summary" :is-word="isWord" :hide-role="hideRole"
+      :items="items" :display="display" :summary="summary" :is-word="isWord" :hide-role="hideRole" :is-passage="isPassage"
   />
   <div v-for="({text, uncertain}, index) in texts" :key="index">
     <bdi dir="auto">{{ text }}</bdi>
@@ -39,9 +39,10 @@ withDefaults(defineProps<{
     summary?: boolean
     isWord?: boolean
     hideRole?: boolean
+    isPassage?: boolean
     texts?: {text: string, uncertain: boolean}[]
     notes?: string[]
-}>(), {items: () => [], display: "inline", summary: false, isWord: false, hideRole: false, texts: () => [], notes: () => []});
+}>(), {items: () => [], display: "inline", summary: false, isWord: false, hideRole: false, isPassage: false, texts: () => [], notes: () => []});
 
 const {strings} = useKgLabels();
 </script>

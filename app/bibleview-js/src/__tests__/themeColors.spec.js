@@ -172,6 +172,10 @@ const EXPECTED_TOKENS = {
 // alpha the site had BEFORE this round. The token supplies the tone; this map is what stops the
 // tone change from also becoming an opacity change. Add a site → add its entry here.
 const EXPECTED_TINTS = {
+    "../components/knowledge-graph/KgPageFrame.vue": [
+        {token: "--accent-rgb", alpha: "0.35"},
+        {token: "--accent-rgb", alpha: "0.1"},
+    ],
     "../common.scss": [
         {token: "--accent-rgb", alpha: "0.5"},
         {token: "--accent-rgb", alpha: "0.6"},

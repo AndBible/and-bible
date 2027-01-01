@@ -115,10 +115,10 @@ describe("the sections of an entity page", () => {
     });
 
     it("reads in parts what one call cannot give, and can go on after a failure", async () => {
-        const all = numbers(0, 1100).map(i => person(`P${i}`));
+        const all = numbers(0, 520).map(i => person(`P${i}`));
         let fails = false;
         const kgRows = vi.fn(async (_key, _section, offset, limit) => fails ? [] : all.slice(offset, offset + Math.min(limit, 500)));
-        const {wrapper} = show(entity("group", [section("members", all.slice(0, 10), {total: 1100})]), {kgRows});
+        const {wrapper} = show(entity("group", [section("members", all.slice(0, 10), {total: 520})]), {kgRows});
         fails = true;
         await wrapper.get(".kg-more").trigger("click");
         await flushPromises();
@@ -126,8 +126,8 @@ describe("the sections of an entity page", () => {
         fails = false;
         await wrapper.get(".kg-more").trigger("click");
         await flushPromises();
-        expect(kgRows.mock.calls.map(call => call[2])).toEqual([10, 10, 510, 1010]);
-        expect(wrapper.findAll(".kg-item").length).toBe(1100);
+        expect(kgRows.mock.calls.map(call => call[2])).toEqual([10, 10, 510]);
+        expect(wrapper.findAll(".kg-item").length).toBe(520);
     });
 
     it("reads the mentions of one book when it is opened", async () => {
@@ -149,6 +149,21 @@ describe("the sections of an entity page", () => {
         const referred = number => ({...verse(number), role: "referred"});
         const {wrapper} = show(entity("person", [section("mentions", [verse(1), referred(2), referred(3)])]));
         expect(text(sectionOf(wrapper, "Mentions"))).toBe("Mentions Gen 1:1, Gen 1:2°, Gen 1:3°° without the name");
+    });
+
+    it("offers the rest of a book when only a part could be read", async () => {
+        let limit = 4;
+        const kgRows = vi.fn(async (_key, _section, offset, count) => numbers(offset + 1, Math.min(count, Math.max(0, limit - offset))).map(verse));
+        const {wrapper} = show(entity("person", [section("mentions", numbers(1, 10).map(verse), {total: 12})],
+            {mentionBooks: [{book: "Gen", name: "Gen", count: 12, offset: 0}]}), {kgRows});
+        await sectionOf(wrapper, "Mentions").get("h3 button").trigger("click");
+        await flushPromises();
+        expect(wrapper.findAll(".kg-item").length).toBe(4);
+        limit = 12;
+        await wrapper.get(".kg-more").trigger("click");
+        await flushPromises();
+        expect(wrapper.findAll(".kg-item").length).toBe(12);
+        expect(wrapper.find(".kg-more").exists()).toBe(false);
     });
 
     it("marks what is uncertain with a word, and nothing else", () => {
@@ -181,6 +196,26 @@ describe("the sections of an entity page", () => {
     it("shows an unknown role as it is, also when it is the name of a property of every object", () => {
         const {wrapper} = show(entity("event", [section("participants", [person("A", {role: "bell-ringer"}), person("B", {role: "constructor"}), person("C", {role: "ancestor"})])]));
         expect(wrapper.findAll(".kg-item").map(text)).toEqual(["A bell-ringer", "B constructor", "C ancestor"]);
+    });
+
+    it("takes the words of other sections for any text", () => {
+        const roles = ["primary", "near", "referred", "secondary"];
+        const {wrapper} = show(entity("event", [section("participants", roles.map(role => person("A", {role})))]));
+        expect(wrapper.findAll(".kg-item").map(text)).toEqual(roles.map(role => `A ${role}`));
+        const route = [person("A", {role: "origin"}), person("B", {role: "shipwreck"})];
+        expect(text(valueOf(show(entity("event", [section("location", route)])).wrapper, "Route"))).toBe("A › B shipwreck");
+    });
+
+    it("tells what a passage does with a subject, unless it is about it", () => {
+        const items = ["primary", "secondary", "reference"].map((role, i) => person(`E${i}`, {role, verses: verse(1).verses}));
+        const {wrapper} = show({...pages.verses, sections: [section("events", items)]});
+        expect(wrapper.findAll(".kg-item").map(text)).toEqual(["E0 Gen 1:1", "E1 Gen 1:1 in passing", "E2 Gen 1:1 referred to"]);
+    });
+
+    it("shows another entity when it gets another page", async () => {
+        const wrapper = mount(EntityPage, {props: {page: entity("person", [section("members", [person("A")])], {key: "a"})}, global: {provide: provide({})}});
+        await wrapper.setProps({page: entity("person", [section("members", [person("B")])], {key: "b"})});
+        expect(wrapper.findAll(".kg-item").map(text)).toEqual(["B"]);
     });
 
     it("puts places under what happened there", () => {

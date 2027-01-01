@@ -16,13 +16,14 @@
   -->
 <!-- Instead of a page: the graph has nothing for the key, or there is no graph, or the selection has no verses of it. -->
 <template>
-  <KgPageFrame :icon="faShareNodes" :kind="strings.kgGraphName" :title="title">
-    <p>{{ text }}</p>
+  <KgPageFrame :icon="faShareNodes" :kind="strings.kgGraphName" :title="texts[0]">
+    <p>{{ texts[1] }}</p>
     <p v-if="page.type !== 'unavailable'"><a :href="kgLink('start')">{{ strings.kgOpenStart }}</a></p>
   </KgPageFrame>
 </template>
 
 <script setup lang="ts">
+import {computed} from "vue";
 import {faShareNodes} from "@fortawesome/free-solid-svg-icons";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import {KgNotFoundPage, KgNoVersesPage, KgUnavailablePage} from "@/types/knowledge-graph";
@@ -34,9 +35,9 @@ const props = defineProps<{ page: KgNotFoundPage | KgUnavailablePage | KgNoVerse
 const {strings} = useKgLabels();
 
 // A page type that a later version of the app knows is, for this one, a page that is not there.
-const [title, text] = {
+const texts = computed(() => ({
     "no-verses": [strings.kgExplore, strings.kgNothingHere],
     "unavailable": [strings.kgUnavailableTitle, strings.kgUnavailable],
     "not-found": [strings.kgNotFoundTitle, strings.kgNotFound],
-}[props.page.type] ?? [strings.kgNotFoundTitle, strings.kgNotFound];
+})[props.page.type] ?? [strings.kgNotFoundTitle, strings.kgNotFound]);
 </script>

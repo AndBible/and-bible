@@ -293,8 +293,8 @@ type TranslatedStrings = {
     kgPredicateRole_origin: string
     kgPredicateRole_waypoint: string
     kgPredicateRole_destination: string
-    kgPredicateRole_secondary: string
-    kgPredicateRole_reference: string
+    kgPassage_secondary: string
+    kgPassage_reference: string
     kgReferredMark: string
 }
 

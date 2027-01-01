@@ -16,6 +16,7 @@
   -->
 <template>
   <KgPageFrame
+      :key="page.key"
       :icon="TYPE_ICONS[page.entityType]" :kind="typeLabel(page.entityType)" :title="page.name"
       :sources="compact ? [] : page.sources" :compact="compact"
   >

@@ -19,7 +19,7 @@
     <p v-if="sections.length === 0">{{ strings.kgNothingHere }}</p>
     <template v-for="section in sections" :key="section.id">
       <KgNamedSection v-if="section.id === 'named' || section.id === 'referred'" :section="section" :page-key="pageKey"/>
-      <KgSection v-else :section="section" :page-key="pageKey" :display="section.id === 'events' ? 'rows' : undefined"/>
+      <KgSection v-else :section="section" :page-key="pageKey" is-passage :display="section.id === 'events' ? 'rows' : undefined"/>
     </template>
   </KgPageFrame>
 </template>

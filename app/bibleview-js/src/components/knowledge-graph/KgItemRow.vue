@@ -45,17 +45,20 @@ const props = withDefaults(defineProps<{
     summary?: boolean
     hideRole?: boolean
     hideVerses?: boolean
-}>(), {isWord: false, summary: false, hideRole: false, hideVerses: false});
+    /** The role is the kind of a passage, and not any text. */
+    isPassage?: boolean
+}>(), {isPassage: false, isWord: false, summary: false, hideRole: false, hideVerses: false});
 
-const {strings, sprintf, roleLabel} = useKgLabels();
+const {strings, sprintf, roleLabel, passageLabel} = useKgLabels();
 
 /** Most mentions of some are such ones, so they have a mark that the list explains once. */
-const isReferred = computed(() => props.item.role === "referred");
+const isReferred = computed(() => !props.item.ref && props.item.role === "referred");
 
-// The normal case: a passage that tells of something, and a place among those that are near.
-const PLAIN_ROLES = ["primary", "near"];
-const role = computed(() =>
-    props.hideRole || !props.item.role || PLAIN_ROLES.includes(props.item.role) ? null : roleLabel(props.item.role));
+const role = computed(() => {
+    const {role} = props.item;
+    if (props.hideRole || !role) return null;
+    return props.isPassage ? passageLabel(role) : roleLabel(role);
+});
 
 const number = (name: string) => {
     const text = props.item.extra[name];

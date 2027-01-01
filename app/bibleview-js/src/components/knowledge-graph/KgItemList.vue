@@ -21,12 +21,13 @@
           :item="item"
           :is-word="isWord"
           :summary="summary"
-          :hide-role="hideRole || display === 'route'"
+          :hide-role="hideRole || isPlain(item)"
+          :is-passage="isPassage"
           :hide-verses="display === 'chips'"
       /><template v-if="isInline && index < items.length - 1 && !item.note && !items[index + 1].note">{{ separator }}</template>
     </li>
   </component>
-  <div v-if="items.some(({role}) => role === 'referred')" class="kg-role kg-muted">{{ REFERRED_MARK }} {{ strings.kgReferredMark }}</div>
+  <div v-if="items.some(({ref, role}) => !ref && role === 'referred')" class="kg-role kg-muted">{{ REFERRED_MARK }} {{ strings.kgReferredMark }}</div>
 </template>
 
 <script setup lang="ts">
@@ -41,9 +42,14 @@ const props = withDefaults(defineProps<{
     isWord?: boolean
     summary?: boolean
     hideRole?: boolean
-}>(), {isWord: false, summary: false, hideRole: false});
+    isPassage?: boolean
+}>(), {isPassage: false, isWord: false, summary: false, hideRole: false});
 
 const {strings} = useKgLabels();
+
+/** The order of a route says what these are, and the heading of near places that they are near. */
+const isPlain = ({role}: KgItem) => props.display === "route" ? ["origin", "waypoint", "destination"].includes(role ?? "")
+    : props.display === "chips" && role === "near";
 
 const isInline = computed(() => !["rows", "numbered", "chips"].includes(props.display));
 // This arrow head turns with the direction of the text.

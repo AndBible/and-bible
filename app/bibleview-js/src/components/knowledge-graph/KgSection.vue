@@ -62,7 +62,9 @@ const props = withDefaults(defineProps<{
     folded?: boolean
     /** Those of the section `mentions`. */
     books?: KgBookCount[]
-}>(), {grid: false, heading: undefined, display: undefined, summary: undefined, folded: false, books: () => []});
+    /** The role of a row is the kind of its passage. */
+    isPassage?: boolean
+}>(), {isPassage: false, grid: false, heading: undefined, display: undefined, summary: undefined, folded: false, books: () => []});
 
 const {strings, sprintf, sectionLabel, roleLabel, estimate} = useKgLabels();
 const {items, loading, isComplete, loadAll} = useKgSectionRows(props.pageKey, props.section);
@@ -81,6 +83,7 @@ interface Content {
     summary: boolean
     isWord: boolean
     hideRole: boolean
+    isPassage: boolean
     /** Instead of rows. */
     texts: {text: string, uncertain: boolean}[]
     notes: string[]
@@ -93,7 +96,7 @@ interface Line {
 
 const line = (label: string, values: Partial<Content>): Line => ({label, content: {
     items: [], display: display.value, summary: props.summary ?? showsSummary(props.section),
-    isWord: props.section.id === "words", hideRole: false, texts: [], notes: [], ...values,
+    isWord: props.section.id === "words", hideRole: false, isPassage: props.isPassage, texts: [], notes: [], ...values,
 }});
 
 const unique = (words: (string | null)[]) => [...new Set(words)];

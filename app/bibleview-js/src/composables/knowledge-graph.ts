@@ -157,6 +157,8 @@ export function useKgLabels() {
 
     const sectionLabel = (id: string) => label("kgSection", id);
     const roleLabel = (role: string) => label("kgPredicateRole", role) ?? role;
+    /** Nothing for the normal case, a passage that tells of its subject. */
+    const passageLabel = (kind: string) => kind === "primary" ? null : label("kgPassage", kind) ?? kind;
     const factLabel = (key: string) => label("kgFact", key);
     const typeLabel = (type: KgEntityType) => label("kgType", type) ?? type;
     const typesLabel = (type: KgEntityType) => label("kgTypes", type) ?? type;
@@ -177,7 +179,7 @@ export function useKgLabels() {
         return chronology ? `${about} (${label("kgChronology", chronology) ?? chronology})` : about;
     }
 
-    return {strings, sprintf, sectionLabel, roleLabel, factLabel, typeLabel, typesLabel, estimate};
+    return {strings, sprintf, sectionLabel, roleLabel, passageLabel, factLabel, typeLabel, typesLabel, estimate};
 }
 
 /** The most rows that one call of `kgRows` gives. */
