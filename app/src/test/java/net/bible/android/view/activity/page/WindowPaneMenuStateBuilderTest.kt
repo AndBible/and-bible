@@ -516,19 +516,6 @@ Lang=en""",
         assertNull(disableSync.iconKey)
     }
 
-    /**
-     * The failure this guards against is a builder emitting a key the host's `menuIconResIds` map
-     * lacks — the icon then silently disappears (same drift risk as
-     * `ComposeReadingViewHostTest.drawerIconResIdsCoverEveryBuilderIconKey`).
-     *
-     * NOTE this only covers the rows visible on THIS test's default single-window fixture — most
-     * gated rows (`changeToNormal`, `moveWindowSubMenu`, `addWholePageBookmark`, `exportHtml`/
-     * `exportStudypad`/`exportStudypadCsv`, `goToReference`, `goToSpeak`, `windowClose`,
-     * `llmActionsSubMenu`, and `pinMode` unless autoPin is off) are absent here, so a renamed/
-     * removed map entry only THEY depend on would NOT fail this test. The exhaustive,
-     * state-independent guarantee is `ComposeReadingViewHostTest.menuIconResIdsIsExactlyTheseTwentyThreeKeys`
-     * — don't over-trust this test alone.
-     */
     /** A knowledge graph page is no text: nothing to bookmark, and nothing to send to an LLM. */
     @Test
     fun aKnowledgeGraphPageOffersNoWholePageBookmarkAndNoLlmActions() {
@@ -555,6 +542,19 @@ Lang=en""",
         assertEquals(emptySet<String>(), offered())
     }
 
+    /**
+     * The failure this guards against is a builder emitting a key the host's `menuIconResIds` map
+     * lacks — the icon then silently disappears (same drift risk as
+     * `ComposeReadingViewHostTest.drawerIconResIdsCoverEveryBuilderIconKey`).
+     *
+     * NOTE this only covers the rows visible on THIS test's default single-window fixture — most
+     * gated rows (`changeToNormal`, `moveWindowSubMenu`, `addWholePageBookmark`, `exportHtml`/
+     * `exportStudypad`/`exportStudypadCsv`, `goToReference`, `goToSpeak`, `windowClose`,
+     * `llmActionsSubMenu`, and `pinMode` unless autoPin is off) are absent here, so a renamed/
+     * removed map entry only THEY depend on would NOT fail this test. The exhaustive,
+     * state-independent guarantee is `ComposeReadingViewHostTest.menuIconResIdsIsExactlyTheseTwentyThreeKeys`
+     * — don't over-trust this test alone.
+     */
     @Test
     fun everyPaneMenuIconKeyIsResolvableByTheHost() {
         fun keys(items: List<WindowPaneMenuItem>): Set<String> =
