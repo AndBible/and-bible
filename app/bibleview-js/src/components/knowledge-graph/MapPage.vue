@@ -53,7 +53,7 @@
             <a :href="kgLink('entity/' + marker.ref.key)"><bdi dir="auto">{{ marker.ref.name }}</bdi></a>
             <template v-if="doubt">{{ " " }}<span class="kg-uncertain">{{ doubt }}</span></template>
             <template v-if="!located">{{ " " }}<span class="kg-muted">{{ strings.kgMapNoPosition }}</span></template>
-            <ul v-if="!located && marker.candidates.length > 0" class="kg-summary">
+            <ul v-if="!(canShow && located) && marker.candidates.length > 0" class="kg-summary">
               <li v-for="(candidate, index) in marker.candidates" :key="index">
                 <bdi dir="auto">{{ candidate.label ?? strings.kgMapOtherPosition }}</bdi>{{ " " }}{{ confidence(candidate.score) }}
               </li>
@@ -174,8 +174,10 @@ const NONE: never[] = [];
 const candidatesOnMap = computed(() => showCandidates.value ? candidates.value.filter(hasPosition) : NONE);
 
 function select(keys: string[]) {
+    // The chosen place lies above its other positions: a press that was meant for one of them must not hide them.
+    const isSame = keys.length === 1 && keys[0] === selected.value?.ref.key;
     selection.value = keys;
-    showCandidates.value = false;
+    if (!isSame) showCandidates.value = false;
 }
 
 function onEscape(event: KeyboardEvent) {

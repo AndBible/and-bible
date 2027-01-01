@@ -390,7 +390,9 @@ describe("the drawing", () => {
         expect(all("button").filter(b => /Show only|on the map/.test(text(b) + b.attributes("aria-label")))).toEqual([]);
         expect(wrapper.find(".kg-map-panel").exists()).toBe(false);
         expect(wrapper.find(".kg-map-legend").exists()).toBe(false);
-        expect(all(".kg-map-places li")).toHaveLength(2);
+        expect(all(".kg-map-places > ul > li")).toHaveLength(2);
+        // There is no panel that could say where else the place may have been.
+        expect(text(wrapper.get(".kg-map-places"))).toContain("South mound");
         expect(all(".kg-map-leg")).toHaveLength(2);
     });
 
@@ -553,6 +555,9 @@ describe("the panel", () => {
         await click(markerOf("a"));
         await click(button(panel(), "Other proposed positions: 1"));
         expect(all(".kg-map-candidate").map(text)).toEqual([strings.kgMapOtherPosition]);
+        // The place itself lies above the others: a press that hits it again leaves them.
+        await click(markerOf("a"));
+        expect(all(".kg-map-candidate")).toHaveLength(1);
     });
 
     it("offers each of the places that one press can mean", async () => {

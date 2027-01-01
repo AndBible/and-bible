@@ -458,10 +458,13 @@ watch(() => props.legs, updateLines, {flush: "post"});
 watch(() => [props.markers, props.numbers, props.selected], updatePlaces, {flush: "post"});
 watch(() => props.candidates, updateCandidates, {flush: "post"});
 
-/** `remove` leaves a pinch that is going on: its next frame and its listeners on the document then fail. */
+/**
+ * `remove` leaves what a pinch has started: its next frame then fails, and its listeners on the document, which stay also
+ * after two fingers that did not move, would keep the whole map in memory.
+ */
 function stopPinch() {
     const pinch = (map as unknown as {touchZoom?: Record<string, any>}).touchZoom;
-    if (!pinch?._zooming) return;
+    if (!pinch) return;
     pinch._zooming = false;
     L.Util.cancelAnimFrame(pinch._animRequest);
     const page = document as unknown as HTMLElement;
