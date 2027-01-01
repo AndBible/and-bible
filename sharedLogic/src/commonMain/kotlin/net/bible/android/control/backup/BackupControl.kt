@@ -371,15 +371,15 @@ class BackupControl(
         var dataAsBefore = true
         try {
             if (!unpackOldMonolithicDatabase(source, tmpFile)) return@withContext false
-            // A running sync may need replacement admission to finish. Never wait for it while owning that gate.
-            beforeRestore(SyncableDatabaseDefinition.ALL.toList(), syncWasOn)
             reloadingAfterReplace {
-                DatabaseContainer.replacingDatabases { token ->
-                    currentCoroutineContext().ensureActive()
-                    // From the first move aside, either finish or roll back with an active coroutine.
-                    withContext(NonCancellable) {
-                        dataAsBefore = false
-                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone, onStorageFull)
+                withSyncOff(SyncableDatabaseDefinition.ALL.toList(), syncWasOn) {
+                    DatabaseContainer.replacingDatabases { token ->
+                        currentCoroutineContext().ensureActive()
+                        // From the first move aside, either finish or roll back with an active coroutine.
+                        withContext(NonCancellable) {
+                            dataAsBefore = false
+                            swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone, onStorageFull)
+                        }
                     }
                 }
             }
@@ -999,30 +999,36 @@ class BackupControl(
     }
 
     /**
-     * Turns the synchronization of [categories] off; those that were on are added to [syncWasOn], for [turnSyncOnAgain].
-     * Call it after the last question: the end of the process leaves them off.
+     * Runs [replace], which replaces databases, with the synchronization of [categories] off and no sync pass under way
+     * ([CloudSync.withoutSyncPasses], #4444). Those that were on are added to [syncWasOn], for [turnSyncOnAgain]. Call it
+     * after the last question, as the end of the process leaves them off, and never inside a replacement: a running
+     * pass may need the admission to finish.
      */
-    private suspend fun beforeRestore(
-        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>,
-    ) {
-        if (!DatabaseContainer.ready || categories.isEmpty()) return
+    private suspend fun <T> withSyncOff(
+        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>, replace: suspend () -> T,
+    ): T {
         fun turnOff() {
             // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
-            if (DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
+            if (DatabaseContainer.ready && DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
                 syncWasOn += category
                 category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
             }
         }
         // First, as the running pass may itself turn a category off (a failed merge) or on (a join).
-        if (cloudSync.signedIn) {
+        val mayBeRunning = { DatabaseContainer.ready && categories.isNotEmpty() && cloudSync.signedIn }
+        if (mayBeRunning()) {
             notifier.showInfo(strings.disablingSync)
             cloudSync.waitUntilFinished()
         }
         turnOff()
         // One that started just before the switches went off. What it turns off itself in that moment cannot be seen.
-        if (cloudSync.signedIn) {
+        if (mayBeRunning()) {
             cloudSync.waitUntilFinished()
             turnOff()
+        }
+        return cloudSync.withoutSyncPasses {
+            turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
+            replace()
         }
     }
 
@@ -1224,66 +1230,66 @@ class BackupControl(
         var dataAsBefore = true
         try {
             val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
-            // A running sync may need replacement admission to finish: wait for it before asking for that.
-            beforeRestore(plan.restoredCategories, syncWasOn)
-            DatabaseContainer.replacingDatabases { token ->
-                currentCoroutineContext().ensureActive()
-                withContext(NonCancellable) {
-                    dataAsBefore = false
-                    val names = plan.toRestore.map { it.first }
-                    val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
-                    var skippedAddonItems = 0L
-                    var section: String? = null // the one being worked on, for the error
-                    var openingAll = false
-                    try {
-                        if (names.isNotEmpty()) {
-                            replacement.prepare()
-                            for ((fileName, f) in plan.toRestore) {
+            withSyncOff(plan.restoredCategories, syncWasOn) {
+                DatabaseContainer.replacingDatabases { token ->
+                    currentCoroutineContext().ensureActive()
+                    withContext(NonCancellable) {
+                        dataAsBefore = false
+                        val names = plan.toRestore.map { it.first }
+                        val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
+                        var skippedAddonItems = 0L
+                        var section: String? = null // the one being worked on, for the error
+                        var openingAll = false
+                        try {
+                            if (names.isNotEmpty()) {
+                                replacement.prepare()
+                                for ((fileName, f) in plan.toRestore) {
+                                    section = fileName
+                                    replacement.stage(f, fileName, consume = true)
+                                }
+                                section = null
+                                for (fileName in names) {
+                                    Log.i(TAG, "Restoring $fileName")
+                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                }
+                                replacement.replace()
+                            }
+                            DatabaseContainer.resetOwned(token)
+                            // Room migrates a database on its first access: do it while the old file can still be put back.
+                            // The opening of the container already does it for several, so it cannot tell the one at fault.
+                            if (DatabaseContainer.ready) {
+                                openingAll = true
+                                DatabaseContainer.instance
+                                openingAll = false
+                            }
+                            for (fileName in names) {
                                 section = fileName
-                                replacement.stage(f, fileName, consume = true)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
+                                else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+                            }
+                            for ((category, f) in plan.toImport) {
+                                section = category.filename
+                                skippedAddonItems += importDatabaseFile(category, f)
                             }
                             section = null
-                            for (fileName in names) {
-                                Log.i(TAG, "Restoring $fileName")
-                                if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance
+                                afterRestore(plan.restoredCategories)
                             }
-                            replacement.replace()
+                            if (names.isNotEmpty()) replacement.commit()
+                        } catch (e: Throwable) {
+                            // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
+                            Log.e(TAG, "Zip restore failed while committing $names", e)
+                            if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
+                            dataAsBefore = undoReplacement(replacement, token, e)
+                            if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
+                            // Leaving a section out helps only when others remain, and none is at fault for a full disk.
+                            val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
+                            throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
                         }
-                        DatabaseContainer.resetOwned(token)
-                        // Room migrates a database on its first access: do it while the old file can still be put back.
-                        // The opening of the container already does it for several, so it cannot tell the one at fault.
-                        if (DatabaseContainer.ready) {
-                            openingAll = true
-                            DatabaseContainer.instance
-                            openingAll = false
-                        }
-                        for (fileName in names) {
-                            section = fileName
-                            if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
-                            else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
-                        }
-                        for ((category, f) in plan.toImport) {
-                            section = category.filename
-                            skippedAddonItems += importDatabaseFile(category, f)
-                        }
-                        section = null
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance
-                            afterRestore(plan.restoredCategories)
-                        }
-                        if (names.isNotEmpty()) replacement.commit()
-                    } catch (e: Throwable) {
-                        // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
-                        Log.e(TAG, "Zip restore failed while committing $names", e)
-                        if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
-                        dataAsBefore = undoReplacement(replacement, token, e)
-                        if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
-                        // Leaving a section out helps only when others remain, and none is at fault for a full disk.
-                        val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
-                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
+                        // Add-on collection rows of an imported backup belong to their module, so they are not imported.
+                        if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                     }
-                    // Add-on collection rows of an imported backup belong to their module, so they are not imported.
-                    if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                 }
             }
         } catch (e: Throwable) {
@@ -1779,24 +1785,25 @@ class BackupControl(
                 val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
                 var dataAsBefore = true
                 try {
-                    beforeRestore(listOfNotNull(syncCategory), syncWasOn)
-                    DatabaseContainer.replacingDatabases { token ->
-                        // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
-                        currentCoroutineContext().ensureActive()
-                        withContext(NonCancellable) {
-                            if (DatabaseContainer.ready) {
-                                DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
-                            }
+                    withSyncOff(listOfNotNull(syncCategory), syncWasOn) {
+                        DatabaseContainer.replacingDatabases { token ->
+                            // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
+                            currentCoroutineContext().ensureActive()
+                            withContext(NonCancellable) {
+                                if (DatabaseContainer.ready) {
+                                    DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                                }
 
-                            deleteUnfinishedMerge(dbFileName)
-                            dataAsBefore = false
-                            deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+                                deleteUnfinishedMerge(dbFileName)
+                                dataAsBefore = false
+                                deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 
-                            DatabaseContainer.resetOwned(token)
-                            if (DatabaseContainer.ready) {
-                                DatabaseContainer.instance
-                                if (syncCategory != null) {
-                                    afterRestore(listOf(syncCategory))
+                                DatabaseContainer.resetOwned(token)
+                                if (DatabaseContainer.ready) {
+                                    DatabaseContainer.instance
+                                    if (syncCategory != null) {
+                                        afterRestore(listOf(syncCategory))
+                                    }
                                 }
                             }
                         }

@@ -1919,6 +1919,24 @@ class CloudSync(
         syncMutex.withLock {  }
     }
 
+    /** True while [withoutSyncPasses] holds the sync lock. Written only under that lock. */
+    @kotlin.concurrent.Volatile private var passesRefused = false
+
+    /**
+     * Runs [block], a restore or a reset, with no sync pass under way: waits for the running one and refuses those that
+     * ask meanwhile, whether or not anybody is signed in yet (#4444: a pass whose sign-in ended during the restore read
+     * the restored databases with the backup's sync state still in them).
+     *
+     * The one rule for replacing databases: whoever does it holds the sync lock from before the first change until the
+     * new data has lost the old sync state. A pass has the lock too when it replaces one (a join). Lock order: this
+     * lock, then [DatabaseContainer.replacingDatabases]; so never call this inside a replacement. Not reentrant, and
+     * [block] must not wait for a pass.
+     */
+    internal suspend fun <T> withoutSyncPasses(block: suspend () -> T): T = syncMutex.withLock {
+        passesRefused = true
+        try { block() } finally { passesRefused = false }
+    }
+
     /** Drops the adapter so the next foreground sync signs in again (and can prompt), keeping all sync state. */
     fun dropAdapterForReconnect() { _adapter = null }
 
@@ -1955,8 +1973,8 @@ class CloudSync(
      * [includeDocuments] false skips the document step (the desktop exit pass syncs databases only,
      * because a first document sync can be long).
      *
-     * @return false when nothing ran because the saved backend is unavailable or nobody is signed in (logged); true
-     *   otherwise
+     * @return false when nothing ran because the saved backend is unavailable, nobody is signed in or a restore is
+     *   replacing the databases (logged); true otherwise
      */
     suspend fun synchronize(
         allowInteraction: Boolean = true,
@@ -1973,6 +1991,11 @@ class CloudSync(
         }
         documentSettings.ensureLoaded()
         if(syncMutex.isLocked) {
+            if (passesRefused) {
+                // Nothing runs, as above. The next pass takes what this one would have.
+                Log.i(TAG, "Not synchronizing: databases are being replaced")
+                return@withContext false
+            }
             // A skip (skipPatchGaps) is no pass: the caller expects one, so wait for the skip and run it afterwards.
             if (!skipRunning) {
                 Log.i(TAG, "Already synchronizing")

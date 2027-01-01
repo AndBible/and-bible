@@ -49,6 +49,14 @@ class BackupControlReplaceGuardTest {
         assertTrue("scan must see replaces", replaces.isNotEmpty())
         assertEquals(emptyList<Int>(), replaces.filter { idx -> reloadBlocks.none { idx in it } })
     }
+    // #4444: every replace in BackupControl holds the sync lock, so no sync pass reads a database that is being replaced.
+    @Test fun everyReplaceIsInsideAWithSyncOff() {
+        val src = file.readText()
+        val syncOff = blocks(src, Regex("""withSyncOff\([^\n]*\)\s*\{"""))
+        val replaces = Regex("""replacingDatabases\s*\{""").findAll(src).map { it.range.first }.toList()
+        assertEquals("the scan must see them", 3, replaces.size)
+        assertEquals(emptyList<Int>(), replaces.filter { idx -> syncOff.none { idx in it } })
+    }
     @Test fun theReloadIsPostedExactlyOnceInTheFile() =
         assertEquals(1, Regex("""notifyDatabaseRestored\(\)""").findAll(file.readText()).count())
     @Test fun theReloadGuardCanFail() {
