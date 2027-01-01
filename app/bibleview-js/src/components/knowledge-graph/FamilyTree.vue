@@ -30,44 +30,47 @@
       </button>
     </template>
   </div>
-  <div v-show="hasTree" ref="scroller" class="kg-tree-scroll">
-    <!-- Its width in pixels changes when the size of the text does. The zoom does not move it. -->
-    <div ref="ruler" class="kg-tree-ruler" aria-hidden="true"/>
-    <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">
-      <svg class="kg-tree-lines" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`">
-        <path v-for="(path, index) in paths" :key="index" :d="path.d" :class="{'kg-dashed': path.dashed, 'kg-dotted': path.dotted}"/>
-        <path v-for="(d, index) in arrows" :key="`arrow${index}`" :d="d" class="kg-arrow"/>
-        <circle v-for="(joint, index) in layout.joints" :key="`joint${index}`" :cx="joint.x" :cy="joint.y" r="2.5"/>
-      </svg>
-      <ul class="kg-tree-people" :aria-label="sprintf(strings.kgTreeOf, page.focus.name)">
-        <li
-            v-for="box in boxes"
-            :key="box.key"
-            class="kg-tree-box"
-            :class="{'kg-tree-focus': box.isFocus}"
-            :aria-current="box.isFocus ? 'true' : undefined"
-            :style="{'--x': em(box.x), top: em(box.y), width: em(box.w), height: em(box.h)}"
-        >
-          <span v-if="box.isFocus" class="kg-tree-name" :title="box.name"><bdi dir="auto">{{ box.name }}</bdi></span>
-          <a v-else class="kg-tree-name" :href="kgLink('tree/' + box.key)" :title="box.name"><bdi dir="auto">{{ box.name }}</bdi></a>
-          <a class="kg-tree-open" :href="kgLink('entity/' + box.key)" :aria-label="box.open" :title="box.open">
-            <svg aria-hidden="true" :viewBox="`0 0 ${pageIcon.width} ${pageIcon.height}`"><path :d="pageIcon.path"/></svg>
-          </a>
-          <span v-for="mark in box.marks" :key="mark.side" class="kg-tree-mark" :class="`kg-tree-${mark.side}`">
-            <span class="kg-tree-word" :title="mark.title">
-              <bdi v-if="mark.roles" class="kg-tree-roles" dir="auto">{{ mark.roles }}</bdi>
-              <template v-if="mark.doubt">{{ " " }}<span class="kg-uncertain"><bdi dir="auto">{{ mark.doubt }}</bdi></span></template>
+  <div v-show="hasTree" class="kg-tree-frame">
+    <div ref="scroller" class="kg-tree-scroll" @scroll.passive="lookAtEdges">
+      <!-- Its width in pixels changes when the size of the text does. The zoom does not move it. -->
+      <div ref="ruler" class="kg-tree-ruler" aria-hidden="true"/>
+      <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">
+        <svg class="kg-tree-lines" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`">
+          <path v-for="(path, index) in paths" :key="index" :d="path.d" :class="path.style"/>
+          <circle v-for="(joint, index) in layout.joints" :key="`joint${index}`" :cx="joint.x" :cy="joint.y" r="2.5"/>
+        </svg>
+        <ul class="kg-tree-people" :aria-label="sprintf(strings.kgTreeOf, page.focus.name)">
+          <li
+              v-for="box in boxes"
+              :key="box.key"
+              class="kg-tree-box"
+              :class="{'kg-tree-focus': box.isFocus, 'kg-tree-partner': box.isPartner, 'kg-tree-group': box.group}"
+              :aria-current="box.isFocus ? 'true' : undefined"
+              :style="{'--x': em(box.x), top: em(box.y), width: em(box.w), height: em(box.h)}"
+          >
+            <button v-if="box.group" type="button" class="kg-tree-name" aria-expanded="false" @click.stop="openGroup(box, $event)">
+              <bdi dir="auto">{{ box.name }}</bdi>
+            </button>
+            <a v-else class="kg-tree-name" :href="box.href" :aria-label="box.label" :title="box.title"><bdi dir="auto">{{ box.name }}</bdi></a>
+            <span v-for="mark in box.marks" :key="mark.side" class="kg-tree-mark" :class="`kg-tree-${mark.side}`">
+              <span class="kg-tree-word">
+                <bdi v-if="mark.roles" class="kg-tree-roles" dir="auto">{{ mark.roles }}</bdi>
+                <template v-if="mark.doubt">{{ " " }}<span class="kg-uncertain"><bdi dir="auto">{{ mark.doubt }}</bdi></span></template>
+              </span>
             </span>
-          </span>
-        </li>
-      </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <!-- There is more at this side. An arrow says it too, for screens that show no shades. -->
+    <div v-for="side in sidesWithMore" :key="side" class="kg-tree-more" :class="`kg-tree-more-${side}`" aria-hidden="true">
+      <span :style="{top: em(focusMiddle * zoom)}"><FontAwesomeIcon :icon="side === 'left' ? faChevronLeft : faChevronRight"/></span>
     </div>
   </div>
   <div v-if="legend.length > 0" class="kg-tree-legend">
-    <div v-for="line in legend" :key="line.style">
+    <div v-for="line in legend" :key="line.text">
       <svg aria-hidden="true" viewBox="0 0 40 8">
-        <path d="M1 4H39" :class="line.style === 'kg-arrow' ? undefined : line.style"/>
-        <path v-if="line.style === 'kg-arrow'" d="M39 4L32 0.5V7.5Z" class="kg-arrow"/>
+        <path v-for="style in line.styles" :key="style" d="M1 4H39" :class="style"/>
       </svg>
       {{ line.text }}
     </div>
@@ -77,36 +80,33 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {faFileLines, faMagnifyingGlassMinus, faMagnifyingGlassPlus} from "@fortawesome/free-solid-svg-icons";
+import {faChevronLeft, faChevronRight, faMagnifyingGlassMinus, faMagnifyingGlassPlus} from "@fortawesome/free-solid-svg-icons";
 import {KgTreePage} from "@/types/knowledge-graph";
 import {useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
-import {BOX_W, GAP_X, layoutTree, TreeMark, TreePoint, TreeRole} from "@/utils/kg-tree-layout";
+import {layoutTree, TreeBox, TreeGroup, TreeMark, TreeRole} from "@/utils/kg-tree-layout";
 
 const props = defineProps<{ page: KgTreePage, busy: boolean }>();
 
 const {strings, sprintf, roleLabel} = useKgLabels();
 
-// Drawn by hand: an icon component in each of 500 boxes is slow.
-const [iconWidth, iconHeight, , , iconPath] = faFileLines.icon;
-const pageIcon = {width: iconWidth, height: iconHeight, path: iconPath as string};
-
 const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 1.25;
-/** The most of the width that one box takes when the page opens. */
-const MAX_BOX_SHARE = 0.8;
+/** How much smaller than the text around it the tree may be when it opens, to fit into the window. */
+const MIN_FIT = 0.85;
 
 const em = (units: number) => `${units / 16}em`;
 
 const scroller = ref<HTMLElement>();
 const canvas = ref<HTMLElement>();
 const ruler = ref<HTMLElement>();
-const zoom = ref(1);
-const maxPerRow = ref(6);
+/** The width of the window in the units of the layout; not known before it is measured. */
+const room = ref(Infinity);
+/** The groups that the reader has opened. */
+const opened = ref<ReadonlySet<string>>(new Set());
 
 const hasTree = computed(() => props.page.links.length > 0);
-const layout = computed(() => layoutTree(props.page, {maxPerRow: maxPerRow.value}));
 
 const names = computed(() => new Map(props.page.people.map(person => [person.ref?.key, person.ref?.name])));
 const nameOf = (key: string) => names.value.get(key) ?? key;
@@ -116,41 +116,65 @@ const said = (word: string, of: string | null) => of === null ? word : sprintf(s
 
 const roleText = ({role, of}: TreeRole) => said(roleLabel(role), of);
 
-function markOf(side: "above" | "below", mark: TreeMark) {
-    if (mark.roles.length === 0 && !mark.uncertain) return [];
+function wordsOf(mark: TreeMark) {
     const roles = mark.roles.map(roleText).join(", ");
     const doubt = mark.uncertain ? said(strings.kgCertainty_uncertain, mark.uncertainOf) : "";
-    return [{side, roles, doubt, title: [roles, doubt].filter(Boolean).join(" ")}];
+    return {roles, doubt, text: [roles, doubt].filter(Boolean).join(" ")};
 }
+
+const groupText = ({word, people}: TreeGroup) => sprintf(
+    {sons: strings.kgTreeSons, daughters: strings.kgTreeDaughters, children: strings.kgTreeChildren}[word], people.length);
+
+const layout = computed(() => layoutTree(props.page, {
+    room: room.value / MIN_FIT, opened: opened.value, groupText, markText: mark => wordsOf(mark).text,
+}));
+
+const fittingZoom = computed(() => Math.max(MIN_FIT, Math.min(1, room.value / layout.value.width)));
+/** What the reader has chosen. */
+const ownZoom = ref<number | null>(null);
+const zoom = computed(() => ownZoom.value ?? fittingZoom.value);
+
 const boxes = computed(() => (hasTree.value ? layout.value.boxes : []).map(box => {
+    const marks = (["above", "below"] as const).map(side => ({side, ...wordsOf(box[side])})).filter(mark => mark.text !== "");
+    if (box.group) return {...box, name: groupText(box.group), marks, label: undefined, title: undefined, href: undefined};
     const name = nameOf(box.key);
+    // The person in the middle is there already, so a press leads to the page.
+    const label = sprintf(box.isFocus ? strings.kgOpenPageOf : strings.kgTreeOf, name);
     return {
-        ...box, name, open: sprintf(strings.kgOpenPageOf, name),
-        marks: [...markOf("above", box.above), ...markOf("below", box.below)],
+        ...box, name, label, marks, title: [label, ...marks.map(mark => mark.text)].join(", "),
+        href: kgLink(`${box.isFocus ? "entity" : "tree"}/${box.key}`),
     };
 }));
 
-const pathOf = (points: TreePoint[]) => points.map(({x, y}, i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("");
-const paths = computed(() => [
-    ...layout.value.trunks.map(({points, dashed}) => ({d: pathOf(points), dashed, dotted: false})),
-    ...layout.value.lines.map(({points, dashed, dotted}) => ({d: pathOf(points), dashed, dotted})),
-]);
+const focusMiddle = computed(() => {
+    const focus = layout.value.boxes.find(box => box.isFocus);
+    return focus ? focus.y + focus.h / 2 : 0;
+});
 
-/** The heads of the lines that point from a parent to a child. */
-const arrows = computed(() => layout.value.lines.filter(line => line.arrow).map(({points}) => {
-    const [from, tip] = points.slice(-2);
-    const length = Math.hypot(tip.x - from.x, tip.y - from.y) || 1;
-    const back = {x: (tip.x - from.x) / length * 7, y: (tip.y - from.y) / length * 7};
-    const corner = (side: number) =>
-        ({x: tip.x - back.x - side * back.y / 2, y: tip.y - back.y + side * back.x / 2});
-    return `${pathOf([corner(1), tip, corner(-1)])}Z`;
-}));
+/** Each style in one path. The lines of partners are double: a wide one, and a narrow one that empties its middle. */
+const paths = computed(() => {
+    const pathOf = (isShown: (line: typeof layout.value.lines[number]) => boolean) => layout.value.lines.filter(isShown)
+        .map(({points}) => points.map(({x, y}, i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("")).join("");
+    const firm = pathOf(line => line.kind === "partner" && !line.dashed);
+    const doubtful = pathOf(line => line.kind === "partner" && line.dashed);
+    return [
+        {style: "kg-double", d: firm},
+        {style: "kg-double kg-dashed", d: doubtful},
+        {style: "kg-inside", d: firm + doubtful},
+        {style: "kg-plain", d: pathOf(line => line.kind !== "partner" && !line.dashed && !line.dotted)},
+        {style: "kg-dashed", d: pathOf(line => line.kind !== "partner" && line.dashed)},
+        {style: "kg-dotted", d: pathOf(line => line.dotted)},
+    ].filter(path => path.d !== "");
+});
 
-const legend = computed(() => [
-    {style: "kg-dashed", text: strings.kgTreeDashed, shown: paths.value.some(path => path.dashed)},
-    {style: "kg-dotted", text: strings.kgTreeDotted, shown: paths.value.some(path => path.dotted)},
-    {style: "kg-arrow", text: strings.kgTreeArrow, shown: arrows.value.length > 0},
-].filter(line => line.shown));
+const legend = computed(() => {
+    const has = (word: string) => paths.value.some(path => path.style.includes(word));
+    return [
+        {styles: ["kg-double", "kg-inside"], text: strings.kgTreeDouble, shown: has("kg-double")},
+        {styles: ["kg-dashed"], text: strings.kgTreeDashed, shown: has("kg-dashed")},
+        {styles: ["kg-dotted"], text: strings.kgTreeDotted, shown: has("kg-dotted")},
+    ].filter(line => line.shown);
+});
 
 // Size
 
@@ -159,21 +183,13 @@ const textSize = () => parseFloat(getComputedStyle(scroller.value!).fontSize) ||
 /** What the tree was last measured with. Nothing before it has been visible. */
 let measured: { width: number, size: number } | null = null;
 
-const cellsIn = (width: number, size: number) =>
-    Math.floor((width / size * 16 + GAP_X) / (BOX_W + GAP_X));
-
-const initialZoom = (width: number, size: number) =>
-    Math.max(MIN_ZOOM, Math.min(1, MAX_BOX_SHARE * width / (BOX_W / 16 * size)));
-
 function measure() {
     const width = scroller.value!.clientWidth;
     const size = textSize();
     // Hidden, or nothing has changed: then the reader's place is kept.
     if (width <= 0 || (measured?.width === width && measured.size === size)) return;
-    // Only at first, or else the zoom of the reader would be lost.
-    if (!measured) zoom.value = initialZoom(width, size);
     measured = {width, size};
-    maxPerRow.value = Math.min(6, Math.max(2, cellsIn(width, size)));
+    room.value = width / size * 16;
     centreFocus();
 }
 
@@ -197,44 +213,84 @@ function watchSize() {
 
 // Scrolling
 
-const centreX = (element: Element) => {
-    const {left, width} = element.getBoundingClientRect();
-    return left + width / 2;
-};
+type Side = "left" | "right";
+const sidesWithMore = ref<Side[]>([]);
+
+/** At which sides the tree goes on. Told from where it is, as what scrollLeft counts differs in right to left text. */
+function lookAtEdges() {
+    const frame = scroller.value?.getBoundingClientRect();
+    const tree = canvas.value?.getBoundingClientRect();
+    if (!frame || !tree) return;
+    const sides: Side[] = [];
+    if (tree.left < frame.left - 1) sides.push("left");
+    if (tree.right > frame.right + 1) sides.push("right");
+    if (sides.join() !== sidesWithMore.value.join()) sidesWithMore.value = sides;
+}
+
+const middleOf = ({left, top, width, height}: DOMRect) => ({x: left + width / 2, y: top + height / 2});
+
+/** The tree scrolls sideways in its own box, and up and down with the page. */
+function scrollBy(x: number, y: number) {
+    scroller.value!.scrollLeft += x;
+    if (Math.abs(y) >= 1) window.scrollBy(0, y);
+    lookAtEdges();
+}
 
 /** Sideways only, and as a difference, which works in both directions of text. */
 async function centreFocus() {
     await nextTick();
     const focus = scroller.value?.querySelector("[aria-current=true]");
-    if (focus) scroller.value!.scrollLeft += centreX(focus) - centreX(scroller.value!);
+    if (!focus) return;
+    scrollBy(middleOf(focus.getBoundingClientRect()).x - middleOf(scroller.value!.getBoundingClientRect()).x, 0);
 }
 
-/** Zooms so that what is at [x] of the window stays there. */
-async function zoomTo(value: number, x = centreX(scroller.value!)) {
+/** The middle of what is visible of the tree. */
+function visibleMiddle() {
+    const {left, top, bottom, width} = scroller.value!.getBoundingClientRect();
+    return {x: left + width / 2, y: (Math.max(0, top) + Math.min(window.innerHeight, bottom)) / 2};
+}
+
+/** Zooms so that what is at [x] and [y] of the window stays there. */
+async function zoomTo(value: number, {x, y} = visibleMiddle()) {
     const wanted = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
     if (wanted === zoom.value) return;
     const before = canvas.value!.getBoundingClientRect();
-    const share = before.width > 0 ? (x - before.left) / before.width : 0;
-    zoom.value = wanted;
+    const share = (distance: number, whole: number) => whole > 0 ? distance / whole : 0;
+    const across = share(x - before.left, before.width);
+    const down = share(y - before.top, before.height);
+    ownZoom.value = wanted;
     await nextTick();
     const after = canvas.value!.getBoundingClientRect();
-    scroller.value!.scrollLeft += after.left + share * after.width - x;
+    scrollBy(after.left + across * after.width - x, after.top + down * after.height - y);
 }
 
 const zoomBy = (factor: number) => zoomTo(zoom.value * factor);
+
+/** Shows the people of a group; the first of them comes to where the group was, and gets the focus of the keyboard. */
+async function openGroup({key, group}: TreeBox, event: Event) {
+    const before = middleOf((event.currentTarget as HTMLElement).getBoundingClientRect());
+    opened.value = new Set([...opened.value, key]);
+    await nextTick();
+    const index = boxes.value.findIndex(box => box.key === group!.people[0]);
+    const first = canvas.value?.querySelectorAll<HTMLElement>(".kg-tree-name")[index];
+    if (!first) return;
+    first.focus({preventScroll: true});
+    const after = middleOf(first.getBoundingClientRect());
+    scrollBy(after.x - before.x, after.y - before.y);
+}
 
 // Two fingers
 
 let pinch: { distance: number, zoom: number } | null = null;
 /** Where the fingers were last, until the next frame draws it. */
-let pinched = {zoom: 1, x: 0};
+let pinched = {zoom: 1, x: 0, y: 0};
 let frame = 0;
 
-function zoomNextFrame(value: number, x: number) {
-    pinched = {zoom: value, x};
+function zoomNextFrame(value: number, x: number, y: number) {
+    pinched = {zoom: value, x, y};
     frame ||= requestAnimationFrame(() => {
         frame = 0;
-        zoomTo(pinched.zoom, pinched.x);
+        zoomTo(pinched.zoom, pinched);
     });
 }
 
@@ -250,8 +306,9 @@ function touchMove(event: TouchEvent) {
     // Or else the whole page is zoomed or scrolled.
     event.preventDefault();
     if (pinch.distance > 0) {
-        const middle = (event.touches[0].clientX + event.touches[1].clientX) / 2;
-        zoomNextFrame(pinch.zoom * distanceOf(event) / pinch.distance, middle);
+        const [a, b] = [event.touches[0], event.touches[1]];
+        zoomNextFrame(
+            pinch.zoom * distanceOf(event) / pinch.distance, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
     }
 }
 
@@ -267,7 +324,13 @@ onBeforeUnmount(() => {
     cancelAnimationFrame(measureFrame);
 });
 
-watch(() => props.page, centreFocus);
+watch(() => props.page, (page, old) => {
+    if (page.focus.key !== old.focus.key) {
+        opened.value = new Set();
+        ownZoom.value = null;
+    }
+    centreFocus();
+});
 </script>
 
 <style scoped lang="scss">
@@ -301,6 +364,11 @@ watch(() => props.page, centreFocus);
     }
 }
 
+.kg-tree-frame {
+    position: relative;
+    margin-top: 0.6em;
+}
+
 .kg-tree-scroll {
     position: relative;
     overflow-x: auto;
@@ -308,7 +376,51 @@ watch(() => props.page, centreFocus);
     // Or else a drag past the end goes back in the history of the browser.
     overscroll-behavior-x: contain;
     touch-action: pan-x pan-y;
-    margin-top: 0.6em;
+}
+
+.kg-tree-more {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2em;
+    // What is under it can be pressed.
+    pointer-events: none;
+
+    span {
+        display: flex;
+        position: absolute;
+        width: 1.3em;
+        height: 1.3em;
+        margin-top: -0.65em;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: var(--background-color);
+
+        svg {
+            height: 0.7em;
+        }
+    }
+}
+
+.kg-tree-more-left {
+    left: 0;
+    background: linear-gradient(to right, var(--background-color), transparent);
+
+    span {
+        left: 0;
+    }
+}
+
+.kg-tree-more-right {
+    right: 0;
+    background: linear-gradient(to left, var(--background-color), transparent);
+
+    span {
+        right: 0;
+    }
 }
 
 .kg-tree-ruler {
@@ -341,13 +453,22 @@ watch(() => props.page, centreFocus);
         stroke-linecap: round;
         stroke-dasharray: 0 6px;
     }
-}
-
-// Arrow heads and the dots of the joints are filled.
-.kg-tree-lines path.kg-arrow,
-.kg-tree-legend path.kg-arrow {
-    fill: currentColor;
-    stroke: none;
+    // The square ends close the corners, where one piece ends and another begins.
+    &.kg-plain {
+        stroke-linecap: square;
+    }
+    &.kg-double {
+        stroke-width: 5px;
+        stroke-linecap: square;
+    }
+    &.kg-double.kg-dashed {
+        stroke-dasharray: 2px 9px;
+    }
+    &.kg-inside {
+        stroke: var(--background-color);
+        stroke-width: 2.5px;
+        stroke-linecap: square;
+    }
 }
 
 .kg-tree-lines circle {
@@ -383,6 +504,15 @@ watch(() => props.page, centreFocus);
     }
 }
 
+// Shapes, not colours, tell them from children and from single people.
+.kg-tree-partner {
+    border-radius: 1em;
+}
+
+.kg-tree-group {
+    box-shadow: 2px 2px 0 var(--background-color), 3px 3px 0 currentColor;
+}
+
 .kg-tree-focus {
     border-width: 3px;
     font-weight: bold;
@@ -404,36 +534,32 @@ watch(() => props.page, centreFocus);
     justify-content: center;
     overflow: hidden;
     padding: 0 0.1em;
+    border: none;
+    background: none;
     color: inherit;
+    font: inherit;
     text-align: center;
     text-decoration: none;
+
+    // Half of the least room to the next box, so that a small box is easy to press and no neighbour is pressed instead.
+    &::after {
+        content: "";
+        position: absolute;
+        top: -0.625em;
+        right: -0.3em;
+        bottom: -0.625em;
+        left: -0.3em;
+    }
 
     bdi {
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;
         overflow: hidden;
-        max-height: 3.75em;
+        max-height: 3.6em;
         font-size: 0.8em;
-        // Less would cut the descenders of the last line.
-        line-height: 1.25;
-    }
-}
-
-.kg-tree-open {
-    display: flex;
-    flex: none;
-    width: 1.4em;
-    align-items: center;
-    justify-content: center;
-    border-inline-start: 1px solid var(--kg-line);
-    color: inherit;
-
-    svg {
-        width: 0.75em;
-        height: 1em;
-        fill: currentColor;
-        opacity: var(--kg-muted);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
     }
 }
 
@@ -441,11 +567,11 @@ watch(() => props.page, centreFocus);
 .kg-tree-mark {
     display: flex;
     position: absolute;
-    left: -0.25em;
-    right: -0.25em;
+    left: -0.3em;
+    right: -0.3em;
     justify-content: center;
     font-weight: normal;
-    // The line must stay visible beside the word.
+    // A press on it is for the box.
     pointer-events: none;
 }
 
@@ -463,14 +589,11 @@ watch(() => props.page, centreFocus);
     display: flex;
     max-width: 100%;
     align-items: center;
-    padding: 0 0.25em;
+    padding: 0 0.2em;
     background: var(--background-color);
     font-size: 0.7em;
     line-height: 1.35;
     white-space: nowrap;
-
-    // So that the title can be seen; the rest of the mark lets presses through.
-    pointer-events: auto;
 
     .kg-tree-roles {
         min-width: 0;

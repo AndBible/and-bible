@@ -18,8 +18,8 @@
 <template>
   <KgPageFrame :icon="faSitemap" :kind="strings.kgTree" :title="shown.focus.name" :sources="shown.sources">
     <p><a class="kg-open-page" :href="kgLink('entity/' + shown.focus.key)">{{ strings.kgOpenPage }}</a></p>
-    <p v-if="!hasTree && !hasButtons">{{ strings.kgTreeEmpty }}</p>
-    <!-- Somebody with only siblings has no tree yet, but a button that gives one. -->
+    <p v-if="!hasTree && !loading && !failed">{{ shown.hasSiblings ? strings.kgTreeOnlySiblings : strings.kgTreeEmpty }}</p>
+    <!-- Somebody with only siblings has no tree without them, but a button that gives one. -->
     <FamilyTree v-if="hasTree || hasButtons" :page="shown" :busy="loading">
       <template #tools>
         <button v-if="offered.up" type="button" :aria-disabled="!shown.moreUp" @click.stop="shown.moreUp && more(1, 0)">

@@ -70,19 +70,25 @@ const resized = async () => {
     await flushPromises();
 };
 
-/** A window of [width] px at the left edge, a canvas that starts at 100 px, and the focus at 500 px. */
+/**
+ * A window of [width] px at the left edge; a canvas that starts at 100 px across and 300 px down, 800 px wide and 400 px
+ * high at the size of the text; the focus at 500 px. What is scrolled does not move them.
+ */
 function geometry(width = 400) {
-    const screen = {width, canvasPerEm: 800};
-    const hidden = element => element.style.display === "none";
+    const screen = {width, left: 100, top: 300, scrolled: vi.fn()};
+    vi.stubGlobal("scrollBy", screen.scrolled);
+    vi.stubGlobal("innerHeight", 600);
+    const hidden = element => element.closest('[style*="display: none"]') !== null;
     vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function () {
         return hidden(this) ? 0 : screen.width;
     });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () {
         if (this.classList.contains("kg-tree-canvas")) {
-            return {left: 100, width: screen.canvasPerEm * parseFloat(this.style.fontSize)};
+            const [w, h] = [800, 400].map(size => size * parseFloat(this.style.fontSize));
+            return {left: screen.left, width: w, right: screen.left + w, top: screen.top, height: h, bottom: screen.top + h};
         }
-        if (this.getAttribute("aria-current")) return {left: 500, width: 100};
-        return {left: 0, width: screen.width};
+        if (this.getAttribute("aria-current")) return {left: 500, width: 100, top: 0, height: 0};
+        return {left: 0, width: screen.width, right: screen.width, top: screen.top, height: 400, bottom: screen.top + 400};
     });
     return screen;
 }
@@ -91,14 +97,19 @@ const TO_FOCUS = 550 - 200;
 
 const scroller = wrapper => wrapper.get(".kg-tree-scroll").element;
 const zoom = wrapper => wrapper.get(".kg-tree-canvas").element.style.fontSize;
-/** In how many rows the children are: this tells how many boxes fit in one. */
-const childRows = wrapper => new Set(boxes(wrapper).slice(1).map(b => b.element.style.top)).size;
 const CHILDREN = Array.from({length: 12}, (_, i) => `c${i}`);
-const manyChildren = () => tree(["x", ...CHILDREN], CHILDREN.map(c => link(c, "x", "parent")));
+const manyChildren = (gender = null) => {
+    const page = tree(["x", "w", ...CHILDREN],
+        [link("x", "w", "partner"), ...CHILDREN.flatMap(c => [link(c, "x", "parent"), link(c, "w", "parent")])]);
+    page.people.forEach(p => p.gender = gender);
+    return page;
+};
+const groupOf = wrapper => wrapper.find(".kg-tree-group button");
 
-function touch(wrapper, type, ...xs) {
+/** [points] are numbers, all at the height 0, or pairs. */
+function touch(wrapper, type, ...points) {
     const event = new Event(type, {cancelable: true, bubbles: true});
-    event.touches = xs.map(x => ({clientX: x, clientY: 0}));
+    event.touches = points.map(p => [].concat(p)).map(([x, y = 0]) => ({clientX: x, clientY: y}));
     scroller(wrapper).dispatchEvent(event);
     return event.defaultPrevented;
 }
@@ -152,18 +163,15 @@ describe("the family tree page", () => {
         expect(wrapper.findAll(".kg-tree-lines path").length).toBeGreaterThan(2);
     });
 
-    it("leads from a box to the tree of that person, and from its corner to the page", () => {
+    it("leads from a box to the tree of that person, and from the one in the middle to the page", () => {
         const {wrapper} = show(family());
-        const [focus, dad] = boxes(wrapper);
-        expect(dad.get("a.kg-tree-name").attributes("href")).toBe(kgLink("tree/person:dad"));
-        expect(dad.get("a.kg-tree-name").attributes("title")).toBe("dad");
-        const open = dad.get("a.kg-tree-open");
-        expect(open.attributes("href")).toBe(kgLink("entity/person:dad"));
-        expect(open.attributes("aria-label")).toBe("Open the page of dad");
-        expect(focus.find("a.kg-tree-name").exists()).toBe(false);
-        expect(focus.attributes("aria-current")).toBe("true");
-        expect(focus.get("a.kg-tree-open").attributes("href")).toBe(kgLink("entity/person:x"));
-        expect(dad.attributes("aria-current")).toBeUndefined();
+        const [focus, dad] = boxes(wrapper).map(b => b.get("a.kg-tree-name"));
+        expect(dad.attributes("href")).toBe(kgLink("tree/person:dad"));
+        expect(dad.attributes("aria-label")).toBe("Family tree of dad");
+        expect(focus.attributes("href")).toBe(kgLink("entity/person:x"));
+        expect(focus.attributes("aria-label")).toBe("Open the page of x");
+        expect(boxes(wrapper).map(b => b.attributes("aria-current"))).toEqual(["true", undefined, undefined, undefined]);
+        expect(boxes(wrapper).map(b => b.findAll("a, button").length)).toEqual([1, 1, 1, 1]);
     });
 
     it("has links with any characters in the key", () => {
@@ -200,12 +208,19 @@ describe("the family tree page", () => {
         expect(text(boxes(wrapper)[0].get(".kg-tree-mark"))).toBe("legal (joseph)");
     });
 
-    it("points a straight line to a parent at the child, and explains the arrow", () => {
-        const {wrapper} = show(tree(["x", "dad", "x2"],
-            [link("x", "dad", "parent"), link("x2", "x", "parent"), link("x", "x2", "parent")]));
-        expect(wrapper.findAll(".kg-tree-lines path.kg-arrow").length).toBeGreaterThan(0);
-        expect(wrapper.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeArrow]);
-        expect(show(family()).wrapper.find(".kg-arrow").exists()).toBe(false);
+    it("draws partners with double lines, also uncertain ones, and explains them", () => {
+        const {wrapper} = show(family());
+        expect(wrapper.findAll(".kg-tree-lines path").map(p => p.classes().join(" "))).toEqual(["kg-double", "kg-inside", "kg-plain"]);
+        expect(wrapper.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDouble]);
+        const doubtful = show(tree(["x", "w"], [link("x", "w", "partner", {certainty: "uncertain"})])).wrapper;
+        expect(doubtful.find(".kg-tree-lines path.kg-double.kg-dashed").exists()).toBe(true);
+        expect(doubtful.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDouble, strings.kgTreeDashed]);
+    });
+
+    it("has no double line for parents who are no partners", () => {
+        const {wrapper} = show(tree(["x", "a", "b"], [link("x", "a", "parent"), link("x", "b", "parent")]));
+        expect(wrapper.find(".kg-double").exists()).toBe(false);
+        expect(wrapper.find(".kg-tree-legend").exists()).toBe(false);
     });
 
     it("draws a dot where lines of one family join across", () => {
@@ -216,10 +231,6 @@ describe("the family tree page", () => {
     it("has the notes before the fold of the text, not among its content", () => {
         const {wrapper} = show(family({notes: ["A remark"]}));
         expect(text(wrapper).indexOf("A remark")).toBeLessThan(text(wrapper).indexOf(strings.kgTreeAsText));
-    });
-
-    it("has no legend without such lines", () => {
-        expect(show(family()).wrapper.find(".kg-tree-legend").exists()).toBe(false);
     });
 
     it("says that there are no relations, and still has the notes and kin", () => {
@@ -238,10 +249,20 @@ describe("the family tree page", () => {
         const kgTree = vi.fn(async () => onlyBrother());
         const {wrapper} = show(tree(["x"], [], {hasSiblings: true}), kgTree);
         expect(text(wrapper)).not.toContain(strings.kgTreeEmpty);
+        expect(text(wrapper)).not.toContain(strings.kgTreeOnlySiblings);
         await flushPromises();
         expect(kgTree.mock.calls).toEqual([["person:x", 2, 1, true]]);
         expect(names(wrapper)).toEqual(["x", "bro"]);
         expect(button(wrapper, strings.kgTreeSiblings).attributes("aria-pressed")).toBe("true");
+    });
+
+    it("says what is hidden when the siblings of one who has only them are hidden", async () => {
+        const kgTree = vi.fn(async (_key, _up, _down, siblings) => siblings ? onlyBrother() : tree(["x"], [], {hasSiblings: true}));
+        const {wrapper} = show(onlyBrother(), kgTree);
+        expect(text(wrapper)).not.toContain(strings.kgTreeOnlySiblings);
+        await press(wrapper, strings.kgTreeSiblings);
+        expect(text(wrapper)).toContain(strings.kgTreeOnlySiblings);
+        expect(button(wrapper, strings.kgTreeSiblings).attributes("aria-pressed")).toBe("false");
     });
 
     it("keeps the button for the siblings when they cannot be read", async () => {
@@ -418,28 +439,32 @@ describe("the zoom of the tree", () => {
         expect(off(strings.kgTreeZoomIn)).toBe("false");
     });
 
-    it("keeps what is in the middle of the window in its place", async () => {
-        geometry();
+    it("keeps what is in the middle of the visible part in its place", async () => {
+        const screen = geometry();
         const {wrapper} = show(family());
         await flushPromises();
         scroller(wrapper).scrollLeft = 0;
         await press(wrapper, strings.kgTreeZoomIn);
         // 200 px is 1/8 of the canvas: 100 + 1000 / 8 is 25 px to the right of it.
         expect(scroller(wrapper).scrollLeft).toBe(25);
+        // The tree is visible from 300 to 600 px, so 450 px is 3/8 of it: 300 + 500 * 3 / 8 is 37.5 px below.
+        expect(screen.scrolled.mock.calls).toEqual([[0, 37.5]]);
     });
 
     it("follows two fingers, keeping what is between them", async () => {
-        geometry();
+        const screen = geometry();
         const animation = frames();
         const {wrapper} = show(family());
         await flushPromises();
         scroller(wrapper).scrollLeft = 0;
-        touch(wrapper, "touchstart", 300, 400);
-        expect(touch(wrapper, "touchmove", 275, 425)).toBe(true);
+        touch(wrapper, "touchstart", [300, 400], [400, 400]);
+        expect(touch(wrapper, "touchmove", [275, 400], [425, 400])).toBe(true);
         await animation.run();
         expect(zoom(wrapper)).toBe("1.5em");
         // 350 px is 5/16 of the canvas: 100 + 1200 * 5 / 16 is 125 px to the right of it.
         expect(scroller(wrapper).scrollLeft).toBe(125);
+        // 400 px is a quarter of it down: 300 + 600 / 4 is 50 px below.
+        expect(screen.scrolled.mock.calls).toEqual([[0, 50]]);
     });
 
     it("leaves one finger to scrolling", async () => {
@@ -491,43 +516,114 @@ describe("the place and size of the tree", () => {
         expect(scroller(wrapper).scrollLeft).toBe(TO_FOCUS);
     });
 
-    it("has as many boxes in a row as fit", async () => {
-        const rows = [];
-        for (const width of [270, 400, 800]) {
+    it("folds a large group of children when there is no room for them", async () => {
+        const shown = [];
+        for (const width of [360, 1200]) {
             geometry(width);
             const {wrapper} = show(manyChildren());
             await flushPromises();
-            rows.push(childRows(wrapper));
+            shown.push(boxes(wrapper).length);
             wrapper.unmount();
         }
-        expect(rows).toEqual([6, 4, 2]);
+        expect(shown).toEqual([3, 14]);
     });
 
-    it("starts smaller when a box would nearly fill the window", async () => {
-        geometry(100);
+    it.each([["m", "12 sons"], ["f", "12 daughters"], [null, "12 children"]])("names a group of %s", async (gender, name) => {
+        geometry(360);
+        const {wrapper} = show(manyChildren(gender));
+        await flushPromises();
+        expect(groupOf(wrapper).text()).toBe(name);
+        expect(groupOf(wrapper).attributes("aria-expanded")).toBe("false");
+    });
+
+    it("opens a group when it is pressed, and gives the keyboard to the first of them", async () => {
+        geometry(360);
+        const {wrapper} = show(manyChildren());
+        await flushPromises();
+        const outside = vi.fn();
+        document.body.addEventListener("click", outside);
+        await groupOf(wrapper).trigger("click");
+        await flushPromises();
+        document.body.removeEventListener("click", outside);
+        expect(outside).not.toHaveBeenCalled();
+        expect(names(wrapper)).toEqual(["x", "w", ...CHILDREN]);
+        expect(document.activeElement.getAttribute("href")).toBe(kgLink("tree/person:c0"));
+    });
+
+    it("keeps a group open when more is asked for, and folds it again for another person", async () => {
+        geometry(360);
+        const wrapper = mount(TreePage, {
+            props: {page: {...manyChildren(), moreUp: true}, pageKey: "k"}, attachTo: document.body,
+            global: {provide: provideWith(vi.fn(async () => manyChildren()))},
+        });
+        await flushPromises();
+        await groupOf(wrapper).trigger("click");
+        await press(wrapper, strings.kgTreeEarlier);
+        expect(groupOf(wrapper).exists()).toBe(false);
+        await wrapper.setProps({page: tree(["y", "z"], [link("y", "z", "parent")])});
+        await wrapper.setProps({page: manyChildren()});
+        expect(groupOf(wrapper).exists()).toBe(true);
+    });
+
+    it("lists those of a folded group in the text", async () => {
+        geometry(360);
+        const {wrapper} = show(manyChildren());
+        await flushPromises();
+        await wrapper.get(".kg-fold").trigger("click");
+        expect(wrapper.findAll(".kg-tree-text > li")).toHaveLength(14);
+    });
+
+    it("starts smaller to fit into the window, but not so small that it cannot be read", async () => {
+        const zooms = [];
+        for (const width of [1000, 190, 100]) {
+            geometry(width);
+            const {wrapper} = show(tree(["x", "a", "b", "c"], ["a", "b", "c"].map(c => link("x", c, "parent"))));
+            await flushPromises();
+            zooms.push(parseFloat(zoom(wrapper)));
+            wrapper.unmount();
+        }
+        // The three parents take 200 units.
+        expect(zooms).toEqual([1, 0.95, 0.85]);
+    });
+
+    it("tells at which side there is more", async () => {
+        const screen = geometry();
         const {wrapper} = show(family());
         await flushPromises();
-        expect(parseFloat(zoom(wrapper))).toBeCloseTo(0.8 * 100 / 120);
+        const sides = () => wrapper.findAll(".kg-tree-more").map(m => m.classes()[1]);
+        const at = async left => {
+            screen.left = left;
+            await wrapper.get(".kg-tree-scroll").trigger("scroll");
+            return sides();
+        };
+        expect(sides()).toEqual(["kg-tree-more-right"]);
+        expect(await at(-200)).toEqual(["kg-tree-more-left", "kg-tree-more-right"]);
+        expect(await at(-400)).toEqual(["kg-tree-more-left"]);
+        expect(wrapper.get(".kg-tree-more").attributes("aria-hidden")).toBe("true");
+        screen.width = 1000;
+        expect(await at(100)).toEqual([]);
     });
 
     it("is measured again when the window or the text changes size", async () => {
-        const screen = geometry(800);
+        const screen = geometry(1200);
         const {wrapper} = show(manyChildren());
         await flushPromises();
-        expect(childRows(wrapper)).toBe(2);
+        expect(groupOf(wrapper).exists()).toBe(false);
         await press(wrapper, strings.kgTreeZoomIn);
-        screen.width = 400;
+        scroller(wrapper).style.fontSize = "48px";
         scroller(wrapper).scrollLeft = 0;
         await resized();
-        expect(childRows(wrapper)).toBe(4);
+        expect(groupOf(wrapper).exists()).toBe(true);
+        scroller(wrapper).style.fontSize = "16px";
+        await resized();
+        expect(groupOf(wrapper).exists()).toBe(false);
+        screen.width = 360;
+        scroller(wrapper).scrollLeft = 0;
+        await resized();
+        expect(groupOf(wrapper).exists()).toBe(true);
         expect(scroller(wrapper).scrollLeft).not.toBe(0);
-        scroller(wrapper).style.fontSize = "32px";
-        scroller(wrapper).scrollLeft = 0;
-        await resized();
-        expect(childRows(wrapper)).toBe(6);
         // The zoom that the reader chose is kept.
         expect(zoom(wrapper)).toBe("1.25em");
-        expect(scroller(wrapper).scrollLeft).not.toBe(0);
     });
 
     it("stays where the reader left it when nothing has changed size", async () => {
@@ -559,7 +655,7 @@ describe("the place and size of the tree", () => {
     });
 
     it("is measured when it first becomes visible", async () => {
-        geometry(100);
+        geometry(50);
         let answer;
         const kgTree = vi.fn(() => new Promise(resolve => answer = resolve));
         const {wrapper} = show(tree(["x"], [], {hasSiblings: true}), kgTree);
@@ -568,7 +664,7 @@ describe("the place and size of the tree", () => {
         answer(tree(["x", "bro"], [link("x", "bro", "sibling")], {hasSiblings: true}));
         await flushPromises();
         await resized();
-        expect(parseFloat(zoom(wrapper))).toBeCloseTo(0.8 * 100 / 120);
+        expect(zoom(wrapper)).toBe("0.85em");
     });
 });
 
@@ -576,8 +672,9 @@ describe("the marks of the tree", () => {
     const word = wrapper => boxes(wrapper)[1].get(".kg-tree-word");
     const doubtful = () => tree(["x", "w"], [link("x", "w", "partner", {role: "concubine", certainty: "uncertain"})]);
 
-    it("have their whole text as a title", () => {
-        expect(word(show(doubtful()).wrapper).attributes("title")).toBe("concubinage uncertain");
+    it("are in the title of the box, where nothing is cut off", () => {
+        const title = boxes(show(doubtful()).wrapper)[1].get("a").attributes("title");
+        expect(title).toBe("Family tree of w, concubinage uncertain");
     });
 
     it("say for whom a relation is uncertain", () => {
@@ -591,7 +688,6 @@ describe("the marks of the tree", () => {
         });
         const {wrapper} = show(doubtful());
         expect(word(wrapper).get(".kg-uncertain").text()).toBe("uncertain (w)");
-        expect(word(wrapper).attributes("title")).toBe("concubinage uncertain (w)");
     });
 });
 

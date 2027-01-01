@@ -20,8 +20,7 @@
 // twice.
 
 import {KgTreeLink, KgTreePage} from "@/types/knowledge-graph";
-import type {Block} from "@/utils/kg-tree-place";
-import {highest, lowest, MAX_LINKS, MAX_PEOPLE} from "@/utils/kg-tree-sizes";
+import {MAX_LINKS, MAX_PEOPLE} from "@/utils/kg-tree-sizes";
 
 // Read
 
@@ -35,15 +34,12 @@ export interface Relation {
     roles: string[]
     uncertain: boolean
     seq: number | null
-    /** Of a partner relation: the one who stands beside the other in the tree. */
-    beside?: number
-    /** Set when a line stands for it, or when it needs none. */
-    drawn: boolean
 }
 
 export interface Family {
     keys: string[]
     names: string[]
+    genders: unknown[]
     focus: number
     relations: Relation[]
     /** By person: the relations to their parents and children, and those of the other kinds that they are in. */
@@ -60,6 +56,7 @@ export const otherOf = (relation: Relation, id: number) => relation.from === id 
 export function read(page: KgTreePage): Family {
     const keys: string[] = [];
     const names: string[] = [];
+    const genders: unknown[] = [];
     const ids = new Map<string, number>();
     for (const person of Array.isArray(page?.people) ? page.people : []) {
         const key = person?.ref?.key;
@@ -67,10 +64,11 @@ export function read(page: KgTreePage): Family {
         ids.set(key, keys.length);
         keys.push(key);
         names.push(typeof person.ref.name === "string" ? person.ref.name : key);
+        genders.push(person.gender);
     }
     const lists = (): Relation[][] => keys.map(() => []);
     const family: Family = {
-        keys, names, focus: ids.get(page?.focus?.key) ?? 0, relations: [],
+        keys, names, genders, focus: ids.get(page?.focus?.key) ?? 0, relations: [],
         parents: lists(), children: lists(), partners: lists(), siblings: lists(), ancestors: lists(),
     };
     const known = new Map<string, Relation>();
@@ -83,7 +81,7 @@ export function read(page: KgTreePage): Family {
         const id = bothWays && from > to ? `${link.kind} ${to} ${from}` : `${link.kind} ${from} ${to}`;
         let relation = known.get(id);
         if (!relation) {
-            relation = {kind: link.kind, from, to, roles: [], uncertain: false, seq: null, drawn: false};
+            relation = {kind: link.kind, from, to, roles: [], uncertain: false, seq: null};
             known.set(id, relation);
             addRelation(family, relation);
         }
@@ -114,36 +112,28 @@ function addRelation(family: Family, relation: Relation) {
 /** A person above the focus (or the focus), with what stands above them. */
 export interface UpUnit {
     id: number
-    row: number
+    /** How many generations above the focus. */
+    height: number
     parents: UpUnit[]
-    /** Far ancestors, who stand in the top row. */
+    /** Far ancestors, who stand above everyone else. */
     far: number[]
 }
 
-/** The focus or a descendant, with partners and children. */
+/** The focus or a descendant, with what hangs from them. */
 export interface DownUnit {
     id: number
-    row: number
-    /** The person first, then partners and co-parents. */
+    /** First the children without a partner here, then the partners and co-parents with the children of each. */
     columns: Column[]
 }
 
 export interface Column {
-    id: number
-    /**
-     * Set when this person has their box elsewhere: the column holds only the children that they share with the person
-     * of the unit.
-     */
-    away?: boolean
+    /** A partner or co-parent, who stands below the person of the unit; null when these children have none there. */
+    id: number | null
     /** The partner link to the person of the unit; a co-parent may have none. */
     partner?: Relation
-    /** The children of this column's person and the person of the unit; of the first column: of the person alone. */
+    /** Of a column without a partner: the other parents of the children, who stand elsewhere in the tree. */
+    away: number[]
     children: DownUnit[]
-    /** Where the block of the children starts, and its shelves: known when placed. */
-    block?: Block
-    blockX?: number
-    /** Across: where the line to the block of the children comes down. Known when placed. */
-    middle?: number
 }
 
 export interface Tree {
@@ -151,31 +141,48 @@ export interface Tree {
     up: UpUnit[]
     /** The focus first, then everyone below, generation by generation. */
     down: DownUnit[]
-    siblings: number[]
+    /** The siblings on both sides of the focus. */
+    before: number[]
+    after: number[]
     /** People who are not connected to the focus in a way that the tree shows. */
     rest: number[]
-    rowOf: number[]
 }
 
-/** Gives a person their row, unless they have one already. */
-type Take = (id: number, row: number) => boolean
+/** Gives a person their place, unless they have one already. */
+type Take = (id: number) => boolean
 
 export function assign(family: Family): Tree {
-    const rowOf: number[] = new Array(family.keys.length);
-    const take: Take = (id, row) => {
-        if (rowOf[id] !== undefined) return false;
-        rowOf[id] = row;
-        return true;
-    };
+    const placed = new Set<number>();
+    const take: Take = id => !placed.has(id) && !!placed.add(id);
     const {focus} = family;
-    take(focus, 0);
+    take(focus);
     const up = assignAncestors(family, take);
-    const partners = partnerColumns(family, focus, 0, take);
-    const siblings = family.siblings[focus].map(r => otherOf(r, focus)).filter(id => take(id, 0)).sort((a, b) => a - b);
-    const down = assignDescendants(family, partners, rowOf, take);
-    const lowestRow = highest(rowOf.filter(row => row !== undefined));
-    const rest = family.keys.map((_, id) => id).filter(id => take(id, lowestRow + 1));
-    return {up, down, siblings, rest, rowOf};
+    const partners = partnerColumns(family, focus, take);
+    const siblings = family.siblings[focus].map(r => otherOf(r, focus)).filter(take).sort((a, b) => a - b);
+    const down = assignDescendants(family, partners, placed, take);
+    const rest = family.keys.map((_, id) => id).filter(take);
+    return {up, down, ...aroundFocus(family, siblings), rest};
+}
+
+/** Older siblings before the focus and younger ones after; where the order is not known, as many on both sides. */
+function aroundFocus(family: Family, siblings: number[]): { before: number[], after: number[] } {
+    const ofFocus = new Map(family.parents[family.focus].map(r => [r.to, r.seq]));
+    /** The places of the two among the children of a parent of both. */
+    const places = (id: number) => family.parents[id]
+        .map(r => ({own: r.seq, focus: ofFocus.get(r.to) ?? null}))
+        .find((p): p is { own: number, focus: number } => p.own !== null && p.focus !== null);
+    const known = siblings.flatMap(id => {
+        const place = places(id);
+        return place ? [{id, by: place.own - place.focus}] : [];
+    }).sort((a, b) => a.by - b.by);
+    const before = known.filter(s => s.by < 0).map(s => s.id);
+    const after = known.filter(s => s.by >= 0).map(s => s.id);
+    const ordered = new Set(known.map(s => s.id));
+    for (const id of siblings.filter(id => !ordered.has(id))) {
+        if (before.length <= after.length) before.unshift(id);
+        else after.push(id);
+    }
+    return {before, after};
 }
 
 /** Those without a role first, otherwise in the given order. */
@@ -183,105 +190,99 @@ const unmarkedFirst = <T>(list: T[], marked: (item: T) => boolean) =>
     [...list].sort((a, b) => Number(marked(a)) - Number(marked(b)));
 
 /** The partners of [id] who have no place yet. */
-function partnerColumns(family: Family, id: number, row: number, take: Take): Column[] {
-    const columns: Column[] = [];
-    for (const relation of unmarkedFirst(family.partners[id], r => r.roles.length > 0)) {
-        const other = otherOf(relation, id);
-        if (!take(other, row)) continue;
-        relation.beside = other;
-        columns.push({id: other, partner: relation, children: []});
-    }
-    return columns;
+function partnerColumns(family: Family, id: number, take: Take): Column[] {
+    return unmarkedFirst(family.partners[id], r => r.roles.length > 0)
+        .filter(relation => take(otherOf(relation, id)))
+        .map(relation => ({id: otherOf(relation, id), partner: relation, away: [], children: []}));
 }
 
 /** Breadth first, so that everyone is above the nearest child; then the far ancestors above them. */
 function assignAncestors(family: Family, take: Take): UpUnit[] {
-    const units: UpUnit[] = [{id: family.focus, row: 0, parents: [], far: []}];
+    const units: UpUnit[] = [{id: family.focus, height: 0, parents: [], far: []}];
     // The list grows while it is walked: breadth first.
     for (const child of units) {
         for (const {to} of family.parents[child.id]) {
-            if (!take(to, child.row - 1)) continue;
-            const unit: UpUnit = {id: to, row: child.row - 1, parents: [], far: []};
+            if (!take(to)) continue;
+            const unit: UpUnit = {id: to, height: child.height + 1, parents: [], far: []};
             child.parents.push(unit);
             units.push(unit);
         }
     }
-    const farRow = units[units.length - 1].row - 1;
     for (const unit of units) {
-        unit.far = family.ancestors[unit.id].map(r => r.to).filter(id => take(id, farRow));
+        unit.far = family.ancestors[unit.id].map(r => r.to).filter(take);
     }
     return units;
 }
-
-const unitOf = (id: number, row: number): DownUnit => ({id, row, columns: [{id, children: []}]});
 
 /** Generation by generation, so that everyone is below the nearest parent. */
-function assignDescendants(
-    family: Family, focusPartners: Column[], rowOf: number[], take: Take,
-): DownUnit[] {
-    const focus = unitOf(family.focus, 0);
-    focus.columns.push(...focusPartners);
-    const units = [focus];
+function assignDescendants(family: Family, focusPartners: Column[], placed: Set<number>, take: Take): DownUnit[] {
+    const units: DownUnit[] = [{id: family.focus, columns: focusPartners}];
+    /** Those whose children are still to be placed. */
+    const waiting = new Set([family.focus]);
     for (const unit of units) {
-        units.push(...assignFamilyOf(family, unit, rowOf, take));
+        waiting.delete(unit.id);
+        unit.columns.push(...partnerColumns(family, unit.id, take));
+        for (const child of assignChildren(family, unit, placed, waiting, take)) {
+            units.push(child);
+            waiting.add(child.id);
+        }
     }
     return units;
 }
 
-/** Adds the partners, co-parents and children of [unit]; returns the units of the children. */
-function assignFamilyOf(family: Family, unit: DownUnit, rowOf: number[], take: Take): DownUnit[] {
-    unit.columns.push(...partnerColumns(family, unit.id, unit.row, take));
-    const children = family.children[unit.id].filter(r => rowOf[r.from] === undefined);
+/** Adds the co-parents and children of [unit]; returns the units of the children. */
+function assignChildren(
+    family: Family, unit: DownUnit, placed: Set<number>, waiting: Set<number>, take: Take,
+): DownUnit[] {
+    // A child whose other parent is a descendant too hangs from that one, who comes later.
+    const children = firstGeneration(family, family.children[unit.id].filter(({from}) =>
+        !placed.has(from) && !family.parents[from].some(r => waiting.has(r.to))));
     sortByBirth(family, children);
     const isChild = new Set(children.map(r => r.from));
     const others = children.flatMap(child => family.parents[child.from]).filter(r => !isChild.has(r.to));
     const withRole = new Set(others.filter(r => r.roles.length > 0).map(r => r.to));
     for (const id of unmarkedFirst(others.map(r => r.to), to => withRole.has(to))) {
-        if (take(id, unit.row)) unit.columns.push({id, children: []});
+        if (take(id)) unit.columns.push({id, away: [], children: []});
     }
-    const columnOf = new Map(unit.columns.map((column, index) => [column.id, index]));
-    const alone: DownUnit[] = [];
+    /** The columns without a partner, by the parents elsewhere. */
+    const alone = new Map<string, Column>();
     const units = children.map(({from}) => {
-        // The first column that is the other parent, else the person alone.
-        const indexes = family.parents[from].map(r => columnOf.get(r.to) ?? 0).filter(index => index > 0);
-        const child = unitOf(from, unit.row + 1);
-        take(from, child.row);
-        if (indexes.length > 0) unit.columns[lowest(indexes)].children.push(child);
-        else alone.push(child);
+        take(from);
+        const child: DownUnit = {id: from, columns: []};
+        const parents = new Set(family.parents[from].map(r => r.to));
+        let column = unit.columns.find(c => parents.has(c.id!));
+        if (!column) {
+            const away = [...parents].filter(id => id !== unit.id);
+            column = alone.get(away.join(" ")) ?? {id: null, away, children: []};
+            alone.set(away.join(" "), column);
+        }
+        column.children.push(child);
         return child;
     });
-    // A child of this person is not elsewhere: they get their box right here, below.
-    const elsewhere = (id: number) => family.parents[id].map(r => r.to).filter(to => !columnOf.has(to) && !isChild.has(to));
-    addAwayColumns(unit, alone, elsewhere);
+    unit.columns.unshift(...alone.values());
     return units;
 }
 
-/**
- * Two or more children whose other parent stands [elsewhere] get a column of their own, after the partners. Else each
- * would need a long line of their own to that parent. The others stay with the person of the unit.
- */
-function addAwayColumns(unit: DownUnit, children: DownUnit[], elsewhere: (id: number) => number[]) {
-    const count = new Map<number, number>();
-    const others = children.map(child => elsewhere(child.id));
-    others.flat().forEach(id => count.set(id, (count.get(id) ?? 0) + 1));
-    // Of several such parents the one with the most children here.
-    const chosen = others.map(ids => ids.reduce<number | undefined>(
-        (best, id) => best === undefined || count.get(id)! > count.get(best)! ? id : best, undefined));
-    const groups = new Map<number, DownUnit[]>();
-    children.forEach((child, i) => {
-        const id = chosen[i];
-        if (id === undefined) return;
-        const group = groups.get(id) ?? [];
-        groups.set(id, group);
-        group.push(child);
-    });
-    const away = new Set<DownUnit>();
-    for (const [id, group] of groups) {
-        if (group.length < 2) continue;
-        group.forEach(child => away.add(child));
-        unit.columns.push({id, away: true, children: group});
+/** Those of [children] who have no parent among them. Of parents in a circle one is taken. */
+function firstGeneration(family: Family, children: Relation[]): Relation[] {
+    const all = new Set(children.map(r => r.from));
+    const reached = new Set<number>();
+    const reach = (start: number) => {
+        const next = [start];
+        for (const id of next) {
+            if (reached.has(id)) continue;
+            reached.add(id);
+            family.children[id].filter(r => all.has(r.from)).forEach(r => next.push(r.from));
+        }
+    };
+    const first = new Set(children.filter(r => !family.parents[r.from].some(p => all.has(p.to))).map(r => r.from));
+    first.forEach(reach);
+    for (const {from} of children) {
+        if (reached.has(from)) continue;
+        first.add(from);
+        reach(from);
     }
-    unit.columns[0].children = children.filter(child => !away.has(child));
+    return children.filter(r => first.has(r.from));
 }
 
 /** In the order of birth; by name when no order is known at all. People come already in the order of the page. */

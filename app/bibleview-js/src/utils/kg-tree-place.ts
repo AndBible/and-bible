@@ -15,155 +15,267 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-// Where the boxes of a family tree go: parts of the tree are measured and then put side by side.
+// Where the boxes of a family tree go: across, and in which row. Parts of the tree are measured and then put side by
+// side. A part is a rectangle, so nothing else is between its boxes. The heights of the rows come later.
 
-import type {TreePoint} from "@/utils/kg-tree-layout";
-import type {DownUnit, Tree, UpUnit} from "@/utils/kg-tree-family";
-import {BOX_H, BOX_W, CELL, CLEARANCE, GAP_X, GUTTER, highest, LANE} from "@/utils/kg-tree-sizes";
+import {Column, DownUnit, Family, Tree, UpUnit} from "@/utils/kg-tree-family";
+import {CLEAR, GAP_X, highest, MIN_FOLD} from "@/utils/kg-tree-sizes";
 
-/** Top start corners by person. */
-export type Places = TreePoint[]
+/** Children who are shown as one box. */
+export interface Group {
+    unit: DownUnit
+    column: Column
+    /** What they are called together: "children" unless the sex of all is known and the same. */
+    word: "sons" | "daughters" | "children"
+}
 
-/** A rectangle with a subtree in it; nothing else is inside. */
+/** A box: of a person, or of a group. */
+export interface Node {
+    /** The number of the person; of a group a number after those of all people. */
+    id: number
+    /** The row: 0 is the focus. */
+    band: number
+    x: number
+    w: number
+    h: number
+    group?: Group
+}
+
+export type Size = { w: number, h: number }
+
+/** How much is done to make the tree narrower. */
+interface Measures {
+    /** Groups of this size and larger are one box. */
+    foldFrom: number
+    /** So many children without a family of their own stand side by side, the others below them. */
+    perLine: number
+    /** What is wider than this goes on below. */
+    maxWidth: number
+}
+
+const NO_MEASURES: Measures = {foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity};
+
+export const groupKey = (family: Family, unit: DownUnit, column: Column) =>
+    JSON.stringify([unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]));
+
+/** A rectangle with a part of the tree in it, [bands] rows high. */
 interface Part {
     width: number
-    height: number
-    place: (x: number, y: number, places: Places) => void
+    bands: number
+    /** A box alone. */
+    single: boolean
+    place: (x: number, band: number) => void
 }
 
 interface Shelf {
     parts: Part[]
     width: number
-    height: number
-    /** How many box widths are in it. */
-    cells: number
+    bands: number
 }
 
-/** Parts in rows, each of which has room for [maxPerRow] boxes side by side. */
-function shelve(parts: Part[], maxPerRow: number): Shelf[] {
+function shelve(parts: Part[], perShelf: number, maxWidth: number): Shelf[] {
     const shelves: Shelf[] = [];
     for (const part of parts) {
-        const cells = Math.max(1, Math.round(part.width / CELL));
         let shelf = shelves[shelves.length - 1];
-        if (!shelf || shelf.cells + cells > maxPerRow) {
-            shelf = {parts: [], width: -GAP_X, height: 0, cells: 0};
+        if (!shelf || shelf.parts.length >= perShelf || shelf.width + GAP_X + part.width > maxWidth) {
+            shelf = {parts: [], width: -GAP_X, bands: 0};
             shelves.push(shelf);
         }
         shelf.parts.push(part);
         shelf.width += GAP_X + part.width;
-        shelf.height = Math.max(shelf.height, part.height);
-        shelf.cells += cells;
+        shelf.bands = Math.max(shelf.bands, part.bands);
     }
     return shelves;
 }
 
-/** The children of one column. */
-export interface Block {
-    shelves: Shelf[]
+/** Parts side by side, in several rows when needed. */
+interface Block {
     width: number
-    height: number
-    /** Of the room for the line to further shelves. */
-    gutter: number
+    bands: number
+    place: (x: number, band: number) => void
+    /** Across: where a line goes down to the further rows. Known when placed; only when there are any. */
+    riser?: number
 }
 
-function makeBlock(parts: Part[], maxPerRow: number): Block {
-    const shelves = shelve(parts, maxPerRow);
-    const gutter = shelves.length > 1 ? GUTTER : 0;
-    const width = shelves.reduce((widest, s) => Math.max(widest, s.width), 0);
-    const height = shelves.reduce((sum, s) => sum + s.height, 0) + Math.max(0, shelves.length - 1) * 2 * CLEARANCE;
-    return {shelves, width: width + gutter, height, gutter};
+function blockOf(parts: Part[], perShelf: number, maxWidth: number): Block {
+    const shelves = shelve(parts, perShelf, maxWidth);
+    const gutter = shelves.length > 1 ? GAP_X : 0;
+    const inner = Math.max(0, highest(shelves.map(s => s.width)));
+    const block: Block = {
+        width: inner + gutter,
+        bands: shelves.reduce((sum, s) => sum + s.bands, 0),
+        place: (x, band) => {
+            if (gutter > 0) block.riser = x + CLEAR;
+            let row = band;
+            for (const shelf of shelves) {
+                let left = x + gutter + (inner - shelf.width) / 2;
+                for (const part of shelf.parts) {
+                    part.place(left, row);
+                    left += part.width + GAP_X;
+                }
+                row += shelf.bands;
+            }
+        },
+    };
+    return block;
 }
 
-function placeShelves(block: Block, x: number, y: number, places: Places) {
-    const inner = block.width - block.gutter;
-    let top = y;
-    for (const shelf of block.shelves) {
-        let left = x + block.gutter + (inner - shelf.width) / 2;
-        for (const part of shelf.parts) {
-            part.place(left, top, places);
-            left += part.width + GAP_X;
+/** The boxes, and where lines go down beside boxes that are in several rows. */
+export interface Places {
+    /** By id. Who is in a folded group has none. */
+    nodes: Node[]
+    /** To the further rows of the partners of a unit, or of the children of a column. */
+    risers: Map<DownUnit | Column, number>
+}
+
+/** Puts the boxes of one tree in their places. */
+export class Placer {
+    private nodes: Node[] = [];
+    private risers: Places["risers"] = new Map();
+    private groups = 0;
+
+    constructor(
+        private family: Family, private tree: Tree, private opened: ReadonlySet<string>,
+        private sizeOf: (id: number) => Size, private sizeOfGroup: (group: Group) => Size,
+    ) {
+    }
+
+    /**
+     * Nothing is changed when the tree fits into [room]. Else the large groups of children are folded, the largest
+     * first, then children stand below each other, and last also partners and whole families.
+     */
+    placeWithin(room: number): Places {
+        const sizes = this.tree.down.flatMap(unit => unit.columns.map(c => c.children.length)).filter(n => n >= MIN_FOLD);
+        const folds = [...new Set(sizes)].sort((a, b) => b - a);
+        const foldFrom = folds.length > 0 ? MIN_FOLD : Infinity;
+        const steps: Measures[] = [
+            NO_MEASURES,
+            ...folds.map(from => ({...NO_MEASURES, foldFrom: from})),
+            ...[3, 2, 1].map(perLine => ({...NO_MEASURES, foldFrom, perLine})),
+            {foldFrom, perLine: 3, maxWidth: room},
+        ];
+        const {down, up, rest} = this.tree;
+        let part = this.downPart(down[0], steps[0]);
+        let i = 0;
+        while (part.width > room && ++i < steps.length) part = this.downPart(down[0], steps[i]);
+        part.place(0, 0);
+        const focus = this.nodes[this.family.focus];
+        const lines = this.placeSiblings(focus, room);
+        this.placeUp(up[0], focus, lines);
+        if (rest.length > 0) {
+            const shelves = blockOf(rest.map(id => this.single(id)), 6, room);
+            shelves.place(0, highest(this.placed().map(n => n.band)) + 1);
         }
-        top += shelf.height + 2 * CLEARANCE;
+        return {nodes: this.nodes, risers: this.risers};
+    }
+
+    private placed = () => this.nodes.filter(Boolean);
+
+    private put(id: number, x: number, band: number, group?: Group) {
+        const size = group ? this.sizeOfGroup(group) : this.sizeOf(id);
+        this.nodes[id] = {id, x, band, ...size, group};
+    }
+
+    private single(id: number): Part {
+        return {width: this.sizeOf(id).w, bands: 1, single: true, place: (x, band) => this.put(id, x, band)};
+    }
+
+    private groupPart(group: Group): Part {
+        const id = this.family.keys.length + this.groups++;
+        return {width: this.sizeOfGroup(group).w, bands: 1, single: true, place: (x, band) => this.put(id, x, band, group)};
+    }
+
+    /** The person above the partners, and those above their children. */
+    private downPart(unit: DownUnit, measures: Measures): Part {
+        if (unit.columns.length === 0) return this.single(unit.id);
+        const {w} = this.sizeOf(unit.id);
+        const hasPartners = unit.columns.some(c => c.id !== null);
+        const block = blockOf(
+            unit.columns.map(c => this.columnPart(unit, c, hasPartners, measures)), Infinity, measures.maxWidth);
+        const width = Math.max(w, block.width);
+        return {
+            width, bands: 1 + block.bands, single: false, place: (x, band) => {
+                this.put(unit.id, x + (width - w) / 2, band);
+                block.place(x + (width - block.width) / 2, band + 1);
+                if (block.riser !== undefined) this.risers.set(unit, block.riser);
+            },
+        };
+    }
+
+    /** Children without a partner stand as low as those of the partners. */
+    private columnPart(unit: DownUnit, column: Column, hasPartners: boolean, measures: Measures): Part {
+        const folded = column.children.length >= measures.foldFrom && !this.opened.has(groupKey(this.family, unit, column));
+        const parts = folded
+            ? [this.groupPart({unit, column, word: wordFor(this.family, column)})]
+            : column.children.map(child => this.downPart(child, measures));
+        const perShelf = parts.every(part => part.single) ? measures.perLine : Infinity;
+        const block = blockOf(parts, perShelf, measures.maxWidth);
+        const w = column.id === null ? 0 : this.sizeOf(column.id).w;
+        const width = Math.max(w, block.width);
+        const above = hasPartners ? 1 : 0;
+        return {
+            width, bands: above + block.bands, single: false, place: (x, band) => {
+                if (column.id !== null) this.put(column.id, x + (width - w) / 2, band);
+                block.place(x + (width - block.width) / 2, band + above);
+                if (block.riser !== undefined) this.risers.set(column, block.riser);
+            },
+        };
+    }
+
+    /** On both sides of the focus; those for whom there is no [room] above it. Returns how many lines are above. */
+    private placeSiblings(focus: Node, room: number): number {
+        const before = [...this.tree.before].reverse();
+        const after = [...this.tree.after];
+        const widthOf = (ids: number[]) => ids.reduce((sum, id) => sum + GAP_X + this.sizeOf(id).w, 0);
+        const fits = focus.w + widthOf(before) + widthOf(after) <= room;
+        // As much on one side as on the other, so that the focus stays in the middle.
+        const sideRoom = fits ? Infinity : (room - focus.w) / 2;
+        const placeSide = (ids: number[], direction: 1 | -1) => {
+            let edge = direction > 0 ? focus.x + focus.w : focus.x;
+            while (ids.length > 0) {
+                const {w} = this.sizeOf(ids[0]);
+                const next = edge + direction * (GAP_X + w);
+                if (Math.abs(next - focus.x - focus.w / 2) > sideRoom + focus.w / 2) break;
+                this.put(ids.shift()!, direction > 0 ? next - w : next, 0);
+                edge = next;
+            }
+        };
+        placeSide(before, -1);
+        placeSide(after, 1);
+        const others = [...before.reverse(), ...after];
+        if (others.length === 0) return 0;
+        const block = blockOf(others.map(id => this.single(id)), Infinity, room);
+        block.place(focus.x + focus.w / 2 - block.width / 2, -block.bands);
+        return block.bands;
+    }
+
+    /** The ancestors, each above the middle of what hangs from them, and the far ancestors above all; [lines] are free. */
+    private placeUp(top: UpUnit, focus: Node, lines: number) {
+        const farBand = -1 - lines - highest(this.tree.up.map(unit => unit.height));
+        const partOf = (unit: UpUnit): Part => {
+            const above = unit.parents.map(partOf)
+                .concat(unit.far.map(id => ({...this.single(id), place: x => this.put(id, x, farBand)})));
+            const aboveWidth = above.reduce((sum, part) => sum + part.width + GAP_X, -GAP_X);
+            const own = unit.height === 0 ? 0 : this.sizeOf(unit.id).w;
+            const width = Math.max(own, aboveWidth);
+            return {
+                width, bands: 1, single: false, place: x => {
+                    if (unit.height > 0) this.put(unit.id, x + (width - own) / 2, -lines - unit.height);
+                    let left = x + (width - aboveWidth) / 2;
+                    for (const part of above) {
+                        part.place(left, 0);
+                        left += part.width + GAP_X;
+                    }
+                },
+            };
+        };
+        const part = partOf(top);
+        part.place(focus.x + focus.w / 2 - part.width / 2, 0);
     }
 }
 
-/** From the bottom of a row with partners or children to the lane of the partners. */
-export const partnerLane = (top: number) => top + BOX_H + CLEARANCE;
-/** The lane that the children of a column hang from. */
-export const childLane = (top: number) => partnerLane(top) + LANE;
-const childTop = (top: number) => childLane(top) + CLEARANCE;
-
-/** The columns side by side, each person centred over the block of their children. */
-function downPart(unit: DownUnit, maxPerRow: number): Part {
-    const columns = unit.columns.map(column => {
-        const block = makeBlock(column.children.map(child => downPart(child, maxPerRow)), maxPerRow);
-        column.block = block;
-        return {column, block, width: Math.max(BOX_W, block.width)};
-    });
-    const width = columns.reduce((sum, c) => sum + c.width + GAP_X, -GAP_X);
-    const blockHeight = highest(columns.map(c => c.block.height));
-    const height = blockHeight > 0 ? childTop(0) + blockHeight : columns.length > 1 ? partnerLane(0) : BOX_H;
-    return {
-        width, height, place: (x, y, places) => {
-            let left = x;
-            for (const {column, block, width} of columns) {
-                if (!column.away) places[column.id] = {x: left + (width - BOX_W) / 2, y};
-                column.middle = left + width / 2;
-                column.blockX = left + (width - block.width) / 2;
-                placeShelves(block, column.blockX, childTop(y), places);
-                left += width + GAP_X;
-            }
-        },
-    };
+function wordFor(family: Family, column: Column): Group["word"] {
+    const genders = new Set(column.children.map(child => family.genders[child.id]));
+    if (genders.size !== 1) return "children";
+    return genders.has("m") ? "sons" : genders.has("f") ? "daughters" : "children";
 }
-
-/** The parents and far ancestors side by side, the person centred below them. Only across: heights come later. */
-function upPart(unit: UpUnit): Part {
-    const above = unit.parents.map(upPart).concat(unit.far.map(id => ({
-        width: BOX_W, height: BOX_H, place: (x: number, y: number, places: Places) => places[id] = {x, y},
-    })));
-    const aboveWidth = above.reduce((sum, part) => sum + part.width + GAP_X, -GAP_X);
-    const width = Math.max(BOX_W, aboveWidth);
-    return {
-        width, height: BOX_H, place: (x, y, places) => {
-            places[unit.id] = {x: x + (width - BOX_W) / 2, y};
-            let left = x + (width - aboveWidth) / 2;
-            for (const part of above) {
-                part.place(left, y, places);
-                left += part.width + GAP_X;
-            }
-        },
-    };
-}
-
-/**
- * Places the focus with everyone below, and the siblings right before the focus box; they take only the height of row
- * 0, so they stand above whatever hangs from the focus. Returns the height of all of it.
- */
-export function placeDown(tree: Tree, maxPerRow: number, places: Places): number {
-    const part = downPart(tree.down[0], maxPerRow);
-    part.place(0, 0, places);
-    const start = places[tree.down[0].id].x - tree.siblings.length * CELL;
-    tree.siblings.forEach((id, i) => places[id] = {x: start + i * CELL, y: 0});
-    return part.height;
-}
-
-/** The people without a place in the tree, in a grid under everything. */
-export function placeRest(ids: number[], top: number, maxPerRow: number, places: Places) {
-    const columns = Math.min(maxPerRow, ids.length);
-    ids.forEach((id, i) => places[id] = {
-        x: (i % columns) * CELL,
-        y: top + Math.floor(i / columns) * (BOX_H + 2 * CLEARANCE),
-    });
-}
-
-/** The ancestors, centred on the focus, which has its place already. Their heights come later. */
-export function placeUp(focus: UpUnit, places: Places) {
-    const upPlaces: Places = [];
-    upPart(focus).place(0, 0, upPlaces);
-    const shift = places[focus.id].x - upPlaces[focus.id].x;
-    upPlaces.forEach((place, id) => {
-        if (id !== focus.id) places[id] = {x: place.x + shift, y: place.y};
-    });
-}
-

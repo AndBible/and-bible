@@ -310,6 +310,7 @@ type TranslatedStrings = {
     // Family tree
     kgTree: string
     kgTreeEmpty: string
+    kgTreeOnlySiblings: string
     kgTreeOf: string
     kgTreeEarlier: string
     kgTreeLater: string
@@ -319,7 +320,10 @@ type TranslatedStrings = {
     kgOpenPageOf: string
     kgTreeDashed: string
     kgTreeDotted: string
-    kgTreeArrow: string
+    kgTreeDouble: string
+    kgTreeSons: string
+    kgTreeDaughters: string
+    kgTreeChildren: string
     kgTreeRoleOf: string
     kgTreeAsText: string
     kgTreeParents: string

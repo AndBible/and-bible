@@ -15,380 +15,306 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-// The lines of a family tree, once the boxes have their places across. The rows above the focus get their heights
-// last, as they depend on how many horizontal lines run between them.
+// The lines of a family tree. Level lines run only between two rows of boxes, each in a lane of its own, and upright
+// ones only there and between two boxes of a row: so no line passes behind a box. Room is made where many pass.
+//
+// The room above a row is called its channel; the last channel is below the last row.
 
-import type {TreeLine, TreePoint, TreeTrunk} from "@/utils/kg-tree-layout";
-import {Column, DownUnit, Family, otherOf, Relation, UpUnit} from "@/utils/kg-tree-family";
-import {childLane, partnerLane, Places} from "@/utils/kg-tree-place";
-import {ASIDE, BOX_H, BOX_W, CLEARANCE, GAP_X, GUTTER, highest, LANE, lowest} from "@/utils/kg-tree-sizes";
+import type {TreeLine, TreePoint} from "@/utils/kg-tree-layout";
+import type {End, Net} from "@/utils/kg-tree-nets";
+import type {Node} from "@/utils/kg-tree-place";
+import {APART, ASIDE, CLEAR, highest, LANE, LEAST_CLEAR, lowest, PAD} from "@/utils/kg-tree-sizes";
 
-/** Collects what is drawn. */
-export class Drawing {
-    lines: TreeLine[] = [];
-    trunks: TreeTrunk[] = [];
-
-    constructor(private family: Family, readonly places: Places) {
-    }
-
-    line(
-        kind: TreeLine["kind"], from: number[], to: number[], points: TreePoint[], uncertain: boolean, arrow = false,
-    ) {
-        const {keys} = this.family;
-        const dotted = kind === "ancestor";
-        this.lines.push({
-            from: from.map(id => keys[id]), to: to.map(id => keys[id]), kind, points, dotted, dashed: uncertain && !dotted, arrow,
-        });
-    }
-
-    trunk(points: TreePoint[], dashed: boolean) {
-        this.trunks.push({points, dashed});
-    }
-
-    /**
-     * A horizontal trunk at [y] from the stems at [stemXs] to the drops, with one line down to each of those. It is
-     * dashed when all of them are; that is returned.
-     */
-    comb(y: number, stemXs: number[], drops: Drop[]): boolean {
-        for (const {id, x, kind, from, to, uncertain} of drops) {
-            this.line(kind, [from], to, [point(x, y), point(x, this.places[id].y)], uncertain);
-        }
-        const xs = stemXs.concat(drops.map(d => d.x));
-        const dashed = drops.every(d => d.uncertain);
-        this.trunk([point(lowest(xs), y), point(highest(xs), y)], dashed);
-        return dashed;
-    }
-}
-
-/** The end of a line that comes from above to the box of [id]. */
-interface Drop {
-    id: number
-    x: number
-    kind: TreeLine["kind"]
-    from: number
-    to: number[]
-    uncertain: boolean
-}
-
-/** The line of a child to those of its parents that [relations] are with; they count as drawn. */
-function childDrop(id: number, x: number, relations: Relation[]): Drop {
-    relations.forEach(r => r.drawn = true);
-    const uncertain = relations.some(r => r.uncertain);
-    return {id, x, kind: "parent", from: id, to: relations.map(r => r.to), uncertain};
-}
-
+const middle = (node: Node) => node.x + node.w / 2;
 const point = (x: number, y: number): TreePoint => ({x, y});
-const middle = (place: TreePoint) => place.x + BOX_W / 2;
 
-/** The partner and child lines of the units. */
-export function connectDown(family: Family, drawing: Drawing, units: DownUnit[]) {
-    for (const unit of units) {
-        if (unit.columns.length > 1) connectPartners(family, drawing, unit);
-        for (const column of unit.columns) {
-            if (column.children.length > 0) connectChildren(family, drawing, unit, column);
-        }
-    }
+/** An upright line of a net in a channel. */
+interface Upright {
+    x: number
+    /** From the row above the channel, or else from the one below it. */
+    fromAbove: boolean
+    end?: End
 }
 
-function connectPartners(family: Family, drawing: Drawing, unit: DownUnit) {
-    const {places} = drawing;
-    const person = places[unit.id];
-    const others = unit.columns.slice(1);
-    const lane = partnerLane(person.y);
-    for (const {id, partner, away} of others) {
-        // No box to come down from: the children of this column hang below the lane.
-        if (away) continue;
-        const vertical = [point(middle(places[id]), lane), point(middle(places[id]), places[id].y + BOX_H)];
-        if (partner) {
-            partner.drawn = true;
-            drawing.line("partner", [partner.from], [partner.to], vertical, partner.uncertain);
-        } else {
-            drawing.trunk(vertical, false);
-        }
-    }
-    const turn = person.x + BOX_W + GAP_X / 2;
-    drawing.trunk([
-        point(person.x + BOX_W, person.y + BOX_H / 2),
-        point(turn, person.y + BOX_H / 2),
-        point(turn, lane),
-        point(others[others.length - 1].middle!, lane),
-    ], others.every(column => isDoubtful(family, unit, column)));
+/** The way of a net between the boxes of one row. */
+interface Pass {
+    route: Route
+    band: number
+    /** Before which box of the row. */
+    gap: number
+    wanted: number
+    x: number
 }
 
-/** Whether all that the lane of the partners leads to in this column is uncertain. */
-function isDoubtful(family: Family, unit: DownUnit, column: Column): boolean {
-    if (!column.away) return column.partner?.uncertain ?? false;
-    return column.children.every(({id}) => family.parents[id].some(r => r.to === unit.id && r.uncertain));
+interface Route {
+    net: Net
+    /** By channel. */
+    uprights: Map<number, Upright[]>
+    passes: Pass[]
+    lanes: Map<number, number>
 }
 
-/** From the column box down to the lane of each shelf, by way of the gutter for the further ones. */
-function connectChildren(family: Family, drawing: Drawing, unit: DownUnit, column: Column) {
-    const {places} = drawing;
-    // All boxes of the unit are in one row, and a column may have none.
-    const rowTop = places[unit.id].y;
-    const stemX = column.middle!;
-    const own = column.id === unit.id;
-    // The link to a parent who stands elsewhere gets its line from [connectAway].
-    const parents = own || column.away ? [unit.id] : [unit.id, column.id];
-    const {shelves, gutter} = column.block!;
-    const gutterX = column.blockX! + GUTTER / 2;
-    const lanes: number[] = [];
-    let allDashed = true;
-    let start = 0;
-    for (const shelf of shelves) {
-        const drops = column.children.slice(start, start + shelf.parts.length)
-            .map(({id}) => childDrop(id, middle(places[id]), family.parents[id].filter(r => parents.includes(r.to))));
-        const first = start === 0;
-        const lane = first ? childLane(rowTop) : places[drops[0].id].y - CLEARANCE;
-        const stems = first ? (gutter > 0 ? [stemX, gutterX] : [stemX]) : [gutterX];
-        allDashed = drawing.comb(lane, stems, drops) && allDashed;
-        lanes.push(lane);
-        start += shelf.parts.length;
-    }
-    // A partner's line starts at the lane that it hangs from, the person's own at the box.
-    const stemTop = own ? rowTop + BOX_H : partnerLane(rowTop);
-    drawing.trunk([point(stemX, stemTop), point(stemX, lanes[0])], allDashed);
-    if (lanes.length > 1) {
-        drawing.trunk([point(gutterX, lanes[0]), point(gutterX, lanes[lanes.length - 1])], allDashed);
-    }
-}
+const channelOf = ({node, side}: End) => side === "top" ? node.band : node.band + 1;
 
-/**
- * One arrow from each parent who stands elsewhere to the lane of the children that they share with the person of a
- * unit. It stands for the links of all of these children to that parent.
- */
-export function connectAway(family: Family, drawing: Drawing, units: DownUnit[]) {
-    const {places} = drawing;
-    for (const unit of units) {
-        for (const column of unit.columns.filter(c => c.away)) {
-            const relations = column.children.flatMap(({id}) => family.parents[id].filter(r => r.to === column.id));
-            relations.forEach(r => r.drawn = true);
-            const end = point(column.middle!, childLane(places[unit.id].y));
-            const other = places[column.id];
-            const start = point(middle(other), other.y < end.y ? other.y + BOX_H : other.y);
-            const uncertain = relations.some(r => r.uncertain);
-            drawing.line("parent", relations.map(r => r.from), [column.id], [start, end], uncertain, true);
-        }
-    }
-}
+/** Places that are taken across each channel, in order. */
+class Taken {
+    private channels = new Map<number, { x: number, owner: object }[]>();
 
-/** A horizontal line between two rows, and what hangs on it. Lanes that overlap get different heights. */
-export interface Bus {
-    /** The row above which it runs. */
-    row: number
-    left: number
-    right: number
-    draw: (y: number) => void
-}
-
-function busOf(row: number, xs: number[], draw: (y: number) => void): Bus {
-    return {row, left: lowest(xs), right: highest(xs), draw};
-}
-
-/**
- * Where the vertical lines of a channel leave and reach the boxes. Two of different buses at the same place would
- * run on top of each other, so each gets its own: the middle of the box if free, else beside it.
- */
-export class Ports {
-    private taken = new Map<string, object>();
-    /** By box and rows: where the search stands. Places before it are taken, and they stay taken. */
-    private searches = new Map<string, { step: number, n: number }>();
-    /** How many places have been looked at: the tests watch the work with it. */
-    looked = 0;
-
-    constructor(private places: Places) {
-    }
-
-    /** The x for a line of [owner] at the box of [id], which runs through the channels above [rows]. */
-    claim(owner: object, id: number, ...rows: number[]): number {
-        // 0, 10, -10, 20, -20 ... and when the width of the box is used up, the same again with half the step.
-        const name = `${id} ${rows.join(" ")}`;
-        const search = this.searches.get(name) ?? {step: ASIDE, n: 0};
-        this.searches.set(name, search);
-        for (;;) {
-            const {step, n} = search;
-            const offset = Math.ceil(n / 2) * (n % 2 === 1 ? step : -step);
-            if (Math.abs(offset) >= BOX_W / 2) {
-                search.step /= 2;
-                search.n = 0;
-                continue;
+    /** The place nearest to [wanted] between [low] and [high] that is [step] from the lines of others in [channels]. */
+    claim(owner: object, channels: number[], wanted: number, low: number, high: number, step: number, towards = 0): number {
+        const start = Math.min(high, Math.max(low, wanted));
+        const sides = towards < 0 ? [-1, 1] : [1, -1];
+        for (let apart = step; ; apart /= 2) {
+            for (let n = 0; n * apart <= high - low || n === 0; n++) {
+                for (const side of sides) {
+                    const x = start + side * n * apart;
+                    if (x < low || x > high || !channels.every(c => this.isFree(owner, c, x, apart))) continue;
+                    channels.forEach(c => this.take(owner, c, x));
+                    return x;
+                }
             }
-            this.looked++;
-            const x = middle(this.places[id]) + offset;
-            const at = rows.map(row => `${row} ${x}`);
-            if (at.every(spot => (this.taken.get(spot) ?? owner) === owner)) {
-                at.forEach(spot => this.taken.set(spot, owner));
-                return x;
-            }
-            search.n++;
         }
     }
-}
 
-/** A bus with stems to boxes, each at the edge [edge] below the top of the box, and lines down to others. */
-function combBus(drawing: Drawing, row: number, stems: { id: number, x: number }[], edge: number, drops: Drop[]): Bus {
-    const stemXs = stems.map(s => s.x);
-    return busOf(row, stemXs.concat(drops.map(d => d.x)), y => {
-        const dashed = drawing.comb(y, stemXs, drops);
-        stems.forEach(({id, x}) => drawing.trunk([point(x, drawing.places[id].y + edge), point(x, y)], dashed));
-    });
-}
-
-/** Children of one row who have the same parents in the row above. */
-interface ParentSet {
-    parents: number[]
-    children: { id: number, relations: Relation[] }[]
-}
-
-/** One bus for each set of parents; [upRows] has the focus and the ancestors. */
-export function parentBuses(
-    family: Family, drawing: Drawing, ports: Ports, rowOf: number[], upRows: Map<number, number>, rowZero: number[],
-): Bus[] {
-    const sets = new Map<string, ParentSet>();
-    // The focus first, so that its set gets the middle of the parents' boxes.
-    for (const id of new Set([family.focus, ...upRows.keys(), ...rowZero])) {
-        const relations = family.parents[id].filter(r => upRows.get(r.to) === rowOf[id] - 1);
-        if (relations.length === 0) continue;
-        const parents = relations.map(r => r.to).sort((a, b) => a - b);
-        const name = parents.join(" ");
-        const set = sets.get(name) ?? {parents, children: []};
-        sets.set(name, set);
-        set.children.push({id, relations});
+    private indexOf(list: { x: number }[], x: number): number {
+        let low = 0;
+        let high = list.length;
+        while (low < high) {
+            const mid = (low + high) >> 1;
+            if (list[mid].x < x) low = mid + 1;
+            else high = mid;
+        }
+        return low;
     }
-    return [...sets.values()].map(set => {
-        const row = rowOf[set.children[0].id];
-        const stems = set.parents.map(id => ({id, x: ports.claim(set, id, row)}));
-        const drops = set.children.map(({id, relations}) => childDrop(id, ports.claim(set, id, row), relations));
-        return combBus(drawing, row, stems, BOX_H, drops);
-    });
-}
 
-/** One bus from the focus to all siblings who have no common parent with it; the others need no line. */
-export function siblingBuses(
-    family: Family, drawing: Drawing, ports: Ports, rowOf: number[], upRows: Map<number, number>,
-): Bus[] {
-    const {focus} = family;
-    const parentsAbove = (id: number) => family.parents[id].map(r => r.to).filter(p => upRows.get(p) === -1);
-    const ofFocus = new Set(parentsAbove(focus));
-    const bus = {};
-    const drops: Drop[] = [];
-    for (const relation of family.siblings[focus]) {
-        const id = otherOf(relation, focus);
-        // A sibling can stand in row 0 as a partner too; one placed elsewhere gets a straight line.
-        if (rowOf[id] !== 0) continue;
-        relation.drawn = true;
-        if (parentsAbove(id).some(p => ofFocus.has(p))) continue;
-        const {from, to, uncertain} = relation;
-        drops.push({id, x: ports.claim(bus, id, 0), kind: "sibling", from, to: [to], uncertain});
+    private isFree(owner: object, channel: number, x: number, apart: number): boolean {
+        const list = this.channels.get(channel) ?? [];
+        for (let i = this.indexOf(list, x - apart * 0.99); i < list.length && list[i].x < x + apart * 0.99; i++) {
+            if (list[i].owner !== owner) return false;
+        }
+        return true;
     }
-    if (drops.length === 0) return [];
-    return [combBus(drawing, 0, [{id: focus, x: ports.claim(bus, focus, 0)}], 0, drops)];
+
+    private take(owner: object, channel: number, x: number) {
+        const list = this.channels.get(channel) ?? [];
+        this.channels.set(channel, list);
+        list.splice(this.indexOf(list, x), 0, {x, owner});
+    }
 }
 
-/** From each far ancestor down its free column, and along above the person it belongs to. */
-export function ancestorBuses(family: Family, drawing: Drawing, ports: Ports, rowOf: number[], up: UpUnit[]): Bus[] {
-    const {places} = drawing;
-    const buses: Bus[] = [];
-    for (const unit of up) {
-        const far = new Set(unit.far);
-        const relations = family.ancestors[unit.id].filter(r => far.has(r.to));
-        if (relations.length === 0) continue;
-        const downX = ports.claim(relations, unit.id, unit.row);
-        // The line down passes the channels on the way, and the far ancestor can be the parent of a partner too.
-        const xs = relations.map(({to}) => {
-            const passed = Array.from({length: unit.row - rowOf[to]}, (_, i) => unit.row - i);
-            return ports.claim(relations, to, ...passed);
+/** The boxes row by row, from the first row to the last; the numbers of the rows are changed to start at 0. */
+function rowsOf(nodes: Node[]): Node[][] {
+    const first = lowest(nodes.map(n => n.band));
+    const rows: Node[][] = Array.from({length: highest(nodes.map(n => n.band)) - first + 1}, () => []);
+    for (const node of nodes) {
+        node.band -= first;
+        rows[node.band].push(node);
+    }
+    return rows.map(row => row.sort((a, b) => a.x - b.x));
+}
+
+/** The place between two boxes of a [row] that is nearest to [x]. */
+function gapAt(row: Node[], x: number): number {
+    let gap = 0;
+    while (gap < row.length && middle(row[gap]) < x) gap++;
+    return gap;
+}
+
+const gapEnds = (row: Node[], gap: number, clear: number) => ({
+    low: gap === 0 ? -Infinity : row[gap - 1].x + row[gap - 1].w + clear,
+    high: gap === row.length ? Infinity : row[gap].x - clear,
+});
+
+/** Chooses between which boxes a net goes through each row on its way. */
+function choosePasses(route: Route, rows: Node[][]) {
+    const {ends, riser} = route.net;
+    const byChannel = new Map<number, number[]>();
+    for (const end of ends) byChannel.set(channelOf(end), [...byChannel.get(channelOf(end)) ?? [], middle(end.node)]);
+    const channels = [...byChannel.keys()].sort((a, b) => a - b);
+    let next = 0;
+    let wanted: number | undefined = riser;
+    for (let band = channels[0]; band < channels[channels.length - 1]; band++) {
+        if (channels[next] <= band) next++;
+        const {low, high} = wanted === undefined ? {low: 0, high: -1} : gapEnds(rows[band], gapAt(rows[band], wanted), LEAST_CLEAR);
+        // Straight on when there is room, else towards the next box.
+        if (wanted === undefined || wanted < low || wanted > high) {
+            const xs = byChannel.get(channels[next])!;
+            wanted = xs.reduce((sum, x) => sum + x, 0) / xs.length;
+        }
+        const gap = gapAt(rows[band], wanted);
+        const ends = gapEnds(rows[band], gap, CLEAR);
+        wanted = Math.max(ends.low, Math.min(ends.high, wanted));
+        route.passes.push({route, band, gap, wanted, x: wanted});
+    }
+}
+
+/** Moves boxes aside where more lines pass between two of them than there is room for. */
+function makeRoom(rows: Node[][], passes: Pass[]) {
+    const count = new Map<string, { pass: Pass, lines: number }>();
+    for (const pass of passes) {
+        if (pass.gap === 0 || pass.gap === rows[pass.band].length) continue;
+        const id = `${pass.band} ${pass.gap}`;
+        const entry = count.get(id) ?? {pass, lines: 0};
+        entry.lines++;
+        count.set(id, entry);
+    }
+    // Everything from the box after the gap on is moved, in all rows: so what is below each other stays so.
+    const moves: { from: number, by: number }[] = [];
+    const moved = (x: number) => moves.reduce((sum, move) => move.from <= x ? sum + move.by : sum, x);
+    const gaps = [...count.values()].map(({pass: {band, gap}, lines}) =>
+        ({left: rows[band][gap - 1], right: rows[band][gap], lines})).sort((a, b) => a.right.x - b.right.x);
+    for (const {left, right, lines} of gaps) {
+        const missing = 2 * CLEAR + (lines - 1) * APART - (moved(right.x) - moved(left.x) - left.w);
+        if (missing > 0) moves.push({from: right.x, by: missing});
+    }
+    if (moves.length === 0) return;
+    for (const pass of passes) pass.wanted = moved(pass.wanted);
+    for (const node of rows.flat()) node.x = moved(node.x);
+}
+
+/** Gives each pass its place across, those between the same two boxes side by side. */
+function placePasses(rows: Node[][], passes: Pass[], taken: Taken) {
+    const byGap = new Map<string, Pass[]>();
+    for (const pass of passes) {
+        const id = `${pass.band} ${pass.gap}`;
+        const list = byGap.get(id) ?? [];
+        byGap.set(id, list);
+        list.push(pass);
+    }
+    for (const list of byGap.values()) {
+        const {band, gap} = list[0];
+        const {low, high} = gapEnds(rows[band], gap, CLEAR);
+        const isTight = high - low < 2 * APART * list.length;
+        list.sort((a, b) => a.wanted - b.wanted).forEach((pass, i) => {
+            const wanted = isTight && list.length > 1 ? low + i * (high - low) / (list.length - 1) : pass.wanted;
+            // A little more room than is asked for, so that there is always a free place.
+            const ends = gapEnds(rows[band], gap, LEAST_CLEAR);
+            const reach = 2 * APART * (passes.length + rows.length + 1);
+            pass.x = taken.claim(pass.route, [band, band + 1], wanted,
+                Math.max(ends.low, wanted - reach), Math.min(ends.high, wanted + reach), APART);
         });
-        relations.forEach(r => r.drawn = true);
-        buses.push(busOf(unit.row, xs.concat(downX), y => relations.forEach(({to}, i) => {
-            const points = [
-                point(xs[i], places[to].y + BOX_H), point(xs[i], y), point(downX, y), point(downX, places[unit.id].y),
-            ];
-            drawing.line("ancestor", [unit.id], [to], points, false);
-        })));
     }
-    return buses;
 }
 
-/** Gives each bus a lane in the channel above its row: the first one that is free along the whole of it. */
-export function assignLanes(buses: Bus[]): { lanes: Map<Bus, number>, count: Map<number, number> } {
-    const lanes = new Map<Bus, number>();
+/** Gives the ends of a net their places at the boxes: the middle if it is free, else beside it. */
+function placeEnds(route: Route, taken: Taken) {
+    const add = (channel: number, upright: Upright) =>
+        route.uprights.set(channel, [...route.uprights.get(channel) ?? [], upright]);
+    for (const {band, x} of route.passes) {
+        add(band, {x, fromAbove: false});
+        add(band + 1, {x, fromAbove: true});
+    }
+    const count = new Map<number, number>();
+    route.net.ends.forEach(end => count.set(channelOf(end), (count.get(channelOf(end)) ?? 0) + 1));
+    for (const end of route.net.ends) {
+        const channel = channelOf(end);
+        const {node, side} = end;
+        const others = route.uprights.get(channel) ?? [];
+        const [low, high] = [node.x + node.w / 6, node.x + node.w * 5 / 6];
+        // Two that can be joined by one straight line are.
+        const isPair = others.length === 1 && count.get(channel)! + route.passes.filter(p => p.band === channel || p.band + 1 === channel).length === 2;
+        const wanted = isPair && others[0].x >= low && others[0].x <= high ? others[0].x : middle(node);
+        const around = route.net.ends.reduce((sum, e) => sum + middle(e.node), 0) / route.net.ends.length;
+        const x = taken.claim(route, [channel], wanted, low, high, ASIDE, around - middle(node));
+        add(channel, {x, fromAbove: side === "bottom", end});
+    }
+}
+
+const spanOf = (uprights: Upright[]) =>
+    ({left: lowest(uprights.map(u => u.x)), right: highest(uprights.map(u => u.x))});
+
+/** Gives each level line the first lane of its channel that is free along the whole of it. Returns how many are used. */
+function assignLanes(routes: Route[]): Map<number, number> {
+    const spans = routes.flatMap(route => [...route.uprights].map(([channel, uprights]) => ({route, channel, ...spanOf(uprights)})))
+        .filter(span => span.right > span.left)
+        .sort((a, b) => a.left - b.left);
     const ends = new Map<number, number[]>();
-    for (const bus of [...buses].sort((a, b) => a.left - b.left)) {
-        const row = ends.get(bus.row) ?? [];
-        ends.set(bus.row, row);
-        let lane = row.findIndex(end => end + LANE <= bus.left);
-        if (lane < 0) lane = row.length;
-        row[lane] = bus.right;
-        lanes.set(bus, lane);
+    for (const {route, channel, left, right} of spans) {
+        const used = ends.get(channel) ?? [];
+        ends.set(channel, used);
+        let lane = used.findIndex(end => end + LANE <= left);
+        if (lane < 0) lane = used.length;
+        used[lane] = right;
+        route.lanes.set(channel, lane);
     }
-    return {lanes, count: new Map([...ends].map(([row, used]) => [row, used.length]))};
+    return new Map([...ends].map(([channel, used]) => [channel, used.length]));
 }
 
-/** Between two straight lines of the same two people. */
-const APART = 8;
+/** The room for marks at the top and bottom edges of a box. */
+export type MarkRoom = (node: Node) => { above: number, below: number }
 
-/** Every relation without a line yet: straight from box to box. One of a parent points at the child. */
-export function connectRest(family: Family, drawing: Drawing) {
-    const {places} = drawing;
-    const linesOfPair = new Map<string, number>();
-    for (const {kind, from, to, uncertain, drawn} of family.relations) {
-        if (drawn) continue;
-        // There are at most six relations of two people, so the lines stay within the boxes' edges.
-        const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
-        const before = linesOfPair.get(pair) ?? 0;
-        linesOfPair.set(pair, before + 1);
-        const aside = Math.ceil(before / 2) * (before % 2 === 1 ? APART : -APART);
-        const a = places[from];
-        const b = places[to];
-        let points: TreePoint[];
-        if (a.y !== b.y) {
-            const down = a.y < b.y ? BOX_H : 0;
-            points = [point(middle(a) + aside, a.y + down), point(middle(b) + aside, b.y + BOX_H - down)];
-        } else {
-            const right = a.x < b.x ? BOX_W : 0;
-            const y = a.y + BOX_H / 2 + aside;
-            points = [point(a.x + right, y), point(b.x + BOX_W - right, y)];
-        }
-        const arrow = kind === "parent";
-        // [from] is the child of a parent relation, and the line starts at the parent.
-        if (arrow) points.reverse();
-        drawing.line(kind, [from], [to], points, uncertain, arrow);
+/** Sets the heights of the boxes; returns where the first lane of each channel is. */
+function placeRows(rows: Node[][], count: Map<number, number>, markRoom: MarkRoom, tops: Map<Node, number>): number[] {
+    const lanes: number[] = [];
+    let y = 0;
+    for (let channel = 0; channel <= rows.length; channel++) {
+        const used = count.get(channel) ?? 0;
+        const isInner = channel > 0 && channel < rows.length;
+        if (channel > 0) y += highest([0, ...rows[channel - 1].map(n => markRoom(n).below)]);
+        if (isInner || used > 0) y += PAD;
+        lanes.push(y);
+        if (isInner || used > 0) y += Math.max(0, used - 1) * LANE + PAD;
+        if (channel === rows.length) break;
+        y += highest([0, ...rows[channel].map(n => markRoom(n).above)]);
+        const height = highest([0, ...rows[channel].map(n => n.h)]);
+        rows[channel].forEach(node => tops.set(node, y + (height - node.h) / 2));
+        y += height;
     }
+    return lanes;
 }
 
-/**
- * Where four ways of one family meet: a level line goes on to both sides and an upright one up and down. Unrelated
- * lines never end on each other, so a crossing of them is not one. [parts] are all but the straight box to box lines.
- */
-export function jointsOf(parts: { points: TreePoint[] }[]): TreePoint[] {
-    const level = new Map<number, [number, number][]>();
-    const ends = new Map<string, { at: TreePoint, up: boolean, down: boolean }>();
-    const endOfUpright = (at: TreePoint, other: TreePoint) => {
-        const id = `${at.x} ${at.y}`;
-        const end = ends.get(id) ?? {at, up: false, down: false};
-        ends.set(id, end);
-        if (other.y < at.y) end.up = true;
-        else end.down = true;
+function draw(route: Route, net: number, lanes: number[], tops: Map<Node, number>, lines: TreeLine[], joints: TreePoint[]) {
+    const {kind, ends, level} = route.net;
+    const dotted = kind === "ancestor";
+    const add = (points: TreePoint[], uncertain: boolean) =>
+        lines.push({net, kind, points, dotted, dashed: uncertain && !dotted});
+    if (level) {
+        const [a, b] = ends.map(e => e.node).sort((m, n) => m.x - n.x);
+        // At a height that is inside both boxes.
+        const y = tops.get(a)! + a.h / 2;
+        add([point(a.x + a.w, y), point(b.x, y)], ends[0].uncertain);
+        return;
+    }
+    // What is shared is broken when all that it leads to is.
+    const isBroken = ends.filter(e => e.side === "top").concat(ends.every(e => e.side === "bottom") ? ends : []).every(e => e.uncertain);
+    // A line that goes straight on has no lane: its pieces meet where no level line of others is.
+    const laneY = (channel: number) => {
+        const lane = route.lanes.get(channel);
+        return lanes[channel] + (lane === undefined ? -PAD / 2 : lane * LANE);
     };
-    for (const {points} of parts) {
-        for (let i = 1; i < points.length; i++) {
-            const a = points[i - 1];
-            const b = points[i];
-            if (a.y === b.y && a.x !== b.x) {
-                const spans = level.get(a.y) ?? [];
-                level.set(a.y, spans);
-                spans.push([Math.min(a.x, b.x), Math.max(a.x, b.x)]);
-            } else if (a.x === b.x && a.y !== b.y) {
-                endOfUpright(a, b);
-                endOfUpright(b, a);
-            }
+    for (const {band, x} of route.passes) add([point(x, laneY(band)), point(x, laneY(band + 1))], isBroken);
+    for (const [channel, uprights] of route.uprights) {
+        const y = laneY(channel);
+        for (const {x, end} of uprights) {
+            if (!end) continue;
+            const edge = tops.get(end.node)! + (end.side === "bottom" ? end.node.h : 0);
+            add(end.side === "bottom" ? [point(x, edge), point(x, y)] : [point(x, y), point(x, edge)], end.uncertain);
         }
+        const {left, right} = spanOf(uprights);
+        if (right === left) continue;
+        add([point(left, y), point(right, y)], isBroken);
+        if (kind === "partner") continue;
+        const above = new Set(uprights.filter(u => u.fromAbove).map(u => u.x));
+        const meeting = new Set(uprights.filter(u => !u.fromAbove && above.has(u.x) && u.x > left && u.x < right).map(u => u.x));
+        meeting.forEach(x => joints.push(point(x, y)));
     }
-    return [...ends.values()].filter(({at, up, down}) => {
-        const spans = up && down ? level.get(at.y) ?? [] : [];
-        return spans.some(([from, to]) => from < at.x && to >= at.x)
-            && spans.some(([from, to]) => from <= at.x && to > at.x);
-    }).map(({at}) => point(at.x, at.y));
 }
 
+/** Draws the lines and gives the boxes their heights; boxes may be moved aside to make room. */
+export function connect(nodes: Node[], nets: Net[], markRoom: MarkRoom) {
+    const rows = rowsOf(nodes);
+    const routes = nets.map((net): Route => ({net, uprights: new Map(), passes: [], lanes: new Map()}));
+    const crossing = routes.filter(route => !route.net.level);
+    crossing.forEach(route => choosePasses(route, rows));
+    const passes = crossing.flatMap(route => route.passes);
+    makeRoom(rows, passes);
+    const taken = new Taken();
+    placePasses(rows, passes, taken);
+    crossing.forEach(route => placeEnds(route, taken));
+    const tops = new Map<Node, number>();
+    const lanes = placeRows(rows, assignLanes(crossing), markRoom, tops);
+    const lines: TreeLine[] = [];
+    const joints: TreePoint[] = [];
+    routes.forEach((route, i) => draw(route, i, lanes, tops, lines, joints));
+    return {tops, lines, joints};
+}

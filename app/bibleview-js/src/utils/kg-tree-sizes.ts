@@ -17,31 +17,63 @@
 
 // The measures of a family tree. One unit is 1/16 em: the page draws everything in em.
 
-export const BOX_W = 120;
-export const BOX_H = 52;
-export const GAP_X = 12;
+/** The height of a box whose name takes one, two or three lines. */
+const BOX_HEIGHTS = [28, 37, 53];
+export const BOX_H = BOX_HEIGHTS[0];
+export const MIN_BOX_W = 56;
+export const MAX_BOX_W = 116;
+/** Between the letters and the sides of a box, both together. */
+const BOX_PADDING = 12;
+export const GAP_X = 10;
 /** Free room around the whole tree. */
-export const MARGIN = 8;
+export const MARGIN = 6;
 /** Room for a mark that touches a box from above or below. */
-export const MARK_H = 18;
-/** The part of a line that stays visible beyond a mark. */
-export const STUB = 14;
-/** Between parallel horizontal lines. */
-export const LANE = 14;
-/** Room at the start of a wrapped block of children, for the line to the further rows. */
-export const GUTTER = 14;
+export const MARK_H = 15;
+/** From a row of boxes, or its marks, to the nearest level line. Twice this is the least room between two rows. */
+export const PAD = 10;
+/** Between parallel level lines. */
+export const LANE = 10;
+/** From a line that passes between two boxes to each of them, and the least that is used when it is crowded. */
+export const CLEAR = 5;
+export const LEAST_CLEAR = 3;
+/** Between lines that pass between the same two boxes. */
+export const APART = 5;
+/** How far aside a second line leaves a box. */
+export const ASIDE = 12;
 export const MAX_LINKS = 5000;
 /** A page has at most 500 people. More than this could overflow the stack, as the tree is walked by recursion. */
 export const MAX_PEOPLE = 1000;
+/** Smaller groups of children are never folded into one box. */
+export const MIN_FOLD = 4;
 
-/** From a box to the first line beside it. */
-export const CLEARANCE = MARK_H + STUB;
-export const CELL = BOX_W + GAP_X;
-/** How far aside a second line leaves a box, so that it does not run on top of the first one. */
-export const ASIDE = 10;
+const LETTER = 7.3;
+const WIDE_LETTER = 13;
+/** Chinese, Japanese and Korean letters are as wide as they are high. */
+const WIDE = /[\u1100-\u11ff\u2e80-\ud7af\uf900-\ufaff\uff00-\uff60]/;
 
-/** The height of the room between two rows that has [lanes] horizontal lines; also without any. */
-export const channelHeight = (lanes: number) => 2 * CLEARANCE + Math.max(0, lanes - 1) * LANE;
+/** An estimate, as nothing can be measured here. Combining marks (vowel points) take no room. */
+const textWidth = (text: string) =>
+    [...text].reduce((sum, c) => sum + (WIDE.test(c) ? WIDE_LETTER : /\p{M}/u.test(c) ? 0 : LETTER), 0);
+
+/** The words of a mark are smaller than a name, and may reach a little over the sides of the box. */
+const markWidth = (text: string) => text === "" ? 0 : textWidth(text) * 0.86 - GAP_X + 12;
+
+/** A box about as wide as the name; a long name gets more lines. [mark] is what stands above or below the box. */
+export function boxSize(name: string, bold = false, mark = ""): { w: number, h: number } {
+    const factor = bold ? 1.1 : 1;
+    const room = MAX_BOX_W - BOX_PADDING;
+    const lines: number[] = [];
+    for (const word of name.split(/\s+/)) {
+        const width = textWidth(word) * factor;
+        const last = lines.length - 1;
+        if (last >= 0 && lines[last] + LETTER + width <= room) lines[last] += LETTER + width;
+        else lines.push(width);
+    }
+    // A single word that is too long is broken.
+    const count = lines.reduce((sum, width) => sum + Math.max(1, Math.ceil(width / room)), 0);
+    const wanted = Math.max(MIN_BOX_W, highest(lines) + BOX_PADDING, markWidth(mark));
+    return {w: Math.min(MAX_BOX_W, Math.ceil(wanted)), h: BOX_HEIGHTS[Math.min(count, BOX_HEIGHTS.length) - 1]};
+}
 
 // Not Math.min(...list): a list of the data can be too long for that.
 export const lowest = (list: number[]) => list.reduce((a, b) => Math.min(a, b), Infinity);
