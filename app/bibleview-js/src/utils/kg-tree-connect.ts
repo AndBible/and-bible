@@ -69,7 +69,7 @@ class Taken {
                 for (const side of sides) {
                     const x = start + side * n * apart;
                     if (x < low || x > high || !channels.every(c => this.isFree(owner, c, x, apart))) continue;
-                    channels.forEach(c => this.take(owner, c, x));
+                    channels.forEach(c => this.occupy(owner, c, x));
                     return x;
                 }
             }
@@ -95,7 +95,7 @@ class Taken {
         return true;
     }
 
-    private take(owner: object, channel: number, x: number) {
+    private occupy(owner: object, channel: number, x: number) {
         const list = this.channels.get(channel) ?? [];
         this.channels.set(channel, list);
         list.splice(this.indexOf(list, x), 0, {x, owner});

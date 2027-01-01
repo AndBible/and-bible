@@ -559,7 +559,7 @@ watch(() => props.page, (page, old) => {
         max-height: 3.6em;
         font-size: 0.8em;
         line-height: 1.2;
-        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 }
 
