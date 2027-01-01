@@ -226,7 +226,7 @@ const changesWhileLoading = useChangesWhileLoading(globalBookmarks.bookmarkMap);
 const android = useAndroid(globalBookmarks, config);
 const modal = useModal(android);
 provide(modalKey, modal);
-const keyboard = useKeyboard(android, scroll, lineHeight);
+const keyboard = useKeyboard(android, scroll, lineHeight, scrollToTextEnd);
 provide(keyboardKey, keyboard);
 const {isEditing} = keyboard;
 
@@ -281,6 +281,7 @@ provide(customFeaturesKey, customFeatures);
 
 const {
     documentsCleared,
+    addMoreAtEnd,
     loadingAtEnd,
     loadingAtTop,
     loadTextAtTop,
@@ -290,6 +291,16 @@ const {
     reachedEnd,
     reachedStart,
 } = useInfiniteScroll(android, documents, config);
+
+/** The End key: the end of the text at the bottom of the view, not the end of the page (#4445). */
+function scrollToTextEnd(): boolean {
+    if (modalOpen.value) return false;
+    updateContentMetrics();
+    doScrolling(maxScrollY.value, 0);
+    // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
+    addMoreAtEnd();
+    return true;
+}
 
 const showChapterNavButtons = computed(() => {
     return documentSupportsChapterNavigation.value && !infiniteScrollIsEnabled.value;
@@ -752,8 +763,11 @@ a {
   height: 1em;
 }
 
+// The empty space below the text must not be the browser's scroll anchor. Anchored to it, a view below the text moves
+// down with every chapter added above it: it stays blank and the next chapter is loaded again and again (#4445).
 #bottom {
   padding-bottom: 200vh;
+  overflow-anchor: none;
 }
 
 .modal-action-button {

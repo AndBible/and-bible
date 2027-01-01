@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import {after, before, test} from 'node:test';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+// jsdom has no layout, scroll limits or scroll anchoring. Exercise the real Vue page in Chromium instead (#4445).
+// Run: CHROMIUM_PATH=/opt/google/chrome/chrome node --test tests/infinite-scroll.browser.mjs
+let server;
+let browser;
+let origin;
+before(async () => {
+    server = await createServer({define: {'process.env.NODE_ENV': JSON.stringify('debug')}, server: {port: 0}});
+    await server.listen();
+    origin = server.resolvedUrls.local[0];
+    browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox']});
+});
+after(async () => {
+    await browser?.close();
+    await server?.close();
+});
+
+/** Opens chapter 5 of a book of [lastChapter] chapters. The stand-in native side answers chapter requests after [delay] ms. */
+async function openBook({lastChapter = 30, verses = 40, delay = 60} = {}) {
+    const page = await browser.newPage({viewport: {width: 800, height: 600}});
+    await page.addInitScript(({lastChapter, verses, delay}) => {
+        const chapter = n => ({
+            id: `chapter-${n}`, type: 'bible', bookInitials: 'KJV', bookAbbreviation: 'KJV', bookName: 'KJV',
+            bookCategory: 'BIBLE', bibleBookName: 'John', key: `John.${n}`, osisRef: `John.${n}`, annotateRef: '',
+            v11n: 'KJVA', addChapter: true, chapterNumber: n, bookmarks: [], genericBookmarks: [], aiDocMarkers: [],
+            ordinalRange: [n * 1000, n * 1000 + verses], originalOrdinalRange: [n * 1000, n * 1000 + verses],
+            readingProgress: null, isNativeHtml: false, isMyDocument: false, isAiDocument: false,
+            osisFragment: {
+                key: `KJV--John.${n}`, keyName: `John ${n}`, bookInitials: 'KJV', bookAbbreviation: 'KJV',
+                osisRef: `John.${n}`, v11n: 'KJVA', bookCategory: 'BIBLE', isNewTestament: true, features: {},
+                ordinalRange: [n * 1000, n * 1000 + verses], language: 'en', direction: 'ltr', hasStrongs: false,
+                xml: `<div>${Array.from({length: verses}, (_, i) =>
+                    `<verse osisID="John.${n}.${i + 1}" verseOrdinal="${n * 1000 + i}">${'In the beginning was the Word. '.repeat(6)}</verse>`).join('')}</div>`,
+            },
+        });
+        window.testRequests = {begin: 0, end: 0};
+        window.testChapter = chapter;
+        let first = 5, last = 5;
+        const answer = (callId, n) => setTimeout(
+            () => window.bibleView.response(callId, n >= 1 && n <= lastChapter ? chapter(n) : null), delay);
+        window.androidBridge = {
+            desktop: true,
+            getActiveLanguages: () => '["en"]',
+            postMessage(json) {
+                const {method, args} = JSON.parse(json);
+                if (method === 'requestMoreToEnd') { window.testRequests.end++; answer(args[0], ++last); }
+                if (method === 'requestMoreToBeginning') { window.testRequests.begin++; answer(args[0], --first); }
+            },
+        };
+    }, {lastChapter, verses, delay});
+    await page.goto(origin);
+    await page.waitForFunction(() => window.bibleViewDebug?.documents);
+    await page.evaluate(() => {
+        window.bibleViewDebug.config.infiniteScroll = true;
+        window.bibleView.emit('clear_document');
+        window.bibleView.emit('add_documents', window.testChapter(5));
+        window.bibleView.emit('setup_content', {topOffset: 0, bottomOffset: 0, jumpToOrdinal: 5000});
+    });
+    await page.locator('#doc-chapter-5').waitFor();
+    await settled(page);
+    return page;
+}
+
+/** Waits until neither the position nor the loaded chapters have changed for half a second (or gives up after 4 s). */
+async function settled(page) {
+    await page.evaluate(async () => {
+        const state = () => `${window.scrollY} ${document.documentElement.scrollHeight} ${window.testRequests.end} ${window.testRequests.begin}`;
+        const start = Date.now();
+        for (let last = state(), since = start; Date.now() - since < 500 && Date.now() - start < 4000;) {
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            if (state() !== last) { last = state(); since = Date.now(); }
+        }
+    });
+}
+
+const view = page => page.evaluate(() => {
+    const chapters = [...document.querySelectorAll('.bible-document')].map(el => {
+        const rect = el.getBoundingClientRect();
+        return {id: el.id, top: Math.round(rect.top), bottom: Math.round(rect.bottom)};
+    });
+    return {
+        scrollY: window.scrollY, textEnd: document.getElementById('bottom').offsetTop, requests: window.testRequests,
+        visible: chapters.filter(c => c.bottom > 0 && c.top < window.innerHeight), chapters: chapters.map(c => c.id),
+    };
+});
+
+test('End shows the end of the text at once, and loads the next chapter below it', async () => {
+    const page = await openBook({delay: 500});
+    try {
+        await page.keyboard.press('End');
+        await page.waitForTimeout(250);
+        const loading = await view(page);
+        assert.deepEqual(loading.visible.map(c => c.id), ['doc-chapter-5'], JSON.stringify(loading));
+        await settled(page);
+        const loaded = await view(page);
+        assert.ok(loaded.visible.some(c => c.id === 'doc-chapter-5'), JSON.stringify(loaded));
+        assert.deepEqual(loaded.chapters, ['doc-chapter-5', 'doc-chapter-6']);
+    } finally {
+        await page.close();
+    }
+});
+
+test('End shows text, not the empty space, at the end of the book and with infinite scroll off', async () => {
+    for (const infiniteScroll of [true, false]) {
+        const page = await openBook({lastChapter: 5});
+        try {
+            await page.evaluate(on => { window.bibleViewDebug.config.infiniteScroll = on; }, infiniteScroll);
+            for (let i = 0; i < 2; i++) {
+                await page.keyboard.press('End');
+                await settled(page);
+            }
+            const end = await view(page);
+            assert.deepEqual(end.visible.map(c => c.id), ['doc-chapter-5'], `${infiniteScroll}: ${JSON.stringify(end)}`);
+        } finally {
+            await page.close();
+        }
+    }
+});
+
+test('End loads the next chapters when the chapter is shorter than the view', async () => {
+    const page = await openBook({verses: 4});
+    try {
+        await page.keyboard.press('End');
+        await settled(page);
+        const end = await view(page);
+        assert.ok(end.chapters.length > 1, JSON.stringify(end));
+        assert.ok(end.textEnd >= 600, JSON.stringify(end));
+    } finally {
+        await page.close();
+    }
+});
+
+// Any other way into the empty space below the text: the scrollbar, a fast finger scroll, the wheel.
+for (const [name, target] of [
+    ['the very end of the page', () => document.documentElement.scrollHeight],
+    ['just below the text, with the loading indicator in view', () => document.getElementById('bottom').offsetTop + 10],
+]) {
+    test(`a scroll to ${name} loads what fills the view and stops`, async () => {
+        const page = await openBook({delay: 200});
+        try {
+            await page.evaluate(`window.scrollTo(0, (${target})())`);
+            await settled(page);
+            const end = await view(page);
+            assert.ok(end.visible.length > 0, `blank page: ${JSON.stringify(end)}`);
+            assert.ok(end.requests.end <= 2, `keeps loading: ${JSON.stringify(end)}`);
+        } finally {
+            await page.close();
+        }
+    });
+}
+
+test('Home loads the previous chapter and keeps the text in place', async () => {
+    const page = await openBook();
+    try {
+        await page.keyboard.press('Home');
+        await settled(page);
+        const home = await view(page);
+        assert.deepEqual(home.chapters, ['doc-chapter-4', 'doc-chapter-5']);
+        const top = await page.evaluate(() => document.getElementById('doc-chapter-5').getBoundingClientRect().top);
+        assert.ok(top >= 0 && top < 30, `chapter 5 moved to ${top}`);
+    } finally {
+        await page.close();
+    }
+});
+
+test('Page Down reads on into the next chapter', async () => {
+    const page = await openBook();
+    try {
+        for (let i = 0; i < 4; i++) {
+            await page.keyboard.press('PageDown');
+            await settled(page);
+            const down = await view(page);
+            assert.ok(down.visible.length > 0, `blank page: ${JSON.stringify(down)}`);
+        }
+        assert.ok((await view(page)).requests.end <= 2);
+    } finally {
+        await page.close();
+    }
+});
