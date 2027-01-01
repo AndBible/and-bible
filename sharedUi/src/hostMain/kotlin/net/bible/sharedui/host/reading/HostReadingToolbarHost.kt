@@ -45,6 +45,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.epub.epubBackend
 import net.bible.service.sword.epub.isEpub
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.log.Log
@@ -270,7 +271,8 @@ internal class HostReadingToolbarHost(
             return
         }
         windows.activeWindow.pageManager.setCurrentDocument(book)
-        settings.setString("default-${book.bookCategory.name}", book.initials)
+        // The knowledge graph is never a default, and must not take the place of the user's.
+        if (!book.isKnowledgeGraph) settings.setString("default-${book.bookCategory.name}", book.initials)
     }
 
     // ----- ReadingToolbarHost: Strong's -----
