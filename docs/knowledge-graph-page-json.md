@@ -197,7 +197,7 @@ A leg:
 | Property | Content |
 |---|---|
 | `event` | a ref: the part of the journey that this leg is. Null when the journey has no parts; then it has one leg |
-| `certainty` | the weaker one of two: that the leg is a part of the journey, and that it belongs on this map. The latter is the `certainty` of the route, or that of a surer reason of its own (the person was surely on this leg, but only perhaps on the whole journey). Such a reason does not make it a surer part of the journey |
+| `certainty` | the weaker one of two: that the leg is a part of the journey, and that it belongs on this map. The latter is the `certainty` of the route, or that of a surer reason of the leg itself or of a part of the journey that it belongs to (the person was surely on this leg, but only perhaps on the whole journey). Such a reason does not make it a surer part of the journey |
 | `stops` | at least two, in the order of travel: `place`, the key of an entity; `role`, `origin`, `waypoint`, `destination`, another text or null; `uncertain`, true when it is uncertain that the journey went there. It says nothing of the `certainty` of the leg |
 
 - A place can be there several times. It has a position when a marker has the same key; otherwise it is in `notLocated`.
@@ -207,7 +207,7 @@ A leg:
   is named: the line alone does not say it. Where only a stop is `uncertain`, the same goes for the lines to and from that stop. Do not take the doubt
   from the markers: a place can be certain here for another reason, such as that the person lived there, while the journey is not.
 - A part that several journeys of the same map share is a leg of each of them, with the `certainty` that it has there. The markers of its places have
-  that of the surest one. In one journey a part is a leg only once: where it comes first, with the certainty
+  that of the surest way in which the places belong on this map, and can be surer than all of these legs. In one journey a part is a leg only once: where it comes first, with the certainty
   of the surest way in which it is a part.
 - A graph can have places but no routes. Then the places of a journey are there without lines.
 

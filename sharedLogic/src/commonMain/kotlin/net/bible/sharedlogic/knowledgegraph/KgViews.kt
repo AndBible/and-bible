@@ -94,7 +94,8 @@ data class KgLeg(
     val event: KgRef?,
     /**
      * The weaker one of two: that the leg is a part of the journey, by the surest way, and that it belongs on this map. The latter is the
-     * [KgRoute.certainty], or that of a surer reason of its own. The doubt about a single place is in its [KgStop.uncertain].
+     * [KgRoute.certainty], or that of a surer reason of the leg itself or of a part that it belongs to. The doubt about a
+     * single place is in its [KgStop.uncertain].
      */
     val certainty: String,
     /** In the order of travel, at least two. */
