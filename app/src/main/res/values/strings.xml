@@ -2746,7 +2746,7 @@
     <string name="welcome_redownload_hint_action">Redownload</string>
     <string name="error_opening_link">Unable to open link. No app found to handle: %s</string>
     <!-- knowledge graph chooser -->
-    <string name="knowledge_graph_search_hint">Search names and themes</string>
+    <string name="knowledge_graph_search_hint">Names and themes</string>
     <string name="knowledge_graph_people">People</string>
     <string name="knowledge_graph_places">Places</string>
     <string name="knowledge_graph_events">Events</string>

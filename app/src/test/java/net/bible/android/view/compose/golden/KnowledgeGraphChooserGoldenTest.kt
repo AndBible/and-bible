@@ -84,7 +84,7 @@ class KnowledgeGraphChooserGoldenTest {
 
     @Test fun resultsWide() = captureGolden(
         "KnowledgeGraphChooser", "resultsWide", EDGE_MODE,
-        captureOptions = listOf(RoborazziComposeSizeOption(widthDp = 480, heightDp = 800)),
+        captureOptions = listOf(RoborazziComposeSizeOption(widthDp = 900, heightDp = 600)),
         content = screen(state(results)),
     )
 
