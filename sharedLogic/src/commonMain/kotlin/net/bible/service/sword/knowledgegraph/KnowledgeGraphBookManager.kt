@@ -29,10 +29,10 @@ import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.koin.mp.KoinPlatform
 
 private const val TAG = "KnowledgeGraphBook"
-private const val CONF_PROPERTY = "AndBibleKnowledgeGraphBook"
 
+/** By the class, not by anything in the conf, which any module can claim. */
 val Book.isKnowledgeGraph: Boolean
-    get() = bookMetaData.getProperty(CONF_PROPERTY) != null
+    get() = this is KnowledgeGraphBook
 
 /** The app's language as the graph's texts name it. */
 fun knowledgeGraphLanguage(): String = when (val code = defaultLanguageCode()) {
@@ -65,7 +65,8 @@ object KnowledgeGraphBookManager {
     fun bookFor(initials: String?): Book? = if (initials == INITIALS) book else null
 
     /**
-     * Registers the book when [availability] says there is a graph, and removes it otherwise. Never throws, except
+     * Registers the book when [availability] says there is a graph, and removes it otherwise. A module of somebody else
+     * with these initials, in any case, keeps its place: then the book is not registered. Never throws, except
      * [CancellationException].
      *
      * No lock of its own: [Books] calls listeners under its lock, and a thread holding that one can come here. Instead
@@ -74,9 +75,12 @@ object KnowledgeGraphBookManager {
     fun syncRegistration(availability: () -> KgAvailability) {
         try {
             while (true) {
-                val wanted = availability() is KgAvailability.Available
-                val installed = Books.installed().getBook(INITIALS)
-                if (wanted == (installed != null && installed.isKnowledgeGraph)) return
+                val available = availability() is KgAvailability.Available
+                val books = Books.installed().getBooks()
+                val installed = books.firstOrNull { it.isKnowledgeGraph }
+                val taken = books.any { !it.isKnowledgeGraph && it.initials.equals(INITIALS, ignoreCase = true) }
+                val wanted = available && !taken
+                if (wanted == (installed != null)) return
                 if (wanted) {
                     Books.installed().addBook(book)
                 } else {
@@ -104,8 +108,7 @@ object KnowledgeGraphBookManager {
             "Version=1.0\n" +
             "Encoding=UTF-8\n" +
             "SourceType=OSIS\n" +
-            "ModDrv=RawGenBook\n" +
-            "$CONF_PROPERTY=1"
+            "ModDrv=RawGenBook"
         val metadata = SwordBookMetaData(conf.encodeToByteArray(), INITIALS).also { it.setDriver(SwordBookDriver.instance()) }
         return KnowledgeGraphBook(metadata, KnowledgeGraphBackend(metadata))
     }

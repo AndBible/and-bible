@@ -17,6 +17,10 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import org.crosswire.jsword.book.sword.SwordGenBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.Book
 import kotlinx.coroutines.runBlocking
 import net.bible.android.control.activity.ActivityTestStrings
 import net.bible.android.control.page.KnowledgeGraphDocument
@@ -175,4 +179,58 @@ class KnowledgeGraphBookTest {
         assertEquals(page.toJson(), first["page"])
         assertNotEquals(first["id"], KnowledgeGraphDocument(KgPage.NotFound("start"), "start").contentMap()["id"])
     }
+
+    private fun foreignBook(initials: String): Book = SwordGenBook(
+        SwordBookMetaData("""
+            [$initials]
+            Description=Somebody's module
+            ModDrv=RawGenBook
+            Category=Generic Books
+            Lang=en
+            AndBibleKnowledgeGraphBook=1
+        """.trimIndent().encodeToByteArray(), initials),
+        NullBackend(),
+    )
+
+    @Test fun aModuleThatClaimsTheOldPropertyIsNotTheGraph() {
+        assertFalse(foreignBook("Claimant").isKnowledgeGraph)
+    }
+
+    /** The user's module keeps its place, and the registration ends. */
+    @Test fun aForeignModuleWithTheInitialsIsLeftAlone() {
+        for (initials in listOf(KnowledgeGraphBookManager.INITIALS, KnowledgeGraphBookManager.INITIALS.lowercase())) {
+            val foreign = foreignBook(initials)
+            Books.installed().addBook(foreign)
+            try {
+                for (availability in listOf(available, KgAvailability.Absent)) {
+                    var reads = 0
+                    KnowledgeGraphBookManager.syncRegistration {
+                        // The function catches it, so that a loop that does not end fails here instead of hanging.
+                        if (++reads > 10) throw IllegalStateException("no end")
+                        availability
+                    }
+                    assertTrue(reads <= 2, "$initials: $reads reads")
+                    assertSame(foreign, installed())
+                    assertFalse(Books.installed().getBooks().any { it.isKnowledgeGraph })
+                }
+            } finally {
+                Books.installed().removeBook(foreign)
+            }
+        }
+    }
+
+    /** A foreign module that arrives after the graph's book is registered, with the initials in another case. */
+    @Test fun theBookGivesWayToAForeignModule() {
+        KnowledgeGraphBookManager.syncRegistration { available }
+        val foreign = foreignBook(KnowledgeGraphBookManager.INITIALS.lowercase())
+        Books.installed().addBook(foreign)
+        try {
+            KnowledgeGraphBookManager.syncRegistration { available }
+            assertFalse(Books.installed().getBooks().any { it.isKnowledgeGraph })
+            assertTrue(Books.installed().getBooks().any { it === foreign })
+        } finally {
+            Books.installed().removeBook(foreign)
+        }
+    }
+
 }
