@@ -21,12 +21,15 @@ import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import okio.FileMetadata
 import okio.FileSystem
 import okio.ForwardingFileSystem
+import okio.IOException
 import okio.Path
+import okio.Source
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -87,8 +90,23 @@ class KnowledgeGraphBaseMapTest {
 
     @Test fun aFileThatCannotBeReadGivesNothing() {
         val map = file("locked.geojson", "{}".encodeToByteArray())
-        if (!map.setReadable(false) || map.canRead()) return // not possible as root
-        assertNoMapButAGraph(map)
+        val unreadable = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+            override fun source(file: Path): Source = throw IOException("no permission")
+        }
+        assertEquals("{}", readKgBaseMap(map.path))
+        assertNull(readKgBaseMap(map.path, unreadable))
+    }
+
+    /** Only what refresh reports leads to an event. */
+    @Test fun anotherMapForTheSameDatabaseIsAChange() {
+        val database = File(fixtures, "knowledge-graph.sqlite3").path
+        var map = file("one.geojson", "one".encodeToByteArray())
+        val service = KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", database, map.path)) }
+        assertTrue(service.refresh())
+        assertFalse(service.refresh())
+        map = file("two.geojson", "two".encodeToByteArray())
+        assertTrue(service.refresh())
+        assertEquals("two", service.baseMap())
     }
 
     @Test fun aFileOfTheLargestSizeIsReadAndALargerOneIsNot() {
