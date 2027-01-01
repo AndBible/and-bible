@@ -25,7 +25,7 @@ import {flushPromises, mount} from "@vue/test-utils";
 import {ref} from "vue";
 import BibleView from "@/components/BibleView.vue";
 
-const mocks = vi.hoisted(() => ({requestNextChapter: null, modalOpen: null}));
+const mocks = vi.hoisted(() => ({requestNextChapter: null, modalOpen: null, blockingModalOpen: null}));
 
 // The real BibleView, keyboard, scroll and infinite scroll; native services replaced.
 vi.mock("@/composables/addon-fonts", () => ({useAddonFonts: () => {}}));
@@ -43,7 +43,9 @@ vi.mock("@/composables/sharing", () => ({useSharing: () => {}}));
 vi.mock("@/composables/features", () => ({useCustomFeatures: () => ({})}));
 vi.mock("@/composables/custom-css", () => ({useCustomCss: () => ({customCssPromises: []})}));
 vi.mock("@/composables/ordinal-highlight", () => ({useOrdinalHighlight: () => ({resetHighlights: () => {}})}));
-vi.mock("@/composables/modal", () => ({useModal: () => ({closeModals: () => {}, modalOpen: mocks.modalOpen})}));
+vi.mock("@/composables/modal", () => ({useModal: () => ({
+    closeModals: () => {}, modalOpen: mocks.modalOpen, blockingModalOpen: mocks.blockingModalOpen,
+})}));
 vi.mock("@/composables/memorization", () => ({useMemorization: () => ({})}));
 
 const VIEW_HEIGHT = 600;
@@ -61,6 +63,7 @@ beforeEach(async () => {
     window.bibleViewDebug = {};
     textEnd = 2000;
     mocks.modalOpen = ref(false);
+    mocks.blockingModalOpen = ref(false);
     mocks.requestNextChapter = vi.fn(() => new Promise(() => {}));
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.stubGlobal("innerHeight", VIEW_HEIGHT);
@@ -120,13 +123,33 @@ describe("End key (#4445)", () => {
         expect(mocks.requestNextChapter).not.toHaveBeenCalled();
     });
 
-    it("stays with the browser for selecting text, in a text field and in an open dialog", () => {
+    it("stays with the browser for selecting text, in a text field and with a blocking dialog open", () => {
         expect(pressEnd({shiftKey: true})).toBe(false);
         const input = document.body.appendChild(document.createElement("input"));
         expect(pressEnd({}, input)).toBe(false);
         mocks.modalOpen.value = true;
+        mocks.blockingModalOpen.value = true;
         expect(pressEnd()).toBe(false);
         expect(window.scrollY).toBe(0);
+    });
+
+    it("goes to the end of the text with the verse menu or another non-blocking dialog open", () => {
+        mocks.modalOpen.value = true;
+        expect(pressEnd()).toBe(true);
+        expect(window.scrollY).toBe(2000 - VIEW_HEIGHT);
+    });
+
+    it("scrolls a list in a dialog when that has the focus, and else the text", () => {
+        mocks.modalOpen.value = true;
+        const modals = document.getElementById("modals");
+        modals.innerHTML = '<button id="in-header"></button><div style="overflow-y: auto"><button></button></div>';
+        const [header, list] = modals.children;
+        expect(pressEnd({}, header)).toBe(true);
+        // A list that shows all of itself does not scroll: the browser would move the page.
+        expect(pressEnd({}, list.firstChild)).toBe(true);
+        vi.spyOn(list, "scrollHeight", "get").mockReturnValue(500);
+        vi.spyOn(list, "clientHeight", "get").mockReturnValue(100);
+        expect(pressEnd({}, list.firstChild)).toBe(false);
     });
 });
 

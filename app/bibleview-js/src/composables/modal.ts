@@ -28,6 +28,8 @@ export type ModalOpts = {
 export function useModal(android: ReturnType<typeof useAndroid>) {
     const modalOptArray: ModalOpts[] = reactive([]);
     const modalOpen = computed(() => modalOptArray.length > 0);
+    /** A dialog that the page cannot be used beside is open. */
+    const blockingModalOpen = computed(() => modalOptArray.some(o => o.blocking));
 
     function register(opts: ModalOpts) {
         if (!opts.blocking) {
@@ -87,5 +89,5 @@ export function useModal(android: ReturnType<typeof useAndroid>) {
         android.reportPressInModal(!!(event.target as Element | null)?.closest("#modals, .document-popup"));
     }, {capture: true, passive: true});
 
-    return {register, registerPopup, closeModals, modalOpen}
+    return {register, registerPopup, closeModals, modalOpen, blockingModalOpen}
 }

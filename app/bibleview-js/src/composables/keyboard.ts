@@ -32,13 +32,14 @@ const handleJsSide: Set<string> = new Set(["ArrowUp", "ArrowDown"]);
 type KeyboardEventHandler = ((event: any) => boolean) | (() => boolean)
 
 /**
- * @param scrollToTextEnd shows the end of the text; returns false when End belongs to something else (an open dialog)
+ * @param scrollToTextEnd shows the end of the text; returns false when End, pressed on [target], belongs to something
+ *     else (a dialog)
  */
 export function useKeyboard(
     {onKeyDown, setEditing}: UseAndroid,
     {doScrolling}: ReturnType<typeof useScroll>,
     lineHeight: ComputedRef<number>,
-    scrollToTextEnd: () => boolean,
+    scrollToTextEnd: (target: EventTarget | null) => boolean,
 ) {
     const editorMode = ref(0);
     const isEditing = computed(() => editorMode.value > 0);
@@ -80,7 +81,7 @@ export function useKeyboard(
         if (e.metaKey || (e.ctrlKey && e.altKey)) return;
         // The browser's own End goes to the end of the page, an empty space below the text (#4445).
         if (e.key === "End" && !e.altKey && !e.shiftKey && !isEditing.value && !isEditable(e.target)) {
-            if (scrollToTextEnd()) {
+            if (scrollToTextEnd(e.target)) {
                 e.preventDefault();
                 e.stopPropagation();
             }

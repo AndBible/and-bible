@@ -238,7 +238,7 @@ function getFootNoteCount() {
 
 provide(footnoteCountKey, {getFootNoteCount});
 
-const {closeModals, modalOpen} = modal;
+const {closeModals, modalOpen, blockingModalOpen} = modal;
 
 const mounted = ref(false);
 
@@ -292,9 +292,22 @@ const {
     reachedStart,
 } = useInfiniteScroll(android, documents, config);
 
-/** The End key: the end of the text at the bottom of the view, not the end of the page (#4445). */
-function scrollToTextEnd(): boolean {
-    if (modalOpen.value) return false;
+/** Whether [node] is in a list of a dialog that scrolls, which the browser's End scrolls instead of the page. */
+function isInScrollingDialogBox(node: EventTarget | null): boolean {
+    if (!(node instanceof Element) || !node.closest("#modals")) return false;
+    for (let el: Element | null = node; el && el.id !== "modals"; el = el.parentElement) {
+        const {overflowY} = getComputedStyle(el);
+        if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) return true;
+    }
+    return false;
+}
+
+/**
+ * The End key: the end of the text at the bottom of the view, not the end of the page (#4445). Also beside a dialog that
+ * does not block the page, such as the verse menu that a click on a verse opens: it stays open, as with Page Down.
+ */
+function scrollToTextEnd(target: EventTarget | null): boolean {
+    if (blockingModalOpen.value || isInScrollingDialogBox(target)) return false;
     updateContentMetrics();
     doScrolling(maxScrollY.value, 0);
     // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.

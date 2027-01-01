@@ -181,3 +181,50 @@ test('Page Down reads on into the next chapter', async () => {
         await page.close();
     }
 });
+
+/** Opens the verse menu with a click on a verse, as a reader does (the window has to have been active for a moment). */
+async function openVerseMenu(page) {
+    await page.evaluate(() => window.bibleView.emit('set_active', {hasActiveIndicator: false, isActive: true}));
+    await page.waitForTimeout(400);
+    // The first click only clears the highlight of the verse the chapter was opened at.
+    await page.mouse.click(200, 300);
+    await page.waitForTimeout(400);
+    await page.mouse.click(200, 300);
+    await page.locator('#modals .modal-content').waitFor();
+    await settled(page);
+}
+
+for (const [name, options, infiniteScroll] of [
+    ['infinite scroll on', {}, true],
+    ['infinite scroll off', {}, false],
+    ['the last chapter of the book', {lastChapter: 5}, true],
+]) {
+    test(`End with the verse menu open shows text and keeps the menu, ${name}`, async () => {
+        const page = await openBook(options);
+        try {
+            await page.evaluate(on => { window.bibleViewDebug.config.infiniteScroll = on; }, infiniteScroll);
+            await openVerseMenu(page);
+            await page.keyboard.press('End');
+            await settled(page);
+            const end = await view(page);
+            assert.ok(end.scrollY > 0 && end.visible.some(c => c.id === 'doc-chapter-5'), JSON.stringify(end));
+            assert.equal(await page.locator('#modals .modal-content').count(), 1, 'the menu closed');
+        } finally {
+            await page.close();
+        }
+    });
+}
+
+test('End with a button of the verse menu focused shows text, not the empty space', async () => {
+    const page = await openBook({lastChapter: 5});
+    try {
+        await openVerseMenu(page);
+        await page.locator('#modals .modal-action-button').first().focus();
+        await page.keyboard.press('End');
+        await settled(page);
+        const end = await view(page);
+        assert.deepEqual(end.visible.map(c => c.id), ['doc-chapter-5'], JSON.stringify(end));
+    } finally {
+        await page.close();
+    }
+});
