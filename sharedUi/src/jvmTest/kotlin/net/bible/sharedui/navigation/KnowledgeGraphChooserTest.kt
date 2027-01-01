@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -60,6 +61,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -645,6 +648,16 @@ class KnowledgeGraphChooserTest {
         assertWhollyVisible("All")
     }
 
+    @Test fun theRowScrollsAlsoWhenTheSwipeStartsOnAnArrow() = runComposeUiTest {
+        showNarrow()
+        onNodeWithTag(CHIPS_AFTER).performTouchInput { swipe(center, center - Offset(200f, 0f)) }
+        waitForIdle()
+        assertTrue(hasMore(CHIPS_BEFORE))
+        onNodeWithTag(CHIPS_BEFORE).performTouchInput { swipe(center, center + Offset(300f, 0f)) }
+        waitForIdle()
+        assertFalse(hasMore(CHIPS_BEFORE))
+    }
+
     @Test fun aRowOfChipsThatFitsSaysNothing() = runComposeUiTest {
         showNarrow(width = 1000.dp)
         assertWhollyVisible("Things")
@@ -784,6 +797,16 @@ class KnowledgeGraphChooserTest {
         assertEquals(0, indicators())
         release[1].countDown()
         waitUntil(timeoutMillis = 10_000) { count("new row") == 1 }
+    }
+
+    @Test fun aListAtItsTopStaysThereWhenTheGraphGetsANewFirstEntity() = runComposeUiTest {
+        var names = List(50) { "n${it + 10}" }
+        show(FakeGraph().apply { found = { names.map { person(it) } } })
+        onNodeWithText("n10").assertIsDisplayed()
+        names = listOf("first") + names
+        events.emit()
+        waitForIdle()
+        onNodeWithText("first").assertIsDisplayed()
     }
 
     @Test fun newResultsStartAtTheTopAndTogglingDoesNotScroll() = runComposeUiTest {

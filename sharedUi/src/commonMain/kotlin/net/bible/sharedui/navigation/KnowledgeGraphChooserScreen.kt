@@ -23,9 +23,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,7 +148,8 @@ fun KnowledgeGraphChooserScreen(
                 return@Column
             }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().volumeScrollTarget(listState)) {
-                // Int keys, so that they cannot be the id of a row.
+                // Int keys, so that they cannot be the id of a row. The first item keeps a list that is at its top there.
+                item(key = 0) { Spacer(Modifier.height(1.dp)) }
                 when {
                     !state.isAvailable -> item(key = 1) { Message(strings.knowledgeGraphNotInstalled) }
                     state.rows.isEmpty() -> item(key = 2) { Message(strings.knowledgeGraphNoMatches) }
@@ -198,8 +202,15 @@ private fun TypeChips(state: KgChooserState, onTypeChange: (String?) -> Unit) {
 
     // Also when the screen comes back, which can be in another width.
     LaunchedEffect(state.type, width, rowWidth) { if (width > 0 && rowWidth > 0) show(state.type) }
-    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min).onSizeChanged { width = it.width }) {
-        CompositionLocalProvider(LocalBringIntoViewSpec provides NoScroll) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides NoScroll) {
+        Box(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).onSizeChanged { width = it.width }
+                // A swipe can also start on an arrow, which is not in the row.
+                .scrollable(
+                    scroll, Orientation.Horizontal,
+                    reverseDirection = ScrollableDefaults.reverseDirection(LocalLayoutDirection.current, Orientation.Horizontal, false),
+                )
+        ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().horizontalScroll(scroll)
@@ -216,9 +227,11 @@ private fun TypeChips(state: KgChooserState, onTypeChange: (String?) -> Unit) {
                     )
                 }
             }
+            if (rowWidth > 0) { // not before it is known how far the row goes
+                if (scroll.canScrollBackward) ScrollArrow(scroll, isForward = false, Modifier.align(Alignment.CenterStart))
+                if (scroll.canScrollForward) ScrollArrow(scroll, isForward = true, Modifier.align(Alignment.CenterEnd))
+            }
         }
-        if (scroll.canScrollBackward) ScrollArrow(scroll, isForward = false, Modifier.align(Alignment.CenterStart))
-        if (scroll.canScrollForward) ScrollArrow(scroll, isForward = true, Modifier.align(Alignment.CenterEnd))
     }
 }
 
