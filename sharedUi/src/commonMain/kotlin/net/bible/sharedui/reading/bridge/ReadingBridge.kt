@@ -422,6 +422,8 @@ class ReadingBridge(
     override fun noteEditorLlmAction(contextJson: String) = contentFamily.noteEditorLlmAction(contextJson)
     override fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String) =
         deferred(callId, "getMyDocumentPageRawContent") { contentFamily.getMyDocumentPageRawContent(callId, bookInitials, pageKey) }
+    override fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) =
+        deferred(callId, "kgRows") { contentFamily.kgRows(callId, key, section, offset, limit) }
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.shareMyDocumentContent(bookInitials, pageKey)
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.copyMyDocumentContent(bookInitials, pageKey)
     override fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?) = contentFamily.saveMyDocumentPageContent(pageId, content, title)

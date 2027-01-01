@@ -198,7 +198,8 @@ A renderer leaves out a section whose id it does not know.
 ## Long sections
 
 A page has at most 10 rows of a section. When `total` is greater than the number of `items`, the others are asked for with the page key, the id
-of the section, an offset and a limit (`KnowledgeGraph.rows`, whose answer `List<KgItem>.toJson()` writes). The answer is a JSON list of items of the same form. Offset 0 is the first row
+of the section, an offset and a limit (`KnowledgeGraph.rows`, whose answer `List<KgItem>.toJson()` writes;
+in BibleView, `kgRows` of `composables/android.ts`, which gets at most 500 rows in one call). The answer is a JSON list of items of the same form. Offset 0 is the first row
 of the section, so the rows after those on the page start at offset `items.length`. The answer is empty beyond the end.
 
 `mentions` can have thousands of rows. `mentionBooks` divides them by Bible book, in the same order:

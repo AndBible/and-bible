@@ -101,6 +101,7 @@ open class UnimplementedBibleBridge(
     override fun llmActionGeneric(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int, text: String) = unimplemented("llmActionGeneric", listOf(bookInitials, osisRef, startOrdinal, endOrdinal, text))
     override fun noteEditorLlmAction(contextJson: String) = unimplemented("noteEditorLlmAction", listOf(contextJson))
     override fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String) = unimplementedDeferred("getMyDocumentPageRawContent", callId, listOf(callId, bookInitials, pageKey))
+    override fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) = unimplementedDeferred("kgRows", callId, listOf(callId, key, section, offset, limit))
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = unimplemented("shareMyDocumentContent", listOf(bookInitials, pageKey))
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = unimplemented("copyMyDocumentContent", listOf(bookInitials, pageKey))
     override fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?) = unimplemented("saveMyDocumentPageContent", listOf(bookInitials, pageId, content, title))

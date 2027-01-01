@@ -34,6 +34,7 @@ import {
     TextContentType,
 } from "@/types/client-objects";
 import {AnyDocument, ReadingProgressSettings} from "@/types/documents";
+import {KgItem} from "@/types/knowledge-graph";
 import {isBibleBookmark, isGenericBookmark, isWholePageBookmark} from "@/composables/bookmarks";
 
 export type BibleJavascriptInterface = {
@@ -120,6 +121,7 @@ export type BibleJavascriptInterface = {
     llmActionGeneric: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number, text: string) => void,
     noteEditorLlmAction: (contextJson: string) => void,
     getMyDocumentPageRawContent: (callId: number, bookInitials: string, pageKey: string) => void,
+    kgRows: (callId: number, key: string, section: string, offset: number, limit: number) => void,
     saveMyDocumentPageContent: (bookInitials: string, pageId: string, content: string, title: string | null) => void,
     reloadMyDocumentPage: (bookInitials: string) => void,
     regenerateMyDocumentPage: (pageId: string) => void,
@@ -667,6 +669,11 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         return deferredCall((callId) => window.android.getMyDocumentPageRawContent(callId, bookInitials, pageKey));
     }
 
+    /** The rows of a long section of a knowledge graph page, from [offset] on; empty when they cannot be read. */
+    async function kgRows(key: string, section: string, offset: number, limit: number): Promise<KgItem[]> {
+        return await deferredCall((callId) => window.android.kgRows(callId, key, section, offset, limit)) ?? [];
+    }
+
     function saveMyDocumentPageContent(bookInitials: string, pageId: string, content: string, title: string | null) {
         window.android.saveMyDocumentPageContent(bookInitials, pageId, content, title);
     }
@@ -766,6 +773,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         llmActionGeneric,
         noteEditorLlmAction,
         getMyDocumentPageRawContent,
+        kgRows,
         saveMyDocumentPageContent,
         reloadMyDocumentPage,
         regenerateMyDocumentPage,
