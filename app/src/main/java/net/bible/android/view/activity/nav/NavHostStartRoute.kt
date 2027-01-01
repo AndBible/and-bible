@@ -368,10 +368,12 @@ internal fun <T> readingResultCollector(
  *     completes that deferred, which then hangs for the life of the Activity. [claim]ing it here and
  *     handing the request to [resolveOrphanedMyDocumentPagesAwait] lets the caller complete it
  *     (with `RESULT_CANCELED`, mirroring backing out of `Pages` with nothing chosen), so its "no key
- *     -> go back in history" arm stays reachable rather than dangling. Safe to attempt
- *     unconditionally: a switch reached through `MyDocuments` (the ordinary `MyDocuments -> open doc
- *     -> Pages` path) never recorded this kind async in the first place, so [claim] returns null and
- *     nothing is called.
+ *     -> go back in history" arm stays reachable rather than dangling. A switch reached through
+ *     `MyDocuments` (the ordinary `MyDocuments -> open doc -> Pages` path) did not record this kind, so
+ *     what [claim] finds then is left over from a list of pages that system Back closed without an
+ *     answer. An async one is still resolved, as its continuation waits. One that a recreation of the
+ *     host made synchronous waits for nothing and is dropped: a cancel would make the window that had
+ *     asked the active one, and the document would open there.
  *
  * When the host was recreated while `Pages` was open, its request names the window that asked and waits for no
  * continuation ([ReadingResultRequests]): the `MyDocuments` request then takes over that window, so that the chosen
@@ -386,5 +388,5 @@ internal fun beforeSwitchMyDocument(
     if (enteredFromReading) {
         requests.record(ReadingResultKind.MyDocuments, ActivityBase.STD_REQUEST_CODE, left?.takeUnless { it.isAsync }?.windowId)
     }
-    left?.let(resolveOrphanedMyDocumentPagesAwait)
+    left?.takeIf { enteredFromReading || it.isAsync }?.let(resolveOrphanedMyDocumentPagesAwait)
 }
