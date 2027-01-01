@@ -17,8 +17,10 @@
 
 package net.bible.android.control.page
 
+import android.database.sqlite.SQLiteDatabase
 import android.os.Looper
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,6 +35,8 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.link.LinkControl
+import com.nhaarman.mockitokotlin2.any
+import com.nhaarman.mockitokotlin2.anyOrNull
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.whenever
 import net.bible.android.control.page.window.Window
@@ -98,6 +102,8 @@ class KnowledgeGraphPageTest {
     private val watcherScope = AppCoroutineScope()
     private val launcher = OrderedLauncher(watcherScope)
     private lateinit var watcher: BookInstallWatcher
+    /** Of the files that are made; the clock of the file system may not move between two of them. */
+    private var clock = 1_700_000_000_000
     private val history get() = get<HistoryManager>(HistoryManager::class.java)
     private val window: Window get() = repo.activeWindow
     private val page get() = window.pageManager.currentGeneralBook
@@ -125,6 +131,7 @@ class KnowledgeGraphPageTest {
 
     @After fun tearDown() {
         try {
+            removeLanguage()
             removeAddon()
         } finally {
             try {
@@ -166,6 +173,35 @@ class KnowledgeGraphPageTest {
         Books.installed().getBook("KgAddon")?.let { Books.installed().removeBook(it) }
         awaitChange()
         assertNull(installed)
+    }
+
+    /** Installs the language module of the fixture, whose language is `xx`, as one for the language that the app has here. */
+    private fun installLanguage(nameOfAlef: String) {
+        val directory = File(folder.root, "language").apply { mkdirs() }
+        val file = File(directory, "xx.sqlite3")
+        file.delete()
+        File("../sharedLogic/src/commonTest/resources/knowledge-graph/knowledge-graph-xx.sqlite3").copyTo(file)
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("UPDATE meta SET value = 'en' WHERE key = 'lang'")
+            db.execSQL("UPDATE meta SET value = 'KgAddon' WHERE key = 'for'")
+            db.execSQL("UPDATE name SET name = '$nameOfAlef' WHERE entity = 'person:alef' AND kind = 'primary'")
+        }
+        file.setLastModified(++clock)
+        Books.installed().addBook(SwordGenBook(SwordBookMetaData("""
+            [KgLanguage]
+            Description=KgLanguage
+            ModDrv=RawGenBook
+            Category=And Bible
+            Lang=en
+            AndBibleProvidesKnowledgeGraphLanguage=xx.sqlite3
+            AndBibleKnowledgeGraphFor=KgAddon
+        """.trimIndent().encodeToByteArray(), "KgLanguage").apply { location = KUri(directory.toURI().toString()) }, NullBackend()))
+        awaitChange()
+    }
+
+    private fun removeLanguage() {
+        Books.installed().getBook("KgLanguage")?.let { Books.installed().removeBook(it) }
+        awaitChange()
     }
 
     private fun awaitChange() {
@@ -300,6 +336,42 @@ class KnowledgeGraphPageTest {
         assertTrue(first > before)
         removeAddon()
         assertTrue(window.contentLoadGeneration > first)
+    }
+
+    /** The documents that the open window gave its view, by what they show. */
+    @Test fun `an open page is loaded again when a language module or the graph comes, changes or goes`() {
+        val shown = CopyOnWriteArrayList<String>()
+        val view = mock<WindowView>()
+        runBlocking {
+            whenever(view.loadDocument(any(), any(), anyOrNull(), anyOrNull(), anyOrNull(), anyOrNull())).thenAnswer { call ->
+                val page = (call.getArgument<Any>(0) as KnowledgeGraphDocument).page
+                shown += (page as? KgPage.Entity)?.name ?: page::class.simpleName!!
+                Unit
+            }
+        }
+        installAddon()
+        window.bibleView = view
+        open(alef)
+        window.loadText()
+        fun awaitShown(expected: String) {
+            val end = System.nanoTime() + 20_000_000_000
+            while (shown.lastOrNull() != expected && System.nanoTime() < end) {
+                shadowOf(Looper.getMainLooper()).idle()
+                Thread.sleep(10)
+            }
+            assertEquals(expected, shown.lastOrNull())
+        }
+        awaitShown("Alef")
+        installLanguage("First")
+        awaitShown("First")
+        installLanguage("Second")
+        awaitShown("Second")
+        removeLanguage()
+        awaitShown("Alef")
+        removeAddon()
+        awaitShown("Unavailable")
+        installAddon()
+        awaitShown("Alef")
     }
 
     @Test fun `a page without a key shows the start page`() {
