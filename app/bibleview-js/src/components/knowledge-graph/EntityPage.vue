@@ -17,7 +17,8 @@
 <template>
   <KgPageFrame
       :key="page.key"
-      :icon="TYPE_ICONS[page.entityType]" :kind="typeLabel(page.entityType)" :title="page.name" :title-mark="uncertain ? strings.kgCertainty_uncertain : undefined"
+      :icon="TYPE_ICONS[page.entityType]" :kind="typeLabel(page.entityType)" :title="page.name"
+      :title-mark="uncertain ? strings.kgCertainty_uncertain : undefined"
       :sources="compact ? [] : page.sources" :compact="compact"
   >
     <template v-if="page.entityType === 'theme' && !compact" #above>
