@@ -14,27 +14,128 @@
   - You should have received a copy of the GNU General Public License along with AndBible.
   - If not, see http://www.gnu.org/licenses/.
   -->
-<!-- The family tree around a person. Until it is drawn, the people of it as a list. -->
+<!-- The family tree around a person. The reader can ask for more of it; the answer replaces what is shown. -->
 <template>
-  <KgPageFrame :icon="faSitemap" :kind="strings.kgTree" :title="page.focus.name" :sources="page.sources">
-    <p><a class="kg-open-page" :href="kgLink('entity/' + page.focus.key)">{{ strings.kgOpenPage }}</a></p>
-    <p v-if="page.links.length === 0">{{ strings.kgTreeEmpty }}</p>
-    <ul v-else class="kg-list kg-section">
-      <li v-for="{ref} in page.people" :key="ref.key">
-        <a :href="kgLink('entity/' + ref.key)"><bdi dir="auto">{{ ref.name }}</bdi></a>
-      </li>
-    </ul>
+  <KgPageFrame :icon="faSitemap" :kind="strings.kgTree" :title="shown.focus.name" :sources="shown.sources">
+    <p><a class="kg-open-page" :href="kgLink('entity/' + shown.focus.key)">{{ strings.kgOpenPage }}</a></p>
+    <p v-if="!hasTree">{{ strings.kgTreeEmpty }}</p>
+    <!-- Somebody with only siblings has no tree yet, but a button that gives one. -->
+    <FamilyTree v-if="hasTree || hasButtons" :page="shown" :busy="loading">
+      <template #tools>
+        <button v-if="offered.up" type="button" :disabled="!shown.moreUp" @click="more(1, 0)">
+          <FontAwesomeIcon :icon="faArrowUp"/> {{ strings.kgTreeEarlier }}
+        </button>
+        <button v-if="offered.down" type="button" :disabled="!shown.moreDown" @click="more(0, 1)">
+          <FontAwesomeIcon :icon="faArrowDown"/> {{ strings.kgTreeLater }}
+        </button>
+        <button v-if="shown.hasSiblings" type="button" :aria-pressed="siblings" @click="toggleSiblings">
+          <FontAwesomeIcon :icon="faUsers"/> {{ strings.kgTreeSiblings }}
+        </button>
+      </template>
+    </FamilyTree>
+    <div v-if="failed" class="kg-failed" role="alert">{{ strings.kgLoadFailed }}</div>
+
+    <section v-if="hasTree" class="kg-section">
+      <KgFold v-model="textOpen" :title="strings.kgTreeAsText"/>
+      <ul v-if="textOpen" class="kg-list kg-tree-text">
+        <li v-for="entry in entries" :key="entry.ref.key">
+          <a :href="kgLink('entity/' + entry.ref.key)"><bdi dir="auto">{{ entry.ref.name }}</bdi></a>
+          <div v-if="entry.groups.length > 0" class="kg-grid">
+            <template v-for="group in entry.groups" :key="group.kind">
+              <div class="kg-label">{{ groupLabels[group.kind] }}</div>
+              <div><KgItemList :items="group.items" display="inline"/></div>
+            </template>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <KgNotes :notes="shown.notes"/>
+    <section v-if="shown.kin.length > 0" class="kg-section">
+      <h3>{{ strings.kgSection_family_kin }}</h3>
+      <KgItemList :items="shown.kin" display="rows"/>
+    </section>
   </KgPageFrame>
 </template>
 
 <script setup lang="ts">
-import {faSitemap} from "@fortawesome/free-solid-svg-icons";
+import {computed, reactive, ref, shallowRef, watch} from "vue";
+import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
+import {faArrowDown, faArrowUp, faSitemap, faUsers} from "@fortawesome/free-solid-svg-icons";
+import FamilyTree from "@/components/knowledge-graph/FamilyTree.vue";
+import KgFold from "@/components/knowledge-graph/KgFold.vue";
+import KgItemList from "@/components/knowledge-graph/KgItemList.vue";
+import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
-import {KgTreePage} from "@/types/knowledge-graph";
+import {KgPage, KgTreePage} from "@/types/knowledge-graph";
+import {useCommon} from "@/composables";
 import {useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
+import {treeText, TreeTextKind} from "@/utils/kg-tree-text";
 
-defineProps<{ page: KgTreePage, pageKey: string }>();
+const props = defineProps<{ page: KgTreePage, pageKey: string }>();
 
 const {strings} = useKgLabels();
+const {android} = useCommon();
+
+const shown = shallowRef(props.page);
+const siblings = ref(false);
+const loading = ref(false);
+const failed = ref(false);
+/** A button that was offered once stays, so that it does not vanish from under the finger. */
+const offered = reactive({up: false, down: false});
+
+function showPage(page: KgTreePage, withSiblings: boolean) {
+    shown.value = page;
+    siblings.value = withSiblings;
+    offered.up ||= page.moreUp;
+    offered.down ||= page.moreDown;
+}
+
+const hasSiblingLinks = (page: KgTreePage) => page.links.some(link => link.kind === "sibling");
+
+watch(() => props.page, page => {
+    offered.up = offered.down = failed.value = false;
+    showPage(page, hasSiblingLinks(page));
+}, {immediate: true});
+
+const hasTree = computed(() => shown.value.links.length > 0);
+const hasButtons = computed(() => offered.up || offered.down || shown.value.hasSiblings);
+
+async function request(up: number, down: number, withSiblings: boolean) {
+    if (loading.value) return;
+    loading.value = true;
+    failed.value = false;
+    const asked = props.page;
+    let answer: KgPage | null = null;
+    try {
+        answer = await android.kgTree(shown.value.focus.key, up, down, withSiblings);
+    } catch (e) {
+        console.warn("A family tree could not be read", e);
+    }
+    loading.value = false;
+    // The document was changed while we waited.
+    if (asked !== props.page) return;
+    if (answer?.type === "tree") showPage(answer, withSiblings);
+    else failed.value = true;
+}
+
+const more = (up: number, down: number) => request(shown.value.up + up, shown.value.down + down, siblings.value);
+const toggleSiblings = () => request(shown.value.up, shown.value.down, !siblings.value);
+
+const textOpen = ref(false);
+const entries = computed(() => textOpen.value ? treeText(shown.value) : []);
+const groupLabels = computed<Record<TreeTextKind, string>>(() => ({
+    parents: strings.kgTreeParents,
+    partners: strings.kgSection_family_partners,
+    children: strings.kgSection_family_children,
+    siblings: strings.kgSection_family_siblings,
+    ancestors: strings.kgTreeAncestors,
+}));
 </script>
+
+<style scoped>
+.kg-tree-text > li > .kg-grid {
+    margin-inline-start: 1em;
+}
+</style>

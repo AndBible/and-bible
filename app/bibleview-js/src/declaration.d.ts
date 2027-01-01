@@ -309,6 +309,18 @@ type TranslatedStrings = {
     // Family tree
     kgTree: string
     kgTreeEmpty: string
+    kgTreeOf: string
+    kgTreeEarlier: string
+    kgTreeLater: string
+    kgTreeSiblings: string
+    kgTreeZoomIn: string
+    kgTreeZoomOut: string
+    kgOpenPageOf: string
+    kgTreeDashed: string
+    kgTreeDotted: string
+    kgTreeAsText: string
+    kgTreeParents: string
+    kgTreeAncestors: string
     // Map
     kgMap: string
     kgMapEmpty: string

@@ -296,6 +296,24 @@ kgShowTimeline: Show timeline
 # The family tree page. The first one is the name of the view.
 kgTree: Family tree
 kgTreeEmpty: The knowledge graph has no family relations for this person.
+# The name of the drawing for screen readers. %s is the name of a person.
+kgTreeOf: Family tree of %s
+# Buttons that add a generation of ancestors or of descendants to the tree.
+kgTreeEarlier: Earlier generations
+kgTreeLater: Later generations
+# A button that shows and hides the siblings of the person in the middle of the tree.
+kgTreeSiblings: Brothers and sisters
+kgTreeZoomIn: Zoom in
+kgTreeZoomOut: Zoom out
+# A button beside a name in the tree, which opens the page about that person. %s is the name.
+kgOpenPageOf: Open the page of %s
+# What the kinds of lines in the tree mean.
+kgTreeDashed: "Broken line: uncertain"
+kgTreeDotted: "Dotted line: an ancestor, with an unknown number of generations between"
+# The tree as a list of words, and two headings in it (plural nouns).
+kgTreeAsText: The tree as text
+kgTreeParents: Parents
+kgTreeAncestors: Ancestors
 # The map page. The first one is the name of the view (a noun).
 kgMap: Map
 kgMapEmpty: No place here has a known position.

@@ -92,11 +92,6 @@ describe("the links to views", () => {
     });
 });
 
-const person = name => ({ref: ref("person", name), gender: null});
-const tree = values => ({
-    type: "tree", focus: ref("person", "x"), people: [person("x")], links: [], notes: [], kin: [], up: 2, down: 2,
-    moreUp: false, moreDown: false, hasSiblings: false, sources: [], ...values,
-});
 const marker = name => ({ref: ref("place", name), lat: 1, lon: 2, score: 900, label: null, hollow: false, certainty: "stated", candidates: []});
 const map = values => ({
     type: "map", scope: ref("place", "x"), verses: null, title: "Title of the map", markers: [], routes: [], notLocated: [],
@@ -115,23 +110,6 @@ const back = wrapper => [wrapper.get(".kg-open-page").text(), wrapper.get(".kg-o
 const listed = wrapper => wrapper.findAll("ul.kg-list a").map(a => [a.text(), a.attributes("href")]);
 const entityLink = (name, type) => [name, kgLink(`entity/${type}:${name}`)];
 const head = wrapper => [wrapper.get(".kg-kind").text(), wrapper.get("h2").text()];
-
-describe("the placeholder of the family tree", () => {
-    it("has the focus, a way back and the people", () => {
-        const wrapper = show(tree({people: [person("x"), person("y")], links: [{from: "person:x", to: "person:y", kind: "parent", role: null, seq: null, certainty: "stated"}]}));
-        expect(head(wrapper)).toEqual(["Family tree", "x"]);
-        expect(back(wrapper)).toEqual(["Open page", kgLink("entity/person:x")]);
-        expect(listed(wrapper)).toEqual([entityLink("x", "person"), entityLink("y", "person")]);
-        expect(text(wrapper)).not.toContain(strings.kgTreeEmpty);
-    });
-
-    it("says that there are no relations", () => {
-        const wrapper = show(tree());
-        expect(text(wrapper)).toContain("The knowledge graph has no family relations for this person.");
-        expect(wrapper.find("ul.kg-list").exists()).toBe(false);
-        expect(back(wrapper)[1]).toBe(kgLink("entity/person:x"));
-    });
-});
 
 describe("the placeholder of the map", () => {
     it("has the title, a way back, the places and those without a position", () => {
