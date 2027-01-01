@@ -93,6 +93,9 @@ class KnowledgeGraphChooserGoldenTest {
         content = screen(state(tree, type = "theme", isTree = true)),
     )
 
+    /** The last chip is chosen: the row is scrolled to its end. */
+    @Test fun lastChip() = captureMatrix("KnowledgeGraphChooser", "lastChip", content = screen(state(emptyList(), type = "thing")))
+
     @Test fun filtered() = captureGolden(
         "KnowledgeGraphChooser", "filtered", EDGE_MODE,
         content = screen(state(results.take(1), type = "person", query = "abr")),

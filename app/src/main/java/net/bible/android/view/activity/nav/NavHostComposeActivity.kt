@@ -84,6 +84,7 @@ import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.control.page.window.WindowStateServiceImpl
 import net.bible.android.control.speak.SpeakTransportServiceImpl
 import net.bible.android.control.speak.SpeakControl
+import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceEntities.TextDisplaySettings
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.nav.ports.AndroidBookmarkHostPlatform
@@ -183,6 +184,7 @@ import net.bible.sharedui.mydocuments.nav.MyDocumentPagesDeps
 import net.bible.sharedui.reading.nav.ReadingNavDeps
 import net.bible.sharedui.reading.nav.ReadingResultCollector
 import net.bible.sharedui.reading.nav.readingNavGraph
+import net.bible.sharedui.reading.toolbar.activateWindowOf
 import net.bible.sharedui.readingplan.nav.ReadingPlanNavDeps
 import net.bible.android.view.activity.base.SharedActivityState
 import net.bible.sharedcore.nav.DocumentResult
@@ -2010,7 +2012,17 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      */
     private fun recordReadingResultRequest(intent: Intent, requestCode: Int) {
         val kind = readingResultKindForLaunch(intent, javaClass.name) ?: return
-        readingResultRequests.record(kind, requestCode)
+        readingResultRequests.record(kind, requestCode, intent.getStringExtra(EXTRA_ASKING_WINDOW))
+    }
+
+    /** See [ReadingResultRequests]. A recreated host starts with its first window active, not the one that asked. */
+    private fun restoreReadingResultRequests(saved: Bundle) {
+        val window = hostWindowRepository.getWindow(IdType(ReadingResultRequests.savedWindowId(saved)))
+        if (window == null || !activateWindowOf(window.pageManager.currentPage)) {
+            Log.w(TAG_READING_RESULTS, "The window that asked is not on screen any more; its request is dropped.")
+            return
+        }
+        readingResultRequests.restore(saved)
     }
 
     /**
@@ -2822,6 +2834,11 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         if (readingReturnDebts.isNotEmpty()) {
             outState.putIntArray(STATE_RETURN_DEBTS, readingReturnDebts.toIntArray())
         }
+        // On `reading` nothing is open; what is left there was backed out of.
+        if (readingAppBootstrapped && !readingDestinationIsCurrent()) {
+            readingResultRequests.save(hostWindowRepository.activeWindow.id.toString())
+                ?.let { outState.putBundle(STATE_RESULT_REQUESTS, it) }
+        }
         // E6 RP-RESET: the reset plan codes travel in [appHosts]' state (`ReadingPlanRecreationState`).
         // Slice 8 E2 fix round 1: a WELCOME/BACKUP-started host that initialised later (a flow left Welcome,
         // InstallZip from Backup) still has its uninitialised START route saved above, so without this a
@@ -3203,6 +3220,7 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         startStageForTest = "finishing host creation"
         if (startRoute == NavRoutes.READING) bootstrapIfNeeded()
         savedInstanceState?.getIntArray(STATE_RETURN_DEBTS)?.let { readingReturnDebts += it.toList() }
+        if (readingAppBootstrapped) savedInstanceState?.getBundle(STATE_RESULT_REQUESTS)?.let { restoreReadingResultRequests(it) }
         startStageForTest = "content set, start settings not loaded"
         // Below hostBack and every Compose handler: catches an Esc that nothing above consumed (see escapeSink).
         onBackPressedDispatcher.addCallback(this, escapeSink)
@@ -3703,6 +3721,15 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
 
         /** [onSaveInstanceState]'s key for [readingReturnDebts]. */
         private const val STATE_RETURN_DEBTS = "nav_reading_return_debts"
+
+        /** [onSaveInstanceState]'s key for [readingResultRequests]. */
+        private const val STATE_RESULT_REQUESTS = "nav_reading_result_requests"
+
+        /**
+         * On an awaited key chooser's launch: the id of the window whose page the key is for. With it the answer can be
+         * applied also when the host that awaits it is gone, see [ReadingResultRequests].
+         */
+        const val EXTRA_ASKING_WINDOW = "asking_window"
 
         /** [onSaveInstanceState]'s key for [initialisedAfterStart] (slice 8 E2 fix round 1). */
         private const val STATE_INITIALISED_AFTER_START = "nav_initialised_after_start"

@@ -248,8 +248,12 @@ class AndroidKeyChooserLauncher(private val currentActivity: () -> ActivityBase?
      * dispatcher precisely because `onActivityResult` runs BEFORE `onResume`; awaiting needs none of
      * them, and adds no pre-composition producer of history items — so
      * [net.bible.sharedcore.reading.ReadingViewVisibility]'s bootstrap-bridge invariant is untouched.
+     *
+     * When the host is recreated while the chooser is open, this coroutine is gone and the new host applies the answer
+     * to the window named in the intent.
      */
     private suspend fun awaitChosenKey(page: CurrentGeneralBookPage, context: ActivityBase, intent: Intent) {
+        intent.putExtra(NavHostComposeActivity.EXTRA_ASKING_WINDOW, page.pageManager.window.id.toString())
         val result = context.awaitIntent(intent)
         if (result.resultCode == Activity.RESULT_CANCELED) {
             if (page.key == null) context.goBackInHistory()

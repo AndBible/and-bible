@@ -18,6 +18,7 @@
 package net.bible.android.view.activity.nav
 
 import android.content.Intent
+import android.os.Bundle
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.nav.NavResultChannel
@@ -235,18 +236,31 @@ internal fun readingResultKindForLaunch(intent: Intent, hostClassName: String): 
  * be overwritten, never spent. (Slice 8: an abandoned request of an
  * [ReadingResultKind.answersAbandonment] kind does not linger at all -- [claimAbandoned] forgets it
  * when the graph returns to `reading` and the host answers it as a cancel.)
+ *
+ * **All three hold across a recreation of the host** ([save], [restore]), where the back stack brings the child back
+ * but everything that waits for it is gone:
+ *  - A request at a synchronous code waits for nothing but the host's own dispatch, so it is kept as it is.
+ *  - An async code names a continuation of the old host. It is never kept: the new host counts from the start again,
+ *    and the same code would be somebody else's. What a key chooser was awaited for is known without the continuation
+ *    (open the answer in the window that asked), so that request becomes one at `STD_REQUEST_CODE`.
+ *  - Any other awaited answer is dropped as one that nobody asked for.
  */
 internal class ReadingResultRequests {
-    private val byKind = mutableMapOf<ReadingResultKind, Int>()
+    /** [windowId]: the window whose page awaits a key chooser's answer. */
+    private class Request(val code: Int, val windowId: String?)
 
-    fun record(kind: ReadingResultKind, requestCode: Int) {
-        byKind[kind] = requestCode
+    /** The latest request is the last. */
+    private val byKind = linkedMapOf<ReadingResultKind, Request>()
+
+    fun record(kind: ReadingResultKind, requestCode: Int, windowId: String? = null) {
+        byKind.remove(kind)
+        byKind[kind] = Request(requestCode, windowId)
     }
 
     fun isAwaiting(kind: ReadingResultKind): Boolean = byKind.containsKey(kind)
 
     /** The request code that asked, FORGOTTEN in the same breath — see this class's kdoc. */
-    fun claim(kind: ReadingResultKind): Int? = byKind.remove(kind)
+    fun claim(kind: ReadingResultKind): Int? = byKind.remove(kind)?.code
 
     /**
      * Slice 8: the requests of an [ReadingResultKind.answersAbandonment] kind still open when the graph
@@ -256,9 +270,36 @@ internal class ReadingResultRequests {
     fun claimAbandoned(isPending: (ReadingResultKind) -> Boolean): List<Pair<ReadingResultKind, Int>> {
         val abandoned = byKind.entries
             .filter { (kind, _) -> kind.answersAbandonment && !isPending(kind) }
-            .map { it.key to it.value }
+            .map { it.key to it.value.code }
         abandoned.forEach { (kind, _) -> byKind.remove(kind) }
         return abandoned
+    }
+
+    /**
+     * What a recreated host can still answer, null for nothing. A synchronous request is answered in the active window,
+     * and which one that is ([activeWindowId]) is not remembered anywhere else.
+     */
+    fun save(activeWindowId: String): Bundle? {
+        fun isAsync(request: Request) = request.code >= ActivityBase.ASYNC_REQUEST_CODE_START
+        val kept = byKind.filterValues { !isAsync(it) || it.windowId != null }
+        if (kept.isEmpty()) return null
+        return Bundle().apply {
+            kept.forEach { (kind, request) ->
+                putInt(kind.name, if (isAsync(request)) ActivityBase.STD_REQUEST_CODE else request.code)
+            }
+            putString(SAVED_WINDOW, kept.values.last().windowId ?: activeWindowId)
+        }
+    }
+
+    /** Takes back what [save] gave. [savedWindowId] must be the active window by the time of the answer. */
+    fun restore(saved: Bundle) {
+        ReadingResultKind.entries.filter { saved.containsKey(it.name) }.forEach { record(it, saved.getInt(it.name)) }
+    }
+
+    companion object {
+        private const val SAVED_WINDOW = "window"
+
+        fun savedWindowId(saved: Bundle): String? = saved.getString(SAVED_WINDOW)
     }
 }
 

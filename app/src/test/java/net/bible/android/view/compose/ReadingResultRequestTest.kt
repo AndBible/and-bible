@@ -240,4 +240,44 @@ class ReadingResultRequestTest {
             assertFalse(requests.isAwaiting(kind), "$kind must not be opened by a ManageLabels request")
         }
     }
+
+    // ——— across a recreation of the host ————————————————————————————————————————————————————————————
+
+    private fun recreated(requests: ReadingResultRequests, activeWindow: String = "active"): Pair<ReadingResultRequests, String?> {
+        val saved = requests.save(activeWindow) ?: return ReadingResultRequests() to null
+        return ReadingResultRequests().also { it.restore(saved) } to ReadingResultRequests.savedWindowId(saved)
+    }
+
+    @Test
+    fun aSynchronousRequestIsKeptForTheActiveWindow() {
+        val requests = ReadingResultRequests()
+        requests.record(ReadingResultKind.Workspace, 94)
+        val (restored, window) = recreated(requests)
+        assertEquals("active", window)
+        assertEquals(94, restored.claim(ReadingResultKind.Workspace))
+        assertNull(restored.claim(ReadingResultKind.Workspace))
+    }
+
+    /** A code of the old host names nothing in the new one, or somebody else's request. */
+    @Test
+    fun anAwaitedRequestIsKeptOnlyForAKeyChooserAndNeverAtItsCode() {
+        val requests = ReadingResultRequests()
+        requests.record(ReadingResultKind.ManageLabels, 1900)
+        assertNull(requests.save("active"))
+        requests.record(ReadingResultKind.MyDocumentPages, 1901, "asking")
+        val (restored, window) = recreated(requests)
+        assertEquals("asking", window)
+        assertFalse(restored.isAwaiting(ReadingResultKind.ManageLabels))
+        assertEquals(1, restored.claim(ReadingResultKind.MyDocumentPages))
+        assertEquals(1901, requests.claim(ReadingResultKind.MyDocumentPages), "saving must not change a host that lives on")
+    }
+
+    @Test
+    fun theWindowIsTheOneOfTheLatestRequest() {
+        val requests = ReadingResultRequests()
+        requests.record(ReadingResultKind.KeyChooser, 1900, "first")
+        requests.record(ReadingResultKind.ChooseDocument, 1901, "second")
+        requests.record(ReadingResultKind.KeyChooser, 1902, "third")
+        assertEquals("third", recreated(requests).second)
+    }
 }
