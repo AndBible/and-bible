@@ -49,11 +49,9 @@
                 <template v-if="isPartDoubtful(item)">{{ " " }}<span class="kg-uncertain">{{ partUncertain }}</span></template>
                 <!-- A doubt about the time belongs to this line: beside the name it would be one about the event. -->
                 <div v-if="years(item) || isTimeDoubtful(item) || item.passage" class="kg-when">
-                  <span v-if="years(item) || isTimeDoubtful(item)" class="kg-time">
-                    <span v-if="years(item)" class="kg-year">{{ years(item) }}</span>
-                    {{ " " }}
-                    <span v-if="isTimeDoubtful(item)" class="kg-uncertain">{{ years(item) ? strings.kgTimelineYearUncertain : strings.kgTimelineTimeUncertain }}</span>
-                  </span>
+                  <KgUncertainYear v-if="years(item) && isTimeDoubtful(item)" :year="years(item)!" :chronology="page.chronology"/>
+                  <span v-else-if="years(item)" class="kg-year">{{ years(item) }}</span>
+                  <span v-else-if="isTimeDoubtful(item)" class="kg-uncertain">{{ strings.kgTimelineTimeUncertain }}</span>
                   {{ " " }}
                   <a v-if="item.passage" class="kg-passage" :href="kgVerseLink(item.passage)"><bdi dir="auto">{{ item.passage.name }}</bdi></a>
                 </div>
@@ -73,6 +71,7 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faTimeline} from "@fortawesome/free-solid-svg-icons";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgTimelineMore from "@/components/knowledge-graph/KgTimelineMore.vue";
+import KgUncertainYear from "@/components/knowledge-graph/KgUncertainYear.vue";
 import {KgTimelineItem, KgTimelinePage} from "@/types/knowledge-graph";
 import {useKgTimelineItems} from "@/composables/kg-timeline";
 import {kgVerseLink, useKgLabels} from "@/composables/knowledge-graph";
@@ -227,14 +226,26 @@ onBeforeUnmount(() => observer?.disconnect());
   .kg-uncertain {
     display: inline-block;
   }
+  // The text about an uncertain year has a line of its own, below the year and the passage.
   .kg-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     font-size: var(--kg-small);
-  }
-  .kg-time {
-    margin-inline-end: 0.6em;
+    > * {
+      min-width: 0;
+    }
+    > :not(.kg-passage):not(.kg-doubt-text) {
+      margin-inline-end: 0.6em;
+    }
     > .kg-uncertain {
       font-size: inherit; // the line is small already
     }
+  }
+  // Above the touch area of the marks of uncertain years.
+  .kg-event-text a {
+    position: relative;
+    z-index: 1;
   }
   .kg-earlier {
     margin-bottom: 0.5em;

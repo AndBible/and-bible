@@ -162,7 +162,7 @@ class KgTimelineQueryTest {
         )
         assertEquals(77, page.total)
         assertEquals(page.items, (0 until 77 step 10).flatMap { rows(it, 10) })
-        assertEquals("uncertain", rows(49, 1).single().certainty)
+        assertEquals("uncertain", rows(49, 1).single().partCertainty)
         assertTrue(rows(77, 10).isEmpty())
     }
 

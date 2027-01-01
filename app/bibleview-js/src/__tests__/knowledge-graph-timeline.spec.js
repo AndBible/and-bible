@@ -107,9 +107,21 @@ describe("what a timeline shows", () => {
     it("marks a doubtful year beside the year, and not the event", () => {
         const passage = {first: 1, last: 1, osis: "Gen.21.2", name: "Gen 21:2"};
         expect(beside(event("Birth of Isaac", {...DOUBTFUL_TIME, yearFrom: -1895, yearTo: -1895, passage})))
-            .toEqual(["Birth of Isaac", "about 1896 BC year uncertain Gen 21:2"]);
+            .toEqual(["Birth of Isaac", "about 1896 BC? Gen 21:2"]);
         expect(beside(event("x", {ref: PERSON, kind: "birth", ...DOUBTFUL_TIME, yearFrom: 1, yearTo: 1}), PERSON))
-            .toEqual(["X Birth", "about AD 1 year uncertain"]);
+            .toEqual(["X Birth", "about AD 1?"]);
+    });
+
+    it("tells with the mark of which chronology the years are, and has it at doubtful years only", async () => {
+        const items = [year(1), event("b", {...DOUBTFUL_TIME, yearFrom: 2, yearTo: 2}), event("c", DOUBTFUL_TIME), event("d", DOUBTFUL_PART)];
+        for (const [chronology, expected] of [
+            ["ussher", "The year is uncertain. Years are estimates (Ussher's chronology)."], [null, "The year is uncertain."],
+        ]) {
+            const wrapper = show(timeline({scope: PERSON, chronology, items}));
+            expect(wrapper.findAll(".kg-event").map(e => e.find(".kg-doubt").exists())).toEqual([false, true, false, false]);
+            await wrapper.get(".kg-doubt").trigger("click");
+            expect(wrapper.findAll(".kg-doubt-text").map(text)).toEqual([expected]);
+        }
     });
 
     it("says of an event without a year that its time is doubtful, and not the event", () => {
@@ -124,7 +136,7 @@ describe("what a timeline shows", () => {
 
     it("marks each of two doubts in its own place", () => {
         expect(beside(event("a", {...DOUBTFUL_PART, ...DOUBTFUL_TIME, yearFrom: 1, yearTo: 1}), PERSON))
-            .toEqual(["a involvement uncertain", "about AD 1 year uncertain"]);
+            .toEqual(["a involvement uncertain", "about AD 1?"]);
     });
 
     it("has a hollow dot for either doubt only", () => {
