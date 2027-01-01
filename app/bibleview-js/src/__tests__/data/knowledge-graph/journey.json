@@ -1,0 +1,156 @@
+{
+  "type": "entity",
+  "key": "event:long-walk",
+  "entityType": "event",
+  "name": "The long walk",
+  "originalNames": [],
+  "aliases": [],
+  "summary": "Alef walks from Black Tarn by Reed Ford to Holm.",
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [],
+  "sections": [
+    {
+      "id": "partOf",
+      "items": [
+        {
+          "ref": {
+            "key": "event:wandering",
+            "type": "event",
+            "name": "The wandering",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "participants",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "location",
+      "items": [
+        {
+          "ref": {
+            "key": "place:tarn",
+            "type": "place",
+            "name": "Black Tarn",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": "origin",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "place:ford",
+            "type": "place",
+            "name": "Reed Ford",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": "waypoint",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "place:holm",
+            "type": "place",
+            "name": "Holm",
+            "summary": "Village by the reeds; two mounds claim to be it."
+          },
+          "verses": null,
+          "label": null,
+          "role": "destination",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 3,
+      "notes": []
+    },
+    {
+      "id": "after",
+      "items": [
+        {
+          "ref": {
+            "key": "event:autumn-flood",
+            "type": "event",
+            "name": "The autumn flood",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "passages.primary",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1002005,
+            "last": 1002009,
+            "osis": "Gen.2.5-Gen.2.9"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

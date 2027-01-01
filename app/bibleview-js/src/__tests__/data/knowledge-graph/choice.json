@@ -1,0 +1,74 @@
+{
+  "type": "choice",
+  "verses": {
+    "first": 1001005,
+    "last": 1001005,
+    "osis": "Gen.1.5"
+  },
+  "strong": "H9001",
+  "sections": [
+    {
+      "id": "candidates",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": {
+            "first": 1001001,
+            "last": 1001001,
+            "osis": "Gen.1.1"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {
+            "mentions": "13"
+          }
+        },
+        {
+          "ref": {
+            "key": "person:alef-smith",
+            "type": "person",
+            "name": "Alef the smith",
+            "summary": "The smith who cast the bell; not the herdsman Alef."
+          },
+          "verses": {
+            "first": 1001003,
+            "last": 1001003,
+            "osis": "Gen.1.3"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {
+            "mentions": "5"
+          }
+        }
+      ],
+      "total": 2,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

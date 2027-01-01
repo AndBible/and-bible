@@ -186,6 +186,15 @@ export function bibleViewRootClasses(appSettings: AppSettings): Record<string, b
     };
 }
 
+/** What the installed Bible knowledge graph offers; [available] is false and the lists are empty when there is none. */
+export type KnowledgeGraphSettings = {
+    available: boolean,
+    /** Entity types present in the graph, e.g. person, place. */
+    types: string[],
+    /** Optional data the graph has, e.g. locations, times. */
+    features: string[],
+}
+
 export type AppSettings = {
     isBottomWindow: boolean,
     topOffset: number,
@@ -231,6 +240,7 @@ export type AppSettings = {
      */
     strongHighlights: boolean,
     strongsNumbering: StrongsNumbering,
+    knowledgeGraph: KnowledgeGraphSettings,
 }
 
 export type CalculatedConfig = Ref<{
@@ -347,6 +357,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         themeColors: null,
         strongHighlights: false,
         strongsNumbering: "AS_IN_BIBLE",
+        knowledgeGraph: {available: false, types: [], features: []},
     });
 
     function calcMmInPx() {

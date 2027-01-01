@@ -1,0 +1,70 @@
+{
+  "type": "entity",
+  "key": "being:heron",
+  "entityType": "being",
+  "name": "The Heron",
+  "originalNames": [],
+  "aliases": [],
+  "summary": null,
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 1,
+      "offset": 0
+    }
+  ],
+  "sections": [
+    {
+      "id": "passages.reference",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1003010,
+            "last": 1003012,
+            "osis": "Gen.3.10-Gen.3.12"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001014,
+            "last": 1001014,
+            "osis": "Gen.1.14"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

@@ -55,6 +55,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.GestureDetectorCompat
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedui.reading.bridge.ReadingBridge
 import net.bible.sharedui.reading.bridge.ReadingKeyActions
 import net.bible.sharedui.reading.session.LeavingPages
@@ -197,6 +198,7 @@ class BibleView(
 {
     private lateinit var bibleJavascriptInterface: BibleJavascriptInterface
     private val swordContentFacade: SwordContentFacade by lazy { GlobalContext.get().get() }
+    private val knowledgeGraph: KnowledgeGraph by lazy { GlobalContext.get().get() }
 
     private lateinit var pageTiltScroller: PageTiltScroller
     private var hideScrollBar: Boolean = false
@@ -1406,6 +1408,7 @@ class BibleView(
         notesContentType = CommonUtils.settings.notesContentType,
         strongsNumbering = CommonUtils.settings.strongsGreekNumbering(),
         strongHighlights = VideoLook.enabled,
+        knowledgeGraph = knowledgeGraph.availability.value,
     )
 
     // Synchronous, so set_config keeps its place in the JS task queue relative to what is emitted

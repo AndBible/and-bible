@@ -114,6 +114,8 @@ import net.bible.service.readingplan.ReadingPlanTextFileDao
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.platform.AppDirectories
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.DistributedPlanCatalog
 import net.bible.sharedlogic.platform.ManualInstallFolderEnabler
@@ -233,7 +235,13 @@ fun buildSharedBindings() = module {
     single { CloudSync(get(), get(), get(), get(), get(), get(), get(), get(), get(),
         getOrNull<net.bible.service.cloudsync.CloudSyncNamespace>()?.value) }
     single { DocumentSync(get(), get(), get(), get(), get(), { get() }) }
-    single { BookInstallWatcher(get(), get(), get(), get(), get()) }
+    // One definition for both types, not an alias: R8 merges an interface with its only implementer (see
+    // AndroidAddonCatalog's binding). The add-ons are listed, and files read, only at refresh().
+    single {
+        val koin = getKoin()
+        KnowledgeGraphService { koin.get<AddonCatalog>().knowledgeGraphBases }
+    } bind KnowledgeGraph::class
+    single { BookInstallWatcher(get(), get(), get(), get(), get(), get<KnowledgeGraphService>()) }
 
     // @ApplicationScope singletons
     singleOf(::BibleTraverser)

@@ -25,6 +25,7 @@ import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonReadingPlan
 import net.bible.sharedlogic.platform.CollectionPackRef
 import net.bible.sharedlogic.platform.CollectionPackSource
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import net.bible.sharedlogic.platform.PromptPackRef
 import net.bible.sharedlogic.platform.PromptPackSource
 import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
@@ -171,6 +172,13 @@ class SharedAddonScanner(
         StrongsAddonRef(book.initials, target, book.version, file)
     }
 
+    /** One database per module (first `AndBibleProvidesKnowledgeGraph` value), see [declaredFile]. */
+    fun knowledgeGraphBases(): List<KnowledgeGraphAddon> = addons.mapNotNull { book ->
+        val declared = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraph")?.firstOrNull() ?: return@mapNotNull null
+        val file = book.declaredFile(declared, "knowledge graph") ?: return@mapNotNull null
+        KnowledgeGraphAddon(book.initials, file.toString())
+    }
+
     private val Book.version: String get() = bookMetaData.getProperty("Version") ?: "0"
 
     /**
@@ -227,6 +235,8 @@ class SharedAddonCatalog(
     override val readingPlans: Map<String, AddonReadingPlan> get() = scanner.readingPlans()
 
     override val strongsAddons: List<StrongsAddonRef> get() = scanner.strongsAddons()
+
+    override val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = scanner.knowledgeGraphBases()
 }
 
 /** [PromptPackSource] over a [SharedAddonScanner]; [reloaded] is its own event, fired by [SharedAddonCatalog.clearCaches]. */
