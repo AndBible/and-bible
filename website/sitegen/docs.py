@@ -26,7 +26,10 @@ from sitegen.i18n import languages, prefix, resolve, strings
 from sitegen.tutorials import Series, docs_block, insert_after_title
 from sitegen.youtube import embed_html, expand_lines
 
-UNPUBLISHED: set[str] = set()  # every migrated page is published, so legacy URLs keep working
+# Pages on disk that are held back from the nav, and so from the site. Every migrated page is published, so legacy URLs keep working.
+UNPUBLISHED: set[str] = {
+    "knowledge_graph.md",  # until the knowledge graph module is published
+}
 
 
 def published_pages(config: Path) -> list[str]:
