@@ -123,8 +123,10 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
     }
     for (const node of nodes.filter(n => n?.group)) {
         const {unit, column} = node.group!;
-        const from = column.id === null ? [unit.id, ...column.away] : tellsBoth(unit, column) ? [column.id] : [unit.id, column.id];
         const links = column.children.map(child => family.parents[child.id]);
+        const implied = tellsBoth(unit, column) ? unit.id : null;
+        // They all have the same parents.
+        const from = links[0].map(r => r.to).filter(id => id !== implied);
         add({
             node, column, uncertain: links.every(list => list.some(r => r.uncertain)),
             sources: new Map(from.filter(id => nodes[id]).map(id => [id, links.flat().filter(r => r.to === id)])),

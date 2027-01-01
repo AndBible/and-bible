@@ -158,7 +158,7 @@ function linksOf(input) {
     return links;
 }
 
-function expectTrueAndWhole(input, layout, nets) {
+function expectTrueAndWhole(input, layout, nets, mayOmit) {
     const links = linksOf(input);
     const has = (kind, from, to) => links.has(pairKey(kind, from, to));
     const groups = new Map(layout.boxes.filter(b => b.group).map(b => [b.key, b.group.people]));
@@ -216,13 +216,17 @@ function expectTrueAndWhole(input, layout, nets) {
             tops.forEach(t => tell(kind, bottoms[0], t));
         }
     }
+    const folded = new Set([...groups.values()].flat());
     const missing = [...new Set(links.values())].filter(l => {
+        // The box of a group has the lines of all its people to their parents.
+        if (l.kind === "parent" && folded.has(l.from) && shown.has(l.to)) return told.get(l) !== 1;
         if (!shown.has(l.from) || !shown.has(l.to)) return false;
         if (told.get(l) === 1) return false;
         const shared = l.kind === "sibling" && [...shown].some(p => has("parent", l.from, p) && has("parent", l.to, p));
         return !(shared && !told.has(l));
     });
-    expect(missing.map(l => [l.kind, l.from, l.to, told.get(l)])).toEqual([]);
+    // A tree with too many long lines leaves the longest out.
+    if (!mayOmit) expect(missing.map(l => [l.kind, l.from, l.to, told.get(l)])).toEqual([]);
     return links;
 }
 
@@ -234,7 +238,20 @@ function expectEveryoneOnce(input, layout) {
     const counted = [...people, ...folded];
     expect(new Set(counted).size).toBe(counted.length);
     expect(counted.filter(k => !keys.has(k))).toEqual([]);
-    if (folded.length === 0) expect(people.length).toBe(keys.size);
+    // The others hang from somebody in a group: they are found from there without passing anybody who is shown.
+    const near = new Map();
+    for (const {from, to} of input.links.slice(0, 5000)) {
+        pushTo(near, from, to);
+        pushTo(near, to, from);
+    }
+    const found = new Set(people);
+    const next = [...folded];
+    for (const key of next) {
+        if (found.has(key)) continue;
+        found.add(key);
+        next.push(...(near.get(key) ?? []).filter(k => keys.has(k)));
+    }
+    expect([...keys].filter(k => !found.has(k))).toEqual([]);
     expect(layout.boxes.filter(b => b.isFocus).map(b => b.key)).toEqual(input.people.length > 0 ? [input.focus.key] : []);
 }
 
@@ -245,15 +262,14 @@ function expectStyles(layout, nets, links) {
     for (const {kind, top, bottom, parts} of nets) {
         expect(parts.filter(p => p.dotted !== (kind === "ancestor") || (p.dotted && p.dashed))).toEqual([]);
         if (kind !== "parent") continue;
+        const people = key => boxes.get(key).group?.people ?? [key];
         for (const key of bottom) {
-            if ([...top].some(t => boxes.get(t).group)) continue;
             const stem = parts.find(p => p.points.some(q => edgeOf(q, boxes.get(key)) === "bottom"));
-            expect([key, stem.dashed]).toEqual([key, [...top].every(t => isUnsure(t, key))]);
+            expect([key, stem.dashed]).toEqual([key, [...top].flatMap(people).every(t => isUnsure(t, key))]);
         }
         for (const key of top) {
-            if (boxes.get(key).group) continue;
             const drop = parts.find(p => p.points.some(q => edgeOf(q, boxes.get(key)) === "top"));
-            if ([...bottom].some(b => isUnsure(key, b))) expect([key, drop.dashed]).toEqual([key, true]);
+            if (people(key).every(k => [...bottom].some(b => isUnsure(k, b)))) expect([key, drop.dashed]).toEqual([key, true]);
         }
     }
 }
@@ -272,8 +288,8 @@ function expectJoints(layout, nets) {
     expect(layout.joints.map(id).sort()).toEqual(expected.sort());
 }
 
-/** Lays the page out and checks all that is true of every tree. */
-export function check(input, options) {
+/** Lays the page out and checks all that is true of every tree. With [mayOmit] a link may have no line. */
+export function check(input, options, mayOmit = false) {
     const layout = layoutTree(input, options);
     expectEveryoneOnce(input, layout);
     expectBoxesApart(layout.boxes);
@@ -286,7 +302,7 @@ export function check(input, options) {
     expectNothingBehindBoxes(layout);
     expectNetsApart(layout);
     const nets = readNets(layout);
-    const links = expectTrueAndWhole(input, layout, nets);
+    const links = expectTrueAndWhole(input, layout, nets, mayOmit);
     expectStyles(layout, nets, links);
     expectJoints(layout, nets);
     return {...layout, nets};

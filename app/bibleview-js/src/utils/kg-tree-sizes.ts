@@ -19,7 +19,6 @@
 
 /** The height of a box whose name takes one, two or three lines. */
 const BOX_HEIGHTS = [28, 37, 53];
-export const BOX_H = BOX_HEIGHTS[0];
 export const MIN_BOX_W = 56;
 export const MAX_BOX_W = 124;
 /** Between the letters and the sides of a box, both together. */

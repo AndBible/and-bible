@@ -172,6 +172,17 @@ function makeRoom(rows: Node[][], passes: Pass[]) {
     for (const node of rows.flat()) node.x = moved(node.x);
 }
 
+/** More than any family has. So many long lines could not be read, and would take too long to draw. */
+const MAX_PASSES = 5000;
+
+/** Leaves out the longest lines when there are too many; the tree as text has all relations. */
+function withinLimit(routes: Route[]): Route[] {
+    let sum = 0;
+    const kept = new Set([...routes].sort((a, b) => a.passes.length - b.passes.length)
+        .filter(route => (sum += route.passes.length) <= MAX_PASSES));
+    return routes.filter(route => kept.has(route));
+}
+
 /** Gives each pass its place across, those between the same two boxes side by side. */
 function placePasses(rows: Node[][], passes: Pass[], taken: Taken) {
     const byGap = new Map<string, Pass[]>();
@@ -181,17 +192,26 @@ function placePasses(rows: Node[][], passes: Pass[], taken: Taken) {
         byGap.set(id, list);
         list.push(pass);
     }
-    for (const list of byGap.values()) {
+    /** Where each net went through the row before. */
+    const last = new Map<Route, Pass>();
+    for (const list of [...byGap.values()].sort((a, b) => a[0].band - b[0].band)) {
         const {band, gap} = list[0];
         const {low, high} = gapEnds(rows[band], gap, CLEAR);
         const isTight = high - low < 2 * APART * list.length;
-        list.sort((a, b) => a.wanted - b.wanted).forEach((pass, i) => {
-            const wanted = isTight && list.length > 1 ? low + i * (high - low) / (list.length - 1) : pass.wanted;
+        // Those that go straight on first: their places are free, so that not each has to be looked for again.
+        const isOn = ({route}: Pass) => last.get(route)?.band === band - 1;
+        list.sort((a, b) => Number(isOn(b)) - Number(isOn(a)) || a.wanted - b.wanted);
+        if (isTight) list.sort((a, b) => a.wanted - b.wanted);
+        list.forEach((pass, i) => {
+            const before = isOn(pass) ? last.get(pass.route)! : null;
+            const straight = before?.wanted === pass.wanted ? before.x : pass.wanted;
+            const wanted = isTight && list.length > 1 ? low + i * (high - low) / (list.length - 1) : straight;
             // A little more room than is asked for, so that there is always a free place.
             const ends = gapEnds(rows[band], gap, LEAST_CLEAR);
             const reach = 2 * APART * (passes.length + rows.length + 1);
             pass.x = taken.claim(pass.route, [band, band + 1], wanted,
                 Math.max(ends.low, wanted - reach), Math.min(ends.high, wanted + reach), APART);
+            last.set(pass.route, pass);
         });
     }
 }
@@ -304,8 +324,9 @@ function draw(route: Route, net: number, lanes: number[], tops: Map<Node, number
 export function connect(nodes: Node[], nets: Net[], markRoom: MarkRoom) {
     const rows = rowsOf(nodes);
     const routes = nets.map((net): Route => ({net, uprights: new Map(), passes: [], lanes: new Map()}));
-    const crossing = routes.filter(route => !route.net.level);
-    crossing.forEach(route => choosePasses(route, rows));
+    const upright = routes.filter(route => !route.net.level);
+    upright.forEach(route => choosePasses(route, rows));
+    const crossing = withinLimit(upright);
     const passes = crossing.flatMap(route => route.passes);
     makeRoom(rows, passes);
     const taken = new Taken();
@@ -315,6 +336,6 @@ export function connect(nodes: Node[], nets: Net[], markRoom: MarkRoom) {
     const lanes = placeRows(rows, assignLanes(crossing), markRoom, tops);
     const lines: TreeLine[] = [];
     const joints: TreePoint[] = [];
-    routes.forEach((route, i) => draw(route, i, lanes, tops, lines, joints));
+    crossing.concat(routes.filter(route => route.net.level)).forEach((route, i) => draw(route, i, lanes, tops, lines, joints));
     return {tops, lines, joints};
 }

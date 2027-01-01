@@ -219,13 +219,35 @@ function assignDescendants(family: Family, focusPartners: Column[], placed: Set<
     const units: DownUnit[] = [{id: family.focus, columns: focusPartners}];
     /** Those whose children are still to be placed. */
     const waiting = new Set([family.focus]);
-    for (const unit of units) {
+    const add = (children: DownUnit[]) => children.forEach(child => {
+        units.push(child);
+        waiting.add(child.id);
+    });
+    for (let i = 0; i < units.length; i++) {
+        const unit = units[i];
         waiting.delete(unit.id);
         unit.columns.push(...partnerColumns(family, unit.id, take));
-        for (const child of assignChildren(family, unit, placed, waiting, take)) {
-            units.push(child);
-            waiting.add(child.id);
-        }
+        add(assignChildren(family, unit, placed, waiting, take));
+        // Only then those whom nobody else takes.
+        if (i === units.length - 1) add(units.flatMap(u => assignOtherFamilies(family, u, placed, take)));
+    }
+    return units;
+}
+
+/** Adds the other partners and children of those who stand in [unit] as a partner; returns the units of the children. */
+function assignOtherFamilies(family: Family, unit: DownUnit, placed: Set<number>, take: Take): DownUnit[] {
+    const units: DownUnit[] = [];
+    for (let i = 0; i < unit.columns.length; i++) {
+        const {id, children} = unit.columns[i];
+        if (id === null) continue;
+        const own = family.children[id].filter(r => !placed.has(r.from));
+        sortByBirth(family, own);
+        const added = own.filter(r => take(r.from)).map((r): DownUnit => ({id: r.from, columns: []}));
+        children.push(...added);
+        units.push(...added);
+        const mates = family.partners[id].map(r => otherOf(r, id))
+            .concat(own.flatMap(r => family.parents[r.from].map(p => p.to))).filter(take);
+        unit.columns.splice(i + 1, 0, ...mates.map((mate): Column => ({id: mate, away: [], children: []})));
     }
     return units;
 }

@@ -44,11 +44,11 @@
               v-for="box in boxes"
               :key="box.key"
               class="kg-tree-box"
-              :class="{'kg-tree-focus': box.isFocus, 'kg-tree-partner': box.isPartner, 'kg-tree-group': box.group}"
+              :class="{'kg-tree-focus': box.isFocus, 'kg-tree-partner': box.isPartner, 'kg-tree-group': box.group, 'kg-has-above': box.marks.some(mark => mark.side === 'above'), 'kg-has-below': box.marks.some(mark => mark.side === 'below')}"
               :aria-current="box.isFocus ? 'true' : undefined"
               :style="{'--x': em(box.x), top: em(box.y), width: em(box.w), height: em(box.h)}"
           >
-            <button v-if="box.group" type="button" class="kg-tree-name" aria-expanded="false" @click.stop="openGroup(box, $event)">
+            <button v-if="box.group" type="button" class="kg-tree-name" @click.stop="openGroup(box, $event)">
               <bdi dir="auto">{{ box.name }}</bdi>
             </button>
             <a v-else class="kg-tree-name" :href="box.href" :aria-label="box.label" :title="box.title"><bdi dir="auto">{{ box.name }}</bdi></a>
@@ -561,6 +561,14 @@ watch(() => props.page, (page, old) => {
         line-height: 1.2;
         overflow-wrap: anywhere;
     }
+}
+
+// A mark is a part of what can be pressed, and the rows leave room for it.
+.kg-has-above .kg-tree-name::after {
+    top: -1.25em;
+}
+.kg-has-below .kg-tree-name::after {
+    bottom: -1.25em;
 }
 
 // A word that stands on the line, just outside the box.

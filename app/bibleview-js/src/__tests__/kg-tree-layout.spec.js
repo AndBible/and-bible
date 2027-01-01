@@ -185,6 +185,19 @@ describe("family tree layout: real families whose lines were misread", () => {
             .toEqual(["boaz", "mahlon"]);
     });
 
+    it("hangs the other family of a partner from that partner", () => {
+        // Herodias is the daughter of Aristobulus and the wife of his brother Antipas; Salome is of her and Philip.
+        const layout = check(page(["herod", "antipas", "aristobulus", "herodias", "salome", "philip", "s0", "s1"],
+            parent("antipas", "herod", {seq: 1}), parent("aristobulus", "herod", {seq: 2}), parent("herodias", "aristobulus"),
+            partner("antipas", "herodias"), partner("herodias", "philip"),
+            parent("salome", "herodias"), parent("salome", "philip"), parent("s0", "salome"), parent("s1", "s0")));
+        ["herodias", "salome", "s0", "s1"].reduce((upper, lower) => {
+            below(layout, upper, lower);
+            return lower;
+        });
+        expect(bandOf(layout, "philip")).toBe(bandOf(layout, "herodias"));
+    });
+
     it("hangs children from the descendant who is their other parent", () => {
         // Milcah is the daughter of Haran and the wife of his brother Nahor.
         const layout = check(page(["terah", "haran", "nahor", "milcah", ...keysOf("k", 3)],
@@ -322,6 +335,20 @@ describe("family tree layout: the size of it", () => {
         expect(wordOf(["x", "x", "x", "x"])).toBe("children");
     });
 
+    it("does not fold children whose parents differ, and folds those with a common third parent", () => {
+        const family = third => page(["f", "w", "x", ...keysOf("c", 6)], partner("f", "w"),
+            childrenOf(["f", "w"], "c", 6), third.map(c => parent(c, "x", {role: "legal"})));
+        expect(groupsOf(check(family(["c0"]), {room: 250}))).toEqual([]);
+        expect(groupsOf(check(family(keysOf("c", 6)), {room: 250}))).toHaveLength(1);
+    });
+
+    it("keeps the other children in view when a group is opened", () => {
+        const input = twoWives(12, 5);
+        const [group, ...others] = groupsOf(check(input, {room: 500}));
+        expect([group.group.people.length, others]).toEqual([12, []]);
+        expect(groupsOf(check(input, {room: 500, opened: new Set([group.key])}))).toEqual([]);
+    });
+
     it("has the families of those in a folded group in it too", () => {
         const input = page(["g", "f", ...keysOf("c", 5), "wife", "grandchild"], parent("f", "g"), childrenOf("f", "c", 5),
             partner("c0", "wife"), parent("grandchild", "c0"), parent("grandchild", "wife"));
@@ -434,7 +461,22 @@ describe("family tree layout: large trees", () => {
         // Generous: a CI machine may be loaded.
         expect(performance.now() - start).toBeLessThan(10000);
         check(input);
-        check(input, {room: 360});
+        // Hundreds of siblings with parents of their own, in lines above each other, need more long lines than are drawn.
+        check(input, {room: 360}, name.includes("479 siblings"));
+    }, 60000);
+});
+
+describe("family tree layout: many long lines", () => {
+    it.each([[100, 1000], [300, 2500], [500, 4500]])("lays out a chain of %i people with %i partner links in bounded time", (count, links) => {
+        const keys = range(count, i => `p${i}`);
+        const input = page(keys, keys.slice(1).map((k, i) => parent(keys[i], k)),
+            range(links, i => partner(keys[1 + (i * 7919) % (count - 1)], keys[1 + (i * 104729 + (i >> 3)) % (count - 1)])));
+        const start = performance.now();
+        layoutTree(input);
+        // Generous: a CI machine may be loaded.
+        expect(performance.now() - start).toBeLessThan(5000);
+        const layout = check(input, {}, true);
+        expect(layout.lines.length).toBeLessThan(30000);
     }, 60000);
 });
 

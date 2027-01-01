@@ -533,7 +533,6 @@ describe("the place and size of the tree", () => {
         const {wrapper} = show(manyChildren(gender));
         await flushPromises();
         expect(groupOf(wrapper).text()).toBe(name);
-        expect(groupOf(wrapper).attributes("aria-expanded")).toBe("false");
     });
 
     it("opens a group when it is pressed, and gives the keyboard to the first of them", async () => {

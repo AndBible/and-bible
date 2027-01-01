@@ -45,6 +45,8 @@ export type Size = { w: number, h: number }
 
 /** How much is done to make the tree narrower. */
 interface Measures {
+    /** The groups that are not folded whatever their size. */
+    opened: ReadonlySet<string>
     /** Groups of this size and larger are one box. */
     foldFrom: number
     /** So many children without a family of their own stand side by side, the others below them. */
@@ -53,7 +55,6 @@ interface Measures {
     maxWidth: number
 }
 
-const NO_MEASURES: Measures = {foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity};
 
 export const groupKey = (family: Family, unit: DownUnit, column: Column) =>
     JSON.stringify([unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]));
@@ -142,22 +143,19 @@ export class Placer {
 
     /**
      * Nothing is changed when the tree fits into [room]. Else the large groups of children are folded, the largest
-     * first, then children stand below each other, and last also partners and whole families.
+     * first, then children stand below each other, and last also partners and whole families. Opening a group folds no
+     * other.
      */
     placeWithin(room: number): Places {
         const sizes = this.tree.down.flatMap(unit => unit.columns.map(c => c.children.length)).filter(n => n >= MIN_FOLD);
         const folds = [...new Set(sizes)].sort((a, b) => b - a);
-        const foldFrom = folds.length > 0 ? MIN_FOLD : Infinity;
-        const steps: Measures[] = [
-            NO_MEASURES,
-            ...folds.map(from => ({...NO_MEASURES, foldFrom: from})),
-            ...[3, 2, 1].map(perLine => ({...NO_MEASURES, foldFrom, perLine})),
-            {foldFrom, perLine: 3, maxWidth: room},
-        ];
         const {down, up, rest} = this.tree;
-        let part = this.downPart(down[0], steps[0]);
-        let i = 0;
-        while (part.width > room && ++i < steps.length) part = this.downPart(down[0], steps[i]);
+        const partWith = (measures: Partial<Measures>) => this.downPart(
+            down[0], {opened: this.opened, foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity, ...measures});
+        const foldFrom = [Infinity, ...folds].find(from => partWith({foldFrom: from, opened: new Set()}).width <= room) ?? MIN_FOLD;
+        const steps = [{foldFrom}, ...[3, 2, 1].map(perLine => ({foldFrom, perLine})), {foldFrom, perLine: 3, maxWidth: room}];
+        let part = partWith(steps[0]);
+        for (let i = 1; i < steps.length && part.width > room; i++) part = partWith(steps[i]);
         part.place(0, 0);
         const focus = this.nodes[this.family.focus];
         const lines = this.placeSiblings(focus, room);
@@ -206,8 +204,8 @@ export class Placer {
     private columnPart(unit: DownUnit, column: Column, hasPartners: boolean, measures: Measures): Part {
         // The families of the children of the focus are there because the reader asked for them.
         const isAsked = unit.id === this.family.focus && column.children.some(child => child.columns.length > 0);
-        const folded = column.children.length >= measures.foldFrom && !isAsked
-            && !this.opened.has(groupKey(this.family, unit, column));
+        const folded = column.children.length >= measures.foldFrom && !isAsked && haveSameParents(this.family, column)
+            && !measures.opened.has(groupKey(this.family, unit, column));
         const parts = folded
             ? [this.groupPart({unit, column, word: wordFor(this.family, column)})]
             : column.children.map(child => this.downPart(child, measures));
@@ -275,6 +273,12 @@ export class Placer {
         const part = partOf(top);
         part.place(focus.x + focus.w / 2 - part.width / 2, 0);
     }
+}
+
+/** Else one box could not say who the parents are. */
+function haveSameParents(family: Family, {children}: Column): boolean {
+    const first = new Set(family.parents[children[0].id].map(r => r.to));
+    return children.every(({id}) => family.parents[id].length === first.size && family.parents[id].every(r => first.has(r.to)));
 }
 
 function wordFor(family: Family, column: Column): Group["word"] {
