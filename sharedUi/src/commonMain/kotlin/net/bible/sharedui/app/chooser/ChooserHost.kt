@@ -48,7 +48,6 @@ import net.bible.sharedui.navigation.nav.ChooserNavDeps
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedui.navigation.KnowledgeGraphChooserController
 import net.bible.sharedui.navigation.nav.KnowledgeGraphChooserDeps
-import org.koin.mp.KoinPlatform
 import net.bible.sharedui.strings.Strings
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
@@ -131,7 +130,7 @@ class ChooserHost(
     private val downloadControlProvider: () -> DownloadControl,
     private val fakeBookFactoryProvider: () -> FakeBookFactory,
     private val coreStringsProvider: () -> CoreStrings,
-    private val knowledgeGraphProvider: () -> KnowledgeGraph = { KoinPlatform.getKoin().get() },
+    private val knowledgeGraphProvider: () -> KnowledgeGraph,
 ) {
     private val appSettings: AppSettings by lazy(appSettingsProvider)
     private val windowControl: WindowControl by lazy(windowControlProvider)

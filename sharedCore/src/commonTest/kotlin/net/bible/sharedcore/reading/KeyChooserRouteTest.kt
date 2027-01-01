@@ -39,7 +39,7 @@ class KeyChooserRouteTest {
         )
     }
 
-    @Test fun theFourHardCasesKeepTheirActivity() {
+    @Test fun theHardCasesKeepTheirOwnScreen() {
         listOf(
             KeyChooserPage.DICTIONARY,                      // AbSearchField + IME
             KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT,        // search mode, row overflow, 3 dialogs
