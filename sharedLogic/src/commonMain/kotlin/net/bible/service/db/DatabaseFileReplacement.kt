@@ -44,6 +44,9 @@ internal class DatabaseFilesException(val names: List<String>, cause: IOExceptio
  * 3. [commit] once every restored database has been opened (and so migrated), or [undo] (databases closed) after any
  *    failure.
  *
+ * A database goes with everything bound to its content ([CONTENT_BOUND_SUFFIXES]), an unfinished cloud merge included
+ * (#4443), and comes back with it.
+ *
  * Only step 1 needs disk space; the rest are renames inside one file system (see [otherFileSystem] for the exception).
  * The state is on the disk, in [workDir]:
  *
@@ -285,9 +288,9 @@ internal class DatabaseFileReplacement(
         /** The directory this process is replacing the files of: a container opened to check them must not undo that. */
         private val active = atomic<Path?>(null)
 
-        private fun withSiblings(name: String) = listOf(name) + SIBLING_SUFFIXES.map { name + it }
-        private fun isSibling(name: String) = SIBLING_SUFFIXES.any { name.endsWith(it) }
-        private fun databaseOf(name: String) = SIBLING_SUFFIXES.fold(name) { n, suffix -> n.removeSuffix(suffix) }
+        private fun withSiblings(name: String) = listOf(name) + CONTENT_BOUND_SUFFIXES.map { name + it }
+        private fun isSibling(name: String) = CONTENT_BOUND_SUFFIXES.any { name.endsWith(it) }
+        private fun databaseOf(name: String) = CONTENT_BOUND_SUFFIXES.fold(name) { n, suffix -> n.removeSuffix(suffix) }
 
         /** A sibling of [dbDir]: `Context.databaseList()` lists subdirectories too, and a rename needs the same file system. */
         internal fun workDirOf(dbDir: Path): Path = dbDir.parent!! / "${dbDir.name}-restore-rollback"

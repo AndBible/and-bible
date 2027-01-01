@@ -441,6 +441,16 @@ android {
                   for (flag in listOf("k5.oracle.write", "k5.oracle.check", "k5.timing.out", "k5.timing.label")) {
                       System.getProperty(flag)?.let { test.systemProperty(flag, it) }
                   }
+                  // Robolectric names each test's temp folder after the test, so on Windows the paths of files
+                  // native SQLite opens there (search index, journals) can pass MAX_PATH (260) under %TEMP%.
+                  // A short temp root keeps them below it. Override with -PtestTmpDir=<dir>.
+                  (providers.gradleProperty("testTmpDir").orNull
+                      ?: if (org.gradle.internal.os.OperatingSystem.current().isWindows)
+                          File(rootDir.toPath().root.toFile(), "abtmp").path else null
+                  )?.let { tmpDir ->
+                      test.systemProperty("java.io.tmpdir", tmpDir)
+                      test.doFirst { File(tmpDir).mkdirs() }
+                  }
                   test.testLogging {
                     events("passed", "skipped", "failed")
                     setExceptionFormat("full")

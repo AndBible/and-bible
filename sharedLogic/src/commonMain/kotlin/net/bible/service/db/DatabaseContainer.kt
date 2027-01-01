@@ -37,6 +37,7 @@ import net.bible.android.database.ReadingPlanDatabase
 import net.bible.android.database.RepoDatabase
 import net.bible.android.database.SETTINGS_DATABASE_VERSION
 import net.bible.android.database.SettingsDatabase
+import net.bible.android.database.SyncableRoomDatabase
 import net.bible.android.database.TemporaryDatabase
 import net.bible.android.database.AiSettingsDatabase
 import net.bible.android.database.AI_SETTINGS_DATABASE_VERSION
@@ -64,6 +65,7 @@ import net.bible.android.control.readingplan.CurrentReadingPlan
 import net.bible.sharedlogic.settings.DatabaseAppSettings
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
+import net.bible.service.cloudsync.clearSyncState
 import net.bible.service.cloudsync.createTriggers
 import net.bible.service.cloudsync.dropTriggers
 import net.bible.service.cloudsync.refreshSyncTriggers
@@ -333,9 +335,10 @@ class DatabaseContainer private constructor() {
         /**
          * Opens, and so migrates, the restored database [fileName] at [path] once and closes it again: the check of a
          * restore made with the databases closed (#4421). Only this one file, as another one may be the damaged data
-         * that the user is recovering from. Throws what the opening throws.
+         * that the user is recovering from. Throws what the opening throws. With [clearSyncState] the sync state that came
+         * with the backup goes in the same opening (#4447).
          */
-        internal suspend fun openOnce(fileName: String, path: String) {
+        internal suspend fun openOnce(fileName: String, path: String, clearSyncState: Boolean = false) {
             val db: RoomDatabase = when (fileName) {
                 BookmarkDatabase.dbFileName -> buildAppDatabase<BookmarkDatabase>(path, *bookmarkMigrations)
                 ReadingPlanDatabase.dbFileName -> buildAppDatabase<ReadingPlanDatabase>(path, *readingPlanMigrations)
@@ -347,7 +350,10 @@ class DatabaseContainer private constructor() {
                 ProgressDatabase.dbFileName -> buildAppDatabase<ProgressDatabase>(path, *progressMigrations)
                 else -> throw IllegalStateException("Unknown database file: $fileName")
             }
-            try { db.useWriterConnection { } } finally { db.close() }
+            try {
+                db.useWriterConnection { }
+                if (clearSyncState) (db as? SyncableRoomDatabase)?.clearSyncState()
+            } finally { db.close() }
         }
 
         /**

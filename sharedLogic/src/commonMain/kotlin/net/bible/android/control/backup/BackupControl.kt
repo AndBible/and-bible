@@ -85,6 +85,11 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 import net.bible.service.db.bookmarksDbStats
 import net.bible.service.db.deleteAppDatabase
+import net.bible.service.db.exec
+import net.bible.service.db.openSqlite
+import net.bible.android.database.SettingsDatabase
+import net.bible.service.cloudsync.clearSyncState
+import net.bible.service.db.deleteUnfinishedMerge
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
 import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
@@ -118,7 +123,7 @@ import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
-import okio.Path.Companion.toPath
+import net.bible.sharedlogic.util.realPath
 import org.crosswire.common.util.NetUtil
 import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
@@ -164,7 +169,7 @@ private val GZIP_MAGIC = "1f8b".decodeHex()
  * overlap any extracted file, so callers skip it instead of aborting the whole backup/restore (#4226).
  */
 @VisibleForTesting internal fun bookLocationPathOrNull(location: KUri): Path? =
-    runCatching { NetUtil.toPath(location).normalized() }
+    runCatching { NetUtil.toPath(location).normalized().withPlatformSeparators() }
         .onFailure { Log.w("BackupControl", "Ignoring unusable book location $location", it) }
         .getOrNull()
 
@@ -370,15 +375,15 @@ class BackupControl(
         var dataAsBefore = true
         try {
             if (!unpackOldMonolithicDatabase(source, tmpFile)) return@withContext false
-            // A running sync may need replacement admission to finish. Never wait for it while owning that gate.
-            beforeRestore(SyncableDatabaseDefinition.ALL.toList(), syncWasOn)
             reloadingAfterReplace {
-                DatabaseContainer.replacingDatabases { token ->
-                    currentCoroutineContext().ensureActive()
-                    // From the first move aside, either finish or roll back with an active coroutine.
-                    withContext(NonCancellable) {
-                        dataAsBefore = false
-                        swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone, onStorageFull)
+                withSyncOff(SyncableDatabaseDefinition.ALL.toList(), syncWasOn) {
+                    DatabaseContainer.replacingDatabases { token ->
+                        currentCoroutineContext().ensureActive()
+                        // From the first move aside, either finish or roll back with an active coroutine.
+                        withContext(NonCancellable) {
+                            dataAsBefore = false
+                            swapInOldMonolithicDatabase(tmpFile, token, onUndone = { dataAsBefore = true }, onNotUndone, onStorageFull)
+                        }
                     }
                 }
             }
@@ -589,11 +594,12 @@ class BackupControl(
     private fun dosTimeNow(): Long =
         dosDateTime(Clock.System.now().toEpochMilliseconds(), KoinPlatform.getKoin().get<DateTimeFormats>())
 
-    private fun relativeFileName(rootDir: Path, file: Path): String {
-        val filePath = fileSystem.canonicalize(file).toString()
-        val dirPath = fileSystem.canonicalize(rootDir).toString()
-        return filePath.substring(dirPath.length + 1)
-    }
+    /**
+     * The entry name of [file] below [rootDir], as the file was listed: a module folder that is a symbolic link keeps its
+     * own name. Canonical paths are only the fallback for two spellings of one root. Null when it is outside the root.
+     */
+    private fun relativeFileName(rootDir: Path, file: Path): String? =
+        zipEntryName(rootDir, file) ?: zipEntryName(fileSystem.canonicalize(rootDir), fileSystem.canonicalize(file))
 
     /**
      * Selected books can share conf/data paths, including across SWORD installation roots. The same file, or an
@@ -666,13 +672,40 @@ class BackupControl(
         }
     }
 
-    private fun addFile(outFile: ModuleZipWriter, rootDir: Path, file: Path) {
-        outFile.addFile(relativeFileName(rootDir, file), file)
+    /** Adds [file] and returns its entry name, or null when it was left out because it is outside [rootDir]. */
+    private fun addFile(outFile: ModuleZipWriter, rootDir: Path, file: Path): String? {
+        val name = relativeFileName(rootDir, file)
+        // One such name would make restore refuse every module of the archive.
+        if (name == null) Log.e(TAG, "Leaving $file out of the module backup: it is outside $rootDir")
+        else outFile.addFile(name, file)
+        return name
     }
 
-    private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path) {
-        val fileNameInsideZip = moduleFile.relativeTo(dirs.modulesDir).toString()
-        outFile.addFile(fileNameInsideZip, moduleFile)
+    private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path): String? = addFile(outFile, dirs.modulesDir, moduleFile)
+
+    /**
+     * The files in [oldDir], the data folder of [previous], that its new version does not have. Empty unless the folder is
+     * a private module directory beneath modules/: not a shared root, a link, or a folder that overlaps another module's.
+     */
+    private fun obsoleteModuleFiles(
+        previous: Book, oldDir: Path, targetDirectory: Path, installed: List<Book>, isPublished: (Path) -> Boolean,
+    ): List<Path> {
+        if (!oldDir.isBelow((targetDirectory / SwordConstants.DIR_DATA).normalized()) || !fileSystem.exists(oldDir)) return emptyList()
+        val realOldDir = realPath(oldDir)
+        if (realOldDir != (realPath(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized()) return emptyList()
+        val isShared = installed.any { other ->
+            val otherDir = if (other.initials == previous.initials) null
+                else other.bookMetaData.location?.let { bookLocationPathOrNull(it) }
+            otherDir != null && (overlaps(otherDir, oldDir) ||
+                fileSystem.exists(otherDir) && overlaps(realPath(otherDir), realOldDir))
+        }
+        if (isShared) return emptyList()
+        return fileSystem.listRecursively(oldDir, followSymlinks = false)
+            .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
+            .filter { !isPublished(it) }
+            // The listing walks into a Windows junction as if it were a plain folder.
+            .filter { realPath(it).isBelow(realOldDir) }
+            .toList()
     }
 
     /** The regular files below [dir] (following symbolic links); none when [dir] does not exist. */
@@ -698,9 +731,8 @@ class BackupControl(
         outFile.currentBook = b
         val bmd = b.bookMetaData as SwordBookMetaData
         if (b.isManuallyInstalledMyBibleBook) {
-            addModuleFile(outFile, b.dbPath)
-            val name = b.dbPath.relativeTo(dirs.modulesDir).toString() + MYBIBLE_VERSIFICATION_SUFFIX
-            outFile.addVersification(name, b.bookMetaData.getProperty("Versification") ?: "KJVA")
+            val name = addModuleFile(outFile, b.dbPath) ?: return
+            outFile.addVersification(name + MYBIBLE_VERSIFICATION_SUFFIX, b.bookMetaData.getProperty("Versification") ?: "KJVA")
         } else if (b.isManuallyInstalledMySwordBook) {
             addModuleFile(outFile, b.dbPath)
         } else if (b.isManuallyInstalledESwordBook) {
@@ -998,30 +1030,36 @@ class BackupControl(
     }
 
     /**
-     * Turns the synchronization of [categories] off; those that were on are added to [syncWasOn], for [turnSyncOnAgain].
-     * Call it after the last question: the end of the process leaves them off.
+     * Runs [replace], which replaces databases, with the synchronization of [categories] off and no sync pass under way
+     * ([CloudSync.withoutSyncPasses], #4444). Those that were on are added to [syncWasOn], for [turnSyncOnAgain]. Call it
+     * after the last question, as the end of the process leaves them off, and never inside a replacement: a running
+     * pass may need the admission to finish.
      */
-    private suspend fun beforeRestore(
-        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>,
-    ) {
-        if (!DatabaseContainer.ready || categories.isEmpty()) return
+    private suspend fun <T> withSyncOff(
+        categories: List<SyncableDatabaseDefinition>, syncWasOn: MutableSet<SyncableDatabaseDefinition>, replace: suspend () -> T,
+    ): T {
         fun turnOff() {
             // Never opens the databases just for this: the files are about to be moved, or cannot be opened at all.
-            if (DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
+            if (DatabaseContainer.ready && DatabaseContainer.isOpen) for (category in categories) if (category.isSyncEnabled(settings)) {
                 syncWasOn += category
                 category.setSyncEnabled(settings, false) // also when nobody is signed in yet: an automatic pass may sign in
             }
         }
         // First, as the running pass may itself turn a category off (a failed merge) or on (a join).
-        if (cloudSync.signedIn) {
+        val mayBeRunning = { DatabaseContainer.ready && categories.isNotEmpty() && cloudSync.signedIn }
+        if (mayBeRunning()) {
             notifier.showInfo(strings.disablingSync)
             cloudSync.waitUntilFinished()
         }
         turnOff()
         // One that started just before the switches went off. What it turns off itself in that moment cannot be seen.
-        if (cloudSync.signedIn) {
+        if (mayBeRunning()) {
             cloudSync.waitUntilFinished()
             turnOff()
+        }
+        return cloudSync.withoutSyncPasses {
+            turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
+            replace()
         }
     }
 
@@ -1049,10 +1087,25 @@ class BackupControl(
                 SyncableDatabaseDefinition.AI_SETTINGS -> DatabaseContainer.instance.aiSettingsDb
                 SyncableDatabaseDefinition.PROGRESS -> DatabaseContainer.instance.progressDb
             }
-            if(db != null) {
-                db.syncDao().clearSyncStatus()
-                db.syncDao().clearSyncConfiguration()
-            }
+            db?.clearSyncState()
+        }
+    }
+
+    /**
+     * What [afterRestore] does to the switches of [categories], for databases that stay closed (the recovery screen,
+     * #4447). The file is changed as it is: opening it through Room could migrate settings that were not restored. Best
+     * effort, after the restore is committed: damaged settings may be what the user is recovering from. A switch that
+     * stays on is harmless, as its database has no sync state any more: the next sync asks how to join the cloud.
+     */
+    private fun turnSyncOffInSettingsFile(categories: List<SyncableDatabaseDefinition>) {
+        val file = internalDbDir / SettingsDatabase.dbFileName
+        if (categories.isEmpty() || !fileSystem.exists(file)) return
+        try {
+            requireIntactDatabase(file.toString())
+            val keys = categories.joinToString { "'${it.syncEnabledKey}'" }
+            openSqlite(file.toString()).use { it.exec("UPDATE BooleanSetting SET value = 0 WHERE `key` IN ($keys)") }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not turn the synchronization of $categories off in the closed settings", e)
         }
     }
 
@@ -1223,66 +1276,68 @@ class BackupControl(
         var dataAsBefore = true
         try {
             val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
-            // A running sync may need replacement admission to finish: wait for it before asking for that.
-            beforeRestore(plan.restoredCategories, syncWasOn)
-            DatabaseContainer.replacingDatabases { token ->
-                currentCoroutineContext().ensureActive()
-                withContext(NonCancellable) {
-                    dataAsBefore = false
-                    val names = plan.toRestore.map { it.first }
-                    val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
-                    var skippedAddonItems = 0L
-                    var section: String? = null // the one being worked on, for the error
-                    var openingAll = false
-                    try {
-                        if (names.isNotEmpty()) {
-                            replacement.prepare()
-                            for ((fileName, f) in plan.toRestore) {
+            withSyncOff(plan.restoredCategories, syncWasOn) {
+                DatabaseContainer.replacingDatabases { token ->
+                    currentCoroutineContext().ensureActive()
+                    withContext(NonCancellable) {
+                        dataAsBefore = false
+                        val names = plan.toRestore.map { it.first }
+                        val replacement = DatabaseFileReplacement(internalDbDir, move = { from, to -> atomicMove(from, to) })
+                        var skippedAddonItems = 0L
+                        var section: String? = null // the one being worked on, for the error
+                        var openingAll = false
+                        try {
+                            if (names.isNotEmpty()) {
+                                replacement.prepare()
+                                for ((fileName, f) in plan.toRestore) {
+                                    section = fileName
+                                    replacement.stage(f, fileName, consume = true)
+                                }
+                                section = null
+                                for (fileName in names) {
+                                    Log.i(TAG, "Restoring $fileName")
+                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                }
+                                replacement.replace()
+                            }
+                            DatabaseContainer.resetOwned(token)
+                            // Room migrates a database on its first access: do it while the old file can still be put back.
+                            // The opening of the container already does it for several, so it cannot tell the one at fault.
+                            if (DatabaseContainer.ready) {
+                                openingAll = true
+                                DatabaseContainer.instance
+                                openingAll = false
+                            }
+                            for (fileName in names) {
                                 section = fileName
-                                replacement.stage(f, fileName, consume = true)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
+                                else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString(), clearSyncState = true)
+                            }
+                            for ((category, f) in plan.toImport) {
+                                section = category.filename
+                                skippedAddonItems += importDatabaseFile(category, f)
                             }
                             section = null
-                            for (fileName in names) {
-                                Log.i(TAG, "Restoring $fileName")
-                                if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                            if (DatabaseContainer.ready) {
+                                DatabaseContainer.instance
+                                afterRestore(plan.restoredCategories)
                             }
-                            replacement.replace()
+                            if (names.isNotEmpty()) replacement.commit()
+                        } catch (e: Throwable) {
+                            // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
+                            Log.e(TAG, "Zip restore failed while committing $names", e)
+                            if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
+                            dataAsBefore = undoReplacement(replacement, token, e)
+                            if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
+                            // Leaving a section out helps only when others remain, and none is at fault for a full disk.
+                            val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
+                            throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
                         }
-                        DatabaseContainer.resetOwned(token)
-                        // Room migrates a database on its first access: do it while the old file can still be put back.
-                        // The opening of the container already does it for several, so it cannot tell the one at fault.
-                        if (DatabaseContainer.ready) {
-                            openingAll = true
-                            DatabaseContainer.instance
-                            openingAll = false
-                        }
-                        for (fileName in names) {
-                            section = fileName
-                            if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
-                            else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
-                        }
-                        for ((category, f) in plan.toImport) {
-                            section = category.filename
-                            skippedAddonItems += importDatabaseFile(category, f)
-                        }
-                        section = null
-                        if (DatabaseContainer.ready) {
-                            DatabaseContainer.instance
-                            afterRestore(plan.restoredCategories)
-                        }
-                        if (names.isNotEmpty()) replacement.commit()
-                    } catch (e: Throwable) {
-                        // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
-                        Log.e(TAG, "Zip restore failed while committing $names", e)
-                        if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
-                        dataAsBefore = undoReplacement(replacement, token, e)
-                        if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
-                        // Leaving a section out helps only when others remain, and none is at fault for a full disk.
-                        val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
-                        throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
+                        // Not in the try: nothing may be undone after the commit.
+                        if (!DatabaseContainer.ready) turnSyncOffInSettingsFile(plan.restoredCategories)
+                        // Add-on collection rows of an imported backup belong to their module, so they are not imported.
+                        if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                     }
-                    // Add-on collection rows of an imported backup belong to their module, so they are not imported.
-                    if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                 }
             }
         } catch (e: Throwable) {
@@ -1398,7 +1453,7 @@ class BackupControl(
         onProgress: ((percent: Int) -> Unit)? = null,
     ) = withContext(Dispatchers.IO) {
         val confFiles = ArrayList<Path>()
-        val targetDirectory = SwordBookPath.getSwordDownloadDir()
+        val targetDirectory = SwordBookPath.getSwordDownloadDir().withPlatformSeparators()
         val errors: MutableList<String> = mutableListOf()
         var firstError: IOException? = null
         // Stage outside the live tree. A durable publish journal lets cold startup remove an interrupted generation.
@@ -1536,10 +1591,9 @@ class BackupControl(
             // Case-insensitive storage (Android external files, macOS, Windows) makes "KJV.conf" and "kjv.conf" one file,
             // so a path that equals any published path ignoring case is never obsolete.
             val publishedKeys = HashSet<String>().apply {
-                (staged.keys + staged.values + bufferedConfs.keys).forEach { add(it.toString().lowercase()) }
+                (staged.keys + staged.values + bufferedConfs.keys).forEach { add(it.withPlatformSeparators().toString().lowercase()) }
             }
-            fun isPublished(path: Path) = path.toString().lowercase() in publishedKeys
-            val dataRoot = (targetDirectory / SwordConstants.DIR_DATA).normalized()
+            fun isPublished(path: Path) = path.withPlatformSeparators().toString().lowercase() in publishedKeys
             val installed = Books.installed().getBooks()
             val incomingInitials = bufferedConfs.map { (conf, bytes) -> SwordBookMetaData(bytes, conf.name).initials }.toSet()
             // Another registered module may share a DataPath. Never publish (or later recover by deleting)
@@ -1580,23 +1634,13 @@ class BackupControl(
                 if (previous.bookMetaData.driver !is SwordBookDriver) continue
                 val metadata = previous.bookMetaData as? SwordBookMetaData ?: continue
                 val oldDir = metadata.location?.let { bookLocationPathOrNull(it) }
-                // Restrict deletion to a private module directory beneath modules/, not a shared root or symlink.
-                if (oldDir != null && oldDir != dataRoot && oldDir.toString().startsWith("$dataRoot/") &&
-                    fileSystem.exists(oldDir) && fileSystem.canonicalize(oldDir) ==
-                        (fileSystem.canonicalize(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
-                    installed.none { other ->
-                        other.initials != previous.initials && other.bookMetaData.location?.let { loc ->
-                            val otherDir = bookLocationPathOrNull(loc) ?: return@let false
-                            otherDir == oldDir || otherDir.toString().startsWith("$oldDir/") ||
-                                oldDir.toString().startsWith("$otherDir/")
-                        } == true
-                    }
-                ) {
-                    obsoleteFiles.addAll(fileSystem.listRecursively(oldDir, followSymlinks = false)
-                        .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
-                        .filter { !isPublished(it) })
+                if (oldDir != null) try {
+                    obsoleteFiles.addAll(obsoleteModuleFiles(previous, oldDir, targetDirectory, installed) { isPublished(it) })
+                } catch (e: Exception) {
+                    // Leftover files are harmless; failing to inspect them must not stop the update.
+                    Log.e(TAG, "Could not list the old files of ${previous.initials}; leaving them in place", e)
                 }
-                metadata.configFile?.let { oldConf ->
+                metadata.configFile?.withPlatformSeparators()?.let { oldConf ->
                     if (!isPublished(oldConf) && oldConf.parent == conf.parent) obsoleteFiles.add(oldConf)
                 }
             }
@@ -1778,24 +1822,26 @@ class BackupControl(
                 val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
                 var dataAsBefore = true
                 try {
-                    beforeRestore(listOfNotNull(syncCategory), syncWasOn)
-                    DatabaseContainer.replacingDatabases { token ->
-                        // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
-                        currentCoroutineContext().ensureActive()
-                        withContext(NonCancellable) {
-                            if (DatabaseContainer.ready) {
-                                DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
-                            }
-
-                            dataAsBefore = false
-                            deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
-
-                            DatabaseContainer.resetOwned(token)
-                            if (DatabaseContainer.ready) {
-                                DatabaseContainer.instance
-                                if (syncCategory != null) {
-                                    afterRestore(listOf(syncCategory))
+                    withSyncOff(listOfNotNull(syncCategory), syncWasOn) {
+                        DatabaseContainer.replacingDatabases { token ->
+                            // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
+                            currentCoroutineContext().ensureActive()
+                            withContext(NonCancellable) {
+                                if (DatabaseContainer.ready) {
+                                    DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
                                 }
+
+                                deleteUnfinishedMerge(dbFileName)
+                                dataAsBefore = false
+                                deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+
+                                DatabaseContainer.resetOwned(token)
+                                if (DatabaseContainer.ready) {
+                                    DatabaseContainer.instance
+                                    if (syncCategory != null) {
+                                        afterRestore(listOf(syncCategory))
+                                    }
+                                } else turnSyncOffInSettingsFile(listOfNotNull(syncCategory))
                             }
                         }
                     }
