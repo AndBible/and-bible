@@ -172,5 +172,17 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "map",
+      "key": "map/verse/1001020-1001025",
+      "label": null
+    },
+    {
+      "kind": "map",
+      "key": "map/verse/1001001-1001031",
+      "label": "chapter"
+    }
   ]
 }

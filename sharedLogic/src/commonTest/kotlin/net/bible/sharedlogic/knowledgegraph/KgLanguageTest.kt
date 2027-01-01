@@ -104,6 +104,9 @@ class KgLanguageTest {
         is KgPage.Choice -> page.sources
         is KgPage.Word -> page.sources
         is KgPage.Start -> page.sources
+        is KgPage.Tree -> page.sources
+        is KgPage.Map -> page.sources
+        is KgPage.Timeline -> page.sources
         else -> error("$page")
     }
 
@@ -235,6 +238,41 @@ class KgLanguageTest {
     @Test fun theLanguageOfAnAliasIsATag() {
         val path = files.languageDatabase("xx.sqlite3", mapOf("lang" to "xx_YY"), sql = listOf(name("person:a", "Xannie", "alias")))
         assertEquals("xx-YY", graph(addon(path, "xx_YY"), build = small).entityPage("person:a", "xx-YY").aliases.single().lang)
+    }
+
+    /** Each of them credits the module only when it shows something from it. */
+    @Test fun theViewsAreTranslatedAndCreditTheModule() {
+        val build: KgTestGraph.() -> Unit = {
+            small()
+            relation("person:b", "father", "person:a", certainty = "alternative", note = "Some say so.", source = 8)
+            entity("place:p", "Place"); location("place:p", 900, "Hill", lat = 1, lon = 2); location("place:p", 100, "Valley", lat = 3, lon = 4)
+            entity("event:e", "Event"); time("event:e", 1); relation("event:e", "participant", "person:a")
+        }
+        val meta = mapOf<String, String?>("features" to "locations,routes,times")
+        fun graph(vararg sql: String): KnowledgeGraph {
+            val number = files.fs.list(files.root).size
+            val module = module(*sql, file = "module$number.sqlite3").copy(credit = credit)
+            return KgTestGraph().apply(build).open(files, "graph$number.sqlite3", meta, listOf(module))
+        }
+        val tree = KgKey.Tree("person:a")
+        val map = KgKey.Map(KgScope.Entity("place:p"))
+        val timeline = KgKey.Timeline(KgScope.Entity("person:a"))
+        fun credited(sql: String) = graph(sql).let { graph -> listOf(tree, map, timeline).filter { creditedSource in graph.sources(it) } }
+        assertEquals(listOf<KgKey>(tree, timeline), credited(name("person:a", "Xann")))
+        assertEquals(listOf<KgKey>(tree), credited(text("person:b", "Xof Ben.")))
+        assertEquals(listOf<KgKey>(tree), credited("INSERT INTO relation_note VALUES ('person:b', 'father', 'person:a', 'Xome say so.')"))
+        assertEquals(listOf<KgKey>(map), credited("INSERT INTO label VALUES ('place:p', 3, 4, 'Xvalley')"))
+        assertEquals(listOf<KgKey>(timeline), credited(name("event:e", "Xevent")))
+        assertEquals(emptyList(), credited(name("person:unknown", "X") + ", ('place:p', 'alias', 'X')"))
+
+        val graph = graph(
+            name("person:a", "Xann"), name("event:e", "Xevent"), "INSERT INTO label VALUES ('place:p', 3, 4, 'Xvalley')",
+            "INSERT INTO relation_note VALUES ('person:b', 'father', 'person:a', 'Xome say so.')",
+        )
+        val people = graph.tree("person:a", 1, 1, true, "xx") as KgPage.Tree
+        assertEquals(listOf("Xann", "Ben") to listOf("A note.", "Xome say so."), people.run { this.people.map { it.ref.name } to notes })
+        assertEquals("Hill" to "Xvalley", (graph.page(map, "xx") as KgPage.Map).markers.single().run { label to candidates.single().label })
+        assertEquals(listOf("Xevent"), graph.timelineRows(KgScope.All, 0, 5, "xx").map { it.ref.name })
     }
 
     /** Two candidates can have the same name. */

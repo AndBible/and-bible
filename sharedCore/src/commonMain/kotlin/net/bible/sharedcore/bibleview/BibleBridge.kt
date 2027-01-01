@@ -110,6 +110,8 @@ interface BibleBridge {
     /** Answers the rows of a long section of a knowledge graph page as JSON. */
     fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int)
     fun kgBaseMap(callId: Long)
+    fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean)
+    fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int)
     fun shareMyDocumentContent(bookInitials: String, pageKey: String)
     fun copyMyDocumentContent(bookInitials: String, pageKey: String)
     fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?)

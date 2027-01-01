@@ -19,14 +19,21 @@ package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
 
+/** How many generations a family tree has at first. */
+private const val TREE_UP = 2
+private const val TREE_DOWN = 1
+
 /** The pages of a graph, read through [db] with the texts in the language [lang], from the language [module] when it has them. */
-internal class KgPages(private val db: SQLiteConnection, lang: String, module: KgLanguage? = null) {
+internal class KgPages(private val db: SQLiteConnection, meta: KgMeta, lang: String, module: KgLanguage? = null) {
     private val texts = KgTexts(db, lang, module)
     private val assembler = KgPageAssembler(db, texts)
     private val versePages = KgVersePages(db, texts)
+    private val map = KgMap(db, texts, meta.features)
+    private val timeline = KgTimeline(db, texts, meta)
+    private val views = KgViewLinks(map, timeline)
 
     fun page(key: KgKey): KgPage = when (key) {
-        is KgKey.Entity -> entity(key.key)?.let { KgEntityPage(db, texts, it).page(assembler) }
+        is KgKey.Entity -> entity(key.key)?.let { KgEntityPage(db, texts, it).page(assembler, views) }
         is KgKey.Verses -> versesPage(key)
         KgKey.NoVerses -> KgPage.NoVerses
         is KgKey.Choice -> choicePage(key)
@@ -34,14 +41,22 @@ internal class KgPages(private val db: SQLiteConnection, lang: String, module: K
             versePages.word(strong)?.let { page(it) { sections, sources -> KgPage.Word(strong, sections, sources) } }
         }
         KgKey.Start -> page(versePages.start()) { sections, sources ->
-            KgPage.Start(versePages.typeCounts(), sections, sources)
+            KgPage.Start(versePages.typeCounts(), sections, sources, views.ofStart())
         }
+        is KgKey.Tree -> tree(key.entity, TREE_UP, TREE_DOWN, siblings = false)
+        is KgKey.Map -> when (val scope = key.scope) {
+            KgScope.All -> null
+            is KgScope.Entity -> entity(scope.key)?.let { map.page(it, assembler) }
+            is KgScope.Verses ->
+                if (isValid(scope.first) && isValid(scope.last) && scope.first <= scope.last) map.page(scope.first, scope.last, assembler) else null
+        }
+        is KgKey.Timeline -> inTimeline(key.scope) { timeline.page(it, key.at, assembler) }
     } ?: KgPage.NotFound(key.toString())
 
     private fun versesPage(key: KgKey.Verses): KgPage? {
         if (!key.isValid()) return null
         return page(sections(key).orEmpty()) { sections, sources ->
-            KgPage.Verses(kgVerseRange(key.first, key.last), sections, sources)
+            KgPage.Verses(kgVerseRange(key.first, key.last), sections, sources, views.ofVerses(key.first, key.last))
         }
     }
 
@@ -65,6 +80,20 @@ internal class KgPages(private val db: SQLiteConnection, lang: String, module: K
         return if (offset >= rows.total) emptyList() else assembler.items(rows.slice(offset, limit))
     }
 
+    /** Null when there is no such [entity]. */
+    fun tree(entity: String, up: Int, down: Int, siblings: Boolean): KgPage? =
+        entity(entity)?.let { KgTree(db, texts, it).page(up, down, siblings, assembler) }
+
+    fun timelineRows(scope: KgScope, offset: Int, limit: Int): List<KgTimelineItem> =
+        if (offset < 0 || limit <= 0) emptyList() else inTimeline(scope) { timeline.items(it, offset, limit) }.orEmpty()
+
+    /** The result of [block] for the entity of [scope], null for all events; null when there is no such timeline. */
+    private fun <T : Any> inTimeline(scope: KgScope, block: (KgEntityRow?) -> T): T? = when (scope) {
+        KgScope.All -> block(null)
+        is KgScope.Entity -> entity(scope.key)?.let(block)
+        is KgScope.Verses -> null
+    }
+
     fun search(query: String, types: Set<String>, limit: Int) = KgSearch(db, texts).search(query, types, limit)
 
     private fun sections(key: KgKey): KgSections? = when (key) {
@@ -76,9 +105,11 @@ internal class KgPages(private val db: SQLiteConnection, lang: String, module: K
             ?.let { versePages.choice(key.verse, it) }
         is KgKey.Word -> KgStrongs.normalise(key.strong)?.let { versePages.word(it) }
         KgKey.Start -> versePages.start()
+        is KgKey.Tree, is KgKey.Map, is KgKey.Timeline -> null
     }
 
-    private fun KgKey.Verses.isValid() = KgVerseCodes.osisId(first) != null && KgVerseCodes.osisId(last) != null
+    private fun KgKey.Verses.isValid() = isValid(first) && isValid(last)
+    private fun isValid(verse: Int) = KgVerseCodes.osisId(verse) != null
 
     private fun entity(key: String): KgEntityRow? =
         db.query("SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.key = ? AND ${KgSql.knownEntity()}", key) {

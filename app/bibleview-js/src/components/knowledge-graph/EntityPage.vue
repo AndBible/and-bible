@@ -36,6 +36,8 @@
     <p v-if="page.summary" dir="auto">{{ page.summary }}</p>
     <p v-if="page.description && !compact" dir="auto">{{ page.description }}</p>
 
+    <KgViewLinks v-if="!compact" :views="views"/>
+
     <template v-if="compact">
       <div v-if="family.length > 0" class="kg-section kg-grid">
         <KgSection v-for="section in family" :key="section.id" grid :section="section" :page-key="pageKey"/>
@@ -83,7 +85,8 @@ import KgFirstOf from "@/components/knowledge-graph/KgFirstOf.vue";
 import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgSection from "@/components/knowledge-graph/KgSection.vue";
-import {KgEntityPage, KgSection as Section} from "@/types/knowledge-graph";
+import KgViewLinks from "@/components/knowledge-graph/KgViewLinks.vue";
+import {KgEntityPage, KgSection as Section, KgViewLink} from "@/types/knowledge-graph";
 import {isFamily, isRtlLanguage, kgStrongLink, LAYOUT, SECTION_ORDER, TYPE_ICONS, useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
 
@@ -128,6 +131,10 @@ const firstEvents = computed(() => sections.value.filter(({id}) => id === "event
 }));
 const mentionCount = computed(() => props.page.sections.find(({id}) => id === "mentions")?.total ?? 0);
 
+/** The tree belongs to the family; without that section it is with the other views. */
+const isInFamily = ({kind}: KgViewLink) => kind === "tree" && family.value.length > 0;
+const views = computed(() => props.page.views.filter(view => !isInFamily(view)));
+
 /** The family has one heading; the others have their own. */
 const Blocks: FunctionalComponent<{ sections: Section[] }> = ({sections}) => {
     const relatives = sections.filter(isFamily);
@@ -136,6 +143,7 @@ const Blocks: FunctionalComponent<{ sections: Section[] }> = ({sections}) => {
             h("h3", strings.kgSection_family),
             h("div", {class: "kg-grid"}, relatives.map(section =>
                 h(KgSection, {section, pageKey: pageKey.value, grid: true, key: section.id}))),
+            h(KgViewLinks, {views: props.page.views.filter(isInFamily)}),
         ])] : []),
         ...sections.filter(section => !isFamily(section)).map(section => h(KgSection, {
             section, pageKey: pageKey.value, key: section.id, books: props.page.mentionBooks,
