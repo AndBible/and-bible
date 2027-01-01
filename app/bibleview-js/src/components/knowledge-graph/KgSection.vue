@@ -49,7 +49,7 @@ import KgMentions from "@/components/knowledge-graph/KgMentions.vue";
 import KgSectionEnd from "@/components/knowledge-graph/KgSectionEnd.vue";
 import KgSectionLine from "@/components/knowledge-graph/KgSectionLine.vue";
 import {KgBookCount, KgItem, KgSection} from "@/types/knowledge-graph";
-import {displayOf, KgDisplay, showsSummary, KgRows, useKgLabels, useKgSectionRows} from "@/composables/knowledge-graph";
+import {displayOf, KgDisplay, KgYearText, showsSummary, KgRows, useKgLabels, useKgSectionRows} from "@/composables/knowledge-graph";
 
 const props = withDefaults(defineProps<{
     section: KgSection
@@ -91,7 +91,7 @@ interface Content {
     hideRole: boolean
     isPassage: boolean
     /** Instead of rows. */
-    texts: {text: string, uncertain: boolean}[]
+    years: KgYearText[]
     notes: string[]
 }
 
@@ -102,7 +102,7 @@ interface Line {
 
 const line = (label: string, values: Partial<Content>): Line => ({label, content: {
     items: [], display: display.value, summary: props.summary ?? showsSummary(props.section),
-    isWord: props.section.id === "words", hideRole: false, isPassage: props.isPassage, texts: [], notes: [], ...values,
+    isWord: props.section.id === "words", hideRole: false, isPassage: props.isPassage, years: [], notes: [], ...values,
 }});
 
 const unique = (words: (string | null)[]) => [...new Set(words)];
@@ -120,13 +120,17 @@ function yearLines(): Line[] {
     return roles.map(role => {
         const others = otherYears.filter(other => other.role === role)
             .map(({yearFrom, yearTo, chronology}) => estimate(yearFrom, yearTo, chronology));
+        const rows = items.value.filter(item => item.role === role);
+        // The mark of an uncertain year tells of its chronology, unless that is what tells several years apart.
+        const areOfSeveral = unique(rows.map(({extra}) => extra.chronology ?? null)).length > 1;
         return line(labelOfRole(role), {
-            texts: items.value.filter(item => item.role === role).map(({extra, certainty}) => ({
-                text: estimate(Number(extra.yearFrom), Number(extra.yearTo), extra.chronology),
-                uncertain: certainty === "uncertain",
-            })),
+            years: rows.map(({extra: {yearFrom, yearTo, chronology = null}, certainty}) => {
+                const uncertain = certainty === "uncertain";
+                const text = estimate(Number(yearFrom), Number(yearTo), uncertain && !areOfSeveral ? null : chronology);
+                return {text, uncertain, chronology};
+            }),
             notes: [
-                ...items.value.flatMap(item => item.role === role && item.note ? item.note.split("\n") : []),
+                ...rows.flatMap(item => item.note ? item.note.split("\n") : []),
                 ...(others.length > 0 ? [sprintf(strings.kgOthers, others.join("; "))] : []),
             ],
         });

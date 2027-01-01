@@ -64,6 +64,7 @@ const ALLOWED_CSS: Record<string, string> = {
     "text-underline-offset": "underline sits at the default place",
     "text-decoration-thickness": "underline has the default thickness",
     "font-smooth": "no WebView has it",
+    ":focus-visible": "the ring of an uncertain year's mark is the default one, around all of its touch area",
 };
 
 // #4342: a build tool or dependency update raised the needed WebView to 93 unnoticed, and older ones showed blank text.

@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
 import strings from "@/lang/default.yaml";
 import EntityPage from "@/components/knowledge-graph/EntityPage.vue";
+import KgUncertainYear from "@/components/knowledge-graph/KgUncertainYear.vue";
 import KnowledgeGraphDocument from "@/components/documents/KnowledgeGraphDocument.vue";
 import {androidKey, appSettingsKey, calculatedConfigKey, configKey, stringsKey} from "@/types/constants";
 import {kgLink} from "@/utils/knowledge-graph";
@@ -64,8 +65,8 @@ const PAGE_TYPES = {
     "map": [],
     "map-of-journey": ["Not located"],
     "map-of-verses": ["Not located"],
-    "timeline": [],
-    "timeline-of-person": [],
+    "timeline": ["Genesis"],
+    "timeline-of-person": ["Genesis"],
 };
 
 describe("knowledge graph pages", () => {
@@ -346,7 +347,7 @@ describe("the sections of an entity page", () => {
 
 describe("years", () => {
     const time = (rows, otherYears = []) => show(entity("person", [section("time",
-        rows.map(([role, from, to, chronology]) => item({role, extra: {yearFrom: String(from), yearTo: String(to), ...(chronology && {chronology})}})),
+        rows.map(([role, from, to, chronology, certainty = "stated"]) => item({role, certainty, extra: {yearFrom: String(from), yearTo: String(to), ...(chronology && {chronology})}})),
         {otherYears: otherYears.map(([role, yearFrom, yearTo, chronology]) => ({role, yearFrom, yearTo, chronology}))})])).wrapper;
 
     it.each([
@@ -364,6 +365,22 @@ describe("years", () => {
         const wrapper = time([["birth", -1, -1, "ussher"], ["death", 5, 5, "reed-count"]]);
         expect(text(valueOf(wrapper, "Birth"))).toBe("about 2 BC (Ussher's chronology)");
         expect(text(valueOf(wrapper, "Death"))).toBe("about AD 5 (reed-count)");
+    });
+
+    it("has the mark of an uncertain year, which also tells of the chronology, in the place of both after the year", () => {
+        const wrapper = time([["birth", -1995, -1995, "ussher", "uncertain"], ["death", -1820, -1820, "ussher", "inferred"]]);
+        expect(text(valueOf(wrapper, "Birth"))).toBe("about 1996 BC?");
+        expect(valueOf(wrapper, "Birth").get("button").attributes("aria-label")).toBe("year uncertain");
+        expect(valueOf(wrapper, "Birth").getComponent(KgUncertainYear).props("chronology")).toBe("ussher");
+        expect(text(valueOf(wrapper, "Death"))).toBe("about 1821 BC (Ussher's chronology)");
+        expect(valueOf(wrapper, "Death").find("button").exists()).toBe(false);
+        expect(wrapper.find(".kg-uncertain").exists()).toBe(false);
+    });
+
+    it("keeps the chronologies after uncertain years that only they tell apart", () => {
+        const wrapper = time([["birth", -1, -1, "a", "uncertain"], ["birth", -5, -5, "b", "uncertain"], ["death", 5, 5, "a", "uncertain"]]);
+        expect(text(valueOf(wrapper, "Birth"))).toBe("about 2 BC (a)?about 6 BC (b)?");
+        expect(text(valueOf(wrapper, "Death"))).toBe("about AD 5?");
     });
 
     it("takes the order of the words from the translation", () => {

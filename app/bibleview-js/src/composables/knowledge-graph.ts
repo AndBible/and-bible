@@ -41,6 +41,14 @@ export type KgDisplay =
     /** The verses of `mentions`, by Bible book when there are many. */
     | "books"
 
+/** An estimate of a year, as it is shown. */
+export interface KgYearText {
+    /** With the name of its chronology, unless the mark of an uncertain year tells of that. */
+    text: string
+    uncertain: boolean
+    chronology: string | null
+}
+
 /** What is where on an entity page. In a wide window [about] and [left] are beside [right], otherwise above it. */
 export interface KgLayout {
     /** Labelled lines directly below the summary. */
@@ -172,6 +180,9 @@ export function useKgLabels() {
     const typeLabel = (type: KgEntityType) => label("kgType", type) ?? type;
     const typesLabel = (type: KgEntityType) => label("kgTypes", type) ?? type;
 
+    /** The name of a system of dating. */
+    const chronologyLabel = (chronology: string) => label("kgChronology", chronology) ?? chronology;
+
     /** Astronomical years as a reader knows them: 0 is 1 BC. */
     function years(from: number, to: number): string {
         const isBc = (year: number) => year <= 0;
@@ -185,11 +196,11 @@ export function useKgLabels() {
     /** Years are always estimates, and belong to the system [chronology]. */
     function estimate(from: number, to: number, chronology: string | null | undefined): string {
         return chronology
-            ? sprintf(strings.kgAboutIn, years(from, to), label("kgChronology", chronology) ?? chronology)
+            ? sprintf(strings.kgAboutIn, years(from, to), chronologyLabel(chronology))
             : sprintf(strings.kgAbout, years(from, to));
     }
 
-    return {strings, sprintf, sectionLabel, roleLabel, passageLabel, factLabel, typeLabel, typesLabel, estimate};
+    return {strings, sprintf, sectionLabel, roleLabel, passageLabel, factLabel, typeLabel, typesLabel, chronologyLabel, estimate};
 }
 
 /** The most rows that one call of `kgRows` gives. */
