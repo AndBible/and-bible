@@ -1,5 +1,8 @@
 package net.bible.sharedui.app.settings
 
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -268,6 +271,48 @@ class SettingsHostTest {
             assertEquals(1, opened)
             assertTrue(pref.enabled.value)
         } finally { scope.coroutineContext[Job]?.cancel() }
+    }
+
+    /** The list of one-tap buttons has "Explore" only with a knowledge graph, which can come and go meanwhile. */
+    @Test
+    fun appSettingsRefreshWhenTheKnowledgeGraphChanges() {
+        val local = object : net.bible.sharedcore.settings.DeviceLocalPrefs {
+            override fun getString(key: String, default: String?) = default
+            override fun getBoolean(key: String, default: Boolean) = default
+            override fun setString(key: String, value: String) = Unit
+            override fun setBoolean(key: String, value: Boolean) = Unit
+            override fun remove(key: String) = Unit
+        }
+        val options = object : net.bible.android.view.activity.settings.DictionaryOptionsProvider {
+            override val greekDictOptions = emptyList<net.bible.sharedcore.settings.DictOption>()
+            override val hebrewDictOptions = emptyList<net.bible.sharedcore.settings.DictOption>()
+            override val greekMorphOptions = emptyList<net.bible.sharedcore.settings.DictOption>()
+            override val wordLookupDictOptions = emptyList<net.bible.sharedcore.settings.DictOption>()
+        }
+        val flags = java.lang.reflect.Proxy.newProxyInstance(
+            net.bible.sharedcore.settings.SettingsPlatformFlags::class.java.classLoader,
+            arrayOf(net.bible.sharedcore.settings.SettingsPlatformFlags::class.java),
+        ) { _, method, _ -> if (method.returnType == Boolean::class.javaPrimitiveType) false else null } as net.bible.sharedcore.settings.SettingsPlatformFlags
+        val coreStrings = net.bible.sharedui.strings.keyed.KeyedCoreStrings(net.bible.sharedui.assembly.hostStringTable("en"))
+        assertEquals("Explore", coreStrings.prefsBibleBookmarkModalActionNames[coreStrings.prefsBibleBookmarkModalActionIds.indexOf("EXPLORE")])
+        val real = net.bible.android.view.activity.settings.AppSettingsServiceImpl(options, prefs, local, coreStrings, flags)
+        var refreshes = 0
+        val service = object : net.bible.sharedcore.settings.AppSettingsService by real {
+            override fun refresh() { refreshes++ }
+        }
+        // The change is delivered on the main dispatcher, here at once.
+        kotlinx.coroutines.Dispatchers.setMain(kotlinx.coroutines.Dispatchers.Unconfined)
+        try {
+            host(serviceProvider = { service }).appSettingsController
+            net.bible.android.control.document.DocumentChanges.notifyKnowledgeGraphChanged()
+            assertEquals(1, refreshes)
+            kotlinx.coroutines.runBlocking { shell.hostScope.coroutineContext[Job]?.cancelAndJoin() }
+            net.bible.android.control.document.DocumentChanges.notifyKnowledgeGraphChanged()
+            assertEquals(1, refreshes, "nothing listens after the host has gone")
+        } finally {
+            shell.hostScope.coroutineContext[Job]?.cancel()
+            kotlinx.coroutines.Dispatchers.resetMain()
+        }
     }
 
     @Test

@@ -16,6 +16,10 @@
  */
 package net.bible.android.view.activity.settings
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.nav.SystemBarSettingChanges
 import net.bible.service.common.CommonUtils
@@ -245,6 +249,20 @@ class AppSettingsServiceImplTest {
 
         assertEquals(all - "BOOKMARK", service.snapshot.value.enabledBibleBookmarkModalButtons)
         assertEquals(setOf("BOOKMARK"), CommonUtils.settings.getStringSet("disable_bible_bookmark_modal_buttons", emptySet()))
+    }
+
+    @Test fun exploreIsOfferedAmongTheBibleButtonsOnlyWithAKnowledgeGraph() {
+        fun options(state: KgAvailability) = AppSettingsServiceImpl(
+            FakeDictionaryOptionsProvider(),
+            knowledgeGraph = object : KnowledgeGraph by KnowledgeGraphService({ emptyList() }) {
+                override val availability = MutableStateFlow(state)
+            },
+        ).snapshot.value.bibleBookmarkModalOptions
+
+        assertFalse(options(KgAvailability.Absent).any { it.initials == "EXPLORE" })
+        val offered = options(KgAvailability.Available(emptySet(), emptySet(), "1"))
+        assertEquals(DictOption("EXPLORE", "Explore"), offered.last())
+        assertEquals(options(KgAvailability.Absent), offered.dropLast(1))
     }
 
     // --- defaults / visibility flags sanity (documents the quirks noted in the impl kdoc) ---
