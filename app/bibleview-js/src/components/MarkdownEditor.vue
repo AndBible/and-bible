@@ -608,6 +608,8 @@ function onDocumentClick(e: MouseEvent) {
 onMounted(() => {
     textareaEl.value?.focus();
     autoResize();
+    // The cursor is at the end, and no keyboard may open to resize the view (the edit button).
+    scrollToCursor();
     editorMode.value++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
     document.addEventListener("click", onDocumentClick, true);

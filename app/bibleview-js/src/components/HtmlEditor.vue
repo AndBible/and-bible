@@ -239,6 +239,8 @@ onMounted(() => {
     editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
     editor.value!.content.focus();
     placeNoteCaret(editor.value!.content, props.caret, appSettings.topOffset, appSettings.bottomOffset);
+    // Opened with the edit button: no keyboard may open to resize the view, so the toolbar is shown at once.
+    if (!props.caret) scrollToCursor();
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });

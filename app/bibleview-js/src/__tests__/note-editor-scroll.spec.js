@@ -141,7 +141,7 @@ describe("the cursor of a long inline note stays in view", () => {
     function caretAt(top) {
         const rect = {top, bottom: top + 20, left: 10, right: 10, width: 0, height: 20};
         vi.spyOn(window, "getSelection").mockReturnValue({
-            rangeCount: 1, focusNode: document.querySelector(".pell-content"),
+            rangeCount: 1, isCollapsed: true, focusNode: document.querySelector(".pell-content"),
             getRangeAt: () => ({getClientRects: () => [rect], getBoundingClientRect: () => rect}),
         });
     }

@@ -228,3 +228,30 @@ test('End with a button of the verse menu focused shows text, not the empty spac
         await page.close();
     }
 });
+
+test('End scrolls the text of a dialog that was clicked in, not the page behind it', async () => {
+    const page = await openBook({lastChapter: 5});
+    try {
+        await openVerseMenu(page);
+        // A dialog with a long text, such as a footnote's: a click on it gives nothing the focus.
+        const box = await page.evaluate(() => {
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;top:100px;left:100px;width:300px;height:100px;overflow:auto;z-index:99;background:white';
+            box.innerHTML = '<p>long text</p>'.repeat(40);
+            document.getElementById('modals').append(box);
+            const {left, top} = box.getBoundingClientRect();
+            return {x: left + 20, y: top + 20};
+        });
+        await page.mouse.click(box.x, box.y);
+        const before = await page.evaluate(() => window.scrollY);
+        await page.keyboard.press('End');
+        await page.waitForTimeout(800);
+        const after = await page.evaluate(() => {
+            const box = document.getElementById('modals').lastElementChild;
+            return {page: window.scrollY, left: box.scrollHeight - box.clientHeight - box.scrollTop};
+        });
+        assert.deepEqual(after, {page: before, left: 0});
+    } finally {
+        await page.close();
+    }
+});

@@ -139,6 +139,20 @@ describe("End key (#4445)", () => {
         expect(window.scrollY).toBe(2000 - VIEW_HEIGHT);
     });
 
+    it("scrolls a list in a dialog that was last pressed on, as plain text takes no focus", () => {
+        mocks.modalOpen.value = true;
+        const modals = document.getElementById("modals");
+        modals.innerHTML = '<div style="overflow-y: auto"><p>text</p></div>';
+        const list = modals.firstChild;
+        vi.spyOn(list, "scrollHeight", "get").mockReturnValue(500);
+        vi.spyOn(list, "clientHeight", "get").mockReturnValue(100);
+        const press = el => el.dispatchEvent(new Event("pointerdown", {bubbles: true}));
+        press(list.firstChild);
+        expect(pressEnd()).toBe(false);
+        press(document.getElementById("bottom"));
+        expect(pressEnd()).toBe(true);
+    });
+
     it("scrolls a list in a dialog when that has the focus, and else the text", () => {
         mocks.modalOpen.value = true;
         const modals = document.getElementById("modals");

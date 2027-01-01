@@ -196,35 +196,61 @@ test('keeps the cursor of a low tapped line above the keyboard, and stays put wh
         assert.equal(await field.evaluate(el => el.scrollTop), 0, 'a field that grows moved back to the cursor');
     }));
 
-test('shows the cursor of a long StudyPad text opened with its edit button', async () => {
-    const page = await context.newPage();
-    try {
-        await page.goto(`${origin}?lang=en-US`);
-        await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.documents);
-        await page.evaluate(text => {
-            window.bibleView.emit('set_active', {hasActiveIndicator: false, isActive: true});
-            window.bibleView.emit('set_config',
-                {config: {}, appSettings: {disableClickToEdit: true, disableAnimations: true}, initial: true});
-            const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
-                displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
-            window.bibleView.emit('update_labels', [label]);
-            window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
-                genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
-                journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', text, contentType: 'HTML', orderNumber: 0,
-                    indentLevel: 0}]});
-        }, LONG);
-        await page.locator('.notes-display').waitFor();
-        await page.waitForTimeout(500);
-        await page.locator('.menu.isText .journal-button').last().click();
-        await page.locator('.journal-button [data-icon="edit"], .journal-button [data-icon="pen-to-square"]').first().click();
-        await page.locator('.pell-content').waitFor();
-        await settled(page);
-        const opened = await cursorInView(page);
-        assert.ok(opened.visible, `the cursor is out of sight: ${JSON.stringify(opened.state)}`);
-        // No on-screen keyboard opens to resize the view: the toolbar has to be there at once.
-        const toolbar = await page.locator('.pell-actionbar').boundingBox();
-        assert.ok(toolbar.y + toolbar.height <= 640, `the toolbar is below the view: ${JSON.stringify(toolbar)}`);
-    } finally {
-        await page.close();
-    }
-});
+for (const format of ['HTML', 'MARKDOWN']) {
+    test(`shows the cursor and toolbar of a long ${format} StudyPad text opened with its edit button`, async () => {
+        const page = await context.newPage();
+        try {
+            await page.goto(`${origin}?lang=en-US`);
+            await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.documents);
+            await page.evaluate(([text, format]) => {
+                window.bibleView.emit('set_active', {hasActiveIndicator: false, isActive: true});
+                window.bibleView.emit('set_config',
+                    {config: {}, appSettings: {disableClickToEdit: true, disableAnimations: true, bottomOffset: 100}, initial: true});
+                const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+                    displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+                window.bibleView.emit('update_labels', [label]);
+                window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
+                    genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
+                    journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', text, contentType: format, orderNumber: 0,
+                        indentLevel: 0}]});
+            }, [format === 'HTML' ? LONG : Array.from({length: 60}, (_, i) => `line ${i}`).join('\n\n'), format]);
+            await page.locator('.notes-display').waitFor();
+            await page.waitForTimeout(500);
+            await page.locator('.menu.isText .journal-button').last().click();
+            await page.locator('.journal-button [data-icon="edit"], .journal-button [data-icon="pen-to-square"]').first().click();
+            const field = page.locator(format === 'HTML' ? '.pell-content' : 'textarea.md-content');
+            await field.waitFor();
+            await settled(page);
+            // The cursor is at the end of the text. No on-screen keyboard opens to resize the view: its line and the
+            // toolbar below it have to be above the bottom bar at once.
+            const opened = await field.evaluate(el => ({
+                cursorAtEnd: el.tagName !== 'TEXTAREA' || el.selectionEnd === el.value.length,
+                field: el.getBoundingClientRect().bottom,
+                toolbar: document.querySelector('.pell-actionbar').getBoundingClientRect().bottom,
+                visibleBottom: window.innerHeight - 100,
+            }));
+            assert.ok(opened.cursorAtEnd && opened.field <= opened.visibleBottom + 1 && opened.toolbar <= opened.visibleBottom + 1,
+                `the end of the text or the toolbar is out of sight: ${JSON.stringify(opened)}`);
+        } finally {
+            await page.close();
+        }
+    });
+}
+
+test('follows the moving end of a long selection when the keyboard opens', () => withNote(LONG, 'modal', async (page, shown) => {
+    await tapEndOf(page, shown, 'div > div', 2);
+    const field = page.locator('.pell-content');
+    await field.waitFor();
+    await settled(page);
+    await field.evaluate(el => {
+        window.getSelection().setBaseAndExtent(el.children[5].firstChild, 0, el.children[50].firstChild, 4);
+        el.scrollTop += el.children[50].getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+    });
+    await page.setViewportSize({width: 360, height: 360});
+    await settled(page);
+    const end = await field.evaluate(el => {
+        const line = el.children[50].getBoundingClientRect(), box = el.getBoundingClientRect();
+        return {line: [line.top, line.bottom], field: [box.top, box.bottom]};
+    });
+    assert.ok(end.line[0] >= end.field[0] - 1 && end.line[1] <= end.field[1] + 1, JSON.stringify(end));
+}));

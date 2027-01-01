@@ -133,7 +133,7 @@ import {setupEventBusListener} from "@/eventbus";
 import {useScroll} from "@/composables/scroll";
 import {useTapPageTurns} from "@/composables/tap-page-turns";
 import {clearLog, useAndroid} from "@/composables/android";
-import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
+import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame, setupDocumentEventListener} from "@/utils";
 import ErrorBox from "@/components/ErrorBox.vue";
 import BookmarkModal from "@/components/modals/BookmarkModal.vue";
 import DevelopmentMode from "@/components/DevelopmentMode.vue";
@@ -292,6 +292,13 @@ const {
     reachedStart,
 } = useInfiniteScroll(android, documents, config);
 
+// Where the reader pressed last: with nothing focused, as after a click on plain text, the browser's scrolling keys
+// still go to the box that was clicked.
+let lastPressed: EventTarget | null = null;
+setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
+    lastPressed = event.target;
+}, {capture: true, passive: true});
+
 /** Whether [node] is in a list of a dialog that scrolls, which the browser's End scrolls instead of the page. */
 function isInScrollingDialogBox(node: EventTarget | null): boolean {
     if (!(node instanceof Element) || !node.closest("#modals")) return false;
@@ -307,7 +314,8 @@ function isInScrollingDialogBox(node: EventTarget | null): boolean {
  * does not block the page, such as the verse menu that a click on a verse opens: it stays open, as with Page Down.
  */
 function scrollToTextEnd(target: EventTarget | null): boolean {
-    if (blockingModalOpen.value || isInScrollingDialogBox(target)) return false;
+    const pressed = target === document.body ? lastPressed : target;
+    if (blockingModalOpen.value || isInScrollingDialogBox(pressed)) return false;
     updateContentMetrics();
     doScrolling(maxScrollY.value, 0);
     // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
