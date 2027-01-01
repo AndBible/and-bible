@@ -254,7 +254,7 @@ class AppSettingsServiceImplTest {
     @Test fun exploreIsOfferedAmongTheBibleButtonsOnlyWithAKnowledgeGraph() {
         fun options(state: KgAvailability) = AppSettingsServiceImpl(
             FakeDictionaryOptionsProvider(),
-            knowledgeGraph = object : KnowledgeGraph by KnowledgeGraphService({ emptyList() }) {
+            knowledgeGraph = object : KnowledgeGraph by KnowledgeGraphService(addons = { emptyList() }) {
                 override val availability = MutableStateFlow(state)
             },
         ).snapshot.value.bibleBookmarkModalOptions
