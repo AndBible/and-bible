@@ -231,9 +231,14 @@ An item:
 | `kind` | `event`, `birth` or `death`. The last two only in the timeline of that person |
 | `sort` | the position in time, by which the items are in order. It is no year and not for showing |
 | `yearFrom`, `yearTo` | astronomical years as in [Values](#values), but numbers. Both are null when the graph gives no year: show none then |
-| `certainty` | the weaker one of the certainty of the place in time and, in the timeline of an entity, that of its part in the event. See [Certainty](#certainty) |
+| `timeCertainty` | how sure the years are, or without years the position in time. See [Certainty](#certainty) |
+| `partCertainty` | how sure it is that `scope` has a part in the event, or for a place that the event happened there. `stated` in the timeline of all events, for a birth and death, and for an event in its own timeline |
 | `passage` | where the Bible first tells of the event: verses, or null |
-| `book`, `bookName` | the OSIS id of the book of `passage`, and its short name to show; null without `passage` |
+| `book`, `bookName` | the OSIS id of the book of `passage`, and its full name, for a heading; null without `passage` |
+
+- The two certainties are about different things, so mark each where it belongs: a doubt of the time beside the year, one of the part beside the
+  event. An uncertain time never makes the event itself doubtful. Say what is doubtful where "uncertain" alone would not tell.
+- An item with an uncertain time and no year has an estimated position. That is a doubt of its time too.
 
 The items before and after those of the page are asked for with the page key, an offset and a limit (`KnowledgeGraph.timelineRows`, whose answer
 `timelineToJson()` writes; in BibleView, `kgTimelineRows` of `composables/android.ts`, which gets at most 500 items in one call). Offset 0

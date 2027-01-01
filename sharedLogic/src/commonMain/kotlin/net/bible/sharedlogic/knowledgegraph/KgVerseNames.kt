@@ -27,12 +27,14 @@ import org.crosswire.jsword.versification.VersificationsMapper
 
 /**
  * How the verses of a page are written for the reader: in the numbers of [versification], with the texts that [ofRange]
- * and [ofBook] make. Only what is shown changes: the numbers and OSIS ids of a [KgVerseRange] stay KJVA.
+ * and [ofBook] make, and in headings [ofBookInFull]. Only what is shown changes: the numbers and OSIS ids of a
+ * [KgVerseRange] stay KJVA.
  */
 class KgVerseNames(
     val versification: Versification = KJVA,
     private val ofRange: (VerseRange) -> String,
     private val ofBook: (BibleBook) -> String,
+    private val ofBookInFull: (BibleBook) -> String,
 ) {
     /** The page with the names of its verses and books. */
     internal fun applyTo(page: KgPage): KgPage = when (page) {
@@ -54,7 +56,7 @@ class KgVerseNames(
         items.map { item -> item.verses?.let { item.copy(verses = named(it)) } ?: item }
 
     internal fun applyToTimeline(items: List<KgTimelineItem>): List<KgTimelineItem> = items.map { item ->
-        item.copy(passage = item.passage?.let { named(it) }, bookName = item.book?.let { nameOfBook(it) } ?: item.bookName)
+        item.copy(passage = item.passage?.let { named(it) }, bookName = item.book?.let { nameOfBook(it, ofBookInFull) } ?: item.bookName)
     }
 
     private fun named(sections: List<KgSection>) = sections.map { it.copy(items = applyTo(it.items)) }
@@ -85,9 +87,9 @@ class KgVerseNames(
         emptyList()
     }
 
-    private fun name(count: KgBookCount) = nameOfBook(count.book) ?: count.name
+    private fun name(count: KgBookCount) = nameOfBook(count.book, ofBook) ?: count.name
 
-    private fun nameOfBook(osis: String): String? = BibleBook.fromExactOSIS(osis)?.let(ofBook)
+    private fun nameOfBook(osis: String, name: (BibleBook) -> String): String? = BibleBook.fromExactOSIS(osis)?.let(name)
 
     private companion object {
         const val TAG = "KgVerseNames"

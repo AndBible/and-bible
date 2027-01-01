@@ -24,7 +24,8 @@ import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
 /** The timelines of a graph with [meta]. */
 internal class KgTimeline(private val db: SQLiteConnection, private val texts: KgTexts, private val meta: KgMeta) {
     private class Row(
-        val entity: KgEntityRow, val kind: String, val sort: Long, val from: Long?, val to: Long?, val certainty: Int, val source: Long,
+        val entity: KgEntityRow, val kind: String, val sort: Long, val from: Long?, val to: Long?, val timeCertainty: Int,
+        val partCertainty: Int, val source: Long,
     )
 
     private class Time(
@@ -71,7 +72,8 @@ internal class KgTimeline(private val db: SQLiteConnection, private val texts: K
             val passage = events.passages[row.entity.id]?.verses.takeIf { row.kind == EVENT }
             val book = passage?.let { KgVerseCodes.BOOKS[it.first / 1_000_000 - 1] }
             KgTimelineItem(
-                refs.getValue(row.entity), row.kind, row.sort, row.from, row.to, KgCertainty.word(row.certainty), book, book, passage,
+                refs.getValue(row.entity), row.kind, row.sort, row.from, row.to, KgCertainty.word(row.timeCertainty),
+                KgCertainty.word(row.partCertainty), book, book, passage,
             )
         }
     }
@@ -94,9 +96,9 @@ internal class KgTimeline(private val db: SQLiteConnection, private val texts: K
         val entities = db.entities(times.map { it.entity })
         val rows = times.mapNotNull { time ->
             val ofTime = entities[time.entity]?.takeIf { (it.type == EVENT) == (time.kind == EVENT) } ?: return@mapNotNull null
-            Row(ofTime, time.kind, time.sort, time.from, time.to, maxOf(time.certainty, belongs[time.entity] ?: KgCertainty.STATED), time.source)
+            Row(ofTime, time.kind, time.sort, time.from, time.to, time.certainty, belongs[time.entity] ?: KgCertainty.STATED, time.source)
         }.sortedWith(compareBy(
-            { it.sort }, { it.entity.key }, { KINDS.indexOf(it.kind) }, { it.certainty }, { it.from == null }, { it.from }, { it.to },
+            { it.sort }, { it.entity.key }, { KINDS.indexOf(it.kind) }, { it.timeCertainty }, { it.from == null }, { it.from }, { it.to },
             { it.source },
         )).distinctBy { it.entity to it.kind }
         rows.mapTo(sources) { it.source }

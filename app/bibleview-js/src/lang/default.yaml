@@ -312,3 +312,23 @@ kgNotLocated: Not located
 # The timeline page. The first one is the name of the view.
 kgTimeline: Timeline
 kgTimelineEmpty: The knowledge graph has no events here.
+# The title above the events of a person or place. %s is the name.
+kgTimelineOf: Events of %s
+kgTimelineShowAll: Show all events
+# Above a list of events with years. %s is the system of dating, for example "Ussher's chronology".
+kgYearsAreEstimates: Years are estimates (%s)
+# After an uncertain year there is a small question mark. A screen reader says this for it:
+kgYearUncertain: year uncertain
+# The text that opens when the question mark is tapped. %s is the system of dating, as above; the second one is without it.
+kgYearUncertainIn: The year is uncertain. Years are estimates (%s).
+kgYearUncertainText: The year is uncertain.
+# Marks for what else is open to doubt about an event in such a list.
+# In the place of the year when there is none: when it happened is not certain.
+kgTimelineTimeUncertain: time uncertain
+# Beside the name of the event, in the list of one person: that this person had a part in it is not certain.
+kgTimelinePartUncertain: involvement uncertain
+# The same in the list of one place: that it happened there is not certain.
+kgTimelinePlaceUncertain: place uncertain
+# Buttons above and below the events that are shown. They add more of the same list.
+kgTimelineEarlier: Show earlier events
+kgTimelineLater: Show later events

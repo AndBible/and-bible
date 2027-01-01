@@ -117,7 +117,7 @@
       @navigate-prev="android.goToPreviousChapter"
       @navigate-next="android.goToNextChapter"
     />
-    <div id="bottom" ref="bottomElement"/>
+    <div id="bottom" ref="bottomElement" :class="{'below-timeline': showsTimeline}"/>
   </div>
 </template>
 <script lang="ts" setup>
@@ -196,6 +196,8 @@ const documentType = computed<BibleViewDocumentType>(() => {
     }
     return documents[0].type;
 });
+/** The timeline of the knowledge graph, which gets longer at its end. */
+const showsTimeline = computed(() => documents.some(doc => doc.type === "knowledge-graph" && doc.page.type === "timeline"));
 const {config, appSettings, calculatedConfig} = useConfig(documentType);
 
 
@@ -218,7 +220,7 @@ const {resetHighlights} = verseHighlight;
 const customCss = useCustomCss();
 provide(customCssKey, customCss);
 
-const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise);
+const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise, documents);
 const {doScrolling, scrollY} = scroll;
 provide(scrollKey, scroll);
 const globalBookmarks = useGlobalBookmarks(config);
@@ -754,6 +756,10 @@ a {
 
 #bottom {
   padding-bottom: 200vh;
+  // See TimelinePage.vue.
+  &.below-timeline {
+    overflow-anchor: none;
+  }
 }
 
 .modal-action-button {

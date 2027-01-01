@@ -85,7 +85,7 @@ class KgLanguageTest {
     /** A page is both in the language of the app and with the verses as the reader's Bible has them, and so are its other rows. */
     @Test fun aTranslatedPageHasItsVersesNamed() {
         val graph = graph(smallModule) { small(); passage("person:a", 19003001, 19003001) }
-        val names = KgVerseNames(ofRange = { "verse ${it.getOsisRef()}" }, ofBook = { it.osis })
+        val names = KgVerseNames(ofRange = { "verse ${it.getOsisRef()}" }, ofBook = { it.osis }, ofBookInFull = { it.osis })
         val key = KgKey.Entity("person:a")
         val page = assertIs<KgPage.Entity>(graph.page(key, "xx", names))
         assertEquals("Xann", page.name)
