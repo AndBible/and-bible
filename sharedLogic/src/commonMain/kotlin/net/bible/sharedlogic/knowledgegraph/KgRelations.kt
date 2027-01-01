@@ -269,21 +269,16 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      * its siblings.
      */
     private fun sameEntities(): Set<Long> {
-        val same = linkedSetOf(entity.id)
-        if (relations.none { it.isAdopted && it.predicate == SAME_AS }) return same
-        // All rows at once, not a recursive query: with false statistics in the file SQLite ignores the indexes, and would
-        // read the whole table again for every entity.
-        val neighbours = HashMap<Long, MutableList<Long>>()
-        db.query(
-            "SELECT relation.subject, relation.object FROM relation WHERE relation.predicate = '$SAME_AS' " +
-                "AND ${adopted("relation")}"
-        ) { it.getLong(0) to it.getLong(1) }.forEach { (one, other) ->
-            neighbours.getOrPut(one) { ArrayList() } += other
-            neighbours.getOrPut(other) { ArrayList() } += one
-        }
-        val open = ArrayDeque(same)
-        while (open.isNotEmpty()) neighbours[open.removeFirst()].orEmpty().forEach { if (same.add(it)) open += it }
-        return same
+        if (relations.none { it.isAdopted && it.predicate == SAME_AS }) return setOf(entity.id)
+        return sameAs.around(listOf(entity.id))
+    }
+
+    private val sameAs by lazy { KgLinks(db, SAME_AS) }
+    private val ownParentIds = HashMap<String, Set<Long>>()
+
+    /** The ids of this entity's fathers or mothers in [own], and of all that are `same-as` one of them. */
+    private fun parentIds(own: OwnParents, predicate: String): Set<Long> = ownParentIds.getOrPut(predicate) {
+        sameAs.around(own.byParent.values.filter { it.predicate == predicate }.map { it.target.id })
     }
 
     /** The rows of this entity's parents: of a repeated one only the most certain. */
@@ -310,8 +305,11 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val sharedKinds = shared.mapTo(HashSet()) { it.first.predicate }
         val otherParent = PARENT.singleOrNull { it !in sharedKinds }
         val myOther = own.byPredicate[otherParent]
-        val siblingsOther = others.filter { it.predicate == otherParent }.minByOrNull { it.certainty }
-        val isHalf = myOther != null && siblingsOther != null
+        val siblingsOthers = others.filter { it.predicate == otherParent }
+        val siblingsOther = siblingsOthers.minByOrNull { it.certainty }
+        // Two parents that are the same person under two names do not differ.
+        val isHalf = myOther != null && siblingsOther != null &&
+            siblingsOthers.none { it.target.id in parentIds(own, myOther.predicate) }
         if (isHalf) used += listOf(myOther, siblingsOther)
         val seq = PARENT.firstNotNullOfOrNull { kind ->
             shared.filter { it.second.predicate == kind }.mapNotNull { it.second.seq }.minOrNull()
@@ -331,12 +329,9 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      */
     fun themePaths(): Pair<List<List<KgEntityRow>>, Set<Long>> {
         if (entity.type != "theme") return emptyList<List<KgEntityRow>>() to emptySet()
-        val wider = load(
-            "relation.predicate = 'broader' AND ${adopted("relation")} AND relation.subject IN (" +
-                "WITH RECURSIVE up(id) AS (VALUES (${entity.id}) UNION SELECT step.object FROM up JOIN relation step " +
-                "ON step.subject = up.id WHERE step.predicate = 'broader' AND ${adopted("step")}) SELECT id FROM up)"
-        ).groupBy { it.subject }
-        texts.loadNames(wider.values.flatten().map { it.target })
+        // Not a recursive query, for the reason given at KgLinks.
+        val wider = load("relation.predicate = 'broader' AND ${adopted("relation")}").groupBy { it.subject }
+        texts.loadNames(withinReach(wider))
         val paths = ArrayList<List<KgEntityRow>>()
         val sources = HashSet<Long>()
 
@@ -357,23 +352,44 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         return paths to sources
     }
 
-    /** The relations for which [where] holds, whose two ends are different and of known types. */
-    private fun load(where: String): List<KgRelation> = db.query(
-        "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
-            "${KgSql.certainty("relation")}, relation.source, ${KgSql.entityColumns("subject")}, " +
-            "${KgSql.entityColumns("target")} " +
-            "FROM relation JOIN entity subject ON subject.id = relation.subject JOIN entity target " +
-            "ON target.id = relation.object " +
-            "WHERE $where AND relation.subject <> relation.object " +
-            "AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)} " +
-            "AND ${KgSql.knownEntity("subject")} AND ${KgSql.knownEntity("target")}"
-    ) {
-        KgRelation(
-            id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null }, seq = it.longOrNull(3),
-            certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = KgSql.entity(it, 6),
-            target = KgSql.entity(it, 9),
-        )
+    /** The themes above this one that [themePaths] can come to. */
+    private fun withinReach(wider: Map<KgEntityRow, List<KgRelation>>): Set<KgEntityRow> {
+        val found = HashSet<KgEntityRow>()
+        var level = listOf(entity)
+        repeat(MAX_PATH_LENGTH) {
+            level = level.flatMap { theme -> wider[theme].orEmpty().map { it.target }.filter { found.add(it) } }
+        }
+        return found
     }
+
+    /** The relations for which [where] holds, whose two ends are different and of known types. */
+    private fun load(where: String): List<KgRelation> {
+        val rows = db.query(
+            "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
+                "${KgSql.certainty("relation")}, relation.source, relation.subject, relation.object " +
+                "FROM relation WHERE $where AND relation.subject <> relation.object " +
+                "AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)}"
+        ) {
+            Row(
+                id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null },
+                seq = it.longOrNull(3), certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = it.getLong(6),
+                target = it.getLong(7),
+            )
+        }
+        val entities = db.entities(rows.flatMapTo(HashSet()) { listOf(it.subject, it.target) })
+        return rows.mapNotNull {
+            KgRelation(
+                it.id, entities[it.subject] ?: return@mapNotNull null, it.predicate,
+                entities[it.target] ?: return@mapNotNull null, it.role, it.seq, it.certainty, it.source,
+            )
+        }
+    }
+
+    /** A row of `relation`, whose [subject] and [target] are ids. */
+    private class Row(
+        val id: Long, val predicate: String, val role: String?, val seq: Long?, val certainty: Int, val source: Long,
+        val subject: Long, val target: Long,
+    )
 
     companion object {
         /** In place of the index of an item. */

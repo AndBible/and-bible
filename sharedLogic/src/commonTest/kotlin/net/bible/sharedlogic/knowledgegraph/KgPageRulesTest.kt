@@ -131,6 +131,40 @@ class KgPageRulesTest {
         )
     }
 
+    /** The fathers `f`, `f2` and `f3` are one person, `f4` is perhaps the same and `f5` is not. */
+    @Test fun parentsThatAreTheSamePersonMakeNoHalfSibling() {
+        val graph = graph {
+            for (name in listOf("e", "m", "f", "f2", "f3", "f4", "f5", "same", "perhaps", "half")) entity("person:$name")
+            relation("person:f", "same-as", "person:f2")
+            relation("person:f3", "same-as", "person:f2", certainty = "uncertain")
+            relation("person:f", "possibly-same-as", "person:f4")
+            relation("person:f", "same-as", "person:f5", certainty = "alternative")
+            for ((child, father) in listOf("e" to "f", "same" to "f3", "perhaps" to "f4", "half" to "f5")) {
+                relation("person:$child", "father", "person:$father")
+                relation("person:$child", "mother", "person:m")
+            }
+        }
+        fun siblings(name: String) = graph.entityPage("person:$name").section("family.siblings").keysAndRoles()
+        assertEquals(listOf("person:half" to "half-sibling", "person:perhaps" to "half-sibling", "person:same" to null), siblings("e"))
+        assertEquals(listOf("person:e" to null, "person:half" to "half-sibling", "person:perhaps" to "half-sibling"), siblings("same"))
+    }
+
+    /** The less certain reading of the father is the same person too. */
+    @Test fun anyParentThatIsTheSamePersonMakesNoHalfSibling() {
+        val graph = graph {
+            for (name in listOf("e", "b", "m", "x", "f", "f2")) entity("person:$name")
+            for (child in listOf("e", "b")) relation("person:$child", "mother", "person:m")
+            relation("person:e", "father", "person:x")
+            relation("person:e", "father", "person:f", certainty = "uncertain")
+            relation("person:b", "father", "person:f2")
+            relation("person:f", "same-as", "person:f2")
+        }
+        for ((one, other) in listOf("e" to "b", "b" to "e")) {
+            assertEquals(listOf<Pair<String?, String?>>("person:$other" to null),
+                graph.entityPage("person:$one").section("family.siblings").keysAndRoles())
+        }
+    }
+
     /** One shared parent is certain, so they are siblings whatever the other one is. */
     @Test fun theMostCertainSharedParentCounts() {
         val graph = graph {

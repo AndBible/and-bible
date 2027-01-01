@@ -118,6 +118,50 @@ internal fun <T> SQLiteConnection.queryIds(
     ids: Collection<Long>, vararg arguments: Any, sql: (ids: String) -> String, row: (SQLiteStatement) -> T,
 ): List<T> = ids.distinct().chunked(CHUNK).flatMap { query(sql(it.joinToString()), *arguments, row = row) }
 
+/**
+ * Those of [ids] that are entities of known types, by id. Read on their own and not joined to other tables: where the
+ * statistics in the file say that `entity` is tiny, SQLite makes every pair of its rows before it reads the other table.
+ */
+internal fun SQLiteConnection.entities(ids: Collection<Long>): Map<Long, KgEntityRow> = queryIds(ids, sql = {
+    "SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.id IN ($it) AND ${KgSql.knownEntity()}"
+}) { KgSql.entity(it) }.associateBy { it.id }
+
+/**
+ * The adopted relations of one [predicate], as ids. All are read at once to be followed in memory, and not with a recursive
+ * query: that compares every step with every other one when it is used in a condition, and with false statistics in the
+ * file SQLite ignores the indexes and reads the whole table again for every step.
+ */
+internal class KgLinks(db: SQLiteConnection, predicate: String) {
+    private val objects = HashMap<Long, MutableList<Long>>()
+    private val subjects = HashMap<Long, MutableList<Long>>()
+
+    init {
+        db.query(
+            "SELECT relation.subject, relation.object FROM relation WHERE relation.predicate = ? " +
+                "AND ${KgSql.adopted("relation")}", predicate,
+        ) { it.getLong(0) to it.getLong(1) }.forEach { (subject, target) ->
+            objects.getOrPut(subject) { ArrayList() } += target
+            subjects.getOrPut(target) { ArrayList() } += subject
+        }
+    }
+
+    /** [id] and all that it leads to from subject to object, also through others. */
+    fun upFrom(id: Long): Set<Long> = reached(listOf(id)) { objects[it].orEmpty() }
+
+    /** [id] and all that lead to it. */
+    fun downFrom(id: Long): Set<Long> = reached(listOf(id)) { subjects[it].orEmpty() }
+
+    /** [ids] and all that are linked with one of them in any direction. */
+    fun around(ids: Collection<Long>): Set<Long> = reached(ids) { objects[it].orEmpty() + subjects[it].orEmpty() }
+
+    private fun reached(ids: Collection<Long>, next: (Long) -> List<Long>): Set<Long> {
+        val found = HashSet(ids)
+        val open = ArrayDeque(found)
+        while (open.isNotEmpty()) next(open.removeFirst()).forEach { if (found.add(it)) open += it }
+        return found
+    }
+}
+
 internal fun SQLiteStatement.textOrNull(column: Int): String? = if (isNull(column)) null else getText(column)
 internal fun SQLiteStatement.longOrNull(column: Int): Long? = if (isNull(column)) null else getLong(column)
 

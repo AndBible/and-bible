@@ -70,32 +70,31 @@ internal class KgEvents(private val db: SQLiteConnection) {
      * to are not next to it, whatever their time.
      */
     fun neighbours(event: KgEntityRow, later: Boolean): List<Neighbour> {
-        val own = times("entity.id = ${event.id}", "").firstOrNull() ?: return emptyList()
-        val step = "WHERE step.predicate = 'part-of' AND ${adopted("step")}"
-        val family = "WITH RECURSIVE whole(id) AS (VALUES (${event.id}) UNION SELECT step.object FROM whole JOIN relation step " +
-            "ON step.subject = whole.id $step), " +
-            "part(id) AS (VALUES (${event.id}) UNION SELECT step.subject FROM part JOIN relation step " +
-            "ON step.object = part.id $step), "
-        val others = times("entity.id NOT IN (SELECT id FROM whole) AND entity.id NOT IN (SELECT id FROM part)", family,
-            if (later) "= (SELECT min(sort) FROM times WHERE nth = 1 AND sort > ?)"
-            else "= (SELECT max(sort) FROM times WHERE nth = 1 AND sort < ?)",
-            own.sort)
-        return others.map { Neighbour(it.entity, maxOf(it.certainty, own.certainty), listOf(own.source, it.source)) }
+        val own = times[event.id] ?: return emptyList()
+        val others = times.values.filter { (if (later) it.sort > own.sort else it.sort < own.sort) && it.entity.id !in family(event) }
+        val nearest = (if (later) others.minOfOrNull { it.sort } else others.maxOfOrNull { it.sort }) ?: return emptyList()
+        return others.filter { it.sort == nearest }
+            .map { Neighbour(it.entity, maxOf(it.certainty, own.certainty), listOf(own.source, it.source)) }
     }
 
-    /**
-     * The place in time of every event for which [where] holds: its earliest one, as in [byTime], from the most certain
-     * row.
-     */
-    private fun times(
-        where: String, with: String, sort: String = "IS NOT NULL", vararg arguments: Any,
-    ): List<Time> = db.query(
-        with.ifEmpty { "WITH " } +
-            "times AS (SELECT ${KgSql.entityColumns()}, time.sort AS sort, ${KgSql.certainty("time")} AS certainty, " +
-            "time.source AS source, row_number() OVER (PARTITION BY entity.id ORDER BY time.sort, " +
-            "${KgSql.certainty("time")}, time.source) AS nth " +
-            "FROM time JOIN entity ON entity.id = time.entity WHERE time.kind = 'event' AND ${adopted("time")} " +
-            "AND entity.type = 'event' AND ${KgSql.knownEntity()} AND $where) " +
-            "SELECT id, key, type, sort, certainty, source FROM times WHERE nth = 1 AND sort $sort", *arguments,
-    ) { Time(KgSql.entity(it), it.getLong(3), it.getLong(4).toInt(), it.getLong(5)) }
+    private val partOf by lazy { KgLinks(db, "part-of") }
+    private val families = HashMap<Long, Set<Long>>()
+
+    /** The ids of [event], of all its parts and of all wholes that it belongs to. */
+    private fun family(event: KgEntityRow): Set<Long> =
+        families.getOrPut(event.id) { partOf.upFrom(event.id) + partOf.downFrom(event.id) }
+
+    /** The place in time of every event, by its id: its earliest one, as in [byTime], from the most certain row. */
+    private val times: Map<Long, Time> by lazy {
+        val rows = db.query(
+            "WITH times AS (SELECT time.entity, time.sort, ${KgSql.certainty("time")} AS certainty, time.source, " +
+                "row_number() OVER (PARTITION BY time.entity ORDER BY time.sort, ${KgSql.certainty("time")}, " +
+                "time.source) AS nth FROM time WHERE time.kind = 'event' AND ${adopted("time")}) " +
+                "SELECT entity, sort, certainty, source FROM times WHERE nth = 1 AND sort IS NOT NULL",
+        ) { listOf(it.getLong(0), it.getLong(1), it.getLong(2), it.getLong(3)) }
+        val entities = db.entities(rows.map { it[0] })
+        rows.mapNotNull { (id, sort, certainty, source) ->
+            entities[id]?.takeIf { it.type == "event" }?.let { Time(it, sort, certainty.toInt(), source) }
+        }.associateBy { it.entity.id }
+    }
 }
