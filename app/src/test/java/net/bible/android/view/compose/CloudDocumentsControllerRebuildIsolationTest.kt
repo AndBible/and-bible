@@ -87,9 +87,9 @@ import kotlin.test.assertTrue
  * Robolectric test method runs ON the thread `Looper.getMainLooper()` is bound to -- so the
  * coroutine body runs SYNCHRONOUSLY up to its first genuine suspension point the moment `launch` is
  * called, before the triggering call (`controller.setShowRemoved(...)`/`.rescan()`) even returns.
- * The show-removed and Sync-now tests additionally hold their cache/adapter IO boundaries:
+ * The show-removed, rescan and Sync-now tests additionally hold their cache/adapter IO boundaries:
  * `withContext(IO)` alone does not guarantee suspension, since a fast computation can finish before
- * the caller returns and already balance busy. Both tests release and join the operation before
+ * the caller returns and already balance busy. Each test releases and joins the operation before
  * checking that only its original controller was balanced.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -272,27 +272,7 @@ class CloudDocumentsControllerRebuildIsolationTest {
      */
     @Test
     fun `a show-removed toggle from an abandoned entry pushes busy onto the entry that started it, not the next entry`() {
-        val activity = buildActivity()
-        val first = buildController(activity)
-        val second = buildController(activity)
-        val entered = holdCacheRead()
-        val lifecycleJob = requireNotNull(activity.lifecycleScope.coroutineContext[Job])
-        val previousJobs = lifecycleJob.children.toSet()
-
-        first.setShowRemoved(true)
-        val operation = lifecycleJob.children.single { it !in previousJobs }
-        DatabaseResetter.runResetBlocking(timeoutMs = 10_000) { entered.await() }
-
-        assertTrue(first.busy.value, "the toggle must push busy onto the controller that started it")
-        assertFalse(second.busy.value, "the toggle must not leak onto the ref's current (later) controller")
-        assertFalse(cacheReadRelease!!.isCompleted, "identity is checked while the cache read remains held")
-        DatabaseResetter.runResetBlocking(timeoutMs = 10_000) {
-            cacheReadRelease!!.complete(Unit)
-            operation.join()
-        }
-        assertTrue(operation.isCompleted, "the cache read and its finally must finish")
-        assertFalse(first.busy.value, "completion must balance busy on its original controller")
-        assertFalse(second.busy.value, "completion must leave the later controller untouched")
+        assertHeldCacheReadBalances("the toggle") { it.setShowRemoved(true) }
     }
 
     /**
@@ -302,14 +282,35 @@ class CloudDocumentsControllerRebuildIsolationTest {
      */
     @Test
     fun `a rescan from an abandoned entry pushes busy onto the entry that started it, not the next entry`() {
+        assertHeldCacheReadBalances("rescan") { it.rescan() }
+    }
+
+    /**
+     * Runs [trigger] on an abandoned entry's controller with the cache read held, so that the operation cannot
+     * finish before busy is checked (#4477), then releases it and checks that busy is balanced.
+     */
+    private fun assertHeldCacheReadBalances(what: String, trigger: (CloudDocumentsController) -> Unit) {
         val activity = buildActivity()
         val first = buildController(activity)
         val second = buildController(activity)
+        val entered = holdCacheRead()
+        val lifecycleJob = requireNotNull(activity.lifecycleScope.coroutineContext[Job])
+        val previousJobs = lifecycleJob.children.toSet()
 
-        first.rescan()
+        trigger(first)
+        val operation = lifecycleJob.children.single { it !in previousJobs }
+        DatabaseResetter.runResetBlocking(timeoutMs = 10_000) { entered.await() }
 
-        assertTrue(first.busy.value, "rescan must push busy onto the controller that started it")
-        assertFalse(second.busy.value, "rescan must not leak onto the ref's current (later) controller")
+        assertTrue(first.busy.value, "$what must push busy onto the controller that started it")
+        assertFalse(second.busy.value, "$what must not leak onto the ref's current (later) controller")
+        assertFalse(cacheReadRelease!!.isCompleted, "identity is checked while the cache read remains held")
+        DatabaseResetter.runResetBlocking(timeoutMs = 10_000) {
+            cacheReadRelease!!.complete(Unit)
+            operation.join()
+        }
+        assertTrue(operation.isCompleted, "the cache read and its finally must finish")
+        assertFalse(first.busy.value, "completion must balance busy on its original controller")
+        assertFalse(second.busy.value, "completion must leave the later controller untouched")
     }
 
     /**
