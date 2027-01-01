@@ -302,6 +302,7 @@ class AndroidCoreStrings(private val context: Context) : CoreStrings {
     override fun restoreAllNewerDetail(sections: String): String = context.getString(R.string.restore_all_newer_detail, sections)
     override val storageFullTitle: String get() = context.getString(R.string.storage_full_title)
     override val storageFullMessage: String get() = context.getString(R.string.storage_full_message)
+    override val chosenFileIncomplete: String get() = context.getString(R.string.chosen_file_incomplete)
     override val restoreFailedUnchanged: String get() = context.getString(R.string.restore_failed_unchanged)
     override fun restoreFailedSection(section: String): String = context.getString(R.string.restore_failed_section, section)
     override val restoreNotUndone: String get() = context.getString(R.string.restore_not_undone)

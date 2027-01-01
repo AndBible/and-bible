@@ -185,7 +185,8 @@ private val GZIP_MAGIC = "1f8b".decodeHex()
 /** Interprets the picker result: a cancelled save picker is neither an error nor a success. */
 @VisibleForTesting fun pickerOutcome(result: DeliveryResult): PickerOutcome = when (result) {
     DeliveryResult.CANCELLED -> PickerOutcome.CANCELLED
-    DeliveryResult.FAILED, DeliveryResult.DISK_FULL -> PickerOutcome.FAILED
+    DeliveryResult.FAILED, DeliveryResult.DISK_FULL,
+    DeliveryResult.FAILED_INCOMPLETE, DeliveryResult.DISK_FULL_INCOMPLETE -> PickerOutcome.FAILED
     DeliveryResult.DELIVERED -> PickerOutcome.DONE
 }
 
@@ -313,9 +314,14 @@ class BackupControl(
             absolute.toString(), fileName, saveOrShare, shareMimeType, saveMimeType, subject, message, chooserTitle,
         )
         val outcome = pickerOutcome(delivered)
-        if (delivered == DeliveryResult.DISK_FULL) {
+        // An overwrite that failed may have destroyed the old content of the chosen file (#4463).
+        val incomplete = strings.chosenFileIncomplete.takeIf {
+            delivered == DeliveryResult.FAILED_INCOMPLETE || delivered == DeliveryResult.DISK_FULL_INCOMPLETE
+        }
+        fun withNote(text: String) = listOfNotNull(text, incomplete).joinToString("\n\n")
+        if (delivered == DeliveryResult.DISK_FULL || delivered == DeliveryResult.DISK_FULL_INCOMPLETE) {
             Log.e(TAG, "Storage full while copying to the chosen location")
-            showStorageFull()
+            showStorageFull(withNote(strings.storageFullMessage))
             return false
         }
         // A cancelled save picker is neither an error nor a success; stay silent.
@@ -330,7 +336,7 @@ class BackupControl(
                 ))
             } else {
                 Log.e(TAG, "Error copying database to chosen location.")
-                host.showErrorReport(errorMsg, null)
+                host.showErrorReport(withNote(errorMsg), null)
             }
         }
 

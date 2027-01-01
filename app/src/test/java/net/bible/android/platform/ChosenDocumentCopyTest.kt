@@ -125,21 +125,21 @@ class ChosenDocumentCopyTest {
     @Test fun aDocumentThatHadContentStaysWhenTheCopyFails() {
         provider.size = 5
         failingWith(IOException("broken pipe"))
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
     @Test fun aDocumentOfUnknownSizeStaysWhenTheCopyFails() {
         provider.size = null
         failingWith(IOException("broken pipe"))
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
     @Test fun aFailingSizeQueryIsAnUnknownSize() {
         provider.queryFails = true
         failingWith(IOException("No space left on device"))
-        assertEquals(DeliveryResult.DISK_FULL, copy())
+        assertEquals(DeliveryResult.DISK_FULL_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
@@ -193,7 +193,7 @@ class ChosenDocumentCopyTest {
     @Test fun aFailedSyncKeepsADocumentThatHadContent() {
         provider.holds(folder.newFile(), "older")
         ShadowSync.errno = OsConstants.EIO
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
@@ -230,7 +230,7 @@ class ChosenDocumentCopyTest {
         val document = provider.holds(folder.newFile(), "older")
         provider.size = 0
         failingWith(IOException("broken pipe"))
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
         assertEquals("older", document.readText())
     }
@@ -247,7 +247,7 @@ class ChosenDocumentCopyTest {
     @Test fun aDocumentThatCannotBeReadIsNotKnownToBeEmpty() {
         provider.refusesReading = true
         failingWith(IOException("broken pipe"))
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
@@ -261,7 +261,7 @@ class ChosenDocumentCopyTest {
                 }
             }
         }
-        assertEquals(DeliveryResult.FAILED, copy())
+        assertEquals(DeliveryResult.FAILED_INCOMPLETE, copy())
         assertEquals("the", document.readText())
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
@@ -448,5 +448,23 @@ class ChosenDocumentCopyTest {
         provider.givesNoStream = true
         assertEquals(DeliveryResult.FAILED, copy())
         assertEquals(listOf(destination), provider.deleted)
+    }
+
+    @Test fun aFullStorageWhileOverwritingIsToldToLeaveTheFileIncomplete() {
+        val document = provider.holds(folder.newFile(), "older")
+        destinationIs {
+            object : FileOutputStream(document) {
+                override fun write(b: ByteArray, off: Int, len: Int) =
+                    throw IOException("write failed: ENOSPC (No space left on device)")
+            }
+        }
+        assertEquals(DeliveryResult.DISK_FULL_INCOMPLETE, copy())
+    }
+
+    /** A document that was known to be empty had nothing to lose, also when it cannot be removed. */
+    @Test fun anEmptyDocumentThatCannotBeRemovedIsNotToldAsIncomplete() {
+        provider.refuses = true
+        failingWith(IOException("broken pipe"))
+        assertEquals(DeliveryResult.FAILED, copy())
     }
 }
