@@ -46,7 +46,7 @@ export function noteCaretAt(root: Node, x: number, y: number): NoteCaret | null 
 
 /**
  * Puts the cursor in [content] at [caret], or at the end of the text, and scrolls to show it: [content] itself, and when
- * the cursor of a tapped place is still out of the view between [topOffset] and [bottomOffset], the document.
+ * the cursor is still out of the view between [topOffset] and [bottomOffset], the document.
  */
 export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, topOffset: number, bottomOffset: number) {
     let node: Node | undefined = content;
@@ -79,10 +79,13 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
     if (rect.bottom > field.bottom) content.scrollTop += rect.bottom - field.bottom;
     else if (rect.top < field.top) content.scrollTop -= field.top - rect.top;
 
-    // The page jumps when the editor takes the place of the note, as the editor is empty for a moment.
-    if (!caret || isInsideOwnScrollBox(content)) return;
+    if (isInsideOwnScrollBox(content)) return;
     rect = cursorRect();
-    if (rect.top < topOffset || rect.bottom > window.innerHeight - bottomOffset) {
-        window.scrollBy({top: rect.top - caret.y, behavior: "instant"});
-    }
+    const visibleBottom = window.innerHeight - bottomOffset;
+    if (rect.top >= topOffset && rect.bottom <= visibleBottom) return;
+    // Back to where the note was tapped: the page jumps when the editor takes its place, as the editor is empty for a
+    // moment. Without a tap (the edit button), only as far as shows the cursor.
+    const top = caret ? rect.top - caret.y
+        : rect.bottom > visibleBottom ? rect.bottom - visibleBottom : rect.top - topOffset;
+    window.scrollBy({top, behavior: "instant"});
 }

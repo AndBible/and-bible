@@ -148,15 +148,21 @@ function cursorTop(): number | null {
 }
 
 /**
- * Keeps the line of the cursor in view in [getField], the text of a note in a low popup (`ModalDialog`, #4436): the field
- * shrinks to a line or two when the on-screen keyboard opens, and browsers do not scroll it for that.
+ * Keeps the line of the cursor in view in [getField], the text of a note, when the field shrinks, as a popup's does when
+ * the on-screen keyboard opens (#4461): browsers do not scroll it for that. A field that grows is left where the reader
+ * scrolled it, except in a low popup (`ModalDialog`, #4436), whose field is a line or two.
  */
-export function useCursorInLowField(getField: () => HTMLElement | null | undefined) {
+export function useCursorInShrinkingField(getField: () => HTMLElement | null | undefined) {
     let observer: ResizeObserver | undefined;
+
+    let height = 0;
 
     function reveal() {
         const field = getField();
-        if (!field || document.activeElement !== field || !field.closest(".low")) return;
+        if (!field) return;
+        const shrunk = field.clientHeight < height;
+        height = field.clientHeight;
+        if (document.activeElement !== field || !(shrunk || field.closest(".low"))) return;
         const top = cursorTop();
         if (top === null) return;
         const {fontSize, lineHeight} = getComputedStyle(field);
