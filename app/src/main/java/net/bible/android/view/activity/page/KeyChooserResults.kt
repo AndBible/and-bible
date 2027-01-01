@@ -198,9 +198,10 @@ object KeyChooserResults {
             val bookAndKey = BookAndKeySerialized.fromJSON(it).resolve(fakeBookFactory)
             return bookAndKey.document to bookAndKey
         }
-        // The knowledge graph module can be removed while its chooser is open: its book still shows an "unavailable" page.
-        val book = Books.installed().getBook(chosen.bookInitials)
-            ?: KnowledgeGraphBookManager.bookFor(chosen.bookInitials)
+        // The graph's own book first: another module can have its initials, and the graph's module can be
+        // removed while its chooser is open.
+        val book = KnowledgeGraphBookManager.bookFor(chosen.bookInitials)
+            ?: Books.installed().getBook(chosen.bookInitials)
             ?: fakeBookFactory.giveDoesNotExist(chosen.bookInitials!!)
         val key = try {
             book.getKey(chosen.osisRef)

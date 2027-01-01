@@ -57,14 +57,17 @@ data class KgChooserState(
     val rows: List<KgChooserRow>,
     /** The rows are the theme tree. */
     val isTree: Boolean,
-    /** There are more results than the rows. */
-    val isCut: Boolean,
+    /** When a list in [rows] is cut: how many of it are there. */
+    val cutAt: Int?,
     /** The query and type that [rows] belong to. */
     val shown: Pair<String, String?>?,
 )
 
-/** The most results of a search that are listed. */
+/** The most results of a typed search that are listed. Without a search all are. */
 internal const val RESULT_LIMIT = 200
+
+/** The most themes listed at the top, and directly below one theme. */
+internal const val THEME_LIMIT = 500
 
 /** Browsing and searching the entities of the knowledge graph. Nothing is read before [run]. */
 class KnowledgeGraphChooserController(
@@ -81,7 +84,9 @@ class KnowledgeGraphChooserController(
         val version: Int = 0,
     )
 
-    private class Result(val rows: List<KgChooserRow>, val isTree: Boolean = false, val isCut: Boolean = false)
+    private class Level(val themes: List<KgEntitySummary>, val isCut: Boolean)
+
+    private class Result(val rows: List<KgChooserRow>, val isTree: Boolean = false, val cutAt: Int? = null)
 
     private val requests = MutableStateFlow(Request())
 
@@ -94,7 +99,7 @@ class KnowledgeGraphChooserController(
             query = "",
             rows = emptyList(),
             isTree = false,
-            isCut = false,
+            cutAt = null,
             shown = null,
         )
     )
@@ -115,13 +120,23 @@ class KnowledgeGraphChooserController(
         requests.update { it.copy(expanded = if (rowId in it.expanded) it.expanded - rowId else it.expanded + rowId) }
     }
 
+    /** What the reader has typed, chosen and opened, for [restore]. */
+    fun save(): List<String?> = requests.value.let { listOf(it.query, it.type) + it.expanded }
+
+    /** Brings back what [save] gave, before [run]. */
+    fun restore(saved: List<String?>) {
+        setQuery(saved[0].orEmpty())
+        setType(saved[1])
+        requests.update { it.copy(expanded = saved.drop(2).filterNotNull().toSet()) }
+    }
+
     /** Works until cancelled. */
     suspend fun run() {
         val subscription = changes().subscribe { reload() }
         try {
             reload() // changes while not running were missed
             // The themes below each theme (null: the top ones), for one version of the graph.
-            val levels = mutableMapOf<String?, List<KgEntitySummary>>()
+            val levels = mutableMapOf<String?, Level>()
             var levelsVersion = -1
             requests.collectLatest { request ->
                 val availability = graph.availability.value
@@ -150,7 +165,7 @@ class KnowledgeGraphChooserController(
                         types = types,
                         rows = result.rows,
                         isTree = result.isTree,
-                        isCut = result.isCut,
+                        cutAt = result.cutAt,
                         shown = request.query.ifBlank { "" } to request.type,
                     )
                 }
@@ -167,55 +182,63 @@ class KnowledgeGraphChooserController(
         return TYPES.filter { it in present }
     }
 
-    private suspend fun find(request: Request, levels: MutableMap<String?, List<KgEntitySummary>>): Result {
+    private suspend fun find(request: Request, levels: MutableMap<String?, Level>): Result {
         val lang = language()
         if (request.type == THEME && request.query.isBlank()) {
-            return Result(tree(request.expanded, levels, lang), isTree = true)
+            return tree(request.expanded, levels, lang)
         }
-        val found = graph.search(request.query, setOfNotNull(request.type), lang, RESULT_LIMIT + 1)
+        val types = setOfNotNull(request.type)
+        if (request.query.isBlank()) {
+            // The search reads and sorts all names in any case, so a limit would save next to nothing.
+            return Result(graph.search("", types, lang, Int.MAX_VALUE).distinctBy { it.key }.map { KgChooserRow(it.key, it) })
+        }
+        val found = graph.search(request.query, types, lang, RESULT_LIMIT + 1)
         val rows = found.take(RESULT_LIMIT).distinctBy { it.key }.map { KgChooserRow(it.key, it) }
-        return Result(rows, isCut = found.size > RESULT_LIMIT)
+        return Result(rows, cutAt = RESULT_LIMIT.takeIf { found.size > it })
     }
 
     private suspend fun tree(
         expanded: Set<String>,
-        levels: MutableMap<String?, List<KgEntitySummary>>,
+        levels: MutableMap<String?, Level>,
         lang: String,
-    ): List<KgChooserRow> {
+    ): Result {
         val rows = mutableListOf<KgChooserRow>()
+        var isCut = false
 
-        suspend fun level(parent: String?): List<KgEntitySummary> {
+        suspend fun level(parent: String?): Level {
             currentCoroutineContext().ensureActive()
             return levels.getOrPut(parent) { themes(parent, lang) }
         }
 
-        suspend fun add(themes: List<KgEntitySummary>, path: List<String>) {
+        suspend fun add(themes: List<KgEntitySummary>, path: List<String>, ofCutLevel: Boolean) {
+            if (ofCutLevel) isCut = true
             for (theme in themes) {
                 val way = path + theme.key
                 val id = way.joinToString(ID_SEPARATOR)
                 // The data can have cycles.
-                val below = level(theme.key).filter { it.key !in way }
+                val level = level(theme.key)
+                val below = level.themes.filter { it.key !in way }
                 val isExpanded = if (below.isEmpty()) null else id in expanded
                 rows += KgChooserRow(id, theme, path.size, isExpanded)
-                if (isExpanded == true) add(below, way)
+                if (isExpanded == true) add(below, way, level.isCut)
             }
         }
 
-        add(level(null), emptyList())
-        return rows
+        level(null).let { add(it.themes, emptyList(), it.isCut) }
+        return Result(rows, isTree = true, cutAt = THEME_LIMIT.takeIf { isCut })
     }
 
     /** The themes directly below [parent], or the top ones. */
-    private fun themes(parent: String?, lang: String): List<KgEntitySummary> {
+    private fun themes(parent: String?, lang: String): Level {
         val key = if (parent == null) KgKey.Start else KgKey.Entity(parent)
         val section = if (parent == null) "themes" else "narrower"
-        return graph.rows(key, section, 0, MAX_LEVEL, lang).mapNotNull { it.ref }.distinctBy { it.key }
+        val found = graph.rows(key, section, 0, THEME_LIMIT + 1, lang)
+        return Level(found.take(THEME_LIMIT).mapNotNull { it.ref }.distinctBy { it.key }, isCut = found.size > THEME_LIMIT)
     }
 
     private companion object {
         const val THEME = "theme"
         val TYPES = listOf("person", "place", "event", THEME, "group", "being", "thing")
-        const val MAX_LEVEL = 500
         const val ID_SEPARATOR = "\u001F"
     }
 }

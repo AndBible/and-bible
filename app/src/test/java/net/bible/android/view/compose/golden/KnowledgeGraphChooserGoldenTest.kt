@@ -66,7 +66,7 @@ class KnowledgeGraphChooserGoldenTest {
         isTree: Boolean = false,
     ) = KgChooserState(
         isAvailable = isAvailable, isLoading = false, types = if (isAvailable) types else emptyList(), type = type,
-        query = query, rows = rows, isTree = isTree, isCut = false, shown = query to type,
+        query = query, rows = rows, isTree = isTree, cutAt = null, shown = query to type,
     )
 
     private fun screen(state: KgChooserState): @Composable () -> Unit = {

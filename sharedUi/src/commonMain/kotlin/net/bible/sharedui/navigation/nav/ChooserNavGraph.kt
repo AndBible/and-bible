@@ -30,6 +30,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.savedstate.read
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.nav.DocumentResult
@@ -287,7 +289,10 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
     // ——— KNOWLEDGE GRAPH CHOOSER ———
     composable(route = NavRoutes.KNOWLEDGE_GRAPH_CHOOSER) { entry ->
         val d = deps.knowledgeGraphChooser
-        val controller = remember { d.controllerFor() }
+        // Kept when Android recreates the activity: folding, a split-screen resize, a dark mode switch.
+        val controller = rememberSaveable(
+            saver = listSaver(save = { it.save() }, restore = { saved -> d.controllerFor().apply { restore(saved) } }),
+        ) { d.controllerFor() }
         LaunchedEffect(d.title) { deps.setWindowTitle(d.title) }
         LaunchedEffect(controller) { controller.run() }
         val state by controller.state.collectAsState()

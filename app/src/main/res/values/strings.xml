@@ -2763,6 +2763,8 @@
     <string name="knowledge_graph_thing">Thing</string>
     <string name="knowledge_graph_expand">Expand %1$s</string>
     <string name="knowledge_graph_collapse">Collapse %1$s</string>
+    <!-- Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level. -->
+    <string name="knowledge_graph_theme_level">Level %1$d</string>
     <string name="knowledge_graph_no_matches">No matches</string>
     <string name="knowledge_graph_not_installed">The Bible Knowledge Graph is not installed.</string>
     <string name="knowledge_graph_results_cut">Only the first %1$d are shown. Type more letters to narrow the list.</string>

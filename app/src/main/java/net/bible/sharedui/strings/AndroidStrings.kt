@@ -1479,5 +1479,6 @@ class AndroidStrings(private val context: Context) : Strings {
     override fun knowledgeGraphCollapse(name: String): String = context.getString(R.string.knowledge_graph_collapse, name)
     override val knowledgeGraphNoMatches: String get() = context.getString(R.string.knowledge_graph_no_matches)
     override val knowledgeGraphNotInstalled: String get() = context.getString(R.string.knowledge_graph_not_installed)
+    override fun knowledgeGraphThemeLevel(level: Int): String = context.getString(R.string.knowledge_graph_theme_level, level)
     override fun knowledgeGraphResultsCut(count: Int): String = context.getString(R.string.knowledge_graph_results_cut, count)
 }

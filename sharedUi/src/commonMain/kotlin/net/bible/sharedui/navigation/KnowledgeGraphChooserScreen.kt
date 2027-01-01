@@ -54,6 +54,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,7 @@ import net.bible.sharedui.components.AbLoadingIndicator
 import net.bible.sharedui.components.AbScaffold
 import net.bible.sharedui.components.AbSearchField
 import net.bible.sharedui.components.abFilterChipColors
+import net.bible.sharedui.components.menuButtonSemantics
 import net.bible.sharedui.components.rememberControllerText
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
@@ -99,27 +102,30 @@ fun KnowledgeGraphChooserScreen(
                 onValueChange = { queryText.edit(it, onQueryChange) },
                 placeholder = strings.knowledgeGraphSearchHint,
             )
+            if (state.isLoading) {
+                // Not in the list: without its rows that one would lose the scroll position that was saved.
+                if (state.isAvailable) TypeChips(state, onTypeChange)
+                AbLoadingIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                return@Column
+            }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize().volumeScrollTarget(listState)) {
                 // Int keys, so that they cannot be the id of a row.
                 if (state.isAvailable) item(key = 0) { TypeChips(state, onTypeChange) }
                 when {
-                    state.isLoading -> item(key = 1) {
-                        AbLoadingIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-                    }
-                    !state.isAvailable -> item(key = 2) { Message(strings.knowledgeGraphNotInstalled) }
-                    state.rows.isEmpty() -> item(key = 3) { Message(strings.knowledgeGraphNoMatches) }
+                    !state.isAvailable -> item(key = 1) { Message(strings.knowledgeGraphNotInstalled) }
+                    state.rows.isEmpty() -> item(key = 2) { Message(strings.knowledgeGraphNoMatches) }
                 }
                 items(state.rows, key = { it.id }) { row ->
                     val select = { onSelect(KgKey.Entity(row.ref.key)) }
                     if (state.isTree) ThemeRow(row, select, onToggle) else ResultRow(row, select)
                 }
-                if (state.isCut) item(key = 4) {
+                state.cutAt?.let { item(key = 3) {
                     Text(
-                        strings.knowledgeGraphResultsCut(RESULT_LIMIT),
+                        strings.knowledgeGraphResultsCut(it),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     )
-                }
+                } }
             }
         }
     }
@@ -172,7 +178,12 @@ private fun ThemeRow(row: KgChooserRow, onSelect: () -> Unit, onToggle: (String)
     val strings = LocalStrings.current
     val indent = 24.dp * minOf(row.depth, MAX_INDENT)
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect)
+        modifier = Modifier.fillMaxWidth()
+            .semantics { stateDescription = strings.knowledgeGraphThemeLevel(row.depth + 1) }
+            .then(
+                if (row.isExpanded == null) Modifier else Modifier.menuButtonSemantics(row.isExpanded) { onToggle(row.id) }
+            )
+            .clickable(onClick = onSelect)
             .padding(start = 4.dp + indent, end = 16.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

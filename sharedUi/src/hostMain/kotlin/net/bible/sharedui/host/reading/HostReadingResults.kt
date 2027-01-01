@@ -301,9 +301,10 @@ class PageManagerChooserTarget(
             return
         }
         val initials = result.book ?: return
-        // The knowledge graph module can be removed while its chooser is open: its book still shows an "unavailable" page.
-        val book = Books.installed().getBook(initials)
-            ?: KnowledgeGraphBookManager.bookFor(initials)
+        // The graph's own book first: another module can have its initials, and the graph's module can be
+        // removed while its chooser is open.
+        val book = KnowledgeGraphBookManager.bookFor(initials)
+            ?: Books.installed().getBook(initials)
             ?: fakeBooks().giveDoesNotExist(initials)
         pageManager.setCurrentDocumentAndKey(book, book.getKey(result.key))
     }

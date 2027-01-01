@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -40,6 +41,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -156,7 +158,7 @@ class KnowledgeGraphChooserTest {
         assertTrue(state.isAvailable)
         assertFalse(state.isLoading)
         assertFalse(state.isTree)
-        assertFalse(state.isCut)
+        assertNull(state.cutAt)
         assertEquals("" to null, state.shown)
         assertEquals(listOf("person", "place", "event", "theme", "group", "being", "thing"), state.types)
         assertEquals(22, state.rows.size)
@@ -247,15 +249,43 @@ class KnowledgeGraphChooserTest {
         assertEquals(ids.size, ids.toSet().size)
     }
 
-    @Test fun onlyTheFirstTwoHundredAreShown() = runTest {
+    @Test fun aSearchShowsTheFirstTwoHundredAndBrowsingAll() = runTest {
         val graph = FakeGraph().apply { found = { query -> List(if (query == "x") 200 else 300) { person("$it") } } }
         val controller = controller(graph)
-        assertEquals(200, controller.state.value.rows.size)
-        assertTrue(controller.state.value.isCut)
-        assertEquals("199", controller.names.last())
+        for (blank in listOf("", "  ")) {
+            query(controller, blank)
+            assertEquals(300, controller.state.value.rows.size)
+            assertNull(controller.state.value.cutAt)
+        }
         query(controller, "x")
         assertEquals(200, controller.state.value.rows.size)
-        assertFalse(controller.state.value.isCut)
+        assertNull(controller.state.value.cutAt)
+        query(controller, "y")
+        assertEquals(200, controller.state.value.rows.size)
+        assertEquals(200, controller.state.value.cutAt)
+        assertEquals("199", controller.names.last())
+    }
+
+    @Test fun aCutLevelOfTheThemesIsToldWhileItIsShown() = runTest {
+        val graph = FakeGraph().apply {
+            children = mapOf(null to listOf("a", "b"), "a" to List(501) { "a$it" }, "b" to List(500) { "b$it" })
+        }
+        val controller = controller(graph)
+        type(controller, "theme")
+        assertNull(controller.state.value.cutAt)
+        controller.toggleFirst("b")
+        runCurrent()
+        assertEquals(502, controller.state.value.rows.size)
+        assertNull(controller.state.value.cutAt)
+        controller.toggleFirst("a")
+        runCurrent()
+        assertEquals(1002, controller.state.value.rows.size)
+        assertEquals(500, controller.state.value.cutAt)
+        graph.children = mapOf(null to List(501) { "$it" })
+        events.emit()
+        runCurrent()
+        assertEquals(500, controller.state.value.rows.size)
+        assertEquals(500, controller.state.value.cutAt)
     }
 
     @Test fun anOutdatedQueryIsNeverPublishedAndNoneRunsOnTheCallersThread() = runBlocking {
@@ -487,6 +517,21 @@ class KnowledgeGraphChooserTest {
         assertEquals(0, count("Music"))
     }
 
+    @Test fun aScreenReaderIsToldTheLevelOfAThemeAndWhetherItIsOpen() = runComposeUiTest {
+        show(Installation().graph)
+        click("Themes")
+        fun row(name: String) = onNodeWithText(name).fetchSemanticsNode().config
+        assertEquals("Level 1", row("Craft")[SemanticsProperties.StateDescription])
+        assertTrue(SemanticsActions.Expand in row("Craft"))
+        assertFalse(SemanticsActions.Collapse in row("Craft"))
+        onNodeWithText("Craft").performSemanticsAction(SemanticsActions.Expand)
+        waitForIdle()
+        assertTrue(SemanticsActions.Collapse in row("Craft"))
+        assertFalse(SemanticsActions.Expand in row("Craft"))
+        assertEquals("Level 2", row("Music")[SemanticsProperties.StateDescription])
+        assertFalse(SemanticsActions.Expand in row("Music") || SemanticsActions.Collapse in row("Music"))
+    }
+
     @Test fun noMatches() = runComposeUiTest {
         show(Installation().graph)
         onNode(hasSetTextAction()).performTextInput("qqq")
@@ -502,6 +547,8 @@ class KnowledgeGraphChooserTest {
 
     @Test fun aCutListSaysSo() = runComposeUiTest {
         show(FakeGraph().apply { found = { List(201) { person("name $it") } } })
+        onNode(hasSetTextAction()).performTextInput("n")
+        waitForIdle()
         val footer = "Only the first 200 are shown. Type more letters to narrow the list."
         scrollTo(footer)
         onNodeWithText(footer).assertIsDisplayed()
@@ -509,6 +556,8 @@ class KnowledgeGraphChooserTest {
 
     @Test fun aCutListWithDuplicatesStillNamesTheLimit() = runComposeUiTest {
         show(FakeGraph().apply { found = { List(201) { person("name ${it / 2}") } } })
+        onNode(hasSetTextAction()).performTextInput("n")
+        waitForIdle()
         val footer = "Only the first 200 are shown. Type more letters to narrow the list."
         scrollTo(footer)
         onNodeWithText(footer).assertIsDisplayed()

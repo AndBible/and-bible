@@ -18,6 +18,18 @@ package net.bible.android.view.compose
 
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.runtime.Composable
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -192,8 +204,12 @@ class ChooserInGraphResultTest {
         )
     }
 
-    private fun setGraph(d: ChooserNavDeps, startDestination: String = NavRoutes.READING) {
-        compose.setContent {
+    private fun setGraph(
+        d: ChooserNavDeps,
+        startDestination: String = NavRoutes.READING,
+        setContent: (@Composable () -> Unit) -> Unit = { compose.setContent(it) },
+    ) {
+        setContent {
             navController = rememberNavController()
             ProvideAppLocals {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
@@ -254,6 +270,34 @@ class ChooserInGraphResultTest {
         val result = assertNotNull(keyChooserResults.consume())
         assertEquals("entity/person:alef", result.key)
         assertEquals(KnowledgeGraphBookManager.INITIALS, result.book)
+    }
+
+    /** Folding, a split-screen resize or a dark mode switch. */
+    @Test
+    fun theKnowledgeGraphChooserComesBackAsItWasAfterARecreation() {
+        val restoration = StateRestorationTester(compose)
+        setGraph(deps()) { restoration.setContent(it) }
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        compose.onNodeWithText("Themes").performClick()
+        compose.onNodeWithContentDescription("Expand Craft").performClick()
+        compose.onNodeWithText("Music").assertExists()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Themes").assertIsSelected()
+        compose.onNodeWithText("Music").assertExists()
+
+        compose.onNodeWithText("All").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("tarn")
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNode(hasSetTextAction()).assertTextContains("tarn")
+        compose.onNodeWithText("All").assertIsSelected()
+        compose.onNodeWithText("Black Tarn").assertExists()
+        compose.onNodeWithText("Alef").assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction()).performTextClearance()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("The homeward walk"))
+        compose.onNodeWithText("Alef").assertDoesNotExist()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("The homeward walk").assertIsDisplayed()
     }
 
     @Test

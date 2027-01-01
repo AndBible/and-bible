@@ -33,6 +33,10 @@ import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.SwordGenBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.book.sword.SwordBookDriver
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBackend
 import net.bible.sharedcore.reading.KeyChooserKind
 import net.bible.sharedcore.reading.ReadingQuickSheet
 import net.bible.sharedlogic.fixtures.StartupFixture
@@ -257,6 +261,25 @@ class KeyChooserEntryPointsTest {
             Books.installed().removeBook(graphBook)
         }
         answer()
+    }
+
+    @Test fun aKnowledgeGraphAnswerNeverOpensAnotherModuleWithItsInitials() = withHost { _, control ->
+        val pageManager = control.activeWindow.pageManager
+        val target = hostChooserTarget(KoinPlatform.getKoin(), HostStartup.stringTable, pageManager, HostReadingReady.scope)
+        val metadata = SwordBookMetaData(
+            ("[${KnowledgeGraphBookManager.INITIALS}]\nDescription=Other\nCategory=Generic Books\nLang=en\nVersion=1.0\n" +
+                "Encoding=UTF-8\nSourceType=OSIS\nModDrv=RawGenBook").encodeToByteArray(),
+            KnowledgeGraphBookManager.INITIALS,
+        ).also { it.setDriver(SwordBookDriver.instance()) }
+        val other = SwordGenBook(metadata, KnowledgeGraphBackend(metadata))
+        Books.installed().addBook(other)
+        try {
+            target.applyKey(KeyChooserResult(key = alef.getOsisRef(), book = KnowledgeGraphBookManager.INITIALS))
+            assertSame<Any?>(graphBook, pageManager.currentPage.currentDocument)
+            assertEquals(alef, pageManager.currentPage.key)
+        } finally {
+            Books.installed().removeBook(other)
+        }
     }
 
     @Test fun dictionaryKeepsItsFullScreenChooser() = withHost { host, control ->

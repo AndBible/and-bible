@@ -1562,6 +1562,7 @@ interface Strings {
     fun knowledgeGraphCollapse(name: String): String        // R.string.knowledge_graph_collapse
     val knowledgeGraphNoMatches: String                     // R.string.knowledge_graph_no_matches
     val knowledgeGraphNotInstalled: String                  // R.string.knowledge_graph_not_installed
+    fun knowledgeGraphThemeLevel(level: Int): String        // R.string.knowledge_graph_theme_level
     fun knowledgeGraphResultsCut(count: Int): String        // R.string.knowledge_graph_results_cut
 }
 
