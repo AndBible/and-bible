@@ -17,6 +17,8 @@
 
 package net.bible.android.control.bookmark
 
+import net.bible.android.common.toV11n
+import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import net.bible.service.db.KjvaMappingChanges
 import net.bible.test.testAppSettings
@@ -2644,15 +2646,18 @@ newlines
         textRange = null, wholeVerse = true, book = Books.installed().getBook("FinRK") as AbstractPassageBook,
     ).apply { notes = "a note" }.also { bookmarkControl.addOrUpdateBibleBookmark(it) }
 
+    /** The columns that apps with the former mapping wrote: the versification came with the corrected one. */
+    private val formerColumns = BookmarkCsvUtils.availableColumns.map { it.key } - BookmarkCsvUtils.HEADER_VERSIFICATION
+
     /** The export of [bookmark] as an app with the former mapping wrote it. */
-    private suspend fun formerExport(bookmark: BookmarkEntities.BibleBookmarkWithNotes, columns: List<String>? = null): String {
+    private suspend fun formerExport(bookmark: BookmarkEntities.BibleBookmarkWithNotes, columns: List<String> = formerColumns): String {
         val former = KjvaMappingChanges.formerKjvaRange(bookmark.verseRange)!!
         val current = bookmark.kjvVerseRange
         assertNotEquals(former, current)
         fun cells(range: VerseRange) = listOf(range.start.ordinal, range.end.ordinal).let { (a, b) ->
-            if (columns == null || BookmarkCsvUtils.HEADER_ORDINAL_END in columns) ";$a;$b" else ";$a"
+            if (BookmarkCsvUtils.HEADER_ORDINAL_END in columns) ";$a;$b" else ";$a"
         }
-        val text = if (columns == null) exportText() else exportText(columns)
+        val text = exportText(columns)
         assertTrue(text, cells(current) in text)
         return text.replace(cells(current), cells(former))
     }
@@ -2665,7 +2670,7 @@ newlines
         for (ref in listOf("Ps.51.2", "Ps.51.2-Ps.51.4", "Ps.50.3-Ps.51.2", "2Cor.13.12")) {
             val bookmark = saveGerman(ref)
             val before = stored(bookmark.id)
-            for (columns in listOf(null, listOf(id, start, end), listOf(id, start), listOf(id, BookmarkCsvUtils.HEADER_OSIS_REF, start, end))) {
+            for (columns in listOf(formerColumns, listOf(id, start, end), listOf(id, start), listOf(id, BookmarkCsvUtils.HEADER_OSIS_REF, start, end))) {
                 // The start of a range that only ends on a changed verse is the same as ever.
                 if (columns == listOf(id, start) && ref == "Ps.50.3-Ps.51.2") continue
                 val result = importText(formerExport(bookmark, columns))
@@ -2706,6 +2711,106 @@ newlines
             assertEquals(bookmark.kjvVerseRange, imported.kjvVerseRange)
             bookmarkControl.deleteBookmark(imported)
         }
+    }
+
+    // Files of this version: the row names its versification and has the current ordinals.
+
+    private fun csvBookmark(verseRange: VerseRange) =
+        BookmarkEntities.BibleBookmarkWithNotes(verseRange = verseRange, textRange = null, wholeVerse = true, book = null)
+
+    private fun range(v11n: String, ref: String) = VerseRangeFactory.fromString(Versifications.instance().getVersification(v11n), ref)
+
+    /**
+     * The corrected verses, and the psalm titles that are a verse of their own. A title is the KJVA verse 0, which no longer
+     * tells where it came from: read as KJVA it is taken as verse 1, and that is another verse of the psalm.
+     */
+    @Test
+    fun anExportIntoAnEmptyDatabaseKeepsEveryCorrectedVerseAndPsalmTitle(): Unit = runBlocking {
+        val verses = KjvaMappingChanges.versifications.associateWith { name ->
+            val v11n = Versifications.instance().getVersification(name)!!
+            val titles = (1..v11n.maximumOrdinal()).filter { Verse(v11n, it).run { verse > 0 && toV11n(KJVA).verse == 0 } }
+            (KjvaMappingChanges.changedOrdinals(name) + titles).distinct().map { VerseRange(v11n, Verse(v11n, it)) }
+        }
+        assertTrue(KjvaMappingChanges.versifications.sumOf { KjvaMappingChanges.changedOrdinals(it).size } >= 68)
+        assertEquals(82, verses.getValue("German").count { it.start.toV11n(KJVA).verse == 0 && KjvaMappingChanges.formerKjvaRange(it) == null })
+        val bookmarks = verses.values.flatten().map(::csvBookmark)
+        val out = ByteArrayOutputStream()
+        BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), bookmarks, bookmarkControl)
+
+        assertEquals(bookmarks.size, importText(out.toString("UTF-8")).created)
+
+        val imported = bookmarkControl.allBibleBookmarks().associateBy { it.id }
+        fun text(range: VerseRange) = "${range.versification.name} ${range.getOsisRef()}"
+        val moved = bookmarks.mapNotNull { bookmark ->
+            val found = imported.getValue(bookmark.id)
+            if (found.verseRange == bookmark.verseRange && found.kjvVerseRange == bookmark.kjvVerseRange) null
+            else "${text(bookmark.verseRange)} became ${text(found.verseRange)}"
+        }
+        assertEquals("${moved.size} moved", "", moved.joinToString("\n"))
+    }
+
+    @Test
+    fun anExportOfARangeOrOfFewColumnsKeepsTheVerse(): Unit = runBlocking {
+        val ordinals = listOf(BookmarkCsvUtils.HEADER_ORDINAL_START, BookmarkCsvUtils.HEADER_ORDINAL_END)
+        val osisRef = BookmarkCsvUtils.HEADER_OSIS_REF
+        val selections = listOf(
+            listOf(osisRef) + ordinals, listOf(osisRef, ordinals[0]), listOf(BookmarkCsvUtils.HEADER_BIBLE_REF) + ordinals,
+            listOf("book", "chapterStart", "verseStart", "chapterEnd", "verseEnd") + ordinals,
+        )
+        for (ref in listOf("Ps.51.2", "Ps.51.2-Ps.51.4", "Ps.50.3-Ps.51.2", "Ps.51.1-Ps.51.2", "2Cor.13.12", "Gen.1.1",
+            // Written without verse numbers: a whole chapter, two of them, and a book.
+            "Ps.51.1-Ps.51.21", "Ps.51.1-Ps.52.11", "Obad.1.1-Obad.1.21",
+        )) {
+            val bookmark = csvBookmark(range("German", ref))
+            for (columns in selections) {
+                val out = ByteArrayOutputStream()
+                BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), listOf(bookmark), bookmarkControl, columns + BookmarkCsvUtils.HEADER_VERSIFICATION)
+                importText(out.toString("UTF-8"))
+                val imported = bookmarkControl.allBibleBookmarks().single()
+                assertEquals("$ref $columns", bookmark.verseRange, imported.verseRange)
+                bookmarkControl.deleteBookmark(imported)
+            }
+        }
+    }
+
+    @Test
+    fun aRangeFromTheIntroductionOfAChapterKeepsItsStart(): Unit = runBlocking {
+        val end = range("German", "Ps.51.21").start
+        val bookmark = csvBookmark(VerseRange(end.versification, Verse(end.versification, end.book, 51, 0), end))
+        val out = ByteArrayOutputStream()
+        BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), listOf(bookmark), bookmarkControl)
+        importText(out.toString("UTF-8"))
+        assertEquals(bookmark.verseRange, bookmarkControl.allBibleBookmarks().single().verseRange)
+    }
+
+    @Test
+    fun ordinalsThatDisagreeWithTheReferenceStillCountWhenTheRowNamesAVersification(): Unit = runBlocking {
+        val target = VerseRangeFactory.fromString(KJVA, "Ps.51.7")
+        importText("osisRef;ordinalStart;ordinalEnd;versification\nPs.51.2;${target.start.ordinal};${target.end.ordinal};German\n")
+        assertEquals(target, bookmarkControl.allBibleBookmarks().single().verseRange)
+    }
+
+    /** Only apps with the corrected mapping name the versification, so the former ordinals in such a row are the user's edit. */
+    @Test
+    fun theFormerOrdinalsInARowThatNamesAVersificationMoveTheBookmark(): Unit = runBlocking {
+        val bookmark = saveGerman("Ps.51.2")
+        val former = KjvaMappingChanges.formerKjvaRange(bookmark.verseRange)!!
+        val columns = formerColumns + BookmarkCsvUtils.HEADER_VERSIFICATION
+        assertEquals(1, importText(formerExport(bookmark, columns)).updated)
+        assertEquals(former, bookmarkControl.bibleBookmarkById(bookmark.id)!!.verseRange)
+    }
+
+    /** The bookmark was moved on another device; its ordinals alone would make it KJVA Ps 52:0, and show it a verse too late. */
+    @Test
+    fun anExportThatMovesABookmarkToAPsalmTitleKeepsTheVerse(): Unit = runBlocking {
+        val bookmark = saveGerman("Gen.1.1")
+        val moved = csvBookmark(range("German", "Ps.52.2")).apply { id = bookmark.id }
+        val out = ByteArrayOutputStream()
+        BookmarkCsvUtils.exportBookmarksToCsv(out.sink(), listOf(moved), bookmarkControl)
+        assertEquals(1, importText(out.toString("UTF-8")).updated)
+        val imported = bookmarkControl.bibleBookmarkById(bookmark.id)!!
+        assertEquals(moved.verseRange, imported.verseRange)
+        assertEquals(moved.kjvVerseRange, imported.kjvVerseRange)
     }
 
     /** Only a reference that was mapped to the row's ordinals counts; otherwise the ordinals do, as always. */
