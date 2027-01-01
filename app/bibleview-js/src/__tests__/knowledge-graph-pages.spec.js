@@ -64,8 +64,8 @@ const PAGE_TYPES = {
     "map": [],
     "map-of-journey": ["Not located"],
     "map-of-verses": ["Not located"],
-    "timeline": [],
-    "timeline-of-person": [],
+    "timeline": ["Genesis"],
+    "timeline-of-person": ["Genesis"],
 };
 
 describe("knowledge graph pages", () => {

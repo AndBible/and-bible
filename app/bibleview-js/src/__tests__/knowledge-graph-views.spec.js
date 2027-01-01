@@ -102,14 +102,6 @@ const map = values => ({
     type: "map", scope: ref("place", "x"), verses: null, title: "Title of the map", markers: [], routes: [], notLocated: [],
     sources: [], ...values,
 });
-const timelineItem = (name, kind = "event") => ({
-    ref: ref(kind === "event" ? "event" : "person", name), kind, sort: 1, yearFrom: null, yearTo: null, certainty: "stated",
-    book: null, bookName: null, passage: null,
-});
-const timeline = values => ({
-    type: "timeline", scope: ref("person", "x"), chronology: null, total: 0, offset: 0, items: [], anchor: null, sources: [],
-    ...values,
-});
 
 const back = wrapper => [wrapper.get(".kg-open-page").text(), wrapper.get(".kg-open-page").attributes("href")];
 const listed = wrapper => wrapper.findAll("ul.kg-list a").map(a => [a.text(), a.attributes("href")]);
@@ -153,27 +145,5 @@ describe("the placeholder of the map", () => {
         expect(text(wrapper)).toContain("No place here has a known position.");
         expect(listed(wrapper)).toEqual([entityLink("b", "place")]);
         expect(show(map()).find("h3").exists()).toBe(false);
-    });
-});
-
-describe("the placeholder of the timeline", () => {
-    it("has the name of its scope, a way back and the items", () => {
-        const wrapper = show(timeline({total: 2, items: [timelineItem("e"), timelineItem("x", "birth")]}));
-        expect(head(wrapper)).toEqual(["Timeline", "x"]);
-        expect(back(wrapper)).toEqual(["Open page", kgLink("entity/person:x")]);
-        expect(listed(wrapper)).toEqual([entityLink("e", "event"), entityLink("x", "person")]);
-        expect(text(wrapper)).not.toContain(strings.kgTimelineEmpty);
-    });
-
-    it("of everything has the name of the graph and leads to the start page", () => {
-        const wrapper = show(timeline({scope: null, total: 1, items: [timelineItem("e")]}));
-        expect(head(wrapper)).toEqual(["Timeline", "Bible Knowledge Graph"]);
-        expect(back(wrapper)).toEqual(["Open the start page", kgLink("start")]);
-    });
-
-    it("says that there are no events", () => {
-        const wrapper = show(timeline());
-        expect(text(wrapper)).toContain("The knowledge graph has no events here.");
-        expect(wrapper.find("ul.kg-list").exists()).toBe(false);
     });
 });

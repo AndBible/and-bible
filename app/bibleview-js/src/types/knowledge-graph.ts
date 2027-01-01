@@ -277,9 +277,13 @@ export interface KgTimelineItem {
     /** An astronomical year: 1 BC is 0. */
     yearFrom: number | null
     yearTo: number | null
-    certainty: KgCertainty
+    /** That of the year, or without one that of the position in time. It says nothing of the event itself. */
+    timeCertainty: KgCertainty
+    /** That of the part which the person or place of the timeline has in the event. */
+    partCertainty: KgCertainty
     /** The OSIS id of the book of [passage]. */
     book: string | null
+    /** Its full name. */
     bookName: string | null
     passage: KgVerseRange | null
 }
