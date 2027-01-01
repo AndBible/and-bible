@@ -15,7 +15,8 @@
   - If not, see http://www.gnu.org/licenses/.
   -->
 <template>
-  <KgPageFrame :icon="faLanguage" :kind="strings.kgWord" :title="page.strong" :sources="page.sources">
+  <KgPageFrame :icon="faLanguage" :kind="strings.kgWord" :title="page.strong" :sources="page.sources"
+               :title-mark="uncertain ? strings.kgCertainty_uncertain : undefined">
     <p><a :href="kgStrongLink(page.strong)">{{ strings.kgOpenDictionary }}</a></p>
     <KgSection v-for="section in sections" :key="section.id" :section="section" :page-key="pageKey"/>
   </KgPageFrame>
@@ -29,7 +30,12 @@ import KgSection from "@/components/knowledge-graph/KgSection.vue";
 import {KgWordPage} from "@/types/knowledge-graph";
 import {kgStrongLink, useKgLabels} from "@/composables/knowledge-graph";
 
-const props = defineProps<{ page: KgWordPage, pageKey: string }>();
+const props = defineProps<{
+    page: KgWordPage
+    pageKey: string
+    /** Whether the word has the number of the page is open to doubt. */
+    uncertain?: boolean
+}>();
 
 const {strings, sectionLabel} = useKgLabels();
 const sections = computed(() => props.page.sections.filter(({id}) => sectionLabel(id) !== undefined));

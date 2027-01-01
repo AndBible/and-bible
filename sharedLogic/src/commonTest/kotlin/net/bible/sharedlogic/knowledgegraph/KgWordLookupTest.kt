@@ -27,6 +27,7 @@ import kotlin.test.assertEquals
 class KgWordLookupTest {
     private val files = KgTestFiles()
     private val verse = 1001001
+    private var graphs = 0
 
     @AfterTest fun tearDown() = files.delete()
 
@@ -34,7 +35,7 @@ class KgWordLookupTest {
         val entities = listOf("person:b", "person:a", "theme:c", "relic:d").mapIndexed { i, key ->
             "INSERT INTO entity VALUES (${i + 1}, '$key', '${key.substringBefore(':')}', NULL)"
         }
-        val path = files.database("graph.sqlite3", sql = entities + sql)
+        val path = files.database("graph${graphs++}.sqlite3", sql = entities + sql)
         return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { it.refresh() }
     }
 
@@ -45,8 +46,9 @@ class KgWordLookupTest {
 
     @Test fun referringMentionsOfWhichOnlySomeHaveAPosition() {
         val graph = graph(mention(1, "subject", 1), mention(2, "pronoun", null))
-        assertEquals(KgWordResult(Kind.ENTITY, listOf("person:b"), emptyList(), hasOthers = true), graph.word(1))
-        val choice = KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), emptyList(), hasOthers = true)
+        assertEquals(
+            KgWordResult(Kind.ENTITY, listOf("person:b"), emptyList(), hasOthers = true, isReferring = true), graph.word(1))
+        val choice = KgWordResult(Kind.CHOICE, listOf("person:a", "person:b"), emptyList(), hasOthers = true, isReferring = true)
         assertEquals(choice, graph.word(2))
         assertEquals(choice, graph.word())
     }
@@ -95,6 +97,64 @@ class KgWordLookupTest {
             KgWordResult(Kind.ENTITY, listOf("person:b"), listOf("person:a", "person:b"), hasOthers = true), graph.word(1))
         val both = listOf("person:a", "person:b")
         assertEquals(KgWordResult(Kind.CHOICE, both, both, hasOthers = true), graph.word(3))
+    }
+
+    private fun tabs(graph: KnowledgeGraph, vararg numbers: KgTappedNumber) =
+        graph.wordTap(listOf(verse), numbers.toList())?.let { graph.wordTabs(it, "en", null) }.orEmpty()
+
+    @Test fun aChoicePageTellsWhetherTheWordNamesItsCandidates() {
+        val graph = graph(mention(1, "subject"), mention(2, "pronoun"), mention(1).replace("'H1'", "'H2'"),
+            mention(3, "subject").replace("'H1'", "'H2'"))
+        fun page(strong: String) = graph.page(KgKey.Choice(verse, strong), "en") as KgPage.Choice
+        assertEquals(true, page("H1").referring)
+        assertEquals(false, page("H2").referring, "a naming row wins")
+    }
+
+    @Test fun aTabTellsWhetherTheWordNamesItsEntity() {
+        val graph = graph(mention(1, "subject", 1), mention(2, "subject", 2), mention(3).replace("'H1'", "'H2'"))
+        val (theme, person) = tabs(graph, KgTappedNumber("H1", 1), KgTappedNumber("H2"))
+        assertEquals(listOf("entity/theme:c", false, "H2"), listOf(theme.key, theme.referring, theme.strong), "the name is first")
+        assertEquals(listOf("entity/person:b", true, "H1"), listOf(person.key, person.referring, person.strong))
+        assertEquals("choice/$verse/H1" to true, person.choiceKey to person.choiceReferring)
+        val several = tabs(graph, KgTappedNumber("H1")).single()
+        assertEquals(listOf("choice/$verse/H1", true), listOf(several.key, several.referring))
+    }
+
+    @Test fun tabsAreInTheOrderOfNamesReferencesAndThemes() {
+        val graph = graph("INSERT INTO lexeme VALUES (3, 'H1', 1)", mention(1, "subject").replace("'H1'", "'H2'"),
+            mention(2).replace("'H1'", "'H3'"))
+        assertEquals(listOf("entity/person:a", "entity/person:b", "word/H1"),
+            tabs(graph, KgTappedNumber("H1"), KgTappedNumber("H2"), KgTappedNumber("H3")).map { it.key })
+    }
+
+    @Test fun themesDoNotRefer() {
+        val graph = graph("INSERT INTO lexeme VALUES (3, 'H1', 1)")
+        assertEquals(false, tabs(graph, KgTappedNumber("H1")).single().referring)
+    }
+
+    /** "Abraham" and "said" in one word: the name decides, also about the line that leads to the others. */
+    @Test fun aNameAndAVerbOfOneEntityAreATabOfTheName() {
+        val verb = mention(1, "subject", 1).replace("'H1'", "'H2'")
+        val otherVerb = mention(2, "subject", 2).replace("'H1'", "'H2'")
+        for (numbers in listOf(listOf("H1", "H2"), listOf("H2", "H1"))) {
+            val tapped = numbers.map { KgTappedNumber(it, 1) }.toTypedArray()
+            val one = tabs(graph(mention(1, occurrence = 1), mention(2, occurrence = 2), verb, otherVerb), *tapped).single()
+            assertEquals(listOf(false, "H1", "choice/$verse/H1", false),
+                one.run { listOf(referring, strong, choiceKey, choiceReferring) })
+            val onlyVerbHasOthers = tabs(graph(mention(1), verb, otherVerb), *tapped).single()
+            assertEquals(listOf(false, "choice/$verse/H2", true),
+                onlyVerbHasOthers.run { listOf(referring, choiceKey, choiceReferring) })
+        }
+    }
+
+    @Test fun anUnsureNumberMakesItsTabUncertain() {
+        val graph = graph(mention(1), mention(1).replace("'H1'", "'H2'"), "INSERT INTO lexeme VALUES (3, 'H3', 1)")
+        val unsure = KgTappedNumber("H1", isUnsure = true)
+        assertEquals(KgWordTap(listOf(KgWordTap.Word(verse, "H1", null, isUnsure = true))), graph.wordTap(listOf(verse), listOf(unsure)))
+        assertEquals(true, tabs(graph, unsure).single().uncertain)
+        assertEquals(false, tabs(graph, KgTappedNumber("H1")).single().uncertain)
+        assertEquals(false, tabs(graph, unsure, KgTappedNumber("H2")).single().uncertain, "the other number is sure")
+        assertEquals(true, tabs(graph, KgTappedNumber("H3", isUnsure = true)).single().uncertain, "themes too")
     }
 
     @Test fun withoutASingleVerseOrAValidNumberNothingIsFound() {

@@ -32,12 +32,15 @@ import {useKeyboard} from "@/composables/keyboard";
 import {useStudyPad} from "@/composables/journal";
 import {useMemorization} from "@/composables/memorization";
 import {useReadingProgressSettings} from "@/composables/reading-progress-settings";
+import type {VerseWord} from "@/composables/verse-words";
 
 export const osisFragmentKey: InjectionKey<OsisFragment> = Symbol("osisFragment");
 export const androidKey: InjectionKey<ReturnType<typeof useAndroid>> = Symbol("android");
 export const bibleDocumentInfoKey: InjectionKey<BibleDocumentInfo> = Symbol("bibleDocumentInfo");
 export const osisDocumentInfoKey: InjectionKey<OsisDocumentInfo> = Symbol("osisDocumentInfo");
 export const verseInfoKey: InjectionKey<VerseInfo> = Symbol("verseInfo");
+export const verseWordsKey: InjectionKey<VerseWord[]> = Symbol("verseWords");
+export const noteContentKey: InjectionKey<boolean> = Symbol("noteContent");
 export const modalKey: InjectionKey<ReturnType<typeof useModal>> = Symbol("modal");
 export const keyboardKey: InjectionKey<ReturnType<typeof useKeyboard>> = Symbol("keyboard");
 export const footnoteCountKey: InjectionKey<FootNoteCount> = Symbol("footnoteCount");

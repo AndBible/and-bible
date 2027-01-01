@@ -124,6 +124,7 @@ import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
 import net.bible.sharedcore.settings.strongsGreekNumbering
+import net.bible.sharedcore.settings.strongsLastTabKind
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.service.sword.epub.isEpub
@@ -1413,6 +1414,7 @@ class BibleView(
         strongsNumbering = CommonUtils.settings.strongsGreekNumbering(),
         strongHighlights = VideoLook.enabled,
         knowledgeGraph = knowledgeGraph.availability.value,
+        strongsLastTabKind = CommonUtils.settings.strongsLastTabKind(),
     )
 
     // Synchronous, so set_config keeps its place in the JS task queue relative to what is emitted

@@ -63,8 +63,9 @@ internal class KgPages(private val db: SQLiteConnection, meta: KgMeta, lang: Str
     private fun choicePage(key: KgKey.Choice): KgPage? {
         val strong = KgStrongs.normalise(key.strong) ?: return null
         val content = sections(key) ?: return null
+        val referring = KgWordLookup(db).lookup(key.verse, strong, null).isReferring
         return page(content) { sections, sources ->
-            KgPage.Choice(kgVerseRange(key.verse, key.verse), strong, sections, sources)
+            KgPage.Choice(kgVerseRange(key.verse, key.verse), strong, referring, sections, sources)
         }
     }
 

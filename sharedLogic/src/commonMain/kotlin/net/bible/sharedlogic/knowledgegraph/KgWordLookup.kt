@@ -28,15 +28,15 @@ internal class KgWordLookup(private val db: SQLiteConnection) {
     fun lookup(verse: Int, strong: String, occurrence: Int?): KgWordResult {
         val mentions = mentions(verse, strong)
         val naming = mentions.filter { it.kind in KgVocabulary.NAMING_KINDS }
-        if (naming.isNotEmpty()) return pick(naming, occurrence, candidates = naming.keys())
+        if (naming.isNotEmpty()) return pick(naming, occurrence, candidates = naming.keys(), isReferring = false)
         val referring = mentions.filter { it.kind in KgVocabulary.REFERRING_KINDS }
-        if (referring.isNotEmpty()) return pick(referring, occurrence, candidates = emptyList())
+        if (referring.isNotEmpty()) return pick(referring, occurrence, candidates = emptyList(), isReferring = true)
         val linked = linkedTo(strong)
         return if (linked.isEmpty()) KgWordResult.NONE else KgWordResult(Kind.THEMES, linked, emptyList())
     }
 
     /** Of several entities the one with the given [occurrence], when that is exactly one; else all. */
-    private fun pick(mentions: List<Mention>, occurrence: Int?, candidates: List<String>): KgWordResult {
+    private fun pick(mentions: List<Mention>, occurrence: Int?, candidates: List<String>, isReferring: Boolean): KgWordResult {
         val all = mentions.keys()
         val leading = when {
             all.size == 1 || occurrence == null -> mentions
@@ -47,6 +47,7 @@ internal class KgWordLookup(private val db: SQLiteConnection) {
         return KgWordResult(
             kind, offered, candidates, hasOthers = all.size > 1,
             isUncertain = kind == Kind.ENTITY && leading.all { it.certainty == KgCertainty.UNCERTAIN },
+            isReferring = isReferring,
         )
     }
 

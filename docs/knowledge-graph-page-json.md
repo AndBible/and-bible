@@ -57,7 +57,7 @@ The property `type` tells which page it is.
 | `entity` | see below | [person][person], [person with a long list][long], [person with a note on a section][note], [group][group], [being][being], [place][place], [event][event], [journey][journey], [theme][theme], [thing][thing] |
 | `verses` | `verses`, `sections`, `sources`, `views` | [verses][verses] |
 | `no-verses` | none | [no-verses][no-verses] |
-| `choice` | `verses` (the verse of the word), `strong` (its number), `sections`, `sources` | [choice][choice] |
+| `choice` | `verses` (the verse of the word), `strong` (its number), `referring` (the word only refers to the candidates, as a pronoun or a verb does, and is not their name), `sections`, `sources` | [choice][choice] |
 | `word` | `strong`, `sections`, `sources` | [word][word] |
 | `start` | `types`, `sections`, `sources`, `views` | [start][start] |
 | `tree` | see [The family tree](#the-family-tree) | [tree][tree] |

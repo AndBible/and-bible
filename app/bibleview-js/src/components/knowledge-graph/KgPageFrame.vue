@@ -21,7 +21,8 @@
         <header>
           <slot name="above"/>
           <div class="kg-kind"><FontAwesomeIcon :icon="icon"/> {{ kind }}</div>
-          <h2><bdi dir="auto">{{ title }}</bdi></h2>
+          <h2><bdi dir="auto">{{ title }}</bdi><template v-if="titleMark">{{ " " }}<span
+              class="kg-uncertain">{{ titleMark }}</span></template></h2>
           <slot name="names"/>
         </header>
         <slot/>
@@ -42,6 +43,8 @@ withDefaults(defineProps<{
     icon: IconDefinition
     kind: string
     title: string
+    /** A word beside the title that puts it in doubt. */
+    titleMark?: string
     sources?: KgSource[]
     compact?: boolean
 }>(), {sources: () => [], compact: false});
@@ -109,6 +112,9 @@ withDefaults(defineProps<{
     font-size: 1.4em;
     line-height: 1.25;
     margin: 0;
+    .kg-uncertain {
+      font-weight: normal;
+    }
   }
   &.kg-compact h2 {
     font-size: 1.2em;

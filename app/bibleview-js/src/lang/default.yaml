@@ -149,11 +149,18 @@ kgWord: Word
 kgChoice: Choose
 kgChoiceSeveral: More than one person or place has this name
 kgChoiceOne: What this name can mean
+# The same for a word that is no name, such as "he" or "said".
+kgChoiceReferred: Who or what this word refers to
 # A link to the page on which the others with the same name are listed.
 kgNotThisOne: Not the right one? Others with this name here
+# The same for a word that is no name, such as "he" or "said".
+kgNotThisOneReferred: Not the right one? Others here
 kgOpenPage: Open page
 kgOpenStart: Open the start page
 kgOpenDictionary: Open in the dictionary
+# Tabs beside the dictionaries of a tapped word: several people or places can have the name, or themes are linked to it.
+kgTabSeveral: Several
+kgTabThemes: Themes
 # %s is the number of rows in the list.
 kgShowAll: Show all (%s)
 # After a heading: how many of all rows are shown, for example "Events 3 of 21".

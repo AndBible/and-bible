@@ -23,9 +23,11 @@ import kotlinx.serialization.serializer
 import net.bible.android.control.page.OrdinalRange
 import net.bible.android.control.versification.toVerseRange
 import net.bible.sharedcore.platform.AppJson
+import net.bible.sharedlogic.knowledgegraph.KgWordTap
 import net.bible.service.common.shortName
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.download.doesNotExist
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import org.crosswire.common.util.ItemIterator
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
@@ -177,19 +179,27 @@ class BookAndKey(
 class BookAndKeyList: DefaultKeyList() {
     private var customName: String? = null
 
+    /** Set when the list is of a tapped word that the knowledge graph has something for. */
+    var wordTap: KgWordTap? = null
+
     override fun setName(name: String?) {
         customName = name
     }
 
     /** Compact localized titles for every multi-reference entry point, including restored windows. */
-    override fun getName(): String = customName ?: map {
+    override fun getName(): String = customName ?: tappedNumbers ?: map {
         (it as? BookAndKey)?.shortName ?: it.shortName
     }.distinct().joinToString(", ")
+
+    /** The name of a list without entries, which a word tap can make when there is no dictionary. */
+    private val tappedNumbers: String?
+        get() = wordTap?.takeIf { isEmpty() }?.words?.map { it.strong }?.distinct()?.joinToString(", ")
 
     /** An independent copy: same keys in the same order, no shared list. */
     override fun clone(): BookAndKeyList = BookAndKeyList().also { copy ->
         for (key in this) copy.addAll(key)
         copy.setName(customName)
+        copy.wordTap = wordTap
     }
 
     override fun getOsisRef(): String {
@@ -199,15 +209,16 @@ class BookAndKeyList: DefaultKeyList() {
     /**
      * [getOsisRef] for storing the list in a window's page: the reference of an uncertain Strong's number gets a third
      * part, `document:key:unsure=H0935`. App versions that do not know it read only the first two parts.
+     * [wordTap] is a further entry, of a document that app versions without the knowledge graph do not have and drop.
      */
-    val storedRef: String get() = joinToString("||") { key ->
+    val storedRef: String get() = (map { key ->
         val uncertain = (key as? BookAndKey)?.strongsUncertain
         if (uncertain == null) key.getOsisRef() else "${key.getOsisRef()}:${uncertain.storedForm}"
-    }
+    } + listOfNotNull(wordTap?.let { "${KnowledgeGraphBookManager.INITIALS}:${it.storedForm}" })).joinToString("||")
 
-    /** Lists that differ only in uncertainty show different pages, so history must keep both. */
+    /** Lists that differ only in uncertainty or in the tapped word show different pages, so history must keep both. */
     override fun equals(other: Any?): Boolean =
-        super.equals(other) && uncertainties == (other as BookAndKeyList).uncertainties
+        super.equals(other) && uncertainties == (other as BookAndKeyList).uncertainties && wordTap == other.wordTap
 
     override fun hashCode(): Int = super.hashCode()
 

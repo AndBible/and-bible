@@ -24,6 +24,7 @@ import kotlin.test.assertTrue
 import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceEntities
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.StrongsTabKind
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
 
 class ConfigCommandTest {
@@ -106,6 +107,14 @@ class ConfigCommandTest {
         )) {
             val js = noSpace(ConfigCommand.build(false, inputs().copy(strongsNumbering = numbering)).js)
             assertTrue(js.contains("strongsNumbering:\"$name\","), js)
+        }
+    }
+
+    @Test
+    fun configCarriesTheKindOfTheLastChosenStrongsTab() {
+        for (kind in StrongsTabKind.entries) {
+            val js = noSpace(ConfigCommand.build(false, inputs().copy(strongsLastTabKind = kind)).js)
+            assertTrue(js.contains("strongsLastTabKind:\"${kind.value}\","), js)
         }
     }
 

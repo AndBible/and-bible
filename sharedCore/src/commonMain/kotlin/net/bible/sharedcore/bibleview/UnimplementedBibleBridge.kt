@@ -106,6 +106,7 @@ open class UnimplementedBibleBridge(
     override fun kgBaseMap(callId: Long) = unimplementedDeferred("kgBaseMap", callId, listOf(callId))
     override fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean) = unimplementedDeferred("kgTree", callId, listOf(callId, entity, up, down, siblings))
     override fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int) = unimplementedDeferred("kgTimelineRows", callId, listOf(callId, key, offset, limit))
+    override fun setStrongsLastTabKind(kind: String) = unimplemented("setStrongsLastTabKind", listOf(kind))
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = unimplemented("shareMyDocumentContent", listOf(bookInitials, pageKey))
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = unimplemented("copyMyDocumentContent", listOf(bookInitials, pageKey))
     override fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?) = unimplemented("saveMyDocumentPageContent", listOf(bookInitials, pageId, content, title))

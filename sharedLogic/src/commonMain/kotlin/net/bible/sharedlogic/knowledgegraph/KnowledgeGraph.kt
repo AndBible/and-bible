@@ -112,6 +112,8 @@ data class KgWordResult(
     val hasOthers: Boolean = false,
     /** The one entity of [Kind.ENTITY] is open to doubt: all that says the word means it is uncertain. */
     val isUncertain: Boolean = false,
+    /** The word is a pronoun or a verb that only refers to [entities], and no name of them. */
+    val isReferring: Boolean = false,
 ) {
     enum class Kind {
         /** The one entity to open. */

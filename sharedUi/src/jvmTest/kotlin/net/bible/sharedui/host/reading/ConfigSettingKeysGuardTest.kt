@@ -4,6 +4,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import net.bible.sharedcore.settings.STRONGS_LAST_TAB_KIND_KEY
 
 /**
  * [HostDocumentLoaderPlatform.CONFIG_SETTING_KEYS] decides which app-settings writes re-send the BibleView config
@@ -16,6 +17,8 @@ class ConfigSettingKeysGuardTest {
         val builder = source.substringBefore("companion object")
         val read = Regex("""\b(?:s|settings\(\))\.get\w+\(\s*"([a-z0-9_]+)"""").findAll(builder).map { it.groupValues[1] }.toSet()
         assertTrue(read.isNotEmpty(), "the scan must find the config builder's settings reads")
-        assertEquals(read, HostDocumentLoaderPlatform.CONFIG_SETTING_KEYS)
+        // Read through its own function, which a literal key would bypass.
+        assertTrue(builder.contains("s.strongsLastTabKind()"))
+        assertEquals(read + STRONGS_LAST_TAB_KIND_KEY, HostDocumentLoaderPlatform.CONFIG_SETTING_KEYS)
     }
 }

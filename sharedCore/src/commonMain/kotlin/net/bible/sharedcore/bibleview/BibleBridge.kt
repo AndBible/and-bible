@@ -113,6 +113,8 @@ interface BibleBridge {
     fun kgBaseMap(callId: Long)
     fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean)
     fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int)
+    /** The kind of tab the user chose in a Strong's document: "entity" or "dictionary". */
+    fun setStrongsLastTabKind(kind: String)
     fun shareMyDocumentContent(bookInitials: String, pageKey: String)
     fun copyMyDocumentContent(bookInitials: String, pageKey: String)
     fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?)
