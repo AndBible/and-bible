@@ -22,6 +22,10 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import net.bible.android.control.PassageChangeMediator
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedlogic.knowledgegraph.KgTab
+import net.bible.sharedlogic.knowledgegraph.KgWordTap
+import net.bible.sharedlogic.knowledgegraph.wordTabs
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
 import net.bible.sharedlogic.knowledgegraph.KgKey
@@ -118,6 +122,16 @@ class CurrentGeneralBookPage internal constructor(
         return KnowledgeGraphDocument(page, kgKey.toString())
     }
 
+    private suspend fun knowledgeGraphTabs(tap: KgWordTap): List<KgTab> {
+        val versification = pageManager.currentBible.versification
+        val tabs = withContext(Dispatchers.IO) {
+            KoinPlatform.getKoin().get<KnowledgeGraph>()
+                .wordTabs(tap, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
+        }
+        knowledgeGraphVersification = versification
+        return tabs
+    }
+
     private val defaultBibleDoc get() = pageManager.currentBible.currentDocument ?: firstBibleDoc
 
     override suspend fun currentPageContent(): Document {
@@ -169,10 +183,15 @@ class CurrentGeneralBookPage internal constructor(
                 }
                 val bookAndKeys = key.filterIsInstance<BookAndKey>()
                 val frags = bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = true) }
+                val tabs = key.wordTap?.let { knowledgeGraphTabs(it) }.orEmpty()
                 // If everything dropped (every document in the assembled key is uninstalled),
                 // fall back to today's behaviour -- showing every card -- rather than an empty page.
-                val shown = frags.ifEmpty { bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = false) } }
-                MultiFragmentDocument(shown, state = pageManager.jsState)
+                // The tabs of the knowledge graph are a page of their own.
+                val shown = frags.ifEmpty {
+                    if (tabs.isNotEmpty()) emptyList()
+                    else bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = false) }
+                }
+                MultiFragmentDocument(shown, state = pageManager.jsState, knowledgeGraph = tabs)
             }
             else -> super.currentPageContent()
         }
@@ -247,7 +266,10 @@ class CurrentGeneralBookPage internal constructor(
                 }
             }
             fakeBookFactory.multiDocument.initials -> {
-                val refs = entity!!.key!!.split("||").map { it.split(":") }.mapNotNull {
+                val (graphParts, parts) = entity!!.key!!.split("||").map { it.split(":") }
+                    // By the name, not the book: the graph may not be installed (yet).
+                    .partition { it[0] == KnowledgeGraphBookManager.INITIALS }
+                val refs = parts.mapNotNull {
                     try {
                         val isUnspecifiedDoc = it[0] == "null"
                         val book: Book? = if(isUnspecifiedDoc) pageManager.currentBible.currentDocument else Books.installed().getBook(it[0])
@@ -264,6 +286,7 @@ class CurrentGeneralBookPage internal constructor(
                 }
 
                 val key = BookAndKeyList()
+                key.wordTap = graphParts.firstOrNull()?.getOrNull(1)?.let { KgWordTap.fromStoredForm(it) }
                 for (ref in refs) {
                     key.addAll(ref)
                 }

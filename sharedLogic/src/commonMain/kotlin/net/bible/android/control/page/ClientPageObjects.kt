@@ -59,6 +59,7 @@ import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import kotlin.uuid.Uuid
 import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KgTab
 import net.bible.sharedlogic.knowledgegraph.KgVerseNames
 import net.bible.sharedlogic.knowledgegraph.toJson
 import kotlin.math.abs
@@ -287,10 +288,12 @@ class KnowledgeGraphDocument(val page: KgPage, val key: String): SynchronousDocu
 class MultiFragmentDocument(
     private val osisFragments: List<OsisFragment>,
     private val compare: Boolean = false,
-    private val state: String? = null
+    private val state: String? = null,
+    private val knowledgeGraph: List<KgTab> = emptyList(),
 ): SynchronousDocument {
     private val contentType: String? get() {
         if (compare) return null
+        if (knowledgeGraph.isNotEmpty()) return "strongs"
         val hasStrongs = osisFragments.any { it.isStrongsDictionary }
         val hasMorph = osisFragments.any { it.isMorphDictionary }
         return if (hasStrongs || hasMorph) "strongs" else null
@@ -304,7 +307,7 @@ class MultiFragmentDocument(
             "compare" to json.encodeToString(serializer(), compare),
             "contentType" to wrapString(contentType),
             "state" to (state ?: "undefined"),
-        )
+        ) + if (knowledgeGraph.isEmpty()) emptyMap() else mapOf("knowledgeGraph" to knowledgeGraph.toJson())
 }
 
 class MemorizeDocument(
