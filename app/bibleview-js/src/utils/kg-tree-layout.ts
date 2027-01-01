@@ -120,7 +120,12 @@ function marks(family: Family): { above: TreeMark[], below: TreeMark[] } {
     }
     const finish = (list: ReturnType<typeof empty>, doubtful: (id: number) => string | null) =>
         list.map((m, id) => ({roles: [...m.roles.values()], uncertain: m.uncertain, uncertainOf: doubtful(id)}));
+    const doubtfulSiblings = new Set(family.relations
+        .filter(r => r.kind === "sibling" && r.uncertain)
+        .map(r => r.to === family.focus ? r.from : r.to));
     const doubtfulParent = (id: number) => {
+        // Then the doubt is not about the parent alone.
+        if (doubtfulSiblings.has(id)) return null;
         const parents = family.parents[id];
         const unsure = parents.filter(r => r.uncertain);
         return parents.length > 1 && unsure.length === 1 ? family.keys[unsure[0].to] : null;

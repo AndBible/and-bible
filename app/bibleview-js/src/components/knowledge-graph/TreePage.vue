@@ -110,9 +110,9 @@ async function request(up: number, down: number, withSiblings: boolean) {
     } catch (e) {
         console.warn("A family tree could not be read", e);
     }
+    if (askedFor.value === asked) askedFor.value = null;
     // The document was changed while we waited.
     if (asked !== props.page) return;
-    askedFor.value = null;
     if (answer?.type === "tree") showPage(answer, withSiblings);
     else failed.value = true;
 }

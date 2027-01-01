@@ -562,6 +562,11 @@ describe("family tree layout: the usual families", () => {
         expect(aboveKid(parent("kid", "a", unsure), parent("kid", "b", unsure)).uncertainOf).toBe(null);
         expect(aboveKid(parent("kid", "a"), parent("kid", "b")).uncertainOf).toBe(null);
         expect(aboveKid(parent("kid", "a", unsure))).toEqual({roles: [], uncertain: true, uncertainOf: null});
+        // That they are brothers at all is in doubt too, so naming the parent would hide it.
+        const brother = (...links) => box(check(page(["focus", "kid", "a", "b"],
+            parent("focus", "a"), parent("kid", "a"), parent("kid", "b", unsure), ...links)), "kid").above;
+        expect(brother(sibling("focus", "kid")).uncertainOf).toBe("b");
+        expect(brother(sibling("focus", "kid", unsure)).uncertainOf).toBe(null);
     });
 
     it("draws every page of the example data", () => {

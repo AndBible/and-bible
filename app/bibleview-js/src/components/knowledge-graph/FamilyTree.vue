@@ -313,7 +313,7 @@ watch(() => props.page, centreFocus);
 
 .kg-tree-ruler {
     position: absolute;
-    width: 10em;
+    width: 1em;
     height: 1px;
     visibility: hidden;
     pointer-events: none;
