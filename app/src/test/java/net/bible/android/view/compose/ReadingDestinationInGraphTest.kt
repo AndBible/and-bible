@@ -709,9 +709,16 @@ class ReadingDestinationInGraphTest {
                 "without CLEAR_TOP/SINGLE_TOP, so with it on top the running host is not reused. If this " +
                 "changed, re-argue the deletion -- do not just delete this test",
         )
+        // Only the handoff starts a reading host. MULTIPLE_TASK elsewhere in the file is #4450's restart of a link start
+        // (launcherStartFor). It starts StartupActivity, not a host, and cannot lead to a second host: it runs only in a
+        // StartupActivity that is the root of its task, so no host is below it, and only when the app has no other live
+        // task, so no host is elsewhere; its own task is removed. StartupHandoffTest pins both conditions.
+        val handoff = ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY)
+            .substringAfter("internal fun bootHandoffIntent(", "").substringBefore("\n}")
+        assertTrue(handoff.contains("NavHostComposeActivity.intentFor("), "bootHandoffIntent's body was not found: $handoff")
         assertFalse(
-            ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY).contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
-            "#3210: the ACTION_VIEW handoff reuses the running host; MULTIPLE_TASK is no longer a way to a second host",
+            handoff.contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
+            "#3210: the link handoff reuses the running host; MULTIPLE_TASK is no longer a way to a second host",
         )
 
         val members = ActivityBase::class.java.methods.map { it.name }

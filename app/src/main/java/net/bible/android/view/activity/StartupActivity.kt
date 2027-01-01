@@ -49,6 +49,7 @@ import net.bible.android.view.ScreenLauncher
 import net.bible.service.installzip.InstallZipProgress
 import net.bible.sharedcore.event.Subscription
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.android.view.widget.VerseWidgetConfigActivity
 import net.bible.service.cloudsync.drivebrowser.OAuthRedirectInbox
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
@@ -209,10 +210,15 @@ open class StartupActivity : CustomTitlebarActivityBase() {
         return true
     }
 
-    /** Whether the app runs in another task too: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). */
+    /**
+     * Whether the app runs in another task too: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). The verse
+     * widget's configuration does not count: its task of its own never holds a reading host.
+     */
     private fun hasAnotherLiveTask(): Boolean = try {
-        getSystemService(ActivityManager::class.java)?.appTasks.orEmpty()
-            .any { it.taskInfo.numActivities > 0 && it.taskInfo.persistentIdCompat() != taskId }
+        getSystemService(ActivityManager::class.java)?.appTasks.orEmpty().map { it.taskInfo }.any {
+            it.numActivities > 0 && it.persistentIdCompat() != taskId &&
+                it.baseActivity?.className != VerseWidgetConfigActivity::class.java.name
+        }
     } catch (e: RuntimeException) {
         Log.w(TAG, "Could not read the app's tasks", e)
         true

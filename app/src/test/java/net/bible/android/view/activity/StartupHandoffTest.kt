@@ -17,12 +17,15 @@
 
 package net.bible.android.view.activity
 
+import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.android.view.widget.VerseWidgetConfigActivity
 import net.bible.service.cloudsync.drivebrowser.AppLinkOAuthBrowser
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
@@ -39,6 +42,8 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowAppTask
 
 /** Slice 8 E4 (spec §4 gate a): the boot handoff's two decisions, as plain functions. */
 @RunWith(RobolectricTestRunner::class)
@@ -144,6 +149,59 @@ class StartupHandoffTest {
             assertNull(bootHandoffIntent(context, restart, NavRoutes.READING).getStringExtra("openLink"))
             assertEquals(Intent.ACTION_MAIN, restart?.action)
         }
+    }
+
+    /** The app's other tasks as the system reports them; null is a task whose info cannot be read. */
+    private fun withOtherTasks(vararg infos: ActivityManager.RecentTaskInfo?, block: () -> Unit) {
+        val manager = shadowOf(context.getSystemService(ActivityManager::class.java))
+        manager.setAppTasks(infos.map { info ->
+            ShadowAppTask.newInstance().also { task -> info?.let { Shadow.extract<ShadowAppTask>(task).setTaskInfo(it) } }
+        })
+        try { block() } finally { manager.setAppTasks(emptyList()) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun task(activities: Int, base: Class<*>) = ActivityManager.RecentTaskInfo().apply {
+        taskId = OTHER_TASK
+        persistentId = OTHER_TASK
+        numActivities = activities
+        baseActivity = ComponentName(context, base)
+    }
+
+    /** #4450: a restart would put a second reading host beside the one of the other task; the link goes there instead. */
+    @Test
+    fun aLinkIsNotRestartedWhileAnotherTaskOfTheAppLives() {
+        for (base in listOf(NavHostComposeActivity::class.java, net.bible.android.activity.StartupActivity::class.java)) {
+            withOtherTasks(task(1, base)) {
+                val (restart, finishing) = startedBy(view("https://read.andbible.org/John.3.16"))
+                assertNull("restarted beside a live ${base.simpleName}", restart)
+                assertFalse(finishing)
+            }
+        }
+    }
+
+    /** An entry left in Recents has no activities. */
+    @Test
+    fun aTaskWithoutActivitiesDoesNotBlockTheRestart() = withOtherTasks(task(0, NavHostComposeActivity::class.java)) {
+        assertNotNull(startedBy(view("https://read.andbible.org/John.3.16")).first)
+    }
+
+    /** The verse widget's configuration has a task of its own (empty taskAffinity) and never holds a reading host. */
+    @Test
+    fun theWidgetConfigurationDoesNotBlockTheRestart() = withOtherTasks(task(1, VerseWidgetConfigActivity::class.java)) {
+        assertNotNull(startedBy(view("https://read.andbible.org/John.3.16")).first)
+    }
+
+    /** Unknown tasks count as live: the link still opens, only the restart is left out. */
+    @Test
+    fun aLinkIsNotRestartedWhenTheTasksCannotBeRead() = withOtherTasks(null) {
+        val (restart, finishing) = startedBy(view("https://read.andbible.org/John.3.16"))
+        assertNull(restart)
+        assertFalse(finishing)
+    }
+
+    private companion object {
+        const val OTHER_TASK = 4711
     }
 
     private val redirect = "https://read.andbible.org/oauth2/drive?code=c&state=s"
