@@ -211,6 +211,14 @@ internal fun readingResultKindForLaunch(intent: Intent, hostClassName: String): 
 }
 
 /**
+ * @property windowId the window to answer in. At an async [code]: the one whose page a key chooser was opened for, of use
+ *   only when the host is recreated. At a synchronous one: set when it was, and null for the active window.
+ */
+internal data class ReadingResultRequest(val code: Int, val windowId: String? = null) {
+    val isAsync get() = code >= ActivityBase.ASYNC_REQUEST_CODE_START
+}
+
+/**
  * What the reading view has asked this host's own destinations for, and at which request code it is
  * waiting — the GATE half of every [ReadingResultCollector] the reading destination composes
  * (reading-host re-typing T8c).
@@ -243,63 +251,56 @@ internal fun readingResultKindForLaunch(intent: Intent, hostClassName: String): 
  *  - An async code names a continuation of the old host. It is never kept: the new host counts from the start again,
  *    and the same code would be somebody else's. What a key chooser was awaited for is known without the continuation
  *    (open the answer in the window that asked), so that request becomes one at `STD_REQUEST_CODE`.
+ *  - A kept request names its window, and is answered there: a recreated host, and any reload of the workspace, makes the
+ *    first visible window the active one.
  *  - Any other awaited answer is dropped as one that nobody asked for.
  */
 internal class ReadingResultRequests {
-    /** [windowId]: the window whose page awaits a key chooser's answer. */
-    private class Request(val code: Int, val windowId: String?)
-
-    /** The latest request is the last. */
-    private val byKind = linkedMapOf<ReadingResultKind, Request>()
+    private val byKind = mutableMapOf<ReadingResultKind, ReadingResultRequest>()
 
     fun record(kind: ReadingResultKind, requestCode: Int, windowId: String? = null) {
-        byKind.remove(kind)
-        byKind[kind] = Request(requestCode, windowId)
+        byKind[kind] = ReadingResultRequest(requestCode, windowId)
     }
 
     fun isAwaiting(kind: ReadingResultKind): Boolean = byKind.containsKey(kind)
 
-    /** The request code that asked, FORGOTTEN in the same breath — see this class's kdoc. */
-    fun claim(kind: ReadingResultKind): Int? = byKind.remove(kind)?.code
+    /** The request that asked, FORGOTTEN in the same breath — see this class's kdoc. */
+    fun claim(kind: ReadingResultKind): ReadingResultRequest? = byKind.remove(kind)
 
     /**
      * Slice 8: the requests of an [ReadingResultKind.answersAbandonment] kind still open when the graph
      * is back on `reading` and [isPending] says no answer is waiting -- the user left the chooser without
      * choosing. Forgotten in the same breath, like [claim], so they cannot be answered twice.
      */
-    fun claimAbandoned(isPending: (ReadingResultKind) -> Boolean): List<Pair<ReadingResultKind, Int>> {
+    fun claimAbandoned(isPending: (ReadingResultKind) -> Boolean): List<Pair<ReadingResultKind, ReadingResultRequest>> {
         val abandoned = byKind.entries
             .filter { (kind, _) -> kind.answersAbandonment && !isPending(kind) }
-            .map { it.key to it.value.code }
+            .map { it.key to it.value }
         abandoned.forEach { (kind, _) -> byKind.remove(kind) }
         return abandoned
     }
 
     /**
-     * What a recreated host can still answer, null for nothing. A synchronous request is answered in the active window,
-     * and which one that is ([activeWindowId]) is not remembered anywhere else.
+     * What a recreated host can still answer. A synchronous request is answered in the active window, and which one that
+     * is ([activeWindowId]) is not remembered anywhere else.
      */
-    fun save(activeWindowId: String): Bundle? {
-        fun isAsync(request: Request) = request.code >= ActivityBase.ASYNC_REQUEST_CODE_START
-        val kept = byKind.filterValues { !isAsync(it) || it.windowId != null }
-        if (kept.isEmpty()) return null
-        return Bundle().apply {
-            kept.forEach { (kind, request) ->
-                putInt(kind.name, if (isAsync(request)) ActivityBase.STD_REQUEST_CODE else request.code)
-            }
-            putString(SAVED_WINDOW, kept.values.last().windowId ?: activeWindowId)
+    fun save(activeWindowId: String?): Bundle = Bundle().apply {
+        for ((kind, request) in byKind) {
+            if (request.isAsync && request.windowId == null) continue
+            putInt(kind.name, if (request.isAsync) ActivityBase.STD_REQUEST_CODE else request.code)
+            putString(kind.name + WINDOW, request.windowId ?: activeWindowId)
         }
     }
 
-    /** Takes back what [save] gave. [savedWindowId] must be the active window by the time of the answer. */
+    /** Takes back what [save] gave. */
     fun restore(saved: Bundle) {
-        ReadingResultKind.entries.filter { saved.containsKey(it.name) }.forEach { record(it, saved.getInt(it.name)) }
+        for (kind in ReadingResultKind.entries) {
+            if (saved.containsKey(kind.name)) record(kind, saved.getInt(kind.name), saved.getString(kind.name + WINDOW))
+        }
     }
 
-    companion object {
-        private const val SAVED_WINDOW = "window"
-
-        fun savedWindowId(saved: Bundle): String? = saved.getString(SAVED_WINDOW)
+    private companion object {
+        const val WINDOW = ".window"
     }
 }
 
@@ -317,19 +318,19 @@ internal fun <T> readingResultCollector(
     kind: ReadingResultKind,
     requests: ReadingResultRequests,
     log: (String) -> Unit,
-    deliver: (result: T, requestCode: Int) -> Unit,
+    deliver: (result: T, request: ReadingResultRequest) -> Unit,
 ): ReadingResultCollector<T> = ReadingResultCollector(
     resultChannel = resultChannel,
     awaiting = { requests.isAwaiting(kind) },
     apply = { result ->
-        val requestCode = requests.claim(kind)
-        if (requestCode == null) {
+        val request = requests.claim(kind)
+        if (request == null) {
             // Unreachable: `awaiting` is read in the same effect, before `consume()`. Logged rather
             // than ignored because the alternative is losing the user's answer in silence, which is
             // the whole defect this block exists to end.
             log("A $kind answer was claimed but its request was gone; not applied.")
         } else {
-            deliver(result, requestCode)
+            deliver(result, request)
         }
     },
     dropUnclaimed = {
@@ -379,5 +380,5 @@ internal fun beforeSwitchMyDocument(
     if (enteredFromReading) {
         requests.record(ReadingResultKind.MyDocuments, ActivityBase.STD_REQUEST_CODE)
     }
-    requests.claim(ReadingResultKind.MyDocumentPages)?.let(resolveOrphanedMyDocumentPagesAwait)
+    requests.claim(ReadingResultKind.MyDocumentPages)?.let { resolveOrphanedMyDocumentPagesAwait(it.code) }
 }

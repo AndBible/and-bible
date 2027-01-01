@@ -30,6 +30,7 @@ import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.activity.nav.ReadingResultKind
+import net.bible.android.view.activity.nav.ReadingResultRequest
 import net.bible.android.view.activity.nav.ReadingResultRequests
 import net.bible.android.view.activity.nav.readingResultKindForLaunch
 import net.bible.sharedcore.nav.NavRoutes
@@ -209,7 +210,7 @@ class ReadingResultRequestTest {
         requests.record(ReadingResultKind.ManageLabels, 1900)
 
         assertTrue(requests.isAwaiting(ReadingResultKind.ManageLabels))
-        assertEquals(1900, requests.claim(ReadingResultKind.ManageLabels))
+        assertEquals(1900, requests.claim(ReadingResultKind.ManageLabels)?.code)
         assertFalse(requests.isAwaiting(ReadingResultKind.ManageLabels), "the request must be gone")
         assertNull(requests.claim(ReadingResultKind.ManageLabels), "and stay gone")
     }
@@ -227,7 +228,7 @@ class ReadingResultRequestTest {
         requests.record(ReadingResultKind.Bookmarks, 1)
         requests.record(ReadingResultKind.Bookmarks, 1903)
 
-        assertEquals(1903, requests.claim(ReadingResultKind.Bookmarks))
+        assertEquals(1903, requests.claim(ReadingResultKind.Bookmarks)?.code)
     }
 
     /** Each channel is gated on its OWN request; arming one must not open another. */
@@ -243,18 +244,15 @@ class ReadingResultRequestTest {
 
     // ——— across a recreation of the host ————————————————————————————————————————————————————————————
 
-    private fun recreated(requests: ReadingResultRequests, activeWindow: String = "active"): Pair<ReadingResultRequests, String?> {
-        val saved = requests.save(activeWindow) ?: return ReadingResultRequests() to null
-        return ReadingResultRequests().also { it.restore(saved) } to ReadingResultRequests.savedWindowId(saved)
-    }
+    private fun recreated(requests: ReadingResultRequests, activeWindow: String) =
+        ReadingResultRequests().also { it.restore(requests.save(activeWindow)) }
 
     @Test
-    fun aSynchronousRequestIsKeptForTheActiveWindow() {
+    fun aSynchronousRequestIsKeptForTheWindowThatWasActiveWhenItWasFirstSaved() {
         val requests = ReadingResultRequests()
         requests.record(ReadingResultKind.Workspace, 94)
-        val (restored, window) = recreated(requests)
-        assertEquals("active", window)
-        assertEquals(94, restored.claim(ReadingResultKind.Workspace))
+        val restored = recreated(recreated(requests, "active"), "another")
+        assertEquals(ReadingResultRequest(94, "active"), restored.claim(ReadingResultKind.Workspace))
         assertNull(restored.claim(ReadingResultKind.Workspace))
     }
 
@@ -263,21 +261,12 @@ class ReadingResultRequestTest {
     fun anAwaitedRequestIsKeptOnlyForAKeyChooserAndNeverAtItsCode() {
         val requests = ReadingResultRequests()
         requests.record(ReadingResultKind.ManageLabels, 1900)
-        assertNull(requests.save("active"))
-        requests.record(ReadingResultKind.MyDocumentPages, 1901, "asking")
-        val (restored, window) = recreated(requests)
-        assertEquals("asking", window)
+        requests.record(ReadingResultKind.KeyChooser, 1901, "first")
+        requests.record(ReadingResultKind.MyDocumentPages, 1902, "second")
+        val restored = recreated(requests, "active")
         assertFalse(restored.isAwaiting(ReadingResultKind.ManageLabels))
-        assertEquals(1, restored.claim(ReadingResultKind.MyDocumentPages))
-        assertEquals(1901, requests.claim(ReadingResultKind.MyDocumentPages), "saving must not change a host that lives on")
-    }
-
-    @Test
-    fun theWindowIsTheOneOfTheLatestRequest() {
-        val requests = ReadingResultRequests()
-        requests.record(ReadingResultKind.KeyChooser, 1900, "first")
-        requests.record(ReadingResultKind.ChooseDocument, 1901, "second")
-        requests.record(ReadingResultKind.KeyChooser, 1902, "third")
-        assertEquals("third", recreated(requests).second)
+        assertEquals(ReadingResultRequest(1, "first"), restored.claim(ReadingResultKind.KeyChooser))
+        assertEquals(ReadingResultRequest(1, "second"), restored.claim(ReadingResultKind.MyDocumentPages))
+        assertEquals(1902, requests.claim(ReadingResultKind.MyDocumentPages)?.code, "saving must not change a host that lives on")
     }
 }

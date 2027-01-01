@@ -2015,16 +2015,6 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         readingResultRequests.record(kind, requestCode, intent.getStringExtra(EXTRA_ASKING_WINDOW))
     }
 
-    /** See [ReadingResultRequests]. A recreated host starts with its first window active, not the one that asked. */
-    private fun restoreReadingResultRequests(saved: Bundle) {
-        val window = hostWindowRepository.getWindow(IdType(ReadingResultRequests.savedWindowId(saved)))
-        if (window == null || !activateWindowOf(window.pageManager.currentPage)) {
-            Log.w(TAG_READING_RESULTS, "The window that asked is not on screen any more; its request is dropped.")
-            return
-        }
-        readingResultRequests.restore(saved)
-    }
-
     /**
      * [MyDocumentPagesDeps.beforeSwitchDocument] -- see [beforeSwitchMyDocument]'s own kdoc for the
      * two bookkeeping steps this runs and why the switch (a plain in-graph `navigate`/`popUpTo`,
@@ -2045,7 +2035,7 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
     private fun <T> collectorFor(
         resultChannel: NavResultChannel<T>,
         kind: ReadingResultKind,
-        deliver: (result: T, requestCode: Int) -> Unit,
+        deliver: (result: T, request: ReadingResultRequest) -> Unit,
     ) = readingResultCollector(
         resultChannel = resultChannel,
         kind = kind,
@@ -2064,17 +2054,17 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      */
     private val readingResultCollectors: List<ReadingResultCollector<*>> by lazy {
         listOf(
-            collectorFor(manageLabelsResults, ReadingResultKind.ManageLabels) { result, code ->
-                deliverReadingResult(code, RESULT_OK, NavResultIntents.forManageLabels(result))
+            collectorFor(manageLabelsResults, ReadingResultKind.ManageLabels) { result, request ->
+                deliverReadingResult(request, RESULT_OK, NavResultIntents.forManageLabels(result))
             },
-            collectorFor(myDocumentPagesResults, ReadingResultKind.MyDocumentPages) { result, code ->
+            collectorFor(myDocumentPagesResults, ReadingResultKind.MyDocumentPages) { result, request ->
                 val activityResult = NavResultIntents.forMyDocumentPages(result)
-                deliverReadingResult(code, activityResult.resultCode, activityResult.data)
+                deliverReadingResult(request, activityResult.resultCode, activityResult.data)
             },
-            collectorFor(readingProgressResults, ReadingResultKind.ReadingProgress) { result, code ->
-                deliverReadingResult(code, RESULT_OK, NavResultIntents.forReadingProgress(result))
+            collectorFor(readingProgressResults, ReadingResultKind.ReadingProgress) { result, request ->
+                deliverReadingResult(request, RESULT_OK, NavResultIntents.forReadingProgress(result))
             },
-            collectorFor(bookmarkResults, ReadingResultKind.Bookmarks) { result, code ->
+            collectorFor(bookmarkResults, ReadingResultKind.Bookmarks) { result, request ->
                 // The history half of classic `BookmarksComposeActivity.onSelectBookmark`
                 // (`:187-194`), which this channel's own `exitWithResult` lambda also carries and
                 // which `NavResultChannelGuardTest`'s four bookmark-exit tests pin there. It is
@@ -2085,25 +2075,25 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
                 try {
                     val resultIntent = NavResultIntents.forBookmarks(result)
                     historyTraversal.historyManager.addHistoryItem(null, resultIntent)
-                    deliverReadingResult(code, RESULT_OK, resultIntent)
+                    deliverReadingResult(request, RESULT_OK, resultIntent)
                 } catch (e: Exception) {
                     Log.e(TAG_BOOKMARKS, "Error on bookmarkSelected", e)
                     Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show()
                 }
             },
-            collectorFor(myDocumentsResults, ReadingResultKind.MyDocuments) { result, code ->
+            collectorFor(myDocumentsResults, ReadingResultKind.MyDocuments) { result, request ->
                 val activityResult = NavResultIntents.forMyDocuments(result)
-                deliverReadingResult(code, activityResult.resultCode, activityResult.data)
+                deliverReadingResult(request, activityResult.resultCode, activityResult.data)
             },
             // slice 8 B1: slice 7's destinations, reached from the reading view since Phase B.
-            collectorFor(keyChooserResults, ReadingResultKind.KeyChooser) { result, code ->
-                deliverReadingResult(code, RESULT_OK, NavResultIntents.forKeyChooser(result))
+            collectorFor(keyChooserResults, ReadingResultKind.KeyChooser) { result, request ->
+                deliverReadingResult(request, RESULT_OK, NavResultIntents.forKeyChooser(result))
             },
-            collectorFor(documentResults, ReadingResultKind.ChooseDocument) { result, code ->
-                deliverReadingResult(code, RESULT_OK, NavResultIntents.forDocument(result))
+            collectorFor(documentResults, ReadingResultKind.ChooseDocument) { result, request ->
+                deliverReadingResult(request, RESULT_OK, NavResultIntents.forDocument(result))
             },
-            collectorFor(workspaceResults, ReadingResultKind.Workspace) { result, code ->
-                deliverReadingResult(code, RESULT_OK, NavResultIntents.forWorkspace(result))
+            collectorFor(workspaceResults, ReadingResultKind.Workspace) { result, request ->
+                deliverReadingResult(request, RESULT_OK, NavResultIntents.forWorkspace(result))
             },
         )
     }
@@ -2125,7 +2115,8 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      *  - **`WORKSPACE_CHANGED`** (slice 8 B1) is neither: [applyInGraphWorkspaceResult]
      *    runs classic's arm at once, for the same reason.
      */
-    private fun deliverReadingResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    private fun deliverReadingResult(request: ReadingResultRequest, resultCode: Int, data: Intent?) {
+        val requestCode = request.code
         if (requestCode == WORKSPACE_CHANGED) {
             // Slice 8 (plan Correction 2): neither STD nor async. Through onActivityResult it would be
             // parked in pendingActivityResult until an onResume an in-graph pop never produces.
@@ -2136,7 +2127,30 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
             onActivityResult(requestCode, resultCode, data)
             return
         }
+        if (request.windowId != null) {
+            answerRestoredRequest(request.windowId, resultCode, data)
+            return
+        }
         applyInGraphStdResult(resultCode, data)
+    }
+
+    /**
+     * Answer a request that was open when the host was recreated ([ReadingResultRequests]), in the window that asked:
+     * what `AndroidKeyChooserLauncher.awaitChosenKey` and the `STD_REQUEST_CODE` arms do.
+     */
+    private fun answerRestoredRequest(windowId: String, resultCode: Int, data: Intent?) {
+        val window = hostWindowRepository.getWindow(IdType(windowId))
+        if (window == null) {
+            Log.w(TAG_READING_RESULTS, "The window that asked was closed; its answer is dropped.")
+            return
+        }
+        val pageManager = window.pageManager
+        val isOnScreen = activateWindowOf(pageManager.currentPage)
+        if (resultCode == RESULT_CANCELED) {
+            if (isOnScreen && pageManager.currentPage.key == null) goBackInHistory()
+        } else if (!KeyChooserResults.apply(pageManager, data?.extras, lifecycleScope)) {
+            applyInGraphStdResult(resultCode, data)
+        }
     }
 
     /** Classic's `WORKSPACE_CHANGED` arm, applied NOW -- see [deliverReadingResult]. */
@@ -2426,9 +2440,12 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         val abandoned = readingResultRequests.claimAbandoned { kind ->
             readingResultChannelFor(kind).pending.value != null
         }
-        for ((kind, code) in abandoned) {
+        for ((kind, request) in abandoned) {
+            val code = request.code
             Log.i(TAG_READING_RESULTS, "A $kind request at code $code was left without an answer; answering it as a cancel.")
             when {
+                code == ActivityBase.STD_REQUEST_CODE && request.windowId != null ->
+                    if (readingAppBootstrapped) answerRestoredRequest(request.windowId, RESULT_CANCELED, null)
                 code == ActivityBase.STD_REQUEST_CODE ->
                     if (readingAppBootstrapped && windowControl.activeWindowPageManager.currentPage.key == null) {
                         goBackInHistory()
@@ -2834,11 +2851,9 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         if (readingReturnDebts.isNotEmpty()) {
             outState.putIntArray(STATE_RETURN_DEBTS, readingReturnDebts.toIntArray())
         }
-        // On `reading` nothing is open; what is left there was backed out of.
-        if (readingAppBootstrapped && !readingDestinationIsCurrent()) {
-            readingResultRequests.save(hostWindowRepository.activeWindow.id.toString())
-                ?.let { outState.putBundle(STATE_RESULT_REQUESTS, it) }
-        }
+        // Asking for the active window of a repository that is not loaded would load it.
+        val activeWindow = if (readingAppBootstrapped && hostWindowRepository.initialized) hostWindowRepository.activeWindow else null
+        outState.putBundle(STATE_RESULT_REQUESTS, readingResultRequests.save(activeWindow?.id?.toString()))
         // E6 RP-RESET: the reset plan codes travel in [appHosts]' state (`ReadingPlanRecreationState`).
         // Slice 8 E2 fix round 1: a WELCOME/BACKUP-started host that initialised later (a flow left Welcome,
         // InstallZip from Backup) still has its uninitialised START route saved above, so without this a
@@ -3109,6 +3124,7 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         if (launchRoute?.substringBefore('?') == "reading/search") intent.putExtra(EXTRA_ROUTE, NavRoutes.READING)
         initRoute = savedInstanceState?.getString(STATE_START_ROUTE) ?: intent.getStringExtra(EXTRA_ROUTE)
         initialisedAfterStart = savedInstanceState?.getBoolean(STATE_INITIALISED_AFTER_START, false) ?: false
+        savedInstanceState?.getBundle(STATE_RESULT_REQUESTS)?.let { readingResultRequests.restore(it) }
         // R6d: classic's `MainBibleActivity.onCreate` captures the theme in force here, before
         // `super.onCreate`, and `BibleView` reads it through the host bundle. Same capture, same
         // instant.
@@ -3220,7 +3236,6 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
         startStageForTest = "finishing host creation"
         if (startRoute == NavRoutes.READING) bootstrapIfNeeded()
         savedInstanceState?.getIntArray(STATE_RETURN_DEBTS)?.let { readingReturnDebts += it.toList() }
-        if (readingAppBootstrapped) savedInstanceState?.getBundle(STATE_RESULT_REQUESTS)?.let { restoreReadingResultRequests(it) }
         startStageForTest = "content set, start settings not loaded"
         // Below hostBack and every Compose handler: catches an Esc that nothing above consumed (see escapeSink).
         onBackPressedDispatcher.addCallback(this, escapeSink)

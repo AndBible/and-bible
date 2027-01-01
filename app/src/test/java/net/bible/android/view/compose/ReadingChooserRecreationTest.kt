@@ -30,19 +30,25 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.window.Window
+import net.bible.android.database.mydocument.MyDocument
+import net.bible.android.database.mydocument.MyDocumentContentType
+import net.bible.android.database.mydocument.MyDocumentPage
 import net.bible.android.platform.AndroidKeyChooserLauncher
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.activity.base.firstTime
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.service.common.CommonUtils
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.history.HistoryManager
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
+import net.bible.sharedcore.nav.MyDocumentPagesResult
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedui.nav.NavResultChannel
@@ -89,7 +95,10 @@ class ReadingChooserRecreationTest {
     private val alef = KgKey.Entity("person:alef")
     private val history: HistoryManager get() = GlobalContext.get().get()
 
-    @After fun tearDown() = closeReadingHostsBeforeReset(controllers)
+    @After fun tearDown() {
+        closeReadingHostsBeforeReset(controllers)
+        MyDocumentBookManager.unregisterDocument(MY_DOCUMENT)
+    }
 
     private fun idle() {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
@@ -270,6 +279,66 @@ class ReadingChooserRecreationTest {
         assertEquals("the request was answered by Back", "KJV", documentOf(window(asked)))
     }
 
+    /** A sync can bring changes of the workspace while the chooser is open. */
+    @Test fun theWindowThatAskedIsRememberedWhenTheWorkspaceIsLoadedAgain() {
+        val asked = openHost()
+        openKnowledgeGraphChooser(asked)
+        recreate()
+        val repository = activity.hostWindowRepository
+        runBlocking { repository.loadFromDb(repository.id) }
+        idle()
+        assertNotEquals("fixture: another window is active", asked.id, repository.activeWindow.id)
+        recreate()
+
+        chooseAlef()
+
+        assertShowsAlef(window(asked))
+        assertTheOtherWindowIsUntouched(asked)
+    }
+
+    /** Opens a my document without a key in [window], and with it the list of its pages. */
+    private fun openMyDocument(window: Window) {
+        val document = MyDocument(name = "Recreation", initials = MY_DOCUMENT)
+        val opened = runBlocking {
+            val dao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+            dao.insert(document)
+            dao.insertPageWithContent(
+                MyDocumentPage(documentId = document.id, title = "Page", pageKey = "page", contentType = MyDocumentContentType.MARKDOWN, orderNumber = 0),
+                "content",
+            )
+            MyDocumentBookManager.registerDocument(document)!!
+        }
+        window.pageManager.setCurrentDocument(opened)
+        awaitHostRoute(activity, NavRoutes.MY_DOCUMENT_PAGES_PATTERN) { compose.waitForIdle() }
+        idle()
+        assertNull(window.pageManager.currentPage.key)
+    }
+
+    @Test fun aMyDocumentPageChosenAfterTheRecreationOpensInTheWindowThatAsked() {
+        val asked = openHost()
+        openMyDocument(asked)
+        recreate()
+        choose("myDocumentPagesResults", MyDocumentPagesResult.Selected(MY_DOCUMENT, "page"))
+        assertEquals(MY_DOCUMENT, documentOf(window(asked)))
+        assertEquals("page", window(asked).pageManager.currentPage.key?.getOsisRef())
+        assertTheOtherWindowIsUntouched(asked)
+    }
+
+    /** The list of pages delivers a cancel when it is left, unlike the other choosers. */
+    @Test fun aCancelDeliveredAfterTheRecreationGoesBackInTheWindowThatAskedWhenItHasNothingToShow() {
+        val asked = openHost()
+        asked.pageManager.setCurrentDocumentAndKey(book("KJV"), psalm(139))
+        history.addHistoryItem(asked)
+        openMyDocument(asked)
+
+        recreate()
+        choose("myDocumentPagesResults", MyDocumentPagesResult.Cancelled)
+
+        assertEquals("KJV", documentOf(window(asked)))
+        assertEquals(psalm(139), window(asked).pageManager.currentPage.singleKey)
+        assertTheOtherWindowIsUntouched(asked)
+    }
+
     /** The codes of awaited launches start again in the new host, so a restored one would be somebody else's. */
     @Test fun theAnswerDoesNotReachWhatTheNewHostAwaits() {
         val asked = openHost()
@@ -287,5 +356,9 @@ class ReadingChooserRecreationTest {
         assertNull(other)
         assertShowsAlef(window(asked))
         waiting.cancel()
+    }
+
+    private companion object {
+        const val MY_DOCUMENT = "MyDoc_recreation"
     }
 }
