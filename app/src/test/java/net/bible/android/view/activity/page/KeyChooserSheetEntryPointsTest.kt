@@ -36,6 +36,7 @@ import net.bible.android.platform.AndroidKeyChooserLauncher
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.activity.page.screen.ComposeReadingViewHost
 import net.bible.service.common.CommonUtils
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.reading.KeyChooserKind
 import net.bible.sharedcore.reading.ReadingQuickSheet
@@ -163,6 +164,20 @@ class KeyChooserSheetEntryPointsTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(KeyChooserKind.Grid, (host.quickSheet.value as? ReadingQuickSheet.KeyChooser)?.kind)
         assertSame(asking, windowRepository.activeWindow, "the sheet answers the active window, so the asker is activated")
+    }
+
+    /** The title tap: a knowledge graph page has its own full-screen chooser, not the general book's key-list sheet. */
+    @Test fun aKnowledgeGraphTitleTapOpensItsChooser() {
+        manager.currentGeneralBook.onlySetCurrentDocument(KnowledgeGraphBookManager.book)
+        CurrentPageManager::class.java.getDeclaredField("currentPage").apply {
+            isAccessible = true
+            set(manager, manager.currentGeneralBook)
+        }
+        activity.readingCommands.composeStartKeyChooser()
+        shadowOf(Looper.getMainLooper()).idle()
+        val started = assertNotNull(shadowOf(activity).nextStartedActivityForResult)
+        assertEquals(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER, started.intent.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        assertNull(host.quickSheet.value)
     }
 
     /** With no reading view in front there is nothing to show the sheet on: nothing is started, and the caller is told. */

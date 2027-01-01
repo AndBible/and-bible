@@ -20,6 +20,7 @@ import net.bible.android.view.activity.bookmark.updateFrom
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.activity.page.KeyChooserResults
 import net.bible.service.download.FakeBookFactory
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.mydocument.myDocumentId
 import net.bible.sharedcore.log.Log
@@ -94,11 +95,15 @@ class AndroidKeyChooserLauncher(private val currentActivity: () -> ActivityBase?
         return true
     }
 
-    /** Not the StudyPad journal, the multi-document pseudo book or a MyDocument: those have their own screens. */
+    /**
+     * Not the StudyPad journal, the multi-document pseudo book, a MyDocument or the knowledge graph: those have their
+     * own screens.
+     */
     private fun isPlainGeneralBook(page: CurrentGeneralBookPage): Boolean {
         val doc = page.currentDocument
         val fakeBookFactory = org.koin.java.KoinJavaComponent.get<FakeBookFactory>(FakeBookFactory::class.java)
-        return doc != fakeBookFactory.journalDocument && doc != fakeBookFactory.multiDocument && doc?.isMyDocument != true
+        return doc != fakeBookFactory.journalDocument && doc != fakeBookFactory.multiDocument && doc?.isMyDocument != true &&
+            doc?.isKnowledgeGraph != true
     }
 
     /**
@@ -129,15 +134,16 @@ class AndroidKeyChooserLauncher(private val currentActivity: () -> ActivityBase?
         page.pageManager.window.windowRepository.workspaceSettings
 
     /**
-     * Open the key chooser of a StudyPad, multi-document or MyDocument page; a plain general book opens the key-list
-     * sheet instead ([startKeyListSheet], #4172).
+     * Open the key chooser of a StudyPad, multi-document, MyDocument or knowledge graph page; a plain general book
+     * opens the key-list sheet instead ([startKeyListSheet], #4172).
      *
      * Runs on ANY [ActivityBase], exactly as [CurrentDictionaryPage] always has — see [workspaceSettings] for the
      * `!is MainBibleActivity` early return that used to stand here and why it is gone. There is no
      * replacement check and no path that cannot proceed, so nothing here returns silently.
      *
-     * **All three arms await their own answer** (reading-host re-typing T8b step 0; the fourth, the
-     * plain general book, opens the key-list sheet since #4172). The non-StudyPad arms used to hand the result back through `startActivityForResult(…, STD_REQUEST_CODE)`, whose
+     * **Every arm awaits its own answer** (reading-host re-typing T8b step 0; the
+     * plain general book opens the key-list sheet since #4172). The non-StudyPad arms used to hand the result back
+     * through `startActivityForResult(…, STD_REQUEST_CODE)`, whose
      * dispatcher lives only on `MainBibleActivity.onActivityResult`. Every caller of this function
      * passes an [ActivityBase] — `BibleJavascriptInterface`'s `CtrlKeyB`, `ReadingCommands`'
      * `composeStartKeyChooser` fallback, `CurrentPageManager.setCurrentDocument`'s
@@ -201,6 +207,10 @@ class AndroidKeyChooserLauncher(private val currentActivity: () -> ActivityBase?
                         )
                     }
                 }
+                doc?.isKnowledgeGraph == true -> awaitChosenKey(
+                    page, context,
+                    NavHostComposeActivity.intentFor(context, NavRoutes.KNOWLEDGE_GRAPH_CHOOSER),
+                )
                 // A plain general book opens the key-list sheet instead ([startKeyListSheet]).
                 else -> Unit
             }
@@ -238,8 +248,12 @@ class AndroidKeyChooserLauncher(private val currentActivity: () -> ActivityBase?
      * dispatcher precisely because `onActivityResult` runs BEFORE `onResume`; awaiting needs none of
      * them, and adds no pre-composition producer of history items — so
      * [net.bible.sharedcore.reading.ReadingViewVisibility]'s bootstrap-bridge invariant is untouched.
+     *
+     * When the host is recreated while the chooser is open, this coroutine is gone and the new host applies the answer
+     * to the window named in the intent.
      */
     private suspend fun awaitChosenKey(page: CurrentGeneralBookPage, context: ActivityBase, intent: Intent) {
+        intent.putExtra(NavHostComposeActivity.EXTRA_ASKING_WINDOW, page.pageManager.window.id.toString())
         val result = context.awaitIntent(intent)
         if (result.resultCode == Activity.RESULT_CANCELED) {
             if (page.key == null) context.goBackInHistory()

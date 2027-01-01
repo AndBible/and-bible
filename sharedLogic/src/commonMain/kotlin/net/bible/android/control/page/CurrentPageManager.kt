@@ -184,7 +184,7 @@ open class CurrentPageManager constructor(
                 // must be in this order because History needs to grab the current doc before change
                 nextPage.setCurrentDocument(nextDocument)
                 currentPage = nextPage
-                // There is no key chooser for the knowledge graph: choosing it always opens its start page.
+                // Choosing the knowledge graph always opens its start page; its chooser opens from the title.
                 if (nextDocument.isKnowledgeGraph) nextPage.doSetKey(nextPage.fallbackKey())
 
                 // page will change due to above

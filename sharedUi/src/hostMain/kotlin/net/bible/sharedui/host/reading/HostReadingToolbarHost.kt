@@ -200,7 +200,7 @@ internal class HostReadingToolbarHost(
         }
     }
 
-    /** Android's `currentKeyChooserPage`, in its order: my-note BEFORE commentary (it extends it), then the general-book four-way test. */
+    /** Android's `currentKeyChooserPage`, in its order: my-note BEFORE commentary (it extends it), then the general-book five-way test. */
     private fun keyChooserPageOf(page: CurrentPage): KeyChooserPage? = when (page) {
         is CurrentBiblePage -> KeyChooserPage.BIBLE
         is CurrentMyNotePage -> KeyChooserPage.MY_NOTE
@@ -212,7 +212,11 @@ internal class HostReadingToolbarHost(
             when (val doc = page.currentDocument) {
                 factory.journalDocument -> KeyChooserPage.GENERAL_BOOK_STUDY_PAD
                 factory.multiDocument -> KeyChooserPage.GENERAL_BOOK_MULTI_DOCUMENT
-                else -> if (doc?.isMyDocument == true) KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT else KeyChooserPage.GENERAL_BOOK
+                else -> when {
+                    doc?.isMyDocument == true -> KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT
+                    doc?.isKnowledgeGraph == true -> KeyChooserPage.GENERAL_BOOK_KNOWLEDGE_GRAPH
+                    else -> KeyChooserPage.GENERAL_BOOK
+                }
             }
         }
         else -> null

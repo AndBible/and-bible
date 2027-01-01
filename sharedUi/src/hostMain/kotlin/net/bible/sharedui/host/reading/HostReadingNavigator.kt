@@ -18,6 +18,7 @@
 
 package net.bible.sharedui.host.reading
 
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedui.app.bookmark.LabelAssignSheetOpener
 import net.bible.sharedui.app.bookmark.resolveLabelAssign
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +193,11 @@ class HostReadingNavigator(
                     chooserRequests.asked(ChooserKind.MyDocumentPages, page.pageManager)
                     shell.navigate(NavRoutes.myDocumentPages(docId.toString(), doc.initials, doc.name))
                 }
-                // The key-list quick sheet a title tap opens (#4172): there is no full-screen general-book chooser.
+                doc?.isKnowledgeGraph == true -> {
+                    chooserRequests.asked(ChooserKind.KeyChooser, page.pageManager)
+                    shell.navigate(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+                }
+                // The key-list quick sheet a title tap opens (#4172): a plain general book has no full-screen chooser.
                 else -> openKeyListSheet(page, hostState, onCancelledWithoutKey = { history().goBack() },
                     onEmptyEpub = ::showEmptyEpub)
             }

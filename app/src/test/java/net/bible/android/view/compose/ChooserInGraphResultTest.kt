@@ -17,7 +17,20 @@
 package net.bible.android.view.compose
 
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.runtime.Composable
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -25,7 +38,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
 import net.bible.android.TEST_SDK
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedcore.event.EventSource
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedui.navigation.KnowledgeGraphChooserController
+import net.bible.sharedui.navigation.nav.KnowledgeGraphChooserDeps
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
@@ -118,6 +138,10 @@ class ChooserInGraphResultTest {
      */
     private var storedFilter = DocTypeFilter.DICTIONARY
 
+    private val graph = KnowledgeGraphService {
+        listOf(KnowledgeGraphAddon("Graph", "../sharedLogic/src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3"))
+    }.also { it.refresh() }
+
     private fun deps(
         dictionaryDocument: Boolean = true,
         dictionaryRows: List<DictRow>? = listOf(DictRow("0", "aaron")),
@@ -145,6 +169,12 @@ class ChooserInGraphResultTest {
                 // return type is nullable (`ChooseDictionaryWordDeps.loadRows`).
                 loadRows = { dictionaryRows },
                 loadSnippet = { "" },
+            ),
+            knowledgeGraphChooser = KnowledgeGraphChooserDeps(
+                title = "Knowledge graph",
+                controllerFor = {
+                    KnowledgeGraphChooserController(graph, { "en" }, { EventSource() }, Dispatchers.Unconfined)
+                },
             ),
             chooseDocument = ChooseDocumentDeps(
                 title = "Choose document",
@@ -175,8 +205,12 @@ class ChooserInGraphResultTest {
         )
     }
 
-    private fun setGraph(d: ChooserNavDeps, startDestination: String = NavRoutes.READING) {
-        compose.setContent {
+    private fun setGraph(
+        d: ChooserNavDeps,
+        startDestination: String = NavRoutes.READING,
+        setContent: (@Composable () -> Unit) -> Unit = { compose.setContent(it) },
+    ) {
+        setContent {
             navController = rememberNavController()
             ProvideAppLocals {
                 AbTheme(darkTheme = false, colorMode = DisplayColorMode.NORMAL, disableAnimations = true) {
@@ -221,6 +255,64 @@ class ChooserInGraphResultTest {
         assertEquals(NavRoutes.READING, currentRoute)
         val result = assertNotNull(keyChooserResults.consume(), "the dictionary chooser used a different channel")
         assertEquals("0", result.key)
+    }
+
+    @Test
+    fun aKnowledgeGraphEntityChosenInTheGraphReachesTheParentAndPops() {
+        setGraph(deps())
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        assertEquals("Knowledge graph", windowTitles.last())
+
+        compose.onNodeWithText("Alef").performClick()
+        compose.waitForIdle()
+
+        assertEquals(0, channelExits)
+        assertEquals(NavRoutes.READING, currentRoute)
+        val result = assertNotNull(keyChooserResults.consume())
+        assertEquals("entity/person:alef", result.key)
+        assertEquals(KnowledgeGraphBookManager.INITIALS, result.book)
+    }
+
+    /** Folding, a split-screen resize or a dark mode switch. */
+    @Test
+    fun theKnowledgeGraphChooserComesBackAsItWasAfterARecreation() {
+        val restoration = StateRestorationTester(compose)
+        setGraph(deps()) { restoration.setContent(it) }
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        // The chip is further along the row than this narrow screen shows.
+        compose.onNodeWithTag("chipsAfter").performClick()
+        compose.onNodeWithText("Themes").performClick()
+        compose.onNodeWithContentDescription("Expand Craft").performClick()
+        compose.onNodeWithText("Music").assertExists()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Themes").assertIsSelected()
+        compose.onNodeWithText("Music").assertExists()
+
+        compose.onNodeWithTag("chipsBefore").performClick()
+        compose.onNodeWithText("All").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("tarn")
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNode(hasSetTextAction()).assertTextContains("tarn")
+        compose.onNodeWithText("All").assertIsSelected()
+        compose.onNodeWithText("Black Tarn").assertExists()
+        compose.onNodeWithText("Alef").assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction()).performTextClearance()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("The homeward walk"))
+        compose.onNodeWithText("Alef").assertDoesNotExist()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("The homeward walk").assertIsDisplayed()
+    }
+
+    @Test
+    fun backOutOfTheKnowledgeGraphChooserDeliversNothing() {
+        setGraph(deps())
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        pressBack()
+
+        assertEquals(0, channelExits)
+        assertEquals(NavRoutes.READING, currentRoute)
+        assertNull(keyChooserResults.consume())
     }
 
     /**
