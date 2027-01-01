@@ -58,6 +58,7 @@ import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/type
 import {scrollEditorToolbarIntoView, useCursorInLowField, useToolbarTouches} from "@/composables/editor-toolbar";
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
+import {NoteCaret, placeNoteCaret} from "@/composables/note-caret";
 import DOMPurify from "dompurify";
 import {OSIS_PURIFY_CONFIG, PURIFY_CONFIG} from "@/composables/slot-html-content";
 
@@ -67,10 +68,13 @@ const props = withDefaults(defineProps<{
     contentTypeName?: string
     /** The text is OSIS, whose elements are to be kept. */
     osis?: boolean
+    /** Where the note was tapped to open it; the cursor goes to the end without it. */
+    caret?: NoteCaret | null
 }>(), {
     noteEditorContext: null,
     contentTypeName: "HTML",
-    osis: false
+    osis: false,
+    caret: null
 });
 const emit = defineEmits(["save", "close"]);
 
@@ -234,6 +238,7 @@ onMounted(() => {
     // The text can come from an AI model (#4422). [editText] stays as it is: a note that is only opened is not saved.
     editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
     editor.value!.content.focus();
+    placeNoteCaret(editor.value!.content, props.caret, appSettings.topOffset, appSettings.bottomOffset);
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });
