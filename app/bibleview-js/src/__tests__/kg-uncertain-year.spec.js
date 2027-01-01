@@ -114,8 +114,7 @@ describe("the mark of an uncertain year", () => {
     it("gives the focus to the text, for a screen reader to read", async () => {
         show();
         await open();
-        expect(document.activeElement.textContent).toContain("The year is uncertain.");
-        expect(document.activeElement.tabIndex).toBe(-1);
+        expect(document.activeElement).toBe(dialogs()[0].querySelector(".kg-doubt-text"));
     });
 
     const WAYS = {

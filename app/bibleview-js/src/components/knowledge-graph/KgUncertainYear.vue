@@ -77,7 +77,12 @@ watch(open, isOpen => {
 </script>
 
 <style scoped lang="scss">
+@use "@/common.scss" as *;
+
 .kg-doubt-text {
+  @extend .visible-scrollbar;
+  overflow-y: auto;
+  max-height: max(3em, var(--max-height) - 25pt); // as in Note.vue, but never nothing
   outline: none;
 }
 </style>

@@ -168,6 +168,24 @@ describe('the mark of an uncertain year', () => {
         });
     }
 
+    test('scrolls its text where there is no room for it, and keeps its button on the screen', async () => {
+        await openTimeline();
+        await page.setViewportSize({width: 200, height: 290});
+        for (const edge of ['lower', 'upper']) {
+            await atEdge(6, edge);
+            await page.locator('.kg-doubt').nth(6).press('Enter');
+            await dialog().locator('.kg-doubt-text').waitFor();
+            await settle();
+            const at = await dialog().evaluate(e => {
+                const text = e.querySelector('.kg-doubt-text'), button = e.querySelector('button').getBoundingClientRect();
+                return {scrolls: text.scrollHeight > text.clientHeight, button: button.top >= 0 && button.bottom <= innerHeight};
+            });
+            assert.deepEqual(at, {scrolls: true, button: true}, `at the ${edge} edge`);
+            await page.keyboard.press('Escape');
+            await closed(6);
+        }
+    });
+
     test('closes by a tap outside and by its button, and another mark opens its own', async () => {
         await openTimeline();
         const mark = i => page.locator('.kg-doubt > span').nth(i);
