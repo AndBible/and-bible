@@ -17,6 +17,8 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -82,4 +84,14 @@ class KgPageJsonTest {
             empty.toJson(),
         )
     }
+
+    /** Both are line ends inside a string literal on WebViews older than ES2019. */
+    @Test fun lineAndParagraphSeparatorsAreEscaped() {
+        val text = "a\u2028b\u2029c"
+        for (json in listOf(KgPage.NotFound(text).toJson(), listOf(KgItem(null, null, text, null, "stated", null, emptyMap())).toJson())) {
+            assertFalse(json.any { it == '\u2028' || it == '\u2029' }, json)
+            assertTrue("a\\u2028b\\u2029c" in json, json)
+        }
+    }
+
 }
