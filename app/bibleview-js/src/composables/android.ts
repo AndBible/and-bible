@@ -123,6 +123,7 @@ export type BibleJavascriptInterface = {
     getMyDocumentPageRawContent: (callId: number, bookInitials: string, pageKey: string) => void,
     kgRows: (callId: number, key: string, section: string, offset: number, limit: number) => void,
     kgBaseMap: (callId: number) => void,
+    setStrongsLastTabKind: (kind: string) => void,
     saveMyDocumentPageContent: (bookInitials: string, pageId: string, content: string, title: string | null) => void,
     reloadMyDocumentPage: (bookInitials: string) => void,
     regenerateMyDocumentPage: (pageId: string) => void,
