@@ -1,0 +1,131 @@
+{
+  "type": "map",
+  "scope": {
+    "key": "event:wandering",
+    "type": "event",
+    "name": "The wandering",
+    "summary": null
+  },
+  "verses": null,
+  "title": "The wandering",
+  "markers": [
+    {
+      "ref": {
+        "key": "place:tarn",
+        "type": "place",
+        "name": "Black Tarn",
+        "summary": null
+      },
+      "lat": 11.5,
+      "lon": 21.0,
+      "score": 900,
+      "label": "Black Tarn",
+      "hollow": false,
+      "certainty": "inferred",
+      "candidates": []
+    },
+    {
+      "ref": {
+        "key": "place:holm",
+        "type": "place",
+        "name": "Holm",
+        "summary": "Village by the reeds; two mounds claim to be it."
+      },
+      "lat": 10.5,
+      "lon": 20.25,
+      "score": 800,
+      "label": "North mound",
+      "hollow": false,
+      "certainty": "inferred",
+      "candidates": [
+        {
+          "lat": 10.25,
+          "lon": 20.75,
+          "score": 300,
+          "label": "South mound"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "event": {
+        "key": "event:wandering",
+        "type": "event",
+        "name": "The wandering",
+        "summary": null
+      },
+      "legs": [
+        {
+          "event": {
+            "key": "event:long-walk",
+            "type": "event",
+            "name": "The long walk",
+            "summary": "Alef walks from Black Tarn by Reed Ford to Holm."
+          },
+          "stops": [
+            {
+              "place": "place:tarn",
+              "role": "origin",
+              "uncertain": false
+            },
+            {
+              "place": "place:ford",
+              "role": "waypoint",
+              "uncertain": false
+            },
+            {
+              "place": "place:holm",
+              "role": "destination",
+              "uncertain": false
+            }
+          ]
+        },
+        {
+          "event": {
+            "key": "event:homeward-walk",
+            "type": "event",
+            "name": "The homeward walk",
+            "summary": null
+          },
+          "stops": [
+            {
+              "place": "place:holm",
+              "role": "origin",
+              "uncertain": false
+            },
+            {
+              "place": "place:tarn",
+              "role": "destination",
+              "uncertain": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notLocated": [
+    {
+      "key": "place:ford",
+      "type": "place",
+      "name": "Reed Ford",
+      "summary": null
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

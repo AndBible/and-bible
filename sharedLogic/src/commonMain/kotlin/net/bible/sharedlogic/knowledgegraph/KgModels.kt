@@ -171,6 +171,8 @@ sealed class KgPage {
         val mentionBooks: List<KgBookCount>,
         val sections: List<KgSection>,
         val sources: List<KgSource>,
+        /** Links to views of the same data. */
+        val views: List<KgViewLink> = emptyList(),
     ) : KgPage()
 
     /** What is in some verses. */
@@ -180,6 +182,8 @@ sealed class KgPage {
         val verses: KgVerseRange,
         val sections: List<KgSection>,
         val sources: List<KgSource>,
+        /** Links to views of the same data. */
+        val views: List<KgViewLink> = emptyList(),
     ) : KgPage()
 
     /** There is nothing to show, because what was asked for has no verses of the graph. See [KgKey.NoVerses]. */
@@ -216,6 +220,65 @@ sealed class KgPage {
         val types: List<KgTypeCount>,
         val sections: List<KgSection>,
         val sources: List<KgSource>,
+        /** Links to views of the same data. */
+        val views: List<KgViewLink> = emptyList(),
+    ) : KgPage()
+
+    /** The family tree around [focus]. */
+    @Serializable
+    @SerialName("tree")
+    data class Tree(
+        val focus: KgRef,
+        /** Everyone in the tree once, [focus] first. */
+        val people: List<KgTreePerson>,
+        val links: List<KgTreeLink>,
+        /** Remarks and other readings about the relations of the tree. */
+        val notes: List<String>,
+        /** Relatives who are not drawn, as in the section `family.kin` of an entity page. */
+        val kin: List<KgItem>,
+        /** How many generations above and below [focus] were asked for. */
+        val up: Int,
+        val down: Int,
+        /** There is a further generation above or below. */
+        val moreUp: Boolean,
+        val moreDown: Boolean,
+        /** [focus] has siblings, whether they are in the tree or not. */
+        val hasSiblings: Boolean,
+        val sources: List<KgSource>,
+    ) : KgPage()
+
+    /** The places of an entity or of some verses. */
+    @Serializable
+    @SerialName("map")
+    data class Map(
+        /** The entity; null when the map is of [verses]. */
+        val scope: KgRef?,
+        val verses: KgVerseRange?,
+        /** The name of either. */
+        val title: String,
+        val markers: List<KgMarker>,
+        val routes: List<KgRoute>,
+        /** Places without a position. */
+        val notLocated: List<KgRef>,
+        val sources: List<KgSource>,
+    ) : KgPage()
+
+    /** Events in the order of time. */
+    @Serializable
+    @SerialName("timeline")
+    data class Timeline(
+        /** The entity whose events they are; null when it is of all events. */
+        val scope: KgRef?,
+        /** The system that the years come from. Null when no item has years, or the graph does not name it. */
+        val chronology: String?,
+        /** How many items there are in all. */
+        val total: Int,
+        /** The position of the first one of [items] among them. [KnowledgeGraph.timelineRows] gives the others. */
+        val offset: Int,
+        val items: List<KgTimelineItem>,
+        /** The key of the entity that the page was asked to open at, when it has an item. */
+        val anchor: String?,
+        val sources: List<KgSource>,
     ) : KgPage()
 
     /** The installed graph has nothing for [key], the string of a [KgKey]. */
@@ -239,3 +302,6 @@ fun KgPage.toJson(): String = pageJson.encodeToString(KgPage.serializer(), this)
 
 /** The answer of [KnowledgeGraph.rows], written as in a page. */
 fun List<KgItem>.toJson(): String = pageJson.encodeToString(ListSerializer(KgItem.serializer()), this)
+
+/** The answer of [KnowledgeGraph.timelineRows], written as in a page. */
+fun List<KgTimelineItem>.timelineToJson(): String = pageJson.encodeToString(ListSerializer(KgTimelineItem.serializer()), this)

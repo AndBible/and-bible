@@ -20,7 +20,7 @@ The iOS host currently uses the common contract for its PoC, not full Android fe
   arguments and calls `BibleBridge`. Android's `BibleJavascriptInterface` implements that
   contract; iOS uses the PoC implementation based on `UnimplementedBibleBridge`.
 
-There are 92 posted methods and one synchronous exception, `getActiveLanguages`.
+There are 94 posted methods and one synchronous exception, `getActiveLanguages`.
 The latter calls the Android endpoint directly; iOS reads injected `__activeLanguages__`
 (with an English fallback). It cannot use a return value from `postMessage`.
 Top-level `undefined` arguments become JSON `null` before posting.
@@ -132,8 +132,8 @@ Calls of such a page must not act on the window that now owns the view (osTicket
    `S` = `String`, `s` = `String?`, `I` = `Int`, `L` = `Long`, `B` = `Boolean`.
    If the JS caller uses `deferredCall`, also add the name to `deferredMethods` and put
    `callId: Long` first. The existing deferred methods are `parseRef`, `refChooserDialog`,
-   `requestMoreToEnd`, `requestMoreToBeginning`, `getMyDocumentPageRawContent`, `kgRows`
-   and `kgBaseMap`.
+   `requestMoreToEnd`, `requestMoreToBeginning`, `getMyDocumentPageRawContent`, `kgRows`,
+   `kgBaseMap`, `kgTree` and `kgTimelineRows`.
 4. Add the Android `override` to `BibleJavascriptInterface.kt`; keep handler behavior and
    threading there. Add the logging no-op to `UnimplementedBibleBridge`, which the iOS PoC
    inherits, unless iOS implements the operation.
