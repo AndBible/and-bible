@@ -132,6 +132,7 @@ internal fun GridKeyChooserFullScreen(
                                     fitContentHeight = false,
                                     shownIdentity = shownIdentity,
                                     fillExactly = true,
+                                    highContrast = options.highContrast,
                                 )
                             }
                         }

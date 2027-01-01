@@ -1,6 +1,7 @@
 package net.bible.sharedcore.theme
 
 import net.bible.service.common.DisplayColorMode
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -179,7 +180,26 @@ class ColorMathTest {
         assertEquals(0f, hueFromOffset(10f, 0f))
     }
 
-    // ---- "Choose passage" grid category colours ----
+    // ---- "Choose passage" grid category tint ----
+
+    @Test fun blend_returns_the_endpoints_and_the_midpoint() {
+        val base = 0xFF204060.toInt()
+        val tint = 0xFFA0C0E0.toInt()
+        assertEquals(base, blendArgb(base, tint, 0f), "fraction 0 is the base")
+        assertEquals(tint, blendArgb(base, tint, 1f), "fraction 1 is the tint")
+        // Each channel is 0x80 apart, so the midpoint adds 0x40 to each.
+        assertEquals(0xFF6080A0.toInt(), blendArgb(base, tint, 0.5f))
+    }
+
+    @Test fun blend_clamps_the_fraction_and_forces_opaque_alpha() {
+        val base = 0xFF204060.toInt()
+        val tint = 0xFFA0C0E0.toInt()
+        assertEquals(base, blendArgb(base, tint, -1f), "clamped below")
+        assertEquals(tint, blendArgb(base, tint, 5f), "clamped above")
+        // The chip is drawn as a Surface colour, never composited over anything, so a translucent
+        // input must not leak a translucent fill.
+        assertEquals(0xFF, (blendArgb(0x00204060, 0x40A0C0E0, 0.5f) ushr 24) and 0xFF)
+    }
 
     @Test fun contrast_ratio_matches_the_wcag_endpoints() {
         val white = 0xFFFFFFFF.toInt()
@@ -190,27 +210,108 @@ class ColorMathTest {
         assertEquals(1.0, contrastRatio(black, black), 0.001)
     }
 
-    @Test fun every_category_has_its_own_opaque_colour_and_unknown_groups_share_another() {
-        for (surface in listOf(0xFFE7E0EC.toInt(), 0xFF49454F.toInt())) {
-            fun chip(group: Int) = categoryChipArgb(surface, group, DisplayColorMode.NORMAL)
-            val all = (0..9).map(::chip) + chip(-1)
-            assertEquals(11, all.distinct().size, "on #${hexOf(surface)}")
-            all.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "opaque") }
-            assertEquals(chip(-1), chip(10), "any out-of-range group is \"other\"")
-            assertEquals(chip(-1), chip(99), "any out-of-range group is \"other\"")
+    @Test fun blend_keeps_every_channel_inside_the_base_to_tint_interval() {
+        val base = 0xFF49454F.toInt()
+        val tint = 0xFFFFFECD.toInt()
+        for (f in listOf(0f, 0.1f, 0.25f, 0.5f, 0.75f, 1f)) {
+            val blend = blendArgb(base, tint, f)
+            for (shift in listOf(16, 8, 0)) {
+                val b = (base shr shift) and 0xFF
+                val t = (tint shr shift) and 0xFF
+                val v = (blend shr shift) and 0xFF
+                assertTrue(v >= minOf(b, t) && v <= maxOf(b, t), "f=$f channel $shift: $v not in $b..$t")
+                // +1 for the truncation in blendArgb's Float -> Int conversion.
+                assertTrue(abs(v - b) <= f * abs(t - b) + 1, "f=$f channel $shift moved too far")
+            }
         }
     }
 
-    @Test fun the_category_colours_follow_the_lightness_of_the_theme() {
-        for (group in -1..9) {
-            val light = relativeLuminance(categoryChipArgb(0xFFE7E0EC.toInt(), group, DisplayColorMode.NORMAL))
-            val dark = relativeLuminance(categoryChipArgb(0xFF49454F.toInt(), group, DisplayColorMode.NORMAL))
+    /**
+     * What is deliberately NOT asserted about [blendArgb], because both are false — and both were
+     * written as assertions in this test's first draft, failed, and were the reason the chip's whole
+     * mechanism changed:
+     *
+     * - **A luminance shift bounded by the blend fraction.** The blend is per-channel in gamma-encoded
+     *   sRGB while relative luminance decodes it through a convex transfer function, so at the bright
+     *   end a quarter-step in channel space is more than a quarter-step in luminance.
+     * - **That the blend's luminance lies between the endpoints'.** Channels move in opposite
+     *   directions, so luminance is not monotone along the blend.
+     *
+     * Both are pinned here as characterisation tests: they are surprising enough that someone will
+     * eventually "fix" one of them, and these say out loud that the behaviour is understood.
+     */
+    @Test fun blend_luminance_is_neither_fraction_bounded_nor_monotone() {
+        // #FFFFFF a quarter of the way to Acts blue #0099FF: luminance 1.0 -> ~0.75, a 0.25 drop where
+        // a linear budget over the 0.71 endpoint gap would allow only ~0.18.
+        val bright = blendArgb(0xFFFFFFFF.toInt(), 0xFF0099FF.toInt(), 0.25f)
+        assertEquals(0xFFBFE5FF.toInt(), bright)
+        val drop = relativeLuminance(0xFFFFFFFF.toInt()) - relativeLuminance(bright)
+        assertTrue(drop > 0.25 * abs(relativeLuminance(0xFF0099FF.toInt()) - 1.0), "shift exceeds a linear budget")
+
+        // #E7E0EC a quarter of the way to the Wisdom green #99FF99: red 231->153 and blue 236->153 fall
+        // while only green rises, so the result is DARKER than the base even though the tint is
+        // lighter.
+        val base = 0xFFE7E0EC.toInt()
+        val tint = 0xFF99FF99.toInt()
+        val blend = blendArgb(base, tint, 0.25f)
+        assertTrue(relativeLuminance(tint) > relativeLuminance(base), "the tint is the lighter of the two")
+        assertTrue(
+            relativeLuminance(blend) < relativeLuminance(base),
+            "yet the blend is darker than the base: #${hexOf(blend)}",
+        )
+    }
+
+    @Test fun luminance_matching_hits_the_target_and_keeps_the_extremes_reachable() {
+        val magenta = 0xFFFE33FF.toInt()
+        for (target in listOf(0.0, 0.02, 0.12, 0.35, 0.76, 0.98, 1.0)) {
+            val matched = luminanceMatchedArgb(magenta, target)
+            assertEquals(target, relativeLuminance(matched), 0.02, "target $target -> #${hexOf(matched)}")
+        }
+        // The bracket really does span black to white, so no target is out of reach.
+        assertEquals(0xFF000000.toInt(), luminanceMatchedArgb(magenta, 0.0))
+        assertEquals(0xFFFFFFFF.toInt(), luminanceMatchedArgb(magenta, 1.0))
+    }
+
+    private val lightSurface = 0xFFE7E0EC.toInt()
+    private val darkSurface = 0xFF49454F.toInt()
+    private val groups = -1..9
+
+    /** What makes the soft look readable with any workspace colour: a tint changes the hue, hardly the lightness. */
+    @Test fun a_soft_category_colour_stays_near_the_surface_luminance() {
+        for (base in listOf(0xFF1D1B20.toInt(), darkSurface, 0xFFCAC4D0.toInt(), lightSurface)) for (group in groups) {
+            val chip = categoryChipArgb(base, group, DisplayColorMode.NORMAL)
+            val drift = abs(relativeLuminance(chip) - relativeLuminance(base))
+            assertTrue(drift <= 0.05, "base #${hexOf(base)}, group $group -> #${hexOf(chip)} drifted $drift in luminance")
+            assertTrue(chip != base, "group $group left the cell at the plain surface #${hexOf(base)}")
+        }
+    }
+
+    @Test fun every_high_contrast_category_has_its_own_opaque_colour() {
+        for (surface in listOf(lightSurface, darkSurface)) {
+            val all = groups.map { categoryChipArgb(surface, it, DisplayColorMode.NORMAL, highContrast = true) }
+            assertEquals(11, all.distinct().size, "on #${hexOf(surface)}")
+            all.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "opaque") }
+        }
+    }
+
+    @Test fun unknown_groups_share_the_colour_of_other_books() {
+        for (surface in listOf(lightSurface, darkSurface)) for (highContrast in listOf(false, true)) {
+            fun chip(group: Int) = categoryChipArgb(surface, group, DisplayColorMode.NORMAL, highContrast)
+            assertEquals(chip(-1), chip(10))
+            assertEquals(chip(-1), chip(99))
+        }
+    }
+
+    @Test fun the_high_contrast_colours_follow_the_lightness_of_the_theme() {
+        for (group in groups) {
+            val light = relativeLuminance(categoryChipArgb(lightSurface, group, DisplayColorMode.NORMAL, highContrast = true))
+            val dark = relativeLuminance(categoryChipArgb(darkSurface, group, DisplayColorMode.NORMAL, highContrast = true))
             assertTrue(light > 0.5 && dark < 0.1, "group $group: light $light, dark $dark")
         }
     }
 
     @Test fun the_black_and_white_modes_leave_the_surface_untouched() {
-        for (mode in DisplayColorMode.entries - DisplayColorMode.NORMAL) for (group in -1..9)
-            assertEquals(0xFF474747.toInt(), categoryChipArgb(0xFF474747.toInt(), group, mode), "$mode, group $group")
+        for (mode in DisplayColorMode.entries - DisplayColorMode.NORMAL) for (group in groups) for (highContrast in listOf(false, true))
+            assertEquals(0xFF474747.toInt(), categoryChipArgb(0xFF474747.toInt(), group, mode, highContrast), "$mode, group $group")
     }
 }

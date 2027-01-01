@@ -59,6 +59,7 @@ fun initialGridOptions(navigationControl: NavigationControl, isScripture: Boolea
     longNames = settings.getBoolean("book_grid_show_long_name", false),
     showProgress = settings.getBoolean("book_grid_show_progress", true),
     fullScreen = storedFullScreenChoice(settings),
+    highContrast = settings.getBoolean("book_grid_high_contrast", false),
 )
 
 /**
@@ -268,6 +269,7 @@ fun persistGridOptions(o: GridOptions, navigationControl: NavigationControl, set
     settings.setBoolean("book_grid_group_by_category", o.groupByCategory)
     settings.setBoolean("book_grid_show_long_name", o.longNames)
     settings.setBoolean("book_grid_show_progress", o.showProgress)
+    settings.setBoolean("book_grid_high_contrast", o.highContrast)
     o.fullScreen?.let {
         settings.setBoolean("book_grid_full_screen", it)
         settings.setBoolean("book_grid_full_screen_chosen", true)

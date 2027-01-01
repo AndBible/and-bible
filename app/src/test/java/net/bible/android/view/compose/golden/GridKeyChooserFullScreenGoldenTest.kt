@@ -47,16 +47,18 @@ class GridKeyChooserFullScreenGoldenTest {
         "1Pet", "2Pet", "1John", "2John", "3John", "Jude", "Rev",
     )
 
-    private fun controller() = GridChoosePassageController(
+    /** [progress] gives every book both progress bars, at varying lengths. */
+    private fun controller(highContrast: Boolean, progress: Boolean) = GridChoosePassageController(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-        initialOptions = GridOptions(true, false, false, false, false, true, fullScreen = true),
+        initialOptions = GridOptions(true, false, false, false, false, true, fullScreen = true, highContrast = highContrast),
         buildStep = { step, _ ->
             val buttons = if (step == GridStep.BOOK) abbreviations.mapIndexed { i, label ->
                 val group = when (i) {
                     in 0..4 -> 0; in 5..16 -> 1; in 17..21 -> 2; in 22..26 -> 3; in 27..38 -> 4
                     in 39..42 -> 5; 43 -> 6; in 44..56 -> 7; in 57..64 -> 8; else -> 9
                 }
-                GridButton(i, label, colorGroup = group, isCurrent = i == 0)
+                GridButton(i, label, colorGroup = group, isCurrent = i == 0,
+                    readProgress = if (progress) 1f - i % 3 * 0.3f else 0f, memProgress = if (progress) 0.4f + i % 4 * 0.2f else 0f)
             } else (1..50).map { GridButton(it, it.toString(), colorGroup = 0, isCurrent = it == 1) }
             val layout = layoutGrid(buttons.size, isPortrait = true, isBookGrid = step == GridStep.BOOK)
             GridUi(step, if (step == GridStep.BOOK) "Choose Book (Workspace 1)" else "Genesis",
@@ -70,8 +72,11 @@ class GridKeyChooserFullScreenGoldenTest {
         onFinish = {},
     )
 
-    private fun show(dark: Boolean = false, mode: DisplayColorMode = DisplayColorMode.NORMAL) {
-        val controller = controller()
+    private fun show(
+        dark: Boolean = false, mode: DisplayColorMode = DisplayColorMode.NORMAL,
+        highContrast: Boolean = false, progress: Boolean = false,
+    ) {
+        val controller = controller(highContrast, progress)
         compose.setContent {
             ProvideAppLocals {
                 AbTheme(darkTheme = dark, colorMode = mode, disableAnimations = true) {
@@ -82,8 +87,8 @@ class GridKeyChooserFullScreenGoldenTest {
         compose.waitForIdle()
     }
 
-    private fun book(dark: Boolean, mode: DisplayColorMode, tag: String) {
-        show(dark, mode)
+    private fun book(dark: Boolean, mode: DisplayColorMode, tag: String, highContrast: Boolean = false, progress: Boolean = false) {
+        show(dark, mode, highContrast, progress)
         abbreviations.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
         compose.onNode(isDialog()).captureRoboImage("src/test/roborazzi/GridKeyChooserFullScreen_book_$tag.png")
     }
@@ -95,6 +100,9 @@ class GridKeyChooserFullScreenGoldenTest {
     @Test fun book_eink() = book(false, DisplayColorMode.COLOR_EINK, "eink")
     @Test fun book_monochrome() = book(false, DisplayColorMode.MONOCHROME, "mono")
     @Test fun book_monochrome_dark() = book(true, DisplayColorMode.MONOCHROME, "mono_dark")
+
+    @Test fun book_highContrast_light() = book(false, DisplayColorMode.NORMAL, "highContrast_light", highContrast = true, progress = true)
+    @Test fun book_highContrast_dark() = book(true, DisplayColorMode.NORMAL, "highContrast_dark", highContrast = true, progress = true)
 
     @Test fun chapter_light() {
         show()
@@ -109,4 +117,14 @@ class GridKeyChooserFullScreenGoldenTest {
         compose.onNodeWithText("Full screen").assertIsDisplayed()
         compose.onNode(isPopup()).captureRoboImage("src/test/roborazzi/GridKeyChooserFullScreen_menu_checked_light.png")
     }
+
+    private fun menuWithHighContrast(dark: Boolean, tag: String) {
+        show(dark, highContrast = true)
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("High contrast").assertIsDisplayed()
+        compose.onNode(isPopup()).captureRoboImage("src/test/roborazzi/GridKeyChooserFullScreen_menu_highContrast_$tag.png")
+    }
+
+    @Test fun menu_highContrast_light() = menuWithHighContrast(false, "light")
+    @Test fun menu_highContrast_dark() = menuWithHighContrast(true, "dark")
 }
