@@ -198,12 +198,14 @@ open class StartupActivity : CustomTitlebarActivityBase() {
      * the task to the front without starting anything. In a task started by a link, that link (a shared verse, the verse
      * widget) would do nothing when opened again. Such a start is therefore replaced by a launcher start that carries
      * the link as an extra ([launcherStartFor]); extras are not part of the identity. True when this activity was replaced.
+     *
+     * The replacement needs a new task: `FLAG_ACTIVITY_CLEAR_TASK` empties a task but leaves its identity as it was.
      */
     private fun restartedAsLauncherStart(): Boolean {
-        // CLEAR_TASK must only hit this task, which holds nothing else yet, never one with a live reading host.
+        // With a live reading host in another task the link goes there, as it is (bootHandoffIntent).
         if (intent.action != Intent.ACTION_VIEW || !isTaskRoot || hasAnotherLiveTask()) return false
         startActivity(launcherStartFor(this, intent))
-        finish()
+        finishAndRemoveTask()
         return true
     }
 
@@ -355,11 +357,12 @@ private fun linkToOpen(launching: Intent?): String? {
     return link?.takeUnless { OAuthRedirectInbox.isOAuthRedirect(Uri.parse(it)) }
 }
 
-/** The home screen's start of the app, in a fresh task, carrying the link of [launching] (#4450). */
+/** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
 internal fun launcherStartFor(context: Context, launching: Intent): Intent {
     val launcherComponent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
         ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
-    return Intent.makeRestartActivityTask(launcherComponent).apply {
+    return Intent.makeMainActivity(launcherComponent).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         linkToOpen(launching)?.let { putExtra("openLink", it) }
     }
 }

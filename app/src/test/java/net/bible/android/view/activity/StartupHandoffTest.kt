@@ -118,8 +118,9 @@ class StartupHandoffTest {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             .setComponent(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.component)
         assertTrue(restart.filterEquals(launcher))
-        val newTask = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        assertEquals("the restart replaces the identity of the task", newTask, restart.flags and newTask)
+        // CLEAR_TASK would reuse the task, and a reused task keeps the link as its identity (seen on API 36).
+        val newTask = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        assertEquals("the restart gets a task of its own", newTask, restart.flags and (newTask or Intent.FLAG_ACTIVITY_CLEAR_TASK))
 
         val handoff = bootHandoffIntent(context, restart, NavRoutes.READING)
         assertEquals("https://read.andbible.org/John.3.16", handoff.getStringExtra("openLink"))
@@ -127,7 +128,7 @@ class StartupHandoffTest {
         assertNull(bootHandoffIntent(context, fromRecents, NavRoutes.READING).getStringExtra("openLink"))
     }
 
-    /** A later link lands on top of the running app: a restart with CLEAR_TASK would throw the reading host away. */
+    /** A later link lands on top of the running app: a restart would leave the reading host behind in the old task. */
     @Test
     fun aLinkOnTopOfTheRunningAppIsNotRestarted() {
         val (restart, finishing) = startedBy(view("https://read.andbible.org/John.3.16"), taskRoot = false)
