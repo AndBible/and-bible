@@ -278,7 +278,7 @@ class AppSettingsServiceImplTest {
     } as CoreStrings
 
     private val graphState = MutableStateFlow<KgAvailability>(KgAvailability.Absent)
-    private val graph = object : KnowledgeGraph by KnowledgeGraphService({ emptyList() }) {
+    private val graph = object : KnowledgeGraph by KnowledgeGraphService(addons = { emptyList() }) {
         override val availability = graphState
     }
 
