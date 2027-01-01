@@ -2143,8 +2143,9 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      * what `AndroidKeyChooserLauncher.awaitChosenKey` and the `STD_REQUEST_CODE` arms do.
      *
      * A chosen key is for the page of that window: it opens there also when the window is hidden, and nowhere when it was
-     * closed. Any other answer (bookmark, reading progress, my document) opens in the active window, which is the one that
-     * asked if that is on screen, just as it does when the host was not recreated.
+     * closed. So does a chosen document, because which launch of its chooser asked is not known any more. Any other
+     * answer (bookmark, reading progress, my document) opens in the active window, which is the one that asked if that is
+     * on screen, just as it does when the host was not recreated.
      */
     private fun answerRestoredRequest(windowId: String, resultCode: Int, data: Intent?) {
         val pageManager = hostWindowRepository.getWindow(IdType(windowId))?.pageManager

@@ -207,9 +207,9 @@ class CurrentPageManagerNoActivityTest {
         return page
     }
 
-    private fun assertTheOtherDictionaryHasNoKeyOfTheFirst(message: String) {
+    private fun assertTheOtherDictionaryHasNoKeyOfTheFirst(message: String, choose: CurrentDictionaryPage.(Book) -> Unit) {
         val other = requireNotNull(Books.installed().getBook("StrongsGreek"))
-        val page = dictionaryPageAfterLookup(message) { it.setCurrentDocument(other) }
+        val page = dictionaryPageAfterLookup(message) { it.choose(other) }
         assertEquals("StrongsGreek", page.currentDocument?.initials)
         assertNull("the first entry of another dictionary", page.key)
         kotlinx.coroutines.runBlocking { page.currentPageContent() }
@@ -218,12 +218,12 @@ class CurrentPageManagerNoActivityTest {
 
     @Test
     fun aDictionaryChosenWhileTheFirstEntryOfAnotherIsLookedUpDoesNotGetIt() =
-        assertTheOtherDictionaryHasNoKeyOfTheFirst("Start to create cached key list")
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Start to create cached key list") { setCurrentDocument(it) }
 
-    /** The last moment before, or the first after, the fallback is set. */
+    /** A switch that saw no key to clear, and sets its document when the fallback has just been set. */
     @Test
     fun aDictionaryChosenWhenTheFirstEntryOfAnotherIsSetDoesNotKeepIt() =
-        assertTheOtherDictionaryHasNoKeyOfTheFirst("Key was null, falling back")
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Key was null, falling back") { onlySetCurrentDocument(it) }
 
     @Test
     fun aKeyChosenWhenTheFirstEntryIsSetIsKept() {
