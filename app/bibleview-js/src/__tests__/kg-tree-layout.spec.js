@@ -16,7 +16,7 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {BOX_H, BOX_W, layoutTree, MARGIN} from "@/utils/kg-tree-layout";
+import {BOX_H, BOX_W, GAP_X, layoutTree, MARGIN} from "@/utils/kg-tree-layout";
 import treeData from "./data/knowledge-graph/tree.json";
 
 // Builders. A person is a key; the name is the key unless said otherwise.
@@ -145,6 +145,40 @@ function isSideCross(line, boxes) {
     return line.points.length === 2 && line.points.every(e => own.some(b => isEdgeMiddle(e, b)));
 }
 
+/**
+ * No two parts run on top of each other: it would show a relation that is not there. Only the lines of one kind from
+ * one person may (their far ancestors). Straight lines from box to box are left out: they start at the middle of an
+ * edge, so that those of one row of boxes all have the same height.
+ */
+function expectNoSharedStretch(layout) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const straight = new Map();
+    const add = (points, owner) => segments(points).forEach(([a, b]) => {
+        const along = a.x === b.x ? "y" : a.y === b.y ? "x" : null;
+        if (!along || a[along] === b[along]) return;
+        const id = along === "y" ? `x=${a.x}` : `y=${a.y}`;
+        if (!straight.has(id)) straight.set(id, []);
+        straight.get(id).push({start: Math.min(a[along], b[along]), end: Math.max(a[along], b[along]), owner});
+    });
+    layout.trunks.forEach((t, i) => add(t.points, `trunk ${i}`));
+    layout.lines.filter(l => !isSideCross(l, boxes)).forEach(l => add(l.points, `${l.kind} ${l.from}`));
+    const bad = [];
+    for (const [id, parts] of straight) {
+        parts.sort((a, b) => a.start - b.start);
+        // The two that reach furthest with different owners are enough to compare with.
+        let reach = [];
+        for (const part of parts) {
+            const other = reach.find(r => r.owner !== part.owner && r.end > part.start + 0.001);
+            if (other) bad.push([id, other.owner, part.owner]);
+            const own = reach.find(r => r.owner === part.owner);
+            if (own) own.end = Math.max(own.end, part.end);
+            else reach.push({...part});
+            reach = reach.sort((a, b) => b.end - a.end).slice(0, 2);
+        }
+    }
+    expect(bad).toEqual([]);
+}
+
 function check(input, opts) {
     const layout = layoutTree(input, opts);
     const keys = [...new Set(input.people.map(p => p.ref.key))];
@@ -159,6 +193,7 @@ function check(input, opts) {
     expect(Number.isFinite(layout.width) && Number.isFinite(layout.height)).toBe(true);
     expectOneLinePerLink(input, layout);
     expectLinesConnected(layout);
+    expectNoSharedStretch(layout);
     return layout;
 }
 
@@ -225,6 +260,25 @@ describe("family tree layout: the usual families", () => {
         expect(rowsOf(layout, ["dad", "mum", "me", "wife", "bro"])).toEqual([-1, -1, 0, 0, 0]);
         expect(xOrder(layout, ["bro", "me", "wife"])).toEqual(["bro", "me", "wife"]);
         expect(layout.lines.filter(l => l.kind === "sibling")).toEqual([]);
+    });
+
+    it("puts the siblings right beside the focus, however wide the rows below are", () => {
+        const kids = range(6, i => `c${i}`);
+        const layout = check(page(["me", "dad", "bro", "sis", "wife", ...kids],
+            parent("me", "dad"), parent("bro", "dad"), parent("sis", "dad"), partner("me", "wife"),
+            sibling("me", "bro"), sibling("me", "sis"),
+            kids.map(c => parent(c, "me"))));
+        expect(box(layout, "bro").x + BOX_W + GAP_X).toBe(box(layout, "sis").x);
+        expect(box(layout, "sis").x + BOX_W + GAP_X).toBe(box(layout, "me").x);
+        expect(Math.min(...kids.map(c => box(layout, c).x))).toBeLessThan(box(layout, "sis").x);
+    });
+
+    it("keeps the lines of a parent's many families apart", () => {
+        const mothers = range(12, i => `w${i}`);
+        const kids = mothers.map((_, i) => `k${i}`);
+        // The focus and eleven half-siblings, each from another mother.
+        check(page([...kids, "dad", ...mothers], kids.map((k, i) => [parent(k, "dad"), parent(k, mothers[i])]),
+            kids.slice(1).map(k => sibling("k0", k))));
     });
 
     it("draws grandchildren with partners and co-parents", () => {

@@ -101,6 +101,10 @@ export interface TreeLayout {
     height: number
 }
 
+// Not Math.min(...list): a list of the data can be too long for that.
+const lowest = (list: number[]) => list.reduce((a, b) => Math.min(a, b), Infinity);
+const highest = (list: number[]) => list.reduce((a, b) => Math.max(a, b), -Infinity);
+
 // 1. Read
 
 const KINDS: KgTreeLink["kind"][] = ["parent", "ancestor", "partner", "sibling"];
@@ -122,14 +126,16 @@ interface Family {
     names: string[]
     focus: number
     relations: Relation[]
-    /** By person: the parent relations to their parents and to their children. */
+    /** By person: the relations to their parents and children, and those of the other kinds that they are in. */
     parents: Relation[][]
     children: Relation[][]
-    /** By person: the others of their partner, sibling and (far) ancestor relations. */
-    partners: number[][]
-    siblings: number[][]
-    ancestors: number[][]
+    partners: Relation[][]
+    siblings: Relation[][]
+    /** Of the person in [from]: to the far ancestors. */
+    ancestors: Relation[][]
 }
+
+const otherOf = (relation: Relation, id: number) => relation.from === id ? relation.to : relation.from;
 
 function read(page: KgTreePage): Family {
     const keys: string[] = [];
@@ -142,7 +148,7 @@ function read(page: KgTreePage): Family {
         keys.push(key);
         names.push(typeof person.ref.name === "string" ? person.ref.name : key);
     }
-    const lists = <T>(): T[][] => keys.map(() => []);
+    const lists = (): Relation[][] => keys.map(() => []);
     const family: Family = {
         keys, names, focus: ids.get(page?.focus?.key) ?? 0, relations: [],
         parents: lists(), children: lists(), partners: lists(), siblings: lists(), ancestors: lists(),
@@ -175,11 +181,11 @@ function addRelation(family: Family, relation: Relation) {
         family.parents[from].push(relation);
         family.children[to].push(relation);
     } else if (kind === "ancestor") {
-        family.ancestors[from].push(to);
+        family.ancestors[from].push(relation);
     } else {
-        const others = kind === "partner" ? family.partners : family.siblings;
-        others[from].push(to);
-        others[to].push(from);
+        const lists = kind === "partner" ? family.partners : family.siblings;
+        lists[from].push(relation);
+        lists[to].push(relation);
     }
 }
 
@@ -204,46 +210,54 @@ interface DownUnit {
 
 interface Column {
     id: number
-    /** A partner link to the person of the unit; a co-parent may have none. */
-    isPartner: boolean
+    /** The partner link to the person of the unit; a co-parent may have none. */
+    partner?: Relation
     /** The children of this column's person and the person of the unit; of the first column: of the person alone. */
     children: DownUnit[]
+    /** Where the block of the children starts, and its shelves: known when placed. */
+    block?: Block
+    blockX?: number
 }
 
 interface Tree {
-    up: UpUnit
-    down: DownUnit
+    /** The focus first, then the ancestors, generation by generation. */
+    up: UpUnit[]
+    /** The focus first, then everyone below, generation by generation. */
+    down: DownUnit[]
     siblings: number[]
     /** People who are not connected to the focus in a way that the tree shows. */
     rest: number[]
     rowOf: number[]
 }
 
+/** Gives a person their row, unless they have one already. */
+type Take = (id: number, row: number) => boolean
+
 function assign(family: Family): Tree {
     const rowOf: number[] = new Array(family.keys.length);
-    const take = (id: number, row: number) => {
+    const take: Take = (id, row) => {
         if (rowOf[id] !== undefined) return false;
         rowOf[id] = row;
         return true;
     };
-    take(family.focus, 0);
+    const {focus} = family;
+    take(focus, 0);
     const up = assignAncestors(family, take);
-    const partners = family.partners[family.focus].filter(id => take(id, 0));
-    const siblings = family.siblings[family.focus].filter(id => take(id, 0)).sort((a, b) => a - b);
+    const partners: Column[] = family.partners[focus]
+        .map(relation => ({id: otherOf(relation, focus), partner: relation, children: []}))
+        .filter(column => take(column.id, 0));
+    const siblings = family.siblings[focus].map(r => otherOf(r, focus)).filter(id => take(id, 0)).sort((a, b) => a - b);
     const down = assignDescendants(family, partners, rowOf, take);
-    const lowest = rowOf.reduce((low, row) => row > low ? row : low, 0);
-    const rest = family.keys.map((_, id) => id).filter(id => take(id, lowest + 1));
+    const lowestRow = highest(rowOf.filter(row => row !== undefined));
+    const rest = family.keys.map((_, id) => id).filter(id => take(id, lowestRow + 1));
     return {up, down, siblings, rest, rowOf};
 }
 
-type Take = (id: number, row: number) => boolean
-
 /** Breadth first, so that everyone is above the nearest child; then the far ancestors above them. */
-function assignAncestors(family: Family, take: Take): UpUnit {
-    const focus: UpUnit = {id: family.focus, row: 0, parents: [], far: []};
-    const units = [focus];
-    for (let i = 0; i < units.length; i++) {
-        const child = units[i];
+function assignAncestors(family: Family, take: Take): UpUnit[] {
+    const units: UpUnit[] = [{id: family.focus, row: 0, parents: [], far: []}];
+    // The list grows while it is walked: breadth first.
+    for (const child of units) {
         for (const {to} of family.parents[child.id]) {
             if (!take(to, child.row - 1)) continue;
             const unit: UpUnit = {id: to, row: child.row - 1, parents: [], far: []};
@@ -253,46 +267,47 @@ function assignAncestors(family: Family, take: Take): UpUnit {
     }
     const farRow = units[units.length - 1].row - 1;
     for (const unit of units) {
-        unit.far = family.ancestors[unit.id].filter(id => take(id, farRow));
+        unit.far = family.ancestors[unit.id].map(r => r.to).filter(id => take(id, farRow));
     }
-    return focus;
+    return units;
 }
 
+const unitOf = (id: number, row: number): DownUnit => ({id, row, columns: [{id, children: []}]});
+
 /** Generation by generation, so that everyone is below the nearest parent. */
-function assignDescendants(family: Family, focusPartners: number[], rowOf: number[], take: Take): DownUnit {
-    const focus: DownUnit = {id: family.focus, row: 0, columns: [{id: family.focus, isPartner: false, children: []}]};
-    focus.columns.push(...focusPartners.map(id => ({id, isPartner: true, children: []})));
-    let generation = [focus];
-    while (generation.length > 0) {
-        generation = generation.flatMap(unit => assignFamilyOf(family, unit, rowOf, take));
+function assignDescendants(
+    family: Family, focusPartners: Column[], rowOf: number[], take: Take,
+): DownUnit[] {
+    const focus = unitOf(family.focus, 0);
+    focus.columns.push(...focusPartners);
+    const units = [focus];
+    for (const unit of units) {
+        units.push(...assignFamilyOf(family, unit, rowOf, take));
     }
-    return focus;
+    return units;
 }
 
 /** Adds the partners, co-parents and children of [unit]; returns the units of the children. */
 function assignFamilyOf(family: Family, unit: DownUnit, rowOf: number[], take: Take): DownUnit[] {
-    for (const id of family.partners[unit.id]) {
-        if (take(id, unit.row)) unit.columns.push({id, isPartner: true, children: []});
+    for (const relation of family.partners[unit.id]) {
+        const id = otherOf(relation, unit.id);
+        if (take(id, unit.row)) unit.columns.push({id, partner: relation, children: []});
     }
     const children = family.children[unit.id].filter(r => rowOf[r.from] === undefined);
     sortByBirth(family, children);
     const isChild = new Set(children.map(r => r.from));
     for (const {from} of children) {
         for (const {to} of family.parents[from]) {
-            if (!isChild.has(to) && take(to, unit.row)) unit.columns.push({id: to, isPartner: false, children: []});
+            if (!isChild.has(to) && take(to, unit.row)) unit.columns.push({id: to, children: []});
         }
     }
     const columnOf = new Map(unit.columns.map((column, index) => [column.id, index]));
     return children.map(({from}) => {
         // The first column that is the other parent, else the person alone.
-        let index = unit.columns.length;
-        for (const {to} of family.parents[from]) {
-            const other = columnOf.get(to);
-            if (other !== undefined && other > 0 && other < index) index = other;
-        }
-        const child: DownUnit = {id: from, row: unit.row + 1, columns: [{id: from, isPartner: false, children: []}]};
+        const others = family.parents[from].map(r => columnOf.get(r.to) ?? 0).filter(index => index > 0);
+        const child = unitOf(from, unit.row + 1);
         take(from, child.row);
-        unit.columns[index === unit.columns.length ? 0 : index].children.push(child);
+        unit.columns[others.length > 0 ? lowest(others) : 0].children.push(child);
         return child;
     });
 }
@@ -381,34 +396,25 @@ const partnerLane = (top: number) => top + BOX_H + CLEARANCE;
 const childLane = (top: number) => partnerLane(top) + LANE;
 const childTop = (top: number) => childLane(top) + CLEARANCE;
 
-/** A column with its block, and where they were put. The lines need to know that. */
-interface PlacedColumn {
-    column: Column
-    block: Block
-    blockX: number
-}
-
-type PlacedUnits = Map<DownUnit, PlacedColumn[]>
-
 /** The columns side by side, each person centred over the block of their children. */
-function downPart(unit: DownUnit, maxPerRow: number, placed: PlacedUnits): Part {
+function downPart(unit: DownUnit, maxPerRow: number): Part {
     const columns = unit.columns.map(column => {
-        const block = makeBlock(column.children.map(child => downPart(child, maxPerRow, placed)), maxPerRow);
+        const block = makeBlock(column.children.map(child => downPart(child, maxPerRow)), maxPerRow);
+        column.block = block;
         return {column, block, width: Math.max(BOX_W, block.width)};
     });
     const width = columns.reduce((sum, c) => sum + c.width + GAP_X, -GAP_X);
-    const blockHeight = columns.reduce((highest, c) => Math.max(highest, c.block.height), 0);
+    const blockHeight = highest(columns.map(c => c.block.height));
     const height = blockHeight > 0 ? childTop(0) + blockHeight : columns.length > 1 ? partnerLane(0) : BOX_H;
     return {
         width, height, place: (x, y, places) => {
             let left = x;
-            placed.set(unit, columns.map(({column, block, width}) => {
+            for (const {column, block, width} of columns) {
                 places[column.id] = {x: left + (width - BOX_W) / 2, y};
-                const blockX = left + (width - block.width) / 2;
-                placeShelves(block, blockX, childTop(y), places);
+                column.blockX = left + (width - block.width) / 2;
+                placeShelves(block, column.blockX, childTop(y), places);
                 left += width + GAP_X;
-                return {column, block, blockX};
-            }));
+            }
         },
     };
 }
@@ -432,11 +438,15 @@ function upPart(unit: UpUnit): Part {
     };
 }
 
-/** Places the focus with everyone below, and the siblings beside; returns the height of all of it. */
-function placeDown(tree: Tree, top: number, maxPerRow: number, places: Places, placed: PlacedUnits): number {
-    const part = downPart(tree.down, maxPerRow, placed);
-    tree.siblings.forEach((id, i) => places[id] = {x: i * CELL, y: top});
-    part.place(tree.siblings.length * CELL, top, places);
+/**
+ * Places the focus with everyone below, and the siblings right before the focus box; they take only the height of row
+ * 0, so they stand above whatever hangs from the focus. Returns the height of all of it.
+ */
+function placeDown(tree: Tree, maxPerRow: number, places: Places): number {
+    const part = downPart(tree.down[0], maxPerRow);
+    part.place(0, 0, places);
+    const start = places[tree.down[0].id].x - tree.siblings.length * CELL;
+    tree.siblings.forEach((id, i) => places[id] = {x: start + i * CELL, y: 0});
     return part.height;
 }
 
@@ -451,21 +461,12 @@ function placeRest(ids: number[], top: number, maxPerRow: number, places: Places
 
 // 4. Connect
 
-/** A horizontal line between two rows, and what hangs on it. Lanes that overlap get different heights. */
-interface Bus {
-    /** The row above which it runs. */
-    row: number
-    left: number
-    right: number
-    draw: (y: number) => void
-}
-
 /** Collects what is drawn. */
 class Drawing {
     lines: TreeLine[] = [];
     trunks: TreeTrunk[] = [];
 
-    constructor(private family: Family) {
+    constructor(private family: Family, readonly places: Places) {
     }
 
     line(kind: TreeLine["kind"], from: number, to: number[], points: TreePoint[], uncertain: boolean) {
@@ -479,100 +480,93 @@ class Drawing {
     trunk(points: TreePoint[], dashed: boolean) {
         this.trunks.push({points, dashed});
     }
+
+    /**
+     * A horizontal trunk at [y] from the stems at [stemXs] to the drops, with one line down to each of those. It is
+     * dashed when all of them are; that is returned.
+     */
+    comb(y: number, stemXs: number[], drops: Drop[]): boolean {
+        for (const {id, x, kind, from, to, uncertain} of drops) {
+            this.line(kind, from, to, [point(x, y), point(x, this.places[id].y)], uncertain);
+        }
+        const xs = stemXs.concat(drops.map(d => d.x));
+        const dashed = drops.every(d => d.uncertain);
+        this.trunk([point(lowest(xs), y), point(highest(xs), y)], dashed);
+        return dashed;
+    }
+}
+
+/** The end of a line that comes from above to the box of [id]. */
+interface Drop {
+    id: number
+    x: number
+    kind: TreeLine["kind"]
+    from: number
+    to: number[]
+    uncertain: boolean
 }
 
 const point = (x: number, y: number): TreePoint => ({x, y});
 const middle = (place: TreePoint) => place.x + BOX_W / 2;
-// Not Math.min(...list): a list of the data can be too long for that.
-const lowest = (list: number[]) => list.reduce((a, b) => Math.min(a, b), Infinity);
-const highest = (list: number[]) => list.reduce((a, b) => Math.max(a, b), -Infinity);
 
 /** The partner and child lines of the units. */
-function connectDown(family: Family, drawing: Drawing, places: Places, placed: PlacedUnits) {
-    const partnerOf = new Map<string, Relation>();
-    for (const relation of family.relations.filter(r => r.kind === "partner")) {
-        partnerOf.set(`${relation.from} ${relation.to}`, relation);
-        partnerOf.set(`${relation.to} ${relation.from}`, relation);
-    }
-    for (const [unit, columns] of placed) {
-        const person = places[unit.id];
-        const others = columns.slice(1);
-        if (others.length > 0) {
-            connectPartners(drawing, person, unit, others, places, partnerOf);
-        }
-        for (const column of columns) {
-            if (column.column.children.length === 0) continue;
-            connectChildren(family, drawing, unit, column, places);
+function connectDown(family: Family, drawing: Drawing, units: DownUnit[]) {
+    for (const unit of units) {
+        if (unit.columns.length > 1) connectPartners(drawing, unit);
+        for (const column of unit.columns) {
+            if (column.children.length > 0) connectChildren(family, drawing, unit, column);
         }
     }
 }
 
-function connectPartners(
-    drawing: Drawing,
-    person: TreePoint,
-    unit: DownUnit,
-    others: PlacedColumn[],
-    places: Places,
-    partnerOf: Map<string, Relation>,
-) {
+function connectPartners(drawing: Drawing, unit: DownUnit) {
+    const {places} = drawing;
+    const person = places[unit.id];
+    const others = unit.columns.slice(1);
     const lane = partnerLane(person.y);
-    const edge = person.x + BOX_W;
-    let allDashed = true;
-    for (const {column} of others) {
-        const place = places[column.id];
-        const vertical = [point(middle(place), lane), point(middle(place), place.y + BOX_H)];
-        const relation = column.isPartner ? partnerOf.get(`${unit.id} ${column.id}`) : undefined;
-        if (relation) {
-            relation.drawn = true;
-            drawing.line("partner", relation.from, [relation.to], vertical, relation.uncertain);
+    for (const {id, partner} of others) {
+        const vertical = [point(middle(places[id]), lane), point(middle(places[id]), places[id].y + BOX_H)];
+        if (partner) {
+            partner.drawn = true;
+            drawing.line("partner", partner.from, [partner.to], vertical, partner.uncertain);
         } else {
             drawing.trunk(vertical, false);
         }
-        allDashed &&= relation?.uncertain ?? false;
     }
+    const turn = person.x + BOX_W + GAP_X / 2;
     drawing.trunk([
-        point(edge, person.y + BOX_H / 2),
-        point(edge + GAP_X / 2, person.y + BOX_H / 2),
-        point(edge + GAP_X / 2, lane),
-        point(middle(places[others[others.length - 1].column.id]), lane),
-    ], allDashed);
+        point(person.x + BOX_W, person.y + BOX_H / 2),
+        point(turn, person.y + BOX_H / 2),
+        point(turn, lane),
+        point(middle(places[others[others.length - 1].id]), lane),
+    ], others.every(c => c.partner?.uncertain));
 }
 
-function connectChildren(
-    family: Family,
-    drawing: Drawing,
-    unit: DownUnit,
-    {column, block, blockX}: PlacedColumn,
-    places: Places,
-) {
+/** From the column box down to the lane of each shelf, by way of the gutter for the further ones. */
+function connectChildren(family: Family, drawing: Drawing, unit: DownUnit, column: Column) {
+    const {places} = drawing;
     const box = places[column.id];
     const stemX = middle(box);
     const parents = column.id === unit.id ? [unit.id] : [unit.id, column.id];
-    const gutterX = blockX + GUTTER / 2;
+    const {shelves, gutter} = column.block!;
+    const gutterX = column.blockX! + GUTTER / 2;
     const lanes: number[] = [];
     let allDashed = true;
     let start = 0;
-    block.shelves.forEach((shelf, index) => {
-        const children = column.children.slice(start, start + shelf.parts.length);
-        start += shelf.parts.length;
-        const lane = index === 0 ? childLane(box.y) : places[children[0].id].y - CLEARANCE;
-        lanes.push(lane);
-        const xs = [index === 0 ? stemX : gutterX];
-        if (index === 0 && block.gutter > 0) xs.push(gutterX);
-        let shelfDashed = true;
-        for (const child of children) {
-            const x = middle(places[child.id]);
-            xs.push(x);
-            const relations = family.parents[child.id].filter(r => parents.includes(r.to));
-            const uncertain = relations.some(r => r.uncertain);
+    for (const shelf of shelves) {
+        const drops = column.children.slice(start, start + shelf.parts.length).map(({id}): Drop => {
+            const relations = family.parents[id].filter(r => parents.includes(r.to));
             relations.forEach(r => r.drawn = true);
-            const ends = [point(x, lane), point(x, places[child.id].y)];
-            drawing.line("parent", child.id, relations.map(r => r.to), ends, uncertain);
-            shelfDashed &&= uncertain;
-        }
-        drawing.trunk([point(lowest(xs), lane), point(highest(xs), lane)], shelfDashed);
-        allDashed &&= shelfDashed;
-    });
+            const uncertain = relations.some(r => r.uncertain);
+            return {id, x: middle(places[id]), kind: "parent", from: id, to: relations.map(r => r.to), uncertain};
+        });
+        const first = start === 0;
+        const lane = first ? childLane(box.y) : places[drops[0].id].y - CLEARANCE;
+        const stems = first ? (gutter > 0 ? [stemX, gutterX] : [stemX]) : [gutterX];
+        allDashed = drawing.comb(lane, stems, drops) && allDashed;
+        lanes.push(lane);
+        start += shelf.parts.length;
+    }
     // A partner's line starts at the lane that it hangs from, the person's own at the box.
     const stemTop = column.id === unit.id ? box.y + BOX_H : partnerLane(box.y);
     drawing.trunk([point(stemX, stemTop), point(stemX, lanes[0])], allDashed);
@@ -581,117 +575,138 @@ function connectChildren(
     }
 }
 
+/** A horizontal line between two rows, and what hangs on it. Lanes that overlap get different heights. */
+interface Bus {
+    /** The row above which it runs. */
+    row: number
+    left: number
+    right: number
+    draw: (y: number) => void
+}
+
+function busOf(row: number, xs: number[], draw: (y: number) => void): Bus {
+    return {row, left: lowest(xs), right: highest(xs), draw};
+}
+
+/**
+ * Where the vertical lines of a channel leave and reach the boxes. Two of different buses at the same place would
+ * run on top of each other, so each gets its own: the middle of the box if free, else beside it.
+ */
+class Ports {
+    private taken = new Map<string, object>();
+
+    constructor(private places: Places) {
+    }
+
+    /** The x for a line of [owner] at the box of [id], which runs through the channels above [rows]. */
+    claim(owner: object, id: number, ...rows: number[]): number {
+        // 0, 10, -10, 20, -20 ... and when the width of the box is used up, the same again with half the step.
+        let step = ASIDE;
+        let n = 0;
+        for (;;) {
+            const offset = Math.ceil(n / 2) * (n % 2 === 1 ? step : -step);
+            if (Math.abs(offset) >= BOX_W / 2) {
+                step /= 2;
+                n = 0;
+                continue;
+            }
+            const x = middle(this.places[id]) + offset;
+            const at = rows.map(row => `${row} ${x}`);
+            if (at.every(spot => (this.taken.get(spot) ?? owner) === owner)) {
+                at.forEach(spot => this.taken.set(spot, owner));
+                return x;
+            }
+            n++;
+        }
+    }
+}
+
+/** A bus with stems to boxes, each at the edge [edge] below the top of the box, and lines down to others. */
+function combBus(drawing: Drawing, row: number, stems: { id: number, x: number }[], edge: number, drops: Drop[]): Bus {
+    const stemXs = stems.map(s => s.x);
+    return busOf(row, stemXs.concat(drops.map(d => d.x)), y => {
+        const dashed = drawing.comb(y, stemXs, drops);
+        stems.forEach(({id, x}) => drawing.trunk([point(x, drawing.places[id].y + edge), point(x, y)], dashed));
+    });
+}
+
 /** Children of one row who have the same parents in the row above. */
 interface ParentSet {
     parents: number[]
     children: { id: number, relations: Relation[] }[]
-    hasFocus: boolean
 }
 
-function parentSets(family: Family, upRows: Map<number, number>, rowZero: number[]): ParentSet[] {
+/** One bus for each set of parents; [upRows] has the focus and the ancestors. */
+function parentBuses(
+    family: Family, drawing: Drawing, ports: Ports, rowOf: number[], upRows: Map<number, number>, rowZero: number[],
+): Bus[] {
     const sets = new Map<string, ParentSet>();
-    for (const id of new Set([...upRows.keys(), ...rowZero])) {
-        const row = upRows.get(id) ?? 0;
-        const relations = family.parents[id].filter(r => upRows.get(r.to) === row - 1);
+    // The focus first, so that its set gets the middle of the parents' boxes.
+    for (const id of new Set([family.focus, ...upRows.keys(), ...rowZero])) {
+        const relations = family.parents[id].filter(r => upRows.get(r.to) === rowOf[id] - 1);
         if (relations.length === 0) continue;
         const parents = relations.map(r => r.to).sort((a, b) => a - b);
         const name = parents.join(" ");
-        let set = sets.get(name);
-        if (!set) {
-            set = {parents, children: [], hasFocus: false};
-            sets.set(name, set);
-        }
+        const set = sets.get(name) ?? {parents, children: []};
+        sets.set(name, set);
         set.children.push({id, relations});
-        set.hasFocus ||= id === family.focus;
     }
-    // The set of the focus comes first: it gets the middle of the parents' boxes.
-    return [...sets.values()].sort((a, b) => Number(b.hasFocus) - Number(a.hasFocus));
-}
-
-function busOf(row: number, xs: number[], draw: (y: number, along: TreePoint[]) => void): Bus {
-    const left = lowest(xs);
-    const right = highest(xs);
-    return {row, left, right, draw: y => draw(y, [point(left, y), point(right, y)])};
-}
-
-function parentBuses(drawing: Drawing, sets: ParentSet[], places: Places, rowOf: number[]): Bus[] {
-    const setsOfParent = new Map<number, number>();
-    return sets.map(set => {
-        const parentXs = set.parents.map(id => {
-            const before = setsOfParent.get(id) ?? 0;
-            setsOfParent.set(id, before + 1);
-            return middle(places[id]) + Math.min(before * ASIDE, BOX_W / 2 - ASIDE / 2);
+    return [...sets.values()].map(set => {
+        const row = rowOf[set.children[0].id];
+        const stems = set.parents.map(id => ({id, x: ports.claim(set, id, row)}));
+        const drops = set.children.map(({id, relations}): Drop => {
+            relations.forEach(r => r.drawn = true);
+            const uncertain = relations.some(r => r.uncertain);
+            return {id, x: ports.claim(set, id, row), kind: "parent", from: id, to: set.parents, uncertain};
         });
-        set.children.forEach(c => c.relations.forEach(r => r.drawn = true));
-        const childXs = set.children.map(c => middle(places[c.id]));
-        const uncertain = set.children.map(c => c.relations.some(r => r.uncertain));
-        const allDashed = uncertain.every(Boolean);
-        return busOf(rowOf[set.children[0].id], parentXs.concat(childXs), (y, along) => {
-            set.parents.forEach((id, i) => {
-                drawing.trunk([point(parentXs[i], places[id].y + BOX_H), point(parentXs[i], y)], allDashed);
-            });
-            drawing.trunk(along, allDashed);
-            set.children.forEach(({id}, i) => {
-                const ends = [point(childXs[i], y), point(childXs[i], places[id].y)];
-                drawing.line("parent", id, set.parents, ends, uncertain[i]);
-            });
-        });
+        return combBus(drawing, row, stems, BOX_H, drops);
     });
 }
 
 /** One bus from the focus to all siblings who have no common parent with it; the others need no line. */
-function siblingBuses(family: Family, drawing: Drawing, tree: Tree, places: Places, upRows: Map<number, number>): Bus[] {
+function siblingBuses(
+    family: Family, drawing: Drawing, ports: Ports, rowOf: number[], upRows: Map<number, number>,
+): Bus[] {
+    const {focus} = family;
     const parentsAbove = (id: number) => family.parents[id].map(r => r.to).filter(p => upRows.get(p) === -1);
-    const ofFocus = new Set(parentsAbove(family.focus));
-    const linked: { id: number, relation: Relation }[] = [];
-    for (const relation of family.relations) {
-        if (relation.kind !== "sibling") continue;
-        if (relation.from !== family.focus && relation.to !== family.focus) continue;
-        const id = relation.from === family.focus ? relation.to : relation.from;
+    const ofFocus = new Set(parentsAbove(focus));
+    const bus = {};
+    const drops: Drop[] = [];
+    for (const relation of family.siblings[focus]) {
+        const id = otherOf(relation, focus);
         // A sibling can stand in row 0 as a partner too; one placed elsewhere gets a straight line.
-        if (tree.rowOf[id] !== 0) continue;
+        if (rowOf[id] !== 0) continue;
         relation.drawn = true;
-        if (!parentsAbove(id).some(p => ofFocus.has(p))) linked.push({id, relation});
+        if (parentsAbove(id).some(p => ofFocus.has(p))) continue;
+        const {from, to, uncertain} = relation;
+        drops.push({id, x: ports.claim(bus, id, 0), kind: "sibling", from, to: [to], uncertain});
     }
-    if (linked.length === 0) return [];
-    const focus = places[family.focus];
-    // Beside the line to the parents.
-    const startX = middle(focus) - (ofFocus.size > 0 ? ASIDE : 0);
-    const xs = linked.map(({id}) => middle(places[id]) - (family.parents[id].length > 0 ? ASIDE : 0));
-    return [busOf(0, xs.concat(startX), (y, along) => {
-        const allDashed = linked.every(l => l.relation.uncertain);
-        drawing.trunk([point(startX, focus.y), point(startX, y)], allDashed);
-        drawing.trunk(along, allDashed);
-        linked.forEach(({id, relation}, i) => {
-            const points = [point(xs[i], y), point(xs[i], places[id].y)];
-            drawing.line("sibling", relation.from, [relation.to], points, relation.uncertain);
-        });
-    })];
+    if (drops.length === 0) return [];
+    return [combBus(drawing, 0, [{id: focus, x: ports.claim(bus, focus, 0)}], 0, drops)];
 }
 
 /** From each far ancestor down its free column, and along above the person it belongs to. */
-function ancestorBuses(family: Family, drawing: Drawing, up: UpUnit, places: Places): Bus[] {
-    const relationOf = new Map<string, Relation>(family.relations
-        .filter(r => r.kind === "ancestor")
-        .map(r => [`${r.from} ${r.to}`, r]));
+function ancestorBuses(family: Family, drawing: Drawing, ports: Ports, rowOf: number[], up: UpUnit[]): Bus[] {
+    const {places} = drawing;
     const buses: Bus[] = [];
-    const visit = (unit: UpUnit) => {
-        unit.parents.forEach(visit);
-        if (unit.far.length === 0) return;
-        const place = places[unit.id];
-        const downX = middle(place) + (family.parents[unit.id].length > 0 ? ASIDE : 0);
-        const xs = unit.far.map(id => middle(places[id]));
-        unit.far.forEach(id => relationOf.get(`${unit.id} ${id}`)!.drawn = true);
-        buses.push(busOf(unit.row, xs.concat(downX), y => {
-            unit.far.forEach((id, i) => {
-                const points = [
-                    point(xs[i], places[id].y + BOX_H), point(xs[i], y), point(downX, y), point(downX, place.y),
-                ];
-                drawing.line("ancestor", unit.id, [id], points, false);
-            });
-        }));
-    };
-    visit(up);
+    for (const unit of up) {
+        const far = new Set(unit.far);
+        const relations = family.ancestors[unit.id].filter(r => far.has(r.to));
+        if (relations.length === 0) continue;
+        const downX = ports.claim(relations, unit.id, unit.row);
+        // The line down passes the channels on the way, and the far ancestor can be the parent of a partner too.
+        const xs = relations.map(({to}) => {
+            const passed = Array.from({length: unit.row - rowOf[to]}, (_, i) => unit.row - i);
+            return ports.claim(relations, to, ...passed);
+        });
+        relations.forEach(r => r.drawn = true);
+        buses.push(busOf(unit.row, xs.concat(downX), y => relations.forEach(({to}, i) => {
+            const points = [
+                point(xs[i], places[to].y + BOX_H), point(xs[i], y), point(downX, y), point(downX, places[unit.id].y),
+            ];
+            drawing.line("ancestor", unit.id, [to], points, false);
+        })));
+    }
     return buses;
 }
 
@@ -711,7 +726,8 @@ function assignLanes(buses: Bus[]): { lanes: Map<Bus, number>, count: Map<number
 }
 
 /** Every relation without a line yet: straight from box to box. */
-function connectRest(family: Family, drawing: Drawing, places: Places) {
+function connectRest(family: Family, drawing: Drawing) {
+    const {places} = drawing;
     for (const {kind, from, to, uncertain, drawn} of family.relations) {
         if (drawn) continue;
         const a = places[from];
@@ -780,26 +796,13 @@ function frame(boxes: TreeBox[], lines: TreeLine[], trunks: TreeTrunk[]): TreeLa
     return {boxes, lines, trunks, width: right + moveX + MARGIN, height: bottom + moveY + MARGIN};
 }
 
-/** The rows of the ancestors and the focus, by person. */
-function rowsUp(up: UpUnit): Map<number, number> {
-    const rows = new Map<number, number>();
-    const units = [up];
-    for (const unit of units) {
-        rows.set(unit.id, unit.row);
-        units.push(...unit.parents);
-    }
-    const farRow = units[units.length - 1].row - 1;
-    units.forEach(unit => unit.far.forEach(id => rows.set(id, farRow)));
-    return rows;
-}
-
 /** The ancestors, centred on the focus, which has its place already. Their heights come later. */
-function placeUp(up: UpUnit, places: Places) {
+function placeUp(focus: UpUnit, places: Places) {
     const upPlaces: Places = [];
-    upPart(up).place(0, 0, upPlaces);
-    const shift = places[up.id].x - upPlaces[up.id].x;
+    upPart(focus).place(0, 0, upPlaces);
+    const shift = places[focus.id].x - upPlaces[focus.id].x;
     upPlaces.forEach((place, id) => {
-        if (id !== up.id) places[id] = {x: place.x + shift, y: place.y};
+        if (id !== focus.id) places[id] = {x: place.x + shift, y: place.y};
     });
 }
 
@@ -819,22 +822,23 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
     if (family.keys.length === 0) return frame([], [], []);
     const maxPerRow = Number.isFinite(opts.maxPerRow) ? Math.max(1, Math.floor(opts.maxPerRow!)) : 6;
     const tree = assign(family);
-    const upRows = rowsUp(tree.up);
+    // The rows of the focus, the ancestors and the far ancestors, by person.
+    const upRows = new Map(tree.up.flatMap(u => [u.id, ...u.far]).map(id => [id, tree.rowOf[id]]));
     const topRow = lowest([...upRows.values()]);
 
     // Across first: row 0 and everything below it starts at height 0 until the rows above are measured.
     const places: Places = [];
-    const placed: PlacedUnits = new Map();
-    const downHeight = placeDown(tree, 0, maxPerRow, places, placed);
+    const downHeight = placeDown(tree, maxPerRow, places);
     placeRest(tree.rest, downHeight + 2 * CLEARANCE, maxPerRow, places);
-    placeUp(tree.up, places);
+    placeUp(tree.up[0], places);
 
-    const drawing = new Drawing(family);
-    const rowZero = tree.siblings.concat(family.focus, tree.down.columns.slice(1).map(c => c.id));
+    const drawing = new Drawing(family, places);
+    const ports = new Ports(places);
+    const rowZero = tree.siblings.concat(tree.down[0].columns.map(c => c.id));
     const buses = [
-        ...parentBuses(drawing, parentSets(family, upRows, rowZero), places, tree.rowOf),
-        ...siblingBuses(family, drawing, tree, places, upRows),
-        ...ancestorBuses(family, drawing, tree.up, places),
+        ...parentBuses(family, drawing, ports, tree.rowOf, upRows, rowZero),
+        ...siblingBuses(family, drawing, ports, tree.rowOf, upRows),
+        ...ancestorBuses(family, drawing, ports, tree.rowOf, tree.up),
     ];
     const {lanes, count} = assignLanes(buses);
 
@@ -846,8 +850,8 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
         const above = rowTops.get(bus.row - 1) ?? -(BOX_H + 2 * CLEARANCE + (count.get(bus.row)! - 1) * LANE);
         bus.draw(above + BOX_H + CLEARANCE + lanes.get(bus)! * LANE);
     }
-    connectDown(family, drawing, places, placed);
-    connectRest(family, drawing, places);
+    connectDown(family, drawing, tree.down);
+    connectRest(family, drawing);
 
     const {above, below} = marks(family);
     const boxes = family.keys.map((key, id) => ({
