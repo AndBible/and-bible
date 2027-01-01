@@ -228,9 +228,9 @@ class AppSettingsServiceImpl(
         else all.filterNot { it.initials == EXPLORE_BUTTON }
     }
 
-    /** As [writeInverseSet], but a hidden "Explore" stays hidden also when it is not among the options. */
+    /** As [writeInverseSet] for the options that were shown, but a hidden "Explore" that was not shown stays hidden. */
     private fun writeBibleBookmarkModalButtons(key: String, positive: Set<String>) {
-        val offered = bibleBookmarkModalOptions().map { it.initials }.toSet()
+        val offered = _snapshot.value.bibleBookmarkModalOptions.map { it.initials }.toSet()
         val unlisted = if (EXPLORE_BUTTON in offered) emptySet()
             else readStringSet(key, emptySet()).filter { it == EXPLORE_BUTTON }.toSet()
         settings.setStringSet(key, offered - positive + unlisted)

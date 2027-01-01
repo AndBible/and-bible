@@ -318,6 +318,13 @@ class AppSettingsServiceImplTest {
         assertEquals(setOf("A"), db.getStringSet(bibleButtons))
     }
 
+    @Test fun aGraphThatAppearedSinceTheListWasShownDoesNotHideExplore() {
+        val s = exploreService()
+        graphState.value = installed
+        s.setStringSet(bibleButtons, emptySet())
+        assertEquals(setOf("A"), db.getStringSet(bibleButtons))
+    }
+
     @Test fun legacyImportVisibleIsMappedIntoTheSnapshot() {
         assertFalse(service().snapshot.value.legacyImportVisible)
         flags.legacyImportVisible = true
