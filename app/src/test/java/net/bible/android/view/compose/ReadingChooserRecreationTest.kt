@@ -34,6 +34,7 @@ import net.bible.android.database.mydocument.MyDocument
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPage
 import net.bible.android.platform.AndroidKeyChooserLauncher
+import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.activity.base.firstTime
 import net.bible.android.view.activity.nav.NavHostComposeActivity
@@ -41,11 +42,13 @@ import net.bible.service.common.CommonUtils
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.history.HistoryManager
+import net.bible.service.history.IntentHistoryItem
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.service.sword.mydocument.MyDocumentBookManager
+import net.bible.sharedcore.nav.BookmarkResult
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
 import net.bible.sharedcore.nav.MyDocumentPagesResult
@@ -337,6 +340,22 @@ class ReadingChooserRecreationTest {
         assertEquals("KJV", documentOf(window(asked)))
         assertEquals(psalm(139), window(asked).pageManager.currentPage.singleKey)
         assertTheOtherWindowIsUntouched(asked)
+    }
+
+    /** The list of bookmarks is no key chooser, but is kept in the same way. It records itself in the history. */
+    @Test fun aBookmarkChosenAfterTheRecreationOpensInTheWindowThatAskedAndIsInItsHistory() {
+        val asked = openHost()
+        activity.startActivityForResult(NavHostComposeActivity.intentFor(activity, NavRoutes.bookmarks()), ActivityBase.STD_REQUEST_CODE)
+        awaitHostRoute(activity, NavRoutes.BOOKMARKS_PATTERN) { compose.waitForIdle() }
+        recreate()
+        fun lists(window: Window) = history.getHistory(window.id).count { it is IntentHistoryItem }
+
+        choose("bookmarkResults", BookmarkResult(verse = "Ps.139.1", description = "Bookmarks", labelNo = 0, listPosition = 0))
+
+        assertEquals(psalm(139), window(asked).pageManager.currentPage.singleKey)
+        val other = activity.hostWindowRepository.windowList.single { it.id != asked.id }
+        assertEquals(1, lists(window(asked)))
+        assertEquals(0, lists(other))
     }
 
     /** The codes of awaited launches start again in the new host, so a restored one would be somebody else's. */

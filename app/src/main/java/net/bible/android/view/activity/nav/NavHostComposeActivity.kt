@@ -2074,6 +2074,9 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
                 // the result -- here.
                 try {
                     val resultIntent = NavResultIntents.forBookmarks(result)
+                    // The list goes to the history of the active window: that must be the one that asked.
+                    request.windowId?.let { hostWindowRepository.getWindow(IdType(it)) }
+                        ?.let { activateWindowOf(it.pageManager.currentPage) }
                     historyTraversal.historyManager.addHistoryItem(null, resultIntent)
                     deliverReadingResult(request, RESULT_OK, resultIntent)
                 } catch (e: Exception) {
