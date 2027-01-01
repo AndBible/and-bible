@@ -206,7 +206,8 @@ A leg:
   is named: the line alone does not say it. Where only a stop is `uncertain`, the same goes for the lines to and from that stop. Do not take the doubt
   from the markers: a place can be certain here for another reason, such as that the person lived there, while the journey is not.
 - A part that several journeys of the same map share is a leg of each of them, with the `certainty` that it has there. The markers of its places have
-  that of the surest one. In one journey a part is a leg only once, where it comes first.
+  that of the surest one. In one journey a part is a leg only once: where it comes first, with the certainty
+  of the surest way in which it is a part.
 - A graph can have places but no routes. Then the places of a journey are there without lines.
 
 ### The timeline

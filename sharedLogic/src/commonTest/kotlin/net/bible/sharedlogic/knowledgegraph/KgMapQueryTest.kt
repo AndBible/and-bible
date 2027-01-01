@@ -189,6 +189,25 @@ class KgMapQueryTest {
         assertEquals(listOf(Triple<String?, String, List<String>>("journey", "uncertain", listOf("uncertain", "inferred"))), map.doubts)
     }
 
+    @Test fun aLegThatIsAPartInTwoWaysIsAsSureAsTheSurestOfThem() {
+        val map = graph {
+            places("a", "b"); entity("event:journey"); entity("event:middle"); journey("leg", "a", "b")
+            relation("event:middle", "part-of", "event:journey", seq = 1, certainty = "uncertain")
+            relation("event:leg", "part-of", "event:middle"); relation("event:leg", "part-of", "event:journey", seq = 2)
+        }.map("event:journey")
+        assertEquals(listOf(Triple<String?, String, List<String>>("journey", "stated", listOf("stated"))), map.doubts)
+    }
+
+    @Test fun aJourneyThatIsCutLeavesRoomForTheNext() {
+        val map = graph {
+            entity("person:p"); places("a", "b"); entity("event:long"); journey("short", "a", "b")
+            journey("leg1", "a", "b"); journey("leg2", *Array(999) { if (it % 2 == 0) "a" else "b" })
+            relation("event:leg1", "part-of", "event:long", seq = 1); relation("event:leg2", "part-of", "event:long", seq = 2)
+            for ((i, name) in listOf("long", "short").withIndex()) { time("event:$name", i); relation("event:$name", "participant", "person:p") }
+        }.map("person:p")
+        assertEquals(listOf("long" to listOf("leg1"), "short" to listOf(null)), map.routes.map { route -> route.event.name to route.legs.map { it.event?.name } })
+    }
+
     @Test fun aJourneyThatVersesPerhapsTellOfIsUncertain() {
         val map = graph {
             places("a", "b"); journey("trip", "a", "b"); passage("event:trip", 44013010, 44013012, certainty = "uncertain")

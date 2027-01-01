@@ -112,9 +112,9 @@ class KgTimelineQueryTest {
         assertTrue(graph.timelineRows(KgScope.Entity("person:nobody"), 0, 10, "en").isEmpty())
     }
 
-    /** 130 events at one moment, in the order of their keys, and some before and after them. */
+    /** 130 events at one moment, and some before and after them. They are in the file in another order than that of their keys. */
     private fun KgTestGraph.crowd() {
-        for (i in 1..150) {
+        for (i in (1..150).sortedBy { it * 37 % 151 }) {
             val name = "e${1000 + i}"
             entity("event:$name"); time("event:$name", if (i <= 10) 1 else if (i <= 140) 2 else 3)
         }

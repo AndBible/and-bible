@@ -370,7 +370,7 @@ class KgHostileGraphTest {
     @Test fun aMapOfManyJourneysThatShareManyParts() {
         val n = numbers(LINKS)
         val parts = 100 + LINKS
-        val graph = viewGraph(
+        val rows = arrayOf(
             "INSERT INTO entity VALUES (1, 'person:e', 'person', NULL), (2, 'place:a', 'place', NULL), (3, 'place:b', 'place', NULL), " +
                 "(4, 'event:shared', 'event', NULL)",
             "INSERT INTO location VALUES (2, 1, 1, 900, NULL, 'stated', 1), (3, 2, 2, 900, NULL, 'stated', 1)",
@@ -379,13 +379,15 @@ class KgHostileGraphTest {
             "$n INSERT INTO relation SELECT i, 100 + i, 'participant', 1, NULL, NULL, 'stated', 1 FROM n",
             "$n INSERT INTO relation SELECT $LINKS + i, 4, 'part-of', 100 + i, NULL, NULL, 'uncertain', 1 FROM n",
             "$n INSERT INTO relation SELECT ${2 * LINKS} + i, $parts + i, 'part-of', 4, NULL, i, 'stated', 1 FROM n",
-            "INSERT INTO relation VALUES (${3 * LINKS + 1}, ${parts + LINKS}, 'location', 2, NULL, 1, 'stated', 1), " +
-                "(${3 * LINKS + 2}, ${parts + LINKS}, 'location', 3, NULL, 2, 'stated', 1)",
         )
-        val map = view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), graph)
+        val way = "INSERT INTO relation VALUES (${3 * LINKS + 1}, ${parts + LINKS}, 'location', 2, NULL, 1, 'stated', 1), " +
+            "(${3 * LINKS + 2}, ${parts + LINKS}, 'location', 3, NULL, 2, 'stated', 1)"
+        val map = view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), viewGraph(*rows, way))
         assertEquals(500, map.routes.size)
         assertEquals(setOf(listOf<String?>("event:part$LINKS")), map.routes.mapTo(HashSet()) { route -> route.legs.map { it.event?.key } })
         assertEquals(listOf("uncertain", "uncertain"), map.markers.map { it.certainty })
+        // Without any way no limit on the stops ends the search.
+        assertEquals(emptyList(), view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), viewGraph(*rows)).routes)
     }
 
     /** Ten levels of events, each a part of all those above it, and nothing with a way but what is too deep to be followed. */
