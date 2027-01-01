@@ -18,9 +18,9 @@ KG_PAGES_UPDATE=1 ./gradlew :sharedLogic:jvmTest --tests "net.bible.sharedlogic.
 - Every property described here is always there. One without a value is `null`, `[]` or `{}`.
 - The order of every list is the order to show it in. The same data always gives the same JSON.
 - All texts are plain text from a file that anyone can have made. Never insert them as HTML.
-- Each text is in the user's language when there is one, else in English. For `pt-BR` it is that of the installed language module for
-  `pt-BR`, or of that for `pt` when there is none for `pt-BR`; then what the graph itself has in `pt-BR`, then in `pt`, then in `en`. A name
-  with none of them is the entity's key. So one page can have texts in several languages.
+- Each text is in the user's language when there is one, else in English. For `zh-Hant-TW` it is that of the installed language
+  module for `zh-Hant-TW`, else of that for `zh-Hant`, else of that for `zh`; then what the graph itself has in the same order, then in
+  `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
 - Words of the data (`type`, `kind`, `role`, `certainty`, keys of facts, section ids) are not texts for the user: the renderer has
   a translated label for those it knows. What to do with others is said below.
 - Verses are in the KJVA versification. They must be converted before they are shown or opened in a Bible with another one.
@@ -266,15 +266,16 @@ A reading by which a brother or sister is only a relative, such as a cousin, is 
 ## Sources
 
 `sources` names every source that the page has data from, also for rows that are not among the first 10. The licences require showing
-them. A text of a language module counts as coming from the source of the text that it translates; the module itself is not among them.
+them. A text of a language module counts as coming from the source of the text that it translates and from the module itself, which
+is then the last of the sources.
 
 | Property | Content |
 |---|---|
-| `key` | the key of the source in the graph |
-| `title` | its name |
-| `licence` | the name of its licence |
-| `url` | an `http` or `https` address, or null |
-| `attribution` | the credit in the words that the source asks for |
+| `key` | the key of the source in the graph; of a language module `module:` and its initials |
+| `title` | its name; of a language module its `Description` |
+| `licence` | the name of its licence; empty when a language module does not say it |
+| `url` | an `http` or `https` address, or null; always null for a language module |
+| `attribution` | the credit in the words that the source asks for; of a language module its `ShortCopyright`, else its `Copyright`, and empty when it has neither |
 
 [person]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/person.json
 [long]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/person-with-long-list.json

@@ -19,6 +19,7 @@ package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
+import net.bible.sharedcore.util.languageTagFallbacks
 import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 
 /** A usable language module of the graph in use. */
@@ -36,11 +37,9 @@ internal class KgLanguageModule private constructor(val addon: KnowledgeGraphLan
             return if (isAsSaid) KgLanguageModule(addon, database) else null
         }
 
-        /** The one of [modules] for the language tag [lang], else for its language without the region; of several the first. */
-        fun choose(modules: List<KgLanguageModule>, lang: String): KgLanguageModule? {
-            val tag = normalised(lang)
-            return modules.firstOrNull { it.tag == tag } ?: modules.firstOrNull { it.tag == tag.substringBefore('-') }
-        }
+        /** The one of [modules] for the first of the [languageTagFallbacks] of [lang] that has any; of several the first. */
+        fun choose(modules: List<KgLanguageModule>, lang: String): KgLanguageModule? =
+            languageTagFallbacks(normalised(lang)).firstNotNullOfOrNull { tag -> modules.firstOrNull { it.tag == tag } }
 
         /** Language tags are the same in any letter case. */
         private fun normalised(lang: String) = lang.trim().replace('_', '-').lowercase()
@@ -48,11 +47,14 @@ internal class KgLanguageModule private constructor(val addon: KnowledgeGraphLan
 }
 
 /**
- * The texts in the database of a language module, which names entities by their keys. They are in the language [lang]. Rows
- * for what the base does not have are never asked for.
+ * The texts in the database [db] of the language module [addon], which names entities by their keys. Rows for what the base does
+ * not have are never asked for.
  */
-internal class KgLanguage(private val db: SQLiteConnection, lang: String) {
-    private val lang = lang.replace('_', '-')
+internal class KgLanguage(private val db: SQLiteConnection, addon: KnowledgeGraphLanguageAddon) {
+    private val lang = addon.lang.replace('_', '-')
+
+    /** The module itself as a source. The prefix keeps its key apart from those of the graph. */
+    val source = KgSource("module:${addon.initials}", addon.credit.title, addon.credit.licence, null, addon.credit.attribution)
 
     /** The display names of the entities [keys] that have one here. */
     fun primaryNames(keys: Collection<String>): Map<String, String> = queryKeys(keys, sql = {
@@ -77,6 +79,11 @@ internal class KgLanguage(private val db: SQLiteConnection, lang: String) {
         "SELECT text.entity, text.text FROM text WHERE text.entity IN ($it) AND text.kind = ? " +
             "AND ${KgSql.filled("text.text", KgSql.MAX_TEXT)}"
     }) { it.getText(0) to it.getText(1) }.firstOfEach()
+
+    /** Those of the entities [keys] that have a text of the [kind] here, without reading it. */
+    fun withText(keys: Collection<String>, kind: String): Set<String> = queryKeys(keys, kind, sql = {
+        "SELECT text.entity FROM text WHERE text.entity IN ($it) AND text.kind = ? AND ${KgSql.filled("text.text", KgSql.MAX_TEXT)}"
+    }) { it.getText(0) }.toSet()
 
     /** The notes of [relations] by the id of the relation. A note is of all relations between the same two in the same way. */
     fun relationNotes(relations: Collection<KgRelation>): Map<Long, String> {

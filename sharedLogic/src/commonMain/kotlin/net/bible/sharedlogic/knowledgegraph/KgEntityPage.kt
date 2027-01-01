@@ -49,7 +49,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
         val name = texts.name(entity)
         val content = assembler.assemble(sections)
         val sources = content.sources + factSources + pathSources + texts.refSources(pathEntities.distinct()) +
-            originalNames.map { it.source } + aliasSources + listOfNotNull(name.source, summary?.source, description?.source)
+            originalNames.map { it.source } + aliasSources + listOfNotNull(name, summary, description).flatMap { it.sources }
         return KgPage.Entity(
             key = entity.key, entityType = entity.type, name = name.text,
             originalNames = originalNames.map { it.name }, aliases = aliases,
@@ -162,7 +162,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
     }
 
     private fun locations(): KgRows {
-        class Location(val row: KgRow, val source: Long)
+        class Location(val row: KgRow, val sources: List<Long>)
 
         val translated = texts.locationLabels(entity)
         val rows = db.query(
@@ -173,13 +173,14 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 "ORDER BY location.score DESC, location.label, location.lat, location.lon, location.source",
             entity.id,
         ) {
-            val label = translated[it.getDouble(0) to it.getDouble(1)] ?: it.textOrNull(3)?.ifBlank { null }
+            val translation = translated[it.getDouble(0) to it.getDouble(1)]
+            val label = translation ?: it.textOrNull(3)?.ifBlank { null }
             Location(KgRow(label = label, certainty = it.getLong(4).toInt(), extra = mapOf(
                 "lat" to it.getDouble(0).toString(), "lon" to it.getDouble(1).toString(),
                 "score" to it.getLong(2).toString(),
-            )), it.getLong(5))
+            )), listOfNotNull(it.getLong(5), KgTexts.MODULE.takeIf { translation != null }))
         }
-        return KgRowList(rows.map { it.row }, rows.mapTo(HashSet()) { it.source })
+        return KgRowList(rows.map { it.row }, rows.flatMapTo(HashSet()) { it.sources })
     }
 
     private companion object {

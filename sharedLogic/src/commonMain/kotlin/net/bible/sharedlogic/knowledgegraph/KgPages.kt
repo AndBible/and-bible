@@ -115,8 +115,10 @@ internal class KgPageAssembler(private val db: SQLiteConnection, private val tex
         }
     }
 
-    /** The sources with the given [ids], in the order of the ids. */
-    fun sources(ids: Set<Long>): List<KgSource> = db.queryIds(ids.sorted(), sql = {
+    /** As [KgTexts.sources]. */
+    fun sources(ids: Set<Long>): List<KgSource> = texts.sources(ids, ::sourcesOfGraph)
+
+    private fun sourcesOfGraph(ids: Collection<Long>): List<KgSource> = db.queryIds(ids.sorted(), sql = {
         "SELECT source.key, source.title, source.licence, ${KgSql.bounded("source.url", MAX_URL)}, " +
             "source.attribution FROM source " +
             "WHERE source.id IN ($it) " +

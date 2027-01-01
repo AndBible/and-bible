@@ -18,24 +18,29 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
+import net.bible.sharedcore.util.languageTagFallbacks
 
-/** A text for the user and the id of its source. */
-internal class KgText(val text: String, val source: Long?)
+/** A text for the user. [source] is the id of its source; of a [translated] one, that of the text that it replaces. */
+internal class KgText(val text: String, private val source: Long?, private val translated: Boolean = false) {
+    val sources: List<Long> get() = listOfNotNull(source, KgTexts.MODULE.takeIf { translated })
+
+    /** [translation] of the language module in place of this text. */
+    fun translatedAs(translation: String) = KgText(translation, source, translated = true)
+}
 
 /** A row of `name`, with the ids of its entity and source. */
 internal class KgNameRow(val entity: Long, val name: KgName, val source: Long)
 
 /**
  * The names and texts of a graph in the language [lang] of the user, a BCP 47 tag. What is missing in it is taken from the
- * language without its region (`pt-BR`: `pt`), then from English. Every choice of a language is made here.
+ * shorter forms of the tag (`zh-Hant-TW`: `zh-Hant`, `zh`), then from English. Every choice of a language is made here.
  *
- * A text of the language module [module] comes before all of them. It is a translation and the module names no sources, so
- * its source is that of the text that it replaces.
+ * A text of the language module [module] comes before all of them. It is a translation, so its sources are that of the text that
+ * it replaces and the module itself, whose id is [MODULE].
  */
 internal class KgTexts(private val db: SQLiteConnection, lang: String, private val module: KgLanguage? = null) {
     /** The languages to look in, the best first. */
-    private val languages: List<String> = lang.replace('_', '-').let { listOf(it, it.substringBefore('-'), "en") }
-        .filter { it.isNotBlank() }.distinct()
+    private val languages: List<String> = (languageTagFallbacks(lang) + "en").distinct()
 
     private val languageMarks = languages.joinToString { "?" }
     private val languageArguments = languages.toTypedArray()
@@ -57,8 +62,8 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
         }) { NamedText(it.getLong(0), it.getText(1), KgText(it.getText(2), it.getLong(3))) }.groupBy { it.entity }
         val translated = module?.primaryNames(missing.map { it.key }).orEmpty()
         for (entity in missing) {
-            val best = inBestLanguage(rows[entity.id].orEmpty()) { it.lang }.firstOrNull()?.text ?: KgText(entity.key, null)
-            names[entity] = translated[entity.key]?.let { KgText(it, best.source) } ?: best
+            val best = inBestLanguage(rows[entity.id].orEmpty()) { it.lang }.firstOrNull()?.text ?: KgText(entity.key, source = null)
+            names[entity] = translated[entity.key]?.let { best.translatedAs(it) } ?: best
         }
     }
 
@@ -91,7 +96,7 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
         val ofBase = baseTexts(entities, kind)
         val translated = module?.texts(entities.map { it.key }, kind).orEmpty()
         return ofBase + entities.mapNotNull { entity ->
-            translated[entity.key]?.let { entity.id to KgText(it, ofBase[entity.id]?.source) }
+            translated[entity.key]?.let { entity.id to (ofBase[entity.id]?.translatedAs(it) ?: KgText(it, source = null, translated = true)) }
         }
     }
 
@@ -113,7 +118,8 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
                 "AND text.lang IN ($languageMarks) AND ${KgSql.filled("text.text", KgSql.MAX_TEXT)}"
         }) { Triple(it.getLong(0), it.getText(1), it.getLong(2)) }.groupBy { it.first }
         return buildSet {
-            entities.forEach { entity -> name(entity).source?.let(::add) }
+            entities.forEach { entity -> addAll(name(entity).sources) }
+            if (module?.withText(entities.map { it.key }, "summary").orEmpty().isNotEmpty()) add(MODULE)
             summaries.values.forEach { rows -> inBestLanguage(rows) { it.second }.mapTo(this) { it.third } }
         }
     }
@@ -131,9 +137,10 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
             "name.entity = ${entity.id} AND name.kind <> 'primary' AND name.lang IN ($languageMarks)", *languageArguments,
         )
         val ofBase = inBestLanguage(rows) { it.name.lang }
-        val names = module?.otherNames(entity.key).orEmpty().ifEmpty { ofBase.map { it.name } }
+        val translated = module?.otherNames(entity.key).orEmpty()
+        val names = translated.ifEmpty { ofBase.map { it.name } }
         return names.sortedWith(compareBy({ NAME_KINDS.indexOf(it.kind) }, { it.name.lowercase() }, { it.name })) to
-            ofBase.map { it.source }
+            ofBase.map { it.source } + listOfNotNull(MODULE.takeIf { translated.isNotEmpty() })
     }
 
     /** All names of the language module by which the user can look for an entity, by the key of the entity. */
@@ -156,9 +163,14 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
         KgNameRow(row.getLong(0), KgName(row.getText(1), row.getText(2), row.getText(3), strong), row.getLong(5))
     }.distinctBy { it.name }
 
-    /** The notes of [relations], by the id of the relation. */
-    fun relationNotes(relations: Collection<KgRelation>): Map<Long, String> =
-        baseNotes(relations) + module?.relationNotes(relations).orEmpty()
+    /** The notes of [relations], by the id of the relation. A note of the graph has no source beside that of its relation. */
+    fun relationNotes(relations: Collection<KgRelation>): Map<Long, KgText> =
+        baseNotes(relations).mapValues { KgText(it.value, source = null) } +
+            module?.relationNotes(relations).orEmpty().mapValues { KgText(it.value, source = null, translated = true) }
+
+    /** The sources with the given [ids], in the order of the ids; the language module comes last. */
+    fun sources(ids: Set<Long>, ofGraph: (Collection<Long>) -> List<KgSource>): List<KgSource> =
+        ofGraph(ids) + listOfNotNull(module?.source?.takeIf { MODULE in ids })
 
     /** The translated names of the positions of the place [entity], by latitude and longitude. */
     fun locationLabels(entity: KgEntityRow): Map<Pair<Double, Double>, String> = module?.labels(entity.key).orEmpty()
@@ -172,8 +184,11 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
             .groupBy { it.first }
             .mapValues { (_, rows) -> inBestLanguage(rows) { it.second }.first().third }
 
-    private companion object {
-        val ORIGINAL_LANGUAGES = listOf("he", "arc", "grc")
-        val NAME_KINDS = listOf("primary", "alias", "title")
+    companion object {
+        /** Stands for the language module among the ids of sources. No graph that the tools make has such a number. */
+        const val MODULE = Long.MIN_VALUE
+
+        private val ORIGINAL_LANGUAGES = listOf("he", "arc", "grc")
+        private val NAME_KINDS = listOf("primary", "alias", "title")
     }
 }

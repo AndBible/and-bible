@@ -39,7 +39,7 @@ sealed interface KgAvailability {
  * The installed Bible knowledge graph. Its functions read a file, and work also when none is installed.
  *
  * In all of them `lang` is the language of the app, a BCP 47 tag. The texts are those of the installed language module for it
- * (`pt-BR`, else `pt`), then those of the graph itself in that language, then the English ones.
+ * (`zh-Hant-TW`, else `zh-Hant`, else `zh`), then those of the graph itself in the same order, then the English ones.
  */
 interface KnowledgeGraph {
     val availability: StateFlow<KgAvailability>
@@ -136,7 +136,7 @@ class KnowledgeGraphService(
          */
         fun <T : Any> read(lang: String, block: (KgPages) -> T): T? = database.read { db ->
             val module = KgLanguageModule.choose(languages, lang)
-            module?.database?.read { block(KgPages(db, lang, KgLanguage(it, module.addon.lang))) } ?: block(KgPages(db, lang))
+            module?.database?.read { block(KgPages(db, lang, KgLanguage(it, module.addon))) } ?: block(KgPages(db, lang))
         }
     }
 

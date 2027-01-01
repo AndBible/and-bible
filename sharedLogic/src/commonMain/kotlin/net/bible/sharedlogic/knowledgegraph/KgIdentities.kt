@@ -20,8 +20,11 @@ package net.bible.sharedlogic.knowledgegraph
 import androidx.sqlite.SQLiteConnection
 import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
 
-/** The adopted `same-as` relations: which entities are one and the same under different names. Read at once, as [KgLinks]. */
-internal class KgIdentities(db: SQLiteConnection) {
+/**
+ * The adopted `same-as` relations: which entities are one and the same under different names. All are read at once, as
+ * [KgLinks], but only when an entity that is asked about has any.
+ */
+internal class KgIdentities(private val db: SQLiteConnection) {
     private class Link(val other: Long, val certainty: Int, val source: Long)
 
     /**
@@ -30,9 +33,8 @@ internal class KgIdentities(db: SQLiteConnection) {
      */
     class Name(val id: Long, val root: Long, val previous: Name?, val certainty: Int, val source: Long?)
 
-    private val links = HashMap<Long, MutableList<Link>>()
-
-    init {
+    private val links: Map<Long, List<Link>> by lazy {
+        val links = HashMap<Long, MutableList<Link>>()
         db.query(
             "SELECT relation.subject, relation.object, ${KgSql.certainty("relation")}, relation.source FROM relation " +
                 "WHERE relation.predicate = '$SAME_AS' AND ${adopted("relation")} ORDER BY relation.id"
@@ -44,6 +46,14 @@ internal class KgIdentities(db: SQLiteConnection) {
             links.getOrPut(subject) { ArrayList() } += Link(target, certainty, source)
             links.getOrPut(target) { ArrayList() } += Link(subject, certainty, source)
         }
+        links
+    }
+
+    /** By the indexes of the two ends. */
+    private fun hasLinks(ids: Collection<Long>) = listOf("subject", "object").any { end ->
+        db.queryIds(ids, sql = {
+            "SELECT 1 FROM relation WHERE relation.$end IN ($it) AND relation.predicate = '$SAME_AS' AND ${adopted("relation")} LIMIT 1"
+        }) { true }.isNotEmpty()
     }
 
     /** [id] and all that are the same as it, also through others, by their ids: each by the most certain way there is. */
@@ -51,6 +61,7 @@ internal class KgIdentities(db: SQLiteConnection) {
 
     /** As above, for all [roots], of which each has a certainty of its own. */
     fun namesOf(roots: Map<Long, Int>): Map<Long, Name> {
+        if (!hasLinks(roots.keys)) return roots.mapValues { (id, certainty) -> Name(id, id, null, certainty, null) }
         val found = LinkedHashMap<Long, Name>()
         // Whatever can be reached with stronger relations alone has been found before a weaker one is used.
         for (weakest in KgCertainty.STATED..KgCertainty.UNCERTAIN) {

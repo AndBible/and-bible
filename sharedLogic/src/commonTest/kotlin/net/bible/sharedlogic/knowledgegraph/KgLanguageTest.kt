@@ -17,6 +17,7 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import net.bible.sharedlogic.platform.AddonCredit
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import okio.Path
@@ -81,13 +82,85 @@ class KgLanguageTest {
         assertEquals(listOf(ofB), graph.rows(KgKey.Entity("person:b"), "family.partners", 0, 5, "xx"))
     }
 
-    /** What the licences ask for does not depend on the language. */
-    @Test fun aTranslationHasTheSourcesOfWhatItReplaces() {
-        val graph = graph(smallModule, build = small)
+    private val credit = AddonCredit("Graph: X", "CC BY", "By the translators")
+    private val creditedSource = KgSource("module:Graphxx", "Graph: X", "CC BY", null, "By the translators")
+
+    private fun KnowledgeGraph.sources(key: KgKey, lang: String = "xx"): List<KgSource> = when (val page = page(key, lang)) {
+        is KgPage.Entity -> page.sources
+        is KgPage.Verses -> page.sources
+        is KgPage.Choice -> page.sources
+        is KgPage.Word -> page.sources
+        is KgPage.Start -> page.sources
+        else -> error("$page")
+    }
+
+    /** What the licences ask for: the sources of the texts that were translated, and the translation itself. */
+    @Test fun aTranslationHasTheSourcesOfWhatItReplacesAndThatOfItself() {
+        val graph = graph(smallModule.copy(credit = credit), build = small)
         for (key in listOf("person:a", "person:b")) {
-            assertEquals(graph.entityPage(key, "en").sources, graph.entityPage(key, "xx").sources, key)
+            assertEquals(graph.entityPage(key, "en").sources + creditedSource, graph.entityPage(key, "xx").sources, key)
         }
-        assertEquals((1..7).map { "s$it" }, graph.entityPage("person:a", "xx").sources.map { it.key })
+        assertEquals((1..7).map { "s$it" } + "module:Graphxx", graph.entityPage("person:a", "xx").sources.map { it.key })
+    }
+
+    /** Each text of the module alone, and a page of every kind. */
+    @Test fun theModuleIsASourceOfThePagesThatShowAnythingFromIt() {
+        val build: KgTestGraph.() -> Unit = {
+            small()
+            entity("theme:t", "Theme")
+            lexeme("theme:t", "H7")
+            entity("person:alone", "Al")
+            entity("place:p", "Place")
+            location("place:p", 900, "Hill", lat = 1, lon = 2)
+            relation("person:a", "father", "person:alone", certainty = "alternative", note = "Some say so.")
+            mention(1001001, "person:a", "H1")
+            mention(1001001, "person:b", "H1")
+        }
+        fun credited(sql: String, vararg keys: String): List<String> {
+            files.fs.delete(files.root / "graph.sqlite3")
+            val graph = graph(module(sql, file = "${files.fs.list(files.root).size}.sqlite3").copy(credit = credit), build = build)
+            return keys.filter { creditedSource in graph.sources(KgKey.parse(it)!!) }.also {
+                for (key in keys) assertFalse(creditedSource in graph.sources(KgKey.parse(key)!!, "en"), "$key in English")
+            }
+        }
+        val a = "entity/person:a"
+        val b = "entity/person:b"
+        val alone = "entity/person:alone"
+        val verse = "verse/1001001-1001001"
+        val choice = "choice/1001001/H1"
+        val place = "entity/place:p"
+        val all = arrayOf(a, b, alone, place, verse, choice, "word/H7", "start")
+        assertEquals(listOf(a, b, verse, choice), credited(name("person:a", "Xann"), *all))
+        assertEquals(listOf(a, b, verse, choice), credited(text("person:a", "Xummary."), *all))
+        assertEquals(listOf(a), credited(text("person:a", "Xescription.", "description"), *all))
+        assertEquals(listOf(a), credited(name("person:a", "Xannie", "alias"), *all))
+        assertEquals(listOf("word/H7", "start"), credited(name("theme:t", "Xheme"), *all))
+        assertEquals(listOf(place), credited("INSERT INTO label VALUES ('place:p', 1, 2, 'Xhill')", *all))
+        assertEquals(listOf(), credited("INSERT INTO label VALUES ('place:p', 1, 3, 'Xhill')", *all), "no such position")
+        assertEquals(listOf(a, b), credited("INSERT INTO relation_note VALUES ('person:a', 'partner', 'person:b', 'x')", *all))
+        assertEquals(listOf(a), credited("INSERT INTO relation_note VALUES ('person:a', 'father', 'person:alone', 'x')", a, b), "another reading")
+        assertEquals(listOf(), credited(name("person:gone", "x"), *all))
+        assertEquals(listOf(), credited(name("person:a", "x", "nickname"), *all), "not shown")
+    }
+
+    /** As the sources of the graph itself: also those of the rows that are not on the page yet. */
+    @Test fun aTranslationInALaterRowCountsToo() {
+        val graph = graph(module(text("person:z", "Xummary.")).copy(credit = credit)) {
+            entity("group:g")
+            for (key in 'a'..'z') {
+                entity("person:$key")
+                relation("person:$key", "member-of", "group:g")
+            }
+        }
+        val page = graph.entityPage("group:g", "xx")
+        assertFalse("person:z" in page.section("members").keys())
+        assertEquals(creditedSource, page.sources.last())
+    }
+
+    @Test fun aModuleThatFailsIsNoSource() {
+        val graph = graph(smallModule.copy(credit = credit), build = small)
+        files.fs.delete(files.root / "xx.sqlite3")
+        assertEquals(graph.entityPage("person:a", "en"), graph.entityPage("person:a", "xx"))
     }
 
     @Test fun otherLanguagesAreAsWithoutTheModule() {
@@ -173,6 +246,39 @@ class KgLanguageTest {
         val wanted = mapOf("xx" to "xx", "xx-YY" to "xx-YY", "xx-QQ" to "xx", "XX-yy" to "xx-YY", "xx_YY" to "xx-YY", "zz-Hans-ZZ" to "zz",
             "x" to "Ann", "xxx" to "Ann", "qq" to "Ann")
         assertEquals(wanted, wanted.mapValues { (lang, _) -> graph.nameOf("person:a", lang) })
+    }
+
+    /** A tag is made shorter by one part at a time. */
+    @Test fun theModuleOfTheScriptComesBeforeThatOfTheLanguage() {
+        fun named(lang: String) = module(name("person:a", lang), lang = lang)
+        val graph = graph(named("zh"), named("zh-Hant"), named("sr-Latn"), build = small)
+        val wanted = mapOf("zh-Hant-TW" to "zh-Hant", "zh_hant_TW" to "zh-Hant", "zh-Hant" to "zh-Hant", "zh-Hans-CN" to "zh", "zh-TW" to "zh",
+            "zh" to "zh", "zh-Hant-TW-u-ca-roc" to "zh-Hant", "sr-Latn-RS" to "sr-Latn", "sr-Cyrl-RS" to "Ann", "sr" to "Ann")
+        assertEquals(wanted, wanted.mapValues { (lang, _) -> graph.nameOf("person:a", lang) })
+    }
+
+    /** As for the modules, in everything that the graph itself has in several languages. */
+    @Test fun theTextsOfTheGraphInTheScriptComeBeforeThoseInTheLanguage() {
+        val graph = graph {
+            entity("person:a", "en")
+            entity("person:b", "Ben")
+            relation("person:a", "partner", "person:b", note = "en")
+            for (lang in listOf("zh", "zh-Hant", "sr-Latn")) {
+                name("person:a", lang, lang = lang)
+                name("person:a", "$lang alias", lang = lang, kind = "alias")
+                text("person:a", lang, lang = lang)
+                attribute("person:a", "role", lang, lang = lang)
+                insert("relation_note", 1, lang, lang)
+            }
+        }
+        val wanted = mapOf("zh-Hant-TW" to "zh-Hant", "zh-Hans-CN" to "zh", "zh-TW" to "zh", "sr-Latn-RS" to "sr-Latn")
+        for ((lang, best) in wanted) {
+            val a = graph.entityPage("person:a", lang)
+            assertEquals(List(5) { best }, listOf(a.name, a.aliases.single().lang, a.summary, a.facts.single().value,
+                a.section("family.partners")!!.items.single().note), lang)
+            assertEquals(listOf("person:a"), graph.search("$best alias", emptySet(), lang, 10).map { it.key })
+        }
+        assertEquals("en", graph.nameOf("person:a", "sr-Cyrl-RS"))
     }
 
     @Test fun aRegionIsNotUsedForTheLanguage() {

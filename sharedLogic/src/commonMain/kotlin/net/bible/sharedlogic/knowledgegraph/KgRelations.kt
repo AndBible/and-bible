@@ -133,7 +133,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         )
     }
 
-    private val relationNotes: Map<Long, String> by lazy { texts.relationNotes(relations + otherReadings) }
+    private val relationNotes: Map<Long, KgText> by lazy { texts.relationNotes(relations + otherReadings) }
 
     /** The rows of the section [id]. */
     fun rows(id: String): KgRows {
@@ -187,7 +187,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
 
     private fun rows(definition: Definition, items: List<Item>): KgRows {
         val itemNotes = items.map { item -> item.relations.mapNotNullTo(ArrayList()) { relationNotes[it.id] } }
-        val sectionNotes = ArrayList<String>()
+        val sectionNotes = ArrayList<KgText>()
         val sources = items.flatMapTo(HashSet()) { it.sources }
         sources += KgIdentities.sources(items.flatMap { it.parentNames })
         val itemsByKey = itemsByReadingKey(definition, items)
@@ -197,16 +197,17 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
             (item?.takeIf { it != SEVERAL }?.let { itemNotes[it] } ?: sectionNotes).add(note)
             sources += alternative.source
         }
+        (itemNotes.flatten() + sectionNotes).flatMapTo(sources) { it.sources }
         val order = order(definition, items)
         val rows = items.indices.sortedWith { a, b -> order.compare(items[a], items[b]) }.map { index ->
             val item = items[index]
             KgRow(
-                item.entity, role = item.role, certainty = item.certainty, notes = itemNotes[index].distinct(),
+                item.entity, role = item.role, certainty = item.certainty, notes = itemNotes[index].map { it.text }.distinct(),
                 verses = if (definition.order == Order.EVENT) events.passages[item.entity.id]?.verses else null,
             )
         }
         if (definition.order == Order.EVENT) items.mapNotNullTo(sources) { events.passages[it.entity.id]?.source }
-        return KgRowList(rows, sources, sectionNotes.distinct())
+        return KgRowList(rows, sources, sectionNotes.map { it.text }.distinct())
     }
 
     /**

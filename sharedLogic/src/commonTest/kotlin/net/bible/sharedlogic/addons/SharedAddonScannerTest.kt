@@ -1,6 +1,7 @@
 package net.bible.sharedlogic.addons
 
 import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.AddonCredit
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import okio.Path.Companion.toPath
@@ -174,6 +175,25 @@ class SharedAddonScannerTest {
             KnowledgeGraphLanguageAddon("Gone", "/mods/fi/gone.sqlite3".toPath().toString(), "pt-BR", "graph"),
         ), catalog.knowledgeGraphLanguages)
         assertEquals(emptyList(), catalog.knowledgeGraphBases)
+    }
+
+    /** The conf is anyone's text. */
+    @Test fun theCreditOfAKnowledgeGraphLanguageIsThatOfItsConf() {
+        touch("/mods/fi/fi.sqlite3")
+        fun credit(vararg conf: Pair<String, String>) = SharedAddonScanner({ listOf(FakeAddonBook(FakeAddonMetaData(
+            "Fi", "/mods/fi", mapOf("AndBibleProvidesKnowledgeGraphLanguage" to listOf("fi.sqlite3")),
+            mapOf("AndBibleKnowledgeGraphFor" to "Graph", "Lang" to "fi") + conf,
+        ))) }, fs).knowledgeGraphLanguages().single().credit
+        assertEquals(AddonCredit("Fi", "", ""), credit())
+        assertEquals(AddonCredit("Fi", "", ""), credit("Description" to " ", "DistributionLicense" to " ", "ShortCopyright" to " "))
+        assertEquals(AddonCredit("Graph: Finnish", "CC BY", "Short"), credit("Description" to " Graph: Finnish ",
+            "DistributionLicense" to "CC BY", "ShortCopyright" to "Short", "Copyright" to "Long"))
+        assertEquals("Long", credit("ShortCopyright" to "", "Copyright" to "Long").attribution)
+        val endless = "x" + "\uD83D\uDE00".repeat(100_000)
+        val cut = credit("Description" to endless, "DistributionLicense" to endless, "Copyright" to endless)
+        for (text in listOf(cut.title, cut.licence, cut.attribution)) {
+            assertTrue(text.length in 500..2000 && endless.startsWith(text) && !text.last().isHighSurrogate(), "${text.length}")
+        }
     }
 
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */

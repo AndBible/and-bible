@@ -130,7 +130,11 @@ class KnowledgeGraphOracleTest {
         assertTrue("Almanako dici Gimel matro." in notes, "$notes")
         assertEquals(listOf("person:gimel"), graph.search("gimelo", emptySet(), "xx", 10).map { it.key })
         for (key in graph.search("", emptySet(), "en", 1000).map { it.key }) {
-            assertEquals(graph.entityPage(key, "en").sources, graph.entityPage(key, "xx").sources, key)
+            val english = graph.entityPage(key, "en")
+            val translated = graph.entityPage(key, "xx")
+            val module = translated.sources.filter { it.key == "module:BibleKnowledgeGraphXx" }
+            assertEquals(english.sources, translated.sources - module.toSet(), key)
+            assertEquals(english != translated.copy(sources = english.sources), module.size == 1, "$key has a text of the module")
         }
     }
 
