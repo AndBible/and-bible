@@ -161,9 +161,12 @@ abstract class CurrentPageBase protected constructor(
     override fun fallbackKey(): Key? = null
 
     override suspend fun currentPageContent(): Document {
-        val key = key ?: fallbackKey()?.also {
-            Log.w(TAG, "Key was null, falling back to ${it.getName()}")
-            doSetKey(it)
+        // Finding the fallback can take long (it reads all entries of a dictionary): a key chosen meanwhile wins.
+        val key = key ?: fallbackKey().let { fallback ->
+            key ?: fallback?.also {
+                Log.w(TAG, "Key was null, falling back to ${it.getName()}")
+                doSetKey(it)
+            }
         }
         if(currentDocument?.doesNotExist == true) {
             val link = "<AndBibleLink href='download://?initials=${currentDocument?.initials}'>${currentDocument?.initials}</AndBibleLink>"

@@ -25,6 +25,7 @@ import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.log.Log
 import net.bible.test.DatabaseResetter
 import org.crosswire.common.util.NetUtil
 import org.crosswire.common.util.NetUtilJvm
@@ -34,10 +35,12 @@ import org.crosswire.jsword.book.sword.SwordBookDriver
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordBookMetaDataJvm
 import org.crosswire.jsword.book.sword.SwordBookPathJvm
+import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -150,6 +153,33 @@ class CurrentPageManagerNoActivityTest {
 
         assertFalse("expected dictionary content, got ErrorDocument", content is ErrorDocument)
         assertEquals("strong", page.key?.getName())
+    }
+
+    /** Reading the entries of a big dictionary takes time, and its key chooser is open meanwhile. */
+    @Test
+    fun aKeyChosenWhileTheFirstEntryIsLookedUpIsKept() = kotlinx.coroutines.runBlocking {
+        windowRepository = net.bible.test.testWindowRepository()
+        CommonUtils.windowControl.windowRepository = windowRepository
+        windowRepository.initializeAtEdge()
+        val page = CommonUtils.windowControl.activeWindowPageManager.currentDictionary
+        page.setCurrentDocument(requireNotNull(Books.installed().getBook("TestDict")))
+        page.doSetKey(null)
+        var isLookedUp = false
+        val sink = Log.sinkOverride
+        Log.sinkOverride = { _, _, message, _ ->
+            if (message.startsWith("Start to create cached key list")) {
+                isLookedUp = true
+                page.doSetKey(DefaultLeafKeyList("chosen"))
+            }
+        }
+        try {
+            page.currentPageContent()
+        } finally {
+            Log.sinkOverride = sink
+        }
+
+        assertTrue("fixture: the entries were read", isLookedUp)
+        assertEquals("chosen", page.key?.getName())
     }
 
     /**
