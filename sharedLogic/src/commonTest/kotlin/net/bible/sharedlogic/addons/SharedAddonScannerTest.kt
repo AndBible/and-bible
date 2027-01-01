@@ -125,6 +125,34 @@ class SharedAddonScannerTest {
         assertEquals(emptyList(), catalog.knowledgeGraphLanguages)
     }
 
+    @Test fun aKnowledgeGraphMapPathFollowsThePathRuleAndNeverDropsTheGraph() {
+        touch("/mods/ok/graph.db")
+        touch("/mods/ok/and-bible/basemap.geojson")
+        touch("/outside.geojson")
+        fs.allowSymlinks = true
+        fs.createSymlink("/mods/ok/link.geojson".toPath(), "/outside.geojson".toPath())
+        fun addon(initials: String, vararg maps: String) = FakeAddonBook(FakeAddonMetaData(
+            initials, "/mods/ok",
+            mapOf("AndBibleProvidesKnowledgeGraph" to listOf("graph.db")) +
+                if (maps.isEmpty()) emptyMap() else mapOf("AndBibleProvidesKnowledgeGraphMap" to maps.toList()),
+            emptyMap(),
+        ))
+        val bases = SharedAddonScanner({ listOf(
+            addon("Map", "and-bible/basemap.geojson", "other.geojson"),
+            addon("NoKey"),
+            addon("Gone", "gone.geojson"),
+            addon("Dots", "../../outside.geojson"),
+            addon("Link", "link.geojson"),
+        ) }, fs).knowledgeGraphBases()
+        assertEquals(listOf(
+            "Map" to "/mods/ok/and-bible/basemap.geojson".toPath().toString(),
+            "NoKey" to null,
+            "Gone" to "/mods/ok/gone.geojson".toPath().toString(),
+            "Dots" to null,
+            "Link" to null,
+        ), bases.map { it.initials to it.baseMap })
+    }
+
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */
     @Test fun aListReadBeforeTheCachesWereClearedIsNotKept() {
         var installed = listOf(fakeAddonBook("Old", "/a", plans = listOf("old.properties")))

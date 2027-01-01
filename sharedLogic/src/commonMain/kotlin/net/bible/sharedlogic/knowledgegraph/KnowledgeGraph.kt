@@ -39,6 +39,13 @@ interface KnowledgeGraph {
     val availability: StateFlow<KgAvailability>
 
     /**
+     * The GeoJSON text of the base map of the graph in use, read from its file at every call. Null when there is none or
+     * it cannot be read, also when the file is larger than 1,000,000 bytes. The text is unchecked data of the module's
+     * author. Never throws, except [CancellationException].
+     */
+    fun baseMap(): String?
+
+    /**
      * What a tapped word leads to. [verseCodes] are the [KgVerseCodes] of its verse; when they are not exactly one, the verse
      * has no single counterpart in the graph and nothing is found. [strong] is the word's Strong's number in any form that
      * [KgStrongs.normalise] accepts. [occurrence] is the word's 1-based position among the words of the verse with that
@@ -161,6 +168,8 @@ class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>)
             .mapNotNull { addon -> KgDatabase.open(addon.file)?.let { Graph(addon, it) } }
             .minWithOrNull(compareByDescending<Graph> { it.database.meta.created.orEmpty() }.thenBy { it.addon.initials })
     }
+
+    override fun baseMap(): String? = graph?.addon?.baseMap?.let { readKgBaseMap(it) }
 
     override fun lookupWord(verseCodes: List<Int>, strong: String, occurrence: Int?): KgWordResult {
         val verse = verseCodes.singleOrNull() ?: return KgWordResult.NONE
