@@ -204,7 +204,10 @@ export class Placer {
 
     /** Children without a partner stand as low as those of the partners. */
     private columnPart(unit: DownUnit, column: Column, hasPartners: boolean, measures: Measures): Part {
-        const folded = column.children.length >= measures.foldFrom && !this.opened.has(groupKey(this.family, unit, column));
+        // The families of the children of the focus are there because the reader asked for them.
+        const isAsked = unit.id === this.family.focus && column.children.some(child => child.columns.length > 0);
+        const folded = column.children.length >= measures.foldFrom && !isAsked
+            && !this.opened.has(groupKey(this.family, unit, column));
         const parts = folded
             ? [this.groupPart({unit, column, word: wordFor(this.family, column)})]
             : column.children.map(child => this.downPart(child, measures));

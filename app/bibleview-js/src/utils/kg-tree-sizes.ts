@@ -21,7 +21,7 @@
 const BOX_HEIGHTS = [28, 37, 53];
 export const BOX_H = BOX_HEIGHTS[0];
 export const MIN_BOX_W = 56;
-export const MAX_BOX_W = 116;
+export const MAX_BOX_W = 124;
 /** Between the letters and the sides of a box, both together. */
 const BOX_PADDING = 12;
 export const GAP_X = 10;
@@ -46,14 +46,23 @@ export const MAX_PEOPLE = 1000;
 /** Smaller groups of children are never folded into one box. */
 export const MIN_FOLD = 4;
 
-const LETTER = 7.3;
-const WIDE_LETTER = 13;
-/** Chinese, Japanese and Korean letters are as wide as they are high. */
-const WIDE = /[\u1100-\u11ff\u2e80-\ud7af\uf900-\ufaff\uff00-\uff60]/;
+/** The widths of letters of the size of a name, by kind; all that is not listed has the first one. */
+const LETTER = 7.7;
+const SPACE = 5.5;
+const LETTERS: [RegExp, number][] = [
+    // Combining marks, such as vowel points, take no room.
+    [/\p{M}/u, 0],
+    // Chinese, Japanese and Korean letters are as wide as they are high.
+    [/[\u1100-\u11ff\u2e80-\ud7af\uf900-\ufaff\uff00-\uff60]/, 13],
+    [/[mwMW@%]/, 12],
+    [/[ijlI.,:;'|()-]/, 4.5],
+    [/[frt ]/, SPACE],
+    [/\p{Lu}/u, 9],
+];
 
-/** An estimate, as nothing can be measured here. Combining marks (vowel points) take no room. */
+/** An estimate, as nothing can be measured here. */
 const textWidth = (text: string) =>
-    [...text].reduce((sum, c) => sum + (WIDE.test(c) ? WIDE_LETTER : /\p{M}/u.test(c) ? 0 : LETTER), 0);
+    [...text].reduce((sum, letter) => sum + (LETTERS.find(([kind]) => kind.test(letter))?.[1] ?? LETTER), 0);
 
 /** The words of a mark are smaller than a name, and may reach a little over the sides of the box. */
 const markWidth = (text: string) => text === "" ? 0 : textWidth(text) * 0.86 - GAP_X + 12;
@@ -66,7 +75,7 @@ export function boxSize(name: string, bold = false, mark = ""): { w: number, h: 
     for (const word of name.split(/\s+/)) {
         const width = textWidth(word) * factor;
         const last = lines.length - 1;
-        if (last >= 0 && lines[last] + LETTER + width <= room) lines[last] += LETTER + width;
+        if (last >= 0 && lines[last] + SPACE * factor + width <= room) lines[last] += SPACE * factor + width;
         else lines.push(width);
     }
     // A single word that is too long is broken.

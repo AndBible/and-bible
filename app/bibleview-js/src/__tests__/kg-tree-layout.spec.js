@@ -250,6 +250,9 @@ describe("family tree layout: the size of it", () => {
         expect(most.w).toBeLessThanOrEqual(MAX_BOX_W);
         expect(most.h).toBeGreaterThan(two.h);
         expect(boxSize("x".repeat(40)).w).toBe(MAX_BOX_W);
+        // As it is drawn: the letters are 12.8 units high, and an "m" is nearly as wide.
+        expect(boxSize("Shammua").w).toBeGreaterThanOrEqual(68);
+        expect(boxSize("Amminadab").w).toBeGreaterThanOrEqual(84);
         // Vowel points take no room.
         expect(boxSize("אַבְרָהָם").w).toBe(boxSize("אברהם").w);
     });
@@ -320,10 +323,20 @@ describe("family tree layout: the size of it", () => {
     });
 
     it("has the families of those in a folded group in it too", () => {
-        const input = page(["f", ...keysOf("c", 5), "wife", "grandchild"], childrenOf("f", "c", 5),
+        const input = page(["g", "f", ...keysOf("c", 5), "wife", "grandchild"], parent("f", "g"), childrenOf("f", "c", 5),
             partner("c0", "wife"), parent("grandchild", "c0"), parent("grandchild", "wife"));
-        expect(check(input, {room: 120}).boxes.map(b => b.key).slice(0, 1)).toEqual(["f"]);
-        expect(check(input, {room: 120}).boxes).toHaveLength(2);
+        const layout = check(input, {room: 120});
+        expect(layout.boxes).toHaveLength(3);
+        expect(groupsOf(layout)[0].group.people).toEqual(keysOf("c", 5));
+    });
+
+    it("does not fold the children of the focus when their families are shown, which were asked for", () => {
+        const input = page(["f", ...keysOf("c", 5), ...keysOf("g", 6)], childrenOf("f", "c", 5), childrenOf("c0", "g", 6));
+        const layout = check(input, {room: 200});
+        keysOf("c", 5).forEach(c => expect(box(layout, c)).toBeDefined());
+        expect(groupsOf(layout).map(b => b.group.people.length)).toEqual([6]);
+        // A line may go around the boxes, which takes a little more.
+        expect(layout.width).toBeLessThanOrEqual(215);
     });
 
     it("puts many siblings in lines above the focus, which stays in the middle", () => {
