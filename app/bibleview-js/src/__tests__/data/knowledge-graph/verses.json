@@ -3,7 +3,8 @@
   "verses": {
     "first": 1001020,
     "last": 1001025,
-    "osis": "Gen.1.20-Gen.1.25"
+    "osis": "Gen.1.20-Gen.1.25",
+    "name": "Gen 1:20-25"
   },
   "sections": [
     {
@@ -83,7 +84,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001025,
-            "osis": "Gen.1.20-Gen.1.25"
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
           },
           "label": null,
           "role": "primary",
@@ -109,7 +111,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001022,
-            "osis": "Gen.1.20-Gen.1.22"
+            "osis": "Gen.1.20-Gen.1.22",
+            "name": "Gen 1:20-22"
           },
           "label": null,
           "role": "primary",
@@ -127,7 +130,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001021,
-            "osis": "Gen.1.20-Gen.1.21"
+            "osis": "Gen.1.20-Gen.1.21",
+            "name": "Gen 1:20-21"
           },
           "label": null,
           "role": "secondary",
@@ -145,7 +149,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001022,
-            "osis": "Gen.1.20-Gen.1.22"
+            "osis": "Gen.1.20-Gen.1.22",
+            "name": "Gen 1:20-22"
           },
           "label": null,
           "role": "reference",

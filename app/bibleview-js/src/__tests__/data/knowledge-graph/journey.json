@@ -135,7 +135,8 @@
           "verses": {
             "first": 1002005,
             "last": 1002009,
-            "osis": "Gen.2.5-Gen.2.9"
+            "osis": "Gen.2.5-Gen.2.9",
+            "name": "Gen 2:5-9"
           },
           "label": null,
           "role": null,

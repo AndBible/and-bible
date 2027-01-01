@@ -20,7 +20,12 @@ package net.bible.sharedlogic.knowledgegraph
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import net.bible.android.control.page.knowledgeGraphVerseNames
+import net.bible.android.database.bookmarks.KJVA
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import org.crosswire.common.util.KLocale
+import org.crosswire.jsword.internationalisation.LocaleProvider
+import org.crosswire.jsword.internationalisation.LocaleProviderManager
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +39,17 @@ class KgPageJsonTest {
     private val graph = KnowledgeGraphService {
         listOf(KnowledgeGraphAddon("Graph", File("src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3").path))
     }.also { it.refresh() }
+
+    /** The names of verses would otherwise be those of the machine's language. */
+    private fun <T> inEnglish(block: () -> T): T {
+        val previous = LocaleProviderManager.getLocaleProvider()
+        LocaleProviderManager.setLocaleProvider(object : LocaleProvider { override fun getUserLocale() = KLocale("en") })
+        try {
+            return block()
+        } finally {
+            LocaleProviderManager.setLocaleProvider(previous)
+        }
+    }
 
     private val pages = mapOf(
         "person" to KgKey.Entity("person:zayin"),
@@ -52,7 +68,7 @@ class KgPageJsonTest {
         "start" to KgKey.Start,
         "no-verses" to KgKey.NoVerses,
         "not-found" to KgKey.Entity("person:nobody"),
-    ).mapValues { (_, key) -> graph.page(key, "en") } +
+    ).mapValues { (_, key) -> inEnglish { graph.page(key, "en", knowledgeGraphVerseNames(KJVA)) } } +
         ("unavailable" to KnowledgeGraphService { emptyList() }.page(KgKey.Entity("person:alef"), "en"))
 
     @OptIn(ExperimentalSerializationApi::class)

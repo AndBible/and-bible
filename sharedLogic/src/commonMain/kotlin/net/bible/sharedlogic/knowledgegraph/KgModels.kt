@@ -44,6 +44,8 @@ data class KgVerseRange(
     val last: Int,
     /** "Gen.22.3", or "Gen.22.1-Gen.22.19" when there are several verses. Also KJVA. */
     val osis: String,
+    /** What to show: see [KgVerseNames]. The OSIS id when no names were asked for. */
+    val name: String = osis,
 )
 
 @Serializable
@@ -136,6 +138,8 @@ data class KgBookCount(
     val count: Int,
     /** The position of the book's first row in the section `mentions`. */
     val offset: Int,
+    /** What to show: see [KgVerseNames]. The OSIS id when no names were asked for. */
+    val name: String = book,
 )
 
 /**
