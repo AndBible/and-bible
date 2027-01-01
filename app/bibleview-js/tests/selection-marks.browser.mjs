@@ -98,3 +98,27 @@ test('a selection of a mark alone is still that mark', async () => {
     });
     assert.equal((await selected()).text ?? await selected(), 'k');
 });
+
+// Chromium's scroll anchoring puts a box back by itself; WebKit has none.
+test('reading the text does not move a box that is scrolled to its end', async () => {
+    const moved = await page.evaluate(() => {
+        const box = document.querySelector('.document');
+        // Marks as wide as their lines, so that hiding them makes the text much shorter.
+        const style = document.head.appendChild(document.createElement('style'));
+        style.textContent = '.document { height: 200px; overflow: auto; overflow-anchor: none; } '
+            + '.noteHandle { display: block; height: 400px; }';
+        box.scrollTop = box.scrollHeight;
+        const before = box.scrollTop;
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        window.bibleView.querySelection();
+        const after = box.scrollTop;
+        style.remove();
+        return {before, after};
+    });
+    assert.ok(moved.before > 0, 'the box does not scroll');
+    assert.equal(moved.after, moved.before);
+});

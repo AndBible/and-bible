@@ -75,11 +75,20 @@ export function selectedText(selection: Selection): string {
     // Hidden for the moment of reading, not cut out of a copy of the selection: only the engine knows where the lines
     // break. Nothing is painted in between.
     const displays = marks.map(mark => mark.style.display);
+    // A box scrolled to its end moves when its text gets shorter, and does not move back by itself.
+    const scrolled: [Element, number][] = [];
+    for (let box: Element | null = root; box; box = box.parentElement) {
+        if (box.scrollTop) scrolled.push([box, box.scrollTop]);
+    }
     marks.forEach(mark => mark.style.display = "none");
     try {
-        return selection.toString().trim() || raw;
+        // A mark can leave a space on both sides of it (MyBible's Strong's numbers).
+        return selection.toString().replace(/[ \u00a0]{2,}/g, " ").trim() || raw;
     } finally {
         marks.forEach((mark, i) => mark.style.display = displays[i]);
+        scrolled.forEach(([box, top]) => {
+            if (box.scrollTop !== top) box.scrollTo?.({top, behavior: "instant"});
+        });
     }
 }
 
