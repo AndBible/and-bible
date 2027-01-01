@@ -35,6 +35,7 @@ import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.passage.VerseRangeFactory
 import org.crosswire.jsword.versification.Versification
+import org.crosswire.jsword.versification.system.Versifications
 import net.bible.android.database.DbDate
 import net.bible.service.db.KjvaMappingChanges
 import net.bible.sharedlogic.text.IsoUtcTimestamps
@@ -81,6 +82,7 @@ object BookmarkCsvUtils {
     const val HEADER_NOTES = "notes"
     const val HEADER_CUSTOM_ICON = "customIcon"
     const val HEADER_WHOLE_VERSE = "wholeVerse"
+    const val HEADER_VERSIFICATION = "versification"
 
     /** One exportable column. [key] is both the header-row text and what import matches on. */
     data class CsvColumn(
@@ -111,7 +113,8 @@ object BookmarkCsvUtils {
         CsvColumn(HEADER_CUSTOM_ICON),
         // New columns go last: tools that read an export by position keep working, and older
         // app versions match columns by name and ignore the ones they do not know.
-        CsvColumn(HEADER_WHOLE_VERSE)
+        CsvColumn(HEADER_WHOLE_VERSE),
+        CsvColumn(HEADER_VERSIFICATION)
     )
 
     private const val CSV_SEPARATOR = ";"
@@ -176,7 +179,8 @@ object BookmarkCsvUtils {
             HEADER_LABELS to labels.joinToString(";") { it.name },
             HEADER_NOTES to (bookmark.notes ?: ""),
             HEADER_CUSTOM_ICON to (bookmark.customIcon ?: ""),
-            HEADER_WHOLE_VERSE to bookmark.wholeVerse.toString()
+            HEADER_WHOLE_VERSE to bookmark.wholeVerse.toString(),
+            HEADER_VERSIFICATION to verseRange.versification.name
         )
     }
 
@@ -343,17 +347,27 @@ object BookmarkCsvUtils {
 
     /**
      * The verse range of a row written before a correction of the mapping tables ([KjvaMappingChanges]), for a row whose
-     * bookmark is not in the database: its reference in the versification of [document], when the row's ordinals are what that
-     * reference was mapped to then. Null for any other row; its ordinals count as they are.
+     * bookmark is not in the database: its reference, when the row's ordinals are what that reference was mapped to then.
+     * Null for any other row; its ordinals count as they are.
+     *
+     * The reference is in the versification the row names. Files from before that column do not say it, and the one of
+     * [document] is assumed. That is wrong for a KJVA bookmark with such a document (the AI tools and the CSV import make
+     * them), and on 25 of the changed verses, such as Synodal Ps 12:6, nothing in the file tells the two apart.
      */
     private fun verseRangeOfOldExport(values: List<String>, headerMap: Map<String, Int>, document: AbstractPassageBook?): VerseRange? {
-        val v11n = document?.versification?.takeIf { it.name in KjvaMappingChanges.versifications } ?: return null
+        val v11n = (rowVersification(values, headerMap) ?: document?.versification)
+            ?.takeIf { it.name in KjvaMappingChanges.versifications } ?: return null
         val start = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull() ?: return null
         val end = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull() ?: start
         val reference = getVerseRange(values, headerMap - HEADER_ORDINAL_START - HEADER_ORDINAL_END, v11n) ?: return null
         val former = KjvaMappingChanges.formerKjvaRange(reference) ?: return null
         return reference.takeIf { start == former.start.ordinal && end == former.end.ordinal }
     }
+
+    /** The versification that the row names for its references, or null when it names none or an unknown one. */
+    private fun rowVersification(values: List<String>, headerMap: Map<String, Int>): Versification? =
+        getValueOrNull(values, headerMap, HEADER_VERSIFICATION)?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { Versifications.instance().getVersification(it) }
 
     /**
      * The verse range of the row, or null when it is the one an export with the same cells filled gives. The two are
@@ -456,7 +470,7 @@ object BookmarkCsvUtils {
 
             // Try to get verse range from different sources
             val verseRange = verseRangeOfOldExport(values, headerMap, document)
-                ?: getVerseRange(values, headerMap)
+                ?: getVerseRange(values, headerMap, rowVersification(values, headerMap) ?: KJVA)
                 ?: throw IllegalArgumentException("Could not determine verse range from available data")
 
             val id = getValueOrNull(values, headerMap, HEADER_ID)?.let { 

@@ -1426,6 +1426,8 @@
     <string name="start_offset">Start Offset</string>
     <string name="end_offset">End Offset</string>
     <string name="custom_icon">Custom Icon</string>
+    <!-- Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German" -->
+    <string name="versification">Versification</string>
     <string name="last_updated_at">Last updated at</string>
     <string name="bookmark_notes">Bookmark notes</string>
 

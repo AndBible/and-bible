@@ -69,8 +69,15 @@ A new bookmark needs a verse reference: one of these, or one of the other [metho
 | `notes`         | Bookmark notes/comments                         | `Important passage for prayer` |
 | `customIcon`    | Custom icon identifier                          | `star`                         |
 | `wholeVerse`    | Bookmark covers whole verses (`true`) or a text selection (`false`) | `true`   |
+| `versification` | Verse numbering system of the reference columns | `KJVA`                         |
 
-`wholeVerse` is the last column of an export. A row is imported as a text selection only when it has both `startOffset` and
+`versification` is the last column of an export. It names the numbering that `osisRef`, `bibleRef` and the book/chapter/verse
+columns are in; `ordinalStart` and `ordinalEnd` are KJVA whatever it says. Without it, or with an unknown name, the references
+of a new bookmark are read as KJVA. An existing bookmark keeps its own versification. Keep the column in an export you mean to
+import again: some verse mappings have been corrected, and a file without it cannot always tell which verse an old ordinal
+means.
+
+A row is imported as a text selection only when it has both `startOffset` and
 `endOffset` and `wholeVerse` is not `true`. Without both offsets there is no selection to mark, so the bookmark covers whole
 verses whatever the column says. If the column is missing, empty or not `true`/`false` (case is ignored), the offsets decide
 for a new bookmark, and an existing bookmark (see below) keeps its setting.
@@ -89,7 +96,7 @@ file holds:
   column: the old offsets do not fit another verse. An empty date, reference or `labels` cell is ignored.
 - An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
 - `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
-  them. In a new bookmark they are read as KJVA.
+  them. In a new bookmark they are read in the versification the row names, or as KJVA.
 - `ordinalStart` and `ordinalEnd` win over the other reference columns. To move a bookmark to another verse, change the ordinal
   columns or leave them out of the file; if they still have the old verse, a change in `osisRef` or `bibleRef` has no effect.
   The same goes for the other columns, in the order of the [methods](#verse-reference-methods): an unchanged `osisRef` wins
@@ -160,9 +167,9 @@ Genesis 1:1-3
 Here's an example of a complete CSV file:
 
 ```csv
-osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon;wholeVerse
-Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;;true
-John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;;true
+osisRef;bibleRef;document;book;chapterStart;verseStart;chapterEnd;verseEnd;id;ordinalStart;ordinalEnd;createdAt;lastUpdatedOn;startOffset;endOffset;labels;notes;customIcon;wholeVerse;versification
+Gen.1.1;Genesis 1:1;ESV;Gen;1;1;1;1;1;4;4;2025-01-15T10:30:00Z;2025-01-15T10:30:00Z;;;"Creation;Favorite";The first verse;;true;KJVA
+John.3.16;John 3:16;ESV;John;3;16;3;16;2;33095;33095;2025-01-15T11:00:00Z;2025-01-15T11:00:00Z;;;"Salvation;Love";My favorite verse;;true;KJVA
 ```
 
 ## Tips and Best Practices

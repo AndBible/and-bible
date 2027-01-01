@@ -198,6 +198,7 @@ class BookmarkCsvUtilsTest {
             "notes" to R.string.bookmark_notes,
             "customIcon" to R.string.custom_icon,
             "wholeVerse" to R.string.bookmark_style_tag_whole_verse,
+            "versification" to R.string.versification,
         )
         assertEquals(expected.keys.toList(), BookmarkCsvUtils.availableColumns.map { it.key })
 
@@ -343,7 +344,7 @@ NotAValidOsisRef;Invalid Reference;InvalidBook;InvalidBook;abc;def;ghi;jkl;test-
         // Should handle empty/null fields gracefully
         assertTrue("Should contain empty fields", dataLine.contains(";;"))
         assertFalse("Should not contain null", dataLine.contains("null"))
-        val expectedPattern = Regex("""Gen\.1\.1;Genesis 1:1;;Gen;1;1;1;1;[a-f0-9\-]+;4;4;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;;;;true""")
+        val expectedPattern = Regex("""Gen\.1\.1;Genesis 1:1;;Gen;1;1;1;1;[a-f0-9\-]+;4;4;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z;;;;;;true;KJVA""")
         assertTrue("Dataline should match pattern", expectedPattern.matches(dataLine))
     }
 
@@ -2443,11 +2444,11 @@ newlines
 
     /** The new column is last, so the columns of an older export keep their positions. */
     @Test
-    fun wholeVerseIsTheLastExportedColumn(): Unit = runBlocking {
-        saveSelection(wholeVerse = true)
+    fun theNewestColumnsAreTheLastExportedOnes(): Unit = runBlocking {
+        val bookmark = saveSelection(wholeVerse = true)
         val lines = exportText().split("\n")
-        assertEquals("wholeVerse", lines[0].split(";").last())
-        assertEquals("true", lines[1].split(";").last())
+        assertEquals(listOf("wholeVerse", "versification"), lines[0].split(";").takeLast(2))
+        assertEquals(listOf("true", bookmark.verseRange.versification.name), lines[1].split(";").takeLast(2))
     }
 
     @Test
@@ -2713,6 +2714,46 @@ newlines
         val target = VerseRangeFactory.fromString(KJVA, "Ps.51.7")
         importText("osisRef;document;ordinalStart;ordinalEnd\nPs.51.2;FinRK;${target.start.ordinal};${target.end.ordinal}\n")
         assertEquals(target, bookmarkControl.allBibleBookmarks().single().verseRange)
+    }
+
+    /**
+     * A KJVA bookmark can have a document in another versification (the AI tools make them). When its row names KJVA, its
+     * ordinals are right even where they are also the former ones of the same reference in the document's versification.
+     */
+    @Test
+    fun theVersificationOfTheRowOutranksThatOfItsDocument(): Unit = runBlocking {
+        val german = Versifications.instance().getVersification("German")!!
+        val reference = VerseRangeFactory.fromString(german, "Ps.51.2")
+        val former = KjvaMappingChanges.formerKjvaRange(reference)!!
+        for ((versification, expected) in listOf("" to reference, "German" to reference, "KJVA" to former)) {
+            importText("osisRef;document;ordinalStart;ordinalEnd;versification\nPs.51.2;FinRK;${former.start.ordinal};${former.end.ordinal};$versification\n")
+            val imported = bookmarkControl.allBibleBookmarks().single()
+            assertEquals("'$versification'", expected, imported.verseRange)
+            bookmarkControl.deleteBookmark(imported)
+        }
+    }
+
+    /** The case no older file can tell apart: KJVA Ps 12:6 and the former value of Synodal Ps 12:6 are the same numbers. */
+    @Test
+    fun aRowWithTheSameNumbersInBothVersificationsFollowsTheOneItNames(): Unit = runBlocking {
+        val synodal = VerseRangeFactory.fromString(Versifications.instance().getVersification("Synodal"), "Ps.12.6")
+        val kjva = VerseRangeFactory.fromString(KJVA, "Ps.12.6")
+        val former = KjvaMappingChanges.formerKjvaRange(synodal)!!
+        assertEquals(kjva, former)
+        for (expected in listOf(synodal, kjva)) {
+            importText("osisRef;ordinalStart;ordinalEnd;versification\nPs.12.6;${former.start.ordinal};${former.end.ordinal};${expected.versification.name}\n")
+            val imported = bookmarkControl.allBibleBookmarks().single()
+            assertEquals(expected, imported.verseRange)
+            bookmarkControl.deleteBookmark(imported)
+        }
+    }
+
+    @Test
+    fun aReferenceWithoutOrdinalsIsReadInTheVersificationTheRowNames(): Unit = runBlocking {
+        importText("osisRef;versification\nPs.51.3;German\n")
+        val imported = bookmarkControl.allBibleBookmarks().single()
+        assertEquals("German", imported.v11n.name)
+        assertEquals(VerseRangeFactory.fromString(KJVA, "Ps.51.1"), imported.kjvVerseRange)
     }
 
     /** A file with the reference and one unrelated column. */

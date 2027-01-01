@@ -82,7 +82,10 @@ private suspend fun PooledConnection.wrongKjvaRanges(versification: String): Lis
         }
 }
 
-/** Runs [block] without the sync triggers, like a merge of a patch; leaves them off when they already were. */
+/**
+ * Runs [block] without the sync triggers, like a merge of a patch; leaves them off when they already were. Only inside a
+ * transaction: when [block] fails, its rollback is what turns them on again.
+ */
 private suspend fun PooledConnection.withSyncTriggersOff(block: suspend () -> Unit) {
     suspend fun set(off: Boolean) =
         exec("INSERT OR REPLACE INTO main.SyncConfiguration (keyName, booleanValue) VALUES (?, ?)", TRIGGERS_DISABLED_KEY, off)

@@ -201,6 +201,24 @@ class KjvaOrdinalRepairTest {
         repairStoredKjvaOrdinals(db)
     }
 
+    /** The second row cannot be written: the first one goes back too, and edits are still logged for the sync. */
+    @Test
+    fun aRepairThatFailsHalfwayLeavesTheRowsAndTheTriggers() = runBlocking {
+        val db = database()
+        val first = db.bookmark(range("Catholic", "Hos.12.2"))
+        val second = db.bookmark(range("Catholic", "Hos.12.3"))
+        db.sql("CREATE TRIGGER refuse BEFORE UPDATE OF kjvOrdinalStart ON BibleBookmark WHEN OLD.id = ${hex(second)} BEGIN SELECT RAISE(ABORT, 'refused'); END")
+        val before = listOf(db.kjva(first), db.kjva(second))
+        repairStoredKjvaOrdinals(db)
+        assertEquals(before, listOf(db.kjva(first), db.kjva(second)))
+        assertNotEquals(true, db.syncDao().getBoolean(TRIGGERS_DISABLED_KEY))
+        db.sql("DROP TRIGGER refuse")
+        db.sql("DELETE FROM LogEntry")
+        db.edit(first, "star")
+        assertEquals(1, db.log().size)
+        assertEquals(2, repair(db))
+    }
+
     // ---- Two devices: [old] runs an app with the former tables. It never repairs, and here it never has to: nothing but
     // its own rows has former values, and it gets them from nowhere else.
 
