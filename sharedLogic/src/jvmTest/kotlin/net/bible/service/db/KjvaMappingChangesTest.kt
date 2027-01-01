@@ -27,12 +27,19 @@ import org.crosswire.jsword.versification.QualifiedKey
 import org.crosswire.jsword.versification.Versification
 import org.crosswire.jsword.versification.VersificationToKJVMapper
 import org.crosswire.jsword.versification.system.Versifications
+import java.util.zip.CRC32
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** [KjvaMappingChanges] is exactly what the corrections of the mapping tables (#4471, #4449) changed. */
+/**
+ * [KjvaMappingChanges] is exactly what the corrections of the mapping tables (#4471, #4449) changed.
+ *
+ * Two tests hold that together. [theListIsWhatTheCorrectionsOfTheTablesChanged] derives the list from the [corrections]
+ * written here, but it builds the former table from the current one, so a change of any other rule is on both sides and
+ * invisible to it. [noVerseChangesItsKjvaPlaceUnnoticed] sees such a change: it compares every verse with a frozen checksum.
+ */
 class KjvaMappingChangesTest {
     /** One correction of a table: the rules that were there, and the current ones in their place. */
     private class Correction(val former: List<String>, val current: List<String>)
@@ -100,6 +107,41 @@ class KjvaMappingChangesTest {
             assertEquals(listed.size, listed.toSet().size, name)
         }
         assertEquals(68, KjvaMappingChanges.formerVerses.values.sumOf { it.split(' ').size })
+    }
+
+    /**
+     * CRC-32 of the KJVA place of every verse, per versification, as the tables of kotlin-sword give it now. Ordinals go in on
+     * both sides, so a changed canon shows as well.
+     */
+    private val frozenPlaces = mapOf(
+        "Calvin" to "be35f7c4", "Catholic" to "9caf0340", "Catholic2" to "cea00666", "DarbyFr" to "3e348c98",
+        "German" to "73ea152d", "KJV" to "6d5d6b39", "KJVA" to "673ba44b", "LXX" to "a9052f40",
+        "Leningrad" to "44d55882", "Luther" to "9a79ab5a", "MT" to "b8abb5a5", "NRSV" to "758c76bc",
+        "NRSVA" to "b6ba6eb9", "Orthodox" to "d000ea4f", "Segond" to "5fb433df", "Synodal" to "12b5fee2",
+        "SynodalProt" to "f875992b", "Vulg" to "80cf3715",
+    )
+
+    private fun checksumOfPlaces(v11n: Versification): String {
+        val crc = CRC32()
+        for (verse in numberedVerses(v11n)) crc.update("${verse.ordinal}=${verse.toV11n(KJVA).ordinal}\n".encodeToByteArray())
+        return crc.value.toString(16).padStart(8, '0')
+    }
+
+    @Test
+    fun noVerseChangesItsKjvaPlaceUnnoticed() {
+        val current = Versifications.instance().iterator().asSequence().associateWith { checksumOfPlaces(v11n(it)) }
+        val changed = (frozenPlaces.keys + current.keys).filter { frozenPlaces[it] != current[it] }.sorted()
+        assertEquals(
+            emptyList(), changed.map { "\"$it\" to \"${current[it]}\"" },
+            "Verses of $changed have another KJVA place than when this was frozen. Bookmarks store that place, so those made on " +
+                "these verses are now looked for in the wrong one. Not intended: take the table change back. Intended: " +
+                "(1) add the old and the new rules to `corrections` here; (2) add each verse with its former KJVA verse to " +
+                "KjvaMappingChanges.formerVerses (theListIsWhatTheCorrectionsOfTheTablesChanged names the missing ones), which gives " +
+                "them to the repair and to the CSV and iOS imports; a verse that is there already needs more, see the KDoc of " +
+                "KjvaMappingChanges; (3) release the table and the list together; (4) put the checksums below into frozenPlaces. " +
+                "A changed canon (System*.kt) also shifts the stored ordinals themselves: the repair cannot undo that. A new " +
+                "versification only needs step 4.",
+        )
     }
 
     private fun range(name: String, ref: String) = VerseRangeFactory.fromString(v11n(name), ref)

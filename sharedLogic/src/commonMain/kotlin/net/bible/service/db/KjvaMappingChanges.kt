@@ -34,7 +34,14 @@ import kotlin.math.max
  * Rows made before the correction, here or on a device that still has the old tables, therefore carry the former values:
  * [repairKjvaOrdinals] recomputes them, and the importers of such data recognise them with [formerKjvaRange].
  *
- * A later correction of a table adds its verses here; `KjvaMappingChangesTest` derives the list from the tables.
+ * A later correction of a table adds its verses here, in the same release. `KjvaMappingChangesTest` fails when a verse changes
+ * its KJVA verse without that, and derives the list from the corrections recorded in it.
+ *
+ * Correcting a verse a second time takes more than a new entry, because there is one former value per verse and old data then
+ * holds either of two. The repair needs nothing: it recomputes whatever a listed verse has. But [formerKjvaOrdinal] and
+ * [formerKjvaRange] must give all former values, and the CSV and iOS imports must accept any of them. Any later correction,
+ * of a new verse too, also ends the CSV import's assumption that a row that names its versification has current ordinals:
+ * files with that column then exist from before it.
  */
 object KjvaMappingChanges {
     private const val HOSEA_12 = "Hos.12.2=Hos.1.1 Hos.12.3=Hos.1.2 Hos.12.4=Hos.1.3 Hos.12.5=Hos.1.4 Hos.12.6=Hos.1.5 " +
