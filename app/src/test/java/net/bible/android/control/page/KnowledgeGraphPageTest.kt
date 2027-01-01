@@ -62,6 +62,7 @@ import net.bible.sharedcore.platform.AppCoroutineScope
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KgScope
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.test.DatabaseResetter
@@ -460,6 +461,22 @@ class KnowledgeGraphPageTest {
         history.restoreFrom(window, history.getEntities(window.id))
         assertEquals(listOf(alef.getOsisRef()), history.getEntities(window.id).map { it.key })
         assertEquals(1, history.getHistory(window.id).size)
+    }
+
+    @Test fun `the views survive the window and have the name of what they are about`() {
+        installAddon()
+        for ((key, name) in listOf(
+            "tree/person:alef" to "Alef", "map/entity/event:long-walk" to "The long walk", "timeline/entity/person:alef@event:long-walk" to "Alef",
+        )) {
+            open(KnowledgeGraphBookKey(KgKey.parse(key)!!))
+            saveAndReload()
+            assertEquals(key, page.key!!.getOsisRef())
+            val shown = shownPage()
+            assertTrue("$shown", shown is KgPage.Tree || shown is KgPage.Map || shown is KgPage.Timeline)
+            assertEquals(name, page.key!!.getName())
+        }
+        open(KnowledgeGraphBookKey(KgKey.Map(KgScope.Verses(1002001, 1002012))))
+        assertEquals((shownPage() as KgPage.Map).verses!!.name, page.key!!.getName())
     }
 
     @Test fun `the open page stays when the add-on goes and comes back`() {

@@ -16,6 +16,7 @@
   -->
 <template>
   <KgPageFrame :icon="faShareNodes" :kind="strings.kgStart" :title="strings.kgGraphName" :sources="page.sources">
+    <KgViewLinks :views="page.views"/>
     <div v-if="types.length > 0" class="kg-about kg-grid">
       <template v-for="{type, count} in types" :key="type">
         <div class="kg-label">{{ typesLabel(type) }}</div>
@@ -32,6 +33,7 @@ import {faShareNodes} from "@fortawesome/free-solid-svg-icons";
 import {sortBy} from "lodash";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgSection from "@/components/knowledge-graph/KgSection.vue";
+import KgViewLinks from "@/components/knowledge-graph/KgViewLinks.vue";
 import {KgStartPage} from "@/types/knowledge-graph";
 import {TYPE_ORDER, useKgLabels} from "@/composables/knowledge-graph";
 

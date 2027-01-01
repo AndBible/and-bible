@@ -85,3 +85,38 @@ describe("kgRows", () => {
         expect(await call(null)).toEqual([]);
     });
 });
+
+describe.each([
+    ["kgTree", ["person:alef", 2, 1, true], {type: "not-found", key: "tree/person:alef"}, null],
+    ["kgTimelineRows", ["timeline/all", 100, 500], [{ref: {key: "event:e", type: "event", name: "E", summary: null}}], []],
+])("%s", (method, args, answer, failed) => {
+    let oldAndroid, native, android;
+
+    beforeEach(() => {
+        oldAndroid = window.android;
+        native = {[method]: vi.fn()};
+        window.android = native;
+        window.bibleView = {};
+        window.bibleViewDebug = {};
+        const {config} = useConfig(ref("knowledge-graph"));
+        android = useAndroid({bookmarks: ref([])}, config);
+    });
+
+    afterEach(() => window.android = oldAndroid);
+
+    async function call(response) {
+        const result = android[method](...args);
+        const [callId, ...passed] = native[method].mock.calls[0];
+        expect(passed).toEqual(args);
+        window.bibleView.response(callId, response);
+        return result;
+    }
+
+    it("gives the answer", async () => {
+        expect(await call(answer)).toEqual(answer);
+    });
+
+    it("gives nothing when native failed", async () => {
+        expect(await call(null)).toEqual(failed);
+    });
+});

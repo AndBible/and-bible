@@ -69,9 +69,23 @@ interface KnowledgeGraph {
 
     /**
      * At most [limit] rows from the position [offset] of the whole section [section] of the page of [key], in the order of the
-     * page. Empty when there is no such page or section, or nothing at that position. [names] are those given to [page].
+     * page. Empty when there is no such page or section, nothing at that position, or when the file cannot be read: an empty answer
+     * ends the list, also below its total. [names] are those given to [page].
      */
     fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames? = null): List<KgItem>
+
+    /**
+     * The page of [KgKey.Tree] for the entity with the key [entity], with [up] generations of ancestors, [down] of descendants,
+     * and with the brothers and sisters when [siblings]. [names] are those given to [page].
+     */
+    fun tree(entity: String, up: Int, down: Int, siblings: Boolean, lang: String, names: KgVerseNames? = null): KgPage
+
+    /**
+     * At most [limit] items of the timeline of [scope] from the position [offset] of the whole timeline. Empty when there is no
+     * such timeline, nothing at that position, or when the file cannot be read: an empty answer ends the list, also below
+     * its total. [names] are those given to [page].
+     */
+    fun timelineRows(scope: KgScope, offset: Int, limit: Int, lang: String, names: KgVerseNames? = null): List<KgTimelineItem>
 
     /**
      * At most [limit] entities of [types] (empty: of all types) with a name in [lang] or English in which a word starts with
@@ -138,7 +152,7 @@ class KnowledgeGraphService(
          */
         fun <T : Any> read(lang: String, block: (KgPages) -> T): T? = database.read { db ->
             val module = KgLanguageModule.choose(languages, lang)
-            module?.database?.read { block(KgPages(db, lang, KgLanguage(it, module.addon))) } ?: block(KgPages(db, lang))
+            module?.database?.read { block(KgPages(db, database.meta, lang, KgLanguage(it, module.addon))) } ?: block(KgPages(db, database.meta, lang))
         }
     }
 
@@ -210,6 +224,17 @@ class KnowledgeGraphService(
     override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgItem> {
         val rows = graph?.read(lang) { it.rows(key, section, offset, limit) }.orEmpty()
         return names?.applyTo(rows) ?: rows
+    }
+
+    override fun tree(entity: String, up: Int, down: Int, siblings: Boolean, lang: String, names: KgVerseNames?): KgPage {
+        val key = KgKey.Tree(entity).toString()
+        val page = graph?.read(lang) { it.tree(entity, up, down, siblings) ?: KgPage.NotFound(key) } ?: KgPage.Unavailable(key)
+        return names?.applyTo(page) ?: page
+    }
+
+    override fun timelineRows(scope: KgScope, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgTimelineItem> {
+        val rows = graph?.read(lang) { it.timelineRows(scope, offset, limit) }.orEmpty()
+        return names?.applyToTimeline(rows) ?: rows
     }
 
     override fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary> =

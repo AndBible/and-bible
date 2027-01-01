@@ -207,6 +207,29 @@ withDefaults(defineProps<{
     opacity: var(--kg-muted);
   }
 
+  // Links to other views. A frame and an icon tell them apart from text, not a colour.
+
+  .kg-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin-top: 0.6em;
+    > a {
+      box-sizing: border-box;
+      max-width: 100%;
+      min-width: 0;
+      padding: 0.3em 0.6em;
+      border: 1px solid var(--kg-line);
+      border-radius: $button-border-radius;
+      background: var(--kg-chip);
+      color: inherit;
+      text-decoration: none;
+      > svg {
+        margin-inline-end: 0.4em;
+      }
+    }
+  }
+
   // What can be pressed
 
   button {

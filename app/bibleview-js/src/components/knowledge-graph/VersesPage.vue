@@ -16,6 +16,7 @@
   -->
 <template>
   <KgPageFrame :icon="faCompass" :kind="strings.kgExplore" :title="page.verses.name" :sources="page.sources">
+    <KgViewLinks :views="page.views"/>
     <p v-if="sections.length === 0">{{ strings.kgNothingHere }}</p>
     <template v-for="section in sections" :key="section.id">
       <KgNamedSection v-if="section.id === 'named' || section.id === 'referred'" :section="section" :page-key="pageKey"/>
@@ -30,6 +31,7 @@ import {faCompass} from "@fortawesome/free-solid-svg-icons";
 import KgNamedSection from "@/components/knowledge-graph/KgNamedSection.vue";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgSection from "@/components/knowledge-graph/KgSection.vue";
+import KgViewLinks from "@/components/knowledge-graph/KgViewLinks.vue";
 import {KgVersesPage} from "@/types/knowledge-graph";
 import {useKgLabels} from "@/composables/knowledge-graph";
 
