@@ -24,10 +24,11 @@
   </template>
   <section v-else class="kg-section">
     <h3>
-      <KgFold v-if="folds" v-model="open" :title="title" :count="count"/>
-      <template v-else>{{ title }}</template>
+      <KgFold v-if="folds" v-model="open" :title="title" :count="String(section.total)"/>
+      <template v-else>{{ title }}<template v-if="count">{{ " " }}<span class="kg-count">{{ count }}</span></template></template>
     </h3>
-    <template v-if="!folds || open">
+    <!-- Once shown, it stays when it is folded: it has rows that were read and books that were opened. -->
+    <div v-if="!folds || wasOpen" v-show="!folds || open">
       <KgMentions v-if="display === 'books'" :section="section" :books="books" :page-key="pageKey"/>
       <div v-else-if="hasLabels" class="kg-grid">
         <template v-for="(line, index) in lines" :key="index">
@@ -37,18 +38,18 @@
       </div>
       <KgSectionLine v-else v-bind="lines[0].content"/>
       <KgSectionEnd v-bind="end" @more="loadAll"/>
-    </template>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from "vue";
+import {computed, ref, watch} from "vue";
 import KgFold from "@/components/knowledge-graph/KgFold.vue";
 import KgMentions from "@/components/knowledge-graph/KgMentions.vue";
 import KgSectionEnd from "@/components/knowledge-graph/KgSectionEnd.vue";
 import KgSectionLine from "@/components/knowledge-graph/KgSectionLine.vue";
 import {KgBookCount, KgItem, KgSection} from "@/types/knowledge-graph";
-import {displayOf, KgDisplay, showsSummary, useKgLabels, useKgSectionRows} from "@/composables/knowledge-graph";
+import {displayOf, KgDisplay, showsSummary, KgRows, useKgLabels, useKgSectionRows} from "@/composables/knowledge-graph";
 
 const props = withDefaults(defineProps<{
     section: KgSection
@@ -60,22 +61,27 @@ const props = withDefaults(defineProps<{
     summary?: boolean
     /** Starts with the heading and the number of rows alone. */
     folded?: boolean
+    /** Beside the heading, for a section that is not all there. */
+    count?: string
+    /** The rows, when the parent reads them. */
+    rows?: KgRows
     /** Those of the section `mentions`. */
     books?: KgBookCount[]
     /** The role of a row is the kind of its passage. */
     isPassage?: boolean
-}>(), {isPassage: false, grid: false, heading: undefined, display: undefined, summary: undefined, folded: false, books: () => []});
+}>(), {isPassage: false, grid: false, heading: undefined, display: undefined, summary: undefined, folded: false, count: undefined, rows: undefined, books: () => []});
 
 const {strings, sprintf, sectionLabel, roleLabel, estimate} = useKgLabels();
-const {items, loading, isComplete, loadAll} = useKgSectionRows(props.pageKey, props.section);
+const {items, loading, failed, isComplete, loadAll} = props.rows ?? useKgSectionRows(props.pageKey, props.section);
 
 const display = computed(() => props.display ?? displayOf(props.section));
 const title = computed(() => props.heading ?? sectionLabel(props.section.id) ?? props.section.id);
 const open = ref(false);
+const wasOpen = ref(false);
+watch(open, () => { wasOpen.value = true; });
 
 const isMentions = computed(() => display.value === "books");
 const folds = computed(() => props.folded || (isMentions.value && props.section.total > props.section.items.length));
-const count = computed(() => folds.value ? String(props.section.total) : undefined);
 
 interface Content {
     items: KgItem[]
@@ -143,5 +149,6 @@ const end = computed(() => ({
     notes: props.section.notes,
     total: isComplete.value || isMentions.value ? null : props.section.total,
     loading: loading.value,
+    failed: failed.value,
 }));
 </script>

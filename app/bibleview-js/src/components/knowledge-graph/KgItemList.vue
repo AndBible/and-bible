@@ -17,14 +17,14 @@
 <template>
   <component :is="display === 'numbered' ? 'ol' : 'ul'" :class="listClass">
     <li v-for="(item, index) in items" :key="index" :class="{'kg-own-line': isInline && item.note}">
-      <KgItemRow
+      <template v-if="display === 'route' && index > 0">{{ ROUTE_ARROW }}</template><KgItemRow
           :item="item"
           :is-word="isWord"
           :summary="summary"
           :hide-role="hideRole || isPlain(item)"
           :is-passage="isPassage"
-          :hide-verses="display === 'chips'"
-      /><template v-if="isInline && index < items.length - 1 && !item.note && !items[index + 1].note">{{ separator }}</template>
+          :book="book"
+      /><template v-if="hasComma(index)">, </template>
     </li>
   </component>
   <div v-if="items.some(({ref, role}) => !ref && role === 'referred')" class="kg-role kg-muted">{{ REFERRED_MARK }} {{ strings.kgReferredMark }}</div>
@@ -43,7 +43,9 @@ const props = withDefaults(defineProps<{
     summary?: boolean
     hideRole?: boolean
     isPassage?: boolean
-}>(), {isPassage: false, isWord: false, summary: false, hideRole: false});
+    /** The name of the Bible book that the heading above the list has. */
+    book?: string
+}>(), {book: undefined, isPassage: false, isWord: false, summary: false, hideRole: false});
 
 const {strings} = useKgLabels();
 
@@ -52,7 +54,9 @@ const isPlain = ({role}: KgItem) => props.display === "route" ? ["origin", "wayp
     : props.display === "chips" && role === "near";
 
 const isInline = computed(() => !["rows", "numbered", "chips"].includes(props.display));
-// This arrow head turns with the direction of the text.
-const separator = computed(() => props.display === "route" ? " › " : ", ");
+/** Before each step but the first, so that it stays when a note puts the steps on lines of their own. It turns with the direction of the text. */
+const ROUTE_ARROW = " › ";
+const hasComma = (index: number) => isInline.value && props.display !== "route" &&
+    index < props.items.length - 1 && !props.items[index].note && !props.items[index + 1].note;
 const listClass = computed(() => isInline.value ? "kg-inline" : props.display === "chips" ? "kg-chips" : "kg-list");
 </script>

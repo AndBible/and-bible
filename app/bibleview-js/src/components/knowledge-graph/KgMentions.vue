@@ -19,11 +19,11 @@
   <ul v-else class="kg-list">
     <li v-for="(book, index) in books" :key="book.book">
       <KgFold :model-value="open.has(index)" :title="book.name" :count="String(book.count)" @update:model-value="toggle(index)"/>
-      <template v-if="open.has(index) && rows.has(index)">
-        <KgItemList :items="rows.get(index)!" display="inline"/>
+      <template v-if="open.has(index)">
+        <KgItemList v-if="rows[index].items.length > 0" :items="rows[index].items" display="inline" :book="book.name"/>
         <KgSectionEnd
-            :notes="[]" :loading="loading.has(index)"
-            :total="rows.get(index)!.length < book.count ? book.count : null" @more="load(index)"
+            :notes="[]" :loading="rows[index].loading" :failed="rows[index].failed"
+            :total="rows[index].isComplete ? null : book.count" @more="rows[index].loadAll()"
         />
       </template>
     </li>
@@ -35,35 +35,19 @@ import {reactive} from "vue";
 import KgFold from "@/components/knowledge-graph/KgFold.vue";
 import KgItemList from "@/components/knowledge-graph/KgItemList.vue";
 import KgSectionEnd from "@/components/knowledge-graph/KgSectionEnd.vue";
-import {KgBookCount, KgItem, KgSection} from "@/types/knowledge-graph";
+import {KgBookCount, KgSection} from "@/types/knowledge-graph";
 import {useKgRows} from "@/composables/knowledge-graph";
 
 const props = defineProps<{ section: KgSection, books: KgBookCount[], pageKey: string }>();
 
-const read = useKgRows();
 const open = reactive(new Set<number>());
-const loading = reactive(new Set<number>());
-const rows = reactive(new Map<number, KgItem[]>());
+/** Of each book, read when it is opened. */
+const rows = props.books.map(({offset, count}) => reactive(useKgRows(props.pageKey, props.section.id, offset, count)));
 
-async function toggle(index: number) {
+function toggle(index: number) {
     if (open.delete(index)) return;
     open.add(index);
-    if (!rows.has(index)) await load(index);
-    if (!rows.has(index)) open.delete(index); // can be tried again
-}
-
-/** Reads the rows of a book that are not here yet. */
-async function load(index: number) {
-    if (loading.has(index)) return;
-    loading.add(index);
-    try {
-        const {offset, count} = props.books[index];
-        const known = rows.get(index) ?? [];
-        const found = await read(props.pageKey, props.section.id, offset + known.length, offset + count);
-        if (found.length > 0) rows.set(index, [...known, ...found]);
-    } finally {
-        loading.delete(index);
-    }
+    rows[index].loadAll();
 }
 
 // With one book there is nothing to choose.

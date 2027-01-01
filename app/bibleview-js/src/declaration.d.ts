@@ -196,6 +196,9 @@ type TranslatedStrings = {
     kgOpenStart: string
     kgOpenDictionary: string
     kgShowAll: string
+    kgPartOf: string
+    kgLoading: string
+    kgLoadFailed: string
     kgSources: string
     kgNothingHere: string
     kgNotFoundTitle: string
@@ -210,8 +213,10 @@ type TranslatedStrings = {
     kgMentionTotal: string
     kgConfidence: string
     kgAbout: string
+    kgAboutIn: string
     kgYearBc: string
     kgYearAd: string
+    kgYearsBcToAd: string
     kgChronology_ussher: string
     kgCertainty_uncertain: string
     kgType_person: string

@@ -136,6 +136,15 @@ export const TYPE_ORDER: KgEntityType[] = ["person", "group", "being", "place", 
 /** The Bible passage [verses]. The link has the numbers of KJVA: the app converts them to those of the Bible it opens. */
 export const kgVerseLink = ({osis}: KgVerseRange) => `osis://?osis=${encodeURIComponent(osis)}&v11n=KJVA`;
 
+/**
+ * What comes after the name [book] in [name], the name of a verse: "22:1" of "Gen 22:1". Null when [name] does not begin
+ * with just that name, for example when the verse is in another book of the window's Bible.
+ */
+export function kgNumbersIn(name: string, book: string): string | null {
+    const rest = name.startsWith(`${book} `) ? name.slice(book.length + 1) : "";
+    return /^\p{Nd}\S*$/u.test(rest) ? rest : null;
+}
+
 /** The dictionary entries of a Strong's number. */
 export const kgStrongLink = (strong: string) => `ab-w://?strong=${encodeURIComponent(strong)}`;
 
@@ -170,13 +179,14 @@ export function useKgLabels() {
         const withEra = (text: string, bc: boolean) => sprintf(bc ? strings.kgYearBc : strings.kgYearAd, text);
         if (from === to) return withEra(number(from), isBc(from));
         if (isBc(from) === isBc(to)) return withEra(`${number(from)}–${number(to)}`, isBc(from));
-        return `${withEra(number(from), true)} – ${withEra(number(to), false)}`;
+        return sprintf(strings.kgYearsBcToAd, number(from), number(to));
     }
 
     /** Years are always estimates, and belong to the system [chronology]. */
     function estimate(from: number, to: number, chronology: string | null | undefined): string {
-        const about = sprintf(strings.kgAbout, years(from, to));
-        return chronology ? `${about} (${label("kgChronology", chronology) ?? chronology})` : about;
+        return chronology
+            ? sprintf(strings.kgAboutIn, years(from, to), label("kgChronology", chronology) ?? chronology)
+            : sprintf(strings.kgAbout, years(from, to));
     }
 
     return {strings, sprintf, sectionLabel, roleLabel, passageLabel, factLabel, typeLabel, typesLabel, estimate};
@@ -185,37 +195,41 @@ export function useKgLabels() {
 /** The most rows that one call of `kgRows` gives. */
 const ROWS_LIMIT = 500;
 
-/** The rows [offset] until [end] of a section of the page [pageKey]; fewer when they cannot be read. */
-export function useKgRows() {
+/**
+ * The [count] rows from [offset] on of the section [section] of the page [pageKey], of which [first] are already here.
+ * `failed` tells that the last `loadAll` did not get them all; what it got stays, and another goes on from there.
+ */
+export function useKgRows(pageKey: string, section: string, offset: number, count: number, first: KgItem[] = []) {
     const {android} = useCommon();
-    return async function read(pageKey: string, section: string, offset: number, end: number): Promise<KgItem[]> {
-        const rows: KgItem[] = [];
-        while (offset + rows.length < end) {
-            const start = offset + rows.length;
-            const more = await android.kgRows(pageKey, section, start, Math.min(ROWS_LIMIT, end - start));
-            if (more.length === 0) break;
-            rows.push(...more);
-        }
-        return rows;
-    }
-}
-
-/** The rows of [section], of which the page has only the first. */
-export function useKgSectionRows(pageKey: string, section: KgSection) {
-    const read = useKgRows();
-    const items = ref<KgItem[]>(section.items);
+    const items = ref<KgItem[]>(first);
     const loading = ref(false);
-    const isComplete = computed(() => items.value.length >= section.total);
+    const failed = ref(false);
+    const isComplete = computed(() => items.value.length >= count);
 
     async function loadAll() {
         if (loading.value || isComplete.value) return;
         loading.value = true;
+        failed.value = false;
+        const rows = [...items.value];
         try {
-            items.value = [...items.value, ...await read(pageKey, section.id, items.value.length, section.total)];
-        } finally {
-            loading.value = false;
+            while (rows.length < count) {
+                const more = await android.kgRows(pageKey, section, offset + rows.length, Math.min(ROWS_LIMIT, count - rows.length));
+                if (more.length === 0) break;
+                rows.push(...more);
+            }
+        } catch (e) {
+            console.warn("Rows of a knowledge graph page could not be read", section, e);
         }
+        items.value = rows;
+        failed.value = !isComplete.value;
+        loading.value = false;
     }
 
-    return {items, loading, isComplete, loadAll};
+    return {items, loading, failed, isComplete, loadAll};
 }
+
+export type KgRows = ReturnType<typeof useKgRows>;
+
+/** The rows of [section], of which the page has only the first. */
+export const useKgSectionRows = (pageKey: string, section: KgSection) =>
+    useKgRows(pageKey, section.id, 0, section.total, section.items);

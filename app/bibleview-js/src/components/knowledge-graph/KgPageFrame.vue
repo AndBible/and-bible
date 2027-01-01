@@ -54,7 +54,11 @@ withDefaults(defineProps<{
 .kg-page {
   --kg-gap: 0.9em;        // between a section and the line above it
   --kg-row-gap: 0.35em;   // between rows
-  --kg-label-width: 6.5em;
+  // Every width is in em: the text can be very large on a small screen. There are no container queries in the oldest
+  // WebView, so the layouts below choose by max() and wrapping.
+  --kg-label-width: 7.1em; // with the space after it
+  --kg-value-width: 11em;  // when there is less for the value than this, it goes below its label
+  --kg-column-width: 17.5em;
   --kg-line: rgba(var(--accent-rgb), 0.35);
   --kg-chip: rgba(var(--accent-rgb), 0.1);
   --kg-small: 0.85em;
@@ -72,6 +76,7 @@ withDefaults(defineProps<{
   line-height: 1.4;
   text-align: start;
   overflow-wrap: break-word;
+  overflow-wrap: anywhere; // also where the width comes from the longest word
   padding-bottom: 1em;
 
   &.kg-compact {
@@ -125,9 +130,24 @@ withDefaults(defineProps<{
     margin-top: 0.6em;
   }
   .kg-grid {
-    display: grid;
-    grid-template-columns: var(--kg-label-width) minmax(0, 1fr);
-    gap: var(--kg-row-gap) 0.6em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-bottom: calc(-1 * var(--kg-row-gap));
+    // Label and value fill a line together, or else each has its own.
+    > * {
+      box-sizing: border-box;
+      min-width: 0;
+      flex: 1 1 max(100% - var(--kg-label-width) - 0.1em, var(--kg-value-width));
+      padding-bottom: var(--kg-row-gap);
+    }
+    > .kg-label {
+      // The whole line when the value is on the next one, otherwise the label's own width.
+      flex: 0 0 max(var(--kg-label-width), min(100%, (var(--kg-label-width) + var(--kg-value-width) - 100%) * 999));
+      max-width: 100%;
+      padding-inline-end: 0.6em;
+      padding-bottom: 0;
+    }
   }
 
   // Rows
@@ -184,11 +204,7 @@ withDefaults(defineProps<{
     border: 1px dashed currentColor;
     border-radius: 0.3em;
     padding: 0 0.3em;
-    white-space: nowrap;
     opacity: var(--kg-muted);
-  }
-  .kg-names bdi, .kg-verses, .kg-numbers {
-    white-space: nowrap;
   }
 
   // What can be pressed
@@ -203,12 +219,17 @@ withDefaults(defineProps<{
     text-align: start;
     cursor: pointer;
     &:disabled {
-      opacity: 0.5;
+      opacity: var(--kg-muted);
+      text-decoration: none;
     }
   }
   .kg-more {
     display: block;
     text-decoration: underline;
+  }
+  .kg-failed {
+    font-size: var(--kg-small);
+    margin-top: var(--kg-row-gap);
   }
   .kg-fold {
     display: block;
@@ -230,15 +251,20 @@ withDefaults(defineProps<{
     opacity: var(--kg-muted);
   }
 
+  // Two columns when both have room. The first section on the right needs its line only when it is below the left
+  // column: all is moved up by the height of that line and cut off there, and the left column moved down again.
   .kg-two-columns {
-    @media (min-width: 600px) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2em;
-      > :last-child > .kg-section:first-child {
-        margin-top: 0;
-        border-top: none;
-      }
+    --kg-line-height: calc(2 * var(--kg-gap) + 1px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--kg-column-width), 50% - 1em)), 1fr));
+    column-gap: 2em;
+    margin-top: calc(-1 * var(--kg-line-height));
+    clip-path: inset(var(--kg-line-height) -1em -1em -1em);
+    > * {
+      min-width: 0;
+    }
+    > :first-child {
+      padding-top: var(--kg-line-height);
     }
   }
 }

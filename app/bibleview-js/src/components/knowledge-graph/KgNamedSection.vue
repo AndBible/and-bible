@@ -19,7 +19,7 @@
   incomplete, so the others are read first. Until then, and if they cannot be read, it is a list like any other.
 -->
 <template>
-  <KgSection v-if="!isComplete" :section="section" :page-key="pageKey"/>
+  <KgSection v-if="!isComplete" :section="section" :page-key="pageKey" :rows="rows"/>
   <section v-else class="kg-section">
     <h3>{{ sectionLabel(section.id) }}</h3>
     <div class="kg-grid">
@@ -43,8 +43,9 @@ import {TYPE_ORDER, useKgLabels, useKgSectionRows} from "@/composables/knowledge
 const props = defineProps<{ section: Section, pageKey: string }>();
 
 const {sectionLabel, typesLabel} = useKgLabels();
-const {items, isComplete, loadAll} = useKgSectionRows(props.pageKey, props.section);
-loadAll();
+const rows = useKgSectionRows(props.pageKey, props.section);
+const {items, isComplete} = rows;
+rows.loadAll();
 
 const types = computed(() => TYPE_ORDER
     .map(type => ({type, items: items.value.filter(({ref}) => ref?.type === type)}))

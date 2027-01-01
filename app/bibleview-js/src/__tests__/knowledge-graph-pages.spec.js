@@ -50,8 +50,8 @@ const PAGE_TYPES = {
     "person-with-long-list": ["Family", "Events", "Themes", "Referred to in", "Mentions 13"],
     "person-with-section-note": ["Family", "Mentions"],
     "place": ["Possible locations", "People", "Events", "Main passages", "Mentions"],
-    "event": ["Who was there", "Themes", "Referred to in"],
-    "journey": ["Who was there"],
+    "event": ["Who and what", "Themes", "Referred to in"],
+    "journey": ["Who and what"],
     "verses": ["Named here", "Events", "Themes"],
     "choice": ["Possible here"],
     "word": ["Linked to this word"],
@@ -142,13 +142,91 @@ describe("the sections of an entity page", () => {
         await mentions.findAll("li > button")[1].trigger("click");
         await flushPromises();
         expect(kgRows).toHaveBeenCalledExactlyOnceWith("entity/person:x", "mentions", 11, 2);
-        expect(mentions.findAll("a").map(text)).toEqual(["Gen 1:12", "Gen 1:13"]);
+        expect(mentions.findAll("a").map(text)).toEqual(["Gen 1:12", "Gen 1:13"]); // whole, for the book is Mat
+    });
+
+    describe("with the mentions of several books", () => {
+        const mentionBooks = [{book: "Gen", name: "Gen", count: 11, offset: 0}, {book: "Matt", name: "Mat", count: 2, offset: 11}];
+        const page = entity("person", [section("mentions", numbers(1, 10).map(verse), {total: 13})], {mentionBooks});
+        const named = name => item({verses: {...verse(1).verses, name}});
+
+        /** The list of books, and a kgRows whose answers the test gives. */
+        async function open() {
+            const answers = [];
+            const kgRows = vi.fn(() => new Promise((resolve, reject) => answers.push({resolve, reject})));
+            const {wrapper} = show(page, {kgRows});
+            const mentions = sectionOf(wrapper, "Mentions");
+            const fold = mentions.get("h3 button");
+            await fold.trigger("click");
+            const genesis = mentions.findAll("li")[0];
+            return {mentions, fold, genesis, book: genesis.get("button"), answers, kgRows};
+        }
+
+        it("keeps a book open that is pressed a third time while its rows are read", async () => {
+            const {book, genesis, answers, kgRows} = await open();
+            for (let i = 0; i < 3; i++) await book.trigger("click");
+            expect(book.attributes("aria-expanded")).toBe("true");
+            answers[0].resolve(numbers(1, 11).map(verse));
+            await flushPromises();
+            expect(kgRows).toHaveBeenCalledOnce();
+            expect(book.attributes("aria-expanded")).toBe("true");
+            expect(genesis.findAll(".kg-item").length).toBe(11);
+        });
+
+        it("tells that the rows of a book are being read", async () => {
+            const {book, genesis, answers} = await open();
+            await book.trigger("click");
+            expect(genesis.get(".kg-more").text()).toBe("Loading…");
+            answers[0].resolve(numbers(1, 11).map(verse));
+            await flushPromises();
+            expect(text(genesis)).not.toContain("Loading…");
+        });
+
+        it.each([["nothing", answer => answer.resolve([])], ["an error", answer => answer.reject(new Error("no"))]])(
+            "tells that a book could not be read and tries again, after %s", async (_, fail) => {
+                const {book, genesis, answers} = await open();
+                await book.trigger("click");
+                fail(answers[0]);
+                await flushPromises();
+                expect(genesis.get(".kg-failed").text()).toBe(strings.kgLoadFailed);
+                expect(genesis.get(".kg-more").text()).toBe("Try again");
+                await genesis.get(".kg-more").trigger("click");
+                expect(genesis.find(".kg-failed").exists()).toBe(false);
+                answers[1].resolve(numbers(1, 11).map(verse));
+                await flushPromises();
+                expect(genesis.findAll(".kg-item").length).toBe(11);
+                expect(genesis.find(".kg-failed").exists()).toBe(false);
+            });
+
+        it("keeps the open books and their rows when the section is folded", async () => {
+            const {mentions, fold, book, answers, kgRows} = await open();
+            await book.trigger("click");
+            answers[0].resolve(numbers(1, 11).map(verse));
+            await flushPromises();
+            await fold.trigger("click");
+            expect(mentions.get("ul").element.closest("[style*='display: none']")).not.toBe(null);
+            await fold.trigger("click");
+            expect(mentions.get("ul").element.closest("[style*='display: none']")).toBe(null);
+            expect(mentions.findAll(".kg-item").length).toBe(11);
+            expect(kgRows).toHaveBeenCalledOnce();
+        });
+
+        it("does not repeat the name of the book, unless the verse has another one", async () => {
+            const {book, genesis, answers} = await open();
+            await book.trigger("click");
+            // Another book in the window's Bible; a name that only begins like it; numbers of another script; one chapter.
+            answers[0].resolve(["Gen 1:1", "Gen 1:2-3", "Exo 1:1", "Gene 1:1", "Gen 2 3:4", "Gen", "Gen ١:٢", "Gen 7", "Gen 8:1", "Gen 8:2", "Gen 8:3"].map(named));
+            await flushPromises();
+            expect(genesis.findAll("a").map(a => a.text())).toEqual(["1:1", "1:2-3", "Exo 1:1", "Gene 1:1", "Gen 2 3:4", "Gen", "١:٢", "7", "8:1", "8:2", "8:3"]);
+            expect(genesis.findAll("a")[0].attributes("aria-label")).toBe("Gen 1:1");
+            expect(genesis.findAll("a")[0].attributes("href")).toBe("osis://?osis=Gen.1.1&v11n=KJVA");
+        });
     });
 
     it("explains once the mark of the verses that do not have the name", () => {
         const referred = number => ({...verse(number), role: "referred"});
         const {wrapper} = show(entity("person", [section("mentions", [verse(1), referred(2), referred(3)])]));
-        expect(text(sectionOf(wrapper, "Mentions"))).toBe("Mentions Gen 1:1, Gen 1:2°, Gen 1:3°° without the name");
+        expect(text(sectionOf(wrapper, "Mentions"))).toBe(`Mentions Gen 1:1, Gen 1:2°, Gen 1:3°° ${strings.kgReferredMark}`);
     });
 
     it("offers the rest of a book when only a part could be read", async () => {
@@ -164,6 +242,22 @@ describe("the sections of an entity page", () => {
         await flushPromises();
         expect(wrapper.findAll(".kg-item").length).toBe(12);
         expect(wrapper.find(".kg-more").exists()).toBe(false);
+    });
+
+    it("tells when the rest of a section is being read, and when it could not be", async () => {
+        let answer;
+        const kgRows = vi.fn(() => new Promise(resolve => { answer = resolve; }));
+        const {wrapper} = show(entity("group", [section("members", numbers(1, 10).map(i => person(`P${i}`)), {total: 12})]), {kgRows});
+        await wrapper.get(".kg-more").trigger("click");
+        expect([wrapper.get(".kg-more").text(), wrapper.get(".kg-more").attributes("disabled")]).toEqual(["Loading…", ""]);
+        answer([]);
+        await flushPromises();
+        expect([wrapper.get(".kg-failed").text(), wrapper.get(".kg-more").text()]).toEqual([strings.kgLoadFailed, "Try again"]);
+        await wrapper.get(".kg-more").trigger("click");
+        answer([person("P11"), person("P12")]);
+        await flushPromises();
+        expect(wrapper.findAll(".kg-item").length).toBe(12);
+        expect(wrapper.find(".kg-failed, .kg-more").exists()).toBe(false);
     });
 
     it("marks what is uncertain with a word, and nothing else", () => {
@@ -230,6 +324,12 @@ describe("the sections of an entity page", () => {
         expect(text(valueOf(show(entity("event", [section("location", places.slice(0, 1))])).wrapper, "From"))).toBe("A");
     });
 
+    it("has every step of a route, also beside a note", () => {
+        const places = [person("A", {role: "origin"}), person("B", {role: "waypoint", note: "Or D."}), person("C", {role: "destination"})];
+        const route = valueOf(show(entity("event", [section("location", places)])).wrapper, "Route");
+        expect(route.findAll("li").map(text)).toEqual(["A", "› BOr D.", "› C"]);
+    });
+
     it("gives the position of a place and how sure it is", () => {
         const {wrapper} = show(pages.place);
         expect(sectionOf(wrapper, "Possible").findAll("li").map(text))
@@ -259,6 +359,13 @@ describe("years", () => {
         expect(text(valueOf(wrapper, "Death"))).toBe("about AD 5 (reed-count)");
     });
 
+    it("takes the order of the words from the translation", () => {
+        const translated = {...strings, kgAboutIn: "%2$s: %1$s", kgYearsBcToAd: "AD %2$s from BC %1$s"};
+        const page = entity("person", [section("time", [item({role: "birth", extra: {yearFrom: "-3", yearTo: "2", chronology: "ussher"}})])]);
+        const wrapper = mount(EntityPage, {props: {page}, global: {provide: {...provide({}), [stringsKey]: translated}}});
+        expect(text(valueOf(wrapper, "Birth"))).toBe("Ussher's chronology: AD 2 from BC 4");
+    });
+
     it("shows years of others as a remark beside those of the same kind", () => {
         const wrapper = time([["birth", -1, -1, "ussher"]], [["birth", -5, -5, "a"], ["birth", -6, -6, null], ["death", 9, 9, "b"]]);
         expect(valueOf(wrapper, "Birth").get(".kg-note").text()).toBe("Others: about 6 BC (a); about 7 BC");
@@ -274,6 +381,27 @@ describe("the top of an entity page", () => {
         expect(text(valueOf(wrapper, "Also called"))).toBe("Alfon");
         expect(valueOf(wrapper, "Dictionary").findAll("a").map(a => [a.text(), a.attributes("href")]))
             .toEqual([["H9001", "ab-w://?strong=H9001"], ["H9002", "ab-w://?strong=H9002"]]);
+    });
+
+    it("has the first of many names and numbers, and all when asked", async () => {
+        const originalNames = numbers(1, 14).map(i => ({name: `ש${i}`, lang: "he", kind: "alias", strong: `H${i}`}));
+        const aliases = numbers(1, 11).map(i => ({name: `Alias${i}`, lang: "en", kind: "alias", strong: null}));
+        const {wrapper} = show(entity("place", [], {originalNames, aliases}));
+        const all = {"Also called": aliases.map(a => a.name), "Dictionary": originalNames.map(n => n.strong)};
+        for (const [label, words] of Object.entries(all)) {
+            const value = valueOf(wrapper, label);
+            expect(text(value)).toBe(`${words.slice(0, 5).join(", ")} Show all (${words.length})`);
+            await value.get("button").trigger("click");
+            expect(text(value)).toBe(words.join(", "));
+        }
+        expect(wrapper.findAll(".kg-names bdi").length).toBe(5);
+        await wrapper.get(".kg-names button").trigger("click");
+        expect(wrapper.findAll(".kg-names bdi").length).toBe(14);
+    });
+
+    it("does not hide one name behind a button", () => {
+        const aliases = numbers(1, 6).map(i => ({name: `Alias${i}`, lang: "en", kind: "alias", strong: null}));
+        expect(text(valueOf(show(entity("place", [], {aliases})).wrapper, "Also called"))).toBe(aliases.map(a => a.name).join(", "));
     });
 
     it("has the facts that the app has a label for, with the other values once", () => {
@@ -312,10 +440,22 @@ describe("the short form of an entity page", () => {
         expect([link.text(), link.attributes("href")]).toEqual(["Open page", kgLink("entity/person:alef")]);
     });
 
-    it("has the first three events", () => {
-        const wrapper = short(entity("person", [section("events", numbers(1, 5).map(i => person(`E${i}`)))]));
+    it("has the first three events and tells how many there are", () => {
+        const wrapper = short(entity("person", [section("events", numbers(1, 5).map(i => person(`E${i}`)), {total: 21})]));
         expect(wrapper.findAll("li").map(text)).toEqual(["E1", "E2", "E3"]);
+        expect(headings(wrapper)).toEqual(["Events 3 of 21"]);
         expect(wrapper.find(".kg-more").exists()).toBe(false);
+    });
+
+    it("has no number beside events that are all there", () => {
+        expect(headings(short(entity("person", [section("events", [person("A"), person("B"), person("C")])])))).toEqual(["Events"]);
+    });
+
+    it("leaves the sources to the page that it links to", () => {
+        const wrapper = short(pages.person);
+        expect(pages.person.sources.length).toBeGreaterThan(0);
+        expect(wrapper.find(".kg-sources").exists()).toBe(false);
+        expect(wrapper.get(".kg-open-page").attributes("href")).toBe(kgLink(`entity/${pages.person.key}`));
     });
 });
 
@@ -339,7 +479,25 @@ describe("the other pages", () => {
         await flushPromises();
         expect(labels(wrapper)).toEqual([]);
         expect(wrapper.findAll(".kg-item").length).toBe(10);
-        expect(wrapper.get(".kg-more").text()).toBe("Show all (12)");
+        expect([wrapper.get(".kg-failed").text(), wrapper.get(".kg-more").text()]).toEqual([strings.kgLoadFailed, "Try again"]);
+    });
+
+    it("groups them when a second try reads the rest", async () => {
+        const all = numbers(0, 12).map(i => person(`P${i}`));
+        const kgRows = vi.fn(async (_key, _section, offset) => all.slice(offset)).mockResolvedValueOnce([]);
+        const {wrapper} = show({...pages.verses, sections: [section("named", all.slice(0, 10), {total: 12})]}, {kgRows});
+        await flushPromises();
+        await wrapper.get(".kg-more").trigger("click");
+        await flushPromises();
+        expect(labels(wrapper)).toEqual(["People"]);
+        expect(wrapper.findAll(".kg-item").length).toBe(12);
+        expect(wrapper.find(".kg-failed").exists()).toBe(false);
+    });
+
+    it("shows the passage of a theme and whether it is uncertain", () => {
+        const theme = (name, number, values) => item({ref: {key: `theme:${name}`, type: "theme", name, summary: null}, verses: verse(number).verses, ...values});
+        const {wrapper} = show({...pages.verses, sections: [section("themes", [theme("Hope", 3, {role: "primary"}), theme("Trust", 4, {role: "secondary", certainty: "uncertain"})])]});
+        expect(wrapper.findAll(".kg-item").map(text)).toEqual(["Hope Gen 1:3", "Trust Gen 1:4 in passing uncertain"]);
     });
 
     it("says when there is nothing about the verses", () => {

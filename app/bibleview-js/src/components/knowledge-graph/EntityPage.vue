@@ -28,9 +28,8 @@
     </template>
     <template v-if="page.originalNames.length > 0" #names>
       <div class="kg-names kg-muted">
-        <template v-for="(name, index) in originalNames" :key="index"><bdi
-            :lang="name.lang" :dir="isRtlLanguage(name.lang) ? 'rtl' : 'ltr'">{{ name.name }}</bdi><template
-            v-if="index < originalNames.length - 1">&nbsp;· </template></template>
+        <KgFirstOf v-slot="{item}" :items="originalNames" :separator="'\u00a0· '"><bdi
+            :lang="item.lang" :dir="isRtlLanguage(item.lang) ? 'rtl' : 'ltr'">{{ item.name }}</bdi></KgFirstOf>
       </div>
     </template>
 
@@ -41,15 +40,15 @@
       <div v-if="family.length > 0" class="kg-section kg-grid">
         <KgSection v-for="section in family" :key="section.id" grid :section="section" :page-key="pageKey"/>
       </div>
-      <KgSection v-for="section in firstEvents" :key="section.id" :section="section" :page-key="pageKey"/>
+      <KgSection v-for="{section, count} in firstEvents" :key="section.id" :section="section" :count="count" :page-key="pageKey"/>
       <p v-if="mentionCount > 0">{{ sprintf(strings.kgMentionTotal, mentionCount) }}</p>
       <p><a class="kg-open-page" :href="kgLink('entity/' + page.key)">{{ strings.kgOpenPage }}</a></p>
     </template>
     <template v-else>
       <div v-if="hasAbout" class="kg-about kg-grid">
-        <template v-if="aliases">
+        <template v-if="aliases.length > 0">
           <div class="kg-label">{{ strings.kgOtherNames }}</div>
-          <div><bdi dir="auto">{{ aliases }}</bdi></div>
+          <div><KgFirstOf v-slot="{item}" :items="aliases"><bdi dir="auto">{{ item }}</bdi></KgFirstOf></div>
         </template>
         <template v-for="fact in facts" :key="fact.key">
           <div class="kg-label">{{ fact.label }}</div>
@@ -66,8 +65,7 @@
         />
         <template v-if="strongs.length > 0">
           <div class="kg-label">{{ strings.kgDictionary }}</div>
-          <div><template v-for="(strong, index) in strongs" :key="strong"><template v-if="index > 0">, </template><a
-              :href="kgStrongLink(strong)">{{ strong }}</a></template></div>
+          <div><KgFirstOf v-slot="{item}" :items="strongs"><a :href="kgStrongLink(item)">{{ item }}</a></KgFirstOf></div>
         </template>
       </div>
       <component :is="Blocks" :sections="left"/>
@@ -81,6 +79,7 @@
 <script setup lang="ts">
 import {computed, FunctionalComponent, h} from "vue";
 import {groupBy, uniq} from "lodash";
+import KgFirstOf from "@/components/knowledge-graph/KgFirstOf.vue";
 import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import KgSection from "@/components/knowledge-graph/KgSection.vue";
@@ -122,7 +121,10 @@ const right = computed(() => sections.value.filter(section => !about.value.inclu
 const family = computed(() => sections.value.filter(isFamily));
 const firstEvents = computed(() => sections.value.filter(({id}) => id === "events").map(section => {
     const items = section.items.slice(0, COMPACT_EVENTS);
-    return {...section, items, total: items.length};
+    return {
+        section: {...section, items, total: items.length},
+        count: section.total > items.length ? sprintf(strings.kgPartOf, items.length, section.total) : undefined,
+    };
 }));
 const mentionCount = computed(() => props.page.sections.find(({id}) => id === "mentions")?.total ?? 0);
 
@@ -148,7 +150,7 @@ Blocks.props = ["sections"];
 const originalNames = computed(() =>
     Object.values(groupBy(props.page.originalNames, ({name, lang}) => `${lang} ${name}`)).map(([name]) => name));
 const strongs = computed(() => uniq(props.page.originalNames.flatMap(({strong}) => strong ? [strong] : [])));
-const aliases = computed(() => uniq(props.page.aliases.map(({name}) => name)).join(", "));
+const aliases = computed(() => uniq(props.page.aliases.map(({name}) => name)));
 
 /** The ways to the theme; a theme at the top has one without steps. */
 const paths = computed(() => props.page.themePaths.length > 0 ? props.page.themePaths : [[]]);
@@ -162,5 +164,5 @@ const facts = computed(() => Object.entries(groupBy(props.page.facts, "key")).fl
 }));
 
 const hasAbout = computed(() =>
-    aliases.value !== "" || facts.value.length > 0 || about.value.length > 0 || strongs.value.length > 0);
+    aliases.value.length > 0 || facts.value.length > 0 || about.value.length > 0 || strongs.value.length > 0);
 </script>

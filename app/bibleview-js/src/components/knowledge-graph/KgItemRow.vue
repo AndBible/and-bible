@@ -19,7 +19,7 @@
     <a v-if="item.ref" :href="kgLink('entity/' + item.ref.key)"><bdi dir="auto">{{ item.ref.name }}</bdi></a>
     <a v-else-if="isWord" :href="kgStrongLink(item.label!)">{{ item.label }}</a>
     <bdi v-else-if="item.label" dir="auto">{{ item.label }}</bdi>
-    <template v-if="item.verses && !hideVerses">{{ " " }}<a class="kg-verses" :href="kgVerseLink(item.verses)">{{ item.verses.name }}</a></template>
+    <template v-if="item.verses">{{ " " }}<a class="kg-verses" :href="kgVerseLink(item.verses)" :aria-label="numbers ? item.verses.name : undefined">{{ numbers ?? item.verses.name }}</a></template>
     <template v-if="position">{{ " " }}<bdi class="kg-numbers" :class="{'kg-muted': item.label}" dir="ltr">{{ position }}</bdi></template>
     <template v-if="confidence">{{ " " }}<span class="kg-role kg-numbers kg-muted">{{ confidence }}</span></template>
     <template v-if="isReferred">{{ REFERRED_MARK }}</template>
@@ -35,7 +35,7 @@
 import {computed} from "vue";
 import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import {KgItem} from "@/types/knowledge-graph";
-import {kgStrongLink, kgVerseLink, REFERRED_MARK, useKgLabels} from "@/composables/knowledge-graph";
+import {kgNumbersIn, kgStrongLink, kgVerseLink, REFERRED_MARK, useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
 
 const props = withDefaults(defineProps<{
@@ -44,10 +44,11 @@ const props = withDefaults(defineProps<{
     isWord?: boolean
     summary?: boolean
     hideRole?: boolean
-    hideVerses?: boolean
     /** The role is the kind of a passage, and not any text. */
     isPassage?: boolean
-}>(), {isPassage: false, isWord: false, summary: false, hideRole: false, hideVerses: false});
+    /** The name of the Bible book that is already above the row. */
+    book?: string
+}>(), {book: undefined, isPassage: false, isWord: false, summary: false, hideRole: false});
 
 const {strings, sprintf, roleLabel, passageLabel} = useKgLabels();
 
@@ -58,6 +59,12 @@ const role = computed(() => {
     const {role} = props.item;
     if (props.hideRole || !role) return null;
     return props.isPassage ? passageLabel(role) : roleLabel(role);
+});
+
+/** Chapter and verse alone, when the book is already named above the row. */
+const numbers = computed(() => {
+    const {book, item: {verses}} = props;
+    return book !== undefined && verses ? kgNumbersIn(verses.name, book) : null;
 });
 
 const number = (name: string) => {

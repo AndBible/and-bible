@@ -146,7 +146,7 @@ kgExplore: Explore
 kgWord: Word
 # Above the possible meanings of a name that several people or places have.
 kgChoice: Choose
-kgChoiceSeveral: This name can be more than one
+kgChoiceSeveral: More than one person or place has this name
 kgChoiceOne: What this name can mean
 # A link to the page on which the others with the same name are listed.
 kgNotThisOne: Not the right one? Others with this name here
@@ -155,6 +155,11 @@ kgOpenStart: Open the start page
 kgOpenDictionary: Open in the dictionary
 # %s is the number of rows in the list.
 kgShowAll: Show all (%s)
+# After a heading: how many of all rows are shown, for example "Events 3 of 21".
+kgPartOf: "%1$s of %2$s"
+kgLoading: Loading…
+# Above the button "Try again".
+kgLoadFailed: This could not be read.
 kgSources: Sources
 kgNothingHere: There is nothing about these verses in the knowledge graph.
 kgNotFoundTitle: Page not found
@@ -176,8 +181,12 @@ kgMentionTotal: "Mentions: %s"
 kgConfidence: "confidence %s %%"
 # An estimated year, for example "about 1896 BC".
 kgAbout: "about %s"
+# The same with the system of dating that the year comes from: "about 1896 BC (Ussher's chronology)".
+kgAboutIn: "about %1$s (%2$s)"
 kgYearBc: "%s BC"
 kgYearAd: "AD %s"
+# From a year before Christ to a year after: "4 BC – AD 2".
+kgYearsBcToAd: "%1$s BC – AD %2$s"
 # The name of a system of dating the events of the Bible.
 kgChronology_ussher: Ussher's chronology
 # A mark after something that is open to doubt.
@@ -219,7 +228,8 @@ kgSection_people: People
 kgSection_partOf: Part of
 kgSection_parts: Parts
 kgSection_events: Events
-kgSection_participants: Who was there
+# The people, groups and things of an event.
+kgSection_participants: Who and what
 kgSection_location: Place
 kgSection_location_origin: From
 kgSection_location_waypoint: Through
@@ -240,7 +250,8 @@ kgNearby: Nearby places
 kgSection_contrast: Contrast
 # Words of the original languages.
 kgSection_words: Words
-kgSection_tagged: People and events
+# People, places, things and events that a theme belongs to.
+kgSection_tagged: Linked to this theme
 # A label before the passages that tell of an event.
 kgPassage: Passage
 kgSection_passages_primary: Main passages
@@ -274,5 +285,5 @@ kgPredicateRole_destination: to here
 # What a passage does with a subject: touches on it, or refers back to it.
 kgPassage_secondary: in passing
 kgPassage_reference: referred to
-# What a small sign after a verse means: it is about somebody but does not have the name, only for example "he".
-kgReferredMark: without the name
+# After the sign °, which stands beside some verses in a list: what it means.
+kgReferredMark: The name itself is not in this verse, only a word such as “he” or “there”.

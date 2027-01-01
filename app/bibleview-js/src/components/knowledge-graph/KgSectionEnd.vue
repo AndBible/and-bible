@@ -15,8 +15,9 @@
   - If not, see http://www.gnu.org/licenses/.
   -->
 <template>
+  <div v-if="failed" class="kg-failed" role="status">{{ strings.kgLoadFailed }}</div>
   <button v-if="total !== null" type="button" class="kg-more" :disabled="loading" @click.stop="$emit('more')">
-    {{ sprintf(strings.kgShowAll, total) }}
+    {{ loading ? strings.kgLoading : failed ? strings.retryLoad : sprintf(strings.kgShowAll, total) }}
   </button>
   <KgNotes :notes="notes"/>
 </template>
@@ -25,8 +26,8 @@
 import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
 import {useKgLabels} from "@/composables/knowledge-graph";
 
-/** [total] is the number of rows, null when all are shown. */
-defineProps<{ notes: string[], total: number | null, loading: boolean }>();
+/** [total] is the number of rows, null when all are shown; [failed] tells that the last try did not give them. */
+defineProps<{ notes: string[], total: number | null, loading: boolean, failed: boolean }>();
 defineEmits<{ more: [] }>();
 
 const {strings, sprintf} = useKgLabels();
