@@ -23,6 +23,7 @@
       <div class="kg-map-choices">
         <button v-for="{ref} in places" :key="ref.key" type="button" class="kg-map-button" @click.stop="leave(() => $emit('select', ref.key))">
           <bdi dir="auto">{{ ref.name }}</bdi>
+          <span v-if="ref.summary" class="kg-summary" dir="auto">{{ ref.summary }}</span>
         </button>
       </div>
     </template>

@@ -52,6 +52,7 @@
             </button>
             <a :href="kgLink('entity/' + marker.ref.key)"><bdi dir="auto">{{ marker.ref.name }}</bdi></a>
             <template v-if="doubt">{{ " " }}<span class="kg-uncertain">{{ doubt }}</span></template>
+            <span v-if="hasNamesake(marker)" class="kg-summary" dir="auto">{{ marker.ref.summary }}</span>
             <template v-if="!located">{{ " " }}<span class="kg-muted">{{ strings.kgMapNoPosition }}</span></template>
             <ul v-if="!(canShow && located) && marker.candidates.length > 0" class="kg-summary">
               <li v-for="(candidate, index) in marker.candidates" :key="index">
@@ -82,6 +83,7 @@
 
 <script setup lang="ts">
 import {computed, nextTick, ref, shallowRef} from "vue";
+import {countBy} from "lodash";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faLocationDot, faMap} from "@fortawesome/free-solid-svg-icons";
 import KgMapJourneys from "@/components/knowledge-graph/KgMapJourneys.vue";
@@ -226,6 +228,10 @@ async function showPlace(key: string) {
 }
 
 // The list of places
+
+const nameCounts = countBy(props.page.markers, marker => marker.ref.name);
+/** Two places can have the same name: only what is said of them tells them apart. */
+const hasNamesake = ({ref}: KgMarker) => !!ref.summary && nameCounts[ref.name] > 1;
 
 const allRows = ref(false);
 const rows = computed(() => (allRows.value ? props.page.markers : props.page.markers.slice(0, FIRST_ROWS))

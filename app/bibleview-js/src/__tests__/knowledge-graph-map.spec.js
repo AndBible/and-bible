@@ -736,6 +736,15 @@ describe("the journeys", () => {
 });
 
 describe("the places", () => {
+    it("with the same name are told apart by what is said of them", async () => {
+        const antioch = (key, summary) => ({...marker(key, 10, 20), ref: {...ref(key), name: "Antioch", summary}});
+        const other = marker("b", 11, 21);
+        await show(map({markers: [antioch("x", "In Syria"), antioch("y", "In Pisidia"), {...other, ref: {...other.ref, summary: "Alone"}}]}));
+        expect(all(".kg-map-places > ul > li").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia", "b"]);
+        await click(all(".kg-map-place")[0]);
+        expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia"]);
+    });
+
     it("are all in the list, the first thirty at first", async () => {
         const many = Array.from({length: 35}, (_, i) => marker(`p${i}`, 10 + i / 10, 20));
         await show(map({markers: many}));
