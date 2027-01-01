@@ -26,6 +26,7 @@ import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.platform.AppEnvironment
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
+import net.bible.sharedcore.settings.StrongsTabKind
 import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
@@ -148,6 +149,7 @@ class HostDocumentLoaderPlatform(
             strongsNumbering = s.strongsGreekNumbering(),
             fontModuleNames = fontModuleNames(),
             knowledgeGraph = knowledgeGraph(),
+            strongsLastTabKind = StrongsTabKind.fromValue(s.getString("strongs_last_tab_kind", null)),
         )
     }
 
@@ -157,7 +159,7 @@ class HostDocumentLoaderPlatform(
             "show_active_window_indicator", "show_errorbox", "disable_bible_bookmark_modal_buttons",
             "disable_gen_bookmark_modal_buttons", "display_color_mode", "eink_mode", "disable_animations",
             "font_size_multiplier", "experimental_features",
-            "disable_click_to_edit", "notes_content_type",
+            "disable_click_to_edit", "notes_content_type", "strongs_last_tab_kind",
         )
     }
 

@@ -17,7 +17,10 @@
 
 package net.bible.android.view.activity.page
 
+import com.nhaarman.mockitokotlin2.any
 import com.nhaarman.mockitokotlin2.mock
+import com.nhaarman.mockitokotlin2.never
+import com.nhaarman.mockitokotlin2.verify
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -32,6 +35,8 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.control.page.window.WindowRepository
 import net.bible.service.common.CommonUtils
+import net.bible.android.control.page.window.WindowView
+import net.bible.sharedcore.settings.STRONGS_LAST_TAB_KIND_KEY
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.bibleview.JsHost
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
@@ -162,5 +167,33 @@ class ReadingBridgeKnowledgeGraphFamilyTest {
         session.dispose()
         release.countDown()
         assertEquals("bibleView.response(12, null);", answer())
+    }
+
+    @Test fun theChosenKindOfTabIsStoredAndTheWindowsGetTheConfigWhenItChanges() {
+        val view = mock<WindowView>()
+        repo.activeWindow.bibleView = view
+        val before = CommonUtils.settings.getString(STRONGS_LAST_TAB_KIND_KEY, null)
+        fun choose(kind: String) {
+            Mockito.clearInvocations(view)
+            bridge.setStrongsLastTabKind(kind)
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+        }
+        try {
+            CommonUtils.settings.setString(STRONGS_LAST_TAB_KIND_KEY, null)
+            choose("entity")
+            verify(view, never()).updateTextDisplaySettings(any())
+            choose("dictionary")
+            assertEquals("dictionary", CommonUtils.settings.getString(STRONGS_LAST_TAB_KIND_KEY, null))
+            verify(view).updateTextDisplaySettings(any())
+            choose("something else")
+            assertEquals("dictionary", CommonUtils.settings.getString(STRONGS_LAST_TAB_KIND_KEY, null))
+            verify(view, never()).updateTextDisplaySettings(any())
+            choose("entity")
+            assertEquals("entity", CommonUtils.settings.getString(STRONGS_LAST_TAB_KIND_KEY, null))
+            verify(view).updateTextDisplaySettings(any())
+        } finally {
+            CommonUtils.settings.setString(STRONGS_LAST_TAB_KIND_KEY, before)
+            repo.activeWindow.bibleView = null
+        }
     }
 }

@@ -50,6 +50,6 @@ class BibleJavascriptInterfaceParityTest {
     }
 
     @Test fun parserSeesTheWholeType() {
-        assertEquals(93, tsMembers().size)
+        assertEquals(94, tsMembers().size)
     }
 }

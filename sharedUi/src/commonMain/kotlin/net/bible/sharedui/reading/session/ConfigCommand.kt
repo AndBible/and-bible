@@ -31,6 +31,7 @@ import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.bibleview.JsCall
 import net.bible.sharedcore.bibleview.JsExpr
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.StrongsTabKind
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
 
 /**
@@ -75,6 +76,7 @@ data class ConfigInputs(
     val strongHighlights: Boolean = false,
     /** What the installed Bible knowledge graph offers; [KgAvailability.Absent] when there is none. */
     val knowledgeGraph: KgAvailability = KgAvailability.Absent,
+    val strongsLastTabKind: StrongsTabKind = StrongsTabKind.ENTITY,
 )
 
 /** Builds the `set_config` JS call; pure, so equal inputs give the identical script. */
@@ -124,6 +126,7 @@ object ConfigCommand {
                         speakSupported: $speakSupported,
                         strongHighlights: $strongHighlights,
                         knowledgeGraph: $knowledgeGraphJson,
+                        strongsLastTabKind: "${strongsLastTabKind.value}",
                         ${fontModuleNames?.let { "fontModuleNames: ${json.encodeToString(it)}," }.orEmpty()}
                     },
                     initial: $initial,
