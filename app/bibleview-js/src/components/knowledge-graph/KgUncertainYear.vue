@@ -25,7 +25,7 @@
       type="button" class="kg-doubt document-popup" :aria-label="strings.kgYearUncertain" :aria-expanded="open"
       :aria-controls="open ? id : undefined" @click="open = !open"
   ><span aria-hidden="true">?</span></button></span></bdi></span>
-  <span v-if="open" :id="id" ref="note" class="kg-doubt-text document-popup" dir="auto">{{ explanation }}</span>
+  <span v-if="open" :id="id" ref="note" class="kg-doubt-text document-popup"><bdi dir="auto">{{ explanation }}</bdi></span>
 </template>
 
 <script setup lang="ts">

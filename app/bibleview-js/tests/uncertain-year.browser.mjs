@@ -14,7 +14,7 @@ before(async () => {
     await server.listen();
     browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox']});
     page = await browser.newPage();
-    await page.goto(server.resolvedUrls.local[0], {timeout: 120000}); // waits for Vite, longer on a busy computer
+    await page.goto(server.resolvedUrls.local[0], {timeout: 300000}); // waits for Vite, longer on a busy computer
     await page.waitForFunction(() => window.bibleViewDebug?.documents);
     await page.evaluate(() => {
         Object.defineProperty(window, 'android', {configurable: true, writable: true, value: new Proxy({}, {get: () => () => {}})});
@@ -98,15 +98,19 @@ describe('the mark of an uncertain year', () => {
             await mark.evaluate(e => window.scrollBy(0, e.querySelector('span').getBoundingClientRect().bottom + 4 - innerHeight));
             await mark.locator('span').click();
             await note.waitFor();
-            const at = await note.evaluate(e => {
-                const r = e.getBoundingClientRect(), when = e.parentElement;
+            const at = await note.evaluate((e, rightToLeft) => {
+                const r = e.getBoundingClientRect(), when = e.parentElement, range = document.createRange();
+                range.selectNodeContents(e);
+                const text = range.getBoundingClientRect(); // starts at the same side as the year
                 return {
                     inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.top >= 0 && r.bottom <= innerHeight,
                     below: [...when.children].filter(c => c !== e).every(c => c.getBoundingClientRect().bottom <= r.top + 1),
+                    beside: Math.abs(rightToLeft ? r.right - when.getBoundingClientRect().right : r.left - when.getBoundingClientRect().left) < 1
+                        && Math.abs(rightToLeft ? r.right - text.right : text.left - r.left) < parseFloat(getComputedStyle(e).fontSize),
                     cut: e.scrollWidth > e.clientWidth, count: document.querySelectorAll('.kg-doubt-text').length,
                 };
-            });
-            assert.deepEqual(at, {inside: true, below: true, cut: false, count: 1});
+            }, options.rightToLeft ?? false);
+            assert.deepEqual(at, {inside: true, below: true, beside: true, cut: false, count: 1});
 
             await page.keyboard.press('Escape');
             await note.waitFor({state: 'detached'});
