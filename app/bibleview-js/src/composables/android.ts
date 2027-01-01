@@ -217,6 +217,15 @@ export type QuerySelection = {
     text: string
 }
 
+const LOGGED_LENGTH = 200;
+
+/** What the log says of an answer from native. A whole one can be very large, such as the base map of a knowledge graph. */
+function describeAnswer(value: unknown): string {
+    if (typeof value === "string") return `${value.slice(0, LOGGED_LENGTH)} (${value.length} characters)`;
+    if (Array.isArray(value)) return `array of ${value.length}`;
+    return value === null ? "null" : typeof value;
+}
+
 export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, config: Config) {
     const responsePromises = new Map();
 
@@ -225,7 +234,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         if (val) {
             const {promise, func} = val;
             responsePromises.delete(callId);
-            console.log("Returning response from async android function: ", func, callId, returnValue);
+            console.log("Returning response from async android function: ", func, callId, describeAnswer(returnValue));
             promise.resolve(returnValue);
         } else {
             console.error("Promise not found for callId", callId)
@@ -306,7 +315,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         console.log("Calling async android function: ", func, thisCall);
         func(thisCall);
         const returnValue = await promise.wait();
-        console.log("Response from async android function: ", thisCall, returnValue);
+        console.log("Response from async android function: ", thisCall, describeAnswer(returnValue));
         return returnValue
     }
 
