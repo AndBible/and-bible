@@ -304,6 +304,8 @@ object NavRoutes {
     /** The reading view itself — the graph's start destination once slice 7 lands. */
     const val READING: String = "reading"
     const val CHOOSE_DICTIONARY_WORD: String = "navigation/chooseDictionaryWord"
+    /** The knowledge graph's browse-and-search chooser; answers on the dictionary chooser's key channel. */
+    const val KNOWLEDGE_GRAPH_CHOOSER: String = "navigation/knowledgeGraphChooser"
     const val WORKSPACE_SELECTOR: String = "workspaces/selector"
 
     const val CHOOSE_DOCUMENT_PATTERN: String =

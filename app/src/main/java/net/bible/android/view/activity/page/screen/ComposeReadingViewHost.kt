@@ -104,6 +104,7 @@ import net.bible.service.history.HistoryManager
 import net.bible.service.llm.PromptContext
 import net.bible.service.llm.agent.AgentForegroundService
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.sharedcore.event.Subscriptions
 import net.bible.sharedcore.ai.reading.AgentLogController
@@ -488,8 +489,8 @@ class ComposeReadingViewHost(private val activity: ReadingHostActivity) : KoinCo
      * [CurrentMyNotePage] extends [CurrentCommentaryPage] and shares its launcher arm,
      * so the my-note check must come FIRST — see [KeyChooserPage]'s kdoc, and
      * `KeyChooserDispatchGuardTest`, which fails if these two lines are ever swapped back.
-     * The general-book four-way test follows `AndroidKeyChooserLauncher`, in its own
-     * order (journal → multi-document → my-document → plain).
+     * The general-book five-way test follows `AndroidKeyChooserLauncher`, in its own
+     * order (journal → multi-document → my-document → knowledge graph → plain).
      */
     internal fun currentKeyChooserPage(): KeyChooserPage? {
         val page = windowControl.activeWindowPageManager.currentPage
@@ -504,6 +505,8 @@ class ComposeReadingViewHost(private val activity: ReadingHostActivity) : KoinCo
                 fakeBookFactory.multiDocument -> KeyChooserPage.GENERAL_BOOK_MULTI_DOCUMENT
                 else -> if (doc?.isMyDocument == true) {
                     KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT
+                } else if (doc?.isKnowledgeGraph == true) {
+                    KeyChooserPage.GENERAL_BOOK_KNOWLEDGE_GRAPH
                 } else {
                     KeyChooserPage.GENERAL_BOOK
                 }

@@ -25,7 +25,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
 import net.bible.android.TEST_SDK
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedcore.event.EventSource
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedui.navigation.KnowledgeGraphChooserController
+import net.bible.sharedui.navigation.nav.KnowledgeGraphChooserDeps
 import net.bible.service.common.DisplayColorMode
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
@@ -118,6 +125,10 @@ class ChooserInGraphResultTest {
      */
     private var storedFilter = DocTypeFilter.DICTIONARY
 
+    private val graph = KnowledgeGraphService {
+        listOf(KnowledgeGraphAddon("Graph", "../sharedLogic/src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3"))
+    }.also { it.refresh() }
+
     private fun deps(
         dictionaryDocument: Boolean = true,
         dictionaryRows: List<DictRow>? = listOf(DictRow("0", "aaron")),
@@ -145,6 +156,12 @@ class ChooserInGraphResultTest {
                 // return type is nullable (`ChooseDictionaryWordDeps.loadRows`).
                 loadRows = { dictionaryRows },
                 loadSnippet = { "" },
+            ),
+            knowledgeGraphChooser = KnowledgeGraphChooserDeps(
+                title = "Knowledge graph",
+                controllerFor = {
+                    KnowledgeGraphChooserController(graph, { "en" }, { EventSource() }, Dispatchers.Unconfined)
+                },
             ),
             chooseDocument = ChooseDocumentDeps(
                 title = "Choose document",
@@ -221,6 +238,33 @@ class ChooserInGraphResultTest {
         assertEquals(NavRoutes.READING, currentRoute)
         val result = assertNotNull(keyChooserResults.consume(), "the dictionary chooser used a different channel")
         assertEquals("0", result.key)
+    }
+
+    @Test
+    fun aKnowledgeGraphEntityChosenInTheGraphReachesTheParentAndPops() {
+        setGraph(deps())
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        assertEquals("Knowledge graph", windowTitles.last())
+
+        compose.onNodeWithText("Alef").performClick()
+        compose.waitForIdle()
+
+        assertEquals(0, channelExits)
+        assertEquals(NavRoutes.READING, currentRoute)
+        val result = assertNotNull(keyChooserResults.consume())
+        assertEquals("entity/person:alef", result.key)
+        assertEquals(KnowledgeGraphBookManager.INITIALS, result.book)
+    }
+
+    @Test
+    fun backOutOfTheKnowledgeGraphChooserDeliversNothing() {
+        setGraph(deps())
+        navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        pressBack()
+
+        assertEquals(0, channelExits)
+        assertEquals(NavRoutes.READING, currentRoute)
+        assertNull(keyChooserResults.consume())
     }
 
     /**

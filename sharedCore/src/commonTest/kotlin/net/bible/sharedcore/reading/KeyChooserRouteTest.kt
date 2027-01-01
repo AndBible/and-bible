@@ -45,6 +45,7 @@ class KeyChooserRouteTest {
             KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT,        // search mode, row overflow, 3 dialogs
             KeyChooserPage.GENERAL_BOOK_STUDY_PAD,          // launches ManageLabels
             KeyChooserPage.GENERAL_BOOK_MULTI_DOCUMENT,     // launches ChooseDocument
+            KeyChooserPage.GENERAL_BOOK_KNOWLEDGE_GRAPH,    // AbSearchField + IME
         ).forEach { page ->
             assertNull(KeyChooserRoute.sheetFor(page), "$page must keep its full screen (spec §4.6)")
         }
@@ -52,6 +53,6 @@ class KeyChooserRouteTest {
 
     @Test fun everyPageIsDecided() {
         KeyChooserPage.entries.forEach { KeyChooserRoute.sheetFor(it) } // must not throw
-        assertEquals(9, KeyChooserPage.entries.size, "the eight startKeyChooser destinations plus MY_NOTE")
+        assertEquals(10, KeyChooserPage.entries.size, "the nine startKeyChooser destinations plus MY_NOTE")
     }
 }
