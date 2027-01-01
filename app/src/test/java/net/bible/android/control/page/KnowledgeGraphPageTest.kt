@@ -33,6 +33,7 @@ import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.document.canDelete
 import net.bible.android.control.link.LinkControl
+import net.bible.android.control.link.WindowMode
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.whenever
 import net.bible.android.control.page.window.Window
@@ -315,6 +316,28 @@ class KnowledgeGraphPageTest {
         shadowOf(Looper.getMainLooper()).idle()
         val pages = repo.windowList.map { it.pageManager.currentPage }.filter { it.currentDocument?.isKnowledgeGraph == true }
         assertEquals(listOf(alef.getOsisRef()), pages.map { it.key?.getOsisRef() })
+    }
+
+    @Test fun `a link without the add-on leaves no trace`() {
+        val linkControl = get<LinkControl>(LinkControl::class.java)
+        val strings = get<net.bible.sharedcore.platform.CoreStrings>(net.bible.sharedcore.platform.CoreStrings::class.java)
+        fun windows() = repo.windowList.map { it.id to it.pageManager.currentPage.let { p -> p.currentDocument?.initials to p.key?.getOsisRef() } }
+        val before = windows()
+        val mode = linkControl.windowMode
+        try {
+            for (windowMode in WindowMode.entries) {
+                org.robolectric.shadows.ShadowToast.reset()
+                linkControl.windowMode = windowMode
+                linkControl.openKnowledgeGraph(KgKey.Entity("person:alef"))
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals("$windowMode", before, windows())
+                assertEquals(strings.documentNotInstalled(strings.knowledgeGraphDocumentName),
+                    org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+            }
+        } finally {
+            linkControl.windowMode = mode
+        }
+        assertEquals(emptyList<Any>(), history.getEntities(window.id))
     }
 
     @Test fun `a key with a colon and a slash survives the window and the history`() {

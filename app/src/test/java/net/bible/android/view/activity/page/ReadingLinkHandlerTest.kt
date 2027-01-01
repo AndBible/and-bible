@@ -17,6 +17,11 @@
 
 package net.bible.android.view.activity.page
 
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.dsl.module
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -135,6 +140,13 @@ class ReadingLinkHandlerTest {
             GlobalContext.get().get<SearchControl>(), testAppSettings(), notifier, testCoreStrings(), linkPlatform)
         // Show links in the active window so the effect is observable on it.
         linkControl.windowMode = WindowMode.WINDOW_MODE_THIS
+        // Knowledge graph links open only while there is a graph.
+        val graph = GlobalContext.get().get<KnowledgeGraphService>()
+        GlobalContext.get().loadModules(listOf(module { single<KnowledgeGraph> {
+            object : KnowledgeGraph by graph {
+                override val availability = MutableStateFlow<KgAvailability>(KgAvailability.Available(emptySet(), emptySet(), "test"))
+            }
+        } }))
         hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         val session = BibleWindowSession(
             repo.activeWindow, BibleViewJsChannel(mock<JsHost>()) {}, { hostScope },
@@ -152,6 +164,8 @@ class ReadingLinkHandlerTest {
 
     @After fun tearDown() {
         hostScope.cancel()
+        // As SharedBindings binds it: the one service.
+        GlobalContext.get().loadModules(listOf(module { single<KnowledgeGraph> { get<KnowledgeGraphService>() } }))
         DatabaseResetter.resetDatabase(repo.scope, hostScope)
     }
 
