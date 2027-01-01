@@ -44,11 +44,18 @@ class KgVerseNames(
         is KgPage.Choice -> page.copy(verses = named(page.verses), sections = named(page.sections))
         is KgPage.Word -> page.copy(sections = named(page.sections))
         is KgPage.Start -> page.copy(sections = named(page.sections))
+        is KgPage.Tree -> page.copy(kin = applyTo(page.kin))
+        is KgPage.Map -> page.verses?.let { named(it) }?.let { page.copy(verses = it, title = it.name) } ?: page
+        is KgPage.Timeline -> page.copy(items = applyToTimeline(page.items))
         KgPage.NoVerses, is KgPage.NotFound, is KgPage.Unavailable -> page
     }
 
     internal fun applyTo(items: List<KgItem>): List<KgItem> =
         items.map { item -> item.verses?.let { item.copy(verses = named(it)) } ?: item }
+
+    internal fun applyToTimeline(items: List<KgTimelineItem>): List<KgTimelineItem> = items.map { item ->
+        item.copy(passage = item.passage?.let { named(it) }, bookName = item.book?.let { nameOfBook(it) } ?: item.bookName)
+    }
 
     private fun named(sections: List<KgSection>) = sections.map { it.copy(items = applyTo(it.items)) }
 
@@ -78,7 +85,9 @@ class KgVerseNames(
         emptyList()
     }
 
-    private fun name(count: KgBookCount) = BibleBook.fromExactOSIS(count.book)?.let(ofBook) ?: count.name
+    private fun name(count: KgBookCount) = nameOfBook(count.book) ?: count.name
+
+    private fun nameOfBook(osis: String): String? = BibleBook.fromExactOSIS(osis)?.let(ofBook)
 
     private companion object {
         const val TAG = "KgVerseNames"

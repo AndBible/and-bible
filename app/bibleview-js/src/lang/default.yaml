@@ -287,3 +287,20 @@ kgPassage_secondary: in passing
 kgPassage_reference: referred to
 # After the sign °, which stands beside some verses in a list: what it means.
 kgReferredMark: The name itself is not in this verse, only a word such as “he” or “there”.
+# Links to other views of what a page is about.
+kgShowTree: Show family tree
+kgShowOnMap: Show on map
+# "Chapter" is a chapter of the Bible.
+kgMapOfChapter: Map of this chapter
+kgShowTimeline: Show timeline
+# The family tree page. The first one is the name of the view.
+kgTree: Family tree
+kgTreeEmpty: The knowledge graph has no family relations for this person.
+# The map page. The first one is the name of the view (a noun).
+kgMap: Map
+kgMapEmpty: No place here has a known position.
+# A heading above places that cannot be shown on the map, because nobody knows where they were.
+kgNotLocated: Not located
+# The timeline page. The first one is the name of the view.
+kgTimeline: Timeline
+kgTimelineEmpty: The knowledge graph has no events here.

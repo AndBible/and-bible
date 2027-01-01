@@ -147,6 +147,11 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         }
     }
 
+    /** There is something to draw in a family tree around this entity. Derived siblings have a parent in common with it. */
+    val hasTree: Boolean get() = relations.any {
+        it.isAdopted && (it.predicate in TREE || it.predicate == "ancestor" && it.subject == entity)
+    }
+
     private val siblings: List<Item> by lazy {
         val same = sameEntities()
         withDerivedSiblings(stored(definitions.getValue(SIBLINGS))).filter { it.entity.id !in same }
@@ -386,34 +391,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         return found
     }
 
-    /** The relations for which [where] holds, whose two ends are different and of known types. */
-    private fun load(where: String): List<KgRelation> {
-        val rows = db.query(
-            "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
-                "${KgSql.certainty("relation")}, relation.source, relation.subject, relation.object " +
-                "FROM relation WHERE $where AND relation.subject <> relation.object " +
-                "AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)}"
-        ) {
-            Row(
-                id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null },
-                seq = it.longOrNull(3), certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = it.getLong(6),
-                target = it.getLong(7),
-            )
-        }
-        val entities = db.entities(rows.flatMapTo(HashSet()) { listOf(it.subject, it.target) })
-        return rows.mapNotNull {
-            KgRelation(
-                it.id, entities[it.subject] ?: return@mapNotNull null, it.predicate,
-                entities[it.target] ?: return@mapNotNull null, it.role, it.seq, it.certainty, it.source,
-            )
-        }
-    }
-
-    /** A row of `relation`, whose [subject] and [target] are ids. */
-    private class Row(
-        val id: Long, val predicate: String, val role: String?, val seq: Long?, val certainty: Int, val source: Long,
-        val subject: Long, val target: Long,
-    )
+    private fun load(where: String) = db.relations(where)
 
     companion object {
         /** In place of the index of an item. */
@@ -427,9 +405,43 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         private const val BEFORE = "before"
         private const val AFTER = "after"
         private val PARENT = listOf("father", "mother")
+        private val TREE = PARENT + listOf("partner", "sibling", HALF_SIBLING)
         private val LIFE = listOf("born-in", "lived-in", "died-in")
 
         const val MAX_PATHS = 10
         private const val MAX_PATH_LENGTH = 50
     }
 }
+
+/** The relations for which [where] holds, whose two ends are different and of known types. */
+internal fun SQLiteConnection.relations(where: String): List<KgRelation> {
+    val rows = query(
+        "SELECT relation.id, relation.predicate, ${KgSql.bounded("relation.role", KgSql.MAX_KEY)}, relation.seq, " +
+            "${KgSql.certainty("relation")}, relation.source, relation.subject, relation.object " +
+            "FROM relation WHERE $where AND relation.subject <> relation.object " +
+            "AND ${KgSql.filled("relation.predicate", KgSql.MAX_WORD)}"
+    ) {
+        RelationRow(
+            id = it.getLong(0), predicate = it.getText(1), role = it.textOrNull(2)?.ifBlank { null },
+            seq = it.longOrNull(3), certainty = it.getLong(4).toInt(), source = it.getLong(5), subject = it.getLong(6),
+            target = it.getLong(7),
+        )
+    }
+    val entities = entities(rows.flatMapTo(HashSet()) { listOf(it.subject, it.target) })
+    return rows.mapNotNull {
+        KgRelation(
+            it.id, entities[it.subject] ?: return@mapNotNull null, it.predicate,
+            entities[it.target] ?: return@mapNotNull null, it.role, it.seq, it.certainty, it.source,
+        )
+    }
+}
+
+/** A row of `relation`, whose [subject] and [target] are ids. */
+private class RelationRow(
+    val id: Long, val predicate: String, val role: String?, val seq: Long?, val certainty: Int, val source: Long,
+    val subject: Long, val target: Long,
+)
+
+/** As [relations], for those with one of [ids] as their [end], `subject` or `object`. */
+internal fun SQLiteConnection.relationsOf(ids: Collection<Long>, end: String, where: String): List<KgRelation> =
+    ids.distinct().chunked(KgSql.CHUNK).flatMap { relations("relation.$end IN (${it.joinToString()}) AND $where") }
