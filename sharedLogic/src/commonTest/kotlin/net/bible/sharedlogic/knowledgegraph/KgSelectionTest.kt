@@ -26,10 +26,16 @@ import kotlin.test.assertEquals
 
 class KgSelectionTest {
     // Leningrad numbers as the Hebrew Bible does.
-    private val hebrew = Versifications.instance().getVersification("Leningrad")
-
     private fun key(book: BibleBook, chapter: Int, verse: Int, endChapter: Int = chapter, endVerse: Int = verse) =
-        KgKey.of(VerseRange(hebrew, Verse(hebrew, book, chapter, verse), Verse(hebrew, book, endChapter, endVerse)))
+        keyIn("Leningrad", book, chapter, verse, endChapter, endVerse)
+
+    private fun keyIn(
+        v11nName: String, book: BibleBook, chapter: Int, verse: Int, endChapter: Int = chapter, endVerse: Int = verse,
+        endBook: BibleBook = book,
+    ): KgKey {
+        val v11n = Versifications.instance().getVersification(v11nName)
+        return KgKey.of(VerseRange(v11n, Verse(v11n, book, chapter, verse), Verse(v11n, endBook, endChapter, endVerse)))
+    }
 
     @Test
     fun singleVerse() {
@@ -58,5 +64,34 @@ class KgSelectionTest {
     @Test
     fun wholeChapterFromItsIntroduction() {
         assertEquals(KgKey.Verses(19051001, 19051019), key(BibleBook.PS, 51, 0, endVerse = 21))
+    }
+
+    /**
+     * Synodal Rom 14:24-26 is Rom 16:25-27 in KJVA; Rom 15 is not in the selection. Between parts of equal length the
+     * first selected verse decides.
+     */
+    @Test
+    fun versesThatKjvaHasElsewhereDoNotStretchTheRange() {
+        for (v11n in listOf("Synodal", "SynodalProt")) {
+            assertEquals(KgKey.Verses(45014001, 45014023), keyIn(v11n, BibleBook.ROM, 14, 1, endVerse = 26), v11n)
+            assertEquals(KgKey.Verses(45014023, 45014023), keyIn(v11n, BibleBook.ROM, 14, 23, endVerse = 24), v11n)
+            assertEquals(KgKey.Verses(45016025, 45016027), keyIn(v11n, BibleBook.ROM, 14, 24, endVerse = 26), v11n)
+        }
+    }
+
+    /** Catholic Dan 3:24-90 is the Prayer of Azariah, a book of its own after Revelation in KJVA. */
+    @Test
+    fun deuterocanonicalAdditionsDoNotStretchTheRange() {
+        for (v11n in listOf("Catholic", "Catholic2")) {
+            assertEquals(KgKey.Verses(27003023, 27003023), keyIn(v11n, BibleBook.DAN, 3, 23, endVerse = 24), v11n)
+            assertEquals(KgKey.Verses(27003001, 27004003), keyIn(v11n, BibleBook.DAN, 3, 1, endVerse = 100), v11n)
+        }
+        assertEquals(KgKey.Verses(17010003, 17010003), keyIn("Catholic2", BibleBook.ESTH, 10, 3, endVerse = 4))
+    }
+
+    @Test
+    fun aRangeAcrossBooksIsOneRange() {
+        assertEquals(KgKey.Verses(1050025, 2001002),
+            keyIn("KJV", BibleBook.GEN, 50, 25, endBook = BibleBook.EXOD, endChapter = 1, endVerse = 2))
     }
 }
