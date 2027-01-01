@@ -23,7 +23,7 @@
       <template v-else>
         <div ref="mapBox">
           <KgMapView
-              ref="mapView" :markers="shownMarkers" :legs="shownLegs" :numbers="numbers" :candidates="candidatesOnMap"
+              ref="mapView" :markers="shownMarkers" :legs="shownLegs" :numbers="numbers" :candidates="candidatesOnMap" :additions="additions"
               :selected="selected?.ref.key ?? null" :label="sprintf(strings.kgMapOf, page.title)"
               @select="select" @show-all="chosen = null" @failed="failed = true"
           />
@@ -38,7 +38,7 @@
         </ul>
       </template>
 
-      <KgMapJourneys :page="page" :can-choose="canShow" :chosen="chosen" @choose="choose"/>
+      <KgMapJourneys :page="page" :additions="additions" :can-choose="canShow" :chosen="chosen" @choose="choose"/>
 
       <section v-if="page.markers.length > 0" class="kg-section kg-map-places">
         <h3>{{ strings.kgSection_places }}</h3>
@@ -94,7 +94,7 @@ import KgPageFrame from "@/components/knowledge-graph/KgPageFrame.vue";
 import {useCommon} from "@/composables";
 import {useKgMapDoubt} from "@/composables/kg-map-doubt";
 import {KgLeg, KgMapPage, KgMarker, KgRef} from "@/types/knowledge-graph";
-import {brokenBecause, hasPosition, numberStops, stopNumbers} from "@/utils/kg-map";
+import {brokenBecause, hasPosition, namesakeAdditions, numberStops, stopNumbers} from "@/utils/kg-map";
 import {kgLink} from "@/utils/knowledge-graph";
 
 const props = defineProps<{ page: KgMapPage, pageKey: string }>();
@@ -114,6 +114,11 @@ const backKey = computed(() => {
 const located = props.page.markers.filter(hasPosition);
 const hasMap = located.length > 0;
 const byKey = new Map(props.page.markers.map(marker => [marker.ref.key, marker]));
+/** For the places that share their name with another one of this page. */
+const additions = namesakeAdditions([
+    ...props.page.markers.map(({ref, label}) => ({...ref, label})),
+    ...props.page.notLocated.map(ref => ({...ref, label: null})),
+]);
 /** Whether the map library could not be loaded. */
 const failed = ref(false);
 /** Whether there is a map to show things on. */
@@ -177,10 +182,11 @@ const NONE: never[] = [];
 const candidatesOnMap = computed(() => showCandidates.value ? candidates.value.filter(hasPosition) : NONE);
 
 function select(keys: string[]) {
-    // The chosen place lies above its other positions: a press that was meant for one of them must not hide them.
-    const isSame = keys.length === 1 && keys[0] === selected.value?.ref.key;
+    // The chosen place lies above its other positions: a press that was meant for one of them must not hide them, also
+    // when other places are as near.
+    if (showCandidates.value && keys[0] === selected.value?.ref.key) return;
     selection.value = keys;
-    if (!isSame) showCandidates.value = false;
+    showCandidates.value = false;
 }
 
 function onEscape(event: KeyboardEvent) {

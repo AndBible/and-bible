@@ -17,66 +17,50 @@
 
 // Some elements, such as the big map, handle touches themselves: they carry the attribute `data-own-gestures`. The app
 // must not turn a swipe made there into a page turn. Native sees that swipe beside the page and sends scroll_down or
-// scroll_up, so the page has to remember where the touch began.
+// scroll_up with the point where it began; what was there, only the page knows.
 
 import {setupDocumentEventListener} from "@/utils";
 
-/** In pixels: native takes a movement of 40 sideways for a swipe, and not more than 40 up or down. */
-const SWIPE = 30;
-const SWIPE_HEIGHT = 50;
-/**
- * The event from native can come before the page sees the end of the touch, or half a second after it on a slow device.
- * The limit is only for a swipe that native did not take for one, and then sends nothing for.
- */
-const LATEST_MS = 2000;
+const OWN = "[data-own-gestures]";
+/** In CSS pixels: native and the page do not round a position in the same way. */
+const SAME_POINT = 3;
+/** How many touches native can still send an event for: it came up to 630 ms late on a slow device. */
+const REMEMBERED = 10;
+
+interface Point {
+    x: number
+    y: number
+}
 
 export function useOwnGestures() {
-    let touching = false;
-    let start = {x: 0, y: 0};
-    /** The event for the swipe that is going on has been there already. */
-    let answered = false;
-    /** When the swipes ended that native may still send an event for, the oldest first. */
-    let swipes: number[] = [];
+    /** Where the last touches began, the latest first, and whether a finger of theirs was on such an element. */
+    let touches: (Point & {isOwn: boolean})[] = [];
 
-    const options = {capture: true, passive: true};
     setupDocumentEventListener("touchstart", (event: TouchEvent) => {
-        // A first finger starts over, whatever became of the touch before it.
+        const isOwn = !!(event.target as Element | null)?.closest(OWN);
         const isFirst = event.touches.length === event.changedTouches.length;
-        if (isFirst) touching = false;
-        const target = event.target as Element | null;
-        if (!target?.closest("[data-own-gestures]")) return;
         if (isFirst) {
-            const {clientX, clientY} = event.changedTouches[0];
-            start = {x: clientX, y: clientY};
-            answered = false;
+            const {clientX: x, clientY: y} = event.changedTouches[0];
+            touches = [{x, y, isOwn}, ...touches.slice(0, REMEMBERED - 1)];
+        } else if (isOwn && touches.length > 0) {
+            touches[0].isOwn = true;
         }
-        touching = true;
-        // When the element under the finger is removed meanwhile, only that element gets the end of the touch.
-        target.addEventListener("touchend", end as EventListener, {passive: true});
-        target.addEventListener("touchcancel", end as EventListener, {passive: true});
-    }, options);
-
-    function end(event: TouchEvent) {
-        if (!touching || event.touches.length > 0) return;
-        touching = false;
-        const {clientX, clientY} = event.changedTouches[0];
-        const isSwipe = Math.abs(clientX - start.x) >= SWIPE && Math.abs(clientY - start.y) <= SWIPE_HEIGHT;
-        if (isSwipe && !answered) swipes.push(Date.now());
-    }
-
-    setupDocumentEventListener("touchend", end, options);
-    setupDocumentEventListener("touchcancel", end, options);
+    }, {capture: true, passive: true});
 
     /**
-     * Whether a page turn from native comes of a swipe on such an element, and is to be ignored. Only one for each swipe:
-     * volume keys send the same events.
+     * Whether a page turn from native comes of a swipe on such an element, and is to be ignored. [from] is where the swipe
+     * began, in the web view; a volume key sends the same event without it.
      */
-    function takeOwnSwipe(): boolean {
-        swipes = swipes.filter(endedAt => Date.now() - endedAt < LATEST_MS);
-        if (swipes.shift() !== undefined) return true;
-        if (touching) answered = true;
-        return touching;
+    function isOwnSwipe(from?: Point): boolean {
+        if (!from) return false;
+        // A touch is in the coordinates of the page, which the reader may have zoomed.
+        const {scale = 1, offsetLeft = 0, offsetTop = 0} = window.visualViewport ?? {};
+        const x = from.x / scale + offsetLeft;
+        const y = from.y / scale + offsetTop;
+        const touch = touches.find(t => Math.abs(t.x - x) <= SAME_POINT && Math.abs(t.y - y) <= SAME_POINT);
+        // The page may have scrolled since the touch, so the point itself is only asked about a touch that was not seen.
+        return touch ? touch.isOwn : !!document.elementFromPoint(x, y)?.closest(OWN);
     }
 
-    return {takeOwnSwipe};
+    return {isOwnSwipe};
 }

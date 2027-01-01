@@ -21,6 +21,7 @@ package net.bible.sharedui.host.reading
 import net.bible.android.view.activity.page.SwipeAction
 import net.bible.android.view.activity.page.swipeAction
 import net.bible.service.common.BibleViewSwipeMode
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.settings.doubleTapToFullscreen
 import net.bible.sharedcore.reading.AutoFullscreenTracking
@@ -46,14 +47,15 @@ import net.bible.sharedui.reading.host.ReadingFullScreen
  *   timer, as Android's `BibleGestureListener` does through `onBibleViewTouched`.
  * @param onPaneActivated a press landed on the pane of this window: the host makes it the active window.
  * @param onPaneScrolled actual scroll movement: reveals the full-screen reference independently of taps.
- * @param onSwipe receives the window the swipe was on and the decided action (never [SwipeAction.None]).
+ * @param onSwipe receives the window the swipe was on and the decided action (never [SwipeAction.None]), and where
+ *   a finger began it.
  */
 @kotlin.native.HiddenFromObjC
 class HostReadingGestures(
     private val fullScreen: ReadingFullScreen,
     private val settings: AppSettings,
     private val isRtl: () -> Boolean,
-    private val onSwipe: (windowId: String, SwipeAction) -> Unit,
+    private val onSwipe: (windowId: String, SwipeAction, from: PagePoint?) -> Unit,
     private val onPaneTouched: () -> Unit = {},
     private val onPaneScrolled: () -> Unit = {},
     private val onPaneActivated: (windowId: String) -> Unit = {},
@@ -153,13 +155,14 @@ class HostReadingGestures(
 
     /**
      * A horizontal swipe on [windowId]'s pane. [towardsNext] is the swipe that reads on: the finger moving right to left.
+     * [from] is where a finger began it; null when there was none (the two-finger swipe of a trackpad).
      * The setting is read now; an unknown stored value counts as chapter mode (Android would throw).
      */
-    fun onSwipe(windowId: String, towardsNext: Boolean) {
+    fun onSwipe(windowId: String, towardsNext: Boolean, from: PagePoint? = null) {
         val mode = runCatching { BibleViewSwipeMode.valueOf(settings.getString(SWIPE_MODE_KEY, "CHAPTER") ?: "CHAPTER") }
             .getOrDefault(BibleViewSwipeMode.CHAPTER)
         val action = swipeAction(towardsNext, isRtl(), mode)
-        if (action != SwipeAction.None) onSwipe(windowId, action)
+        if (action != SwipeAction.None) onSwipe(windowId, action, from)
     }
 
     internal companion object {

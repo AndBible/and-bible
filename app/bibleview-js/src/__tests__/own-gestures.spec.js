@@ -22,115 +22,91 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {defineComponent, h} from "vue";
 import {useOwnGestures} from "@/composables/own-gestures";
 
-let wrapper, takeOwnSwipe;
+let wrapper, isOwnSwipe, under;
 
 beforeEach(() => {
-    vi.useFakeTimers();
     wrapper = mount(defineComponent({
         setup() {
-            ({takeOwnSwipe} = useOwnGestures());
+            ({isOwnSwipe} = useOwnGestures());
             return () => h("div", [h("div", {"data-own-gestures": ""}, [h("i")]), h("p")]);
         },
     }), {attachTo: document.body});
+    under = null;
+    // jsdom has no layout and no such function.
+    document.elementFromPoint = vi.fn(() => under);
 });
 afterEach(() => {
     wrapper.unmount();
-    vi.useRealTimers();
+    delete document.elementFromPoint;
+    vi.unstubAllGlobals();
 });
 
-/** [x] is where the finger is, [down] how many fingers are on the screen after the event. */
-function touch(type, element, x = 0, down = type === "touchstart" ? 1 : 0, y = 0) {
-    const event = new Event(type, {bubbles: true});
+/** A finger touches [selector] at ([x], [y]); [down] is how many are then on the screen. */
+function touch(selector, x, y, down = 1) {
+    const event = new Event("touchstart", {bubbles: true});
     Object.defineProperty(event, "touches", {value: {length: down}});
     Object.defineProperty(event, "changedTouches", {value: [{clientX: x, clientY: y}]});
-    (typeof element === "string" ? wrapper.find(element).element : element).dispatchEvent(event);
+    wrapper.find(selector).element.dispatchEvent(event);
 }
-const swipe = (selector, by = 200) => {
-    touch("touchstart", selector, 300);
-    touch("touchend", selector, 300 - by);
-};
 
 describe("page turns from native", () => {
-    it("are let through without a touch, and after a swipe elsewhere", () => {
-        expect(takeOwnSwipe()).toBe(false);
-        touch("touchstart", "p");
-        expect(takeOwnSwipe()).toBe(false);
-        touch("touchend", "p", 200);
-        expect(takeOwnSwipe()).toBe(false);
+    it("are let through when they are no swipe, whatever was touched before", () => {
+        touch("i", 300, 100);
+        // Volume keys, also during a touch of the map and right after many pans of it.
+        for (let i = 0; i < 5; i++) touch("i", 300, 100);
+        expect(isOwnSwipe()).toBe(false);
+        expect(isOwnSwipe(undefined)).toBe(false);
     });
 
-    it("are held back while such an element is touched", () => {
-        touch("touchstart", "i");
-        vi.advanceTimersByTime(5000);
-        expect(takeOwnSwipe()).toBe(true);
+    it("are held back for every swipe that began on such an element, and for no other", () => {
+        touch("i", 300, 100);
+        touch("p", 300, 500);
+        touch("i", 200, 120);
+        // Native rounds otherwise than the page, and its event can come after the next touch has begun.
+        expect(isOwnSwipe({x: 299.6, y: 100.4})).toBe(true);
+        expect(isOwnSwipe({x: 300.3, y: 500})).toBe(false);
+        expect(isOwnSwipe({x: 200, y: 120})).toBe(true);
     });
 
-    // Seen on an emulator: 460 ms after the end of the touch.
-    it.each([["left", 200], ["right", -200]])("are held back once after a swipe to the %s, also late", (_, by) => {
-        swipe("i", by);
-        vi.advanceTimersByTime(1500);
-        expect(takeOwnSwipe()).toBe(true);
-        // A volume key.
-        expect(takeOwnSwipe()).toBe(false);
+    it("go by what was under the finger then, not by what is there now", () => {
+        touch("p", 300, 100);
+        under = wrapper.find("i").element;
+        expect(isOwnSwipe({x: 300, y: 100})).toBe(false);
+        // The latest touch at a point counts.
+        touch("i", 300, 100);
+        under = wrapper.find("p").element;
+        expect(isOwnSwipe({x: 300, y: 100})).toBe(true);
+        touch("p", 300, 100);
+        expect(isOwnSwipe({x: 300, y: 100})).toBe(false);
     });
 
-    it("are let through after the swipe when the one for it came during the touch", () => {
-        touch("touchstart", "i", 300);
-        expect(takeOwnSwipe()).toBe(true);
-        touch("touchend", "i", 100);
-        expect(takeOwnSwipe()).toBe(false);
-        swipe("i");
-        expect(takeOwnSwipe()).toBe(true);
+    it("are held back when a second finger was on such an element: a pinch", () => {
+        touch("p", 300, 500);
+        touch("i", 200, 120, 2);
+        expect(isOwnSwipe({x: 300, y: 500})).toBe(true);
+        // A second finger beside it takes nothing back.
+        touch("i", 310, 100);
+        touch("p", 10, 500, 2);
+        expect(isOwnSwipe({x: 310, y: 100})).toBe(true);
+        touch("p", 300, 500);
+        expect(isOwnSwipe({x: 300, y: 500})).toBe(false);
     });
 
-    it("are held back once for each of two quick swipes", () => {
-        swipe("i");
-        vi.advanceTimersByTime(350);
-        swipe("i");
-        vi.advanceTimersByTime(280);
-        expect([takeOwnSwipe(), takeOwnSwipe(), takeOwnSwipe()]).toEqual([true, true, false]);
-        // The one for the first comes while the second goes on.
-        swipe("i");
-        touch("touchstart", "i", 300);
-        expect(takeOwnSwipe()).toBe(true);
-        touch("touchend", "i", 100);
-        expect([takeOwnSwipe(), takeOwnSwipe()]).toEqual([true, false]);
+    it("go by what is at the point when the page has not seen the touch", () => {
+        under = wrapper.find("i").element;
+        expect(isOwnSwipe({x: 50, y: 60})).toBe(true);
+        expect(document.elementFromPoint).toHaveBeenCalledWith(50, 60);
+        under = wrapper.find("p").element;
+        expect(isOwnSwipe({x: 50, y: 60})).toBe(false);
+        under = null;
+        expect(isOwnSwipe({x: -5, y: 60})).toBe(false);
     });
 
-    it("are let through after a movement that is more up or down", () => {
-        touch("touchstart", "i", 300);
-        touch("touchend", "i", 250, 0, 300);
-        expect(takeOwnSwipe()).toBe(false);
-    });
-
-    it("are let through after a tap, and long after a swipe", () => {
-        swipe("i", 5);
-        expect(takeOwnSwipe()).toBe(false);
-        swipe("i");
-        vi.advanceTimersByTime(2000);
-        expect(takeOwnSwipe()).toBe(false);
-    });
-
-    it("are held back until the last finger is up", () => {
-        touch("touchstart", "i", 300);
-        touch("touchstart", "p", 300, 2);
-        touch("touchend", "i", 300, 1);
-        expect(takeOwnSwipe()).toBe(true);
-        touch("touchend", "p", 300);
-        expect(takeOwnSwipe()).toBe(false);
-    });
-
-    it("are let through when a first finger touches elsewhere, though the end was never seen", () => {
-        touch("touchstart", "i");
-        touch("touchstart", "p");
-        expect(takeOwnSwipe()).toBe(false);
-    });
-
-    it("are let through when the touched element was removed before the end", () => {
-        const element = wrapper.find("i").element;
-        touch("touchstart", "i");
-        element.remove();
-        touch("touchend", element);
-        expect(takeOwnSwipe()).toBe(false);
+    it("are found on a page that is zoomed in", () => {
+        vi.stubGlobal("visualViewport", {scale: 2, offsetLeft: 100, offsetTop: 50});
+        touch("i", 200, 100);
+        expect(isOwnSwipe({x: 200, y: 100})).toBe(true);
+        touch("p", 400, 300);
+        expect(isOwnSwipe({x: 600, y: 500})).toBe(false);
     });
 });

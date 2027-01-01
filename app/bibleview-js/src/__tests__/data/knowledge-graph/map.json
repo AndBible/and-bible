@@ -22,6 +22,8 @@
       "label": "North mound",
       "hollow": false,
       "certainty": "inferred",
+      "positionUncertain": false,
+      "placeUncertain": false,
       "candidates": [
         {
           "lat": 10.25,

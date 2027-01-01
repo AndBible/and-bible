@@ -41,6 +41,7 @@ import net.bible.sharedui.strings.keyed.KeyedSelectionMenuStrings
 import net.bible.sharedcore.bibleview.BibleBridge
 import net.bible.android.view.activity.page.SwipeAction
 import net.bible.sharedcore.bibleview.BibleViewEvents
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.event.Subscriptions
 import net.bible.sharedcore.log.nsLog
@@ -301,15 +302,16 @@ object HostReadingWindows {
 
     /**
      * Carries out a decided swipe on [windowId]: chapter moves go through the window's [ReadingBridge] (the same stale-page
-     * guard a JS-initiated chapter change has), page moves emit the scroll events Android's volume keys emit.
+     * guard a JS-initiated chapter change has), page moves emit the scroll events Android's swipes emit, with
+     * the point where the finger began ([from]).
      */
-    fun performSwipe(windowId: String, action: SwipeAction) {
+    fun performSwipe(windowId: String, action: SwipeAction, from: PagePoint?) {
         val a = assemblies[windowId] ?: return
         when (action) {
             SwipeAction.NextChapter -> a.bridge.goToNextChapter()
             SwipeAction.PreviousChapter -> a.bridge.goToPreviousChapter()
-            SwipeAction.PageDown -> a.session.emit(BibleViewEvents.scrollDown())
-            SwipeAction.PageUp -> a.session.emit(BibleViewEvents.scrollUp())
+            SwipeAction.PageDown -> a.session.emit(BibleViewEvents.scrollDown(from))
+            SwipeAction.PageUp -> a.session.emit(BibleViewEvents.scrollUp(from))
             SwipeAction.None -> {}
         }
     }

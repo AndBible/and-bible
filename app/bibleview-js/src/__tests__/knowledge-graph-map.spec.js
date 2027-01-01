@@ -37,7 +37,8 @@ const text = element => element.text().replace(/\s+/g, " ").trim();
 
 const ref = (name, type = "place") => ({key: `${type}:${name}`, type, name, summary: null});
 const marker = (name, lat, lon, values = {}) => ({
-    ref: ref(name), lat, lon, score: 900, label: null, hollow: false, certainty: "stated", candidates: [], ...values,
+    ref: ref(name), lat, lon, score: 900, label: null, hollow: false, certainty: "stated", positionUncertain: false, placeUncertain: false,
+    candidates: [], ...values,
 });
 const stop = (name, uncertain = false) => ({place: `place:${name}`, role: null, uncertain});
 const leg = (name, stops, certainty = "stated") => ({event: name ? ref(name, "event") : null, certainty, stops});
@@ -66,12 +67,13 @@ const BASE_MAP = {type: "FeatureCollection", features: [
     feature("lake", "MultiPolygon", [square]),
 ]};
 
-let android, wrapper, appSettings, resizes, size;
+let android, wrapper, appSettings, resizes, size, pageHeight;
 
 beforeEach(() => {
     android = {kgBaseMap: vi.fn(async () => BASE_MAP), kgRows: vi.fn(async () => [])};
     appSettings = {disableAnimations: false, einkMode: false};
     size = {width: 400, height: 400};
+    pageHeight = 800;
     resizes = [];
     vi.stubGlobal("ResizeObserver", class {
         constructor(callback) { resizes.push(callback); }
@@ -107,7 +109,7 @@ function mountPage(page) {
         attachTo: document.body,
         global: {provide: {
             [androidKey]: android, [appSettingsKey]: appSettings, [configKey]: {},
-            [calculatedConfigKey]: vueRef({pageHeight: 800, topOffset: 50}), [stringsKey]: strings,
+            [calculatedConfigKey]: vueRef({pageHeight, topOffset: 50}), [stringsKey]: strings,
         }},
     });
     return wrapper;
@@ -238,6 +240,27 @@ describe("the drawing", () => {
         expect(all(".kg-map-arrow").map(a => a.element.style.display)).toEqual(["none", ""]);
     });
 
+    it.each([
+        ["east", [10, 20], [10, 30], 0], ["west", [10, 30], [10, 20], 180], ["north", [10, 20], [20, 20], -90],
+        ["south", [20, 20], [10, 20], 90],
+    ])("has the head of an arrow to the %s point there, beyond the middle of the line", async (_, from, to, degrees) => {
+        const L = (await import("leaflet")).default;
+        const create = vi.spyOn(L, "map");
+        await show(map({
+            markers: [marker("a", ...from), marker("b", ...to)],
+            routes: [route("trip", [leg(null, [stop("a"), stop("b")])])],
+        }));
+        const arrow = wrapper.get(".kg-map-arrow > svg");
+        // At no angle, the head points to the right: its tip is where x is the largest.
+        expect(arrow.get("path").attributes("d")).toBe("M-4 -5L6 0L-4 5Z");
+        expect(parseFloat(/rotate\((.*)deg\)/.exec(arrow.element.style.transform)[1])).toBeCloseTo(degrees, 3);
+        const layers = [];
+        create.mock.results[0].value.eachLayer(layer => layers.push(layer));
+        const at = layers.find(l => l.options.pane === "kgArrows").getLatLng();
+        const away = ([lat, lng]) => at.distanceTo([lat, lng]);
+        expect(away(to)).toBeLessThan(away(from));
+    });
+
     it("has numbers before the names when one journey is shown", async () => {
         await show(map({
             markers: ABC,
@@ -289,6 +312,13 @@ describe("the drawing", () => {
         expect(() => instance._onZoomTransitionEnd()).not.toThrow();
     });
 
+    it("can be left while it moves", async () => {
+        await show(placeMap);
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        expect(() => wrapper.unmount()).not.toThrow();
+        wrapper = undefined;
+    });
+
     it("can be left during a pinch", async () => {
         const errors = vi.fn(event => event.preventDefault());
         window.addEventListener("error", errors);
@@ -322,6 +352,64 @@ describe("the drawing", () => {
         appSettings = {rightToLeft: true};
         await show(placeMap);
         expect(fit.mock.lastCall[1]).toMatchObject({paddingTopLeft: [56, 12], paddingBottomRight: [56, 12]});
+    });
+
+    describe("fits all places", () => {
+        let L, create;
+        beforeEach(async () => {
+            L = (await import("leaflet")).default;
+            create = vi.spyOn(L, "map");
+            appSettings = {disableAnimations: true};
+        });
+        const view = () => create.mock.results.at(-1).value;
+        const sees = (...places) => places.every(({lat, lon}) => view().getBounds().contains([lat, lon]));
+        const SPAIN = marker("spain", 37, -6);
+        const NINEVEH = marker("nineveh", 36.4, 43.2);
+
+        it.each([40, 100, 150, 199])("into a map that is only %i pixels wide", async width => {
+            size = {width, height: 400};
+            for (const rightToLeft of [false, true]) {
+                appSettings = {disableAnimations: true, rightToLeft};
+                await show(map({markers: ABC}));
+                expect(sees(...ABC)).toBe(true);
+                wrapper.unmount();
+            }
+        });
+
+        it("into a low window, where the buttons stand side by side", async () => {
+            const fit = vi.spyOn(L.Map.prototype, "fitBounds");
+            pageHeight = 190;
+            await show(map({markers: ABC}));
+            expect(wrapper.get(".kg-map").classes()).toContain("kg-map-low");
+            expect(fit.mock.lastCall[1]).toMatchObject({paddingTopLeft: [12, 12], paddingBottomRight: [136, 12]});
+            wrapper.unmount();
+            size = {width: 180, height: 20};
+            await show(map({markers: ABC}));
+            const {paddingTopLeft: [left, top], paddingBottomRight: [right, bottom]} = fit.mock.lastCall[1];
+            expect([left + right, top + bottom]).toEqual([90, 10]);
+            expect(sees(...ABC)).toBe(true);
+        });
+
+        it("also when they lie farther apart than the smallest zoom shows", async () => {
+            size = {width: 300, height: 400};
+            await show(map({markers: [SPAIN, NINEVEH]}));
+            expect(sees(SPAIN, NINEVEH)).toBe(true);
+            expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("true");
+            await click(button(wrapper, strings.kgMapZoomIn));
+            expect(sees(SPAIN, NINEVEH)).toBe(false);
+            expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("false");
+            await click(button(wrapper, strings.kgMapShowAll));
+            expect(sees(SPAIN, NINEVEH)).toBe(true);
+        });
+
+        it("and the other proposed positions of the chosen one", async () => {
+            size = {width: 300, height: 400};
+            const candidates = [{lat: 37, lon: -6, score: 100, label: "far"}];
+            await show(map({markers: [{...NINEVEH, candidates}]}));
+            await click(markerOf("nineveh"));
+            await click(button(panel(), "Other proposed positions: 1"));
+            expect(sees(SPAIN, NINEVEH)).toBe(true);
+        });
     });
 
     it("has buttons that stop at the limits and keep the focus", async () => {
@@ -431,7 +519,7 @@ describe("the names", () => {
             if (!classList.contains("kg-map-name")) return classList.contains("kg-map-controls") ? [0, 0, 0] : [30, 30, 0];
             const item = this.closest(".kg-map-place, .kg-map-candidate");
             const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
-            const wide = at[name][2] ?? 70;
+            const wide = classList.contains("kg-name-short") ? 70 : at[name][2] ?? 70;
             // The name begins 28 from the left of the element, or ends 28 from its right.
             return [wide, 20, classList.contains("kg-name-left") ? 2 - wide : 28];
         };
@@ -449,6 +537,29 @@ describe("the names", () => {
         layOut({a: [100, 100], b: [360, 100], c: [360, 200, 390]});
         await show(map({markers: ABC}));
         expect(["a", "b", "c"].map(where)).toEqual(["right", "left", "hidden"]);
+    });
+
+    it("that tell two places apart are shortened where only the name itself has room, on either side", async () => {
+        appSettings = {disableAnimations: true};
+        layOut({a: [100, 100, 150], b: [300, 200, 320], c: [360, 300, 380]});
+        const [a, b, c] = ["a", "b", "c"].map((key, i) =>
+            ({...ABC[i], label: `Ramah of ${key}`, ref: {...ref(key), name: "Ramah", summary: null}}));
+        await show(map({markers: [a, b, c]}));
+        const isShort = key => nameOf(key).classList.contains("kg-name-short");
+        expect(["a", "b", "c"].map(key => [where(key), isShort(key)])).toEqual([["right", false], ["right", true], ["left", true]]);
+        // The chosen one too, and all of it again as soon as it fits.
+        await click(markerOf("c"));
+        expect([where("c"), isShort("c")]).toEqual(["left", true]);
+        at.c = [50, 300, 200];
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        await settle();
+        expect([where("c"), isShort("c")]).toEqual(["right", false]);
+        // Not when its end would be cut off.
+        const cut = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(500);
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        await settle();
+        expect([where("c"), isShort("c")]).toEqual(["right", true]);
+        cut.mockRestore();
     });
 
     it("of the chosen place stays, on the right unless it leaves the map there", async () => {
@@ -538,6 +649,24 @@ describe("the panel", () => {
         expect(all(".kg-map-candidate")).toHaveLength(1);
     });
 
+    it("stays with the other positions when its place is pressed again and another one is as near", async () => {
+        const candidates = [{lat: 10, lon: 20.5, score: 100, label: "other"}];
+        await show(map({markers: [marker("a", 10, 20, {candidates}), marker("b", 10, 20)]}));
+        await click(markerOf("a"));
+        await click(button(panel(), "a"));
+        await click(button(panel(), "Other proposed positions: 1"));
+        await click(markerOf("a"));
+        expect(panel().get("a").text()).toBe("a");
+        expect(all(".kg-map-candidate").map(text)).toEqual(["other"]);
+        // The other place can still be reached, and when they are closed, so can it by a press on this one.
+        await click(markerOf("b"));
+        expect(text(panel())).toContain(strings.kgMapSeveral);
+        expect(all(".kg-map-candidate")).toHaveLength(0);
+        await click(button(panel(), "a"));
+        await click(markerOf("a"));
+        expect(text(panel())).toContain(strings.kgMapSeveral);
+    });
+
     it("takes the focus when the button that had it goes", async () => {
         await show(map({markers: [marker("a", 10, 20), marker("b", 10, 20)]}));
         const press = async b => {
@@ -590,17 +719,17 @@ describe("the panel", () => {
     });
 
     it.each([
-        ["an uncertain position of the place that the map is of", "place:a", 900, "uncertain", "kgMapDoubtPosition"],
-        ["a low score", "person:x", 499, "stated", "kgMapDoubtPosition"],
-        ["an uncertainty that can be either", "person:x", 900, "uncertain", "kgMapDoubtPlace"],
-    ])("says the doubt of %s in words", async (_, scope, score, certainty, word) => {
-        await show(map({
-            scope: {...ref("x", "person"), key: scope},
-            markers: [marker("a", 10, 20, {score, certainty, hollow: true})],
-        }));
-        expect(wrapper.get(".kg-map-places .kg-uncertain").text()).toBe(strings[word]);
+        ["where it was", true, false, "position uncertain"],
+        ["whether it belongs here", false, true, "uncertain whether it belongs on this map"],
+        ["both", true, true, "uncertain: its position, and whether it belongs on this map"],
+    ])("says the doubt of %s in words", async (_, positionUncertain, placeUncertain, words) => {
+        // In the data, a position with a low score is always an uncertain one: neither says which doubt it is.
+        await show(map({markers: [
+            marker("a", 10, 20, {score: 300, certainty: "uncertain", hollow: true, positionUncertain, placeUncertain}),
+        ]}));
+        expect(wrapper.get(".kg-map-places .kg-uncertain").text()).toBe(words);
         await click(markerOf("a"));
-        expect(panel().get(".kg-uncertain").text()).toBe(strings[word]);
+        expect(panel().get(".kg-uncertain").text()).toBe(words);
     });
 });
 
@@ -742,7 +871,58 @@ describe("the journeys", () => {
     });
 });
 
+describe("places with the same name", () => {
+    const antioch = (key, lon, label, summary = null) =>
+        ({...marker(key, 37, lon, {label}), ref: {...ref(key), name: "Antioch", summary}});
+    const SYRIA = antioch("x", 36, "Antioch on the Orontes", "Where Paul set out");
+    const PISIDIA = antioch("y", 31, "Antioch in Pisidia", "Where Paul preached");
+    const stops = () => text(journey().get(".kg-map-stops"));
+    const journeyOf = (...places) => map({
+        markers: places, routes: [route("trip", [leg(null, [stop("x"), stop("b"), stop("y"), stop("x")])])],
+    });
+
+    it("are told apart in the journey and on the map by the names of their positions", async () => {
+        await show(journeyOf(SYRIA, PISIDIA, marker("b", 35, 33, {label: "Modern town"})));
+        expect(stops()).toBe("1 Antioch on the Orontes → 2 b → 3 Antioch in Pisidia → 4 Antioch on the Orontes");
+        expect(shownNames()).toEqual(["1, 4 Antioch on the Orontes", "2 b", "3 Antioch in Pisidia"]);
+    });
+
+    it("are told apart by what is said of them where the positions have no name of their own", async () => {
+        await show({...journeyOf({...SYRIA, label: null}, marker("b", 35, 33)), notLocated: [{...PISIDIA.ref}]});
+        expect(stops()).toContain("1 Antioch (Where Paul set out) → 2 b → 3 Antioch (Where Paul preached)");
+        // Too long for the map, where a press on the place says it.
+        expect(shownNames()).toEqual(["1, 4 Antioch", "2 b"]);
+    });
+
+    it("make the buttons of parts with the same name say from where to where", async () => {
+        await show(map({markers: [SYRIA, PISIDIA, ABC[1]], routes: [route("trip", [
+            leg(null, [stop("x"), stop("b")]), leg(null, [stop("b"), stop("y")]), leg("home", [stop("y"), stop("x")]),
+        ])]}));
+        expect(all(".kg-map-leg button[aria-pressed]").map(b => b.attributes("aria-label"))).toEqual([
+            "Show only this part: trip: 1 Antioch on the Orontes – 2 b", "Show only this part: trip: 2 b – 3 Antioch in Pisidia",
+            "Show only this part: home",
+        ]);
+    });
+
+    it("are not the only ones: journeys are told apart too", async () => {
+        const trip = (key, summary) => ({
+            ...route(key, [leg(null, [stop("x"), stop("y")])]), event: {...ref(key, "event"), name: "Trip", summary},
+        });
+        await show(map({markers: [SYRIA, PISIDIA], routes: [trip("t1", "In spring"), trip("t2", "In autumn")]}));
+        expect(all(".kg-map-heading button").map(b => b.attributes("aria-label")))
+            .toEqual(["Show only this journey: Trip: In spring", "Show only this journey: Trip: In autumn"]);
+    });
+});
+
 describe("the places", () => {
+    it("without a position are told apart too, and only where the name is not the only one", async () => {
+        const lost = (key, name, summary) => ({...ref(key), name, summary});
+        await show(map({
+            markers: [ABC[0]], notLocated: [lost("x", "Ramah", "In the hills"), lost("y", "Ramah", "In the south"), lost("z", "Zoar", "Alone")],
+        }));
+        expect(all("ul.kg-list").at(-1).findAll("li").map(text)).toEqual(["RamahIn the hills", "RamahIn the south", "Zoar"]);
+    });
+
     it("with the same name are told apart by what is said of them", async () => {
         const antioch = (key, summary) => ({...marker(key, 10, 20), ref: {...ref(key), name: "Antioch", summary}});
         const other = marker("b", 11, 21);

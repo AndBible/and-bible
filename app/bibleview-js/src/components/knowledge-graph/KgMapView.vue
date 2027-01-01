@@ -38,13 +38,13 @@
 </template>
 
 <script setup lang="ts">
-import type {LayerGroup, Map as LeafletMap, Marker} from "leaflet";
+import type {LatLngBounds, LayerGroup, Map as LeafletMap, Marker} from "leaflet";
 import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faExpand, faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {useCommon} from "@/composables";
 import {KgLeg, KgMarker} from "@/types/knowledge-graph";
-import {baseShapes, boundsOf, hasPosition, LabelBox, legLines, neighboursOf, placeLabels} from "@/utils/kg-map";
+import {baseShapes, boundsOf, hasPosition, LabelBox, legLines, NameAddition, neighboursOf, placeLabels} from "@/utils/kg-map";
 
 const props = defineProps<{
     /** The places to show. */
@@ -56,6 +56,8 @@ const props = defineProps<{
     /** Other positions of the chosen place. */
     candidates: {lat: number, lon: number, label: string}[]
     selected: string | null
+    /** What tells places with the same name apart, by key. */
+    additions: ReadonlyMap<string, NameAddition>
     /** The accessible name. */
     label: string
 }>();
@@ -70,11 +72,14 @@ const emit = defineEmits<{
 
 const {android, appSettings, calculatedConfig, strings} = useCommon();
 
+/** Places that lie farther apart than it shows lower it. */
 const MIN_ZOOM = 3;
 const MAX_ZOOM = 11;
 /** In pixels: places closer together than this cannot be told apart by a finger. */
 const PRESS_DISTANCE = 22;
 const PAN_STEP = 80;
+/** The most of the width or height that may be kept free around the places. */
+const MAX_PADDING = 0.5;
 /** A line shorter than this has no room for an arrowhead. */
 const MIN_ARROW_LINE = 30;
 const ARROW_AT = 0.6;
@@ -92,15 +97,21 @@ const height = computed(() => {
 const container = ref<HTMLElement>();
 const failed = ref(false);
 const zoom = ref<number>();
+const minZoom = ref(MIN_ZOOM);
 
 const still = appSettings.disableAnimations || appSettings.einkMode;
 const viewOptions = still ? {animate: false} : {};
-/** In pixels: room on the right for the names, which prefer that side, and on the side of the buttons for those. */
+/**
+ * In pixels: room on the right for the names, which prefer that side, and on the side of the buttons for those. Less in a
+ * small map: when nothing is left for the places, Leaflet goes as close as it can, to where there are none.
+ */
 const fitPadding = (): {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} => {
     const buttons = isLow.value ? 136 : 56;
-    return appSettings.rightToLeft
-        ? {paddingTopLeft: [buttons, 12], paddingBottomRight: [56, 12]}
-        : {paddingTopLeft: [12, 12], paddingBottomRight: [buttons, 12]};
+    const [left, right] = appSettings.rightToLeft ? [buttons, 56] : [12, buttons];
+    const {clientWidth, clientHeight} = container.value!;
+    const x = Math.min(1, clientWidth * MAX_PADDING / (left + right));
+    const y = Math.min(1, clientHeight * MAX_PADDING / 24);
+    return {paddingTopLeft: [left * x, 12 * y], paddingBottomRight: [right * x, 12 * y]};
 };
 
 /** A mark with its name. */
@@ -131,7 +142,17 @@ const hasSize = () => !!container.value && container.value.clientWidth > 0 && co
 
 function fitView(options: {animate?: boolean} = viewOptions) {
     const bounds = boundsOf(located());
-    if (map && bounds && hasSize()) map.fitBounds(bounds, {...fitPadding(), ...options});
+    if (map && bounds && hasSize()) fitTo(L.latLngBounds(bounds), options);
+}
+
+/** Shows all of [bounds], also when that takes a smaller zoom than the user could go to until now. */
+function fitTo(bounds: LatLngBounds, options: {animate?: boolean} = viewOptions) {
+    const padding = fitPadding();
+    map!.setMinZoom(0);
+    const needed = map!.getBoundsZoom(bounds, false, L.point(padding.paddingTopLeft).add(padding.paddingBottomRight));
+    minZoom.value = Math.min(minZoom.value, needed);
+    map!.setMinZoom(minZoom.value);
+    map!.fitBounds(bounds, {...padding, ...options});
 }
 
 /** Back to all places that are shown, also after the user has moved the map. */
@@ -167,6 +188,11 @@ function addPlace(marker: KgMarker): Named {
     const numbers = element("span", "kg-map-numbers");
     const bdi = element("bdi", "", name);
     bdi.setAttribute("dir", "auto");
+    const addition = props.additions.get(key);
+    if (addition?.isShort) {
+        bdi.append(element("span", "kg-map-addition", addition.text));
+        label.classList.add("kg-name-told-apart");
+    }
     label.append(numbers, bdi);
     root.append(mark, label);
 
@@ -213,22 +239,30 @@ function updatePlaces() {
 }
 
 /**
- * Where a mark is in the map, and its name on the right and on the left of it. From the map and not from where the
+ * Where a mark is in the map, and its name on the right and on the left of it, then the same for a name that is only
+ * [shortWidth] wide without what tells it from another place. From the map and not from where the
  * browser draws them: at the end of a zoom they can still be on their way there.
  */
-function boxesOf({marker, element, name, mark}: Named): {mark: LabelBox, choices: [LabelBox, LabelBox]} {
+function boxesOf({marker, element, name, mark}: Named, shortWidth?: number): {mark: LabelBox, choices: LabelBox[]} {
     const {x, y} = map!.latLngToContainerPoint(marker.getLatLng());
-    const box = (left: number, {offsetWidth, offsetHeight}: HTMLElement): LabelBox =>
-        ({left, right: left + offsetWidth, top: y - offsetHeight / 2, bottom: y + offsetHeight / 2});
+    const box = (left: number, {offsetWidth, offsetHeight}: HTMLElement, width = offsetWidth): LabelBox =>
+        ({left, right: left + width, top: y - offsetHeight / 2, bottom: y + offsetHeight / 2});
     const middle = element.offsetWidth / 2;
     const width = name.offsetWidth;
     const gap = name.classList.contains("kg-name-left") ? middle - name.offsetLeft - width : name.offsetLeft - middle;
-    return {mark: box(x - mark.offsetWidth / 2, mark), choices: [box(x + gap, name), box(x - gap - width, name)]};
+    // Cut off, a name could lose what is its own: that is at the end when it is written from the right. Then it fits nowhere.
+    const isCut = shortWidth !== undefined && name.scrollWidth > name.clientWidth + 1;
+    const sides = (width: number) => [box(x + gap, name, width), box(x - gap - width, name, width)];
+    return {
+        mark: box(x - mark.offsetWidth / 2, mark),
+        choices: [...sides(isCut ? Infinity : width), ...(shortWidth === undefined ? [] : sides(shortWidth))],
+    };
 }
 
-/** Puts each name beside its mark where it can be read, or hides it. The more important name chooses first. */
+/** Puts each name beside its mark where it can be read, shortens it for that if it can be, or hides it. The more important name chooses first. */
 function showNames() {
-    if (!map) return;
+    // A map that is removed while it moves says that it has stopped.
+    if (!map || !container.value) return;
     const onLines = new Set(props.legs.flatMap(leg => leg.stops.map(stop => stop.place)));
     const rank = ({ref}: KgMarker) => props.numbers?.has(ref.key) || onLines.has(ref.key) ? 0 : 1;
     const selected = props.selected === null ? undefined : places.get(props.selected);
@@ -238,29 +272,35 @@ function showNames() {
         .flatMap(({ref}) => places.get(ref.key) ?? []);
     const items: Named[] = [...(selected ? [selected] : []), ...candidateNames, ...others];
 
-    // Everything is read before anything is written: the page is then laid out only once.
-    const boxes = items.map(boxesOf);
+    // Everything is read before anything is written: the page is then laid out only once, and once more for short names.
+    const shortened = items.filter(({name}) => name.classList.contains("kg-name-told-apart"));
+    shortened.forEach(({name}) => name.classList.add("kg-name-short"));
+    const shortWidths = new Map(shortened.map(item => [item, item.name.offsetWidth]));
+    shortened.forEach(({name}) => name.classList.remove("kg-name-short"));
+    const boxes = items.map(item => boxesOf(item, shortWidths.get(item)));
     const choices = boxes.map(({choices}) => choices);
     const taken = boxes.map(({mark}) => mark);
     if (controlBox.value) {
         const {offsetLeft: left, offsetTop: top, offsetWidth, offsetHeight} = controlBox.value;
         taken.push({left, top, right: left + offsetWidth, bottom: top + offsetHeight});
     }
-    const {clientWidth, clientHeight} = container.value!;
+    const {clientWidth, clientHeight} = container.value;
     const area = clientWidth > 0 ? {left: 0, top: 0, right: clientWidth, bottom: clientHeight} : null;
 
     const sides: number[] = [];
     if (selected) {
         // The chosen name is always there: also over others, on a side where it is in the map.
         let [side] = placeLabels(taken, [choices[0]], area);
-        if (side < 0) side = placeLabels([], [[choices[0][0]]], area)[0] === 0 ? 0 : 1;
+        if (side < 0) [side] = placeLabels([], [choices[0]], area);
+        if (side < 0) side = choices[0].length - 1;
         sides.push(side);
         taken.push(choices[0][side]);
     }
     sides.push(...placeLabels(taken, choices.slice(sides.length), area));
 
     items.forEach(({name}, index) => {
-        name.classList.toggle("kg-name-left", sides[index] === 1);
+        name.classList.toggle("kg-name-left", sides[index] % 2 === 1);
+        name.classList.toggle("kg-name-short", sides[index] > 1);
         name.style.visibility = sides[index] < 0 ? "hidden" : "";
     });
 }
@@ -327,8 +367,7 @@ function updateCandidates() {
     const out = props.candidates.filter(({lat, lon}) => !map!.getBounds().contains([lat, lon]));
     if (out.length > 0 && hasSize()) {
         moved = true;
-        const bounds = map.getBounds().extend(L.latLngBounds(out.map(({lat, lon}) => [lat, lon])));
-        map.fitBounds(bounds, {...fitPadding(), ...viewOptions});
+        fitTo(map.getBounds().extend(L.latLngBounds(out.map(({lat, lon}) => [lat, lon]))));
     }
     showNames();
 }
@@ -441,7 +480,7 @@ const controls = computed(() => [
     },
     {
         label: strings.kgMapZoomOut, icon: faMinus, press: () => zoomBy(-1),
-        disabled: zoom.value !== undefined && zoom.value <= MIN_ZOOM,
+        disabled: zoom.value !== undefined && zoom.value <= minZoom.value,
     },
     {
         label: strings.kgMapShowAll, icon: faExpand, disabled: false,
@@ -624,6 +663,12 @@ onUnmounted(() => {
     line-height: 1.2;
     text-shadow: 0 0 2px var(--kg-mark-halo), 1px 1px 1px var(--kg-mark-halo), -1px -1px 1px var(--kg-mark-halo),
         1px -1px 1px var(--kg-mark-halo), -1px 1px 1px var(--kg-mark-halo);
+  }
+  .kg-name-told-apart {
+    max-width: 18em;
+  }
+  .kg-name-short .kg-map-addition {
+    display: none;
   }
   .kg-map-name.kg-name-left {
     left: auto;

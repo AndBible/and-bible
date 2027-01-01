@@ -22,17 +22,14 @@ import {KgLeg, KgMapPage, KgMarker, KgRoute} from "@/types/knowledge-graph";
 export const LIKELY_SCORE = 500;
 
 /**
- * What is doubtful about the things of a map, in words; null when nothing is. The doubt of places and journeys needs the
- * [page]; how sure a proposed position is does not.
+ * What is doubtful about the things of a map, in words; null when nothing is. The doubt of journeys needs the [page].
  */
 export function useKgMapDoubt(page?: KgMapPage) {
     const {strings, sprintf} = useKgLabels();
 
-    function markerDoubt({ref, certainty, score}: KgMarker): string | null {
-        const uncertain = certainty === "uncertain";
-        // On the map of the place itself, there is nothing to doubt but where it is.
-        if ((uncertain && page?.scope?.key === ref.key) || score < LIKELY_SCORE) return strings.kgMapDoubtPosition;
-        return uncertain ? strings.kgMapDoubtPlace : null;
+    function markerDoubt({positionUncertain, placeUncertain}: KgMarker): string | null {
+        if (positionUncertain) return placeUncertain ? strings.kgMapDoubtBoth : strings.kgMapDoubtPosition;
+        return placeUncertain ? strings.kgMapDoubtPlace : null;
     }
 
     function routeDoubt({certainty}: KgRoute): string | null {

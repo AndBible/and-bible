@@ -564,9 +564,9 @@ const pageNumber = computed(() => pageNumbers.value.current.toFixed(1));
 const pageCount = computed(() => pageNumbers.value.total);
 
 // A swipe that native reads as a page turn may have been made in an element with gestures of its own.
-const {takeOwnSwipe} = useOwnGestures();
-setupEventBusListener("scroll_down", () => { if (!takeOwnSwipe()) scrollUpDown(); });
-setupEventBusListener("scroll_up", () => { if (!takeOwnSwipe()) scrollUpDown(true); });
+const {isOwnSwipe} = useOwnGestures();
+setupEventBusListener("scroll_down", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(); });
+setupEventBusListener("scroll_up", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(true); });
 
 useSharing({topElement, android});
 const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");

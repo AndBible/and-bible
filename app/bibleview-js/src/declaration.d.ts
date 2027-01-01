@@ -330,6 +330,7 @@ type TranslatedStrings = {
     kgMapOtherPosition: string
     kgMapDoubtPosition: string
     kgMapDoubtPlace: string
+    kgMapDoubtBoth: string
     kgMapDoubtJourneyOf: string
     kgMapDoubtJourneyIn: string
     kgMapDoubtPart: string

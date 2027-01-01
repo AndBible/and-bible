@@ -16,7 +16,10 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {brokenBecause, baseShapes, boundsOf, hasPosition, legLines, neighboursOf, numberStops, placeLabels, stopNumbers, thumbPath} from "@/utils/kg-map";
+import {
+    baseShapes, boundsOf, brokenBecause, hasPosition, legLines, namesakeAdditions, neighboursOf, numberStops, placeLabels,
+    stopNumbers, thumbPath,
+} from "@/utils/kg-map";
 
 const marker = (key, lat, lon, values) => [key, {ref: {key}, lat, lon, hollow: false, certainty: "stated", ...values}];
 const stop = (place, uncertain = false) => ({place, role: null, uncertain});
@@ -232,5 +235,27 @@ describe("the shapes of a base map", () => {
             feature("land", "Point", [1, 2]), {properties: {layer: "lake"}, geometry: null}, feature("lake", "Polygon", 5)];
         expect(baseShapes({features})).toEqual([]);
         expect(baseShapes({features: "no"})).toEqual([]);
+    });
+});
+
+describe("what tells places with the same name apart", () => {
+    const place = (key, name, label, summary = null) => ({key, name, label, summary});
+    const additions = (...places) => Object.fromEntries([...namesakeAdditions(places)].map(([key, {text, isShort}]) => [key, [text, isShort]]));
+
+    it("is nothing for a name that is there once", () => {
+        expect(additions(place("a", "Ur", "Ur of the Chaldeans", "A city"), place("b", "Haran", null))).toEqual({});
+    });
+
+    it("is the rest of the position's name, or all of it when that does not go on from the name as a word", () => {
+        expect(additions(
+            place("a", "Ai", "Ai, in the hills"), place("b", "Ai", "Aijalon"), place("c", "Ai", "Et-Tell"),
+        )).toEqual({a: [", in the hills", true], b: [" (Aijalon)", true], c: [" (Et-Tell)", true]});
+    });
+
+    it("is the summary when the position's name says nothing new, and nothing when there is none", () => {
+        expect(additions(
+            place("a", "Ramah", "Ramah", "North"), place("b", "Ramah", "Er-Ram", "South"), place("c", "Ramah", "Er-Ram", "East"),
+            place("d", "Ramah", null),
+        )).toEqual({a: [" (North)", false], b: [" (South)", false], c: [" (East)", false]});
     });
 });

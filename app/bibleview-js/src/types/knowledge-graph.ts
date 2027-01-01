@@ -216,9 +216,12 @@ export interface KgMarker {
     /** From 0 to 1000, higher is more likely. */
     score: number
     label: string | null
-    /** To be drawn as doubtful. */
+    /** To be drawn as doubtful: for one of the two doubts below, or both. */
     hollow: boolean
     certainty: KgCertainty
+    positionUncertain: boolean
+    /** It is uncertain that the place belongs on this map. */
+    placeUncertain: boolean
     /** The other proposed positions, the most likely first. */
     candidates: KgCandidate[]
 }

@@ -22,7 +22,7 @@
       <span v-if="journey.doubt" class="kg-uncertain">{{ journey.doubt }}</span>
       <button
           v-if="journey.canShowAlone" type="button" class="kg-map-button" :aria-pressed="isPressed(r, null)"
-          :aria-label="`${strings.kgMapOnlyJourney}: ${journey.route.event.name}`"
+          :aria-label="`${strings.kgMapOnlyJourney}: ${journey.spokenName}`"
           @click.stop="$emit('choose', r, null)"
       >
         {{ strings.kgMapOnlyJourney }}
@@ -36,7 +36,7 @@
           <div v-if="canChoose">
             <button
                 type="button" class="kg-map-button" :aria-pressed="isPressed(r, l)"
-                :aria-label="`${strings.kgMapOnlyPart}: ${(part.event ?? journey.route.event).name}`" @click.stop="$emit('choose', r, l)"
+                :aria-label="`${strings.kgMapOnlyPart}: ${part.spokenName}`" @click.stop="$emit('choose', r, l)"
             >
               {{ strings.kgMapOnlyPart }}
             </button>
@@ -64,12 +64,14 @@ import {computed, reactive} from "vue";
 import KgFold from "@/components/knowledge-graph/KgFold.vue";
 import {useKgMapDoubt} from "@/composables/kg-map-doubt";
 import {useKgLabels} from "@/composables/knowledge-graph";
-import {KgMapPage} from "@/types/knowledge-graph";
-import {hasPosition, numberStops} from "@/utils/kg-map";
+import {KgLeg, KgMapPage, KgRef} from "@/types/knowledge-graph";
+import {hasPosition, NameAddition, numberStops} from "@/utils/kg-map";
 import {kgLink} from "@/utils/knowledge-graph";
 
 const props = defineProps<{
     page: KgMapPage
+    /** What tells places with the same name apart, by key. */
+    additions: ReadonlyMap<string, NameAddition>
     /** Whether there is a map to show a journey or part on. */
     canChoose: boolean
     /** What is shown alone: the indexes of a route and, for one part of it, of its leg. */
@@ -93,6 +95,8 @@ const journeys = computed(() => {
     const {routes, markers, notLocated} = props.page;
     const byKey = new Map(markers.map(marker => [marker.ref.key, marker]));
     const names = new Map([...notLocated, ...markers.map(marker => marker.ref)].map(({key, name}) => [key, name]));
+    const nameOf = (place: string) => (names.get(place) ?? place) + (props.additions.get(place)?.text ?? "");
+    const isShared = (events: KgRef[], {name}: KgRef) => events.filter(event => event.name === name).length > 1;
     return routes.map(route => {
         const listed = route.legs.length > 1 || !!route.legs[0]?.event;
         const stops = new Set(route.legs.flatMap(leg => leg.stops.map(stop => stop.place)));
@@ -100,21 +104,33 @@ const journeys = computed(() => {
         const journeyDoubt = routeDoubt(route);
         // A journey in one part without a name has nowhere else to say that the part is doubtful.
         const onlyLeg = !listed && route.legs[0] ? legDoubt(route, route.legs[0]) : null;
+        const eventOf = (leg: KgLeg) => leg.event ?? route.event;
+        function spokenLeg(leg: KgLeg, index: number): string {
+            const {name} = eventOf(leg);
+            if (!isShared(route.legs.map(eventOf), eventOf(leg)) || leg.stops.length === 0) return name;
+            const stops = numbered[index];
+            const [first, last] = [stops[0], stops[stops.length - 1]].map(({stop, number}) => `${number} ${nameOf(stop.place)}`);
+            return `${name}: ${first} – ${last}`;
+        }
         return {
             route,
+            // Buttons are read out without what is around them: what they are for must not be the same for two of them.
+            spokenName: isShared(routes.map(({event}) => event), route.event) && route.event.summary
+                ? `${route.event.name}: ${route.event.summary}` : route.event.name,
             doubt: journeyDoubt ?? onlyLeg,
             canShowAlone: props.canChoose && (routes.length > 1 || markers.some(({ref}) => !stops.has(ref.key))),
             listed,
             folds: route.legs.length > 1,
             parts: route.legs.map((leg, l) => ({
                 event: leg.event,
+                spokenName: spokenLeg(leg, l),
                 doubt: legDoubt(route, leg),
                 stops: numbered[l].map(({stop, number}) => {
                     const marker = byKey.get(stop.place);
                     return {
                         number,
                         place: stop.place,
-                        name: names.get(stop.place) ?? stop.place,
+                        name: nameOf(stop.place),
                         uncertain: stop.uncertain,
                         located: !!marker && hasPosition(marker),
                     };

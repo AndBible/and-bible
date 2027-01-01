@@ -72,6 +72,10 @@ data class KgMarker(
     val hollow: Boolean,
     /** The weaker one of the position and of what brought the place here. */
     val certainty: String,
+    /** The position is uncertain or has a low [score]. */
+    val positionUncertain: Boolean,
+    /** It is uncertain that the place belongs here. */
+    val placeUncertain: Boolean,
     /** The other proposed positions, the most likely first. */
     val candidates: List<KgCandidate>,
 )

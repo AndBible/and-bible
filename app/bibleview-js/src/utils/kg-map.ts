@@ -126,6 +126,35 @@ export function stopNumbers(legs: KgLeg[]): Map<string, number[]> {
     return numbers;
 }
 
+/** What follows the name of a place that is not the only one of that name. */
+export interface NameAddition {
+    text: string
+    /** Short enough for the map. */
+    isShort: boolean
+}
+
+/**
+ * Tells places with the same name apart, by key: "Antioch" and "Antioch" become "Antioch in Pisidia" and "Antioch on the
+ * Orontes". The names of their positions say that in a few words; without them, the summary does in many.
+ */
+export function namesakeAdditions(
+    places: { key: string, name: string, summary: string | null, label: string | null }[]
+): Map<string, NameAddition> {
+    const additions = new Map<string, NameAddition>();
+    for (const {key, name, summary, label} of places) {
+        const others = places.filter(other => other.name === name && other.key !== key);
+        if (others.length === 0) continue;
+        if (label && label !== name && !others.some(other => other.label === label)) {
+            // Only where the name ends as a word: not "Ai" in "Aijalon".
+            const goesOn = label.startsWith(name) && /^[\s,(]/.test(label.slice(name.length));
+            additions.set(key, {text: goesOn ? label.slice(name.length) : ` (${label})`, isShort: true});
+        } else if (summary) {
+            additions.set(key, {text: ` (${summary})`, isShort: false});
+        }
+    }
+    return additions;
+}
+
 export interface LabelBox {
     left: number
     top: number
