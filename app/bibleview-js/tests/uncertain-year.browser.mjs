@@ -107,14 +107,15 @@ describe('the mark of an uncertain year', () => {
                     below: [...when.children].filter(c => c !== e).every(c => c.getBoundingClientRect().bottom <= r.top + 1),
                     beside: Math.abs(rightToLeft ? r.right - when.getBoundingClientRect().right : r.left - when.getBoundingClientRect().left) < 1
                         && Math.abs(rightToLeft ? r.right - text.right : text.left - r.left) < parseFloat(getComputedStyle(e).fontSize),
+                    touchable: [1, r.height / 2].every(y => e.contains(document.elementFromPoint(text.left + 2, r.top + y)) && e.contains(document.elementFromPoint(text.right - 2, r.top + y))),
                     cut: e.scrollWidth > e.clientWidth, count: document.querySelectorAll('.kg-doubt-text').length,
                 };
             }, options.rightToLeft ?? false);
-            assert.deepEqual(at, {inside: true, below: true, beside: true, cut: false, count: 1});
+            assert.deepEqual(at, {inside: true, below: true, beside: true, touchable: true, cut: false, count: 1});
 
             await page.keyboard.press('Escape');
             await note.waitFor({state: 'detached'});
-            await page.keyboard.press('Enter');
+            await page.keyboard.press('Space');
             await note.waitFor();
             // A tap on a link below it: the text goes away, and the tap still reaches the link.
             const link = page.locator('.kg-event').nth(7).locator('a').first();

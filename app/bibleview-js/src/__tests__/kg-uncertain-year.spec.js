@@ -121,6 +121,17 @@ describe("the mark of an uncertain year", () => {
         expect(android.reportPressInModal).toHaveBeenLastCalledWith(true);
     });
 
+    it("keeps Space for itself, which otherwise turns the page", () => {
+        show();
+        const turnsPage = vi.fn();
+        document.addEventListener("keydown", turnsPage);
+        for (const code of ["Space", "ArrowDown"]) {
+            marks()[0].element.dispatchEvent(new KeyboardEvent("keydown", {key: code === "Space" ? " " : code, code, bubbles: true, cancelable: true}));
+        }
+        document.removeEventListener("keydown", turnsPage);
+        expect(turnsPage.mock.calls.map(([event]) => event.code)).toEqual(["ArrowDown"]);
+    });
+
     it("shows a text in the year as text", () => {
         show(["<b>1</b>"]);
         expect(wrapper.find("b").exists()).toBe(false);

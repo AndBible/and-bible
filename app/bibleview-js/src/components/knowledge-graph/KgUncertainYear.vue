@@ -23,7 +23,7 @@
 <template>
   <span ref="line" class="kg-year kg-uncertain-year"><bdi dir="auto">{{ parts.start }}<span class="kg-year-end">{{ parts.end }}<button
       type="button" class="kg-doubt document-popup" :aria-label="strings.kgYearUncertain" :aria-expanded="open"
-      :aria-controls="open ? id : undefined" @click="open = !open"
+      :aria-controls="open ? id : undefined" @click="open = !open" @keydown.space.stop
   ><span aria-hidden="true">?</span></button></span></bdi></span>
   <span v-if="open" :id="id" ref="note" class="kg-doubt-text document-popup"><bdi dir="auto">{{ explanation }}</bdi></span>
 </template>
@@ -40,6 +40,7 @@ const props = defineProps<{
     chronology?: string | null
 }>();
 
+// Space would turn the page (keyboard.ts), and not press the button: so the template keeps it here.
 const {strings, sprintf, chronologyLabel} = useKgLabels();
 
 const id = useId();
@@ -135,6 +136,8 @@ onBeforeUnmount(unlisten);
     }
   }
   .kg-doubt-text {
+    position: relative; // above the touch area of the mark
+    z-index: 1;
     box-sizing: border-box;
     display: block;
     order: 1;
