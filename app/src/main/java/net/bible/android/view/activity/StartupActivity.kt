@@ -376,21 +376,26 @@ internal fun startupComponent(context: Context): ComponentName =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
         ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
 
+/** Whether [launching] opens a web address, in any letter case. */
+private fun isWebLink(launching: Intent): Boolean = launching.action == Intent.ACTION_VIEW &&
+    launching.data?.scheme.let { it.equals("http", ignoreCase = true) || it.equals("https", ignoreCase = true) }
+
 /**
  * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
  * the install screen of a shared or opened file, or a search when the app starts on [bootRoute] reading. Null for any
  * other route and for a malformed one: [StartupActivity] is exported, so another app can send anything here. Files can
  * come from outside anyway, but not in the discrete build. Null also for a Recents relaunch, which would repeat the
- * request.
+ * request, and for a web link: its filter is BROWSABLE and a browser's `intent:` link can add extras, so a tapped link
+ * must not choose a screen. The app's own recovery starts carry no web address.
  */
 private fun screenToReopen(launching: Intent, bootRoute: String): String? {
-    if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
+    if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 || isWebLink(launching)) return null
     val route = launching.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE) ?: return null
     return route.takeIf {
         when (it.substringBefore('?')) {
             NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') -> !BuildVariant.Appearance.isDiscrete && runCatching {
-                val uris = it.substringAfter("${NavRoutes.ARG_INSTALL_URIS}=", "").substringBefore('&')
-                NavRoutes.decodeInstallZipUris(NavRoutes.decodeArg(uris))
+                // Read as the host's navigation reads them; whichever of a repeated name it takes must decode.
+                Uri.parse(it).getQueryParameters(NavRoutes.ARG_INSTALL_URIS).forEach(NavRoutes::decodeInstallZipUris)
             }.isSuccess
             NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') ->
                 bootRoute == NavRoutes.READING && runCatching { NavRoutes.readReadingSearch(it) }.isSuccess

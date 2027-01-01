@@ -263,7 +263,7 @@ class StartupHandoffTest {
 
     private val file = Uri.parse("content://files/module.zip")
 
-    private fun sharedFile(action: String): Intent {
+    private fun sharedFile(action: String, file: Uri = this.file): Intent {
         val original = Intent(action).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         original.clipData = ClipData.newRawUri("module", file)
         val decision = if (action == Intent.ACTION_VIEW) {
@@ -280,8 +280,10 @@ class StartupHandoffTest {
     @Test
     fun aSharedFileSurvivesTheRecovery() {
         org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
-        for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_SEND)) for (route in listOf(NavRoutes.READING, NavRoutes.WELCOME)) {
-            val screen = sharedFile(action)
+        val onDisk = Uri.parse("file:///sdcard/module.zip")
+        for ((action, file) in listOf(Intent.ACTION_VIEW to file, Intent.ACTION_SEND to file, Intent.ACTION_VIEW to onDisk))
+        for (route in listOf(NavRoutes.READING, NavRoutes.WELCOME)) {
+            val screen = sharedFile(action, file)
             val handoff = afterRecovery(screen, route)
             assertEquals(NavHostComposeActivity::class.java.name, handoff.component?.className)
             assertEquals(action, handoff.action)
@@ -302,12 +304,55 @@ class StartupHandoffTest {
         assertEquals(NavRoutes.WELCOME, afterRecovery(screen, NavRoutes.WELCOME).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
     }
 
+    /**
+     * The link alias is BROWSABLE, and a browser's `intent:` link can add string extras: a tapped link must not choose a
+     * screen. An install route with `SEND` would even skip the "do you want to install" question.
+     */
+    @Test
+    fun aWebLinkOpensOnlyTheLink() {
+        val install = NavRoutes.installZip(Intent.ACTION_SEND, listOf("https://example.org/module.zip"))
+        val search = NavRoutes.readingSearch(ReadingSearchRequest(query = "grace"))
+        val links = listOf("https://read.andbible.org/John.3.16", "HTTPS://read.andbible.org/John.3.16", "Http://read.andbible.org/John.3.16")
+        for (url in links) for (route in listOf(install, search)) {
+            val web = view(url).addCategory(Intent.CATEGORY_BROWSABLE).putExtra(NavHostComposeActivity.EXTRA_ROUTE, route)
+            // As the root of its task the start is restarted; on top of the app it is handed off as it is.
+            val restart = startedBy(web).first
+            assertNotNull("$url $route: not restarted as a link start", restart)
+            for (launching in listOf(web, restart!!)) {
+                val handoff = bootHandoffIntent(context, launching, NavRoutes.READING)
+                assertEquals("$url $route", NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+                assertEquals(url, handoff.getStringExtra("openLink"))
+                assertNull(handoff.data)
+            }
+        }
+    }
+
     /** StartupActivity is exported: a route that the reading host could not read would crash the app. */
     @Test
     fun aMalformedRouteIsIgnored() {
-        for (route in listOf("reading/search?request=x", "reading/search", "documents/installZip?installUris=%25")) {
+        val install = "documents/installZip"
+        for (route in listOf(
+            "reading/search?request=x", "reading/search", "$install?installUris=%25",
+            // The reading host's navigation reads arguments by name, and any of a repeated one.
+            "$install?xinstallUris=a&installUris=%25", "$install?installUris=a&installUris=%25",
+            "$install?installUris=%25&installUris=a",
+        )) {
             val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
             assertEquals(route, NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        }
+    }
+
+    /**
+     * No value means no files, as the reading host reads it; the app's own file picker route has none. An encoded name
+     * is not the argument's name, to the navigation (`Uri.getQueryParameters`) either.
+     */
+    @Test
+    fun anInstallRouteWithoutFilesIsTakenOver() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val install = "documents/installZip"
+        for (route in listOf(install, "$install?installUris", "$install?installUris=", "$install?xinstallUris=%25", "$install?install%55ris=%25")) {
+            val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
+            assertEquals(route, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
         }
     }
 
