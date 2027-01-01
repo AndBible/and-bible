@@ -223,6 +223,21 @@ class KgPageRulesTest {
         assertEquals(listOf("s1", "s4", "s5"), page.sources.map { it.key })
     }
 
+    /** `a` and `b` are both known to be the father of `e`, and only the name `b` leads to `c` without a doubt. */
+    @Test fun theNamesOfEveryParentCount() {
+        val graph = graph {
+            for (name in listOf("e", "x", "a", "b", "c")) entity("person:$name")
+            relation("person:e", "father", "person:a")
+            relation("person:e", "father", "person:b")
+            relation("person:a", "same-as", "person:b", certainty = "uncertain", source = 4)
+            relation("person:b", "same-as", "person:c", source = 5)
+            relation("person:x", "father", "person:c")
+        }
+        val page = graph.entityPage("person:e")
+        assertEquals(listOf("person:x" to "stated"), page.section("family.siblings")!!.items.map { it.ref?.key to it.certainty })
+        assertEquals(listOf("s1", "s5"), page.sources.map { it.key })
+    }
+
     /** One shared parent is certain, so they are siblings whatever the other one is. */
     @Test fun theMostCertainSharedParentCounts() {
         val graph = graph {

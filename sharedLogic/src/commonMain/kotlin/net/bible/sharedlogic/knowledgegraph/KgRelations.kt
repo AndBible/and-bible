@@ -280,29 +280,24 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
 
     private val identities by lazy { KgIdentities(db) }
 
-    /** This entity's parent of the row [relation], under the name [name]. */
+    /** This entity's parent of the row [relation], under the name [name], whose certainty is that of the row too. */
     private class OwnParent(val relation: KgRelation, val name: KgIdentities.Name) {
-        val certainty get() = maxOf(relation.certainty, name.certainty)
+        val certainty get() = name.certainty
         val hasOtherName get() = name.previous != null
     }
 
     /** This entity's parents by the [rows] about them, each under all its names. */
     private inner class OwnParents(rows: List<KgRelation>) {
-        private val strongestFirst = rows.sortedWith(compareBy({ it.certainty }, { it.id }))
+        private val strongestLast = rows.sortedWith(compareBy({ it.certainty }, { it.id })).asReversed()
 
-        /** By predicate, then by the id of the name. A parent is under its own name rather than as another name of another one. */
-        private val byName = HashMap<String, MutableMap<Long, OwnParent>>()
+        /** The most certain father and mother. */
+        private val byPredicate = strongestLast.associateBy { it.predicate }
 
-        init {
-            for ((predicate, ofKind) in strongestFirst.groupBy { it.predicate }) {
-                val found = byName.getOrPut(predicate) { HashMap() }
-                for (row in ofKind) {
-                    // When the parent is another name of one before it, all its names are there already.
-                    if (row.target.id !in found) identities.namesOf(row.target.id).forEach { (id, name) -> found[id] = OwnParent(row, name) }
-                }
-                for (row in ofKind.asReversed()) found[row.target.id] = OwnParent(row, KgIdentities.Name(row.target.id, null, KgCertainty.STATED, null))
-            }
-        }
+        /** The most certain row about each parent, by predicate, then by the id of the parent. */
+        private val byParent = strongestLast.groupBy { it.predicate }.mapValues { (_, ofKind) -> ofKind.associateBy { it.target.id } }
+
+        /** By predicate, then by the id of the name. */
+        private val byName = byParent.mapValues { (_, ofKind) -> identities.namesOf(ofKind.mapValues { it.value.certainty }) }
 
         val isEmpty get() = byName.isEmpty()
 
@@ -310,10 +305,10 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val ids: Set<Long> get() = byName.values.flatMapTo(HashSet()) { it.keys }
 
         /** The parent of this entity that the [parent] of someone else is, if any. */
-        fun sharedWith(parent: KgRelation): OwnParent? = byName[parent.predicate]?.get(parent.target.id)
+        fun sharedWith(parent: KgRelation): OwnParent? =
+            byName[parent.predicate]?.get(parent.target.id)?.let { OwnParent(byParent.getValue(parent.predicate).getValue(it.root), it) }
 
-        /** The most certain father or mother. */
-        fun strongest(predicate: String?): KgRelation? = strongestFirst.firstOrNull { it.predicate == predicate }
+        fun strongest(predicate: String): KgRelation? = byPredicate[predicate]
     }
 
     /** Null when the two have no parent in common. */

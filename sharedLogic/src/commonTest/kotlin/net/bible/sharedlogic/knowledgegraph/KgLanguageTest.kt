@@ -146,6 +146,11 @@ class KgLanguageTest {
         assertEquals(listOf("person:b" to "Ben", "person:a" to "Xann"), found(""))
     }
 
+    @Test fun theLanguageOfAnAliasIsATag() {
+        val path = files.languageDatabase("xx.sqlite3", mapOf("lang" to "xx_YY"), sql = listOf(name("person:a", "Xannie", "alias")))
+        assertEquals("xx-YY", graph(addon(path, "xx_YY"), build = small).entityPage("person:a", "xx-YY").aliases.single().lang)
+    }
+
     /** Two candidates can have the same name. */
     @Test fun aLabelIsThatOfThePositionWithItsCoordinates() {
         val graph = graph(module(
@@ -277,6 +282,16 @@ class KgLanguageTest {
         assertTrue(isUsed(made = indexes.filter { "name_entity" in it }))
         assertFalse(isUsed(made = indexes.filter { "name_entity" !in it }))
         assertFalse(isUsed(made = listOf("CREATE INDEX name_entity ON name(entity COLLATE NOCASE)")))
+        // SQLite does not use an index of another collation than that of the column.
+        for ((table, key) in listOf("text" to "(entity, kind)", "relation_note" to "(subject, predicate, object)")) {
+            val id = key.substring(1).substringBefore(',')
+            val sql = tables.getValue(table).replace("$id TEXT NOT NULL", "$id TEXT NOT NULL COLLATE NOCASE")
+                .replace("PRIMARY KEY ($id", "PRIMARY KEY ($id COLLATE BINARY")
+            assertFalse(isUsed(changed = mapOf(table to sql)), sql)
+        }
+        assertFalse(isUsed(changed = mapOf("name" to tables.getValue("name").replace("entity TEXT NOT NULL", "entity TEXT NOT NULL COLLATE NOCASE")),
+            sql = listOf("CREATE INDEX name_entity ON name(entity COLLATE BINARY)")))
+        assertFalse(isUsed(sql = listOf("CREATE INDEX extra ON name(kind, name, entity)")))
         assertNull(KgDatabase.open(files.database("base.sqlite3").toString(), schema = KgSchema.LANGUAGE), "a graph is no language module")
         assertNull(KgDatabase.open(files.languageDatabase("language.sqlite3").toString()), "nor the other way round")
     }

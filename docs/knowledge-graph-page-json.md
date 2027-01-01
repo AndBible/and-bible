@@ -265,8 +265,7 @@ A reading by which a brother or sister is only a relative, such as a cousin, is 
 ## Sources
 
 `sources` names every source that the page has data from, also for rows that are not among the first 10. The licences require showing
-them. They are the same with and without a language module: a text of a language module counts as coming from the source of the text that it translates, and
-the module itself is not among them.
+them. A text of a language module counts as coming from the source of the text that it translates; the module itself is not among them.
 
 | Property | Content |
 |---|---|

@@ -28,6 +28,14 @@ internal class KgSchema(
     val keys: Map<String, List<String>>,
     /** The columns by which rows are looked up for many ids: each must be the first one of an index, as the format says. */
     val indexed: Map<String, List<String>>,
+    /**
+     * The other columns with which an index or a key of the format begins. An index that begins with any other column of the
+     * format is refused: SQLite, which knows nothing of the numbers of rows, may take it in place of the one by id, and then reads
+     * for example all names of a kind for every few ids.
+     */
+    val alsoIndexed: Map<String, List<String>>,
+    /** Columns without repeated values. */
+    val unique: Map<String, String>,
     /** The type of the columns in [indexed], and of the first one of each of the [keys]. */
     val idType: String,
 ) {
@@ -64,6 +72,20 @@ internal class KgSchema(
                 "time" to listOf("entity"),
                 "relation" to listOf("subject", "object"),
             ),
+            alsoIndexed = mapOf(
+                "meta" to listOf("key"),
+                "source" to listOf("key"),
+                "entity" to listOf("key"),
+                "name" to listOf("name"),
+                "mention" to listOf("verse"),
+                "passage" to listOf("first"),
+                "lexeme" to listOf("entity", "strong"),
+                "attribute" to listOf("entity"),
+                "location" to listOf("entity"),
+                "external_id" to listOf("entity"),
+                "time" to listOf("sort"),
+            ),
+            unique = mapOf("entity" to "key"),
             idType = "INTEGER",
         )
 
@@ -81,6 +103,8 @@ internal class KgSchema(
                 "relation_note" to listOf("subject", "predicate", "object"),
             ),
             indexed = mapOf("name" to listOf("entity")),
+            alsoIndexed = mapOf("meta" to listOf("key"), "name" to listOf("name"), "label" to listOf("entity")),
+            unique = emptyMap(),
             idType = "TEXT",
         )
     }

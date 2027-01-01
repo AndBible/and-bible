@@ -51,7 +51,9 @@ internal class KgLanguageModule private constructor(val addon: KnowledgeGraphLan
  * The texts in the database of a language module, which names entities by their keys. They are in the language [lang]. Rows
  * for what the base does not have are never asked for.
  */
-internal class KgLanguage(private val db: SQLiteConnection, private val lang: String) {
+internal class KgLanguage(private val db: SQLiteConnection, lang: String) {
+    private val lang = lang.replace('_', '-')
+
     /** The display names of the entities [keys] that have one here. */
     fun primaryNames(keys: Collection<String>): Map<String, String> = queryKeys(keys, sql = {
         "SELECT name.entity, name.name FROM name WHERE name.entity IN ($it) AND name.kind = 'primary' " +

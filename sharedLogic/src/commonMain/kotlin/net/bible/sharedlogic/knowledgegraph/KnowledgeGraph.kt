@@ -125,7 +125,7 @@ class KnowledgeGraphService(
 
         /**
          * The result of [block] on the pages with the texts in [lang]; null when the graph cannot be read. A language module
-         * that fails is left out of the whole page.
+         * that fails is left out of the whole page. When it is the graph that fails, that is logged of both.
          */
         fun <T : Any> read(lang: String, block: (KgPages) -> T): T? = database.read { db ->
             val module = KgLanguageModule.choose(languages, lang)

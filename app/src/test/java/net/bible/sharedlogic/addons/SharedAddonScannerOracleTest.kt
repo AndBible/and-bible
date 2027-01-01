@@ -224,7 +224,7 @@ class SharedAddonScannerOracleTest {
             book("None", "o"),
         )
         inject(books)
-        val android: AddonCatalog = AndroidAddonCatalog()
+        val android = net.bible.android.platform.AndroidAddonCatalog()
         assertEquals(
             listOf(listOf("Fi", "a/and-bible/fi.sqlite3", "fi", "Graph"), listOf("Missing", "m/gone.db", "pt-BR", "Graph")),
             android.knowledgeGraphLanguages.map {

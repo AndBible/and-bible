@@ -98,6 +98,18 @@ class KgHostileGraphTest {
         assertEquals(setOf<String?>(null), siblings.items.mapTo(HashSet()) { it.role })
     }
 
+    /** `person:e` and [ROWS] others have the father `person:f`; `person:e` has as many other fathers, and nobody a mother. */
+    @Test fun manySiblingsWithManyFathers() {
+        val page = page(
+            "$NUMBERS INSERT INTO entity SELECT 100 + i, 'person:' || i, 'person', NULL FROM n",
+            "$NUMBERS INSERT INTO entity SELECT ${100 + ROWS} + i, 'person:father' || i, 'person', NULL FROM n",
+            "INSERT INTO relation VALUES (${3 * ROWS}, 1, 'father', 2, NULL, NULL, 'stated', 1)",
+            relations(0, "1, 'father', ${100 + ROWS} + i, NULL, NULL, 'stated'"),
+            relations(ROWS, "100 + i, 'father', 2, NULL, NULL, 'stated'"),
+        )
+        assertEquals(ROWS, page.section("family.siblings")?.total)
+    }
+
     /**
      * `person:e` is the same as the first of [ROWS] persons, each the same as the next. The last of them has the father
      * of `person:e`, and so has `person:f`.

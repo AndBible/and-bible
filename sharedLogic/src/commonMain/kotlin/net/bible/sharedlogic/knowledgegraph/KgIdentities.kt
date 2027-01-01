@@ -25,10 +25,10 @@ internal class KgIdentities(db: SQLiteConnection) {
     private class Link(val other: Long, val certainty: Int, val source: Long)
 
     /**
-     * An entity that is the same as the one asked about, which is the only one without a [previous]. [certainty] is that of
-     * the whole way from there to here, and [source] that of its last step, the relation with [previous].
+     * An entity that is the same as [root], one of those asked about, which has no [previous]. [certainty] is that of the
+     * whole way from there to here, and [source] that of its last step, the relation with [previous].
      */
-    class Name(val id: Long, val previous: Name?, val certainty: Int, val source: Long?)
+    class Name(val id: Long, val root: Long, val previous: Name?, val certainty: Int, val source: Long?)
 
     private val links = HashMap<Long, MutableList<Link>>()
 
@@ -47,16 +47,20 @@ internal class KgIdentities(db: SQLiteConnection) {
     }
 
     /** [id] and all that are the same as it, also through others, by their ids: each by the most certain way there is. */
-    fun namesOf(id: Long): Map<Long, Name> {
-        val found = linkedMapOf(id to Name(id, null, KgCertainty.STATED, null))
+    fun namesOf(id: Long): Map<Long, Name> = namesOf(mapOf(id to KgCertainty.STATED))
+
+    /** As above, for all [roots], of which each has a certainty of its own. */
+    fun namesOf(roots: Map<Long, Int>): Map<Long, Name> {
+        val found = LinkedHashMap<Long, Name>()
         // Whatever can be reached with stronger relations alone has been found before a weaker one is used.
         for (weakest in KgCertainty.STATED..KgCertainty.UNCERTAIN) {
+            for ((id, certainty) in roots) if (certainty == weakest && id !in found) found[id] = Name(id, id, null, certainty, null)
             val open = ArrayDeque(found.values)
             while (open.isNotEmpty()) {
                 val name = open.removeFirst()
                 for (link in links[name.id].orEmpty()) {
                     if (link.certainty > weakest || link.other in found) continue
-                    open += Name(link.other, name, weakest, link.source).also { found[link.other] = it }
+                    open += Name(link.other, name.root, name, weakest, link.source).also { found[link.other] = it }
                 }
             }
         }

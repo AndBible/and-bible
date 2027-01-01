@@ -216,17 +216,37 @@ internal class KgDatabase private constructor(
             fun firstColumn(index: Map<String, String?>): String? = db.pragma("index_xinfo", index["name"].orEmpty())
                 .firstOrNull()?.takeIf { it["coll"].equals("BINARY", ignoreCase = true) }?.get("name")
 
+            val known = schema.columns.getValue(table).split(", ").toSet()
+            val allowed = listOfNotNull(schema.keys[table]?.first()) + schema.indexed[table].orEmpty() + schema.alsoIndexed[table].orEmpty()
+            for (index in indexes) {
+                // Null is an expression.
+                val first = db.pragma("index_xinfo", index["name"].orEmpty()).firstOrNull()?.get("name")?.lowercase()
+                if (first == null || first in known && first !in allowed) throw UnusableException("$table has an index of $first")
+            }
+            schema.unique[table]?.let { column ->
+                val isUnique = indexes.any { index ->
+                    index["unique"] == "1" && index["partial"] == "0" && firstColumn(index) == column &&
+                        db.pragma("index_xinfo", index["name"].orEmpty()).count { it["key"] == "1" } == 1
+                }
+                if (!isUnique) throw UnusableException("$table can have a $column twice")
+            }
+
+            /** Also an index that is there is not used when its collation is not that of the column. */
+            fun isLookedUp(column: String) = db.prepare("EXPLAIN QUERY PLAN SELECT * FROM $table WHERE $column = ?").use {
+                it.step() && it.getText(3).startsWith("SEARCH")
+            }
+
             schema.keys[table]?.let { wanted ->
                 val key = columns.filter { it["pk"] != "0" }.sortedBy { it["pk"]?.toInt() }.map { it["name"] }
                 // An INTEGER PRIMARY KEY is the table itself, without an index.
                 val isUsed = indexes.filter { it["origin"] == "pk" }.all { firstColumn(it) == wanted.first() }
-                if (key != wanted || !hasIdType(wanted.first()) || !isUsed) {
+                if (key != wanted || !hasIdType(wanted.first()) || !isUsed || !isLookedUp(wanted.first())) {
                     throw UnusableException("$table has another primary key")
                 }
             }
             schema.indexed[table]?.let { wanted ->
                 val first = indexes.filter { it["partial"] == "0" }.mapTo(HashSet()) { firstColumn(it) }
-                wanted.forEach { if (it !in first || !hasIdType(it)) throw UnusableException("$table has no index of $it") }
+                wanted.forEach { if (it !in first || !hasIdType(it) || !isLookedUp(it)) throw UnusableException("$table has no index of $it") }
             }
         }
 
