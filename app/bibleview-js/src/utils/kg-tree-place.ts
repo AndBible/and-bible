@@ -107,7 +107,8 @@ function downPart(unit: DownUnit, maxPerRow: number): Part {
         width, height, place: (x, y, places) => {
             let left = x;
             for (const {column, block, width} of columns) {
-                places[column.id] = {x: left + (width - BOX_W) / 2, y};
+                if (!column.away) places[column.id] = {x: left + (width - BOX_W) / 2, y};
+                column.middle = left + width / 2;
                 column.blockX = left + (width - block.width) / 2;
                 placeShelves(block, column.blockX, childTop(y), places);
                 left += width + GAP_X;

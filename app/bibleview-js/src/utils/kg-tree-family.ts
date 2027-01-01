@@ -130,6 +130,11 @@ export interface DownUnit {
 
 export interface Column {
     id: number
+    /**
+     * Set when this person has their box elsewhere: the column holds only the children that they share with the person
+     * of the unit.
+     */
+    away?: boolean
     /** The partner link to the person of the unit; a co-parent may have none. */
     partner?: Relation
     /** The children of this column's person and the person of the unit; of the first column: of the person alone. */
@@ -137,6 +142,8 @@ export interface Column {
     /** Where the block of the children starts, and its shelves: known when placed. */
     block?: Block
     blockX?: number
+    /** Across: where the line to the block of the children comes down. Known when placed. */
+    middle?: number
 }
 
 export interface Tree {
@@ -233,14 +240,48 @@ function assignFamilyOf(family: Family, unit: DownUnit, rowOf: number[], take: T
         if (take(id, unit.row)) unit.columns.push({id, children: []});
     }
     const columnOf = new Map(unit.columns.map((column, index) => [column.id, index]));
-    return children.map(({from}) => {
+    const alone: DownUnit[] = [];
+    const units = children.map(({from}) => {
         // The first column that is the other parent, else the person alone.
         const indexes = family.parents[from].map(r => columnOf.get(r.to) ?? 0).filter(index => index > 0);
         const child = unitOf(from, unit.row + 1);
         take(from, child.row);
-        unit.columns[indexes.length > 0 ? lowest(indexes) : 0].children.push(child);
+        if (indexes.length > 0) unit.columns[lowest(indexes)].children.push(child);
+        else alone.push(child);
         return child;
     });
+    // A child of this person is not elsewhere: they get their box right here, below.
+    const elsewhere = (id: number) => family.parents[id].map(r => r.to).filter(to => !columnOf.has(to) && !isChild.has(to));
+    addAwayColumns(unit, alone, elsewhere);
+    return units;
+}
+
+/**
+ * Two or more children whose other parent stands [elsewhere] get a column of their own, after the partners. Else each
+ * would need a long line of their own to that parent. The others stay with the person of the unit.
+ */
+function addAwayColumns(unit: DownUnit, children: DownUnit[], elsewhere: (id: number) => number[]) {
+    const count = new Map<number, number>();
+    const others = children.map(child => elsewhere(child.id));
+    others.flat().forEach(id => count.set(id, (count.get(id) ?? 0) + 1));
+    // Of several such parents the one with the most children here.
+    const chosen = others.map(ids => ids.reduce<number | undefined>(
+        (best, id) => best === undefined || count.get(id)! > count.get(best)! ? id : best, undefined));
+    const groups = new Map<number, DownUnit[]>();
+    children.forEach((child, i) => {
+        const id = chosen[i];
+        if (id === undefined) return;
+        const group = groups.get(id) ?? [];
+        groups.set(id, group);
+        group.push(child);
+    });
+    const away = new Set<DownUnit>();
+    for (const [id, group] of groups) {
+        if (group.length < 2) continue;
+        group.forEach(child => away.add(child));
+        unit.columns.push({id, away: true, children: group});
+    }
+    unit.columns[0].children = children.filter(child => !away.has(child));
 }
 
 /** In the order of birth; by name when no order is known at all. People come already in the order of the page. */

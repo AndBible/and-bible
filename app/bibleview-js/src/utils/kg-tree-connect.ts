@@ -32,12 +32,12 @@ export class Drawing {
     }
 
     line(
-        kind: TreeLine["kind"], from: number, to: number[], points: TreePoint[], uncertain: boolean, arrow = false,
+        kind: TreeLine["kind"], from: number[], to: number[], points: TreePoint[], uncertain: boolean, arrow = false,
     ) {
         const {keys} = this.family;
         const dotted = kind === "ancestor";
         this.lines.push({
-            from: keys[from], to: to.map(id => keys[id]), kind, points, dotted, dashed: uncertain && !dotted, arrow,
+            from: from.map(id => keys[id]), to: to.map(id => keys[id]), kind, points, dotted, dashed: uncertain && !dotted, arrow,
         });
     }
 
@@ -51,7 +51,7 @@ export class Drawing {
      */
     comb(y: number, stemXs: number[], drops: Drop[]): boolean {
         for (const {id, x, kind, from, to, uncertain} of drops) {
-            this.line(kind, from, to, [point(x, y), point(x, this.places[id].y)], uncertain);
+            this.line(kind, [from], to, [point(x, y), point(x, this.places[id].y)], uncertain);
         }
         const xs = stemXs.concat(drops.map(d => d.x));
         const dashed = drops.every(d => d.uncertain);
@@ -83,23 +83,25 @@ const middle = (place: TreePoint) => place.x + BOX_W / 2;
 /** The partner and child lines of the units. */
 export function connectDown(family: Family, drawing: Drawing, units: DownUnit[]) {
     for (const unit of units) {
-        if (unit.columns.length > 1) connectPartners(drawing, unit);
+        if (unit.columns.length > 1) connectPartners(family, drawing, unit);
         for (const column of unit.columns) {
             if (column.children.length > 0) connectChildren(family, drawing, unit, column);
         }
     }
 }
 
-function connectPartners(drawing: Drawing, unit: DownUnit) {
+function connectPartners(family: Family, drawing: Drawing, unit: DownUnit) {
     const {places} = drawing;
     const person = places[unit.id];
     const others = unit.columns.slice(1);
     const lane = partnerLane(person.y);
-    for (const {id, partner} of others) {
+    for (const {id, partner, away} of others) {
+        // No box to come down from: the children of this column hang below the lane.
+        if (away) continue;
         const vertical = [point(middle(places[id]), lane), point(middle(places[id]), places[id].y + BOX_H)];
         if (partner) {
             partner.drawn = true;
-            drawing.line("partner", partner.from, [partner.to], vertical, partner.uncertain);
+            drawing.line("partner", [partner.from], [partner.to], vertical, partner.uncertain);
         } else {
             drawing.trunk(vertical, false);
         }
@@ -109,16 +111,25 @@ function connectPartners(drawing: Drawing, unit: DownUnit) {
         point(person.x + BOX_W, person.y + BOX_H / 2),
         point(turn, person.y + BOX_H / 2),
         point(turn, lane),
-        point(middle(places[others[others.length - 1].id]), lane),
-    ], others.every(c => c.partner?.uncertain));
+        point(others[others.length - 1].middle!, lane),
+    ], others.every(column => isDoubtful(family, unit, column)));
+}
+
+/** Whether all that the lane of the partners leads to in this column is uncertain. */
+function isDoubtful(family: Family, unit: DownUnit, column: Column): boolean {
+    if (!column.away) return column.partner?.uncertain ?? false;
+    return column.children.every(({id}) => family.parents[id].some(r => r.to === unit.id && r.uncertain));
 }
 
 /** From the column box down to the lane of each shelf, by way of the gutter for the further ones. */
 function connectChildren(family: Family, drawing: Drawing, unit: DownUnit, column: Column) {
     const {places} = drawing;
-    const box = places[column.id];
-    const stemX = middle(box);
-    const parents = column.id === unit.id ? [unit.id] : [unit.id, column.id];
+    // All boxes of the unit are in one row, and a column may have none.
+    const rowTop = places[unit.id].y;
+    const stemX = column.middle!;
+    const own = column.id === unit.id;
+    // The link to a parent who stands elsewhere gets its line from [connectAway].
+    const parents = own || column.away ? [unit.id] : [unit.id, column.id];
     const {shelves, gutter} = column.block!;
     const gutterX = column.blockX! + GUTTER / 2;
     const lanes: number[] = [];
@@ -128,17 +139,36 @@ function connectChildren(family: Family, drawing: Drawing, unit: DownUnit, colum
         const drops = column.children.slice(start, start + shelf.parts.length)
             .map(({id}) => childDrop(id, middle(places[id]), family.parents[id].filter(r => parents.includes(r.to))));
         const first = start === 0;
-        const lane = first ? childLane(box.y) : places[drops[0].id].y - CLEARANCE;
+        const lane = first ? childLane(rowTop) : places[drops[0].id].y - CLEARANCE;
         const stems = first ? (gutter > 0 ? [stemX, gutterX] : [stemX]) : [gutterX];
         allDashed = drawing.comb(lane, stems, drops) && allDashed;
         lanes.push(lane);
         start += shelf.parts.length;
     }
     // A partner's line starts at the lane that it hangs from, the person's own at the box.
-    const stemTop = column.id === unit.id ? box.y + BOX_H : partnerLane(box.y);
+    const stemTop = own ? rowTop + BOX_H : partnerLane(rowTop);
     drawing.trunk([point(stemX, stemTop), point(stemX, lanes[0])], allDashed);
     if (lanes.length > 1) {
         drawing.trunk([point(gutterX, lanes[0]), point(gutterX, lanes[lanes.length - 1])], allDashed);
+    }
+}
+
+/**
+ * One arrow from each parent who stands elsewhere to the lane of the children that they share with the person of a
+ * unit. It stands for the links of all of these children to that parent.
+ */
+export function connectAway(family: Family, drawing: Drawing, units: DownUnit[]) {
+    const {places} = drawing;
+    for (const unit of units) {
+        for (const column of unit.columns.filter(c => c.away)) {
+            const relations = column.children.flatMap(({id}) => family.parents[id].filter(r => r.to === column.id));
+            relations.forEach(r => r.drawn = true);
+            const end = point(column.middle!, childLane(places[unit.id].y));
+            const other = places[column.id];
+            const start = point(middle(other), other.y < end.y ? other.y + BOX_H : other.y);
+            const uncertain = relations.some(r => r.uncertain);
+            drawing.line("parent", relations.map(r => r.from), [column.id], [start, end], uncertain, true);
+        }
     }
 }
 
@@ -161,6 +191,10 @@ function busOf(row: number, xs: number[], draw: (y: number) => void): Bus {
  */
 export class Ports {
     private taken = new Map<string, object>();
+    /** By box and rows: where the search stands. Places before it are taken, and they stay taken. */
+    private searches = new Map<string, { step: number, n: number }>();
+    /** How many places have been looked at: the tests watch the work with it. */
+    looked = 0;
 
     constructor(private places: Places) {
     }
@@ -168,22 +202,25 @@ export class Ports {
     /** The x for a line of [owner] at the box of [id], which runs through the channels above [rows]. */
     claim(owner: object, id: number, ...rows: number[]): number {
         // 0, 10, -10, 20, -20 ... and when the width of the box is used up, the same again with half the step.
-        let step = ASIDE;
-        let n = 0;
+        const name = `${id} ${rows.join(" ")}`;
+        const search = this.searches.get(name) ?? {step: ASIDE, n: 0};
+        this.searches.set(name, search);
         for (;;) {
+            const {step, n} = search;
             const offset = Math.ceil(n / 2) * (n % 2 === 1 ? step : -step);
             if (Math.abs(offset) >= BOX_W / 2) {
-                step /= 2;
-                n = 0;
+                search.step /= 2;
+                search.n = 0;
                 continue;
             }
+            this.looked++;
             const x = middle(this.places[id]) + offset;
             const at = rows.map(row => `${row} ${x}`);
             if (at.every(spot => (this.taken.get(spot) ?? owner) === owner)) {
                 at.forEach(spot => this.taken.set(spot, owner));
                 return x;
             }
-            n++;
+            search.n++;
         }
     }
 }
@@ -267,7 +304,7 @@ export function ancestorBuses(family: Family, drawing: Drawing, ports: Ports, ro
             const points = [
                 point(xs[i], places[to].y + BOX_H), point(xs[i], y), point(downX, y), point(downX, places[unit.id].y),
             ];
-            drawing.line("ancestor", unit.id, [to], points, false);
+            drawing.line("ancestor", [unit.id], [to], points, false);
         })));
     }
     return buses;
@@ -316,7 +353,7 @@ export function connectRest(family: Family, drawing: Drawing) {
         const arrow = kind === "parent";
         // [from] is the child of a parent relation, and the line starts at the parent.
         if (arrow) points.reverse();
-        drawing.line(kind, from, [to], points, uncertain, arrow);
+        drawing.line(kind, [from], [to], points, uncertain, arrow);
     }
 }
 

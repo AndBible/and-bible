@@ -17,6 +17,7 @@
 
 import {describe, expect, it} from "vitest";
 import {BOX_H, BOX_W, GAP_X, layoutTree, MARGIN} from "@/utils/kg-tree-layout";
+import {Ports} from "@/utils/kg-tree-connect";
 import treeData from "./data/knowledge-graph/tree.json";
 
 // Builders. A person is a key; the name is the key unless said otherwise.
@@ -91,9 +92,11 @@ function expectOneLinePerLink(input, layout) {
     const keys = new Set(input.people.map(p => p.ref.key));
     const lines = new Map();
     for (const line of layout.lines) {
-        for (const to of line.to) {
-            const id = pairKey(line.kind, line.from, to);
-            lines.set(id, (lines.get(id) ?? 0) + 1);
+        for (const from of line.from) {
+            for (const to of line.to) {
+                const id = pairKey(line.kind, from, to);
+                lines.set(id, (lines.get(id) ?? 0) + 1);
+            }
         }
     }
     const parents = new Map();
@@ -113,10 +116,13 @@ function expectOneLinePerLink(input, layout) {
     expect(bad).toEqual([]);
 }
 
-/** A straight line from box to box, which may pass behind others. */
+/**
+ * A straight line, which may pass behind others: from box to box, or the one arrow that stands for several children,
+ * which ends at their lane.
+ */
 function isCross(line, boxes) {
-    const own = [line.from, ...line.to].map(k => boxes.get(k));
-    return line.points.length === 2 && line.points.every(e => own.some(b => onEdge(e, b)));
+    const own = [...line.from, ...line.to].map(k => boxes.get(k));
+    return line.points.length === 2 && (line.from.length > 1 || line.points.every(e => own.some(b => onEdge(e, b))));
 }
 
 const exact = v => Math.round(v * 1000);
@@ -174,7 +180,7 @@ function expectLinesConnected(layout) {
         if (part.from === undefined) {
             const loose = endsOf(part).filter(end => boxesAt(end).length === 0 && others(end, i).length === 0);
             if (loose.length > 0) bad.push(["loose end of a trunk", loose]);
-        } else if (![part.from, ...part.to].every(key => reached.get(find(i))?.has(key))) {
+        } else if (![...part.from, ...part.to].every(key => reached.get(find(i))?.has(key))) {
             bad.push(["does not get there", part.from, part.to]);
         }
     });
@@ -195,7 +201,7 @@ function expectLineStyles(input, layout) {
             : [pairKey(l.kind, l.from, l.to)]));
     const wrong = layout.lines.filter(line => {
         const dotted = line.kind === "ancestor";
-        const dashed = !dotted && line.to.some(to => unsure.has(pairKey(line.kind, line.from, to)));
+        const dashed = !dotted && line.from.some(from => line.to.some(to => unsure.has(pairKey(line.kind, from, to))));
         return line.dotted !== dotted || line.dashed !== dashed;
     });
     expect(wrong.slice(0, 5)).toEqual([]);
@@ -265,8 +271,22 @@ function expectCrossLines(layout) {
     expect(layout.lines.filter(l => l.arrow !== (l.kind === "parent" && isCross(l, boxes)))).toEqual([]);
     for (const line of layout.lines.filter(l => l.arrow)) {
         expect(onEdge(line.points[0], boxes.get(line.to[0]))).toBe(true);
-        expect(onEdge(line.points[1], boxes.get(line.from))).toBe(true);
+        if (line.from.length === 1) expect(onEdge(line.points[1], boxes.get(line.from[0]))).toBe(true);
+        else expectAtLaneOf(layout, line);
     }
+}
+
+/** The arrow for several children ends on a level trunk of theirs, which leads to each of them. */
+function expectAtLaneOf(layout, arrow) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const parts = [...layout.trunks, ...layout.lines.filter(l => !isCross(l, boxes))];
+    const {find} = touching(parts);
+    const end = arrow.points[1];
+    const lane = layout.trunks.findIndex(t => segments(t.points).some(s => s[0].y === s[1].y && onSegment(end, s)));
+    expect(lane).toBeGreaterThanOrEqual(0);
+    const ofChildren = parts.filter((part, i) => part.from?.length === 1 && arrow.from.includes(part.from[0])
+        && part.kind === "parent" && find(i) === find(lane));
+    expect(ofChildren.map(l => l.from[0]).sort()).toEqual([...arrow.from].sort());
 }
 
 function check(input, opts) {
@@ -441,7 +461,7 @@ describe("family tree layout: the usual families", () => {
             partner("a", "b"), parent("c", "a"), parent("c", "b"), partner("c", "d"),
             parent("g1", "c"), parent("g1", "d"), parent("g2", "c"), parent("g2", "e")));
         expect(rowsOf(layout, ["c", "d", "e", "g1", "g2"])).toEqual([1, 1, 1, 2, 2]);
-        expect(layout.lines.find(l => l.from === "g2").to).toEqual(["c", "e"]);
+        expect(layout.lines.find(l => l.from[0] === "g2").to).toEqual(["c", "e"]);
     });
 
     it("draws a child of two people who are no partners", () => {
@@ -453,11 +473,11 @@ describe("family tree layout: the usual families", () => {
     it("draws the third parent with a line of its own", () => {
         const layout = check(page(["kid", "father", "mother", "legal"],
             parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
-        expect(box(layout, "kid").above).toEqual({roles: [{role: "legal", of: "legal"}], uncertain: false});
+        expect(box(layout, "kid").above).toEqual({roles: [{role: "legal", of: "legal"}], uncertain: false, uncertainOf: null});
         expect(rowsOf(layout, ["father", "mother", "legal"])).toEqual([-1, -1, -1]);
         const down = check(page(["father", "mother", "legal", "kid"],
             parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
-        expect(down.lines.filter(l => l.from === "kid").flatMap(l => l.to).sort()).toEqual(["father", "legal", "mother"]);
+        expect(down.lines.filter(l => l.from[0] === "kid").flatMap(l => l.to).sort()).toEqual(["father", "legal", "mother"]);
     });
 
     it("draws a partner who is a half-sister once", () => {
@@ -487,8 +507,8 @@ describe("family tree layout: the usual families", () => {
         const layout = check(page(["me", "dad", "mum", "step", "half"],
             parent("me", "dad"), parent("me", "mum"), parent("half", "dad"), parent("half", "step"),
             sibling("me", "half", {role: "half-sibling"})));
-        const ofMe = layout.lines.find(l => l.from === "me");
-        const ofHalf = layout.lines.find(l => l.from === "half");
+        const ofMe = layout.lines.find(l => l.from[0] === "me");
+        const ofHalf = layout.lines.find(l => l.from[0] === "half");
         expect(ofMe.points[0].y).not.toBe(ofHalf.points[0].y);
         expect(box(layout, "half").above.roles).toEqual([{role: "half-sibling", of: null}]);
     });
@@ -508,8 +528,8 @@ describe("family tree layout: the usual families", () => {
         expect(rowsOf(layout, ["adam", "eve"])).toEqual([-3, -3]);
         const lines = layout.lines.filter(l => l.kind === "ancestor");
         expect(lines.map(l => [l.dotted, l.dashed])).toEqual([[true, false], [true, false]]);
-        expect(box(layout, "adam").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: false});
-        expect(box(layout, "eve").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: true});
+        expect(box(layout, "adam").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: false, uncertainOf: null});
+        expect(box(layout, "eve").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: true, uncertainOf: null});
     });
 
     it("dashes uncertain lines, and the trunk when all of them are", () => {
@@ -518,12 +538,100 @@ describe("family tree layout: the usual families", () => {
             parent("c1", "a", unsure), parent("c2", "a", unsure)));
         expect(layout.lines.every(l => l.dashed)).toBe(true);
         expect(layout.trunks.every(t => t.dashed)).toBe(true);
-        expect(box(layout, "b").below).toEqual({roles: [{role: "concubine", of: null}], uncertain: true});
+        expect(box(layout, "b").below).toEqual({roles: [{role: "concubine", of: null}], uncertain: true, uncertainOf: null});
+    });
+
+    it("draws the trunk of children solid when only some of them are uncertain", () => {
+        const layout = check(page(["a", "c1", "c2"], parent("c1", "a", {certainty: "uncertain"}), parent("c2", "a")));
+        expect(layout.trunks.map(t => t.dashed)).toEqual(layout.trunks.map(() => false));
+    });
+
+    it("draws the lane of the partners solid unless all of them are uncertain", () => {
+        const unsure = {certainty: "uncertain"};
+        const laneOf = links => check(page(["a", "b", "c"], links)).trunks.map(t => t.dashed);
+        expect(laneOf([partner("a", "b", unsure), partner("a", "c")])).toEqual([false]);
+        expect(laneOf([partner("a", "b"), partner("a", "c", unsure)])).toEqual([false]);
+        expect(laneOf([partner("a", "b", unsure), partner("a", "c", unsure)])).toEqual([true]);
+    });
+
+    it("says which parent is the doubtful one", () => {
+        const unsure = {certainty: "uncertain"};
+        const aboveKid = (...links) => box(check(page(["kid", "a", "b", "c"], links)), "kid").above;
+        expect(aboveKid(parent("kid", "a"), parent("kid", "b", unsure))).toEqual(
+            {roles: [], uncertain: true, uncertainOf: "b"});
+        expect(aboveKid(parent("kid", "a", unsure), parent("kid", "b", unsure)).uncertainOf).toBe(null);
+        expect(aboveKid(parent("kid", "a"), parent("kid", "b")).uncertainOf).toBe(null);
+        expect(aboveKid(parent("kid", "a", unsure))).toEqual({roles: [], uncertain: true, uncertainOf: null});
     });
 
     it("draws every page of the example data", () => {
         const pages = treeData.type === "tree" ? [treeData] : Object.values(treeData);
         pages.forEach(p => check(p));
+    });
+});
+
+describe("family tree layout: children of a parent who stands elsewhere", () => {
+    const kids = range(4, i => `k${i}`);
+    // Milcah is the child of Haran, so she stands there and not beside Nahor, whose children are hers too.
+    const terah = (more = {}, extra = []) => page(["terah", "nahor", "haran", "milcah", "reumah", "r1", ...kids, ...extra],
+        parent("nahor", "terah"), parent("haran", "terah"), parent("milcah", "haran"), partner("nahor", "milcah"),
+        partner("nahor", "reumah"), parent("r1", "nahor"), parent("r1", "reumah"),
+        kids.map((k, i) => [parent(k, "nahor", {seq: i}), parent(k, "milcah", more)]),
+        extra.map(k => parent(k, "nahor")));
+    const arrowsTo = (layout, key) => layout.lines.filter(l => l.arrow && l.to.includes(key));
+
+    it("gives them a block under the one beside whom they stand, with one arrow from the other", () => {
+        const layout = check(terah({}, ["own"]));
+        const arrows = arrowsTo(layout, "milcah");
+        expect(arrows.map(l => [l.from, l.to, l.dashed])).toEqual([[kids, ["milcah"], false]]);
+        expect(layout.lines.filter(l => kids.includes(l.from[0]) && !l.arrow).map(l => l.to))
+            .toEqual(kids.map(() => ["nahor"]));
+        // Nahor's own child first, then those of the partners beside him, then the block without a partner.
+        expect(xOrder(layout, ["own", "r1", ...kids])).toEqual(["own", "r1", ...kids]);
+        expect(xOrder(layout, ["reumah", kids[0]])).toEqual(["reumah", kids[0]]);
+        // The line of the two as partners stays.
+        expect(layout.lines.filter(l => l.kind === "partner" && l.to.includes("milcah"))).toHaveLength(1);
+    });
+
+    it("dashes the arrow when one of its links is uncertain", () => {
+        const input = terah();
+        input.links.find(l => l.from === "k2" && l.to === "milcah").certainty = "uncertain";
+        expect(arrowsTo(check(input), "milcah").map(l => l.dashed)).toEqual([true]);
+    });
+
+    it("draws the lane of the partners solid when only the arrow's links are uncertain", () => {
+        // The other parent is the father of "a", so he stands above.
+        const layout = check(page(["a", "x", "k1", "k2"], parent("a", "x"),
+            ["k1", "k2"].map(k => [parent(k, "a"), parent(k, "x", {certainty: "uncertain"})])));
+        expect(layout.lines.filter(l => l.from.length === 2)).toHaveLength(1);
+        expect(layout.trunks.map(t => t.dashed)).toEqual(layout.trunks.map(() => false));
+    });
+
+    it("draws the lane to such a block solid when only some of its children are uncertain", () => {
+        const layout = check(page(["a", "x", "k1", "k2"], parent("a", "x"), parent("k1", "a", {certainty: "uncertain"}),
+            parent("k2", "a"), parent("k1", "x"), parent("k2", "x")));
+        // The only trunk that turns twice is the lane from the side of "a".
+        expect(layout.trunks.filter(t => t.points.length === 4).map(t => t.dashed)).toEqual([false]);
+    });
+
+    it("keeps the straight arrow for a single child", () => {
+        const layout = check(page(["a", "b", "x", "kid"], parent("b", "a"), parent("x", "a"),
+            parent("kid", "b"), parent("kid", "x")));
+        expect(arrowsTo(layout, "x").map(l => l.from)).toEqual([["kid"]]);
+    });
+
+    it("wraps such a block like any other", () => {
+        check(terah(), {maxPerRow: 1});
+    });
+});
+
+describe("family tree layout: the work of finding a place for a line", () => {
+    it("does not grow with the square of the number of lines at one box", () => {
+        const ports = new Ports([{x: 0, y: 0}]);
+        const count = 2000;
+        const xs = range(count, () => ports.claim({}, 0, 0));
+        expect(new Set(xs).size).toBe(count);
+        expect(ports.looked).toBeLessThan(4 * count);
     });
 });
 
@@ -596,6 +704,12 @@ describe("family tree layout: large trees", () => {
         "20 parents and 479 siblings": others.map((k, i) => i < 20
             ? parent("me", k)
             : [sibling("me", k), parent(k, others[i % 20]), parent(k, others[(i >> 3) % 19]), parent(k, others[(i >> 7) % 17])]),
+        "479 siblings in sets of their own": others.map((k, i) => {
+            if (i < 20) return parent("me", k);
+            // Every sibling another set of the 20 parents: the bits of a scrambled number.
+            const bits = (i * 2654435761) % 1048576;
+            return [sibling("me", k), range(20, b => (bits >> b) & 1 ? parent(k, others[b]) : [])];
+        }),
         "dense parents": range(5000, i => parent(keys[i % 500], keys[(i * 31 + 1 + (i >> 9)) % 500])),
     };
 

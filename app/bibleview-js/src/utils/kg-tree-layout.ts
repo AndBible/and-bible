@@ -25,7 +25,7 @@ import {KgTreeLink, KgTreePage} from "@/types/knowledge-graph";
 import {assign, Family, read} from "@/utils/kg-tree-family";
 import {placeDown, placeRest, placeUp, Places} from "@/utils/kg-tree-place";
 import {
-    ancestorBuses, assignLanes, connectDown, connectRest, Drawing, jointsOf, parentBuses, Ports, siblingBuses,
+    ancestorBuses, assignLanes, connectAway, connectDown, connectRest, Drawing, jointsOf, parentBuses, Ports, siblingBuses,
 } from "@/utils/kg-tree-connect";
 import {BOX_H, BOX_W, channelHeight, CLEARANCE, LANE, lowest, MARGIN, MARK_H} from "@/utils/kg-tree-sizes";
 
@@ -42,6 +42,11 @@ export interface TreeMark {
     /** Distinct. */
     roles: TreeRole[]
     uncertain: boolean
+    /**
+     * Of a child with more than one parent in the tree, of whom exactly one is doubtful: the key of that one, so that
+     * the doubt can be told of the right parent. Else null.
+     */
+    uncertainOf: string | null
 }
 
 export interface TreeBox {
@@ -66,7 +71,8 @@ export interface TreePoint {
 }
 
 export interface TreeLine {
-    from: string
+    /** Mostly one person. The arrow from a parent who stands elsewhere can stand for several children. */
+    from: string[]
     /** One line can stand for the links of a child to both parents. */
     to: string[]
     kind: KgTreeLink["kind"]
@@ -112,9 +118,14 @@ function marks(family: Family): { above: TreeMark[], below: TreeMark[] } {
         }
         mark.uncertain ||= uncertain;
     }
-    const finish = (list: ReturnType<typeof empty>) =>
-        list.map(m => ({roles: [...m.roles.values()], uncertain: m.uncertain}));
-    return {above: finish(above), below: finish(below)};
+    const finish = (list: ReturnType<typeof empty>, doubtful: (id: number) => string | null) =>
+        list.map((m, id) => ({roles: [...m.roles.values()], uncertain: m.uncertain, uncertainOf: doubtful(id)}));
+    const doubtfulParent = (id: number) => {
+        const parents = family.parents[id];
+        const unsure = parents.filter(r => r.uncertain);
+        return parents.length > 1 && unsure.length === 1 ? family.keys[unsure[0].to] : null;
+    };
+    return {above: finish(above, doubtfulParent), below: finish(below, () => null)};
 }
 
 const hasMark = (mark: TreeMark) => mark.roles.length > 0 || mark.uncertain;
@@ -178,7 +189,7 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
 
     const drawing = new Drawing(family, places);
     const ports = new Ports(places);
-    const rowZero = tree.siblings.concat(tree.down[0].columns.map(c => c.id));
+    const rowZero = tree.siblings.concat(tree.down[0].columns.filter(c => !c.away).map(c => c.id));
     const buses = [
         ...parentBuses(family, drawing, ports, tree.rowOf, upRows, rowZero),
         ...siblingBuses(family, drawing, ports, tree.rowOf, upRows),
@@ -197,6 +208,7 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
     connectDown(family, drawing, tree.down);
     // Before the straight lines, which run behind boxes and join nothing.
     const joints = jointsOf([...drawing.trunks, ...drawing.lines]);
+    connectAway(family, drawing, tree.down);
     connectRest(family, drawing);
 
     const {above, below} = marks(family);
