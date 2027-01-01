@@ -32,6 +32,7 @@ function mountButtons(android) {
     const appSettings = reactive({
         enabledExperimentalFeatures: [], llmConfigured: false,
         disableBibleModalButtons: [], disableGenericModalButtons: [],
+        knowledgeGraph: {available: false},
     });
     return mount(AmbiguousActionButtons, {
         attachTo: document.body,

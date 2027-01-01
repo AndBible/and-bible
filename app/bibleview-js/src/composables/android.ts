@@ -81,6 +81,7 @@ export type BibleJavascriptInterface = {
     addGenericParagraphBreakBookmark: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number) => void,
     createWholePageBookmark: (bookInitials: string, bookKey: string) => void,
     compare: (bookInitials: string, verseOrdinal: number, endOrdinal: number) => void,
+    exploreVerses: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     memorize: (bookInitials: string, verseOrdinal: number, endOrdinal: number) => void,
     markAsMemorized: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     addMemorizationTarget: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
@@ -449,6 +450,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.compare(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1);
     }
 
+    function exploreVerses(bookInitials: string, startOrdinal: number, endOrdinal?: number) {
+        window.android.exploreVerses(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1);
+    }
+
     function memorize(bookInitials: string, startOrdinal: number, endOrdinal?: number) {
         window.android.memorize(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1);
     }
@@ -749,6 +754,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         addGenericParagraphBreakBookmark,
         createWholePageBookmark,
         compare,
+        exploreVerses,
         memorize,
         markAsMemorized,
         addMemorizationTarget,

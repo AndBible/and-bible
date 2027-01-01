@@ -105,6 +105,7 @@ object BibleBridgeDecoder {
         "addGenericParagraphBreakBookmark" to Entry("SSII") { a, b -> b.addGenericParagraphBreakBookmark(a.str(0), a.str(1), a.int(2), a.int(3)) },
         "createWholePageBookmark" to Entry("SS") { a, b -> b.createWholePageBookmark(a.str(0), a.str(1)) },
         "compare" to Entry("SII") { a, b -> b.compare(a.str(0), a.int(1), a.int(2)) },
+        "exploreVerses" to Entry("SII") { a, b -> b.exploreVerses(a.str(0), a.int(1), a.int(2)) },
         "memorize" to Entry("SII") { a, b -> b.memorize(a.str(0), a.int(1), a.int(2)) },
         "markAsMemorized" to Entry("SII") { a, b -> b.markAsMemorized(a.str(0), a.int(1), a.int(2)) },
         "addMemorizationTarget" to Entry("SII") { a, b -> b.addMemorizationTarget(a.str(0), a.int(1), a.int(2)) },

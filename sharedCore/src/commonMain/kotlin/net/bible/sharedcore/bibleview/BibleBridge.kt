@@ -68,6 +68,7 @@ interface BibleBridge {
     fun addGenericParagraphBreakBookmark(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int)
     fun createWholePageBookmark(bookInitials: String, bookKey: String)
     fun compare(bookInitials: String, verseOrdinal: Int, endOrdinal: Int)
+    fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
     fun memorize(bookInitials: String, verseOrdinal: Int, endOrdinal: Int)
     fun markAsMemorized(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
     fun addMemorizationTarget(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
