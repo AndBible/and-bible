@@ -96,8 +96,12 @@ describe("the cursor of the opened editor", () => {
         "<div>first</div><div>last</div>\n",
         "<div>first</div>\n<div>last</div> \n ",
         "<ul>\n<li>first</li>\n<li>last</li>\n</ul>\n",
+        // Two whitespace nodes, where the sanitizer removed a comment.
+        "<div>first</div><div>last</div>\n<!--x-->\n",
     ])("skips the whitespace after the last block of %j", html => {
         const content = root(html);
+        // As the sanitizer does.
+        [...content.childNodes].filter(n => n.nodeType === Node.COMMENT_NODE).forEach(n => n.remove());
         place(content, null);
         const [node, offset] = cursor();
         expect([node.textContent, offset]).toEqual(["last", 4]);

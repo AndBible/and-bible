@@ -35,14 +35,12 @@ const LINE_ENDS = "address, article, aside, blockquote, br, caption, dd, div, dl
 
 /** The last child of [node], leaving out the whitespace that the HTML has after a block. */
 function lastContent(node: Node): ChildNode | null {
-    let last = node.lastChild;
-    // Not \s: a non-breaking space is text.
-    while (last?.nodeType === Node.TEXT_NODE && /^[ \t\n\r\f]*$/.test(last.textContent!)) {
-        const previous: ChildNode | null = last.previousSibling;
-        if (!(previous instanceof Element && previous.matches(LINE_ENDS))) break;
-        last = previous;
+    let before: ChildNode | null = node.lastChild;
+    // Not \s: a non-breaking space is text. There can be several such nodes in a row.
+    while (before?.nodeType === Node.TEXT_NODE && /^[ \t\n\r\f]*$/.test(before.textContent!)) {
+        before = before.previousSibling;
     }
-    return last;
+    return before instanceof Element && before.matches(LINE_ENDS) ? before : node.lastChild;
 }
 
 /** The place in the text of [root] at the viewport position ([x], [y]), or null when that is not in the text. */

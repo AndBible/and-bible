@@ -57,6 +57,8 @@ beforeEach(() => {
     });
     scrollBy = vi.fn();
     vi.stubGlobal("scrollBy", scrollBy);
+    // Where the on-screen keyboard is told of; jsdom has none.
+    vi.stubGlobal("visualViewport", new EventTarget());
     // jsdom has no editing commands; pell calls them on init.
     document.execCommand = vi.fn();
     document.queryCommandState = vi.fn(() => false);
@@ -121,9 +123,8 @@ describe.each(["HTML", "MARKDOWN"])("a %s note opened", format => {
         expect(document.activeElement).toBe(field);
         // A textarea's cursor is at its end: the browser's focus would jump there.
         if (format === "MARKDOWN") expect(field.focus).toHaveBeenLastCalledWith({preventScroll: true});
-        window.dispatchEvent(new Event("resize"));
-        window.visualViewport?.dispatchEvent(new Event("resize"));
-        if (format === "MARKDOWN") expect(scrollBy).toHaveBeenCalled();
+        window.visualViewport.dispatchEvent(new Event("resize"));
+        expect(scrollBy).toHaveBeenCalled();
     });
 
     it("keeps the line of the cursor in view when the keyboard shrinks the field", async () => {
