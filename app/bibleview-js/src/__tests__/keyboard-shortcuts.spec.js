@@ -8,11 +8,12 @@ afterEach(() => { for (const wrapper of wrappers.splice(0)) wrapper.unmount(); }
 
 function keyboard() {
     const commands = [];
+    const scrollToTextEnd = vi.fn(() => true);
     let api;
     wrappers.push(mount(defineComponent({
         setup() {
             api = useKeyboard({onKeyDown: key => commands.push(key), setEditing: vi.fn()},
-                {doScrolling: vi.fn()}, ref(20));
+                {doScrolling: vi.fn()}, ref(20), scrollToTextEnd);
             return () => null;
         },
     })));
@@ -21,7 +22,7 @@ function keyboard() {
         document.dispatchEvent(event);
         return event;
     };
-    return {commands, api, press};
+    return {commands, api, press, scrollToTextEnd};
 }
 
 describe("reading shortcut ownership", () => {
@@ -36,6 +37,18 @@ describe("reading shortcut ownership", () => {
         expect(commands).toEqual([]);
         expect(press("KeyF", {ctrlKey: true}).defaultPrevented).toBe(true);
         expect(commands).toEqual(["CtrlKeyF"]);
+    });
+
+    it("leaves End to the editor while a note is edited, wherever the focus is (#4445)", async () => {
+        const {api, press, scrollToTextEnd} = keyboard();
+        api.editorMode.value++;
+        await nextTick();
+        // As after a tap on the editor's toolbar: the key does not come from the text field itself.
+        expect(press("End", {key: "End"}).defaultPrevented).toBe(false);
+        expect(scrollToTextEnd).not.toHaveBeenCalled();
+        api.editorMode.value--;
+        await nextTick();
+        expect(press("End", {key: "End"}).defaultPrevented).toBe(true);
     });
 
     it("is editing only while an editor is open", () => {

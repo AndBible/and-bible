@@ -23,7 +23,8 @@
 
 type EscapeWindow = Window & {androidEscape?: {escape: () => void}};
 
-function isEditable(node: EventTarget | null): boolean {
+/** Whether a key pressed on [node] belongs to a text field or an editor. */
+export function isEditable(node: EventTarget | null): boolean {
     const n = node as HTMLElement | null;
     if (!n || n.nodeType !== 1) return false;
     const tag = n.tagName;

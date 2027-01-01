@@ -308,6 +308,7 @@ export function useInfiniteScroll(
 
     return {
         documentsCleared,
+        addMoreAtEnd,
         loadingAtEnd,
         loadingAtTop,
         loadTextAtTop,

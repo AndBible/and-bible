@@ -19,14 +19,14 @@
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
       <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" :caret="tappedCaret" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
     </div>
     <template v-else>
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
-        <div v-html="displayHtml"/>
+        <div ref="displayedText" v-html="displayHtml"/>
       </div>
       <div class="placeholder" v-else-if="showPlaceholder && !exportMode" @click="handleClicks">
         <slot>
@@ -57,6 +57,7 @@ import {TextContentType} from "@/types/client-objects";
 import {Marked} from "marked";
 import DOMPurify from "dompurify";
 import {PURIFY_CONFIG} from "@/composables/slot-html-content";
+import {NoteCaret, noteCaretAt} from "@/composables/note-caret";
 
 const markdownParser = new Marked({breaks: true, gfm: true});
 
@@ -104,6 +105,9 @@ const displayHtml = computed(() => {
 const editMode = ref<boolean>(props.editDirectly);
 const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
+const displayedText = ref<HTMLElement | null>(null);
+/** Where the displayed note was tapped to open the editor (#4461). */
+const tappedCaret = ref<NoteCaret | null>(null);
 const exportMode = inject(exportModeKey, ref(false));
 /** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
 let madeFrom = "";
@@ -119,6 +123,7 @@ function cancelFunc() {
 
 watch(editMode, (mode, oldValue) => {
     if (!mode) {
+        tappedCaret.value = null;
         emit("closed", editText.value);
     }
     else {
@@ -176,6 +181,7 @@ function handleClicks(event: MouseEvent) {
         return;
     }
     if (!props.disableClickToEdit && !props.readOnly) {
+        tappedCaret.value = displayedText.value && noteCaretAt(displayedText.value, event.clientX, event.clientY);
         editMode.value = true;
     }
 }

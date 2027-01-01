@@ -133,7 +133,7 @@ import {setupEventBusListener} from "@/eventbus";
 import {useScroll} from "@/composables/scroll";
 import {useTapPageTurns} from "@/composables/tap-page-turns";
 import {clearLog, useAndroid} from "@/composables/android";
-import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
+import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame, setupDocumentEventListener} from "@/utils";
 import ErrorBox from "@/components/ErrorBox.vue";
 import BookmarkModal from "@/components/modals/BookmarkModal.vue";
 import DevelopmentMode from "@/components/DevelopmentMode.vue";
@@ -226,7 +226,7 @@ const changesWhileLoading = useChangesWhileLoading(globalBookmarks.bookmarkMap);
 const android = useAndroid(globalBookmarks, config);
 const modal = useModal(android);
 provide(modalKey, modal);
-const keyboard = useKeyboard(android, scroll, lineHeight);
+const keyboard = useKeyboard(android, scroll, lineHeight, scrollToTextEnd);
 provide(keyboardKey, keyboard);
 const {isEditing} = keyboard;
 
@@ -238,7 +238,7 @@ function getFootNoteCount() {
 
 provide(footnoteCountKey, {getFootNoteCount});
 
-const {closeModals, modalOpen} = modal;
+const {closeModals, modalOpen, blockingModalOpen} = modal;
 
 const mounted = ref(false);
 
@@ -281,6 +281,7 @@ provide(customFeaturesKey, customFeatures);
 
 const {
     documentsCleared,
+    addMoreAtEnd,
     loadingAtEnd,
     loadingAtTop,
     loadTextAtTop,
@@ -290,6 +291,37 @@ const {
     reachedEnd,
     reachedStart,
 } = useInfiniteScroll(android, documents, config);
+
+// Where the reader pressed last: with nothing focused, as after a click on plain text, the browser's scrolling keys
+// still go to the box that was clicked.
+let lastPressed: EventTarget | null = null;
+setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
+    lastPressed = event.target;
+}, {capture: true, passive: true});
+
+/** Whether [node] is in a list of a dialog that scrolls, which the browser's End scrolls instead of the page. */
+function isInScrollingDialogBox(node: EventTarget | null): boolean {
+    if (!(node instanceof Element) || !node.closest("#modals")) return false;
+    for (let el: Element | null = node; el && el.id !== "modals"; el = el.parentElement) {
+        const {overflowY} = getComputedStyle(el);
+        if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) return true;
+    }
+    return false;
+}
+
+/**
+ * The End key: the end of the text at the bottom of the view, not the end of the page (#4445). Also beside a dialog that
+ * does not block the page, such as the verse menu that a click on a verse opens: it stays open, as with Page Down.
+ */
+function scrollToTextEnd(target: EventTarget | null): boolean {
+    const pressed = target === document.body ? lastPressed : target;
+    if (blockingModalOpen.value || isInScrollingDialogBox(pressed)) return false;
+    updateContentMetrics();
+    doScrolling(maxScrollY.value, 0);
+    // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
+    addMoreAtEnd();
+    return true;
+}
 
 const showChapterNavButtons = computed(() => {
     return documentSupportsChapterNavigation.value && !infiniteScrollIsEnabled.value;
@@ -752,8 +784,11 @@ a {
   height: 1em;
 }
 
+// The empty space below the text must not be the browser's scroll anchor. Anchored to it, a view below the text moves
+// down with every chapter added above it: it stays blank and the next chapter is loaded again and again (#4445).
 #bottom {
   padding-bottom: 200vh;
+  overflow-anchor: none;
 }
 
 .modal-action-button {

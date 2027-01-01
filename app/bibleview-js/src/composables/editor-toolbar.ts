@@ -124,7 +124,8 @@ function textareaCursorTop(textarea: HTMLTextAreaElement): number | null {
     const style = getComputedStyle(textarea);
     for (const name of MIRRORED_STYLES) copy.style[name] = style[name];
     Object.assign(copy.style, {position: "absolute", visibility: "hidden", whiteSpace: "pre-wrap", top: "0", left: "0"});
-    copy.textContent = textarea.value.substring(0, textarea.selectionEnd);
+    const end = textarea.selectionDirection === "backward" ? textarea.selectionStart : textarea.selectionEnd;
+    copy.textContent = textarea.value.substring(0, end);
     const cursor = document.createElement("span");
     cursor.textContent = "\u200b";
     copy.append(cursor);
@@ -139,24 +140,35 @@ function cursorTop(): number | null {
     if (document.activeElement instanceof HTMLTextAreaElement) return textareaCursorTop(document.activeElement);
     const selection = window.getSelection();
     if (!selection?.rangeCount) return null;
-    const range = selection.getRangeAt(0);
-    // A cursor on an empty line has no rectangle of its own; the line's element has.
+    // The end of a selection that moves, which is not the start of its range.
     const {focusNode} = selection;
+    let range = selection.getRangeAt(0);
+    if (!selection.isCollapsed && focusNode) {
+        range = document.createRange();
+        range.setStart(focusNode, selection.focusOffset);
+    }
+    // A cursor on an empty line has no rectangle of its own; the line's element has.
     const line = focusNode instanceof Element ? focusNode.childNodes[selection.focusOffset] ?? focusNode : null;
     const rect = range.getClientRects?.()[0] ?? (line instanceof Element ? line.getBoundingClientRect() : null);
     return rect?.height ? rect.top : null;
 }
 
 /**
- * Keeps the line of the cursor in view in [getField], the text of a note in a low popup (`ModalDialog`, #4436): the field
- * shrinks to a line or two when the on-screen keyboard opens, and browsers do not scroll it for that.
+ * Keeps the line of the cursor in view in [getField], the text of a note, when the field shrinks, as a popup's does when
+ * the on-screen keyboard opens (#4461): browsers do not scroll it for that. A field that grows is left where the reader
+ * scrolled it, except in a low popup (`ModalDialog`, #4436), whose field is a line or two.
  */
-export function useCursorInLowField(getField: () => HTMLElement | null | undefined) {
+export function useCursorInShrinkingField(getField: () => HTMLElement | null | undefined) {
     let observer: ResizeObserver | undefined;
+
+    let height = 0;
 
     function reveal() {
         const field = getField();
-        if (!field || document.activeElement !== field || !field.closest(".low")) return;
+        if (!field) return;
+        const shrunk = field.clientHeight < height;
+        height = field.clientHeight;
+        if (document.activeElement !== field || !(shrunk || field.closest(".low"))) return;
         const top = cursorTop();
         if (top === null) return;
         const {fontSize, lineHeight} = getComputedStyle(field);
