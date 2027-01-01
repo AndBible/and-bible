@@ -81,12 +81,22 @@ data class KgCandidate(val lat: Double, val lon: Double, val score: Int, val lab
 
 /** The way of a journey. */
 @Serializable
-data class KgRoute(val event: KgRef, val legs: List<KgLeg>)
+data class KgRoute(
+    val event: KgRef,
+    /** Of why the journey is on this map: that the person was on it, or that the verses tell of it. */
+    val certainty: String,
+    val legs: List<KgLeg>,
+)
 
 @Serializable
 data class KgLeg(
     /** The part of the journey that the leg is; null for a journey without parts. */
     val event: KgRef?,
+    /**
+     * The weaker one of the [KgRoute.certainty] and of that the leg is a part of the journey; not weaker than that of a reason
+     * of its own for which the leg is on this map. The doubt about a single place is in its [KgStop.uncertain].
+     */
+    val certainty: String,
     /** In the order of travel, at least two. */
     val stops: List<KgStop>,
 )
@@ -97,6 +107,7 @@ data class KgStop(
     val place: String,
     /** `origin`, `waypoint`, `destination` or any other text. */
     val role: String?,
+    /** It is uncertain that the journey went there. That the journey itself is uncertain here is in [KgLeg.certainty]. */
     val uncertain: Boolean,
 )
 

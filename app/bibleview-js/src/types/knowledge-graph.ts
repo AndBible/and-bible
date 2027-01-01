@@ -226,12 +226,15 @@ export interface KgStop {
     place: string
     /** "origin", "waypoint", "destination" or any other text. */
     role: string | null
+    /** It is uncertain that the journey went there. The doubt about the whole leg is in its certainty. */
     uncertain: boolean
 }
 
 export interface KgLeg {
     /** The part of the journey that the leg is; null for a journey without parts. */
     event: KgRef | null
+    /** That the leg belongs on this map. An uncertain one is to be drawn with a broken line, and with the text of the certainty. */
+    certainty: KgCertainty
     /** In the order of travel, at least two. */
     stops: KgStop[]
 }
@@ -239,6 +242,8 @@ export interface KgLeg {
 /** The way of a journey. */
 export interface KgRoute {
     event: KgRef
+    /** That the journey belongs on this map: the person was on it, or the verses tell of it. */
+    certainty: KgCertainty
     legs: KgLeg[]
 }
 

@@ -23,9 +23,9 @@ import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
 /** The maps of a graph with the [features]. */
 internal class KgMap(private val db: SQLiteConnection, private val texts: KgTexts, private val features: Set<String>) {
     private class Stop(val place: KgEntityRow, val role: String?, val certainty: Int)
-    private class Leg(val event: KgEntityRow, val stops: List<Stop>)
+    private class Leg(val event: KgEntityRow, val certainty: Int, val stops: List<Stop>)
     private class Part(val event: KgEntityRow, val certainty: Int, val source: Long)
-    private class Route(val event: KgEntityRow, val legs: List<Leg>)
+    private class Route(val event: KgEntityRow, val certainty: Int, val legs: List<Leg>)
     private class Position(val lat: Double, val lon: Double, val score: Int, val label: String?, val certainty: Int, val source: Long)
 
     /** What a map is of. */
@@ -87,8 +87,8 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
             )
         }
         val routes = content.routes.map { route ->
-            KgRoute(refs.getValue(route.event), route.legs.map { leg ->
-                KgLeg(refs.getValue(leg.event).takeIf { leg.event != route.event }, leg.stops.map { stop ->
+            KgRoute(refs.getValue(route.event), KgCertainty.word(route.certainty), route.legs.map { leg ->
+                KgLeg(refs.getValue(leg.event).takeIf { leg.event != route.event }, KgCertainty.word(leg.certainty), leg.stops.map { stop ->
                     KgStop(stop.place.key, stop.role, stop.certainty == KgCertainty.UNCERTAIN)
                 })
             })
@@ -150,56 +150,121 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     private fun Content.addEvents(events: Map<KgEntityRow, Int>) {
         if (events.isEmpty()) return
         val parts = parts(events.keys)
-        val all = events.keys + parts.values.flatten().map { it.event }
-        val locations = db.relationsOf(all.map { it.id }, "subject", "relation.predicate = 'location' AND ${adopted("relation")}")
-            .filter { it.target.type == "place" }.groupBy { it.subject }
+        parts.values.forEach { ofWhole -> ofWhole.mapTo(sources) { it.source } }
         val order = KgEvents(db).also { it.load(events.keys) }.byTime
         // The parts of another event are on its route.
         val partIds = parts.values.flatten().mapTo(HashSet()) { it.event.id }
         val starts = events.keys.sortedWith(compareBy<KgEntityRow> { it.id in partIds }.then(order))
-        val seen = HashSet<KgEntityRow>()
-        val later = ArrayList<Pair<KgEntityRow, Int>>()
-        var stops = 0
+        val certainties = certainties(starts.associateWith { events.getValue(it) }, parts)
+        val locations = db.relationsOf(certainties.keys.map { it.id }, "subject", "relation.predicate = 'location' AND ${adopted("relation")}")
+            .filter { it.target.type == "place" }.groupBy { it.subject }
 
-        /**
-         * The legs of [event] in order: those of its parts, or else its own way. An event is taken once, also from a circle and
-         * when several journeys share it, so that the work does not grow with their number.
-         */
-        fun legs(event: KgEntityRow, certainty: Int, depth: Int): List<Leg> {
-            if (!seen.add(event)) return emptyList()
-            val own = locations[event].orEmpty()
-            own.mapTo(sources) { it.source }
-            own.mapTo(later) { it.target to maxOf(it.certainty, certainty) }
-            val ofParts = if (depth < MAX_DEPTH) parts[event].orEmpty().flatMap { part ->
-                sources += part.source
-                // A part can also be here for itself, and more surely.
-                val asPart = maxOf(certainty, part.certainty)
-                legs(part.event, minOf(asPart, events[part.event] ?: asPart), depth + 1)
-            } else emptyList()
-            return ofParts.ifEmpty { way(own)?.let { listOf(Leg(event, it)) }.orEmpty() }
+        val ofEvents = LinkedHashMap<KgEntityRow, Int>()
+        for ((event, certainty) in certainties) for (location in locations[event].orEmpty()) {
+            sources += location.source
+            val ofThis = maxOf(location.certainty, certainty)
+            ofEvents[location.target] = minOf(ofEvents[location.target] ?: ofThis, ofThis)
         }
-
-        val found = starts.mapNotNull { event ->
-            if (event in seen) return@mapNotNull null
-            val legs = legs(event, events.getValue(event), 0)
-            if (legs.isEmpty()) null else Route(event, legs)
+        if ("routes" in features) {
+            routes += Journeys(events, certainties, parts, locations).routes(starts)
+            routes.sortWith { a, b -> order.compare(a.event, b.event) }
         }
-        if ("routes" in features) for (route in found) {
-            val legs = route.legs.takeWhile { leg -> (stops + leg.stops.size <= MAX_STOPS).also { if (it) stops += leg.stops.size } }
-            if (legs.isEmpty()) break
-            routes += Route(route.event, legs)
-        }
-        routes.sortWith { a, b -> order.compare(a.event, b.event) }
         // First, so that the limit on the places leaves them.
-        val certainties = later.groupBy({ it.first }, { it.second }).mapValues { (_, same) -> same.min() }
-        for (route in routes) for (leg in route.legs) for (stop in leg.stops) add(stop.place, certainties.getValue(stop.place))
-        for ((place, certainty) in certainties) add(place, certainty)
+        for (route in routes) for (leg in route.legs) for (stop in leg.stops) add(stop.place, ofEvents.getValue(stop.place))
+        for ((place, certainty) in ofEvents) add(place, certainty)
     }
 
-    /** The places of an event in the order of travel, or null when it has no such order or stays in one place. */
-    private fun way(locations: List<KgRelation>): List<Stop>? = locations.filter { it.seq != null }
-        .sortedWith(compareBy({ it.seq }, { it.certainty }, { it.id })).distinctBy { it.seq to it.target }
-        .map { Stop(it.target, it.role, it.certainty) }.takeIf { stops -> stops.any { it.place != stops.first().place } }
+    /**
+     * How sure it is that each of [events] and of their parts belongs on the map, by the surest way: an event for its own reason,
+     * or as a part of another one. Each event is taken once, so a circle ends.
+     */
+    private fun certainties(events: Map<KgEntityRow, Int>, parts: Map<KgEntityRow, List<Part>>): Map<KgEntityRow, Int> {
+        val found = LinkedHashMap(events)
+        for (certainty in KgCertainty.STATED..KgCertainty.UNCERTAIN) {
+            val open = ArrayDeque(found.filterValues { it == certainty }.keys)
+            while (open.isNotEmpty()) for (part in parts[open.removeFirst()].orEmpty()) {
+                val asPart = maxOf(certainty, part.certainty)
+                if (asPart >= (found[part.event] ?: Int.MAX_VALUE)) continue
+                found[part.event] = asPart
+                if (asPart == certainty) open += part.event
+            }
+        }
+        return found
+    }
+
+    /**
+     * Finds the routes of [events]. Journeys can share parts, and then each has them. The work is bounded all the same: a journey
+     * is only looked through when it gives a leg, and all legs together have at most [MAX_STOPS] stops.
+     */
+    private class Journeys(
+        private val events: Map<KgEntityRow, Int>, private val certainties: Map<KgEntityRow, Int>,
+        private val parts: Map<KgEntityRow, List<Part>>, locations: Map<KgEntityRow, List<KgRelation>>,
+    ) {
+        private val ways = HashMap<KgEntityRow, List<Stop>>().also { ways ->
+            for ((event, own) in locations) way(own)?.let { ways[event] = it }
+        }
+
+        /** How many steps down from an event the nearest one with a way is. Without those that have none below them. */
+        private val steps = HashMap<KgEntityRow, Int>().also { steps ->
+            val wholes = HashMap<KgEntityRow, ArrayList<KgEntityRow>>()
+            for ((whole, ofWhole) in parts) for (part in ofWhole) wholes.getOrPut(part.event) { ArrayList() } += whole
+            ways.keys.associateWithTo(steps) { 0 }
+            val open = ArrayDeque(ways.keys)
+            while (open.isNotEmpty()) {
+                val event = open.removeFirst()
+                for (whole in wholes[event].orEmpty()) if (whole !in steps) {
+                    steps[whole] = steps.getValue(event) + 1
+                    open += whole
+                }
+            }
+        }
+
+        private var stops = 0
+        private var isFull = false
+
+        /** The routes of [starts], the events that are no part of another one first. */
+        fun routes(starts: List<KgEntityRow>): List<Route> {
+            val routes = ArrayList<Route>()
+            val onRoutes = HashSet<KgEntityRow>()
+            for (event in starts) {
+                if (isFull) break
+                if (event in onRoutes || !leadsToWay(event, 0)) continue
+                val certainty = certainties.getValue(event)
+                val legs = ArrayList<Leg>()
+                val seen = HashSet<KgEntityRow>()
+                addLegs(event, certainty, 0, seen, legs)
+                onRoutes += seen
+                if (legs.isNotEmpty()) routes += Route(event, certainty, legs)
+            }
+            return routes
+        }
+
+        private fun leadsToWay(event: KgEntityRow, depth: Int) = steps[event]?.let { depth + it <= MAX_DEPTH } ?: false
+
+        /** Adds to [legs] those of [event] in order: those of its parts, or else its own way. Those in [seen] are on the route already. */
+        private fun addLegs(event: KgEntityRow, certainty: Int, depth: Int, seen: MutableSet<KgEntityRow>, legs: MutableList<Leg>) {
+            if (!seen.add(event)) return
+            val before = legs.size
+            for (part in parts[event].orEmpty()) {
+                if (isFull) return
+                if (!leadsToWay(part.event, depth + 1)) continue
+                // A part can also be here for itself, and more surely.
+                val asPart = maxOf(certainty, part.certainty)
+                addLegs(part.event, minOf(asPart, events[part.event] ?: asPart), depth + 1, seen, legs)
+            }
+            if (isFull || legs.size > before) return
+            val way = ways[event] ?: return
+            if (stops + way.size > MAX_STOPS) isFull = true else {
+                stops += way.size
+                legs += Leg(event, certainty, way)
+            }
+        }
+
+        /** The places of an event in the order of travel, or null when it has no such order or stays in one place. */
+        private fun way(locations: List<KgRelation>): List<Stop>? = locations.filter { it.seq != null }
+            .sortedWith(compareBy({ it.seq }, { it.certainty }, { it.id })).distinctBy { it.seq to it.target }
+            .map { Stop(it.target, it.role, it.certainty) }.takeIf { stops -> stops.any { it.place != stops.first().place } }
+    }
 
     /** The parts of [events], of their parts and so on, in their order, by the event that they belong to. */
     private fun parts(events: Set<KgEntityRow>): Map<KgEntityRow, List<Part>> {

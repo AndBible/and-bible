@@ -363,6 +363,50 @@ class KgHostileGraphTest {
         assertEquals(1, (timed { graph.page(KgKey.Verses(1001001, 1001002), "en") } as KgPage.Verses).views.count { it.label == "chapter" })
     }
 
+    /**
+     * [LINKS] journeys of one person that share a part with [LINKS] parts of its own, of which only the last has a way. To look
+     * through them again for each journey takes too long.
+     */
+    @Test fun aMapOfManyJourneysThatShareManyParts() {
+        val n = numbers(LINKS)
+        val parts = 100 + LINKS
+        val graph = viewGraph(
+            "INSERT INTO entity VALUES (1, 'person:e', 'person', NULL), (2, 'place:a', 'place', NULL), (3, 'place:b', 'place', NULL), " +
+                "(4, 'event:shared', 'event', NULL)",
+            "INSERT INTO location VALUES (2, 1, 1, 900, NULL, 'stated', 1), (3, 2, 2, 900, NULL, 'stated', 1)",
+            "$n INSERT INTO entity SELECT 100 + i, 'event:journey' || i, 'event', NULL FROM n",
+            "$n INSERT INTO entity SELECT $parts + i, 'event:part' || i, 'event', NULL FROM n",
+            "$n INSERT INTO relation SELECT i, 100 + i, 'participant', 1, NULL, NULL, 'stated', 1 FROM n",
+            "$n INSERT INTO relation SELECT $LINKS + i, 4, 'part-of', 100 + i, NULL, NULL, 'uncertain', 1 FROM n",
+            "$n INSERT INTO relation SELECT ${2 * LINKS} + i, $parts + i, 'part-of', 4, NULL, i, 'stated', 1 FROM n",
+            "INSERT INTO relation VALUES (${3 * LINKS + 1}, ${parts + LINKS}, 'location', 2, NULL, 1, 'stated', 1), " +
+                "(${3 * LINKS + 2}, ${parts + LINKS}, 'location', 3, NULL, 2, 'stated', 1)",
+        )
+        val map = view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), graph)
+        assertEquals(500, map.routes.size)
+        assertEquals(setOf(listOf<String?>("event:part$LINKS")), map.routes.mapTo(HashSet()) { route -> route.legs.map { it.event?.key } })
+        assertEquals(listOf("uncertain", "uncertain"), map.markers.map { it.certainty })
+    }
+
+    /** Ten levels of events, each a part of all those above it, and nothing with a way but what is too deep to be followed. */
+    @Test fun aMapOfJourneysWithVeryManyWaysDown() {
+        val (width, levels) = 70 to 12
+        val graph = viewGraph(
+            "INSERT INTO entity VALUES (1, 'person:e', 'person', NULL), (2, 'place:a', 'place', NULL), (3, 'place:b', 'place', NULL)",
+            "INSERT INTO location VALUES (2, 1, 1, 900, NULL, 'stated', 1), (3, 2, 2, 900, NULL, 'stated', 1)",
+            "${numbers(width * levels)} INSERT INTO entity SELECT 99 + i, 'event:' || i, 'event', NULL FROM n",
+            "${numbers(width)} INSERT INTO relation SELECT i, 99 + i, 'participant', 1, NULL, NULL, 'stated', 1 FROM n",
+            "${numbers(width * width * (levels - 1))} INSERT INTO relation SELECT 1000 + i, 100 + $width + (i - 1) / $width, 'part-of', " +
+                "100 + ((i - 1) / $width / $width) * $width + (i - 1) % $width, NULL, NULL, 'stated', 1 FROM n",
+            "${numbers(width)} INSERT INTO relation SELECT 100000 + i, 99 + ${width * (levels - 1)} + i, 'location', 2, NULL, 1, 'stated', 1 FROM n",
+            "${numbers(width)} INSERT INTO relation SELECT 200000 + i, 99 + ${width * (levels - 1)} + i, 'location', 3, NULL, 2, 'stated', 1 FROM n",
+        )
+        assertEquals(emptyList(), view<KgPage.Map>(KgKey.Map(KgScope.Entity("person:e")), graph).routes)
+        // One level nearer, they can be reached.
+        val routes = view<KgPage.Map>(KgKey.Map(KgScope.Entity("event:${width + 1}")), graph).routes
+        assertEquals(width, routes.single().legs.size)
+    }
+
     /** [ROWS] events with many times, all with one person, and the whole Bible mentions places. */
     @Test fun aTimelineAndAMapOfVeryManyRows() {
         val graph = viewGraph(

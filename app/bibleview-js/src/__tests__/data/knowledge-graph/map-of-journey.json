@@ -55,6 +55,7 @@
         "name": "The wandering",
         "summary": null
       },
+      "certainty": "stated",
       "legs": [
         {
           "event": {
@@ -63,6 +64,7 @@
             "name": "The long walk",
             "summary": "Alef walks from Black Tarn by Reed Ford to Holm."
           },
+          "certainty": "stated",
           "stops": [
             {
               "place": "place:tarn",
@@ -88,6 +90,7 @@
             "name": "The homeward walk",
             "summary": null
           },
+          "certainty": "stated",
           "stops": [
             {
               "place": "place:holm",

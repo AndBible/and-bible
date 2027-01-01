@@ -184,16 +184,29 @@ A marker:
 | `certainty` | the weaker one of the certainty of the position and that of why the place is on this map |
 | `candidates` | the other positions that have been proposed, the most likely first, at most 20: `lat`, `lon`, `score`, `label` |
 
-A route is `{"event", "legs"}`, where `event` is a ref. A leg:
+A route:
+
+| Property | Content |
+|---|---|
+| `event` | a ref: the journey |
+| `certainty` | of why the journey is on this map: that the person was on it, or that the verses tell of it. `stated` on the map of the journey itself |
+| `legs` | at least one, in the order of travel |
+
+A leg:
 
 | Property | Content |
 |---|---|
 | `event` | a ref: the part of the journey that this leg is. Null when the journey has no parts; then it has one leg |
-| `stops` | at least two, in the order of travel: `place`, the key of an entity; `role`, `origin`, `waypoint`, `destination`, another text or null; `uncertain`, true when it is uncertain that the journey went there |
+| `certainty` | the weaker one of the `certainty` of the route and that of the leg being a part of the journey. When the leg is on this map for a reason of its own too (the person was surely on this leg, but only perhaps on the whole journey), it is not weaker than that |
+| `stops` | at least two, in the order of travel: `place`, the key of an entity; `role`, `origin`, `waypoint`, `destination`, another text or null; `uncertain`, true when it is uncertain that the journey went there. It says nothing of the `certainty` of the leg |
 
 - A place can be there several times. It has a position when a marker has the same key; otherwise it is in `notLocated`.
 - All legs together have at most 1,000 stops. What is beyond that has no lines, but its places have markers.
-- A part that several journeys of the same map share is a leg of only one of them.
+- Draw a leg whose `certainty` is `uncertain` with a broken line, and show the text of the certainty ([Certainty](#certainty)) where the leg or the route
+  is named: the line alone does not say it. Where only a stop is `uncertain`, the same goes for the lines to and from that stop. Do not take the doubt
+  from the markers: a place can be certain here for another reason, such as that the person lived there, while the journey is not.
+- A part that several journeys of the same map share is a leg of each of them, with the `certainty` that it has there. The markers of its places have
+  that of the surest one. In one journey a part is a leg only once, where it comes first.
 - A graph can have places but no routes. Then the places of a journey are there without lines.
 
 ### The timeline
@@ -222,7 +235,8 @@ An item:
 
 The items before and after those of the page are asked for with the page key, an offset and a limit (`KnowledgeGraph.timelineRows`, whose answer
 `timelineToJson()` writes; in BibleView, `kgTimelineRows` of `composables/android.ts`, which gets at most 500 items in one call). Offset 0
-is the first of all items.
+is the first of all items. The answer is empty beyond the end, and also when the file cannot be read: an empty answer ends the list, even when there
+are fewer items than `total`.
 
 ## Sections
 
@@ -349,7 +363,8 @@ A renderer leaves out a section whose id it does not know.
 A page has at most 10 rows of a section. When `total` is greater than the number of `items`, the others are asked for with the page key, the id
 of the section, an offset and a limit (`KnowledgeGraph.rows`, whose answer `List<KgItem>.toJson()` writes;
 in BibleView, `kgRows` of `composables/android.ts`, which gets at most 500 rows in one call). The answer is a JSON list of items of the same form. Offset 0 is the first row
-of the section, so the rows after those on the page start at offset `items.length`. The answer is empty beyond the end.
+of the section, so the rows after those on the page start at offset `items.length`. The answer is empty beyond the end, and also when the file cannot be read: an empty answer ends the
+list, even when there are fewer rows than `total`.
 
 `mentions` can have thousands of rows. `mentionBooks` divides them by Bible book, in the same order:
 

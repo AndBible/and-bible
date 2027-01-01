@@ -154,6 +154,77 @@ class KgMapQueryTest {
         assertEquals(listOf("a", "b"), graph.map("person:p").hollow())
     }
 
+    private val KgPage.Map.doubts get() = routes.map { route -> Triple(route.event.name, route.certainty, route.legs.map { it.certainty }) }
+
+    @Test fun aJourneyThatSomeoneWasPerhapsOnIsUncertainAlsoBetweenPlacesThatAreCertain() {
+        val map = graph {
+            entity("person:p"); places("a", "b"); journey("trip", "a", "b")
+            relation("event:trip", "participant", "person:p", certainty = "uncertain")
+            relation("person:p", "lived-in", "place:a"); relation("person:p", "lived-in", "place:b")
+        }.map("person:p")
+        assertEquals(listOf(Triple<String?, String, List<String>>("trip", "uncertain", listOf("uncertain"))), map.doubts)
+        assertEquals(listOf("stated", "stated"), map.markers.map { it.certainty })
+        assertEquals(listOf(false, false), map.routes.single().legs.single().stops.map { it.uncertain })
+    }
+
+    @Test fun aLegIsAsUncertainAsTheWeakestStepFromItToTheJourney() {
+        val map = graph {
+            places("a", "b", "c", "d"); entity("event:journey"); entity("event:middle")
+            journey("leg1", "a", "b"); journey("leg2", "b", "c"); journey("leg3", "c", "d")
+            relation("event:leg1", "part-of", "event:journey", seq = 1)
+            relation("event:middle", "part-of", "event:journey", seq = 2, certainty = "uncertain")
+            relation("event:leg2", "part-of", "event:middle")
+            relation("event:leg3", "part-of", "event:journey", seq = 3, certainty = "inferred")
+        }.map("event:journey")
+        assertEquals(listOf(Triple<String?, String, List<String>>("journey", "stated", listOf("stated", "uncertain", "inferred"))), map.doubts)
+    }
+
+    @Test fun aLegWithAReasonOfItsOwnIsAsSureAsThat() {
+        val map = graph {
+            entity("person:p"); places("a", "b", "c"); entity("event:journey"); journey("leg1", "a", "b"); journey("leg2", "b", "c")
+            relation("event:leg1", "part-of", "event:journey", seq = 1); relation("event:leg2", "part-of", "event:journey", seq = 2)
+            relation("event:journey", "participant", "person:p", certainty = "uncertain")
+            relation("event:leg2", "participant", "person:p", certainty = "inferred")
+        }.map("person:p")
+        assertEquals(listOf(Triple<String?, String, List<String>>("journey", "uncertain", listOf("uncertain", "inferred"))), map.doubts)
+    }
+
+    @Test fun aJourneyThatVersesPerhapsTellOfIsUncertain() {
+        val map = graph {
+            places("a", "b"); journey("trip", "a", "b"); passage("event:trip", 44013010, 44013012, certainty = "uncertain")
+            mention(44013010, "place:a"); mention(44013011, "place:b")
+        }.map(44013001, 44013052)
+        assertEquals(listOf(Triple<String?, String, List<String>>("trip", "uncertain", listOf("uncertain"))), map.doubts)
+        assertEquals(listOf(false, false), map.markers.map { it.hollow })
+    }
+
+    @Test fun journeysThatShareAllTheirPartsAllHaveThem() {
+        val map = graph {
+            entity("person:p"); places("a", "b", "c"); journey("leg1", "a", "b"); journey("leg2", "b", "c")
+            for ((i, name) in listOf("one", "two").withIndex()) {
+                entity("event:$name"); time("event:$name", i); relation("event:$name", "participant", "person:p")
+                relation("event:leg1", "part-of", "event:$name", seq = 1); relation("event:leg2", "part-of", "event:$name", seq = 2)
+            }
+        }.map("person:p")
+        val ways = listOf<Pair<String?, List<String>>>("leg1" to listOf("a", "b"), "leg2" to listOf("b", "c"))
+        assertEquals(listOf("one" to ways, "two" to ways), map.routes.map { it.event.name to it.ways })
+    }
+
+    @Test fun aPartThatIsCertainInOneJourneyHasCertainPlacesAndEachJourneyItsOwnDoubt() {
+        val map = graph {
+            entity("person:p"); places("a", "b"); journey("leg", "a", "b")
+            for ((i, name) in listOf("one", "two").withIndex()) {
+                entity("event:$name"); time("event:$name", i); relation("event:$name", "participant", "person:p")
+            }
+            relation("event:leg", "part-of", "event:one", certainty = "uncertain"); relation("event:leg", "part-of", "event:two")
+        }.map("person:p")
+        assertEquals(listOf("stated", "stated"), map.markers.map { it.certainty })
+        assertEquals(
+            listOf(Triple<String?, String, List<String>>("one", "stated", listOf("uncertain")), Triple<String?, String, List<String>>("two", "stated", listOf("stated"))),
+            map.doubts,
+        )
+    }
+
     @Test fun anEventThatStaysInOnePlaceHasNoRoute() {
         val map = graph { places("a"); journey("stay", "a", "a") }.map("event:stay")
         assertEquals(listOf("a") to emptyList<KgRoute>(), map.run { places to routes })
