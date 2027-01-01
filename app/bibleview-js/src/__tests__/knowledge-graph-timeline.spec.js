@@ -23,10 +23,13 @@ const timeline = values => ({
     sources: [], ...values,
 });
 
-/** The observers of the page. `see()` says that what they watch has come near. */
+/** The observers of the page. `see()` says that what they watch is near: each tells it only once after `observe()`. */
 let observers;
 const see = async () => {
-    for (const o of observers.filter(o => o.target)) o.callback([{isIntersecting: true}]);
+    for (const o of observers.filter(o => o.target && !o.told)) {
+        o.told = true;
+        o.callback([{isIntersecting: true}]);
+    }
     await flushPromises();
 };
 
@@ -51,8 +54,8 @@ const reader = all => vi.fn(async (_key, offset, limit) => all.slice(offset, off
 beforeEach(() => {
     observers = [];
     vi.stubGlobal("IntersectionObserver", class {
-        constructor(callback) { this.callback = callback; observers.push(this); }
-        observe(target) { this.target = target; }
+        constructor(callback, options) { Object.assign(this, {callback, options}); observers.push(this); }
+        observe(target) { Object.assign(this, {target, told: false}); }
         disconnect() { this.target = null; }
     });
     vi.spyOn(window, "scrollBy").mockImplementation(() => {});
@@ -130,11 +133,13 @@ describe("what a timeline shows", () => {
 
 describe("the links of a timeline", () => {
     it("leads back to what it is of, and to each event", () => {
-        const href = wrapper => wrapper.get(".kg-open-page").attributes("href");
+        const back = wrapper => [wrapper.get(".kg-open-page").text(), wrapper.get(".kg-open-page").attributes("href")];
         const wrapper = show(timeline({scope: PERSON, items: [event("a")]}));
-        expect(href(wrapper)).toBe(kgLink("entity/person:x"));
+        expect(back(wrapper)).toEqual(["Open page", kgLink("entity/person:x")]);
         expect(wrapper.get(".kg-event a").attributes("href")).toBe(kgLink("entity/event:a"));
-        expect(href(show(timeline({items: [event("a")]})))).toBe(kgLink("start"));
+        const all = show(timeline({items: [event("a")]}));
+        expect(back(all)).toEqual(["Open the start page", kgLink("start")]);
+        expect([all.get(".kg-kind").text(), text(all.get("h2"))]).toEqual(["Timeline", "Bible Knowledge Graph"]);
     });
 
     const allEvents = values => {
@@ -209,6 +214,13 @@ describe("the parts of a long timeline", () => {
         expect(wrapper.find(".kg-later").exists()).toBe(false);
     });
 
+    it("also counts an end far above the screen as near, where the End key leaves it", () => {
+        show(timeline({total: 250, items: all.slice(0, 100)}));
+        const [top, , bottom] = observers[0].options.rootMargin.split(" ");
+        expect(parseInt(top)).toBeGreaterThan(100000);
+        expect(bottom).toBe("100%");
+    });
+
     it("reads a part only once while it is coming", async () => {
         let answer;
         const kgTimelineRows = vi.fn(() => new Promise(resolve => { answer = resolve; }));
@@ -272,6 +284,20 @@ describe("the parts of a long timeline", () => {
         expect(wrapper.find(".kg-earlier").exists()).toBe(false);
         expect(first.isConnected).toBe(true);
         expect(wrapper.get(".kg-anchor").text()).toBe("e180");
+    });
+
+    it("leaves the rows of every book in place when earlier ones come, also when they join the first group", async () => {
+        const of = (name, book) => event(name, {book, bookName: book});
+        const all = [of("z", "Lev"), of("a", "Gen"), of("b", "Exod"), event("c"), of("d", "Exod"), of("e", "Num")];
+        const wrapper = show(timeline({total: 6, offset: 3, items: all.slice(3)}), {kgTimelineRows: reader(all)});
+        const row = name => wrapper.findAll(".kg-event").find(e => e.text() === name).element;
+        const before = [row("d"), row("e")];
+        await wrapper.get(".kg-earlier button").trigger("click");
+        await flushPromises();
+        expect(wrapper.findAll(".kg-timeline h3").map(text)).toEqual(["Lev", "Gen", "Exod", "Num"]);
+        expect(names(wrapper)).toEqual(["z", "a", "b", "c", "d", "e"]);
+        expect([row("d"), row("e")]).toEqual(before);
+        expect(before.every(e => e.isConnected)).toBe(true);
     });
 
     it("moves the focus from a button to the next event in its direction", async () => {

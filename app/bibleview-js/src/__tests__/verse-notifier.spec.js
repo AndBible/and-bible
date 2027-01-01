@@ -101,6 +101,15 @@ describe("useVerseNotifier", () => {
         document.body.innerHTML = "";
     });
 
+    it("does not search the screen of a page without verses", () => {
+        const {scrolledToOrdinal} = mountNotifier();
+        document.body.appendChild(document.createElement("p"));
+        elements = [document.body];
+        scrollTo(500);
+        expect(document.elementFromPoint).not.toHaveBeenCalled();
+        expect(scrolledToOrdinal).not.toHaveBeenCalled();
+    });
+
     it.each(["isCrossReference", "isFootNote", "isOther"])(
         "does not sync back to the previous verse through its %s superscript (#4219)", async noteClass => {
             const {currentVerse, isScrolling, scrolledToOrdinal} = mountNotifier();

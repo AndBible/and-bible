@@ -82,8 +82,12 @@ const {items, earlier, later, loadEarlier, loadLater} = useKgTimelineItems(props
 const title = computed(() => props.page.scope ? sprintf(strings.kgTimelineOf, props.page.scope.name) : strings.kgGraphName);
 
 const groups = computed(() => groupByBook(items.value));
-/** Groups are told apart by their distance from this one, so that those on the page stay when others come before them. */
-const firstGroup = computed(() => groups.value.findIndex(group => group.items.includes(props.page.items[0])));
+/**
+ * Groups are told apart by their distance from this one, so that those on the page stay when others come before them.
+ * It is the one of an item with a book: items without one can join a group that comes before them.
+ */
+const firstItem = props.page.items.find(({book}) => book !== null) ?? props.page.items[0];
+const firstGroup = computed(() => groups.value.findIndex(group => group.items.includes(firstItem)));
 
 const anchorItem = props.page.items.find(({ref}) => ref.key === props.page.anchor);
 const isAnchor = (item: KgTimelineItem) => item === anchorItem;
@@ -126,18 +130,22 @@ async function showEarlier() {
 }
 
 async function showLater() {
-    const count = items.value.length;
-    let focused = false;
-    const added = await loadLater(() => { focused = hasFocus(".kg-later"); });
+    if (later.loading) return;
+    let focused = false, count = 0;
+    const added = await loadLater(() => {
+        focused = hasFocus(".kg-later");
+        count = items.value.length;
+    });
     await nextTick();
     if (added > 0 && focused) focusEvent(count);
     watchEnd();
 }
 
+// Near is one screen below. Above is near however far: the page has empty space at its end, and the End key goes there.
 // Where there is no observer, the button is there.
 const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting) && !later.failed) showLater();
-}, {rootMargin: "0px 0px 100% 0px"});
+}, {rootMargin: "1000000px 0px 100% 0px"});
 
 /** The observer tells of a change, and at the beginning. The end can still be near after a part has come: begin again. */
 function watchEnd() {
