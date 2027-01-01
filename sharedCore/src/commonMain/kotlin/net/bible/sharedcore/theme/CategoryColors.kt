@@ -17,68 +17,143 @@
 
 package net.bible.sharedcore.theme
 
-/** The classic `getBookColorAndGroup` palette (ARGB), one per Bible-book category `0..9`. */
-private val CATEGORY_BASE = intArrayOf(
-    0xFFCCCCFE.toInt(), // 0 Pentateuch
-    0xFFFECC9B.toInt(), // 1 History
-    0xFF99FF99.toInt(), // 2 Wisdom
-    0xFFFF99FF.toInt(), // 3 Major prophets
-    0xFFFFFECD.toInt(), // 4 Minor prophets
-    0xFFFF9703.toInt(), // 5 Gospel
-    0xFF0099FF.toInt(), // 6 Acts
-    0xFFFFFF31.toInt(), // 7 Pauline
-    0xFF67CC66.toInt(), // 8 General epistles
-    0xFFFE33FF.toInt(), // 9 Revelation
+import net.bible.service.common.DisplayColorMode
+
+/**
+ * How the default look of the "Choose passage" grid colours one book category: the theme's surface, blended [fraction] of
+ * the way towards the hue of [base].
+ *
+ * [base] is first shaded to the surface's own luminance. That keeps the text readable whatever the workspace colour is:
+ * blending towards the raw colour would leave almost no room before the text drops under 4.5:1. [contrast] above 1 moves
+ * the cell that much further away from the text colour (lighter in a light theme, darker in a dark one); the more
+ * saturated tints need a little of it to keep the contrast of the others.
+ */
+private class CategoryTint(val base: Int, val fraction: Float = 0.5f, val contrast: Double = 1.0)
+
+private fun tint(base: Long, fraction: Float = 0.5f, contrast: Double = 1.0) = CategoryTint(base.toInt(), fraction, contrast)
+
+/**
+ * The soft category tints of a light theme, one per Bible-book category `0..9` and the last one for every other book.
+ * Mostly the classic `getBookColorAndGroup` palette; the minor prophets and the gospels are tuned, because their classic
+ * yellow and orange end up as almost the same cream here (#4470). `GridCategoryDifferenceTest` has the limits.
+ *
+ * Major prophets and Revelation become the same pink, and history and the gospels nearly the same peach (as they did
+ * before). Neither pair is next to each other in a Bible order, only in the alphabetical one.
+ */
+private val TINTS_LIGHT = listOf(
+    tint(0xFFCCCCFE), // 0 Pentateuch
+    tint(0xFFFECC9B), // 1 History
+    tint(0xFF99FF99), // 2 Wisdom
+    tint(0xFFFF99FF), // 3 Major prophets
+    tint(0xFFDDFF00, 0.17f, 1.04), // 4 Minor prophets: a clearer, slightly greener yellow than the classic #FFFECD
+    tint(0xFFFF5E00, 0.6f, 1.01), // 5 Gospel: peach, redder than the classic #FF9703
+    tint(0xFF0099FF), // 6 Acts
+    tint(0xFFFFFF31), // 7 Pauline
+    tint(0xFF67CC66), // 8 General epistles
+    tint(0xFFFE33FF), // 9 Revelation
+    tint(0xFF0099FF), // other: classic's OTHER_COLOR, the blue of Acts
 )
 
-/** Classic's `OTHER_COLOR` — the Acts blue, reused for deuterocanonical/unknown books. */
-private const val OTHER_BASE = 0xFF0099FF.toInt()
+/** [TINTS_LIGHT] for a dark theme, where history, the gospels and the general epistles are tuned. */
+private val TINTS_DARK = listOf(
+    tint(0xFFCCCCFE), // 0 Pentateuch
+    tint(0xFFFF7700, 0.3f), // 1 History: a stronger brown than the classic #FECC9B gives
+    tint(0xFF99FF99), // 2 Wisdom
+    tint(0xFFFF99FF), // 3 Major prophets
+    tint(0xFFFFFECD), // 4 Minor prophets
+    tint(0xFFFF8800, 0.78f, 1.03), // 5 Gospel: the classic hue, stronger
+    tint(0xFF0099FF), // 6 Acts
+    tint(0xFFFFFF31), // 7 Pauline
+    tint(0xFF00FF55, 0.44f), // 8 General epistles: a stronger, bluer green than the classic #67CC66 gives
+    tint(0xFFFE33FF), // 9 Revelation
+    tint(0xFF0099FF), // other
+)
+
+private fun softCategoryArgb(surfaceArgb: Int, dark: Boolean, tint: CategoryTint): Int {
+    val own = relativeLuminance(surfaceArgb)
+    val target = (if (dark) (own + 0.05) / tint.contrast else (own + 0.05) * tint.contrast) - 0.05
+    val base = if (tint.contrast == 1.0) surfaceArgb else luminanceMatchedArgb(surfaceArgb, target.coerceIn(0.0, 1.0))
+    return blendArgb(base, luminanceMatchedArgb(tint.base, relativeLuminance(base)), tint.fraction)
+}
 
 /**
- * The raw category colour for a `GridButton.colorGroup`; any out-of-range group (notably `-1`, which
- * the host uses for deuterocanonical books) falls back to [OTHER_BASE].
+ * The "High contrast" cell colours of the "Choose passage" grid, one per Bible-book category `0..9` and the last one for every other
+ * book (the deuterocanonical ones).
  *
- * This lives in `:sharedCore` rather than beside the composable that consumes it so the tint maths
- * is unit-testable: `ColorMathTest` sweeps every category through [blendArgb] to prove the bounded
- * luminance shift the tinted chip depends on. A copy of the table in the test could drift from the
- * one being rendered, which is exactly the bug the sweep is meant to catch.
+ * The hues are those of the classic `getBookColorAndGroup` palette; lightness and saturation were searched numerically
+ * so that two categories which can be next to each other in a book order of the Bible differ by at least 15 in CIEDE2000
+ * and still differ for a reader with red-green colour blindness, any two categories differ by at least 10, and the text
+ * gets more contrast than `surfaceVariant` gives it (#4470). The colours therefore depend on each other: after changing
+ * one, run `GridCategoryDifferenceTest` and `GridCategoryTintContrastTest`.
  *
- * Display-colour-mode handling is NOT applied here — the caller wraps this in
- * [accentArgbFor] so the grey-base modes grey the tint (the chip palette uses ink in
- * MONOCHROME/COLOR_EINK instead).
+ * The alphabetical order can put any two categories side by side, and there some pairs (History and Gospel, for
+ * example) look alike to a colour-blind reader: eleven fills that carry dark text leave no room to avoid that.
+ *
+ * They are fixed colours and do not follow the workspace colour, unlike the default look ([CategoryTint]).
  */
-fun categoryBaseArgb(colorGroup: Int): Int =
-    if (colorGroup in CATEGORY_BASE.indices) CATEGORY_BASE[colorGroup] else OTHER_BASE
+private val HIGH_CONTRAST_LIGHT = intArrayOf(
+    0xFFCCD0F7.toInt(), // 0 Pentateuch: lavender
+    0xFFE7C48B.toInt(), // 1 History: tan
+    0xFFAFE8AE.toInt(), // 2 Wisdom: green
+    0xFFFFE0EB.toInt(), // 3 Major prophets: pink
+    0xFFF4F3D5.toInt(), // 4 Minor prophets: cream
+    0xFFF8B88C.toInt(), // 5 Gospel: orange
+    0xFFBFDFFB.toInt(), // 6 Acts: blue
+    0xFFFAE37D.toInt(), // 7 Pauline: yellow
+    0xFFABD0BA.toInt(), // 8 General epistles: grey-green
+    0xFFDCB4D9.toInt(), // 9 Revelation: magenta
+    0xFFD1EBE9.toInt(), // other: pale teal
+)
+
+/** [HIGH_CONTRAST_LIGHT] for a dark theme. */
+private val HIGH_CONTRAST_DARK = intArrayOf(
+    0xFF3C3F6B.toInt(), // 0 Pentateuch
+    0xFF604A2A.toInt(), // 1 History
+    0xFF185740.toInt(), // 2 Wisdom
+    0xFF634054.toInt(), // 3 Major prophets
+    0xFF2C271C.toInt(), // 4 Minor prophets
+    0xFF5F351C.toInt(), // 5 Gospel
+    0xFF1A4977.toInt(), // 6 Acts
+    0xFF58500B.toInt(), // 7 Pauline
+    0xFF263F33.toInt(), // 8 General epistles
+    0xFF4C2C58.toInt(), // 9 Revelation
+    0xFF194C51.toInt(), // other
+)
+
+/** Whether a theme with this surface is a dark one, for the choice of a category palette. */
+private fun isDarkSurface(surfaceArgb: Int) = relativeLuminance(surfaceArgb) < 0.18
 
 /**
- * How far the "Choose passage" grid's inactive chip is blended from `surfaceVariant` towards its
- * luminance-matched category colour. Purely a strength dial for the look — unlike a blend towards
- * the *raw* palette, it does not trade against text contrast, because [categoryChipArgb] matches
- * luminance first.
+ * The fill of a "Choose passage" grid cell whose theme's `surfaceVariant` is [surfaceArgb]: the colour of [colorGroup]
+ * (`GridButton.colorGroup`; any unknown group, notably `-1`, is "other") for a light or a dark theme, as a soft tint of
+ * the surface or, with [highContrast], as a strong fixed colour. The black-and-white modes have no category colours:
+ * there every cell is the plain surface.
  */
-const val CATEGORY_TINT_FRACTION: Float = 0.5f
+fun categoryChipArgb(surfaceArgb: Int, colorGroup: Int, mode: DisplayColorMode, highContrast: Boolean = false): Int {
+    if (mode.isGreyBase) return surfaceArgb
+    val dark = isDarkSurface(surfaceArgb)
+    if (highContrast) {
+        val palette = if (dark) HIGH_CONTRAST_DARK else HIGH_CONTRAST_LIGHT
+        return palette.getOrElse(colorGroup) { palette.last() }
+    }
+    val tints = if (dark) TINTS_DARK else TINTS_LIGHT
+    return softCategoryArgb(surfaceArgb, dark, tints.getOrElse(colorGroup) { tints.last() })
+}
+
+/** The colours of a cell's two progress bars. */
+data class ProgressBarArgb(val reading: Int, val memorization: Int)
+
+/** Classic's green and gold. */
+val CLASSIC_PROGRESS_BARS = ProgressBarArgb(0xFF4CAF50.toInt(), 0xFFFFD700.toInt())
+
+private val PROGRESS_BARS_ON_LIGHT = ProgressBarArgb(0xFF14532D.toInt(), 0xFF965A00.toInt())
+private val PROGRESS_BARS_ON_DARK = ProgressBarArgb(0xFF66D06A.toInt(), 0xFFFFD700.toInt())
 
 /**
- * The "Choose passage" grid's inactive chip: [surfaceArgb] blended [CATEGORY_TINT_FRACTION] of the
- * way towards [categoryArgb] **after** that category colour has been shaded to [surfaceArgb]'s own
- * luminance.
- *
- * The luminance match is what makes this safe, and it was arrived at by measurement rather than
- * taste. Blending straight towards the raw palette does not work: M3 leaves only 5.44:1 between
- * `surfaceVariant` and `onSurfaceVariant` at its worst across seeded schemes, and the categories
- * include near-white creams (`#FFFECD`) that lighten a dark chip fast — the largest fixed fraction
- * still clearing WCAG AA (4.5:1) everywhere measured **0.06**, far too faint to signal anything.
- * Shading the category colour to the surface's luminance first removes that trade entirely: the chip
- * changes hue without materially changing lightness, so the scheme's own text pairing survives (worst
- * measured 5.45:1 at this fraction, against 5.44:1 untinted) and the fraction is free to be chosen
- * for looks.
- *
- * Known cost of the match, recorded rather than worked around: it collapses saturation differences at
- * extreme target luminances, so in a light theme Major prophets (`#FF99FF`) and Revelation
- * (`#FE33FF`) — two magentas that classic distinguishes only by saturation — both land on `#FFD6FF`
- * and become indistinguishable. They stay distinct in a dark theme.
+ * The "High contrast" progress bars on a cell of colour [cellArgb]: a dark or a light green and gold, whichever stands
+ * out more. On every category colour that is at least 3:1, which the classic pair misses on the light ones (#4470).
  */
-fun categoryChipArgb(surfaceArgb: Int, categoryArgb: Int): Int {
-    val matched = luminanceMatchedArgb(categoryArgb, relativeLuminance(surfaceArgb))
-    return blendArgb(surfaceArgb, matched, CATEGORY_TINT_FRACTION)
+fun highContrastProgressBars(cellArgb: Int): ProgressBarArgb {
+    fun weakest(bars: ProgressBarArgb) = minOf(contrastRatio(bars.reading, cellArgb), contrastRatio(bars.memorization, cellArgb))
+    return if (weakest(PROGRESS_BARS_ON_LIGHT) >= weakest(PROGRESS_BARS_ON_DARK)) PROGRESS_BARS_ON_LIGHT else PROGRESS_BARS_ON_DARK
 }

@@ -494,6 +494,7 @@ interface Strings {
     val menuGroupByCategory: String
     val menuShowLongName: String
     val menuShowProgressBars: String
+    val menuHighContrast: String
     val menuFullScreen: String
 
     // Batch 4 — document selection

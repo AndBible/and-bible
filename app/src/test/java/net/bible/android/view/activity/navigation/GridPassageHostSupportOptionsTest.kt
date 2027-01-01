@@ -7,6 +7,7 @@ import net.bible.android.TEST_SDK
 import net.bible.sharedcore.navigation.GridOptions
 import net.bible.sharedcore.platform.AppSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,6 +41,16 @@ class GridPassageHostSupportOptionsTest {
         save(load().copy(longNames = true))
         assertTrue(load().longNames)
         assertNull(load().fullScreen)
+    }
+
+    @Test fun high_contrast_is_off_by_default_and_remembered() {
+        assertFalse(load().highContrast)
+        save(load().copy(highContrast = true))
+        assertTrue(load().highContrast)
+        save(load().copy(longNames = true))
+        assertTrue("another option keeps it", load().highContrast)
+        save(load().copy(highContrast = false))
+        assertFalse(load().highContrast)
     }
 
     /** Versions before #4411 stored false whenever any other option changed. */

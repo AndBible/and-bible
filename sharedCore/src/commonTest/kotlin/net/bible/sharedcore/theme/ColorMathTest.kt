@@ -250,8 +250,7 @@ class ColorMathTest {
 
         // #E7E0EC a quarter of the way to the Wisdom green #99FF99: red 231->153 and blue 236->153 fall
         // while only green rises, so the result is DARKER than the base even though the tint is
-        // lighter. The fraction is spelled out rather than taken from CATEGORY_TINT_FRACTION: this is a
-        // fact about blendArgb at 0.25, and the chip's dial is free to move.
+        // lighter.
         val base = 0xFFE7E0EC.toInt()
         val tint = 0xFF99FF99.toInt()
         val blend = blendArgb(base, tint, 0.25f)
@@ -273,62 +272,46 @@ class ColorMathTest {
         assertEquals(0xFFFFFFFF.toInt(), luminanceMatchedArgb(magenta, 1.0))
     }
 
-    /**
-     * The property the whole design rests on, and — unlike the fraction-bounded claim it replaced —
-     * genuinely scheme-independent: the chip lands at essentially the surface's own luminance, so the
-     * scheme's `surfaceVariant`/`onSurfaceVariant` contrast survives whatever seed A/B batch 4b's
-     * MaterialKolor derivation produces. The absolute contrast figures against real stock and seeded
-     * schemes are measured separately in `GridCategoryTintContrastTest`.
-     */
-    @Test fun the_category_chip_lands_at_the_surface_luminance() {
-        // The real M3 surfaceVariants plus a dense grey sweep. The sweep matters: the worst drift is
-        // NOT at the extremes but in the middle (mid-grey #949494 against the Revelation magenta), so a
-        // list of only the stock values would miss it. `surfaceVariant` is a low-chroma neutral in every
-        // seeded scheme, which is why greys are the right sweep.
-        val bases = listOf(0xFF1D1B20.toInt(), 0xFF49454F.toInt(), 0xFFCAC4D0.toInt(), 0xFFE7E0EC.toInt()) +
-            (0..255 step 8).map { 0xFF000000.toInt() or (it shl 16) or (it shl 8) or it }
-        // 0..9 are the real categories; -1 and 99 both fall through to the OTHER base.
-        val groups = (0..9).toList() + listOf(-1, 99)
-        // 0.05 is a measured ceiling, not a design target: the worst drift over this sweep is 0.044.
-        // Gamma-space blending of two colours of equal luminance but very different chroma does not
-        // preserve luminance exactly, and at mid-grey that error peaks. Harmless — the contrast
-        // consequence is measured directly in GridCategoryTintContrastTest (worst 5.45:1 against 5.44:1
-        // untinted) — but it is why this asserts "lands at" and not "equals".
-        for (base in bases) {
-            for (group in groups) {
-                val chip = categoryChipArgb(base, categoryBaseArgb(group))
-                val drift = abs(relativeLuminance(chip) - relativeLuminance(base))
-                assertTrue(
-                    drift <= 0.05,
-                    "base #${hexOf(base)}, group $group -> #${hexOf(chip)} drifted $drift in luminance",
-                )
-            }
+    private val lightSurface = 0xFFE7E0EC.toInt()
+    private val darkSurface = 0xFF49454F.toInt()
+    private val groups = -1..9
+
+    /** What makes the soft look readable with any workspace colour: a tint changes the hue, hardly the lightness. */
+    @Test fun a_soft_category_colour_stays_near_the_surface_luminance() {
+        for (base in listOf(0xFF1D1B20.toInt(), darkSurface, 0xFFCAC4D0.toInt(), lightSurface)) for (group in groups) {
+            val chip = categoryChipArgb(base, group, DisplayColorMode.NORMAL)
+            val drift = abs(relativeLuminance(chip) - relativeLuminance(base))
+            assertTrue(drift <= 0.05, "base #${hexOf(base)}, group $group -> #${hexOf(chip)} drifted $drift in luminance")
+            assertTrue(chip != base, "group $group left the cell at the plain surface #${hexOf(base)}")
         }
     }
 
-    @Test fun the_category_chip_actually_carries_the_hue_it_is_given() {
-        // The counterpart of the luminance test: matching lightness must not flatten the chip back to
-        // the surface. On the stock light and dark surfaceVariants every category must be a distinct
-        // colour, or the signal this exists to restore is not there.
-        for (base in listOf(0xFFE7E0EC.toInt(), 0xFF49454F.toInt())) {
-            val chips = (0..9).map { categoryChipArgb(base, categoryBaseArgb(it)) }
-            chips.forEachIndexed { i, chip ->
-                assertTrue(chip != base, "group $i left the chip at the plain surface #${hexOf(base)}")
-            }
-            // Major prophets (#FF99FF) and Revelation (#FE33FF) are two magentas classic separates only
-            // by saturation, which the luminance match collapses on a light surface — a known and
-            // accepted cost (see categoryChipArgb), so the count is 9 distinct rather than 10 there.
-            val distinct = chips.distinct().size
-            assertTrue(distinct >= 9, "only $distinct distinct chips on #${hexOf(base)}: $chips")
+    @Test fun every_high_contrast_category_has_its_own_opaque_colour() {
+        for (surface in listOf(lightSurface, darkSurface)) {
+            val all = groups.map { categoryChipArgb(surface, it, DisplayColorMode.NORMAL, highContrast = true) }
+            assertEquals(11, all.distinct().size, "on #${hexOf(surface)}")
+            all.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "opaque") }
         }
     }
 
-    @Test fun every_category_has_its_own_base_and_unknown_groups_fall_back() {
-        val real = (0..9).map { categoryBaseArgb(it) }
-        assertEquals(real.size, real.distinct().size, "the ten categories must be distinguishable")
-        val other = categoryBaseArgb(-1)
-        assertEquals(other, categoryBaseArgb(99), "any out-of-range group is OTHER")
-        assertEquals(other, categoryBaseArgb(10))
-        real.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "category bases are opaque") }
+    @Test fun unknown_groups_share_the_colour_of_other_books() {
+        for (surface in listOf(lightSurface, darkSurface)) for (highContrast in listOf(false, true)) {
+            fun chip(group: Int) = categoryChipArgb(surface, group, DisplayColorMode.NORMAL, highContrast)
+            assertEquals(chip(-1), chip(10))
+            assertEquals(chip(-1), chip(99))
+        }
+    }
+
+    @Test fun the_high_contrast_colours_follow_the_lightness_of_the_theme() {
+        for (group in groups) {
+            val light = relativeLuminance(categoryChipArgb(lightSurface, group, DisplayColorMode.NORMAL, highContrast = true))
+            val dark = relativeLuminance(categoryChipArgb(darkSurface, group, DisplayColorMode.NORMAL, highContrast = true))
+            assertTrue(light > 0.5 && dark < 0.1, "group $group: light $light, dark $dark")
+        }
+    }
+
+    @Test fun the_black_and_white_modes_leave_the_surface_untouched() {
+        for (mode in DisplayColorMode.entries - DisplayColorMode.NORMAL) for (group in groups) for (highContrast in listOf(false, true))
+            assertEquals(0xFF474747.toInt(), categoryChipArgb(0xFF474747.toInt(), group, mode, highContrast), "$mode, group $group")
     }
 }

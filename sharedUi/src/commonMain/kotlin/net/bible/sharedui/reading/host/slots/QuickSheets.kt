@@ -274,6 +274,7 @@ internal fun FittedGridSheetBody(
     shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
 ) {
     val density = LocalDensity.current
+    val options by controller.options.collectAsState()
     var lastGridHeight by remember { mutableStateOf(0.dp) }
     if (rendered == null) {
         Box(Modifier.fillMaxWidth().height(lastGridHeight))
@@ -284,6 +285,7 @@ internal fun FittedGridSheetBody(
             state = state,
             fitContentHeight = true,
             shownIdentity = shownIdentity,
+            highContrast = options.highContrast,
         )
     }
 }

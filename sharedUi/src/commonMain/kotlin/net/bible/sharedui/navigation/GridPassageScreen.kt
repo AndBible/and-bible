@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.TextFields
@@ -84,7 +85,7 @@ import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.monoBorder
-import net.bible.sharedui.theme.isPureMonochrome
+import net.bible.sharedui.theme.LocalDisplayColorMode
 
 /**
  * The long-name autosize floor, as a fraction of the long-name line's own [MaterialTheme]
@@ -171,9 +172,9 @@ internal fun fittedGridMinHeightPx(ui: GridUi, density: Density): Int = with(den
 }
 
 /**
- * The passage grid's six options, as an overflow menu.
+ * The passage grid's options, as an overflow menu. "High contrast" is missing in the modes without category colours.
  *
- * Public and standalone because round 15b's grid QUICK SHEET puts the same six items in
+ * Public and standalone because round 15b's grid QUICK SHEET puts the same items in
  * `AbQuickSheet`'s header actions slot (spec §4.6). Dropping them there would be a functional
  * regression, not a cosmetic one — [GridOption.DEUTEROCANONICAL] rebuilds the book list — and a
  * second copy in `:app` would have to duplicate this file's private `CheckItem` as well.
@@ -199,6 +200,9 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
         CheckItem(strings.menuGroupByCategory, options.groupByCategory, { Icon(Icons.Filled.Category, contentDescription = null) }) { close(); onToggle(GridOption.GROUP_BY_CATEGORY) }
         CheckItem(strings.menuShowLongName, options.longNames, { Icon(Icons.Filled.TextFields, contentDescription = null) }) { close(); onToggle(GridOption.LONG_NAMES) }
         CheckItem(strings.menuShowProgressBars, options.showProgress, { Icon(Icons.Filled.BarChart, contentDescription = null) }) { close(); onToggle(GridOption.SHOW_PROGRESS) }
+        if (!LocalDisplayColorMode.current.isGreyBase) {
+            CheckItem(strings.menuHighContrast, options.highContrast, { Icon(Icons.Filled.Contrast, contentDescription = null) }) { close(); onToggle(GridOption.HIGH_CONTRAST) }
+        }
         AbMenuItem(
             text = strings.menuFullScreen,
             onClick = { close(); onToggle(GridOption.FULL_SCREEN) },
@@ -232,6 +236,8 @@ fun GridOptionsOverflow(ui: GridUi, options: GridOptions, onToggle: (GridOption)
  *
  * [fillExactly] (the full screen, #4411): the rows share the whole height of [modifier] to the last pixel and never
  * scroll, however low that makes them; the texts shrink with them. The caller picks the columns ([fillingColumns]).
+ *
+ * [highContrast]: the strong category colours of [GridOptions.highContrast].
  */
 @Composable
 fun GridChoosePassageContent(
@@ -242,6 +248,7 @@ fun GridChoosePassageContent(
     fitContentHeight: Boolean = false,
     shownIdentity: Array<Any?> = remember(state) { arrayOfNulls(1) },
     fillExactly: Boolean = false,
+    highContrast: Boolean = false,
 ) {
     if (ui == null) {
         Box(modifier)
@@ -341,7 +348,7 @@ fun GridChoosePassageContent(
                     val firstRow = nextRow
                     nextRow += (section.size + cols - 1) / cols
                     items(section.size, key = { "s$i-${section[it].id}" }) { idx ->
-                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
+                        GridCell(section[idx], ui, heightOf(firstRow + idx / cols), cellPadding, textScale, barRoom, filledWidth, highContrast, onPick)
                     }
                     if (i < sections.lastIndex) {
                         item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(SPACER_HEIGHT)) } // group row-break
@@ -354,7 +361,7 @@ fun GridChoosePassageContent(
                         // Reserve the grid slot without painting or exposing a focus/click target.
                         Box(Modifier.padding(cellPadding).fillMaxWidth().height(heightOf(idx / cols)))
                     } else {
-                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, filledWidth, onPick)
+                        GridCell(button, ui, heightOf(idx / cols), cellPadding, textScale, barRoom, filledWidth, highContrast, onPick)
                     }
                 }
             }
@@ -367,22 +374,20 @@ private fun GridCell(
     b: GridButton, ui: GridUi, cellHeight: Dp, cellPadding: Dp, textScale: Float, barRoom: Dp,
     /** The cell's width in pixels in the filled grid, null elsewhere. */
     filledWidth: Int?,
+    highContrast: Boolean,
     onPick: (Int) -> Unit,
 ) {
-    // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
-    // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
-    // category signal, see categoryChipColor — and the current cell is a filled primary container.
-    // The current cell deliberately keeps M3's accent rather than classic's category fill: now that
-    // every OTHER cell carries the category hue, reusing it for "current" would weaken the very
-    // signal the tint adds.
+    // An inactive cell has its book's category colour; the current cell is a filled primary container, M3's accent,
+    // because every other cell already carries a category hue.
     val container = when {
         b.isCurrent -> MaterialTheme.colorScheme.primaryContainer
-        else -> categoryChipColor(b.colorGroup, MaterialTheme.colorScheme.surfaceVariant)
+        else -> categoryChipColor(b.colorGroup, highContrast)
     }
     val textColor = when {
         b.isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onCategoryChip(LocalDisplayColorMode.current, highContrast)
     }
+    val barColors = progressBarColors(container, textColor, highContrast)
     // A long-name cell has the abbreviation (bold) on top and the full name below; these are their sizes.
     val density = LocalDensity.current
     val abbrStyle = MaterialTheme.typography.labelMedium.scaled(textScale)
@@ -495,7 +500,7 @@ private fun GridCell(
                     descent = descent ?: 0.dp,
                     text = label,
                     bars = {
-                        ProgressBars(b.readProgress, b.memProgress, Modifier, textColor,
+                        ProgressBars(b.readProgress, b.memProgress, Modifier, barColors,
                             { Modifier.weight(1f) })
                     },
                 )
@@ -504,7 +509,7 @@ private fun GridCell(
                     label()
                     if (bars) {
                         ProgressBars(b.readProgress, b.memProgress,
-                            Modifier.align(Alignment.BottomStart).fillMaxWidth(), textColor)
+                            Modifier.align(Alignment.BottomStart).fillMaxWidth(), barColors)
                     }
                 }
             }
@@ -548,12 +553,12 @@ private fun TextOverBars(
 /** [barModifier] replaces each bar's usual height in a low filled cell. */
 @Composable
 private fun ProgressBars(
-    reading: Float, memorization: Float, modifier: Modifier, foreground: Color,
+    reading: Float, memorization: Float, modifier: Modifier, colors: ProgressBarColors,
     barModifier: ColumnScope.() -> Modifier = { Modifier.height(BAR_HEIGHT) },
 ) {
     Column(modifier) {
-        if (reading > 0f) Bar(reading, if (isPureMonochrome()) foreground else readingColor(), barModifier())
-        if (memorization > 0f) Bar(memorization, if (isPureMonochrome()) foreground else memorizationColor(), barModifier())
+        if (reading > 0f) Bar(reading, colors.reading, barModifier())
+        if (memorization > 0f) Bar(memorization, colors.memorization, barModifier())
     }
 }
 

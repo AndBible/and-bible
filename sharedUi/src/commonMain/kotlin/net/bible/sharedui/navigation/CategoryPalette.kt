@@ -16,53 +16,53 @@
  */
 package net.bible.sharedui.navigation
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import net.bible.service.common.DisplayColorMode
+import net.bible.sharedcore.theme.CLASSIC_PROGRESS_BARS
 import net.bible.sharedcore.theme.accentArgbFor
-import net.bible.sharedcore.theme.categoryBaseArgb
 import net.bible.sharedcore.theme.categoryChipArgb
+import net.bible.sharedcore.theme.highContrastProgressBars
 import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.isPureMonochrome
 
-/** Category color for a [GridButton.colorGroup]; grays out in BW, ink in MONOCHROME and COLOR_EINK.
- *  The palette itself lives in `:sharedCore` ([categoryBaseArgb]) so the tint maths can be swept
- *  over the real table in a unit test rather than over a copy that could drift from it. */
-@Composable
-fun categoryColor(colorGroup: Int): Color =
-    if (isPureMonochrome()) MaterialTheme.colorScheme.onSurface
-    else Color(accentArgbFor(categoryBaseArgb(colorGroup), LocalDisplayColorMode.current))
-
 /**
- * The "Choose passage" grid's inactive chip fill: [base] — the caller passes
- * `MaterialTheme.colorScheme.surfaceVariant` — tinted towards the book's category colour by
- * [categoryChipArgb], which shades that colour to [base]'s own luminance first.
+ * The "Choose passage" grid's inactive cell: the colour of the book's category, soft or with [highContrast] strong, or
+ * the plain surface in the black-and-white modes. See [categoryChipArgb].
  *
- * This restores classic's category signal, which the port had lost. Classic paints category-coloured
- * *text* on a dark chip; that cannot be reproduced literally, because its palette is light pastels
- * (`#CCCCFE`, `#FFFF31`) which are near-invisible as text on a light `surfaceVariant`. Tinting the
- * chip instead keeps the label on M3's `surfaceVariant`/`onSurfaceVariant` pair — see
- * [categoryChipArgb] for why the luminance match, not the fraction, is what makes that safe.
- *
- * BW needs no branch here: [categoryColor] already routes the palette through `accentArgbFor`, so the
- * tint is grey in BW and the chip stays within a hair of the plain surface.
- *
- * `remember`ed because the bisection in `luminanceMatchedArgb` runs 24 luminance evaluations and a
- * grid recomposes per scroll: the keys are everything the result depends on, so a cell computes this
- * once.
+ * `remember`ed because a soft tint searches for a luminance, and a grid recomposes on every scroll.
  */
 @Composable
-fun categoryChipColor(colorGroup: Int, base: Color): Color {
+fun categoryChipColor(colorGroup: Int, highContrast: Boolean): Color {
     if (isPureMonochrome()) return MaterialTheme.colorScheme.surface
-    val category = categoryColor(colorGroup)
-    return remember(category, base) { Color(categoryChipArgb(base.toArgb(), category.toArgb())) }
+    val surface = MaterialTheme.colorScheme.surfaceVariant
+    val mode = LocalDisplayColorMode.current
+    return remember(surface, colorGroup, mode, highContrast) {
+        Color(categoryChipArgb(surface.toArgb(), colorGroup, mode, highContrast))
+    }
 }
 
-// Progress-bar hues (classic green/gold), also e-ink-aware.
-@Composable
-fun readingColor(): Color = if (isPureMonochrome()) MaterialTheme.colorScheme.onSurface else Color(accentArgbFor(0xFF4CAF50.toInt(), LocalDisplayColorMode.current))
+/**
+ * The text on [categoryChipColor]. On a strong colour it is the theme's strongest text colour: the names are small, and
+ * `onSurfaceVariant` is only meant for `surfaceVariant`, which the soft tints stay close to.
+ */
+fun ColorScheme.onCategoryChip(mode: DisplayColorMode, highContrast: Boolean): Color =
+    if (highContrast && !mode.isGreyBase) onSurface else onSurfaceVariant
 
+/** The colours of a grid cell's reading and memorization bars. */
+internal class ProgressBarColors(val reading: Color, val memorization: Color)
+
+/** The bars of a cell that is filled with [cell] and has text in [foreground], which is also the ink of the e-ink modes. */
 @Composable
-fun memorizationColor(): Color = if (isPureMonochrome()) MaterialTheme.colorScheme.onSurface else Color(accentArgbFor(0xFFFFD700.toInt(), LocalDisplayColorMode.current))
+internal fun progressBarColors(cell: Color, foreground: Color, highContrast: Boolean): ProgressBarColors {
+    if (isPureMonochrome()) return ProgressBarColors(foreground, foreground)
+    val mode = LocalDisplayColorMode.current
+    return remember(cell, mode, highContrast) {
+        val bars = if (highContrast && !mode.isGreyBase) highContrastProgressBars(cell.toArgb()) else CLASSIC_PROGRESS_BARS
+        ProgressBarColors(Color(accentArgbFor(bars.reading, mode)), Color(accentArgbFor(bars.memorization, mode)))
+    }
+}

@@ -140,6 +140,22 @@ class GridChoosePassageControllerTest {
         assertSame(originalUi, c.ui.value)
     }
 
+    @Test fun toggle_high_contrast_persists_without_rebuilding() = runTest {
+        val c = make()
+        runCurrent()
+        val originalUi = c.ui.value!!
+        val buildCount = builtSteps.size
+        assertEquals(false, c.options.value.highContrast)
+        for (on in listOf(true, false)) {
+            c.toggle(GridOption.HIGH_CONTRAST)
+            runCurrent()
+            assertEquals(on, c.options.value.highContrast)
+            assertEquals(opts.copy(highContrast = on), persisted)
+            assertEquals(buildCount, builtSteps.size)
+            assertSame(originalUi, c.ui.value)
+        }
+    }
+
     @Test fun another_option_does_not_choose_a_presentation() = runTest {
         val c = make()
         c.toggle(GridOption.LONG_NAMES)

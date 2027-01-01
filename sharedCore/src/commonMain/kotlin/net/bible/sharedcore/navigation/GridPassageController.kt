@@ -86,9 +86,11 @@ data class GridOptions(
     val showProgress: Boolean,
     /** The user's own choice between the full screen and the sheet; null = not chosen, the host picks. */
     val fullScreen: Boolean? = null,
+    /** Strong fixed category colours instead of the soft tints of the theme (#4470). */
+    val highContrast: Boolean = false,
 )
 
-enum class GridOption { DEUTEROCANONICAL, ALPHABETICAL, LTR, GROUP_BY_CATEGORY, LONG_NAMES, SHOW_PROGRESS, FULL_SCREEN }
+enum class GridOption { DEUTEROCANONICAL, ALPHABETICAL, LTR, GROUP_BY_CATEGORY, LONG_NAMES, SHOW_PROGRESS, HIGH_CONTRAST, FULL_SCREEN }
 
 sealed class BookPick {
     data class Finish(val osisId: String) : BookPick()
@@ -222,6 +224,7 @@ class GridChoosePassageController(
             GridOption.GROUP_BY_CATEGORY -> o.copy(groupByCategory = !o.groupByCategory, alphabetical = false, ltr = true)
             GridOption.LONG_NAMES -> o.copy(longNames = !o.longNames)
             GridOption.SHOW_PROGRESS -> o.copy(showProgress = !o.showProgress)
+            GridOption.HIGH_CONTRAST -> return choosePresentation(o.copy(highContrast = !o.highContrast))
             GridOption.FULL_SCREEN -> return chooseFullScreen(o.fullScreen != true)
         }
         _options.value = n
@@ -231,10 +234,12 @@ class GridChoosePassageController(
 
     /**
      * Records the user's own choice of presentation. A host that shows a default of its own passes the opposite of
-     * what is on screen. Presentation only, so the step is not rebuilt.
+     * what is on screen.
      */
-    fun chooseFullScreen(on: Boolean) {
-        val n = _options.value.copy(fullScreen = on)
+    fun chooseFullScreen(on: Boolean) = choosePresentation(_options.value.copy(fullScreen = on))
+
+    /** An option that changes only how the cells look: stored and shown at once, without rebuilding the step. */
+    private fun choosePresentation(n: GridOptions) {
         _options.value = n
         onPersistOptions(n)
     }
