@@ -17,7 +17,7 @@
 <!-- The drawing of a map. Nothing outside this file knows about the map library. -->
 <template>
   <!-- The gestures here are the map's own, also those on its buttons. -->
-  <div class="kg-map kg-map-colours" data-own-gestures :style="{height}">
+  <div class="kg-map kg-map-colours" :class="{'kg-map-low': isLow}" data-own-gestures :style="{height}">
     <p v-if="failed" class="kg-failed">{{ strings.kgLoadFailed }}</p>
     <template v-else>
       <!-- Leaflet needs left to right, and gets an element of its own: it adds classes that Vue must not remove. -->
@@ -81,8 +81,11 @@ const ARROW_AT = 0.6;
 /** How much of a wheel movement makes one step of zoom; a pinch of a trackpad comes in many small ones. */
 const WHEEL_STEP = 50;
 
+const pageHeight = computed(() => calculatedConfig?.value?.pageHeight ?? window.innerHeight);
+/** In a small part of a split screen: the buttons one below the other would not fit. */
+const isLow = computed(() => pageHeight.value * 0.75 < 150);
 const height = computed(() => {
-    const page = calculatedConfig?.value?.pageHeight ?? window.innerHeight;
+    const page = pageHeight.value;
     return `min(max(${Math.round(page * 0.6)}px, 12em), ${Math.round(page * 0.75)}px, 40em)`;
 });
 
@@ -657,6 +660,9 @@ onUnmounted(() => {
         }
       }
     }
+  }
+  &.kg-map-low .kg-map-controls {
+    flex-direction: row;
   }
   [dir=rtl] & .kg-map-controls {
     right: auto;
