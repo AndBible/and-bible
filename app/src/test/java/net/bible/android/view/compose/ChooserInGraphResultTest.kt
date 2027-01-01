@@ -17,6 +17,7 @@
 package net.bible.android.view.compose
 
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -278,6 +279,8 @@ class ChooserInGraphResultTest {
         val restoration = StateRestorationTester(compose)
         setGraph(deps()) { restoration.setContent(it) }
         navigateTo(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
+        // The chip is further along the row than this narrow screen shows.
+        compose.onNodeWithTag("chipsAfter").performClick()
         compose.onNodeWithText("Themes").performClick()
         compose.onNodeWithContentDescription("Expand Craft").performClick()
         compose.onNodeWithText("Music").assertExists()
@@ -285,6 +288,7 @@ class ChooserInGraphResultTest {
         compose.onNodeWithText("Themes").assertIsSelected()
         compose.onNodeWithText("Music").assertExists()
 
+        compose.onNodeWithTag("chipsBefore").performClick()
         compose.onNodeWithText("All").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("tarn")
         restoration.emulateSavedInstanceStateRestore()
