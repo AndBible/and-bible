@@ -255,3 +255,59 @@ test('End scrolls the text of a dialog that was clicked in, not the page behind 
         await page.close();
     }
 });
+
+/** Adds a scrolling box of the given text to the open dialogs, as a footnote's, and clicks in it. */
+async function clickScrollingBox(page, {scrolledToEnd}) {
+    const point = await page.evaluate(scrolledToEnd => {
+        const box = document.createElement('div');
+        box.id = 'test-box';
+        box.style.cssText = 'position:fixed;top:100px;left:100px;width:300px;height:100px;overflow:auto;z-index:99;background:white';
+        box.innerHTML = '<p>long text</p>'.repeat(40);
+        document.getElementById('modals').append(box);
+        if (scrolledToEnd) box.scrollTop = box.scrollHeight;
+        const {left, top} = box.getBoundingClientRect();
+        return {x: left + 20, y: top + 20};
+    }, scrolledToEnd);
+    await page.mouse.click(point.x, point.y);
+}
+
+test('End at the end of a scrolled box in a dialog does not show the empty space below the text', async () => {
+    const page = await openBook({lastChapter: 5});
+    try {
+        await openVerseMenu(page);
+        await clickScrollingBox(page, {scrolledToEnd: true});
+        await page.keyboard.press('End');
+        await page.waitForTimeout(800);
+        const end = await view(page);
+        assert.deepEqual(end.visible.map(c => c.id), ['doc-chapter-5'], JSON.stringify(end));
+    } finally {
+        await page.close();
+    }
+});
+
+test('End behind a blocking dialog with nothing to scroll does not move the page', async () => {
+    const page = await openBook({lastChapter: 5});
+    try {
+        await page.evaluate(() => {
+            const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+                displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+            window.bibleView.emit('update_labels', [label]);
+            window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
+                genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
+                journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', contentType: 'HTML', orderNumber: 0, indentLevel: 0,
+                    text: Array.from({length: 60}, (_, i) => `<div>line ${i}</div>`).join('')}]});
+        });
+        await page.locator('.notes-display').waitFor();
+        await page.waitForTimeout(500);
+        await page.locator('.menu.isText .journal-button').last().click();
+        await page.locator('.journal-button [data-icon="trash"]').first().click();
+        await page.locator('#modals .modal-content.blocking').waitFor();
+        await settled(page);
+        const before = await page.evaluate(() => window.scrollY);
+        await page.keyboard.press('End');
+        await page.waitForTimeout(800);
+        assert.equal(await page.evaluate(() => window.scrollY), before);
+    } finally {
+        await page.close();
+    }
+});

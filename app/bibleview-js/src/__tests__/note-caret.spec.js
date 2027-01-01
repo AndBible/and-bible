@@ -92,6 +92,36 @@ describe("the cursor of the opened editor", () => {
         expect(cursor()).toEqual([last, last.length]);
     });
 
+    it.each([
+        "<div>first</div><div>last</div>\n",
+        "<div>first</div>\n<div>last</div> \n ",
+        "<ul>\n<li>first</li>\n<li>last</li>\n</ul>\n",
+        // Two whitespace nodes, where the sanitizer removed a comment.
+        "<div>first</div><div>last</div>\n<!--x-->\n",
+    ])("skips the whitespace after the last block of %j", html => {
+        const content = root(html);
+        // As the sanitizer does.
+        [...content.childNodes].filter(n => n.nodeType === Node.COMMENT_NODE).forEach(n => n.remove());
+        place(content, null);
+        const [node, offset] = cursor();
+        expect([node.textContent, offset]).toEqual(["last", 4]);
+    });
+
+    it.each(["<div>a</div><br>\n", "<div>a<br></div>\n"])("stays on its line after the <br> of %j", html => {
+        const content = root(html);
+        place(content, null);
+        const [node, offset] = cursor();
+        // Before the <br>, as without the whitespace.
+        expect(node.childNodes[offset].nodeName).toBe("BR");
+    });
+
+    it.each(["one <b>two</b> ", "<div><i>two</i>&nbsp;</div>"])("keeps a space after inline text of %j", html => {
+        const content = root(html);
+        place(content, null);
+        const [node, offset] = cursor();
+        expect(node.textContent.slice(0, offset)).toMatch(/^\s$/);
+    });
+
     it.each([["", 0], ["<div><br></div>", 0]])("goes into an empty note %j", (html, offset) => {
         const content = root(html);
         place(content, null);

@@ -39,18 +39,6 @@ describe("reading shortcut ownership", () => {
         expect(commands).toEqual(["CtrlKeyF"]);
     });
 
-    it("leaves End to the editor while a note is edited, wherever the focus is (#4445)", async () => {
-        const {api, press, scrollToTextEnd} = keyboard();
-        api.editorMode.value++;
-        await nextTick();
-        // As after a tap on the editor's toolbar: the key does not come from the text field itself.
-        expect(press("End", {key: "End"}).defaultPrevented).toBe(false);
-        expect(scrollToTextEnd).not.toHaveBeenCalled();
-        api.editorMode.value--;
-        await nextTick();
-        expect(press("End", {key: "End"}).defaultPrevented).toBe(true);
-    });
-
     it("is editing only while an editor is open", () => {
         const {api} = keyboard();
         const editing = [-1, 0, 1, 2].map(open => { api.editorMode.value = open; return api.isEditing.value; });

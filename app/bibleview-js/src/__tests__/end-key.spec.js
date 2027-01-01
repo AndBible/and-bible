@@ -22,10 +22,11 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {flushPromises, mount} from "@vue/test-utils";
-import {ref} from "vue";
+import {inject, ref} from "vue";
 import BibleView from "@/components/BibleView.vue";
+import {keyboardKey} from "@/types/constants";
 
-const mocks = vi.hoisted(() => ({requestNextChapter: null, modalOpen: null, blockingModalOpen: null}));
+const mocks = vi.hoisted(() => ({requestNextChapter: null, modalOpen: null, blockingModalOpen: null, keyboard: null}));
 
 // The real BibleView, keyboard, scroll and infinite scroll; native services replaced.
 vi.mock("@/composables/addon-fonts", () => ({useAddonFonts: () => {}}));
@@ -74,7 +75,7 @@ beforeEach(async () => {
     });
     vi.spyOn(window, "scrollTo").mockImplementation((x, y) => { window.scrollY = Math.max(0, y); });
     wrapper = mount(BibleView, {attachTo: document.body, global: {stubs: {
-        BookmarkModal: true, DocumentBroker: true, DevelopmentMode: true, AmbiguousSelection: true,
+        BookmarkModal: {setup() { mocks.keyboard = inject(keyboardKey); return () => null; }}, DocumentBroker: true, DevelopmentMode: true, AmbiguousSelection: true,
     }}});
     window.bibleViewDebug.config.infiniteScroll = true;
     window.bibleViewDebug.appSettings.bottomOffset = 0;
@@ -123,14 +124,24 @@ describe("End key (#4445)", () => {
         expect(mocks.requestNextChapter).not.toHaveBeenCalled();
     });
 
-    it("stays with the browser for selecting text, in a text field and with a blocking dialog open", () => {
+    it("stays with the browser for selecting text, in a text field and in an open editor", () => {
         expect(pressEnd({shiftKey: true})).toBe(false);
-        const input = document.body.appendChild(document.createElement("input"));
-        expect(pressEnd({}, input)).toBe(false);
-        mocks.modalOpen.value = true;
-        mocks.blockingModalOpen.value = true;
+        for (const tag of ["input", "select", "textarea"]) {
+            expect(pressEnd({}, document.body.appendChild(document.createElement(tag)))).toBe(false);
+        }
+        mocks.keyboard.editorMode.value = 1;
         expect(pressEnd()).toBe(false);
         expect(window.scrollY).toBe(0);
+    });
+
+    it("does nothing behind a blocking dialog with nothing to scroll, also with an editor open (its help)", () => {
+        mocks.modalOpen.value = true;
+        mocks.blockingModalOpen.value = true;
+        expect(pressEnd()).toBe(true);
+        mocks.keyboard.editorMode.value = 1;
+        expect(pressEnd()).toBe(true);
+        expect(window.scrollY).toBe(0);
+        expect(mocks.requestNextChapter).not.toHaveBeenCalled();
     });
 
     it("goes to the end of the text with the verse menu or another non-blocking dialog open", () => {
@@ -139,13 +150,19 @@ describe("End key (#4445)", () => {
         expect(window.scrollY).toBe(2000 - VIEW_HEIGHT);
     });
 
-    it("scrolls a list in a dialog that was last pressed on, as plain text takes no focus", () => {
-        mocks.modalOpen.value = true;
+    /** A list of 100 px in a dialog, with 500 px of content scrolled down by [scrollTop]. */
+    function dialogList(html = '<div style="overflow-y: auto"><button></button></div>') {
         const modals = document.getElementById("modals");
-        modals.innerHTML = '<div style="overflow-y: auto"><p>text</p></div>';
-        const list = modals.firstChild;
+        modals.innerHTML = html;
+        const list = modals.lastElementChild;
         vi.spyOn(list, "scrollHeight", "get").mockReturnValue(500);
         vi.spyOn(list, "clientHeight", "get").mockReturnValue(100);
+        return list;
+    }
+
+    it("scrolls a list in a dialog that was last pressed on, as plain text takes no focus", () => {
+        mocks.modalOpen.value = true;
+        const list = dialogList('<div style="overflow-y: auto"><p>text</p></div>');
         const press = el => el.dispatchEvent(new Event("pointerdown", {bubbles: true}));
         press(list.firstChild);
         expect(pressEnd()).toBe(false);
@@ -155,14 +172,29 @@ describe("End key (#4445)", () => {
 
     it("scrolls a list in a dialog when that has the focus, and else the text", () => {
         mocks.modalOpen.value = true;
-        const modals = document.getElementById("modals");
-        modals.innerHTML = '<button id="in-header"></button><div style="overflow-y: auto"><button></button></div>';
-        const [header, list] = modals.children;
-        expect(pressEnd({}, header)).toBe(true);
+        const list = dialogList('<button></button><div style="overflow-y: auto"><button></button></div>');
+        expect(pressEnd({}, list.previousElementSibling)).toBe(true);
+        expect(pressEnd({}, list.firstChild)).toBe(false);
         // A list that shows all of itself does not scroll: the browser would move the page.
+        vi.spyOn(list, "scrollHeight", "get").mockReturnValue(100);
         expect(pressEnd({}, list.firstChild)).toBe(true);
-        vi.spyOn(list, "scrollHeight", "get").mockReturnValue(500);
-        vi.spyOn(list, "clientHeight", "get").mockReturnValue(100);
+    });
+
+    it.each([false, true])("keeps the key from the browser when a list is at its end (blocking: %s)", blocking => {
+        mocks.modalOpen.value = true;
+        mocks.blockingModalOpen.value = blocking;
+        const list = dialogList();
+        list.scrollTop = 399.5;
+        expect(pressEnd({}, list.firstChild)).toBe(true);
+        // Behind a blocking dialog the page does not move either.
+        expect(window.scrollY).toBe(blocking ? 0 : 2000 - VIEW_HEIGHT);
+    });
+
+    it("scrolls a list with room left in a blocking dialog", () => {
+        mocks.modalOpen.value = true;
+        mocks.blockingModalOpen.value = true;
+        const list = dialogList();
+        list.scrollTop = 200;
         expect(pressEnd({}, list.firstChild)).toBe(false);
     });
 });

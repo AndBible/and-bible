@@ -29,6 +29,20 @@ export interface NoteCaret {
     y: number
 }
 
+/** What whitespace after it is only layout of the HTML, not a space of the text. */
+const LINE_ENDS = "address, article, aside, blockquote, br, caption, dd, div, dl, dt, figure, h1, h2, h3, h4, h5, h6, "
+    + "hr, li, ol, p, pre, section, table, tbody, td, tfoot, th, thead, tr, ul";
+
+/** The last child of [node], leaving out the whitespace that the HTML has after a block. */
+function lastContent(node: Node): ChildNode | null {
+    let before: ChildNode | null = node.lastChild;
+    // Not \s: a non-breaking space is text. There can be several such nodes in a row.
+    while (before?.nodeType === Node.TEXT_NODE && /^[ \t\n\r\f]*$/.test(before.textContent!)) {
+        before = before.previousSibling;
+    }
+    return before instanceof Element && before.matches(LINE_ENDS) ? before : node.lastChild;
+}
+
 /** The place in the text of [root] at the viewport position ([x], [y]), or null when that is not in the text. */
 export function noteCaretAt(root: Node, x: number, y: number): NoteCaret | null {
     const position = document.caretPositionFromPoint?.(x, y);
@@ -46,9 +60,10 @@ export function noteCaretAt(root: Node, x: number, y: number): NoteCaret | null 
 
 /**
  * Puts the cursor in [content] at [caret], or at the end of the text, and scrolls to show it: [content] itself, and when
- * the cursor is still out of the view between [topOffset] and [bottomOffset], the document.
+ * the cursor is still out of the view between [topOffset] and [bottomOffset], the document, unless not [scrollPage].
  */
-export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, topOffset: number, bottomOffset: number) {
+export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, topOffset: number, bottomOffset: number,
+                               scrollPage = true) {
     let node: Node | undefined = content;
     for (const index of caret?.path ?? []) node = node?.childNodes[index];
     const range = document.createRange();
@@ -59,12 +74,16 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
     } else {
         // Inside the last block, not after it: text typed there would be a line of its own.
         let last: Node = content;
-        while (last.lastChild && !["BR", "IMG", "HR"].includes(last.lastChild.nodeName)) last = last.lastChild;
+        let child = lastContent(last);
+        while (child && !["BR", "IMG", "HR"].includes(child.nodeName)) {
+            last = child;
+            child = lastContent(last);
+        }
         range.selectNodeContents(last);
         range.collapse(false);
         // A <br> that ends a block only holds its line open: text typed after it would be on the next one.
-        if (last.lastChild?.nodeName === "BR") {
-            range.setStart(last, last.childNodes.length - 1);
+        if (child?.nodeName === "BR") {
+            range.setStartBefore(child);
             range.collapse(true);
         }
     }
@@ -84,7 +103,7 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
     if (rect.bottom > field.bottom) content.scrollTop += rect.bottom - field.bottom;
     else if (rect.top < field.top) content.scrollTop -= field.top - rect.top;
 
-    if (isInsideOwnScrollBox(content)) return;
+    if (!scrollPage || isInsideOwnScrollBox(content)) return;
     rect = cursorRect();
     const visibleBottom = window.innerHeight - bottomOffset;
     if (rect.top >= topOffset && rect.bottom <= visibleBottom) return;
