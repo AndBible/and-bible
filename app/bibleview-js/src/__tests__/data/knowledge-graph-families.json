@@ -1,0 +1,102 @@
+{
+"abraham": {"type": "tree", "focus": {"key": "person:abraham", "type": "person", "name": "Abraham", "summary": null},
+"people": [
+{"ref": {"key": "person:abraham", "type": "person", "name": "Abraham", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:terah", "type": "person", "name": "Terah", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:hagar", "type": "person", "name": "Hagar", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:keturah", "type": "person", "name": "Keturah", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:sarah", "type": "person", "name": "Sarah", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:ishmael", "type": "person", "name": "Ishmael", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:isaac", "type": "person", "name": "Isaac", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:ishbak", "type": "person", "name": "Ishbak", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:jokshan", "type": "person", "name": "Jokshan", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:medan", "type": "person", "name": "Medan", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:midian", "type": "person", "name": "Midian", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:shuah-son-of-abraham", "type": "person", "name": "Shuah", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:zimran", "type": "person", "name": "Zimran", "summary": null}, "gender": "m"}
+],
+"links": [
+{"from": "person:abraham", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:sarah", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:ishmael", "to": "person:abraham", "kind": "parent", "role": null, "seq": 1, "certainty": "stated"},
+{"from": "person:ishmael", "to": "person:hagar", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:isaac", "to": "person:abraham", "kind": "parent", "role": null, "seq": 2, "certainty": "stated"},
+{"from": "person:isaac", "to": "person:sarah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:ishbak", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:ishbak", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:jokshan", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:jokshan", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:medan", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:medan", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:midian", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:midian", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:shuah-son-of-abraham", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:shuah-son-of-abraham", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:zimran", "to": "person:abraham", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:zimran", "to": "person:keturah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:abraham", "to": "person:hagar", "kind": "partner", "role": "concubine", "seq": null, "certainty": "inferred"},
+{"from": "person:abraham", "to": "person:keturah", "kind": "partner", "role": "concubine", "seq": null, "certainty": "stated"},
+{"from": "person:abraham", "to": "person:sarah", "kind": "partner", "role": null, "seq": null, "certainty": "stated"}
+]},
+"lot": {"type": "tree", "focus": {"key": "person:lot", "type": "person", "name": "Lot", "summary": null},
+"people": [
+{"ref": {"key": "person:lot", "type": "person", "name": "Lot", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:haran-son-of-terah", "type": "person", "name": "Haran", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:terah", "type": "person", "name": "Terah", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:wife-of-lot", "type": "person", "name": "Wife of Lot", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:elder-daughter-of-lot", "type": "person", "name": "Elder daughter of Lot", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:younger-daughter-of-lot", "type": "person", "name": "Younger daughter of Lot", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:ben-ammi", "type": "person", "name": "Ben-ammi", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:moab", "type": "person", "name": "Moab", "summary": null}, "gender": "m"}
+],
+"links": [
+{"from": "person:lot", "to": "person:haran-son-of-terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:haran-son-of-terah", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:elder-daughter-of-lot", "to": "person:lot", "kind": "parent", "role": null, "seq": 1, "certainty": "stated"},
+{"from": "person:elder-daughter-of-lot", "to": "person:wife-of-lot", "kind": "parent", "role": null, "seq": 1, "certainty": "inferred"},
+{"from": "person:younger-daughter-of-lot", "to": "person:lot", "kind": "parent", "role": null, "seq": 2, "certainty": "stated"},
+{"from": "person:younger-daughter-of-lot", "to": "person:wife-of-lot", "kind": "parent", "role": null, "seq": 2, "certainty": "inferred"},
+{"from": "person:ben-ammi", "to": "person:lot", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:ben-ammi", "to": "person:younger-daughter-of-lot", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:moab", "to": "person:lot", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:moab", "to": "person:elder-daughter-of-lot", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:lot", "to": "person:wife-of-lot", "kind": "partner", "role": null, "seq": null, "certainty": "stated"}
+]},
+"terah": {"type": "tree", "focus": {"key": "person:terah", "type": "person", "name": "Terah", "summary": null},
+"people": [
+{"ref": {"key": "person:terah", "type": "person", "name": "Terah", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:abraham", "type": "person", "name": "Abraham", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:haran-son-of-terah", "type": "person", "name": "Haran", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:nahor-son-of-terah", "type": "person", "name": "Nahor", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:sarah", "type": "person", "name": "Sarah", "summary": null}, "gender": "f"}
+],
+"links": [
+{"from": "person:abraham", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:haran-son-of-terah", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:nahor-son-of-terah", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:sarah", "to": "person:terah", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:abraham", "to": "person:sarah", "kind": "partner", "role": null, "seq": null, "certainty": "stated"}
+]},
+"rachelWithSiblings": {"type": "tree", "focus": {"key": "person:rachel", "type": "person", "name": "Rachel", "summary": null},
+"people": [
+{"ref": {"key": "person:rachel", "type": "person", "name": "Rachel", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:laban", "type": "person", "name": "Laban", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:bethuel", "type": "person", "name": "Bethuel", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:jacob", "type": "person", "name": "Jacob", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:leah", "type": "person", "name": "Leah", "summary": null}, "gender": "f"},
+{"ref": {"key": "person:joseph-son-of-jacob", "type": "person", "name": "Joseph", "summary": null}, "gender": "m"},
+{"ref": {"key": "person:benjamin", "type": "person", "name": "Benjamin", "summary": null}, "gender": "m"}
+],
+"links": [
+{"from": "person:rachel", "to": "person:laban", "kind": "parent", "role": null, "seq": 2, "certainty": "stated"},
+{"from": "person:laban", "to": "person:bethuel", "kind": "parent", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:leah", "to": "person:laban", "kind": "parent", "role": null, "seq": 1, "certainty": "stated"},
+{"from": "person:joseph-son-of-jacob", "to": "person:rachel", "kind": "parent", "role": null, "seq": 1, "certainty": "stated"},
+{"from": "person:joseph-son-of-jacob", "to": "person:jacob", "kind": "parent", "role": null, "seq": 12, "certainty": "stated"},
+{"from": "person:benjamin", "to": "person:rachel", "kind": "parent", "role": null, "seq": 2, "certainty": "stated"},
+{"from": "person:benjamin", "to": "person:jacob", "kind": "parent", "role": null, "seq": 13, "certainty": "stated"},
+{"from": "person:rachel", "to": "person:jacob", "kind": "partner", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:jacob", "to": "person:leah", "kind": "partner", "role": null, "seq": null, "certainty": "stated"},
+{"from": "person:rachel", "to": "person:leah", "kind": "sibling", "role": null, "seq": null, "certainty": "stated"}
+]}
+}

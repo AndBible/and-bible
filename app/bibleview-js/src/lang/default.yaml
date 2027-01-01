@@ -297,6 +297,36 @@ kgShowTimeline: Show timeline
 # The family tree page. The first one is the name of the view.
 kgTree: Family tree
 kgTreeEmpty: The knowledge graph has no family relations for this person.
+# Shown while the brothers and sisters are hidden.
+kgTreeOnlySiblings: Only brothers and sisters of this person are known.
+# The name of the drawing for screen readers, and of a link to the tree of another person. %s is the name of a person.
+kgTreeOf: Family tree of %s
+# Buttons that add a generation of ancestors or of descendants to the tree.
+kgTreeEarlier: Earlier generations
+kgTreeLater: Later generations
+# A button that shows and hides the siblings of the person in the middle of the tree.
+kgTreeSiblings: Brothers and sisters
+kgTreeZoomIn: Zoom in
+kgTreeZoomOut: Zoom out
+# For screen readers: what a press on the person in the middle of the tree does. %s is the name.
+kgOpenPageOf: Open the page of %s
+# What the kinds of lines in the tree mean.
+kgTreeDashed: "Broken line: uncertain"
+kgTreeDotted: "Dotted line: an ancestor, with an unknown number of generations between"
+kgTreeDouble: "Double line: partners"
+# A box in the tree that stands for several children of the same parents and opens when pressed. %s is how many they
+# are, 4 or more. If the form of the word depends on the number in your language, write it as "Sons: %s". The last one is
+# for both sexes, and when it is not known who are sons and who daughters.
+kgTreeSons: "%s sons"
+kgTreeDaughters: "%s daughters"
+kgTreeChildren: "%s children"
+# A role of a parent in the tree, when the child has more than one parent. %1$s is the role, such as "legal"; %2$s is
+# the name of the parent whose role it is.
+kgTreeRoleOf: "%1$s (%2$s)"
+# The tree as a list of words, and two headings in it (plural nouns).
+kgTreeAsText: The tree as text
+kgTreeParents: Parents
+kgTreeAncestors: Ancestors
 # The map page. The first one is the name of the view (a noun).
 kgMap: Map
 kgMapEmpty: No place here has a known position.
