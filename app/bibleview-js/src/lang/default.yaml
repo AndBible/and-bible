@@ -302,6 +302,37 @@ kgMap: Map
 kgMapEmpty: No place here has a known position.
 # A heading above places that cannot be shown on the map, because nobody knows where they were.
 kgNotLocated: Not located
+# The map page. The first one is shown below the map while no place is chosen.
+kgMapHint: Tap a place to read about it.
+kgMapZoomIn: Zoom in
+kgMapZoomOut: Zoom out
+kgMapShowAll: Show all places
+# The name of the map for screen readers; %s is what the map is of, a person, an event or some verses.
+kgMapOf: "Map: %s"
+# %s is the name of a place.
+kgMapShowPlace: Show %s on the map
+kgMapClose: Close
+kgMapSeveral: Several places here
+# A place can have several proposed positions; %s is how many there are besides the most likely one.
+kgMapOtherPositions: "Other proposed positions: %s"
+# Stands for a proposed position that has no name.
+kgMapOtherPosition: another proposed position
+# Why something on the map is doubtful. Each is shown beside the thing that it is about.
+kgMapDoubtPosition: position uncertain
+kgMapDoubtPlace: "uncertain: its position, or whether it belongs on this map"
+# %s is the name of a person or a group.
+kgMapDoubtJourneyOf: uncertain whether %s belongs to this journey
+# %s is the name of some verses, such as a chapter.
+kgMapDoubtJourneyIn: uncertain whether %s tells of this journey
+kgMapDoubtPart: uncertain whether this is a part of the journey
+kgMapDoubtStop: uncertain whether the journey went here
+kgMapNoPosition: position not known
+kgMapOnlyJourney: Show only this journey
+kgMapOnlyPart: Show only this part
+# The legend below the map.
+kgMapLegendDoubt: "Broken line: uncertain"
+kgMapLegendSkipped: "Broken line: goes through a place whose position is not known"
+kgMapLegendHollow: "Hollow mark: uncertain"
 # The timeline page. The first one is the name of the view.
 kgTimeline: Timeline
 kgTimelineEmpty: The knowledge graph has no events here.

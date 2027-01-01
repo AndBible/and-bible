@@ -16,7 +16,7 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {boundsOf, hasPosition, labelsThatFit, legLines, neighboursOf, numberStops, stopNumbers, thumbPath} from "@/utils/kg-map";
+import {brokenBecause, baseShapes, boundsOf, hasPosition, labelsThatFit, legLines, neighboursOf, numberStops, stopNumbers, thumbPath} from "@/utils/kg-map";
 
 const marker = (key, lat, lon, values) => [key, {ref: {key}, lat, lon, hollow: false, certainty: "stated", ...values}];
 const stop = (place, uncertain = false) => ({place, role: null, uncertain});
@@ -175,5 +175,45 @@ describe("the path of a still map", () => {
         expect(thumbPath({type: "FeatureCollection", features: null}, "land", [0, 0], 10, 100)).toBe("");
         expect(thumbPath({type: "FeatureCollection", features: [feature("Polygon", [square(-1, -1, 1, 1)])]},
             "land", [NaN, 0], 10, 100)).toBe("");
+    });
+});
+
+describe("why lines are broken", () => {
+    const markers = new Map([["a", {lat: 1, lon: 1}], ["b", {lat: 2, lon: 2}], ["c", {lat: 3, lon: 3}]]);
+    const leg = (places, certainty = "stated", doubtful = []) =>
+        ({certainty, stops: places.map(place => ({place, role: null, uncertain: doubtful.includes(place)}))});
+
+    it("tells doubt from a skipped stop", () => {
+        expect(brokenBecause(leg(["a", "b"]), markers)).toEqual({doubt: false, skipped: false});
+        expect(brokenBecause(leg(["a", "x", "c"]), markers)).toEqual({doubt: false, skipped: true});
+        expect(brokenBecause(leg(["a", "b"], "uncertain"), markers)).toEqual({doubt: true, skipped: false});
+        expect(brokenBecause(leg(["a", "b"], "stated", ["b"]), markers)).toEqual({doubt: true, skipped: false});
+        expect(brokenBecause(leg(["a", "x", "c"], "uncertain"), markers)).toEqual({doubt: true, skipped: true});
+    });
+
+    it("says nothing when there is no line", () => {
+        expect(brokenBecause(leg(["a", "x"], "uncertain"), markers)).toEqual({doubt: false, skipped: false});
+    });
+});
+
+describe("the shapes of a base map", () => {
+    const feature = (layer, type, coordinates) => ({properties: {layer}, geometry: {type, coordinates}});
+
+    it("are the rings and lines of the known layers, latitude first, in the order of the file", () => {
+        const ring = [[1, 2], [3, 2], [3, 4], [1, 2]];
+        const shapes = baseShapes({features: [
+            feature("river", "LineString", [[5, 6], [7, 8]]),
+            feature("road", "LineString", [[5, 6], [7, 8]]),
+            feature("land", "MultiPolygon", [[ring], [ring]]),
+        ]});
+        expect(shapes.map(({layer, closed, parts}) => [layer, closed, parts.length])).toEqual([["river", false, 1], ["land", true, 2]]);
+        expect(shapes[0].parts[0]).toEqual([[6, 5], [8, 7]]);
+    });
+
+    it("leave out what cannot be drawn", () => {
+        const features = [null, 1, {properties: null}, feature("land", "Polygon", [[["x", 1], [2, 3]]]),
+            feature("land", "Point", [1, 2]), {properties: {layer: "lake"}, geometry: null}, feature("lake", "Polygon", 5)];
+        expect(baseShapes({features})).toEqual([]);
+        expect(baseShapes({features: "no"})).toEqual([]);
     });
 });

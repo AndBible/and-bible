@@ -314,6 +314,28 @@ type TranslatedStrings = {
     kgMap: string
     kgMapEmpty: string
     kgNotLocated: string
+    kgMapHint: string
+    kgMapZoomIn: string
+    kgMapZoomOut: string
+    kgMapShowAll: string
+    kgMapOf: string
+    kgMapShowPlace: string
+    kgMapClose: string
+    kgMapSeveral: string
+    kgMapOtherPositions: string
+    kgMapOtherPosition: string
+    kgMapDoubtPosition: string
+    kgMapDoubtPlace: string
+    kgMapDoubtJourneyOf: string
+    kgMapDoubtJourneyIn: string
+    kgMapDoubtPart: string
+    kgMapDoubtStop: string
+    kgMapNoPosition: string
+    kgMapOnlyJourney: string
+    kgMapOnlyPart: string
+    kgMapLegendDoubt: string
+    kgMapLegendSkipped: string
+    kgMapLegendHollow: string
     // Timeline
     kgTimeline: string
     kgTimelineEmpty: string

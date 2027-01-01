@@ -81,6 +81,19 @@ export function legLines(leg: KgLeg, markers: ReadonlyMap<string, KgMarker>): Ro
     return lines;
 }
 
+/** Which of the two reasons for a broken line the lines of [leg] have. */
+export function brokenBecause(leg: KgLeg, markers: ReadonlyMap<string, KgMarker>): { doubt: boolean, skipped: boolean } {
+    const dashes = (of: KgLeg) => legLines(of, markers).some(line => line.dashed);
+    const located = leg.stops.filter(({place}) => {
+        const marker = markers.get(place);
+        return !!marker && hasPosition(marker);
+    });
+    return {
+        doubt: dashes({...leg, stops: located}),
+        skipped: dashes({...leg, certainty: "stated", stops: leg.stops.map(stop => ({...stop, uncertain: false}))}),
+    };
+}
+
 export interface NumberedStop {
     stop: KgStop
     number: number
@@ -245,6 +258,34 @@ function pathOf(points: Point[], closed: boolean, size: number): string {
     if (closed && written.length > 1 && written[0] === written[written.length - 1]) written.pop();
     if (written.length < (closed ? 3 : 2)) return "";
     return `M${written.join("L")}${closed ? "Z" : ""}`;
+}
+
+export type BaseLayer = "land" | "river" | "lake"
+const BASE_LAYERS: readonly unknown[] = ["land", "river", "lake"];
+
+/** One feature of the base map: rings when [closed], otherwise lines. */
+export interface BaseShape {
+    layer: BaseLayer
+    closed: boolean
+    parts: LatLng[][]
+}
+
+/** What of [baseMap] can be drawn, in the order of the file; a feature or part that cannot is left out. */
+export function baseShapes(baseMap: KgBaseMap): BaseShape[] {
+    const shapes: BaseShape[] = [];
+    for (const feature of list(baseMap.features)) {
+        if (!isObject(feature) || !isObject(feature.properties) || !isObject(feature.geometry)) continue;
+        const {layer} = feature.properties;
+        if (!BASE_LAYERS.includes(layer)) continue;
+        const {closed, coordinates} = parts(feature.geometry);
+        const usable = coordinates.reduce<LatLng[][]>((all, part) => {
+            const points = positions(part);
+            if (points) all.push(points.map(([lon, lat]): LatLng => [lat, lon]));
+            return all;
+        }, []);
+        if (usable.length > 0) shapes.push({layer: layer as BaseLayer, closed, parts: usable});
+    }
+    return shapes;
 }
 
 /**

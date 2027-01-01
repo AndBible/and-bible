@@ -23,6 +23,7 @@
   --kg-water: #5f87a6;
   --kg-mark: #a3261f;
   --kg-mark-halo: #ffffff;
+  --kg-ink: #1b1b1b;
 
   .night & {
     --kg-sea: #10161c;
@@ -31,6 +32,7 @@
     --kg-water: #527f9e;
     --kg-mark: #ff9470;
     --kg-mark-halo: #000000;
+    --kg-ink: #eeeeee;
   }
   .monochrome & {
     --kg-sea: #ffffff;
@@ -39,6 +41,7 @@
     --kg-water: #666666;
     --kg-mark: #000000;
     --kg-mark-halo: #ffffff;
+    --kg-ink: #000000;
   }
   .monochrome.night & {
     --kg-sea: #000000;
@@ -47,6 +50,7 @@
     --kg-water: #999999;
     --kg-mark: #ffffff;
     --kg-mark-halo: #000000;
+    --kg-ink: #ffffff;
   }
   // No greys: land and sea are told apart by the line of the coast.
   .pureMonochrome & {
@@ -56,6 +60,7 @@
     --kg-water: #000000;
     --kg-mark: #000000;
     --kg-mark-halo: #ffffff;
+    --kg-ink: #000000;
   }
   .pureMonochrome.night & {
     --kg-sea: #000000;
@@ -64,5 +69,6 @@
     --kg-water: #ffffff;
     --kg-mark: #ffffff;
     --kg-mark-halo: #000000;
+    --kg-ink: #ffffff;
   }
 }
