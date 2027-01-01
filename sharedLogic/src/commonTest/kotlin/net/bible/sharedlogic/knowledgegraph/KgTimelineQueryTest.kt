@@ -112,6 +112,45 @@ class KgTimelineQueryTest {
         assertTrue(graph.timelineRows(KgScope.Entity("person:nobody"), 0, 10, "en").isEmpty())
     }
 
+    /** 130 events at one moment, in the order of their keys, and some before and after them. */
+    private fun KgTestGraph.crowd() {
+        for (i in 1..150) {
+            val name = "e${1000 + i}"
+            entity("event:$name"); time("event:$name", if (i <= 10) 1 else if (i <= 140) 2 else 3)
+        }
+    }
+
+    @Test fun itemsOfOneMomentAreNeitherLostNorRepeatedBetweenTheParts() {
+        val graph = graph { crowd() }
+        val all = (1001..1150).map { "e$it" }
+        val first = graph.timeline().items.names()
+        assertEquals(all, first + graph.timelineRows(KgScope.All, first.size, 100, "en").names())
+        assertEquals(all, (0 until 150 step 7).flatMap { graph.timelineRows(KgScope.All, it, 7, "en").names() })
+    }
+
+    @Test fun theTimelineOfAPersonIsReadInPartsToo() {
+        val graph = graph {
+            crowd(); entity("person:p")
+            time("person:p", 2, kind = "birth"); time("person:p", 3, kind = "death")
+            // Two roles in one event are one item. The odd events are of nobody.
+            for (i in 2..150 step 2) for (role in listOf("one", "other")) {
+                relation("event:e${1000 + i}", "participant", "person:p", role, certainty = if (i == 100) "uncertain" else "stated")
+            }
+        }
+        val scope = KgScope.Entity("person:p")
+        fun rows(offset: Int, limit: Int) = graph.timelineRows(scope, offset, limit, "en")
+        val page = graph.timeline(scope)
+        val events = (1002..1150 step 2).map { "e$it" to "event" }
+        // By key, persons come after events at the same moment.
+        assertEquals(
+            events.take(70) + ("p" to "birth") + events.drop(70) + ("p" to "death"), page.items.map { it.ref.name to it.kind },
+        )
+        assertEquals(77, page.total)
+        assertEquals(page.items, (0 until 77 step 10).flatMap { rows(it, 10) })
+        assertEquals("uncertain", rows(49, 1).single().certainty)
+        assertTrue(rows(77, 10).isEmpty())
+    }
+
     @Test fun withoutTimesTheTimelineIsEmpty() {
         val graph = graph(mapOf("features" to "")) { entity("event:a"); time("event:a", 1) }
         assertEquals(0 to emptyList(), graph.timeline().run { total to items })
