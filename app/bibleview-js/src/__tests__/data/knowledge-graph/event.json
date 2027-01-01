@@ -223,5 +223,17 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "map",
+      "key": "map/entity/event:bell-feast",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/all@event:bell-feast",
+      "label": null
+    }
   ]
 }

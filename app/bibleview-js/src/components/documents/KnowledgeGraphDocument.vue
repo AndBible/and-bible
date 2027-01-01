@@ -20,13 +20,19 @@
   <ChoicePage v-else-if="page.type === 'choice'" :page="page" :page-key="document.key"/>
   <WordPage v-else-if="page.type === 'word'" :page="page" :page-key="document.key"/>
   <StartPage v-else-if="page.type === 'start'" :page="page" :page-key="document.key"/>
+  <TreePage v-else-if="page.type === 'tree'" :page="page" :page-key="document.key"/>
+  <MapPage v-else-if="page.type === 'map'" :page="page" :page-key="document.key"/>
+  <TimelinePage v-else-if="page.type === 'timeline'" :page="page" :page-key="document.key"/>
   <UnavailablePage v-else :page="page"/>
 </template>
 
 <script setup lang="ts">
 import ChoicePage from "@/components/knowledge-graph/ChoicePage.vue";
 import EntityPage from "@/components/knowledge-graph/EntityPage.vue";
+import MapPage from "@/components/knowledge-graph/MapPage.vue";
 import StartPage from "@/components/knowledge-graph/StartPage.vue";
+import TimelinePage from "@/components/knowledge-graph/TimelinePage.vue";
+import TreePage from "@/components/knowledge-graph/TreePage.vue";
 import UnavailablePage from "@/components/knowledge-graph/UnavailablePage.vue";
 import VersesPage from "@/components/knowledge-graph/VersesPage.vue";
 import WordPage from "@/components/knowledge-graph/WordPage.vue";

@@ -83,4 +83,21 @@ class KgVerseNamesTest {
         assertEquals("MT Ps.3.2", (names("MT").applyTo(KgPage.Verses(range, sections, emptyList())) as KgPage.Verses).verses.name)
         assertEquals("MT Ps.3.2", (names("MT").applyTo(KgPage.Choice(range, "H1", sections, emptyList())) as KgPage.Choice).verses.name)
     }
+
+    @Test
+    fun theVersesOfTheViewsAreNamed() {
+        val range = kgVerseRange(19003001, 19003001)
+        val map = KgPage.Map(null, range, range.name, emptyList(), emptyList(), emptyList(), emptyList())
+        assertEquals("MT Ps.3.2" to "MT Ps.3.2", (names("MT").applyTo(map) as KgPage.Map).run { title to verses?.name })
+        assertEquals("Ur", (names("MT").applyTo(map.copy(verses = null, title = "Ur")) as KgPage.Map).title)
+
+        val ref = KgRef("event:e", "event", "E", null)
+        val item = KgTimelineItem(ref, "event", 1, null, null, "stated", "Ps", "Ps", range)
+        val timeline = KgPage.Timeline(null, null, 2, 0, listOf(item, item.copy(book = null, bookName = null, passage = null)), null, emptyList())
+        val named = names("MT").applyTo(timeline) as KgPage.Timeline
+        assertEquals(listOf("<Ps>" to "MT Ps.3.2", null to null), named.items.map { it.bookName to it.passage?.name })
+
+        val tree = KgPage.Tree(ref, emptyList(), emptyList(), emptyList(), listOf(item(19003001)), 2, 1, false, false, false, emptyList())
+        assertEquals("MT Ps.3.2", (names("MT").applyTo(tree) as KgPage.Tree).kin.single().verses?.name)
+    }
 }

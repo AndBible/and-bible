@@ -16,7 +16,7 @@ const person = (name, values) => item({ref: {key: `person:${name}`, type: "perso
 const verse = number => item({verses: {first: number, last: number, osis: `Gen.1.${number}`, name: `Gen 1:${number}`}});
 const section = (id, items, values) => ({id, items, total: items.length, notes: [], otherYears: [], ...values});
 const entity = (entityType, sections, values) => ({
-    ...pages.person, key: `${entityType}:x`, entityType, name: "X", mentionBooks: [], sources: [], sections, ...values,
+    ...pages.person, key: `${entityType}:x`, entityType, name: "X", mentionBooks: [], sources: [], views: [], sections, ...values,
 });
 const numbers = (from, count) => Array.from({length: count}, (_, i) => from + i);
 
@@ -59,6 +59,13 @@ const PAGE_TYPES = {
     "no-verses": [],
     "not-found": [],
     "unavailable": [],
+    // Views
+    "tree": [],
+    "map": [],
+    "map-of-journey": ["Not located"],
+    "map-of-verses": ["Not located"],
+    "timeline": ["Gen"],
+    "timeline-of-person": ["Gen"],
 };
 
 describe("knowledge graph pages", () => {
