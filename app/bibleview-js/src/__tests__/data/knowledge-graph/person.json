@@ -144,5 +144,12 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "tree",
+      "key": "tree/person:zayin",
+      "label": null
+    }
   ]
 }

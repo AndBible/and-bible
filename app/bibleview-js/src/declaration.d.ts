@@ -302,6 +302,35 @@ type TranslatedStrings = {
     kgPassage_secondary: string
     kgPassage_reference: string
     kgReferredMark: string
+    // Links to other views
+    kgShowTree: string
+    kgShowOnMap: string
+    kgMapOfChapter: string
+    kgShowTimeline: string
+    // Family tree
+    kgTree: string
+    kgTreeEmpty: string
+    kgTreeOf: string
+    kgTreeEarlier: string
+    kgTreeLater: string
+    kgTreeSiblings: string
+    kgTreeZoomIn: string
+    kgTreeZoomOut: string
+    kgOpenPageOf: string
+    kgTreeDashed: string
+    kgTreeDotted: string
+    kgTreeArrow: string
+    kgTreeRoleOf: string
+    kgTreeAsText: string
+    kgTreeParents: string
+    kgTreeAncestors: string
+    // Map
+    kgMap: string
+    kgMapEmpty: string
+    kgNotLocated: string
+    // Timeline
+    kgTimeline: string
+    kgTimelineEmpty: string
 }
 
 type Strings = TranslatedStrings & UntranslatedStrings

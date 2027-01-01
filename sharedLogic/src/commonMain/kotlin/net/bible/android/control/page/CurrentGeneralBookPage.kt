@@ -112,7 +112,14 @@ class CurrentGeneralBookPage internal constructor(
                 .page(kgKey, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
         }
         knowledgeGraphVersification = versification
-        if (page is KgPage.Entity) (key as? KnowledgeGraphBookKey)?.title = page.name
+        val title = when (page) {
+            is KgPage.Entity -> page.name
+            is KgPage.Tree -> page.focus.name
+            is KgPage.Map -> page.title
+            is KgPage.Timeline -> page.scope?.name
+            else -> null
+        }
+        if (title != null) (key as? KnowledgeGraphBookKey)?.title = title
         annotateKey = null
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
         return KnowledgeGraphDocument(page, kgKey.toString())
