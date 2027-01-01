@@ -24,6 +24,7 @@ import net.bible.sharedlogic.knowledgegraph.KgSql.adopted
 internal class KgMap(private val db: SQLiteConnection, private val texts: KgTexts, private val features: Set<String>) {
     private class Stop(val place: KgEntityRow, val role: String?, val certainty: Int)
     private class Leg(val event: KgEntityRow, val stops: List<Stop>)
+    private class Part(val event: KgEntityRow, val certainty: Int, val source: Long)
     private class Route(val event: KgEntityRow, val legs: List<Leg>)
     private class Position(val lat: Double, val lon: Double, val score: Int, val label: String?, val certainty: Int, val source: Long)
 
@@ -149,24 +150,32 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     private fun Content.addEvents(events: Map<KgEntityRow, Int>) {
         if (events.isEmpty()) return
         val parts = parts(events.keys)
-        val all = events.keys + parts.values.flatten()
+        val all = events.keys + parts.values.flatten().map { it.event }
         val locations = db.relationsOf(all.map { it.id }, "subject", "relation.predicate = 'location' AND ${adopted("relation")}")
             .filter { it.target.type == "place" }.groupBy { it.subject }
         val order = KgEvents(db).also { it.load(events.keys) }.byTime
         // The parts of another event are on its route.
-        val partIds = parts.values.flatten().mapTo(HashSet()) { it.id }
+        val partIds = parts.values.flatten().mapTo(HashSet()) { it.event.id }
         val starts = events.keys.sortedWith(compareBy<KgEntityRow> { it.id in partIds }.then(order))
         val seen = HashSet<KgEntityRow>()
         val later = ArrayList<Pair<KgEntityRow, Int>>()
         var stops = 0
 
-        /** The legs of [event] in order: those of its parts, or else its own way. An event is taken once, also from a circle. */
+        /**
+         * The legs of [event] in order: those of its parts, or else its own way. An event is taken once, also from a circle and
+         * when several journeys share it, so that the work does not grow with their number.
+         */
         fun legs(event: KgEntityRow, certainty: Int, depth: Int): List<Leg> {
             if (!seen.add(event)) return emptyList()
             val own = locations[event].orEmpty()
             own.mapTo(sources) { it.source }
             own.mapTo(later) { it.target to maxOf(it.certainty, certainty) }
-            val ofParts = if (depth < MAX_DEPTH) parts[event].orEmpty().flatMap { legs(it, certainty, depth + 1) } else emptyList()
+            val ofParts = if (depth < MAX_DEPTH) parts[event].orEmpty().flatMap { part ->
+                sources += part.source
+                // A part can also be here for itself, and more surely.
+                val asPart = maxOf(certainty, part.certainty)
+                legs(part.event, minOf(asPart, events[part.event] ?: asPart), depth + 1)
+            } else emptyList()
             return ofParts.ifEmpty { way(own)?.let { listOf(Leg(event, it)) }.orEmpty() }
         }
 
@@ -190,18 +199,21 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
     /** The places of an event in the order of travel, or null when it has no such order or stays in one place. */
     private fun way(locations: List<KgRelation>): List<Stop>? = locations.filter { it.seq != null }
         .sortedWith(compareBy({ it.seq }, { it.certainty }, { it.id })).distinctBy { it.seq to it.target }
-        .map { Stop(it.target, it.role, it.certainty) }.takeIf { it.size > 1 }
+        .map { Stop(it.target, it.role, it.certainty) }.takeIf { stops -> stops.any { it.place != stops.first().place } }
 
     /** The parts of [events], of their parts and so on, in their order, by the event that they belong to. */
-    private fun parts(events: Set<KgEntityRow>): Map<KgEntityRow, List<KgEntityRow>> {
-        val found = HashMap<KgEntityRow, List<KgEntityRow>>()
+    private fun parts(events: Set<KgEntityRow>): Map<KgEntityRow, List<Part>> {
+        val found = HashMap<KgEntityRow, List<Part>>()
         var level = events
         for (depth in 1..MAX_DEPTH) {
             val relations = db.relationsOf(level.map { it.id }, "object", "relation.predicate = 'part-of' AND ${adopted("relation")}")
                 .filter { it.subject.type == "event" && it.target.type == "event" }
             if (relations.isEmpty()) break
-            relations.sortedWith(compareBy({ it.seq ?: Long.MAX_VALUE }, { it.subject.key })).groupBy({ it.target }, { it.subject })
-                .mapValuesTo(found) { (_, parts) -> parts.distinct() }
+            relations.groupBy { it.target }.mapValuesTo(found) { (_, ofWhole) ->
+                // Of equal relations the most certain one counts.
+                ofWhole.sortedWith(compareBy({ it.certainty }, { it.id })).distinctBy { it.subject }
+                    .sortedWith(compareBy({ it.seq ?: Long.MAX_VALUE }, { it.subject.key })).map { Part(it.subject, it.certainty, it.source) }
+            }
             level = relations.mapTo(HashSet()) { it.subject } - found.keys
         }
         return found
@@ -236,6 +248,6 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
         /** More than a map of them can be read with. As many as [MAX_STOPS], so that no stop is without its place. */
         const val MAX_PLACES = 1_000
         const val MAX_STOPS = 1_000
-        const val MAX_CANDIDATES = 50
+        const val MAX_CANDIDATES = 20
     }
 }

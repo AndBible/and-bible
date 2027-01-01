@@ -111,6 +111,7 @@ data class KgTimelineItem(
     /** An astronomical year: 1 BC is 0. Null, as [yearTo], when the graph gives none. */
     val yearFrom: Long?,
     val yearTo: Long?,
+    /** The weaker one of the place in time and of what makes the item a part of this timeline. */
     val certainty: String,
     /** The OSIS id of the book of [passage]. */
     val book: String?,

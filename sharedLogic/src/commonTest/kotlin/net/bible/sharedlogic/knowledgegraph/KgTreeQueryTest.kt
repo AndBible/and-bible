@@ -147,6 +147,36 @@ class KgTreeQueryTest {
         assertEquals(listOf("father", "noah", "son"), graph.tree("father", up = 0).names)
     }
 
+    /** David is an ancestor by the father and by the mother, but only the father's generations are known. */
+    @Test fun anAncestorByTwoWaysKeepsTheUnknownOne() {
+        val graph = graph {
+            people("son", "father", "mother", "david")
+            father("son", "father"); mother("son", "mother"); father("father", "david")
+            relation("person:mother", "ancestor", "person:david")
+        }
+        for (up in 1..3) {
+            assertEquals(listOf("son>father", "son>mother", "father>david", "mother>>david"), graph.tree("son", up = up).drawn, "$up")
+        }
+    }
+
+    @Test fun whoeverIsInTheTreeIsNotListedBelowIt() {
+        val graph = graph {
+            people("me", "wife", "child", "grandchild")
+            relation("person:me", "partner", "person:wife"); relation("person:me", "relative", "person:wife")
+            father("child", "me"); father("grandchild", "child"); relation("person:grandchild", "ancestor", "person:me")
+        }
+        assertEquals(listOf("grandchild"), graph.tree("me").kin.map { it.ref?.name })
+        assertTrue(graph.tree("me", down = 2).kin.isEmpty())
+    }
+
+    @Test fun noMoreIsOfferedThanCanBeAskedFor() {
+        val tree = graph {
+            entity("person:p0")
+            for (i in 1..210) { entity("person:p$i"); father("p${i - 1}", "p$i") }
+        }.tree("p105", up = 1000, down = 1000)
+        assertEquals(listOf<Any>(100, 100, 201, false, false), tree.run { listOf(up, down, people.size, moreUp, moreDown) })
+    }
+
     @Test fun otherReadingsAreNotesOnly() {
         val tree = graph {
             people("man", "wife", "child", "reader", "stranger", "x")

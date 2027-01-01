@@ -182,7 +182,7 @@ A marker:
 | `lat`, `lon`, `score`, `label` | the most likely position: decimal degrees (WGS 84), from 0 to 1000 how likely it is, and its name or null. These are numbers, not strings as in `locations` |
 | `hollow` | draw it as doubtful: the position is uncertain or its `score` is less than 500, or it is uncertain that the place belongs to this map |
 | `certainty` | the weaker one of the certainty of the position and that of why the place is on this map |
-| `candidates` | the other positions that have been proposed, the most likely first, at most 50: `lat`, `lon`, `score`, `label` |
+| `candidates` | the other positions that have been proposed, the most likely first, at most 20: `lat`, `lon`, `score`, `label` |
 
 A route is `{"event", "legs"}`, where `event` is a ref. A leg:
 
@@ -193,6 +193,7 @@ A route is `{"event", "legs"}`, where `event` is a ref. A leg:
 
 - A place can be there several times. It has a position when a marker has the same key; otherwise it is in `notLocated`.
 - All legs together have at most 1,000 stops. What is beyond that has no lines, but its places have markers.
+- A part that several journeys of the same map share is a leg of only one of them.
 - A graph can have places but no routes. Then the places of a journey are there without lines.
 
 ### The timeline
@@ -215,7 +216,7 @@ An item:
 | `kind` | `event`, `birth` or `death`. The last two only in the timeline of that person |
 | `sort` | the position in time, by which the items are in order. It is no year and not for showing |
 | `yearFrom`, `yearTo` | astronomical years as in [Values](#values), but numbers. Both are null when the graph gives no year: show none then |
-| `certainty` | of the place in time, see [Certainty](#certainty) |
+| `certainty` | the weaker one of the certainty of the place in time and, in the timeline of an entity, that of its part in the event. See [Certainty](#certainty) |
 | `passage` | where the Bible first tells of the event: verses, or null |
 | `book`, `bookName` | the OSIS id of the book of `passage`, and its short name to show; null without `passage` |
 

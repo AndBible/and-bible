@@ -339,7 +339,7 @@ class KgHostileGraphTest {
         )
         for (event in listOf("event:e", "event:short")) {
             val map = view<KgPage.Map>(KgKey.Map(KgScope.Entity(event)), graph, "xx")
-            assertTrue(map.markers.size <= 1000 && map.markers.all { it.candidates.size <= 50 && it.label!!.startsWith("label") }, event)
+            assertTrue(map.markers.size <= 1000 && map.markers.all { it.candidates.size <= 20 && it.label!!.startsWith("label") }, event)
             // A way is drawn whole or not at all.
             assertEquals(emptyList(), map.routes, event)
         }

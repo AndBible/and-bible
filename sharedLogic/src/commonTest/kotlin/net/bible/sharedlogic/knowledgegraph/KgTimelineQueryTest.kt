@@ -86,6 +86,16 @@ class KgTimelineQueryTest {
         assertEquals(listOf(KgViewLink("timeline", "timeline/all")), (graph.page(KgKey.Start, "en") as KgPage.Start).views)
     }
 
+    @Test fun anUncertainPartInAnEventIsMarkedInTheTimelineOfThatPerson() {
+        val graph = graph {
+            entity("person:p"); entity("event:sure"); entity("event:maybe"); time("event:sure", 1); time("event:maybe", 2)
+            relation("event:sure", "participant", "person:p", "one", certainty = "uncertain"); relation("event:sure", "participant", "person:p", "other")
+            relation("event:maybe", "participant", "person:p", certainty = "uncertain")
+        }
+        assertEquals(listOf("stated", "uncertain"), graph.timeline(KgScope.Entity("person:p")).items.map { it.certainty })
+        assertEquals(listOf("stated", "stated"), graph.timeline().items.map { it.certainty })
+    }
+
     @Test fun aLongTimelineOpensAroundTheAnchorAndGivesTheRestInParts() {
         val graph = graph { for (i in 1..250) { entity("event:e$i"); time("event:e$i", i) } }
         fun around(name: String) = graph.timeline(at = "event:$name").run { Triple(offset, items.size, anchor) }

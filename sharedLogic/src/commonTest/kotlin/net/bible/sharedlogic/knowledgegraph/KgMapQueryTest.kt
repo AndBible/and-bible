@@ -138,6 +138,27 @@ class KgMapQueryTest {
         assertEquals(listOf("a", "b", "c", "home"), map.places)
     }
 
+    @Test fun aPlaceIsAsSureAsTheSurestWayByWhichItIsHere() {
+        val graph = graph {
+            entity("person:p"); places("a", "b", "c", "d", "home"); entity("event:journey")
+            journey("leg1", "a", "b"); journey("leg2", "c", "d")
+            relation("event:leg1", "part-of", "event:journey", seq = 1, certainty = "uncertain", source = 3)
+            relation("event:leg2", "part-of", "event:journey", seq = 2)
+            relation("event:journey", "participant", "person:p", certainty = "uncertain")
+            relation("event:leg2", "participant", "person:p")
+        }
+        fun KgPage.Map.hollow() = markers.filter { it.hollow }.map { it.ref.name }
+        val journey = graph.map("event:journey")
+        assertEquals(listOf("a", "b"), journey.hollow())
+        assertEquals(listOf("s1", "s3"), journey.sources.map { it.key })
+        assertEquals(listOf("a", "b"), graph.map("person:p").hollow())
+    }
+
+    @Test fun anEventThatStaysInOnePlaceHasNoRoute() {
+        val map = graph { places("a"); journey("stay", "a", "a") }.map("event:stay")
+        assertEquals(listOf("a") to emptyList<KgRoute>(), map.run { places to routes })
+    }
+
     @Test fun aCircleOfPartsEnds() {
         val map = graph {
             places("a", "b"); journey("x", "a", "b"); entity("event:y")

@@ -42,7 +42,6 @@ internal class KgTree(private val db: SQLiteConnection, private val texts: KgTex
 
         val moreUp = climb(upwards)
         val withOlder = db.relationsOf(people.map { it.id }, "subject", "$ANCESTOR AND ${adopted("relation")}")
-            .filter { it.target !in people }
         withOlder.forEach { add(it.target) }
         family.rows("family.partners").entities.forEach { add(it) }
         val shownSiblings = if (withSiblings) siblings.slice(0, siblings.total).filter { row -> row.entity?.let { add(it) } == true } else emptyList()
@@ -62,7 +61,7 @@ internal class KgTree(private val db: SQLiteConnection, private val texts: KgTex
             row.entity?.let { Link(focus, it, "sibling", row.role, null, row.certainty) }
         }
         // Ancestors without known generations between are drawn.
-        val listed = kin.slice(0, kin.total).filter { it.role != "ancestor" }.take(MAX_PEOPLE)
+        val listed = kin.slice(0, kin.total).filter { it.role != "ancestor" && it.entity !in people }.take(MAX_PEOPLE)
         val allNotes = noted.map { notes.getValue(it.id).text } + siblings.notes + shownSiblings.flatMap { it.notes } + kin.notes
         val sources = HashSet<Long>()
         (drawn + noted).mapTo(sources) { it.source }
@@ -92,7 +91,7 @@ internal class KgTree(private val db: SQLiteConnection, private val texts: KgTex
         repeat(generations) {
             level = parentsOf(level).filter { it !in people && add(it) }
         }
-        return !isFull && parentsOf(level).any { it !in people }
+        return !isFull && generations < MAX_GENERATIONS && parentsOf(level).any { it !in people }
     }
 
     /** As [climb] for the children, and adds their other parents. */
@@ -105,12 +104,12 @@ internal class KgTree(private val db: SQLiteConnection, private val texts: KgTex
         }
         val hasMore = childrenOf(level).any { it !in people }
         parentsOf(seen.filter { it != focus && it in people }).forEach { add(it) }
-        return !isFull && hasMore
+        return !isFull && generations < MAX_GENERATIONS && hasMore
     }
 
     /** Those of the relations [older] with an ancestor to whom the parents in [adopted] do not lead. */
     private fun farAncestors(older: List<KgRelation>, adopted: List<KgRelation>): List<KgRelation> {
-        val parents = adopted.filter { it.predicate in PARENT }.groupBy({ it.subject }, { it.target })
+        val parents = adopted.filter { it.predicate in PARENT }.groupBy({ it.subject }, { it.target }).mapValues { it.value.distinct() }
         return older.groupBy { it.subject }.flatMap { (person, relations) ->
             val reached = hashSetOf(person)
             val open = ArrayDeque(reached)

@@ -34,7 +34,12 @@ internal class KgTimeline(private val db: SQLiteConnection, private val texts: K
     private val hasTimes get() = "times" in meta.features
 
     /** The timeline of [entity] has something, or that of all events when it is null. */
-    fun hasItems(entity: KgEntityRow?): Boolean = hasTimes && rows(entity).isNotEmpty()
+    fun hasItems(entity: KgEntityRow?): Boolean = hasTimes && (if (entity == null) hasEvents() else rows(entity).isNotEmpty())
+
+    private fun hasEvents() = db.query(
+        "SELECT 1 FROM time JOIN entity ON entity.id = time.entity WHERE time.kind = '$EVENT' AND time.sort IS NOT NULL " +
+            "AND ${adopted("time")} AND entity.type = '$EVENT' AND ${KgSql.knownEntity()} LIMIT 1"
+    ) { true }.isNotEmpty()
 
     /** The timeline of [entity], null for that of all events, with the items around the first one of the entity [at]. */
     fun page(entity: KgEntityRow?, at: String?, assembler: KgPageAssembler): KgPage {
@@ -73,11 +78,14 @@ internal class KgTimeline(private val db: SQLiteConnection, private val texts: K
 
     /** All in order. Adds to [sources] the sources of the rows and of what makes them belong to [entity]. */
     private fun rows(entity: KgEntityRow?, sources: MutableSet<Long> = HashSet()): List<Row> {
+        // How sure it is that an event belongs here, by its id.
+        val belongs = HashMap<Long, Int>()
         val times = if (entity == null) db.query("$TIMES time.kind = '$EVENT' AND ${adopted("time")}", row = ::time) else {
             val events = db.relations(
                 "relation.object = ${entity.id} AND relation.predicate IN ('participant', 'location') AND ${adopted("relation")}"
             ).filter { it.subject.type == EVENT }
             events.mapTo(sources) { it.source }
+            for (event in events) belongs[event.subject.id] = minOf(belongs[event.subject.id] ?: event.certainty, event.certainty)
             // Its own birth and death, or an event itself.
             (events.map { it.subject.id } + entity.id).distinct().let { ids ->
                 db.queryIds(ids, sql = { "$TIMES time.entity IN ($it) AND time.kind IN (${KgSql.words(KINDS)}) AND ${adopted("time")}" }, row = ::time)
@@ -86,7 +94,7 @@ internal class KgTimeline(private val db: SQLiteConnection, private val texts: K
         val entities = db.entities(times.map { it.entity })
         val rows = times.mapNotNull { time ->
             val ofTime = entities[time.entity]?.takeIf { (it.type == EVENT) == (time.kind == EVENT) } ?: return@mapNotNull null
-            Row(ofTime, time.kind, time.sort, time.from, time.to, time.certainty, time.source)
+            Row(ofTime, time.kind, time.sort, time.from, time.to, maxOf(time.certainty, belongs[time.entity] ?: KgCertainty.STATED), time.source)
         }.sortedWith(compareBy(
             { it.sort }, { it.entity.key }, { KINDS.indexOf(it.kind) }, { it.certainty }, { it.from == null }, { it.from }, { it.to },
             { it.source },
