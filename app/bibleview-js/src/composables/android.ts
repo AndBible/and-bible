@@ -19,7 +19,7 @@
 import {emit} from "@/eventbus";
 import {Deferred, rangeInside, setupDocumentEventListener, sleep, stubsFor} from "@/utils";
 import {onMounted, reactive, Ref} from "vue";
-import {calculateOffsetToVerse, ReachedRootError} from "@/dom";
+import {calculateOffsetToVerse, ReachedRootError, selectedText} from "@/dom";
 import {isFunction, union} from "lodash";
 import {Config, errorBox} from "@/composables/config";
 import {AsyncFunc, StudyPadEntryType, JSONString, LogEntry, Nullable, ReadingSource} from "@/types/common";
@@ -229,7 +229,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
     function querySelection(): QuerySelection | string | null {
         const selection = window.getSelection()!;
         if (selection.rangeCount < 1 || selection.isCollapsed) return null;
-        const selectionOnly = selection.toString();
+        const selectionOnly = selectedText(selection);
         const range = selection.getRangeAt(0)!;
         const documentElem: HTMLElement = range.startContainer.parentElement!.closest(".document")!;
         if (!documentElem) {
@@ -282,7 +282,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
             endOrdinal,
             endOffset,
             bookmarks: deleteBookmarks,
-            text: selection.toString()
+            text: selectionOnly
         }
 
         console.log(`querySelection: returning selection`, {returnSelection})

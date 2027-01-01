@@ -48,6 +48,7 @@
 </template>
 
 <script lang="ts" setup>
+import {selectedText} from "@/dom";
 import {computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {useCommon} from "@/composables";
@@ -308,11 +309,12 @@ function addParagraphBreak() {
 }
 
 function llmAction() {
-    const selectedText = window.getSelection()?.toString() ?? "";
+    const selection = window.getSelection();
+    const text = selection ? selectedText(selection) : "";
     if(verseInfo.value) {
-        android.llmAction(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value, selectedText);
+        android.llmAction(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value, text);
     } else if(ordinalInfo.value) {
-        android.llmActionGeneric(ordinalInfo.value.bookInitials, ordinalInfo.value.osisRef, startOrdinal.value, endOrdinal.value, selectedText);
+        android.llmActionGeneric(ordinalInfo.value.bookInitials, ordinalInfo.value.osisRef, startOrdinal.value, endOrdinal.value, text);
     }
     emit("close");
 }
