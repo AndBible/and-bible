@@ -648,6 +648,22 @@ class ReadingLinkHandlerTest {
         assertEquals(before, shown())
     }
 
+    @Test fun aLinkOpenedDuringTheLookupIsNotReplacedByTheWord() {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val handler = tapHandler(graph { _, _, _ -> asked.countDown(); answer.await(10, TimeUnit.SECONDS); found })
+        // Links open in another window, so the page with the word stays.
+        linkControl.windowMode = WindowMode.WINDOW_MODE_NEW
+        val windows = repo.windowList.size
+        assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(asked.await(10, TimeUnit.SECONDS))
+        assertTrue(handler.handle("osis://?osis=John.3.16&v11n=KJV"))
+        answer.countDown()
+        awaitTaps()
+        assertEquals("only the reference's window", windows + 1, repo.windowList.size)
+    }
+
     @Test fun onlyTheNewestWordTapOpens() {
         val asked = CountDownLatch(1)
         val answer = CountDownLatch(1)

@@ -83,8 +83,8 @@ class ReadingLinkHandler(
 ) {
     private val linkControl get() = session.linkControl
 
-    /** Counts the word taps: after its lookup only the newest one may open anything. Main thread. */
-    private var wordTaps = 0
+    /** Counts the accepted links: a word's lookup opens nothing once a newer link was accepted. Main thread. */
+    private var acceptedLinks = 0
 
     /** The word of a tap, as the `kg-*` parameters of its `ab-w` link tell it. */
     private class TappedWord(val verse: Verse, val occurrences: List<Int?>)
@@ -115,7 +115,9 @@ class ReadingLinkHandler(
     }
 
     /** Looks up [tapped] off the main thread and then opens the word, with the graph's tabs if it has any. */
-    private fun openWithKnowledgeGraph(links: List<BibleLink>, strongs: List<String>, tapped: TappedWord, tap: Int) {
+    private fun openWithKnowledgeGraph(links: List<BibleLink>, strongs: List<String>, tapped: TappedWord) {
+        // The number [handle] gives this link when it accepts it.
+        val tap = acceptedLinks + 1
         // Read now: the context menu's choice is reset as soon as this synchronous URL handler returns.
         val windowMode = linkControl.windowMode
         val ticket = session.documentTicket()
@@ -130,7 +132,7 @@ class ReadingLinkHandler(
                 Log.e(TAG, "Looking up a tapped word failed", e)
                 null
             }
-            if (!session.holdsDocument(ticket) || tap != wordTaps) return@launch
+            if (!session.holdsDocument(ticket) || tap != acceptedLinks) return@launch
             if (wordTap == null) openDictionaries(links, windowMode) else linkControl.openWordTap(links, wordTap, windowMode)
         }
     }
@@ -172,9 +174,15 @@ class ReadingLinkHandler(
             Log.e(TAG, "Unsupported link $url")
             return false
         }
+        val accepted = open(link, url)
+        if (accepted) acceptedLinks++
+        return accepted
+    }
+
+    /** [handle] for a link of the admitted document. */
+    private fun open(link: ParsedLink, url: String): Boolean {
         return when (link.scheme) {
             UriConstants.SCHEME_W -> {
-                val tap = ++wordTaps
                 val uncertainties = strongsUncertainties(link)
                 val links = mutableListOf<BibleLink>()
                 for ((paramName, values) in link.query) {
@@ -190,7 +198,7 @@ class ReadingLinkHandler(
                 if (tapped == null) {
                     openDictionaries(links, linkControl.windowMode)
                 } else {
-                    openWithKnowledgeGraph(links, link.query[PARAM_STRONG].orEmpty(), tapped, tap)
+                    openWithKnowledgeGraph(links, link.query[PARAM_STRONG].orEmpty(), tapped)
                 }
                 true
             }
