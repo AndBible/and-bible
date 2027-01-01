@@ -191,7 +191,14 @@ class CurrentGeneralBookPage internal constructor(
                     if (tabs.isNotEmpty()) emptyList()
                     else bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = false) }
                 }
-                MultiFragmentDocument(shown, state = pageManager.jsState, knowledgeGraph = tabs)
+                // Only a tapped word has a list without entries: no dictionary had it, and the graph that did is away.
+                // The key stays, for the tab to come back with the graph.
+                if (key.wordTap != null && shown.isEmpty() && tabs.isEmpty()) {
+                    val strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()
+                    ErrorDocument(strings.wordNotFoundInDictionaries, ErrorSeverity.NORMAL)
+                } else {
+                    MultiFragmentDocument(shown, state = pageManager.jsState, knowledgeGraph = tabs)
+                }
             }
             else -> super.currentPageContent()
         }

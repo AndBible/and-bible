@@ -356,4 +356,17 @@ class KnowledgeGraphWordTapTest {
         assertEquals(listOf("entity/person:alef"), tabKeys())
         assertEquals("`strongs`", documentMap()["contentType"])
     }
+    @Test fun `a list with only the tap says that nothing was found while the add-on is away`() {
+        val list = BookAndKeyList().apply { wordTap = KgWordTap(listOf(KgWordTap.Word(1001001, "H9001", null))) }
+        installAddon()
+        window.pageManager.setCurrentDocumentAndKey(get<FakeBookFactory>(FakeBookFactory::class.java).multiDocument, list)
+        assertEquals(listOf("entity/person:alef"), tabKeys())
+        removeAddon()
+        val map = documentMap()
+        assertEquals("`error`", map["type"])
+        assertTrue(map["errorMessage"].toString(), map["errorMessage"].toString().contains("not found"))
+        assertEquals("the key stays", list, shownList)
+        installAddon()
+        assertEquals(listOf("entity/person:alef"), tabKeys())
+    }
 }
