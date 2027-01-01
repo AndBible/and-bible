@@ -64,6 +64,7 @@ import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KgEntitySummary
 import net.bible.sharedlogic.knowledgegraph.KgItem
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgVerseNames
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
@@ -101,9 +102,9 @@ private class FakeGraph(
     var children: Map<String?, List<String>> = emptyMap()
     var found: (String) -> List<KgEntitySummary> = { emptyList() }
 
-    override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> {
+    override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgItem> {
         val parent = (key as? KgKey.Entity)?.key?.removePrefix("theme:")
-        return children[parent].orEmpty().map { item(theme(it)) }
+        return children[parent].orEmpty().drop(offset).take(limit).map { item(theme(it)) }
     }
 
     override fun search(query: String, types: Set<String>, lang: String, limit: Int) = found(query).take(limit)
