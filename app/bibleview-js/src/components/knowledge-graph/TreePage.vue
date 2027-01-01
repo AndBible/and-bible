@@ -18,17 +18,17 @@
 <template>
   <KgPageFrame :icon="faSitemap" :kind="strings.kgTree" :title="shown.focus.name" :sources="shown.sources">
     <p><a class="kg-open-page" :href="kgLink('entity/' + shown.focus.key)">{{ strings.kgOpenPage }}</a></p>
-    <p v-if="!hasTree">{{ strings.kgTreeEmpty }}</p>
+    <p v-if="!hasTree && !hasButtons">{{ strings.kgTreeEmpty }}</p>
     <!-- Somebody with only siblings has no tree yet, but a button that gives one. -->
     <FamilyTree v-if="hasTree || hasButtons" :page="shown" :busy="loading">
       <template #tools>
-        <button v-if="offered.up" type="button" :disabled="!shown.moreUp" @click="more(1, 0)">
+        <button v-if="offered.up" type="button" :aria-disabled="!shown.moreUp" @click.stop="shown.moreUp && more(1, 0)">
           <FontAwesomeIcon :icon="faArrowUp"/> {{ strings.kgTreeEarlier }}
         </button>
-        <button v-if="offered.down" type="button" :disabled="!shown.moreDown" @click="more(0, 1)">
+        <button v-if="offered.down" type="button" :aria-disabled="!shown.moreDown" @click.stop="shown.moreDown && more(0, 1)">
           <FontAwesomeIcon :icon="faArrowDown"/> {{ strings.kgTreeLater }}
         </button>
-        <button v-if="shown.hasSiblings" type="button" :aria-pressed="siblings" @click="toggleSiblings">
+        <button v-if="shown.hasSiblings" type="button" :aria-pressed="siblings" @click.stop="toggleSiblings">
           <FontAwesomeIcon :icon="faUsers"/> {{ strings.kgTreeSiblings }}
         </button>
       </template>
@@ -80,7 +80,9 @@ const {android} = useCommon();
 
 const shown = shallowRef(props.page);
 const siblings = ref(false);
-const loading = ref(false);
+/** The page for which an answer is awaited. A new page does not wait for the answers of the old one. */
+const askedFor = shallowRef<KgTreePage | null>(null);
+const loading = computed(() => askedFor.value === props.page);
 const failed = ref(false);
 /** A button that was offered once stays, so that it does not vanish from under the finger. */
 const offered = reactive({up: false, down: false});
@@ -94,34 +96,36 @@ function showPage(page: KgTreePage, withSiblings: boolean) {
 
 const hasSiblingLinks = (page: KgTreePage) => page.links.some(link => link.kind === "sibling");
 
-watch(() => props.page, page => {
-    offered.up = offered.down = failed.value = false;
-    showPage(page, hasSiblingLinks(page));
-}, {immediate: true});
-
 const hasTree = computed(() => shown.value.links.length > 0);
 const hasButtons = computed(() => offered.up || offered.down || shown.value.hasSiblings);
 
 async function request(up: number, down: number, withSiblings: boolean) {
     if (loading.value) return;
-    loading.value = true;
-    failed.value = false;
     const asked = props.page;
+    askedFor.value = asked;
+    failed.value = false;
     let answer: KgPage | null = null;
     try {
         answer = await android.kgTree(shown.value.focus.key, up, down, withSiblings);
     } catch (e) {
         console.warn("A family tree could not be read", e);
     }
-    loading.value = false;
     // The document was changed while we waited.
     if (asked !== props.page) return;
+    askedFor.value = null;
     if (answer?.type === "tree") showPage(answer, withSiblings);
     else failed.value = true;
 }
 
 const more = (up: number, down: number) => request(shown.value.up + up, shown.value.down + down, siblings.value);
 const toggleSiblings = () => request(shown.value.up, shown.value.down, !siblings.value);
+
+watch(() => props.page, page => {
+    offered.up = offered.down = failed.value = false;
+    showPage(page, hasSiblingLinks(page));
+    // Somebody with only siblings has nothing else to show.
+    if (page.links.length === 0 && page.hasSiblings) request(page.up, page.down, true);
+}, {immediate: true});
 
 const textOpen = ref(false);
 const entries = computed(() => textOpen.value ? treeText(shown.value) : []);

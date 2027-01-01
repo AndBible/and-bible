@@ -22,15 +22,17 @@
   <div class="kg-tree-tools" :aria-busy="busy">
     <slot name="tools"/>
     <template v-if="hasTree">
-      <button type="button" :aria-label="strings.kgTreeZoomOut" :title="strings.kgTreeZoomOut" :disabled="zoom <= MIN_ZOOM" @click="zoomBy(1 / ZOOM_STEP)">
+      <button type="button" :aria-label="strings.kgTreeZoomOut" :title="strings.kgTreeZoomOut" :aria-disabled="zoom <= MIN_ZOOM" @click.stop="zoomBy(1 / ZOOM_STEP)">
         <FontAwesomeIcon :icon="faMagnifyingGlassMinus"/>
       </button>
-      <button type="button" :aria-label="strings.kgTreeZoomIn" :title="strings.kgTreeZoomIn" :disabled="zoom >= MAX_ZOOM" @click="zoomBy(ZOOM_STEP)">
+      <button type="button" :aria-label="strings.kgTreeZoomIn" :title="strings.kgTreeZoomIn" :aria-disabled="zoom >= MAX_ZOOM" @click.stop="zoomBy(ZOOM_STEP)">
         <FontAwesomeIcon :icon="faMagnifyingGlassPlus"/>
       </button>
     </template>
   </div>
   <div v-show="hasTree" ref="scroller" class="kg-tree-scroll">
+    <!-- Its width in pixels changes when the size of the text does. The zoom does not move it. -->
+    <div ref="ruler" class="kg-tree-ruler" aria-hidden="true"/>
     <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">
       <svg class="kg-tree-lines" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`">
         <path v-for="(path, index) in paths" :key="index" :d="path.d" :class="{'kg-dashed': path.dashed, 'kg-dotted': path.dotted}"/>
@@ -52,9 +54,9 @@
             <svg aria-hidden="true" :viewBox="`0 0 ${pageIcon.width} ${pageIcon.height}`"><path :d="pageIcon.path"/></svg>
           </a>
           <span v-for="mark in box.marks" :key="mark.side" class="kg-tree-mark" :class="`kg-tree-${mark.side}`">
-            <span class="kg-tree-word">
+            <span class="kg-tree-word" :title="mark.title">
               <bdi v-if="mark.roles" class="kg-tree-roles" dir="auto">{{ mark.roles }}</bdi>
-              <template v-if="mark.uncertain">{{ " " }}<span class="kg-uncertain">{{ strings.kgCertainty_uncertain }}</span></template>
+              <template v-if="mark.doubt">{{ " " }}<span class="kg-uncertain"><bdi dir="auto">{{ mark.doubt }}</bdi></span></template>
             </span>
           </span>
         </li>
@@ -99,6 +101,7 @@ const em = (units: number) => `${units / 16}em`;
 
 const scroller = ref<HTMLElement>();
 const canvas = ref<HTMLElement>();
+const ruler = ref<HTMLElement>();
 const zoom = ref(1);
 const maxPerRow = ref(6);
 
@@ -108,12 +111,17 @@ const layout = computed(() => layoutTree(props.page, {maxPerRow: maxPerRow.value
 const names = computed(() => new Map(props.page.people.map(person => [person.ref?.key, person.ref?.name])));
 const nameOf = (key: string) => names.value.get(key) ?? key;
 
-/** "legal (Joseph)" when it has to be said whose the role is. */
-const roleText = ({role, of}: TreeRole) =>
-    of === null ? roleLabel(role) : sprintf(strings.kgTreeRoleOf, roleLabel(role), nameOf(of));
+/** "legal (Joseph)" when it has to be said whose a word is. */
+const said = (word: string, of: string | null) => of === null ? word : sprintf(strings.kgTreeRoleOf, word, nameOf(of));
 
-const markOf = (side: "above" | "below", {roles, uncertain}: TreeMark) =>
-    roles.length > 0 || uncertain ? [{side, roles: roles.map(roleText).join(", "), uncertain}] : [];
+const roleText = ({role, of}: TreeRole) => said(roleLabel(role), of);
+
+function markOf(side: "above" | "below", mark: TreeMark) {
+    if (mark.roles.length === 0 && !mark.uncertain) return [];
+    const roles = mark.roles.map(roleText).join(", ");
+    const doubt = mark.uncertain ? said(strings.kgCertainty_uncertain, mark.uncertainOf) : "";
+    return [{side, roles, doubt, title: [roles, doubt].filter(Boolean).join(" ")}];
+}
 const boxes = computed(() => (hasTree.value ? layout.value.boxes : []).map(box => {
     const name = nameOf(box.key);
     return {
@@ -148,21 +156,43 @@ const legend = computed(() => [
 
 /** The size of the text around the tree, in pixels. */
 const textSize = () => parseFloat(getComputedStyle(scroller.value!).fontSize) || 16;
-let measuredWidth = 0;
+/** What the tree was last measured with. Nothing before it has been visible. */
+let measured: { width: number, size: number } | null = null;
+
+const cellsIn = (width: number, size: number) =>
+    Math.floor((width / size * 16 + GAP_X) / (BOX_W + GAP_X));
+
+const initialZoom = (width: number, size: number) =>
+    Math.max(MIN_ZOOM, Math.min(1, MAX_BOX_SHARE * width / (BOX_W / 16 * size)));
 
 function measure() {
     const width = scroller.value!.clientWidth;
-    measuredWidth = width;
-    // No width: it cannot be measured, so the widest layout is kept.
-    if (width <= 0) return;
-    const units = width / textSize() * 16;
-    maxPerRow.value = Math.min(6, Math.max(2, Math.floor((units + GAP_X) / (BOX_W + GAP_X))));
+    const size = textSize();
+    // Hidden, or nothing has changed: then the reader's place is kept.
+    if (width <= 0 || (measured?.width === width && measured.size === size)) return;
+    // Only at first, or else the zoom of the reader would be lost.
+    if (!measured) zoom.value = initialZoom(width, size);
+    measured = {width, size};
+    maxPerRow.value = Math.min(6, Math.max(2, cellsIn(width, size)));
+    centreFocus();
 }
 
-function initialZoom() {
-    const width = scroller.value!.clientWidth;
-    const boxWidth = BOX_W / 16 * textSize();
-    if (width > 0) zoom.value = Math.max(MIN_ZOOM, Math.min(1, MAX_BOX_SHARE * width / boxWidth));
+let observer: ResizeObserver | null = null;
+let measureFrame = 0;
+
+// Not at once: measuring changes the size of what is observed, which the browser reports as an error.
+function measureNextFrame() {
+    cancelAnimationFrame(measureFrame);
+    measureFrame = requestAnimationFrame(measure);
+}
+
+/** Tells when the tree becomes visible, and when the window or the text changes size. */
+function watchSize() {
+    // Every supported WebView has it; jsdom, where other tests mount this page, does not.
+    if (!window.ResizeObserver) return;
+    observer = new ResizeObserver(measureNextFrame);
+    observer.observe(scroller.value!);
+    observer.observe(ruler.value!);
 }
 
 // Scrolling
@@ -181,9 +211,11 @@ async function centreFocus() {
 
 /** Zooms so that what is at [x] of the window stays there. */
 async function zoomTo(value: number, x = centreX(scroller.value!)) {
+    const wanted = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+    if (wanted === zoom.value) return;
     const before = canvas.value!.getBoundingClientRect();
     const share = before.width > 0 ? (x - before.left) / before.width : 0;
-    zoom.value = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+    zoom.value = wanted;
     await nextTick();
     const after = canvas.value!.getBoundingClientRect();
     scroller.value!.scrollLeft += after.left + share * after.width - x;
@@ -194,6 +226,17 @@ const zoomBy = (factor: number) => zoomTo(zoom.value * factor);
 // Two fingers
 
 let pinch: { distance: number, zoom: number } | null = null;
+/** Where the fingers were last, until the next frame draws it. */
+let pinched = {zoom: 1, x: 0};
+let frame = 0;
+
+function zoomNextFrame(value: number, x: number) {
+    pinched = {zoom: value, x};
+    frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        zoomTo(pinched.zoom, pinched.x);
+    });
+}
 
 const distanceOf = ({touches}: TouchEvent) =>
     Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
@@ -208,25 +251,23 @@ function touchMove(event: TouchEvent) {
     event.preventDefault();
     if (pinch.distance > 0) {
         const middle = (event.touches[0].clientX + event.touches[1].clientX) / 2;
-        zoomTo(pinch.zoom * distanceOf(event) / pinch.distance, middle);
+        zoomNextFrame(pinch.zoom * distanceOf(event) / pinch.distance, middle);
     }
-}
-
-function resize() {
-    if (scroller.value!.clientWidth !== measuredWidth) measure();
 }
 
 onMounted(() => {
     scroller.value!.addEventListener("touchstart", touchStart, {passive: false});
     scroller.value!.addEventListener("touchmove", touchMove, {passive: false});
-    window.addEventListener("resize", resize);
     measure();
-    initialZoom();
-    centreFocus();
+    watchSize();
 });
-onBeforeUnmount(() => window.removeEventListener("resize", resize));
+onBeforeUnmount(() => {
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(measureFrame);
+});
 
-watch([() => props.page, maxPerRow], centreFocus);
+watch(() => props.page, centreFocus);
 </script>
 
 <style scoped lang="scss">
@@ -246,6 +287,12 @@ watch([() => props.page, maxPerRow], centreFocus);
         border-radius: $button-border-radius;
         background: var(--kg-chip);
     }
+    // Not "disabled", which would take the focus of the keyboard away. Dashes show it without greys.
+    :deep(button[aria-disabled=true]) {
+        border-style: dashed;
+        opacity: 0.5;
+        cursor: default;
+    }
     // A thicker frame, not a colour, tells that it is pressed.
     :deep(button[aria-pressed=true]) {
         border: 2px solid currentColor;
@@ -258,8 +305,18 @@ watch([() => props.page, maxPerRow], centreFocus);
     position: relative;
     overflow-x: auto;
     overflow-y: hidden;
+    // Or else a drag past the end goes back in the history of the browser.
+    overscroll-behavior-x: contain;
     touch-action: pan-x pan-y;
     margin-top: 0.6em;
+}
+
+.kg-tree-ruler {
+    position: absolute;
+    width: 10em;
+    height: 1px;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 // Centred when it is narrower than what is around it.
@@ -412,6 +469,9 @@ watch([() => props.page, maxPerRow], centreFocus);
     line-height: 1.35;
     white-space: nowrap;
 
+    // So that the title can be seen; the rest of the mark lets presses through.
+    pointer-events: auto;
+
     .kg-tree-roles {
         min-width: 0;
         overflow: hidden;
@@ -419,7 +479,9 @@ watch([() => props.page, maxPerRow], centreFocus);
     }
     // The size of the word is set already.
     .kg-uncertain {
-        flex: none;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         font-size: 1em;
         line-height: 1.2;
         margin-inline-start: 0.3em;

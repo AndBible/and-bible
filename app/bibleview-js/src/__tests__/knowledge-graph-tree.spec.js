@@ -21,8 +21,16 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
 import strings from "@/lang/default.yaml";
 import KnowledgeGraphDocument from "@/components/documents/KnowledgeGraphDocument.vue";
+import TreePage from "@/components/knowledge-graph/TreePage.vue";
 import {androidKey, appSettingsKey, calculatedConfigKey, configKey, stringsKey} from "@/types/constants";
 import {kgLink} from "@/utils/knowledge-graph";
+import {layoutTree} from "@/utils/kg-tree-layout";
+
+// The real layout, which one test changes to get a mark that few families have.
+vi.mock("@/utils/kg-tree-layout", async importOriginal => {
+    const actual = await importOriginal();
+    return {...actual, layoutTree: vi.fn(actual.layoutTree)};
+});
 
 const ref = (name, type = "person") => ({key: `${type}:${name}`, type, name, summary: null});
 const person = name => ({ref: ref(name), gender: null});
@@ -38,13 +46,76 @@ const kinItem = name => ({ref: ref(name), verses: null, label: null, role: "desc
 const source = title => ({key: title, title, licence: "CC0", url: null, attribution: title});
 
 const text = wrapper => wrapper.text().replace(/\s+/g, " ");
+const provideWith = kgTree => ({
+    [androidKey]: {kgTree}, [appSettingsKey]: {}, [calculatedConfigKey]: {}, [configKey]: {}, [stringsKey]: strings,
+});
 function show(page, kgTree = vi.fn(async () => null)) {
-    const provide = {
-        [androidKey]: {kgTree}, [appSettingsKey]: {}, [calculatedConfigKey]: {}, [configKey]: {}, [stringsKey]: strings,
-    };
+    const provide = provideWith(kgTree);
     const document = {id: "1", type: "knowledge-graph", key: "the-key", page};
     const wrapper = mount(KnowledgeGraphDocument, {props: {document}, global: {provide}, attachTo: window.document.body});
     return {wrapper, kgTree};
+}
+
+// jsdom does not lay anything out and has no ResizeObserver.
+let observers = [];
+class FakeResizeObserver {
+    constructor(callback) { this.callback = callback; this.targets = []; observers.push(this); }
+    observe(target) { this.targets.push(target); }
+    disconnect() { this.targets = []; }
+}
+const resized = async () => {
+    for (const o of observers) if (o.targets.length > 0) o.callback([]);
+    // The page measures on the next frame.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await flushPromises();
+};
+
+/** A window of [width] px at the left edge, a canvas that starts at 100 px, and the focus at 500 px. */
+function geometry(width = 400) {
+    const screen = {width, canvasPerEm: 800};
+    const hidden = element => element.style.display === "none";
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function () {
+        return hidden(this) ? 0 : screen.width;
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () {
+        if (this.classList.contains("kg-tree-canvas")) {
+            return {left: 100, width: screen.canvasPerEm * parseFloat(this.style.fontSize)};
+        }
+        if (this.getAttribute("aria-current")) return {left: 500, width: 100};
+        return {left: 0, width: screen.width};
+    });
+    return screen;
+}
+/** From the middle of the window to the middle of the focus, with the geometry above. */
+const TO_FOCUS = 550 - 200;
+
+const scroller = wrapper => wrapper.get(".kg-tree-scroll").element;
+const zoom = wrapper => wrapper.get(".kg-tree-canvas").element.style.fontSize;
+/** In how many rows the children are: this tells how many boxes fit in one. */
+const childRows = wrapper => new Set(boxes(wrapper).slice(1).map(b => b.element.style.top)).size;
+const CHILDREN = Array.from({length: 12}, (_, i) => `c${i}`);
+const manyChildren = () => tree(["x", ...CHILDREN], CHILDREN.map(c => link(c, "x", "parent")));
+
+function touch(wrapper, type, ...xs) {
+    const event = new Event(type, {cancelable: true, bubbles: true});
+    event.touches = xs.map(x => ({clientX: x, clientY: 0}));
+    scroller(wrapper).dispatchEvent(event);
+    return event.defaultPrevented;
+}
+
+/** Collects the animation frames, to run them when the test wants. */
+function frames() {
+    const waiting = new Map();
+    let last = 0;
+    vi.stubGlobal("requestAnimationFrame", callback => { waiting.set(++last, callback); return last; });
+    vi.stubGlobal("cancelAnimationFrame", id => waiting.delete(id));
+    const run = async () => {
+        const due = [...waiting.values()];
+        waiting.clear();
+        for (const callback of due) callback(0);
+        await flushPromises();
+    };
+    return {waiting, run};
 }
 
 const boxes = wrapper => wrapper.findAll(".kg-tree-box");
@@ -56,11 +127,17 @@ const press = async (wrapper, label) => {
     await flushPromises();
 };
 
-beforeEach(() => { vi.spyOn(console, "error"); vi.spyOn(console, "warn"); });
+beforeEach(() => {
+    observers = [];
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    vi.spyOn(console, "error");
+    vi.spyOn(console, "warn");
+});
 afterEach(() => {
     expect(console.error).not.toHaveBeenCalled();
     expect(console.warn).not.toHaveBeenCalled();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     document.body.innerHTML = "";
 });
 
@@ -155,9 +232,26 @@ describe("the family tree page", () => {
         expect(text(wrapper)).not.toContain(strings.kgTreeAsText);
     });
 
-    it("can show siblings to one who has only them", async () => {
-        const kgTree = vi.fn(async () => tree(["x", "bro"], [link("x", "bro", "sibling")], {hasSiblings: true}));
+    const onlyBrother = () => tree(["x", "bro"], [link("x", "bro", "sibling")], {hasSiblings: true});
+
+    it("asks by itself for the siblings of one who has only them", async () => {
+        const kgTree = vi.fn(async () => onlyBrother());
         const {wrapper} = show(tree(["x"], [], {hasSiblings: true}), kgTree);
+        expect(text(wrapper)).not.toContain(strings.kgTreeEmpty);
+        await flushPromises();
+        expect(kgTree.mock.calls).toEqual([["person:x", 2, 1, true]]);
+        expect(names(wrapper)).toEqual(["x", "bro"]);
+        expect(button(wrapper, strings.kgTreeSiblings).attributes("aria-pressed")).toBe("true");
+    });
+
+    it("keeps the button for the siblings when they cannot be read", async () => {
+        const kgTree = vi.fn(async () => null);
+        const {wrapper} = show(tree(["x"], [], {hasSiblings: true}), kgTree);
+        await flushPromises();
+        expect(kgTree).toHaveBeenCalledTimes(1);
+        expect(wrapper.get('[role="alert"]').text()).toBe(strings.kgLoadFailed);
+        expect(text(wrapper)).not.toContain(strings.kgTreeEmpty);
+        kgTree.mockImplementation(async () => onlyBrother());
         await press(wrapper, strings.kgTreeSiblings);
         expect(names(wrapper)).toEqual(["x", "bro"]);
     });
@@ -177,7 +271,79 @@ describe("asking for more of the tree", () => {
         expect(button(wrapper, strings.kgTreeLater)).toBeUndefined();
         expect(button(wrapper, strings.kgTreeSiblings)).toBeUndefined();
         await press(wrapper, strings.kgTreeEarlier);
-        expect(button(wrapper, strings.kgTreeEarlier).attributes("disabled")).toBeDefined();
+        const earlier = button(wrapper, strings.kgTreeEarlier);
+        expect(earlier.attributes("aria-disabled")).toBe("true");
+        // A disabled button would lose the focus of the keyboard.
+        expect(earlier.attributes("disabled")).toBeUndefined();
+    });
+
+    it("does nothing when a button that cannot give more is pressed", async () => {
+        const kgTree = vi.fn(async () => family());
+        const {wrapper} = show(family({moreUp: true, moreDown: true}), kgTree);
+        await press(wrapper, strings.kgTreeEarlier);
+        await press(wrapper, strings.kgTreeEarlier);
+        await press(wrapper, strings.kgTreeLater);
+        expect(kgTree).toHaveBeenCalledTimes(1);
+    });
+
+    const withSibling = values => tree(["x", "bro"], [link("x", "bro", "sibling")], {hasSiblings: true, ...values});
+
+    it("shows that a page opens with siblings, and keeps them when it asks for more", async () => {
+        const kgTree = vi.fn(async () => withSibling());
+        const {wrapper} = show(withSibling({moreUp: true, moreDown: true}), kgTree);
+        expect(button(wrapper, strings.kgTreeSiblings).attributes("aria-pressed")).toBe("true");
+        await press(wrapper, strings.kgTreeEarlier);
+        expect(kgTree.mock.calls).toEqual([["person:x", 3, 1, true]]);
+    });
+
+    it("keeps the siblings when it asks for later generations", async () => {
+        const kgTree = vi.fn(async () => withSibling());
+        const {wrapper} = show(withSibling({moreDown: true}), kgTree);
+        await press(wrapper, strings.kgTreeLater);
+        expect(kgTree.mock.calls).toEqual([["person:x", 2, 2, true]]);
+    });
+
+    it("keeps the generations when it asks for siblings", async () => {
+        const kgTree = vi.fn(async () => withSibling({up: 4, down: 3}));
+        const {wrapper} = show(family({up: 4, down: 3, hasSiblings: true}), kgTree);
+        await press(wrapper, strings.kgTreeSiblings);
+        expect(kgTree.mock.calls).toEqual([["person:x", 4, 3, true]]);
+    });
+
+    const showTreePage = (page, kgTree) =>
+        mount(TreePage, {props: {page, pageKey: "k"}, global: {provide: provideWith(kgTree)}});
+
+    it("drops the answer for a page that is no longer shown, and can ask again", async () => {
+        const answers = [];
+        const kgTree = vi.fn(() => new Promise(resolve => answers.push(resolve)));
+        const wrapper = showTreePage(family({moreUp: true}), kgTree);
+        await press(wrapper, strings.kgTreeEarlier);
+        await wrapper.setProps({page: tree(["y", "z"], [link("y", "z", "parent")], {moreUp: true})});
+        expect(wrapper.get(".kg-tree-tools").attributes("aria-busy")).toBe("false");
+        await press(wrapper, strings.kgTreeEarlier);
+        answers[0](family({moreUp: true}));
+        await flushPromises();
+        expect(names(wrapper)).toEqual(["y", "z"]);
+        expect(wrapper.get(".kg-tree-tools").attributes("aria-busy")).toBe("true");
+    });
+
+    it("offers on a new page only what that page has", async () => {
+        const wrapper = showTreePage(family({moreUp: true, moreDown: true}), vi.fn());
+        await wrapper.setProps({page: family()});
+        expect(button(wrapper, strings.kgTreeEarlier)).toBeUndefined();
+        expect(button(wrapper, strings.kgTreeLater)).toBeUndefined();
+    });
+
+    it("does not let a press on a button reach what is around the page", async () => {
+        const {wrapper} = show(family({moreUp: true, moreDown: true, hasSiblings: true}));
+        const outside = vi.fn();
+        document.body.addEventListener("click", outside);
+        const all = wrapper.findAll(".kg-tree-tools button");
+        expect(all.length).toBe(5);
+        for (const b of all) await b.trigger("click");
+        await flushPromises();
+        document.body.removeEventListener("click", outside);
+        expect(outside).not.toHaveBeenCalled();
     });
 
     it("shows and hides siblings", async () => {
@@ -237,36 +403,195 @@ describe("asking for more of the tree", () => {
 });
 
 describe("the zoom of the tree", () => {
-    const zoom = wrapper => wrapper.get(".kg-tree-canvas").element.style.fontSize;
-
     it("goes in steps between its limits", async () => {
         const {wrapper} = show(family());
+        const off = label => button(wrapper, label).attributes("aria-disabled");
         expect(zoom(wrapper)).toBe("1em");
         await press(wrapper, strings.kgTreeZoomIn);
         expect(zoom(wrapper)).toBe("1.25em");
         for (let i = 0; i < 5; i++) await press(wrapper, strings.kgTreeZoomIn);
         expect(zoom(wrapper)).toBe("2em");
-        expect(button(wrapper, strings.kgTreeZoomIn).attributes("disabled")).toBeDefined();
+        expect(off(strings.kgTreeZoomIn)).toBe("true");
         for (let i = 0; i < 12; i++) await press(wrapper, strings.kgTreeZoomOut);
         expect(zoom(wrapper)).toBe("0.4em");
-        expect(button(wrapper, strings.kgTreeZoomOut).attributes("disabled")).toBeDefined();
+        expect(off(strings.kgTreeZoomOut)).toBe("true");
+        expect(off(strings.kgTreeZoomIn)).toBe("false");
     });
 
-    it("follows two fingers, and leaves one to scrolling", async () => {
+    it("keeps what is in the middle of the window in its place", async () => {
+        geometry();
         const {wrapper} = show(family());
-        const scroll = wrapper.get(".kg-tree-scroll").element;
-        const touch = (type, ...xs) => {
-            const event = new Event(type, {cancelable: true, bubbles: true});
-            event.touches = xs.map(x => ({clientX: x, clientY: 0}));
-            scroll.dispatchEvent(event);
-            return event.defaultPrevented;
-        };
-        touch("touchstart", 10);
-        expect(touch("touchmove", 50)).toBe(false);
-        touch("touchstart", 100, 200);
-        expect(touch("touchmove", 75, 225)).toBe(true);
         await flushPromises();
+        scroller(wrapper).scrollLeft = 0;
+        await press(wrapper, strings.kgTreeZoomIn);
+        // 200 px is 1/8 of the canvas: 100 + 1000 / 8 is 25 px to the right of it.
+        expect(scroller(wrapper).scrollLeft).toBe(25);
+    });
+
+    it("follows two fingers, keeping what is between them", async () => {
+        geometry();
+        const animation = frames();
+        const {wrapper} = show(family());
+        await flushPromises();
+        scroller(wrapper).scrollLeft = 0;
+        touch(wrapper, "touchstart", 300, 400);
+        expect(touch(wrapper, "touchmove", 275, 425)).toBe(true);
+        await animation.run();
         expect(zoom(wrapper)).toBe("1.5em");
+        // 350 px is 5/16 of the canvas: 100 + 1200 * 5 / 16 is 125 px to the right of it.
+        expect(scroller(wrapper).scrollLeft).toBe(125);
+    });
+
+    it("leaves one finger to scrolling", async () => {
+        const {wrapper} = show(family());
+        touch(wrapper, "touchstart", 10);
+        expect(touch(wrapper, "touchmove", 50)).toBe(false);
+        expect(zoom(wrapper)).toBe("1em");
+    });
+
+    it("zooms at most once per frame, to where the fingers are last", async () => {
+        const animation = frames();
+        const {wrapper} = show(family());
+        touch(wrapper, "touchstart", 100, 200);
+        touch(wrapper, "touchmove", 90, 210);
+        touch(wrapper, "touchmove", 75, 225);
+        expect(animation.waiting.size).toBe(1);
+        expect(zoom(wrapper)).toBe("1em");
+        await animation.run();
+        expect(zoom(wrapper)).toBe("1.5em");
+        touch(wrapper, "touchmove", 100, 200);
+        await animation.run();
+        expect(zoom(wrapper)).toBe("1em");
+    });
+
+    it("leaves no frame behind", () => {
+        const animation = frames();
+        const {wrapper} = show(family());
+        touch(wrapper, "touchstart", 100, 200);
+        touch(wrapper, "touchmove", 75, 225);
+        wrapper.unmount();
+        expect(animation.waiting.size).toBe(0);
+    });
+});
+
+describe("the place and size of the tree", () => {
+    it("has the focus in the middle when it opens", async () => {
+        geometry();
+        const {wrapper} = show(family());
+        await flushPromises();
+        expect(scroller(wrapper).scrollLeft).toBe(TO_FOCUS);
+    });
+
+    it("has the focus in the middle again after each new page", async () => {
+        geometry();
+        const {wrapper} = show(family({moreUp: true}), vi.fn(async () => family({up: 3})));
+        await flushPromises();
+        scroller(wrapper).scrollLeft = 0;
+        await press(wrapper, strings.kgTreeEarlier);
+        expect(scroller(wrapper).scrollLeft).toBe(TO_FOCUS);
+    });
+
+    it("has as many boxes in a row as fit", async () => {
+        const rows = [];
+        for (const width of [270, 400, 800]) {
+            geometry(width);
+            const {wrapper} = show(manyChildren());
+            await flushPromises();
+            rows.push(childRows(wrapper));
+            wrapper.unmount();
+        }
+        expect(rows).toEqual([6, 4, 2]);
+    });
+
+    it("starts smaller when a box would nearly fill the window", async () => {
+        geometry(100);
+        const {wrapper} = show(family());
+        await flushPromises();
+        expect(parseFloat(zoom(wrapper))).toBeCloseTo(0.8 * 100 / 120);
+    });
+
+    it("is measured again when the window or the text changes size", async () => {
+        const screen = geometry(800);
+        const {wrapper} = show(manyChildren());
+        await flushPromises();
+        expect(childRows(wrapper)).toBe(2);
+        await press(wrapper, strings.kgTreeZoomIn);
+        screen.width = 400;
+        scroller(wrapper).scrollLeft = 0;
+        await resized();
+        expect(childRows(wrapper)).toBe(4);
+        expect(scroller(wrapper).scrollLeft).not.toBe(0);
+        scroller(wrapper).style.fontSize = "32px";
+        scroller(wrapper).scrollLeft = 0;
+        await resized();
+        expect(childRows(wrapper)).toBe(6);
+        // The zoom that the reader chose is kept.
+        expect(zoom(wrapper)).toBe("1.25em");
+        expect(scroller(wrapper).scrollLeft).not.toBe(0);
+    });
+
+    it("stays where the reader left it when nothing has changed size", async () => {
+        geometry();
+        const {wrapper} = show(family());
+        await flushPromises();
+        await press(wrapper, strings.kgTreeZoomIn);
+        scroller(wrapper).scrollLeft = 7;
+        await resized();
+        expect([zoom(wrapper), scroller(wrapper).scrollLeft]).toEqual(["1.25em", 7]);
+    });
+
+    it("watches the size of the text too, and stops watching when it goes", () => {
+        const {wrapper} = show(family());
+        const targets = observers.flatMap(o => o.targets);
+        expect(targets).toContain(scroller(wrapper));
+        expect(targets).toContain(wrapper.get(".kg-tree-ruler").element);
+        wrapper.unmount();
+        expect(observers.flatMap(o => o.targets)).toEqual([]);
+    });
+
+    it("is not measured within the report of the observer, and not after it has gone", () => {
+        const animation = frames();
+        const {wrapper} = show(family());
+        for (const o of observers) o.callback([]);
+        expect(animation.waiting.size).toBe(1);
+        wrapper.unmount();
+        expect(animation.waiting.size).toBe(0);
+    });
+
+    it("is measured when it first becomes visible", async () => {
+        geometry(100);
+        let answer;
+        const kgTree = vi.fn(() => new Promise(resolve => answer = resolve));
+        const {wrapper} = show(tree(["x"], [], {hasSiblings: true}), kgTree);
+        await flushPromises();
+        expect(zoom(wrapper)).toBe("1em");
+        answer(tree(["x", "bro"], [link("x", "bro", "sibling")], {hasSiblings: true}));
+        await flushPromises();
+        await resized();
+        expect(parseFloat(zoom(wrapper))).toBeCloseTo(0.8 * 100 / 120);
+    });
+});
+
+describe("the marks of the tree", () => {
+    const word = wrapper => boxes(wrapper)[1].get(".kg-tree-word");
+    const doubtful = () => tree(["x", "w"], [link("x", "w", "partner", {role: "concubine", certainty: "uncertain"})]);
+
+    it("have their whole text as a title", () => {
+        expect(word(show(doubtful()).wrapper).attributes("title")).toBe("concubinage uncertain");
+    });
+
+    it("say for whom a relation is uncertain", () => {
+        const real = vi.mocked(layoutTree).getMockImplementation();
+        vi.mocked(layoutTree).mockImplementationOnce((page, options) => {
+            const layout = real(page, options);
+            for (const box of layout.boxes) {
+                for (const mark of [box.above, box.below]) if (mark.uncertain) mark.uncertainOf = "person:w";
+            }
+            return layout;
+        });
+        const {wrapper} = show(doubtful());
+        expect(word(wrapper).get(".kg-uncertain").text()).toBe("uncertain (w)");
+        expect(word(wrapper).attributes("title")).toBe("concubinage uncertain (w)");
     });
 });
 
