@@ -63,11 +63,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KgWordResult
 import net.bible.sharedlogic.knowledgegraph.KgWordTap
-import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.knowledgeGraphReadLimit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
