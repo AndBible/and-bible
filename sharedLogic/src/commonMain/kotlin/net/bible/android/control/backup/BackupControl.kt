@@ -85,6 +85,10 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 import net.bible.service.db.bookmarksDbStats
 import net.bible.service.db.deleteAppDatabase
+import net.bible.service.db.exec
+import net.bible.service.db.openSqlite
+import net.bible.android.database.SettingsDatabase
+import net.bible.service.cloudsync.clearSyncState
 import net.bible.service.db.deleteUnfinishedMerge
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
@@ -1056,10 +1060,25 @@ class BackupControl(
                 SyncableDatabaseDefinition.AI_SETTINGS -> DatabaseContainer.instance.aiSettingsDb
                 SyncableDatabaseDefinition.PROGRESS -> DatabaseContainer.instance.progressDb
             }
-            if(db != null) {
-                db.syncDao().clearSyncStatus()
-                db.syncDao().clearSyncConfiguration()
-            }
+            db?.clearSyncState()
+        }
+    }
+
+    /**
+     * What [afterRestore] does to the switches of [categories], for databases that stay closed (the recovery screen,
+     * #4447). The file is changed as it is: opening it through Room could migrate settings that were not restored. Best
+     * effort, after the restore is committed: damaged settings may be what the user is recovering from. A switch that
+     * stays on is harmless, as its database has no sync state any more: the next sync asks how to join the cloud.
+     */
+    private fun turnSyncOffInSettingsFile(categories: List<SyncableDatabaseDefinition>) {
+        val file = internalDbDir / SettingsDatabase.dbFileName
+        if (categories.isEmpty() || !fileSystem.exists(file)) return
+        try {
+            requireIntactDatabase(file.toString())
+            val keys = categories.joinToString { "'${it.syncEnabledKey}'" }
+            openSqlite(file.toString()).use { it.exec("UPDATE BooleanSetting SET value = 0 WHERE `key` IN ($keys)") }
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not turn the synchronization of $categories off in the closed settings", e)
         }
     }
 
@@ -1265,7 +1284,7 @@ class BackupControl(
                             for (fileName in names) {
                                 section = fileName
                                 if (DatabaseContainer.ready) DatabaseContainer.instance.dbByFilename.getValue(fileName).useWriterConnection { }
-                                else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString())
+                                else DatabaseContainer.openOnce(fileName, (internalDbDir / fileName).toString(), clearSyncState = true)
                             }
                             for ((category, f) in plan.toImport) {
                                 section = category.filename
@@ -1287,6 +1306,8 @@ class BackupControl(
                             val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
                             throw RestoreFailedException(restoreErrorText(e, section, dataAsBefore, canLeaveOut), e)
                         }
+                        // Not in the try: nothing may be undone after the commit.
+                        if (!DatabaseContainer.ready) turnSyncOffInSettingsFile(plan.restoredCategories)
                         // Add-on collection rows of an imported backup belong to their module, so they are not imported.
                         if (skippedAddonItems > 0) net.bible.android.control.event.UserMessages.toast(strings.addonItemsSkipped(skippedAddonItems.toInt()), long = true)
                     }
@@ -1804,7 +1825,7 @@ class BackupControl(
                                     if (syncCategory != null) {
                                         afterRestore(listOf(syncCategory))
                                     }
-                                }
+                                } else turnSyncOffInSettingsFile(listOfNotNull(syncCategory))
                             }
                         }
                     }

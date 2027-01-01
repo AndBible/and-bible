@@ -260,6 +260,89 @@ class InterruptedRestoreTest {
         } finally { DatabaseContainer.containerFactory = previousFactory }
     }
 
+    private val settingsFile = net.bible.android.database.SettingsDatabase.dbFileName
+    private val syncState = "sync state"
+
+    /** A device that synchronizes its bookmarks and workspaces. Its databases are left closed, a copy of them in the returned backup. */
+    private suspend fun syncingDeviceWithItsDatabasesClosed(): Path {
+        withDatabasesOpen {
+            for (c in listOf("bookmarks", "workspaces")) DatabaseContainer.instance.settingsStore.setBoolean("sync_enable_$c", true)
+            DatabaseContainer.instance.settingsStore.flush()
+            DatabaseContainer.instance.bookmarkDb.syncDao().setConfig(syncState, "on")
+            DatabaseContainer.instance.workspaceDb.syncDao().setConfig(syncState, "on")
+        }
+        closeDatabases()
+        val unzipped = root / "unzip"
+        fs.createDirectories(unzipped / "db")
+        for (name in listOf(bookmarks, workspaces, settingsFile)) fs.copy(dbDir / name, unzipped / "db" / name)
+        return unzipped
+    }
+
+    private suspend fun closeDatabases() {
+        DatabaseContainer.aiLifetime.replace { DatabaseContainer.dropInstanceWithoutOpeningOwned(it) }
+        DatabaseContainer.ready = false
+    }
+
+    private suspend fun TestScope.restoreClosed(unzipped: Path, vararg names: String): Throwable? {
+        val job = async { runCatching { rig.backup.restoreSelectedFiles(names.toList(), unzipped, restoreAll) } }
+        answerAll(job)
+        return job.await().exceptionOrNull()
+    }
+
+    /** What the next start of the app finds: whether each category is synchronized, and whether it has a sync state. */
+    private suspend fun assertAtTheNextStart(bookmarksSync: Pair<Boolean, Boolean>, workspacesSync: Pair<Boolean, Boolean>) {
+        withDatabasesOpen {
+            val db = DatabaseContainer.instance
+            assertEquals(bookmarksSync, db.settingsStore.getBoolean("sync_enable_bookmarks", false) to
+                (db.bookmarkDb.syncDao().getConfig(syncState) != null), "bookmarks")
+            assertEquals(workspacesSync, db.settingsStore.getBoolean("sync_enable_workspaces", false) to
+                (db.workspaceDb.syncDao().getConfig(syncState) != null), "workspaces")
+        }
+    }
+    private val on = true to true
+    private val off = false to false
+
+    /** #4447: as a restore with the databases open does. */
+    @Test fun aRestoreWithTheDatabasesClosedEndsTheSynchronizationOfTheRestoredData() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val unzipped = syncingDeviceWithItsDatabasesClosed()
+        assertNull(restoreClosed(unzipped, bookmarks))
+        assertAtTheNextStart(bookmarksSync = off, workspacesSync = on)
+    }
+
+    /** #4447: the switch of the backup's own settings is on. */
+    @Test fun aRestoreOfTheSettingsTooEndsTheSynchronizationOfTheRestoredData() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val unzipped = syncingDeviceWithItsDatabasesClosed()
+        assertNull(restoreClosed(unzipped, bookmarks, settingsFile))
+        assertAtTheNextStart(bookmarksSync = off, workspacesSync = on)
+    }
+
+    @Test fun aFailedRestoreWithTheDatabasesClosedKeepsTheSynchronization() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val unzipped = syncingDeviceWithItsDatabasesClosed()
+        fs.delete(unzipped / "db" / workspaces)
+        database(unzipped / "db" / workspaces, 1) // a sound file, but its migrations from version 1 need tables
+        assertNotNull(restoreClosed(unzipped, bookmarks, workspaces), "the restore must fail")
+        assertAtTheNextStart(bookmarksSync = on, workspacesSync = on)
+    }
+
+    /** The settings may be the very data the user is recovering from: they are left alone, and the restore works. */
+    @Test fun aRestoreBesideDamagedSettingsStillClearsTheSyncState() = runTest(mainDispatcher, timeout = 10.minutes) {
+        val unzipped = syncingDeviceWithItsDatabasesClosed()
+        fs.write(dbDir / settingsFile) { writeUtf8("not a database") }
+        assertNull(restoreClosed(unzipped, bookmarks))
+        assertEquals("not a database", fs.read(dbDir / settingsFile) { readUtf8() })
+        fs.delete(dbDir / settingsFile)
+        fs.copy(unzipped / "db" / settingsFile, dbDir / settingsFile) // restored later
+        assertAtTheNextStart(bookmarksSync = true to false, workspacesSync = on)
+    }
+
+    @Test fun aResetWithTheDatabasesClosedEndsTheSynchronization() = runTest(mainDispatcher, timeout = 10.minutes) {
+        syncingDeviceWithItsDatabasesClosed()
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+        assertAtTheNextStart(bookmarksSync = off, workspacesSync = on)
+    }
+
     /** Opening the container migrates every synchronized database, so the failing one must be found before that. */
     @Test fun theErrorNamesTheSectionThatDoesNotOpenAndNotTheFirstOne() = runTest(mainDispatcher, timeout = 10.minutes) {
         withDatabasesOpen {

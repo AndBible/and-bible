@@ -121,8 +121,9 @@ and leave that part out.
 
 While data is being restored, its device synchronization is turned off. This happens
 only after you have answered all the questions, and only for the data that you
-confirmed to restore. It stays off after a successful restore. A restore made from the
-recovery screen does not turn it off. When a restore fails and
+confirmed to restore. It stays off after a successful restore, also after one made from
+the recovery screen. When you turn it on again, AndBible asks how to combine the restored
+data with the data in the cloud. When a restore fails and
 the earlier data is back, AndBible turns it on again. It may stay off if the app was
 stopped in the middle of the restore, or if the earlier data could not be put back; you
 can turn it on in its settings. The same is true for *Reset Databases*: synchronization
