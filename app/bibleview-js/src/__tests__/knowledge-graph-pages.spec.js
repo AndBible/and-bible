@@ -27,7 +27,7 @@ const text = wrapper => wrapper.text().replace(/\s+/g, " ");
 
 function show(page, {key = page.key ? `entity/${page.key}` : "the-key", kgRows = vi.fn(async () => [])} = {}) {
     const document = {id: "1", type: "knowledge-graph", key, page};
-    const wrapper = mount(KnowledgeGraphDocument, {props: {document}, global: {provide: provide({kgRows})}});
+    const wrapper = mount(KnowledgeGraphDocument, {props: {document}, global: {provide: provide({kgRows, kgBaseMap: async () => null})}});
     return {wrapper, kgRows};
 }
 

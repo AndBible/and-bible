@@ -1,0 +1,68 @@
+/*
+ * Copyright (c) 2027 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+// The colours of the maps: the still one of a place page and the big one.
+.kg-map-colours {
+  --kg-sea: #d5dfe6;
+  --kg-land: #f6f2e9;
+  --kg-coast: #7d8a91;
+  --kg-water: #5f87a6;
+  --kg-mark: #a3261f;
+  --kg-mark-halo: #ffffff;
+
+  .night & {
+    --kg-sea: #10161c;
+    --kg-land: #2b3034;
+    --kg-coast: #77838c;
+    --kg-water: #527f9e;
+    --kg-mark: #ff9470;
+    --kg-mark-halo: #000000;
+  }
+  .monochrome & {
+    --kg-sea: #ffffff;
+    --kg-land: #dddddd;
+    --kg-coast: #666666;
+    --kg-water: #666666;
+    --kg-mark: #000000;
+    --kg-mark-halo: #ffffff;
+  }
+  .monochrome.night & {
+    --kg-sea: #000000;
+    --kg-land: #333333;
+    --kg-coast: #999999;
+    --kg-water: #999999;
+    --kg-mark: #ffffff;
+    --kg-mark-halo: #000000;
+  }
+  // No greys: land and sea are told apart by the line of the coast.
+  .pureMonochrome & {
+    --kg-sea: #ffffff;
+    --kg-land: #ffffff;
+    --kg-coast: #000000;
+    --kg-water: #000000;
+    --kg-mark: #000000;
+    --kg-mark-halo: #ffffff;
+  }
+  .pureMonochrome.night & {
+    --kg-sea: #000000;
+    --kg-land: #000000;
+    --kg-coast: #ffffff;
+    --kg-water: #ffffff;
+    --kg-mark: #ffffff;
+    --kg-mark-halo: #000000;
+  }
+}
