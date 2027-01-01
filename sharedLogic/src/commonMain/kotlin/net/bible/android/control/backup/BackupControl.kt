@@ -89,7 +89,7 @@ import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
 import net.bible.android.database.SettingsDatabase
 import net.bible.service.cloudsync.clearSyncState
-import net.bible.service.db.deleteUnfinishedMerge
+import net.bible.service.db.setUnfinishedMergeAside
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
 import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
@@ -1821,7 +1821,7 @@ class BackupControl(
                                     DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
                                 }
 
-                                deleteUnfinishedMerge(dbFileName)
+                                setUnfinishedMergeAside(dbFileName)
                                 dataAsBefore = false
                                 deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 

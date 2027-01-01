@@ -127,13 +127,41 @@ internal class InterruptedMergeRecovery(
     /** What a look at the live database gives: [edited] when it has changes that this device made since the merge began. */
     private class Found(val decision: Decision, val edited: Boolean = false)
 
-    /** A failure leaves that database for the next opening: its copy is still there, and nothing was lost. */
+    /**
+     * A failure leaves that database for the next opening: its copy is still there, and nothing was lost. Only when the
+     * database itself is missing then, a [DatabaseFilesException] is thrown: an opening would put an empty one in its
+     * place, and the next recovery would take that for the user's.
+     */
     fun recoverAll() {
+        var missing: DatabaseFilesException? = null
         for (category in SyncableDatabaseDefinition.ALL) try {
             recover(category.filename)
-        } catch (e: Exception) { // whatever it is, it must not keep the databases from opening
+        } catch (e: Exception) { // whatever it is, it must not keep the other databases from opening
             Log.e(TAG, "An interrupted merge of ${category.filename} cannot be ended now", e)
+            if (isPending(category.filename) && !fs.exists(dbDir / category.filename)) {
+                missing = DatabaseFilesException(missing?.names.orEmpty() + category.filename, e as? IOException ?: IOException(e.message, e))
+            }
         }
+        missing?.let { throw it }
+    }
+
+    /** Whether the copy from before a merge is still there: what the note says has not been done then. */
+    fun isPending(name: String) = fs.exists(dbDir / (name + MERGE_ORIGINAL_SUFFIX))
+
+    /**
+     * Before the database [name] is deleted by the user's reset: the copy becomes a backup, as it is there only when the
+     * recovery could not end the merge (the database is damaged), and then holds the only sound data. Left where it is,
+     * it would take the place of the new database.
+     */
+    fun keepCopyBeforeReset(name: String) {
+        fs.delete(dbDir / (name + MERGE_PARTIAL_SUFFIX), mustExist = false)
+        fs.delete(dbDir / (name + MERGE_REPLACED_SUFFIX), mustExist = false)
+        if (!isPending(name)) return
+        val copy = dbDir / (name + MERGE_ORIGINAL_SUFFIX)
+        val kept = keptName(name)
+        writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept))
+        if (fs.exists(dbDir / "${copy.name}-journal")) fs.atomicMove(dbDir / "${copy.name}-journal", dbDir / "$kept-journal")
+        fs.atomicMove(copy, dbDir / kept)
     }
 
     private fun recover(name: String) {
@@ -169,10 +197,16 @@ internal class InterruptedMergeRecovery(
         // Without the live file this may go on from a run that was cut off: its note names the file it set aside.
         if (liveExists || readNote(name) == null) writeNote(name, MergeNote(MergeNote.Kind.PUT_BACK, kept))
         clearSyncState(copy)
-        if (liveExists) fs.atomicMove(live, dbDir / (kept ?: (name + MERGE_REPLACED_SUFFIX)))
-        // SQLite would replay a journal of the other database into the copy.
+        // SQLite would replay a journal of the other database into the copy. Looking at that database has rolled it back.
         for (suffix in SIBLING_SUFFIXES) fs.delete(dbDir / (name + suffix), mustExist = false)
-        fs.atomicMove(copy, live)
+        val aside = dbDir / (kept ?: (name + MERGE_REPLACED_SUFFIX))
+        if (liveExists) fs.atomicMove(live, aside)
+        try {
+            fs.atomicMove(copy, live)
+        } catch (e: IOException) {
+            if (liveExists) fs.atomicMove(aside, live)
+            throw e
+        }
     }
 
     private fun decide(live: Path, copy: Path): Found {
@@ -294,8 +328,8 @@ internal class InterruptedMergeRecovery(
                 fs.delete(kept)
                 for (suffix in SIBLING_SUFFIXES) fs.delete(dbDir / (kept.name + suffix), mustExist = false)
                 val prefix = mergeBackupPrefix(name)
-                fs.list(backupDir).filter { it.name.startsWith(prefix) && !it.name.endsWith(".tmp") }
-                    .sortedByDescending { it.name }.drop(KEPT_BACKUPS).forEach { fs.delete(it) }
+                fs.list(backupDir).filter { it.name.startsWith(prefix) && !it.name.endsWith(".tmp") && it != backup }
+                    .sortedByDescending { it.name }.drop(KEPT_BACKUPS - 1).forEach { fs.delete(it) }
             } catch (e: Exception) {
                 Log.e(TAG, "${kept.name} is not an automatic backup yet", e)
             }

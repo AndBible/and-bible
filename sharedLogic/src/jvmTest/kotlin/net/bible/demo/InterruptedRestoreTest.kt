@@ -273,6 +273,32 @@ class InterruptedRestoreTest {
         }
     }
 
+    /** #4480: the same reset from Backup & Restore empties the data as asked, and keeps the only sound copy as a backup. */
+    @Test fun theResetInBackupAndRestoreKeepsTheCopyAsABackup() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+        assertFalse(fs.exists(mergeCopy))
+        withDatabasesOpen {
+            assertEquals(emptySet(), labels())
+            assertTrue(told().single().endsWith(mergeBackups.single().name))
+        }
+    }
+
+    /** #4480: nothing is told while the copy is still waiting, and no empty database takes the place of a missing one. */
+    @Test fun aRecoveryThatFailedIsNotToldAsDone() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        withDatabasesOpenKeepingTheCopy {
+            net.bible.service.db.InterruptedMergeRecovery.ofApp().writeNote(bookmarks,
+                net.bible.service.db.MergeNote(net.bible.service.db.MergeNote.Kind.PUT_BACK, syncOff = true))
+            assertEquals(emptyList(), told())
+        }
+        closeDatabases()
+        withDatabasesOpen { assertEquals(1, told().size) }
+    }
+
     /** #4480: the copy may be the only place with the user's newest data, so the restore does not delete it. */
     @Test fun aRestoreKeepsTheUnfinishedMergeAsABackup() = runTest(mainDispatcher, timeout = 10.minutes) {
         leftoverCopy(live = "t-cloud")

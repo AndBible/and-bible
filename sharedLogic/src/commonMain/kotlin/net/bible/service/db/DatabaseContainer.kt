@@ -281,7 +281,9 @@ class DatabaseContainer private constructor() {
             // #4421: before anything looks at the files, as a restore that was cut off may have moved them aside.
             undoInterruptedRestore()
             // #4480: before anything can be edited, whether sync is on or off.
-            withContext(Dispatchers.IO) { endInterruptedMerges() }
+            withContext(Dispatchers.IO) {
+                try { endInterruptedMerges() } catch (e: DatabaseFilesException) { throw stuck(e.names, e) }
+            }
             // #4112: a damaged user-data file is reported before anything (backup, migration, Room) touches it.
             checkForCorruptDatabases()
             var container: DatabaseContainer? = null
@@ -321,10 +323,13 @@ class DatabaseContainer private constructor() {
             } catch (e: IOException) {
                 Log.e(TAG, "An interrupted restore cannot be undone", e)
                 val names = (e as? DatabaseFilesException)?.names ?: ALL_DB_FILENAMES.toList()
-                throw CorruptDatabasesException(names.map { CorruptDatabase(it, host.databasePath(it)) }, e)
+                throw stuck(names, e)
             }
             DatabaseFileReplacement.deletePartialCopies(dbDir)
         }
+
+        private fun stuck(names: List<String>, e: IOException) =
+            CorruptDatabasesException(names.map { CorruptDatabase(it, host.databasePath(it)) }, e)
 
         /** #4480: puts the data from before every merge that was cut off back; what it set aside becomes automatic backups. */
         private fun endInterruptedMerges() = InterruptedMergeRecovery.ofApp().run {

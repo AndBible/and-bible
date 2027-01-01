@@ -280,6 +280,51 @@ class InterruptedMergeRecoveryTest {
         assertTrue(fs.exists(backups / "dbBackup-1"))
     }
 
+    @Test fun theBackupJustMadeStaysWhenTheClockWasSetBack() {
+        fs.createDirectories(backups)
+        for (time in listOf(2001, 2002, 2003, 2004, 2005, 1000)) {
+            database(dbDir / "$name$MERGE_KEPT_INFIX$time", "$time")
+            recovery().publishKept(backups) { "mergeBackup-bookmarks-${it.substringAfter(MERGE_KEPT_INFIX)}" }
+        }
+        assertEquals(listOf(1000, 2002, 2003, 2004, 2005).map { "mergeBackup-bookmarks-$it" }, fs.list(backups).map { it.name }.sorted())
+    }
+
+    /** The disk refuses the [n]th change, or with [andAfter] all from it on, and the app goes on. */
+    private inner class Failing(private val n: Int, private val andAfter: Boolean) : ForwardingFileSystem(fs) {
+        private var changes = 0
+        val failed get() = changes > n
+        private fun change() { val i = changes++; if (i == n || andAfter && i > n) throw okio.IOException("refused") }
+        override fun atomicMove(source: Path, target: Path) { change(); super.atomicMove(source, target) }
+        override fun delete(path: Path, mustExist: Boolean) { change(); super.delete(path, mustExist) }
+        override fun sink(file: Path, mustCreate: Boolean): Sink { change(); return super.sink(file, mustCreate) }
+    }
+
+    /** A disk error does not end the process: the app opens what is there, so there must be a database, or no opening. */
+    @Test fun aDiskErrorNeverLeavesTheAppWithAnEmptyDatabase() {
+        for (edits in listOf(emptyList(), listOf(edit))) for (andAfter in listOf(false, true)) {
+            var n = 0
+            var refusedToOpen = 0
+            while (true) {
+                start(); copyOfMine(); database(live, "cloud", running, edits)
+                val failing = Failing(n, andAfter)
+                val at = "edits=${edits.size} andAfter=$andAfter change $n"
+                val error = runCatching { recovery(failing).recoverAll() }.exceptionOrNull()
+                if (error != null) {
+                    assertEquals(listOf(name), (error as DatabaseFilesException).names, at)
+                    refusedToOpen++
+                }
+                assertEquals(error != null, !fs.exists(live), at)
+                assertEquals(if (fs.exists(copy)) "cloud" else "mine", if (error == null) label(live) else "cloud", at)
+                start(fs)
+                assertPutBack(if (edits.isEmpty()) emptyList() else listOf("cloud"), at)
+                if (!failing.failed) break
+                n++
+            }
+            assertTrue(n > 4, "precondition: the changes were exercised ($n)")
+            assertEquals(andAfter, refusedToOpen > 0, "only when the database cannot be moved back either")
+        }
+    }
+
     /** A full storage: nothing is lost, and the next opening tries again. */
     @Test fun aBackupThatCannotBeMadeNowWaits() {
         copyOfMine(); database(live, "imported")

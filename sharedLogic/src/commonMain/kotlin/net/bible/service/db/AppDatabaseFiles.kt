@@ -54,7 +54,7 @@ internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
 
 /**
  * What belongs to the content of one database file and must not outlive it (#4443): a restore moves these away with the
- * file, or they would be applied to the data that replaced it ([deleteUnfinishedMerge] is the reset's part). The
+ * file, or they would be applied to the data that replaced it ([setUnfinishedMergeAside] is the reset's part). The
  * exception is a damaged file set aside ([moveCorruptAside]): the copy from before an unfinished merge is then the
  * user's only whole one, so it stays, and the next opening, which comes before anything is written, puts it back.
  */
@@ -242,14 +242,9 @@ fun userVersionOrZero(path: String): Int =
 /**
  * Ends the unfinished cloud merge of the database [name], if any, before the user's reset deletes that database (#4443).
  * Throws when that fails. Call it first: cut off in between, the reset can be repeated, whereas a copy that outlives
- * the database would replace whatever is added to the new one. What is still to be told about it goes too.
+ * the database would replace whatever is added to the new one. The copy becomes an automatic backup (#4480).
  */
-internal fun deleteUnfinishedMerge(name: String) {
-    val path = DatabaseContainer.host.databasePath(name)
-    for (suffix in listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)) FileSystem.SYSTEM.delete((path + suffix).toPath(), mustExist = false)
-    FileSystem.SYSTEM.delete((path + MERGE_REPLACED_SUFFIX).toPath(), mustExist = false)
-    InterruptedMergeRecovery.ofApp().deleteNote(name)
-}
+internal fun setUnfinishedMergeAside(name: String) = InterruptedMergeRecovery.ofApp().keepCopyBeforeReset(name)
 
 /** [android.content.Context.deleteDatabase], plus Room 3's `<name>.lck` lock file, which it does not know about. */
 fun deleteAppDatabase(name: String): Boolean {

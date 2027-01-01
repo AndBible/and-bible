@@ -1914,12 +1914,14 @@ class CloudSync(
 
     /**
      * Tells the user, once, about each interrupted merge that the opening of the databases has ended ([MergeNote]). One
-     * whose set-aside data is not an automatic backup yet (a full storage) waits for the opening that makes it one.
+     * whose set-aside data is not an automatic backup yet (a full storage), or that could not be ended, waits for the
+     * opening that does it.
      */
     suspend fun tellInterruptedMerges() = tellMutex.withLock {
         val merges = InterruptedMergeRecovery.ofApp()
         for (category in SyncableDatabaseDefinition.ALL) try {
             val note = merges.readNote(category.filename)?.takeIf { it.syncOff } ?: continue
+            if (merges.isPending(category.filename)) continue
             val kept = note.kept
             if (kept != null && FileSystem.SYSTEM.exists(DatabaseContainer.host.databasePath(kept).toPath())) continue
             val contents = strings.syncCategoryContents(category.name)

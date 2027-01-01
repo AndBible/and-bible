@@ -198,7 +198,8 @@ Below the restore buttons the *Backup & Restore* screen may show more sections:
     A backup made when the app was updated shows *Before the update to v…* with
     the number of the new version: its data is from the version you had before.
     An entry named *mergeBackup-…* holds data that was set aside after an
-    interrupted cloud sync **Merge**. Choose *Restore* and then import to add its
+    interrupted cloud sync **Merge**. The five newest of each kind of data are
+    kept. Choose *Restore* and then import to add its
     data to what you have now.
 - **Reset Databases** has a button for each database that can be reset to its
     initial empty state. This cannot be undone, so make a backup first.
