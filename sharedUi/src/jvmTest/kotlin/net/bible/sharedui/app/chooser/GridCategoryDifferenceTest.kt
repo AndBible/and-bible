@@ -61,8 +61,15 @@ private val GROUP_NAMES = mapOf(
 )
 private val GROUPS = GROUP_NAMES.keys.toList()
 
-/** The group of each of the 66 books, in Bible order. */
-private val BOOK_GROUPS = listOf(5, 12, 5, 5, 12, 4, 1, 13, 8, 1).flatMapIndexed { group, size -> List(size) { group } }
+/** The groups of the books in the Bible orders, as runs of (group, number of books). */
+private val BOOK_ORDERS = listOf(
+    // The common Protestant order.
+    listOf(0 to 5, 1 to 12, 2 to 5, 3 to 5, 4 to 12, 5 to 4, 6 to 1, 7 to 13, 8 to 8, 9 to 1),
+    // Synodal: the general epistles (all but Hebrews) come before Paul's.
+    listOf(0 to 5, 1 to 12, 2 to 5, 3 to 5, 4 to 12, 5 to 4, 6 to 1, 8 to 7, 7 to 13, 8 to 1, 9 to 1),
+    // The Hebrew Bible: Law, Prophets, Writings.
+    listOf(0 to 5, 1 to 6, 3 to 3, 4 to 12, 1 to 2, 2 to 3, 1 to 1, 2 to 2, 3 to 1, 1 to 1, 3 to 1, 1 to 2),
+).map { runs -> runs.flatMap { (group, size) -> List(size) { group } } }
 
 private class Theme(val name: String, val seed: Int?, val dark: Boolean, val exact: Boolean = false)
 
@@ -114,7 +121,7 @@ class GridCategoryDifferenceTest {
     }
 
     /**
-     * The groups that are side by side or above each other in some layout: both book orders with every column count
+     * The groups that are side by side or above each other in some layout: the Bible orders, by rows and by columns, with every column count
      * from a narrow phone to a wide window, the grid grouped by category, and the deuterocanonical view, where the
      * introductions (counted to the group of the book after them) can come before the other books.
      */
@@ -127,8 +134,12 @@ class GridCategoryDifferenceTest {
             meet(button, cells.getOrNull(i + columns))
         }
         fun books(groups: List<Int>) = groups.mapIndexed { i, group -> GridButton(i, "$i", colorGroup = group) }
-        for (columns in 3..22) for (ltr in listOf(true, false)) scan(orderGridButtons(books(BOOK_GROUPS), columns, ltr), columns)
-        addAll(listOf(4 to 6, 7 to 9)) // grouped: Acts is in the Gospels' section, Revelation in the general epistles'
+        for (order in BOOK_ORDERS) for (columns in 3..22) for (ltr in listOf(true, false)) {
+            scan(orderGridButtons(books(order), columns, ltr), columns)
+        }
+        // Grouped by category, across the gap between two sections: Acts ends the Gospels' section, below the minor
+        // prophets, and Revelation ends the general epistles' section, below Paul's epistles.
+        addAll(listOf(4 to 6, 7 to 9))
         addAll(listOf(-1 to 0, -1 to 5, -1 to 9))
     }
 

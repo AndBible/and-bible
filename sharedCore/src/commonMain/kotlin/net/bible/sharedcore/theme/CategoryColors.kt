@@ -24,10 +24,13 @@ import net.bible.service.common.DisplayColorMode
  * book (the deuterocanonical ones).
  *
  * The hues are those of the classic `getBookColorAndGroup` palette; lightness and saturation were searched numerically
- * so that two categories which can be next to each other in some layout of the grid differ by at least 15 in CIEDE2000
- * (any two by at least 10), still differ for a reader with red-green colour blindness, and leave more contrast to the
- * text than `surfaceVariant` did (#4470). The colours therefore depend on each other: after changing one, run
- * `GridCategoryDifferenceTest` and `GridCategoryTintContrastTest`.
+ * so that two categories which can be next to each other in a book order of the Bible differ by at least 15 in CIEDE2000
+ * and still differ for a reader with red-green colour blindness, any two categories differ by at least 10, and the text
+ * gets more contrast than `surfaceVariant` gave it (#4470). The colours therefore depend on each other: after changing
+ * one, run `GridCategoryDifferenceTest` and `GridCategoryTintContrastTest`.
+ *
+ * The alphabetical order can put any two categories side by side, and there some pairs (History and Gospel, for
+ * example) look alike to a colour-blind reader: eleven fills that carry dark text leave no room to avoid that.
  *
  * They are fixed colours and not tints of the theme's surface. A tint (the earlier design) has to stay at the surface's
  * own lightness and close to its hue, which left some neighbours only 5 apart.
