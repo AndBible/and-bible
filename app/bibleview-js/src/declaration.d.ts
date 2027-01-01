@@ -316,6 +316,11 @@ type TranslatedStrings = {
     // Timeline
     kgTimeline: string
     kgTimelineEmpty: string
+    kgTimelineOf: string
+    kgTimelineShowAll: string
+    kgYearsAreEstimates: string
+    kgTimelineEarlier: string
+    kgTimelineLater: string
 }
 
 type Strings = TranslatedStrings & UntranslatedStrings

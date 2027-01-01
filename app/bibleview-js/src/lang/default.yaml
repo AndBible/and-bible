@@ -304,3 +304,11 @@ kgNotLocated: Not located
 # The timeline page. The first one is the name of the view.
 kgTimeline: Timeline
 kgTimelineEmpty: The knowledge graph has no events here.
+# The title above the events of a person or place. %s is the name.
+kgTimelineOf: Events of %s
+kgTimelineShowAll: Show all events
+# Above a list of events with years. %s is the system of dating, for example "Ussher's chronology".
+kgYearsAreEstimates: Years are estimates (%s)
+# Buttons above and below the events that are shown. They add more of the same list.
+kgTimelineEarlier: Show earlier events
+kgTimelineLater: Show later events

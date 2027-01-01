@@ -284,8 +284,10 @@ export function useScroll(
         } else if (jumpToId !== null) {
             scrollToId(jumpToId, {now: true, force: true});
         } else {
-            console.log("scrolling to beginning of document (now)");
-            scrollToId(null, {now: true, force: true});
+            // A document can itself say where it opens, as the timeline of the knowledge graph does at an event.
+            const opensAt = document.querySelector("[data-opens-here]")?.id ?? null;
+            console.log("scrolling to beginning of document, or where it opens (now)", opensAt);
+            scrollToId(opensAt, {now: true, force: true});
         }
 
         console.log("Content is set ready!");
