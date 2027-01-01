@@ -67,8 +67,12 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
     selection.removeAllRanges();
     selection.addRange(range);
 
-    // A selection that a script makes does not scroll to itself. A cursor on an empty line has no rectangle of its own.
-    const line = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement!;
+    // A selection that a script makes does not scroll to itself. A cursor on an empty line has no rectangle of its own:
+    // the <br> or the block that it is before has, or else the element that holds it.
+    const {startContainer, startOffset} = range;
+    const next = startContainer instanceof Element ? startContainer.childNodes[startOffset] : null;
+    const holder = startContainer instanceof Element ? startContainer : startContainer.parentElement!;
+    const line = next instanceof Element ? next : holder;
     const cursorRect = () => range.getClientRects?.()[0] ?? line.getBoundingClientRect();
     let rect = cursorRect();
     const field = content.getBoundingClientRect();

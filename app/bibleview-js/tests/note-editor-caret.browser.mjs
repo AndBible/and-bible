@@ -128,3 +128,31 @@ test('a new note opens with the cursor at the end of its text', () => withNote(L
     await shown.evaluate(el => el.click());
     assert.equal((await typeMarker(page))[3], 'last bold line#');
 }));
+
+// Lines split by <br> only, as in imported notes: a cursor on an empty one has no rectangle of its own.
+for (const place of ['modal', 'myNotes']) {
+    test(`shows the cursor of an empty <br> line far down a long note in ${place}`, () => {
+        const notes = Array.from({length: 60}, (_, i) => `line ${i}<br>${i === 50 ? '<br>' : ''}`).join('');
+        return withNote(notes, place, async (page, shown) => {
+            const br = shown.locator('br').nth(51);
+            await br.scrollIntoViewIfNeeded();
+            const point = await br.evaluate(el => {
+                const rect = el.getBoundingClientRect();
+                return {x: rect.left + 30, y: rect.top + rect.height / 2};
+            });
+            await page.touchscreen.tap(point.x, point.y);
+            await page.locator('.pell-content').waitFor();
+            await page.waitForTimeout(200);
+            const visible = await page.evaluate(() => {
+                const {startContainer, startOffset} = window.getSelection().getRangeAt(0);
+                const line = startContainer.childNodes[startOffset].getBoundingClientRect();
+                const field = document.querySelector('.pell-content').getBoundingClientRect();
+                return line.top >= field.top - 1 && line.bottom <= field.bottom + 1
+                    && line.top >= 0 && line.bottom <= window.innerHeight;
+            });
+            assert.ok(visible, 'the cursor is out of sight');
+            await page.keyboard.type('#');
+            assert.match(await page.locator('.pell-content').innerText(), /line 50\n#\nline 51/);
+        });
+    });
+}
