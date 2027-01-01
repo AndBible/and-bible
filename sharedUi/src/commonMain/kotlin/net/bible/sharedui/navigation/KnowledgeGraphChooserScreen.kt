@@ -188,16 +188,13 @@ private fun ThemeRow(row: KgChooserRow, onSelect: () -> Unit, onToggle: (String)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (row.isExpanded != null) {
-            IconButton(onClick = { onToggle(row.id) }) {
-                Icon(
-                    if (row.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (row.isExpanded) {
-                        strings.knowledgeGraphCollapse(row.ref.name)
-                    } else {
-                        strings.knowledgeGraphExpand(row.ref.name)
-                    },
-                )
+            // The label follows the state too, so the button needs no other semantics.
+            val (icon, label) = if (row.isExpanded) {
+                Icons.Filled.ExpandLess to strings.knowledgeGraphCollapse(row.ref.name)
+            } else {
+                Icons.Filled.ExpandMore to strings.knowledgeGraphExpand(row.ref.name)
             }
+            IconButton(onClick = { onToggle(row.id) }) { Icon(icon, contentDescription = label) }
         } else {
             Spacer(Modifier.size(48.dp))
         }
