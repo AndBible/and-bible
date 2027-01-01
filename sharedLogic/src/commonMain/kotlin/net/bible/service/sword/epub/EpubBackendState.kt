@@ -295,7 +295,21 @@ class EpubBackendState(private val epubDir: Path, internal val strings: CoreStri
             Log.e(TAG, "Fragment file missing: $sourceFile (frag ${frag.id}); returning empty content")
             return ""
         }
-        return readFragment(sourceFile)
+        val text = readFragment(sourceFile)
+        return if (optimizerVersion < EPUB_PORTABLE_LINKS_VERSION) withCorrectedLinks(text, frag) else text
+    }
+
+    /**
+     * Corrects chapter links stored by an optimization on Windows before [EPUB_PORTABLE_LINKS_VERSION] (#4468). Done on
+     * every read: the chapters' sources are deleted after optimization, so they cannot be optimized again. Not limited to
+     * Windows, because such an EPUB can arrive in a backup or by document sync.
+     */
+    private fun withCorrectedLinks(text: String, frag: EpubFragment): String = try {
+        val parentFolder = fileForOriginalId(frag.originalId)?.parent
+        if (parentFolder == null) text else repairFragmentLinks(text) { linkedOriginalId(it, parentFolder) }
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not check the chapter links of fragment ${frag.id} in $epubDir", e)
+        text
     }
 
     fun indexOf(key: Key): Int = keys.indexOf(key)
@@ -359,34 +373,6 @@ class EpubBackendState(private val epubDir: Path, internal val strings: CoreStri
     }
 
     private val dao = readDb.epubDao()
-
-    init { repairOptimizedLinks() }
-
-    /**
-     * Corrects chapter links stored by an optimization on Windows before version 4 (#4468), once per installed EPUB. The
-     * chapters' sources are deleted after optimization, so they cannot be optimized again. Runs on every platform, because
-     * such an EPUB can arrive in a backup or by document sync. A failure leaves the book as it was; the next open retries.
-     */
-    private fun repairOptimizedLinks() {
-        val checked = fragDir.child("links-checked.txt")
-        if (optimizerVersion >= 4 || KFiles.exists(checked)) return
-        try {
-            for (frag in KoinPlatform.getKoin().get<EpubStoreEdge>().fragments(dao)) {
-                val file = fragDir.child(frag.fragFileName)
-                val parentFolder = fileForOriginalId(frag.originalId)?.parent
-                if (parentFolder == null || !KFiles.exists(file)) continue
-                val old = readFragment(file)
-                val repaired = repairFragmentLinks(old) { linkedOriginalId(it, parentFolder) }
-                if (repaired == old) continue
-                val temporary = fragDir.child("${frag.fragFileName}.tmp")
-                writeFragment(temporary, repaired)
-                FileSystem.SYSTEM.atomicMove(temporary, file)
-            }
-            KFiles.write(checked, byteArrayOf(1))
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not check the chapter links of $epubDir", e)
-        }
-    }
 
     /**
      * Whether the search index is complete and usable. [EpubSearch.isIndexed] reports only a committed build

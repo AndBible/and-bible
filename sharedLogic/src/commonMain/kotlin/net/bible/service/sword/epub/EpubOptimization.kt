@@ -38,8 +38,10 @@ import org.koin.mp.KoinPlatform
 
 private val urlRe = Regex("""^https?://.*""")
 
-/** 4: chapter links are right also when optimized on Windows (#4468). Older output is checked by [repairOptimizedLinks]. */
 const val EPUB_OPTIMIZER_VERSION = 4
+
+/** From this version on, chapter links are right also when optimized on Windows (#4468); older ones are corrected on reading. */
+internal const val EPUB_PORTABLE_LINKS_VERSION = 4
 private val EPUB_HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val titleWhitespace = Regex("\\s+")
 
