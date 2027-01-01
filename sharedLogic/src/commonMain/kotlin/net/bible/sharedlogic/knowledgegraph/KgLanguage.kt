@@ -101,12 +101,16 @@ internal class KgLanguage(private val db: SQLiteConnection, addon: KnowledgeGrap
         }
     }
 
-    /** The names of the positions of the place [key], by latitude and longitude. */
-    fun labels(key: String): Map<Pair<Double, Double>, String> = db.query(
-        "SELECT label.lat, label.lon, label.label FROM label WHERE label.entity = ? " +
+    /**
+     * The names of the positions of the places [keys], by the key of the place, then by latitude and longitude. The table has
+     * no index, so they are read for all places at once.
+     */
+    fun labels(keys: Collection<String>): Map<String, Map<Pair<Double, Double>, String>> = queryKeys(keys, sql = {
+        "SELECT label.entity, label.lat, label.lon, label.label FROM label WHERE label.entity IN ($it) " +
             "AND label.lat BETWEEN -90 AND 90 AND label.lon BETWEEN -180 AND 180 " +
-            "AND ${KgSql.filled("label.label", KgSql.MAX_NAME)} ORDER BY label.label", key,
-    ) { (it.getDouble(0) to it.getDouble(1)) to it.getText(2) }.firstOfEach()
+            "AND ${KgSql.filled("label.label", KgSql.MAX_NAME)} ORDER BY label.label"
+    }) { it.getText(0) to ((it.getDouble(1) to it.getDouble(2)) to it.getText(3)) }
+        .groupBy({ it.first }, { it.second }).mapValues { it.value.firstOfEach() }
 
     private fun <K> List<Pair<K, String>>.firstOfEach(): Map<K, String> = distinctBy { it.first }.toMap()
 

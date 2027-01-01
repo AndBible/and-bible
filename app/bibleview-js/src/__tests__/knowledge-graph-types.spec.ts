@@ -5,6 +5,7 @@
 import {describe, expect, it} from "vitest";
 import type {
     KgChoicePage, KgEntityPage, KgNotFoundPage, KgNoVersesPage, KgStartPage, KgUnavailablePage, KgVersesPage, KgWordPage,
+    KgMapPage, KgTimelinePage, KgTreePage,
 } from "@/types/knowledge-graph";
 
 import being from "./data/knowledge-graph/being.json";
@@ -24,6 +25,13 @@ import thing from "./data/knowledge-graph/thing.json";
 import unavailable from "./data/knowledge-graph/unavailable.json";
 import verses from "./data/knowledge-graph/verses.json";
 import word from "./data/knowledge-graph/word.json";
+// Views
+import map from "./data/knowledge-graph/map.json";
+import mapOfJourney from "./data/knowledge-graph/map-of-journey.json";
+import mapOfVerses from "./data/knowledge-graph/map-of-verses.json";
+import timeline from "./data/knowledge-graph/timeline.json";
+import timelineOfPerson from "./data/knowledge-graph/timeline-of-person.json";
+import tree from "./data/knowledge-graph/tree.json";
 
 /** An imported JSON file has `string` where the types name the strings that occur. */
 type Widened<T> =
@@ -60,6 +68,9 @@ describe("the example pages", () => {
             page<KgUnavailablePage>()(unavailable),
             page<KgVersesPage>()(verses),
             page<KgWordPage>()(word),
+            ...[map, mapOfJourney, mapOfVerses].map(json => page<KgMapPage>()(json)),
+            ...[timeline, timelineOfPerson].map(json => page<KgTimelinePage>()(json)),
+            page<KgTreePage>()(tree),
         ];
         // A new example file must be added to the list above.
         expect(pages).toHaveLength(Object.keys(examples).length);

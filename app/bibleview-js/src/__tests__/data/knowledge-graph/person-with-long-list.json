@@ -438,5 +438,22 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "tree",
+      "key": "tree/person:alef",
+      "label": null
+    },
+    {
+      "kind": "map",
+      "key": "map/entity/person:alef",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/entity/person:alef",
+      "label": null
+    }
   ]
 }

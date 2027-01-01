@@ -69,6 +69,12 @@ class KgPageJsonTest {
         "word" to KgKey.Word("H9032"),
         "start" to KgKey.Start,
         "no-verses" to KgKey.NoVerses,
+        "tree" to KgKey.Tree("person:bet"),
+        "map" to KgKey.Map(KgScope.Entity("place:holm")),
+        "map-of-journey" to KgKey.Map(KgScope.Entity("event:wandering")),
+        "map-of-verses" to KgKey.Map(KgScope.Verses(1002001, 1002012)),
+        "timeline" to KgKey.Timeline(KgScope.All, "event:bell-feast"),
+        "timeline-of-person" to KgKey.Timeline(KgScope.Entity("person:alef")),
         "not-found" to KgKey.Entity("person:nobody"),
     ).mapValues { (_, key) -> inEnglish { graph.page(key, "en", knowledgeGraphVerseNames(KJVA)) } } +
         ("unavailable" to KnowledgeGraphService { emptyList() }.page(KgKey.Entity("person:alef"), "en"))
@@ -96,7 +102,7 @@ class KgPageJsonTest {
         assertEquals(
             """{"type":"entity","key":"k","entityType":"thing","name":"n","originalNames":[],"aliases":[],"summary":null,""" +
                 """"description":null,"facts":[],"themePaths":[],"mentionBooks":[],"sections":[{"id":"s","items":[{"ref":null,"verses":null,""" +
-                """"label":null,"role":null,"certainty":"stated","note":null,"extra":{}}],"total":1,"notes":[],"otherYears":[]}],"sources":[]}""",
+                """"label":null,"role":null,"certainty":"stated","note":null,"extra":{}}],"total":1,"notes":[],"otherYears":[]}],"sources":[],"views":[]}""",
             empty.toJson(),
         )
     }

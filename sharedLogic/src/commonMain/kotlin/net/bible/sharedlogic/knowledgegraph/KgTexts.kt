@@ -172,8 +172,11 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
     fun sources(ids: Set<Long>, ofGraph: (Collection<Long>) -> List<KgSource>): List<KgSource> =
         ofGraph(ids) + listOfNotNull(module?.source?.takeIf { MODULE in ids })
 
-    /** The translated names of the positions of the place [entity], by latitude and longitude. */
-    fun locationLabels(entity: KgEntityRow): Map<Pair<Double, Double>, String> = module?.labels(entity.key).orEmpty()
+    /** The translated names of the positions of [places], by latitude and longitude. */
+    fun locationLabels(places: Collection<KgEntityRow>): Map<KgEntityRow, Map<Pair<Double, Double>, String>> {
+        val labels = module?.labels(places.map { it.key }).orEmpty()
+        return places.associateWith { labels[it.key].orEmpty() }
+    }
 
     private fun baseNotes(relations: Collection<KgRelation>): Map<Long, String> =
         db.queryIds(relations.map { it.id }, *languageArguments, sql = { ids ->

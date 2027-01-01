@@ -300,8 +300,8 @@ internal class ContentBridgeFamily(
 
     /**
      * Answers the JS promise [callId] with the rows of [section] of the knowledge graph page [key], from [offset] on,
-     * at most [limit] and [MAX_KG_ROWS]. The list is empty for a request that has no rows, and `null` is answered for
-     * a failing read. Verses are named as on the page that the window shows. The caller has already answered `null` for a disposed session.
+     * at most [limit] and [MAX_KG_ROWS]. The list is empty for a request that has no rows and for a file that cannot
+     * be read; `null` is answered only when something else fails. Verses are named as on the page that the window shows. The caller has already answered `null` for a disposed session.
      */
     fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) {
         session.scope.launch {

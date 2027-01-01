@@ -99,6 +99,15 @@ export interface KgBookCount {
     offset: number
 }
 
+/** A link from a page to a view of the same data. */
+export interface KgViewLink {
+    kind: "tree" | "map" | "timeline"
+    /** The page key of the view. */
+    key: string
+    /** "chapter" when the map is of the whole chapter around the verses of the page. */
+    label: string | null
+}
+
 export interface KgEntityPage {
     type: "entity"
     key: string
@@ -113,6 +122,7 @@ export interface KgEntityPage {
     mentionBooks: KgBookCount[]
     sections: KgSection[]
     sources: KgSource[]
+    views: KgViewLink[]
 }
 
 export interface KgVersesPage {
@@ -120,6 +130,7 @@ export interface KgVersesPage {
     verses: KgVerseRange
     sections: KgSection[]
     sources: KgSource[]
+    views: KgViewLink[]
 }
 
 export interface KgChoicePage {
@@ -141,6 +152,148 @@ export interface KgStartPage {
     type: "start"
     types: KgTypeCount[]
     sections: KgSection[]
+    sources: KgSource[]
+    views: KgViewLink[]
+}
+
+// Family tree
+
+export interface KgTreePerson {
+    ref: KgRef
+    gender: "m" | "f" | null
+}
+
+/** A relation between two people of a tree; [from] and [to] are entity keys. */
+export interface KgTreeLink {
+    from: string
+    to: string
+    /**
+     * "parent": [to] is the father or mother of [from]. "ancestor": [to] is an ancestor of [from], with unknown
+     * generations between them. "partner", "sibling": [from] is the person in the middle when that one is an end.
+     */
+    kind: "parent" | "ancestor" | "partner" | "sibling"
+    role: string | null
+    /** Of a "parent": the place of [from] among the children of [to]. */
+    seq: number | null
+    certainty: KgCertainty
+}
+
+/** The family tree around [focus]. */
+export interface KgTreePage {
+    type: "tree"
+    focus: KgRef
+    /** Everyone in the tree once, [focus] first. */
+    people: KgTreePerson[]
+    links: KgTreeLink[]
+    notes: string[]
+    /** Relatives who are not drawn. */
+    kin: KgItem[]
+    /** How many generations above and below [focus] were asked for. */
+    up: number
+    down: number
+    moreUp: boolean
+    moreDown: boolean
+    hasSiblings: boolean
+    sources: KgSource[]
+}
+
+// Map
+
+export interface KgCandidate {
+    lat: number
+    lon: number
+    score: number
+    label: string | null
+}
+
+/** A place of a map at its most likely position. */
+export interface KgMarker {
+    ref: KgRef
+    lat: number
+    lon: number
+    /** From 0 to 1000, higher is more likely. */
+    score: number
+    label: string | null
+    /** To be drawn as doubtful. */
+    hollow: boolean
+    certainty: KgCertainty
+    /** The other proposed positions, the most likely first. */
+    candidates: KgCandidate[]
+}
+
+export interface KgStop {
+    /** An entity key. The place has a position when the map has a marker with it. */
+    place: string
+    /** "origin", "waypoint", "destination" or any other text. */
+    role: string | null
+    /** It is uncertain that the journey went there. The doubt about the whole leg is in its certainty. */
+    uncertain: boolean
+}
+
+export interface KgLeg {
+    /** The part of the journey that the leg is; null for a journey without parts. */
+    event: KgRef | null
+    /** That the leg belongs on this map. An uncertain one is to be drawn with a broken line, and with the text of the certainty. */
+    certainty: KgCertainty
+    /** In the order of travel, at least two. */
+    stops: KgStop[]
+}
+
+/** The way of a journey. */
+export interface KgRoute {
+    event: KgRef
+    /** That the journey belongs on this map: the person was on it, or the verses tell of it. */
+    certainty: KgCertainty
+    legs: KgLeg[]
+}
+
+/** The places of an entity or of some verses. */
+export interface KgMapPage {
+    type: "map"
+    /** The entity; null when the map is of [verses]. */
+    scope: KgRef | null
+    verses: KgVerseRange | null
+    /** The name of either. */
+    title: string
+    markers: KgMarker[]
+    routes: KgRoute[]
+    /** Places without a position. */
+    notLocated: KgRef[]
+    sources: KgSource[]
+}
+
+// Timeline
+
+export interface KgTimelineItem {
+    /** The event, or the person who was born or died. */
+    ref: KgRef
+    kind: "event" | "birth" | "death"
+    /** The position in time. It means nothing beside those of other items. */
+    sort: number
+    /** An astronomical year: 1 BC is 0. */
+    yearFrom: number | null
+    yearTo: number | null
+    certainty: KgCertainty
+    /** The OSIS id of the book of [passage]. */
+    book: string | null
+    bookName: string | null
+    passage: KgVerseRange | null
+}
+
+/** Events in the order of time. */
+export interface KgTimelinePage {
+    type: "timeline"
+    /** The entity whose events they are; null when it is of all events. */
+    scope: KgRef | null
+    /** The system that the years come from. */
+    chronology: string | null
+    /** How many items there are in all. */
+    total: number
+    /** The position of the first one of [items] among them. */
+    offset: number
+    items: KgTimelineItem[]
+    /** The key of the entity that the page was asked to open at, when it has an item. */
+    anchor: string | null
     sources: KgSource[]
 }
 
@@ -165,6 +318,9 @@ export type KgPage =
     | KgChoicePage
     | KgWordPage
     | KgStartPage
+    | KgTreePage
+    | KgMapPage
+    | KgTimelinePage
     | KgNotFoundPage
     | KgUnavailablePage
     | KgNoVersesPage
