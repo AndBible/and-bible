@@ -14,6 +14,7 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 import platform.Foundation.*
+import okio.IOException
 import kotlin.test.*
 
 class IosMyDocumentFilesTest {
@@ -189,25 +190,34 @@ class IosMyDocumentFilesTest {
         scopes.assertBalanced(2)
     }
 
-    @Test fun failedPageWriteDoesNotPreventLaterPages() = withTempFolder { dir ->
-        // An existing directory at the target filename forces a real output-open failure.
-        val blocked = dir / "01-Blocked.md"
-        FileSystem.SYSTEM.createDirectory(blocked)
+    @Test fun failedPageWriteIsReportedAfterTheLaterPagesAreWritten() = withTempFolder { dir ->
         val scopes = Scopes()
-        assertTrue(scopes.port().exportPagesToFolder(listOf(page("Blocked"), page("Later", content = "kept")), ref(dir)))
-        assertTrue(FileSystem.SYSTEM.metadata(blocked).isDirectory)
+        val port = scopes.port(createFile = { data, target ->
+            if (target.lastPathComponent == "01-Blocked.md") {
+                NSError.errorWithDomain(NSCocoaErrorDomain, NSFileWriteUnknownError, null)
+            } else {
+                assertTrue(data.writeToURL(target, true))
+                null
+            }
+        })
+        assertFailsWith<IOException> {
+            port.exportPagesToFolder(listOf(page("Blocked"), page("Later", content = "kept")), ref(dir))
+        }
+        assertEquals(listOf("02-Later.md"), FileSystem.SYSTEM.list(dir).map { it.name })
         assertEquals("kept", read(dir / "02-Later.md"))
         scopes.assertBalanced(1)
     }
 
-    @Test fun documentsUseSubfoldersAndSkipFailedDirectoryCreation() = withTempFolder { dir ->
+    @Test fun aDocumentFolderThatCannotBeMadeIsReportedAfterTheOthersAreWritten() = withTempFolder { dir ->
         write(dir / "Blocked", "not a directory")
         val scopes = Scopes()
-        assertTrue(scopes.port().exportDocumentsToFolder(listOf(
-            DocumentFolderExport("Blocked", listOf(page("Lost"))),
-            DocumentFolderExport("First document", listOf(page("Page", content = "first"))),
-            DocumentFolderExport("Second document", listOf(page("Page", content = "second"))),
-        ), ref(dir)))
+        assertFailsWith<IOException> {
+            scopes.port().exportDocumentsToFolder(listOf(
+                DocumentFolderExport("Blocked", listOf(page("Lost"))),
+                DocumentFolderExport("First document", listOf(page("Page", content = "first"))),
+                DocumentFolderExport("Second document", listOf(page("Page", content = "second"))),
+            ), ref(dir))
+        }
         assertEquals("not a directory", read(dir / "Blocked"))
         assertEquals("first", read(dir / "First document" / "01-Page.md"))
         assertEquals("second", read(dir / "Second document" / "01-Page.md"))
@@ -232,11 +242,13 @@ class IosMyDocumentFilesTest {
         val root = dir / "picked"
         FileSystem.SYSTEM.createDirectory(root)
         val scopes = Scopes()
-        assertTrue(scopes.port().exportDocumentsToFolder(listOf(
-            DocumentFolderExport(".", listOf(page("Dot", content = "dot document"))),
-            DocumentFolderExport("..", listOf(page("Parent", content = "parent document"))),
-            DocumentFolderExport("Good", listOf(page("Page", content = "normal document"))),
-        ), ref(root)))
+        assertFailsWith<IOException> {
+            scopes.port().exportDocumentsToFolder(listOf(
+                DocumentFolderExport(".", listOf(page("Dot", content = "dot document"))),
+                DocumentFolderExport("..", listOf(page("Parent", content = "parent document"))),
+                DocumentFolderExport("Good", listOf(page("Page", content = "normal document"))),
+            ), ref(root))
+        }
         assertEquals(listOf(root), FileSystem.SYSTEM.list(dir), "Nothing may escape the picked folder")
         val entries = FileSystem.SYSTEM.list(root)
         assertTrue(entries.all { FileSystem.SYSTEM.metadata(it).isDirectory }, "Each exported page belongs to a document subfolder")
@@ -276,7 +288,8 @@ class IosMyDocumentFilesTest {
         val stops = mutableListOf<String>()
         private val active = mutableSetOf<String>()
 
-        fun port() = IosMyDocumentFiles(
+        fun port(createFile: (NSData, NSURL) -> NSError? = ::createWithoutOverwriting) = IosMyDocumentFiles(
+            createFile = createFile,
             strings = { hostStringTable("en") },
             startAccess = { url ->
                 val uri = assertNotNull(url.absoluteString)

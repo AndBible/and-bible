@@ -1,6 +1,8 @@
 package net.bible.sharedui.desktop.files
 
+import java.io.IOException
 import java.nio.file.Files
+import kotlin.test.assertFailsWith
 import kotlinx.coroutines.test.runTest
 import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.database.mydocument.MyDocumentPageWithContent
@@ -64,7 +66,7 @@ class DesktopMyDocumentFilesTest {
         try {
             Files.createDirectory(root.resolve("01-Blocked.md"))
             val port = DesktopMyDocumentFiles { "page" }
-            assertFalse(port.exportPagesToFolder(listOf(page("Blocked", "lost"), page("Later", "kept")), DocumentRef(root.toUri().toString())))
+            assertFailsWith<IOException> { port.exportPagesToFolder(listOf(page("Blocked", "lost"), page("Later", "kept")), DocumentRef(root.toUri().toString())) }
             assertEquals("kept", Files.readString(root.resolve("02-Later.md")))
         } finally { root.toFile().deleteRecursively() }
     }
@@ -75,7 +77,7 @@ class DesktopMyDocumentFilesTest {
             val outside = Files.writeString(root.resolve("outside"), "sentinel")
             Files.createSymbolicLink(root.resolve("01-Blocked.md"), outside)
             val port = DesktopMyDocumentFiles { "page" }
-            assertFalse(port.exportPagesToFolder(listOf(page("Blocked", "lost"), page("Later", "kept")), DocumentRef(root.toUri().toString())))
+            assertFailsWith<IOException> { port.exportPagesToFolder(listOf(page("Blocked", "lost"), page("Later", "kept")), DocumentRef(root.toUri().toString())) }
             assertEquals("sentinel", Files.readString(outside))
             assertEquals("kept", Files.readString(root.resolve("02-Later.md")))
         } finally { root.toFile().deleteRecursively() }
@@ -88,9 +90,24 @@ class DesktopMyDocumentFilesTest {
             val picked = Files.createDirectory(root.resolve("picked"))
             Files.createSymbolicLink(picked.resolve("Notes"), outside)
             val port = DesktopMyDocumentFiles { "page" }
-            assertFalse(port.exportDocumentsToFolder(listOf(DocumentFolderExport("Notes", listOf(page("Page", "bad"))), DocumentFolderExport("Later", listOf(page("Page", "kept")))), DocumentRef(picked.toUri().toString())))
+            assertFailsWith<IOException> { port.exportDocumentsToFolder(listOf(DocumentFolderExport("Notes", listOf(page("Page", "bad"))), DocumentFolderExport("Later", listOf(page("Page", "kept")))), DocumentRef(picked.toUri().toString())) }
             assertFalse(Files.exists(outside.resolve("01-Page.md")))
             assertEquals("kept", Files.readString(picked.resolve("Later/01-Page.md")))
+        } finally { root.toFile().deleteRecursively() }
+    }
+
+    @Test fun aFolderThatCannotBeMadeIsReportedAfterTheOthersAreWritten() = runTest {
+        val root = Files.createTempDirectory("documents")
+        try {
+            val port = DesktopMyDocumentFiles { "page" }
+            assertFailsWith<IOException> {
+                port.exportDocumentsToFolder(listOf(
+                    DocumentFolderExport("x".repeat(300), listOf(page("Page", "lost"))),
+                    DocumentFolderExport("..", listOf(page("Page", "lost"))),
+                    DocumentFolderExport("Later", listOf(page("Page", "kept"))),
+                ), DocumentRef(root.toUri().toString()))
+            }
+            assertEquals("kept", Files.readString(root.resolve("Later/01-Page.md")))
         } finally { root.toFile().deleteRecursively() }
     }
 
