@@ -15,7 +15,8 @@
   - If not, see http://www.gnu.org/licenses/.
   -->
 <template>
-  <div v-if="failed" class="kg-failed" role="status">{{ strings.kgLoadFailed }}</div>
+  <!-- There before its text, or else screen readers do not read the text out. -->
+  <div v-if="total !== null" role="status"><div v-if="failed" class="kg-failed">{{ strings.kgLoadFailed }}</div></div>
   <button v-if="total !== null" type="button" class="kg-more" :disabled="loading" @click.stop="$emit('more')">
     {{ loading ? strings.kgLoading : failed ? strings.retryLoad : sprintf(strings.kgShowAll, total) }}
   </button>

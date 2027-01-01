@@ -259,7 +259,7 @@ withDefaults(defineProps<{
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--kg-column-width), 50% - 1em)), 1fr));
     column-gap: 2em;
     margin-top: calc(-1 * var(--kg-line-height));
-    clip-path: inset(var(--kg-line-height) -1em -1em -1em);
+    clip-path: inset(calc(var(--kg-line-height) - 0.3em) -1em -1em -1em); // room for the outline of a focused link
     > * {
       min-width: 0;
     }
