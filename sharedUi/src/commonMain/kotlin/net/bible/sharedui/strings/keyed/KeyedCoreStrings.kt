@@ -130,6 +130,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override val stop: String get() = t.text("stop")
     override val speakStatusStopped: String get() = t.text("speak_status_stopped")
     override val aiDocumentsName: String get() = t.text("ai_documents_name")
+    override val knowledgeGraphDocumentName: String get() = t.text("knowledge_graph_document_name")
     override val aiDocumentsDescription: String get() = t.text("ai_documents_description")
     override val unsavedPagesName: String get() = t.text("unsaved_pages_name")
     override val studyPadEntryNotAdded: String get() = t.text("study_pad_entry_not_added")

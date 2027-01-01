@@ -42,6 +42,8 @@ import net.bible.service.cloudsync.documents.shouldAutoUpload
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
@@ -118,7 +120,10 @@ class BookInstallWatcher(
     }
 
     private fun refreshKnowledgeGraph() {
-        if (knowledgeGraph?.refresh() == true) DocumentChanges.notifyKnowledgeGraphChanged()
+        val graph = knowledgeGraph ?: return
+        val changed = graph.refresh()
+        KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
+        if (changed) DocumentChanges.notifyKnowledgeGraphChanged()
     }
 
     /**
@@ -148,6 +153,8 @@ class BookInstallWatcher(
     @VisibleForTesting val listener: BooksListener = object : BooksListener {
         override fun bookAdded(ev: BooksEvent) {
             val book = ev.book!!
+            // Made by the app: no module to back up, upload or cache.
+            if (book.isKnowledgeGraph) return
             Activator.deactivate(book)
             initialiseRequiredMapping(book)
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { addBookToDb(book) } }
@@ -189,6 +196,7 @@ class BookInstallWatcher(
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
+            if (ev.book!!.isKnowledgeGraph) return
             clearAddonCaches()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }

@@ -23,11 +23,13 @@ import net.bible.android.control.page.OrdinalRange
 import net.bible.android.control.page.window.Window
 
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.Verse
 import net.bible.service.common.titleName
 import net.bible.android.database.DbDate
 import net.bible.sharedlogic.util.currentTimeMillis
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 
 /**
@@ -59,6 +61,8 @@ class KeyHistoryItem(
     // Use the refreshed backend's exact key, not getKey(), which also accepts partial matches.
     internal val isAvailable: Boolean
         get() {
+            // Kept but not shown while there is no knowledge graph.
+            if (document.isKnowledgeGraph) return Books.installed().getBook(document.initials) != null
             if (!document.isMyDocument) return true
             return try {
                 document.contains(key)

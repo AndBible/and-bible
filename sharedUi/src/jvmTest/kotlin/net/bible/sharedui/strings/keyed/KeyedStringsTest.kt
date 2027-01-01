@@ -221,6 +221,7 @@ class KeyedStringsTest {
         assertText("stop", core.stop, filled = false)
         assertText("speakStatusStopped", core.speakStatusStopped, filled = false)
         assertText("aiDocumentsName", core.aiDocumentsName, filled = false)
+        assertText("knowledgeGraphDocumentName", core.knowledgeGraphDocumentName, filled = false)
         assertText("aiDocumentsDescription", core.aiDocumentsDescription, filled = false)
         assertText("unsavedPagesName", core.unsavedPagesName, filled = false)
         assertText("studyPadEntryNotAdded", core.studyPadEntryNotAdded, filled = false)

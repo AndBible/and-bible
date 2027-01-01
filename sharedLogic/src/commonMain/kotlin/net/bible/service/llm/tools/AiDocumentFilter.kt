@@ -20,6 +20,7 @@ package net.bible.service.llm.tools
 import net.bible.service.llm.AiSettings
 import org.koin.core.component.KoinComponent
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import org.crosswire.jsword.book.Book
 
 /**
@@ -30,13 +31,12 @@ import org.crosswire.jsword.book.Book
  */
 object AiDocumentFilter : KoinComponent {
     private val aiSettings: AiSettings get() = getKoin().get()
+    /** The knowledge graph's pages are not text that the document tools can read. */
     fun isAllowed(initials: String): Boolean =
-        initials !in aiSettings.aiExcludedDocuments
+        initials != KnowledgeGraphBookManager.INITIALS && initials !in aiSettings.aiExcludedDocuments
 
     fun <T : Book> filterAllowed(books: List<T>): List<T> {
-        val excluded = aiSettings.aiExcludedDocuments
-        return if (excluded.isEmpty()) books
-        else books.filter { it.initials !in excluded }
+        return books.filter { isAllowed(it.initials) }
     }
 
     fun preferredStrongsGreek(): String? =

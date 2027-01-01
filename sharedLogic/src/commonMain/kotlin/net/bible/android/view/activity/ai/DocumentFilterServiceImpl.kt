@@ -16,6 +16,7 @@
  */
 package net.bible.android.view.activity.ai
 
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.llm.AiSettings
 import org.koin.core.component.inject
 import org.koin.core.component.KoinComponent
@@ -50,7 +51,7 @@ class DocumentFilterServiceImpl : DocumentFilterService, KoinComponent {
 
     override fun groups(): List<AiDocGroupVd> {
         val excluded = settings.aiExcludedDocuments
-        val allBooks = Books.installed().getBooks()
+        val allBooks = Books.installed().getBooks().filter { !it.isKnowledgeGraph }
         return ORDERED_CATEGORIES.mapNotNull { category ->
             val booksInCategory = allBooks
                 .filter { it.bookCategory == category }

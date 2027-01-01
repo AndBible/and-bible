@@ -18,6 +18,7 @@ package net.bible.android.control.page
 
 import net.bible.sharedcore.log.Log
 import androidx.annotation.VisibleForTesting
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
 import net.bible.sharedcore.event.Subscription
@@ -120,6 +121,8 @@ abstract class CachedKeyPage internal constructor(
      * scroll reads the next entry of the book its page came from (#3975).
      */
     fun getKeyPlus(currentKey: Key?, num: Int, document: Book): Key {
+        // Its pages are not in any order.
+        if (document.isKnowledgeGraph) return currentKey ?: DefaultLeafKeyList("")
         // Guard before indexing: the key list can be null or empty (the underlying
         // document was deactivated concurrently, building it failed, or the
         // document genuinely has no keys). Indexing an empty list at [0] below
