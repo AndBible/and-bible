@@ -28,6 +28,8 @@ import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.sharedui.theme.themeColorsJson
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.platform.NightModeState
 import net.bible.android.view.activity.page.screen.readingBackgroundArgb
 import net.bible.sharedui.reading.session.ConfigInputs
@@ -69,6 +71,10 @@ class HostDocumentLoaderPlatform(
     private val fontModuleNames: () -> List<String> = {
         KoinPlatform.getKoinOrNull()?.getOrNull<net.bible.sharedlogic.addons.SharedAddonScanner>()
             ?.fonts()?.map { it.module }?.distinct().orEmpty()
+    },
+    /** What the installed Bible knowledge graph offers, read each time a `set_config` is built. */
+    private val knowledgeGraph: () -> KgAvailability = {
+        KoinPlatform.getKoinOrNull()?.getOrNull<KnowledgeGraph>()?.availability?.value ?: KgAvailability.Absent
     },
 ) : DocumentLoaderPlatform {
     override val lastUpdated: Long get() = 0L
@@ -141,6 +147,7 @@ class HostDocumentLoaderPlatform(
             notesContentType = s.getString("notes_content_type", "HTML") ?: "HTML",
             strongsNumbering = s.strongsGreekNumbering(),
             fontModuleNames = fontModuleNames(),
+            knowledgeGraph = knowledgeGraph(),
         )
     }
 

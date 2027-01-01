@@ -1,0 +1,86 @@
+{
+  "type": "entity",
+  "key": "group:reed-people",
+  "entityType": "group",
+  "name": "Reed People",
+  "originalNames": [],
+  "aliases": [],
+  "summary": null,
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 2,
+      "offset": 0
+    }
+  ],
+  "sections": [
+    {
+      "id": "members",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001014,
+            "last": 1001014,
+            "osis": "Gen.1.14"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001017,
+            "last": 1001017,
+            "osis": "Gen.1.17"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 2,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

@@ -36,8 +36,10 @@ class Phase8SubscriberWiringGuardTest {
         assertContains(p, "bookmarkChanges.launch(\"bibleview-bookmarks-${'$'}{window.id}\") { onBookmarkChange(change) }", "ordered JS handling")
         assertContains(p, "aiDocChanges.subscribe {", "AI document pages")
         assertContains(p, "workspaceChanges().subscribe { if (it == WorkspaceChange.SettingsEdited) platform.updateConfig() }", "#4285: every platform re-sends the config")
-        assertEquals(6, Regex("""subscriptions\.add\(""").findAll(src(p)).count(), "five subscriptions moved, plus SettingsEdited (#4285)")
-        assertTrue(!src(p).contains("subscribeOnMain"), "the old subscribers ran on the emitter thread")
+        // The knowledge graph changes on a background thread and set_config reads view state: the one main-thread handler.
+        assertContains(p, "knowledgeGraphChanges().subscribeOnMain { if (started) platform.updateConfig() }", "knowledge graph availability")
+        assertEquals(7, Regex("""subscriptions\.add\(""").findAll(src(p)).count(), "five moved, SettingsEdited (#4285), knowledge graph")
+        assertEquals(1, Regex("""subscribeOnMain""").findAll(src(p)).count(), "the old subscribers ran on the emitter thread")
         val view = src("android/view/activity/page/BibleView.kt")
         assertEquals(4, Regex("""subscriptions\.add\(""").findAll(view).count(), "BibleView keeps addons, llm, insets, full screen")
         assertContains("android/view/activity/page/BibleView.kt", "eventRelay.start()", "listenEvents starts the relay")

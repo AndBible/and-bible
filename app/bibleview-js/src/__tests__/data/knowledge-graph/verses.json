@@ -1,0 +1,171 @@
+{
+  "type": "verses",
+  "verses": {
+    "first": 1001020,
+    "last": 1001025,
+    "osis": "Gen.1.20-Gen.1.25"
+  },
+  "sections": [
+    {
+      "id": "named",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "person:alef-smith",
+            "type": "person",
+            "name": "Alef the smith",
+            "summary": "The smith who cast the bell; not the herdsman Alef."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "person:bet",
+            "type": "person",
+            "name": "Bet",
+            "summary": "Father of Alef and Zayin."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "thing:bell",
+            "type": "thing",
+            "name": "The bell",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 4,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "events",
+      "items": [
+        {
+          "ref": {
+            "key": "event:bell-feast",
+            "type": "event",
+            "name": "The bell feast",
+            "summary": "Alef gives the bell at Holm."
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001025,
+            "osis": "Gen.1.20-Gen.1.25"
+          },
+          "label": null,
+          "role": "primary",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "themes",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:music",
+            "type": "theme",
+            "name": "Music",
+            "summary": "Bells and songs."
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001022,
+            "osis": "Gen.1.20-Gen.1.22"
+          },
+          "label": null,
+          "role": "primary",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "theme:forging",
+            "type": "theme",
+            "name": "Forging",
+            "summary": null
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001021,
+            "osis": "Gen.1.20-Gen.1.21"
+          },
+          "label": null,
+          "role": "secondary",
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "theme:craft",
+            "type": "theme",
+            "name": "Craft",
+            "summary": null
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001022,
+            "osis": "Gen.1.20-Gen.1.22"
+          },
+          "label": null,
+          "role": "reference",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 3,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "type": "start",
+  "types": [
+    {
+      "type": "being",
+      "count": 1
+    },
+    {
+      "type": "event",
+      "count": 5
+    },
+    {
+      "type": "group",
+      "count": 1
+    },
+    {
+      "type": "person",
+      "count": 8
+    },
+    {
+      "type": "place",
+      "count": 3
+    },
+    {
+      "type": "theme",
+      "count": 3
+    },
+    {
+      "type": "thing",
+      "count": 1
+    }
+  ],
+  "sections": [
+    {
+      "id": "themes",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:craft",
+            "type": "theme",
+            "name": "Craft",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}
