@@ -69,15 +69,17 @@ export function legLines(leg: KgLeg, markers: ReadonlyMap<string, KgMarker>): Ro
             continue;
         }
         const at: LatLng = [marker.lat, marker.lon];
-        const isSamePoint = !!previous && previous.at[0] === at[0] && previous.at[1] === at[1];
-        if (previous && !isSamePoint) {
+        // Two places at one point have no line between them: the doubt of the first then goes on to the next line.
+        let doubt = uncertain;
+        if (previous && previous.at[0] === at[0] && previous.at[1] === at[1]) {
+            doubt ||= previous.uncertain;
+        } else if (previous) {
             lines.push({
                 points: [previous.at, at],
                 dashed: leg.certainty === "uncertain" || previous.uncertain || uncertain || skipped,
             });
         }
-        // Two places at one point have no line between them: the doubt of the first then goes on to the next line.
-        previous = {at, uncertain: uncertain || (isSamePoint && !!previous?.uncertain)};
+        previous = {at, uncertain: doubt};
         skipped = false;
     }
     return lines;
