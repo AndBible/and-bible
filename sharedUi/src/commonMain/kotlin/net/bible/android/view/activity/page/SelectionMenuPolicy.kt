@@ -48,7 +48,7 @@ data class SelectionMenuInput(
     val paragraphBreakEnabled: Boolean,
     val hasLookupDictionaries: Boolean,
     val llmConfigured: Boolean,
-    val isKnowledgeGraph: Boolean = false,
+    val isKnowledgeGraph: Boolean,
 )
 
 /**

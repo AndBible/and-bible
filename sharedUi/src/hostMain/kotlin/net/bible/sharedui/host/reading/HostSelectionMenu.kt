@@ -33,7 +33,7 @@ interface SelectionMenuWindow {
     val isBible: Boolean
 
     /** The window's first document is a knowledge graph page. */
-    val isKnowledgeGraph: Boolean get() = false
+    val isKnowledgeGraph: Boolean
     fun makeBookmark(selection: Selection?, wholeVerse: Boolean)
     fun addParagraphBreak(selection: Selection?)
     fun compare(selection: Selection?)

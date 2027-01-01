@@ -71,6 +71,7 @@ import net.bible.sharedui.reading.bridge.ReadingWindowSurface
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.ReadingSheets
 import net.bible.test.DatabaseResetter
+import net.bible.test.KoinFactorySnapshot
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import org.crosswire.jsword.book.sword.SwordBook
@@ -192,6 +193,7 @@ class ReadingBridgeProgressLinkFamilyTest {
     private fun withKnowledgeGraph(block: () -> Unit) {
         val available = KgAvailability.Available(emptySet(), emptySet(), "1")
         val koin = GlobalContext.get()
+        val binding = KoinFactorySnapshot.of<KnowledgeGraph>(koin)
         val fake = object : KnowledgeGraph by koin.get<KnowledgeGraphService>() {
             override val availability = MutableStateFlow<KgAvailability>(available)
         }
@@ -201,8 +203,7 @@ class ReadingBridgeProgressLinkFamilyTest {
             block()
         } finally {
             KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
-            // As SharedBindings binds it: the one service.
-            koin.loadModules(listOf(module { single<KnowledgeGraph> { get<KnowledgeGraphService>() } }))
+            binding.restore()
         }
     }
 
@@ -219,6 +220,13 @@ class ReadingBridgeProgressLinkFamilyTest {
         bridge.exploreVerses("KJV", kjvOrdinal(22, 3), -1)
         awaitMain { openedGraphPages.isNotEmpty() }
         assertEquals(listOf(KgKey.Verses(1022003, 1022003)), openedGraphPages)
+    }
+
+    @Test fun exploreOfAPageThatIsGoneWhenItsTurnComesOpensNothing() = withKnowledgeGraph {
+        bridge.exploreVerses("KJV", kjvOrdinal(22, 3), -1)
+        session.dispose()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue(openedGraphPages.isEmpty())
     }
 
     @Test fun memorizeAddsATargetThenStartsMemorizeMode() {

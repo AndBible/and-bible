@@ -53,6 +53,7 @@ import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.BookAndKeySerialized
 import net.bible.service.sword.StrongsUncertain
 import net.bible.sharedcore.platform.UserNotifier
+import net.bible.test.KoinFactorySnapshot
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import net.bible.service.download.doesNotExist
@@ -123,6 +124,8 @@ class ReadingLinkHandlerTest {
     private lateinit var handler: ReadingLinkHandler
     private var epubOpened = 0
 
+    private lateinit var knowledgeGraphBinding: KoinFactorySnapshot
+
     @Before fun setUp() {
         repo = net.bible.test.testWindowRepository()
         windowControl.windowRepository = repo
@@ -141,6 +144,7 @@ class ReadingLinkHandlerTest {
         // Show links in the active window so the effect is observable on it.
         linkControl.windowMode = WindowMode.WINDOW_MODE_THIS
         // Knowledge graph links open only while there is a graph.
+        knowledgeGraphBinding = KoinFactorySnapshot.of<KnowledgeGraph>()
         val graph = GlobalContext.get().get<KnowledgeGraphService>()
         GlobalContext.get().loadModules(listOf(module { single<KnowledgeGraph> {
             object : KnowledgeGraph by graph {
@@ -164,8 +168,7 @@ class ReadingLinkHandlerTest {
 
     @After fun tearDown() {
         hostScope.cancel()
-        // As SharedBindings binds it: the one service.
-        GlobalContext.get().loadModules(listOf(module { single<KnowledgeGraph> { get<KnowledgeGraphService>() } }))
+        knowledgeGraphBinding.restore()
         DatabaseResetter.resetDatabase(repo.scope, hostScope)
     }
 

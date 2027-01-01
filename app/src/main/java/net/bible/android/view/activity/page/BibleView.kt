@@ -675,6 +675,7 @@ class BibleView(
                 applySelectionMenuItems(menu, selectionMenuItems(SelectionMenuInput(
                     isBible = true, twoStepDisabled = false, hasVerseSelection = true, selectionText = currentSelectionText,
                     resolvedRef = false, paragraphBreakEnabled = false, hasLookupDictionaries = false, llmConfigured = false,
+                    isKnowledgeGraph = false,
                 ), step2 = true))
                 step2 = false
                 return true
