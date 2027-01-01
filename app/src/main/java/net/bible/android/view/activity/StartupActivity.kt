@@ -214,8 +214,9 @@ open class StartupActivity : CustomTitlebarActivityBase() {
     }
 
     /**
-     * Whether another task of the app is live (not seen: a screen of the app inside another app's task): a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). The verse
-     * widget's configuration does not count: its task of its own never holds a reading host.
+     * Whether another task of the app is live: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). A screen of
+     * the app inside another app's task is not seen. The verse widget's configuration does not count: its task of its
+     * own never holds a reading host.
      */
     private fun hasAnotherLiveTask(): Boolean = try {
         getSystemService(ActivityManager::class.java)?.appTasks.orEmpty().map { it.taskInfo }.any {

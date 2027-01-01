@@ -714,8 +714,14 @@ class ReadingDestinationInGraphTest {
         // StartupActivity that is the root of its task, so no host is below it, and only when no other task of the app is
         // live; its own task is removed. StartupHandoffTest pins both conditions. (A host in another app's task, such as
         // an install opened from a file manager, is not listed there; the plain handoff would not reuse it either.)
-        val handoff = ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY)
-            .substringAfter("internal fun bootHandoffIntent(", "").substringBefore("\n}")
+        val startup = ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY)
+        assertEquals(1, startup.split("FLAG_ACTIVITY_MULTIPLE_TASK").size - 1, "#4450's restart is its only use")
+        assertTrue(
+            startup.substringAfter("internal fun launcherStartFor(", "").substringBefore("\n}")
+                .contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
+            "the one use of MULTIPLE_TASK is in launcherStartFor",
+        )
+        val handoff = startup.substringAfter("internal fun bootHandoffIntent(", "").substringBefore("\n}")
         assertTrue(handoff.contains("NavHostComposeActivity.intentFor("), "bootHandoffIntent's body was not found: $handoff")
         assertFalse(
             handoff.contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
