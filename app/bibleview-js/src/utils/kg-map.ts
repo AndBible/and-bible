@@ -69,13 +69,15 @@ export function legLines(leg: KgLeg, markers: ReadonlyMap<string, KgMarker>): Ro
             continue;
         }
         const at: LatLng = [marker.lat, marker.lon];
-        if (previous && (previous.at[0] !== at[0] || previous.at[1] !== at[1])) {
+        const isSamePoint = !!previous && previous.at[0] === at[0] && previous.at[1] === at[1];
+        if (previous && !isSamePoint) {
             lines.push({
                 points: [previous.at, at],
                 dashed: leg.certainty === "uncertain" || previous.uncertain || uncertain || skipped,
             });
         }
-        previous = {at, uncertain};
+        // Two places at one point have no line between them: the doubt of the first then goes on to the next line.
+        previous = {at, uncertain: uncertain || (isSamePoint && !!previous?.uncertain)};
         skipped = false;
     }
     return lines;
@@ -176,7 +178,7 @@ function parts(geometry: Record<string, unknown>): { closed: boolean, coordinate
         case "Polygon":
             return {closed: true, coordinates: list(coordinates)};
         case "MultiPolygon":
-            return {closed: true, coordinates: list(coordinates).reduce<unknown[]>((all, p) => all.concat(list(p)), [])};
+            return {closed: true, coordinates: list(coordinates).flatMap(list)};
         case "LineString":
             return {closed: false, coordinates: [coordinates]};
         case "MultiLineString":

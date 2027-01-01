@@ -30,9 +30,14 @@ export function useOwnGestures() {
 
     const options = {capture: true, passive: true};
     setupDocumentEventListener("touchstart", (event: TouchEvent) => {
-        // When the element under a finger is removed, the end of that touch never gets here: a first finger starts over.
+        // A first finger starts over, whatever became of the touch before it.
         if (event.touches.length === event.changedTouches.length) touching = false;
-        if ((event.target as Element | null)?.closest("[data-own-gestures]")) touching = true;
+        const target = event.target as Element | null;
+        if (!target?.closest("[data-own-gestures]")) return;
+        touching = true;
+        // When the element under the finger is removed meanwhile, only that element gets the end of the touch.
+        target.addEventListener("touchend", end as EventListener, {passive: true});
+        target.addEventListener("touchcancel", end as EventListener, {passive: true});
     }, options);
 
     function end(event: TouchEvent) {

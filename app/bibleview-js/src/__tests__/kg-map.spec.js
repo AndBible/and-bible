@@ -65,6 +65,10 @@ describe("lines of a leg", () => {
             .toEqual([line(1, 2, true), line(2, 3, true), line(3, 4, false)]);
     });
 
+    it("keeps the doubt of a stop that is at the same point as the next one", () => {
+        expect(legLines(leg([stop("a", true), stop("same"), stop("b"), stop("c")]), markers).map(l => l.dashed)).toEqual([true, false]);
+    });
+
     it("dashes all lines of an uncertain leg", () => {
         expect(legLines(leg([stop("a"), stop("b"), stop("c")], "uncertain"), markers).map(l => l.dashed)).toEqual([true, true]);
     });

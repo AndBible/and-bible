@@ -86,7 +86,17 @@ describe("own gestures", () => {
         expect(isOwnGesture()).toBe(true);
     });
 
-    // A map may remove the element under the finger; the end of that touch then reaches nobody.
+    it("ends also when the element under the finger was removed meanwhile", () => {
+        const element = wrapper.find("i").element;
+        touch("touchstart", "i");
+        element.remove();
+        const event = new Event("touchend", {bubbles: true});
+        Object.defineProperty(event, "touches", {value: {length: 0}});
+        element.dispatchEvent(event);
+        vi.advanceTimersByTime(300);
+        expect(isOwnGesture()).toBe(false);
+    });
+
     it("is over when a first finger touches elsewhere, though the end was never seen", () => {
         touch("touchstart", "i");
         touch("touchstart", "p");
