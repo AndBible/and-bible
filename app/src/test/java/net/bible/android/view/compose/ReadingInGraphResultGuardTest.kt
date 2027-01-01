@@ -214,7 +214,7 @@ class ReadingInGraphResultGuardTest {
      * would hand an `awaitIntent` caller nothing and run a chooser apply nobody asked for.
      */
     @Test fun theDeliveryPicksTheChannelTheCallerAskedUnder() {
-        val body = functionBody(hostSrc, "private fun deliverReadingResult(requestCode: Int, resultCode: Int, data: Intent?)")
+        val body = functionBody(hostSrc, "private fun deliverReadingResult(request: ReadingResultRequest, resultCode: Int, data: Intent?)")
         assertTrue(
             body.contains("if (requestCode != ActivityBase.STD_REQUEST_CODE)") &&
                 body.contains("onActivityResult(requestCode, resultCode, data)"),
@@ -296,7 +296,7 @@ class ReadingInGraphResultGuardTest {
 
     /** The `{ … }` handed to `collectorFor(bookmarkResults, …)`, comments stripped. */
     private fun inGraphBookmarkDeliveryBody(): String {
-        val marker = "collectorFor(bookmarkResults, ReadingResultKind.Bookmarks) { result, code ->"
+        val marker = "collectorFor(bookmarkResults, ReadingResultKind.Bookmarks) { result, request ->"
         val start = hostSrc.indexOf(marker)
         assertTrue(
             start >= 0,

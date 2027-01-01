@@ -30,6 +30,7 @@ class ReadingResultKindRoutingTest {
     @Test
     fun everyNewRouteMapsToItsKindWithOrWithoutArguments() {
         assertEquals(ReadingResultKind.KeyChooser, ReadingResultKind.forRoute(NavRoutes.CHOOSE_DICTIONARY_WORD))
+        assertEquals(ReadingResultKind.KeyChooser, ReadingResultKind.forRoute(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER))
         assertEquals(ReadingResultKind.ChooseDocument, ReadingResultKind.forRoute(NavRoutes.chooseDocument()))
         assertEquals(ReadingResultKind.ChooseDocument, ReadingResultKind.forRoute(NavRoutes.chooseDocument("BIBLE")))
         assertEquals(ReadingResultKind.Workspace, ReadingResultKind.forRoute(NavRoutes.WORKSPACE_SELECTOR))
@@ -60,9 +61,9 @@ class ReadingResultKindRoutingTest {
 
         val first = requests.claimAbandoned { kind -> kind == ReadingResultKind.ChooseDocument }
 
-        assertEquals(listOf(ReadingResultKind.KeyChooser to ActivityBase.ASYNC_REQUEST_CODE_START + 5), first)
+        assertEquals(listOf(ReadingResultKind.KeyChooser to ReadingResultRequest(ActivityBase.ASYNC_REQUEST_CODE_START + 5)), first)
         assertTrue("a kind with an answer pending is the collector's, not abandoned", requests.isAwaiting(ReadingResultKind.ChooseDocument))
         assertTrue("a T8c kind is never claimed as abandoned", requests.isAwaiting(ReadingResultKind.ManageLabels))
-        assertEquals(emptyList<Pair<ReadingResultKind, Int>>(), requests.claimAbandoned { false }.filter { it.first == ReadingResultKind.KeyChooser })
+        assertEquals(emptyList<Pair<ReadingResultKind, ReadingResultRequest>>(), requests.claimAbandoned { false }.filter { it.first == ReadingResultKind.KeyChooser })
     }
 }

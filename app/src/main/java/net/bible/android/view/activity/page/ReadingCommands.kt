@@ -524,7 +524,7 @@ class ReadingCommands(
      * caller uses too.
      *
      * Three conditions fall through to the launcher: a page shape `KeyChooserRoute` deliberately keeps
-     * on its own screen (dictionary, StudyPad, my-document, multi-document); a map or general book
+     * on its own screen (dictionary, StudyPad, my-document, multi-document, knowledge graph); a map or general book
      * whose key list is EMPTY, for which the launcher shows nothing either (#4172: there is no
      * full-screen map or general-book chooser any more, and an empty sheet with only a ✕ would be no
      * better); and no host mounted yet, which is defensive rather than reachable: this method's only

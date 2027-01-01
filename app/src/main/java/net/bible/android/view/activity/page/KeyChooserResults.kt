@@ -18,6 +18,7 @@
 package net.bible.android.view.activity.page
 
 import android.os.Bundle
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.log.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -197,7 +198,10 @@ object KeyChooserResults {
             val bookAndKey = BookAndKeySerialized.fromJSON(it).resolve(fakeBookFactory)
             return bookAndKey.document to bookAndKey
         }
-        val book = Books.installed().getBook(chosen.bookInitials)
+        // The graph's own book first: another module can have its initials, and the graph's module can be
+        // removed while its chooser is open.
+        val book = KnowledgeGraphBookManager.bookFor(chosen.bookInitials)
+            ?: Books.installed().getBook(chosen.bookInitials)
             ?: fakeBookFactory.giveDoesNotExist(chosen.bookInitials!!)
         val key = try {
             book.getKey(chosen.osisRef)
@@ -207,6 +211,10 @@ object KeyChooserResults {
         }
         return book to key
     }
+
+    /** Whether [extras] carry an answer that [apply] applies. */
+    fun isKeyChoice(extras: Bundle?): Boolean =
+        extras != null && chosenKeyFrom(extras.getString(ActivityResultKind.EXTRA)) { extras.getString(it) } != null
 
     /**
      * Apply a `RESULT_OK` key-chooser result carried by [extras] to [pageManager].

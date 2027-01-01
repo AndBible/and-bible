@@ -120,8 +120,8 @@ class ReadingInGraphResultTest {
             kind = kind,
             requests = requests,
             log = { logged += it },
-        ) { result, requestCode ->
-            applied += kind to requestCode
+        ) { result, request ->
+            applied += kind to request.code
             payloads += result
         }
 

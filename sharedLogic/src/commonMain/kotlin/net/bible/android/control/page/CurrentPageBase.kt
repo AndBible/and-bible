@@ -71,7 +71,10 @@ abstract class CurrentPageBase protected constructor(
 
     override var isInhibitChangeNotifications: Boolean = false
 
-    override var _key: Key? = null
+    private val keyRef = kotlinx.atomicfu.atomic<Key?>(null)
+    override var _key: Key?
+        get() = keyRef.value
+        set(value) { keyRef.value = value }
 
     // just pretend we are at the top of the page if error occurs
     // if key has changed then offsetRatio must be reset because user has changed page
@@ -160,11 +163,24 @@ abstract class CurrentPageBase protected constructor(
     /** A key to show when the page has none, e.g. after switching to a dictionary and dismissing its key chooser. */
     override fun fallbackKey(): Key? = null
 
-    override suspend fun currentPageContent(): Document {
-        val key = key ?: fallbackKey()?.also {
-            Log.w(TAG, "Key was null, falling back to ${it.getName()}")
-            doSetKey(it)
+    /**
+     * Sets [fallbackKey] on a page without a key, and returns the key the page then has. Finding the fallback can take
+     * long (it reads all entries of a dictionary): a key chosen meanwhile wins, and a document chosen meanwhile does not
+     * get the key of the previous one. Its own load finds its fallback.
+     */
+    private fun setFallbackKey(): Key? {
+        val document = currentDocument
+        val fallback = fallbackKey() ?: return key
+        if (currentDocument === document && keyRef.compareAndSet(null, fallback)) {
+            Log.w(TAG, "Key was null, falling back to ${fallback.getName()}")
+            // The document can change between the check and the set.
+            if (currentDocument !== document) keyRef.compareAndSet(fallback, null)
         }
+        return key
+    }
+
+    override suspend fun currentPageContent(): Document {
+        val key = key ?: setFallbackKey()
         if(currentDocument?.doesNotExist == true) {
             val link = "<AndBibleLink href='download://?initials=${currentDocument?.initials}'>${currentDocument?.initials}</AndBibleLink>"
             val errorXml = strings.documentNotInstalled(link)
@@ -284,8 +300,9 @@ abstract class CurrentPageBase protected constructor(
                 }
             }
             // A replaced module (EPUB or SWORD) registers a new Book under the same initials; windows must follow it, because
-            // the old Book keeps the old metadata and file handles.
-            _currentDocument?.takeIf { it.isEpub || it.bookMetaData.driver is SwordBookDriver }?.let { previous ->
+            // the old Book keeps the old metadata and file handles. The knowledge graph has one Book, which nothing replaces:
+            // another with its initials is another module.
+            _currentDocument?.takeIf { !it.isKnowledgeGraph && (it.isEpub || it.bookMetaData.driver is SwordBookDriver) }?.let { previous ->
                 Books.installed().getBook(previous.initials)?.let { installed ->
                     // getBook also matches names/case-insensitively; only the same initials is a replacement.
                     if (installed !== previous && installed.initials == previous.initials) _currentDocument = installed

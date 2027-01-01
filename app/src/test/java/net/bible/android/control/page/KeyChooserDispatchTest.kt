@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Looper
 import net.bible.android.view.activity.page.ActivityResultKind
 import net.bible.service.download.FakeBookFactory
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import org.crosswire.jsword.book.Books
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
@@ -63,6 +64,11 @@ class KeyChooserDispatchTest {
     // Bible, commentary and my-note pages open the passage quick sheet (#4169): KeyChooserSheetEntryPointsTest. Map and
     // plain general-book pages open the key-list quick sheet (#4172): KeyListSheetEntryPointsTest.
     @Test fun dictionaryUsesDictionaryChooser() = assertRoute({ it.currentDictionary }, NavRoutes.CHOOSE_DICTIONARY_WORD)
+
+    @Test fun aKnowledgeGraphPageUsesItsOwnChooser() = assertRoute(
+        { it.currentGeneralBook.apply { onlySetCurrentDocument(KnowledgeGraphBookManager.book) } },
+        NavRoutes.KNOWLEDGE_GRAPH_CHOOSER,
+    )
 
     @Test fun absentHostReturnsFalseAndStartsNothing() {
         val activity = host()

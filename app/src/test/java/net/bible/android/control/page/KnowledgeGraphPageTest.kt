@@ -38,6 +38,9 @@ import net.bible.android.control.link.LinkControl
 import com.nhaarman.mockitokotlin2.any
 import com.nhaarman.mockitokotlin2.anyOrNull
 import net.bible.android.control.link.WindowMode
+import net.bible.android.view.activity.nav.NavResultIntents
+import net.bible.android.view.activity.page.KeyChooserResults
+import net.bible.sharedcore.nav.KeyChooserResult
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.whenever
 import net.bible.android.control.page.window.Window
@@ -70,6 +73,8 @@ import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.SwordBookDriver
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBackend
 import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
@@ -398,6 +403,38 @@ class KnowledgeGraphPageTest {
         awaitShown("Unavailable")
         installAddon()
         awaitShown("Alef")
+    }
+
+    @Test fun `a chooser answer opens its page also when the add-on was removed meanwhile`() {
+        val extras = NavResultIntents.forKeyChooser(
+            KeyChooserResult(key = alef.getOsisRef(), book = KnowledgeGraphBookManager.INITIALS)
+        ).extras
+        fun choose() {
+            window.pageManager.setCurrentDocument(window.pageManager.currentBible.currentDocument)
+            assertTrue(KeyChooserResults.apply(window.pageManager, extras, null))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(window.pageManager.currentPage === page)
+            assertEquals(KnowledgeGraphBookManager.INITIALS, page.currentDocument?.initials)
+            assertTrue(page.currentDocument!!.isKnowledgeGraph)
+            assertEquals(alef, page.key)
+        }
+        installAddon()
+        choose()
+        removeAddon()
+        choose()
+        // Another module can have its initials.
+        val metadata = SwordBookMetaData(
+            ("[${KnowledgeGraphBookManager.INITIALS}]\nDescription=Other\nCategory=Generic Books\nLang=en\nVersion=1.0\n" +
+                "Encoding=UTF-8\nSourceType=OSIS\nModDrv=RawGenBook").encodeToByteArray(),
+            KnowledgeGraphBookManager.INITIALS,
+        ).also { it.setDriver(SwordBookDriver.instance()) }
+        val other = SwordGenBook(metadata, KnowledgeGraphBackend(metadata))
+        Books.installed().addBook(other)
+        try {
+            choose()
+        } finally {
+            Books.installed().removeBook(other)
+        }
     }
 
     @Test fun `a page without a key shows the start page`() {
