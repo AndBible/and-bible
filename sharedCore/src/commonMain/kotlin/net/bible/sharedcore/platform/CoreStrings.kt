@@ -261,6 +261,7 @@ interface CoreStrings {
     val restoreNotUndone: String // R.string.restore_not_undone
     val storageFullTitle: String // R.string.storage_full_title
     val storageFullMessage: String // R.string.storage_full_message
+    val chosenFileIncomplete: String // R.string.chosen_file_incomplete
     fun restoreNewerSections(sections: String): String // R.string.restore_newer_sections
     fun restoreDamagedSections(sections: String): String // R.string.restore_damaged_sections
     val restoreUnknownSection: String

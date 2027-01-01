@@ -8,6 +8,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.platform.files.PartlyReplacedException
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.FilterOutputStream
@@ -27,17 +28,23 @@ private const val TAG = "ChosenDocument"
  * document that had content, or may have had, stays: a cloud provider may still have the old content intact.
  *
  * @throws IOException when the document cannot be opened (for whatever reason of the provider), written or synced
+ * @throws PartlyReplacedException for such a failure after the opening, if the document was not known to be empty
  */
 internal suspend fun ContentResolver.replaceDocument(document: Uri, write: suspend (OutputStream) -> Unit) {
     val wasEmpty = isKnownEmpty(document)
+    var opened = false
     var complete = false
     try {
         openForReplacing(document, wasEmpty).use { stream ->
+            opened = true
             write(UnclosedStream(stream))
             stream.flush()
             sync(stream)
         }
         complete = true
+    } catch (e: IOException) {
+        if (opened && !wasEmpty) throw PartlyReplacedException(e)
+        throw e
     } finally {
         if (!complete && wasEmpty) removeIncompleteDocument(document)
     }

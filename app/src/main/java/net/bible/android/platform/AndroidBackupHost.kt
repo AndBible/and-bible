@@ -1,9 +1,9 @@
 package net.bible.android.platform
 
-import net.bible.sharedcore.platform.files.isDiskFull
 import net.bible.sharedcore.platform.files.PickedSource
 import net.bible.sharedcore.platform.files.SaveOrShare
 import net.bible.sharedcore.platform.files.DeliveryResult
+import net.bible.sharedcore.platform.files.failedDeliveryResult
 import android.app.Activity
 import android.content.ContentResolver
 import android.content.Intent
@@ -87,7 +87,7 @@ internal suspend fun copyToChosenDocument(resolver: ContentResolver, file: File,
     DeliveryResult.DELIVERED
 } catch (ex: IOException) {
     Log.e("BackupControl", "Error copying the backup to the chosen document", ex)
-    if (isDiskFull(ex)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
+    failedDeliveryResult(ex)
 }
 
 /** A save URI wins over the result code; share sheets commonly return CANCELED after sending. */

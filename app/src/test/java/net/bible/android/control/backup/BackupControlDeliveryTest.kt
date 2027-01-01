@@ -136,6 +136,23 @@ class BackupControlDeliveryTest {
         assertTrue(host.errors.isEmpty())
     }
 
+    @Test fun aFullDiskWhileOverwritingAlsoTellsThatTheFileMayBeIncomplete() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.DISK_FULL_INCOMPLETE)
+        val result = async { deliver(host) }
+        val text = app.getString(R.string.storage_full_message) + "\n\n" + app.getString(R.string.chosen_file_incomplete)
+        assertStorageMessage(answerStorageMessage(), net.bible.sharedcore.ui.dialog.plainTextToHtml(text))
+        assertFalse(result.await())
+        assertTrue(host.errors.isEmpty())
+    }
+
+    @Test fun anotherFailureWhileOverwritingAlsoTellsThatTheFileMayBeIncomplete() = runTest(dispatcher) {
+        val host = Host(DeliveryResult.FAILED_INCOMPLETE)
+        assertFalse(deliver(host))
+        val text = app.getString(R.string.error_occurred) + "\n\n" + app.getString(R.string.chosen_file_incomplete)
+        assertEquals(listOf(text), host.errors)
+        assertNull(dialogs.pending.value)
+    }
+
     @Test fun aFullDiskDeepInTheCauseChainGivesThePlainMessage() = runTest(dispatcher) {
         val host = Host(DeliveryResult.CANCELLED)
         val cause = RuntimeException("outer", okio.IOException("middle", IllegalStateException("database or disk is full (code 13)")))
