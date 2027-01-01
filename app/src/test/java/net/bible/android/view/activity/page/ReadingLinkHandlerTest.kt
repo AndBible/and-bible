@@ -17,9 +17,10 @@
 
 package net.bible.android.view.activity.page
 
-import net.bible.sharedlogic.knowledgegraph.KgAvailability
-import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
 import java.io.File
 import java.nio.ByteBuffer
@@ -31,7 +32,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.control.bookmark.BookmarkControl
