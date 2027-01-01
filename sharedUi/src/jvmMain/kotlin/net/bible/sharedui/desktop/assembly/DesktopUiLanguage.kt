@@ -18,6 +18,7 @@ package net.bible.sharedui.desktop.assembly
 
 import net.bible.sharedcore.settings.DeviceLocalPrefs
 import net.bible.sharedui.assembly.HostUiLanguage
+import net.bible.sharedui.assembly.resolveDeviceLanguageTag
 import net.bible.sharedui.assembly.resolveDeviceUiLanguage
 import java.util.Locale
 
@@ -48,6 +49,13 @@ object DesktopUiLanguage {
         env: (String) -> String? = System::getenv,
         locale: Locale = Locale.getDefault(),
     ): String = resolveDeviceUiLanguage(settings) { preferredLanguages(env, locale) }
+
+    /** As [resolve], with the script and region that the user's choice has. */
+    fun languageTag(
+        settings: DeviceLocalPrefs,
+        env: (String) -> String? = System::getenv,
+        locale: Locale = Locale.getDefault(),
+    ): String = resolveDeviceLanguageTag(settings) { preferredLanguages(env, locale) }
 
     /**
      * The locale JSword names Bible books in (#4028): the app language (`locale_pref` of [settings]) when one is

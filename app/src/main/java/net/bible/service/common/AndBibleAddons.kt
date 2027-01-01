@@ -23,6 +23,8 @@ import net.bible.service.sword.AndBibleAddonFilter
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
+import net.bible.sharedlogic.platform.knowledgeGraphLanguageAddon
 import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.platform.StrongsAddonRef
 import org.crosswire.jsword.book.Book
@@ -160,6 +162,11 @@ object AndBibleAddons {
         val baseMap = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraphMap")?.firstOrNull()
             ?.let { declaredFile(book, it, "knowledge graph map") }
         KnowledgeGraphAddon(book.initials, file.toOkioPath().toString(), baseMap?.toOkioPath()?.toString())
+    }
+
+    /** Language add-ons of knowledge graphs (AndBibleProvidesKnowledgeGraphLanguage): one per module, see [declaredFile]. */
+    val providedKnowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = addons.mapNotNull { book ->
+        book.knowledgeGraphLanguageAddon { declaredFile(book, it, "knowledge graph language")?.toOkioPath()?.toString() }
     }
 
     private fun version(book: Book): String = book.bookMetaData.getProperty("Version") ?: "0"

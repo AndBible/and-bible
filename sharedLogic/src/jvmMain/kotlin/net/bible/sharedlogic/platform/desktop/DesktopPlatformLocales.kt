@@ -25,6 +25,7 @@ import java.util.Locale
  * persisted data and Sword modules that follow it) use the legacy `iw`, `in` and `ji`, so those are mapped back.
  */
 class DesktopPlatformLocales(
+    private val languageTagProvider: () -> String = { Locale.getDefault().toLanguageTag() },
     private val languageProvider: () -> String = { Locale.getDefault().language },
 ) : PlatformLocales {
     override val defaultLanguage: String
@@ -34,6 +35,8 @@ class DesktopPlatformLocales(
             "yi" -> "ji"
             else -> code
         }
+
+    override val languageTag: String get() = languageTagProvider()
 
     override fun iso3ByIso2(): Map<String, String> = Iso639.iso3ByIso2
 }

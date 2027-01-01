@@ -156,13 +156,39 @@ class KgDatabaseValidationTest {
         )))
     }
 
+    /** SQLite takes them for better ones than those of the format, and reads all rows of a predicate for every id. */
+    @Test fun indexesThatBeginWithAnotherColumnAreRefused() {
+        fun with(name: String, sql: String) = files.database("$name.sqlite3", sql = listOf("CREATE INDEX extra ON $sql"))
+        assertEquals(listOf("same-start.sqlite3", "same-start-2.sqlite3"), usable(listOf(
+            with("same-start", "relation(subject, certainty)"), with("same-start-2", "name(name)"),
+            with("predicate", "relation(predicate, certainty, object, subject)"), with("kind", "name(kind, name, entity)"),
+            with("partial", "time(kind) WHERE kind = 'event'"), with("expression", "name(octet_length(name))"),
+            // SQLite finds a column in any letter case.
+            files.database("capitals.sqlite3",
+                tables = mapOf("relation" to KgTestFiles.TABLES.getValue("relation").replace("predicate", "PREDICATE")),
+                sql = KgTestFiles.INDEXES.filter { " ON relation(" in it } + "CREATE INDEX extra ON relation(predicate, object, subject)"),
+        )))
+    }
+
+    /** The page of one of thousands of entities with the same key would have to choose, and a search would find all. */
+    @Test fun keysOfEntitiesMustBeUnique() {
+        val sql = KgTestFiles.TABLES.getValue("entity")
+        val table = mapOf("entity" to sql.replace("key TEXT NOT NULL UNIQUE", "key TEXT NOT NULL").also { check(it != sql) })
+        fun with(name: String, vararg sql: String) = files.database("$name.sqlite3", tables = table, sql = sql.toList())
+        assertEquals(listOf("index.sqlite3"), usable(listOf(
+            with("index", "CREATE UNIQUE INDEX k ON entity(key)"), with("none"), with("plain", "CREATE INDEX k ON entity(key)"),
+            with("partial", "CREATE UNIQUE INDEX k ON entity(key) WHERE type = 'person'"),
+            with("pair", "CREATE UNIQUE INDEX k ON entity(key, type)"),
+        )))
+    }
+
     @Test fun unknownTablesColumnsAndIndexesAreIgnored() {
         val path = files.database("more.sqlite3", mapOf("extra" to "x"),
-            tables = mapOf("entity" to "CREATE TABLE entity (more TEXT, id INTEGER PRIMARY KEY, " +
+            tables = mapOf("entity" to "CREATE TABLE entity (more TEXT UNIQUE, id INTEGER PRIMARY KEY, " +
                 "key TEXT NOT NULL UNIQUE, type TEXT NOT NULL, gender TEXT)"),
             sql = listOf(
                 "CREATE TABLE extra (x TEXT)", "CREATE UNIQUE INDEX extra_x ON extra(x)",
-                "CREATE VIRTUAL TABLE words USING fts5(word)", "CREATE INDEX \"it's\" ON name(lower(name))",
+                "CREATE VIRTUAL TABLE words USING fts5(word)", "CREATE INDEX \"it's\" ON extra(lower(x))",
             ))
         assertIs<KgAvailability.Available>(availability(path))
     }

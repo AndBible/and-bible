@@ -18,8 +18,9 @@ KG_PAGES_UPDATE=1 ./gradlew :sharedLogic:jvmTest --tests "net.bible.sharedlogic.
 - Every property described here is always there. One without a value is `null`, `[]` or `{}`.
 - The order of every list is the order to show it in. The same data always gives the same JSON.
 - All texts are plain text from a file that anyone can have made. Never insert them as HTML.
-- Each text is in the user's language when the graph has it, else in that language without its region, else in English: `pt-BR`, then `pt`,
-  then `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
+- Each text is in the user's language when there is one, else in English. For `zh-Hant-TW` it is that of the installed language
+  module for `zh-Hant-TW`, else of that for `zh-Hant`, else of that for `zh`; then what the graph itself has in the same order, then in
+  `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
 - Words of the data (`type`, `kind`, `role`, `certainty`, keys of facts, section ids) are not texts for the user: the renderer has
   a translated label for those it knows. What to do with others is said below.
 - Verses are in the KJVA versification (`first`, `last`, `osis`): links must name it, so that the app converts them when it opens a
@@ -139,7 +140,7 @@ In the order of the page. "E" is the entity of the page.
 | `family.mother` | mothers of E | as above | `ref` |
 | `family.partners` | wives, husbands and other partners | relation role: null, `concubine`, `betrothed`. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `family.children` | children of E, in the order of birth as far as it is known | relation role: what E is to the child, as in `family.father` | `ref` |
-| `family.siblings` | brothers and sisters: those the data states, and those with a common parent by birth. An adoptive, legal or step parent makes no siblings. Entities that are the same as E (`same-as`), and derived ones that are also a parent or child of E, are left out | `half-sibling`; null for a full sibling and when it is not known. Parents that are `same-as` each other count as one person | `ref` |
+| `family.siblings` | brothers and sisters: those the data states, and those with a common parent by birth. Parents that are `same-as` each other count as one person, also when such a parent is the only common one; the row is then no more certain than that they are the same. An adoptive, legal or step parent makes no siblings. Entities that are the same as E (`same-as`), and derived ones that are also a parent or child of E, are left out | `half-sibling`; null for a full sibling and when it is not known. | `ref` |
 | `family.kin` | other relatives | `ancestor`: the row's entity is an ancestor of E; `descendant`: it is a descendant of E; otherwise a relative of an unstated degree, with the relation role or null. See [Roles of symmetric relations](#roles-of-symmetric-relations) | `ref` |
 | `sameAs` | entities that are, or may be, the same as E under another name | `same-as`, `possibly-same-as` | `ref` |
 | `memberOf` | groups that E belongs to | | `ref` |
@@ -267,15 +268,16 @@ A reading by which a brother or sister is only a relative, such as a cousin, is 
 ## Sources
 
 `sources` names every source that the page has data from, also for rows that are not among the first 10. The licences require showing
-them.
+them. A text of a language module counts as coming from the source of the text that it translates and from the module itself, which
+is then the last of the sources.
 
 | Property | Content |
 |---|---|
-| `key` | the key of the source in the graph |
-| `title` | its name |
-| `licence` | the name of its licence |
-| `url` | an `http` or `https` address, or null |
-| `attribution` | the credit in the words that the source asks for |
+| `key` | the key of the source in the graph; of a language module `module:` and its initials |
+| `title` | its name; of a language module its `Description` |
+| `licence` | the name of its licence; empty when a language module does not say it |
+| `url` | an `http` or `https` address, or null; always null for a language module |
+| `attribution` | the credit in the words that the source asks for; of a language module its `ShortCopyright`, else its `Copyright`, and empty when it has neither |
 
 [person]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/person.json
 [long]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/person-with-long-list.json

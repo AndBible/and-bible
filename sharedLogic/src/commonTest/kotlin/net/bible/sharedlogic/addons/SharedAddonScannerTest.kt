@@ -1,7 +1,13 @@
 package net.bible.sharedlogic.addons
 
 import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.sharedlogic.platform.AddonCredit
+import net.bible.sharedlogic.platform.knowledgeGraphLanguageAddon
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
@@ -151,6 +157,61 @@ class SharedAddonScannerTest {
             "Dots" to null,
             "Link" to null,
         ), bases.map { it.initials to it.baseMap })
+    }
+
+    @Test fun knowledgeGraphLanguagesNameTheirGraphAndLanguage() {
+        touch("/mods/fi/and-bible/fi.sqlite3")
+        fun addon(initials: String, path: String?, target: String? = "Graph", lang: String? = "fi") = FakeAddonBook(FakeAddonMetaData(
+            initials, "/mods/fi", if (path == null) emptyMap() else mapOf("AndBibleProvidesKnowledgeGraphLanguage" to listOf(path, "second.db")),
+            listOfNotNull(target?.let { "AndBibleKnowledgeGraphFor" to it }, lang?.let { "Lang" to it }).toMap()))
+        val scanner = SharedAddonScanner({ listOf(
+            addon("Fi", "and-bible/fi.sqlite3"),
+            addon("Gone", "gone.sqlite3", target = " graph ", lang = "pt-BR"),
+            addon("Dots", "../outside.db"),
+            addon("NoTarget", "and-bible/fi.sqlite3", target = null),
+            addon("BlankTarget", "and-bible/fi.sqlite3", target = " "),
+            addon("NoLang", "and-bible/fi.sqlite3", lang = null),
+            addon("NoFile", null),
+        ) }, fs)
+        val catalog: AddonCatalog = SharedAddonCatalog(scanner, SharedPromptPackSource(scanner), SharedCollectionPackSource(scanner))
+        assertEquals(listOf(
+            KnowledgeGraphLanguageAddon("Fi", "/mods/fi/and-bible/fi.sqlite3".toPath().toString(), "fi", "Graph"),
+            KnowledgeGraphLanguageAddon("Gone", "/mods/fi/gone.sqlite3".toPath().toString(), "pt-BR", "graph"),
+        ), catalog.knowledgeGraphLanguages)
+        assertEquals(emptyList(), catalog.knowledgeGraphBases)
+    }
+
+    /** The conf is anyone's text. */
+    @Test fun theCreditOfAKnowledgeGraphLanguageIsThatOfItsConf() {
+        touch("/mods/fi/fi.sqlite3")
+        fun credit(vararg conf: Pair<String, String>) = SharedAddonScanner({ listOf(FakeAddonBook(FakeAddonMetaData(
+            "Fi", "/mods/fi", mapOf("AndBibleProvidesKnowledgeGraphLanguage" to listOf("fi.sqlite3")),
+            mapOf("AndBibleKnowledgeGraphFor" to "Graph", "Lang" to "fi") + conf,
+        ))) }, fs).knowledgeGraphLanguages().single().credit
+        assertEquals(AddonCredit("Fi", "", ""), credit())
+        assertEquals(AddonCredit("Fi", "", ""), credit("Description" to " ", "DistributionLicense" to " ", "ShortCopyright" to " "))
+        assertEquals(AddonCredit("Graph: Finnish", "CC BY", "Short"), credit("Description" to " Graph: Finnish ",
+            "DistributionLicense" to "CC BY", "ShortCopyright" to "Short", "Copyright" to "Long"))
+        assertEquals("Long", credit("ShortCopyright" to "", "Copyright" to "Long").attribution)
+        val endless = "x" + "\uD83D\uDE00".repeat(100_000)
+        val cut = credit("Description" to endless, "DistributionLicense" to endless, "Copyright" to endless)
+        for (text in listOf(cut.title, cut.licence, cut.attribution)) {
+            assertTrue(text.length in 500..2000 && endless.startsWith(text) && !text.last().isHighSurrogate(), "${text.length}")
+        }
+    }
+
+    /** The metadata of an installed module has default values for some keys, a licence among them: they are not what the conf says. */
+    @Test fun aCreditIsNeverADefaultValueOfTheMetadata() {
+        fun credit(vararg conf: String): AddonCredit {
+            val lines = listOf("[Fi]", "ModDrv=RawGenBook", "Category=And Bible", "Lang=fi",
+                "AndBibleProvidesKnowledgeGraphLanguage=fi.sqlite3", "AndBibleKnowledgeGraphFor=Graph") + conf
+            val book = SwordBook(SwordBookMetaData(lines.joinToString("\n").encodeToByteArray(), "fi.conf"), NullBackend())
+            return book.knowledgeGraphLanguageAddon { it }!!.credit
+        }
+        assertEquals(AddonCredit("Fi", licence = "", attribution = ""), credit())
+        assertEquals(AddonCredit("Graph: Finnish", "CC BY", "Short"),
+            credit("Description=Graph: Finnish", "DistributionLicense=CC BY", "ShortCopyright=Short", "Copyright=Long"))
+        assertEquals(AddonCredit("Fi", "Public Domain", "Long"), credit("DistributionLicense=Public Domain", "Copyright=Long"))
     }
 
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */

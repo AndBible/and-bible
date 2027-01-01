@@ -56,6 +56,7 @@ class ChooserMappingTest {
             single { FakeBookFactory(strings) }
             single<PlatformLocales> { object : PlatformLocales {
                 override val defaultLanguage = "en"
+                override val languageTag = "en"
                 override fun iso3ByIso2() = mapOf("en" to "eng")
             } }
         }) }

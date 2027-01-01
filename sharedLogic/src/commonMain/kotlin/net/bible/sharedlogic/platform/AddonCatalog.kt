@@ -20,7 +20,9 @@ package net.bible.sharedlogic.platform
 import okio.Path
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.BookMetaData
 import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.SwordBookMetaData
 
 /** A reading plan provided by an installed add-on module; [path] is the plan file inside the module. */
 class AddonReadingPlan(val book: Book, val fileName: String, val isDateBased: Boolean, val path: Path)
@@ -73,7 +75,45 @@ data class KnowledgeGraphAddon(val initials: String, val file: String, val baseM
  * An add-on with the texts of the language [lang] for the knowledge graph add-on [forInitials] (compared ignoring
  * case). [file] is the path of its database, which may be missing or unusable.
  */
-data class KnowledgeGraphLanguageAddon(val initials: String, val file: String, val lang: String, val forInitials: String)
+data class KnowledgeGraphLanguageAddon(
+    val initials: String, val file: String, val lang: String, val forInitials: String,
+    /** What the conf says for the credits. */
+    val credit: AddonCredit = AddonCredit(title = initials),
+)
+
+/** Who made an add-on, in the words of its conf: plain text of anyone, with a limited length. What the conf does not say is empty. */
+data class AddonCredit(val title: String, val licence: String = "", val attribution: String = "")
+
+/** The conf key by which a language add-on of a knowledge graph names the initials of that graph. */
+const val KNOWLEDGE_GRAPH_TARGET_KEY = "AndBibleKnowledgeGraphFor"
+
+/**
+ * This book as a language add-on of a knowledge graph, or null when it is none: of several files the first. [file] gives the
+ * path of a file by its name in the conf, null when the name is rejected.
+ */
+fun Book.knowledgeGraphLanguageAddon(file: (declared: String) -> String?): KnowledgeGraphLanguageAddon? {
+    val declared = bookMetaData.getValues("AndBibleProvidesKnowledgeGraphLanguage")?.firstOrNull() ?: return null
+    val target = bookMetaData.getProperty(KNOWLEDGE_GRAPH_TARGET_KEY)?.trim()?.ifEmpty { null } ?: return null
+    val lang = bookMetaData.getProperty(BookMetaData.KEY_LANG)?.trim()?.ifEmpty { null } ?: return null
+    return KnowledgeGraphLanguageAddon(initials, file(declared) ?: return null, lang, target, credit())
+}
+
+/** In characters. A conf can have lines of any length. */
+private const val MAX_CREDIT = 2_000
+
+private fun Book.credit(): AddonCredit {
+    // Not getProperty: for a key that the conf does not have it gives SWORD's default, as the licence "Public Domain".
+    fun text(vararg keys: String): String {
+        val text = keys.firstNotNullOfOrNull { key -> bookMetaData.getValues(key)?.firstOrNull()?.trim()?.ifEmpty { null } }.orEmpty()
+        // Not half of a character that takes two.
+        return if (text.length <= MAX_CREDIT) text else text.take(MAX_CREDIT).let { if (it.last().isHighSurrogate()) it.dropLast(1) else it }
+    }
+    return AddonCredit(
+        title = text(BookMetaData.KEY_NAME).ifEmpty { initials },
+        licence = text(SwordBookMetaData.KEY_DISTRIBUTION_LICENSE),
+        attribution = text(SwordBookMetaData.KEY_SHORT_COPYRIGHT, SwordBookMetaData.KEY_COPYRIGHT),
+    )
+}
 
 /** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {
@@ -90,5 +130,5 @@ interface AddonCatalog {
     val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = emptyList()
 
     /** Every installed language add-on of a knowledge graph, also of graphs that are not installed. */
-    val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = emptyList()
+    val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon>
 }

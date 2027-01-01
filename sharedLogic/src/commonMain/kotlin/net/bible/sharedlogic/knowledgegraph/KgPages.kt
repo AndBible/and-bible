@@ -19,9 +19,9 @@ package net.bible.sharedlogic.knowledgegraph
 
 import androidx.sqlite.SQLiteConnection
 
-/** The pages of a graph, read through [db] with the texts in the language [lang]. */
-internal class KgPages(private val db: SQLiteConnection, lang: String) {
-    private val texts = KgTexts(db, lang)
+/** The pages of a graph, read through [db] with the texts in the language [lang], from the language [module] when it has them. */
+internal class KgPages(private val db: SQLiteConnection, lang: String, module: KgLanguage? = null) {
+    private val texts = KgTexts(db, lang, module)
     private val assembler = KgPageAssembler(db, texts)
     private val versePages = KgVersePages(db, texts)
 
@@ -115,8 +115,10 @@ internal class KgPageAssembler(private val db: SQLiteConnection, private val tex
         }
     }
 
-    /** The sources with the given [ids], in the order of the ids. */
-    fun sources(ids: Set<Long>): List<KgSource> = db.queryIds(ids.sorted(), sql = {
+    /** As [KgTexts.sources]. */
+    fun sources(ids: Set<Long>): List<KgSource> = texts.sources(ids, ::sourcesOfGraph)
+
+    private fun sourcesOfGraph(ids: Collection<Long>): List<KgSource> = db.queryIds(ids.sorted(), sql = {
         "SELECT source.key, source.title, source.licence, ${KgSql.bounded("source.url", MAX_URL)}, " +
             "source.attribution FROM source " +
             "WHERE source.id IN ($it) " +

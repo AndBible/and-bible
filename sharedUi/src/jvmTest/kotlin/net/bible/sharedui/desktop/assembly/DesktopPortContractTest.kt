@@ -159,6 +159,16 @@ class DesktopPortContractTest {
         assertTrue(Files.exists(paths(root).config.resolve(DESKTOP_DEVICE_SETTINGS_FILE)))
     }
 
+    /** The language of knowledge graph pages: the one chosen in the app, with its script and region. */
+    @Test fun theLanguageTagFollowsTheChosenAppLanguage() = withKoin { koin, _ ->
+        val prefs = koin.get<net.bible.sharedcore.settings.DeviceLocalPrefs>()
+        val locales = koin.get<net.bible.sharedlogic.platform.PlatformLocales>()
+        for (tag in listOf("zh-Hant-TW", "pt-BR", "fi")) {
+            prefs.setString("locale_pref", tag)
+            assertEquals(tag, locales.languageTag)
+        }
+    }
+
     @Test fun nightModeStubFollowsTheDevicePrefs() = withKoin { koin, _ ->
         val prefs = koin.get<net.bible.sharedcore.settings.DeviceLocalPrefs>()
         val night = koin.get<net.bible.sharedlogic.platform.NightModeState>()

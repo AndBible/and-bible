@@ -25,6 +25,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +35,9 @@ import kotlin.test.assertTrue
 class KnowledgeGraphOracleTest {
     private val directory = File("src/commonTest/resources/knowledge-graph")
     private val expected = Json.parseToJsonElement(File(directory, "expected-lookups.json").readText()).jsonObject
-    private val graph = KnowledgeGraphService {
+    private val graph = KnowledgeGraphService(languages = {
+        listOf(KnowledgeGraphLanguageAddon("BibleKnowledgeGraphXx", File(directory, "knowledge-graph-xx.sqlite3").path, "xx", "BibleKnowledgeGraph"))
+    }) {
         listOf(KnowledgeGraphAddon("BibleKnowledgeGraph", File(directory, "knowledge-graph.sqlite3").path))
     }.also { it.refresh() }
 
@@ -113,11 +116,25 @@ class KnowledgeGraphOracleTest {
     @Test fun everyName() {
         val entries = entries("name")
         assertTrue(entries.isNotEmpty())
-        // The names of the language xx come from a language module, which is not read here: those entities have their English names.
-        val withoutLanguageModule = mapOf("Alefo" to "Alef")
         for (entry in entries) {
-            val name = entry.text("display").let { if (entry.text("lang") == "xx") withoutLanguageModule[it] ?: it else it }
-            assertEquals(name, graph.entityPage(entry.text("entity"), entry.text("lang")).name, entry.text("why"))
+            assertEquals(entry.text("display"), graph.entityPage(entry.text("entity"), entry.text("lang")).name, entry.text("why"))
+        }
+    }
+
+    /** What the language module of the fixture has besides the names, which the reference reader does not look at. */
+    @Test fun theTextsOfTheLanguageModule() {
+        assertEquals("Alefo doni bello em Holm.", graph.entityPage("event:bell-feast", "xx").summary)
+        assertEquals("Nordo monto", graph.entityPage("place:holm", "xx").section("locations")!!.items.first { it.extra["lat"] == "10.5" }.label)
+        val zayin = graph.entityPage("person:zayin", "xx")
+        val notes = zayin.sections.flatMap { section -> section.notes + section.items.mapNotNull { it.note } }
+        assertTrue("Almanako dici Gimel matro." in notes, "$notes")
+        assertEquals(listOf("person:gimel"), graph.search("gimelo", emptySet(), "xx", 10).map { it.key })
+        for (key in graph.search("", emptySet(), "en", 1000).map { it.key }) {
+            val english = graph.entityPage(key, "en")
+            val translated = graph.entityPage(key, "xx")
+            val module = translated.sources.filter { it.key == "module:BibleKnowledgeGraphXx" }
+            assertEquals(english.sources, translated.sources - module.toSet(), key)
+            assertEquals(english != translated.copy(sources = english.sources), module.size == 1, "$key has a text of the module")
         }
     }
 

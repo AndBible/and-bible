@@ -21,6 +21,7 @@ import net.bible.sharedlogic.platform.PlatformLocales
 import platform.Foundation.NSLocale
 import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
+import platform.Foundation.preferredLanguages
 
 /**
  * [PlatformLocales] for iOS. [defaultLanguage] returns Android's legacy codes (`iw`, `in`, `ji`) so shared code sees
@@ -28,6 +29,8 @@ import platform.Foundation.languageCode
  * the modern `he`/`id`/`yi`, as `KLocale` normalises them); [languageProvider] is the seam tests use to inject the device language.
  */
 class IosPlatformLocales(
+    /** Not from `currentLocale`, whose language is one that the app bundle has. */
+    private val languageTagProvider: () -> String = { NSLocale.preferredLanguages.firstOrNull()?.toString() ?: "en" },
     private val languageProvider: () -> String = { NSLocale.currentLocale.languageCode },
 ) : PlatformLocales {
     override val defaultLanguage: String
@@ -37,6 +40,8 @@ class IosPlatformLocales(
             "yi" -> "ji"
             else -> code
         }
+
+    override val languageTag: String get() = languageTagProvider()
 
     override fun iso3ByIso2(): Map<String, String> = Iso639.iso3ByIso2
 }
