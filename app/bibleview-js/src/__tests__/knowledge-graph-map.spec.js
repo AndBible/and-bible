@@ -912,6 +912,23 @@ describe("places with the same name", () => {
         expect(all(".kg-map-heading button").map(b => b.attributes("aria-label")))
             .toEqual(["Show only this journey: Trip: In spring", "Show only this journey: Trip: In autumn"]);
     });
+
+    it("make journeys with the same name, of which nothing is said, say from where to where", async () => {
+        const trip = (key, ...places) => ({...route(key, [leg(null, places.map(p => stop(p)))]), event: {...ref(key, "event"), name: "Trip"}});
+        await show(map({markers: [SYRIA, PISIDIA, ABC[1]], routes: [trip("t1", "x", "b"), trip("t2", "b", "y")]}));
+        expect(all(".kg-map-heading button").map(b => b.attributes("aria-label"))).toEqual([
+            "Show only this journey: Trip: 1 Antioch on the Orontes – 2 b", "Show only this journey: Trip: 1 b – 2 Antioch in Pisidia",
+        ]);
+    });
+
+    it("make the buttons of parts with the same name in two journeys say which journey", async () => {
+        const legs = [leg("out", [stop("x"), stop("y")]), leg("return", [stop("y"), stop("x")])];
+        await show(map({markers: [SYRIA, PISIDIA], routes: [route("first", legs), route("second", [legs[1], leg("rest", [stop("x")])])]}));
+        expect(all(".kg-map-leg button[aria-pressed]").map(b => b.attributes("aria-label"))).toEqual([
+            "Show only this part: out", "Show only this part: return: first", "Show only this part: return: second",
+            "Show only this part: rest",
+        ]);
+    });
 });
 
 describe("the places", () => {
@@ -932,6 +949,17 @@ describe("the places", () => {
             .toEqual(["Show Antioch on the map: In Syria", "Show Antioch on the map: In Pisidia", "Show b on the map"]);
         await click(all(".kg-map-place")[0]);
         expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia"]);
+    });
+
+    it("with the same name, of which nothing is said, are told apart by the names of their positions", async () => {
+        const antioch = (key, label) => ({...marker(key, 10, 20, {label}), ref: {...ref(key), name: "Antioch"}});
+        await show(map({markers: [antioch("x", "Antioch on the Orontes"), antioch("y", "Antioch in Pisidia")]}));
+        expect(all(".kg-map-places > ul > li").map(text)).toEqual(["AntiochAntioch on the Orontes", "AntiochAntioch in Pisidia"]);
+        expect(all(".kg-map-show").map(b => b.attributes("aria-label"))).toEqual([
+            "Show Antioch on the map: Antioch on the Orontes", "Show Antioch on the map: Antioch in Pisidia",
+        ]);
+        await click(all(".kg-map-place")[0]);
+        expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochAntioch on the Orontes", "AntiochAntioch in Pisidia"]);
     });
 
     it("are all in the list, the first thirty at first", async () => {

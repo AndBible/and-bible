@@ -29,7 +29,7 @@
           />
         </div>
         <KgMapPanel
-            v-if="!failed" :places="selectedPlaces" :doubt="selected ? markerDoubt(selected) : null" :candidates="candidates"
+            v-if="!failed" :places="selectedPlaces" :additions="additions" :doubt="selected ? markerDoubt(selected) : null" :candidates="candidates"
             :open="showCandidates" @select="key => select([key])" @close="select([])"
             @toggle="showCandidates = !showCandidates"
         />
@@ -52,7 +52,7 @@
             </button>
             <a :href="kgLink('entity/' + marker.ref.key)"><bdi dir="auto">{{ marker.ref.name }}</bdi></a>
             <template v-if="doubt">{{ " " }}<span class="kg-uncertain">{{ doubt }}</span></template>
-            <span v-if="hasNamesake(marker.ref)" class="kg-summary" dir="auto">{{ marker.ref.summary }}</span>
+            <span v-if="additions.has(marker.ref.key)" class="kg-summary" dir="auto">{{ additions.get(marker.ref.key)?.about }}</span>
             <template v-if="!located">{{ " " }}<span class="kg-muted">{{ strings.kgMapNoPosition }}</span></template>
             <ul v-if="!(canShow && located) && marker.candidates.length > 0" class="kg-summary">
               <li v-for="(candidate, index) in marker.candidates" :key="index">
@@ -74,7 +74,7 @@
         <ul class="kg-list">
           <li v-for="ref in page.notLocated" :key="ref.key">
             <a :href="kgLink('entity/' + ref.key)"><bdi dir="auto">{{ ref.name }}</bdi></a>
-            <span v-if="hasNamesake(ref)" class="kg-summary" dir="auto">{{ ref.summary }}</span>
+            <span v-if="additions.has(ref.key)" class="kg-summary" dir="auto">{{ additions.get(ref.key)?.about }}</span>
           </li>
         </ul>
       </section>
@@ -84,7 +84,6 @@
 
 <script setup lang="ts">
 import {computed, nextTick, ref, shallowRef} from "vue";
-import {countBy} from "lodash";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faLocationDot, faMap} from "@fortawesome/free-solid-svg-icons";
 import KgMapJourneys from "@/components/knowledge-graph/KgMapJourneys.vue";
@@ -236,11 +235,10 @@ async function showPlace(key: string) {
 
 // The list of places
 
-const nameCounts = countBy([...props.page.markers.map(marker => marker.ref), ...props.page.notLocated], "name");
-/** Two places can have the same name: only what is said of them tells them apart. */
-const hasNamesake = ({name, summary}: KgRef) => !!summary && nameCounts[name] > 1;
-const showLabel = (place: KgRef) =>
-    sprintf(strings.kgMapShowPlace, place.name) + (hasNamesake(place) ? `: ${place.summary}` : "");
+const showLabel = ({key, name}: KgRef) => {
+    const addition = additions.get(key);
+    return sprintf(strings.kgMapShowPlace, name) + (addition ? `: ${addition.about}` : "");
+};
 
 const allRows = ref(false);
 const rows = computed(() => (allRows.value ? props.page.markers : props.page.markers.slice(0, FIRST_ROWS))

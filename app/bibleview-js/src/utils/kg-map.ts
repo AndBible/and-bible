@@ -131,6 +131,8 @@ export interface NameAddition {
     text: string
     /** Short enough for the map. */
     isShort: boolean
+    /** What is said of the place where there is room to say it beside its name or below it. */
+    about: string
 }
 
 /**
@@ -147,9 +149,9 @@ export function namesakeAdditions(
         if (label && label !== name && !others.some(other => other.label === label)) {
             // Only where the name ends as a word: not "Ai" in "Aijalon".
             const goesOn = label.startsWith(name) && /^[\s,(]/.test(label.slice(name.length));
-            additions.set(key, {text: goesOn ? label.slice(name.length) : ` (${label})`, isShort: true});
+            additions.set(key, {text: goesOn ? label.slice(name.length) : ` (${label})`, isShort: true, about: summary || label});
         } else if (summary) {
-            additions.set(key, {text: ` (${summary})`, isShort: false});
+            additions.set(key, {text: ` (${summary})`, isShort: false, about: summary});
         }
     }
     return additions;

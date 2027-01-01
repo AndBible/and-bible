@@ -64,8 +64,8 @@ import {computed, reactive} from "vue";
 import KgFold from "@/components/knowledge-graph/KgFold.vue";
 import {useKgMapDoubt} from "@/composables/kg-map-doubt";
 import {useKgLabels} from "@/composables/knowledge-graph";
-import {KgLeg, KgMapPage, KgRef} from "@/types/knowledge-graph";
-import {hasPosition, NameAddition, numberStops} from "@/utils/kg-map";
+import {KgLeg, KgMapPage, KgRef, KgRoute} from "@/types/knowledge-graph";
+import {hasPosition, NameAddition, NumberedStop, numberStops} from "@/utils/kg-map";
 import {kgLink} from "@/utils/knowledge-graph";
 
 const props = defineProps<{
@@ -97,6 +97,15 @@ const journeys = computed(() => {
     const names = new Map([...notLocated, ...markers.map(marker => marker.ref)].map(({key, name}) => [key, name]));
     const nameOf = (place: string) => (names.get(place) ?? place) + (props.additions.get(place)?.text ?? "");
     const isShared = (events: KgRef[], {name}: KgRef) => events.filter(event => event.name === name).length > 1;
+    const fromTo = (stops: NumberedStop[]) =>
+        [stops[0], stops[stops.length - 1]].map(({stop, number}) => `${number} ${nameOf(stop.place)}`).join(" – ");
+    // Buttons are read out without what is around them: what they are for must not be the same for two of them.
+    function spokenJourney({event, legs}: KgRoute): string {
+        if (!isShared(routes.map(route => route.event), event)) return event.name;
+        const stops = numberStops(legs).flat();
+        const about = event.summary || (stops.length > 0 && fromTo(stops));
+        return about ? `${event.name}: ${about}` : event.name;
+    }
     return routes.map(route => {
         const listed = route.legs.length > 1 || !!route.legs[0]?.event;
         const stops = new Set(route.legs.flatMap(leg => leg.stops.map(stop => stop.place)));
@@ -104,19 +113,18 @@ const journeys = computed(() => {
         const journeyDoubt = routeDoubt(route);
         // A journey in one part without a name has nowhere else to say that the part is doubtful.
         const onlyLeg = !listed && route.legs[0] ? legDoubt(route, route.legs[0]) : null;
+        const spokenName = spokenJourney(route);
         const eventOf = (leg: KgLeg) => leg.event ?? route.event;
+        const elsewhere = routes.filter(other => other !== route).flatMap(({legs}) => legs.flatMap(leg => leg.event ?? []));
         function spokenLeg(leg: KgLeg, index: number): string {
-            const {name} = eventOf(leg);
-            if (!isShared(route.legs.map(eventOf), eventOf(leg)) || leg.stops.length === 0) return name;
-            const stops = numbered[index];
-            const [first, last] = [stops[0], stops[stops.length - 1]].map(({stop, number}) => `${number} ${nameOf(stop.place)}`);
-            return `${name}: ${first} – ${last}`;
+            const names = [leg.event?.name ?? spokenName];
+            if (leg.event && elsewhere.some(({name}) => name === leg.event?.name)) names.push(spokenName);
+            if (isShared(route.legs.map(eventOf), eventOf(leg)) && leg.stops.length > 0) names.push(fromTo(numbered[index]));
+            return names.join(": ");
         }
         return {
             route,
-            // Buttons are read out without what is around them: what they are for must not be the same for two of them.
-            spokenName: isShared(routes.map(({event}) => event), route.event) && route.event.summary
-                ? `${route.event.name}: ${route.event.summary}` : route.event.name,
+            spokenName,
             doubt: journeyDoubt ?? onlyLeg,
             canShowAlone: props.canChoose && (routes.length > 1 || markers.some(({ref}) => !stops.has(ref.key))),
             listed,

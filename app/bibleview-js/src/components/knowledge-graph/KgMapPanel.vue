@@ -23,7 +23,7 @@
       <div class="kg-map-choices">
         <button v-for="{ref} in places" :key="ref.key" type="button" class="kg-map-button" @click.stop="leave(() => $emit('select', ref.key))">
           <bdi dir="auto">{{ ref.name }}</bdi>
-          <span v-if="ref.summary" class="kg-summary" dir="auto">{{ ref.summary }}</span>
+          <span v-if="aboutOf(ref)" class="kg-summary" dir="auto">{{ aboutOf(ref) }}</span>
         </button>
       </div>
     </template>
@@ -56,12 +56,15 @@
 import {computed, ref} from "vue";
 import {useKgMapDoubt} from "@/composables/kg-map-doubt";
 import {useKgLabels} from "@/composables/knowledge-graph";
-import {KgCandidate, KgMarker} from "@/types/knowledge-graph";
+import {KgCandidate, KgMarker, KgRef} from "@/types/knowledge-graph";
+import {NameAddition} from "@/utils/kg-map";
 import {kgLink} from "@/utils/knowledge-graph";
 
 const props = defineProps<{
     /** The place that is chosen, or the several among which to choose. */
     places: KgMarker[]
+    /** What tells places with the same name apart, by key. */
+    additions: ReadonlyMap<string, NameAddition>
     /** Of the one place. */
     doubt: string | null
     /** Its other positions, each with a name. */
@@ -74,6 +77,8 @@ defineEmits<{ select: [key: string], toggle: [], close: [] }>();
 
 const {strings, sprintf} = useKgLabels();
 const {confidence} = useKgMapDoubt();
+
+const aboutOf = ({key, summary}: KgRef) => summary || props.additions.get(key)?.about;
 
 const place = computed(() => props.places[0]);
 

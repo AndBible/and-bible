@@ -32,15 +32,24 @@ interface Point {
     y: number
 }
 
+/** How the reader has zoomed the page, and which part of it is seen. */
+function zoom() {
+    const {scale = 1, offsetLeft = 0, offsetTop = 0} = window.visualViewport ?? {};
+    return {scale, offsetLeft, offsetTop};
+}
+
 export function useOwnGestures() {
-    /** Where the last touches began, the latest first, and whether a finger of theirs was on such an element. */
+    /** Where the last touches began in the web view, the latest first, and whether a finger of theirs was on such an element. */
     let touches: (Point & {isOwn: boolean})[] = [];
 
     setupDocumentEventListener("touchstart", (event: TouchEvent) => {
         const isOwn = !!(event.target as Element | null)?.closest(OWN);
         const isFirst = event.touches.length === event.changedTouches.length;
         if (isFirst) {
-            const {clientX: x, clientY: y} = event.changedTouches[0];
+            // Native's coordinates, and not those of the page: a page that is zoomed in can move below the finger.
+            const {clientX, clientY} = event.changedTouches[0];
+            const {scale, offsetLeft, offsetTop} = zoom();
+            const [x, y] = [(clientX - offsetLeft) * scale, (clientY - offsetTop) * scale];
             touches = [{x, y, isOwn}, ...touches.slice(0, REMEMBERED - 1)];
         } else if (isOwn && touches.length > 0) {
             touches[0].isOwn = true;
@@ -53,13 +62,11 @@ export function useOwnGestures() {
      */
     function isOwnSwipe(from?: Point): boolean {
         if (!from) return false;
-        // A touch is in the coordinates of the page, which the reader may have zoomed.
-        const {scale = 1, offsetLeft = 0, offsetTop = 0} = window.visualViewport ?? {};
-        const x = from.x / scale + offsetLeft;
-        const y = from.y / scale + offsetTop;
-        const touch = touches.find(t => Math.abs(t.x - x) <= SAME_POINT && Math.abs(t.y - y) <= SAME_POINT);
+        const touch = touches.find(({x, y}) => Math.abs(x - from.x) <= SAME_POINT && Math.abs(y - from.y) <= SAME_POINT);
+        if (touch) return touch.isOwn;
         // The page may have scrolled since the touch, so the point itself is only asked about a touch that was not seen.
-        return touch ? touch.isOwn : !!document.elementFromPoint(x, y)?.closest(OWN);
+        const {scale, offsetLeft, offsetTop} = zoom();
+        return !!document.elementFromPoint(from.x / scale + offsetLeft, from.y / scale + offsetTop)?.closest(OWN);
     }
 
     return {isOwnSwipe};

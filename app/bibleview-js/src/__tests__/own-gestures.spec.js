@@ -109,4 +109,16 @@ describe("page turns from native", () => {
         touch("p", 400, 300);
         expect(isOwnSwipe({x: 600, y: 500})).toBe(false);
     });
+
+    it("are found when the finger has moved what is seen of a page that is zoomed in", () => {
+        vi.stubGlobal("visualViewport", {scale: 2, offsetLeft: 100, offsetTop: 50});
+        touch("p", 200, 100);
+        vi.stubGlobal("visualViewport", {scale: 2, offsetLeft: 160, offsetTop: 50});
+        // The map is now where the text was.
+        under = wrapper.find("i").element;
+        expect(isOwnSwipe({x: 200, y: 100})).toBe(false);
+        // A touch that was not seen is looked for in the page as it is now.
+        expect(isOwnSwipe({x: 20, y: 30})).toBe(true);
+        expect(document.elementFromPoint).toHaveBeenLastCalledWith(170, 65);
+    });
 });
