@@ -107,6 +107,7 @@ interface BibleBridge {
     fun llmActionGeneric(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int, text: String)
     fun noteEditorLlmAction(contextJson: String)
     fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String)
+    fun kgBaseMap(callId: Long)
     fun shareMyDocumentContent(bookInitials: String, pageKey: String)
     fun copyMyDocumentContent(bookInitials: String, pageKey: String)
     fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?)

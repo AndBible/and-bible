@@ -57,6 +57,7 @@ object BibleBridgeDecoder {
 
     val deferredMethods: Set<String> = setOf(
         "parseRef", "refChooserDialog", "requestMoreToEnd", "requestMoreToBeginning", "getMyDocumentPageRawContent",
+        "kgBaseMap",
     )
 
     val entries: Map<String, Entry> = mapOf(
@@ -143,6 +144,7 @@ object BibleBridgeDecoder {
         "llmActionGeneric" to Entry("SSIIS") { a, b -> b.llmActionGeneric(a.str(0), a.str(1), a.int(2), a.int(3), a.str(4)) },
         "noteEditorLlmAction" to Entry("S") { a, b -> b.noteEditorLlmAction(a.str(0)) },
         "getMyDocumentPageRawContent" to Entry("LSS") { a, b -> b.getMyDocumentPageRawContent(a.long(0), a.str(1), a.str(2)) },
+        "kgBaseMap" to Entry("L") { a, b -> b.kgBaseMap(a.long(0)) },
         "shareMyDocumentContent" to Entry("SS") { a, b -> b.shareMyDocumentContent(a.str(0), a.str(1)) },
         "copyMyDocumentContent" to Entry("SS") { a, b -> b.copyMyDocumentContent(a.str(0), a.str(1)) },
         "saveMyDocumentPageContent" to Entry("SSSs") { a, b -> b.saveMyDocumentPageContent(a.str(0), a.str(1), a.str(2), a.strOrNull(3)) },

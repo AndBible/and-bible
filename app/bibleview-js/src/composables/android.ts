@@ -34,6 +34,7 @@ import {
     TextContentType,
 } from "@/types/client-objects";
 import {AnyDocument, ReadingProgressSettings} from "@/types/documents";
+import {KgBaseMap} from "@/types/knowledge-graph";
 import {isBibleBookmark, isGenericBookmark, isWholePageBookmark} from "@/composables/bookmarks";
 
 export type BibleJavascriptInterface = {
@@ -120,6 +121,7 @@ export type BibleJavascriptInterface = {
     llmActionGeneric: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number, text: string) => void,
     noteEditorLlmAction: (contextJson: string) => void,
     getMyDocumentPageRawContent: (callId: number, bookInitials: string, pageKey: string) => void,
+    kgBaseMap: (callId: number) => void,
     saveMyDocumentPageContent: (bookInitials: string, pageId: string, content: string, title: string | null) => void,
     reloadMyDocumentPage: (bookInitials: string) => void,
     regenerateMyDocumentPage: (pageId: string) => void,
@@ -667,6 +669,19 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         return deferredCall((callId) => window.android.getMyDocumentPageRawContent(callId, bookInitials, pageKey));
     }
 
+    /** The base map of the knowledge graph; null when there is none or its file is not a GeoJSON FeatureCollection. */
+    async function kgBaseMap(): Promise<KgBaseMap | null> {
+        const text: string | null = await deferredCall((callId) => window.android.kgBaseMap(callId));
+        if (text == null) return null;
+        try {
+            const map = JSON.parse(text);
+            return map?.type === "FeatureCollection" && Array.isArray(map.features) ? map : null;
+        } catch (e) {
+            console.warn("The knowledge graph base map is not JSON", e);
+            return null;
+        }
+    }
+
     function saveMyDocumentPageContent(bookInitials: string, pageId: string, content: string, title: string | null) {
         window.android.saveMyDocumentPageContent(bookInitials, pageId, content, title);
     }
@@ -766,6 +781,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         llmActionGeneric,
         noteEditorLlmAction,
         getMyDocumentPageRawContent,
+        kgBaseMap,
         saveMyDocumentPageContent,
         reloadMyDocumentPage,
         regenerateMyDocumentPage,

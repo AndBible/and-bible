@@ -128,7 +128,7 @@ object BridgeGenerationPolicy {
         "setClientReady", "documentShown", "console", "selectionCleared", "reportInputFocus", "setEditing", "reportModalState",
         "reportPressInModal", "toast", "crash",
         // Deferred reads answering the page itself.
-        "parseRef", "refChooserDialog", "getMyDocumentPageRawContent",
+        "parseRef", "refChooserDialog", "getMyDocumentPageRawContent", "kgBaseMap",
         // Bookmark, label and StudyPad data, addressed by id.
         "saveBookmarkNote", "saveGenericBookmarkNote", "removeBookmark", "removeGenericBookmark", "assignLabels",
         "genericAssignLabels", "setBookmarkEditAction", "createNewStudyPadEntry", "deleteStudyPadEntry",
