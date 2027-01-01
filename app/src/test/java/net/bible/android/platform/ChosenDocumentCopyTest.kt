@@ -273,6 +273,9 @@ class ChosenDocumentCopyTest {
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
 
+    /** A limit within which the check's thread surely gets to the document, also on a loaded machine. */
+    private val REACHES_THE_READ = 2.seconds
+
     /** Lets a test block the provider and tells whether what the check had opened was closed again. */
     private inner class BlockedRead {
         val release = CountDownLatch(1)
@@ -301,8 +304,8 @@ class ChosenDocumentCopyTest {
         runCatching { resolver.replaceDocument(destination, limit) { throw IOException("broken pipe") } }
     }
 
-    private fun assertFailedSaveKeepsTheDocument() = runBlocking {
-        val result = withTimeoutOrNull(5.seconds) { failingSave(100.milliseconds).await() }
+    private fun assertFailedSaveKeepsTheDocument(limit: Duration = 100.milliseconds) = runBlocking {
+        val result = withTimeoutOrNull(5.seconds) { failingSave(limit).await() }
         assertEquals("the save finished", "broken pipe", result?.exceptionOrNull()?.message)
         assertEquals(emptyList<Uri>(), provider.deleted)
     }
@@ -310,7 +313,7 @@ class ChosenDocumentCopyTest {
     @Test fun aReadThatNeverAnswersDoesNotHoldTheSave() {
         val read = BlockedRead()
         try {
-            assertFailedSaveKeepsTheDocument()
+            assertFailedSaveKeepsTheDocument(REACHES_THE_READ)
             read.release.countDown()
             assertTrue("the late stream is closed", read.closed.await(5, TimeUnit.SECONDS))
             assertEquals("a late answer has no effect", emptyList<Uri>(), provider.deleted)
@@ -321,6 +324,8 @@ class ChosenDocumentCopyTest {
 
     /** Lets the blocked size query go on and waits until the check's thread has done all that it will do. */
     private fun endBlockedQuery(release: CountDownLatch) {
+        // A loaded machine may start the check's thread only after the save's limit.
+        assertTrue(provider.queryStarted.await(5, TimeUnit.SECONDS))
         release.countDown()
         val check = checkNotNull(provider.queryThread)
         check.join(5_000)
@@ -395,7 +400,7 @@ class ChosenDocumentCopyTest {
             }
         }
         try {
-            assertFailedSaveKeepsTheDocument()
+            assertFailedSaveKeepsTheDocument(REACHES_THE_READ)
             release.countDown()
             assertTrue("the late stream is closed", closed.await(5, TimeUnit.SECONDS))
             assertEquals(0, reads.get())

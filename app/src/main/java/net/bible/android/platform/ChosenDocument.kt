@@ -73,7 +73,7 @@ private class UnclosedStream(stream: OutputStream) : FilterOutputStream(stream) 
 /**
  * The answers of a descriptor that has nothing to sync, such as the pipe of a cloud provider. `EBADF` is not one of
  * them: `FuseAppLoop`, behind `StorageManager.openProxyFileDescriptor`, answers it for any failure of the provider
- * that is not an `ErrnoException`. A proxy provider without `onFsync` answers `EINVAL`.
+ * that is not an `ErrnoException`, and for an `ENOSYS`. A proxy provider without `onFsync` answers `EINVAL`.
  */
 private val SYNC_NOT_SUPPORTED = setOf(
     OsConstants.EINVAL, OsConstants.ENOTSUP, OsConstants.EOPNOTSUPP, OsConstants.ENOSYS,
@@ -117,8 +117,8 @@ private fun ContentResolver.open(document: Uri, mode: String): OutputStream =
 /**
  * [readsAsEmpty] with a time limit. A cloud provider may block in it for ever and cancelling a coroutine does not
  * interrupt that, so it runs on a thread of its own that the save only waits for. An answer after [limit] goes nowhere,
- * and no answer means "not known to be empty". Once the wait has ended, the thread starts no read of the document,
- * which is being written by then.
+ * and no answer means "not known to be empty". Before it reads the document, the thread checks that the answer is still
+ * awaited, as the document is being written after the wait.
  */
 private suspend fun ContentResolver.isKnownEmpty(document: Uri, limit: Duration): Boolean {
     val answer = CompletableDeferred<Boolean>()
