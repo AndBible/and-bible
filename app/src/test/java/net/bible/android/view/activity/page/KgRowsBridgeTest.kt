@@ -19,6 +19,7 @@ package net.bible.android.view.activity.page
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import net.bible.android.control.page.knowledgeGraphVerseNames
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.service.common.AndBibleAddons
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
@@ -37,6 +38,8 @@ import net.bible.android.TestBibleApplication
 import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.bibleview.JsHost
+import net.bible.sharedlogic.knowledgegraph.KgVerseNames
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.sharedlogic.knowledgegraph.KgItem
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
@@ -54,6 +57,7 @@ import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -150,12 +154,14 @@ class KgRowsBridgeTest {
         return js.removePrefix(prefix).removeSuffix(");")
     }
 
-    private fun rows(offset: Int, limit: Int) = graph.rows(alef, "mentions", offset, limit, knowledgeGraphLanguage())
+    private fun rows(offset: Int, limit: Int) = graph.rows(alef, "mentions", offset, limit, knowledgeGraphLanguage(),
+        knowledgeGraphVerseNames(session.window.pageManager.currentBible.versification))
 
     @Test fun rowsOfALongSectionFromTheOffset() {
         installAddon()
         val expected = rows(10, 100)
         assertEquals(3, expected.size)
+        assertTrue(expected.none { it.verses!!.name == it.verses!!.osis })
         assertEquals(expected.toJson(), answer(1, alef.toString(), "mentions", 10, 100))
         assertEquals(rows(0, 2).toJson(), answer(2, alef.toString(), "mentions", 0, 2))
     }
@@ -187,16 +193,39 @@ class KgRowsBridgeTest {
 
     @Test fun aFailingReadAnswersNull() {
         val failing = object : KnowledgeGraph by graph {
-            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> =
+            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgItem> =
                 error("unreadable")
         }
         withGraph(failing) { assertEquals("null", answer(1, alef.toString(), "mentions", 0, 10)) }
     }
 
+    @Test fun rowsHaveTheVersificationOfThePageAlsoWhenTheBibleHasChanged() {
+        installAddon()
+        val used = CopyOnWriteArrayList<String?>()
+        val recording = object : KnowledgeGraph by graph {
+            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgItem> {
+                used += names?.versification?.name
+                return emptyList()
+            }
+        }
+        val pages = session.window.pageManager
+        val before = pages.currentBible.versification.name
+        runBlocking { pages.currentGeneralBook.getPageContent(KnowledgeGraphBookKey(alef), KnowledgeGraphBookManager.book) }
+        val bible = pages.currentBible.currentDocument
+        pages.currentBible.onlySetCurrentDocument(Books.installed().getBook("FinRK")!!)
+        try {
+            assertEquals("fixture: another versification", "German", pages.currentBible.versification.name)
+            withGraph(recording) { answer(1, alef.toString(), "mentions", 0, 10) }
+        } finally {
+            pages.currentBible.onlySetCurrentDocument(bible)
+        }
+        assertEquals(listOf(before), used)
+    }
+
     @Test fun atMostFiveHundredRowsAreReadForOneCall() {
         val limits = CopyOnWriteArrayList<Int>()
         val recording = object : KnowledgeGraph by graph {
-            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> {
+            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgItem> {
                 limits += limit
                 return emptyList()
             }

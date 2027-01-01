@@ -22,7 +22,9 @@ KG_PAGES_UPDATE=1 ./gradlew :sharedLogic:jvmTest --tests "net.bible.sharedlogic.
   then `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
 - Words of the data (`type`, `kind`, `role`, `certainty`, keys of facts, section ids) are not texts for the user: the renderer has
   a translated label for those it knows. What to do with others is said below.
-- Verses are in the KJVA versification. They must be converted before they are shown or opened in a Bible with another one.
+- Verses are in the KJVA versification (`first`, `last`, `osis`): links must name it, so that the app converts them when it opens a
+  Bible with another one. Only `name`, the text to show, is in the numbers of the window's Bible and the app's book names. A verse that
+  this Bible does not have is shown with its KJVA numbers.
 
 ## Page keys
 
@@ -117,7 +119,7 @@ A row (an item):
 | Property | Content |
 |---|---|
 | `ref` | the entity of the row, or null: `key`, `type` (as `entityType` above), `name`, and `summary` (one line, or null) |
-| `verses` | the verses of the row, or null: `first` and `last`, both included, as `book * 1000000 + chapter * 1000 + verse`; and `osis`, `Gen.22.3` or `Gen.22.1-Gen.22.19` |
+| `verses` | the verses of the row, or null: `first` and `last`, both included, as `book * 1000000 + chapter * 1000 + verse`; `osis`, `Gen.22.3` or `Gen.22.1-Gen.22.19`; and `name`, the text to show, such as `Gen 22:1-19` |
 | `label` | other text of the row, or null |
 | `role` | what the row is to the page, or null |
 | `certainty` | see [Certainty](#certainty) |
@@ -228,10 +230,10 @@ of the section, so the rows after those on the page start at offset `items.lengt
 `mentions` can have thousands of rows. `mentionBooks` divides them by Bible book, in the same order:
 
 ```json
-"mentionBooks": [{"book": "Gen", "count": 11, "offset": 0}, {"book": "Matt", "count": 2, "offset": 11}]
+"mentionBooks": [{"book": "Gen", "count": 11, "offset": 0, "name": "Gen"}, {"book": "Matt", "count": 2, "offset": 11, "name": "Mat"}]
 ```
 
-`book` is an OSIS book id, `count` the number of its rows, and `offset` the offset of the first of them. The rows of Matthew here are those with
+`book` is an OSIS book id, `name` the short name of the book to show, `count` the number of its rows, and `offset` the offset of the first of them. The rows of Matthew here are those with
 offset 11 and limit 2.
 
 ## Certainty

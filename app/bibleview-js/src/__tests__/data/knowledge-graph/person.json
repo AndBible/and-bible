@@ -13,7 +13,8 @@
     {
       "book": "Gen",
       "count": 1,
-      "offset": 0
+      "offset": 0,
+      "name": "Gen"
     }
   ],
   "sections": [
@@ -113,7 +114,8 @@
           "verses": {
             "first": 1001008,
             "last": 1001008,
-            "osis": "Gen.1.8"
+            "osis": "Gen.1.8",
+            "name": "Gen 1:8"
           },
           "label": null,
           "role": null,

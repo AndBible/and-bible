@@ -27,6 +27,7 @@ import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedlogic.knowledgegraph.KgPage
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.crosswire.jsword.versification.Versification
 import org.koin.mp.KoinPlatform
 import net.bible.sharedcore.log.Log
 import net.bible.android.common.toV11n
@@ -94,13 +95,23 @@ class CurrentGeneralBookPage internal constructor(
     override fun updateKeyFromScrolledOsisRef(osisRef: String): Boolean =
         !isKnowledgeGraphShown && super.updateKeyFromScrolledOsisRef(osisRef)
 
+    /**
+     * The versification that the knowledge graph page of this window was made with. Its later rows use the same one, also
+     * when the window's Bible has changed meanwhile.
+     */
+    var knowledgeGraphVersification: Versification? = null
+        private set
+
     override suspend fun getPageContent(key: Key, document: Book): Document {
         if (!document.isKnowledgeGraph) return super.getPageContent(key, document)
         val kgKey = (key as? KnowledgeGraphBookKey)?.kgKey ?: KgKey.parse(key.getOsisRef()) ?: KgKey.Start
+        val versification = pageManager.currentBible.versification
         // Reads a file, and the caller may be on the main thread.
         val page = withContext(Dispatchers.IO) {
-            KoinPlatform.getKoin().get<KnowledgeGraph>().page(kgKey, knowledgeGraphLanguage())
+            KoinPlatform.getKoin().get<KnowledgeGraph>()
+                .page(kgKey, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
         }
+        knowledgeGraphVersification = versification
         if (page is KgPage.Entity) (key as? KnowledgeGraphBookKey)?.title = page.name
         annotateKey = null
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)

@@ -15,11 +15,23 @@
   - If not, see http://www.gnu.org/licenses/.
   -->
 <template>
-  <div>{{ document.page.type }}</div>
+  <EntityPage v-if="page.type === 'entity'" :page="page"/>
+  <VersesPage v-else-if="page.type === 'verses'" :page="page" :page-key="document.key"/>
+  <ChoicePage v-else-if="page.type === 'choice'" :page="page" :page-key="document.key"/>
+  <WordPage v-else-if="page.type === 'word'" :page="page" :page-key="document.key"/>
+  <StartPage v-else-if="page.type === 'start'" :page="page" :page-key="document.key"/>
+  <UnavailablePage v-else :page="page"/>
 </template>
 
 <script setup lang="ts">
+import ChoicePage from "@/components/knowledge-graph/ChoicePage.vue";
+import EntityPage from "@/components/knowledge-graph/EntityPage.vue";
+import StartPage from "@/components/knowledge-graph/StartPage.vue";
+import UnavailablePage from "@/components/knowledge-graph/UnavailablePage.vue";
+import VersesPage from "@/components/knowledge-graph/VersesPage.vue";
+import WordPage from "@/components/knowledge-graph/WordPage.vue";
 import {KnowledgeGraphDocument} from "@/types/documents";
 
-defineProps<{ document: KnowledgeGraphDocument }>()
+const props = defineProps<{ document: KnowledgeGraphDocument }>();
+const {page} = props.document;
 </script>

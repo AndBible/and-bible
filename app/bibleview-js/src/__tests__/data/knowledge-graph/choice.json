@@ -3,7 +3,8 @@
   "verses": {
     "first": 1001005,
     "last": 1001005,
-    "osis": "Gen.1.5"
+    "osis": "Gen.1.5",
+    "name": "Gen 1:5"
   },
   "strong": "H9001",
   "sections": [
@@ -20,7 +21,8 @@
           "verses": {
             "first": 1001001,
             "last": 1001001,
-            "osis": "Gen.1.1"
+            "osis": "Gen.1.1",
+            "name": "Gen 1:1"
           },
           "label": null,
           "role": null,
@@ -40,7 +42,8 @@
           "verses": {
             "first": 1001003,
             "last": 1001003,
-            "osis": "Gen.1.3"
+            "osis": "Gen.1.3",
+            "name": "Gen 1:3"
           },
           "label": null,
           "role": null,
