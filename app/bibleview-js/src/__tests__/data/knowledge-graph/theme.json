@@ -134,7 +134,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001022,
-            "osis": "Gen.1.20-Gen.1.22"
+            "osis": "Gen.1.20-Gen.1.22",
+            "name": "Gen 1:20-22"
           },
           "label": null,
           "role": null,
@@ -155,7 +156,8 @@
           "verses": {
             "first": 1001022,
             "last": 1001030,
-            "osis": "Gen.1.22-Gen.1.30"
+            "osis": "Gen.1.22-Gen.1.30",
+            "name": "Gen 1:22-30"
           },
           "label": null,
           "role": null,

@@ -33,7 +33,10 @@ export interface KgRef {
 export interface KgVerseRange {
     first: number
     last: number
+    /** For links. */
     osis: string
+    /** For the reader: in the app's book names and the numbers of the window's Bible. */
+    name: string
 }
 
 export interface KgName {
@@ -91,6 +94,7 @@ export interface KgTypeCount {
 
 export interface KgBookCount {
     book: string
+    name: string
     count: number
     offset: number
 }

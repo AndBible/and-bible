@@ -59,6 +59,7 @@ import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import kotlin.uuid.Uuid
 import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KgVerseNames
 import net.bible.sharedlogic.knowledgegraph.toJson
 import kotlin.math.abs
 import net.bible.sharedcore.bookmark.BookmarkDisplayStyle
@@ -82,6 +83,10 @@ val VerseRange.abbreviated: String get() = withMonitor(bookNameMonitor) {
         BookName.setFullBookName(wasFullBookName)
     }
 }
+
+/** The names of the verses of knowledge graph pages in the numbers of [versification], short as [abbreviated]. */
+fun knowledgeGraphVerseNames(versification: Versification) =
+    KgVerseNames(versification, { it.abbreviated }, { versification.getShortName(it) })
 
 interface Document {
     suspend fun contentMap(): Map<String, Any>

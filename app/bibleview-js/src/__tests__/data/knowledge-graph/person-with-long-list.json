@@ -48,7 +48,8 @@
     {
       "book": "Gen",
       "count": 13,
-      "offset": 0
+      "offset": 0,
+      "name": "Gen"
     }
   ],
   "sections": [
@@ -175,7 +176,8 @@
           "verses": {
             "first": 1002005,
             "last": 1002009,
-            "osis": "Gen.2.5-Gen.2.9"
+            "osis": "Gen.2.5-Gen.2.9",
+            "name": "Gen 2:5-9"
           },
           "label": null,
           "role": null,
@@ -193,7 +195,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001025,
-            "osis": "Gen.1.20-Gen.1.25"
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
           },
           "label": null,
           "role": "offerer",
@@ -257,7 +260,8 @@
           "verses": {
             "first": 1003005,
             "last": 1003006,
-            "osis": "Gen.3.5-Gen.3.6"
+            "osis": "Gen.3.5-Gen.3.6",
+            "name": "Gen 3:5-6"
           },
           "label": null,
           "role": null,
@@ -278,7 +282,8 @@
           "verses": {
             "first": 1001001,
             "last": 1001001,
-            "osis": "Gen.1.1"
+            "osis": "Gen.1.1",
+            "name": "Gen 1:1"
           },
           "label": null,
           "role": null,
@@ -291,7 +296,8 @@
           "verses": {
             "first": 1001002,
             "last": 1001002,
-            "osis": "Gen.1.2"
+            "osis": "Gen.1.2",
+            "name": "Gen 1:2"
           },
           "label": null,
           "role": null,
@@ -304,7 +310,8 @@
           "verses": {
             "first": 1001004,
             "last": 1001004,
-            "osis": "Gen.1.4"
+            "osis": "Gen.1.4",
+            "name": "Gen 1:4"
           },
           "label": null,
           "role": null,
@@ -317,7 +324,8 @@
           "verses": {
             "first": 1001005,
             "last": 1001005,
-            "osis": "Gen.1.5"
+            "osis": "Gen.1.5",
+            "name": "Gen 1:5"
           },
           "label": null,
           "role": null,
@@ -330,7 +338,8 @@
           "verses": {
             "first": 1001006,
             "last": 1001006,
-            "osis": "Gen.1.6"
+            "osis": "Gen.1.6",
+            "name": "Gen 1:6"
           },
           "label": null,
           "role": "referred",
@@ -343,7 +352,8 @@
           "verses": {
             "first": 1001008,
             "last": 1001008,
-            "osis": "Gen.1.8"
+            "osis": "Gen.1.8",
+            "name": "Gen 1:8"
           },
           "label": null,
           "role": "referred",
@@ -356,7 +366,8 @@
           "verses": {
             "first": 1001012,
             "last": 1001012,
-            "osis": "Gen.1.12"
+            "osis": "Gen.1.12",
+            "name": "Gen 1:12"
           },
           "label": null,
           "role": null,
@@ -369,7 +380,8 @@
           "verses": {
             "first": 1001016,
             "last": 1001016,
-            "osis": "Gen.1.16"
+            "osis": "Gen.1.16",
+            "name": "Gen 1:16"
           },
           "label": null,
           "role": "referred",
@@ -382,7 +394,8 @@
           "verses": {
             "first": 1001017,
             "last": 1001017,
-            "osis": "Gen.1.17"
+            "osis": "Gen.1.17",
+            "name": "Gen 1:17"
           },
           "label": null,
           "role": null,
@@ -395,7 +408,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001020,
-            "osis": "Gen.1.20"
+            "osis": "Gen.1.20",
+            "name": "Gen 1:20"
           },
           "label": null,
           "role": null,

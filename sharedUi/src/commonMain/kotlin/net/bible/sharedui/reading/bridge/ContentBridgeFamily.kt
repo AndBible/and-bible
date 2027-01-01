@@ -33,6 +33,7 @@ import net.bible.sharedcore.docs.HelpLinks
 import net.bible.service.common.displayName
 import net.bible.service.llm.PromptContext
 import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
+import net.bible.android.control.page.knowledgeGraphVerseNames
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.toJson
@@ -300,15 +301,18 @@ internal class ContentBridgeFamily(
     /**
      * Answers the JS promise [callId] with the rows of [section] of the knowledge graph page [key], from [offset] on,
      * at most [limit] and [MAX_KG_ROWS]. The list is empty for a request that has no rows, and `null` is answered for
-     * a failing read. The caller has already answered `null` for a disposed session.
+     * a failing read. Verses are named as on the page that the window shows. The caller has already answered `null` for a disposed session.
      */
     fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) {
         session.scope.launch {
             val json = try {
+                val names = session.window.pageManager.run {
+                    knowledgeGraphVerseNames(currentGeneralBook.knowledgeGraphVersification ?: currentBible.versification)
+                }
                 // Reads a file.
                 withContext(Dispatchers.IO) {
                     val rows = KgKey.parse(key)?.let {
-                        knowledgeGraph().rows(it, section, offset, minOf(limit, MAX_KG_ROWS), knowledgeGraphLanguage())
+                        knowledgeGraph().rows(it, section, offset, minOf(limit, MAX_KG_ROWS), knowledgeGraphLanguage(), names)
                     }
                     rows.orEmpty().toJson()
                 }

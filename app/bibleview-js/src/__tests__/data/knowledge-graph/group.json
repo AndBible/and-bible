@@ -13,7 +13,8 @@
     {
       "book": "Gen",
       "count": 2,
-      "offset": 0
+      "offset": 0,
+      "name": "Gen"
     }
   ],
   "sections": [
@@ -47,7 +48,8 @@
           "verses": {
             "first": 1001014,
             "last": 1001014,
-            "osis": "Gen.1.14"
+            "osis": "Gen.1.14",
+            "name": "Gen 1:14"
           },
           "label": null,
           "role": null,
@@ -60,7 +62,8 @@
           "verses": {
             "first": 1001017,
             "last": 1001017,
-            "osis": "Gen.1.17"
+            "osis": "Gen.1.17",
+            "name": "Gen 1:17"
           },
           "label": null,
           "role": null,

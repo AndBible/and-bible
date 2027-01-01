@@ -20,7 +20,8 @@
     {
       "book": "Gen",
       "count": 4,
-      "offset": 0
+      "offset": 0,
+      "name": "Gen"
     }
   ],
   "sections": [
@@ -59,7 +60,8 @@
           "verses": {
             "first": 1002005,
             "last": 1002009,
-            "osis": "Gen.2.5-Gen.2.9"
+            "osis": "Gen.2.5-Gen.2.9",
+            "name": "Gen 2:5-9"
           },
           "label": null,
           "role": "destination",
@@ -77,7 +79,8 @@
           "verses": {
             "first": 1001020,
             "last": 1001025,
-            "osis": "Gen.1.20-Gen.1.25"
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
           },
           "label": null,
           "role": null,
@@ -95,7 +98,8 @@
           "verses": {
             "first": 1002011,
             "last": 1002015,
-            "osis": "Gen.2.11-Gen.2.15"
+            "osis": "Gen.2.11-Gen.2.15",
+            "name": "Gen 2:11-15"
           },
           "label": null,
           "role": "origin",
@@ -116,7 +120,8 @@
           "verses": {
             "first": 1003011,
             "last": 1003011,
-            "osis": "Gen.3.11"
+            "osis": "Gen.3.11",
+            "name": "Gen 3:11"
           },
           "label": null,
           "role": null,
@@ -171,7 +176,8 @@
           "verses": {
             "first": 1001001,
             "last": 1001001,
-            "osis": "Gen.1.1"
+            "osis": "Gen.1.1",
+            "name": "Gen 1:1"
           },
           "label": null,
           "role": null,
@@ -184,7 +190,8 @@
           "verses": {
             "first": 1001031,
             "last": 1001031,
-            "osis": "Gen.1.31"
+            "osis": "Gen.1.31",
+            "name": "Gen 1:31"
           },
           "label": null,
           "role": null,
@@ -197,7 +204,8 @@
           "verses": {
             "first": 1002009,
             "last": 1002009,
-            "osis": "Gen.2.9"
+            "osis": "Gen.2.9",
+            "name": "Gen 2:9"
           },
           "label": null,
           "role": null,
@@ -210,7 +218,8 @@
           "verses": {
             "first": 1003011,
             "last": 1003011,
-            "osis": "Gen.3.11"
+            "osis": "Gen.3.11",
+            "name": "Gen 3:11"
           },
           "label": null,
           "role": null,
