@@ -33,4 +33,27 @@ class NativeSqlitePathTest {
         val path = "C:\\..\\..\\" + List(30) { "folder$it" }.joinToString("\\") + "\\module.SQLite3"
         assertEquals("\\\\?\\" + longWindowsPath('\\'), nativeSqlitePath(path))
     }
+
+    /** SQLite appends up to 12 characters to the name; the longest path left unprefixed must leave room for them. */
+    @Test fun thePrefixStartsWhereSqlitesOwnFilesWouldNoLongerFit() {
+        fun ofLength(n: Int) = "C:\\" + "a".repeat(n - 3)
+        for (length in listOf(245, 247)) assertEquals(ofLength(length), nativeSqlitePath(ofLength(length)), "$length")
+        for (length in listOf(248, 251, 252, 255, 256, 259, 260, 300))
+            assertEquals("\\\\?\\" + ofLength(length), nativeSqlitePath(ofLength(length)), "$length")
+    }
+
+    @Test fun longUncPathGetsTheUncPrefixAndKeepsItsShare() {
+        val rest = List(30) { "folder$it" }.joinToString("\\") + "\\module.SQLite3"
+        assertEquals("\\\\?\\UNC\\server\\share\\$rest", nativeSqlitePath("\\\\server\\share\\..\\..\\$rest"))
+        assertEquals("\\\\server\\share\\x.db", nativeSqlitePath("\\\\server\\share\\x.db"))
+        for (prefixed in listOf("\\\\?\\C:\\$rest", "\\\\.\\C:\\$rest", "//srv/$rest")) assertEquals(prefixed, nativeSqlitePath(prefixed))
+    }
+
+    @Test fun immutableUriKeepsTheExtendedPrefixOfALongPath() {
+        val long = longWindowsPath('\\')
+        assertEquals("file:%5C%5C%3F%5C" + long.replace("\\", "%5C") + "?immutable=1", immutableUri(long))
+        assertEquals("file:/C:/mods/a%20b.db?immutable=1", immutableUri("C:\\mods\\a b.db"))
+        assertEquals("file:%5C%5Cserver%5Cshare%5Cx.db?immutable=1", immutableUri("\\\\server\\share\\x.db"))
+        assertEquals("file:/a/b%3Fc.db?immutable=1", immutableUri("/a/b?c.db"))
+    }
 }

@@ -64,12 +64,20 @@ private const val SQLITE_OPEN_URI = 0x40
 fun openSqliteImmutable(path: String): SQLiteConnection =
     BundledSQLiteDriver().open(immutableUri(path), SQLITE_OPEN_READONLY or SQLITE_OPEN_URI)
 
-/** `file:` URI of [path] with the characters that are special in a URI percent-encoded, plus `immutable=1`. */
+/**
+ * `file:` URI of [path] with the characters that are special in a URI percent-encoded, plus `immutable=1`. Give it the
+ * plain path: one that needs the extended-length form ([nativeSqlitePath]) gets it here.
+ */
 fun immutableUri(path: String): String {
-    // Windows drive paths become file:/C:/dir/x.
-    val normalized = path.replace('\\', '/').let { if (it.length > 1 && it[1] == ':') "/$it" else it }
+    val native = nativeSqlitePath(path)
+    val name = when {
+        // `\\?\` only works with backslashes, and "//server/..." would be read as a URI authority: keep them, encoded.
+        native.startsWith("\\\\") -> native
+        // Windows drive paths become file:/C:/dir/x.
+        else -> path.replace('\\', '/').let { if (it.length > 1 && it[1] == ':') "/$it" else it }
+    }
     val sb = StringBuilder("file:")
-    for (b in normalized.encodeToByteArray()) {
+    for (b in name.encodeToByteArray()) {
         val c = b.toInt() and 0xFF
         val plain = c < 0x80 && (c.toChar().isLetterOrDigit() || c.toChar() in "/-_.~:")
         if (plain) sb.append(c.toChar()) else sb.append('%').append("0123456789ABCDEF"[c shr 4]).append("0123456789ABCDEF"[c and 15])
@@ -77,25 +85,31 @@ fun immutableUri(path: String): String {
     return sb.append("?immutable=1").toString()
 }
 
-/** Windows' classic path limit (MAX_PATH, 260 including the terminator). */
-private const val WINDOWS_MAX_PATH = 259
+/**
+ * The longest database path the classic Windows path API takes together with every name SQLite derives from it.
+ * MAX_PATH leaves 259 characters; SQLite appends `-wal`, `-shm`, `-journal` (8) and, for a transaction over attached
+ * databases, `-mj` plus 9 characters (12).
+ */
+private const val WINDOWS_MAX_DATABASE_PATH = 259 - 12
 
 /**
  * The name to hand to native SQLite for [path]. Its Windows VFS opens files with the classic path API, which fails
- * with error 14 (CANTOPEN) beyond MAX_PATH, while the JVM itself handles such paths. An absolute drive path that
- * long gets the `\\?\` extended-length prefix. Every other path, including all Android and POSIX ones, is
- * returned unchanged.
+ * with error 14 (CANTOPEN) beyond MAX_PATH, while the JVM itself handles such paths. An absolute drive or UNC path
+ * that is too long for the database or a file SQLite puts next to it gets the `\\?\` extended-length prefix. Every
+ * other path, including all Android and POSIX ones, is returned unchanged.
  */
 fun nativeSqlitePath(path: String): String {
-    val isWindowsDrivePath = path.length > 2 && path[0].isLetter() && path[1] == ':' && (path[2] == '\\' || path[2] == '/')
-    if (!isWindowsDrivePath || path.length <= WINDOWS_MAX_PATH) return path
+    val isDrive = path.length > 2 && path[0].isLetter() && path[1] == ':' && (path[2] == '\\' || path[2] == '/')
+    val isUnc = path.length > 2 && path.startsWith("\\\\") && path[2] != '?' && path[2] != '.' // not \\?\ or \\.\
+    if (!(isDrive || isUnc) || path.length <= WINDOWS_MAX_DATABASE_PATH) return path
     // The extended prefix disables "/" translation and "." / ".." resolution, so normalise those first.
+    // ".." stops at the drive, or at the server and share.
+    val rootSegments = if (isUnc) 2 else 1
     val segments = ArrayDeque<String>()
     for (part in path.replace('/', '\\').split('\\')) when (part) {
         "", "." -> Unit
-        ".." -> if (segments.size > 1) segments.removeLast()
+        ".." -> if (segments.size > rootSegments) segments.removeLast()
         else -> segments.addLast(part)
     }
-    return "\\\\?\\" + segments.joinToString("\\")
+    return (if (isUnc) "\\\\?\\UNC\\" else "\\\\?\\") + segments.joinToString("\\")
 }
-
