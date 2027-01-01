@@ -19,7 +19,10 @@ const fragment = (bookInitials, features = {type: "greek", keyName: "1"}) =>
 const GREEK = [fragment("DICT_A"), fragment("DICT_B")];
 const morphology = fragment("MORPH", {});
 
-const tab = (page, values) => ({key: `entity/${page.key}`, page, uncertain: false, choiceKey: null, ...values});
+const tab = (page, values) => ({
+    key: `entity/${page.key}`, page, strong: "H1", uncertain: false, referring: false, choiceKey: null, choiceReferring: false,
+    ...values,
+});
 const PERSON = tab(person);
 const PLACE = tab(place);
 
@@ -94,7 +97,8 @@ describe("knowledge graph tabs of the Strong's document", () => {
         expect(titles(wrapper)).toEqual([]);
         expect(android.setStrongsLastTabKind.mock.calls).toEqual([["dictionary"]]);
         expect(appSettings.strongsLastTabKind).toBe("dictionary");
-        expect(android.saveState).toHaveBeenLastCalledWith({selectedStrongsDict: "DICT_B", selectedMorphDict: undefined});
+        expect(android.saveState).toHaveBeenLastCalledWith(
+            {selectedStrongsDict: "DICT_B", selectedMorphDict: undefined, selectedKgTab: null});
 
         await choose(wrapper, "dict_a");
         expect(android.setStrongsLastTabKind).toHaveBeenCalledTimes(1);
@@ -123,7 +127,8 @@ describe("knowledge graph tabs of the Strong's document", () => {
         await choose(wrapper, "dict_a");
         expect(front(wrapper)).toEqual(["dict_a"]);
         expect(entries(wrapper)).toEqual(["DICT_A"]);
-        expect(android.saveState).not.toHaveBeenCalled();
+        expect(android.saveState.mock.calls).toEqual(
+            [[{selectedStrongsDict: "DICT_A", selectedMorphDict: undefined, selectedKgTab: null}]]);
     });
 
     it("does not switch when the setting changes elsewhere", async () => {
@@ -163,8 +168,8 @@ describe("knowledge graph tabs of the Strong's document", () => {
 
     it("shows the choice and the themes pages under their own labels", async () => {
         const {wrapper} = show({knowledgeGraph: [
-            {key: "choice/1/H1", page: choice, uncertain: false, choiceKey: null},
-            {key: "word/G1", page: word, uncertain: false, choiceKey: null},
+            tab(choice, {key: "choice/1/H1"}),
+            tab(word, {key: "word/G1"}),
         ]});
         expect(labels(wrapper).slice(0, 2)).toEqual(["Several", "Themes"]);
         expect(wrapper.get(".kg-page").text()).toContain(strings.kgChoice);
@@ -186,6 +191,101 @@ describe("knowledge graph tabs of the Strong's document", () => {
         const {wrapper} = show({knowledgeGraph: [PERSON]});
         expect(wrapper.text()).not.toContain(strings.kgNotThisOne);
         expect(wrapper.find(".kg-page header .kg-uncertain").exists()).toBe(false);
+    });
+
+    describe("of a word that is no name", () => {
+        const REFERRED = tab(person, {referring: true});
+        const SEVERAL = tab({...choice, referring: true}, {key: "choice/1/H559", referring: true});
+
+        it.each(["entity", "dictionary"])("has the dictionary in front and its tabs last when %s was last", async kind => {
+            const {wrapper, android, appSettings} = show({knowledgeGraph: [REFERRED], appSettings: {strongsLastTabKind: kind}});
+            expect(labels(wrapper)).toEqual(["dict_a", "dict_b", person.name]);
+            expect(front(wrapper)).toEqual(["dict_a"]);
+            expect(entries(wrapper)).toEqual(["DICT_A"]);
+            await choose(wrapper, person.name);
+            expect(titles(wrapper)).toEqual([person.name]);
+            await choose(wrapper, "dict_b");
+            expect(entries(wrapper)).toEqual(["DICT_B"]);
+            expect(android.setStrongsLastTabKind).not.toHaveBeenCalled();
+            expect(appSettings.strongsLastTabKind).toBe(kind);
+        });
+
+        it("has the choice as its tab", () => {
+            const {wrapper} = show({fragments: [GREEK[0]], knowledgeGraph: [SEVERAL]});
+            expect(labels(wrapper)).toEqual(["dict_a", "Several"]);
+            expect(front(wrapper)).toEqual(["dict_a"]);
+        });
+
+        it("shows the page when there is no dictionary entry", () => {
+            const {wrapper} = show({fragments: [], knowledgeGraph: [REFERRED]});
+            expect(titles(wrapper)).toEqual([person.name]);
+        });
+
+        it("has no texts about names", async () => {
+            const {wrapper} = show({fragments: [], knowledgeGraph: [
+                {...REFERRED, choiceKey: "choice/1/H559", choiceReferring: true}, SEVERAL]});
+            expect(wrapper.text()).not.toContain(strings.kgNotThisOne);
+            const link = wrapper.findAll("a").find(a => a.text() === strings.kgNotThisOneReferred);
+            expect(link.attributes("href")).toBe(kgLink("choice/1/H559"));
+            await choose(wrapper, "Several");
+            expect(titles(wrapper)).toEqual([strings.kgChoiceReferred]);
+        });
+
+        it("counts as a name when another number of the word is one", async () => {
+            const {wrapper, android} = show({knowledgeGraph: [PLACE, REFERRED]});
+            expect(labels(wrapper)).toEqual([place.name, person.name, "dict_a", "dict_b"]);
+            expect(front(wrapper)).toEqual([place.name]);
+            await choose(wrapper, "dict_a");
+            expect(android.setStrongsLastTabKind.mock.calls).toEqual([["dictionary"]]);
+        });
+    });
+
+    it("gives the number with a label that is there twice", () => {
+        const {wrapper} = show({knowledgeGraph: [
+            tab(choice, {key: "choice/1/H1", strong: "H1"}), PERSON, tab(choice, {key: "choice/1/H2", strong: "H2"}),
+        ]});
+        expect(labels(wrapper)).toEqual(["Several H1", person.name, "Several H2", "dict_a", "dict_b"]);
+    });
+
+    it("marks the number of a choice and of a themes page as uncertain", async () => {
+        const {wrapper} = show({knowledgeGraph: [
+            tab(choice, {key: "choice/1/H1", uncertain: true}), tab(word, {key: "word/G1", uncertain: true}),
+        ]});
+        // The second paragraph row is in the list of candidates.
+        expect(wrapper.get(".kg-page p .kg-uncertain").text()).toBe(strings.kgCertainty_uncertain);
+        await choose(wrapper, "Themes");
+        expect(wrapper.get(".kg-page header .kg-uncertain").text()).toBe(strings.kgCertainty_uncertain);
+    });
+
+    describe("restored", () => {
+        /** A document shown again with the state that the page saved last. */
+        async function restored(options, ...choices) {
+            const before = show(options);
+            for (const label of choices) await choose(before.wrapper, label);
+            const state = JSON.parse(JSON.stringify(before.android.saveState.mock.lastCall[0]));
+            return show({...options, state}).wrapper;
+        }
+
+        it("has the chosen one of two tabs in front", async () => {
+            expect(front(await restored({knowledgeGraph: [PERSON, PLACE]}, place.name))).toEqual([place.name]);
+        });
+
+        it("has the dictionary in front that was chosen, or the page of a word that is no name", async () => {
+            const knowledgeGraph = [tab(person, {referring: true})];
+            expect(front(await restored({knowledgeGraph}, person.name))).toEqual([person.name]);
+            expect(front(await restored({knowledgeGraph}, person.name, "dict_a"))).toEqual(["dict_a"]);
+            expect(front(await restored({knowledgeGraph: [PERSON]}, "dict_b"))).toEqual(["dict_b"]);
+        });
+
+        it("has the first tab in front when the chosen one is gone", () => {
+            const {wrapper} = show({knowledgeGraph: [PERSON], state: {selectedKgTab: "entity/person:gone"}});
+            expect(front(wrapper)).toEqual([person.name]);
+        });
+
+        it("has the page in front when the dictionary that was is gone", () => {
+            const {wrapper} = show({fragments: [], knowledgeGraph: [PERSON], state: {selectedKgTab: null}});
+            expect(titles(wrapper)).toEqual([person.name]);
+        });
     });
 
     it("is as before without tabs", async () => {

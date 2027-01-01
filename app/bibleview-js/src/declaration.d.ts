@@ -191,7 +191,9 @@ type TranslatedStrings = {
     kgChoice: string
     kgChoiceSeveral: string
     kgChoiceOne: string
+    kgChoiceReferred: string
     kgNotThisOne: string
+    kgNotThisOneReferred: string
     kgTabSeveral: string
     kgTabThemes: string
     kgOpenPage: string

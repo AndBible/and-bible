@@ -126,6 +126,8 @@ export interface KgChoicePage {
     type: "choice"
     verses: KgVerseRange
     strong: string
+    /** The word only refers to the candidates, as a pronoun or a verb does, and does not name them. */
+    referring: boolean
     sections: KgSection[]
     sources: KgSource[]
 }

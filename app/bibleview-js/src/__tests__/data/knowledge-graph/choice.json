@@ -7,6 +7,7 @@
     "name": "Gen 1:5"
   },
   "strong": "H9001",
+  "referring": false,
   "sections": [
     {
       "id": "candidates",

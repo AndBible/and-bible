@@ -28,9 +28,13 @@
       <div v-if="frontKgTab" :key="frontKgTab.id">
         <EntityPage v-if="frontKgTab.page.type === 'entity'" compact
                     :page="frontKgTab.page" :uncertain="frontKgTab.uncertain"/>
-        <ChoicePage v-else-if="frontKgTab.page.type === 'choice'" :page="frontKgTab.page" :page-key="frontKgTab.key"/>
-        <WordPage v-else-if="frontKgTab.page.type === 'word'" :page="frontKgTab.page" :page-key="frontKgTab.key"/>
-        <p v-if="frontKgTab.choiceKey"><a :href="kgLink(frontKgTab.choiceKey)">{{ strings.kgNotThisOne }}</a></p>
+        <ChoicePage v-else-if="frontKgTab.page.type === 'choice'" 
+                    :page="frontKgTab.page" :page-key="frontKgTab.key" :uncertain="frontKgTab.uncertain"/>
+        <WordPage v-else-if="frontKgTab.page.type === 'word'"
+                  :page="frontKgTab.page" :page-key="frontKgTab.key" :uncertain="frontKgTab.uncertain"/>
+        <p v-if="frontKgTab.choiceKey"><a :href="kgLink(frontKgTab.choiceKey)">{{
+          frontKgTab.choiceReferring ? strings.kgNotThisOneReferred : strings.kgNotThisOne
+        }}</a></p>
       </div>
       <div v-for="[strongsKey, fragments] in shownStrongsEntries" :key="strongsKey" class="strongs-group">
         <div class="strongs-header">
@@ -161,15 +165,23 @@ function kgTabLabel({page}: KgTab): string {
 
 // A colon is not in the initials of a dictionary.
 const kgTabs = computed(() =>
-    (props.document.knowledgeGraph ?? []).map((tab, index) => ({...tab, id: `kg:${index}`})));
+    (props.document.knowledgeGraph ?? []).map(tab => ({...tab, id: `kg:${tab.key}`})));
 
-const strongsTabsConfig = computed<Tab[]>(() => [
-    ...kgTabs.value.map(tab => ({id: tab.id, label: kgTabLabel(tab)})),
-    ...[...strongsDictionaries.value.entries()].map(([initials, abbreviation]) => ({
+/** The tapped word names nothing: it is a verb or a pronoun, and the reader is more likely after the dictionary. */
+const isNoName = computed(() => kgTabs.value.length > 0 && kgTabs.value.every(tab => tab.referring));
+
+const strongsTabsConfig = computed<Tab[]>(() => {
+    const labels = kgTabs.value.map(kgTabLabel);
+    const ofGraph = kgTabs.value.map(({id, strong}, index) => {
+        const label = labels[index];
+        return {id, label: labels.indexOf(label) === labels.lastIndexOf(label) ? label : `${label} ${strong}`};
+    });
+    const ofDictionaries = [...strongsDictionaries.value.entries()].map(([initials, abbreviation]) => ({
         id: initials,
         label: abbreviation,
-    })),
-]);
+    }));
+    return isNoName.value ? [...ofDictionaries, ...ofGraph] : [...ofGraph, ...ofDictionaries];
+});
 
 const morphTabsConfig = computed<Tab[]>(() =>
     [...morphDictionaries.value.entries()].map(([initials, abbreviation]) => ({
@@ -206,8 +218,14 @@ watch(morphDictionaries, (dicts) => {
 
 /** The knowledge graph tab in front; none when a dictionary is. Read once: another window must not switch the tab. */
 function initialKgTabId(): string | undefined {
-    const dictionaryFirst = appSettings.strongsLastTabKind === "dictionary" && strongsDictionaries.value.size > 0;
-    return dictionaryFirst ? undefined : kgTabs.value[0]?.id;
+    const first = kgTabs.value[0]?.id;
+    // A window that is shown again has what was in front.
+    const saved = props.document.state?.selectedKgTab;
+    const savedTab = kgTabs.value.find(tab => tab.key === saved);
+    if (savedTab) return savedTab.id;
+    if (strongsDictionaries.value.size === 0) return first;
+    const dictionaryFirst = saved === null || isNoName.value || appSettings.strongsLastTabKind === "dictionary";
+    return dictionaryFirst ? undefined : first;
 }
 
 const selectedKgTabId = ref<string | undefined>(initialKgTabId());
@@ -218,7 +236,7 @@ function handleStrongsTabChange(tabId: string) {
     const kind: StrongsTabKind = isKgTab ? "entity" : "dictionary";
     // Against the setting, not the tab in front: another window may have changed it. With one kind there is no choice.
     const hasBothKinds = kgTabs.value.length > 0 && strongsDictionaries.value.size > 0;
-    if (hasBothKinds && kind !== appSettings.strongsLastTabKind) {
+    if (hasBothKinds && !isNoName.value && kind !== appSettings.strongsLastTabKind) {
         android.setStrongsLastTabKind(kind);
         appSettings.strongsLastTabKind = kind;
     }
@@ -256,11 +274,11 @@ function saveState() {
     android.saveState({
         selectedStrongsDict: selectedStrongsDict.value,
         selectedMorphDict: selectedMorphDict.value,
+        ...(kgTabs.value.length > 0 ? {selectedKgTab: frontKgTab.value?.key ?? null} : {}),
     });
 }
 
-watch(selectedStrongsDict, saveState);
-watch(selectedMorphDict, saveState);
+watch([selectedStrongsDict, selectedMorphDict, selectedKgTabId], saveState);
 
 function findAllLink(frag: OsisFragmentType): string | null {
     const {type: featureType = null, keyName: featureKeyName = null} = frag.features;

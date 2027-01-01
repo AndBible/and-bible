@@ -89,6 +89,7 @@ const occurrenceOf = useVerseWord(
         .filter(arg => arg.startsWith("strong="))
         .map(arg => arg.slice("strong=".length)),
     () => `${rawAppSettings.strongsNumbering} ${rawProps.lemma}`,
+    () => ({positions: rawProps.src?.split(" ").filter(Boolean) ?? [], isSplit: rawProps.type === "x-split"}),
 );
 // set_config gives a new object each time: as a computed, only a change renders the link again.
 const hasKnowledgeGraph = computed(() => !!appSettings.knowledgeGraph?.available);

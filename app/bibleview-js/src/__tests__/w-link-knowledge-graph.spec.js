@@ -130,6 +130,27 @@ describe("knowledge graph parameters of a word link", () => {
         expect(occurrences()).toEqual(["1", "2"]);
     });
 
+    const split = 'type="x-split" subType="x-28"';
+
+    it.each([
+        ["the later one marked", 'src="12"', `src="12" ${split}`],
+        ["the earlier one marked", `src="12" ${split}`, 'src="12"'],
+        ["both marked", `src="12" ${split}`, `src="12" ${split}`],
+        ["one of them with a further word", 'src="11 12"', `src="12" ${split}`],
+    ])("counts the parts of a split word once, %s", (_name, first, second) => {
+        segment(verse(w("strong:G01", "a", 'src="3"') + w("strong:G01", "to put", first) + w("strong:G02", "her", 'src="13"')
+            + w("strong:G01", "away", second) + w("strong:G01", "b", 'src="20"')));
+        expect(occurrences()).toEqual(["1", "2", "1", "2", "3"]);
+        expect(wrapper.findAll("a.strongs").map(link => /kg-occ=(\d+)/.exec(tapped(link))[1])).toEqual(["1", "2", "1", "2", "3"]);
+    });
+
+    it("counts words apart that are not split, or come from different words", () => {
+        segment(verse(w("strong:G01", "and", 'src="22 26"') + w("strong:G01", "and", 'src="22 26"')
+            + w("strong:G01", "x", `src="30" ${split}`) + w("strong:G01", "y", `src="31" ${split}`)
+            + w("strong:G01", "z", split) + w("strong:G01", "z", split)));
+        expect(occurrences()).toEqual(["1", "2", "3", "4", "5", "6"]);
+    });
+
     it("counts each verse apart", () => {
         segment("<div>" + verse(w("strong:H01")) + verse(w("strong:H01"), "Gen.22.4", 101) + "</div>");
         expect(hrefs()).toEqual([

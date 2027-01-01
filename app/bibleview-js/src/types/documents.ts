@@ -45,6 +45,11 @@ export interface BaseDocument {
 export type StrongsDocumentState = {
     selectedStrongsDict?: string
     selectedMorphDict?: string
+    /**
+     * With tabs of the knowledge graph: the [KgTab.key] of the one in front, null when a dictionary was. Absent when the
+     * reader chose nothing.
+     */
+    selectedKgTab?: string | null
 }
 
 /** What the knowledge graph has for a tapped word: a tab beside the dictionaries. */
@@ -52,10 +57,16 @@ export type KgTab = {
     /** The key of [page], such as `entity/person:abraham`. */
     key: string
     page: KgPage
-    /** Whether the word means the entity of [page] is open to doubt. */
+    /** The Strong's number that led to [page]. */
+    strong: string
+    /** Whether the word means what [page] shows is open to doubt. */
     uncertain: boolean
+    /** The word only refers to what [page] shows, as a pronoun or a verb does, and does not name it. */
+    referring: boolean
     /** The key of the page with all that the word can mean here, when [page] is only one of them. */
     choiceKey: string | null
+    /** As [referring], for the page of [choiceKey]. */
+    choiceReferring: boolean
 }
 
 export interface MultiFragmentDocument extends BaseDocument {
