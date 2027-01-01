@@ -70,6 +70,48 @@ class ExportStudyPadsTest {
         } finally { controller.pause().stop().destroy() }
     }
 
+    /** #4465: a full storage leaves neither a cut-off archive nor the working database behind. */
+    @Test fun aFailedExportLeavesNoFile() = runBlocking {
+        val controller = Robolectric.buildActivity(CalculatorComposeActivity::class.java).setup()
+        val backup = org.koin.java.KoinJavaComponent.get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java)
+        val environment = org.koin.java.KoinJavaComponent.get<net.bible.sharedcore.platform.AppEnvironment>(net.bible.sharedcore.platform.AppEnvironment::class.java)
+        val realSink = backup.openSink
+        val failure = okio.IOException("write failed: ENOSPC (No space left on device)")
+        try {
+            val pad = BookmarkEntities.Label(name = "Failing export pad")
+            DatabaseContainer.instance.bookmarkDb.bookmarkDao().insert(pad)
+            backup.openSink = { path ->
+                object : okio.ForwardingSink(realSink(path)) {
+                    override fun write(source: okio.Buffer, byteCount: Long) {
+                        super.write(source, byteCount / 2)
+                        flush()
+                        throw failure
+                    }
+                }
+            }
+            fun files() = listOf(backup.internalDbBackupDir.toString(), environment.tmpDir)
+                .flatMap { dir -> File(dir).list().orEmpty().map { "$dir/$it" } }.toSet()
+            val before = files()
+            val host = object : BackupHost {
+                override suspend fun deliver(file: String, fileName: String, mode: SaveOrShare, shareMimeType: String, saveMimeType: String, subject: String?, message: String?, chooserTitle: String): DeliveryResult = error("unused")
+                override suspend fun pickBackupFile(mime: String): PickedSource? = error("unused")
+                override suspend fun openInput(source: PickedSource): Source = error("unused")
+                override suspend fun showErrorReport(message: String, cause: Throwable?) = error(message)
+                override suspend fun restoreModules() = error("unused")
+            }
+
+            val thrown = runCatching {
+                exportStudyPads(controller.get(), pad, chooseDestination = { SaveOrShare.SHARE }, host = host)
+            }.exceptionOrNull()
+
+            assertTrue("$thrown", generateSequence(thrown) { it.cause }.any { it === failure })
+            assertEquals(emptySet<String>(), files() - before)
+        } finally {
+            backup.openSink = realSink
+            controller.pause().stop().destroy()
+        }
+    }
+
     /** Runs a real export of one pad and returns a copy of the delivered archive. */
     private fun exportOnePad(): File {
         val controller = Robolectric.buildActivity(CalculatorComposeActivity::class.java).setup()
