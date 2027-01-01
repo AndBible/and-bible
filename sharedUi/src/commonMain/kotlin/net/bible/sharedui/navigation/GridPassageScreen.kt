@@ -84,6 +84,7 @@ import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.components.volumeScrollTarget
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.theme.monoBorder
+import net.bible.sharedui.theme.LocalDisplayColorMode
 import net.bible.sharedui.theme.isPureMonochrome
 
 /**
@@ -369,19 +370,15 @@ private fun GridCell(
     filledWidth: Int?,
     onPick: (Int) -> Unit,
 ) {
-    // M3 neutral + accent, theme-aware throughout (no hardcoded dark): an inactive cell is the
-    // neutral tonal surface tinted a quarter-step towards its book's category colour — classic's
-    // category signal, see categoryChipColor — and the current cell is a filled primary container.
-    // The current cell deliberately keeps M3's accent rather than classic's category fill: now that
-    // every OTHER cell carries the category hue, reusing it for "current" would weaken the very
-    // signal the tint adds.
+    // An inactive cell has its book's category colour; the current cell is a filled primary container, M3's accent,
+    // because every other cell already carries a category hue.
     val container = when {
         b.isCurrent -> MaterialTheme.colorScheme.primaryContainer
-        else -> categoryChipColor(b.colorGroup, MaterialTheme.colorScheme.surfaceVariant)
+        else -> categoryChipColor(b.colorGroup)
     }
     val textColor = when {
         b.isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onCategoryChip(LocalDisplayColorMode.current)
     }
     // A long-name cell has the abbreviation (bold) on top and the full name below; these are their sizes.
     val density = LocalDensity.current

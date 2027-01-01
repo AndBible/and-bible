@@ -17,68 +17,57 @@
 
 package net.bible.sharedcore.theme
 
-/** The classic `getBookColorAndGroup` palette (ARGB), one per Bible-book category `0..9`. */
-private val CATEGORY_BASE = intArrayOf(
-    0xFFCCCCFE.toInt(), // 0 Pentateuch
-    0xFFFECC9B.toInt(), // 1 History
-    0xFF99FF99.toInt(), // 2 Wisdom
-    0xFFFF99FF.toInt(), // 3 Major prophets
-    0xFFFFFECD.toInt(), // 4 Minor prophets
-    0xFFFF9703.toInt(), // 5 Gospel
-    0xFF0099FF.toInt(), // 6 Acts
-    0xFFFFFF31.toInt(), // 7 Pauline
-    0xFF67CC66.toInt(), // 8 General epistles
-    0xFFFE33FF.toInt(), // 9 Revelation
+import net.bible.service.common.DisplayColorMode
+
+/**
+ * The cell colours of the "Choose passage" grid, one per Bible-book category `0..9` and the last one for every other
+ * book (the deuterocanonical ones).
+ *
+ * The hues are those of the classic `getBookColorAndGroup` palette; lightness and saturation were searched numerically
+ * so that two categories which can be next to each other in some layout of the grid differ by at least 15 in CIEDE2000
+ * (any two by at least 10), still differ for a reader with red-green colour blindness, and leave more contrast to the
+ * text than `surfaceVariant` did (#4470). The colours therefore depend on each other: after changing one, run
+ * `GridCategoryDifferenceTest` and `GridCategoryTintContrastTest`.
+ *
+ * They are fixed colours and not tints of the theme's surface. A tint (the earlier design) has to stay at the surface's
+ * own lightness and close to its hue, which left some neighbours only 5 apart.
+ */
+private val CATEGORY_LIGHT = intArrayOf(
+    0xFFCCD0F7.toInt(), // 0 Pentateuch: lavender
+    0xFFE7C48B.toInt(), // 1 History: tan
+    0xFFAFE8AE.toInt(), // 2 Wisdom: green
+    0xFFFFE0EB.toInt(), // 3 Major prophets: pink
+    0xFFF4F3D5.toInt(), // 4 Minor prophets: cream
+    0xFFF8B88C.toInt(), // 5 Gospel: orange
+    0xFFBFDFFB.toInt(), // 6 Acts: blue
+    0xFFFAE37D.toInt(), // 7 Pauline: yellow
+    0xFFABD0BA.toInt(), // 8 General epistles: grey-green
+    0xFFDCB4D9.toInt(), // 9 Revelation: magenta
+    0xFFD1EBE9.toInt(), // other: pale teal
 )
 
-/** Classic's `OTHER_COLOR` — the Acts blue, reused for deuterocanonical/unknown books. */
-private const val OTHER_BASE = 0xFF0099FF.toInt()
+/** [CATEGORY_LIGHT] for a dark theme. */
+private val CATEGORY_DARK = intArrayOf(
+    0xFF3C3F6B.toInt(), // 0 Pentateuch
+    0xFF604A2A.toInt(), // 1 History
+    0xFF185740.toInt(), // 2 Wisdom
+    0xFF634054.toInt(), // 3 Major prophets
+    0xFF2C271C.toInt(), // 4 Minor prophets
+    0xFF5F351C.toInt(), // 5 Gospel
+    0xFF1A4977.toInt(), // 6 Acts
+    0xFF58500B.toInt(), // 7 Pauline
+    0xFF263F33.toInt(), // 8 General epistles
+    0xFF4C2C58.toInt(), // 9 Revelation
+    0xFF194C51.toInt(), // other
+)
 
 /**
- * The raw category colour for a `GridButton.colorGroup`; any out-of-range group (notably `-1`, which
- * the host uses for deuterocanonical books) falls back to [OTHER_BASE].
- *
- * This lives in `:sharedCore` rather than beside the composable that consumes it so the tint maths
- * is unit-testable: `ColorMathTest` sweeps every category through [blendArgb] to prove the bounded
- * luminance shift the tinted chip depends on. A copy of the table in the test could drift from the
- * one being rendered, which is exactly the bug the sweep is meant to catch.
- *
- * Display-colour-mode handling is NOT applied here — the caller wraps this in
- * [accentArgbFor] so the grey-base modes grey the tint (the chip palette uses ink in
- * MONOCHROME/COLOR_EINK instead).
+ * The fill of a "Choose passage" grid cell whose theme's `surfaceVariant` is [surfaceArgb]: the colour of [colorGroup]
+ * (`GridButton.colorGroup`; any unknown group, notably `-1`, is "other") for a light or a dark theme. The black-and-white
+ * modes have no category colours: there every cell is the plain surface.
  */
-fun categoryBaseArgb(colorGroup: Int): Int =
-    if (colorGroup in CATEGORY_BASE.indices) CATEGORY_BASE[colorGroup] else OTHER_BASE
-
-/**
- * How far the "Choose passage" grid's inactive chip is blended from `surfaceVariant` towards its
- * luminance-matched category colour. Purely a strength dial for the look — unlike a blend towards
- * the *raw* palette, it does not trade against text contrast, because [categoryChipArgb] matches
- * luminance first.
- */
-const val CATEGORY_TINT_FRACTION: Float = 0.5f
-
-/**
- * The "Choose passage" grid's inactive chip: [surfaceArgb] blended [CATEGORY_TINT_FRACTION] of the
- * way towards [categoryArgb] **after** that category colour has been shaded to [surfaceArgb]'s own
- * luminance.
- *
- * The luminance match is what makes this safe, and it was arrived at by measurement rather than
- * taste. Blending straight towards the raw palette does not work: M3 leaves only 5.44:1 between
- * `surfaceVariant` and `onSurfaceVariant` at its worst across seeded schemes, and the categories
- * include near-white creams (`#FFFECD`) that lighten a dark chip fast — the largest fixed fraction
- * still clearing WCAG AA (4.5:1) everywhere measured **0.06**, far too faint to signal anything.
- * Shading the category colour to the surface's luminance first removes that trade entirely: the chip
- * changes hue without materially changing lightness, so the scheme's own text pairing survives (worst
- * measured 5.45:1 at this fraction, against 5.44:1 untinted) and the fraction is free to be chosen
- * for looks.
- *
- * Known cost of the match, recorded rather than worked around: it collapses saturation differences at
- * extreme target luminances, so in a light theme Major prophets (`#FF99FF`) and Revelation
- * (`#FE33FF`) — two magentas that classic distinguishes only by saturation — both land on `#FFD6FF`
- * and become indistinguishable. They stay distinct in a dark theme.
- */
-fun categoryChipArgb(surfaceArgb: Int, categoryArgb: Int): Int {
-    val matched = luminanceMatchedArgb(categoryArgb, relativeLuminance(surfaceArgb))
-    return blendArgb(surfaceArgb, matched, CATEGORY_TINT_FRACTION)
+fun categoryChipArgb(surfaceArgb: Int, colorGroup: Int, mode: DisplayColorMode): Int {
+    if (mode.isGreyBase) return surfaceArgb
+    val palette = if (relativeLuminance(surfaceArgb) < 0.18) CATEGORY_DARK else CATEGORY_LIGHT
+    return palette.getOrElse(colorGroup) { palette.last() }
 }

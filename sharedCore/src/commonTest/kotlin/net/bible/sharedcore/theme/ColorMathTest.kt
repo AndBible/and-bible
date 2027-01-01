@@ -1,7 +1,6 @@
 package net.bible.sharedcore.theme
 
 import net.bible.service.common.DisplayColorMode
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -180,26 +179,7 @@ class ColorMathTest {
         assertEquals(0f, hueFromOffset(10f, 0f))
     }
 
-    // ---- "Choose passage" grid category tint ----
-
-    @Test fun blend_returns_the_endpoints_and_the_midpoint() {
-        val base = 0xFF204060.toInt()
-        val tint = 0xFFA0C0E0.toInt()
-        assertEquals(base, blendArgb(base, tint, 0f), "fraction 0 is the base")
-        assertEquals(tint, blendArgb(base, tint, 1f), "fraction 1 is the tint")
-        // Each channel is 0x80 apart, so the midpoint adds 0x40 to each.
-        assertEquals(0xFF6080A0.toInt(), blendArgb(base, tint, 0.5f))
-    }
-
-    @Test fun blend_clamps_the_fraction_and_forces_opaque_alpha() {
-        val base = 0xFF204060.toInt()
-        val tint = 0xFFA0C0E0.toInt()
-        assertEquals(base, blendArgb(base, tint, -1f), "clamped below")
-        assertEquals(tint, blendArgb(base, tint, 5f), "clamped above")
-        // The chip is drawn as a Surface colour, never composited over anything, so a translucent
-        // input must not leak a translucent fill.
-        assertEquals(0xFF, (blendArgb(0x00204060, 0x40A0C0E0, 0.5f) ushr 24) and 0xFF)
-    }
+    // ---- "Choose passage" grid category colours ----
 
     @Test fun contrast_ratio_matches_the_wcag_endpoints() {
         val white = 0xFFFFFFFF.toInt()
@@ -210,125 +190,27 @@ class ColorMathTest {
         assertEquals(1.0, contrastRatio(black, black), 0.001)
     }
 
-    @Test fun blend_keeps_every_channel_inside_the_base_to_tint_interval() {
-        val base = 0xFF49454F.toInt()
-        val tint = 0xFFFFFECD.toInt()
-        for (f in listOf(0f, 0.1f, 0.25f, 0.5f, 0.75f, 1f)) {
-            val blend = blendArgb(base, tint, f)
-            for (shift in listOf(16, 8, 0)) {
-                val b = (base shr shift) and 0xFF
-                val t = (tint shr shift) and 0xFF
-                val v = (blend shr shift) and 0xFF
-                assertTrue(v >= minOf(b, t) && v <= maxOf(b, t), "f=$f channel $shift: $v not in $b..$t")
-                // +1 for the truncation in blendArgb's Float -> Int conversion.
-                assertTrue(abs(v - b) <= f * abs(t - b) + 1, "f=$f channel $shift moved too far")
-            }
+    @Test fun every_category_has_its_own_opaque_colour_and_unknown_groups_share_another() {
+        for (surface in listOf(0xFFE7E0EC.toInt(), 0xFF49454F.toInt())) {
+            fun chip(group: Int) = categoryChipArgb(surface, group, DisplayColorMode.NORMAL)
+            val all = (0..9).map(::chip) + chip(-1)
+            assertEquals(11, all.distinct().size, "on #${hexOf(surface)}")
+            all.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "opaque") }
+            assertEquals(chip(-1), chip(10), "any out-of-range group is \"other\"")
+            assertEquals(chip(-1), chip(99), "any out-of-range group is \"other\"")
         }
     }
 
-    /**
-     * What is deliberately NOT asserted about [blendArgb], because both are false — and both were
-     * written as assertions in this test's first draft, failed, and were the reason the chip's whole
-     * mechanism changed:
-     *
-     * - **A luminance shift bounded by the blend fraction.** The blend is per-channel in gamma-encoded
-     *   sRGB while relative luminance decodes it through a convex transfer function, so at the bright
-     *   end a quarter-step in channel space is more than a quarter-step in luminance.
-     * - **That the blend's luminance lies between the endpoints'.** Channels move in opposite
-     *   directions, so luminance is not monotone along the blend.
-     *
-     * Both are pinned here as characterisation tests: they are surprising enough that someone will
-     * eventually "fix" one of them, and these say out loud that the behaviour is understood.
-     */
-    @Test fun blend_luminance_is_neither_fraction_bounded_nor_monotone() {
-        // #FFFFFF a quarter of the way to Acts blue #0099FF: luminance 1.0 -> ~0.75, a 0.25 drop where
-        // a linear budget over the 0.71 endpoint gap would allow only ~0.18.
-        val bright = blendArgb(0xFFFFFFFF.toInt(), 0xFF0099FF.toInt(), 0.25f)
-        assertEquals(0xFFBFE5FF.toInt(), bright)
-        val drop = relativeLuminance(0xFFFFFFFF.toInt()) - relativeLuminance(bright)
-        assertTrue(drop > 0.25 * abs(relativeLuminance(0xFF0099FF.toInt()) - 1.0), "shift exceeds a linear budget")
-
-        // #E7E0EC a quarter of the way to the Wisdom green #99FF99: red 231->153 and blue 236->153 fall
-        // while only green rises, so the result is DARKER than the base even though the tint is
-        // lighter. The fraction is spelled out rather than taken from CATEGORY_TINT_FRACTION: this is a
-        // fact about blendArgb at 0.25, and the chip's dial is free to move.
-        val base = 0xFFE7E0EC.toInt()
-        val tint = 0xFF99FF99.toInt()
-        val blend = blendArgb(base, tint, 0.25f)
-        assertTrue(relativeLuminance(tint) > relativeLuminance(base), "the tint is the lighter of the two")
-        assertTrue(
-            relativeLuminance(blend) < relativeLuminance(base),
-            "yet the blend is darker than the base: #${hexOf(blend)}",
-        )
-    }
-
-    @Test fun luminance_matching_hits_the_target_and_keeps_the_extremes_reachable() {
-        val magenta = 0xFFFE33FF.toInt()
-        for (target in listOf(0.0, 0.02, 0.12, 0.35, 0.76, 0.98, 1.0)) {
-            val matched = luminanceMatchedArgb(magenta, target)
-            assertEquals(target, relativeLuminance(matched), 0.02, "target $target -> #${hexOf(matched)}")
-        }
-        // The bracket really does span black to white, so no target is out of reach.
-        assertEquals(0xFF000000.toInt(), luminanceMatchedArgb(magenta, 0.0))
-        assertEquals(0xFFFFFFFF.toInt(), luminanceMatchedArgb(magenta, 1.0))
-    }
-
-    /**
-     * The property the whole design rests on, and — unlike the fraction-bounded claim it replaced —
-     * genuinely scheme-independent: the chip lands at essentially the surface's own luminance, so the
-     * scheme's `surfaceVariant`/`onSurfaceVariant` contrast survives whatever seed A/B batch 4b's
-     * MaterialKolor derivation produces. The absolute contrast figures against real stock and seeded
-     * schemes are measured separately in `GridCategoryTintContrastTest`.
-     */
-    @Test fun the_category_chip_lands_at_the_surface_luminance() {
-        // The real M3 surfaceVariants plus a dense grey sweep. The sweep matters: the worst drift is
-        // NOT at the extremes but in the middle (mid-grey #949494 against the Revelation magenta), so a
-        // list of only the stock values would miss it. `surfaceVariant` is a low-chroma neutral in every
-        // seeded scheme, which is why greys are the right sweep.
-        val bases = listOf(0xFF1D1B20.toInt(), 0xFF49454F.toInt(), 0xFFCAC4D0.toInt(), 0xFFE7E0EC.toInt()) +
-            (0..255 step 8).map { 0xFF000000.toInt() or (it shl 16) or (it shl 8) or it }
-        // 0..9 are the real categories; -1 and 99 both fall through to the OTHER base.
-        val groups = (0..9).toList() + listOf(-1, 99)
-        // 0.05 is a measured ceiling, not a design target: the worst drift over this sweep is 0.044.
-        // Gamma-space blending of two colours of equal luminance but very different chroma does not
-        // preserve luminance exactly, and at mid-grey that error peaks. Harmless — the contrast
-        // consequence is measured directly in GridCategoryTintContrastTest (worst 5.45:1 against 5.44:1
-        // untinted) — but it is why this asserts "lands at" and not "equals".
-        for (base in bases) {
-            for (group in groups) {
-                val chip = categoryChipArgb(base, categoryBaseArgb(group))
-                val drift = abs(relativeLuminance(chip) - relativeLuminance(base))
-                assertTrue(
-                    drift <= 0.05,
-                    "base #${hexOf(base)}, group $group -> #${hexOf(chip)} drifted $drift in luminance",
-                )
-            }
+    @Test fun the_category_colours_follow_the_lightness_of_the_theme() {
+        for (group in -1..9) {
+            val light = relativeLuminance(categoryChipArgb(0xFFE7E0EC.toInt(), group, DisplayColorMode.NORMAL))
+            val dark = relativeLuminance(categoryChipArgb(0xFF49454F.toInt(), group, DisplayColorMode.NORMAL))
+            assertTrue(light > 0.5 && dark < 0.1, "group $group: light $light, dark $dark")
         }
     }
 
-    @Test fun the_category_chip_actually_carries_the_hue_it_is_given() {
-        // The counterpart of the luminance test: matching lightness must not flatten the chip back to
-        // the surface. On the stock light and dark surfaceVariants every category must be a distinct
-        // colour, or the signal this exists to restore is not there.
-        for (base in listOf(0xFFE7E0EC.toInt(), 0xFF49454F.toInt())) {
-            val chips = (0..9).map { categoryChipArgb(base, categoryBaseArgb(it)) }
-            chips.forEachIndexed { i, chip ->
-                assertTrue(chip != base, "group $i left the chip at the plain surface #${hexOf(base)}")
-            }
-            // Major prophets (#FF99FF) and Revelation (#FE33FF) are two magentas classic separates only
-            // by saturation, which the luminance match collapses on a light surface — a known and
-            // accepted cost (see categoryChipArgb), so the count is 9 distinct rather than 10 there.
-            val distinct = chips.distinct().size
-            assertTrue(distinct >= 9, "only $distinct distinct chips on #${hexOf(base)}: $chips")
-        }
-    }
-
-    @Test fun every_category_has_its_own_base_and_unknown_groups_fall_back() {
-        val real = (0..9).map { categoryBaseArgb(it) }
-        assertEquals(real.size, real.distinct().size, "the ten categories must be distinguishable")
-        val other = categoryBaseArgb(-1)
-        assertEquals(other, categoryBaseArgb(99), "any out-of-range group is OTHER")
-        assertEquals(other, categoryBaseArgb(10))
-        real.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF, "category bases are opaque") }
+    @Test fun the_black_and_white_modes_leave_the_surface_untouched() {
+        for (mode in DisplayColorMode.entries - DisplayColorMode.NORMAL) for (group in -1..9)
+            assertEquals(0xFF474747.toInt(), categoryChipArgb(0xFF474747.toInt(), group, mode), "$mode, group $group")
     }
 }
