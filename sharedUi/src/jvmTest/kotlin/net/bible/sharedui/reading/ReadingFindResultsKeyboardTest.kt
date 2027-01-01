@@ -78,6 +78,7 @@ class ReadingFindResultsKeyboardTest {
         actionButton: Boolean = false,
         claimFocus: Boolean? = null,
         touch: Boolean = false,
+        coversScreen: Boolean = false,
     ): Results {
         val result = Results()
         setContent {
@@ -99,6 +100,7 @@ class ReadingFindResultsKeyboardTest {
                             onClose = {},
                             resultCount = count,
                             focusResultsWithoutKeyboard = claimFocus ?: false,
+                            coversScreen = coversScreen,
                             onOpenResult = { result.opened = it },
                             onEditQuery = { result.edits.add(it) },
                             actions = {
@@ -178,6 +180,15 @@ class ReadingFindResultsKeyboardTest {
         runOnIdle { assertEquals(0, result.selected, "the list is focused and highlights its selection") }
         onRoot().performKeyInput { pressKey(Key.Enter) }
         runOnIdle { assertEquals(0, result.opened) }
+    }
+
+    /** #4434: a full-screen list hides the query field and the toolbar, so keys must reach the list, also after a touch. */
+    @Test fun aFullScreenListTakesTheKeysOfATouchUser() = runComposeUiTest {
+        val result = showResults(touch = true, coversScreen = true)
+        waitForIdle()
+        runOnIdle { assertEquals(-1, result.selected, "no keyboard highlight for a touch user") }
+        onRoot().performKeyInput { pressKey(Key.A) }
+        runOnIdle { assertEquals(listOf<String?>("a"), result.edits.toList()) }
     }
 
     /**

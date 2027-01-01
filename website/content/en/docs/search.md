@@ -50,8 +50,11 @@ setting. Strong's-link searches default to the links window, while searches you 
 to the active window (including a Strong's number you type yourself). AndBible remembers your
 choice separately for these two kinds of search.
 
-The separate **Open results in a window** action still opens the whole Bible result list
-in a reading window; it does not change the destination of individual result taps.
+The separate **Open results in a window** action opens the Bible results as one page
+in a reading window; it does not change the destination of individual result taps. The
+page holds at most 1000 passages (a verse found in two translations counts as two).
+When there are more, a message tells how many of the results the window shows; the
+results list still has them all.
 
 Tap the **X in the results
 sheet** to hide the results without leaving search mode; the **X in the search

@@ -1011,7 +1011,11 @@ internal class ReadingSearchSession(
 data class ResultsWindowLimit(val shown: Int, val total: Int)
 
 /**
- * The most passages "Open results in a window" puts in one document (#4434).
+ * The most passages "Open results in a window" puts in one document (#4434). A document over
+ * [net.bible.sharedui.reading.session.MAX_DOC_STR_LENGTH] is replaced by a "Page is too large" message, which is what
+ * 5000 verses gave. A KJV verse takes about 1200 characters of it, so 1000 leave room for modules with more than three
+ * times as much markup. Loading grows evenly with the number: on the emulator (debug build, busy machine, 2027-01-01)
+ * 542 verses took 21 s of processor time and 190 MB, 1000 took 33 s and 270 MB.
  */
 internal const val MAX_ENTRIES_IN_WINDOW = 1000
 

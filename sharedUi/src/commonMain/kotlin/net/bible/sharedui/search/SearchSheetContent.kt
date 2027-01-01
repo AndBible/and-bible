@@ -109,6 +109,8 @@ import net.bible.sharedui.reading.searchResultKeyCharacter
  *   while [loading].
  * @param claimFocusAllowed asked just before the list claims focus for a new result set; false while the toolbar
  *   search field has focus (the user is typing a refinement), so late results do not replace the half-typed query.
+ * @param coversScreen the results lie over everything else, the query field included: the list takes the focus for every
+ *   user, so that no key acts on a control hidden under it.
  * @param actionsTakeRemainingWidth the [actions] include a weighted element (the translation chip) that takes the
  *   width left by the count and the buttons; the count then keeps only its own width.
  * @param onClose hides only the result sheet; it must not leave the toolbar's search mode.
@@ -129,6 +131,7 @@ fun SearchSheetContent(
     requestResultsFocus: Boolean = true,
     focusResultsWithoutKeyboard: Boolean = searchResultsAlwaysTakeFocus,
     claimFocusAllowed: () -> Boolean = { true },
+    coversScreen: Boolean = false,
     selection: MutableState<Int>? = null,
     onOpenResult: (Int) -> Unit = {},
     onEditQuery: (String?) -> Unit = {},
@@ -149,13 +152,13 @@ fun SearchSheetContent(
     // Once per shown result set (a new search passes through loading; reopening recomposes this),
     // not on every count change, which would pull focus back from the query while the user types.
     // Touch users keep their focus: only keyboard mode moves it into the list.
-    LaunchedEffect(hasResults, listState) {
-        if (hasResults && (keyboardUser() || focusResultsWithoutKeyboard)) {
+    LaunchedEffect(hasResults, listState, coversScreen) {
+        if (hasResults && (keyboardUser() || focusResultsWithoutKeyboard || coversScreen)) {
             selected = selected.coerceIn(0, resultCount - 1)
             // The toolbar may release its field in the same composition as cached results appear.
             withFrameNanos { }
             // Late results must not pull focus out of a refinement the user is typing in the toolbar field.
-            if (claimFocusAllowed()) focusRequester.requestFocus()
+            if (coversScreen || claimFocusAllowed()) focusRequester.requestFocus()
         }
     }
     Column(
