@@ -42,8 +42,12 @@ import net.bible.sharedlogic.knowledgegraph.KgVerseNames
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.sharedlogic.knowledgegraph.KgItem
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KgScope
+import net.bible.sharedlogic.knowledgegraph.KgTimelineItem
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.knowledgegraph.timelineToJson
 import net.bible.sharedlogic.knowledgegraph.toJson
 import net.bible.sharedui.reading.bridge.ReadingBridge
 import net.bible.sharedui.reading.bridge.ReadingNavigator
@@ -70,7 +74,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** The bridge call `kgRows`, with the graph installed as an add-on. */
+/** The bridge calls that read parts of knowledge graph pages, with the graph installed as an add-on. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class KgRowsBridgeTest {
@@ -139,9 +143,12 @@ class KgRowsBridgeTest {
     }
 
     /** The answer of one call, after the read on its background thread. */
-    private fun answer(callId: Long, key: String, section: String, offset: Int, limit: Int): String {
+    private fun answer(callId: Long, key: String, section: String, offset: Int, limit: Int): String =
+        answer(callId) { bridge.kgRows(callId, key, section, offset, limit) }
+
+    private fun answer(callId: Long, call: () -> Unit): String {
         evaluated.clear()
-        bridge.kgRows(callId, key, section, offset, limit)
+        call()
         val deadline = System.currentTimeMillis() + 30_000
         while (evaluated.isEmpty()) {
             check(System.currentTimeMillis() < deadline) { "no answer" }
@@ -238,10 +245,50 @@ class KgRowsBridgeTest {
         assertEquals(listOf(499, 500, 500), limits.toList())
     }
 
+    private val names get() = knowledgeGraphVerseNames(session.window.pageManager.currentBible.versification)
+
+    @Test fun aTreeIsReadAsAskedFor() {
+        installAddon()
+        val expected = graph.tree("person:bet", 1, 2, true, knowledgeGraphLanguage(), names)
+        assertTrue("$expected", expected is KgPage.Tree && expected.moreUp.not() && expected.down == 2)
+        assertEquals(expected.toJson(), answer(1) { bridge.kgTree(1, "person:bet", 1, 2, true) })
+        assertEquals(KgPage.NotFound("tree/person:x").toJson(), answer(2) { bridge.kgTree(2, "person:x", 1, 2, true) })
+    }
+
+    @Test fun itemsOfATimelineFromTheOffset() {
+        installAddon()
+        val expected = graph.timelineRows(KgScope.All, 1, 2, knowledgeGraphLanguage(), names)
+        assertEquals(2, expected.size)
+        assertTrue("$expected", expected.any { it.passage != null && it.passage!!.name != it.passage!!.osis })
+        fun rows(callId: Long, key: String, offset: Int, limit: Int) = answer(callId) { bridge.kgTimelineRows(callId, key, offset, limit) }
+        assertEquals(expected.timelineToJson(), rows(1, "timeline/all@event:bell-feast", 1, 2))
+        for ((i, key) in listOf("timeline/entity/person:x", "timeline/", "start", "").withIndex()) assertEquals(key, "[]", rows(2L + i, key, 0, 10))
+        assertEquals("[]", rows(9, "timeline/all", -1, 10))
+    }
+
+    @Test fun failingViewsAnswerNullAndTheLimitHolds() {
+        val limits = CopyOnWriteArrayList<Int>()
+        val fake = object : KnowledgeGraph by graph {
+            override fun tree(entity: String, up: Int, down: Int, siblings: Boolean, lang: String, names: KgVerseNames?): KgPage = error("unreadable")
+            override fun timelineRows(scope: KgScope, offset: Int, limit: Int, lang: String, names: KgVerseNames?): List<KgTimelineItem> {
+                limits += limit
+                return if (offset == 0) emptyList() else error("unreadable")
+            }
+        }
+        withGraph(fake) {
+            assertEquals("null", answer(1) { bridge.kgTree(1, "person:bet", 1, 1, false) })
+            assertEquals("null", answer(2) { bridge.kgTimelineRows(2, "timeline/all", 1, 10) })
+            assertEquals("[]", answer(3) { bridge.kgTimelineRows(3, "timeline/all", 0, 501) })
+        }
+        assertEquals(listOf(10, 500), limits.toList())
+    }
+
     @Test fun aDisposedSessionAnswersNull() {
         installAddon()
         session.dispose()
         bridge.kgRows(7, alef.toString(), "mentions", 0, 10)
         assertEquals(listOf("bibleView.response(7, null);"), evaluated.toList())
+        assertEquals("null", answer(8) { bridge.kgTree(8, "person:bet", 1, 1, false) })
+        assertEquals("null", answer(9) { bridge.kgTimelineRows(9, "timeline/all", 0, 10) })
     }
 }

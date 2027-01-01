@@ -87,6 +87,12 @@ internal object KgSql {
     val MENTION = "mention.kind IN (${words(KgVocabulary.NAMING_KINDS + KgVocabulary.REFERRING_KINDS)}) " +
         "AND ${adopted("mention")} AND ${validVerse("mention.verse")}"
 
+    /** The row of `location` is a place on the Earth. */
+    const val VALID_POSITION = "location.lat BETWEEN -90 AND 90 AND location.lon BETWEEN -180 AND 180"
+
+    /** The most likely position first. */
+    const val LOCATION_ORDER = "ORDER BY location.score DESC, location.label, location.lat, location.lon, location.source"
+
     /** [column], or NULL when it is longer than [maxBytes]. */
     fun bounded(column: String, maxBytes: Int) = "CASE WHEN octet_length($column) <= $maxBytes THEN $column END"
 

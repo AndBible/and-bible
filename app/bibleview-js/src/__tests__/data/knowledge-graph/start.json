@@ -62,5 +62,12 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "timeline",
+      "key": "timeline/all",
+      "label": null
+    }
   ]
 }

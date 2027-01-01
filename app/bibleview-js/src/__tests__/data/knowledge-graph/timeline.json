@@ -1,0 +1,124 @@
+{
+  "type": "timeline",
+  "scope": null,
+  "chronology": "reed-count",
+  "total": 5,
+  "offset": 0,
+  "items": [
+    {
+      "ref": {
+        "key": "event:long-walk",
+        "type": "event",
+        "name": "The long walk",
+        "summary": "Alef walks from Black Tarn by Reed Ford to Holm."
+      },
+      "kind": "event",
+      "sort": 100,
+      "yearFrom": null,
+      "yearTo": null,
+      "certainty": "stated",
+      "book": "Gen",
+      "bookName": "Gen",
+      "passage": {
+        "first": 1002005,
+        "last": 1002009,
+        "osis": "Gen.2.5-Gen.2.9",
+        "name": "Gen 2:5-9"
+      }
+    },
+    {
+      "ref": {
+        "key": "event:wandering",
+        "type": "event",
+        "name": "The wandering",
+        "summary": null
+      },
+      "kind": "event",
+      "sort": 100,
+      "yearFrom": null,
+      "yearTo": null,
+      "certainty": "stated",
+      "book": "Gen",
+      "bookName": "Gen",
+      "passage": {
+        "first": 1002004,
+        "last": 1002015,
+        "osis": "Gen.2.4-Gen.2.15",
+        "name": "Gen 2:4-15"
+      }
+    },
+    {
+      "ref": {
+        "key": "event:autumn-flood",
+        "type": "event",
+        "name": "The autumn flood",
+        "summary": null
+      },
+      "kind": "event",
+      "sort": 200,
+      "yearFrom": null,
+      "yearTo": null,
+      "certainty": "inferred",
+      "book": "Gen",
+      "bookName": "Gen",
+      "passage": {
+        "first": 1002003,
+        "last": 1002006,
+        "osis": "Gen.2.3-Gen.2.6",
+        "name": "Gen 2:3-6"
+      }
+    },
+    {
+      "ref": {
+        "key": "event:bell-feast",
+        "type": "event",
+        "name": "The bell feast",
+        "summary": "Alef gives the bell at Holm."
+      },
+      "kind": "event",
+      "sort": 300,
+      "yearFrom": -61,
+      "yearTo": -59,
+      "certainty": "uncertain",
+      "book": "Gen",
+      "bookName": "Gen",
+      "passage": {
+        "first": 1001020,
+        "last": 1001025,
+        "osis": "Gen.1.20-Gen.1.25",
+        "name": "Gen 1:20-25"
+      }
+    },
+    {
+      "ref": {
+        "key": "event:homeward-walk",
+        "type": "event",
+        "name": "The homeward walk",
+        "summary": null
+      },
+      "kind": "event",
+      "sort": 400,
+      "yearFrom": null,
+      "yearTo": null,
+      "certainty": "stated",
+      "book": "Gen",
+      "bookName": "Gen",
+      "passage": {
+        "first": 1002011,
+        "last": 1002015,
+        "osis": "Gen.2.11-Gen.2.15",
+        "name": "Gen 2:11-15"
+      }
+    }
+  ],
+  "anchor": "event:bell-feast",
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}

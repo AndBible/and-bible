@@ -37,7 +37,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
 
     private val mentions by lazy { KgMentionRows(db, entity) }
 
-    fun page(assembler: KgPageAssembler): KgPage {
+    fun page(assembler: KgPageAssembler, views: KgViewLinks): KgPage {
         val originalNames = texts.originalNames(entity)
         val (aliases, aliasSources) = texts.aliases(entity)
         val summary = texts.summary(entity)
@@ -56,6 +56,7 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
             summary = summary?.text, description = description?.text, facts = facts,
             themePaths = themePaths.map { path -> path.map { pathRefs.getValue(it) } },
             mentionBooks = mentions.books, sections = content.sections, sources = assembler.sources(sources),
+            views = views.ofEntity(entity, relations),
         )
     }
 
@@ -164,13 +165,12 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
     private fun locations(): KgRows {
         class Location(val row: KgRow, val sources: List<Long>)
 
-        val translated = texts.locationLabels(entity)
+        val translated = texts.locationLabels(listOf(entity))[entity].orEmpty()
         val rows = db.query(
             "SELECT location.lat, location.lon, location.score, ${KgSql.bounded("location.label", KgSql.MAX_NAME)}, " +
                 "${KgSql.certainty("location")}, location.source FROM location WHERE location.entity = ? " +
                 "AND ${adopted("location")} " +
-                "AND location.lat BETWEEN -90 AND 90 AND location.lon BETWEEN -180 AND 180 " +
-                "ORDER BY location.score DESC, location.label, location.lat, location.lon, location.source",
+                "AND ${KgSql.VALID_POSITION} ${KgSql.LOCATION_ORDER}",
             entity.id,
         ) {
             val translation = translated[it.getDouble(0) to it.getDouble(1)]

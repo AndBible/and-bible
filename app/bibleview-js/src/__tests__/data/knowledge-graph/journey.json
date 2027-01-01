@@ -158,5 +158,17 @@
       "url": null,
       "attribution": "Bible Knowledge Graph contributors"
     }
+  ],
+  "views": [
+    {
+      "kind": "map",
+      "key": "map/entity/event:long-walk",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/all@event:long-walk",
+      "label": null
+    }
   ]
 }
