@@ -204,6 +204,13 @@ class ReadingLinkHandlerTest {
         assertEquals("start", shownKey?.getOsisRef())
     }
 
+    /** The text is what `kgLink` of bibleview-js writes for this key (`knowledge-graph.spec.js` has the same pair). */
+    @Test fun knowledgeGraphLinkAsThePageWritesItKeepsTheKey() {
+        val link = "ab-kg://open?key=entity%2Fperson%3Aa%2Fb%20%26c%2Bd%25e%20%22q%22%20'(x)!*%20%C3%BC%20%CE%91%CE%B2%20%23f"
+        assertTrue(handler.handle(link))
+        assertEquals("entity/person:a/b &c+d%e \"q\" '(x)!* ü Αβ #f", shownKey?.getOsisRef())
+    }
+
     @Test fun downloadSchemeOpensDownloadSearch() {
         assertTrue(handler.handle("download://?initials=KJV"))
         assertEquals(listOf<String?>("KJV"), navigator.downloadSearches)
