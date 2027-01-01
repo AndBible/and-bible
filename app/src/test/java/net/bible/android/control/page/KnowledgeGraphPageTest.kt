@@ -64,7 +64,13 @@ import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
+import com.nhaarman.mockitokotlin2.mock
 import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBook
+import org.crosswire.jsword.passage.Verse
+import org.crosswire.jsword.passage.VerseRange
+import org.crosswire.jsword.versification.BibleBook
+import org.crosswire.jsword.versification.system.Versifications
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.junit.After
@@ -212,6 +218,30 @@ class KnowledgeGraphPageTest {
         assertFalse(window.pageManager.hasStrongs)
         assertFalse(page.isSearchable)
         assertFalse(page.isSyncable)
+    }
+
+    @Test fun `verses have the names of the window's Bible, as it was when the page was made`() {
+        installAddon()
+        assertNull(page.knowledgeGraphVersification)
+        open(alef)
+        val mentions = (shownPage() as KgPage.Entity).run { sections.single { it.id == "mentions" }.items.first().verses!! to mentionBooks.first() }
+        val bible = window.pageManager.currentBible.versification
+        assertEquals("Gen.1.1", mentions.first.osis)
+        assertEquals(VerseRange(bible, Verse(bible, BibleBook.GEN, 1, 1)).abbreviated, mentions.first.name)
+        assertEquals(bible.getShortName(BibleBook.GEN), mentions.second.name)
+        assertEquals(bible, page.knowledgeGraphVersification)
+
+        val synodal = Versifications.instance().getVersification("Synodal")!!
+        val other = mock<SwordBook> {
+            on { versification }.thenReturn(synodal)
+            on { bookCategory }.thenReturn(BookCategory.BIBLE)
+            on { initials }.thenReturn("Other")
+        }
+        window.pageManager.currentBible.onlySetCurrentDocument(other)
+        assertEquals(synodal, window.pageManager.currentBible.versification)
+        assertEquals("the page is still the old one", bible, page.knowledgeGraphVersification)
+        shownPage()
+        assertEquals(synodal, page.knowledgeGraphVersification)
     }
 
     @Test fun `next and previous and scrolling do not move the page`() {

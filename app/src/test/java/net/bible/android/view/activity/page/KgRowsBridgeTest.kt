@@ -19,6 +19,7 @@ package net.bible.android.view.activity.page
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import net.bible.android.control.page.knowledgeGraphVerseNames
 import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.service.common.AndBibleAddons
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
@@ -54,6 +55,7 @@ import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -150,12 +152,14 @@ class KgRowsBridgeTest {
         return js.removePrefix(prefix).removeSuffix(");")
     }
 
-    private fun rows(offset: Int, limit: Int) = graph.rows(alef, "mentions", offset, limit, knowledgeGraphLanguage())
+    private fun rows(offset: Int, limit: Int) = graph.rows(alef, "mentions", offset, limit, knowledgeGraphLanguage(),
+        knowledgeGraphVerseNames(session.window.pageManager.currentBible.versification))
 
     @Test fun rowsOfALongSectionFromTheOffset() {
         installAddon()
         val expected = rows(10, 100)
         assertEquals(3, expected.size)
+        assertTrue(expected.none { it.verses!!.name == it.verses!!.osis })
         assertEquals(expected.toJson(), answer(1, alef.toString(), "mentions", 10, 100))
         assertEquals(rows(0, 2).toJson(), answer(2, alef.toString(), "mentions", 0, 2))
     }
