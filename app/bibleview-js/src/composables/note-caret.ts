@@ -62,6 +62,11 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
         while (last.lastChild && !["BR", "IMG", "HR"].includes(last.lastChild.nodeName)) last = last.lastChild;
         range.selectNodeContents(last);
         range.collapse(false);
+        // A <br> that ends a block only holds its line open: text typed after it would be on the next one.
+        if (last.lastChild?.nodeName === "BR") {
+            range.setStart(last, last.childNodes.length - 1);
+            range.collapse(true);
+        }
     }
     const selection = window.getSelection()!;
     selection.removeAllRanges();
