@@ -164,3 +164,9 @@ export type KgPage =
     | KgNotFoundPage
     | KgUnavailablePage
     | KgNoVersesPage
+
+/** The base map of the knowledge graph, as its add-on module gives it: only the outer shape is checked. */
+export type KgBaseMap = {
+    type: "FeatureCollection",
+    features: unknown[],
+}

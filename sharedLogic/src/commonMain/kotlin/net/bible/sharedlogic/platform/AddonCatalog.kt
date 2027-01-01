@@ -64,8 +64,10 @@ data class StrongsAddonRef(val initials: String, val target: String, val version
 
 /**
  * An add-on with a Bible knowledge graph. [file] is the path of its database, which may be missing or unusable.
+ * [baseMap] is the path of its base map file, which may be missing or unusable too; null when the module declares none
+ * or the declared path is rejected.
  */
-data class KnowledgeGraphAddon(val initials: String, val file: String)
+data class KnowledgeGraphAddon(val initials: String, val file: String, val baseMap: String? = null)
 
 /**
  * An add-on with the texts of the language [lang] for the knowledge graph add-on [forInitials] (compared ignoring

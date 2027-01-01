@@ -172,11 +172,16 @@ class SharedAddonScanner(
         StrongsAddonRef(book.initials, target, book.version, file)
     }
 
-    /** One database per module (first `AndBibleProvidesKnowledgeGraph` value), see [declaredFile]. */
+    /**
+     * One database per module (first `AndBibleProvidesKnowledgeGraph` value), with the module's base map (first
+     * `AndBibleProvidesKnowledgeGraphMap` value) if it declares one, see [declaredFile].
+     */
     fun knowledgeGraphBases(): List<KnowledgeGraphAddon> = addons.mapNotNull { book ->
         val declared = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraph")?.firstOrNull() ?: return@mapNotNull null
         val file = book.declaredFile(declared, "knowledge graph") ?: return@mapNotNull null
-        KnowledgeGraphAddon(book.initials, file.toString())
+        val baseMap = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraphMap")?.firstOrNull()
+            ?.let { book.declaredFile(it, "knowledge graph map") }
+        KnowledgeGraphAddon(book.initials, file.toString(), baseMap?.toString())
     }
 
     private val Book.version: String get() = bookMetaData.getProperty("Version") ?: "0"

@@ -150,11 +150,16 @@ object AndBibleAddons {
         StrongsAddonRef(book.initials, target, version(book), file.toOkioPath())
     }
 
-    /** Knowledge graphs from add-on modules (AndBibleProvidesKnowledgeGraph): one per module, see [declaredFile]. */
+    /**
+     * Knowledge graphs from add-on modules (AndBibleProvidesKnowledgeGraph): one per module, with its base map
+     * (AndBibleProvidesKnowledgeGraphMap) if it declares one, see [declaredFile].
+     */
     val providedKnowledgeGraphs: List<KnowledgeGraphAddon> get() = addons.mapNotNull { book ->
         val declared = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraph")?.firstOrNull() ?: return@mapNotNull null
         val file = declaredFile(book, declared, "knowledge graph") ?: return@mapNotNull null
-        KnowledgeGraphAddon(book.initials, file.toOkioPath().toString())
+        val baseMap = book.bookMetaData.getValues("AndBibleProvidesKnowledgeGraphMap")?.firstOrNull()
+            ?.let { declaredFile(book, it, "knowledge graph map") }
+        KnowledgeGraphAddon(book.initials, file.toOkioPath().toString(), baseMap?.toOkioPath()?.toString())
     }
 
     private fun version(book: Book): String = book.bookMetaData.getProperty("Version") ?: "0"

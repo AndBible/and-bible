@@ -46,6 +46,7 @@ import net.bible.sharedcore.bibleview.NO_DOCUMENT_GENERATION
 import org.crosswire.jsword.book.sword.SwordGenBook
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.log.Log
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.BookmarkCreation
@@ -68,6 +69,7 @@ class ReadingBridge(
     viewIsCurrent: () -> Boolean = { true },
     private val progressJsActionsProvider: () -> ProgressJsActions = { KoinPlatform.getKoin().get() },
     private val speakerProvider: () -> ReadingSpeaker = { KoinPlatform.getKoin().get<SpeakControl>().asReadingSpeaker() },
+    private val knowledgeGraphProvider: () -> KnowledgeGraph = { KoinPlatform.getKoin().get() },
     private val bookmarkJsActionsProvider: () -> BookmarkJsActions = { KoinPlatform.getKoin().get() },
 ) : BibleBridge, DocumentGenerationGate {
     private val orderedLauncher: OrderedLauncher by lazy { KoinPlatform.getKoin().get() }
@@ -85,6 +87,8 @@ class ReadingBridge(
     private val links by lazy { LinkBridgeFamily(session, bookmarkJsActionsProvider(), viewIsCurrent) }
 
     private val contentFamily by lazy { ContentBridgeFamily(session, bookmarkJsActionsProvider()) }
+
+    private val knowledgeGraphFamily by lazy { KnowledgeGraphBridgeFamily(session, knowledgeGraphProvider) }
 
     /**
      * Opens the compare document for [selection] (the platform view's selection menu action). Like a link, only from a
@@ -424,6 +428,7 @@ class ReadingBridge(
         deferred(callId, "getMyDocumentPageRawContent") { contentFamily.getMyDocumentPageRawContent(callId, bookInitials, pageKey) }
     override fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) =
         deferred(callId, "kgRows") { contentFamily.kgRows(callId, key, section, offset, limit) }
+    override fun kgBaseMap(callId: Long) = deferred(callId, "kgBaseMap") { knowledgeGraphFamily.kgBaseMap(callId) }
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.shareMyDocumentContent(bookInitials, pageKey)
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.copyMyDocumentContent(bookInitials, pageKey)
     override fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?) = contentFamily.saveMyDocumentPageContent(pageId, content, title)

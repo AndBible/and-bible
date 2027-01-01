@@ -114,8 +114,8 @@ class BibleBridgeDecoderTest {
     }
 
     @Test fun tableHasEveryMethodAndDeferredOnesStartWithACallId() {
-        assertEquals(91, BibleBridgeDecoder.entries.size)
-        assertEquals(6, BibleBridgeDecoder.deferredMethods.size)
+        assertEquals(92, BibleBridgeDecoder.entries.size)
+        assertEquals(7, BibleBridgeDecoder.deferredMethods.size)
         BibleBridgeDecoder.deferredMethods.forEach { assertEquals('L', BibleBridgeDecoder.entries.getValue(it).kinds.first(), it) }
     }
 

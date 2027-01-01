@@ -209,6 +209,32 @@ class SharedAddonScannerOracleTest {
         assertEquals(emptyList<Any>(), android.knowledgeGraphLanguages)
     }
 
+    @Test fun knowledgeGraphMapsMatchAndroid() {
+        fun addon(initials: String, dir: String, map: String?, create: Boolean = true): Book {
+            val location = folder.newFolder(dir)
+            File(location, "graph.db").writeText("x")
+            if (map != null && create) File(location, map).also { it.parentFile.mkdirs() }.writeText("x")
+            val values = mapOf("AndBibleProvidesKnowledgeGraph" to listOf("graph.db")) +
+                if (map == null) emptyMap() else mapOf("AndBibleProvidesKnowledgeGraphMap" to listOf(map, "second.geojson"))
+            return StubBook(Meta(initials, location, values, emptyMap()))
+        }
+        val books = listOf(
+            addon("Map", "a", "and-bible/basemap.geojson"),
+            addon("NoKey", "n", null),
+            addon("Missing", "m", "gone.geojson", create = false),
+            addon("Dots", "d", "../x.geojson"),
+            addon("Link", "l", "link.geojson", create = false),
+        )
+        java.nio.file.Files.createSymbolicLink(File(folder.root, "l/link.geojson").toPath(), File(folder.root, "x.geojson").toPath())
+        inject(books)
+        val android = net.bible.android.platform.AndroidAddonCatalog().knowledgeGraphBases
+        assertEquals(
+            listOf("Map" to "a/and-bible/basemap.geojson", "NoKey" to null, "Missing" to "m/gone.geojson", "Dots" to null, "Link" to null),
+            android.map { it.initials to it.baseMap?.let { map -> File(map).relativeTo(folder.root.canonicalFile).path } },
+        )
+        assertEquals(SharedAddonScanner({ books }).knowledgeGraphBases(), android)
+    }
+
     @Test fun collectionsMatchAndroid() {
         val books = listOf(
             book("A", "a", labels = "db/a.sqlite3", version = "1.2"),
