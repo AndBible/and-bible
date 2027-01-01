@@ -149,6 +149,7 @@ class ReadingHostCompositionTest {
         onExitFullScreen: (() -> Unit)? = null,
         onRailLayoutChanged: (Set<String>, Set<String>?) -> Unit = { _, _ -> },
         searchSheetFullScreen: androidx.compose.runtime.State<Boolean>? = null,
+        searchWindowLimit: MutableStateFlow<net.bible.sharedui.reading.host.slots.ResultsWindowLimit?> = MutableStateFlow(null),
         searchSheetSlot: @Composable () -> Unit = {},
     ): ReadingHostDeps {
         val icon = ColorPainter(Color.Gray)
@@ -171,8 +172,26 @@ class ReadingHostCompositionTest {
             onRailLayoutChanged = onRailLayoutChanged,
             searchSheetVisible = MutableStateFlow(searchSheetFullScreen != null),
             searchSheetFullScreen = { searchSheetFullScreen?.value == true },
+            searchWindowLimit = searchWindowLimit,
+            onSearchWindowLimitShown = { searchWindowLimit.value = null },
             searchSheetSlot = searchSheetSlot,
         )
+    }
+
+    // The host clears the pending limit at once; the message must outlive that.
+    @Test
+    fun aWindowWithOnlyTheFirstResultsSaysSo() = runComposeUiTest {
+        val limit = MutableStateFlow<net.bible.sharedui.reading.host.slots.ResultsWindowLimit?>(null)
+        val deps = deps(newState(), controller("w1"), searchWindowLimit = limit)
+        setContent {
+            Themed {
+                CompositionLocalProvider(LocalReadingPane provides { _, modifier -> Box(modifier) }) { ReadingHost(deps) }
+            }
+        }
+        limit.value = net.bible.sharedui.reading.host.slots.ResultsWindowLimit(1000, 4321)
+        waitForIdle()
+        onNodeWithText("The window shows the first 1000 of 4321 results").assertIsDisplayed()
+        assertEquals(null, limit.value)
     }
 
     // #4434: the results fill the window in both directions (a sheet is at most 640 dp wide and 60 % high), and

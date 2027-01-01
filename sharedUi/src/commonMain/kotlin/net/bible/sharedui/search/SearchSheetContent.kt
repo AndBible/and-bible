@@ -161,8 +161,24 @@ fun SearchSheetContent(
             if (coversScreen || claimFocusAllowed()) focusRequester.requestFocus()
         }
     }
+    // Loading or empty, there is no list to take the focus; over the whole screen the sheet itself takes it.
+    val takesFocusItself = coversScreen && requestResultsFocus && !hasResults
+    val sheetFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(takesFocusItself) {
+        if (takesFocusItself) {
+            withFrameNanos { }
+            sheetFocusRequester.requestFocus()
+        }
+    }
     Column(
         Modifier.fillMaxWidth().fingerDragSlop(Orientation.Vertical).onKeyEvent { event ->
+            if (takesFocusItself) {
+                val character = searchResultKeyCharacter(event)?.takeIf { it.isNotBlank() }
+                if (character != null) {
+                    onEditQuery(character)
+                    return@onKeyEvent true
+                }
+            }
             // #4197: focus elsewhere in the sheet (it never moved to the list after a mouse-started search) must not
             // leave Enter dead. Bubble phase: a focused button or row consumed its own Enter first, and the list's
             // own handler has already taken it when the list is focused.
@@ -173,7 +189,7 @@ fun SearchSheetContent(
                 onOpenResult(0)
                 true
             } else false
-        },
+        }.then(if (takesFocusItself) Modifier.focusRequester(sheetFocusRequester).focusable() else Modifier),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // [actionsTakeRemainingWidth]: one of the actions is a weighted element that wants all the space the

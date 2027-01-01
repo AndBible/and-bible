@@ -416,11 +416,16 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
         searchBarOpen = searchBar != null,
     )
 
+    val searchSheetVisible by deps.searchSheetVisible.collectAsState()
+    val searchSheetFullScreen = deps.searchSheetFullScreen()
+    val resultsCoverScreen = searchSheetVisible && searchSheetFullScreen
     val focusRegions = rememberReadingFocusRegions()
     if (focusRegions != null) SideEffect {
         focusRegions.windowsShown(layout.windows.map { it.id }, layout.activeWindowId)
         // The search row counts as an overlay for giving the keys back, but it covers nothing.
-        focusRegions.covered = { OverlayPresence.count > if (searchBar != null) 1 else 0 }
+        focusRegions.covered = {
+            resultsCoverScreen || OverlayPresence.count > if (searchBar != null) 1 else 0
+        }
     }
     CompositionLocalProvider(LocalReadingFocusRegions provides focusRegions) { AbNavigationDrawer(
         modifier = modifier,
@@ -459,8 +464,6 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                 skipHiddenState = false,
             ),
         )
-        val searchSheetVisible by deps.searchSheetVisible.collectAsState()
-        val searchSheetFullScreen = deps.searchSheetFullScreen()
         DriveSearchSheet(searchSheetState, searchSheetVisible, deps.onSearchSheetDismissed)
         // The "<document> cannot be searched" snackbar, through this scaffold's `snackbarHost` (the one
         // `BottomSheetScaffold` of this host). `onUnavailable` fires outside composition, which is why

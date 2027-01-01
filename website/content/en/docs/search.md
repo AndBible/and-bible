@@ -19,7 +19,8 @@ When a result opens in the links window, Find stays with the window you searched
 from: its search bar remains, and Back reopens the results.
 
 When you type your search on a hardware keyboard, the results list receives focus
-when results appear (with touch input, focus stays where it was). The
+when results appear (with touch input, focus stays where it was unless the list is in full
+screen). The
 first result is highlighted; use Up and Down to move through results and Enter to
 open the highlighted passage. Press Up at the first result or Ctrl+F (Command+F on
 Apple hardware) to return to the query. Typing a character in the results starts a
@@ -39,7 +40,10 @@ every window. Untick it to get the smaller sheet back.
 
 A full-screen list covers the search bar. Tap the **X** or press Back to hide the list and
 edit your search; **Show search results** in the search bar brings the list back. As with
-the sheet, opening a result hides the list and Back returns to it.
+the sheet, opening a result hides the list and Back returns to it. On a hardware keyboard,
+typing a character, Up at the first result or Ctrl+F (Command+F) also takes you back to the
+search bar. If you hide the progress of an index being created, the list does not open over
+your text when the index is ready: tap **Show search results**.
 
 ### Where results open
 

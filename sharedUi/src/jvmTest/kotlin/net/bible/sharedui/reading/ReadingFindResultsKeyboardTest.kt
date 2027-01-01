@@ -79,6 +79,7 @@ class ReadingFindResultsKeyboardTest {
         claimFocus: Boolean? = null,
         touch: Boolean = false,
         coversScreen: Boolean = false,
+        loading: Boolean = false,
     ): Results {
         val result = Results()
         setContent {
@@ -92,9 +93,9 @@ class ReadingFindResultsKeyboardTest {
                     Box(Modifier.height(200.dp)) {
                         SearchSheetContent(
                             countLabel = "$count results",
-                            loading = false,
+                            loading = loading,
                             error = null,
-                            empty = false,
+                            empty = count == 0,
                             listState = listState,
                             onDismissError = {},
                             onClose = {},
@@ -189,6 +190,15 @@ class ReadingFindResultsKeyboardTest {
         runOnIdle { assertEquals(-1, result.selected, "no keyboard highlight for a touch user") }
         onRoot().performKeyInput { pressKey(Key.A) }
         runOnIdle { assertEquals(listOf<String?>("a"), result.edits.toList()) }
+    }
+
+    @Test fun aFullScreenListWithoutRowsTakesTheKeysToo() {
+        for (loading in listOf(false, true)) runComposeUiTest {
+            val result = showResults(count = 0, touch = true, coversScreen = true, loading = loading)
+            waitForIdle()
+            onRoot().performKeyInput { pressKey(Key.A) }
+            runOnIdle { assertEquals(listOf<String?>("a"), result.edits.toList(), "loading=$loading") }
+        }
     }
 
     /**

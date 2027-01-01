@@ -86,6 +86,23 @@ class ReadingSearchControllerTest {
         }
     }
 
+    // #4434: a build that ends after its progress was hidden must not cover the screen the user has gone back to.
+    @Test
+    fun resultsOfAHiddenIndexBuildAreRaisedOnlyWhenTheyLeaveTheFieldVisible() {
+        for (covers in listOf(false, true)) for (hidden in listOf(false, true)) {
+            val (r, c) = controller(
+                doc = SearchDocumentInfo("KJV", SearchDocumentCategory.BIBLE, false, false), resultsCoverField = covers,
+            )
+            c.open("light")
+            c.acceptIndexing()
+            if (hidden) c.closeSheet()
+            c.onIndexingFinished(indexDone = true)
+            assertEquals(1, r.searchesRun.size)
+            assertEquals(!(covers && hidden), c.sheetVisible.value, "covers=$covers hidden=$hidden")
+            assertTrue(c.showResults(), "the results are there")
+        }
+    }
+
     @Test
     fun findShortcutSelectsTheQueryWithoutRunningTheOldSearchAgain() {
         for (hideResults in listOf(false, true)) {
