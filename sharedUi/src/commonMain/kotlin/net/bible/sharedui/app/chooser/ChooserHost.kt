@@ -111,8 +111,8 @@ internal fun chooseDocumentInitialTypeFilter(type: String?, settings: AppSetting
 
 /**
  * The chooser cluster's deps builder and host baggage: dictionary word, knowledge graph and choose document. Ported
- * from the classic chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key screens, #4172:
- * those keys are chosen in the reading view's quick sheets).
+ * from the classic chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key
+ * screens, #4172: those keys are chosen in the reading view's quick sheets).
  *
  * `KeyChooserResults` is a frozen `page` contract (A/B boundary), so the result channels stay declared in the
  * activity (the reading destination's collectors read them) and are passed to [navDeps]. Every service sits behind a
