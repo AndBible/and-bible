@@ -49,7 +49,7 @@ internal class KnowledgeGraphBridgeFamily(
         withContext(Dispatchers.IO) { knowledgeGraph().baseMap() }?.let { BibleViewEvents.responseString(callId, it) }
     }
 
-    /** Answers [callId] with the page of the family tree of [entity]: see [KnowledgeGraph.tree]. `null` when the read fails. */
+    /** Answers [callId] with the page of the family tree of [entity]: see [KnowledgeGraph.tree]. A file that cannot be read gives a page that says so. */
     fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean) = answer(callId, "kgTree") {
         val names = verseNames()
         json(callId) { knowledgeGraph().tree(entity, up, down, siblings, knowledgeGraphLanguage(), names).toJson() }
@@ -57,7 +57,8 @@ internal class KnowledgeGraphBridgeFamily(
 
     /**
      * Answers [callId] with at most [limit] and [MAX_KG_ROWS] items of the timeline of the page [key], from [offset] on. The list
-     * is empty for a request that has none, and `null` is answered for a failing read.
+     * is empty for a request that has none and for a file that cannot be read, as [KnowledgeGraph.timelineRows] says. `null` is
+     * answered only when something else fails.
      */
     fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int) = answer(callId, "kgTimelineRows") {
         val names = verseNames()

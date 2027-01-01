@@ -69,7 +69,8 @@ interface KnowledgeGraph {
 
     /**
      * At most [limit] rows from the position [offset] of the whole section [section] of the page of [key], in the order of the
-     * page. Empty when there is no such page or section, or nothing at that position. [names] are those given to [page].
+     * page. Empty when there is no such page or section, nothing at that position, or when the file cannot be read: an empty answer
+     * ends the list, also below its total. [names] are those given to [page].
      */
     fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String, names: KgVerseNames? = null): List<KgItem>
 
@@ -81,7 +82,8 @@ interface KnowledgeGraph {
 
     /**
      * At most [limit] items of the timeline of [scope] from the position [offset] of the whole timeline. Empty when there is no
-     * such timeline, or nothing at that position. [names] are those given to [page].
+     * such timeline, nothing at that position, or when the file cannot be read: an empty answer ends the list, also below
+     * its total. [names] are those given to [page].
      */
     fun timelineRows(scope: KgScope, offset: Int, limit: Int, lang: String, names: KgVerseNames? = null): List<KgTimelineItem>
 
