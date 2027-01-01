@@ -18,6 +18,9 @@ const section = (id, items, values) => ({id, items, total: items.length, notes: 
 const entity = (entityType, sections, values) => ({
     ...pages.person, key: `${entityType}:x`, entityType, name: "X", mentionBooks: [], sources: [], views: [], sections, ...values,
 });
+// jsdom has no SVG geometry, and the map library would then try to draw on a canvas.
+SVGElement.prototype.createSVGRect ??= () => ({});
+
 const numbers = (from, count) => Array.from({length: count}, (_, i) => from + i);
 
 const provide = android => ({
@@ -61,9 +64,9 @@ const PAGE_TYPES = {
     "unavailable": [],
     // Views
     "tree": [],
-    "map": [],
-    "map-of-journey": ["Not located"],
-    "map-of-verses": ["Not located"],
+    "map": ["Places"],
+    "map-of-journey": ["The wandering", "Places", "Not located"],
+    "map-of-verses": ["The wandering", "Places", "Not located"],
     "timeline": [],
     "timeline-of-person": [],
 };

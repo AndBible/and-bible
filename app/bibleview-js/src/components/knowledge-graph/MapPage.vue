@@ -199,6 +199,8 @@ async function choose(route: number, leg: number | null) {
         if (!located.some(marker => keys.has(marker.ref.key))) return;
         chosen.value = {route, leg};
     }
+    // The chosen place may not be on the map any more.
+    select([]);
     await nextTick();
     mapView.value?.fit();
     bringIntoSight();

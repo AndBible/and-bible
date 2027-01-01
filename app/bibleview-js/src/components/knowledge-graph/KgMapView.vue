@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import type {LayerGroup, Map as LeafletMap, Marker} from "leaflet";
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faExpand, faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {useCommon} from "@/composables";
@@ -89,6 +89,9 @@ const zoom = ref<number>();
 
 const still = appSettings.disableAnimations || appSettings.einkMode;
 const viewOptions = still ? {animate: false} : {};
+/** In pixels: room for the names, which stand to the right of their marks, and for the buttons there. */
+const FIT_PADDING: {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} =
+    {paddingTopLeft: [12, 12], paddingBottomRight: [56, 12]};
 
 interface Place {
     marker: Marker
@@ -113,9 +116,9 @@ const located = () => props.markers.filter(hasPosition);
 
 const hasSize = () => !!container.value && container.value.clientWidth > 0 && container.value.clientHeight > 0;
 
-function fitView() {
+function fitView(options: {animate?: boolean} = viewOptions) {
     const bounds = boundsOf(located());
-    if (map && bounds && hasSize()) map.fitBounds(bounds, viewOptions);
+    if (map && bounds && hasSize()) map.fitBounds(bounds, {...FIT_PADDING, ...options});
 }
 
 /** Back to all places that are shown, also after the user has moved the map. */
@@ -267,7 +270,8 @@ function updateCandidates() {
     const out = props.candidates.filter(({lat, lon}) => !map!.getBounds().contains([lat, lon]));
     if (out.length > 0 && hasSize()) {
         moved = true;
-        map.fitBounds(map.getBounds().extend(L.latLngBounds(out.map(({lat, lon}) => [lat, lon]))), viewOptions);
+        const bounds = map.getBounds().extend(L.latLngBounds(out.map(({lat, lon}) => [lat, lon])));
+        map.fitBounds(bounds, {...FIT_PADDING, ...viewOptions});
     }
 }
 
@@ -302,8 +306,7 @@ function createMap(at: HTMLElement) {
     map.setView([first.lat, first.lon], 5, {animate: false});
     map.createPane("kgBase").style.zIndex = "200";
     map.getPane("markerPane")!.setAttribute("aria-hidden", "true");
-    const bounds = boundsOf(located());
-    if (bounds && hasSize()) map.fitBounds(bounds, {animate: false});
+    fitView({animate: false});
     lines = L.layerGroup().addTo(map);
     candidateMarks = L.layerGroup().addTo(map);
 
@@ -321,7 +324,7 @@ function createMap(at: HTMLElement) {
     if (typeof ResizeObserver !== "undefined") {
         observer = new ResizeObserver(() => {
             map!.invalidateSize({animate: false});
-            if (!moved) fitView();
+            if (!moved) fitView({animate: false});
             showArrows();
             showNames();
         });
@@ -363,8 +366,6 @@ function onKey(event: KeyboardEvent) {
         map.panBy(PAN[event.key], viewOptions);
     } else if (event.key === "+" || event.key === "-") {
         zoomBy(event.key === "+" ? 1 : -1);
-    } else if (event.key === "Escape" && props.selected !== null) {
-        emit("select", []);
     } else return;
     event.preventDefault();
     event.stopPropagation();
@@ -381,8 +382,10 @@ const controls = computed(() => [
     },
     {
         label: strings.kgMapShowAll, icon: faExpand, disabled: false,
-        press: () => {
+        press: async () => {
             emit("showAll");
+            // Only then are all places among the props.
+            await nextTick();
             fit();
         },
     },
@@ -412,6 +415,8 @@ watch(() => props.candidates, updateCandidates, {flush: "post"});
 onUnmounted(() => {
     disposed = true;
     observer?.disconnect();
+    // Leaflet ends a zoom animation with a timer that `remove` leaves running, and that then fails.
+    if (map) (map as unknown as {_animatingZoom: boolean})._animatingZoom = false;
     map?.remove();
     map = undefined;
 });

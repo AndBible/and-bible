@@ -272,6 +272,18 @@ describe("the drawing", () => {
         });
     });
 
+    // Leaflet ends a zoom animation with a timer, which `remove` leaves running.
+    it("can be left while it zooms", async () => {
+        const L = (await import("leaflet")).default;
+        const create = vi.spyOn(L, "map");
+        await show(placeMap);
+        const instance = create.mock.results[0].value;
+        Object.assign(instance, {_animatingZoom: true, _animateToCenter: instance.getCenter(), _animateToZoom: 6});
+        wrapper.unmount();
+        wrapper = undefined;
+        expect(() => instance._onZoomTransitionEnd()).not.toThrow();
+    });
+
     it("has buttons that stop at the limits and keep the focus", async () => {
         await show(placeMap);
         const zoomIn = button(wrapper, strings.kgMapZoomIn);
@@ -491,6 +503,28 @@ describe("the journeys", () => {
         expect(shownNames()).toEqual(["1 a", "2 b"]);
         await click(button(wrapper, strings.kgMapShowAll));
         expect(shownNames()).toHaveLength(3);
+    });
+
+    it("are all fitted into the map again by its button", async () => {
+        const L = (await import("leaflet")).default;
+        const create = vi.spyOn(L, "map");
+        appSettings = {disableAnimations: true, einkMode: false};
+        await show(map({
+            markers: [marker("a", 10, 20), marker("b", 10.1, 20.1), marker("c", 30, 50)],
+            routes: [route("trip", [leg(null, [stop("a"), stop("b")])])],
+        }));
+        const far = () => create.mock.results[0].value.getBounds().contains([30, 50]);
+        await click(button(journey(), strings.kgMapOnlyJourney));
+        expect(far()).toBe(false);
+        await click(button(wrapper, strings.kgMapShowAll));
+        expect(far()).toBe(true);
+    });
+
+    it("close the panel of a place when one is chosen", async () => {
+        await show(journeyMap);
+        await click(markerOf("holm"));
+        await click(button(legs()[0], strings.kgMapOnlyPart));
+        expect(text(panel())).toBe(strings.kgMapHint);
     });
 
     it("have no such button when there is nothing else to leave out", async () => {
