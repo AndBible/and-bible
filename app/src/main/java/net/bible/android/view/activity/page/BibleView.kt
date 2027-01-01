@@ -85,6 +85,7 @@ import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.link.LinkControl
 import net.bible.android.control.link.WindowMode
 import net.bible.android.control.page.BibleDocument
+import net.bible.android.control.page.KnowledgeGraphDocument
 import net.bible.android.control.page.MemorizeDocument
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.Document
@@ -462,7 +463,8 @@ class BibleView(
             }
             R.id.llm_action -> {
                 val sel = currentSelection
-                if (sel != null) {
+                // The menu can outlive the page it was built on.
+                if (sel != null && !isKnowledgeGraph) {
                     hostCallbacks.showLlmPromptSelector(sel, PromptContext.VERSE_SELECTION)
                 }
                 mode.finish()
@@ -628,6 +630,7 @@ class BibleView(
                     paragraphBreakEnabled = CommonUtils.settings.addParagraphBreakEnabled,
                     hasLookupDictionaries = text != null && SwordDocumentFacade.wordLookupDictionaries(CommonUtils.settings).isNotEmpty(),
                     llmConfigured = text != null && CommonUtils.settings.llmConfigured,
+                    isKnowledgeGraph = isKnowledgeGraph,
                 ),
                 step2 = false,
             )
@@ -1684,6 +1687,7 @@ class BibleView(
     private suspend fun evaluateJavascriptAsync(javascript: String): String = jsChannel.evaluate(javascript)
 
     private val isBible get() = firstDocument is BibleDocument
+    private val isKnowledgeGraph get() = firstDocument is KnowledgeGraphDocument
 
     override val verseRangeLoaded: VerseRange? get() {
         val key = (firstKey as? Verse)?: return null

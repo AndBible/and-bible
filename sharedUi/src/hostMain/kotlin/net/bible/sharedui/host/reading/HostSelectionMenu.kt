@@ -31,6 +31,9 @@ import net.bible.sharedui.strings.keyed.KeyedSelectionMenuStrings
 interface SelectionMenuWindow {
     /** The window's first document is a Bible. */
     val isBible: Boolean
+
+    /** The window's first document is a knowledge graph page. */
+    val isKnowledgeGraph: Boolean get() = false
     fun makeBookmark(selection: Selection?, wholeVerse: Boolean)
     fun addParagraphBreak(selection: Selection?)
     fun compare(selection: Selection?)
@@ -138,6 +141,7 @@ class HostSelectionMenu(
         paragraphBreakEnabled = environment.paragraphBreakEnabled,
         hasLookupDictionaries = environment.hasLookupDictionaries,
         llmConfigured = environment.llmConfigured,
+        isKnowledgeGraph = windows(windowId)?.isKnowledgeGraph == true,
     )
 
     /** The policy's items for the window's [selection] (cached one by default); empty without a selection. */
@@ -184,6 +188,8 @@ class HostSelectionMenu(
     fun run(windowId: String, item: SelectionMenuItem, selection: CachedSelection? = cache[windowId]) {
         selection ?: return
         val window = windows(windowId) ?: return
+        // The page can name any item, and a menu can outlive the page it was built on.
+        if (item == SelectionMenuItem.LlmAction && window.isKnowledgeGraph) return
         val verse = selection.selection
         val text = selection.text
         when (item) {

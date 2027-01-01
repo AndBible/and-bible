@@ -36,6 +36,7 @@ enum class SelectionMenuItem {
  * @param paragraphBreakEnabled `CommonUtils.settings.addParagraphBreakEnabled`
  * @param hasLookupDictionaries a word-lookup dictionary is configured and installed
  * @param llmConfigured the AI features are configured
+ * @param isKnowledgeGraph the window shows a knowledge graph page, which is not sent to an LLM
  */
 @kotlin.native.HiddenFromObjC
 data class SelectionMenuInput(
@@ -47,6 +48,7 @@ data class SelectionMenuInput(
     val paragraphBreakEnabled: Boolean,
     val hasLookupDictionaries: Boolean,
     val llmConfigured: Boolean,
+    val isKnowledgeGraph: Boolean = false,
 )
 
 /**
@@ -59,7 +61,7 @@ data class SelectionMenuInput(
  * - Compare, memorize and share are Bible-only; share also needs a verse selection.
  * - Copy needs text and is offered for non-Bible documents or selections without verse context (e.g. footnote popups).
  * - A selection that resolves to a reference offers "open"; otherwise "search". Web search needs text, dictionary
- *   lookup needs text and a dictionary, the AI row needs text and AI configured.
+ *   lookup needs text and a dictionary, the AI row needs text, AI configured and a page other than the knowledge graph's.
  * - The paragraph break needs a verse selection and the preference.
  */
 @kotlin.native.HiddenFromObjC
@@ -84,6 +86,6 @@ fun selectionMenuItems(input: SelectionMenuInput, step2: Boolean): List<Selectio
         if (text) add(SelectionMenuItem.WebSearch)
         if (text && input.hasLookupDictionaries) add(SelectionMenuItem.LookupDictionary)
         if (input.hasVerseSelection && input.paragraphBreakEnabled) add(SelectionMenuItem.AddParagraphBreak)
-        if (text && input.llmConfigured) add(SelectionMenuItem.LlmAction)
+        if (text && input.llmConfigured && !input.isKnowledgeGraph) add(SelectionMenuItem.LlmAction)
     }
 }
