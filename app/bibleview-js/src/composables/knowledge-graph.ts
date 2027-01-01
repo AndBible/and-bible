@@ -41,6 +41,14 @@ export type KgDisplay =
     /** The verses of `mentions`, by Bible book when there are many. */
     | "books"
 
+/** An estimate of a year, as it is shown. */
+export interface KgYearText {
+    /** With the name of its chronology, unless the mark of an uncertain year tells of that. */
+    text: string
+    uncertain: boolean
+    chronology: string | null
+}
+
 /** What is where on an entity page. In a wide window [about] and [left] are beside [right], otherwise above it. */
 export interface KgLayout {
     /** Labelled lines directly below the summary. */

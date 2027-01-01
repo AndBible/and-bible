@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {flushPromises, mount} from "@vue/test-utils";
 import {defineComponent, h, ref} from "vue";
 import strings from "@/lang/default.yaml";
+import KgUncertainYear from "@/components/knowledge-graph/KgUncertainYear.vue";
 import KnowledgeGraphDocument from "@/components/documents/KnowledgeGraphDocument.vue";
 import {useScroll} from "@/composables/scroll";
 import {emit} from "@/eventbus";
@@ -112,16 +113,11 @@ describe("what a timeline shows", () => {
             .toEqual(["X Birth", "about AD 1?"]);
     });
 
-    it("tells with the mark of which chronology the years are, and has it at doubtful years only", async () => {
+    it("has the mark at doubtful years only, and gives it the chronology", () => {
         const items = [year(1), event("b", {...DOUBTFUL_TIME, yearFrom: 2, yearTo: 2}), event("c", DOUBTFUL_TIME), event("d", DOUBTFUL_PART)];
-        for (const [chronology, expected] of [
-            ["ussher", "The year is uncertain. Years are estimates (Ussher's chronology)."], [null, "The year is uncertain."],
-        ]) {
-            const wrapper = show(timeline({scope: PERSON, chronology, items}));
-            expect(wrapper.findAll(".kg-event").map(e => e.find(".kg-doubt").exists())).toEqual([false, true, false, false]);
-            await wrapper.get(".kg-doubt").trigger("click");
-            expect(wrapper.findAll(".kg-doubt-text").map(text)).toEqual([expected]);
-        }
+        const wrapper = show(timeline({scope: PERSON, chronology: "ussher", items}));
+        expect(wrapper.findAll(".kg-event").map(e => e.find(".kg-doubt").exists())).toEqual([false, true, false, false]);
+        expect(wrapper.getComponent(KgUncertainYear).props("chronology")).toBe("ussher");
     });
 
     it("says of an event without a year that its time is doubtful, and not the event", () => {

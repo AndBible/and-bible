@@ -1,33 +1,37 @@
-// The mark after an uncertain year of the knowledge graph, and the text that it opens.
+// The mark after an uncertain year of the knowledge graph, and the window that it opens.
 
-import {afterEach, describe, expect, it, vi} from "vitest";
-import {mount} from "@vue/test-utils";
-import {defineComponent, h, nextTick, provide} from "vue";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {flushPromises, mount} from "@vue/test-utils";
+import {defineComponent, h, provide} from "vue";
 import strings from "@/lang/default.yaml";
 import KgUncertainYear from "@/components/knowledge-graph/KgUncertainYear.vue";
 import {useModal} from "@/composables/modal";
 import {emit} from "@/eventbus";
 import {androidKey, appSettingsKey, calculatedConfigKey, configKey, modalKey, stringsKey} from "@/types/constants";
 
-let wrapper;
-afterEach(() => {
-    wrapper?.unmount();
-    vi.restoreAllMocks();
-});
-
+let wrapper, modal;
 const android = {reportModalState: vi.fn(), reportPressInModal: vi.fn()};
 
-/** Two years with marks and a link between them, under the real registry of popups. */
-function show(years = ["about 1996 BC", "about 1821 BC"]) {
-    android.reportModalState.mockClear();
-    android.reportPressInModal.mockClear();
+beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("innerHeight", 600);
+    document.body.innerHTML = '<div id="modals"></div><a href="#" id="elsewhere">link</a>';
+});
+afterEach(() => {
+    wrapper?.unmount();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+});
+
+/** Years with their marks, under the real registry of dialogs. */
+function show(years = ["about 1996 BC", "about 1821 BC"], chronology = "ussher") {
     wrapper = mount(defineComponent({
         setup() {
-            provide(modalKey, useModal(android));
-            return () => h("div", years.flatMap(year => [
-                h("p", h(KgUncertainYear, {year, chronology: "ussher"})),
-                h("a", {href: "#", onClick: event => { event.preventDefault(); event.stopPropagation(); }}, "link"),
-            ]));
+            modal = useModal(android);
+            provide(modalKey, modal);
+            return () => h("div", years.map(year => h("p", h(KgUncertainYear, {year, chronology}))));
         },
     }), {attachTo: document.body, global: {provide: {
         [androidKey]: android, [appSettingsKey]: {}, [calculatedConfigKey]: {}, [configKey]: {}, [stringsKey]: strings,
@@ -36,8 +40,14 @@ function show(years = ["about 1996 BC", "about 1821 BC"]) {
 }
 
 const marks = () => wrapper.findAll("button");
-/** Which of the years have their text open. */
-const open = () => wrapper.findAll("p").map(p => p.find(".kg-doubt-text").exists());
+const dialogs = () => [...document.querySelectorAll("#modals .modal-content")];
+const textOf = selector => dialogs().map(dialog => dialog.querySelector(selector).textContent.trim());
+/** Opens one as a reader does, who has the focus at the mark then. */
+async function open(index = 0) {
+    marks()[index].element.focus();
+    await marks()[index].trigger("click");
+    await flushPromises();
+}
 const key = type => {
     const event = new KeyboardEvent(type, {key: "Escape", bubbles: true, cancelable: true});
     document.activeElement.dispatchEvent(event);
@@ -45,13 +55,15 @@ const key = type => {
 };
 
 describe("the mark of an uncertain year", () => {
-    it("is a button after the year that says in words what it means, without being opened", () => {
+    it("is a button after the year that says in words what it means, and makes no window before it is pressed", () => {
         show();
         expect(wrapper.get("p").text()).toBe("about 1996 BC?");
         const mark = marks()[0];
-        expect(mark.attributes()).toMatchObject({type: "button", "aria-label": "year uncertain", "aria-expanded": "false"});
+        expect(mark.attributes()).toMatchObject({
+            "type": "button", "aria-label": "year uncertain", "aria-haspopup": "dialog", "aria-expanded": "false",
+        });
         expect(mark.get("span").attributes("aria-hidden")).toBe("true");
-        expect(open()).toEqual([false, false]);
+        expect(document.getElementById("modals").childElementCount).toBe(0);
     });
 
     it.each([
@@ -62,57 +74,98 @@ describe("the mark of an uncertain year", () => {
         expect(wrapper.get(".kg-year-end").text()).toMatch(new RegExp(`^${end}\\?$`));
     });
 
-    it("opens its text right after the mark, and closes it when tapped again", async () => {
-        show();
-        await marks()[0].trigger("click");
-        expect(open()).toEqual([true, false]);
-        const note = wrapper.get(".kg-doubt-text");
-        expect(note.text()).toBe("The year is uncertain. Years are estimates (Ussher's chronology).");
-        expect(marks()[0].attributes()).toMatchObject({"aria-expanded": "true", "aria-controls": note.attributes("id")});
-        await marks()[0].trigger("click");
-        expect(open()).toEqual([false, false]);
+    it.each([
+        ["ussher", "The year is uncertain. Years are estimates (Ussher's chronology)."],
+        ["reed-count", "The year is uncertain. Years are estimates (reed-count)."], [null, "The year is uncertain."],
+    ])("opens a window that explains it, with the chronology %s", async (chronology, expected) => {
+        show(undefined, chronology);
+        await open();
+        expect(textOf(".title")).toEqual(["Uncertain year"]);
+        expect(textOf(".modal-body")).toEqual([expected]);
+        expect(marks().map(m => m.attributes("aria-expanded"))).toEqual(["true", "false"]);
+        expect(wrapper.get("div").text()).not.toContain("estimates");
     });
 
-    it("has one text open at a time", async () => {
+    it.each([["lower", 290, true], ["upper", 280, false]])("has the window away from a mark in the %s half of the screen, also when a key opens it", async (_half, top, atTop) => {
         show();
-        await marks()[0].trigger("click");
-        await marks()[1].trigger("click");
-        expect(open()).toEqual([false, true]);
+        vi.spyOn(marks()[0].element, "getBoundingClientRect").mockReturnValue({top, bottom: top + 30});
+        await open();
+        expect(dialogs()[0].style.top.includes("--top-offset")).toBe(atTop);
     });
 
-    it("closes by a tap elsewhere, also by one that goes no further, but not by one on the text", async () => {
+    it("has one window at a time, and keeps its own when pressed again, as a footnote", async () => {
         show();
-        await marks()[0].trigger("click");
-        await wrapper.get(".kg-doubt-text").trigger("click");
-        expect(open()).toEqual([true, false]);
-        await wrapper.get("a").trigger("click");
-        expect(open()).toEqual([false, false]);
+        await open(0);
+        await open(1);
+        expect(dialogs()).toHaveLength(1);
+        expect(marks().map(m => m.attributes("aria-expanded"))).toEqual(["false", "true"]);
+        await open(1);
+        expect(dialogs()).toHaveLength(1);
     });
 
-    it("closes on Escape, which then is not Back too, and leaves the focus at the mark", async () => {
+    it("lets no tap on it through to the page, which would close the window again", async () => {
+        show();
+        const ofPage = vi.fn();
+        wrapper.element.addEventListener("click", ofPage);
+        await open();
+        expect(ofPage).not.toHaveBeenCalled();
+    });
+
+    it("gives the focus to the text, for a screen reader to read", async () => {
+        show();
+        await open();
+        expect(document.activeElement.textContent).toContain("The year is uncertain.");
+        expect(document.activeElement.tabIndex).toBe(-1);
+    });
+
+    const WAYS = {
+        "its button": () => dialogs()[0].querySelector("button").click(),
+        "Escape": () => key("keyup"),
+        "Back of the app": () => emit("close_modals"),
+        "a tap outside": () => modal.closeModals(), // which AmbiguousSelection.vue does
+    };
+    it.each(Object.entries(WAYS))("closes by %s, and the focus is at the mark again", async (_name, close) => {
+        show();
+        await open(1);
+        expect(android.reportModalState.mock.calls).toEqual([[true]]);
+        close();
+        await flushPromises();
+        expect(dialogs()).toEqual([]);
+        expect(document.activeElement).toBe(marks()[1].element);
+        expect(android.reportModalState.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it("does not take the focus from what the reader went to", async () => {
+        show();
+        await open();
+        document.getElementById("elsewhere").focus();
+        modal.closeModals();
+        await flushPromises();
+        expect(document.activeElement.id).toBe("elsewhere");
+    });
+
+    it("uses the press of Escape while open only, so that it is not Back too", async () => {
         show();
         marks()[0].element.focus();
         expect(key("keydown").defaultPrevented).toBe(false);
-        key("keyup");
-        await marks()[0].trigger("click");
+        await open();
         expect(key("keydown").defaultPrevented).toBe(true);
-        await nextTick();
-        expect(open()).toEqual([true, false]);
-        key("keyup");
-        await nextTick();
-        expect(open()).toEqual([false, false]);
-        expect(document.activeElement).toBe(marks()[0].element);
-        expect(key("keydown").defaultPrevented).toBe(false);
     });
 
-    it("closes when the app says Back, which it does only when told that something is open", async () => {
+    it("leaves nothing behind when the page goes away while the window is open", async () => {
+        const warnings = vi.spyOn(console, "warn");
         show();
-        await marks()[0].trigger("click");
-        expect(android.reportModalState.mock.calls).toEqual([[true]]);
+        await open();
+        wrapper.unmount();
+        wrapper = null;
+        await flushPromises();
+        expect(document.getElementById("modals").childElementCount).toBe(0);
+        expect(modal.modalOpen.value).toBe(false);
+        expect(key("keydown").defaultPrevented).toBe(false);
+        key("keyup");
         emit("close_modals");
-        await nextTick();
-        expect(open()).toEqual([false, false]);
-        expect(android.reportModalState).toHaveBeenLastCalledWith(false);
+        await flushPromises();
+        expect(warnings).not.toHaveBeenCalled();
     });
 
     it("two quick taps on it are no double tap on the page", () => {
@@ -132,8 +185,9 @@ describe("the mark of an uncertain year", () => {
         expect(turnsPage.mock.calls.map(([event]) => event.code)).toEqual(["ArrowDown"]);
     });
 
-    it("shows a text in the year as text", () => {
-        show(["<b>1</b>"]);
-        expect(wrapper.find("b").exists()).toBe(false);
+    it("shows a text in the year and in the name of the chronology as text", async () => {
+        show(["<b>1</b>"], "<i>c</i>");
+        await open();
+        expect(document.querySelector("b, i")).toBeNull();
     });
 });

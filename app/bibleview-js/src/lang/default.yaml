@@ -319,7 +319,8 @@ kgTimelineShowAll: Show all events
 kgYearsAreEstimates: Years are estimates (%s)
 # After an uncertain year there is a small question mark. A screen reader says this for it:
 kgYearUncertain: year uncertain
-# The text that opens when the question mark is tapped. %s is the system of dating, as above; the second one is without it.
+# The title and the text of the window that opens when the question mark is tapped. %s is the system of dating, as above; the second one is without it.
+kgYearUncertainTitle: Uncertain year
 kgYearUncertainIn: The year is uncertain. Years are estimates (%s).
 kgYearUncertainText: The year is uncertain.
 # Marks for what else is open to doubt about an event in such a list.

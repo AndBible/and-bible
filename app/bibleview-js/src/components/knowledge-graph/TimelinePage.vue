@@ -226,7 +226,6 @@ onBeforeUnmount(() => observer?.disconnect());
   .kg-uncertain {
     display: inline-block;
   }
-  // The text about an uncertain year has a line of its own, below the year and the passage.
   .kg-when {
     display: flex;
     flex-wrap: wrap;
@@ -235,17 +234,12 @@ onBeforeUnmount(() => observer?.disconnect());
     > * {
       min-width: 0;
     }
-    > :not(.kg-passage):not(.kg-doubt-text) {
+    > :not(.kg-passage) {
       margin-inline-end: 0.6em;
     }
     > .kg-uncertain {
       font-size: inherit; // the line is small already
     }
-  }
-  // Above the touch area of the marks of uncertain years.
-  .kg-event-text a {
-    position: relative;
-    z-index: 1;
   }
   .kg-earlier {
     margin-bottom: 0.5em;

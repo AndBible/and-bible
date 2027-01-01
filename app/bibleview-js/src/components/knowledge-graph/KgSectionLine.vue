@@ -19,9 +19,9 @@
       v-if="items.length > 0"
       :items="items" :display="display" :summary="summary" :is-word="isWord" :hide-role="hideRole" :is-passage="isPassage"
   />
-  <div v-for="({text, uncertain}, index) in texts" :key="index">
-    <bdi dir="auto">{{ text }}</bdi>
-    <template v-if="uncertain">{{ " " }}<span class="kg-uncertain">{{ strings.kgCertainty_uncertain }}</span></template>
+  <div v-for="({text, uncertain, chronology}, index) in years" :key="index">
+    <KgUncertainYear v-if="uncertain" :year="text" :chronology="chronology"/>
+    <bdi v-else dir="auto">{{ text }}</bdi>
   </div>
   <KgNotes :notes="notes"/>
 </template>
@@ -29,8 +29,9 @@
 <script setup lang="ts">
 import KgItemList from "@/components/knowledge-graph/KgItemList.vue";
 import KgNotes from "@/components/knowledge-graph/KgNotes.vue";
+import KgUncertainYear from "@/components/knowledge-graph/KgUncertainYear.vue";
 import {KgItem} from "@/types/knowledge-graph";
-import {KgDisplay, useKgLabels} from "@/composables/knowledge-graph";
+import {KgDisplay, KgYearText} from "@/composables/knowledge-graph";
 
 defineOptions({inheritAttrs: false});
 withDefaults(defineProps<{
@@ -40,9 +41,7 @@ withDefaults(defineProps<{
     isWord?: boolean
     hideRole?: boolean
     isPassage?: boolean
-    texts?: {text: string, uncertain: boolean}[]
+    years?: KgYearText[]
     notes?: string[]
-}>(), {items: () => [], display: "inline", summary: false, isWord: false, hideRole: false, isPassage: false, texts: () => [], notes: () => []});
-
-const {strings} = useKgLabels();
+}>(), {items: () => [], display: "inline", summary: false, isWord: false, hideRole: false, isPassage: false, years: () => [], notes: () => []});
 </script>

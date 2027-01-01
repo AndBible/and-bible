@@ -654,7 +654,7 @@ export function createDoubleClickDetector(waitMs = 300) {
     return {isDoubleClick};
 }
 
-export function isBottomHalfClicked(event: MouseEvent) {
+export function isBottomHalfClicked(event: Pick<MouseEvent, "clientY">) {
     return event.clientY > (window.innerHeight / 2);
 }
 
