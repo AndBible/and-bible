@@ -2491,6 +2491,7 @@ versão do aplicativo, que sempre exibe a calculadora, mesmo se os dados do apli
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Espaço livre insuficiente</string>
   <string name="storage_full_message">Liberte algum espaço e tente novamente.</string>
+  <string name="chosen_file_incomplete">O ficheiro escolhido pode agora estar incompleto.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Não foi possível repor os dados anteriores a um restauro não concluído. Estão guardados neste dispositivo. Feche e abra a aplicação para tentar novamente.</string>
   <string name="restore_the_rest">Restaurar o resto</string>

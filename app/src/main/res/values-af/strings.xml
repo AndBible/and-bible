@@ -2498,6 +2498,7 @@ Moenie hierdie boodskap weer wys nie</string>
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Nie genoeg vrye spasie nie</string>
   <string name="storage_full_message">Maak spasie vry en probeer weer.</string>
+  <string name="chosen_file_incomplete">Die gekose lêer is nou dalk onvolledig.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Die data van voor ’n onvoltooide herstel kon nie teruggesit word nie. Dit word op hierdie toestel gehou. Maak die toep toe en weer oop om weer te probeer.</string>
   <string name="restore_the_rest">Herstel die res</string>

@@ -2464,6 +2464,7 @@ Diese Nachricht nicht mehr anzeigen</string>
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Nicht genügend freier Speicherplatz</string>
   <string name="storage_full_message">Geben Sie Speicherplatz frei und versuchen Sie es erneut.</string>
+  <string name="chosen_file_incomplete">Die ausgewählte Datei ist jetzt möglicherweise unvollständig.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Die Daten von vor einer unvollständigen Wiederherstellung konnten nicht zurückgespielt werden. Sie bleiben auf diesem Gerät erhalten. Schließen und öffnen Sie die App, um es erneut zu versuchen.</string>
   <string name="restore_the_rest">Den Rest wiederherstellen</string>

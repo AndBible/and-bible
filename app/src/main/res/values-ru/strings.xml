@@ -2544,6 +2544,7 @@ http://www.heartlight.org, разрешение предоставлено
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Недостаточно свободного места</string>
   <string name="storage_full_message">Освободите немного места и повторите попытку.</string>
+  <string name="chosen_file_incomplete">Выбранный файл теперь может быть неполным.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Не удалось вернуть данные, существовавшие до незавершённого восстановления. Они сохранены на этом устройстве. Закройте и снова откройте приложение, чтобы повторить попытку.</string>
   <string name="restore_the_rest">Восстановить остальное</string>

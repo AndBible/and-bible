@@ -2395,6 +2395,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Không đủ dung lượng trống</string>
   <string name="storage_full_message">Hãy giải phóng dung lượng rồi thử lại.</string>
+  <string name="chosen_file_incomplete">Tệp đã chọn hiện có thể không đầy đủ.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Không thể đưa lại dữ liệu có trước lần khôi phục chưa hoàn tất. Dữ liệu đó được giữ trên thiết bị này. Hãy đóng rồi mở lại ứng dụng để thử lại.</string>
   <string name="restore_the_rest">Khôi phục phần còn lại</string>

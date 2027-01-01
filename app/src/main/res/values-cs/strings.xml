@@ -2547,6 +2547,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Nedostatek volného místa</string>
   <string name="storage_full_message">Uvolněte místo a zkuste to znovu.</string>
+  <string name="chosen_file_incomplete">Vybraný soubor teď může být neúplný.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Data z doby před nedokončenou obnovou se nepodařilo vrátit. Zůstávají uložena v tomto zařízení. Zavřete a otevřete aplikaci a zkuste to znovu.</string>
   <string name="restore_the_rest">Obnovit zbytek</string>

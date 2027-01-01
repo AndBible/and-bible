@@ -2528,6 +2528,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">போதுமான காலி இடம் இல்லை</string>
   <string name="storage_full_message">சிறிது இடத்தைக் காலி செய்து மீண்டும் முயலவும்.</string>
+  <string name="chosen_file_incomplete">தேர்ந்தெடுத்த கோப்பு இப்போது முழுமையற்றதாக இருக்கலாம்.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">முடிவடையாத மீட்டமைப்புக்கு முன்பிருந்த தரவைத் திரும்ப வைக்க முடியவில்லை. அது இந்தச் சாதனத்தில் வைக்கப்பட்டுள்ளது. மீண்டும் முயல, பயன்பாட்டை மூடித் திறக்கவும்.</string>
   <string name="restore_the_rest">மீதமுள்ளவற்றை மீட்டமை</string>

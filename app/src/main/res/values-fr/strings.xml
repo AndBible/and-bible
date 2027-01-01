@@ -2511,6 +2511,7 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Espace libre insuffisant</string>
   <string name="storage_full_message">Libérez de l’espace et réessayez.</string>
+  <string name="chosen_file_incomplete">Le fichier choisi est peut-être maintenant incomplet.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Les données d’avant une restauration inachevée n’ont pas pu être remises en place. Elles sont conservées sur cet appareil. Fermez puis rouvrez l’application pour réessayer.</string>
   <string name="restore_the_rest">Restaurer le reste</string>

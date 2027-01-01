@@ -2498,6 +2498,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Spazio libero insufficiente</string>
   <string name="storage_full_message">Libera un po\' di spazio e riprova.</string>
+  <string name="chosen_file_incomplete">Il file scelto ora potrebbe essere incompleto.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Non è stato possibile rimettere al loro posto i dati precedenti a un ripristino non completato. Sono conservati su questo dispositivo. Chiudi e riapri l\'app per riprovare.</string>
   <string name="restore_the_rest">Ripristina il resto</string>

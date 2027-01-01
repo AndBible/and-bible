@@ -2417,6 +2417,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">No hi ha prou espai lliure</string>
   <string name="storage_full_message">Allibera espai i torna-ho a provar.</string>
+  <string name="chosen_file_incomplete">Ara el fitxer triat pot estar incomplet.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">No s\'han pogut recuperar les dades d\'abans d\'una restauració inacabada. Es conserven en aquest dispositiu. Tanca i obre l\'aplicació per tornar-ho a provar.</string>
   <string name="restore_the_rest">Restaura la resta</string>

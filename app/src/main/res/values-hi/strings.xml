@@ -2498,6 +2498,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">पर्याप्त खाली जगह नहीं है</string>
   <string name="storage_full_message">कुछ जगह खाली करें और फिर कोशिश करें।</string>
+  <string name="chosen_file_incomplete">चुनी गई फ़ाइल अब अधूरी हो सकती है।</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">अधूरी पुनर्स्थापना से पहले का डेटा वापस नहीं रखा जा सका। वह इस डिवाइस पर सुरक्षित है। फिर कोशिश करने के लिए ऐप बंद करके खोलें।</string>
   <string name="restore_the_rest">बाकी पुनर्स्थापित करें</string>

@@ -2406,6 +2406,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Kulang ang libreng espasyo</string>
   <string name="storage_full_message">Magbakante ng espasyo at subukang muli.</string>
+  <string name="chosen_file_incomplete">Maaaring hindi na kumpleto ngayon ang napiling file.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Hindi naibalik ang data mula bago ang isang hindi natapos na pag-restore. Nakatago ito sa device na ito. Isara at buksan ang app para subukang muli.</string>
   <string name="restore_the_rest">I-restore ang iba pa</string>

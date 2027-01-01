@@ -2518,6 +2518,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">저장 공간 부족</string>
   <string name="storage_full_message">저장 공간을 확보한 후 다시 시도하세요.</string>
+  <string name="chosen_file_incomplete">선택한 파일이 이제 불완전할 수 있습니다.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">완료되지 않은 복원 이전의 데이터를 되돌려 놓지 못했습니다. 해당 데이터는 이 기기에 보관되어 있습니다. 앱을 닫았다가 열어 다시 시도하세요.</string>
   <string name="restore_the_rest">나머지 복원</string>

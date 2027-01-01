@@ -2395,6 +2395,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">空き容量が不足しています</string>
   <string name="storage_full_message">空き容量を増やしてから、もう一度お試しください。</string>
+  <string name="chosen_file_incomplete">選択したファイルは不完全になっている可能性があります。</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">完了しなかった復元の前のデータを元に戻せませんでした。データはこの端末に保管されています。アプリを閉じて開き直し、もう一度お試しください。</string>
   <string name="restore_the_rest">残りを復元</string>

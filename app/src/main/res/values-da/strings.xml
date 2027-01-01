@@ -2406,6 +2406,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Ikke nok ledig plads</string>
   <string name="storage_full_message">Frigør noget plads, og prøv igen.</string>
+  <string name="chosen_file_incomplete">Den valgte fil kan nu være ufuldstændig.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Dataene fra før en ufuldført gendannelse kunne ikke lægges tilbage. De opbevares på denne enhed. Luk appen, og åbn den igen for at prøve igen.</string>
   <string name="restore_the_rest">Gendan resten</string>

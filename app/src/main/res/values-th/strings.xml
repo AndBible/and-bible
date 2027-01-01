@@ -2395,6 +2395,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">พื้นที่ว่างไม่เพียงพอ</string>
   <string name="storage_full_message">เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+  <string name="chosen_file_incomplete">ไฟล์ที่เลือกอาจไม่สมบูรณ์แล้วในตอนนี้</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">ไม่สามารถนำข้อมูลก่อนการกู้คืนที่ไม่เสร็จสมบูรณ์กลับคืนได้ ข้อมูลนั้นยังเก็บอยู่ในอุปกรณ์นี้ ปิดแล้วเปิดแอปเพื่อลองอีกครั้ง</string>
   <string name="restore_the_rest">กู้คืนส่วนที่เหลือ</string>

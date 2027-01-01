@@ -2459,6 +2459,7 @@ Ne montri tion ĉi denove</string>
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Ne sufiĉas libera spaco</string>
   <string name="storage_full_message">Liberigu iom da spaco kaj reprovu.</string>
+  <string name="chosen_file_incomplete">La elektita dosiero nun eble estas nekompleta.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Ne eblis remeti la datumojn de antaŭ nefinita restarigo. Ili estas konservataj en ĉi tiu aparato. Fermu kaj malfermu la aplikaĵon por reprovi.</string>
   <string name="restore_the_rest">Restarigi la ceteron</string>

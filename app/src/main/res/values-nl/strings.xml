@@ -2495,6 +2495,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Niet genoeg vrije ruimte</string>
   <string name="storage_full_message">Maak wat ruimte vrij en probeer het opnieuw.</string>
+  <string name="chosen_file_incomplete">Het gekozen bestand is nu mogelijk onvolledig.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">De gegevens van vóór een onvoltooid herstel konden niet worden teruggezet. Ze worden op dit apparaat bewaard. Sluit en open de app om het opnieuw te proberen.</string>
   <string name="restore_the_rest">De rest herstellen</string>

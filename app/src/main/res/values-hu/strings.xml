@@ -2491,6 +2491,7 @@ jelentse be az észlelt problémát</string>
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Nincs elég szabad hely</string>
   <string name="storage_full_message">Szabadítson fel helyet, és próbálja újra.</string>
+  <string name="chosen_file_incomplete">Lehet, hogy a kiválasztott fájl most hiányos.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Egy befejezetlen visszaállítás előtti adatokat nem sikerült visszatenni. Az adatok megmaradnak ezen az eszközön. Az újrapróbáláshoz zárja be, majd nyissa meg újra az alkalmazást.</string>
   <string name="restore_the_rest">A többi visszaállítása</string>

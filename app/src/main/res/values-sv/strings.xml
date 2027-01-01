@@ -2530,6 +2530,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Inte tillräckligt med ledigt utrymme</string>
   <string name="storage_full_message">Frigör utrymme och försök igen.</string>
+  <string name="chosen_file_incomplete">Den valda filen kan nu vara ofullständig.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Data från före en oavslutad återställning kunde inte läggas tillbaka. Den finns kvar på den här enheten. Stäng och öppna appen för att försöka igen.</string>
   <string name="restore_the_rest">Återställ resten</string>

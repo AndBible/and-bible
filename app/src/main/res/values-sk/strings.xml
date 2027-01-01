@@ -2549,6 +2549,7 @@ Režim opakovania bol vypnutý, pretože
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Nedostatok voľného miesta</string>
   <string name="storage_full_message">Uvoľnite miesto a skúste to znova.</string>
+  <string name="chosen_file_incomplete">Vybraný súbor môže byť teraz neúplný.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Údaje spred nedokončeného obnovenia sa nepodarilo vrátiť. Zostávajú uložené v tomto zariadení. Zatvorte a otvorte aplikáciu a skúste to znova.</string>
   <string name="restore_the_rest">Obnoviť zvyšok</string>

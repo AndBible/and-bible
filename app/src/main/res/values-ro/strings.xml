@@ -2543,6 +2543,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Spațiu liber insuficient</string>
   <string name="storage_full_message">Eliberează spațiu și încearcă din nou.</string>
+  <string name="chosen_file_incomplete">Fișierul ales poate fi acum incomplet.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Datele de dinaintea unei restaurări neterminate nu au putut fi puse la loc. Sunt păstrate pe acest dispozitiv. Închide și deschide aplicația pentru a încerca din nou.</string>
   <string name="restore_the_rest">Recuperează restul</string>

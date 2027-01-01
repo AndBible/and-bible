@@ -2536,6 +2536,7 @@ informe los problemas a los mantenedores de texto
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">No hay suficiente espacio libre</string>
   <string name="storage_full_message">Libera espacio e inténtalo de nuevo.</string>
+  <string name="chosen_file_incomplete">Es posible que el archivo elegido esté ahora incompleto.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">No se pudieron recuperar los datos anteriores a una restauración sin terminar. Se conservan en este dispositivo. Cierra y abre la aplicación para intentarlo de nuevo.</string>
   <string name="restore_the_rest">Restaurar el resto</string>

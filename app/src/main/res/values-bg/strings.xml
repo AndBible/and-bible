@@ -2406,6 +2406,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Няма достатъчно свободно място</string>
   <string name="storage_full_message">Освободете място и опитайте отново.</string>
+  <string name="chosen_file_incomplete">Избраният файл вече може да е непълен.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Данните отпреди незавършено възстановяване не можаха да бъдат върнати. Те се пазят на това устройство. Затворете и отворете приложението, за да опитате отново.</string>
   <string name="restore_the_rest">Възстанови останалото</string>

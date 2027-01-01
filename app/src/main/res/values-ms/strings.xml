@@ -2395,6 +2395,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">Ruang kosong tidak mencukupi</string>
   <string name="storage_full_message">Kosongkan sedikit ruang dan cuba lagi.</string>
+  <string name="chosen_file_incomplete">Fail yang dipilih kini mungkin tidak lengkap.</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">Data sebelum pemulihan yang tidak selesai tidak dapat dikembalikan. Data itu disimpan pada peranti ini. Tutup dan buka aplikasi untuk mencuba lagi.</string>
   <string name="restore_the_rest">Pulihkan yang selebihnya</string>

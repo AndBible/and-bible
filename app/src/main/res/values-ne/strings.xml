@@ -2406,6 +2406,7 @@
   <!--#4421: title and text of the message shown when the storage is full. The title gives the reason.-->
   <string name="storage_full_title">पर्याप्त खाली ठाउँ छैन</string>
   <string name="storage_full_message">केही ठाउँ खाली गरेर फेरि प्रयास गर्नुहोस्।</string>
+  <string name="chosen_file_incomplete">छानिएको फाइल अब अपूर्ण हुन सक्छ।</string>
   <!--#4421: a database restore failed or was cut off, and the data from before it could not be put back.-->
   <string name="restore_not_undone">अधुरो पुनर्स्थापनाअघिको डेटा फिर्ता राख्न सकिएन। त्यो यस यन्त्रमा सुरक्षित छ। फेरि प्रयास गर्न एप बन्द गरेर खोल्नुहोस्।</string>
   <string name="restore_the_rest">बाँकी पुनर्स्थापना गर्नुहोस्</string>
