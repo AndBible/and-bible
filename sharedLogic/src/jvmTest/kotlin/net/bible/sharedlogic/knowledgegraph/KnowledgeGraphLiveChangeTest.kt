@@ -43,6 +43,7 @@ import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonReadingPlan
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import net.bible.sharedlogic.platform.StrongsAddonRef
 import okio.Path
 import org.crosswire.jsword.book.Book
@@ -59,6 +60,7 @@ import java.lang.reflect.Proxy
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -81,6 +83,8 @@ class KnowledgeGraphLiveChangeTest {
 
     /** The installed add-ons. */
     @Volatile private var bases = emptyList<KnowledgeGraphAddon>()
+    @Volatile private var languages = emptyList<KnowledgeGraphLanguageAddon>()
+    private val languagePath = files.root / "language.sqlite3"
     private val listings = AtomicInteger()
 
     /** Lets whatever has been launched for the graph finish before the list of add-ons is dropped. */
@@ -92,6 +96,7 @@ class KnowledgeGraphLiveChangeTest {
         override fun clearCaches() {
             if (settleBeforeClear) runBlocking { withTimeout(30_000) { launcher.join("knowledge-graph-addon") } }
             cached = null
+            cachedLanguages = null
         }
         override val readingPlans = emptyMap<String, AddonReadingPlan>()
         override val strongsAddons = emptyList<StrongsAddonRef>()
@@ -100,8 +105,10 @@ class KnowledgeGraphLiveChangeTest {
                 listings.incrementAndGet()
                 return cached ?: bases.also { cached = it }
             }
+        @Volatile private var cachedLanguages: List<KnowledgeGraphLanguageAddon>? = null
+        override val knowledgeGraphLanguages get() = cachedLanguages ?: languages.also { cachedLanguages = it }
     }
-    private val service = KnowledgeGraphService { catalog.knowledgeGraphBases }
+    private val service = KnowledgeGraphService(languages = { catalog.knowledgeGraphLanguages }) { catalog.knowledgeGraphBases }
 
     /** The state that the subscribers of the change event saw, one for each event. */
     private val seen = CopyOnWriteArrayList<KgAvailability>()
@@ -203,7 +210,65 @@ class KnowledgeGraphLiveChangeTest {
 
     private fun available(version: String) = KgAvailability.Available(setOf("person", "theme"), setOf("times"), version)
 
-    private fun shownName(): String? = (service.page(KgKey.Entity("person:x"), "en") as? KgPage.Entity)?.name
+    private fun shownName(lang: String = "en"): String? = (service.page(KgKey.Entity("person:x"), lang) as? KgPage.Entity)?.name
+
+    private fun putLanguage(name: String) {
+        val path = files.languageDatabase("new-language-$name.sqlite3", sql = listOf("INSERT INTO name VALUES ('person:x', 'primary', '$name')"))
+        File(path.toString()).setLastModified(++clock)
+        files.fs.atomicMove(path, languagePath)
+        languages = listOf(KnowledgeGraphLanguageAddon("GraphXx", languagePath.toString(), "xx", "Graph"))
+    }
+
+    /** The state stays the same, but pages that are open have other texts now. */
+    @Test fun aLanguageModuleAloneIsToldToo() {
+        putGraph("one")
+        added(book("Graph"))
+        putLanguage("uno")
+        assertEquals("one", shownName("xx"))
+        added(book("GraphXx"))
+        assertEquals(2, seen.size)
+        assertEquals("uno", shownName("xx"))
+
+        putLanguage("due")
+        added(book("GraphXx"))
+        assertEquals(3, seen.size)
+        assertEquals("due", shownName("xx"))
+        added(book("Fonts"))
+        assertEquals(3, seen.size, "nothing changed")
+
+        languages = emptyList()
+        files.fs.delete(languagePath)
+        assertEquals("one", shownName("xx"), "before it is told")
+        removed(book("GraphXx"))
+        assertEquals(List(4) { available("one") }, seen.toList())
+        assertEquals("one", shownName("xx"))
+        if (File("/proc/self/fd").isDirectory) assertEquals(emptyList(), openHandles())
+    }
+
+    @Test fun aLanguageModuleOfNoGraphOrAnotherOneIsNotTold() {
+        putLanguage("uno")
+        added(book("GraphXx"))
+        assertEquals(KgAvailability.Absent, service.availability.value)
+        putGraph("one")
+        added(book("Graph"))
+        assertEquals("uno", shownName("xx"), "the module was there before its graph")
+        assertEquals(1, seen.size)
+        languages = languages + languages.single().copy(initials = "OtherXx", forInitials = "Other")
+        added(book("OtherXx"))
+        assertEquals(1, seen.size)
+    }
+
+    @Test fun aLanguageModuleCanBeReplacedWhilePagesAreRead() {
+        putGraph("one")
+        putLanguage("uno")
+        added(book("Graph"))
+        val names = CopyOnWriteArraySet<String?>()
+        whilePagesAreRead(lang = "xx", seenName = { names += it }) { round ->
+            if (round % 3 == 2) files.fs.delete(languagePath) else putLanguage(if (round % 3 == 0) "uno" else "due")
+        }
+        assertTrue(setOf("one", "uno", "due").containsAll(names) && "uno" in names, "$names")
+        if (File("/proc/self/fd").isDirectory) assertEquals(emptyList(), openHandles())
+    }
 
     @Test fun installingUpdatingAndRemovingAreToldWithTheNewStateSet() {
         putGraph("one")
@@ -339,7 +404,7 @@ class KnowledgeGraphLiveChangeTest {
 
     private fun openHandles(): List<String> = File("/proc/self/fd").listFiles().orEmpty()
         .mapNotNull { fd -> runCatching { Files.readSymbolicLink(Paths.get(fd.path)).toString() }.getOrNull() }
-        .filter { it.startsWith(path.toString()) } // also "<path> (deleted)"
+        .filter { it.startsWith(path.toString()) || it.startsWith(languagePath.toString()) } // also "<path> (deleted)"
 
     @Test fun afterAQueryTheFileCanBeDeletedAndIsNotOpen() {
         putGraph("one")
@@ -360,7 +425,7 @@ class KnowledgeGraphLiveChangeTest {
      * nothing. The changes go on until there have been at least 100 of them and several hundred reads during them.
      * Returns how many of those reads gave the page of the entity.
      */
-    private fun whilePagesAreRead(change: (round: Int) -> Unit): Int {
+    private fun whilePagesAreRead(lang: String = "en", seenName: (String) -> Unit = {}, change: (round: Int) -> Unit): Int {
         val stop = AtomicBoolean()
         val calls = AtomicInteger()
         val entities = AtomicInteger()
@@ -371,9 +436,9 @@ class KnowledgeGraphLiveChangeTest {
                 try {
                     var isFirst = true
                     while (!stop.get()) {
-                        val page = service.page(KgKey.Entity("person:x"), "en")
+                        val page = service.page(KgKey.Entity("person:x"), lang)
                         assertTrue(page is KgPage.Entity || page is KgPage.Unavailable || page is KgPage.NotFound, "$page")
-                        if (page is KgPage.Entity) entities.incrementAndGet()
+                        if (page is KgPage.Entity) entities.incrementAndGet().also { seenName(page.name) }
                         calls.incrementAndGet()
                         if (isFirst) started.countDown().also { isFirst = false }
                     }
@@ -440,7 +505,7 @@ class KnowledgeGraphLiveChangeTest {
 
     @Test fun aFileThatIsOverwrittenDuringAReadGivesNothing() {
         putGraph("one")
-        val database = assertNotNull(KgDatabase.open(path.toString(), ::openSqliteImmutable))
+        val database = assertNotNull(KgDatabase.open(path.toString(), connect = ::openSqliteImmutable))
         val garbage = "not a database ".repeat(5000).encodeToByteArray()
         val name = database.read { db ->
             overwriteInPlace(garbage)

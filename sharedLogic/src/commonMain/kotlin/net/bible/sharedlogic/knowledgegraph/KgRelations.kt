@@ -72,6 +72,8 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val certainty: Int,
         val seq: Long?,
         val sources: List<Long> = relations.map { it.source },
+        /** The other names by which a parent is known to be shared. Their sources count too. */
+        val parentNames: List<KgIdentities.Name> = emptyList(),
     )
 
     private val definitions: Map<String, Definition> = linkedMapOf(
@@ -187,6 +189,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
         val itemNotes = items.map { item -> item.relations.mapNotNullTo(ArrayList()) { relationNotes[it.id] } }
         val sectionNotes = ArrayList<String>()
         val sources = items.flatMapTo(HashSet()) { it.sources }
+        sources += KgIdentities.sources(items.flatMap { it.parentNames })
         val itemsByKey = itemsByReadingKey(definition, items)
         for (alternative in alternatives(definition).distinctBy { it.id }.sortedBy { it.id }) {
             val note = relationNotes[alternative.id] ?: continue
@@ -241,22 +244,24 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
     }
 
     /**
-     * [stored] siblings and those who share a parent by birth with this entity. An adoptive, legal or step parent makes no
-     * siblings, and a parent or child of this entity is none, whatever parents they share. A stored row wins over a derived
+     * [stored] siblings and those who share a parent by birth with this entity, also one who has another name there. An
+     * adoptive, legal or step parent makes no siblings, and a parent or child of this entity is none, whatever parents they
+     * share. A stored row wins over a derived
      * one, whose place in the order it takes when that has one.
      */
     private fun withDerivedSiblings(stored: List<Item>): List<Item> {
         val parentsAndChildren = relations.filter { it.isAdopted && it.predicate in PARENT }
         val ownParents = OwnParents(parentsAndChildren.filter { it.subject == entity && it.role == null })
         val noSiblings = parentsAndChildren.mapTo(HashSet()) { it.other(entity) }
-        if (ownParents.byParent.isEmpty()) return stored
+        if (ownParents.isEmpty) return stored
         val parentRows = "relation.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("relation")}"
-        val derived = load(
-            "$parentRows AND relation.subject <> ${entity.id} AND relation.subject IN (SELECT child.subject " +
-                "FROM relation child " +
-                "WHERE child.object IN (${ownParents.byParent.values.joinToString { it.target.id.toString() }}) " +
-                "AND child.predicate IN (${KgSql.words(PARENT)}) AND ${adopted("child")})"
-        ).filter { it.role == null && it.subject !in noSiblings }.groupBy { it.subject }
+        // In two steps, so that a child of many of the names is read once.
+        val children = db.queryIds(ownParents.ids, sql = {
+            "SELECT DISTINCT relation.subject FROM relation WHERE relation.object IN ($it) AND $parentRows"
+        }) { it.getLong(0) }.toSet() - entity.id
+        val derived = children.chunked(KgSql.CHUNK)
+            .flatMap { load("relation.subject IN (${it.joinToString()}) AND $parentRows") }
+            .filter { it.role == null && it.subject !in noSiblings }.groupBy { it.subject }
             .mapNotNull { (sibling, parents) -> derivedSibling(sibling, ownParents, parents) }
             .associateBy { it.entity }
         val storedEntities = stored.mapTo(HashSet()) { it.entity }
@@ -270,52 +275,70 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
      */
     private fun sameEntities(): Set<Long> {
         if (relations.none { it.isAdopted && it.predicate == SAME_AS }) return setOf(entity.id)
-        return sameAs.around(listOf(entity.id))
+        return identities.namesOf(entity.id).keys
     }
 
-    private val sameAs by lazy { KgLinks(db, SAME_AS) }
-    private val ownParentIds = HashMap<String, Set<Long>>()
+    private val identities by lazy { KgIdentities(db) }
 
-    /** The ids of this entity's fathers or mothers in [own], and of all that are `same-as` one of them. */
-    private fun parentIds(own: OwnParents, predicate: String): Set<Long> = ownParentIds.getOrPut(predicate) {
-        sameAs.around(own.byParent.values.filter { it.predicate == predicate }.map { it.target.id })
+    /** This entity's parent of the row [relation], under the name [name], whose certainty is that of the row too. */
+    private class OwnParent(val relation: KgRelation, val name: KgIdentities.Name) {
+        val certainty get() = name.certainty
+        val hasOtherName get() = name.previous != null
     }
 
-    /** The rows of this entity's parents: of a repeated one only the most certain. */
-    private class OwnParents(rows: List<KgRelation>) {
+    /** This entity's parents by the [rows] about them, each under all its names. */
+    private inner class OwnParents(rows: List<KgRelation>) {
         private val strongestLast = rows.sortedWith(compareBy({ it.certainty }, { it.id })).asReversed()
 
-        /** By predicate and parent. */
-        val byParent: Map<Pair<String, KgEntityRow>, KgRelation> = strongestLast.associateBy { it.predicate to it.target }
-
         /** The most certain father and mother. */
-        val byPredicate: Map<String, KgRelation> = strongestLast.associateBy { it.predicate }
+        private val byPredicate = strongestLast.associateBy { it.predicate }
+
+        /** The most certain row about each parent, by predicate, then by the id of the parent. */
+        private val byParent = strongestLast.groupBy { it.predicate }.mapValues { (_, ofKind) -> ofKind.associateBy { it.target.id } }
+
+        /** By predicate, then by the id of the name. */
+        private val byName = byParent.mapValues { (_, ofKind) -> identities.namesOf(ofKind.mapValues { it.value.certainty }) }
+
+        val isEmpty get() = byName.isEmpty()
+
+        /** Of all names. */
+        val ids: Set<Long> get() = byName.values.flatMapTo(HashSet()) { it.keys }
+
+        /** The parent of this entity that the [parent] of someone else is, if any. */
+        fun sharedWith(parent: KgRelation): OwnParent? =
+            byName[parent.predicate]?.get(parent.target.id)?.let { OwnParent(byParent.getValue(parent.predicate).getValue(it.root), it) }
+
+        fun strongest(predicate: String): KgRelation? = byPredicate[predicate]
     }
 
     /** Null when the two have no parent in common. */
     private fun derivedSibling(sibling: KgEntityRow, own: OwnParents, others: List<KgRelation>): Item? {
         // The pairs of rows that give a shared parent, the most certain first.
-        val shared = others.mapNotNull { theirs ->
-            own.byParent[theirs.predicate to theirs.target]?.let { it to theirs }
-        }.sortedWith(compareBy(
-            { maxOf(it.first.certainty, it.second.certainty) }, { PARENT.indexOf(it.first.predicate) }, { it.first.id },
+        val shared = others.mapNotNull { theirs -> own.sharedWith(theirs)?.let { it to theirs } }.sortedWith(compareBy(
+            { (mine, theirs) -> maxOf(mine.certainty, theirs.certainty) }, { (mine, _) -> mine.hasOtherName },
+            { (_, theirs) -> PARENT.indexOf(theirs.predicate) }, { (mine, _) -> mine.relation.id }, { (_, theirs) -> theirs.id },
         ))
-        if (shared.isEmpty()) return null
-        val used = ArrayList(shared.first().toList())
-        val sharedKinds = shared.mapTo(HashSet()) { it.first.predicate }
-        val otherParent = PARENT.singleOrNull { it !in sharedKinds }
-        val myOther = own.byPredicate[otherParent]
-        val siblingsOthers = others.filter { it.predicate == otherParent }
-        val siblingsOther = siblingsOthers.minByOrNull { it.certainty }
-        // Two parents that are the same person under two names do not differ.
-        val isHalf = myOther != null && siblingsOther != null &&
-            siblingsOthers.none { it.target.id in parentIds(own, myOther.predicate) }
-        if (isHalf) used += listOf(myOther, siblingsOther)
+        val (mine, theirs) = shared.firstOrNull() ?: return null
+        val used = arrayListOf(mine.relation, theirs)
+        var certainty = maxOf(mine.certainty, theirs.certainty)
+        val otherKind = PARENT.single { it != theirs.predicate }
+        val otherShared = shared.firstOrNull { it.second.predicate == otherKind }
+        val myOther = own.strongest(otherKind)
+        val siblingsOther = others.filter { it.predicate == otherKind }.minByOrNull { it.certainty }
+        val isHalf = otherShared == null && myOther != null && siblingsOther != null
+        if (isHalf) {
+            used += listOf(myOther, siblingsOther)
+            certainty = maxOf(certainty, myOther.certainty, siblingsOther.certainty)
+        }
+        // Without its other name the other parent would make them half-siblings.
+        val needsOtherName = otherShared?.takeIf { it.first.hasOtherName }
+        if (needsOtherName != null) used += listOf(needsOtherName.first.relation, needsOtherName.second)
         val seq = PARENT.firstNotNullOfOrNull { kind ->
             shared.filter { it.second.predicate == kind }.mapNotNull { it.second.seq }.minOrNull()
         }
         val role = HALF_SIBLING.takeIf { isHalf }
-        return Item(sibling, emptyList(), role, used.maxOf { it.certainty }, seq, used.map { it.source })
+        return Item(sibling, emptyList(), role, certainty, seq, used.map { it.source },
+            parentNames = listOfNotNull(mine.name, needsOtherName?.first?.name))
     }
 
     /** The events next to this one by time, for a direction in which the graph names none. */
@@ -397,7 +420,7 @@ internal class KgRelations(private val db: SQLiteConnection, private val texts: 
 
         private const val SIBLINGS = "family.siblings"
         private const val HALF_SIBLING = "half-sibling"
-        private const val SAME_AS = "same-as"
+        private const val SAME_AS = KgIdentities.SAME_AS
         private const val KIN = "family.kin"
         private const val RELATIVE = "relative"
         private const val BEFORE = "before"

@@ -2,6 +2,7 @@ package net.bible.sharedlogic.addons
 
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
@@ -151,6 +152,28 @@ class SharedAddonScannerTest {
             "Dots" to null,
             "Link" to null,
         ), bases.map { it.initials to it.baseMap })
+    }
+
+    @Test fun knowledgeGraphLanguagesNameTheirGraphAndLanguage() {
+        touch("/mods/fi/and-bible/fi.sqlite3")
+        fun addon(initials: String, path: String?, target: String? = "Graph", lang: String? = "fi") = FakeAddonBook(FakeAddonMetaData(
+            initials, "/mods/fi", if (path == null) emptyMap() else mapOf("AndBibleProvidesKnowledgeGraphLanguage" to listOf(path, "second.db")),
+            listOfNotNull(target?.let { "AndBibleKnowledgeGraphFor" to it }, lang?.let { "Lang" to it }).toMap()))
+        val scanner = SharedAddonScanner({ listOf(
+            addon("Fi", "and-bible/fi.sqlite3"),
+            addon("Gone", "gone.sqlite3", target = " graph ", lang = "pt-BR"),
+            addon("Dots", "../outside.db"),
+            addon("NoTarget", "and-bible/fi.sqlite3", target = null),
+            addon("BlankTarget", "and-bible/fi.sqlite3", target = " "),
+            addon("NoLang", "and-bible/fi.sqlite3", lang = null),
+            addon("NoFile", null),
+        ) }, fs)
+        val catalog: AddonCatalog = SharedAddonCatalog(scanner, SharedPromptPackSource(scanner), SharedCollectionPackSource(scanner))
+        assertEquals(listOf(
+            KnowledgeGraphLanguageAddon("Fi", "/mods/fi/and-bible/fi.sqlite3".toPath().toString(), "fi", "Graph"),
+            KnowledgeGraphLanguageAddon("Gone", "/mods/fi/gone.sqlite3".toPath().toString(), "pt-BR", "graph"),
+        ), catalog.knowledgeGraphLanguages)
+        assertEquals(emptyList(), catalog.knowledgeGraphBases)
     }
 
     /** A thread that lists the books while one is installed must not put its old list back after the caches were cleared. */

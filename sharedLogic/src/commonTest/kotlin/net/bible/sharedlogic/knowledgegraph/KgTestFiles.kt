@@ -44,12 +44,26 @@ class KgTestFiles {
         tables: Map<String, String?> = emptyMap(),
         sql: List<String> = emptyList(),
         indexes: List<String> = INDEXES,
+    ): Path = write(name, TABLES + tables, tables.keys, META + meta, indexes, sql)
+
+    /** As [database], for a language module of the graph `Graph`. */
+    fun languageDatabase(
+        name: String,
+        meta: Map<String, String?> = emptyMap(),
+        tables: Map<String, String?> = emptyMap(),
+        sql: List<String> = emptyList(),
+        indexes: List<String> = LANGUAGE_INDEXES,
+    ): Path = write(name, LANGUAGE_TABLES + tables, tables.keys, LANGUAGE_META + meta, indexes, sql)
+
+    private fun write(
+        name: String, tables: Map<String, String?>, changed: Set<String>, meta: Map<String, String?>, indexes: List<String>,
+        sql: List<String>,
     ): Path = (root / name).also { path ->
         openSqlite(path.toString()).use { db ->
             db.execSQL("BEGIN")
-            (TABLES + tables).values.filterNotNull().forEach(db::execSQL)
-            indexes.filter { it.substringAfter(" ON ").substringBefore('(') !in tables }.forEach(db::execSQL)
-            if ("meta" !in tables) (META + meta).forEach { (key, value) ->
+            tables.values.filterNotNull().forEach(db::execSQL)
+            indexes.filter { it.substringAfter(" ON ").substringBefore('(') !in changed }.forEach(db::execSQL)
+            if ("meta" !in changed) meta.forEach { (key, value) ->
                 if (value != null) db.execSQL("INSERT INTO meta VALUES ('$key', '$value')")
             }
             sql.forEach(db::execSQL)
@@ -63,8 +77,13 @@ class KgTestFiles {
             "types" to "person,theme", "features" to "times",
         )
 
+        val LANGUAGE_META = mapOf("format" to "1", "lang" to "xx", "for" to "Graph", "datasetVersion" to "1.0")
+
+        private fun statements(sql: String) =
+            sql.split(';').map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }
+
         /** That of the format. */
-        private val SCHEMA = """
+        private val SCHEMA = statements("""
             CREATE TABLE meta   (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
             CREATE TABLE source (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
                                  licence TEXT NOT NULL, url TEXT, attribution TEXT NOT NULL);
@@ -112,12 +131,30 @@ class KgTestFiles {
             CREATE INDEX relation_obj    ON relation(object, predicate);
             CREATE INDEX attribute_ent   ON attribute(entity);
             CREATE INDEX location_ent    ON location(entity);
-        """.split(';').map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }
+        """)
+
+        /** That of the format for a language module. */
+        private val LANGUAGE_SCHEMA = statements("""
+            CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+            CREATE TABLE name (entity TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL);
+            CREATE TABLE text (entity TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL,
+                               PRIMARY KEY (entity, kind)) WITHOUT ROWID;
+            CREATE TABLE relation_note (subject TEXT NOT NULL, predicate TEXT NOT NULL, object TEXT NOT NULL,
+                                        text TEXT NOT NULL, PRIMARY KEY (subject, predicate, object)) WITHOUT ROWID;
+            CREATE TABLE label (entity TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, label TEXT NOT NULL);
+            CREATE INDEX name_entity ON name(entity);
+            CREATE INDEX name_name   ON name(name COLLATE NOCASE);
+        """)
+
+        private fun tables(schema: List<String>) =
+            schema.filter { it.startsWith("CREATE TABLE ") }.associateBy { it.split(' ')[2] }
 
         /** The tables of the format, by name. */
-        val TABLES = SCHEMA.filter { it.startsWith("CREATE TABLE ") }.associateBy { it.split(' ')[2] }
+        val TABLES = tables(SCHEMA)
+        val LANGUAGE_TABLES = tables(LANGUAGE_SCHEMA)
 
         /** The indexes of the format. */
         val INDEXES = SCHEMA.filter { it.startsWith("CREATE INDEX ") }
+        val LANGUAGE_INDEXES = LANGUAGE_SCHEMA.filter { it.startsWith("CREATE INDEX ") }
     }
 }

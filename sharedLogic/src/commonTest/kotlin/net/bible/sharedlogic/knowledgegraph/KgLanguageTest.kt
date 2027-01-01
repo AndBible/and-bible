@@ -1,0 +1,298 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package net.bible.sharedlogic.knowledgegraph
+
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
+import okio.Path
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** A graph with language modules. */
+class KgLanguageTest {
+    private val files = KgTestFiles()
+
+    @AfterTest fun tearDown() = files.delete()
+
+    private fun addon(path: Path, lang: String = "xx", target: String = "Graph", initials: String = "Graph$lang") =
+        KnowledgeGraphLanguageAddon(initials, path.toString(), lang, target)
+
+    private fun name(entity: String, name: String, kind: String = "primary") = "INSERT INTO name VALUES ('$entity', '$kind', '$name')"
+    private fun text(entity: String, text: String, kind: String = "summary") = "INSERT INTO text VALUES ('$entity', '$kind', '$text')"
+
+    private fun module(vararg sql: String, lang: String = "xx", file: String = "$lang.sqlite3") =
+        addon(files.languageDatabase(file, mapOf("lang" to lang), sql = sql.toList()), lang)
+
+    private fun graph(vararg languages: KnowledgeGraphLanguageAddon, build: KgTestGraph.() -> Unit) =
+        KgTestGraph().apply(build).open(files, languages = languages.toList())
+
+    private fun KnowledgeGraph.nameOf(key: String, lang: String) = entityPage(key, lang).name
+
+    /** `a` has everything in English and in the module, `b` only in English. */
+    private val small: KgTestGraph.() -> Unit = {
+        entity("person:a", "Ann")
+        entity("person:b", "Ben")
+        name("person:a", "Annie", kind = "alias", source = 2)
+        name("person:a", "the Old", kind = "title", source = 2)
+        name("person:a", "חנה", lang = "he", strong = "H1", source = 3)
+        text("person:a", "Summary.", source = 4)
+        text("person:a", "Description.", kind = "description", source = 5)
+        text("person:b", "Of Ben.", source = 6)
+        relation("person:a", "partner", "person:b", note = "A note.", source = 7)
+    }
+
+    private val smallModule get() = module(
+        name("person:a", "Xann"), name("person:a", "xold", "title"), name("person:a", "Xannie", "alias"), name("person:a", "other", "nickname"),
+        text("person:a", "Xummary."), text("person:a", "Xescription.", "description"),
+        "INSERT INTO relation_note VALUES ('person:a', 'partner', 'person:b', 'A xote.')",
+    )
+
+    @Test fun textsOfTheModuleAreUsed() {
+        val graph = graph(smallModule, build = small)
+        val a = graph.entityPage("person:a", "xx")
+        assertEquals(listOf("Xann", "Xummary.", "Xescription."), listOf(a.name, a.summary, a.description))
+        assertEquals(listOf(KgName("Xannie", "xx", "alias", null), KgName("xold", "xx", "title", null)), a.aliases)
+        assertEquals(listOf("חנה"), a.originalNames.map { it.name }, "the original language stays")
+        val partner = a.section("family.partners")!!.items.single()
+        assertEquals(KgRef("person:b", "person", "Ben", "Of Ben."), partner.ref, "not translated")
+        assertEquals("A xote.", partner.note)
+        val ofB = graph.entityPage("person:b", "xx").section("family.partners")!!.items.single()
+        assertEquals(KgRef("person:a", "person", "Xann", "Xummary.") to "A xote.", ofB.ref to ofB.note)
+        assertEquals(listOf(ofB), graph.rows(KgKey.Entity("person:b"), "family.partners", 0, 5, "xx"))
+    }
+
+    /** What the licences ask for does not depend on the language. */
+    @Test fun aTranslationHasTheSourcesOfWhatItReplaces() {
+        val graph = graph(smallModule, build = small)
+        for (key in listOf("person:a", "person:b")) {
+            assertEquals(graph.entityPage(key, "en").sources, graph.entityPage(key, "xx").sources, key)
+        }
+        assertEquals((1..7).map { "s$it" }, graph.entityPage("person:a", "xx").sources.map { it.key })
+    }
+
+    @Test fun otherLanguagesAreAsWithoutTheModule() {
+        val without = KgTestGraph().apply(small).open(files, "without.sqlite3")
+        val graph = graph(smallModule, build = small)
+        for (lang in listOf("en", "he", "x", "xxx", "")) for (key in listOf("person:a", "person:b")) {
+            assertEquals(without.entityPage(key, lang), graph.entityPage(key, lang), "$key $lang")
+        }
+        assertEquals(emptyList(), graph.search("Xann", emptySet(), "en", 10))
+    }
+
+    @Test fun theModuleComesBeforeTheGraphAndTheLanguageBeforeEnglish() {
+        val graph = graph(module(name("person:a", "of the module"))) {
+            for (key in listOf("a", "b", "c")) entity("person:$key", "$key in English")
+            for (key in listOf("a", "b")) name("person:$key", "$key of the graph", lang = "xx")
+            name("person:a", "a of the region", lang = "xx-YY")
+        }
+        assertEquals(listOf("of the module", "b of the graph", "c in English"),
+            listOf("a", "b", "c").map { graph.nameOf("person:$it", "xx-YY") })
+    }
+
+    /** An alias is no display name. */
+    @Test fun anAliasAloneIsAnAliasOnly() {
+        val graph = graph(module(name("person:a", "Xannie", "alias")), build = small)
+        val a = graph.entityPage("person:a", "xx")
+        assertEquals("Ann", a.name)
+        assertEquals(listOf("Xannie"), a.aliases.map { it.name })
+    }
+
+    @Test fun rowsInTheOrderOfNamesAreInThatOfTheTranslatedOnes() {
+        val graph = graph(module(name("person:b", "Zorro"), name("person:c", "Aaron"))) {
+            for (key in listOf("e", "b", "c", "d")) entity("person:$key")
+            for (key in listOf("b", "c", "d")) relation("person:e", "partner", "person:$key")
+        }
+        fun partners(lang: String) = graph.entityPage("person:e", lang).section("family.partners").keys()
+        assertEquals(listOf<String?>("person:c", "person:d", "person:b"), partners("xx"))
+        assertEquals(listOf<String?>("person:b", "person:c", "person:d"), partners("en"))
+    }
+
+    @Test fun rowsForWhatTheGraphDoesNotHaveAreIgnored() {
+        val graph = graph(module(
+            name("person:gone", "Xone"), name("person:a", "Xann"), text("person:gone", "Gone."),
+            "INSERT INTO relation_note VALUES ('person:a', 'partner', 'person:gone', 'x'), ('person:b', 'partner', 'person:a', 'x'), " +
+                "('person:a', 'father', 'person:b', 'x')",
+        ), build = small)
+        assertEquals(KgPage.NotFound("entity/person:gone"), graph.page(KgKey.Entity("person:gone"), "xx"))
+        assertEquals(listOf("person:a"), graph.search("x", emptySet(), "xx", 10).map { it.key })
+        assertEquals("A note.", graph.entityPage("person:a", "xx").section("family.partners")!!.items.single().note)
+    }
+
+    @Test fun searchFindsBothTheTranslatedNamesAndTheOthers() {
+        val graph = graph(smallModule, build = small)
+        fun found(query: String, lang: String = "xx-YY") = graph.search(query, emptySet(), lang, 10).map { it.key to it.name }
+        for (query in listOf("xann", "Xannie", "xold", "ann", "old")) assertEquals(listOf("person:a" to "Xann"), found(query), query)
+        assertEquals(emptyList(), found("other"), "a name of an unknown kind")
+        assertEquals(listOf("person:b" to "Ben", "person:a" to "Xann"), found(""))
+    }
+
+    @Test fun theLanguageOfAnAliasIsATag() {
+        val path = files.languageDatabase("xx.sqlite3", mapOf("lang" to "xx_YY"), sql = listOf(name("person:a", "Xannie", "alias")))
+        assertEquals("xx-YY", graph(addon(path, "xx_YY"), build = small).entityPage("person:a", "xx-YY").aliases.single().lang)
+    }
+
+    /** Two candidates can have the same name. */
+    @Test fun aLabelIsThatOfThePositionWithItsCoordinates() {
+        val graph = graph(module(
+            "INSERT INTO label VALUES ('place:p', 1.25, 2.5, 'Xhill'), ('place:p', 9, 9, 'nowhere'), ('place:q', 3, 4, 'other place'), " +
+                "('place:p', 5, 6, '')",
+        )) {
+            entity("place:p")
+            location("place:p", 900, "Hill", lat = 1.25, lon = 2.5)
+            location("place:p", 800, "Hill", lat = 3, lon = 4)
+            location("place:p", 700, "Valley", lat = 5, lon = 6)
+        }
+        fun labels(lang: String) = graph.entityPage("place:p", lang).section("locations")!!.items.map { it.label }
+        assertEquals(listOf<String?>("Xhill", "Hill", "Valley"), labels("xx"))
+        assertEquals(listOf<String?>("Hill", "Hill", "Valley"), labels("en"))
+    }
+
+    @Test fun theModuleOfTheTagIsUsedElseThatOfTheLanguage() {
+        fun named(lang: String) = module(name("person:a", lang), lang = lang)
+        val graph = graph(named("xx"), named("xx-YY"), named("zz"), build = small)
+        val wanted = mapOf("xx" to "xx", "xx-YY" to "xx-YY", "xx-QQ" to "xx", "XX-yy" to "xx-YY", "xx_YY" to "xx-YY", "zz-Hans-ZZ" to "zz",
+            "x" to "Ann", "xxx" to "Ann", "qq" to "Ann")
+        assertEquals(wanted, wanted.mapValues { (lang, _) -> graph.nameOf("person:a", lang) })
+    }
+
+    @Test fun aRegionIsNotUsedForTheLanguage() {
+        val graph = graph(module(name("person:a", "x"), lang = "xx-YY"), build = small)
+        assertEquals("Ann", graph.nameOf("person:a", "xx"))
+    }
+
+    @Test fun ofTwoModulesForALanguageTheInitialsDecideAndAnUnusableOneIsSkipped() {
+        fun named(initials: String, format: String = "1") = addon(files.languageDatabase("$initials.sqlite3", mapOf("format" to format),
+            sql = listOf(name("person:a", initials))), initials = initials)
+        val graph = graph(named("C"), named("B"), named("A", format = "2"), build = small)
+        assertEquals("B", graph.nameOf("person:a", "xx"))
+    }
+
+    @Test fun aModuleForAnotherGraphOrLanguageIsIgnored() {
+        fun used(target: String, metaTarget: String?, lang: String = "xx", metaLang: String? = "xx"): Boolean {
+            val number = files.fs.list(files.root).size
+            val path = files.languageDatabase("$number.sqlite3", mapOf("for" to metaTarget, "lang" to metaLang), sql = listOf(name("person:a", "x")))
+            return KgTestGraph().apply(small).open(files, "graph$number.sqlite3", languages = listOf(addon(path, lang, target)))
+                .nameOf("person:a", lang) == "x"
+        }
+        assertTrue(used("Graph", "Graph"))
+        assertTrue(used("GRAPH", "graph"), "initials in any letter case")
+        assertTrue(used("Graph", "Graph", lang = "xx-YY", metaLang = "xx-yy"))
+        assertFalse(used("Other", "Other"))
+        assertFalse(used("Other", "Graph"))
+        assertFalse(used("Graph", "Other"))
+        assertFalse(used("Graph", null))
+        assertFalse(used("Graph", "Graph", metaLang = "zz"))
+        assertFalse(used("Graph", "Graph", metaLang = null))
+    }
+
+    @Test fun aModuleWithoutItsGraphDoesNothing() {
+        val service = KnowledgeGraphService(languages = { listOf(smallModule) }) { emptyList() }
+        assertFalse(service.refresh())
+        assertEquals(KgAvailability.Absent, service.availability.value)
+        assertIs<KgPage.Unavailable>(service.page(KgKey.Entity("person:a"), "xx"))
+        assertEquals(emptyList(), service.search("x", emptySet(), "xx", 10))
+    }
+
+    @Test fun aFailingListOfModulesDoesNotTakeTheGraph() {
+        val path = files.database("graph.sqlite3").toString()
+        val service = KnowledgeGraphService(languages = { error("broken module list") }) { listOf(KnowledgeGraphAddon("Graph", path)) }
+        assertTrue(service.refresh())
+        assertIs<KgAvailability.Available>(service.availability.value)
+    }
+
+    /** Without waiting for the news of its removal. */
+    @Test fun aModuleWhoseFileIsGoneOrDamagedIsLeftOut() {
+        val module = smallModule
+        val path = files.root / "xx.sqlite3"
+        val bytes = files.fs.read(path) { readByteArray() }
+        val graph = graph(module, build = small)
+        val english = graph.entityPage("person:a", "en")
+        files.fs.delete(path)
+        assertEquals(english, graph.entityPage("person:a", "xx"))
+        files.fs.write(path) { write(bytes, 0, bytes.size / 2) }
+        assertEquals(english, graph.entityPage("person:a", "xx"))
+        files.fs.write(path) { write(bytes) }
+        assertEquals("Xann", graph.nameOf("person:a", "xx"))
+    }
+
+    @Test fun textsWithoutAnEndAndEmptyOnesAreNotRead() {
+        val long = "hex(zeroblob(1000000))"
+        val graph = graph(module(
+            "INSERT INTO name VALUES ('person:a', 'primary', $long), ('person:b', 'primary', ''), ('person:a', 'alias', $long), ($long, 'alias', 'Q')",
+            "INSERT INTO text VALUES ('person:a', 'summary', $long), ('person:b', 'summary', '')",
+            "INSERT INTO relation_note VALUES ('person:a', 'partner', 'person:b', $long), ('person:a', $long, 'person:b', 'x')",
+        ), build = small)
+        for (key in listOf("person:a", "person:b")) assertEquals(graph.entityPage(key, "en"), graph.entityPage(key, "xx"), key)
+        assertEquals(emptyList(), graph.search("q", emptySet(), "xx", 10))
+    }
+
+    /** As [KgDatabaseValidationTest] does for the graph itself. */
+    @Test fun aFileThatIsNotAsTheFormatSaysIsRefused() {
+        val tables = KgTestFiles.LANGUAGE_TABLES
+        val indexes = KgTestFiles.LANGUAGE_INDEXES
+        assertEquals(setOf("meta", "name", "text", "relation_note", "label"), tables.keys)
+        var number = 0
+        fun isUsed(
+            meta: Map<String, String?> = emptyMap(), changed: Map<String, String?> = emptyMap(), sql: List<String> = emptyList(),
+            made: List<String> = indexes,
+        ): Boolean {
+            val path = files.languageDatabase("${number++}.sqlite3", meta, tables = changed, sql = sql, indexes = made)
+            return KgDatabase.open(path.toString(), schema = KgSchema.LANGUAGE) != null
+        }
+        fun isUsedWith(table: String, from: String, to: String): Boolean {
+            val sql = tables.getValue(table)
+            check(from in sql)
+            return isUsed(changed = mapOf(table to sql.replace(from, to)), sql = indexes.filter { " ON $table(" in it })
+        }
+        assertTrue(isUsed())
+        assertTrue(isUsed(mapOf("more" to "x"), sql = listOf("CREATE TABLE more (x)", "ALTER TABLE name ADD COLUMN more TEXT")))
+        for (format in listOf("2", "", null)) assertFalse(isUsed(mapOf("format" to format)), "format $format")
+        assertFalse(isUsed(sql = listOf("CREATE VIEW v AS SELECT 1 AS x")))
+        assertFalse(isUsed(sql = listOf("CREATE TRIGGER t AFTER INSERT ON name BEGIN DELETE FROM text; END")))
+        assertFalse(isUsed(sql = listOf(name("person:a", "x"), "ANALYZE")))
+        for (table in tables.keys - "meta") assertFalse(isUsed(changed = mapOf(table to null)), "no $table")
+        assertFalse(isUsedWith("label", ", label TEXT NOT NULL", ""))
+        assertFalse(isUsedWith("text", "text TEXT NOT NULL", "text TEXT AS ('x')"))
+        assertTrue(isUsedWith("text", "TEXT", "text"))
+        assertFalse(isUsedWith("text", ", PRIMARY KEY (entity, kind)) WITHOUT ROWID", ")"))
+        assertFalse(isUsedWith("text", "(entity, kind)", "(kind, entity)"))
+        assertFalse(isUsedWith("text", "entity TEXT NOT NULL", "entity TEXT NOT NULL COLLATE NOCASE"))
+        assertFalse(isUsedWith("relation_note", ", PRIMARY KEY (subject, predicate, object)) WITHOUT ROWID", ")"))
+        assertFalse(isUsedWith("name", "entity TEXT", "entity INTEGER"))
+        assertTrue(isUsed(made = indexes.filter { "name_entity" in it }))
+        assertFalse(isUsed(made = indexes.filter { "name_entity" !in it }))
+        assertFalse(isUsed(made = listOf("CREATE INDEX name_entity ON name(entity COLLATE NOCASE)")))
+        // SQLite does not use an index of another collation than that of the column.
+        for ((table, key) in listOf("text" to "(entity, kind)", "relation_note" to "(subject, predicate, object)")) {
+            val id = key.substring(1).substringBefore(',')
+            val sql = tables.getValue(table).replace("$id TEXT NOT NULL", "$id TEXT NOT NULL COLLATE NOCASE")
+                .replace("PRIMARY KEY ($id", "PRIMARY KEY ($id COLLATE BINARY")
+            assertFalse(isUsed(changed = mapOf(table to sql)), sql)
+        }
+        assertFalse(isUsed(changed = mapOf("name" to tables.getValue("name").replace("entity TEXT NOT NULL", "entity TEXT NOT NULL COLLATE NOCASE")),
+            sql = listOf("CREATE INDEX name_entity ON name(entity COLLATE BINARY)")))
+        assertFalse(isUsed(sql = listOf("CREATE INDEX extra ON name(kind, name, entity)")))
+        assertNull(KgDatabase.open(files.database("base.sqlite3").toString(), schema = KgSchema.LANGUAGE), "a graph is no language module")
+        assertNull(KgDatabase.open(files.languageDatabase("language.sqlite3").toString()), "nor the other way round")
+    }
+}

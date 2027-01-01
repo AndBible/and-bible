@@ -25,7 +25,7 @@ object DocumentChanges {
         strongsAddonSource.emit(target)
     }
 
-    /** The knowledge graph in use appeared, changed or went. `KnowledgeGraph.availability` has the new state already. */
+    /** The knowledge graph in use, or a language module of it, appeared, changed or went. `KnowledgeGraph.availability` has the new state already. */
     val knowledgeGraphChanged: Events<Unit> get() = knowledgeGraphSource
     fun notifyKnowledgeGraphChanged() {
         knowledgeGraphSource.emit(Unit)

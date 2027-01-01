@@ -20,6 +20,7 @@ package net.bible.sharedlogic.platform
 import okio.Path
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.BookMetaData
 import org.crosswire.jsword.book.Books
 
 /** A reading plan provided by an installed add-on module; [path] is the plan file inside the module. */
@@ -75,6 +76,20 @@ data class KnowledgeGraphAddon(val initials: String, val file: String, val baseM
  */
 data class KnowledgeGraphLanguageAddon(val initials: String, val file: String, val lang: String, val forInitials: String)
 
+/** The conf key by which a language add-on of a knowledge graph names the initials of that graph. */
+const val KNOWLEDGE_GRAPH_TARGET_KEY = "AndBibleKnowledgeGraphFor"
+
+/**
+ * This book as a language add-on of a knowledge graph, or null when it is none: of several files the first. [file] gives the
+ * path of a file by its name in the conf, null when the name is rejected.
+ */
+fun Book.knowledgeGraphLanguageAddon(file: (declared: String) -> String?): KnowledgeGraphLanguageAddon? {
+    val declared = bookMetaData.getValues("AndBibleProvidesKnowledgeGraphLanguage")?.firstOrNull() ?: return null
+    val target = bookMetaData.getProperty(KNOWLEDGE_GRAPH_TARGET_KEY)?.trim()?.ifEmpty { null } ?: return null
+    val lang = bookMetaData.getProperty(BookMetaData.KEY_LANG)?.trim()?.ifEmpty { null } ?: return null
+    return KnowledgeGraphLanguageAddon(initials, file(declared) ?: return null, lang, target)
+}
+
 /** Add-on content (SWORD-module provided reading plans and Strong's numbers) as a platform port. */
 interface AddonCatalog {
     /** Drops cached add-on lookups; called when installed books change. */
@@ -90,5 +105,5 @@ interface AddonCatalog {
     val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = emptyList()
 
     /** Every installed language add-on of a knowledge graph, also of graphs that are not installed. */
-    val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = emptyList()
+    val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon>
 }

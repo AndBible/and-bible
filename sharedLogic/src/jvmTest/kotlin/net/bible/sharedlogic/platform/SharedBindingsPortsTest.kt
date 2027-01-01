@@ -21,6 +21,8 @@ import net.bible.android.control.versification.BookInstallWatcher
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import org.crosswire.jsword.book.Books
@@ -95,8 +97,10 @@ class SharedBindingsPortsTest {
         override val knowledgeGraphBases: List<KnowledgeGraphAddon>
             get() {
                 listings++
-                return listOf(KnowledgeGraphAddon("Graph", "src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3"))
+                return listOf(KnowledgeGraphAddon("BibleKnowledgeGraph", "src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3"))
             }
+        override val knowledgeGraphLanguages get() = listOf(KnowledgeGraphLanguageAddon(
+            "Xx", "src/commonTest/resources/knowledge-graph/knowledge-graph-xx.sqlite3", "xx", "BibleKnowledgeGraph"))
     }
 
     /** One object for both types, and the install watcher refreshes that very one. */
@@ -113,6 +117,7 @@ class SharedBindingsPortsTest {
         try {
             watcher.startListening()
             assertTrue(graph.availability.value is KgAvailability.Available)
+            assertEquals("Alefo", (graph.page(KgKey.Entity("person:alef"), "xx") as KgPage.Entity).name, "the language modules of the catalog")
         } finally {
             Books.installed().removeBooksListener(watcher.listener)
             KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
