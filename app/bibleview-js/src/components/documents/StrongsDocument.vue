@@ -167,8 +167,8 @@ function kgTabLabel({page}: KgTab): string {
 const kgTabs = computed(() =>
     (props.document.knowledgeGraph ?? []).map(tab => ({...tab, id: `kg:${tab.key}`})));
 
-/** The tapped word names nothing: it is a verb or a pronoun, and the reader is more likely after the dictionary. */
-const isNoName = computed(() => kgTabs.value.some(tab => tab.referring)
+/** The tapped word names nothing: it only refers to someone or has themes. The reader is more likely after the dictionary. */
+const isNoName = computed(() => kgTabs.value.length > 0
     && kgTabs.value.every(tab => tab.referring || tab.page.type === "word"));
 
 const strongsTabsConfig = computed<Tab[]>(() => {

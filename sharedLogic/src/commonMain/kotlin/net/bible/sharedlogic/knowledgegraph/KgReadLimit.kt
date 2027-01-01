@@ -72,7 +72,7 @@ suspend fun <T : Any> readKnowledgeGraph(limit: Duration = knowledgeGraphReadLim
     } finally {
         if (!reader.isCompleted) {
             abandoned.incrementAndGet()
-            // At the end of [read], or at once when it has not begun.
+            // At the end of [read], or when its turn comes if it has not begun.
             reader.invokeOnCompletion { abandoned.decrementAndGet() }
             reader.cancel()
         }

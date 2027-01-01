@@ -249,6 +249,18 @@ describe("knowledge graph tabs of the Strong's document", () => {
         expect(android.setStrongsLastTabKind).not.toHaveBeenCalled();
     });
 
+    it.each(["entity", "dictionary"])("is no name when it only has themes, when %s was last", async kind => {
+        const {wrapper, android, appSettings} = show({
+            knowledgeGraph: [tab(word, {key: "word/G1"})], appSettings: {strongsLastTabKind: kind}});
+        expect(labels(wrapper)).toEqual(["dict_a", "dict_b", "Themes"]);
+        expect(front(wrapper)).toEqual(["dict_a"]);
+        await choose(wrapper, "Themes");
+        expect(titles(wrapper)).toEqual([word.strong]);
+        await choose(wrapper, "dict_b");
+        expect(android.setStrongsLastTabKind).not.toHaveBeenCalled();
+        expect(appSettings.strongsLastTabKind).toBe(kind);
+    });
+
     it("keeps the saved tab while the graph cannot be read", async () => {
         const {wrapper, android} = show({state: {selectedKgTab: "entity/person:alef"}});
         await choose(wrapper, "dict_b");
