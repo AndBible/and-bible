@@ -40,7 +40,8 @@ import {checkUnsupportedProps, useCommon} from "@/composables";
 import {addEventFunction, EventPriorities} from "@/utils";
 import {computed, inject, ref} from "vue";
 import {strongsModes} from "@/composables/config";
-import {exportModeKey, ordinalHighlightKey} from "@/types/constants";
+import {exportModeKey, ordinalHighlightKey, osisFragmentKey, verseInfoKey} from "@/types/constants";
+import {useVerseWord} from "@/composables/verse-words";
 import {parseLemma, parseLemmaItems, strongsLinkArgs, strongsText, withoutRepeatedStrongs} from "@/utils/strongs-lemma";
 
 const props = defineProps<{
@@ -76,6 +77,28 @@ function formatName(string: string): string {
         .join(",")
 }
 
+const verseInfo = inject(verseInfoKey, null);
+const osisFragment = inject(osisFragmentKey, null);
+// The numbers that the word's own link has, which depends on the strongsNumbering setting.
+const occurrenceOf = useVerseWord(() => hasLemma.value
+    ? parseLemma(props.lemma!).numbers.flatMap(n => strongsLinkArgs(n, appSettings.strongsNumbering))
+        .filter(arg => arg.startsWith("strong="))
+        .map(arg => arg.slice("strong=".length))
+    : []);
+
+/** Which verse and which of its words was tapped, for the knowledge graph. */
+function knowledgeGraphArgs(args: string[]): string[] {
+    if (!appSettings.knowledgeGraph?.available || !occurrenceOf) return [];
+    const v11n = verseInfo!.v11n ?? osisFragment?.v11n;
+    const numbers = args.filter(arg => arg.startsWith("strong=")).map(arg => arg.slice("strong=".length));
+    if (!v11n || numbers.length === 0) return [];
+    return [
+        `kg-verse=${encodeURIComponent(verseInfo!.osisID)}`,
+        `kg-v11n=${encodeURIComponent(v11n)}`,
+        `kg-occ=${numbers.map(occurrenceOf).join(",")}`,
+    ];
+}
+
 function formatLink(first?: string, second?: string): string {
     const linkBodies = [];
 
@@ -98,7 +121,9 @@ function formatLink(first?: string, second?: string): string {
     // appSettings.strongsNumbering selects the number, its dictionary form (strong.base:) or both.
     // An uncertain number adds, for each of its linked numbers y, strong-unsure=y and strong-alt=y.a for each alternative a.
     // Each of these strong parameters is there only once, also when the word repeats a number.
-    return "ab-w://?" + linkBodies.join("&")
+    // With the knowledge graph, last: kg-verse, kg-v11n and kg-occ (one number for each strong parameter, in order).
+    const args = linkBodies.flatMap(body => body.split("&"));
+    return "ab-w://?" + [...linkBodies, ...knowledgeGraphArgs(args)].join("&")
 }
 
 function goToLink(event: MouseEvent, url: string) {
