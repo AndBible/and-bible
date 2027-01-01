@@ -30,11 +30,14 @@ import kotlinx.coroutines.test.runTest
 import net.bible.sharedcore.nav.NavRoutes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Slice 8 E4 (spec §4 gate a): the boot handoff's two decisions, as plain functions. */
@@ -87,6 +90,59 @@ class StartupHandoffTest {
             Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP,
             handoff.flags and (Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
+    }
+
+    private fun startedBy(launching: Intent, taskRoot: Boolean = true): Pair<Intent?, Boolean> {
+        val startup = Robolectric.buildActivity(net.bible.android.activity.StartupActivity::class.java, launching)
+        shadowOf(startup.get()).setIsTaskRoot(taskRoot)
+        startup.create()
+        return try {
+            shadowOf(startup.get()).nextStartedActivity to startup.get().isFinishing
+        } finally {
+            startup.close()
+        }
+    }
+
+    /**
+     * #4450: Android only brings a task to the front, without starting anything, when the new intent equals (filterEquals)
+     * the one the task was started with. A task started by a link must therefore not keep the link as its identity.
+     */
+    @Test
+    fun aLinkThatStartsTheAppDoesNotBecomeTheIdentityOfTheTask() {
+        val link = view("https://read.andbible.org/John.3.16")
+        val (restart, finishing) = startedBy(link)
+        assertNotNull("the link start must be restarted as a launcher start", restart)
+        assertTrue(finishing)
+        assertFalse("the same link must start the app again", restart!!.filterEquals(Intent(link).setComponent(restart.component)))
+        // What the home screen sends: a tap on the icon then finds the task as after a normal start.
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            .setComponent(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.component)
+        assertTrue(restart.filterEquals(launcher))
+        val newTask = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        assertEquals("the restart replaces the identity of the task", newTask, restart.flags and newTask)
+
+        val handoff = bootHandoffIntent(context, restart, NavRoutes.READING)
+        assertEquals("https://read.andbible.org/John.3.16", handoff.getStringExtra("openLink"))
+        val fromRecents = Intent(restart).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertNull(bootHandoffIntent(context, fromRecents, NavRoutes.READING).getStringExtra("openLink"))
+    }
+
+    /** A later link lands on top of the running app: a restart with CLEAR_TASK would throw the reading host away. */
+    @Test
+    fun aLinkOnTopOfTheRunningAppIsNotRestarted() {
+        val (restart, finishing) = startedBy(view("https://read.andbible.org/John.3.16"), taskRoot = false)
+        assertNull(restart)
+        assertFalse(finishing)
+    }
+
+    @Test
+    fun aRestartNeverCarriesALinkFromRecentsOrASignInRedirect() {
+        val fromRecents = view("https://read.andbible.org/John.3.16").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        for (launching in listOf(fromRecents, view(redirect))) {
+            val (restart, _) = startedBy(launching)
+            assertNull(bootHandoffIntent(context, restart, NavRoutes.READING).getStringExtra("openLink"))
+            assertEquals(Intent.ACTION_MAIN, restart?.action)
+        }
     }
 
     private val redirect = "https://read.andbible.org/oauth2/drive?code=c&state=s"

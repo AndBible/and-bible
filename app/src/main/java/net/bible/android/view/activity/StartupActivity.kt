@@ -19,8 +19,10 @@ package net.bible.android.view.activity
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
@@ -136,6 +138,7 @@ open class StartupActivity : CustomTitlebarActivityBase() {
                     Toast.makeText(this, R.string.google_drive_signin_interrupted, Toast.LENGTH_LONG).show()
                 OAuthRedirectOutcome.FROM_HISTORY, OAuthRedirectOutcome.NOT_A_REDIRECT -> {}
             }
+            if (restartedAsLauncherStart()) return
         }
         spinnerBinding = SpinnerBinding.inflate(layoutInflater)
         installProgress = InstallZipProgress.messages.subscribeOnMain { spinnerBinding.progressText.text = it }
@@ -188,6 +191,29 @@ open class StartupActivity : CustomTitlebarActivityBase() {
             Log.w(TAG, "Could not bring the sign-in task to the front", e)
         }
         finish()
+    }
+
+    /**
+     * #4450: a task keeps the intent that started it as its identity, and Android answers an equal intent by bringing
+     * the task to the front without starting anything. In a task started by a link, that link (a shared verse, the verse
+     * widget) would do nothing when opened again. Such a start is therefore replaced by a launcher start that carries
+     * the link as an extra ([launcherStartFor]); extras are not part of the identity. True when this activity was replaced.
+     */
+    private fun restartedAsLauncherStart(): Boolean {
+        // CLEAR_TASK must only hit this task, which holds nothing else yet, never one with a live reading host.
+        if (intent.action != Intent.ACTION_VIEW || !isTaskRoot || hasAnotherLiveTask()) return false
+        startActivity(launcherStartFor(this, intent))
+        finish()
+        return true
+    }
+
+    /** Whether the app runs in another task too: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). */
+    private fun hasAnotherLiveTask(): Boolean = try {
+        getSystemService(ActivityManager::class.java)?.appTasks.orEmpty()
+            .any { it.taskInfo.numActivities > 0 && it.taskInfo.persistentIdCompat() != taskId }
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Could not read the app's tasks", e)
+        true
     }
 
     @Suppress("DEPRECATION")
@@ -319,15 +345,34 @@ internal fun routeOAuthRedirect(launching: Intent?): OAuthRedirectOutcome {
 }
 
 /**
+ * The link [launching] asks to open: a VIEW intent's data, or what [launcherStartFor] carried over from one. Null for a
+ * Recents relaunch, which re-delivers the original intent (replaying it would jump back to the old link), and for
+ * Google's sign-in redirect.
+ */
+private fun linkToOpen(launching: Intent?): String? {
+    if (launching == null || (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
+    val link = if (launching.action == Intent.ACTION_VIEW) launching.dataString else launching.getStringExtra("openLink")
+    return link?.takeUnless { OAuthRedirectInbox.isOAuthRedirect(Uri.parse(it)) }
+}
+
+/** The home screen's start of the app, in a fresh task, carrying the link of [launching] (#4450). */
+internal fun launcherStartFor(context: Context, launching: Intent): Intent {
+    val launcherComponent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
+    return Intent.makeRestartActivityTask(launcherComponent).apply {
+        linkToOpen(launching)?.let { putExtra("openLink", it) }
+    }
+}
+
+/**
  * Reuse the reading host for external links; a WELCOME host keeps the link until a Bible is usable. Google's sign-in
  * redirect is never handed off as a link.
  */
 internal fun bootHandoffIntent(context: Context, launching: Intent?, route: String): Intent {
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)
-    // A Recents relaunch re-delivers the original VIEW intent; replaying it would jump back to the old link.
-    val fromHistory = launching != null && (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
-    if (launching?.action == Intent.ACTION_VIEW && !fromHistory && !OAuthRedirectInbox.isOAuthRedirect(launching.data)) {
-        handlerIntent.putExtra("openLink", launching.dataString)
+    val link = linkToOpen(launching)
+    if (link != null) {
+        handlerIntent.putExtra("openLink", link)
         handlerIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     } else {
         handlerIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
