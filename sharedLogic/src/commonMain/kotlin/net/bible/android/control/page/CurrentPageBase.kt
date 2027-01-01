@@ -284,8 +284,9 @@ abstract class CurrentPageBase protected constructor(
                 }
             }
             // A replaced module (EPUB or SWORD) registers a new Book under the same initials; windows must follow it, because
-            // the old Book keeps the old metadata and file handles.
-            _currentDocument?.takeIf { it.isEpub || it.bookMetaData.driver is SwordBookDriver }?.let { previous ->
+            // the old Book keeps the old metadata and file handles. The knowledge graph has one Book, which nothing replaces:
+            // another with its initials is another module.
+            _currentDocument?.takeIf { !it.isKnowledgeGraph && (it.isEpub || it.bookMetaData.driver is SwordBookDriver) }?.let { previous ->
                 Books.installed().getBook(previous.initials)?.let { installed ->
                     // getBook also matches names/case-insensitively; only the same initials is a replacement.
                     if (installed !== previous && installed.initials == previous.initials) _currentDocument = installed

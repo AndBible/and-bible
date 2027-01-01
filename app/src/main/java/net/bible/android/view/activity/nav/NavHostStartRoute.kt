@@ -165,8 +165,9 @@ internal enum class ReadingResultKind(
     Bookmarks(false, NavRoutes.BOOKMARKS_PATTERN.substringBefore('?')),
     MyDocuments(false, NavRoutes.MY_DOCUMENTS_PATTERN.substringBefore('?')),
     // ——— slice 8 B1: slice 7's destinations, now reached from the reading view ———
-    // The dictionary word chooser; the general-book and map key choosers are the reading view's sheet (#4172).
-    KeyChooser(true, NavRoutes.CHOOSE_DICTIONARY_WORD),
+    // The dictionary word and knowledge graph choosers; the general-book and map key choosers are the reading view's
+    // sheet (#4172).
+    KeyChooser(true, NavRoutes.CHOOSE_DICTIONARY_WORD, NavRoutes.KNOWLEDGE_GRAPH_CHOOSER),
     ChooseDocument(true, NavRoutes.CHOOSE_DOCUMENT_PATTERN.substringBefore('?')),
     /**
      * Not an abandonment kind: classic's cancel was an empty-Intent `RESULT_CANCELED` its consumer

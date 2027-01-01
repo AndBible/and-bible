@@ -80,6 +80,7 @@ class SelfLaunchRouteKindGuardTest {
         NavRoutes.MY_DOCUMENTS_PATTERN.substringBefore('?'),
         NavRoutes.CHOOSE_DOCUMENT_PATTERN.substringBefore('?'),
         NavRoutes.CHOOSE_DICTIONARY_WORD,
+        NavRoutes.KNOWLEDGE_GRAPH_CHOOSER,
         NavRoutes.WORKSPACE_SELECTOR,
     )
 
@@ -96,6 +97,7 @@ class SelfLaunchRouteKindGuardTest {
     /** Slice 8 B4: argument-free routes spelled as constants -- `NavRoutes.CHOOSE_DICTIONARY_WORD` has no `(`. */
     private val constToBase = mapOf(
         "CHOOSE_DICTIONARY_WORD" to NavRoutes.CHOOSE_DICTIONARY_WORD,
+        "KNOWLEDGE_GRAPH_CHOOSER" to NavRoutes.KNOWLEDGE_GRAPH_CHOOSER,
         "WORKSPACE_SELECTOR" to NavRoutes.WORKSPACE_SELECTOR,
     )
     private val navRoutesConst = Regex("""NavRoutes\.([A-Z][A-Z0-9_]+)\b""")

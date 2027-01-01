@@ -85,7 +85,8 @@ class KeyChooserOpeningTest {
         val resolved = mutableListOf<KeyChooserKind>()
         for (page in listOf(
             KeyChooserPage.DICTIONARY, KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT,
-            KeyChooserPage.GENERAL_BOOK_STUDY_PAD, KeyChooserPage.GENERAL_BOOK_MULTI_DOCUMENT, null,
+            KeyChooserPage.GENERAL_BOOK_STUDY_PAD, KeyChooserPage.GENERAL_BOOK_MULTI_DOCUMENT,
+            KeyChooserPage.GENERAL_BOOK_KNOWLEDGE_GRAPH, null,
         )) {
             assertEquals(KeyChooserOpening.FullScreen, open(page, resolved = resolved), "page $page")
         }
