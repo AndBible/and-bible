@@ -27,6 +27,7 @@ import net.bible.sharedui.app.ports.DocumentRef
 import net.bible.sharedui.app.ports.ImportedFile
 import net.bible.sharedui.app.ports.ImportedPage
 import net.bible.sharedui.app.ports.MyDocumentFiles
+import net.bible.sharedui.app.ports.forEachThenThrow
 import net.bible.sharedui.assembly.IosAppStartup
 import net.bible.sharedui.strings.keyed.StringTable
 import okio.FileSystem
@@ -50,6 +51,8 @@ class IosMyDocumentFiles(
     private val stopAccess: (NSURL) -> Unit = { it.stopAccessingSecurityScopedResource() },
     private val strings: () -> StringTable = { IosAppStartup.stringTable },
     private val exportDirectory: () -> Path = { KoinPlatform.getKoin().get<AppDirectories>().internalFilesDir / "export" },
+    /** Creates a page file that must not exist yet; the error when it was not created. A seam for write failures. */
+    private val createFile: (NSData, NSURL) -> NSError? = ::createWithoutOverwriting,
 ) : MyDocumentFiles {
     override fun displayName(ref: DocumentRef): String? = fileUrl(ref)?.lastPathComponent?.takeIf { it.isNotEmpty() }
 
@@ -87,8 +90,8 @@ class IosMyDocumentFiles(
 
     override suspend fun exportPagesToFolder(pages: List<MyDocumentPageWithContent>, tree: DocumentRef): Boolean =
         withContext(Dispatchers.IO) {
-            access(tree) { url ->
-                if (!isDirectory(url)) return@access false
+            scoped(tree) { url ->
+                if (!isDirectory(url)) return@scoped false
                 writePages(url, pages)
                 true
             } ?: false
@@ -96,45 +99,44 @@ class IosMyDocumentFiles(
 
     override suspend fun exportDocumentsToFolder(documents: List<DocumentFolderExport>, tree: DocumentRef): Boolean =
         withContext(Dispatchers.IO) {
-            access(tree) { url ->
-                if (!isDirectory(url)) return@access false
-                for (document in documents) {
-                    val dir = createDocumentDirectory(url, document.folderName) ?: continue
-                    writePages(dir, document.pages)
-                }
+            scoped(tree) { url ->
+                if (!isDirectory(url)) return@scoped false
+                forEachThenThrow(documents) { writePages(createDocumentDirectory(url, it.folderName), it.pages) }
                 true
             } ?: false
         }
 
     /** Reserve a fresh subfolder atomically, never merge two documents or interpret names as paths. */
-    private fun createDocumentDirectory(root: NSURL, name: String): NSURL? {
-        if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name || '\u0000' in name) return null
+    private fun createDocumentDirectory(root: NSURL, name: String): NSURL {
+        if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name || '\u0000' in name) {
+            throw IOException("Not a folder name: $name")
+        }
         var suffix = 1
         while (true) {
-            val candidate = root.URLByAppendingPathComponent(if (suffix == 1) name else "$name ($suffix)") ?: return null
+            val candidate = root.URLByAppendingPathComponent(if (suffix == 1) name else "$name ($suffix)")
+                ?: throw IOException("Not a folder name: $name")
             if (NSFileManager.defaultManager.createDirectoryAtURL(candidate, false, null, null)) return candidate
-            // Only an existing directory is a naming collision; real creation failures skip this document.
-            if (!isDirectory(candidate)) return null
+            // Only an existing directory is a naming collision; everything else fails this document.
+            if (!isDirectory(candidate)) throw IOException("Could not create the folder $name")
             suffix++
         }
     }
 
-    private fun writePages(dir: NSURL, pages: List<MyDocumentPageWithContent>) {
-        for ((index, page) in pages.withIndex()) {
+    private suspend fun writePages(dir: NSURL, pages: List<MyDocumentPageWithContent>) {
+        forEachThenThrow(pages.withIndex()) { (index, page) ->
             val prefix = (index + 1).toString().padStart(2, '0')
             val stem = "$prefix-${exportTitle(page.title)}"
-            val data = NSString.create(string = page.content ?: "").dataUsingEncoding(NSUTF8StringEncoding) ?: continue
+            val data = NSString.create(string = page.content ?: "").dataUsingEncoding(NSUTF8StringEncoding)
+                ?: throw IOException("Could not encode the page $stem")
             var suffix = 1
             while (true) {
                 val name = if (suffix == 1) "$stem.${extension(page)}" else "$stem ($suffix).${extension(page)}"
-                val target = dir.URLByAppendingPathComponent(name) ?: break
-                val collision = memScoped {
-                    val error = alloc<ObjCObjectVar<NSError?>>().apply { value = null }
-                    // Exclusive creation is the collision arbiter; an existence preflight would race.
-                    if (data.writeToURL(target, NSDataWritingWithoutOverwriting, error.ptr)) return@memScoped false
-                    error.value?.let { it.domain == NSCocoaErrorDomain && it.code == NSFileWriteFileExistsError } == true
+                val target = dir.URLByAppendingPathComponent(name) ?: throw IOException("Not a file name: $name")
+                // Exclusive creation is the collision arbiter; an existence preflight would race.
+                val error = createFile(data, target) ?: break
+                if (error.domain != NSCocoaErrorDomain || error.code != NSFileWriteFileExistsError) {
+                    throw IOException("Could not write the file $name: ${error.localizedDescription}")
                 }
-                if (!collision) break // A real write failure skips this page, not the remaining pages.
                 suffix++
             }
         }
@@ -164,16 +166,27 @@ class IosMyDocumentFiles(
     private fun fileUrl(ref: DocumentRef): NSURL? = NSURL.URLWithString(ref.uri)
         ?.takeIf { it.isFileURL() && it.path?.startsWith("/") == true }
 
+    /** [scoped] for reading: a file that cannot be read gives null. */
+    private inline fun <T> access(ref: DocumentRef, block: (NSURL) -> T): T? = try {
+        scoped(ref, block)
+    } catch (_: IOException) {
+        null
+    }
+
     /** A denied scope is normal for sandbox-local URLs; release only scopes that were acquired. */
-    private inline fun <T> access(ref: DocumentRef, block: (NSURL) -> T): T? {
+    private inline fun <T> scoped(ref: DocumentRef, block: (NSURL) -> T): T? {
         val url = fileUrl(ref) ?: return null
-        val scoped = startAccess(url)
+        val acquired = startAccess(url)
         return try {
             block(url)
-        } catch (_: IOException) {
-            null
         } finally {
-            if (scoped) stopAccess(url)
+            if (acquired) stopAccess(url)
         }
     }
+}
+
+internal fun createWithoutOverwriting(data: NSData, target: NSURL): NSError? = memScoped {
+    val error = alloc<ObjCObjectVar<NSError?>>().apply { value = null }
+    if (data.writeToURL(target, NSDataWritingWithoutOverwriting, error.ptr)) return@memScoped null
+    error.value ?: NSError.errorWithDomain(NSCocoaErrorDomain, NSFileWriteUnknownError, null)
 }

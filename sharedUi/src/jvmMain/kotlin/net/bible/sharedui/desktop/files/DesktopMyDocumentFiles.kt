@@ -2,6 +2,7 @@ package net.bible.sharedui.desktop.files
 
 import java.net.URI
 import java.nio.file.Files
+import java.nio.file.InvalidPathException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
@@ -55,44 +56,48 @@ class DesktopMyDocumentFiles(private val text: (String) -> String = { KoinPlatfo
             })
         Unit
     }
-    private fun writePages(dir: Path, pages: List<MyDocumentPageWithContent>): Boolean {
-        var success = true
-        pages.forEachIndexed { index, page ->
+    private suspend fun writePages(dir: Path, pages: List<MyDocumentPageWithContent>) {
+        forEachThenThrow(pages.withIndex()) { (index, page) ->
             val stem = "${(index + 1).toString().padStart(2, '0')}-${title(page.title)}"
             var suffix = 1
             while (true) {
-                val name = "$stem${if (suffix == 1) "" else " ($suffix)"}.${ext(page)}"
-                try { Files.writeString(dir.resolve(name), page.content ?: "", CREATE_NEW); break }
-                catch (_: java.nio.file.FileAlreadyExistsException) {
-                    if (!Files.isRegularFile(dir.resolve(name), NOFOLLOW_LINKS)) { success = false; break }
+                val file = dir.resolve("$stem${if (suffix == 1) "" else " ($suffix)"}.${ext(page)}")
+                try { Files.writeString(file, page.content ?: "", CREATE_NEW); break }
+                catch (e: java.nio.file.FileAlreadyExistsException) {
+                    if (!Files.isRegularFile(file, NOFOLLOW_LINKS)) throw e
                     suffix++
-                } catch (_: java.io.IOException) { success = false; break }
+                }
             }
         }
-        return success
     }
     override suspend fun exportPagesToFolder(pages: List<MyDocumentPageWithContent>, tree: DocumentRef): Boolean = withContext(Dispatchers.IO) {
         val dir = path(tree) ?: return@withContext false
         if (!Files.isDirectory(dir, NOFOLLOW_LINKS)) return@withContext false
         writePages(dir, pages)
+        true
     }
     override suspend fun exportDocumentsToFolder(documents: List<DocumentFolderExport>, tree: DocumentRef): Boolean = withContext(Dispatchers.IO) {
         val root = path(tree) ?: return@withContext false
         if (!Files.isDirectory(root, NOFOLLOW_LINKS)) return@withContext false
-        var success = true
-        for (doc in documents) {
-            val name = doc.folderName
-            if (name.isEmpty() || name == "." || name == ".." || name.any { it == '/' || it == '\\' || it == '\u0000' }) { success = false; continue }
-            var suffix = 1
-            while (true) {
-                val dir = root.resolve(if (suffix == 1) name else "$name ($suffix)")
-                try { Files.createDirectory(dir); if (!writePages(dir, doc.pages)) success = false; break }
-                catch (_: java.nio.file.FileAlreadyExistsException) {
-                    if (!Files.isDirectory(dir, NOFOLLOW_LINKS)) { success = false; break }
-                    suffix++
-                } catch (_: java.io.IOException) { success = false; break }
+        forEachThenThrow(documents) { writePages(createDocumentDirectory(root, it.folderName), it.pages) }
+        true
+    }
+
+    /** Makes a fresh sub-folder, never merging two documents or reading [name] as a path. */
+    private fun createDocumentDirectory(root: Path, name: String): Path {
+        if (name.isEmpty() || name == "." || name == ".." || name.any { it == '/' || it == '\\' || it == '\u0000' }) {
+            throw java.io.IOException("Not a folder name: $name")
+        }
+        var suffix = 1
+        while (true) {
+            // Windows refuses some names (a trailing space) before any I/O: that fails this document only.
+            val dir = try { root.resolve(if (suffix == 1) name else "$name ($suffix)") }
+                catch (e: InvalidPathException) { throw java.io.IOException("Not a folder name: $name", e) }
+            try { return Files.createDirectory(dir) }
+            catch (e: java.nio.file.FileAlreadyExistsException) {
+                if (!Files.isDirectory(dir, NOFOLLOW_LINKS)) throw e
+                suffix++
             }
         }
-        success
     }
 }
