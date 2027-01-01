@@ -19,6 +19,7 @@ package net.bible.android.control.versification
 import androidx.annotation.VisibleForTesting
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -26,6 +27,7 @@ import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.addons.StrongsAddonProvider
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.sync.withMonitor
@@ -42,6 +44,7 @@ import net.bible.service.download.DownloadManager
 import net.bible.service.sword.SwordContentFacade
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.BooksEvent
 import org.crosswire.jsword.book.BooksListener
@@ -61,6 +64,7 @@ class BookInstallWatcher(
     private val documentSync: net.bible.service.cloudsync.DocumentSyncProvider,
     private val documentSettings: DocumentSyncSettings,
     private val addonCatalog: AddonCatalog,
+    private val knowledgeGraph: KnowledgeGraphService? = null,
 ) {
     /** For tests only: runs at the start of every backup-db write, inside the ordered launch. */
     @VisibleForTesting
@@ -88,7 +92,8 @@ class BookInstallWatcher(
      * one watcher listener, the latest, stays registered.
      *
      * Also gives JSword the installed Strong's add-ons. They are registered here because what they cache is right only
-     * while this watcher clears it.
+     * while this watcher clears it. The installed knowledge graph is looked up before this returns, so that it is known
+     * when the windows are restored.
      */
     fun startListening() {
         // Before and after: an update between adding the listener and the second pass has replaced the conf already.
@@ -102,6 +107,27 @@ class BookInstallWatcher(
             StrongsOverlays.provider = strongsAddons
         }
         rememberStrongsTargets()
+        // Not in the monitor, because the list of add-ons takes the lock of [Books].
+        try {
+            refreshKnowledgeGraph()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e(TAG, "Looking for a knowledge graph failed", e)
+        }
+    }
+
+    private fun refreshKnowledgeGraph() {
+        if (knowledgeGraph?.refresh() == true) DocumentChanges.notifyKnowledgeGraphChanged()
+    }
+
+    /**
+     * After the caches are cleared: looks for the knowledge graph again when [book] is an add-on. Any add-on, because a
+     * replacement may no longer name the graph that it had. Launched, for the reason given at [launchStrongsChange].
+     */
+    private fun launchKnowledgeGraphChange(book: Book) {
+        if (book.bookCategory != BookCategory.AND_BIBLE) return
+        launcher.launch(KNOWLEDGE_GRAPH_KEY) { refreshKnowledgeGraph() }
     }
 
     /**
@@ -157,6 +183,7 @@ class BookInstallWatcher(
             clearAddonCaches()
             val targets = changedStrongsTargets(book, installed = true)
             if (!startupDiscovery) launchStrongsChange(targets)
+            launchKnowledgeGraphChange(book)
         }
 
         override fun bookRemoved(ev: BooksEvent) {
@@ -166,6 +193,7 @@ class BookInstallWatcher(
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }
             launchStrongsChange(changedStrongsTargets(book, installed = false))
+            launchKnowledgeGraphChange(book)
         }
     }
 
@@ -336,5 +364,6 @@ class BookInstallWatcher(
         const val TAG = "BookInstallWatcher"
         const val DB_KEY = "book-install"
         const val STRONGS_KEY = "strongs-addon"
+        const val KNOWLEDGE_GRAPH_KEY = "knowledge-graph-addon"
     }
 }

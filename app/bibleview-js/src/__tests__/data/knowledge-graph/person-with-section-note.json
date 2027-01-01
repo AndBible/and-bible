@@ -1,0 +1,127 @@
+{
+  "type": "entity",
+  "key": "person:gimel",
+  "entityType": "person",
+  "name": "Gimel",
+  "originalNames": [],
+  "aliases": [],
+  "summary": null,
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 3,
+      "offset": 0
+    }
+  ],
+  "sections": [
+    {
+      "id": "family.partners",
+      "items": [
+        {
+          "ref": {
+            "key": "person:bet",
+            "type": "person",
+            "name": "Bet",
+            "summary": "Father of Alef and Zayin."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": []
+    },
+    {
+      "id": "family.children",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [
+        "The Almanac makes Gimel his mother, taking \"her son\" of her."
+      ]
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001007,
+            "last": 1001007,
+            "osis": "Gen.1.7"
+          },
+          "label": null,
+          "role": "referred",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001009,
+            "last": 1001009,
+            "osis": "Gen.1.9"
+          },
+          "label": null,
+          "role": "referred",
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001030,
+            "last": 1001030,
+            "osis": "Gen.1.30"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 3,
+      "notes": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ]
+}
