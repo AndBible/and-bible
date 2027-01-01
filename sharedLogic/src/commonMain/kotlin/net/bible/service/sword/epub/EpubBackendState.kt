@@ -295,7 +295,21 @@ class EpubBackendState(private val epubDir: Path, internal val strings: CoreStri
             Log.e(TAG, "Fragment file missing: $sourceFile (frag ${frag.id}); returning empty content")
             return ""
         }
-        return readFragment(sourceFile)
+        val text = readFragment(sourceFile)
+        return if (optimizerVersion < EPUB_PORTABLE_LINKS_VERSION) withCorrectedLinks(text, frag) else text
+    }
+
+    /**
+     * Corrects chapter links stored by an optimization on Windows before [EPUB_PORTABLE_LINKS_VERSION] (#4468). Done on
+     * every read: the chapters' sources are deleted after optimization, so they cannot be optimized again. Not limited to
+     * Windows, because such an EPUB can arrive in a backup or by document sync.
+     */
+    private fun withCorrectedLinks(text: String, frag: EpubFragment): String = try {
+        val parentFolder = fileForOriginalId(frag.originalId)?.parent
+        if (parentFolder == null) text else repairFragmentLinks(text) { linkedOriginalId(it, parentFolder) }
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not check the chapter links of fragment ${frag.id} in $epubDir", e)
+        text
     }
 
     fun indexOf(key: Key): Int = keys.indexOf(key)

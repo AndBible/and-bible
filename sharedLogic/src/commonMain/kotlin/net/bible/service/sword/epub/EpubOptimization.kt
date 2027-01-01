@@ -33,13 +33,15 @@ import fi.sykero.kdom.query.descendantElements
 import fi.sykero.kdom.query.descendantTexts
 import net.bible.sharedlogic.util.currentTimeMillis
 import net.bible.sharedlogic.platform.EpubStoreEdge
-import net.bible.sharedlogic.util.decodeUrl
 import org.crosswire.common.util.KFiles
 import org.koin.mp.KoinPlatform
 
 private val urlRe = Regex("""^https?://.*""")
 
-const val EPUB_OPTIMIZER_VERSION = 3
+const val EPUB_OPTIMIZER_VERSION = 4
+
+/** From this version on, chapter links are right also when optimized on Windows (#4468); older ones are corrected on reading. */
+internal const val EPUB_PORTABLE_LINKS_VERSION = 4
 private val EPUB_HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
 private val titleWhitespace = Regex("\\s+")
 
@@ -63,9 +65,7 @@ fun EpubBackendState.readOriginal(origId: String): Pair<Document?, Int> {
     val parentFolder = file.parent!!
 
     fun epubSrc(src: String): String {
-        val f = parentFolder.child(src)
-        val filePath = f.normalized().relativeTo(rootFolder).toString()
-        return "/epub/$filePath"
+        return "/epub/${epubRelativePath(rootFolder, parentFolder.child(src))}"
     }
 
     fun fixReferences(e: Element): Element {
@@ -83,9 +83,7 @@ fun EpubBackendState.readOriginal(origId: String): Pair<Document?, Int> {
             val href = a.getAttribute("href")?.value?: continue
             val fileAndId = getFileAndId(href)
             if(fileAndId != null && !urlRe.matches(href)) {
-                val fileStr = decodeUrl(fileAndId.first)
-                val fileName = if(fileStr.isEmpty()) null else parentFolder.child(fileStr).normalized().relativeTo(rootFolder).toString()
-                val id: String = fileName?.let {fileToId[it] }?: origId
+                val id: String = linkedOriginalId(href, parentFolder) ?: origId
                 a.name = "epubRef"
                 a.setAttribute("to-key", id)
                 a.setAttribute("to-id", fileAndId.second)
