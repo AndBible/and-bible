@@ -1564,6 +1564,7 @@ interface Strings {
     val knowledgeGraphNotInstalled: String                  // R.string.knowledge_graph_not_installed
     fun knowledgeGraphThemeLevel(level: Int): String        // R.string.knowledge_graph_theme_level
     fun knowledgeGraphResultsCut(count: Int): String        // R.string.knowledge_graph_results_cut
+    fun knowledgeGraphThemesCut(count: Int): String         // R.string.knowledge_graph_themes_cut
 }
 
 val LocalStrings = staticCompositionLocalOf<Strings> { error("LocalStrings not provided") }

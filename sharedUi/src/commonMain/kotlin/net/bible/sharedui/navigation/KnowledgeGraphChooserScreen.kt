@@ -121,7 +121,7 @@ fun KnowledgeGraphChooserScreen(
                 }
                 state.cutAt?.let { item(key = 3) {
                     Text(
-                        strings.knowledgeGraphResultsCut(it),
+                        if (state.isTree) strings.knowledgeGraphThemesCut(it) else strings.knowledgeGraphResultsCut(it),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     )

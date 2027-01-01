@@ -554,6 +554,14 @@ class KnowledgeGraphChooserTest {
         onNodeWithText(footer).assertIsDisplayed()
     }
 
+    @Test fun aCutListOfThemesSaysSo() = runComposeUiTest {
+        show(FakeGraph().apply { children = mapOf(null to List(501) { "theme $it" }) })
+        click("Themes")
+        val footer = "Some lists of themes show only their first 500. Search to find the others."
+        scrollTo(footer)
+        onNodeWithText(footer).assertIsDisplayed()
+    }
+
     @Test fun aCutListWithDuplicatesStillNamesTheLimit() = runComposeUiTest {
         show(FakeGraph().apply { found = { List(201) { person("name ${it / 2}") } } })
         onNode(hasSetTextAction()).performTextInput("n")

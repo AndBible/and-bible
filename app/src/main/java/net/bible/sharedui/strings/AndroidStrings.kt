@@ -1481,4 +1481,5 @@ class AndroidStrings(private val context: Context) : Strings {
     override val knowledgeGraphNotInstalled: String get() = context.getString(R.string.knowledge_graph_not_installed)
     override fun knowledgeGraphThemeLevel(level: Int): String = context.getString(R.string.knowledge_graph_theme_level, level)
     override fun knowledgeGraphResultsCut(count: Int): String = context.getString(R.string.knowledge_graph_results_cut, count)
+    override fun knowledgeGraphThemesCut(count: Int): String = context.getString(R.string.knowledge_graph_themes_cut, count)
 }

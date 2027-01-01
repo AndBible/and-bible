@@ -2768,4 +2768,5 @@
     <string name="knowledge_graph_no_matches">No matches</string>
     <string name="knowledge_graph_not_installed">The Bible Knowledge Graph is not installed.</string>
     <string name="knowledge_graph_results_cut">Only the first %1$d are shown. Type more letters to narrow the list.</string>
+    <string name="knowledge_graph_themes_cut">Some lists of themes show only their first %1$d. Search to find the others.</string>
 </resources>
