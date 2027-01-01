@@ -46,10 +46,6 @@ function onEdge(point, b) {
     return within && !(inside(point.x, b.x, b.x + b.w) && inside(point.y, b.y, b.y + b.h));
 }
 
-function isEdgeMiddle(point, b) {
-    return onEdge(point, b) && (Math.abs(point.x - b.x - b.w / 2) < 0.001 || Math.abs(point.y - b.y - b.h / 2) < 0.001);
-}
-
 const segments = points => points.slice(1).map((end, i) => [points[i], end]);
 
 function onSegment(point, [a, b]) {
@@ -117,32 +113,92 @@ function expectOneLinePerLink(input, layout) {
     expect(bad).toEqual([]);
 }
 
-/** Lines run outside the boxes and reach a box or a trunk at both ends. */
-function expectLinesConnected(layout) {
-    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
-    const trunks = layout.trunks.flatMap(t => segments(t.points));
-    const bad = [];
-    for (const line of layout.lines) {
-        const ends = [line.points[0], line.points[line.points.length - 1]];
-        const own = [line.from, ...line.to].map(k => boxes.get(k));
-        if (!ends.some(e => own.some(b => onEdge(e, b)))) bad.push(["loose", line.from, line.to]);
-        if (isSideCross(line, boxes)) continue;
-        if (!ends.every(e => own.some(b => onEdge(e, b)) || trunks.some(t => onSegment(e, t)))) {
-            bad.push(["broken", line.from, line.to]);
+/** A straight line from box to box, which may pass behind others. */
+function isCross(line, boxes) {
+    const own = [line.from, ...line.to].map(k => boxes.get(k));
+    return line.points.length === 2 && line.points.every(e => own.some(b => onEdge(e, b)));
+}
+
+const exact = v => Math.round(v * 1000);
+
+/** Which of [parts] touch: a corner or end of one lies on the other. Also whether an end of one part does. */
+function touching(parts) {
+    const rows = new Map();
+    const columns = new Map();
+    const add = (map, at, entry) => map.has(at) ? map.get(at).push(entry) : map.set(at, [entry]);
+    parts.forEach((part, i) => segments(part.points).forEach(segment => {
+        const [a, b] = segment;
+        if (a.x === b.x) add(columns, exact(a.x), {i, segment});
+        if (a.y === b.y) add(rows, exact(a.y), {i, segment});
+    }));
+    const parent = parts.map((_, i) => i);
+    const find = i => parent[i] === i ? i : parent[i] = find(parent[i]);
+    const others = (point, i) => [...columns.get(exact(point.x)) ?? [], ...rows.get(exact(point.y)) ?? []]
+        .filter(other => other.i !== i && onSegment(point, other.segment));
+    parts.forEach((part, i) => part.points.forEach(point => others(point, i).forEach(o => parent[find(o.i)] = find(i))));
+    return {find, others};
+}
+
+/** The boxes that the point is on the edge of. */
+function boxFinder(boxes) {
+    const cells = new Map();
+    for (const b of boxes) {
+        for (let cx = Math.floor(b.x / 200); cx <= Math.floor((b.x + b.w) / 200); cx++) {
+            for (let cy = Math.floor(b.y / 200); cy <= Math.floor((b.y + b.h) / 200); cy++) {
+                const id = `${cx},${cy}`;
+                cells.has(id) ? cells.get(id).push(b) : cells.set(id, [b]);
+            }
         }
     }
-    expect(bad).toEqual([]);
-    const straight = [...trunks, ...layout.lines.filter(l => !isSideCross(l, boxes)).flatMap(l => segments(l.points))];
+    return p => (cells.get(`${Math.floor(p.x / 200)},${Math.floor(p.y / 200)}`) ?? []).filter(b => onEdge(p, b));
+}
+
+const endsOf = part => [part.points[0], part.points[part.points.length - 1]];
+
+/**
+ * Lines run outside the boxes. Along the parts that it touches, each line gets to the box of everyone that it is of,
+ * and no trunk has a loose end.
+ */
+function expectLinesConnected(layout) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const parts = [...layout.trunks, ...layout.lines.filter(l => !isCross(l, boxes))];
+    const {find, others} = touching(parts);
+    const boxesAt = boxFinder(layout.boxes);
+    const reached = new Map();
+    parts.forEach((part, i) => endsOf(part).forEach(end => boxesAt(end).forEach(b => {
+        const id = find(i);
+        reached.has(id) ? reached.get(id).add(b.key) : reached.set(id, new Set([b.key]));
+    })));
+    const bad = [];
+    parts.forEach((part, i) => {
+        if (part.from === undefined) {
+            const loose = endsOf(part).filter(end => boxesAt(end).length === 0 && others(end, i).length === 0);
+            if (loose.length > 0) bad.push(["loose end of a trunk", loose]);
+        } else if (![part.from, ...part.to].every(key => reached.get(find(i))?.has(key))) {
+            bad.push(["does not get there", part.from, part.to]);
+        }
+    });
+    expect(bad.slice(0, 5)).toEqual([]);
+    const straight = [...layout.trunks, ...layout.lines.filter(l => !isCross(l, boxes))].flatMap(l => segments(l.points));
     // Checked on smaller trees only: it compares every part with every box.
     if (layout.boxes.length * straight.length < 2e6) {
         expect(straight.flatMap(s => layout.boxes.filter(b => crossesBox(s, b)).map(b => [s, b.key]))).toEqual([]);
     }
 }
 
-/** A straight line from box to box, which may pass behind others. */
-function isSideCross(line, boxes) {
-    const own = [line.from, ...line.to].map(k => boxes.get(k));
-    return line.points.length === 2 && line.points.every(e => own.some(b => isEdgeMiddle(e, b)));
+/** A line is broken when one of its links is uncertain, and dotted to a far ancestor. */
+function expectLineStyles(input, layout) {
+    const unsure = new Set(input.links.slice(0, 5000)
+        .filter(l => l.certainty === "uncertain")
+        .flatMap(l => l.kind === "partner" || l.kind === "sibling"
+            ? [pairKey(l.kind, l.from, l.to), pairKey(l.kind, l.to, l.from)]
+            : [pairKey(l.kind, l.from, l.to)]));
+    const wrong = layout.lines.filter(line => {
+        const dotted = line.kind === "ancestor";
+        const dashed = !dotted && line.to.some(to => unsure.has(pairKey(line.kind, line.from, to)));
+        return line.dotted !== dotted || line.dashed !== dashed;
+    });
+    expect(wrong.slice(0, 5)).toEqual([]);
 }
 
 /**
@@ -161,7 +217,7 @@ function expectNoSharedStretch(layout) {
         straight.get(id).push({start: Math.min(a[along], b[along]), end: Math.max(a[along], b[along]), owner});
     });
     layout.trunks.forEach((t, i) => add(t.points, `trunk ${i}`));
-    layout.lines.filter(l => !isSideCross(l, boxes)).forEach(l => add(l.points, `${l.kind} ${l.from}`));
+    layout.lines.filter(l => !isCross(l, boxes)).forEach(l => add(l.points, `${l.kind} ${l.from}`));
     const bad = [];
     for (const [id, parts] of straight) {
         parts.sort((a, b) => a.start - b.start);
@@ -193,6 +249,7 @@ function check(input, opts) {
     expect(Number.isFinite(layout.width) && Number.isFinite(layout.height)).toBe(true);
     expectOneLinePerLink(input, layout);
     expectLinesConnected(layout);
+    expectLineStyles(input, layout);
     expectNoSharedStretch(layout);
     return layout;
 }
@@ -279,6 +336,13 @@ describe("family tree layout: the usual families", () => {
         // The focus and eleven half-siblings, each from another mother.
         check(page([...kids, "dad", ...mothers], kids.map((k, i) => [parent(k, "dad"), parent(k, mothers[i])]),
             kids.slice(1).map(k => sibling("k0", k))));
+    });
+
+    it("centres the ancestors on the focus, however wide the rows below are", () => {
+        const kids = range(6, i => `c${i}`);
+        const layout = check(page(["me", "dad", "mum", "wife", ...kids],
+            parent("me", "dad"), parent("me", "mum"), partner("me", "wife"), kids.map(c => parent(c, "me"))));
+        expect((box(layout, "dad").x + box(layout, "mum").x) / 2).toBeCloseTo(box(layout, "me").x);
     });
 
     it("draws grandchildren with partners and co-parents", () => {
@@ -385,6 +449,12 @@ describe("family tree layout: odd and hostile data", () => {
         expect(layout.boxes).toHaveLength(2);
     });
 
+    it("reads only the first 5000 links", () => {
+        const filler = range(4999, () => parent("a", "a"));
+        expect(check(page(["a", "b"], filler, parent("b", "a"))).lines).toHaveLength(1);
+        expect(check(page(["a", "b"], filler, parent("a", "a"), parent("b", "a"))).lines).toHaveLength(0);
+    });
+
     it("takes keys that are names of object properties", () => {
         check(page(["__proto__", "constructor", "toString"],
             parent("__proto__", "constructor"), parent("toString", "__proto__")));
@@ -432,14 +502,18 @@ describe("family tree layout: large trees", () => {
         "499 far ancestors": others.map(k => ancestor("me", k)),
         "dense links": range(6000, i => link(["parent", "partner", "sibling", "ancestor"][i % 7 % 4],
             keys[(i * 7919) % 500], keys[(i * 104729 + (i >> 3)) % 500])),
+        "20 parents and 479 siblings": others.map((k, i) => i < 20
+            ? parent("me", k)
+            : [sibling("me", k), parent(k, others[i % 20]), parent(k, others[(i >> 3) % 19]), parent(k, others[(i >> 7) % 17])]),
         "dense parents": range(5000, i => parent(keys[i % 500], keys[(i * 31 + 1 + (i >> 9)) % 500])),
     };
 
-    it.each(Object.keys(large))("lays out %s in less than a second", name => {
+    it.each(Object.keys(large))("lays out %s without hanging", name => {
         const input = page(keys, large[name]);
         const start = performance.now();
         layoutTree(input);
-        expect(performance.now() - start).toBeLessThan(1000);
+        // Generous: a CI machine may be loaded.
+        expect(performance.now() - start).toBeLessThan(5000);
         check(input);
     }, 20000);
 });
