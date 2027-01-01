@@ -63,6 +63,9 @@ data class KgChooserState(
     val shown: Pair<String, String?>?,
 )
 
+/** The most results of a search that are listed. */
+internal const val RESULT_LIMIT = 200
+
 /** Browsing and searching the entities of the knowledge graph. Nothing is read before [run]. */
 class KnowledgeGraphChooserController(
     private val graph: KnowledgeGraph,
@@ -148,7 +151,7 @@ class KnowledgeGraphChooserController(
                         rows = result.rows,
                         isTree = result.isTree,
                         isCut = result.isCut,
-                        shown = request.query to request.type,
+                        shown = request.query.ifBlank { "" } to request.type,
                     )
                 }
             }
@@ -169,9 +172,9 @@ class KnowledgeGraphChooserController(
         if (request.type == THEME && request.query.isBlank()) {
             return Result(tree(request.expanded, levels, lang), isTree = true)
         }
-        val found = graph.search(request.query, setOfNotNull(request.type), lang, LIMIT + 1)
-        val rows = found.take(LIMIT).distinctBy { it.key }.map { KgChooserRow(it.key, it) }
-        return Result(rows, isCut = found.size > LIMIT)
+        val found = graph.search(request.query, setOfNotNull(request.type), lang, RESULT_LIMIT + 1)
+        val rows = found.take(RESULT_LIMIT).distinctBy { it.key }.map { KgChooserRow(it.key, it) }
+        return Result(rows, isCut = found.size > RESULT_LIMIT)
     }
 
     private suspend fun tree(
@@ -212,7 +215,6 @@ class KnowledgeGraphChooserController(
     private companion object {
         const val THEME = "theme"
         val TYPES = listOf("person", "place", "event", THEME, "group", "being", "thing")
-        const val LIMIT = 200
         const val MAX_LEVEL = 500
         const val ID_SEPARATOR = "\u001F"
     }

@@ -27,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -42,6 +44,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
@@ -69,6 +72,7 @@ import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -211,6 +215,7 @@ class KnowledgeGraphChooserTest {
         assertEquals(listOf("Craft -", "  Forging", "  Music"), controller.tree)
         query(controller, "  ")
         assertTrue(controller.state.value.isTree, "blank counts as empty")
+        assertEquals("" to "theme", controller.state.value.shown, "a blank query is the same list: no scroll to the top")
         query(controller, "mu")
         assertFalse(controller.state.value.isTree)
         assertEquals(listOf("Music"), controller.names)
@@ -321,6 +326,64 @@ class KnowledgeGraphChooserTest {
         assertEquals("ho", state.query)
     }
 
+    @Test fun theModuleCanBeRemovedWhileAQueryIsInFlight() = runBlocking {
+        val installation = Installation()
+        val entered = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        val graph = object : KnowledgeGraph by installation.graph {
+            override fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary> {
+                if (query == "slow") {
+                    entered.complete(Unit)
+                    release.await(10, TimeUnit.SECONDS)
+                }
+                return installation.graph.search(query, types, lang, limit)
+            }
+        }
+        val controller = KnowledgeGraphChooserController(graph, { "en" }, { events }, Dispatchers.Default)
+        val worker = launch { controller.run() }
+        withTimeout(10_000) {
+            controller.state.first { !it.isLoading }
+            controller.setQuery("slow")
+            entered.await()
+            installation.installed = false
+            installation.graph.refresh()
+            events.emit()
+            release.countDown()
+            controller.state.first { !it.isAvailable && it.shown?.first == "slow" }
+        }
+        assertTrue(worker.isActive)
+        assertEquals(emptyList(), controller.state.value.rows)
+        assertFalse(controller.state.value.isLoading)
+        worker.cancelAndJoin()
+    }
+
+    @Test fun aSupersededQueryThatHasNotStartedIsNeverRun() = runTest {
+        val searched = mutableListOf<String>()
+        val graph = FakeGraph().apply { found = { searched += it; listOf(person("p")) } }
+        // The reads wait here until the test runs them.
+        val reads = ArrayDeque<Runnable>()
+        val held = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) { reads.addLast(block) }
+        }
+        val controller = KnowledgeGraphChooserController(graph, { "en" }, { events }, held)
+        backgroundScope.launch(StandardTestDispatcher(testScheduler)) { controller.run() }
+        fun settle() {
+            runCurrent()
+            while (reads.isNotEmpty()) {
+                reads.removeFirst().run()
+                runCurrent()
+            }
+        }
+        settle()
+        controller.setQuery("a")
+        runCurrent()
+        assertEquals(1, reads.size, "the read of \"a\" is waiting")
+        controller.setQuery("b")
+        settle()
+        assertEquals(listOf("", "b"), searched)
+        assertEquals("b" to null, controller.state.value.shown)
+    }
+
     @Test fun aReplacedModuleIsReadAgain() = runTest {
         val graph = FakeGraph().apply { children = mapOf(null to listOf("a"), "a" to listOf("b")) }
         val controller = controller(graph)
@@ -412,13 +475,13 @@ class KnowledgeGraphChooserTest {
         click("Craft")
         assertEquals(listOf<KgKey>(KgKey.Entity("theme:craft")), selected)
         assertEquals(0, count("Music"), "a tap on the row does not expand")
-        onNodeWithContentDescription(strings.knowledgeGraphExpand).performClick()
+        onNodeWithContentDescription("Expand Craft").performClick()
         waitForIdle()
         onNodeWithText("Music").assertIsDisplayed()
         onNodeWithText("Bells and songs.").assertIsDisplayed()
         assertEquals(1, selected.size, "the button only toggles")
-        assertEquals(1, onAllNodesWithContentDescription(strings.knowledgeGraphCollapse).fetchSemanticsNodes().size)
-        onNodeWithContentDescription(strings.knowledgeGraphCollapse).performClick()
+        assertEquals(1, onAllNodesWithContentDescription("Collapse Craft").fetchSemanticsNodes().size)
+        onNodeWithContentDescription("Collapse Craft").performClick()
         waitForIdle()
         assertEquals(0, count("Music"))
     }
@@ -443,6 +506,49 @@ class KnowledgeGraphChooserTest {
         onNodeWithText(footer).assertIsDisplayed()
     }
 
+    @Test fun aCutListWithDuplicatesStillNamesTheLimit() = runComposeUiTest {
+        show(FakeGraph().apply { found = { List(201) { person("name ${it / 2}") } } })
+        val footer = "Only the first 200 are shown. Type more letters to narrow the list."
+        scrollTo(footer)
+        onNodeWithText(footer).assertIsDisplayed()
+    }
+
+    @Test fun theOldRowsStayWithoutTheLoadingIndicatorWhileAQueryRuns() = runComposeUiTest {
+        val entered = List(2) { CountDownLatch(1) }
+        val release = List(2) { CountDownLatch(1) }
+        val graph = FakeGraph().apply {
+            found = { query ->
+                val step = if (query == "x") 1 else 0
+                entered[step].countDown()
+                release[step].await(10, TimeUnit.SECONDS)
+                listOf(person(if (step == 0) "old row" else "new row"))
+            }
+        }
+        val controller = KnowledgeGraphChooserController(graph, { "en" }, { events }, Dispatchers.Default)
+        mainClock.autoAdvance = false // the indicator animates for ever
+        mount {
+            LaunchedEffect(controller) { controller.run() }
+            val state by controller.state.collectAsState()
+            KnowledgeGraphChooserScreen("Knowledge graph", state, {}, {}, {}, {}, {})
+        }
+        fun indicators() = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            .fetchSemanticsNodes().size
+        mainClock.advanceTimeBy(1000)
+        assertTrue(entered[0].await(10, TimeUnit.SECONDS))
+        assertEquals(1, indicators(), "the first load shows it, so its absence below means something")
+        release[0].countDown()
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = 10_000) { count("old row") == 1 }
+
+        controller.setQuery("x")
+        waitForIdle() // the collector runs on the test thread
+        assertTrue(entered[1].await(10, TimeUnit.SECONDS))
+        onNodeWithText("old row").assertIsDisplayed()
+        assertEquals(0, indicators())
+        release[1].countDown()
+        waitUntil(timeoutMillis = 10_000) { count("new row") == 1 }
+    }
+
     @Test fun newResultsStartAtTheTopAndTogglingDoesNotScroll() = runComposeUiTest {
         val names = List(40) { "theme $it" }
         val graph = FakeGraph().apply {
@@ -453,7 +559,7 @@ class KnowledgeGraphChooserTest {
         controller.setType("theme")
         waitForIdle()
         scrollTo("theme 30")
-        onNodeWithContentDescription(strings.knowledgeGraphExpand).performClick()
+        onNodeWithContentDescription("Expand theme 30").performClick()
         waitForIdle()
         onNodeWithText("theme 30").assertIsDisplayed()
         onNodeWithText("child").assertExists()

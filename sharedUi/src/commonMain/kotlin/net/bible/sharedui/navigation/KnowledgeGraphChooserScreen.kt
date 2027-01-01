@@ -115,7 +115,7 @@ fun KnowledgeGraphChooserScreen(
                 }
                 if (state.isCut) item(key = 4) {
                     Text(
-                        strings.knowledgeGraphResultsCut(state.rows.size),
+                        strings.knowledgeGraphResultsCut(RESULT_LIMIT),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     )
@@ -180,8 +180,11 @@ private fun ThemeRow(row: KgChooserRow, onSelect: () -> Unit, onToggle: (String)
             IconButton(onClick = { onToggle(row.id) }) {
                 Icon(
                     if (row.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription =
-                        if (row.isExpanded) strings.knowledgeGraphCollapse else strings.knowledgeGraphExpand,
+                    contentDescription = if (row.isExpanded) {
+                        strings.knowledgeGraphCollapse(row.ref.name)
+                    } else {
+                        strings.knowledgeGraphExpand(row.ref.name)
+                    },
                 )
             }
         } else {

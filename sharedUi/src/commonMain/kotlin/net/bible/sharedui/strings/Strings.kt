@@ -1558,11 +1558,11 @@ interface Strings {
     val knowledgeGraphGroup: String                         // R.string.knowledge_graph_group
     val knowledgeGraphBeing: String                         // R.string.knowledge_graph_being
     val knowledgeGraphThing: String                         // R.string.knowledge_graph_thing
-    val knowledgeGraphExpand: String                        // R.string.knowledge_graph_expand
-    val knowledgeGraphCollapse: String                      // R.string.knowledge_graph_collapse
+    fun knowledgeGraphExpand(name: String): String          // R.string.knowledge_graph_expand
+    fun knowledgeGraphCollapse(name: String): String        // R.string.knowledge_graph_collapse
     val knowledgeGraphNoMatches: String                     // R.string.knowledge_graph_no_matches
     val knowledgeGraphNotInstalled: String                  // R.string.knowledge_graph_not_installed
-    fun knowledgeGraphResultsCut(count: Int): String              // R.string.knowledge_graph_results_cut
+    fun knowledgeGraphResultsCut(count: Int): String        // R.string.knowledge_graph_results_cut
 }
 
 val LocalStrings = staticCompositionLocalOf<Strings> { error("LocalStrings not provided") }
