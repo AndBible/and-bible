@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The page types of types/knowledge-graph.ts against the example pages that KgPageJsonTest makes from the Kotlin code:
 // `npm run type-check` fails here when a page has a property that the types miss, or lacks one that they have.
 
@@ -29,10 +30,13 @@ type Widened<T> =
         T extends (infer E)[] ? Widened<E>[] :
             T extends object ? {[K in keyof T]: Widened<T[K]>} : T;
 
-/** The names of all properties anywhere in [T]. */
+/**
+ * The names of all properties anywhere in [T]. Not those inside `extra`: its names are free (`Record<string, string>`),
+ * and `string` among the names of a page would allow every name.
+ */
 type Names<T> =
     T extends (infer E)[] ? Names<E> :
-        T extends object ? {[K in keyof T]-?: K | Names<T[K]>}[keyof T] : never;
+        T extends object ? {[K in keyof T]-?: K extends "extra" ? K : K | Names<T[K]>}[keyof T] : never;
 
 /** The property names of the JSON file that no type of the page has. */
 type Unknown<Json, Page> = Exclude<Names<Json>, Names<Page>>;
@@ -40,6 +44,8 @@ type Unknown<Json, Page> = Exclude<Names<Json>, Names<Page>>;
 function page<Page>() {
     return <Json extends Widened<Page>>(json: Json & ([Unknown<Json, Page>] extends [never] ? unknown : Unknown<Json, Page>)) => json;
 }
+
+const examples = import.meta.glob("./data/knowledge-graph/*.json", {eager: true, import: "default"});
 
 describe("the example pages", () => {
     it("are typed as KgPage", () => {
@@ -53,6 +59,19 @@ describe("the example pages", () => {
             page<KgVersesPage>()(verses),
             page<KgWordPage>()(word),
         ];
-        expect(pages).toHaveLength(16);
+        // A new example file must be added to the list above.
+        expect(pages).toHaveLength(Object.keys(examples).length);
+        expect(new Set(pages)).toEqual(new Set(Object.values(examples)));
+    });
+
+    it("are rejected with a property that the types do not have", () => {
+        // `npm run type-check` fails here when the check above lets such a property through.
+        const section = person.sections[0];
+        const onPage = {...person, bogus: 1};
+        const onItem = {...person, sections: [{...section, items: [{...section.items[0], bogus: 1}]}]};
+        // @ts-expect-error an unknown property of a page
+        page<KgEntityPage>()(onPage);
+        // @ts-expect-error an unknown property of a row
+        page<KgEntityPage>()(onItem);
     });
 });

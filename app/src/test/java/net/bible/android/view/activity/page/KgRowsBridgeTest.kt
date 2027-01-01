@@ -30,7 +30,9 @@ import net.bible.android.TestBibleApplication
 import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.bibleview.JsHost
+import net.bible.sharedlogic.knowledgegraph.KgItem
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.knowledgegraph.toJson
 import net.bible.sharedui.reading.bridge.ReadingBridge
@@ -50,6 +52,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+import org.koin.dsl.module
 import org.koin.java.KoinJavaComponent.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -149,6 +153,42 @@ class KgRowsBridgeTest {
 
     @Test fun withoutAGraphTheListIsEmpty() {
         assertEquals("[]", answer(1, alef.toString(), "mentions", 0, 10))
+    }
+
+    /** Runs [block] with [fake] as the graph that the bridge reads. */
+    private fun withGraph(fake: KnowledgeGraph, block: () -> Unit) {
+        val koin = GlobalContext.get()
+        koin.loadModules(listOf(module { single<KnowledgeGraph> { fake } }))
+        try {
+            block()
+        } finally {
+            // As SharedBindings binds it: the one service.
+            koin.loadModules(listOf(module { single<KnowledgeGraph> { get<KnowledgeGraphService>() } }))
+        }
+    }
+
+    @Test fun aFailingReadAnswersNull() {
+        val failing = object : KnowledgeGraph by graph {
+            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> =
+                error("unreadable")
+        }
+        withGraph(failing) { assertEquals("null", answer(1, alef.toString(), "mentions", 0, 10)) }
+    }
+
+    @Test fun atMostFiveHundredRowsAreReadForOneCall() {
+        val limits = CopyOnWriteArrayList<Int>()
+        val recording = object : KnowledgeGraph by graph {
+            override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> {
+                limits += limit
+                return emptyList()
+            }
+        }
+        withGraph(recording) {
+            answer(1, alef.toString(), "mentions", 0, 499)
+            answer(2, alef.toString(), "mentions", 0, 501)
+            answer(3, alef.toString(), "mentions", 0, Int.MAX_VALUE)
+        }
+        assertEquals(listOf(499, 500, 500), limits.toList())
     }
 
     @Test fun aDisposedSessionAnswersNull() {
