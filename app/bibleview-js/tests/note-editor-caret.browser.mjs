@@ -254,3 +254,38 @@ test('follows the moving end of a long selection when the keyboard opens', () =>
     });
     assert.ok(end.line[0] >= end.field[0] - 1 && end.line[1] <= end.field[1] + 1, JSON.stringify(end));
 }));
+
+test('a tap on a long inline Markdown note does not jump to its end before the keyboard opens', async () => {
+    const page = await context.newPage();
+    try {
+        await page.goto(`${origin}?lang=en-US`);
+        await page.waitForFunction(() => window.bibleView?.emit && window.bibleViewDebug?.documents);
+        await page.evaluate(text => {
+            window.bibleView.emit('set_active', {hasActiveIndicator: false, isActive: true});
+            const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+                displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+            window.bibleView.emit('update_labels', [label]);
+            window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
+                genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
+                journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', text, contentType: 'MARKDOWN', orderNumber: 0,
+                    indentLevel: 0}]});
+        }, Array.from({length: 60}, (_, i) => `line ${i}`).join('\n\n'));
+        const shown = page.locator('.notes-display');
+        await shown.waitFor();
+        await page.waitForTimeout(500);
+        await shown.locator('p').nth(20).scrollIntoViewIfNeeded();
+        const before = await page.evaluate(() => window.scrollY);
+        await tapEndOf(page, shown, 'p', 20);
+        await page.locator('textarea.md-content').waitFor();
+        await settled(page);
+        const after = await page.evaluate(() => window.scrollY);
+        assert.ok(Math.abs(after - before) < 5, `the page jumped from ${before} to ${after}`);
+        await page.setViewportSize({width: 360, height: 360});
+        await settled(page);
+        const line = await page.locator('textarea.md-content').evaluate(el => el.getBoundingClientRect().bottom);
+        assert.ok(line > 0 && line <= 360, `the cursor at the end is out of sight: ${line}`);
+    } finally {
+        await page.setViewportSize({width: 360, height: 640});
+        await page.close();
+    }
+});

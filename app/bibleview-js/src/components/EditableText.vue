@@ -18,8 +18,8 @@
 <template>
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
-      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" :caret="tappedCaret" @save="textChanged" @close="editMode = false"/>
+      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :tapped="tapped" :at-start="cursorAtStart" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" :caret="tappedCaret" :tapped="tapped" :at-start="cursorAtStart" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
@@ -74,6 +74,8 @@ const props = withDefaults(defineProps<{
     /** Read-only content (add-on collections): never enters edit mode by click. */
     readOnly?: boolean
     noteEditorContext?: NoteEditorContext | null
+    /** A whole page, not a note: it opens with the cursor at its start. */
+    cursorAtStart?: boolean
 }>(), {
     editDirectly: false,
     showPlaceholder: false,
@@ -83,7 +85,8 @@ const props = withDefaults(defineProps<{
     constraintDisplayHeight: false,
     disableClickToEdit: false,
     readOnly: false,
-    noteEditorContext: null
+    noteEditorContext: null,
+    cursorAtStart: false
 })
 
 const appSettings = inject(appSettingsKey)!;
@@ -108,6 +111,7 @@ const editText = ref(props.text);
 const displayedText = ref<HTMLElement | null>(null);
 /** Where the displayed note was tapped to open the editor (#4461). */
 const tappedCaret = ref<NoteCaret | null>(null);
+const tapped = ref(false);
 const exportMode = inject(exportModeKey, ref(false));
 /** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
 let madeFrom = "";
@@ -124,6 +128,7 @@ function cancelFunc() {
 watch(editMode, (mode, oldValue) => {
     if (!mode) {
         tappedCaret.value = null;
+        tapped.value = false;
         emit("closed", editText.value);
     }
     else {
@@ -182,6 +187,7 @@ function handleClicks(event: MouseEvent) {
     }
     if (!props.disableClickToEdit && !props.readOnly) {
         tappedCaret.value = displayedText.value && noteCaretAt(displayedText.value, event.clientX, event.clientY);
+        tapped.value = true;
         editMode.value = true;
     }
 }

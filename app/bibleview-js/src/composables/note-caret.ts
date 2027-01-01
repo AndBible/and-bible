@@ -62,9 +62,10 @@ export function noteCaretAt(root: Node, x: number, y: number): NoteCaret | null 
 
 /**
  * Puts the cursor in [content] at [caret], or at the end of the text, and scrolls to show it: [content] itself, and when
- * the cursor is still out of the view between [topOffset] and [bottomOffset], the document.
+ * the cursor is still out of the view between [topOffset] and [bottomOffset], the document, unless not [scrollPage].
  */
-export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, topOffset: number, bottomOffset: number) {
+export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, topOffset: number, bottomOffset: number,
+                               scrollPage = true) {
     let node: Node | undefined = content;
     for (const index of caret?.path ?? []) node = node?.childNodes[index];
     const range = document.createRange();
@@ -104,7 +105,7 @@ export function placeNoteCaret(content: HTMLElement, caret: NoteCaret | null, to
     if (rect.bottom > field.bottom) content.scrollTop += rect.bottom - field.bottom;
     else if (rect.top < field.top) content.scrollTop -= field.top - rect.top;
 
-    if (isInsideOwnScrollBox(content)) return;
+    if (!scrollPage || isInsideOwnScrollBox(content)) return;
     rect = cursorRect();
     const visibleBottom = window.innerHeight - bottomOffset;
     if (rect.top >= topOffset && rect.bottom <= visibleBottom) return;
