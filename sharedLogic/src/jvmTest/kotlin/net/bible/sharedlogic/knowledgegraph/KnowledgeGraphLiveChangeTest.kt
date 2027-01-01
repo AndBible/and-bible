@@ -250,6 +250,34 @@ class KnowledgeGraphLiveChangeTest {
         assertEquals(0, seen.size)
     }
 
+    /** As when the Sword driver is registered again, which drops every book that it does not list. */
+    @Test fun theBookComesBackWhenItIsRemovedWhileThereIsAGraph() {
+        val writes = AtomicInteger()
+        watcher.beforeWrite = { writes.incrementAndGet() }
+        putGraph("one")
+        watcher.startListening()
+        val book = assertNotNull(Books.installed().getBook(KnowledgeGraphBookManager.INITIALS))
+        Books.installed().removeBook(book)
+        await()
+        assertNotNull(Books.installed().getBook(KnowledgeGraphBookManager.INITIALS))
+        assertEquals(0, writes.get(), "no backup database row is written for the book")
+    }
+
+    @Test fun theBookStaysGoneWhenTheGraphIsGone() {
+        putGraph("one")
+        watcher.startListening()
+        val book = assertNotNull(Books.installed().getBook(KnowledgeGraphBookManager.INITIALS))
+        dropGraph()
+        catalog.clearCaches()
+        Books.installed().removeBook(book)
+        await()
+        assertNull(Books.installed().getBook(KnowledgeGraphBookManager.INITIALS))
+        assertEquals(KgAvailability.Absent, service.availability.value)
+        val listed = listings.get()
+        await()
+        assertEquals(listed, listings.get(), "nothing keeps looking")
+    }
+
     @Test fun anAddonFoundAtStartupIsNoticedToo() {
         watcher.startListening()
         putGraph("one")
