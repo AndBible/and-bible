@@ -18,9 +18,6 @@
 package net.bible.android.view.activity.page
 
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
-import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
-import net.bible.sharedlogic.knowledgegraph.KgAvailability
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.dsl.module
 import java.io.File
 import java.nio.ByteBuffer

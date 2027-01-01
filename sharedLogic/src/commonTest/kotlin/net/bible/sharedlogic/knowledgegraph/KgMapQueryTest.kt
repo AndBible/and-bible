@@ -76,12 +76,17 @@ class KgMapQueryTest {
             relation("person:p", "died-in", "place:guess", certainty = "uncertain")
             relation("person:p", "died-in", "place:both", certainty = "uncertain")
             relation("person:p", "lived-in", "place:both")
+            entity("place:twice"); location("place:twice", 100, null, certainty = "uncertain")
+            relation("person:p", "died-in", "place:twice", certainty = "uncertain")
         }.map("person:p")
         assertEquals(
             listOf(Triple("both", false, "stated"), Triple("guess", true, "uncertain"), Triple("low", true, "stated"),
-                Triple("sure", false, "inferred"), Triple("unsure", true, "uncertain")),
+                Triple("sure", false, "inferred"), Triple("twice", true, "uncertain"), Triple("unsure", true, "uncertain")),
             map.markers.map { Triple(it.ref.name, it.hollow, it.certainty) },
         )
+        // Each doubt for itself: the certainty alone does not say which one it is.
+        assertEquals(listOf("low", "twice", "unsure"), map.markers.filter { it.positionUncertain }.map { it.ref.name })
+        assertEquals(listOf("guess", "twice"), map.markers.filter { it.placeUncertain }.map { it.ref.name })
     }
 
     @Test fun aJourneyIsOneWayWithItsStopsInOrder() {

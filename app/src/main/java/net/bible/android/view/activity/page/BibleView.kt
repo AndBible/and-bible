@@ -146,6 +146,7 @@ import java.net.URLConnection
 import java.util.*
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.bibleview.BibleViewEvents
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.bibleview.JsCall
 import net.bible.sharedcore.bibleview.JsHost
 import org.koin.core.context.GlobalContext
@@ -1726,6 +1727,13 @@ class BibleView(
     fun volumeDownPressed(): Boolean {
         emit(BibleViewEvents.scrollDown())
         return true
+    }
+
+    /** Turns the page [down] or up for a swipe that began at ([x], [y]) of this view, in pixels. */
+    fun pageSwiped(down: Boolean, x: Float, y: Float) {
+        val density = host.hostContext.resources.displayMetrics.density
+        val from = PagePoint(x / density, y / density)
+        emit(if (down) BibleViewEvents.scrollDown(from) else BibleViewEvents.scrollUp(from))
     }
 
     fun exportHtml() {

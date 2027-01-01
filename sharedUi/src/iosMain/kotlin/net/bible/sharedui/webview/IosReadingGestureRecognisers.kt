@@ -41,6 +41,7 @@ import platform.UIKit.UITouch
 import platform.UIKit.UIUserInterfaceLayoutDirection
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.bibleview.JsCall
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedui.HostBackDispatcher
 import platform.UIKit.UISwipeGestureRecognizerDirectionLeft
 import platform.UIKit.UISwipeGestureRecognizerDirectionRight
@@ -190,10 +191,19 @@ internal class IosReadingGestureRecognisers(
     }
 
     @ObjCAction
-    fun swipedLeft(sender: UIGestureRecognizer) = gestures.onSwipe(windowId, towardsNext = true)
+    fun swipedLeft(sender: UIGestureRecognizer) = gestures.onSwipe(windowId, towardsNext = true, from = startOf(sender))
 
     @ObjCAction
-    fun swipedRight(sender: UIGestureRecognizer) = gestures.onSwipe(windowId, towardsNext = false)
+    fun swipedRight(sender: UIGestureRecognizer) = gestures.onSwipe(windowId, towardsNext = false, from = startOf(sender))
+
+    /**
+     * Where a swipe began: that is what UIKit gives as the location of a swipe recogniser. The page does not count what the
+     * scroll view keeps free at its edges, such as the status bar.
+     */
+    private fun startOf(swipe: UIGestureRecognizer): PagePoint {
+        val (left, top) = webView.scrollView.adjustedContentInset.useContents { left to top }
+        return swipe.locationInView(webView).useContents { PagePoint((x - left).toFloat(), (y - top).toFloat()) }
+    }
 
     @ObjCAction
     fun scrollPanned(sender: UIPanGestureRecognizer) {

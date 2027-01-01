@@ -182,6 +182,7 @@ A marker:
 | `lat`, `lon`, `score`, `label` | the most likely position: decimal degrees (WGS 84), from 0 to 1000 how likely it is, and its name or null. These are numbers, not strings as in `locations` |
 | `hollow` | draw it as doubtful: the position is uncertain or its `score` is less than 500, or it is uncertain that the place belongs to this map |
 | `certainty` | the weaker one of the certainty of the position and that of why the place is on this map |
+| `positionUncertain`, `placeUncertain` | the two doubts that make a marker `hollow`, each for itself: of where the place was (also a `score` less than 500), and of whether it belongs to this map. Say in words the one that is true, or both |
 | `candidates` | the other positions that have been proposed, the most likely first, at most 20: `lat`, `lon`, `score`, `label` |
 
 A route:

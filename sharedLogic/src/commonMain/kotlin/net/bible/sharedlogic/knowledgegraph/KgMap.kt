@@ -88,10 +88,12 @@ internal class KgMap(private val db: SQLiteConnection, private val texts: KgText
             val all = positions.getValue(place.id)
             val best = all.first()
             val ofScope = content.places.getValue(place)
-            val certainty = maxOf(best.certainty, ofScope)
+            val positionUncertain = best.certainty == KgCertainty.UNCERTAIN || best.score < LOW_SCORE
+            val placeUncertain = ofScope == KgCertainty.UNCERTAIN
             KgMarker(
                 refs.getValue(place), best.lat, best.lon, best.score, labelOf(place, best),
-                hollow = certainty == KgCertainty.UNCERTAIN || best.score < LOW_SCORE, certainty = KgCertainty.word(certainty),
+                hollow = positionUncertain || placeUncertain, certainty = KgCertainty.word(maxOf(best.certainty, ofScope)),
+                positionUncertain, placeUncertain,
                 candidates = all.drop(1).map { KgCandidate(it.lat, it.lon, it.score, labelOf(place, it)) },
             )
         }

@@ -91,37 +91,3 @@ describe("the links to views", () => {
         expect(show(entity(VIEWS, [father])).findAll(".kg-views a > svg").length).toBe(3);
     });
 });
-
-const marker = name => ({ref: ref("place", name), lat: 1, lon: 2, score: 900, label: null, hollow: false, certainty: "stated", candidates: []});
-const map = values => ({
-    type: "map", scope: ref("place", "x"), verses: null, title: "Title of the map", markers: [], routes: [], notLocated: [],
-    sources: [], ...values,
-});
-
-const back = wrapper => [wrapper.get(".kg-open-page").text(), wrapper.get(".kg-open-page").attributes("href")];
-const listed = wrapper => wrapper.findAll("ul.kg-list a").map(a => [a.text(), a.attributes("href")]);
-const entityLink = (name, type) => [name, kgLink(`entity/${type}:${name}`)];
-const head = wrapper => [wrapper.get(".kg-kind").text(), wrapper.get("h2").text()];
-
-describe("the placeholder of the map", () => {
-    it("has the title, a way back, the places and those without a position", () => {
-        const wrapper = show(map({markers: [marker("a")], notLocated: [ref("place", "b")]}));
-        expect(head(wrapper)).toEqual(["Map", "Title of the map"]);
-        expect(back(wrapper)).toEqual(["Open page", kgLink("entity/place:x")]);
-        expect(wrapper.findAll("h3").map(text)).toEqual(["Not located"]);
-        expect(listed(wrapper)).toEqual([entityLink("a", "place"), entityLink("b", "place")]);
-        expect(text(wrapper)).not.toContain(strings.kgMapEmpty);
-    });
-
-    it("leads back to the verses", () => {
-        const page = map({scope: null, verses: {first: 44013001, last: 44013052, osis: "Acts.13", name: "Acts 13"}});
-        expect(back(show(page))).toEqual(["Open page", kgLink("verse/44013001-44013052")]);
-    });
-
-    it("says that no place has a position, and still lists those without one", () => {
-        const wrapper = show(map({notLocated: [ref("place", "b")]}));
-        expect(text(wrapper)).toContain("No place here has a known position.");
-        expect(listed(wrapper)).toEqual([entityLink("b", "place")]);
-        expect(show(map()).find("h3").exists()).toBe(false);
-    });
-});

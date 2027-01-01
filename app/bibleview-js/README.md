@@ -55,6 +55,12 @@ The development-only `glob` and `minimatch` overrides select patched versions wh
 upstream lint tooling still requests older majors. Revisit them when upstream
 requirements catch up. Verify the complete validation commands after changing them.
 
+### Third-party code in the map
+
+The knowledge graph map uses [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause), pinned exactly. It is a chunk of
+its own (`kg-leaflet`), loaded when a map is opened. The production build drops the licence comment of its source, so
+the copyright lines and the licence are in `public/licences/leaflet.txt`, which the build copies into the app.
+
 ### Security audit snapshot (2026-11-01)
 
 `npm audit --json` reports vulnerable package nodes (including dependent packages),

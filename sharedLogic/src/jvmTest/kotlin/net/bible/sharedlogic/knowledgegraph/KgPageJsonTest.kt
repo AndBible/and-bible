@@ -112,7 +112,8 @@ class KgPageJsonTest {
         val text = "a\u2028b\u2029c"
         val item = KgItem(null, null, text, null, "stated", null, emptyMap())
         val event = (pages.getValue("timeline") as KgPage.Timeline).items.first().copy(bookName = text)
-        for (json in listOf(KgPage.NotFound(text).toJson(), listOf(item).toJson(), listOf(event).timelineToJson())) {
+        for (json in listOf(KgPage.NotFound(text).toJson(), listOf(item).toJson(), listOf(event).timelineToJson(),
+            listOf(KgTab("k", KgPage.NotFound(text), "H1", false, false, null, false)).toJson())) {
             assertFalse(json.any { it == '\u2028' || it == '\u2029' }, json)
             assertTrue("a\\u2028b\\u2029c" in json, json)
         }
