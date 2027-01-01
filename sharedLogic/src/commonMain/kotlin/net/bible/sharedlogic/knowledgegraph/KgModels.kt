@@ -109,6 +109,20 @@ data class KgSection(
     val total: Int,
     /** Other readings that belong to the section and not to one of its rows. A section can have these alone. */
     val notes: List<String>,
+    /** In the section `time`: years that the graph does not adopt. A section can have these alone. */
+    val otherYears: List<KgOtherYears> = emptyList(),
+)
+
+/** An estimate of years that the graph does not adopt, to be shown as a remark beside the rows with the same [role]. */
+@Serializable
+data class KgOtherYears(
+    /** `birth`, `event` or `death`: what the years are of. */
+    val role: String,
+    /** An astronomical year: 1 BC is 0. */
+    val yearFrom: Long,
+    val yearTo: Long,
+    /** The system that the years come from, null when the graph does not name it. */
+    val chronology: String?,
 )
 
 @Serializable
@@ -163,6 +177,11 @@ sealed class KgPage {
         val sections: List<KgSection>,
         val sources: List<KgSource>,
     ) : KgPage()
+
+    /** There is nothing to show, because what was asked for has no verses of the graph. See [KgKey.NoVerses]. */
+    @Serializable
+    @SerialName("no-verses")
+    data object NoVerses : KgPage()
 
     /** The entities that a word of a verse can mean. */
     @Serializable

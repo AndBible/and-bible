@@ -256,6 +256,58 @@ class KgPageRulesTest {
         assertEquals(setOf("yearFrom", "yearTo"), without.entityPage("event:e").section("time")!!.items.single().extra.keys)
     }
 
+    private fun KgSection?.otherYears() = this?.otherYears.orEmpty().map { Triple(it.role, it.yearFrom to it.yearTo, it.chronology) }
+
+    /** The chronology of the module is that of the adopted years only. */
+    @Test fun yearsOfOtherChronologiesAreRemarksBesideTheAdoptedOnes() {
+        val graph = KgTestGraph().apply {
+            entity("person:a")
+            time("person:a", 1, year = -60, kind = "birth")
+            time("person:a", 1, year = -80, kind = "birth", certainty = "alternative", chronology = "other", source = 4)
+            time("person:a", 1, year = -80, kind = "birth", certainty = "alternative", chronology = "other", source = 5)
+            time("person:a", 1, year = -90, kind = "birth", certainty = "alternative")
+            time("person:a", 9, kind = "death", certainty = "alternative", chronology = "without years", source = 6)
+            time("person:a", 9, year = 3, kind = "death", certainty = "alternative", chronology = "other")
+            time("person:a", 9, year = 7, kind = "death")
+        }.open(files, meta = mapOf("chronology" to "the-system"))
+        val page = graph.entityPage("person:a")
+        val section = page.section("time")!!
+        assertEquals(listOf("birth" to "-60", "death" to "7"), section.items.map { it.role to it.extra["yearFrom"] })
+        assertEquals(2, section.total)
+        assertEquals(
+            listOf(Triple("birth", -90L to -90L, null), Triple("birth", -80L to -80L, "other"), Triple("death", 3L to 3L, "other")),
+            section.otherYears(),
+        )
+        assertEquals(listOf("s1", "s4", "s5"), page.sources.map { it.key })
+    }
+
+    /** As with the notes of a section: what nobody adopts is no row, but it is not hidden either. */
+    @Test fun yearsThatAreOnlyAlternativeAreASectionWithoutRows() {
+        val graph = graph {
+            for (key in listOf("event:without-years", "person:without-rows")) entity(key)
+            time("event:without-years", 1)
+            time("event:without-years", 1, year = -80, certainty = "alternative", chronology = "other")
+            time("person:without-rows", 1, year = -80, kind = "death", certainty = "alternative", chronology = "other", source = 4)
+        }
+        for ((key, role) in listOf("event:without-years" to "event", "person:without-rows" to "death")) {
+            val section = assertNotNull(graph.entityPage(key).section("time"), key)
+            assertEquals(emptyList(), section.items)
+            assertEquals(0, section.total)
+            assertEquals(listOf(Triple(role, -80L to -80L, "other")), section.otherYears())
+            assertEquals(emptyList(), graph.rows(KgKey.Entity(key), "time", 0, 10, "en"))
+        }
+        assertEquals(listOf("s1", "s4"), graph.entityPage("person:without-rows").sources.map { it.key })
+    }
+
+    @Test fun aSelectionWithoutVersesHasAPage() {
+        val graph = graph { entity("person:a") }
+        val key = assertNotNull(KgKey.parse(KgKey.NoVerses.toString()))
+        assertEquals(KgPage.NoVerses, graph.page(key, "en"))
+        assertEquals("""{"type":"no-verses"}""", graph.page(key, "en").toJson())
+        assertEquals(emptyList(), graph.rows(key, "named", 0, 10, "en"))
+        assertEquals(KgPage.Unavailable("no-verses"), KnowledgeGraphService { emptyList() }.page(key, "en"))
+    }
+
     @Test fun aChildIsOneRowInTheOrderOfBirth() {
         val graph = graph {
             for (name in listOf("p", "a", "b", "c", "d")) entity("person:$name")

@@ -36,7 +36,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "family.children",
@@ -59,7 +60,8 @@
       "total": 1,
       "notes": [
         "The Almanac makes Gimel his mother, taking \"her son\" of her."
-      ]
+      ],
+      "otherYears": []
     },
     {
       "id": "mentions",
@@ -105,7 +107,8 @@
         }
       ],
       "total": 3,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [

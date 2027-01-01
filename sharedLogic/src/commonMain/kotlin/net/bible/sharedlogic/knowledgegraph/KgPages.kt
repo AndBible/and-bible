@@ -28,6 +28,7 @@ internal class KgPages(private val db: SQLiteConnection, lang: String) {
     fun page(key: KgKey): KgPage = when (key) {
         is KgKey.Entity -> entity(key.key)?.let { KgEntityPage(db, texts, it).page(assembler) }
         is KgKey.Verses -> versesPage(key)
+        KgKey.NoVerses -> KgPage.NoVerses
         is KgKey.Choice -> choicePage(key)
         is KgKey.Word -> KgStrongs.normalise(key.strong)?.let { strong ->
             versePages.word(strong)?.let { page(it) { sections, sources -> KgPage.Word(strong, sections, sources) } }
@@ -70,6 +71,7 @@ internal class KgPages(private val db: SQLiteConnection, lang: String) {
         is KgKey.Entity -> entity(key.key)?.let { KgEntityPage(db, texts, it).sections }
         // A range that ends before it starts holds nothing.
         is KgKey.Verses -> if (key.isValid() && key.first <= key.last) versePages.verses(key.first, key.last) else null
+        KgKey.NoVerses -> null
         is KgKey.Choice -> KgStrongs.normalise(key.strong)?.takeIf { KgVerseCodes.osisId(key.verse) != null }
             ?.let { versePages.choice(key.verse, it) }
         is KgKey.Word -> KgStrongs.normalise(key.strong)?.let { versePages.word(it) }
@@ -91,10 +93,13 @@ internal class KgPageAssembler(private val db: SQLiteConnection, private val tex
 
     /** The first rows of every section that has anything. */
     fun assemble(sections: KgSections): Content {
-        val present = sections.mapValues { (_, read) -> read() }.filterValues { it.total > 0 || it.notes.isNotEmpty() }
+        val present = sections.mapValues { (_, read) -> read() }
+            .filterValues { it.total > 0 || it.notes.isNotEmpty() || it.otherYears.isNotEmpty() }
         val first = present.mapValues { (_, rows) -> if (rows.total > 0) rows.slice(0, SECTION_LIMIT) else emptyList() }
         texts.refs(first.values.flatten().mapNotNull { it.entity }) // all at once
-        val content = present.map { (id, rows) -> KgSection(id, items(first.getValue(id)), rows.total, rows.notes) }
+        val content = present.map { (id, rows) ->
+            KgSection(id, items(first.getValue(id)), rows.total, rows.notes, rows.otherYears)
+        }
         val entities = present.values.flatMapTo(LinkedHashSet()) { it.entities }
         return Content(content, present.values.flatMapTo(HashSet()) { it.sources } + texts.refSources(entities))
     }

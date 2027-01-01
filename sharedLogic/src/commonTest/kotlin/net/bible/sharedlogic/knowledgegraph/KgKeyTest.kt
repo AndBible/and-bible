@@ -31,6 +31,7 @@ class KgKeyTest {
         KgKey.Choice(1022003, "H85") to "choice/1022003/H85",
         KgKey.Word("G5485") to "word/G5485",
         KgKey.Start to "start",
+        KgKey.NoVerses to "no-verses",
     )
 
     @Test
@@ -50,7 +51,7 @@ class KgKeyTest {
     @Test
     fun malformedStringsGiveNull() {
         val malformed = listOf(
-            "", "/", "start/", "start/x", "Start", "nothing/1",
+            "", "/", "start/", "start/x", "no-verses/", "no-verses/x", "Start", "nothing/1",
             "entity", "entity/", "entity/  ",
             "verse", "verse/", "verse/1022002", "verse/1022002-", "verse/-1022002", "verse/1022003-1022002",
             "verse/1022002-1022002-1022002", "verse/1022002-1022002/x", "verse/+1022002-1022002", "verse/a-b",

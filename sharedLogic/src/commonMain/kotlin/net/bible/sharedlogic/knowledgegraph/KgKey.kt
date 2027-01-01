@@ -19,6 +19,7 @@ package net.bible.sharedlogic.knowledgegraph
 
 private const val ENTITY = "entity"
 private const val VERSE = "verse"
+private const val NO_VERSES = "no-verses"
 private const val CHOICE = "choice"
 private const val WORD = "word"
 private const val START = "start"
@@ -36,6 +37,11 @@ sealed interface KgKey {
     /** A verse or a range of verses, as [KgVerseCodes] numbers. */
     data class Verses(val first: Int, val last: Int) : KgKey {
         override fun toString() = "$VERSE/$first-$last"
+    }
+
+    /** A selection in a Bible of which no verse has a counterpart in KJVA, such as a psalm title. Its page says so. */
+    data object NoVerses : KgKey {
+        override fun toString() = NO_VERSES
     }
 
     /** The entities to choose from for a word with a Strong's number in a verse. */
@@ -61,6 +67,7 @@ sealed interface KgKey {
                 // The file is anyone's, and its keys can have a slash.
                 ENTITY -> text.substringAfter('/', "").takeIf { it.isNotBlank() }?.let { Entity(it) }
                 VERSE -> arguments.singleOrNull()?.let { parseVerses(it) }
+                NO_VERSES -> NoVerses.takeIf { arguments.isEmpty() }
                 CHOICE -> if (arguments.size == 2) parseChoice(arguments[0], arguments[1]) else null
                 WORD -> arguments.singleOrNull()?.let { KgStrongs.normalise(it) }?.let { Word(it) }
                 START -> Start.takeIf { arguments.isEmpty() }

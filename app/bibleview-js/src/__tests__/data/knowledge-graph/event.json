@@ -44,7 +44,8 @@
         }
       ],
       "total": 2,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "location",
@@ -65,7 +66,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "before",
@@ -86,7 +88,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "after",
@@ -107,7 +110,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "time",
@@ -127,7 +131,15 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": [
+        {
+          "role": "event",
+          "yearFrom": -80,
+          "yearTo": -80,
+          "chronology": "almanac-count"
+        }
+      ]
     },
     {
       "id": "themes",
@@ -148,7 +160,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "passages.primary",
@@ -168,7 +181,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "passages.reference",
@@ -188,10 +202,18 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
     {
       "key": "kg",
       "title": "Bible Knowledge Graph",

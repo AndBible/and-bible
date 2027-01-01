@@ -165,6 +165,7 @@ class KnowledgeGraphPagesTest {
         val feast = entity("event:bell-feast").items("time").single()
         assertEquals(mapOf("yearFrom" to "-61", "yearTo" to "-59", "chronology" to "reed-count"), feast.extra)
         assertEquals("event" to "uncertain", feast.role to feast.certainty)
+        assertEquals(listOf(KgOtherYears("event", -80, -80, "almanac-count")), entity("event:bell-feast").section("time")!!.otherYears)
         assertEquals("birth", entity("person:alef").items("time").single().role)
         assertNull(entity("event:autumn-flood").section("time"))
     }

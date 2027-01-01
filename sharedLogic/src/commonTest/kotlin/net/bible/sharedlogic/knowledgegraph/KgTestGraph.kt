@@ -66,7 +66,8 @@ class KgTestGraph {
 
     fun time(
         entity: String, sort: Int, year: Int? = null, kind: String = "event", certainty: String = "stated", source: Int = 1,
-    ) = insert("time", id(entity), kind, sort, year, year, null, certainty, source)
+        chronology: String? = null,
+    ) = insert("time", id(entity), kind, sort, year, year, chronology, certainty, source)
 
     fun attribute(entity: String, key: String, value: String, lang: String? = null, certainty: String = "stated", source: Int = 1) =
         insert("attribute", id(entity), key, value, lang, certainty, source)

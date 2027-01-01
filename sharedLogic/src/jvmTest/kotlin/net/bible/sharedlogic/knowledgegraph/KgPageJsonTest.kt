@@ -50,6 +50,7 @@ class KgPageJsonTest {
         "choice" to KgKey.Choice(1001005, "H9001"),
         "word" to KgKey.Word("H9032"),
         "start" to KgKey.Start,
+        "no-verses" to KgKey.NoVerses,
         "not-found" to KgKey.Entity("person:nobody"),
     ).mapValues { (_, key) -> graph.page(key, "en") } +
         ("unavailable" to KnowledgeGraphService { emptyList() }.page(KgKey.Entity("person:alef"), "en"))
@@ -77,7 +78,7 @@ class KgPageJsonTest {
         assertEquals(
             """{"type":"entity","key":"k","entityType":"thing","name":"n","originalNames":[],"aliases":[],"summary":null,""" +
                 """"description":null,"facts":[],"themePaths":[],"mentionBooks":[],"sections":[{"id":"s","items":[{"ref":null,"verses":null,""" +
-                """"label":null,"role":null,"certainty":"stated","note":null,"extra":{}}],"total":1,"notes":[]}],"sources":[]}""",
+                """"label":null,"role":null,"certainty":"stated","note":null,"extra":{}}],"total":1,"notes":[],"otherYears":[]}],"sources":[]}""",
             empty.toJson(),
         )
     }

@@ -36,7 +36,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "mentions",
@@ -69,7 +70,8 @@
         }
       ],
       "total": 2,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [

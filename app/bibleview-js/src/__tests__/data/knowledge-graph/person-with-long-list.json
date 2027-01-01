@@ -71,7 +71,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "family.mother",
@@ -92,7 +93,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "family.siblings",
@@ -113,7 +115,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "memberOf",
@@ -134,7 +137,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "places",
@@ -155,7 +159,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "events",
@@ -198,7 +203,8 @@
         }
       ],
       "total": 2,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "time",
@@ -218,7 +224,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "themes",
@@ -239,7 +246,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "passages.reference",
@@ -259,7 +267,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "mentions",
@@ -396,7 +405,8 @@
         }
       ],
       "total": 13,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [

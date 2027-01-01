@@ -103,32 +103,33 @@ internal class KgEntityPage(private val db: SQLiteConnection, private val texts:
                 it.getText(0)
             }.firstOrNull()?.ifBlank { null }
         }
-        val rows = db.query(
+        val (others, adopted) = db.query(
             "SELECT time.kind, time.sort, coalesce(time.year_from, time.year_to), coalesce(time.year_to, " +
                 "time.year_from), " +
                 "${KgSql.bounded("time.chronology", KgSql.MAX_NAME)}, ${KgSql.certainty("time")}, time.source " +
                 "FROM time " +
-                "WHERE time.entity = ? AND time.kind IN (${KgSql.words(TIME_KINDS)}) AND ${adopted("time")} " +
+                "WHERE time.entity = ? AND time.kind IN (${KgSql.words(TIME_KINDS)}) " +
                 "AND coalesce(time.year_from, time.year_to) IS NOT NULL",
             entity.id,
         ) {
             Time(
-                it.getText(0), it.getLong(1), it.getLong(2), it.getLong(3), it.textOrNull(4)?.ifBlank { null } ?: ofModule,
+                it.getText(0), it.getLong(1), it.getLong(2), it.getLong(3), it.textOrNull(4)?.ifBlank { null },
                 it.getLong(5).toInt(), it.getLong(6),
             )
         }.sortedWith(compareBy(
             { TIME_KINDS.indexOf(it.kind) }, { it.sort }, { it.from }, { it.to }, { it.chronology.orEmpty() },
             { it.certainty },
-        ))
+        )).partition { it.certainty == KgCertainty.ALTERNATIVE }
         return KgRowList(
-            rows.map {
+            adopted.map {
                 KgRow(role = it.kind, certainty = it.certainty, extra = buildMap {
                     put("yearFrom", it.from.toString())
                     put("yearTo", it.to.toString())
-                    it.chronology?.let { name -> put("chronology", name) }
+                    (it.chronology ?: ofModule)?.let { name -> put("chronology", name) }
                 })
             },
-            rows.mapTo(HashSet()) { it.source },
+            (adopted + others).mapTo(HashSet()) { it.source },
+            otherYears = others.map { KgOtherYears(it.kind, it.from, it.to, it.chronology) }.distinct().take(MAX_ALTERNATIVES),
         )
     }
 

@@ -43,7 +43,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "events",
@@ -104,7 +105,8 @@
         }
       ],
       "total": 3,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "passages.primary",
@@ -124,7 +126,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "locations",
@@ -157,7 +160,8 @@
         }
       ],
       "total": 2,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "mentions",
@@ -216,7 +220,8 @@
         }
       ],
       "total": 4,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [

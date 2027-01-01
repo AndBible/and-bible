@@ -67,7 +67,8 @@
         }
       ],
       "total": 4,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "events",
@@ -92,7 +93,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "themes",
@@ -153,7 +155,8 @@
         }
       ],
       "total": 3,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [

@@ -34,6 +34,9 @@ internal interface KgRows {
     val total: Int
     val notes: List<String>
 
+    /** As [KgSection.otherYears]. */
+    val otherYears: List<KgOtherYears> get() = emptyList()
+
     /** The ids of the sources of all rows and notes, without those of the entities' names and texts. */
     val sources: Set<Long>
 
@@ -48,6 +51,7 @@ internal class KgRowList(
     private val rows: List<KgRow>,
     override val sources: Set<Long>,
     override val notes: List<String> = emptyList(),
+    override val otherYears: List<KgOtherYears> = emptyList(),
 ) : KgRows {
     override val total get() = rows.size
     override val entities get() = rows.mapNotNull { it.entity }

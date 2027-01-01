@@ -32,6 +32,7 @@ A page is asked for by its key, a string. Links between pages are made from the 
 |---|---|---|
 | `entity/<key>` | an entity | `key` of a `ref`: `entity/person:abraham`. The key can contain any characters, also `/` |
 | `verse/<first>-<last>` | verses | `first` and `last` of a `verses` object: `verse/1022001-1022019`; for one verse both are the same |
+| `no-verses` | the page that says that there is nothing for a selection | a selection of verses without a counterpart in KJVA, such as the title of a psalm, which has no numbers for `verse/` |
 | `choice/<verse>/<strong>` | what a word of a verse can mean | a verse number and a Strong's number: `choice/1022003/H85` |
 | `word/<strong>` | what is linked to a word of the original language | a Strong's number: `word/G5485` |
 | `start` | the start page | |
@@ -47,6 +48,7 @@ The property `type` tells which page it is.
 |---|---|---|
 | `entity` | see below | [person][person], [person with a long list][long], [person with a note on a section][note], [group][group], [being][being], [place][place], [event][event], [journey][journey], [theme][theme], [thing][thing] |
 | `verses` | `verses`, `sections`, `sources` | [verses][verses] |
+| `no-verses` | none | [no-verses][no-verses] |
 | `choice` | `verses` (the verse of the word), `strong` (its number), `sections`, `sources` | [choice][choice] |
 | `word` | `strong`, `sections`, `sources` | [word][word] |
 | `start` | `types`, `sections`, `sources` | [start][start] |
@@ -56,6 +58,7 @@ The property `type` tells which page it is.
 - `not-found`: the installed graph has nothing for this page. `unavailable`: there is no graph that can be read; the page can come back
   when the module is installed again. `key` is the page key that was asked for.
 - A `verses` page with nothing to show has empty `sections`. That is not an error: say that there is nothing.
+- `no-verses`: the same message, for a selection that the graph has no verse numbers for. There is no range to name on the page.
 - `types` of the start page: `{"type", "count"}` for each entity type that the graph has, in alphabetical order of `type`.
 
 ### The entity page
@@ -105,8 +108,9 @@ Several facts can have the same key. They follow each other.
 | `items` | the first rows, at most 10 |
 | `total` | how many rows there are in all |
 | `notes` | other readings that belong to the section as a whole, see [Notes](#notes) |
+| `otherYears` | years that the data does not adopt, see [Other years](#other-years). Only the section `time` has them; `[]` in all others |
 
-`items` can be empty while `notes` is not. Then `total` is 0 and the notes are all there is to show.
+`items` can be empty while `notes` or `otherYears` is not. Then `total` is 0 and those are all there is to show.
 
 A row (an item):
 
@@ -147,7 +151,7 @@ In the order of the page. "E" is the entity of the page.
 | `location` | where the event E happens. Several rows can be a route, in the order of travel; a place can be there twice | relation role: null, `origin`, `waypoint`, `destination` | `ref` (the place) |
 | `before` | what is earlier than the event E: the events that the data names, or else the nearest in time, whatever the gap | | `ref` (the event) |
 | `after` | what is later than it, in the same way | | `ref` (the event) |
-| `time` | estimated years | `birth`, `event`, `death`: what the years are of | `extra`: `yearFrom`, `yearTo`, and `chronology` when the row or the graph names one |
+| `time` | estimated years | `birth`, `event`, `death`: what the years are of | `extra`: `yearFrom`, `yearTo`, and `chronology` when the row or the graph names one. See also [Other years](#other-years) |
 | `themes` | themes of E | | `ref` (the theme) |
 | `broader` | themes directly above the theme E | | `ref` |
 | `narrower` | themes directly below it | | `ref` |
@@ -176,6 +180,25 @@ it. In `family.partners`, null means husband and wife; `wife` and `husband` do n
   `Number()`.
 - `before` and `after` can be years away from the event, and the JSON does not tell whether the data names them or they are only the nearest in
   time. So their labels must be neutral, "earlier" and "later", and not say "directly before" or "next".
+
+#### Other years
+
+`otherYears` of the section `time` has the estimates that others give and the graph does not adopt, at most 50:
+
+```json
+"otherYears": [{"role": "event", "yearFrom": -80, "yearTo": -80, "chronology": "almanac-count"}]
+```
+
+| Property | Content |
+|---|---|
+| `role` | `birth`, `event`, `death`: as `role` of the rows |
+| `yearFrom`, `yearTo` | astronomical years as in the rows, but numbers and not strings |
+| `chronology` | the system that the years come from, or null when the data does not name it. It is not that of the rows then |
+
+- Show them as a remark beside the rows with the same `role`, with their own years and chronology, and never as the years of the page.
+- There can be some for a `role` that has no row, and the section can have no rows at all: the graph then adopts no years. Show the
+  remark alone, still as what others say.
+- They are in the order of `birth`, `event`, `death`, then by year. They do not count in `total`, and `KnowledgeGraph.rows` does not give them.
 
 ### Sections of the other pages
 
@@ -229,7 +252,7 @@ On an entity page the certainty of a row in `events` is about the entity's part 
 
 ## Notes
 
-Readings that the data does not adopt are never rows. Where the data has a text about one, it is a note:
+Readings that the data does not adopt are never rows. Where the data has a text about one, it is a note (years have a form of their own, see [Other years](#other-years)):
 
 - `note` of a row: remarks about the row itself first, then other readings of the same thing. Several are separated by line feeds (`\n`).
 - `notes` of a section: other readings that belong to no single row of it. For example, a woman whom one source makes the mother of
@@ -262,6 +285,7 @@ them.
 [theme]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/theme.json
 [thing]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/thing.json
 [verses]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/verses.json
+[no-verses]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/no-verses.json
 [choice]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/choice.json
 [word]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/word.json
 [start]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/start.json

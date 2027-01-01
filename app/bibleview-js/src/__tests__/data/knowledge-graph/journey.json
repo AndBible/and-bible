@@ -30,7 +30,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "participants",
@@ -51,7 +52,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "location",
@@ -100,7 +102,8 @@
         }
       ],
       "total": 3,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "after",
@@ -121,7 +124,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     },
     {
       "id": "passages.primary",
@@ -141,7 +145,8 @@
         }
       ],
       "total": 1,
-      "notes": []
+      "notes": [],
+      "otherYears": []
     }
   ],
   "sources": [
