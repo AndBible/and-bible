@@ -1030,7 +1030,8 @@ class BackupControl(
             cloudSync.waitUntilFinished()
             turnOff()
         }
-        return cloudSync.withoutSyncPasses {
+        // Also for data that is not synchronized: a pass reads and writes the settings, and joins with every database open.
+        return cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }) {
             turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
             replace()
         }
@@ -1163,7 +1164,7 @@ class BackupControl(
                 return@withContext false
             }
             showProgress()
-            restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
+            val anythingChosen = restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
                 override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) =
                     askIfRestoreOrImport(category, backupFile)
                 override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) =
@@ -1174,6 +1175,7 @@ class BackupControl(
                         destructive = true,
                     )
             })
+            if (!anythingChosen) return@withContext false
             Log.i(TAG, "Restored database successfully")
             true
         } finally {
@@ -1239,16 +1241,19 @@ class BackupControl(
      * [RestoreFailedException], which names the section. See [DatabaseFileReplacement], which also covers the end of the
      * process. With the databases closed each restored one is opened once, so that here too the old file goes only when
      * the new one is known to open. Only the rows of an import that had already succeeded stay: nothing was replaced for them.
+     *
+     * False when the user declined every section: nothing was touched then, and no sync pass waited for.
      */
     @VisibleForTesting suspend fun restoreSelectedFiles(
         selection: List<String>,
         unzipFolder: Path,
         prompts: RestorePrompts,
-    ) = reloadingAfterReplace {
+    ): Boolean = reloadingAfterReplace {
         val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
         var dataAsBefore = true
         try {
             val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
+            if (plan.toRestore.isEmpty() && plan.toImport.isEmpty()) return@reloadingAfterReplace false
             withSyncOff(plan.restoredCategories, syncWasOn) {
                 DatabaseContainer.replacingDatabases { token ->
                     currentCoroutineContext().ensureActive()
@@ -1313,6 +1318,7 @@ class BackupControl(
                     }
                 }
             }
+            true
         } catch (e: Throwable) {
             if (dataAsBefore) turnSyncOnAgain(syncWasOn)
             throw e

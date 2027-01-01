@@ -1930,12 +1930,21 @@ class CloudSync(
      * The one rule for replacing databases: whoever does it holds the sync lock from before the first change until the
      * new data has lost the old sync state. A pass has the lock too when it replaces one (a join). Lock order: this
      * lock, then [DatabaseContainer.replacingDatabases]; so never call this inside a replacement. Not reentrant, and
-     * [block] must not wait for a pass.
+     * [block] must not wait for a pass. [onWait] is called when a pass is running, before the wait for it.
      */
-    internal suspend fun <T> withoutSyncPasses(block: suspend () -> T): T {
+    internal suspend fun <T> withoutSyncPasses(onWait: () -> Unit = {}, block: suspend () -> T): T {
         passesRefused.incrementAndGet()
-        try { return syncMutex.withLock { block() } } finally { passesRefused.decrementAndGet() }
+        try {
+            if (!syncMutex.tryLock()) {
+                onWait()
+                syncMutex.lock()
+            }
+            try { return block() } finally { syncMutex.unlock() }
+        } finally { passesRefused.decrementAndGet() }
     }
+
+    /** Test seam: called in [synchronize] between its look at [passesRefused] and the one at the sync lock. */
+    @VisibleForTesting internal var passAdmissionHookForTest: (suspend () -> Unit)? = null
 
     /** Drops the adapter so the next foreground sync signs in again (and can prompt), keeping all sync state. */
     fun dropAdapterForReconnect() { _adapter = null }
@@ -1995,11 +2004,14 @@ class CloudSync(
             Log.i(TAG, "Not synchronizing: databases are being replaced")
             return@withContext false
         }
+        passAdmissionHookForTest?.invoke()
         if(syncMutex.isLocked) {
             // A skip (skipPatchGaps) is no pass: the caller expects one, so wait for the skip and run it afterwards.
             if (!skipRunning) {
-                Log.i(TAG, "Already synchronizing")
-                return@withContext true
+                // The lock may be a restore's that raised the flag since the look above: no pass is running then.
+                val refused = passesRefused.value > 0
+                Log.i(TAG, if (refused) "Not synchronizing: databases are being replaced" else "Already synchronizing")
+                return@withContext !refused
             }
             Log.i(TAG, "A patch gap skip holds the sync lock: waiting for it")
         }
