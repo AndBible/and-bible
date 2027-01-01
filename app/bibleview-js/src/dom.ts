@@ -54,6 +54,44 @@ export function findNodeAtOffset(elem: ChildNode, startOffset: number): TextNode
     return findNodeAtOffsetRecursive(elem, startOffset)
 }
 
+/** What is drawn among the words without being part of the text: footnote and cross reference marks, numbers, icons. */
+const TEXT_MARKS = ".noteHandle, .verseNumber, .w-base, a.strongs, .ordinal-badge, .inline-action-icon";
+
+/**
+ * The selected text for Find, dictionaries and the like: as [Selection.toString] gives it, without [TEXT_MARKS] (#4457)
+ * and the spaces around it. A selection of nothing but a mark stays as it is.
+ */
+export function selectedText(selection: Selection): string {
+    const raw = selection.toString().trim();
+    if (selection.rangeCount < 1 || selection.isCollapsed) return raw;
+    const range = selection.getRangeAt(0);
+    const common = range.commonAncestorContainer;
+    const root = common instanceof Element ? common : common.parentElement;
+    if (!root) return raw;
+    const marks = Array.from(root.querySelectorAll<HTMLElement>(TEXT_MARKS)).filter(mark => range.intersectsNode(mark));
+    const around = root.closest<HTMLElement>(TEXT_MARKS);
+    if (around) marks.push(around);
+    if (marks.length === 0) return raw;
+    // Hidden for the moment of reading, not cut out of a copy of the selection: only the engine knows where the lines
+    // break. Nothing is painted in between.
+    const displays = marks.map(mark => mark.style.display);
+    // A box scrolled to its end moves when its text gets shorter, and does not move back by itself.
+    const scrolled: [Element, number][] = [];
+    for (let box: Element | null = root; box; box = box.parentElement) {
+        if (box.scrollTop) scrolled.push([box, box.scrollTop]);
+    }
+    marks.forEach(mark => mark.style.display = "none");
+    try {
+        // A mark can leave a space on both sides of it (MyBible's Strong's numbers).
+        return selection.toString().replace(/[ \u00a0]{2,}/g, " ").trim() || raw;
+    } finally {
+        marks.forEach((mark, i) => mark.style.display = displays[i]);
+        scrolled.forEach(([box, top]) => {
+            if (box.scrollTop !== top) box.scrollTo?.({top, behavior: "instant"});
+        });
+    }
+}
+
 export function contentLength(elem: Node): number {
     let length = 0;
     for (const c of elem.childNodes) {

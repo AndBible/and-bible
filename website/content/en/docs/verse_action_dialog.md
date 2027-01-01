@@ -92,7 +92,8 @@ next to the selection. Which entries it shows depends on what you selected:
 - **Copy**: copies the selected text. It is shown when the selection is not Bible verses, or is
     plain text.
 - **Find "text"** (or **Find** for a long selection): searches the Bible for the selected text as
-    a phrase. See [Search](search.md).
+    a phrase. See [Search](search.md). Footnote and cross reference marks, verse numbers and Strong's
+    numbers that are drawn inside the selection are left out of the text.
 - **Open** followed by the reference: shown instead of *Find* when the selected text is a Bible reference such as
     *John 3:16*, and opens that passage.
 - **Web search**: searches the web for the selected text in your browser.
