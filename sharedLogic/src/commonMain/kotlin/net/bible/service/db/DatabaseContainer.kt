@@ -293,6 +293,7 @@ class DatabaseContainer private constructor() {
                     for (dbDef in getDatabaseAccessorFactories(container).map { it.invoke() }) {
                         refreshSyncTriggers(dbDef)
                     }
+                    repairStoredKjvaOrdinals(container.bookmarkDb)
                 }
                 container.settingsStore.load()
                 return container

@@ -37,7 +37,7 @@ fun hex(id: IdType) = "X'${id.toHex()}'"
 
 fun testEnv(dir: String): AppEnvironment = Proxy.newProxyInstance(AppEnvironment::class.java.classLoader, arrayOf(AppEnvironment::class.java)) { _, method, _ ->
     when (method.name) {
-        "getIsDebugMode" -> false
+        "isDebugMode", "getIsDebugMode" -> false
         "getTmpDir", "getCacheDir", "getDbBackupPath" -> dir
         "getDeviceIdentifier" -> "device"
         "getVersionNumber" -> 0L

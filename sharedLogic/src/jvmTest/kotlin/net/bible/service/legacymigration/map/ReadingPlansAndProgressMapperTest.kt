@@ -1,5 +1,9 @@
 package net.bible.service.legacymigration.map
 
+import org.crosswire.jsword.versification.system.Versifications
+import org.crosswire.jsword.passage.VerseRangeFactory
+import net.bible.service.db.KjvaMappingChanges
+import net.bible.android.database.bookmarks.KJVA
 import androidx.sqlite.execSQL
 import java.io.File
 import java.nio.file.Files
@@ -262,6 +266,34 @@ class ReadingPlansAndProgressMapperTest {
         runProgress(mapOf("memorization_progress_state_v1" to memorization)) { staging, _ ->
             val verse = staging.progress.progressDao().allMemorizedVerses().single()
             assertEquals(10 to 50L, verse.kjvOrdinal to verse.memorizedAt)
+        }
+    }
+
+    /** #4471, #4449: rows that the Swift app mapped with the tables from before their correction name their source verses. */
+    @Test
+    fun memorizationRowsWithTheFormerMappingAreMigratedWithTheCurrentOne() {
+        val catholic = Versifications.instance().getVersification("Catholic")!!
+        val source = VerseRangeFactory.fromString(catholic, "Hos.12.2-Hos.12.4")
+        val (start, end) = source.start.ordinal to source.end.ordinal
+        val former = KjvaMappingChanges.formerKjvaRange(source)!!
+        val current = VerseRangeFactory.fromString(KJVA, "Hos.12.1-Hos.12.3")
+        fun trusted(from: Int, to: Int) = trust.format(from, to).replace("\"sourceVersification\":\"KJVA\"", "\"sourceVersification\":\"Catholic\"")
+        val memorization = """{"memorizedVerses":[
+            {"id":"$verseId","bookInitials":"","kjvOrdinal":${former.start.ordinal},"memorizedAt":5,"ordinalTrust":${trusted(start, start)}},
+            {"id":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","kjvOrdinal":${current.start.ordinal},"memorizedAt":50},
+            {"id":"cccccccc-cccc-cccc-cccc-cccccccccccc","bookInitials":"","kjvOrdinal":${former.start.ordinal + 1},"memorizedAt":6,"ordinalTrust":${trusted(start + 1, start + 1)}},
+            {"id":"dddddddd-dddd-dddd-dddd-dddddddddddd","kjvOrdinal":${former.start.ordinal},"memorizedAt":7}],
+            "targetRows":[{"id":"$targetId","bookInitials":"","startOrdinal":${former.start.ordinal},"endOrdinal":${former.end.ordinal},"createdAt":8,"ordinalTrust":${trusted(start, end)}}]}"""
+        runProgress(mapOf("memorization_progress_state_v1" to memorization)) { staging, report ->
+            val dao = staging.progress.progressDao()
+            // The first two are the same verse now (the newest is kept); the KJVA mark on Hos 1:1 stays where it is.
+            assertEquals(
+                mapOf(former.start.ordinal to 7L, current.start.ordinal to 50L, current.start.ordinal + 1 to 6L),
+                dao.allMemorizedVerses().associate { it.kjvOrdinal to it.memorizedAt },
+            )
+            val target = dao.allMemorizationTargets().single()
+            assertEquals(current.start.ordinal to current.end.ordinal, target.kjvOrdinalStart to target.kjvOrdinalEnd)
+            assertEquals(listOf(ReportEntry.Skipped(LegacyCategory.PROGRESS, "duplicate memorized verse", 1, table = "MemorizedVerse")), skipped(report))
         }
     }
 

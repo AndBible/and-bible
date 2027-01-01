@@ -36,6 +36,7 @@ import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.passage.VerseRangeFactory
 import org.crosswire.jsword.versification.Versification
 import net.bible.android.database.DbDate
+import net.bible.service.db.KjvaMappingChanges
 import net.bible.sharedlogic.text.IsoUtcTimestamps
 import okio.BufferedSource
 import okio.ByteString.Companion.encodeUtf8
@@ -268,6 +269,8 @@ object BookmarkCsvUtils {
         val storedNote = stored.noteEntity
         val labels = labelsPrimaryFirst(stored, bookmarkControl)
         val exported = csvValues(stored, labels)
+        @Suppress("NAME_SHADOWING")
+        val values = withCurrentOrdinals(values, headerMap, exported, stored.verseRange)
         fun changed(header: String): String? =
             getValueOrNull(values, headerMap, header)?.takeUnless { isSameNoteText(it, exported.getValue(header)) }
 
@@ -315,6 +318,41 @@ object BookmarkCsvUtils {
             stored, updateNotes = notesCell != null, replaceLabelLinks = labelIds, keepStoredDocument = document == null
         )
         return true
+    }
+
+    /**
+     * The row with the ordinals that [exported] has now, when its own are those of [stored] from before a correction of the
+     * mapping tables ([KjvaMappingChanges]): an old export of an unchanged bookmark. Taken literally, they would move the
+     * bookmark to another verse, and into KJVA.
+     */
+    private fun withCurrentOrdinals(
+        values: List<String>,
+        headerMap: Map<String, Int>,
+        exported: Map<String, String>,
+        stored: VerseRange
+    ): List<String> {
+        val former = KjvaMappingChanges.formerKjvaRange(stored) ?: return values
+        val start = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull() ?: return values
+        val end = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull()
+        if (start != former.start.ordinal || (end != null && end != former.end.ordinal)) return values
+        return values.toMutableList().also { row ->
+            row[headerMap.getValue(HEADER_ORDINAL_START)] = exported.getValue(HEADER_ORDINAL_START)
+            if (end != null) row[headerMap.getValue(HEADER_ORDINAL_END)] = exported.getValue(HEADER_ORDINAL_END)
+        }
+    }
+
+    /**
+     * The verse range of a row written before a correction of the mapping tables ([KjvaMappingChanges]), for a row whose
+     * bookmark is not in the database: its reference in the versification of [document], when the row's ordinals are what that
+     * reference was mapped to then. Null for any other row; its ordinals count as they are.
+     */
+    private fun verseRangeOfOldExport(values: List<String>, headerMap: Map<String, Int>, document: AbstractPassageBook?): VerseRange? {
+        val v11n = document?.versification?.takeIf { it.name in KjvaMappingChanges.versifications } ?: return null
+        val start = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull() ?: return null
+        val end = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull() ?: start
+        val reference = getVerseRange(values, headerMap - HEADER_ORDINAL_START - HEADER_ORDINAL_END, v11n) ?: return null
+        val former = KjvaMappingChanges.formerKjvaRange(reference) ?: return null
+        return reference.takeIf { start == former.start.ordinal && end == former.end.ordinal }
     }
 
     /**
@@ -412,8 +450,13 @@ object BookmarkCsvUtils {
         lineNumber: Int
     ): Pair<BookmarkEntities.BibleBookmarkWithNotes, List<String>>? {
         try {
+            val document = getValueOrNull(values, headerMap, HEADER_DOCUMENT)?.let {
+                if (it.isNotEmpty() ) Books.installed().getBook(it) else null
+            } as? AbstractPassageBook
+
             // Try to get verse range from different sources
-            val verseRange = getVerseRange(values, headerMap) 
+            val verseRange = verseRangeOfOldExport(values, headerMap, document)
+                ?: getVerseRange(values, headerMap)
                 ?: throw IllegalArgumentException("Could not determine verse range from available data")
 
             val id = getValueOrNull(values, headerMap, HEADER_ID)?.let { 
@@ -444,10 +487,6 @@ object BookmarkCsvUtils {
                 it.ifEmpty { null }
             }
 
-            val document = getValueOrNull(values, headerMap, HEADER_DOCUMENT)?.let {
-                if (it.isNotEmpty() ) Books.installed().getBook(it) else null
-            }
-
             // Parse labels
             val labels = getValueOrNull(values, headerMap, HEADER_LABELS)?.let { labelsStr ->
                 if (labelsStr.isNotEmpty()) {
@@ -468,7 +507,7 @@ object BookmarkCsvUtils {
                 // files without the column (or with an empty or unknown value) mean a text selection.
                 wholeVerse = textRange == null || getValueOrNull(values, headerMap, HEADER_WHOLE_VERSE)
                     ?.trim()?.lowercase()?.toBooleanStrictOrNull() == true,
-                book = document as? AbstractPassageBook
+                book = document
             ).apply {
                 this.id = id
                 this.createdAt = createdAt

@@ -96,6 +96,7 @@ suspend fun importDatabaseFile(category: SyncableDatabaseDefinition, dbFile: Pat
                             SELECT $cols FROM import.$table
                         """.trimIndent())
                     }
+                    if (category == SyncableDatabaseDefinition.BOOKMARKS) repairKjvaOrdinals() // the file may be older (#4471)
                     if (skipped > 0) Log.i(TAG, "Skipped $skipped add-on collection rows of the imported file")
                     skipped
                 }
