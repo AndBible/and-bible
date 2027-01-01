@@ -1,0 +1,7 @@
+• Khôi phục lỗi vẫn giữ nguyên dữ liệu
+• Luôn báo khi không lưu được bản sao
+• Báo rõ khi bộ nhớ đầy
+• Cuộn mượt hơn khi có nhiều Kinh Thánh
+• Windows: cuộn, vuốt bằng ngón tay
+
+AndBible 6.0: một ứng dụng học Kinh Thánh trên mọi nền tảng, nay có cả Windows, Mac và Linux, với giao diện mới dùng chung. Hãy sao lưu trước khi cập nhật. Chi tiết: andbible.org

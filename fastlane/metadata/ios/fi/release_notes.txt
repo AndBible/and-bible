@@ -1,9 +1,8 @@
-• Muistiinpanoon viimeksi kirjoitettu teksti ei enää katoa
-• Kopioitu teksti on täydellinen ja tarkka
-• Ryhmien muuttaminen säilyttää opintoalustojen järjestyksen
-• Turvallisempi CSV-tuonti, palautus ja WebDAV
-• HTML- ja Markdown-sivut näkyvät oikein
-• Parempi kirjanvalitsin, näppäimistö- ja ruudunlukutuki
+• Epäonnistunut palautus ei muuta tietoja
+• Epäonnistunut varmuuskopio ilmoitetaan
+• Selkeä viesti, kun tila on täynnä
+• Sulavampi vieritys monella Raamatulla
+• iPhone ja iPad: näppäimistö ei enää peitä tekstiä, muistiinpanoja eikä painikkeita
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
 

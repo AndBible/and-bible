@@ -1,9 +1,8 @@
-• Den sidst skrevne tekst i en note går ikke længere tabt
-• Kopieret tekst er komplet og nøjagtig
-• Ændring af etiketter bevarer rækkefølgen i studieblokke
-• Sikrere CSV-import, gendannelse og WebDAV-synkronisering
-• HTML- og Markdown-sider i Mine dokumenter vises korrekt
-• Bedre bogvælger, tastaturbrug og skærmlæser
+• Mislykket gendannelse bevarer dine data
+• Fejl ved gemning af backup meldes altid
+• Klar besked, når lageret er fuldt
+• Jævnere rulning med mange bibler
+• iPhone og iPad: tastaturet dækker ikke længere tekst, noter og knapper
 
 AndBible 6.0: én bibelstudieapp til din iPhone, iPad og Mac, nu også på Windows og Linux.
 

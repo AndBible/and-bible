@@ -1,0 +1,7 @@
+• Nieudane przywracanie nie zmienia danych
+• Błąd zapisu kopii jest zawsze zgłaszany
+• Jasny komunikat, gdy brak miejsca
+• Płynniejsze przewijanie wielu Biblii
+• Windows: przewijanie i gesty palcem
+
+AndBible 6.0: jedna aplikacja do studiowania Biblii także na Windows, Mac i Linux, z odnowionym interfejsem. Zrób kopię zapasową przed aktualizacją. Zmiany: andbible.org

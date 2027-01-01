@@ -1,0 +1,7 @@
+• Nezdařená obnova nechá data beze změny
+• Neuložená záloha se vždy ohlásí
+• Jasná zpráva při plném úložišti
+• Plynulejší posouvání s mnoha Biblemi
+• Windows: posouvání a přejetí prstem
+
+AndBible 6.0: jedna aplikace pro studium Bible na všech platformách, nově i na Windows, Mac a Linuxu. Před aktualizací si udělejte zálohu. Všechny změny: andbible.org

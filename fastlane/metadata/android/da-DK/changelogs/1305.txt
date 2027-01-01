@@ -1,0 +1,7 @@
+• Mislykket gendannelse bevarer dine data
+• Fejl ved gemning af backup meldes altid
+• Klar besked, når lageret er fuldt
+• Jævnere rulning med mange bibler
+• Windows: rul og stryg med en finger
+
+AndBible 6.0: én bibelstudieapp på alle platforme, nu også på Windows, Mac og Linux. Lav en sikkerhedskopi, før du opdaterer. Alle ændringer: andbible.org

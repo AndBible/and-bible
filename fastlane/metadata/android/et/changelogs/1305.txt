@@ -1,0 +1,7 @@
+• Nurjunud taaste ei muuda andmeid
+• Salvestamata varukoopiast teatatakse
+• Selge teade, kui mälu on täis
+• Sujuvam kerimine paljude Piiblitega
+• Windows: keri ja nipsa sõrmega
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

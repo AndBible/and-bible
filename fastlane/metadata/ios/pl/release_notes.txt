@@ -1,9 +1,8 @@
-• Ostatni tekst wpisany w notatce już nie znika
-• Skopiowany tekst jest pełny i dokładny
-• Zmiana etykiet zachowuje kolejność w bloczkach notatek
-• Bezpieczniejszy import CSV, przywracanie i WebDAV
-• Strony HTML i Markdown wyświetlają się poprawnie
-• Lepszy wybór księgi, klawiatura i czytnik ekranu
+• Nieudane przywracanie nie zmienia danych
+• Błąd zapisu kopii jest zawsze zgłaszany
+• Jasny komunikat, gdy brak miejsca
+• Płynniejsze przewijanie wielu Biblii
+• iPhone i iPad: klawiatura nie zasłania już tekstu, notatek ani przycisków
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.
 

@@ -1,9 +1,8 @@
-• Zadnji tekst upisan u bilješku više se ne gubi
-• Kopirani tekst je potpun i točan
-• Promjena oznaka čuva redoslijed radnih bilježnica
-• Sigurniji uvoz CSV-a, vraćanje i WebDAV
-• HTML i Markdown stranice prikazuju se ispravno
-• Bolji odabir knjige, tipkovnica i čitač zaslona
+• Neuspjelo vraćanje ne mijenja podatke
+• Neuspjela sigurnosna kopija se dojavi
+• Jasna poruka kad je pohrana puna
+• Glađe klizanje uz mnogo Biblija
+• iPhone i iPad: tipkovnica više ne prekriva tekst, bilješke i gumbe
 
 AndBible 6.0: jedna aplikacija za proučavanje Biblije za iPhone, iPad i Mac, sada i za Windows i Linux.
 

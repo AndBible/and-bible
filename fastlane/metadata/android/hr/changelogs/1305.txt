@@ -1,0 +1,7 @@
+• Neuspjelo vraćanje ne mijenja podatke
+• Neuspjela sigurnosna kopija se dojavi
+• Jasna poruka kad je pohrana puna
+• Glađe klizanje uz mnogo Biblija
+• Windows: klizanje i povlačenje prstom
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

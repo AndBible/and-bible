@@ -1,0 +1,7 @@
+• Si falla la restauración, no pierdes nada
+• Siempre se avisa si la copia no se guarda
+• Aviso claro si el espacio está lleno
+• Desplazamiento más fluido con muchas Biblias
+• Windows: desliza con el dedo
+
+AndBible 6.0: estudio bíblico en todas las plataformas, ahora también en Windows, Mac y Linux, con interfaz renovada. Haz una copia antes de actualizar. Cambios: andbible.org

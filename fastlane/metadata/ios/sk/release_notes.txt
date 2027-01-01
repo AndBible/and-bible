@@ -1,9 +1,8 @@
-• Posledný text napísaný v poznámke sa už nestratí
-• Skopírovaný text je úplný a presný
-• Zmena štítkov zachová poradie v študijných zložkách
-• Bezpečnejší import CSV, obnova a WebDAV
-• Stránky HTML a Markdown sa zobrazujú správne
-• Lepší výber knihy, klávesnica a čítačka obrazovky
+• Neúspešná obnova nechá údaje bez zmeny
+• Neuložená záloha sa vždy ohlási
+• Jasná správa pri plnom úložisku
+• Plynulejšie posúvanie s mnohými Bibliami
+• iPhone a iPad: klávesnica už nezakrýva text, poznámky ani tlačidlá
 
 AndBible 6.0: jedna aplikácia na štúdium Biblie pre váš iPhone, iPad a Mac, teraz aj vo Windows a Linuxe.
 

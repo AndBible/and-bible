@@ -1,0 +1,7 @@
+• Misslyckad återställning ändrar inget
+• Misslyckad säkerhetskopia meddelas
+• Tydligt besked när lagringen är full
+• Jämnare rullning med många biblar
+• Windows: rulla och svep med fingret
+
+AndBible 6.0: en bibelstudieapp på alla plattformar, nu även för Windows, Mac och Linux, med nytt gränssnitt. Säkerhetskopiera före uppdateringen. Alla ändringar: andbible.org

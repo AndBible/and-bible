@@ -1,9 +1,8 @@
-• De laatst getypte tekst in een notitie gaat niet verloren
-• Gekopieerde tekst is volledig en exact
-• Labels wijzigen behoudt de volgorde van studiemappen
-• Veiliger CSV-import, herstel en WebDAV
-• HTML- en Markdown-pagina's worden goed getoond
-• Betere boekkeuze, toetsenbord en schermlezer
+• Mislukt herstel laat je gegevens intact
+• Niet opgeslagen back-up wordt gemeld
+• Duidelijke melding bij volle opslag
+• Soepeler scrollen met veel Bijbels
+• iPhone en iPad: het toetsenbord bedekt tekst, notities en knoppen niet meer
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.
 

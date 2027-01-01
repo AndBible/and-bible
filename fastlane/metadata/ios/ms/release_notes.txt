@@ -1,9 +1,8 @@
-• Teks terakhir yang ditaip dalam nota tidak lagi hilang
-• Teks disalin lengkap dan tepat
-• Menukar label mengekalkan susunan Pad Kajian
-• Import CSV, pemulihan dan WebDAV lebih selamat
-• Halaman HTML dan Markdown dipaparkan dengan betul
-• Pemilih kitab, papan kekunci dan pembaca skrin lebih baik
+• Gagal pulih tidak mengubah data
+• Sandaran gagal sentiasa dimaklumkan
+• Mesej jelas apabila storan penuh
+• Tatal lebih lancar dengan banyak Alkitab
+• iPhone dan iPad: papan kekunci tidak lagi menutup teks, nota dan butang
 
 AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
 

@@ -1,0 +1,7 @@
+• Fehlgeschlagene Wiederherstellung ändert nichts
+• Nicht gespeicherte Backups werden gemeldet
+• Klare Meldung bei vollem Speicher
+• Flüssigeres Scrollen mit vielen Bibeln
+• Windows: Scrollen und Wischen per Finger
+
+AndBible 6.0: eine Bibelstudien-App für alle Plattformen, jetzt auch für Windows, Mac und Linux. Vor dem Update ein Backup erstellen. Alle Änderungen: andbible.org

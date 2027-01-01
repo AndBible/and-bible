@@ -1,0 +1,7 @@
+• Epäonnistunut palautus ei muuta tietoja
+• Epäonnistunut varmuuskopio ilmoitetaan
+• Selkeä viesti, kun tila on täynnä
+• Sulavampi vieritys monella Raamatulla
+• Windows: vieritä ja pyyhkäise sormella
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

@@ -1,0 +1,7 @@
+• O restaurare eșuată nu îți schimbă datele
+• O copie nesalvată este mereu semnalată
+• Mesaj clar când memoria este plină
+• Derulare mai lină cu multe Biblii
+• Windows: derulare și glisare cu degetul
+
+AndBible 6.0: o singură aplicație de studiu biblic acum și pe Windows, Mac și Linux, cu interfață nouă. Fă un backup înainte de actualizare. Modificări: andbible.org

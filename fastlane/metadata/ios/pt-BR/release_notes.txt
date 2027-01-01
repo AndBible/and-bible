@@ -1,9 +1,8 @@
-• O último texto digitado em uma nota não se perde mais
-• O texto copiado é completo e exato
-• Mudar etiquetas mantém a ordem dos blocos de estudo
-• Importação CSV, restauração e WebDAV mais seguros
-• Páginas HTML e Markdown são exibidas corretamente
-• Melhor seletor de livros, teclado e leitor de tela
+• Falha ao restaurar não altera os dados
+• Backup não salvo é sempre avisado
+• Aviso claro de armazenamento cheio
+• Rolagem mais suave com muitas Bíblias
+• iPhone e iPad: o teclado não cobre mais o texto, as notas e os botões
 
 AndBible 6.0: um só aplicativo de estudo bíblico para o seu iPhone, iPad e Mac, agora também no Windows e no Linux.
 

@@ -1,0 +1,7 @@
+• Neuspela obnovitev ne spremeni podatkov
+• Neshranjena kopija se vedno javi
+• Jasno sporočilo, ko je pomnilnik poln
+• Bolj gladko drsenje z veliko Biblijami
+• Windows: drsenje in poteg s prstom
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

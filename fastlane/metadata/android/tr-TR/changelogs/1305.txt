@@ -1,0 +1,7 @@
+• Başarısız geri yükleme veriyi bozmaz
+• Kaydedilemeyen yedek hep bildirilir
+• Depolama dolunca açık bir uyarı
+• Çok Kutsal Kitapla akıcı kaydırma
+• Windows: parmakla kaydırma
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

@@ -1,9 +1,8 @@
-• Nota yazılan son metin artık kaybolmuyor
-• Kopyalanan metin eksiksiz ve doğru
-• Etiket değiştirmek Çalışma Defterleri sırasını korur
-• Daha güvenli CSV içe aktarma, geri yükleme ve WebDAV
-• HTML ve Markdown sayfaları doğru görüntülenir
-• Daha iyi kitap seçici, klavye ve ekran okuyucu
+• Başarısız geri yükleme veriyi bozmaz
+• Kaydedilemeyen yedek hep bildirilir
+• Depolama dolunca açık bir uyarı
+• Çok Kutsal Kitapla akıcı kaydırma
+• iPhone ve iPad: klavye artık metni, notları ve düğmeleri kapatmıyor
 
 AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
 

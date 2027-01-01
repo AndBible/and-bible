@@ -1,0 +1,7 @@
+• Restauration ratée : données intactes
+• Toute sauvegarde non enregistrée est signalée
+• Message clair quand le stockage est plein
+• Défilement plus fluide avec plusieurs Bibles
+• Windows : défiler et balayer au doigt
+
+AndBible 6.0 : étude biblique multiplateforme, aussi sur Windows, Mac et Linux, avec interface renouvelée. Sauvegardez avant la mise à jour. Changements : andbible.org

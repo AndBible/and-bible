@@ -1,0 +1,7 @@
+• Mislykket gjenoppretting bevarer data
+• Feil ved lagring av kopi meldes alltid
+• Tydelig melding når lagringen er full
+• Jevnere rulling med mange bibler
+• Windows: rull og sveip med en finger
+
+AndBible 6.0: én bibelstudieapp på alle plattformer, nå også for Windows, Mac og Linux, med nytt grensesnitt. Ta sikkerhetskopi før du oppdaterer. Alle endringer: andbible.org

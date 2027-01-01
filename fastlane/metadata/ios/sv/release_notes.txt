@@ -1,9 +1,8 @@
-• Den senast skrivna texten i en anteckning försvinner inte
-• Kopierad text är fullständig och exakt
-• Ändrade etiketter behåller ordningen i studieblock
-• Säkrare CSV-import, återställning och WebDAV
-• HTML- och Markdown-sidor visas korrekt
-• Bättre bokväljare, tangentbord och skärmläsare
+• Misslyckad återställning ändrar inget
+• Misslyckad säkerhetskopia meddelas
+• Tydligt besked när lagringen är full
+• Jämnare rullning med många biblar
+• iPhone och iPad: tangentbordet täcker inte längre text, anteckningar och knappar
 
 AndBible 6.0: en bibelstudieapp för din iPhone, iPad och Mac, nu även på Windows och Linux.
 

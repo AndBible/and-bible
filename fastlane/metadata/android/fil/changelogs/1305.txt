@@ -1,0 +1,7 @@
+• Buo ang data kahit mabigo ang restore
+• Laging iniuulat ang hindi na-save na backup
+• Malinaw na mensahe kapag puno ang storage
+• Mas swabeng scroll kahit maraming Bibliya
+• Windows: mag-scroll at swipe gamit ang daliri
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

@@ -1,0 +1,7 @@
+• Um restauro falhado não altera os dados
+• Cópia não guardada é sempre comunicada
+• Aviso claro com armazenamento cheio
+• Deslocação mais fluida com muitas Bíblias
+• Windows: deslize com o dedo
+
+AndBible 6.0: uma só aplicação de estudo bíblico, agora também no Windows, Mac e Linux, com interface renovada. Faça um backup antes de atualizar. Alterações: andbible.org

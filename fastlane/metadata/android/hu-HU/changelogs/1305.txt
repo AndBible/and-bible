@@ -1,0 +1,7 @@
+• Sikertelen visszaállítás nem ront adatot
+• A sikertelen mentésről mindig értesül
+• Világos üzenet, ha betelt a tárhely
+• Simább görgetés sok Bibliával
+• Windows: görgetés és lapozás ujjal
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org
