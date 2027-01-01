@@ -105,3 +105,47 @@ for (const {name, component, open, cancelled} of prompts) {
         });
     });
 }
+
+describe("Enter in InputText", () => {
+    async function openPrompt() {
+        const {prompt} = mountPrompt(InputText);
+        const settled = vi.fn();
+        prompt.vm.inputText("John 3:16").then(settled);
+        await flushPromises();
+        const press = async init => {
+            const event = new KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true, ...init});
+            document.querySelector(".text-input").dispatchEvent(event);
+            await flushPromises();
+            return event;
+        };
+        return {settled, press};
+    }
+
+    it("submits the text like OK", async () => {
+        const {settled, press} = await openPrompt();
+        const input = document.querySelector(".text-input");
+        input.value = "John 3:17";
+        input.dispatchEvent(new Event("input"));
+        const event = await press();
+        expect(settled).toHaveBeenCalledExactlyOnceWith("John 3:17");
+        // The note's editor gets the focus back: the key must not also make a new line there.
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.querySelector(".modal-content")).toBeNull();
+    });
+
+    // Safari tells of the Enter that ends a composition after compositionend, only with the key code 229.
+    // A held Enter can come from the button that opened the dialog.
+    it.each([
+        ["an Enter that confirms a composition", {isComposing: true}],
+        ["Safari's Enter that confirms a composition", {keyCode: 229}],
+        ["a repeated Enter", {repeat: true}],
+        ["another key", {key: "a"}],
+    ])("%s does not submit", async (_name, init) => {
+        const {settled, press} = await openPrompt();
+        await press(init);
+        expect(settled).not.toHaveBeenCalled();
+        expect(document.querySelector(".modal-content")).not.toBeNull();
+        await press();
+        expect(settled).toHaveBeenCalledExactlyOnceWith("John 3:16");
+    });
+});

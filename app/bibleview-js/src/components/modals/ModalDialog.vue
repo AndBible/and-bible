@@ -23,7 +23,7 @@
           ref="modal"
           @click.stop
           class="modal-content"
-          :class="{blocking, wide, edit, limit}"
+          :class="{blocking, wide, edit, limit, low, 'very-low': veryLow}"
       >
         <div ref="header" class="modal-header">
           <slot name="title-div">
@@ -40,7 +40,7 @@
             </slot>
           </div>
         </div>
-        <div ref="body" class="modal-body" @click.stop>
+        <div ref="body" class="modal-body" :class="{'above-footer': $slots.footer}" @click.stop>
           <slot v-if="ready"/>
         </div>
         <div v-if="$slots.footer" class="modal-footer">
@@ -53,7 +53,7 @@
   </teleport>
 </template>
 <script setup lang="ts">
-import {inject, nextTick, onMounted, onUnmounted, ref, shallowRef, watch} from "vue";
+import {computed, inject, nextTick, onMounted, onUnmounted, ref, shallowRef, watch} from "vue";
 import {useCommon} from "@/composables";
 import {draggableElement, setupDocumentEventListener, setupWindowEventListener,} from "@/utils";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
@@ -81,8 +81,26 @@ const modal = shallowRef<HTMLElement | null>(null);
 const header = ref(null);
 const ready = ref(false);
 
+/** Below this height (px) the header, the margins and an editor's toolbar leave no room for the text. */
+const LOW_VIEW = 180;
+/** What is visible of the view: its height without the toolbars and window buttons on top of it. */
+const visibleHeight = ref(Infinity);
+/** A phone on its side with the on-screen keyboard (#4436): a one-line header and hardly any margins. */
+const low = computed(() => visibleHeight.value < LOW_VIEW);
+/** Not even that leaves a line of text (it grows with the font size) next to an editor's toolbar: the toolbar goes. */
+const veryLow = computed(() => low.value && visibleHeight.value < 70 + 1.6 * (config.fontSize ?? 16) * (appSettings.fontSizeMultiplier ?? 1));
+
+function viewHeight() {
+    // Height times scale: the page can be pinch-zoomed on iOS, and fixed boxes do not follow the zoom.
+    const vv = window.visualViewport;
+    return vv?.height ? Math.round(vv.height * vv.scale) : window.innerHeight;
+}
+
 async function resetPosition(horizontal = false) {
-    const m = modal.value!;
+    visibleHeight.value = viewHeight() - appSettings.topOffset - appSettings.bottomOffset;
+    await nextTick();
+    const m = modal.value;
+    if (!m) return;
     if (horizontal) {
         m.style.left = `var(--modal-left)`;
     }
@@ -90,11 +108,12 @@ async function resetPosition(horizontal = false) {
     if (props.locateTop) {
         m.style.top = `calc(var(--top-offset) + var(--modal-top))`;
     } else {
-        m.style.top = "";
-        m.style.bottom = `calc(var(--bottom-offset) + var(--modal-top))`;
-        await nextTick();
-        m.style.top = `${m.offsetTop}px`;
-        m.style.bottom = "";
+        // From the viewport's height, not by pinning the bottom and reading offsetTop: while iOS shrinks the web view for the
+        // keyboard, fixed boxes are still laid out against an older, taller viewport (#4436).
+        const margin = parseFloat(getComputedStyle(m).getPropertyValue("--modal-top")) || 0;
+        const top = viewHeight() - appSettings.bottomOffset - margin - m.offsetHeight;
+        // Whatever does not fit is cut off at the bottom: the header has the close button.
+        m.style.top = `${Math.max(top, appSettings.topOffset)}px`;
     }
     await nextTick();
     height.value = m.clientHeight;
@@ -135,7 +154,7 @@ onUnmounted(() => {
     observer.disconnect();
 });
 
-const {appSettings} = useCommon()
+const {appSettings, config} = useCommon()
 
 watch(() => [appSettings.bottomOffset, appSettings.topOffset], () => resetPosition());
 
@@ -189,6 +208,10 @@ $border-radius2: $border-radius - 1.5pt;
     --modal-width: calc(min(var(--text-max-width) + 20px, 100% - 60px));
     --modal-top: 25px;
   }
+
+  &.low {
+    --modal-top: 3px;
+  }
 }
 
 @keyframes animatetop {
@@ -231,6 +254,34 @@ $border-radius2: $border-radius - 1.5pt;
   display: flex;
 }
 
+.low {
+  .modal-header {
+    box-sizing: border-box;
+    height: 30px;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .modal-toolbar {
+    align-self: stretch;
+    align-items: stretch;
+
+    :deep(.modal-action-button) {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  .title {
+    padding-top: 0;
+    margin-top: 0;
+  }
+}
+
 .modal-body {
   --max-height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 100px);
 
@@ -241,6 +292,18 @@ $border-radius2: $border-radius - 1.5pt;
   //min-height: 60pt;
   padding: 5px 5px;
   margin: 5pt 5pt;
+
+  // The header of one line (30px), the margin below and the borders.
+  .low & {
+    --max-height: calc(100vh - var(--top-offset) - var(--bottom-offset) - 35px);
+  }
+
+  .low &.above-footer {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
 
   .edit & {
     padding: 0 0;
@@ -259,6 +322,12 @@ $border-radius2: $border-radius - 1.5pt;
   justify-content: space-around;
   padding-top: 2px;
   padding-bottom: 2px;
+
+  .low & {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   background-color: var(--ab-secondary-container, #acacac);
   color: var(--ab-on-secondary-container, white);
 

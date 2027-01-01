@@ -18,9 +18,9 @@
 <template>
   <ModalDialog v-if="showBookmark && bookmark" @close="closeBookmark" wide :locate-top="locateTop" :edit="!infoShown && !readOnly">
     <template #title-div>
-      <div class="bookmark-title" style="width: calc(100% - 80px);">
+      <div class="bookmark-title">
         <div class="overlay"/>
-        <div style="overflow-x: auto">
+        <div class="title-labels">
           <LabelList single-line handle-touch in-bookmark :bookmark-id="bookmark.id" ref="labelList"/>
         </div>
         <div class="title-text one-liner">
@@ -277,7 +277,12 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
 @use "@/common.scss" as *;
 
 .bookmark-title {
+  width: calc(100% - 80px);
   padding-top: 2px;
+}
+
+.title-labels {
+  overflow-x: auto;
 }
 
 .title-text {
@@ -286,6 +291,24 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
   padding-top: 2px;
 }
 
+// One line: the labels, then the verse.
+.low .bookmark-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 0;
+
+  .title-labels {
+    flex: 0 1 auto;
+    max-width: 50%;
+  }
+
+  .title-text {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-top: 0;
+  }
+}
 
 .modal-toolbar {
   align-self: flex-end;
@@ -343,6 +366,11 @@ async function toggleInfo(event: MouseEvent | TouchEvent) {
   top: 0;
   width: 20px;
   height: 2em;
+
+  // The height of the low header (ModalDialog).
+  .low & {
+    height: 30px;
+  }
 }
 
 // Include the document link rendered with v-html outside .links as well as StudyPad links.

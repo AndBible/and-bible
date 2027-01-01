@@ -51,9 +51,17 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.CValue
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSThread
 import platform.Foundation.setValue
 import platform.UIKit.UIColor
+import platform.Foundation.NSNotificationCenter
+import platform.UIKit.UIKeyboardDidChangeFrameNotification
+import platform.UIKit.UIKeyboardDidHideNotification
+import platform.UIKit.UIKeyboardDidShowNotification
+import platform.UIKit.UIKeyboardWillChangeFrameNotification
+import platform.UIKit.UIKeyboardWillHideNotification
+import platform.UIKit.UIKeyboardWillShowNotification
 import platform.UIKit.UIKeyboardHIDUsageKeyboardComma
 import platform.UIKit.UIKeyboardHIDUsageKeyboardEqualSign
 import platform.UIKit.UIKeyboardHIDUsageKeyboardHyphen
@@ -71,9 +79,80 @@ import platform.UIKit.UIKeyboardHIDUsageKeyboardDownArrow
 import platform.UIKit.UIKeyboardHIDUsageKeyboardUpArrow
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.UIKit.UIScrollView
+import platform.UIKit.UIScrollViewDelegateProtocol
+import platform.UIKit.UIView
+import platform.CoreGraphics.CGPointMake
+import platform.darwin.NSObject
+import kotlinx.cinterop.useContents
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import kotlinx.cinterop.ObjCObjectBase.OverrideInit
+
+/** How long a [FocusScrollGuard] acts: WebKit's scroll came up to 0.1 s after the focus; a slow device gets some more. */
+private const val ARMED_SECONDS = 1.0
+
+/**
+ * Undoes WebKit's scroll to a newly focused editor (`_zoomToRevealFocusedElement`), which is not part of its keyboard
+ * observers: it runs some time after the focus, or not at all, and `focus({preventScroll: true})` did not stop it on iOS 27.2
+ * (#4436). The box of a bookmark note is fixed, so that scroll only took its verse out of the view.
+ *
+ * WebKit scrolls there inside a UIKit animation; the page's own scrolling and the user's finger never do. Going back in the same
+ * animation leaves nothing to see. That scroll is only vertical: UIKit's own step to the landscape safe area while the
+ * device turns is only horizontal and has to stay. Zooming also animates the offset and is left alone. WebKit passes the
+ * events of its scroll view on to a delegate set by the app.
+ *
+ * Other parts of the system can scroll in an animation too, so this only acts for [ARMED_SECONDS] after [arm] (an editor got the
+ * focus), and no longer once the user drags the page or the view gets another width. Another height is the keyboard's own
+ * shrink of the view, which comes in the middle of that time.
+ */
+@OptIn(ExperimentalForeignApi::class)
+internal class FocusScrollGuard(
+    private val uptime: () -> Double = { NSProcessInfo.processInfo.systemUptime },
+) : NSObject(), UIScrollViewDelegateProtocol {
+    private var x = 0.0
+    private var y = 0.0
+    private var scale = 1.0
+    private var armedUntil = 0.0
+    private var armedWidth = 0.0
+
+    /** An editor of the page has got the focus: WebKit may scroll to it now. */
+    fun arm(scrollView: UIScrollView) {
+        armedUntil = uptime() + ARMED_SECONDS
+        armedWidth = scrollView.width()
+    }
+
+    private fun isArmed(scrollView: UIScrollView) = uptime() < armedUntil && scrollView.width() == armedWidth
+
+    private fun UIScrollView.width() = bounds.useContents { size.width }
+
+    override fun scrollViewDidScroll(scrollView: UIScrollView) {
+        val (newX, newY) = scrollView.contentOffset.useContents { x to y }
+        if (newX == x && newY == y) return
+        val zooming = scrollView.zooming || scrollView.zoomBouncing || scrollView.zoomScale != scale
+        if (isArmed(scrollView) && UIView.inheritedAnimationDuration > 0.0 && newX == x && !zooming && y in scrollView.offsetsY()) {
+            scrollView.setContentOffset(CGPointMake(x, y), animated = false)
+        } else {
+            x = newX
+            y = newY
+            scale = scrollView.zoomScale
+        }
+    }
+
+    override fun scrollViewWillBeginDragging(scrollView: UIScrollView) {
+        armedUntil = 0.0
+    }
+
+    override fun scrollViewDidZoom(scrollView: UIScrollView) {
+        scale = scrollView.zoomScale
+    }
+
+    /** The page or its insets can have changed inside the animation (a resize): then the old offset is not one to go back to. */
+    private fun UIScrollView.offsetsY(): ClosedFloatingPointRange<Double> {
+        val (top, bottom) = adjustedContentInset.useContents { top to bottom }
+        return -top..contentSize.useContents { height } + bottom - bounds.useContents { size.height }
+    }
+}
 
 /**
  * WKWebView that tells [onAttached] when it gets a window. `BibleViewJsChannel` queues calls while the
@@ -86,6 +165,8 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
     var onAttached: (() -> Unit)? = null
     var isEditing: () -> Boolean = { false }
     private val swallowedPresses = mutableSetOf<platform.UIKit.UIPress>()
+    /** Held here: a scroll view does not keep its delegate alive. */
+    internal val focusScrollGuard = FocusScrollGuard()
 
     override fun pressesBegan(presses: Set<*>, withEvent: platform.UIKit.UIPressesEvent?) {
         val unhandled = presses.filterNot { value ->
@@ -177,6 +258,24 @@ internal class ReadingWkWebView @OverrideInit constructor(frame: CValue<CGRect>,
         // native indicator never shows for the Mac wheel path), so the native one is hidden to avoid two bars.
         // iPhone and iPad keep the native indicator, which is what touch users expect while flicking.
         scrollView.showsVerticalScrollIndicator = !IosAppOnMac.isMac
+        if (!IosAppOnMac.correctsInsets) stopKeyboardAvoidance()
+        KeyboardAccessoryBar.install(this)
+    }
+
+    /**
+     * Ends WebKit's own keyboard avoidance: the reading column already ends at the keyboard (`ReadingOffsets.setKeyboard`)
+     * and the page keeps its editors in view itself, as on Android. WebKit does not know that the view is about to
+     * shrink and scrolled the Bible text away from the verse whose note was opened (iPad: John 3:16 to 3:34, #4436).
+     * Not where the insets are corrected to no keyboard ([IosAppOnMac]): the view does not shrink there.
+     */
+    private fun stopKeyboardAvoidance() {
+        val center = NSNotificationCenter.defaultCenter
+        for (name in listOf(
+            UIKeyboardWillShowNotification, UIKeyboardDidShowNotification,
+            UIKeyboardWillHideNotification, UIKeyboardDidHideNotification,
+            UIKeyboardWillChangeFrameNotification, UIKeyboardDidChangeFrameNotification,
+        )) center.removeObserver(this, name, null)
+        scrollView.delegate = focusScrollGuard
     }
 
     /** Adds the AndBible rows to the system edit menu (see [insertSelectionMenu]); null leaves the menu as WebKit builds it. */
@@ -644,7 +743,7 @@ fun iosReadingPaneFactory(
             UIKitView(
                 // Detach from any previous (disposed) interop holder before re-parenting the cached view.
                 factory = { entry.webView.apply { removeFromSuperview() } },
-                modifier = Modifier.matchParentSize().testTag("pane-$windowId")
+                modifier = Modifier.matchParentSize().webViewMinHeight().testTag("pane-$windowId")
                     .semantics { this[PaneAttachGeneration] = attachGeneration }
                     .wheelScrollsWebView(windowId, entry.webView),
                 update = {},

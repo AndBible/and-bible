@@ -1667,7 +1667,7 @@ final class ReadingUITests: RealAppUITestCase {
 
     private func openNoteEditor(_ app: XCUIApplication) -> XCUIElement? {
         let number = app.webViews.staticTexts.matching(NSPredicate(format: "label == '16'")).firstMatch
-        guard number.waitForExistence(timeout: 30), number.isHittable else {
+        guard number.waitForExistence(timeout: 30), waitUntil(timeout: 10, { number.isHittable }) else {
             attachTree(app, "note-keyboard-no-verse"); XCTFail("John 3:16 is not hittable"); return nil
         }
         number.tap()
@@ -1683,6 +1683,175 @@ final class ReadingUITests: RealAppUITestCase {
         }
         editor.tap()
         return editor
+    }
+
+    /// The software keyboard's frame once it has stopped moving, or nil (with a failure recorded).
+    private func settledKeyboard(_ app: XCUIApplication, _ step: String) -> CGRect? {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 10), keyboard.frame.height > 150 else {
+            attachTree(app, "\(step)-no-keyboard")
+            XCTFail("\(step): no software keyboard (simulator hardware keyboard connected?)"); return nil
+        }
+        _ = waitUntil(timeout: 2) { false }
+        return keyboard.frame
+    }
+
+    /// Two windows, the second one minimised: its button in the rail is what the keyboard used to cover.
+    private func minimiseSecondWindow(_ app: XCUIApplication) -> Bool {
+        addWindow(app, from: 1)
+        guard let tab = windowTabs(app).last else {
+            attachTree(app, "keyboard-no-tab"); XCTFail("no window tab to minimise"); return false
+        }
+        tab.press(forDuration: 1.0)
+        tapMenuItem(app, ["Minimise"], "keyboard minimise")
+        guard waitUntil(timeout: 15, { self.visiblePaneIds(app).count == 1 }) else {
+            attachTree(app, "keyboard-not-minimised"); XCTFail("the second window was not minimised"); return false
+        }
+        return true
+    }
+
+    /// #4436: the reading view ends at the top of the on-screen keyboard, as on Android: the buttons of the minimised
+    /// windows and the whole note stay visible, and scrolling the text behind the note does not move the note.
+    func testKeyboardShrinksTheReadingView() throws {
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        guard minimiseSecondWindow(app) else { return }
+        let paneBefore = readingPaneFrame(app), verseBefore = verse16Number(app)?.frame
+        guard let editor = openNoteEditor(app) else { return }
+        guard let keyboard = settledKeyboard(app, "keyboard-note") else { return }
+        editor.typeText("alpha beta")
+        _ = waitUntil(timeout: 1) { false }
+        shot(app, "keyboard-note-open")
+        attachTree(app, "keyboard-note-open")
+        let pane = readingPaneFrame(app), note = editor.frame
+        let button = windowTabs(app).last?.frame ?? .null
+        NSLog("%@", "KEYBOARD-INSET note: pane \(paneBefore) -> \(pane) note=\(note) button=\(button) keyboard=\(keyboard)")
+        XCTAssertLessThanOrEqual(pane.maxY, keyboard.minY + 1, "the pane reaches under the keyboard")
+        XCTAssertLessThanOrEqual(button.maxY, keyboard.minY + 1, "the minimised window's button is under the keyboard")
+        XCTAssertLessThanOrEqual(note.maxY, keyboard.minY + 1, "the note's bottom is under the keyboard")
+        XCTAssertEqual(pane.minY, paneBefore.minY, accuracy: 1, "the keyboard lifted the whole reading view")
+
+        // Scroll the text that is still visible between the toolbar and the keyboard (or the note), in the margin beside
+        // the note's box.
+        let x = pane.maxX - 8, bottom = min(keyboard.minY - 130, note.minY - 60)
+        guard let lineBefore = verse16Number(app)?.frame else { XCTFail("verse 16 left the view when the note opened"); return }
+        // WebKit scrolls to the focused editor on some openings only; ReadingWkWebViewScrollTest covers that directly.
+        XCTAssertEqual(lineBefore.minY, verseBefore?.minY ?? .nan, accuracy: 2, "opening the note moved the text")
+        screenPoint(x, bottom).press(forDuration: 0.05, thenDragTo: screenPoint(x, pane.minY + 40))
+        _ = waitUntil(timeout: 2) { false }
+        shot(app, "keyboard-note-scrolled")
+        NSLog("%@", "KEYBOARD-INSET scrolled: note \(note) -> \(editor.frame) verse \(lineBefore) -> \(verse16Number(app)?.frame ?? .null) pane=\(readingPaneFrame(app))")
+        XCTAssertEqual(editor.frame.minY, note.minY, accuracy: 2, "scrolling the text moved the note")
+        XCTAssertNotEqual(verse16Number(app)?.frame.minY ?? -.infinity, lineBefore.minY, "the drag did not scroll the text: nothing was tested")
+
+        // A tap on the note's own toolbar (Bold, its first button) still reaches it: the editing goes on.
+        screenPoint(note.minX + 14, note.maxY + 32).tap()
+        editor.typeText(" gamma")
+        shot(app, "keyboard-note-bold")
+        XCTAssertTrue(waitUntil(timeout: 10) { (editor.value as? String ?? "").contains("gamma") }, "typing after Bold: \(editor.value ?? "nil")")
+
+        // A tap outside the note ends the editing; the keyboard goes and the view gets its height back.
+        screenPoint(pane.midX, pane.minY + 40).tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !app.keyboards.firstMatch.exists }, "the keyboard did not close")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.readingPaneFrame(app) == paneBefore },
+                      "after the keyboard closed: \(readingPaneFrame(app)), before it opened: \(paneBefore)")
+        shot(app, "keyboard-closed")
+    }
+
+    /// #4436: turning the device with the keyboard up leaves no empty band. On an iPhone the turn ends the editing and
+    /// closes the keyboard (also without the shrink); UIKit then announces a landscape keyboard that never stays.
+    func testKeyboardShrinkFollowsRotation() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        let paneBefore = readingPaneFrame(app), verseBefore = verse16Number(app)?.frame
+        guard openNoteEditor(app) != nil, settledKeyboard(app, "keyboard-rotation") != nil else { return }
+        for (orientation, step) in [(UIDeviceOrientation.landscapeLeft, "landscape"), (.portrait, "portrait")] {
+            device.orientation = orientation
+            _ = waitUntil(timeout: 4) { false }
+            shot(app, "keyboard-rotation-\(step)")
+            let pane = readingPaneFrame(app), keyboard = app.keyboards.firstMatch
+            NSLog("%@", "KEYBOARD-INSET \(step): pane=\(pane) keyboard=\(keyboard.exists ? keyboard.frame : .null)")
+            // Without a keyboard the pane reaches the bottom edge of the app.
+            let limit = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+            XCTAssertLessThanOrEqual(pane.maxY, limit + 1, "\(step): the pane reaches under the keyboard")
+            if !keyboard.exists { XCTAssertEqual(pane.maxY, limit, accuracy: 1, "\(step): an empty band without a keyboard") }
+        }
+        XCTAssertEqual(verse16Number(app)?.frame.minY ?? .nan, verseBefore?.minY ?? .infinity, accuracy: 30,
+                       "the rotations moved the text away from the verse")
+        let pane = readingPaneFrame(app)
+        screenPoint(pane.midX, pane.minY + 40).tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !app.keyboards.firstMatch.exists }, "the keyboard did not close")
+        XCTAssertTrue(waitUntil(timeout: 5) { self.readingPaneFrame(app) == paneBefore },
+                      "after the rotations: \(readingPaneFrame(app)), at the start: \(paneBefore)")
+    }
+
+    /// #4436: a phone on its side has about 110 pt between the toolbar and the keyboard. A note that is edited there shows its
+    /// header with the close button and at least one line of its text.
+    func testNoteEditedInLandscapeShowsItsHeaderAndText() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        guard let editor = openNoteEditor(app), settledKeyboard(app, "keyboard-landscape-portrait") != nil else { return }
+        editor.typeText("First line\nSecond line\nThird line")
+        device.orientation = .landscapeLeft
+        _ = waitUntil(timeout: 4) { false }
+        let paneTop = readingPaneFrame(app).minY
+        let verseBefore = verse16Number(app)?.frame
+        // On an iPhone the turn ends the typing, not the editor. The tap is at the end of the last line.
+        if !app.keyboards.firstMatch.exists {
+            editor.staticTexts["Third line"].coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 4, dy: 0)).tap()
+        }
+        guard let keyboard = settledKeyboard(app, "keyboard-landscape") else { return }
+        editor.typeText(" more")
+        _ = waitUntil(timeout: 1) { false }
+        screenShot("keyboard-landscape-note")
+        attachTree(app, "keyboard-landscape-note")
+        let close = app.webViews.buttons.firstMatch.frame, text = editor.frame
+        NSLog("%@", "KEYBOARD-INSET landscape note: paneTop=\(paneTop) close=\(close) text=\(text) keyboard=\(keyboard)")
+        XCTAssertGreaterThanOrEqual(close.minY, paneTop - 1, "the close button is under the toolbar")
+        XCTAssertGreaterThanOrEqual(text.minY, close.maxY - 8, "the text is not below the header")
+        XCTAssertGreaterThanOrEqual(min(text.maxY, keyboard.minY) - text.minY, 20, "less than a line of text")
+        XCTAssertTrue(editor.staticTexts["Third line more"].exists, "the cursor left the end of the note: \(editor.value ?? "nil")")
+        // WebKit scrolls to the focused editor here every time; FocusScrollGuard takes it back.
+        if !isPad { XCTAssertEqual(verse16Number(app)?.frame.minY ?? .nan, verseBefore?.minY ?? .infinity, accuracy: 2, "the focus moved the text") }
+        app.webViews.buttons.firstMatch.tap()
+        XCTAssertTrue(waitUntil(timeout: 10) { !editor.exists }, "the close button did not close the note")
+    }
+
+    /// The whole screen; `app.screenshot()` cuts a landscape iPhone to the portrait width.
+    private func screenShot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+
+    /// #4436: the keyboard of the toolbar's search field only covers the text, as on Android.
+    func testKeyboardOfTheFindFieldShrinksNothing() throws {
+        let app = try launchReading()
+        let paneBefore = readingPaneFrame(app)
+        guard let field = openFind(app, "keyboard-find") else { return }
+        field.tap()
+        guard settledKeyboard(app, "keyboard-find") != nil else { return }
+        shot(app, "keyboard-find")
+        XCTAssertEqual(readingPaneFrame(app), paneBefore)
+    }
+
+    /// #4436: on a Mac there is no on-screen keyboard; the inset Compose computes there must not shrink the view.
+    func testKeyboardShrinksNothingOnTheMacPath() throws {
+        let app = try launchReading(extraArguments: ["-simulateMacInsets"])
+        let paneBefore = readingPaneFrame(app)
+        guard openNoteEditor(app) != nil, settledKeyboard(app, "keyboard-mac") != nil else { return }
+        shot(app, "keyboard-mac")
+        XCTAssertEqual(readingPaneFrame(app), paneBefore)
+    }
+
+    private func verse16Number(_ app: XCUIApplication) -> XCUIElement? {
+        let e = app.webViews.staticTexts.matching(NSPredicate(format: "label == '16'")).firstMatch
+        return e.exists ? e : nil
     }
 
     func testNoteEditorOptionLeftControl() throws {

@@ -197,6 +197,8 @@ class IosReadingHostTest {
             "speakSettingsSlot" to (deps.speakSettingsSlot !== d1.speakSettingsSlot),
             "quickSheetContent" to (deps.quickSheetContent !== d1.quickSheetContent),
             "readingDialogSlot" to (deps.readingDialogSlot !== d1.readingDialogSlot),
+            // the keyboard shrink (#4436), decided by the offsets ledger
+            "imeBottomPaddingPx" to (deps.imeBottomPaddingPx === host.offsets.imeBottomPaddingPx),
             "onExitFullScreen" to (deps.onExitFullScreen != null),
             // background activity wiring (#4007); null only in a graph without the activity center
             "activity" to (deps.activity != null),
@@ -204,12 +206,10 @@ class IosReadingHostTest {
         assertEquals(emptyList(), supplied.filterValues { !it }.keys.toList(), "fields left at the inert default")
 
         // INERT ALLOW-LIST, each with its reason, each asserted to be still inert:
-        // - generation, imeBottomPaddingPx: Android bumps/feeds them from activity events; iOS never rebuilds the pane subtree
-        //   and Compose handles the keyboard inset itself.
+        // - generation: Android bumps it from activity events; iOS never rebuilds the pane subtree.
         // - onDrawerInMotion, onDrawerIdleClosed: Android shows/hides the system bars around the drawer; iOS has no such chrome.
         val inert: Map<String, Boolean> = mapOf(
             "generation" to (deps.generation.value == 0),
-            "imeBottomPaddingPx" to (deps.imeBottomPaddingPx.value == 0),
             "onDrawerInMotion" to (deps.onDrawerInMotion === d1.onDrawerInMotion),
             "onDrawerIdleClosed" to (deps.onDrawerIdleClosed === d1.onDrawerIdleClosed),
         )

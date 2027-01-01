@@ -353,12 +353,22 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
-function focusInput() {
+function revealCurrentWord() {
     const activeWord = wordRefs.value[currentWordIndex.value] as HTMLElement | undefined;
     if (activeWord?.scrollIntoView) {
         activeWord.scrollIntoView({behavior: 'auto', block: 'nearest'});
     }
     updateInputPosition();
+}
+
+/** The view shrinks for the on-screen keyboard after the focus: the word can end up below its new bottom edge (#4436). */
+function onResize() {
+    if (hiddenInput.value && document.activeElement === hiddenInput.value) revealCurrentWord();
+    else updateInputPosition();
+}
+
+function focusInput() {
+    revealCurrentWord();
     hiddenInput.value?.focus({preventScroll: true});
     requestAnimationFrame(updateInputPosition);
 }
@@ -391,7 +401,7 @@ onMounted(() => {
     errorCounts.value = config?.errorCounts ?? {};
     skipPunctuationTokens();
     window.addEventListener('click', onClickOutsideSettings);
-    window.addEventListener('resize', updateInputPosition);
+    window.addEventListener('resize', onResize);
     if (typeof ResizeObserver !== "undefined") {
         textResizeObserver = new ResizeObserver(updateInputPosition);
         const text = hiddenInput.value?.parentElement;
@@ -402,7 +412,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     window.removeEventListener('click', onClickOutsideSettings);
-    window.removeEventListener('resize', updateInputPosition);
+    window.removeEventListener('resize', onResize);
     textResizeObserver?.disconnect();
 });
 </script>

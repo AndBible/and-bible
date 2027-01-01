@@ -19,6 +19,8 @@
 
 package net.bible.sharedui.reading.session
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
 import net.bible.sharedui.reading.host.ReadingHostState
 
 /**
@@ -34,7 +36,8 @@ import net.bible.sharedui.reading.host.ReadingHostState
  * under it (Android's `topOffset2` is a constant 0 for the same reason). In full screen on iOS the toolbar is gone but the
  * notch / Dynamic Island safe area stays, so [setSystemTopInset] makes it the top offset then. [bottom] is what overlays the panes' lower edge: the
  * system bottom inset (home indicator) unless the speak bar or agent panel is visible (both reserve space below
- * the panes, and the bottom-most bar pads that inset itself), the minimised-window restore row (40dp, Android's theme
+ * the panes, and the bottom-most bar pads that inset itself) or the column ends at the on-screen keyboard
+ * ([imeBottomPaddingPx]), the minimised-window restore row (40dp, Android's theme
  * `windowButtonHeight`, when the workspace setting [restoreButtonsVisible] is on and [textUnderWindowButtons] is off; read live).
  * Sheets overlay the panes without reserving document space. The agent panel's collapsed height is already
  * reserved in-flow by `ReadingViewScreen`.
@@ -54,6 +57,8 @@ class ReadingOffsets(
     private var containerSize: Pair<Int, Int>? = null
 
     private var systemTopInset = 0f
+    private val imeBottomPadding = mutableIntStateOf(0)
+    private val imePaddingApplied: Boolean get() = imeBottomPadding.intValue > 0
 
     val top: Float get() = systemTopInset
 
@@ -63,7 +68,7 @@ class ReadingOffsets(
     /** Aggregate ledger value; document hosts use [bottomForWindow] for the expanded rail's bottom panes. */
     val bottom: Float get() = systemBottom + railHeight
 
-    private val systemBottom: Float get() = if (speakBarVisible || agentLogVisible) 0f else systemBottomInset
+    private val systemBottom: Float get() = if (speakBarVisible || agentLogVisible || imePaddingApplied) 0f else systemBottomInset
     private val railHeight: Float get() =
         if (restoreButtonsVisible() && !textUnderWindowButtons()) WINDOW_BUTTON_HEIGHT_DP else 0f
     private val railCoverage = net.bible.sharedui.reading.ReadingRailCoverage(onChanged)
@@ -77,6 +82,24 @@ class ReadingOffsets(
         railCoverage.bottomOffset(windowId, isBottomWindow, systemBottom, railHeight)
 
     fun setSystemBottomInset(dp: Float) = change { if (systemBottomInset != dp) { systemBottomInset = dp; true } else false }
+
+    /**
+     * The bottom padding (px) that ends the reading column at the top of the on-screen keyboard (#4436); 0 without one.
+     * It is the whole keyboard inset, so it also clears the system bottom inset, which [bottom] then leaves out.
+     */
+    val imeBottomPaddingPx: State<Int> get() = imeBottomPadding
+
+    /**
+     * The keyboard inset and the system bottom inset it covers, both in px from the bottom edge. As on Android
+     * (`ReadingInsets.imePaddingApplied`) the keyboard of the toolbar's search field shrinks nothing: that field is
+     * above everything the keyboard covers. Keyed on its focus, not on Find being open: a note can be edited then too.
+     * [onChanged] fires when the padding comes or goes, not for each frame of the keyboard's animation.
+     */
+    fun setKeyboard(imeBottomPx: Int, systemBottomPx: Int, searchFieldFocused: Boolean) = change {
+        val wasApplied = imePaddingApplied
+        imeBottomPadding.intValue = if (imeBottomPx > systemBottomPx && !searchFieldFocused) imeBottomPx else 0
+        wasApplied != imePaddingApplied
+    }
 
     fun setAgentLog(visible: Boolean) = change { if (agentLogVisible != visible) { agentLogVisible = visible; true } else false }
 
