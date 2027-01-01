@@ -214,13 +214,14 @@ class ModulePathPortabilityTest {
     /** #4469: nothing is pruned when another module lives in, or around, the replaced module's folder. */
     @Test fun replacingASwordModuleKeepsFilesSharedWithAnotherModule() {
         // The case variant is last: it is skipped where the file system tells the two spellings apart.
-        for (otherPath in listOf("./modules/$SWORD", "./modules/$SWORD/nested", "./modules/${SWORD.lowercase()}/nested")) {
+        for (otherPath in listOf("./modules/$SWORD", "./modules/$SWORD/nested", "./modules/alias/nested", "./modules/${SWORD.lowercase()}/nested")) {
             val archive = zip("in.zip", swordEntries())
             restore(archive)
             val conf = File(dest, "mods.d/otherowner.conf")
             conf.writeText(swordEntries().getValue("mods.d/$SWORD.conf").decodeToString()
                 .replace("[$SWORD]", "[OtherOwner]").replace("./modules/$SWORD", otherPath))
             val shared = File(dest, "modules/$SWORD/nested/shared.dat").apply { parentFile.mkdirs(); writeText("other module's") }
+            if ("alias" in otherPath) link(File(dest, "modules/alias"), File(dest, "modules/$SWORD"))
             if (!File(dest, otherPath).exists()) continue // the case variant names the same folder only on Windows and macOS
             Books.installed().registerDriver(SwordBookDriver.instance())
             installed("OtherOwner")
@@ -372,8 +373,8 @@ class ModulePathPortabilityTest {
         assertEpubLinksWork()
     }
 
-    /** #4468: the sources are gone after optimization, so an EPUB optimized by an old Windows version is corrected in place. */
-    @Test fun epubOptimizedByAnOldWindowsVersionIsRepairedWhenOpened() {
+    /** #4468: the sources are gone after optimization, so an EPUB optimized by an old Windows version is corrected when it is read. */
+    @Test fun epubOptimizedByAnOldWindowsVersionGivesTheRightLinks() {
         val dir = epub(); discoverEpub()
         release(installed(EPUB))
         val fragments = File(dir, "optimized").listFiles()!!.filter { it.name.endsWith(".xhtml.gz") }.sortedBy { it.name }
@@ -384,14 +385,11 @@ class ModulePathPortabilityTest {
                 .replace("/epub/Images/p.png", "/epub/Images\\p.png"))
         }
         File(dir, "optimized/version.txt").writeText("3")
+        val stored = File(dir, "optimized").listFiles()!!.filter { it.extension in listOf("gz", "txt") }
+        val before = stored.associate { it.name to it.readBytes().toList() }
         discoverEpub()
         assertEpubLinksWork()
-        assertEquals("3", File(dir, "optimized/version.txt").readText(), "the ordinals are still those of version 3")
-        // Checked once: a second open does not read the fragments again.
-        val times = fragments.map { it.setLastModified(1_000_000_000_000); it.lastModified() }
-        release(installed(EPUB)); discoverEpub()
-        assertEpubLinksWork()
-        assertEquals(times, fragments.map { it.lastModified() })
+        assertEquals(before, stored.associate { it.name to it.readBytes().toList() }, "reading changes no file")
     }
 
     @Test fun epubRoundTrips() = epubRoundTrip { it }

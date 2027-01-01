@@ -678,6 +678,31 @@ class BackupControl(
 
     private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path): String? = addFile(outFile, dirs.modulesDir, moduleFile)
 
+    /**
+     * The files in [oldDir], the data folder of [previous], that its new version does not have. Empty unless the folder is
+     * a private module directory beneath modules/: not a shared root, a link, or a folder that overlaps another module's.
+     */
+    private fun obsoleteModuleFiles(
+        previous: Book, oldDir: Path, targetDirectory: Path, installed: List<Book>, isPublished: (Path) -> Boolean,
+    ): List<Path> {
+        if (!oldDir.isBelow((targetDirectory / SwordConstants.DIR_DATA).normalized()) || !fileSystem.exists(oldDir)) return emptyList()
+        val realOldDir = realPath(oldDir)
+        if (realOldDir != (realPath(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized()) return emptyList()
+        val isShared = installed.any { other ->
+            val otherDir = if (other.initials == previous.initials) null
+                else other.bookMetaData.location?.let { bookLocationPathOrNull(it) }
+            otherDir != null && (overlaps(otherDir, oldDir) ||
+                fileSystem.exists(otherDir) && overlaps(realPath(otherDir), realOldDir))
+        }
+        if (isShared) return emptyList()
+        return fileSystem.listRecursively(oldDir, followSymlinks = false)
+            .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
+            .filter { !isPublished(it) }
+            // The listing walks into a Windows junction as if it were a plain folder.
+            .filter { realPath(it).isBelow(realOldDir) }
+            .toList()
+    }
+
     /** The regular files below [dir] (following symbolic links); none when [dir] does not exist. */
     private fun filesBelow(dir: Path): List<Path> {
         if (!fileSystem.exists(dir)) return emptyList()
@@ -1541,7 +1566,6 @@ class BackupControl(
                 (staged.keys + staged.values + bufferedConfs.keys).forEach { add(it.withPlatformSeparators().toString().lowercase()) }
             }
             fun isPublished(path: Path) = path.withPlatformSeparators().toString().lowercase() in publishedKeys
-            val dataRoot = (targetDirectory / SwordConstants.DIR_DATA).normalized()
             val installed = Books.installed().getBooks()
             val incomingInitials = bufferedConfs.map { (conf, bytes) -> SwordBookMetaData(bytes, conf.name).initials }.toSet()
             // Another registered module may share a DataPath. Never publish (or later recover by deleting)
@@ -1582,23 +1606,11 @@ class BackupControl(
                 if (previous.bookMetaData.driver !is SwordBookDriver) continue
                 val metadata = previous.bookMetaData as? SwordBookMetaData ?: continue
                 val oldDir = metadata.location?.let { bookLocationPathOrNull(it) }
-                // Restrict deletion to a private module directory beneath modules/, not a shared root or a link.
-                if (oldDir != null && oldDir.isBelow(dataRoot) &&
-                    fileSystem.exists(oldDir) && realPath(oldDir) ==
-                        (realPath(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
-                    installed.none { other ->
-                        other.initials != previous.initials && other.bookMetaData.location?.let { loc ->
-                            val otherDir = bookLocationPathOrNull(loc) ?: return@let false
-                            overlaps(otherDir, oldDir)
-                        } == true
-                    }
-                ) {
-                    val realOldDir = realPath(oldDir)
-                    obsoleteFiles.addAll(fileSystem.listRecursively(oldDir, followSymlinks = false)
-                        .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
-                        .filter { !isPublished(it) }
-                        // The listing walks into a Windows junction as if it were a plain folder.
-                        .filter { realPath(it).isBelow(realOldDir) })
+                if (oldDir != null) try {
+                    obsoleteFiles.addAll(obsoleteModuleFiles(previous, oldDir, targetDirectory, installed) { isPublished(it) })
+                } catch (e: Exception) {
+                    // Leftover files are harmless; failing to inspect them must not stop the update.
+                    Log.e(TAG, "Could not list the old files of ${previous.initials}; leaving them in place", e)
                 }
                 metadata.configFile?.withPlatformSeparators()?.let { oldConf ->
                     if (!isPublished(oldConf) && oldConf.parent == conf.parent) obsoleteFiles.add(oldConf)
