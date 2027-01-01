@@ -299,12 +299,18 @@ setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
     lastPressed = event.target;
 }, {capture: true, passive: true});
 
-/** Whether [node] is in a list of a dialog that scrolls, which the browser's End scrolls instead of the page. */
-function isInScrollingDialogBox(node: EventTarget | null): boolean {
+/**
+ * Whether [node] is in a list of a dialog that has room below: the browser's End then scrolls that list. A list at its
+ * end passes the key on to the page.
+ */
+function hasDialogBoxRoomBelow(node: EventTarget | null): boolean {
     if (!(node instanceof Element) || !node.closest("#modals")) return false;
     for (let el: Element | null = node; el && el.id !== "modals"; el = el.parentElement) {
         const {overflowY} = getComputedStyle(el);
-        if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) return true;
+        // Zoomed, a box at its end can be a fraction of a pixel short of it.
+        if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight - el.clientHeight - el.scrollTop >= 1) {
+            return true;
+        }
     }
     return false;
 }
@@ -312,10 +318,14 @@ function isInScrollingDialogBox(node: EventTarget | null): boolean {
 /**
  * The End key: the end of the text at the bottom of the view, not the end of the page (#4445). Also beside a dialog that
  * does not block the page, such as the verse menu that a click on a verse opens: it stays open, as with Page Down.
+ * Returns false when the key is for the browser.
  */
 function scrollToTextEnd(target: EventTarget | null): boolean {
     const pressed = target === document.body ? lastPressed : target;
-    if (blockingModalOpen.value || isInScrollingDialogBox(pressed)) return false;
+    if (hasDialogBoxRoomBelow(pressed)) return false;
+    // Behind a blocking dialog the page stays where it is, also when that dialog is an editor's help.
+    if (blockingModalOpen.value) return true;
+    if (isEditing.value) return false;
     updateContentMetrics();
     doScrolling(maxScrollY.value, 0);
     // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
