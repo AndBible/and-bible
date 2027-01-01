@@ -17,7 +17,7 @@
 
 // Which of the words of a verse with the same Strong's number a word is, for the knowledge graph.
 
-import {ComponentInternalInstance, computed, getCurrentInstance, inject, onUnmounted, provide} from "vue";
+import {ComponentInternalInstance, getCurrentInstance, inject, onUnmounted, provide} from "vue";
 import {noteContentKey, verseWordsKey} from "@/types/constants";
 
 /** A word of a verse: its Strong's numbers as they are compared, and the element it is rendered to. */
@@ -45,18 +45,26 @@ export function provideNoteContent() {
 /**
  * Adds this component to the words of its verse, if it is in one and not in a note.
  * @param numbers the Strong's numbers that the word links, as they are now.
+ * @param source all that [numbers] depends on. Both are called while other words render, so they must not read anything
+ * reactively.
  * @returns null when the word is not counted. Otherwise a function that gives, for a number of the word, the 1-based
  * position of the word among the words of the verse with that number.
  */
-export function useVerseWord(numbers: () => string[]): ((number: string) => number) | null {
+export function useVerseWord(numbers: () => string[], source: () => string): ((number: string) => number) | null {
     const words = inject(verseWordsKey, null);
     if (!words || inject(noteContentKey, false)) return null;
 
     const instance: ComponentInternalInstance = getCurrentInstance()!;
     // Every later word with a number asks for them, so they are parsed once for each state of what they come from.
-    const own = computed(() => new Set(numbers().map(comparableNumber)));
+    let cached: {source: string, numbers: Set<string>} | undefined;
     const word: VerseWord = {
-        numbers: () => own.value,
+        numbers: () => {
+            const current = source();
+            if (cached?.source !== current) {
+                cached = {source: current, numbers: new Set(numbers().map(comparableNumber))};
+            }
+            return cached.numbers;
+        },
         element: () => instance.vnode.el as Node | null,
     };
     words.push(word);

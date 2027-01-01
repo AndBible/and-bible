@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import {checkUnsupportedProps, useCommon} from "@/composables";
 import {addEventFunction, EventPriorities} from "@/utils";
-import {computed, inject, ref} from "vue";
+import {computed, inject, ref, toRaw} from "vue";
 import {strongsModes} from "@/composables/config";
 import {exportModeKey, ordinalHighlightKey, osisFragmentKey, verseInfoKey} from "@/types/constants";
 import {useVerseWord} from "@/composables/verse-words";
@@ -79,16 +79,23 @@ function formatName(string: string): string {
 
 const verseInfo = inject(verseInfoKey, null);
 const osisFragment = inject(osisFragmentKey, null);
+// Raw: the other words of the verse call these while they render, and must not subscribe to this one.
+const rawProps = toRaw(props);
+const rawAppSettings = toRaw(appSettings);
 // The numbers that the word's own link has, which depends on the strongsNumbering setting.
-const occurrenceOf = useVerseWord(() => hasLemma.value
-    ? parseLemma(props.lemma!).numbers.flatMap(n => strongsLinkArgs(n, appSettings.strongsNumbering))
+const occurrenceOf = useVerseWord(
+    () => parseLemma(rawProps.lemma ?? "").numbers
+        .flatMap(n => strongsLinkArgs(n, rawAppSettings.strongsNumbering))
         .filter(arg => arg.startsWith("strong="))
-        .map(arg => arg.slice("strong=".length))
-    : []);
+        .map(arg => arg.slice("strong=".length)),
+    () => `${rawAppSettings.strongsNumbering} ${rawProps.lemma}`,
+);
+// set_config gives a new object each time: as a computed, only a change renders the link again.
+const hasKnowledgeGraph = computed(() => !!appSettings.knowledgeGraph?.available);
 
 /** Which verse and which of its words was tapped, for the knowledge graph. */
 function knowledgeGraphArgs(args: string[]): string[] {
-    if (!appSettings.knowledgeGraph?.available || !occurrenceOf) return [];
+    if (!hasKnowledgeGraph.value || !occurrenceOf) return [];
     const v11n = verseInfo!.v11n ?? osisFragment?.v11n;
     const numbers = args.filter(arg => arg.startsWith("strong=")).map(arg => arg.slice("strong=".length));
     if (!v11n || numbers.length === 0) return [];

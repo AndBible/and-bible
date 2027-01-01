@@ -20,7 +20,7 @@ import {useGlobalBookmarks} from "@/composables/bookmarks";
 import {useModal} from "@/composables/modal";
 import {getHighestPriorityEventFunctions} from "@/utils";
 import {
-    androidKey, appSettingsKey, calculatedConfigKey, configKey, footnoteCountKey, globalBookmarksKey, modalKey,
+    androidKey, appSettingsKey, bibleDocumentInfoKey, calculatedConfigKey, configKey, footnoteCountKey, globalBookmarksKey, modalKey,
     ordinalHighlightKey, osisFragmentKey, referenceCollectorKey, stringsKey,
 } from "@/types/constants";
 
@@ -154,12 +154,35 @@ describe("knowledge graph parameters of a word link", () => {
         expect(hrefs()[1]).toBe("ab-w://?strong=H01");
     });
 
-    it("gives the versification of the document before that of the fragment", () => {
-        const verseComponent = {props: [], render: () => h(Verse, {osisID: "Gen.22.3", verseOrdinal: "100"},
-            {default: () => h(W, {lemma: "strong:H01"})})};
+    const oneWord = {props: [], render: () => h(Verse, {osisID: "Gen.22.3", verseOrdinal: "100"},
+        {default: () => h(W, {lemma: "strong:H01"})})};
+
+    it.each([
+        ["of the document before that of the fragment", {v11n: "Luther"}, "Luther"],
+        ["of the fragment outside a Bible document", undefined, "German"],
+    ])("gives the versification %s", (_name, bibleDocumentInfo, v11n) => {
         const provided = provide({fragment: {bookCategory: "BIBLE", v11n: "German"}});
-        wrapper = mount(verseComponent, {global: {provide: provided}});
-        expect(hrefs()).toEqual(["ab-w://?strong=H01" + kg("1", "Gen.22.3", "German")]);
+        if (bibleDocumentInfo) provided[bibleDocumentInfoKey] = bibleDocumentInfo;
+        wrapper = mount(oneWord, {global: {provide: provided}});
+        expect(hrefs()).toEqual(["ab-w://?strong=H01" + kg("1", "Gen.22.3", v11n)]);
+    });
+
+    it("renders the link again only when the availability of the graph changes", async () => {
+        const provided = provide();
+        const appSettings = provided[appSettingsKey];
+        let renders = 0;
+        wrapper = mount(oneWord, {global: {provide: provided, mixins: [{updated() {
+            if (this.$.type === W) renders++;
+        }}]}});
+
+        appSettings.knowledgeGraph = {...GRAPH};
+        await nextTick();
+        expect(renders).toBe(0);
+
+        appSettings.knowledgeGraph = {...GRAPH, available: false};
+        await nextTick();
+        expect(renders).toBe(1);
+        expect(hrefs()).toEqual(["ab-w://?strong=H01"]);
     });
 
     it("adds nothing without a versification", () => {
