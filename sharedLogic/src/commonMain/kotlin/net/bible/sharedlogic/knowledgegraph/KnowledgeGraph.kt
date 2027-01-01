@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.bible.sharedcore.log.Log
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import kotlin.concurrent.Volatile
 
 sealed interface KgAvailability {
@@ -34,7 +35,12 @@ sealed interface KgAvailability {
     data class Available(val types: Set<String>, val features: Set<String>, val datasetVersion: String) : KgAvailability
 }
 
-/** The installed Bible knowledge graph. Its functions read a file, and work also when none is installed. */
+/**
+ * The installed Bible knowledge graph. Its functions read a file, and work also when none is installed.
+ *
+ * In all of them `lang` is the language of the app, a BCP 47 tag. The texts are those of the installed language module for it
+ * (`pt-BR`, else `pt`), then those of the graph itself in that language, then the English ones.
+ */
 interface KnowledgeGraph {
     val availability: StateFlow<KgAvailability>
 
@@ -47,7 +53,7 @@ interface KnowledgeGraph {
     fun lookupWord(verseCodes: List<Int>, strong: String, occurrence: Int?): KgWordResult
 
     /**
-     * The page of [key] with its names and texts in the language [lang], a BCP 47 tag, or in English where the graph has none.
+     * The page of [key] with its names and texts in the language [lang], or in English where there are none.
      * Its long sections have only their first rows; [rows] gives all. Never throws, except [CancellationException].
      */
     fun page(key: KgKey, lang: String): KgPage
@@ -103,15 +109,28 @@ data class KgWordResult(
 }
 
 /**
- * The graph of the usable add-on with the newest data. [availability] is `Absent` until the first [refresh], which must
+ * The graph of the usable add-on with the newest data, and the texts of its language modules ([languages]). [availability] is `Absent` until the first [refresh], which must
  * also follow every change of the installed books.
  *
- * [addons] can take the lock of the installed books, and a thread that holds that one can call [refresh], so it is never
- * called under the lock of this class.
+ * [addons] and [languages] can take the lock of the installed books, and a thread that holds that one can call [refresh], so
+ * they are never called under the lock of this class.
  */
-class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>) : KnowledgeGraph {
-    private class Graph(val addon: KnowledgeGraphAddon, val database: KgDatabase) {
-        fun isSameAs(other: Graph) = addon == other.addon && database.stamp == other.database.stamp
+class KnowledgeGraphService(
+    private val languages: () -> List<KnowledgeGraphLanguageAddon> = { emptyList() },
+    private val addons: () -> List<KnowledgeGraphAddon>,
+) : KnowledgeGraph {
+    private class Graph(val addon: KnowledgeGraphAddon, val database: KgDatabase, val languages: List<KgLanguageModule> = emptyList()) {
+        fun isSameAs(other: Graph) = addon == other.addon && database.stamp == other.database.stamp &&
+            languages.size == other.languages.size && languages.indices.all { languages[it].isSameAs(other.languages[it]) }
+
+        /**
+         * The result of [block] on the pages with the texts in [lang]; null when the graph cannot be read. A language module
+         * that fails is left out of the whole page.
+         */
+        fun <T : Any> read(lang: String, block: (KgPages) -> T): T? = database.read { db ->
+            val module = KgLanguageModule.choose(languages, lang)
+            module?.database?.read { block(KgPages(db, lang, KgLanguage(it, module.addon.lang))) } ?: block(KgPages(db, lang))
+        }
     }
 
     private val lock = SynchronizedObject()
@@ -124,7 +143,7 @@ class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>)
 
     override val availability: StateFlow<KgAvailability> = state.asStateFlow()
 
-    /** Looks at the installed add-ons again. True when the graph in use changed, appeared or went. */
+    /** Looks at the installed add-ons again. True when the graph in use, or a language module of it, changed, appeared or went. */
     fun refresh(): Boolean {
         while (true) {
             val before = synchronized(lock) { updates }
@@ -149,17 +168,21 @@ class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>)
     }
 
     private fun findGraph(): Graph? {
-        val installed = try {
-            addons()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "Listing the knowledge graph add-ons failed", e)
-            emptyList()
-        }
-        return installed
+        val base = listed(addons)
             .mapNotNull { addon -> KgDatabase.open(addon.file)?.let { Graph(addon, it) } }
             .minWithOrNull(compareByDescending<Graph> { it.database.meta.created.orEmpty() }.thenBy { it.addon.initials })
+            ?: return null
+        val ofBase = listed(languages).filter { it.forInitials.equals(base.addon.initials, ignoreCase = true) }
+        return Graph(base.addon, base.database, ofBase.sortedBy { it.initials }.mapNotNull { KgLanguageModule.open(it) })
+    }
+
+    private fun <T> listed(installed: () -> List<T>): List<T> = try {
+        installed()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "Listing the knowledge graph add-ons failed", e)
+        emptyList()
     }
 
     override fun lookupWord(verseCodes: List<Int>, strong: String, occurrence: Int?): KgWordResult {
@@ -169,13 +192,13 @@ class KnowledgeGraphService(private val addons: () -> List<KnowledgeGraphAddon>)
     }
 
     override fun page(key: KgKey, lang: String): KgPage =
-        graph?.database?.read { KgPages(it, lang).page(key) } ?: KgPage.Unavailable(key.toString())
+        graph?.read(lang) { it.page(key) } ?: KgPage.Unavailable(key.toString())
 
     override fun rows(key: KgKey, section: String, offset: Int, limit: Int, lang: String): List<KgItem> =
-        graph?.database?.read { KgPages(it, lang).rows(key, section, offset, limit) }.orEmpty()
+        graph?.read(lang) { it.rows(key, section, offset, limit) }.orEmpty()
 
     override fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary> =
-        graph?.database?.read { KgPages(it, lang).search(query, types, limit) }.orEmpty()
+        graph?.read(lang) { it.search(query, types, limit) }.orEmpty()
 
     private companion object {
         const val TAG = "KnowledgeGraphService"

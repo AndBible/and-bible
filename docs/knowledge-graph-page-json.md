@@ -18,8 +18,9 @@ KG_PAGES_UPDATE=1 ./gradlew :sharedLogic:jvmTest --tests "net.bible.sharedlogic.
 - Every property described here is always there. One without a value is `null`, `[]` or `{}`.
 - The order of every list is the order to show it in. The same data always gives the same JSON.
 - All texts are plain text from a file that anyone can have made. Never insert them as HTML.
-- Each text is in the user's language when the graph has it, else in that language without its region, else in English: `pt-BR`, then `pt`,
-  then `en`. A name with none of them is the entity's key. So one page can have texts in several languages.
+- Each text is in the user's language when there is one, else in English. For `pt-BR` it is that of the installed language module for
+  `pt-BR`, or of that for `pt` when there is none for `pt-BR`; then what the graph itself has in `pt-BR`, then in `pt`, then in `en`. A name
+  with none of them is the entity's key. So one page can have texts in several languages.
 - Words of the data (`type`, `kind`, `role`, `certainty`, keys of facts, section ids) are not texts for the user: the renderer has
   a translated label for those it knows. What to do with others is said below.
 - Verses are in the KJVA versification. They must be converted before they are shown or opened in a Bible with another one.
@@ -264,7 +265,8 @@ A reading by which a brother or sister is only a relative, such as a cousin, is 
 ## Sources
 
 `sources` names every source that the page has data from, also for rows that are not among the first 10. The licences require showing
-them.
+them. They are the same with and without a language module: a text of a language module counts as coming from the source of the text that it translates, and
+the module itself is not among them.
 
 | Property | Content |
 |---|---|

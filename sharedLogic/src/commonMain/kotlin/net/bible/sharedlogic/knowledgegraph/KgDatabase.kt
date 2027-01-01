@@ -36,13 +36,17 @@ internal data class KgMeta(
     val created: String?,
     /** The system that the years come from. */
     val chronology: String?,
+    /** Of a language module: the language of its texts. */
+    val lang: String?,
+    /** Of a language module: the initials of the base module that it is for. */
+    val forInitials: String?,
 )
 
 /** A state of a file. Installing a module again gives another one. */
 internal data class KgFileStamp(val size: Long, val modifiedAtMillis: Long?)
 
 /**
- * The database of a knowledge graph, format 1. The file is open only while [read] runs: installing and removing modules
+ * The database of a knowledge graph or of a language module for one, format 1. The file is open only while [read] runs: installing and removing modules
  * replaces and deletes files before anyone is told, which Windows refuses while a file is open.
  *
  * The file comes from anyone, so it is validated before anything else is read from it, and again when it has changed.
@@ -50,6 +54,7 @@ internal data class KgFileStamp(val size: Long, val modifiedAtMillis: Long?)
 internal class KgDatabase private constructor(
     private val file: Path,
     private val connect: (path: String) -> SQLiteConnection,
+    private val schema: KgSchema,
     /** The state of the file when it was opened. A later [read] does not change it, even when the file has changed. */
     val stamp: KgFileStamp,
     /** From the same time as [stamp]. */
@@ -75,7 +80,7 @@ internal class KgDatabase private constructor(
     fun <T> read(block: (SQLiteConnection) -> T): T? = orNull(file, ::isNewFailure) {
         withConnection(file, connect) { db, current ->
             if (current != validStamp) {
-                validate(db, current)
+                validate(db, current, schema)
                 validStamp = current
             }
             block(db).also { if (logged?.stamp != current) logged = null }
@@ -126,52 +131,15 @@ internal class KgDatabase private constructor(
 
         private val isoDate = Regex("""\d{4}-\d{2}-\d{2}""")
 
-        /** The tables of the format and their columns. A file can have more of both. */
-        private val COLUMNS = mapOf(
-            "meta" to "key, value",
-            "source" to "id, key, title, licence, url, attribution",
-            "entity" to "id, key, type, gender",
-            "name" to "entity, lang, kind, name, strong, source",
-            "text" to "entity, lang, kind, text, source",
-            "mention" to "verse, strong, occurrence, entity, kind, certainty, source",
-            "passage" to "entity, first, last, kind, certainty, source",
-            "lexeme" to "entity, strong, source",
-            "relation" to "id, subject, predicate, object, role, seq, certainty, source",
-            "relation_note" to "relation, lang, text",
-            "attribute" to "entity, key, value, lang, certainty, source",
-            "location" to "entity, lat, lon, score, label, certainty, source",
-            "external_id" to "entity, scheme, value",
-            "time" to "entity, kind, sort, year_from, year_to, chronology, certainty, source",
-        )
-
-        /**
-         * The primary keys that a file must have. A lookup is a join by `id`, or takes the rows of many ids; when an id has
-         * thousands of rows, or finding them takes a look at the whole table, a small file could keep the app busy for ever.
-         */
-        private val KEYS = mapOf(
-            "source" to listOf("id"),
-            "entity" to listOf("id"),
-            "relation" to listOf("id"),
-            "text" to listOf("entity", "lang", "kind"),
-            "relation_note" to listOf("relation", "lang"),
-        )
-
-        /** The columns by which rows are looked up for many ids: each must be the first one of an index, as the format says. */
-        private val INDEXED = mapOf(
-            "name" to listOf("entity"),
-            "mention" to listOf("entity"),
-            "passage" to listOf("entity"),
-            "time" to listOf("entity"),
-            "relation" to listOf("subject", "object"),
-        )
-
         /** The database in [file], or null when it is missing, damaged or of another format. Tests replace [connect]. */
-        fun open(file: String, connect: (path: String) -> SQLiteConnection = ::openSqliteImmutable): KgDatabase? {
+        fun open(
+            file: String, schema: KgSchema = KgSchema.BASE, connect: (path: String) -> SQLiteConnection = ::openSqliteImmutable,
+        ): KgDatabase? {
             val path = file.toPath()
             return orNull(path) {
                 withConnection(path, connect) { db, stamp ->
-                    validate(db, stamp)
-                    KgDatabase(path, connect, stamp, readMeta(db))
+                    validate(db, stamp, schema)
+                    KgDatabase(path, connect, schema, stamp, readMeta(db))
                 }
             }
         }
@@ -210,7 +178,7 @@ internal class KgDatabase private constructor(
             return KgFileStamp(metadata.size ?: 0, metadata.lastModifiedAtMillis)
         }
 
-        private fun validate(db: SQLiteConnection, stamp: KgFileStamp) {
+        private fun validate(db: SQLiteConnection, stamp: KgFileStamp, schema: KgSchema) {
             // SQLite itself does not notice when only a part of the last page is missing.
             val size = db.long("PRAGMA page_count") * db.long("PRAGMA page_size")
             if (size != stamp.size) throw UnusableException("truncated file")
@@ -223,7 +191,7 @@ internal class KgDatabase private constructor(
             if (db.long("SELECT count(*) FROM sqlite_master WHERE substr(lower(name), 1, 11) = 'sqlite_stat'") != 0L) {
                 throw UnusableException("it has planner statistics")
             }
-            for ((table, columns) in COLUMNS) {
+            for ((table, columns) in schema.columns) {
                 val plain = db.long(
                     "SELECT count(*) FROM sqlite_master " +
                         "WHERE type = 'table' AND name = '$table' AND sql LIKE 'CREATE TABLE %'"
@@ -231,34 +199,34 @@ internal class KgDatabase private constructor(
                 val found = db.pragma("table_xinfo", table)
                 if (plain != 1L || found.any { it["hidden"] != "0" }) throw UnusableException("no plain table $table")
                 db.prepare("SELECT $columns FROM $table").close()
-                validateKeys(db, table, found)
+                validateKeys(db, table, found, schema)
             }
             val format = db.metaValue("format")
             if (format?.toLongOrNull() !in FORMATS) throw UnusableException("format $format")
         }
 
         /** [columns] are the rows of `table_xinfo`. */
-        private fun validateKeys(db: SQLiteConnection, table: String, columns: List<Map<String, String?>>) {
-            fun isInteger(column: String) =
-                columns.any { it["name"] == column && it["type"].equals("INTEGER", ignoreCase = true) }
+        private fun validateKeys(db: SQLiteConnection, table: String, columns: List<Map<String, String?>>, schema: KgSchema) {
+            fun hasIdType(column: String) =
+                columns.any { it["name"] == column && it["type"].equals(schema.idType, ignoreCase = true) }
 
             val indexes = db.pragma("index_list", table)
 
-            /** Null when the index has another collation: SQLite does not use it to look up a number. */
+            /** Null when the index has another collation: SQLite does not use it to look up an id. */
             fun firstColumn(index: Map<String, String?>): String? = db.pragma("index_xinfo", index["name"].orEmpty())
                 .firstOrNull()?.takeIf { it["coll"].equals("BINARY", ignoreCase = true) }?.get("name")
 
-            KEYS[table]?.let { wanted ->
+            schema.keys[table]?.let { wanted ->
                 val key = columns.filter { it["pk"] != "0" }.sortedBy { it["pk"]?.toInt() }.map { it["name"] }
                 // An INTEGER PRIMARY KEY is the table itself, without an index.
                 val isUsed = indexes.filter { it["origin"] == "pk" }.all { firstColumn(it) == wanted.first() }
-                if (key != wanted || !isInteger(wanted.first()) || !isUsed) {
+                if (key != wanted || !hasIdType(wanted.first()) || !isUsed) {
                     throw UnusableException("$table has another primary key")
                 }
             }
-            INDEXED[table]?.let { wanted ->
+            schema.indexed[table]?.let { wanted ->
                 val first = indexes.filter { it["partial"] == "0" }.mapTo(HashSet()) { firstColumn(it) }
-                wanted.forEach { if (it !in first || !isInteger(it)) throw UnusableException("$table has no index of $it") }
+                wanted.forEach { if (it !in first || !hasIdType(it)) throw UnusableException("$table has no index of $it") }
             }
         }
 
@@ -268,6 +236,8 @@ internal class KgDatabase private constructor(
             datasetVersion = db.metaValue("datasetVersion").orEmpty(),
             created = db.metaValue("created")?.takeIf { isoDate.matches(it) },
             chronology = db.metaValue("chronology")?.ifBlank { null },
+            lang = db.metaValue("lang"),
+            forInitials = db.metaValue("for"),
         )
 
         /** Those of [known] that are in the comma list [key]. */

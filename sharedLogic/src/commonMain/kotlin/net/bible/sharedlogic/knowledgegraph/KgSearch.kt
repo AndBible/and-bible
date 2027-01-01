@@ -32,10 +32,10 @@ internal class KgSearch(private val db: SQLiteConnection, private val texts: KgT
             .query("SELECT ${KgSql.entityColumns()} FROM entity WHERE ${KgSql.knownEntity()}") { KgSql.entity(it) }
             .filter { types.isEmpty() || it.type in types }
         val found = if (wanted.isEmpty()) entities.associateWith { 0 } else {
-            val names = texts.allNames()
+            val names = texts.allNames(entities)
             buildMap {
                 for (entity in entities) {
-                    val ranks = names[entity.id].orEmpty().mapNotNull { rank(foldForSearch(it), wanted) }
+                    val ranks = names.getValue(entity).mapNotNull { rank(foldForSearch(it), wanted) }
                     ranks.minOrNull()?.let { put(entity, it) }
                 }
             }

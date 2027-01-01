@@ -28,8 +28,11 @@ internal class KgNameRow(val entity: Long, val name: KgName, val source: Long)
 /**
  * The names and texts of a graph in the language [lang] of the user, a BCP 47 tag. What is missing in it is taken from the
  * language without its region (`pt-BR`: `pt`), then from English. Every choice of a language is made here.
+ *
+ * A text of the language module [module] comes before all of them. It is a translation and the module names no sources, so
+ * its source is that of the text that it replaces.
  */
-internal class KgTexts(private val db: SQLiteConnection, lang: String) {
+internal class KgTexts(private val db: SQLiteConnection, lang: String, private val module: KgLanguage? = null) {
     /** The languages to look in, the best first. */
     private val languages: List<String> = lang.replace('_', '-').let { listOf(it, it.substringBefore('-'), "en") }
         .filter { it.isNotBlank() }.distinct()
@@ -52,9 +55,10 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String) {
                 "AND name.kind = 'primary' AND name.lang IN ($languageMarks) " +
                 "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)} ORDER BY name.name, name.source"
         }) { NamedText(it.getLong(0), it.getText(1), KgText(it.getText(2), it.getLong(3))) }.groupBy { it.entity }
+        val translated = module?.primaryNames(missing.map { it.key }).orEmpty()
         for (entity in missing) {
-            val best = inBestLanguage(rows[entity.id].orEmpty()) { it.lang }.firstOrNull()
-            names[entity] = best?.text ?: KgText(entity.key, null)
+            val best = inBestLanguage(rows[entity.id].orEmpty()) { it.lang }.firstOrNull()?.text ?: KgText(entity.key, null)
+            names[entity] = translated[entity.key]?.let { KgText(it, best.source) } ?: best
         }
     }
 
@@ -83,7 +87,15 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String) {
     fun summary(entity: KgEntityRow): KgText? = texts(listOf(entity), "summary")[entity.id]
     fun description(entity: KgEntityRow): KgText? = texts(listOf(entity), "description")[entity.id]
 
-    private fun texts(entities: Collection<KgEntityRow>, kind: String): Map<Long, KgText> =
+    private fun texts(entities: Collection<KgEntityRow>, kind: String): Map<Long, KgText> {
+        val ofBase = baseTexts(entities, kind)
+        val translated = module?.texts(entities.map { it.key }, kind).orEmpty()
+        return ofBase + entities.mapNotNull { entity ->
+            translated[entity.key]?.let { entity.id to KgText(it, ofBase[entity.id]?.source) }
+        }
+    }
+
+    private fun baseTexts(entities: Collection<KgEntityRow>, kind: String): Map<Long, KgText> =
         db.queryIds(entities.map { it.id }, kind, *languageArguments, sql = { ids ->
             "SELECT text.entity, text.lang, text.text, text.source FROM text WHERE text.entity IN ($ids) " +
                 "AND text.kind = ? " +
@@ -113,17 +125,25 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String) {
                 { NAME_KINDS.indexOf(it.name.kind) }, { ORIGINAL_LANGUAGES.indexOf(it.name.lang) }, { it.name.name },
             ))
 
-    /** The aliases, then the titles, of the best language that has any. */
-    fun aliases(entity: KgEntityRow): List<KgNameRow> {
+    /** The aliases, then the titles, of the best language that has any, and the ids of their sources. */
+    fun aliases(entity: KgEntityRow): Pair<List<KgName>, List<Long>> {
         val rows = nameRows(
             "name.entity = ${entity.id} AND name.kind <> 'primary' AND name.lang IN ($languageMarks)", *languageArguments,
         )
-        return inBestLanguage(rows) { it.name.lang }
-            .sortedWith(compareBy({ NAME_KINDS.indexOf(it.name.kind) }, { it.name.name.lowercase() }, { it.name.name }))
+        val ofBase = inBestLanguage(rows) { it.name.lang }
+        val names = module?.otherNames(entity.key).orEmpty().ifEmpty { ofBase.map { it.name } }
+        return names.sortedWith(compareBy({ NAME_KINDS.indexOf(it.kind) }, { it.name.lowercase() }, { it.name })) to
+            ofBase.map { it.source }
     }
 
-    /** All names by which the user can look for an entity, by the id of the entity: also those of the fallback languages. */
-    fun allNames(): Map<Long, List<String>> = db.query(
+    /** All names by which the user can look for each of [entities]: also those of the fallback languages. */
+    fun allNames(entities: Collection<KgEntityRow>): Map<KgEntityRow, List<String>> {
+        val ofBase = baseNames()
+        val translated = module?.allNames().orEmpty()
+        return entities.associateWith { ofBase[it.id].orEmpty() + translated[it.key].orEmpty() }
+    }
+
+    private fun baseNames(): Map<Long, List<String>> = db.query(
         "SELECT name.entity, name.name FROM name WHERE name.lang IN ($languageMarks) " +
             "AND name.kind IN (${KgSql.words(NAME_KINDS)}) " +
             "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)}", *languageArguments,
@@ -141,6 +161,12 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String) {
 
     /** The notes of [relations], by the id of the relation. */
     fun relationNotes(relations: Collection<KgRelation>): Map<Long, String> =
+        baseNotes(relations) + module?.relationNotes(relations).orEmpty()
+
+    /** The translated names of the positions of the place [entity], by latitude and longitude. */
+    fun locationLabels(entity: KgEntityRow): Map<Pair<Double, Double>, String> = module?.labels(entity.key).orEmpty()
+
+    private fun baseNotes(relations: Collection<KgRelation>): Map<Long, String> =
         db.queryIds(relations.map { it.id }, *languageArguments, sql = { ids ->
             "SELECT relation_note.relation, relation_note.lang, relation_note.text FROM relation_note " +
                 "WHERE relation_note.relation IN ($ids) AND relation_note.lang IN ($languageMarks) " +

@@ -18,6 +18,7 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import org.junit.Rule
 import org.junit.rules.Timeout
 import kotlin.test.AfterTest
@@ -50,12 +51,14 @@ class KgHostileGraphTest {
         return page as KgPage.Entity
     }
 
-    private fun graph(sql: List<String>, indexes: List<String> = KgTestFiles.INDEXES): KnowledgeGraphService {
+    private fun graph(
+        sql: List<String>, indexes: List<String> = KgTestFiles.INDEXES, languages: List<KnowledgeGraphLanguageAddon> = emptyList(),
+    ): KnowledgeGraphService {
         val entities = listOf("e", "f", "g", "h").mapIndexed { i, name ->
             "INSERT INTO entity VALUES (${i + 1}, 'person:$name', 'person', NULL)"
         }
         val path = files.database("graph${graphs++}.sqlite3", sql = entities + sql, indexes = indexes)
-        return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }
+        return KnowledgeGraphService(languages = { languages }) { listOf(KnowledgeGraphAddon("Graph", path.toString())) }
     }
 
     /** [ROWS] rows for the columns of `relation` after the id; in them `i` is the number of the row. */
@@ -223,6 +226,29 @@ class KgHostileGraphTest {
         )
         assertEquals(ROWS + 1, page.section("memberOf")?.total)
         assertEquals(listOf("note"), page.section("memberOf")?.notes)
+    }
+
+    /** Everything in the language module is about `person:e` and its relatives, or about nothing. */
+    @Test fun aLanguageModuleWithManyRows() {
+        val language = files.languageDatabase("language.sqlite3", sql = listOf(
+            "$NUMBERS INSERT INTO name SELECT 'person:e', 'primary', 'x' || i FROM n",
+            "$NUMBERS INSERT INTO name SELECT 'person:e', 'alias', 'x' || i FROM n",
+            "$NUMBERS INSERT INTO relation_note SELECT 'person:e', 'member-of', 'group:' || i, 'note ' || i FROM n",
+            "$NUMBERS INSERT INTO text SELECT 'group:' || i, 'summary', 'text ' || i FROM n",
+            "$NUMBERS INSERT INTO label SELECT 'person:e', 1, 1, 'label ' || i FROM n",
+        ))
+        val graph = graph(listOf(
+            "$NUMBERS INSERT INTO entity SELECT 100 + i, 'group:' || i, 'group', NULL FROM n",
+            relations(0, "1, 'member-of', 100 + i, NULL, NULL, 'stated'"),
+            "$NUMBERS INSERT INTO location SELECT 1, 1, 1, i, NULL, 'stated', 1 FROM n",
+        ), languages = listOf(KnowledgeGraphLanguageAddon("Xx", language.toString(), "xx", "Graph")))
+        assertTrue(graph.refresh())
+        val (page, time) = measureTimedValue { graph.entityPage("person:e", "xx") }
+        assertTrue(time < 15.seconds, "$time")
+        assertEquals("x1", page.name)
+        assertEquals(ROWS, page.section("memberOf")?.total)
+        assertEquals("note 1", page.section("memberOf")!!.items.first().note)
+        assertEquals("label 1", page.section("locations")!!.items.first().label)
     }
 
     @Test fun manyFactsWithManyAlternatives() {

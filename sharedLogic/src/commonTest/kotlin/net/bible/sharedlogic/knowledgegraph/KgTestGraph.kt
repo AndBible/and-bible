@@ -18,6 +18,7 @@
 package net.bible.sharedlogic.knowledgegraph
 
 import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 
 /** A small graph in the making: entities are named by their keys, and have ids in the order in which they are first used. */
 class KgTestGraph {
@@ -79,10 +80,12 @@ class KgTestGraph {
 
     fun open(
         files: KgTestFiles, name: String = "graph.sqlite3", meta: Map<String, String?> = emptyMap(),
+        languages: List<KnowledgeGraphLanguageAddon> = emptyList(),
     ): KnowledgeGraph {
         for (source in 1..9) insert("source", source, "s$source", "Source $source", "CC0", "https://example.org/$source", "By $source")
         val path = files.database(name, meta, sql = sql)
-        return KnowledgeGraphService { listOf(KnowledgeGraphAddon("Graph", path.toString())) }.also { check(it.refresh()) }
+        return KnowledgeGraphService(languages = { languages }) { listOf(KnowledgeGraphAddon("Graph", path.toString())) }
+            .also { check(it.refresh()) }
     }
 }
 

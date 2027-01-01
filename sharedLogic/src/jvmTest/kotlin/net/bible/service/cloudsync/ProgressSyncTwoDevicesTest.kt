@@ -224,6 +224,7 @@ class ProgressSyncTwoDevicesTest {
             override fun clearCaches() {}
             override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
             override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
+            override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
         })
         documents = DocumentSync(device.env, CloudSyncProvider { sync }, starter, watcher, docSettings, { error("no backup") })
         // As SharedBindings builds it: the row is followed through Room's invalidation tracker only.

@@ -351,6 +351,7 @@ class SharedAppStartupTest {
             override fun clearCaches() {}
             override val readingPlans: Map<String, AddonReadingPlan> = emptyMap()
             override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
+            override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
         },
     ).also { watchers += it }
 
