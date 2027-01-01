@@ -288,7 +288,7 @@ class OldMonolithicRestoreRollbackTest {
         try {
             adapterField.set(cloud, adapter)
             startedField.set(cloud, syncFinished)
-            // The real beforeRestore suspends in CloudSync.waitUntilFinished.
+            // The real withSyncOff suspends in CloudSync.waitUntilFinished.
             restore = async(kotlinx.coroutines.Dispatchers.IO) {
                 backup.restoreOldMonolithicDatabase(source.inputStream().source())
             }

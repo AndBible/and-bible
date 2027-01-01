@@ -45,6 +45,22 @@ private const val SQLITE_NOTADB = 26
 internal val SIBLING_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
 
 /**
+ * The copy of a database from before a cloud "Merge data", kept beside it until the merge ends; [MERGE_PARTIAL_SUFFIX]
+ * while it is being written. Left by a merge that was cut off, the next sync pass puts it in place of the database
+ * (`CloudSync.recoverInterruptedMerge`).
+ */
+internal const val MERGE_ORIGINAL_SUFFIX = ".merge-original"
+internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
+
+/**
+ * What belongs to the content of one database file and must not outlive it (#4443): a restore moves these away with the
+ * file, or they would be applied to the data that replaced it ([deleteUnfinishedMerge] is the reset's part). The
+ * exception is a damaged file set aside ([moveCorruptAside]): the copy from before an unfinished merge is then the
+ * user's only whole one, so it stays, and the next sync pass puts it back.
+ */
+internal val CONTENT_BOUND_SUFFIXES = SIBLING_SUFFIXES + listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)
+
+/**
  * The configuration every app database is built with: the bundled SQLite driver ([sqliteDriverFactory]),
  * queries on [Dispatchers.IO] and TRUNCATE journaling (which makes Room 3's pool a single connection).
  * Migrations are added per database by the caller.
@@ -222,6 +238,16 @@ internal fun corruptTarget(path: String): String {
 @VisibleForTesting
 fun userVersionOrZero(path: String): Int =
     if (FileSystem.SYSTEM.metadataOrNull(path.toPath())?.isRegularFile == true) readUserVersion(path) else 0
+
+/**
+ * Ends the unfinished cloud merge of the database [name], if any, before the user's reset deletes that database (#4443).
+ * Throws when that fails. Call it first: cut off in between, the reset can be repeated, whereas a copy that outlives
+ * the database would replace whatever is added to the new one.
+ */
+internal fun deleteUnfinishedMerge(name: String) {
+    val path = DatabaseContainer.host.databasePath(name)
+    for (suffix in listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX)) FileSystem.SYSTEM.delete((path + suffix).toPath(), mustExist = false)
+}
 
 /** [android.content.Context.deleteDatabase], plus Room 3's `<name>.lck` lock file, which it does not know about. */
 fun deleteAppDatabase(name: String): Boolean {

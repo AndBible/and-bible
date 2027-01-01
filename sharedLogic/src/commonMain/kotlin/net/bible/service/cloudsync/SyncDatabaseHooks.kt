@@ -139,8 +139,10 @@ enum class SyncableDatabaseDefinition {
         )
     }
 
-    fun isSyncEnabled(settings: AppSettings) = settings.getBoolean("sync_enable_" + name.lowercase(), false)
-    fun setSyncEnabled(settings: AppSettings, value: Boolean) = settings.setBoolean("sync_enable_" + name.lowercase(), value)
+    /** The key of this category's sync switch in the settings. */
+    internal val syncEnabledKey get() = "sync_enable_" + name.lowercase()
+    fun isSyncEnabled(settings: AppSettings) = settings.getBoolean(syncEnabledKey, false)
+    fun setSyncEnabled(settings: AppSettings, value: Boolean) = settings.setBoolean(syncEnabledKey, value)
     val accessor get() = DatabaseContainer.databaseAccessorsByCategory[this]!!
     suspend fun lastSynchronized(settings: AppSettings): Long? = if (!isSyncEnabled(settings)) null else accessor.dao.getLong(LAST_SYNCHRONIZED_KEY)
 
@@ -149,6 +151,12 @@ enum class SyncableDatabaseDefinition {
         val nameToCategory = ALL.associateBy { it.name }
         val filenameToCategory = ALL.associateBy { it.filename }
     }
+}
+
+/** Forgets the cloud this database was synchronized with, as after a restore: its next sync joins afresh. The change log stays. */
+internal suspend fun SyncableRoomDatabase.clearSyncState() {
+    syncDao().clearSyncStatus()
+    syncDao().clearSyncConfiguration()
 }
 
 class SyncableDatabaseAccessor<T: SyncableRoomDatabase>(
