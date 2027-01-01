@@ -605,6 +605,13 @@ describe("the panel", () => {
 });
 
 describe("the journeys", () => {
+    it("have buttons that a screen reader tells apart, and a drawing that it leaves out", async () => {
+        await show(journeyMap);
+        const labels = all(".kg-map-leg button[aria-pressed]").map(b => b.attributes("aria-label"));
+        expect(labels).toEqual(["Show only this part: The long walk", "Show only this part: The homeward walk"]);
+        expect(all(".kg-map-canvas svg, .kg-map-canvas .kg-map-place").filter(e => !e.element.closest("[aria-hidden=true]"))).toEqual([]);
+    });
+
     it("list their legs and stops as text", async () => {
         await show(journeyMap);
         expect(journey().get("h3 a").text()).toBe("The wandering");

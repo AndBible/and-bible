@@ -22,6 +22,7 @@
       <span v-if="journey.doubt" class="kg-uncertain">{{ journey.doubt }}</span>
       <button
           v-if="journey.canShowAlone" type="button" class="kg-map-button" :aria-pressed="isPressed(r, null)"
+          :aria-label="`${strings.kgMapOnlyJourney}: ${journey.route.event.name}`"
           @click.stop="$emit('choose', r, null)"
       >
         {{ strings.kgMapOnlyJourney }}
@@ -33,7 +34,10 @@
           <a v-if="part.event" :href="kgLink('entity/' + part.event.key)"><bdi dir="auto">{{ part.event.name }}</bdi></a>
           <template v-if="part.doubt">{{ " " }}<span class="kg-uncertain">{{ part.doubt }}</span></template>
           <div v-if="canChoose">
-            <button type="button" class="kg-map-button" :aria-pressed="isPressed(r, l)" @click.stop="$emit('choose', r, l)">
+            <button
+                type="button" class="kg-map-button" :aria-pressed="isPressed(r, l)"
+                :aria-label="`${strings.kgMapOnlyPart}: ${(part.event ?? journey.route.event).name}`" @click.stop="$emit('choose', r, l)"
+            >
               {{ strings.kgMapOnlyPart }}
             </button>
           </div>

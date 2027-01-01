@@ -359,7 +359,8 @@ function createMap(at: HTMLElement) {
     map.createPane("kgBase").style.zIndex = "200";
     // Above the lines and below the marks: a name has to be readable where an arrowhead is under it.
     map.createPane("kgArrows").style.zIndex = "450";
-    map.getPane("markerPane")!.setAttribute("aria-hidden", "true");
+    // The page says all of it in text.
+    for (const pane of ["kgBase", "overlayPane", "kgArrows", "markerPane"]) map.getPane(pane)!.setAttribute("aria-hidden", "true");
     fitView({animate: false});
     lines = L.layerGroup().addTo(map);
     candidateMarks = L.layerGroup().addTo(map);
