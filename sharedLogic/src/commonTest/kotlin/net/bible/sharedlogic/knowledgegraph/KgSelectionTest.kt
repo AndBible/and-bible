@@ -79,6 +79,18 @@ class KgSelectionTest {
         }
     }
 
+    @Test
+    fun aSelectionGoesOnAfterVersesThatKjvaHasElsewhere() {
+        // 14:23, 14:24-26 (Rom 16:25-27) and 15:1-4.
+        assertEquals(KgKey.Verses(45014023, 45015004),
+            keyIn("Synodal", BibleBook.ROM, 14, 23, endChapter = 15, endVerse = 4))
+    }
+
+    @Test
+    fun onlyDeuterocanonicalVersesAreTheirOwnRange() {
+        assertEquals(KgKey.Verses(74001001, 74001003), keyIn("Catholic", BibleBook.DAN, 3, 24, endVerse = 26))
+    }
+
     /** Catholic Dan 3:24-90 is the Prayer of Azariah, a book of its own after Revelation in KJVA. */
     @Test
     fun deuterocanonicalAdditionsDoNotStretchTheRange() {

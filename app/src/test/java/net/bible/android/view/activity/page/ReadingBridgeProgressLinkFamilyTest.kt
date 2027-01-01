@@ -223,8 +223,9 @@ class ReadingBridgeProgressLinkFamilyTest {
     }
 
     @Test fun exploreOfAPageThatIsGoneWhenItsTurnComesOpensNothing() = withKnowledgeGraph {
+        val otherWindow = repo.addNewWindow(repo.activeWindow)
         bridge.exploreVerses("KJV", kjvOrdinal(22, 3), -1)
-        session.dispose()
+        session.window = otherWindow
         shadowOf(android.os.Looper.getMainLooper()).idle()
         assertTrue(openedGraphPages.isEmpty())
     }

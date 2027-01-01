@@ -23,6 +23,8 @@ import org.crosswire.jsword.passage.VerseRange
 /** Tobit, the first book after Revelation. The format has no data from here on. */
 private const val FIRST_DEUTEROCANONICAL_CODE = 67_000_000
 
+private const val MAX_SKIPPED_VERSES = 3
+
 /**
  * The page of the verses of [range]. Every verse is converted, because the ends alone can be verses without a
  * counterpart, such as a psalm title.
@@ -46,11 +48,21 @@ fun KgKey.Companion.of(range: VerseRange): KgKey {
     return KgKey.Verses(run.first(), run.last())
 }
 
-/** Whether [next] is in the chapter of [code] or in the one after it, which can be in the next book. */
+/**
+ * Whether [next] follows [code] in KJVA, in the same chapter or at the start of the next one. [MAX_SKIPPED_VERSES] may
+ * be missing between them, for verses of the selection without a counterpart.
+ */
 private fun areNeighbours(code: Int, next: Int): Boolean {
-    val chapters = next / 1000 - code / 1000
-    if (chapters <= 1) return true
     val verse = KgVerseCodes.decode(code) ?: return false
-    val isLastChapter = verse.chapter == KJVA.getLastChapter(verse.book)
-    return isLastChapter && next / 1000 == (code / 1_000_000 + 1) * 1000 + 1
+    val nextVerse = KgVerseCodes.decode(next) ?: return false
+    if (verse.book == nextVerse.book && verse.chapter == nextVerse.chapter) {
+        return nextVerse.verse - verse.verse - 1 <= MAX_SKIPPED_VERSES
+    }
+    val startsNextChapter = when (next / 1_000_000 - code / 1_000_000) {
+        0 -> nextVerse.chapter == verse.chapter + 1
+        1 -> nextVerse.chapter == 1 && verse.chapter == KJVA.getLastChapter(verse.book)
+        else -> false
+    }
+    val leftInChapter = KJVA.getLastVerse(verse.book, verse.chapter) - verse.verse
+    return startsNextChapter && leftInChapter + nextVerse.verse - 1 <= MAX_SKIPPED_VERSES
 }
