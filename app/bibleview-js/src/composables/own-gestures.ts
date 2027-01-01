@@ -21,19 +21,32 @@
 
 import {setupDocumentEventListener} from "@/utils";
 
-/** The event from native can arrive after the touch has ended. Volume keys send the same ones, so no longer. */
-const AFTER_MS = 300;
+/** In pixels: native takes a movement of 40 for a swipe. */
+const SWIPE = 30;
+/**
+ * The event from native can come before the page sees the end of the touch, or half a second after it on a slow device.
+ * The limit is only for a swipe that native did not take for one, and then sends nothing for.
+ */
+const LATEST_MS = 2000;
 
 export function useOwnGestures() {
     let touching = false;
-    let endedAt = -Infinity;
+    let startX = 0;
+    /** The event for the swipe that is going on has been there already. */
+    let answered = false;
+    let swipedAt = -Infinity;
 
     const options = {capture: true, passive: true};
     setupDocumentEventListener("touchstart", (event: TouchEvent) => {
         // A first finger starts over, whatever became of the touch before it.
-        if (event.touches.length === event.changedTouches.length) touching = false;
+        const isFirst = event.touches.length === event.changedTouches.length;
+        if (isFirst) touching = false;
         const target = event.target as Element | null;
         if (!target?.closest("[data-own-gestures]")) return;
+        if (isFirst) {
+            startX = event.changedTouches[0].clientX;
+            answered = false;
+        }
         touching = true;
         // When the element under the finger is removed meanwhile, only that element gets the end of the touch.
         target.addEventListener("touchend", end as EventListener, {passive: true});
@@ -43,14 +56,25 @@ export function useOwnGestures() {
     function end(event: TouchEvent) {
         if (!touching || event.touches.length > 0) return;
         touching = false;
-        endedAt = Date.now();
+        if (!answered && Math.abs(event.changedTouches[0].clientX - startX) >= SWIPE) swipedAt = Date.now();
     }
 
     setupDocumentEventListener("touchend", end, options);
     setupDocumentEventListener("touchcancel", end, options);
 
-    /** Whether the gesture that is going on, or has just ended, belongs to such an element. */
-    const isOwnGesture = () => touching || Date.now() - endedAt < AFTER_MS;
+    /**
+     * Whether a page turn from native comes of a swipe on such an element, and is to be ignored. Only one for each swipe:
+     * volume keys send the same events.
+     */
+    function takeOwnSwipe(): boolean {
+        if (touching) {
+            answered = true;
+            return true;
+        }
+        const isOwn = Date.now() - swipedAt < LATEST_MS;
+        swipedAt = -Infinity;
+        return isOwn;
+    }
 
-    return {isOwnGesture};
+    return {takeOwnSwipe};
 }

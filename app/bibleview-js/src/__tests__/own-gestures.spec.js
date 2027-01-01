@@ -22,13 +22,13 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {defineComponent, h} from "vue";
 import {useOwnGestures} from "@/composables/own-gestures";
 
-let wrapper, isOwnGesture;
+let wrapper, takeOwnSwipe;
 
 beforeEach(() => {
     vi.useFakeTimers();
     wrapper = mount(defineComponent({
         setup() {
-            ({isOwnGesture} = useOwnGestures());
+            ({takeOwnSwipe} = useOwnGestures());
             return () => h("div", [h("div", {"data-own-gestures": ""}, [h("i")]), h("p")]);
         },
     }), {attachTo: document.body});
@@ -38,68 +38,79 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-/** [down] is how many fingers are on the screen after the event. */
-function touch(type, selector, down = type === "touchstart" ? 1 : 0, changed = 1) {
+/** [x] is where the finger is, [down] how many fingers are on the screen after the event. */
+function touch(type, element, x = 0, down = type === "touchstart" ? 1 : 0) {
     const event = new Event(type, {bubbles: true});
     Object.defineProperty(event, "touches", {value: {length: down}});
-    Object.defineProperty(event, "changedTouches", {value: {length: changed}});
-    wrapper.find(selector).element.dispatchEvent(event);
+    Object.defineProperty(event, "changedTouches", {value: [{clientX: x}]});
+    (typeof element === "string" ? wrapper.find(element).element : element).dispatchEvent(event);
 }
+const swipe = (selector, by = 200) => {
+    touch("touchstart", selector, 300);
+    touch("touchend", selector, 300 - by);
+};
 
-describe("own gestures", () => {
-    it("has none at first, and none for a touch elsewhere", () => {
-        expect(isOwnGesture()).toBe(false);
+describe("page turns from native", () => {
+    it("are let through without a touch, and after a swipe elsewhere", () => {
+        expect(takeOwnSwipe()).toBe(false);
         touch("touchstart", "p");
-        expect(isOwnGesture()).toBe(false);
-        touch("touchend", "p");
-        expect(isOwnGesture()).toBe(false);
+        expect(takeOwnSwipe()).toBe(false);
+        touch("touchend", "p", 200);
+        expect(takeOwnSwipe()).toBe(false);
     });
 
-    it.each(["touchend", "touchcancel"])("lasts while the touch does and 300 ms after %s", end => {
+    it("are held back while such an element is touched", () => {
         touch("touchstart", "i");
         vi.advanceTimersByTime(5000);
-        expect(isOwnGesture()).toBe(true);
-        touch(end, "i");
-        vi.advanceTimersByTime(299);
-        expect(isOwnGesture()).toBe(true);
-        vi.advanceTimersByTime(1);
-        expect(isOwnGesture()).toBe(false);
+        expect(takeOwnSwipe()).toBe(true);
     });
 
-    it("ends when the last finger is up", () => {
-        touch("touchstart", "i");
-        touch("touchstart", "p", 2);
-        touch("touchend", "i", 1);
-        vi.advanceTimersByTime(1000);
-        expect(isOwnGesture()).toBe(true);
-        touch("touchend", "p");
-        vi.advanceTimersByTime(300);
-        expect(isOwnGesture()).toBe(false);
+    // Seen on an emulator: 460 ms after the end of the touch.
+    it.each([["left", 200], ["right", -200]])("are held back once after a swipe to the %s, also late", (_, by) => {
+        swipe("i", by);
+        vi.advanceTimersByTime(1500);
+        expect(takeOwnSwipe()).toBe(true);
+        // A volume key.
+        expect(takeOwnSwipe()).toBe(false);
     });
 
-    it("starts again with a new touch within the 300 ms", () => {
-        touch("touchstart", "i");
-        touch("touchend", "i");
-        vi.advanceTimersByTime(200);
-        touch("touchstart", "i");
-        vi.advanceTimersByTime(1000);
-        expect(isOwnGesture()).toBe(true);
+    it("are let through after the swipe when the one for it came during the touch", () => {
+        touch("touchstart", "i", 300);
+        expect(takeOwnSwipe()).toBe(true);
+        touch("touchend", "i", 100);
+        expect(takeOwnSwipe()).toBe(false);
+        swipe("i");
+        expect(takeOwnSwipe()).toBe(true);
     });
 
-    it("ends also when the element under the finger was removed meanwhile", () => {
+    it("are let through after a tap, and long after a swipe", () => {
+        swipe("i", 5);
+        expect(takeOwnSwipe()).toBe(false);
+        swipe("i");
+        vi.advanceTimersByTime(2000);
+        expect(takeOwnSwipe()).toBe(false);
+    });
+
+    it("are held back until the last finger is up", () => {
+        touch("touchstart", "i", 300);
+        touch("touchstart", "p", 300, 2);
+        touch("touchend", "i", 300, 1);
+        expect(takeOwnSwipe()).toBe(true);
+        touch("touchend", "p", 300);
+        expect(takeOwnSwipe()).toBe(false);
+    });
+
+    it("are let through when a first finger touches elsewhere, though the end was never seen", () => {
+        touch("touchstart", "i");
+        touch("touchstart", "p");
+        expect(takeOwnSwipe()).toBe(false);
+    });
+
+    it("are let through when the touched element was removed before the end", () => {
         const element = wrapper.find("i").element;
         touch("touchstart", "i");
         element.remove();
-        const event = new Event("touchend", {bubbles: true});
-        Object.defineProperty(event, "touches", {value: {length: 0}});
-        element.dispatchEvent(event);
-        vi.advanceTimersByTime(300);
-        expect(isOwnGesture()).toBe(false);
-    });
-
-    it("is over when a first finger touches elsewhere, though the end was never seen", () => {
-        touch("touchstart", "i");
-        touch("touchstart", "p");
-        expect(isOwnGesture()).toBe(false);
+        touch("touchend", element);
+        expect(takeOwnSwipe()).toBe(false);
     });
 });
