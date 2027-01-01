@@ -18,6 +18,7 @@ import net.bible.sharedcore.readingplan.ReadingPlanSource
 import net.bible.sharedcore.search.EpubSearchService
 import net.bible.android.control.speak.SpeakPlatform
 import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
@@ -114,6 +115,7 @@ class SharedBindingsPortsTest {
             assertTrue(graph.availability.value is KgAvailability.Available)
         } finally {
             Books.installed().removeBooksListener(watcher.listener)
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
             StrongsOverlays.provider = savedProvider
         }
     }

@@ -40,6 +40,7 @@ import net.bible.android.control.search.SearchControl
 import net.bible.android.control.link.WindowMode
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.service.history.HistoryItem
 import net.bible.service.history.HistoryManager
 import net.bible.service.history.HistoryPlatform
@@ -187,6 +188,27 @@ class ReadingLinkHandlerTest {
         assertFalse(handler.handle("epub-ref://?book=KJV&toKey=ch1&toId="))
         assertFalse(handler.handle("epub-ref://?book=NoSuchBook&toKey=ch1&toId="))
         assertEquals(0, epubOpened)
+    }
+
+    @Test fun knowledgeGraphLinkOpensItsPage() {
+        assertTrue(handler.handle("ab-kg://open?key=entity%2Fperson%3Aalef"))
+        assertEquals("entity/person:alef", shownKey?.getOsisRef())
+        assertEquals(KnowledgeGraphBookManager.INITIALS, shownDocument?.initials)
+    }
+
+    @Test fun malformedOrMissingKnowledgeGraphKeyOpensStart() {
+        assertTrue(handler.handle("ab-kg://open?key=nonsense"))
+        assertEquals("start", shownKey?.getOsisRef())
+        assertTrue(handler.handle("ab-kg://open?key=entity%2Fperson%3Aalef"))
+        assertTrue(handler.handle("ab-kg://open"))
+        assertEquals("start", shownKey?.getOsisRef())
+    }
+
+    /** The text is what `kgLink` of bibleview-js writes for this key (`knowledge-graph.spec.js` has the same pair). */
+    @Test fun knowledgeGraphLinkAsThePageWritesItKeepsTheKey() {
+        val link = "ab-kg://open?key=entity%2Fperson%3Aa%2Fb%20%26c%2Bd%25e%20%22q%22%20'(x)!*%20%C3%BC%20%CE%91%CE%B2%20%23f"
+        assertTrue(handler.handle(link))
+        assertEquals("entity/person:a/b &c+d%e \"q\" '(x)!* ü Αβ #f", shownKey?.getOsisRef())
     }
 
     @Test fun downloadSchemeOpensDownloadSearch() {

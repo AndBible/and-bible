@@ -1,0 +1,400 @@
+/*
+ * Copyright (c) 2026 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package net.bible.android.control.page
+
+import android.os.Looper
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import net.bible.android.TEST_SDK
+import net.bible.android.TestBibleApplication
+import net.bible.android.control.document.canDelete
+import net.bible.android.control.link.LinkControl
+import com.nhaarman.mockitokotlin2.mock
+import com.nhaarman.mockitokotlin2.whenever
+import net.bible.android.control.page.window.Window
+import net.bible.android.control.page.window.WindowView
+import net.bible.android.control.page.window.WindowLayout.WindowState
+import net.bible.android.control.page.window.WindowRepository
+import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.android.database.WorkspaceEntities
+import net.bible.service.cloudsync.DocumentSyncProvider
+import net.bible.service.cloudsync.documents.DocumentSyncSettings
+import net.bible.service.cloudsync.documents.isSyncableDocument
+import net.bible.service.common.CommonUtils
+import net.bible.service.history.HistoryItem
+import net.bible.service.history.HistoryManager
+import net.bible.service.history.HistoryPlatform
+import net.bible.service.llm.tools.AiDocumentFilter
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.sharedcore.cloud.DocumentSyncStarter
+import net.bible.sharedcore.platform.AppCoroutineScope
+import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.platform.AddonCatalog
+import net.bible.test.DatabaseResetter
+import org.crosswire.common.util.KUri
+import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.NullBackend
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.book.sword.SwordGenBook
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.koin.java.KoinJavaComponent.get
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
+
+/** Knowledge graph pages in windows and history, with the graph installed as an add-on, removed and installed again. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class KnowledgeGraphPageTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private lateinit var repo: WindowRepository
+    private lateinit var previousRepo: WindowRepository
+    private lateinit var scope: CoroutineScope
+    /** The test's own watcher, so that its work can be waited for. */
+    private val watcherScope = AppCoroutineScope()
+    private val launcher = OrderedLauncher(watcherScope)
+    private lateinit var watcher: BookInstallWatcher
+    private val history get() = get<HistoryManager>(HistoryManager::class.java)
+    private val window: Window get() = repo.activeWindow
+    private val page get() = window.pageManager.currentGeneralBook
+    private val installed get() = Books.installed().getBook(KnowledgeGraphBookManager.INITIALS)
+    private val alef = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
+
+    @Before fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        DatabaseResetter.resetDatabase()
+        val starter = object : DocumentSyncStarter {
+            override fun start(push: List<String>, download: List<String>, remove: List<String>, purge: List<String>, uninstall: List<String>) = Unit
+            override fun stop() = Unit
+            override fun pushDocuments(initials: List<String>) = Unit
+        }
+        watcher = BookInstallWatcher(launcher, starter, get(DocumentSyncProvider::class.java),
+            get(DocumentSyncSettings::class.java), get(AddonCatalog::class.java), get(KnowledgeGraphService::class.java))
+        watcher.startListening()
+        previousRepo = CommonUtils.windowControl.windowRepository
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        repo = WindowRepository(scope)
+        CommonUtils.windowControl.windowRepository = repo
+        repo.initializeAtEdge()
+        history.clear()
+    }
+
+    @After fun tearDown() {
+        try {
+            removeAddon()
+        } finally {
+            try {
+                // Hand the installed books back to the application's own watcher.
+                Books.installed().removeBooksListener(watcher.listener)
+                get<BookInstallWatcher>(BookInstallWatcher::class.java).startListening()
+                watcherScope.coroutineContext[Job]!!.cancel()
+                history.clear()
+                repo.clear()
+                scope.cancel()
+                CommonUtils.windowControl.windowRepository = previousRepo
+                DatabaseResetter.resetDatabase()
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+    }
+
+    private fun addonBook(): Book = SwordGenBook(SwordBookMetaData("""
+        [KgAddon]
+        Description=KgAddon
+        ModDrv=RawGenBook
+        Category=And Bible
+        Lang=en
+        AndBibleProvidesKnowledgeGraph=graph.sqlite3
+    """.trimIndent().encodeToByteArray(), "KgAddon").apply { location = KUri(folder.root.toURI().toString()) }, NullBackend())
+
+    private fun installAddon() {
+        val file = File(folder.root, "graph.sqlite3")
+        if (!file.exists()) {
+            File("../sharedLogic/src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3").copyTo(file)
+        }
+        Books.installed().addBook(addonBook())
+        awaitChange()
+        assertNotNull(installed)
+    }
+
+    private fun removeAddon() {
+        Books.installed().getBook("KgAddon")?.let { Books.installed().removeBook(it) }
+        awaitChange()
+        assertNull(installed)
+    }
+
+    private fun awaitChange() {
+        runBlocking { withTimeout(30_000) { launcher.joinAll() } }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun open(key: KnowledgeGraphBookKey) =
+        window.pageManager.setCurrentDocumentAndKey(KnowledgeGraphBookManager.book, key)
+
+    private fun shownPage(): KgPage = runBlocking { (page.currentPageContent() as KnowledgeGraphDocument).page }
+
+    private fun saveAndReload() {
+        val id = window.id
+        repo.saveIntoDb(false)
+        runBlocking { repo.persistence.awaitPersisted() }
+        runBlocking { repo.loadFromDb(repo.id) }
+        assertNotNull(repo.getWindow(id))
+    }
+
+    private fun historyEntity(key: String) = WorkspaceEntities.HistoryItem(
+        window.id, net.bible.android.database.DbDate(1000), KnowledgeGraphBookManager.INITIALS, key, null)
+
+    @Test fun `without the add-on there is no trace`() {
+        assertNull(installed)
+        history.restoreFrom(window, listOf(historyEntity(alef.getOsisRef())))
+        assertEquals(emptyList<Any>(), history.getHistory(window.id))
+        assertEquals("yet it is kept", listOf(alef.getOsisRef()), history.getEntities(window.id).map { it.key })
+        assertFalse(Books.installed().getBooks().any { it.isKnowledgeGraph })
+        assertFalse(page.currentDocument?.isKnowledgeGraph == true)
+    }
+
+    @Test fun `opening an entity gives its document`() {
+        installAddon()
+        open(alef)
+        val document = runBlocking { page.currentPageContent() }
+        val map = runBlocking { document.contentMap() }
+        assertEquals("`knowledge-graph`", map["type"])
+        assertEquals("`entity/person:alef`", map["key"])
+        assertTrue(map["page"].toString().contains("person:alef"))
+        assertEquals("Alef", (shownPage() as KgPage.Entity).name)
+        assertEquals("Alef", page.key!!.getName())
+        assertFalse(page.isSpeakable)
+        assertFalse(window.pageManager.hasStrongs)
+        assertFalse(page.isSearchable)
+        assertFalse(page.isSyncable)
+    }
+
+    @Test fun `next and previous and scrolling do not move the page`() {
+        installAddon()
+        open(alef)
+        runBlocking { page.next(); page.previous() }
+        assertEquals(alef, page.key)
+        assertEquals(alef, page.getKeyPlus(alef, 1, KnowledgeGraphBookManager.book))
+        assertFalse(page.updateKeyFromScrolledOsisRef("Gen.1.1"))
+        assertEquals(alef, page.key)
+    }
+
+    @Test fun `choosing the book shows the start page`() {
+        installAddon()
+        window.pageManager.setCurrentDocument(installed)
+        assertTrue(window.pageManager.currentPage === page)
+        assertEquals("start", page.key!!.getOsisRef())
+        assertTrue(shownPage() is KgPage.Start)
+    }
+
+    @Test fun `choosing the book from an entity page opens the start page and records the entity`() {
+        installAddon()
+        open(alef)
+        val recording = HistoryManager(CommonUtils.windowControl, object : HistoryPlatform {
+            override fun screenHistoryItem(window: Window, screenToken: Any?): HistoryItem? = null
+            override fun isOnReadingScreen() = true
+            override fun leaveCurrentScreen() = Unit
+        })
+        try {
+            window.pageManager.setCurrentDocument(installed)
+            assertEquals("start", page.key!!.getOsisRef())
+            assertEquals(listOf(alef.getOsisRef()), recording.getEntities(window.id).map { it.key })
+        } finally {
+            HistoryManager.resetInstanceForTest()
+        }
+    }
+
+    @Test fun `choosing the book from a Bible opens the start page`() {
+        installAddon()
+        open(alef)
+        window.pageManager.setCurrentDocument(window.pageManager.currentBible.currentDocument)
+        assertTrue(window.pageManager.isBibleShown)
+        window.pageManager.setCurrentDocument(installed)
+        assertTrue(window.pageManager.currentPage === page)
+        assertEquals("start", page.key!!.getOsisRef())
+    }
+
+    @Test fun `the book is never a default document`() {
+        installAddon()
+        // Nothing but the graph, whatever general books the test environment has.
+        val others = Books.installed().getBooks { it.bookCategory == BookCategory.GENERAL_BOOK && !it.isKnowledgeGraph }
+        others.forEach { Books.installed().removeBook(it) }
+        val setting = "default-${BookCategory.GENERAL_BOOK.name}"
+        val previous = CommonUtils.settings.getString(setting, null)
+        try {
+            assertNull(page.currentDocument)
+            CommonUtils.settings.setString(setting, KnowledgeGraphBookManager.INITIALS)
+            assertNull(page.currentDocument)
+        } finally {
+            CommonUtils.settings.setString(setting, previous)
+            others.forEach { Books.installed().addBook(it) }
+        }
+    }
+
+    @Test fun `a hidden window loads the changed page when it is shown`() {
+        installAddon()
+        open(alef)
+        window.loadText()
+        window.windowState = WindowState.MINIMISED
+        val generation = window.contentLoadGeneration
+        removeAddon()
+        assertEquals("nothing is loaded while hidden", generation, window.contentLoadGeneration)
+        window.windowState = WindowState.VISIBLE
+        // A view that is up to date: only a forgotten document makes the window load again.
+        window.bibleView = mock<WindowView>().also { whenever(it.lastUpdated).thenReturn(Long.MAX_VALUE) }
+        window.updateOrScroll()
+        assertTrue(window.contentLoadGeneration > generation)
+    }
+
+    @Test fun `a change during the first load loads the window again`() {
+        installAddon()
+        open(alef)
+        val before = window.contentLoadGeneration
+        window.loadText()
+        val first = window.contentLoadGeneration
+        assertTrue(first > before)
+        removeAddon()
+        assertTrue(window.contentLoadGeneration > first)
+    }
+
+    @Test fun `a page without a key shows the start page`() {
+        installAddon()
+        page.setCurrentDocument(installed)
+        assertTrue(shownPage() is KgPage.Start)
+    }
+
+    @Test fun `a link opens the page`() {
+        installAddon()
+        val linkControl = get<LinkControl>(LinkControl::class.java)
+        linkControl.openKnowledgeGraph(KgKey.Entity("person:alef"))
+        shadowOf(Looper.getMainLooper()).idle()
+        val pages = repo.windowList.map { it.pageManager.currentPage }.filter { it.currentDocument?.isKnowledgeGraph == true }
+        assertEquals(listOf(alef.getOsisRef()), pages.map { it.key?.getOsisRef() })
+    }
+
+    @Test fun `a key with a colon and a slash survives the window and the history`() {
+        installAddon()
+        val key = KnowledgeGraphBookKey(KgKey.Entity("person:a/b"))
+        open(key)
+        history.restoreFrom(window, listOf(historyEntity(key.getOsisRef())))
+        saveAndReload()
+        assertEquals(key, page.key)
+        assertEquals(KgPage.NotFound("entity/person:a/b"), shownPage())
+        assertEquals(listOf("entity/person:a/b"), history.getEntities(window.id).map { it.key })
+        assertEquals(1, history.getHistory(window.id).size)
+    }
+
+    @Test fun `the window is restored to the same page and the history item survives`() {
+        installAddon()
+        open(alef)
+        history.restoreFrom(window, listOf(historyEntity(alef.getOsisRef())))
+        saveAndReload()
+        assertTrue(window.pageManager.currentPage === page)
+        assertTrue(page.currentDocument!!.isKnowledgeGraph)
+        assertEquals(alef, page.key)
+        assertEquals("Alef", (shownPage() as KgPage.Entity).name)
+        history.restoreFrom(window, history.getEntities(window.id))
+        assertEquals(listOf(alef.getOsisRef()), history.getEntities(window.id).map { it.key })
+        assertEquals(1, history.getHistory(window.id).size)
+    }
+
+    @Test fun `the open page stays when the add-on goes and comes back`() {
+        installAddon()
+        open(alef)
+        shownPage()
+        ShadowLog.clear()
+        removeAddon()
+        assertTrue(page.currentDocument!!.isKnowledgeGraph)
+        assertEquals(KgPage.Unavailable("entity/person:alef"), shownPage())
+        assertTrue("the window is loaded again", ShadowLog.getLogs().any { it.msg == "updateText ${window.hashCode()}" })
+        ShadowLog.clear()
+        installAddon()
+        assertEquals("Alef", (shownPage() as KgPage.Entity).name)
+        assertTrue(ShadowLog.getLogs().any { it.msg == "updateText ${window.hashCode()}" })
+    }
+
+    @Test fun `a saved key of a missing entity gives not found`() {
+        installAddon()
+        open(KnowledgeGraphBookKey(KgKey.Entity("person:nobody")))
+        saveAndReload()
+        assertEquals(KgPage.NotFound("entity/person:nobody"), shownPage())
+    }
+
+    @Test fun `the book may be registered after the window and the history are restored`() {
+        installAddon()
+        open(alef)
+        repo.saveIntoDb(false)
+        runBlocking { repo.persistence.awaitPersisted() }
+        removeAddon()
+        runBlocking { repo.loadFromDb(repo.id) }
+        history.restoreFrom(window, listOf(historyEntity(alef.getOsisRef())))
+        assertTrue(page.currentDocument!!.isKnowledgeGraph)
+        assertEquals(alef, page.key)
+        assertEquals(emptyList<Any>(), history.getHistory(window.id))
+        installAddon()
+        assertEquals("Alef", (shownPage() as KgPage.Entity).name)
+        assertEquals(1, history.getHistory(window.id).size)
+    }
+
+    @Test fun `the book is not deleted, synced or offered to the AI tools`() {
+        installAddon()
+        val book = installed!!
+        assertFalse(book.canDelete)
+        assertFalse(book.isSyncableDocument)
+        assertFalse(AiDocumentFilter.isAllowed(book.initials))
+        assertFalse(AiDocumentFilter.filterAllowed(Books.installed().getBooks()).any { it.isKnowledgeGraph })
+    }
+
+    @Test fun `the book gets no row in the document backup database`() {
+        installAddon()
+        awaitChange()
+        val dao = net.bible.service.db.DatabaseContainer.instance.repoDb.swordDocumentInfoDao()
+        assertNull(runBlocking { dao.getBook(KnowledgeGraphBookManager.INITIALS) })
+        assertNotNull(runBlocking { dao.getBook("KgAddon") })
+    }
+}

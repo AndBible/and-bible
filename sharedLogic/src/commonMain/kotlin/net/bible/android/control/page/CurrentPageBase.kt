@@ -38,6 +38,8 @@ import net.bible.service.sword.DocumentNotFound
 import net.bible.service.sword.OsisError
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.mydocument.myDocumentId
 import net.bible.service.db.DatabaseContainer
@@ -293,7 +295,8 @@ abstract class CurrentPageBase protected constructor(
             // Keep missing-module placeholders so their download link survives repeated reads.
             // Window.loadText reads this on IO workers while the main thread may clear the document: test and use one
             // snapshot, never a second read of the field (a `!!` after the check threw an uncaught NPE).
-            _currentDocument?.takeIf { it.isRemoved && !it.doesNotExist }?.let { removed ->
+            // The knowledge graph book stays too: its page says that it is unavailable, and comes back.
+            _currentDocument?.takeIf { it.isRemoved && !it.doesNotExist && !it.isKnowledgeGraph }?.let { removed ->
                 // Re-check the registry after the pending test: the replacement may register between the two reads.
                 val pending = removed.isEpub && isEpubInstallPending(removed.initials)
                 val replacement = if (removed.isEpub) Books.installed().getBook(removed.initials) else null
@@ -309,11 +312,11 @@ abstract class CurrentPageBase protected constructor(
         // The document-selection host stores this category-specific default.
         val savedDefaultBook = SwordDocumentFacade.getDocumentByInitials(
             settings.getString("default-${documentCategory.bookCategory.name}", ""))
+            // The knowledge graph is no default: a window that never opened it must not save it, and keep it.
+            ?.takeUnless { it.isKnowledgeGraph }
 
-        return savedDefaultBook ?: {
-            val books = SwordDocumentFacade.getBooks(documentCategory.bookCategory).filter { !it.isLocked }
-            if (books.isNotEmpty()) books[0] else null
-        }()
+        return savedDefaultBook ?: SwordDocumentFacade.getBooks(documentCategory.bookCategory)
+            .firstOrNull { !it.isLocked && !it.isKnowledgeGraph }
     }
 
     override fun setCurrentDocument(doc: Book?) {
@@ -369,6 +372,7 @@ abstract class CurrentPageBase protected constructor(
         val document = entity.document
         Log.i(TAG, "State document:$document")
         val book = SwordDocumentFacade.getDocumentByInitials(document)
+            ?: KnowledgeGraphBookManager.bookFor(document)
             ?: if(document != null) fakeBookFactory.giveDoesNotExist(document, BookCategory.GENERAL_BOOK) else null
         if (book != null) {
             Log.i(TAG, "Restored document: ${book.name} ${book.initials}")

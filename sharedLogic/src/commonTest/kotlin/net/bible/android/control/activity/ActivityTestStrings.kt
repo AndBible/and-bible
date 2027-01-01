@@ -88,6 +88,7 @@ internal class ActivityTestStrings : CoreStrings {
     override val stop = "stop"
     override val speakStatusStopped = "speakStatusStopped"
     override val aiDocumentsName = "aiDocumentsName"
+    override val knowledgeGraphDocumentName = "knowledgeGraphDocumentName"
     override val aiDocumentsDescription = "aiDocumentsDescription"
     override val unsavedPagesName = "unsavedPagesName"
     override val studyPadEntryNotAdded = "studyPadEntryNotAdded"

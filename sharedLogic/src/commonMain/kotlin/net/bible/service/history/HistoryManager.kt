@@ -17,6 +17,7 @@
 
 package net.bible.service.history
 
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.log.Log
 
 import androidx.annotation.VisibleForTesting
@@ -83,7 +84,10 @@ class HistoryManager constructor(
     fun restoreFrom(window: Window, historyItems: List<WorkspaceEntities.HistoryItem>) {
         val stack = ArrayList<HistoryItem>()
         for(entity in historyItems) {
-            val doc = Books.installed().getBook(entity.document) ?: continue
+            val doc = Books.installed().getBook(entity.document)
+                // It may be registered later than this.
+                ?: KnowledgeGraphBookManager.bookFor(entity.document)
+                ?: continue
             val key = try {
                 val k = doc.getKey(entity.key)
                 if(k is RangedPassage) k.get(0)!! else k

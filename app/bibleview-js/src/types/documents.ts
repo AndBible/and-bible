@@ -29,8 +29,9 @@ import {
     GenericBookmarkToLabel
 } from "@/types/client-objects";
 import {Nullable} from "@/types/common";
+import {KgPage} from "@/types/knowledge-graph";
 
-export type BibleViewDocumentType = "multi" | "osis" | "error" | "bible" | "notes" | "journal" | "memorize"|"none"
+export type BibleViewDocumentType = "multi" | "osis" | "error" | "bible" | "notes" | "journal" | "memorize"|"knowledge-graph"|"none"
 
 export type DocumentReadingProgress =
     | { kind: "bible", unitStart: number, unitEnd: number, chapterCount: number, currentChapter: number }
@@ -127,6 +128,14 @@ export interface StudyPadDocument extends BaseDocument {
     label: Label
 }
 
+/** A page of the Bible knowledge graph. */
+export interface KnowledgeGraphDocument extends BaseDocument {
+    type: "knowledge-graph"
+    /** The page key, such as `entity/person:abraham`. */
+    key: string
+    page: KgPage
+}
+
 export type AnyDocument =
     StudyPadDocument
     | MyNotesDocument
@@ -134,6 +143,7 @@ export type AnyDocument =
     | ErrorDocument
     | OsisDocument
     | MultiFragmentDocument
+    | KnowledgeGraphDocument
 
 export type DocumentOfType<T extends BibleViewDocumentType> =
     T extends "journal" ? StudyPadDocument :
@@ -143,7 +153,8 @@ export type DocumentOfType<T extends BibleViewDocumentType> =
                     T extends "osis" ? OsisDocument :
                         T extends "multi" ? MultiFragmentDocument :
                             T extends "memorize" ? MemorizeDocument :
-                                BaseDocument
+                                T extends "knowledge-graph" ? KnowledgeGraphDocument :
+                                    BaseDocument
 
 
 // types for ReadingProgressSettings

@@ -17,6 +17,7 @@
 
 package net.bible.android.control.page
 
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.log.Log
 
 import net.bible.android.control.PassageChangeMediator
@@ -183,10 +184,12 @@ open class CurrentPageManager constructor(
                 // must be in this order because History needs to grab the current doc before change
                 nextPage.setCurrentDocument(nextDocument)
                 currentPage = nextPage
+                // There is no key chooser for the knowledge graph: choosing it always opens its start page.
+                if (nextDocument.isKnowledgeGraph) nextPage.doSetKey(nextPage.fallbackKey())
 
                 // page will change due to above
                 // if there is a valid share key or the doc (hence the key) in the next page is the same then show the page straight away
-                if (nextPage.key != null && (nextPage.isShareKeyBetweenDocs || sameDoc || (nextDocument.bookCategory != BookCategory.GENERAL_BOOK && nextDocument.contains(nextPage.key)))) {
+                if (nextPage.key != null && (nextPage.isShareKeyBetweenDocs || sameDoc || nextDocument.isKnowledgeGraph || (nextDocument.bookCategory != BookCategory.GENERAL_BOOK && nextDocument.contains(nextPage.key)))) {
                     PassageChangeMediator.onCurrentPageChanged(window)
                 } else {
                     // pop up a key selection screen on whatever Activity is in front. Slice 8 F5 (slice 7 Task 12):

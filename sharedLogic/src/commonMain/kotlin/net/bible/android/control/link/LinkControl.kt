@@ -17,6 +17,9 @@
 package net.bible.android.control.link
 
 import androidx.annotation.VisibleForTesting
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedcore.log.Log
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.CurrentPageManager
@@ -451,6 +454,9 @@ class LinkControl constructor(
 
     private val currentPageManager: CurrentPageManager
         get() = windowControl.activeWindowPageManager
+
+    /** A page of the knowledge graph opens like a link to a dictionary. */
+    fun openKnowledgeGraph(key: KgKey) = showLink(KnowledgeGraphBookManager.book, KnowledgeGraphBookKey(key))
 
     fun openMyNotes(v11nName: String, ordinal: Int): Boolean {
         val v11n = Versifications.instance().getVersification(v11nName)

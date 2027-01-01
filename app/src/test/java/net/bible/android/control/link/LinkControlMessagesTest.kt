@@ -58,6 +58,7 @@ class LinkControlMessagesTest {
         override val stop = "stop"
         override val speakStatusStopped = "speakStatusStopped"
         override val aiDocumentsName = "aiDocumentsName"
+        override val knowledgeGraphDocumentName = "knowledgeGraphDocumentName"
         override val aiDocumentsDescription = "aiDocumentsDescription"
         override val installZipSuccessful = "installed"
         override val installZipCanceled = "canceled"

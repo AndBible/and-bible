@@ -23,6 +23,7 @@
   <StrongsDocument v-else-if="document.type === 'multi' && multi.contentType === 'strongs'" :document="multi"/>
   <MultiDocument v-else-if="document.type === 'multi'" :document="multi"/>
   <MemorizeDocument v-else-if="document.type === 'memorize'" :document="memorize"/>
+  <KnowledgeGraphDocument v-else-if="document.type === 'knowledge-graph'" :document="knowledgeGraph"/>
 </template>
 
 <script setup lang="ts">
@@ -34,6 +35,7 @@ import StudyPadDocument from "@/components/documents/StudyPadDocument.vue";
 import MultiDocument from "@/components/documents/MultiDocument.vue";
 import StrongsDocument from "@/components/documents/StrongsDocument.vue";
 import MemorizeDocument from "@/components/documents/MemorizeDocument.vue";
+import KnowledgeGraphDocument from "@/components/documents/KnowledgeGraphDocument.vue";
 import {BaseDocument, DocumentOfType} from "@/types/documents";
 
 const props = defineProps<{ document: BaseDocument }>()
@@ -45,6 +47,7 @@ const myNotes = props.document as DocumentOfType<"notes">
 const studyPad = props.document as DocumentOfType<"journal">
 const multi = props.document as DocumentOfType<"multi">
 const memorize = props.document as DocumentOfType<"memorize">
+const knowledgeGraph = props.document as DocumentOfType<"knowledge-graph">
 
 </script>
 

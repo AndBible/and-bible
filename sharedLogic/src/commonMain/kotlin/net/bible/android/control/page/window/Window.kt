@@ -54,6 +54,7 @@ import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.epub.isEpub
 import net.bible.service.sword.mydocument.MyDocumentBookManager
 import net.bible.service.sword.mydocument.MyDocumentChange
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
@@ -145,6 +146,12 @@ class Window (
     private val strongsAddonChanges: Subscription = DocumentChanges.strongsAddonChanged.subscribeOnMain { target ->
         if (!displayedBook?.initials.equals(target, ignoreCase = true)) return@subscribeOnMain
         // A hidden window loads nothing: forget what it displays, so that it loads when it is shown.
+        if (isVisible) loadText() else displayedBook = null
+    }
+
+    private val knowledgeGraphChanges: Subscription = DocumentChanges.knowledgeGraphChanged.subscribeOnMain {
+        // By what the page shows: its first load may be under way.
+        if (pageManager.currentPage.currentDocument?.isKnowledgeGraph != true) return@subscribeOnMain
         if (isVisible) loadText() else displayedBook = null
     }
 
@@ -255,6 +262,7 @@ class Window (
         speakSubscription.cancel()
         documentUpdates.cancel()
         strongsAddonChanges.cancel()
+        knowledgeGraphChanges.cancel()
         pageManager.destroy()
         if (destroyView) bibleView?.destroy()
     }

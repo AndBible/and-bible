@@ -158,7 +158,7 @@ function textChanged(newText: string) {
 // parses query-parameter URLs like "osis://?osis=Gen.1.1&v11n=KJV". The simple
 // scheme:key form (e.g. "osis:Gen.1.1" from AI content) keeps using
 // openExternalLink, which routes via linkControl.loadApplicationUrl.
-const INTERNAL_SCHEMES = /^(?:sword|osis|strongs|morphology|my-notes|journal|ab-w|ab-find-all|ab-error|epub-ref|multi|download):\/\//i;
+const INTERNAL_SCHEMES = /^(?:sword|osis|strongs|morphology|my-notes|journal|ab-w|ab-kg|ab-find-all|ab-error|epub-ref|multi|download):\/\//i;
 
 function handleClicks(event: MouseEvent) {
     const link = (event.target as HTMLElement).closest("a") as HTMLAnchorElement | null;

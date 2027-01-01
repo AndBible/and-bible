@@ -35,6 +35,7 @@ import net.bible.service.db.DatabaseHost
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqliteImmutable
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.event.Subscription
 import net.bible.sharedcore.platform.AppEnvironment
@@ -142,6 +143,8 @@ class KnowledgeGraphLiveChangeTest {
         subscription.cancel()
         runBlocking { withTimeout(30_000) { launcher.joinAll() } }
         Books.installed().removeBooksListener(watcher.listener)
+        // The watcher registers the graph's book, in the list that the whole JVM shares.
+        KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
         StrongsOverlays.provider = savedProvider
         scope.cancel()
         runBlocking { DatabaseContainer.aiLifetime.replace { DatabaseContainer.resetOwned(it) } }

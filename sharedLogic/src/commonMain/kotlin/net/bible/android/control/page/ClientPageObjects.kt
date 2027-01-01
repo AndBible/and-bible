@@ -58,6 +58,8 @@ import org.crosswire.jsword.versification.BibleBook
 import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import kotlin.uuid.Uuid
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.toJson
 import kotlin.math.abs
 import net.bible.sharedcore.bookmark.BookmarkDisplayStyle
 
@@ -263,6 +265,18 @@ class BibleDocument(
             put("readingProgress", ReadingProgressInfo.forVerseKey(swordBook.versification, vrInV11n).asJson)
         }
     }
+}
+
+/** A page of the knowledge graph; [key] is the string of its `KgKey`. */
+class KnowledgeGraphDocument(val page: KgPage, val key: String): SynchronousDocument {
+    private val id = Uuid.random().toString()
+    override val asHashMap: Map<String, Any>
+        get() = mapOf(
+            "id" to wrapString(id),
+            "type" to wrapString("knowledge-graph"),
+            "key" to wrapString(key),
+            "page" to page.toJson(),
+        )
 }
 
 class MultiFragmentDocument(

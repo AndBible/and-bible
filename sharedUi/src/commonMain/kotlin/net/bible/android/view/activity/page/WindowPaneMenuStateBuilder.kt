@@ -36,6 +36,7 @@ import net.bible.sharedlogic.settings.TextDisplayPrefItems
 import net.bible.sharedui.strings.PaneMenuStrings
 import net.bible.service.common.shortName
 import net.bible.service.download.isSpecial
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.window.WindowPaneMenuItem
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.versification.BookName
@@ -198,9 +199,12 @@ class WindowPaneMenuStateBuilder(
                 iconKey = "ic_window_sync_24dp",
             )
         }
+        // A knowledge graph page is no text: nothing to bookmark or to give to an LLM.
+        val isKnowledgeGraphPage = window.pageManager.currentPage.currentDocument?.isKnowledgeGraph == true
         // SplitBibleArea.kt:1036-1048
         if (window.isVisible &&
             !window.pageManager.isBibleShown &&
+            !isKnowledgeGraphPage &&
             window.pageManager.currentPage.currentDocument?.isSpecial != true
         ) {
             items += WindowPaneMenuItem(
@@ -249,7 +253,7 @@ class WindowPaneMenuStateBuilder(
         }
 
         // SplitBibleArea.kt:1049-1063
-        if (llmConfigured() && window.isVisible) {
+        if (llmConfigured() && window.isVisible && !isKnowledgeGraphPage) {
             items += WindowPaneMenuItem(
                 id = ID_LLM_ACTIONS_SUBMENU,
                 label = strings.llmActions,

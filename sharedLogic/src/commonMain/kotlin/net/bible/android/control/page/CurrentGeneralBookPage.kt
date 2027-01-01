@@ -17,6 +17,17 @@
 package net.bible.android.control.page
 
 import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
+import net.bible.android.control.PassageChangeMediator
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.koin.mp.KoinPlatform
 import net.bible.sharedcore.log.Log
 import net.bible.android.common.toV11n
 import net.bible.android.database.WorkspaceEntities
@@ -74,7 +85,27 @@ class CurrentGeneralBookPage internal constructor(
     val isSpecialDoc get() = setOf(fakeBookFactory.journalDocument, fakeBookFactory.multiDocument).contains(currentDocument)
     val isStudyPad get() = fakeBookFactory.journalDocument == currentDocument
 
-    override val isSpeakable: Boolean get() = !isSpecialDoc
+    override val isSpeakable: Boolean get() = !isSpecialDoc && !isKnowledgeGraphShown
+
+    private val isKnowledgeGraphShown get() = currentDocument?.isKnowledgeGraph == true
+
+    override fun fallbackKey(): Key? = if (isKnowledgeGraphShown) KnowledgeGraphBookKey(KgKey.Start) else null
+
+    override fun updateKeyFromScrolledOsisRef(osisRef: String): Boolean =
+        !isKnowledgeGraphShown && super.updateKeyFromScrolledOsisRef(osisRef)
+
+    override suspend fun getPageContent(key: Key, document: Book): Document {
+        if (!document.isKnowledgeGraph) return super.getPageContent(key, document)
+        val kgKey = (key as? KnowledgeGraphBookKey)?.kgKey ?: KgKey.parse(key.getOsisRef()) ?: KgKey.Start
+        // Reads a file, and the caller may be on the main thread.
+        val page = withContext(Dispatchers.IO) {
+            KoinPlatform.getKoin().get<KnowledgeGraph>().page(kgKey, knowledgeGraphLanguage())
+        }
+        if (page is KgPage.Entity) (key as? KnowledgeGraphBookKey)?.title = page.name
+        annotateKey = null
+        PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
+        return KnowledgeGraphDocument(page, kgKey.toString())
+    }
 
     private val defaultBibleDoc get() = pageManager.currentBible.currentDocument ?: firstBibleDoc
 
@@ -114,7 +145,7 @@ class CurrentGeneralBookPage internal constructor(
                                 else -> k
                             }
                         }
-                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
+                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
                     } catch (e: OsisError) {
                         if(dropUninstalled && e is DocumentNotFound && Books.installed().getBook(doc.initials) == null) {
                             Log.i(TAG, "Dropping an uninstalled document from an assembled key: ${doc.initials}")
@@ -158,7 +189,7 @@ class CurrentGeneralBookPage internal constructor(
             }
             fakeBookFactory.multiDocument -> {}
             else -> {
-                super.setKey(getKeyPlus(1), true)
+                if (!isKnowledgeGraphShown) super.setKey(getKeyPlus(1), true)
             }
         }
     }
@@ -176,7 +207,7 @@ class CurrentGeneralBookPage internal constructor(
             }
             fakeBookFactory.multiDocument -> {}
             else -> {
-                super.setKey(getKeyPlus(-1), true)
+                if (!isKnowledgeGraphShown) super.setKey(getKeyPlus(-1), true)
             }
         }
     }
