@@ -118,7 +118,7 @@ import net.bible.sharedcore.settings.SettingsItem
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
-import okio.Path.Companion.toPath
+import net.bible.sharedlogic.util.realPath
 import org.crosswire.common.util.NetUtil
 import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
@@ -164,7 +164,7 @@ private val GZIP_MAGIC = "1f8b".decodeHex()
  * overlap any extracted file, so callers skip it instead of aborting the whole backup/restore (#4226).
  */
 @VisibleForTesting internal fun bookLocationPathOrNull(location: KUri): Path? =
-    runCatching { NetUtil.toPath(location).normalized() }
+    runCatching { NetUtil.toPath(location).normalized().withPlatformSeparators() }
         .onFailure { Log.w("BackupControl", "Ignoring unusable book location $location", it) }
         .getOrNull()
 
@@ -589,10 +589,12 @@ class BackupControl(
     private fun dosTimeNow(): Long =
         dosDateTime(Clock.System.now().toEpochMilliseconds(), KoinPlatform.getKoin().get<DateTimeFormats>())
 
-    private fun relativeFileName(rootDir: Path, file: Path): String {
-        // Zip entry names always use "/", also when the JVM runs on Windows.
-        return fileSystem.canonicalize(file).relativeTo(fileSystem.canonicalize(rootDir)).segments.joinToString("/")
-    }
+    /**
+     * The entry name of [file] below [rootDir], as the file was listed: a module folder that is a symbolic link keeps its
+     * own name. Canonical paths are only the fallback for two spellings of one root. Null when it is outside the root.
+     */
+    private fun relativeFileName(rootDir: Path, file: Path): String? =
+        zipEntryName(rootDir, file) ?: zipEntryName(fileSystem.canonicalize(rootDir), fileSystem.canonicalize(file))
 
     /**
      * Selected books can share conf/data paths, including across SWORD installation roots. The same file, or an
@@ -665,14 +667,16 @@ class BackupControl(
         }
     }
 
-    private fun addFile(outFile: ModuleZipWriter, rootDir: Path, file: Path) {
-        outFile.addFile(relativeFileName(rootDir, file), file)
+    /** Adds [file] and returns its entry name, or null when it was left out because it is outside [rootDir]. */
+    private fun addFile(outFile: ModuleZipWriter, rootDir: Path, file: Path): String? {
+        val name = relativeFileName(rootDir, file)
+        // One such name would make restore refuse every module of the archive.
+        if (name == null) Log.e(TAG, "Leaving $file out of the module backup: it is outside $rootDir")
+        else outFile.addFile(name, file)
+        return name
     }
 
-    private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path) {
-        val fileNameInsideZip = moduleFile.relativeTo(dirs.modulesDir).segments.joinToString("/")
-        outFile.addFile(fileNameInsideZip, moduleFile)
-    }
+    private fun addModuleFile(outFile: ModuleZipWriter, moduleFile: Path): String? = addFile(outFile, dirs.modulesDir, moduleFile)
 
     /** The regular files below [dir] (following symbolic links); none when [dir] does not exist. */
     private fun filesBelow(dir: Path): List<Path> {
@@ -697,9 +701,8 @@ class BackupControl(
         outFile.currentBook = b
         val bmd = b.bookMetaData as SwordBookMetaData
         if (b.isManuallyInstalledMyBibleBook) {
-            addModuleFile(outFile, b.dbPath)
-            val name = b.dbPath.relativeTo(dirs.modulesDir).segments.joinToString("/") + MYBIBLE_VERSIFICATION_SUFFIX
-            outFile.addVersification(name, b.bookMetaData.getProperty("Versification") ?: "KJVA")
+            val name = addModuleFile(outFile, b.dbPath) ?: return
+            outFile.addVersification(name + MYBIBLE_VERSIFICATION_SUFFIX, b.bookMetaData.getProperty("Versification") ?: "KJVA")
         } else if (b.isManuallyInstalledMySwordBook) {
             addModuleFile(outFile, b.dbPath)
         } else if (b.isManuallyInstalledESwordBook) {
@@ -1397,7 +1400,7 @@ class BackupControl(
         onProgress: ((percent: Int) -> Unit)? = null,
     ) = withContext(Dispatchers.IO) {
         val confFiles = ArrayList<Path>()
-        val targetDirectory = SwordBookPath.getSwordDownloadDir()
+        val targetDirectory = SwordBookPath.getSwordDownloadDir().withPlatformSeparators()
         val errors: MutableList<String> = mutableListOf()
         var firstError: IOException? = null
         // Stage outside the live tree. A durable publish journal lets cold startup remove an interrupted generation.
@@ -1535,9 +1538,9 @@ class BackupControl(
             // Case-insensitive storage (Android external files, macOS, Windows) makes "KJV.conf" and "kjv.conf" one file,
             // so a path that equals any published path ignoring case is never obsolete.
             val publishedKeys = HashSet<String>().apply {
-                (staged.keys + staged.values + bufferedConfs.keys).forEach { add(it.toString().lowercase()) }
+                (staged.keys + staged.values + bufferedConfs.keys).forEach { add(it.withPlatformSeparators().toString().lowercase()) }
             }
-            fun isPublished(path: Path) = path.toString().lowercase() in publishedKeys
+            fun isPublished(path: Path) = path.withPlatformSeparators().toString().lowercase() in publishedKeys
             val dataRoot = (targetDirectory / SwordConstants.DIR_DATA).normalized()
             val installed = Books.installed().getBooks()
             val incomingInitials = bufferedConfs.map { (conf, bytes) -> SwordBookMetaData(bytes, conf.name).initials }.toSet()
@@ -1579,23 +1582,25 @@ class BackupControl(
                 if (previous.bookMetaData.driver !is SwordBookDriver) continue
                 val metadata = previous.bookMetaData as? SwordBookMetaData ?: continue
                 val oldDir = metadata.location?.let { bookLocationPathOrNull(it) }
-                // Restrict deletion to a private module directory beneath modules/, not a shared root or symlink.
-                if (oldDir != null && oldDir != dataRoot && oldDir.toString().startsWith("$dataRoot/") &&
-                    fileSystem.exists(oldDir) && fileSystem.canonicalize(oldDir) ==
-                        (fileSystem.canonicalize(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
+                // Restrict deletion to a private module directory beneath modules/, not a shared root or a link.
+                if (oldDir != null && oldDir.isBelow(dataRoot) &&
+                    fileSystem.exists(oldDir) && realPath(oldDir) ==
+                        (realPath(targetDirectory) / oldDir.relativeTo(targetDirectory)).normalized() &&
                     installed.none { other ->
                         other.initials != previous.initials && other.bookMetaData.location?.let { loc ->
                             val otherDir = bookLocationPathOrNull(loc) ?: return@let false
-                            otherDir == oldDir || otherDir.toString().startsWith("$oldDir/") ||
-                                oldDir.toString().startsWith("$otherDir/")
+                            overlaps(otherDir, oldDir)
                         } == true
                     }
                 ) {
+                    val realOldDir = realPath(oldDir)
                     obsoleteFiles.addAll(fileSystem.listRecursively(oldDir, followSymlinks = false)
                         .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
-                        .filter { !isPublished(it) })
+                        .filter { !isPublished(it) }
+                        // The listing walks into a Windows junction as if it were a plain folder.
+                        .filter { realPath(it).isBelow(realOldDir) })
                 }
-                metadata.configFile?.let { oldConf ->
+                metadata.configFile?.withPlatformSeparators()?.let { oldConf ->
                     if (!isPublished(oldConf) && oldConf.parent == conf.parent) obsoleteFiles.add(oldConf)
                 }
             }
