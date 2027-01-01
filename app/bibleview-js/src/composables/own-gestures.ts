@@ -18,6 +18,7 @@
 // Some elements, such as the big map, handle touches themselves: they carry the attribute `data-own-gestures`. The app
 // must not turn a swipe made there into a page turn. Native sees that swipe beside the page and sends scroll_down or
 // scroll_up with the point where it began; what was there, only the page knows.
+// The value "swipe" is for what only scrolls sideways: a double tap there is still the app's (see modal.ts).
 
 import {setupDocumentEventListener} from "@/utils";
 

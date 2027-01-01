@@ -468,15 +468,15 @@ describe("the zoom of the tree", () => {
         const {wrapper} = show(family());
         const off = label => button(wrapper, label).attributes("aria-disabled");
         expect(zoom(wrapper)).toBe("1em");
-        await press(wrapper, strings.kgTreeZoomIn);
+        await press(wrapper, strings.kgZoomIn);
         expect(zoom(wrapper)).toBe("1.25em");
-        for (let i = 0; i < 5; i++) await press(wrapper, strings.kgTreeZoomIn);
+        for (let i = 0; i < 5; i++) await press(wrapper, strings.kgZoomIn);
         expect(zoom(wrapper)).toBe("2em");
-        expect(off(strings.kgTreeZoomIn)).toBe("true");
-        for (let i = 0; i < 12; i++) await press(wrapper, strings.kgTreeZoomOut);
+        expect(off(strings.kgZoomIn)).toBe("true");
+        for (let i = 0; i < 12; i++) await press(wrapper, strings.kgZoomOut);
         expect(zoom(wrapper)).toBe("0.4em");
-        expect(off(strings.kgTreeZoomOut)).toBe("true");
-        expect(off(strings.kgTreeZoomIn)).toBe("false");
+        expect(off(strings.kgZoomOut)).toBe("true");
+        expect(off(strings.kgZoomIn)).toBe("false");
     });
 
     it("keeps what is in the middle of the visible part in its place", async () => {
@@ -484,7 +484,7 @@ describe("the zoom of the tree", () => {
         const {wrapper} = show(family());
         await flushPromises();
         scroller(wrapper).scrollLeft = 0;
-        await press(wrapper, strings.kgTreeZoomIn);
+        await press(wrapper, strings.kgZoomIn);
         // 200 px is 1/8 of the canvas: 100 + 1000 / 8 is 25 px to the right of it.
         expect(scroller(wrapper).scrollLeft).toBe(25);
         // The tree is visible from 300 to 600 px, so 450 px is 3/8 of it: 300 + 500 * 3 / 8 is 37.5 px below.
@@ -690,12 +690,28 @@ describe("the place and size of the tree", () => {
         expect(await at(100)).toEqual([]);
     });
 
+    it("keeps swipes to itself while it scrolls sideways, and leaves them to the page when it fits", async () => {
+        const screen = geometry();
+        const {wrapper} = show(family());
+        await flushPromises();
+        const own = () => wrapper.get(".kg-tree-name").element.closest("[data-own-gestures]")?.getAttribute("data-own-gestures");
+        expect(own()).toBe("swipe");
+        // At its end too: a swipe too many does not turn the page.
+        screen.left = -400;
+        await wrapper.get(".kg-tree-scroll").trigger("scroll");
+        expect(own()).toBe("swipe");
+        screen.width = 1000;
+        screen.left = 100;
+        await wrapper.get(".kg-tree-scroll").trigger("scroll");
+        expect(own()).toBeUndefined();
+    });
+
     it("is measured again when the window or the text changes size", async () => {
         const screen = geometry(1200);
         const {wrapper} = show(manyChildren());
         await flushPromises();
         expect(groupOf(wrapper).exists()).toBe(false);
-        await press(wrapper, strings.kgTreeZoomIn);
+        await press(wrapper, strings.kgZoomIn);
         scroller(wrapper).style.fontSize = "48px";
         scroller(wrapper).scrollLeft = 0;
         await resized();
@@ -716,7 +732,7 @@ describe("the place and size of the tree", () => {
         geometry();
         const {wrapper} = show(family());
         await flushPromises();
-        await press(wrapper, strings.kgTreeZoomIn);
+        await press(wrapper, strings.kgZoomIn);
         scroller(wrapper).scrollLeft = 7;
         await resized();
         expect([zoom(wrapper), scroller(wrapper).scrollLeft]).toEqual(["1.25em", 7]);

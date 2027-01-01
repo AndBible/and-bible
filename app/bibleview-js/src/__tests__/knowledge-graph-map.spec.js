@@ -394,10 +394,10 @@ describe("the drawing", () => {
             size = {width: 300, height: 400};
             await show(map({markers: [SPAIN, NINEVEH]}));
             expect(sees(SPAIN, NINEVEH)).toBe(true);
-            expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("true");
-            await click(button(wrapper, strings.kgMapZoomIn));
+            expect(button(wrapper, strings.kgZoomOut).attributes("aria-disabled")).toBe("true");
+            await click(button(wrapper, strings.kgZoomIn));
             expect(sees(SPAIN, NINEVEH)).toBe(false);
-            expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("false");
+            expect(button(wrapper, strings.kgZoomOut).attributes("aria-disabled")).toBe("false");
             await click(button(wrapper, strings.kgMapShowAll));
             expect(sees(SPAIN, NINEVEH)).toBe(true);
         });
@@ -414,15 +414,15 @@ describe("the drawing", () => {
 
     it("has buttons that stop at the limits and keep the focus", async () => {
         await show(placeMap);
-        const zoomIn = button(wrapper, strings.kgMapZoomIn);
+        const zoomIn = button(wrapper, strings.kgZoomIn);
         expect(zoomIn.attributes("aria-disabled")).toBe("false");
         for (let i = 0; i < 10; i++) await click(zoomIn);
         expect(zoomIn.attributes("aria-disabled")).toBe("true");
         expect(zoomIn.attributes("disabled")).toBeUndefined();
-        for (let i = 0; i < 10; i++) await click(button(wrapper, strings.kgMapZoomOut));
-        expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("true");
+        for (let i = 0; i < 10; i++) await click(button(wrapper, strings.kgZoomOut));
+        expect(button(wrapper, strings.kgZoomOut).attributes("aria-disabled")).toBe("true");
         await click(button(wrapper, strings.kgMapShowAll));
-        expect(button(wrapper, strings.kgMapZoomOut).attributes("aria-disabled")).toBe("false");
+        expect(button(wrapper, strings.kgZoomOut).attributes("aria-disabled")).toBe("false");
     });
 
     it("keeps its keys from the page", async () => {
@@ -949,6 +949,17 @@ describe("the places", () => {
             .toEqual(["Show Antioch on the map: In Syria", "Show Antioch on the map: In Pisidia", "Show b on the map"]);
         await click(all(".kg-map-place")[0]);
         expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochIn Syria", "AntiochIn Pisidia"]);
+    });
+
+    it("of which the same is said are told apart by the names of their positions", async () => {
+        const antioch = (key, label) => ({...marker(key, 10, 20, {label}), ref: {...ref(key), name: "Antioch", summary: "A city"}});
+        await show(map({markers: [antioch("x", "Antioch on the Orontes"), antioch("y", "Antioch in Pisidia")]}));
+        expect(all(".kg-map-places > ul > li").map(text)).toEqual(["AntiochAntioch on the Orontes", "AntiochAntioch in Pisidia"]);
+        expect(all(".kg-map-show").map(b => b.attributes("aria-label"))).toEqual([
+            "Show Antioch on the map: Antioch on the Orontes", "Show Antioch on the map: Antioch in Pisidia",
+        ]);
+        await click(all(".kg-map-place")[0]);
+        expect(all(".kg-map-choices button").map(text)).toEqual(["AntiochAntioch on the Orontes", "AntiochAntioch in Pisidia"]);
     });
 
     it("with the same name, of which nothing is said, are told apart by the names of their positions", async () => {
