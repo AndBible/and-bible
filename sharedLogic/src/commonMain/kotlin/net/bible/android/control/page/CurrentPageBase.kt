@@ -71,7 +71,10 @@ abstract class CurrentPageBase protected constructor(
 
     override var isInhibitChangeNotifications: Boolean = false
 
-    override var _key: Key? = null
+    private val keyRef = kotlinx.atomicfu.atomic<Key?>(null)
+    override var _key: Key?
+        get() = keyRef.value
+        set(value) { keyRef.value = value }
 
     // just pretend we are at the top of the page if error occurs
     // if key has changed then offsetRatio must be reset because user has changed page
@@ -160,14 +163,24 @@ abstract class CurrentPageBase protected constructor(
     /** A key to show when the page has none, e.g. after switching to a dictionary and dismissing its key chooser. */
     override fun fallbackKey(): Key? = null
 
-    override suspend fun currentPageContent(): Document {
-        // Finding the fallback can take long (it reads all entries of a dictionary): a key chosen meanwhile wins.
-        val key = key ?: fallbackKey().let { fallback ->
-            key ?: fallback?.also {
-                Log.w(TAG, "Key was null, falling back to ${it.getName()}")
-                doSetKey(it)
-            }
+    /**
+     * Sets [fallbackKey] on a page without a key, and returns the key the page then has. Finding the fallback can take
+     * long (it reads all entries of a dictionary): a key chosen meanwhile wins, and a document chosen meanwhile does not
+     * get the key of the previous one. Its own load finds its fallback.
+     */
+    private fun setFallbackKey(): Key? {
+        val document = currentDocument
+        val fallback = fallbackKey() ?: return key
+        if (currentDocument === document && keyRef.compareAndSet(null, fallback)) {
+            Log.w(TAG, "Key was null, falling back to ${fallback.getName()}")
+            // The document can change between the check and the set.
+            if (currentDocument !== document) keyRef.compareAndSet(fallback, null)
         }
+        return key
+    }
+
+    override suspend fun currentPageContent(): Document {
+        val key = key ?: setFallbackKey()
         if(currentDocument?.doesNotExist == true) {
             val link = "<AndBibleLink href='download://?initials=${currentDocument?.initials}'>${currentDocument?.initials}</AndBibleLink>"
             val errorXml = strings.documentNotInstalled(link)

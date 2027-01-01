@@ -182,6 +182,55 @@ class CurrentPageManagerNoActivityTest {
         assertEquals("chosen", page.key?.getName())
     }
 
+    /** Runs [duringLookup] once, when [message] is logged while a dictionary page without a key gets its content. */
+    private fun dictionaryPageAfterLookup(message: String, duringLookup: (CurrentDictionaryPage) -> Unit): CurrentDictionaryPage {
+        windowRepository = net.bible.test.testWindowRepository()
+        CommonUtils.windowControl.windowRepository = windowRepository
+        windowRepository.initializeAtEdge()
+        val page = CommonUtils.windowControl.activeWindowPageManager.currentDictionary
+        page.setCurrentDocument(requireNotNull(Books.installed().getBook("TestDict")))
+        page.doSetKey(null)
+        var isReached = false
+        val sink = Log.sinkOverride
+        Log.sinkOverride = { _, _, logged, _ ->
+            if (!isReached && logged.startsWith(message)) {
+                isReached = true
+                duringLookup(page)
+            }
+        }
+        try {
+            kotlinx.coroutines.runBlocking { page.currentPageContent() }
+        } finally {
+            Log.sinkOverride = sink
+        }
+        assertTrue("fixture: $message", isReached)
+        return page
+    }
+
+    private fun assertTheOtherDictionaryHasNoKeyOfTheFirst(message: String) {
+        val other = requireNotNull(Books.installed().getBook("StrongsGreek"))
+        val page = dictionaryPageAfterLookup(message) { it.setCurrentDocument(other) }
+        assertEquals("StrongsGreek", page.currentDocument?.initials)
+        assertNull("the first entry of another dictionary", page.key)
+        kotlinx.coroutines.runBlocking { page.currentPageContent() }
+        assertEquals(page.cachedGlobalKeyList!!.first(), page.key)
+    }
+
+    @Test
+    fun aDictionaryChosenWhileTheFirstEntryOfAnotherIsLookedUpDoesNotGetIt() =
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Start to create cached key list")
+
+    /** The last moment before, or the first after, the fallback is set. */
+    @Test
+    fun aDictionaryChosenWhenTheFirstEntryOfAnotherIsSetDoesNotKeepIt() =
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Key was null, falling back")
+
+    @Test
+    fun aKeyChosenWhenTheFirstEntryIsSetIsKept() {
+        val page = dictionaryPageAfterLookup("Key was null, falling back") { it.doSetKey(DefaultLeafKeyList("chosen")) }
+        assertEquals("chosen", page.key?.getName())
+    }
+
     /**
      * #3592 follow-up: the first-entry fallback is for dictionaries only. A general book (StudyPad, EPUB, My
      * Documents...) with a null key must not be silently pointed at an unrelated first entry.
