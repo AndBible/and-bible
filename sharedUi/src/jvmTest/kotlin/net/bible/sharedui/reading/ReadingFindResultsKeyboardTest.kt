@@ -46,6 +46,7 @@ import net.bible.sharedcore.search.SearchDocumentCategory
 import net.bible.sharedcore.search.SearchDocumentInfo
 import net.bible.sharedcore.search.StyledText
 import net.bible.sharedcore.search.SwordResultRow
+import net.bible.sharedcore.reading.SearchFieldImeRequest
 import net.bible.sharedui.search.SearchSheetContent
 import net.bible.sharedui.search.bibleResultRows
 import net.bible.sharedui.strings.LocalStrings
@@ -183,22 +184,79 @@ class ReadingFindResultsKeyboardTest {
         runOnIdle { assertEquals(0, result.opened) }
     }
 
+    /** Desktop text arrives as AWT KEY_TYPED (KeyEventType.Unknown with the typed code point). */
+    private fun typed(key: Key, char: Char) = androidx.compose.ui.input.key.KeyEvent(
+        key, androidx.compose.ui.input.key.KeyEventType.Unknown, codePoint = char.code,
+        nativeEvent = java.awt.event.KeyEvent(java.awt.Canvas(), java.awt.event.KeyEvent.KEY_TYPED, 0L, 0,
+            java.awt.event.KeyEvent.VK_UNDEFINED, char),
+    )
+
     /** #4434: a full-screen list hides the query field and the toolbar, so keys must reach the list, also after a touch. */
-    @Test fun aFullScreenListTakesTheKeysOfATouchUser() = runComposeUiTest {
-        val result = showResults(touch = true, coversScreen = true)
-        waitForIdle()
-        runOnIdle { assertEquals(-1, result.selected, "no keyboard highlight for a touch user") }
-        onRoot().performKeyInput { pressKey(Key.A) }
-        runOnIdle { assertEquals(listOf<String?>("a"), result.edits.toList()) }
+    @Test fun aFullScreenListTakesTheKeysOfATouchUser() {
+        for (coversScreen in listOf(true, false)) runComposeUiTest {
+            val result = showResults(touch = true, coversScreen = coversScreen)
+            waitForIdle()
+            runOnIdle { assertEquals(-1, result.selected, "no keyboard highlight for a touch user") }
+            onRoot().performKeyPress(typed(Key.A, 'a'))
+            // A sheet that leaves the query field in view does not take the focus from it.
+            val expected = if (coversScreen) listOf<String?>("a") else emptyList()
+            runOnIdle { assertEquals(expected, result.edits.toList(), "coversScreen=$coversScreen") }
+        }
     }
 
     @Test fun aFullScreenListWithoutRowsTakesTheKeysToo() {
         for (loading in listOf(false, true)) runComposeUiTest {
             val result = showResults(count = 0, touch = true, coversScreen = true, loading = loading)
             waitForIdle()
-            onRoot().performKeyInput { pressKey(Key.A) }
+            onRoot().performKeyPress(typed(Key.A, 'a'))
             runOnIdle { assertEquals(listOf<String?>("a"), result.edits.toList(), "loading=$loading") }
         }
+    }
+
+    /** #4434: cached results can take the focus before the query field is told to release its own; they must keep it. */
+    @Test fun releasingTheQueryFieldLeavesTheFocusWithTheList() = runComposeUiTest {
+        val request = mutableStateOf<SearchFieldImeRequest?>(SearchFieldImeRequest.Focus)
+        val shown = mutableStateOf(false)
+        var fieldFocused = false
+        var opened: Int? = null
+        setContent {
+            CompositionLocalProvider(
+                LocalStrings provides iosStrings("en"),
+                androidx.compose.ui.platform.LocalInputModeManager provides TouchMode(),
+            ) {
+                Column(Modifier.height(300.dp)) {
+                    ReadingSearchField(
+                        value = "love", onValueChange = {}, textStyle = androidx.compose.ui.text.TextStyle.Default,
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Black),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
+                        modifier = Modifier.onFocusChanged { fieldFocused = it.isFocused },
+                        imeRequest = request.value, onImeRequestHandled = { request.value = null },
+                    )
+                    if (shown.value) SearchSheetContent(
+                        countLabel = "2 results", loading = false, error = null, empty = false,
+                        listState = rememberLazyListState(), onDismissError = {}, onClose = {},
+                        resultCount = 2, focusResultsWithoutKeyboard = false, coversScreen = true,
+                        onOpenResult = { opened = it },
+                    ) { items(listOf(0, 1)) { Text("result $it", Modifier.padding(12.dp)) } }
+                }
+            }
+        }
+        waitForIdle()
+        runOnIdle { assertTrue(fieldFocused, "sanity: the field took the focus") }
+        request.value = SearchFieldImeRequest.Release
+        waitForIdle()
+        runOnIdle { assertEquals(false, fieldFocused, "the field releases its own focus"); request.value = SearchFieldImeRequest.Focus }
+        waitForIdle()
+        shown.value = true
+        waitForIdle()
+        request.value = SearchFieldImeRequest.Release
+        waitForIdle()
+        onRoot().performKeyInput { pressKey(Key.Enter) }
+        runOnIdle { assertEquals(0, opened) }
+        // Nothing but the list's own handler knows about Down (the sheet's fallback serves Enter only).
+        onRoot().performKeyInput { pressKey(Key.DirectionDown); pressKey(Key.Enter) }
+        runOnIdle { assertEquals(1, opened, "the list itself still has the focus") }
     }
 
     /**
@@ -433,12 +491,6 @@ class ReadingFindResultsKeyboardTest {
 
     @Test fun spaceIsNotTypedIntoTheQueryButLettersAre() = runComposeUiTest {
         val result = showResults()
-        // Desktop text arrives as AWT KEY_TYPED (KeyEventType.Unknown with the typed code point).
-        fun typed(key: Key, char: Char) = androidx.compose.ui.input.key.KeyEvent(
-            key, androidx.compose.ui.input.key.KeyEventType.Unknown, codePoint = char.code,
-            nativeEvent = java.awt.event.KeyEvent(java.awt.Canvas(), java.awt.event.KeyEvent.KEY_TYPED, 0L, 0,
-                java.awt.event.KeyEvent.VK_UNDEFINED, char),
-        )
         waitForIdle()
         onRoot().performKeyPress(typed(Key.Spacebar, ' '))
         runOnIdle { assertEquals(emptyList<String?>(), result.edits) }
