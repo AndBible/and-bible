@@ -1,0 +1,419 @@
+/*
+ * Copyright (c) 2027 Sykerö Software / Tuomas Airaksinen and the AndBible contributors.
+ *
+ * This file is part of AndBible: Bible Study (http://github.com/AndBible/and-bible).
+ *
+ * AndBible is free software: you can redistribute it and/or modify it under the
+ * terms of the GNU General Public License as published by the Free Software Foundation,
+ * either version 3 of the License, or (at your option) any later version.
+ *
+ * AndBible is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with AndBible.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+import {describe, expect, it} from "vitest";
+import {BOX_H, BOX_W, layoutTree, MARGIN} from "@/utils/kg-tree-layout";
+import treeData from "./data/knowledge-graph/tree.json";
+
+// Builders. A person is a key; the name is the key unless said otherwise.
+
+const person = (key, name = key) => ({ref: {key, type: "person", name, summary: null}, gender: null});
+const link = (kind, from, to, more = {}) => ({from, to, kind, role: null, seq: null, certainty: "stated", ...more});
+const parent = (child, of, more) => link("parent", child, of, more);
+const partner = (a, b, more) => link("partner", a, b, more);
+const sibling = (a, b, more) => link("sibling", a, b, more);
+const ancestor = (from, to, more) => link("ancestor", from, to, more);
+const range = (count, make) => Array.from({length: count}, (_, i) => make(i));
+
+/** The first of [keys] is the focus; [links] may be nested lists. */
+function page(keys, ...links) {
+    const people = keys.map(k => typeof k === "string" ? person(k) : person(...k));
+    return {type: "tree", focus: people[0].ref, people, links: links.flat(Infinity)};
+}
+
+const box = (layout, key) => layout.boxes.find(b => b.key === key);
+
+// Invariants
+
+const inside = (v, low, high) => v > low + 0.001 && v < high - 0.001;
+
+function onEdge(point, b) {
+    const within = point.x >= b.x - 0.001 && point.x <= b.x + b.w + 0.001 && point.y >= b.y - 0.001 && point.y <= b.y + b.h + 0.001;
+    return within && !(inside(point.x, b.x, b.x + b.w) && inside(point.y, b.y, b.y + b.h));
+}
+
+function isEdgeMiddle(point, b) {
+    return onEdge(point, b) && (Math.abs(point.x - b.x - b.w / 2) < 0.001 || Math.abs(point.y - b.y - b.h / 2) < 0.001);
+}
+
+const segments = points => points.slice(1).map((end, i) => [points[i], end]);
+
+function onSegment(point, [a, b]) {
+    return point.x >= Math.min(a.x, b.x) - 0.001 && point.x <= Math.max(a.x, b.x) + 0.001
+        && point.y >= Math.min(a.y, b.y) - 0.001 && point.y <= Math.max(a.y, b.y) + 0.001;
+}
+
+function crossesBox([a, b], target) {
+    if (a.x === b.x) {
+        return inside(a.x, target.x, target.x + target.w)
+            && Math.max(Math.min(a.y, b.y), target.y) < Math.min(Math.max(a.y, b.y), target.y + target.h) - 0.001;
+    }
+    if (a.y === b.y) {
+        return inside(a.y, target.y, target.y + target.h)
+            && Math.max(Math.min(a.x, b.x), target.x) < Math.min(Math.max(a.x, b.x), target.x + target.w) - 0.001;
+    }
+    return false;
+}
+
+/** Compared with a grid, so that thousands of boxes are checked quickly. */
+function expectNoOverlap(boxes) {
+    const cells = new Map();
+    const bad = [];
+    for (const b of boxes) {
+        for (let cx = Math.floor(b.x / 200); cx <= Math.floor((b.x + b.w) / 200); cx++) {
+            for (let cy = Math.floor(b.y / 200); cy <= Math.floor((b.y + b.h) / 200); cy++) {
+                const cell = cells.get(`${cx},${cy}`) ?? [];
+                for (const o of cell) {
+                    if (b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h) bad.push([b.key, o.key]);
+                }
+                cell.push(b);
+                cells.set(`${cx},${cy}`, cell);
+            }
+        }
+    }
+    expect(bad).toEqual([]);
+}
+
+const pairKey = (kind, from, to) => JSON.stringify([kind, from, to]);
+
+/** Each link that counts has one line; only a sibling link of two with a common parent may have none. */
+function expectOneLinePerLink(input, layout) {
+    const keys = new Set(input.people.map(p => p.ref.key));
+    const lines = new Map();
+    for (const line of layout.lines) {
+        for (const to of line.to) {
+            const id = pairKey(line.kind, line.from, to);
+            lines.set(id, (lines.get(id) ?? 0) + 1);
+        }
+    }
+    const parents = new Map();
+    const counted = input.links.slice(0, 5000).filter(l => keys.has(l.from) && keys.has(l.to) && l.from !== l.to);
+    for (const l of counted.filter(l => l.kind === "parent")) {
+        if (!parents.has(l.from)) parents.set(l.from, new Set());
+        parents.get(l.from).add(l.to);
+    }
+    const bad = [];
+    for (const l of counted) {
+        const both = l.kind === "partner" || l.kind === "sibling";
+        const count = (lines.get(pairKey(l.kind, l.from, l.to)) ?? 0)
+            + (both ? lines.get(pairKey(l.kind, l.to, l.from)) ?? 0 : 0);
+        const shared = l.kind === "sibling" && [...parents.get(l.from) ?? []].some(p => parents.get(l.to)?.has(p));
+        if (count !== 1 && !(shared && count === 0)) bad.push([l.kind, l.from, l.to, count]);
+    }
+    expect(bad).toEqual([]);
+}
+
+/** Lines run outside the boxes and reach a box or a trunk at both ends. */
+function expectLinesConnected(layout) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const trunks = layout.trunks.flatMap(t => segments(t.points));
+    const bad = [];
+    for (const line of layout.lines) {
+        const ends = [line.points[0], line.points[line.points.length - 1]];
+        const own = [line.from, ...line.to].map(k => boxes.get(k));
+        if (!ends.some(e => own.some(b => onEdge(e, b)))) bad.push(["loose", line.from, line.to]);
+        if (isSideCross(line, boxes)) continue;
+        if (!ends.every(e => own.some(b => onEdge(e, b)) || trunks.some(t => onSegment(e, t)))) {
+            bad.push(["broken", line.from, line.to]);
+        }
+    }
+    expect(bad).toEqual([]);
+    const straight = [...trunks, ...layout.lines.filter(l => !isSideCross(l, boxes)).flatMap(l => segments(l.points))];
+    // Checked on smaller trees only: it compares every part with every box.
+    if (layout.boxes.length * straight.length < 2e6) {
+        expect(straight.flatMap(s => layout.boxes.filter(b => crossesBox(s, b)).map(b => [s, b.key]))).toEqual([]);
+    }
+}
+
+/** A straight line from box to box, which may pass behind others. */
+function isSideCross(line, boxes) {
+    const own = [line.from, ...line.to].map(k => boxes.get(k));
+    return line.points.length === 2 && line.points.every(e => own.some(b => isEdgeMiddle(e, b)));
+}
+
+function check(input, opts) {
+    const layout = layoutTree(input, opts);
+    const keys = [...new Set(input.people.map(p => p.ref.key))];
+    expect(layout.boxes.map(b => b.key).sort()).toEqual([...keys].sort());
+    expectNoOverlap(layout.boxes);
+    const points = [
+        ...layout.boxes.flatMap(b => [{x: b.x, y: b.y}, {x: b.x + b.w, y: b.y + b.h}]),
+        ...layout.lines.flatMap(l => l.points),
+        ...layout.trunks.flatMap(t => t.points),
+    ];
+    expect(points.filter(p => !(p.x >= 0 && p.y >= 0 && p.x <= layout.width && p.y <= layout.height))).toEqual([]);
+    expect(Number.isFinite(layout.width) && Number.isFinite(layout.height)).toBe(true);
+    expectOneLinePerLink(input, layout);
+    expectLinesConnected(layout);
+    return layout;
+}
+
+const rowsOf = (layout, keys) => keys.map(k => box(layout, k).row);
+const xOrder = (layout, keys) => [...keys].sort((a, b) => box(layout, a).x - box(layout, b).x);
+
+describe("family tree layout: the usual families", () => {
+    const children = ["c1", "c2", "c3"];
+    const family = page(["a", "b", ...children], partner("a", "b"),
+        children.map((c, i) => [parent(c, "a", {seq: i + 1}), parent(c, "b")]));
+
+    it("draws a couple with three children, one line for each child", () => {
+        const layout = check(family);
+        expect(rowsOf(layout, ["a", "b", ...children])).toEqual([0, 0, 1, 1, 1]);
+        expect(xOrder(layout, children)).toEqual(children);
+        expect(box(layout, "a").x).toBeLessThan(box(layout, "b").x);
+        expect(box(layout, "a").isFocus).toBe(true);
+        const childLines = layout.lines.filter(l => l.kind === "parent");
+        expect(childLines.map(l => l.to)).toEqual([["a", "b"], ["a", "b"], ["a", "b"]]);
+        expect(box(layout, "a").w).toBe(BOX_W);
+        expect(box(layout, "a").h).toBe(BOX_H);
+        expect(Math.min(...layout.boxes.map(b => b.x))).toBe(MARGIN);
+        expect(Math.min(...layout.boxes.map(b => b.y))).toBe(MARGIN);
+    });
+
+    it("keeps the children of each of three partners under that partner", () => {
+        const partners = ["w1", "w2", "w3"];
+        const kids = partners.flatMap(w => [`${w}a`, `${w}b`]);
+        const layout = check(page(["f", ...partners, ...kids], partners.map(w => [
+            partner("f", w), parent(`${w}a`, "f"), parent(`${w}a`, w), parent(`${w}b`, "f"), parent(`${w}b`, w),
+        ])));
+        expect(xOrder(layout, kids)).toEqual(kids);
+        for (const w of partners) {
+            const centre = (box(layout, `${w}a`).x + box(layout, `${w}b`).x) / 2;
+            expect(box(layout, w).x).toBeCloseTo(centre);
+        }
+    });
+
+    it("wraps twelve children into two rows of six", () => {
+        const kids = range(12, i => `c${String(i).padStart(2, "0")}`);
+        const layout = check(page(["a", ...kids], kids.map((c, i) => parent(c, "a", {seq: i}))));
+        const ys = [...new Set(kids.map(c => box(layout, c).y))];
+        expect(ys.length).toBe(2);
+        expect(kids.filter(c => box(layout, c).y === ys[0])).toEqual(kids.slice(0, 6));
+        expect(rowsOf(layout, kids)).toEqual(kids.map(() => 1));
+    });
+
+    it("orders children by name when no birth order is known", () => {
+        const layout = check(page(["a", ["k1", "Zed"], ["k2", "Amy"], ["k3", "Bob"]],
+            ["k1", "k2", "k3"].map(c => parent(c, "a"))));
+        expect(xOrder(layout, ["k1", "k2", "k3"])).toEqual(["k2", "k3", "k1"]);
+    });
+
+    it("puts children without a birth order after the others", () => {
+        const layout = check(page(["a", "x", "y", "z"],
+            parent("x", "a"), parent("y", "a", {seq: 2}), parent("z", "a", {seq: 1})));
+        expect(xOrder(layout, ["x", "y", "z"])).toEqual(["z", "y", "x"]);
+    });
+
+    it("draws parents above, and siblings on the other side than partners", () => {
+        const layout = check(page(["me", "dad", "mum", "wife", "bro"],
+            parent("me", "dad"), parent("me", "mum"), parent("bro", "dad"), parent("bro", "mum"),
+            partner("me", "wife"), partner("dad", "mum"), sibling("me", "bro")));
+        expect(rowsOf(layout, ["dad", "mum", "me", "wife", "bro"])).toEqual([-1, -1, 0, 0, 0]);
+        expect(xOrder(layout, ["bro", "me", "wife"])).toEqual(["bro", "me", "wife"]);
+        expect(layout.lines.filter(l => l.kind === "sibling")).toEqual([]);
+    });
+
+    it("draws grandchildren with partners and co-parents", () => {
+        const layout = check(page(["a", "b", "c", "d", "e", "g1", "g2"],
+            partner("a", "b"), parent("c", "a"), parent("c", "b"), partner("c", "d"),
+            parent("g1", "c"), parent("g1", "d"), parent("g2", "c"), parent("g2", "e")));
+        expect(rowsOf(layout, ["c", "d", "e", "g1", "g2"])).toEqual([1, 1, 1, 2, 2]);
+        expect(layout.lines.find(l => l.from === "g2").to).toEqual(["c", "e"]);
+    });
+
+    it("draws a child of two people who are no partners", () => {
+        const layout = check(page(["a", "b", "c"], parent("c", "a"), parent("c", "b")));
+        expect(layout.lines).toHaveLength(1);
+        expect(layout.lines[0].to).toEqual(["a", "b"]);
+    });
+
+    it("draws the third parent with a line of its own", () => {
+        const layout = check(page(["kid", "father", "mother", "legal"],
+            parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
+        expect(box(layout, "kid").above).toEqual({roles: ["legal"], uncertain: false});
+        expect(rowsOf(layout, ["father", "mother", "legal"])).toEqual([-1, -1, -1]);
+        const down = check(page(["father", "mother", "legal", "kid"],
+            parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
+        expect(down.lines.filter(l => l.from === "kid").flatMap(l => l.to).sort()).toEqual(["father", "legal", "mother"]);
+    });
+
+    it("draws a partner who is a half-sister once", () => {
+        const layout = check(page(["abraham", "terah", "sarah", "isaac"],
+            parent("abraham", "terah"), parent("sarah", "terah"), partner("abraham", "sarah"),
+            sibling("abraham", "sarah", {role: "half-sibling"}), parent("isaac", "abraham"), parent("isaac", "sarah")));
+        expect(rowsOf(layout, ["terah", "sarah", "isaac"])).toEqual([-1, 0, 1]);
+        expect(box(layout, "sarah").above.roles).toEqual(["half-sibling"]);
+        // Their father's lines say it already: no line of its own, which would pass behind others.
+        expect(layout.lines.filter(l => l.kind === "sibling")).toEqual([]);
+    });
+
+    it("joins a partner who is a sibling without a known parent from above", () => {
+        const layout = check(page(["a", "w", "s"], partner("a", "w"), partner("a", "s"), sibling("a", "s")));
+        const line = layout.lines.find(l => l.kind === "sibling");
+        expect(line.points[line.points.length - 1].y).toBe(box(layout, "s").y);
+        expect(line.points[0].y).toBeLessThan(box(layout, "s").y);
+    });
+
+    it("draws a person who is both partner and cousin once", () => {
+        check(page(["me", "dad", "gran", "uncle", "cousin", "child"],
+            parent("me", "dad"), parent("dad", "gran"), parent("uncle", "gran"), parent("cousin", "uncle"),
+            partner("me", "cousin"), parent("child", "me"), parent("child", "cousin")));
+    });
+
+    it("draws half-siblings under their own sets of parents", () => {
+        const layout = check(page(["me", "dad", "mum", "step", "half"],
+            parent("me", "dad"), parent("me", "mum"), parent("half", "dad"), parent("half", "step"),
+            sibling("me", "half", {role: "half-sibling"})));
+        const ofMe = layout.lines.find(l => l.from === "me");
+        const ofHalf = layout.lines.find(l => l.from === "half");
+        expect(ofMe.points[0].y).not.toBe(ofHalf.points[0].y);
+        expect(box(layout, "half").above.roles).toEqual(["half-sibling"]);
+    });
+
+    it("joins stored siblings without parents by a line", () => {
+        const layout = check(page(["me", "s1", "s2"], sibling("me", "s1"), sibling("me", "s2", {certainty: "uncertain"})));
+        expect(layout.lines.map(l => l.kind)).toEqual(["sibling", "sibling"]);
+        expect(layout.lines.map(l => l.dashed)).toEqual([false, true]);
+        expect(box(layout, "s2").above.uncertain).toBe(true);
+        expect(rowsOf(layout, ["s1", "s2"])).toEqual([0, 0]);
+    });
+
+    it("draws far ancestors of the focus and of a grandparent with dotted lines", () => {
+        const layout = check(page(["me", "dad", "gran", "adam", "eve"],
+            parent("me", "dad"), parent("dad", "gran"), ancestor("me", "adam"),
+            ancestor("gran", "eve", {certainty: "uncertain"})));
+        expect(rowsOf(layout, ["adam", "eve"])).toEqual([-3, -3]);
+        const lines = layout.lines.filter(l => l.kind === "ancestor");
+        expect(lines.map(l => [l.dotted, l.dashed])).toEqual([[true, false], [true, false]]);
+        expect(box(layout, "adam").below).toEqual({roles: ["ancestor"], uncertain: false});
+        expect(box(layout, "eve").below).toEqual({roles: ["ancestor"], uncertain: true});
+    });
+
+    it("dashes uncertain lines, and the trunk when all of them are", () => {
+        const unsure = {certainty: "uncertain"};
+        const layout = check(page(["a", "b", "c1", "c2"], partner("a", "b", {...unsure, role: "concubine"}),
+            parent("c1", "a", unsure), parent("c2", "a", unsure)));
+        expect(layout.lines.every(l => l.dashed)).toBe(true);
+        expect(layout.trunks.every(t => t.dashed)).toBe(true);
+        expect(box(layout, "b").below).toEqual({roles: ["concubine"], uncertain: true});
+    });
+
+    it("draws every page of the example data", () => {
+        const pages = treeData.type === "tree" ? [treeData] : Object.values(treeData);
+        pages.forEach(p => check(p));
+    });
+});
+
+describe("family tree layout: odd and hostile data", () => {
+    it("ends a cycle, with everyone once", () => {
+        check(page(["me", "dad"], parent("me", "dad"), parent("dad", "me")));
+        check(page(["a", "b", "c"], parent("b", "a"), parent("c", "b"), parent("a", "c")));
+    });
+
+    it("ignores links to itself and to unknown people, and people who come twice", () => {
+        const layout = check(page(["a", "b", "a"], parent("a", "a"), partner("a", "ghost"), parent("ghost", "a"),
+            parent("b", "a")));
+        expect(layout.lines).toHaveLength(1);
+        expect(layout.boxes).toHaveLength(2);
+    });
+
+    it("takes keys that are names of object properties", () => {
+        check(page(["__proto__", "constructor", "toString"],
+            parent("__proto__", "constructor"), parent("toString", "__proto__")));
+    });
+
+    it("draws the focus alone", () => {
+        const layout = check(page(["a"]));
+        expect(layout.width).toBe(BOX_W + 2 * MARGIN);
+        expect(layout.height).toBe(BOX_H + 2 * MARGIN);
+    });
+
+    it("gives an empty layout for data of the wrong shape", () => {
+        for (const bad of [{}, {people: 5, links: "x"}, {people: [null, {}, {ref: {key: 3}}], links: [null]}]) {
+            const layout = layoutTree(bad);
+            expect(layout.boxes).toEqual([]);
+            expect(layout.width).toBe(2 * MARGIN);
+        }
+        const odd = {people: [person("a"), person("b")], links: [null, 7, {kind: "x", from: "a", to: "b"}]};
+        expect(layoutTree(odd).boxes).toHaveLength(2);
+    });
+
+    it.each([1, 3])("keeps to %i boxes in a row of children", maxPerRow => {
+        const kids = range(7, i => `c${i}`);
+        const layout = check(page(["a", ...kids], kids.map(c => parent(c, "a"))), {maxPerRow});
+        const perRow = kids.map(c => kids.filter(o => box(layout, o).y === box(layout, c).y).length);
+        expect(Math.max(...perRow)).toBe(maxPerRow);
+    });
+
+    it("draws people without any link to the focus below the rest", () => {
+        const layout = check(page(["a", "b", "x", "y"], parent("b", "a"), partner("x", "y")), {maxPerRow: 1});
+        expect(rowsOf(layout, ["x", "y"])).toEqual([2, 2]);
+    });
+});
+
+describe("family tree layout: large trees", () => {
+    const others = range(499, i => `p${i}`);
+    const keys = ["me", ...others];
+    const large = {
+        "a chain up": others.map((k, i) => parent(keys[i], k)),
+        "a chain down": others.map((k, i) => parent(k, keys[i])),
+        "499 children": others.map(k => parent(k, "me")),
+        "499 partners": others.map(k => partner("me", k)),
+        "499 siblings": others.map(k => sibling("me", k)),
+        "499 parents": others.map(k => parent("me", k)),
+        "499 far ancestors": others.map(k => ancestor("me", k)),
+        "dense links": range(6000, i => link(["parent", "partner", "sibling", "ancestor"][i % 7 % 4],
+            keys[(i * 7919) % 500], keys[(i * 104729 + (i >> 3)) % 500])),
+        "dense parents": range(5000, i => parent(keys[i % 500], keys[(i * 31 + 1 + (i >> 9)) % 500])),
+    };
+
+    it.each(Object.keys(large))("lays out %s in less than a second", name => {
+        const input = page(keys, large[name]);
+        const start = performance.now();
+        layoutTree(input);
+        expect(performance.now() - start).toBeLessThan(1000);
+        check(input);
+    }, 20000);
+});
+
+describe("family tree layout: random small graphs", () => {
+    function random(seed) {
+        let state = seed;
+        return limit => {
+            state = (state * 48271) % 2147483647;
+            return state % limit;
+        };
+    }
+
+    it("keeps the rules for 600 of them", () => {
+        for (let seed = 1; seed <= 600; seed++) {
+            const next = random(seed * 977);
+            const keys = range(1 + next(14), i => `n${i}`);
+            const links = range(next(24), () => link(
+                ["parent", "parent", "parent", "partner", "sibling", "ancestor"][next(6)],
+                keys[next(keys.length)], keys[next(keys.length)],
+                {certainty: next(4) === 0 ? "uncertain" : "stated", seq: next(3) === 0 ? next(5) : null}));
+            // Sibling links of a real page start at the focus.
+            links.filter(l => l.kind === "sibling").forEach(l => l.from = keys[0]);
+            try {
+                check(page(keys, links), {maxPerRow: 1 + next(6)});
+            } catch (error) {
+                throw new Error(`seed ${seed}: ${error.message}`, {cause: error});
+            }
+        }
+    }, 30000);
+});
