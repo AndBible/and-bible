@@ -4,6 +4,8 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import net.bible.android.SharedConstants
 import net.bible.android.activity.R
@@ -144,6 +146,7 @@ class AndroidMyDocumentFiles(
     private suspend fun <T> forEachThenThrow(items: Iterable<T>, export: suspend (T) -> Unit) {
         var failure: IOException? = null
         for (item in items) {
+            currentCoroutineContext().ensureActive()
             try {
                 export(item)
             } catch (e: IOException) {

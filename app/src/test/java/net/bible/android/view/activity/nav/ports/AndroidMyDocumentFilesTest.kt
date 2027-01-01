@@ -2,6 +2,9 @@ package net.bible.android.view.activity.nav.ports
 
 import android.content.pm.ProviderInfo
 import android.system.OsConstants
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
@@ -90,6 +93,24 @@ class AndroidMyDocumentFilesTest {
         provider.failingCreations = 1
         assertFails { files.exportPagesToFolder(listOf(page.copy(content = "lost"), page), tree) }
         assertEquals("the page", document.readText())
+    }
+
+    /** Runs [export], cancels it when it asks for its first file or folder, and tells how many it asked for. */
+    private fun creationsOfACancelledExport(export: suspend () -> Unit): Int = runBlocking {
+        val job = launch(start = CoroutineStart.LAZY) { export() }
+        provider.onCreation = { job.cancel() }
+        job.join()
+        assertTrue(job.isCancelled)
+        provider.created
+    }
+
+    @Test fun aCancelledExportWritesNoFurtherPage() {
+        assertEquals(1, creationsOfACancelledExport { files.exportPagesToFolder(listOf(page, page), tree) })
+    }
+
+    @Test fun aCancelledExportCreatesNoFurtherFolder() {
+        val export = DocumentFolderExport("Notes", emptyList())
+        assertEquals(1, creationsOfACancelledExport { files.exportDocumentsToFolder(listOf(export, export), tree) })
     }
 
     @Test fun aFolderThatFailsDoesNotKeepTheOthersFromBeingWritten() = runTest {
