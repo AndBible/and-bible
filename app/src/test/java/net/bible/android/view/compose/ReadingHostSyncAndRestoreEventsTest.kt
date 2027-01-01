@@ -237,9 +237,11 @@ class ReadingHostSyncAndRestoreEventsTest {
             DatabaseContainer.containerFactory = realFactory
         }
         assertTrue(activity.isFinishing, "the reading host must hand over")
+        val recovery = shadowOf(activity).nextStartedActivity
+        net.bible.test.assertOpensStartup(activity, recovery)
         assertEquals(
-            net.bible.android.view.activity.StartupActivity::class.java.name,
-            shadowOf(activity).nextStartedActivity?.component?.className,
+            null, recovery.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE),
+            "what opened this host was handled long ago: the recovery must not repeat it",
         )
     }
 

@@ -18,14 +18,24 @@
 package net.bible.android.view.activity
 
 import android.app.ActivityManager
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.view.activity.base.damagedDataRecoveryIntent
+import net.bible.android.view.activity.installzip.InstallZipEntryDecision
+import net.bible.android.view.activity.installzip.installZipRedirectIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.widget.VerseWidgetConfigActivity
+import net.bible.android.view.widget.recoveryIntent
+import net.bible.service.common.BuildVariant
+import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.search.ReadingSearchRequest
+import net.bible.test.assertOpensStartup
 import net.bible.service.cloudsync.drivebrowser.AppLinkOAuthBrowser
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
@@ -198,6 +208,110 @@ class StartupHandoffTest {
         val (restart, finishing) = startedBy(view("https://read.andbible.org/John.3.16"))
         assertNull(restart)
         assertFalse(finishing)
+    }
+
+    /** #4479: what starts the recovery question. */
+    private fun recoveryStarts() = mapOf(
+        "a screen" to damagedDataRecoveryIntent(context, null),
+        "the notification" to shadowOf(CommonUtils.damagedDataRecoveryPendingIntent(context)).savedIntent,
+        "a widget" to recoveryIntent(context),
+    )
+
+    @Test
+    fun everyRecoveryStartIsDeclaredInTheManifest() {
+        for (intent in recoveryStarts().values) assertOpensStartup(context, intent)
+    }
+
+    /** `changeAppIconAndName` disables the normal launcher name while the calculator icon is on, and the reverse. */
+    @Test
+    fun everyRecoveryStartResolvesWithTheCalculatorIcon() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val pm = context.packageManager
+        val normal = ComponentName(context.packageName, "net.bible.android.activity.StartupActivity")
+        val calculator = ComponentName(context.packageName, "net.bible.android.view.activity.Calculator")
+        pm.setComponentEnabledSetting(normal, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        pm.setComponentEnabledSetting(calculator, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        try {
+            for ((source, intent) in recoveryStarts()) {
+                assertEquals(source, calculator, intent.component)
+                assertOpensStartup(context, intent)
+            }
+        } finally {
+            for (name in listOf(normal, calculator)) {
+                pm.setComponentEnabledSetting(name, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            }
+        }
+    }
+
+    /** What the reading host gets after the recovery question, when a screen started with [screen] met damaged data. */
+    private fun afterRecovery(screen: Intent, route: String = NavRoutes.READING): Intent {
+        val recovery = damagedDataRecoveryIntent(context, screen)
+        val (restart, _) = startedBy(recovery)
+        return bootHandoffIntent(context, restart ?: recovery, route)
+    }
+
+    @Test
+    fun aLinkSurvivesTheRecovery() {
+        val link = "https://read.andbible.org/John.3.16"
+        val host = NavHostComposeActivity.intentFor(context, NavRoutes.READING).putExtra("openLink", link)
+        for (screen in listOf(view(link), host)) {
+            val handoff = afterRecovery(screen)
+            assertEquals(link, handoff.getStringExtra("openLink"))
+            assertEquals(NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        }
+    }
+
+    private val file = Uri.parse("content://files/module.zip")
+
+    private fun sharedFile(action: String): Intent {
+        val original = Intent(action).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        original.clipData = ClipData.newRawUri("module", file)
+        val decision = if (action == Intent.ACTION_VIEW) {
+            original.setDataAndType(file, "application/zip")
+            InstallZipEntryDecision.ConfirmThenEnqueue(file, action)
+        } else {
+            original.setType("application/zip").putExtra(Intent.EXTRA_STREAM, file)
+            InstallZipEntryDecision.EnqueueNow(listOf(file), action)
+        }
+        return installZipRedirectIntent(original, context, decision)!!
+    }
+
+    /** A module file, shared or opened from a file manager: the install screen opens, and may still read the file. */
+    @Test
+    fun aSharedFileSurvivesTheRecovery() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_SEND)) for (route in listOf(NavRoutes.READING, NavRoutes.WELCOME)) {
+            val screen = sharedFile(action)
+            val handoff = afterRecovery(screen, route)
+            assertEquals(NavHostComposeActivity::class.java.name, handoff.component?.className)
+            assertEquals(action, handoff.action)
+            assertEquals(
+                screen.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE), handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE),
+            )
+            assertEquals(file, handoff.clipData?.getItemAt(0)?.uri)
+            assertTrue("the grant travels", handoff.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+            assertNull("a file is no Bible link", handoff.getStringExtra("openLink"))
+        }
+    }
+
+    @Test
+    fun aSearchSurvivesTheRecoveryOnceABibleIsUsable() {
+        val search = NavRoutes.readingSearch(ReadingSearchRequest(query = "grace"))
+        val screen = NavHostComposeActivity.intentFor(context, search)
+        assertEquals(search, afterRecovery(screen).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        assertEquals(NavRoutes.WELCOME, afterRecovery(screen, NavRoutes.WELCOME).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+    }
+
+    /** StartupActivity is exported: only what an outside start can open anyway is taken over, and never from Recents. */
+    @Test
+    fun noOtherScreenIsReopened() {
+        val settings = NavHostComposeActivity.intentFor(context, NavRoutes.BACKUP)
+        assertEquals(NavRoutes.READING, afterRecovery(settings).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        val fromRecents = damagedDataRecoveryIntent(context, sharedFile(Intent.ACTION_SEND)).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertEquals(
+            NavRoutes.READING,
+            bootHandoffIntent(context, fromRecents, NavRoutes.READING).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE),
+        )
     }
 
     private companion object {

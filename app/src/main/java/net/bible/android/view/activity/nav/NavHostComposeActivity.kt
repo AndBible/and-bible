@@ -484,6 +484,16 @@ class NavHostComposeActivity : ActivityBase(), ReadingHostActivity, SystemBarPol
      */
     private var pendingNewIntentRoute: String? = null
     private var pendingReadingSearchRoute: String? = null
+
+    /**
+     * At the start: [onCreate] has already replaced a search's route by reading's, so it is put back. Later (a failed
+     * restore) the file or search of the intent was handled long ago and is not repeated.
+     */
+    override val launchForRecovery: Intent?
+        get() = intent?.let(::Intent)?.apply {
+            if (!routedToDamagedDataRecovery) removeExtra(EXTRA_ROUTE)
+            else pendingReadingSearchRoute?.let { putExtra(EXTRA_ROUTE, it) }
+        }
     private var deliveringReadingSearch: Any? = null
     private var deliveringReadingSearchRoute: String? = null
     private var deliveringReadingSearchHost: ComposeReadingViewHost? = null

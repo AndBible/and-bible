@@ -178,7 +178,7 @@ class ListeningListWidgetTest {
         val v = renderAsLauncher(context, 162, 162, ListeningListWidget.attention(context, WidgetColors.light))
         assertEquals(listOf(context.getString(R.string.damaged_data_needs_attention)), v.texts())
         assertTrue(v.rootClickable()!!.performClick())
-        assertEquals("net.bible.android.view.activity.StartupActivity", org.robolectric.Shadows.shadowOf(context).nextStartedActivity.component!!.className)
+        net.bible.test.assertOpensStartup(context, org.robolectric.Shadows.shadowOf(context).nextStartedActivity)
     }
 
     @Test fun largeFontGrowsTheRowInsteadOfClippingIt() {

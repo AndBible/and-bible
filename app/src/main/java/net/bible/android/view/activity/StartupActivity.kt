@@ -48,6 +48,7 @@ import net.bible.android.view.Screen
 import net.bible.android.view.ScreenLauncher
 import net.bible.service.installzip.InstallZipProgress
 import net.bible.sharedcore.event.Subscription
+import net.bible.android.view.activity.installzip.composeForwardIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.widget.VerseWidgetConfigActivity
 import net.bible.service.cloudsync.drivebrowser.OAuthRedirectInbox
@@ -203,8 +204,10 @@ open class StartupActivity : CustomTitlebarActivityBase() {
      * The replacement needs a new task: `FLAG_ACTIVITY_CLEAR_TASK` empties a task but leaves its identity as it was.
      */
     private fun restartedAsLauncherStart(): Boolean {
+        // A file to install (after the damaged-data question) is no link; it needs its URI grant and its own route.
+        if (intent.action != Intent.ACTION_VIEW || screenToReopen(intent, NavRoutes.READING) != null) return false
         // With a live reading host in another task the link goes there, as it is (bootHandoffIntent).
-        if (intent.action != Intent.ACTION_VIEW || !isTaskRoot || hasAnotherLiveTask()) return false
+        if (!isTaskRoot || hasAnotherLiveTask()) return false
         startActivity(launcherStartFor(this, intent))
         finishAndRemoveTask()
         return true
@@ -363,11 +366,36 @@ private fun linkToOpen(launching: Intent?): String? {
     return link?.takeUnless { OAuthRedirectInbox.isOAuthRedirect(Uri.parse(it)) }
 }
 
+/**
+ * The component that starts the app, for an explicit start of [StartupActivity] (which itself is not declared). It is
+ * the launcher's, because the only other declared name, [net.bible.android.activity.StartupActivity], is disabled while
+ * the standard build shows the calculator icon (`CommonUtils.changeAppIconAndName`).
+ */
+internal fun startupComponent(context: Context): ComponentName =
+    context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
+
+/**
+ * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
+ * the install screen of a shared or opened file, or a search when the app starts on [bootRoute] reading. Null for any
+ * other route: [StartupActivity] is exported, so only what an outside start can open anyway is taken over (the discrete
+ * build takes no files from outside). Null also for a Recents relaunch, which would repeat the request.
+ */
+private fun screenToReopen(launching: Intent, bootRoute: String): String? {
+    if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
+    val route = launching.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE) ?: return null
+    return route.takeIf {
+        when (it.substringBefore('?')) {
+            NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') -> !BuildVariant.Appearance.isDiscrete
+            NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') -> bootRoute == NavRoutes.READING
+            else -> false
+        }
+    }
+}
+
 /** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
 internal fun launcherStartFor(context: Context, launching: Intent): Intent {
-    val launcherComponent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
-        ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
-    return Intent.makeMainActivity(launcherComponent).apply {
+    return Intent.makeMainActivity(startupComponent(context)).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         linkToOpen(launching)?.let { putExtra("openLink", it) }
     }
@@ -375,9 +403,14 @@ internal fun launcherStartFor(context: Context, launching: Intent): Intent {
 
 /**
  * Reuse the reading host for external links; a WELCOME host keeps the link until a Bible is usable. Google's sign-in
- * redirect is never handed off as a link.
+ * redirect is never handed off as a link. A file or search that met damaged data goes on to its own screen.
  */
 internal fun bootHandoffIntent(context: Context, launching: Intent?, route: String): Intent {
+    if (launching != null && screenToReopen(launching, route) != null) {
+        // The copy keeps the route, the shared file and the grant to read it.
+        return composeForwardIntent(launching, context)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    }
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)
     val link = linkToOpen(launching)
     if (link != null) {

@@ -1019,7 +1019,7 @@ object CommonUtils : CommonUtilsBase() {
     /** Opens [net.bible.android.view.activity.StartupActivity] in a fresh task: its recovery question (#4112). */
     fun damagedDataRecoveryPendingIntent(context: Context): PendingIntent = PendingIntent.getActivity(
         context, DAMAGED_DATA_NOTIFICATION_ID,
-        Intent(context, net.bible.android.view.activity.StartupActivity::class.java)
+        Intent().setComponent(net.bible.android.view.activity.startupComponent(context))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
