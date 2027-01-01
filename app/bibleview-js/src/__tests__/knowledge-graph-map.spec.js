@@ -414,22 +414,32 @@ describe("the drawing", () => {
 });
 
 describe("the names", () => {
-    // jsdom lays nothing out: where each mark is, and how wide its name is, is told here.
-    let at;
-    const rect = (left, top, width, height) => ({left, top, width, height, right: left + width, bottom: top + height});
+    // jsdom lays nothing out: where each mark is in the map, and how wide its name is, is told here.
+    const POSITIONS = {"10/20": "a", "11/21": "b", "12/22": "c", "13/23": "d", "10/20.5": "other"};
+    let at, L;
+    // The one that the page gets: other tests reset the modules.
+    beforeEach(async () => { L = (await import("leaflet")).default; });
     function layOut(positions) {
         at = positions;
-        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function () {
-            if (this.classList.contains("kg-map-canvas")) return rect(0, 0, 400, 400);
-            const item = this.closest(".kg-map-place, .kg-map-candidate");
-            if (!item) return rect(0, 0, 0, 0);
-            const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
-            const [x, y, width = 70] = at[name];
-            if (this === item) return rect(x, y, 30, 30);
-            if (this.classList.contains("kg-map-mark")) return rect(x + 8, y + 8, 14, 14);
-            // The element of the mark is 30 wide; the name begins 28 from its left, or ends 28 from its right.
-            return rect(this.classList.contains("kg-name-left") ? x + 2 - width : x + 28, y + 5, width, 20);
+        vi.spyOn(L.Map.prototype, "latLngToContainerPoint").mockImplementation(({lat, lng}) => {
+            const [x, y] = at[POSITIONS[`${lat}/${lng}`]];
+            return L.point(x, y);
         });
+        const layout = function () {
+            const {classList} = this;
+            if (classList.contains("kg-map-mark")) return [14, 14, 8];
+            if (!classList.contains("kg-map-name")) return classList.contains("kg-map-controls") ? [0, 0, 0] : [30, 30, 0];
+            const item = this.closest(".kg-map-place, .kg-map-candidate");
+            const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
+            const wide = at[name][2] ?? 70;
+            // The name begins 28 from the left of the element, or ends 28 from its right.
+            return [wide, 20, classList.contains("kg-name-left") ? 2 - wide : 28];
+        };
+        ["offsetWidth", "offsetHeight", "offsetLeft"].forEach((property, i) =>
+            vi.spyOn(HTMLElement.prototype, property, "get").mockImplementation(function () { return layout.call(this)[i]; }));
+        // During a zoom the marks are drawn elsewhere: that must not count.
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+            {left: -5000, top: -5000, right: -4900, bottom: -4900, width: 100, height: 100});
     }
     const nameOf = key => markerOf(key).get(".kg-map-name").element;
     const where = key => nameOf(key).style.visibility === "hidden" ? "hidden"

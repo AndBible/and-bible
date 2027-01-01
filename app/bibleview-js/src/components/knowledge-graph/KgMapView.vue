@@ -98,13 +98,10 @@ const fitPadding = (): {paddingTopLeft: [number, number], paddingBottomRight: [n
 
 /** A mark with its name. */
 interface Named {
+    marker: Marker
     element: HTMLElement
     name: HTMLElement
     mark: HTMLElement
-}
-
-interface Place extends Named {
-    marker: Marker
 }
 
 let L: typeof import("leaflet");
@@ -112,7 +109,7 @@ let map: LeafletMap | undefined;
 let lines: LayerGroup;
 let candidateMarks: LayerGroup;
 let observer: ResizeObserver | undefined;
-const places = new Map<string, Place>();
+const places = new Map<string, Named>();
 let candidateNames: Named[] = [];
 const controlBox = ref<HTMLElement>();
 let arrows: {marker: Marker, from: [number, number], to: [number, number]}[] = [];
@@ -154,7 +151,7 @@ function element(tag: string, className: string, text?: string): HTMLElement {
 }
 
 /** A mark with a name beside it; all texts are given as text, never as HTML. */
-function addPlace(marker: KgMarker): Place {
+function addPlace(marker: KgMarker): Named {
     const {key, name} = marker.ref;
     const root = element("div", "kg-map-place");
     root.setAttribute("data-key", key);
@@ -208,6 +205,20 @@ function updatePlaces() {
     showNames();
 }
 
+/**
+ * Where a mark is in the map, and its name on the right and on the left of it. From the map and not from where the
+ * browser draws them: at the end of a zoom they can still be on their way there.
+ */
+function boxesOf({marker, element, name, mark}: Named): {mark: LabelBox, choices: [LabelBox, LabelBox]} {
+    const {x, y} = map!.latLngToContainerPoint(marker.getLatLng());
+    const box = (left: number, {offsetWidth, offsetHeight}: HTMLElement): LabelBox =>
+        ({left, right: left + offsetWidth, top: y - offsetHeight / 2, bottom: y + offsetHeight / 2});
+    const middle = element.offsetWidth / 2;
+    const width = name.offsetWidth;
+    const gap = name.classList.contains("kg-name-left") ? middle - name.offsetLeft - width : name.offsetLeft - middle;
+    return {mark: box(x - mark.offsetWidth / 2, mark), choices: [box(x + gap, name), box(x - gap - width, name)]};
+}
+
 /** Puts each name beside its mark where it can be read, or hides it. The more important name chooses first. */
 function showNames() {
     if (!map) return;
@@ -221,19 +232,15 @@ function showNames() {
     const items: Named[] = [...(selected ? [selected] : []), ...candidateNames, ...others];
 
     // Everything is read before anything is written: the page is then laid out only once.
-    const rect = (e: Element) => e.getBoundingClientRect();
-    const choices = items.map(({element, name}): [LabelBox, LabelBox] => {
-        const {left, right, top, bottom} = rect(name);
-        const {left: start, right: end} = rect(element);
-        // On the other side of its mark, the name is the mirror image.
-        const other = {left: start + end - right, right: start + end - left, top, bottom};
-        const here = {left, right, top, bottom};
-        return name.classList.contains("kg-name-left") ? [other, here] : [here, other];
-    });
-    const taken: LabelBox[] = items.map(({mark}) => rect(mark));
-    if (controlBox.value) taken.push(rect(controlBox.value));
-    const box = rect(container.value!);
-    const area = box.width > 0 ? box : null;
+    const boxes = items.map(boxesOf);
+    const choices = boxes.map(({choices}) => choices);
+    const taken = boxes.map(({mark}) => mark);
+    if (controlBox.value) {
+        const {offsetLeft: left, offsetTop: top, offsetWidth, offsetHeight} = controlBox.value;
+        taken.push({left, top, right: left + offsetWidth, bottom: top + offsetHeight});
+    }
+    const {clientWidth, clientHeight} = container.value!;
+    const area = clientWidth > 0 ? {left: 0, top: 0, right: clientWidth, bottom: clientHeight} : null;
 
     const sides: number[] = [];
     if (selected) {
@@ -276,7 +283,7 @@ function updateLines() {
             const b = map.project(to, 0);
             const at = map.unproject(a.add(b.subtract(a).multiplyBy(ARROW_AT)), 0);
             const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-            const marker = L.marker(at, {icon: arrowIcon(angle), interactive: false, keyboard: false});
+            const marker = L.marker(at, {pane: "kgArrows", icon: arrowIcon(angle), interactive: false, keyboard: false});
             lines.addLayer(marker);
             arrows.push({marker, from, to});
         }
@@ -304,10 +311,11 @@ function updateCandidates() {
         name.append(bdi);
         const mark = element("span", "kg-map-mark");
         root.append(mark, name);
-        candidateNames.push({element: root, name, mark});
         const icon = L.divIcon({html: root, className: "kg-map-marker", iconSize: [30, 30]});
         // With a listener, however empty: Leaflet takes a press on a marker without one for a press on the sea.
-        candidateMarks.addLayer(L.marker([lat, lon], {icon, keyboard: false}).on("click", () => {}));
+        const marker = L.marker([lat, lon], {icon, keyboard: false}).on("click", () => {});
+        candidateMarks.addLayer(marker);
+        candidateNames.push({marker, element: root, name, mark});
     }
     const out = props.candidates.filter(({lat, lon}) => !map!.getBounds().contains([lat, lon]));
     if (out.length > 0 && hasSize()) {
@@ -349,6 +357,8 @@ function createMap(at: HTMLElement) {
     const first = located()[0];
     map.setView([first.lat, first.lon], 5, {animate: false});
     map.createPane("kgBase").style.zIndex = "200";
+    // Above the lines and below the marks: a name has to be readable where an arrowhead is under it.
+    map.createPane("kgArrows").style.zIndex = "450";
     map.getPane("markerPane")!.setAttribute("aria-hidden", "true");
     fitView({animate: false});
     lines = L.layerGroup().addTo(map);
@@ -613,6 +623,11 @@ onUnmounted(() => {
   }
   .kg-selected > .kg-map-name {
     font-weight: bold;
+    left: 32px;
+    &.kg-name-left {
+      left: auto;
+      right: 32px;
+    }
   }
 
   .kg-map-controls {
