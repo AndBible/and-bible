@@ -1515,6 +1515,8 @@
     <string name="sync_group_n">Group %d</string>
     <string name="disable_sync">Disable synchronize</string>
     <string name="open_in_window">Open results in a window</string>
+    <!-- Shown briefly after "Open results in a window" when there are too many results for one window -->
+    <string name="search_results_in_window_limited">The window shows the first %1$d of %2$d results</string>
     <string name="open_result_in_links_window">Open result in links window</string>
 
     <!-- Custom repositories -->

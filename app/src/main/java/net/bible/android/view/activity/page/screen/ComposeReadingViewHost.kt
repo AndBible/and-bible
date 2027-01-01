@@ -1570,6 +1570,9 @@ class ComposeReadingViewHost(private val activity: ReadingHostActivity) : KoinCo
         searchBar = searchState.searchBar,
         searchBarCallbacks = searchState.searchBarCallbacks,
         searchSheetVisible = searchState.searchSheetVisible,
+        searchSheetFullScreen = { searchState.sheetFillsScreen() },
+        searchWindowLimit = searchState.windowLimit,
+        onSearchWindowLimitShown = { searchState.windowLimitMessageShown() },
         onSearchSheetDismissed = { searchController.closeSheet() },
         // Task 10: the "<document> cannot be searched" snackbar.
         searchUnavailableDocName = searchUnavailableDocName,

@@ -131,6 +131,7 @@ internal fun SearchSheetSlotContent(state: ReadingSearchSession, strings: String
     // While the close animation still shows the sheet they stay composed, but unfocusable.
     if (!sheetVisible && !LocalSearchSheetOnScreen.current) return
     val openResultInLinksWindow by state.openResultInLinksWindow.collectAsState()
+    val fullScreen by state.resultsFullScreen.on.collectAsState()
     if (resultsPhase.forEpub) {
         val loading by state.epubSearchResults.loading.collectAsState()
         val rows by state.epubSearchResults.results.collectAsState()
@@ -159,7 +160,10 @@ internal fun SearchSheetSlotContent(state: ReadingSearchSession, strings: String
             onOpenResult = { index -> rows.getOrNull(index)?.let { state.epubSearchResults.select(it.keyId, it.ordinal) } },
             onEditQuery = controller::editQuery,
             actions = {
-                SearchResultTargetActions(openResultInLinksWindow, state::setOpenResultInLinksWindow)
+                SearchResultTargetActions(
+                    openResultInLinksWindow, state::setOpenResultInLinksWindow,
+                    fullScreen, state.resultsFullScreen::set,
+                )
             },
         ) { selectedIndex ->
             epubResultRows(rows = rows, onSelect = state.epubSearchResults::select, selectedIndex = selectedIndex)
@@ -217,6 +221,8 @@ internal fun SearchSheetSlotContent(state: ReadingSearchSession, strings: String
                 onOpenInWindow = state::openSearchResultsInWindow,
                 openResultInLinksWindow = openResultInLinksWindow,
                 onOpenResultInLinksWindowChange = state::setOpenResultInLinksWindow,
+                fullScreen = fullScreen,
+                onFullScreenChange = state.resultsFullScreen::set,
                 onSelectTranslations = { ids -> state.onSearchTranslationsChosen(ids) },
             )
         },
