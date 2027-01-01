@@ -79,7 +79,7 @@ class BookmarkCsvHostFlowTest {
         val english = choice()
         assertEquals(20, english.options.size)
         assertEquals(table.text("bookmark_style_tag_whole_verse"), english.options.single { it.value == "wholeVerse" }.label)
-        assertEquals("Versification", english.options.single { it.value == "versification" }.label)
+        assertEquals(table.text("versification"), english.options.single { it.value == "versification" }.label)
         assertFalse("notes" in english.selectedIds)
         assertTrue("osisRef" in english.selectedIds)
         table = hostStringTable("fi")
@@ -101,7 +101,7 @@ class BookmarkCsvHostFlowTest {
         runCurrent()
         dialogs.respond(dialogs.pending.value!!.id, AppDialogResult.Cancel)
         export.await()
-        assertEquals(19, settings.getStringSet("csv_export_unchecked_columns").size)
+        assertEquals(20, settings.getStringSet("csv_export_unchecked_columns").size)
         assertEquals(0, creates)
     }
 
