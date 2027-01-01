@@ -17,6 +17,7 @@
 
 package net.bible.sharedlogic.knowledgegraph
 
+import kotlin.jvm.JvmName
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -236,6 +237,10 @@ private val pageJson = Json {
 
 /** Every property is always there. Equal pages give equal text. */
 fun KgPage.toJson(): String = pageJson.encodeToString(KgPage.serializer(), this)
+
+/** The tabs of a Strong's document, their pages written as by [KgPage.toJson]. */
+@JvmName("tabsToJson")
+fun List<KgTab>.toJson(): String = pageJson.encodeToString(ListSerializer(KgTab.serializer()), this)
 
 /** The answer of [KnowledgeGraph.rows], written as in a page. */
 fun List<KgItem>.toJson(): String = pageJson.encodeToString(ListSerializer(KgItem.serializer()), this)

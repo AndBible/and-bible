@@ -195,6 +195,9 @@ export type KnowledgeGraphSettings = {
     features: string[],
 }
 
+/** The kind of tab chosen last in the Strong's document: a knowledge graph page or a dictionary. */
+export type StrongsTabKind = "entity" | "dictionary"
+
 export type AppSettings = {
     isBottomWindow: boolean,
     topOffset: number,
@@ -241,6 +244,7 @@ export type AppSettings = {
     strongHighlights: boolean,
     strongsNumbering: StrongsNumbering,
     knowledgeGraph: KnowledgeGraphSettings,
+    strongsLastTabKind: StrongsTabKind,
 }
 
 export type CalculatedConfig = Ref<{
@@ -358,6 +362,7 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         strongHighlights: false,
         strongsNumbering: "AS_IN_BIBLE",
         knowledgeGraph: {available: false, types: [], features: []},
+        strongsLastTabKind: "entity",
     });
 
     function calcMmInPx() {

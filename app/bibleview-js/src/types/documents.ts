@@ -47,12 +47,25 @@ export type StrongsDocumentState = {
     selectedMorphDict?: string
 }
 
+/** What the knowledge graph has for a tapped word: a tab beside the dictionaries. */
+export type KgTab = {
+    /** The key of [page], such as `entity/person:abraham`. */
+    key: string
+    page: KgPage
+    /** Whether the word means the entity of [page] is open to doubt. */
+    uncertain: boolean
+    /** The key of the page with all that the word can mean here, when [page] is only one of them. */
+    choiceKey: string | null
+}
+
 export interface MultiFragmentDocument extends BaseDocument {
     type: "multi"
     osisFragments: OsisFragment[]
     compare: boolean
     contentType?: "strongs" | null
     state?: StrongsDocumentState
+    /** Absent when the knowledge graph has nothing for the word. */
+    knowledgeGraph?: KgTab[]
 }
 
 

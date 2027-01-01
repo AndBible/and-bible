@@ -26,14 +26,33 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.log.Log
+import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.settings.STRONGS_LAST_TAB_KIND_KEY
+import net.bible.sharedcore.settings.StrongsTabKind
+import net.bible.sharedcore.settings.strongsLastTabKind
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedui.reading.session.BibleWindowSession
 
-/** The knowledge graph calls of the JS bridge: reads that answer the page itself. */
+/** The knowledge graph calls of the JS bridge: reads that answer the page itself, and the memory of its tabs. */
 internal class KnowledgeGraphBridgeFamily(
     private val session: BibleWindowSession,
     private val knowledgeGraph: () -> KnowledgeGraph,
+    private val settings: () -> AppSettings,
 ) {
+    /**
+     * Remembers the kind of tab the user chose, see [StrongsTabKind]; an unknown [kind] is ignored. The pages keep
+     * their config from one document to the next, so every window gets the new one.
+     */
+    fun setStrongsLastTabKind(kind: String) {
+        val chosen = StrongsTabKind.entries.firstOrNull { it.value == kind } ?: return
+        val settings = settings()
+        if (settings.strongsLastTabKind() == chosen) return
+        settings.setString(STRONGS_LAST_TAB_KIND_KEY, chosen.value)
+        session.scope.launch(Dispatchers.Main) {
+            session.window.windowRepository.windowList.forEach { it.bibleView?.updateTextDisplaySettings() }
+        }
+    }
+
     /**
      * Answers the JS promise [callId] with the text of the base map, or `null` when there is none or the read fails or
      * is cancelled. The text is a file of an add-on's author: it is sent only as an escaped string, never as code.

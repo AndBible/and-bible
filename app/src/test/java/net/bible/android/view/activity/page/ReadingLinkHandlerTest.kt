@@ -52,6 +52,17 @@ import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import net.bible.service.download.doesNotExist
 import org.crosswire.jsword.book.FeatureType
+import android.os.Looper
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KgWordResult
+import net.bible.sharedlogic.knowledgegraph.KgWordTap
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.robolectric.Shadows.shadowOf
 import org.crosswire.jsword.book.sword.SwordBookDriver
 import org.crosswire.jsword.book.sword.SwordBookMetaDataJvm
 import org.crosswire.jsword.book.sword.SwordBook
@@ -512,5 +523,165 @@ class ReadingLinkHandlerTest {
         val end2 = System.currentTimeMillis() + 10_000
         while (shownDocument == documentBefore && System.currentTimeMillis() < end2) { main.idle(); Thread.sleep(20) }
         assertEquals(fakeBooks.journalDocument, shownDocument)
+    }
+
+    // The knowledge graph's word tap. The link's kg-* parameters are those of a word of Gen 22:1.
+
+    private val kgTap = "&kg-verse=Gen.22.1&kg-v11n=KJV&kg-occ=1"
+
+    private fun graph(
+        available: Boolean = true,
+        lookup: (List<Int>, String, Int?) -> KgWordResult = { _, _, _ -> KgWordResult.NONE },
+    ): KnowledgeGraph = Mockito.mock(KnowledgeGraph::class.java) { call ->
+        @Suppress("UNCHECKED_CAST")
+        when (call.method.name) {
+            "getAvailability" -> MutableStateFlow(
+                if (available) KgAvailability.Available(emptySet(), emptySet(), "1") else KgAvailability.Absent)
+            "lookupWord" -> lookup(call.arguments[0] as List<Int>, call.arguments[1] as String, call.arguments[2] as Int?)
+            else -> error("unexpected " + call.method.name)
+        }
+    }
+
+    private val found = KgWordResult(KgWordResult.Kind.ENTITY, listOf("person:alef"), listOf("person:alef"))
+
+    private fun tapHandler(graph: KnowledgeGraph) = ReadingLinkHandler(session, { graph }) { _, _, _, _ -> }
+
+    /** What the window shows: document and stored key. */
+    private fun shown(window: Window = repo.activeWindow) = window.pageManager.currentPage.let {
+        "${it.currentDocument?.initials} ${(it.key as? BookAndKeyList)?.storedRef ?: it.key?.getOsisRef()}"
+    }
+
+    private val wordTapShown get() = (shownKey as? BookAndKeyList)?.wordTap
+
+    /** Waits until the launched lookups are over. */
+    private fun awaitTaps() {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (session.scope.coroutineContext[Job]!!.children.any()) {
+            check(System.currentTimeMillis() < deadline) { "the lookup did not end" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+    }
+
+    /** What today's link without the graph's parameters shows. The window goes back to its Bible. */
+    private fun todays(link: String): String {
+        val bible = shownDocument!!
+        val verse = repo.activeWindow.pageManager.currentBible.singleKey
+        assertTrue(handler.handle(link))
+        val result = shown()
+        assertFalse("the link opens something", shownDocument == bible)
+        repo.activeWindow.pageManager.setCurrentDocumentAndKey(bible, verse)
+        session.admission.admitCurrentForTest(1, shown = true)
+        return result
+    }
+
+    private fun assertTodaysRoute(handler: ReadingLinkHandler, query: String, tail: String, atOnce: Boolean) {
+        val expected = todays("ab-w://?$query")
+        session.admission.admitCurrentForTest(1, shown = true)
+        val bible = repo.activeWindow.pageManager.currentBible.let { it.currentDocument!! to it.singleKey }
+        assertTrue(handler.handle("ab-w://?$query$tail"))
+        if (!atOnce) awaitTaps()
+        assertEquals(tail, expected, shown())
+        repo.activeWindow.pageManager.setCurrentDocumentAndKey(bible.first, bible.second)
+    }
+
+    @Test fun kgParametersNeverBecomeLinksAndAnAbsentGraphKeepsTodaysRoute() {
+        val handler = tapHandler(graph(available = false) { _, _, _ -> error("no lookup") })
+        assertFalse(handler.handle("ab-w://?kg-verse=Gen.22.1&kg-v11n=KJV&kg-occ=1"))
+        assertTodaysRoute(handler, "strong=H0430", kgTap, atOnce = true)
+    }
+
+    @Test fun aLinkWithoutAUsableVerseKeepsTodaysRoute() {
+        val handler = tapHandler(graph { _, _, _ -> found })
+        for (tail in listOf("&kg-v11n=KJV", "&kg-verse=Gen.22.1", "&kg-verse=nonsense&kg-v11n=KJV",
+            "&kg-verse=Gen.99.1&kg-v11n=KJV", "&kg-verse=Gen.22&kg-v11n=KJV", "&kg-verse=Gen.22.1&kg-v11n=Nope")) {
+            assertTodaysRoute(handler, "strong=H0430", tail, atOnce = true)
+        }
+    }
+
+    @Test fun aTapWithNothingInTheGraphKeepsTodaysRoute() {
+        assertTodaysRoute(tapHandler(graph()), "strong=H0430", kgTap, atOnce = false)
+    }
+
+    @Test fun aFailingLookupKeepsTodaysRoute() {
+        assertTodaysRoute(tapHandler(graph { _, _, _ -> error("broken file") }), "strong=H0430", kgTap, atOnce = false)
+    }
+
+    @Test fun theWindowModeOfTheTapHoldsAfterTheLookup() {
+        for (result in listOf(found, KgWordResult.NONE)) {
+            val windows = repo.windowList.size
+            val handler = tapHandler(graph { _, _, _ -> result })
+            linkControl.windowMode = WindowMode.WINDOW_MODE_NEW
+            assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+            // The context menu's mode is reset as soon as the handler returns.
+            linkControl.windowMode = WindowMode.WINDOW_MODE_THIS
+            awaitTaps()
+            assertEquals("$result", windows + 1, repo.windowList.size)
+        }
+    }
+
+    @Test fun theWordsWithAResultArePassedOnWithTheirPositions() {
+        val asked = CopyOnWriteArrayList<String>()
+        val handler = tapHandler(graph { verses, strong, occurrence ->
+            asked += "$verses $strong $occurrence"
+            if (strong == "H9002") KgWordResult.NONE else found
+        })
+        assertTrue(handler.handle(
+            "ab-w://?strong=H00430&strong=H9002&strong=H0433&kg-verse=Gen.22.1&kg-v11n=KJV&kg-occ=2,x"))
+        awaitTaps()
+        assertEquals(listOf("[1022001] H00430 2", "[1022001] H9002 null", "[1022001] H0433 null"), asked.toList())
+        assertEquals(KgWordTap(listOf(KgWordTap.Word(1022001, "H430", 2), KgWordTap.Word(1022001, "H433", null))),
+            wordTapShown)
+    }
+
+    @Test fun aPageThatWasReplacedDuringTheLookupOpensNothing() {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val handler = tapHandler(graph { _, _, _ -> asked.countDown(); answer.await(10, TimeUnit.SECONDS); found })
+        val before = shown()
+        assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(asked.await(10, TimeUnit.SECONDS))
+        session.admission.admitCurrentForTest(2, shown = true)
+        answer.countDown()
+        awaitTaps()
+        assertEquals(before, shown())
+    }
+
+    @Test fun aLinkOpenedDuringTheLookupIsNotReplacedByTheWord() {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val handler = tapHandler(graph { _, _, _ -> asked.countDown(); answer.await(10, TimeUnit.SECONDS); found })
+        // Links open in another window, so the page with the word stays.
+        linkControl.windowMode = WindowMode.WINDOW_MODE_NEW
+        val windows = repo.windowList.size
+        assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(asked.await(10, TimeUnit.SECONDS))
+        assertTrue(handler.handle("osis://?osis=John.3.16&v11n=KJV"))
+        answer.countDown()
+        awaitTaps()
+        assertEquals("only the reference's window", windows + 1, repo.windowList.size)
+    }
+
+    @Test fun onlyTheNewestWordTapOpens() {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val handler = tapHandler(graph { _, strong, _ ->
+            if (strong == "H0430") { asked.countDown(); answer.await(10, TimeUnit.SECONDS) }
+            found
+        })
+        assertTrue(handler.handle("ab-w://?strong=H0430$kgTap"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(asked.await(10, TimeUnit.SECONDS))
+        assertTrue(handler.handle("ab-w://?strong=H0433$kgTap"))
+        val deadline = System.currentTimeMillis() + 10_000
+        while (wordTapShown == null && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        answer.countDown()
+        awaitTaps()
+        assertEquals(listOf("H433"), wordTapShown?.words?.map { it.strong })
     }
 }

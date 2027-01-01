@@ -18,6 +18,7 @@
   <KgPageFrame
       :key="page.key"
       :icon="TYPE_ICONS[page.entityType]" :kind="typeLabel(page.entityType)" :title="page.name"
+      :title-mark="uncertain ? strings.kgCertainty_uncertain : undefined"
       :sources="compact ? [] : page.sources" :compact="compact"
   >
     <template v-if="page.entityType === 'theme' && !compact" #above>
@@ -91,7 +92,9 @@ const props = withDefaults(defineProps<{
     page: KgEntityPage
     /** The short form beside dictionary entries: who it is, the family, the first events, and a link to the page. */
     compact?: boolean
-}>(), {compact: false});
+    /** Whether it is open to doubt that this entity is what was asked for. */
+    uncertain?: boolean
+}>(), {compact: false, uncertain: false});
 
 const COMPACT_EVENTS = 3;
 

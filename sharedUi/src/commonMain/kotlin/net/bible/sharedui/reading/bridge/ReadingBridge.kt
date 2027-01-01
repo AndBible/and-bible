@@ -88,7 +88,9 @@ class ReadingBridge(
 
     private val contentFamily by lazy { ContentBridgeFamily(session, bookmarkJsActionsProvider()) }
 
-    private val knowledgeGraphFamily by lazy { KnowledgeGraphBridgeFamily(session, knowledgeGraphProvider) }
+    private val knowledgeGraphFamily by lazy {
+        KnowledgeGraphBridgeFamily(session, knowledgeGraphProvider) { KoinPlatform.getKoin().get() }
+    }
 
     /**
      * Opens the compare document for [selection] (the platform view's selection menu action). Like a link, only from a
@@ -428,6 +430,9 @@ class ReadingBridge(
         deferred(callId, "getMyDocumentPageRawContent") { contentFamily.getMyDocumentPageRawContent(callId, bookInitials, pageKey) }
     override fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) =
         deferred(callId, "kgRows") { contentFamily.kgRows(callId, key, section, offset, limit) }
+    override fun setStrongsLastTabKind(kind: String) {
+        if (!session.isDisposed) knowledgeGraphFamily.setStrongsLastTabKind(kind)
+    }
     override fun kgBaseMap(callId: Long) = deferred(callId, "kgBaseMap") { knowledgeGraphFamily.kgBaseMap(callId) }
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.shareMyDocumentContent(bookInitials, pageKey)
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.copyMyDocumentContent(bookInitials, pageKey)

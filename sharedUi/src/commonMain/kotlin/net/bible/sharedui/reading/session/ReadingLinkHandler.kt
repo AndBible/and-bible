@@ -19,8 +19,12 @@
 
 package net.bible.sharedui.reading.session
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import net.bible.android.control.link.WindowMode
 import net.bible.android.control.link.BibleLink
 import net.bible.android.control.search.SearchControl
 import net.bible.android.database.IdType
@@ -28,11 +32,20 @@ import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.sharedcore.log.Log
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgVerseCodes
+import net.bible.sharedlogic.knowledgegraph.wordTap
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.koin.mp.KoinPlatform
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.crosswire.jsword.passage.NoSuchKeyException
+import org.crosswire.jsword.passage.NoSuchVerseException
 import org.crosswire.jsword.passage.RangedPassage
+import org.crosswire.jsword.passage.Verse
+import org.crosswire.jsword.passage.VerseFactory
+import org.crosswire.jsword.versification.system.Versifications
 import net.bible.android.control.page.OrdinalRange
 
 /** The URL schemes of links the reading view's text can carry. */
@@ -65,9 +78,64 @@ object UriConstants {
 @kotlin.native.HiddenFromObjC
 class ReadingLinkHandler(
     private val session: BibleWindowSession,
+    private val knowledgeGraph: () -> KnowledgeGraph = { KoinPlatform.getKoin().get() },
     private val openEpubLink: (SwordGenBook, EpubBackend, String, String) -> Unit,
 ) {
     private val linkControl get() = session.linkControl
+
+    /** Counts the accepted links: a word's lookup opens nothing once a newer link was accepted. Main thread. */
+    private var acceptedLinks = 0
+
+    /** The word of a tap, as the `kg-*` parameters of its `ab-w` link tell it. */
+    private class TappedWord(val verse: Verse, val occurrences: List<Int?>)
+
+    /** Null when the link does not name a verse, or there is no knowledge graph to ask. */
+    private fun tappedWord(link: ParsedLink): TappedWord? {
+        val osisId = link.param(PARAM_KG_VERSE) ?: return null
+        val v11n = link.param(PARAM_KG_V11N)?.let { Versifications.instance().getVersification(it) } ?: return null
+        val verse = try {
+            VerseFactory.fromString(v11n, osisId)
+        } catch (e: NoSuchVerseException) {
+            null
+        }
+        // The parser also accepts other forms, such as a chapter for its first verse, and verses the Bible has not.
+        if (verse == null || verse.getOsisID() != osisId) return null
+        if (!v11n.validate(verse.book, verse.chapter, verse.verse, true)) return null
+        if (knowledgeGraph().availability.value is KgAvailability.Absent) return null
+        return TappedWord(verse, link.param(PARAM_KG_OCCURRENCES)?.split(",").orEmpty().map { it.toIntOrNull() })
+    }
+
+    /** The dictionaries (and morphology) of a tapped word, without the knowledge graph. */
+    private fun openDictionaries(links: List<BibleLink>, windowMode: WindowMode) {
+        if (links.size > 1 || links.first().strongsUncertain != null) {
+            linkControl.openMulti(links, windowMode)
+        } else {
+            linkControl.loadApplicationUrl(links.first(), null, windowMode)
+        }
+    }
+
+    /** Looks up [tapped] off the main thread and then opens the word, with the graph's tabs if it has any. */
+    private fun openWithKnowledgeGraph(links: List<BibleLink>, strongs: List<String>, tapped: TappedWord) {
+        // The number [handle] gives this link when it accepts it.
+        val tap = acceptedLinks + 1
+        // Read now: the context menu's choice is reset as soon as this synchronous URL handler returns.
+        val windowMode = linkControl.windowMode
+        val ticket = session.documentTicket()
+        session.scope.launch(Dispatchers.Main) {
+            val wordTap = try {
+                withContext(Dispatchers.IO) {
+                    knowledgeGraph().wordTap(KgVerseCodes.encode(tapped.verse), strongs, tapped.occurrences)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Looking up a tapped word failed", e)
+                null
+            }
+            if (!session.holdsDocument(ticket) || tap != acceptedLinks) return@launch
+            if (wordTap == null) openDictionaries(links, windowMode) else linkControl.openWordTap(links, wordTap, windowMode)
+        }
+    }
 
     /**
      * The uncertain Strong's numbers of an `ab-w` link, by [comparableStrongsNumber]: `strong-unsure=H01961` names the
@@ -106,22 +174,31 @@ class ReadingLinkHandler(
             Log.e(TAG, "Unsupported link $url")
             return false
         }
+        val accepted = open(link, url)
+        if (accepted) acceptedLinks++
+        return accepted
+    }
+
+    /** [handle] for a link of the admitted document. */
+    private fun open(link: ParsedLink, url: String): Boolean {
         return when (link.scheme) {
             UriConstants.SCHEME_W -> {
                 val uncertainties = strongsUncertainties(link)
                 val links = mutableListOf<BibleLink>()
                 for ((paramName, values) in link.query) {
                     if (paramName == PARAM_STRONG_UNSURE || paramName == PARAM_STRONG_ALT) continue
+                    if (paramName.startsWith(PARAM_KG_PREFIX)) continue
                     links.addAll(values.map {
                         BibleLink(paramName, it,
                             strongsUncertain = if (paramName == PARAM_STRONG) uncertainties[comparableStrongsNumber(it)] else null)
                     })
                 }
                 if (links.isEmpty()) return false
-                if (links.size > 1 || links.first().strongsUncertain != null) {
-                    linkControl.openMulti(links)
+                val tapped = tappedWord(link)
+                if (tapped == null) {
+                    openDictionaries(links, linkControl.windowMode)
                 } else {
-                    linkControl.loadApplicationUrl(links.first(), null)
+                    openWithKnowledgeGraph(links, link.query[PARAM_STRONG].orEmpty(), tapped)
                 }
                 true
             }
@@ -241,6 +318,10 @@ class ReadingLinkHandler(
         const val PARAM_STRONG = "strong"
         const val PARAM_STRONG_UNSURE = "strong-unsure"
         const val PARAM_STRONG_ALT = "strong-alt"
+        const val PARAM_KG_PREFIX = "kg-"
+        const val PARAM_KG_VERSE = "kg-verse"
+        const val PARAM_KG_V11N = "kg-v11n"
+        const val PARAM_KG_OCCURRENCES = "kg-occ"
         val STRONGS_NUMBER = Regex("[GHgh]\\d+[A-Za-z]*")
         val STRONGS_PADDING = Regex("^([GH]?)0+(?=\\d)")
     }

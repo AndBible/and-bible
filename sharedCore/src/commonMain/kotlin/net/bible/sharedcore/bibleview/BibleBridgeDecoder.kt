@@ -146,6 +146,7 @@ object BibleBridgeDecoder {
         "getMyDocumentPageRawContent" to Entry("LSS") { a, b -> b.getMyDocumentPageRawContent(a.long(0), a.str(1), a.str(2)) },
         "kgRows" to Entry("LSSII") { a, b -> b.kgRows(a.long(0), a.str(1), a.str(2), a.int(3), a.int(4)) },
         "kgBaseMap" to Entry("L") { a, b -> b.kgBaseMap(a.long(0)) },
+        "setStrongsLastTabKind" to Entry("S") { a, b -> b.setStrongsLastTabKind(a.str(0)) },
         "shareMyDocumentContent" to Entry("SS") { a, b -> b.shareMyDocumentContent(a.str(0), a.str(1)) },
         "copyMyDocumentContent" to Entry("SS") { a, b -> b.copyMyDocumentContent(a.str(0), a.str(1)) },
         "saveMyDocumentPageContent" to Entry("SSSs") { a, b -> b.saveMyDocumentPageContent(a.str(0), a.str(1), a.str(2), a.strOrNull(3)) },

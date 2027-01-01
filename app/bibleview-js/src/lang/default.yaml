@@ -153,6 +153,9 @@ kgNotThisOne: Not the right one? Others with this name here
 kgOpenPage: Open page
 kgOpenStart: Open the start page
 kgOpenDictionary: Open in the dictionary
+# Tabs beside the dictionaries of a tapped word: several people or places can have the name, or themes are linked to it.
+kgTabSeveral: Several
+kgTabThemes: Themes
 # %s is the number of rows in the list.
 kgShowAll: Show all (%s)
 # After a heading: how many of all rows are shown, for example "Events 3 of 21".

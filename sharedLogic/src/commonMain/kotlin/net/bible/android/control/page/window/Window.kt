@@ -50,6 +50,7 @@ import net.bible.android.control.speak.SpeakChange
 import net.bible.android.control.speak.SpeakChanges
 import net.bible.sharedcore.event.Subscription
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.epub.isEpub
 import net.bible.service.sword.mydocument.MyDocumentBookManager
@@ -151,7 +152,9 @@ class Window (
 
     private val knowledgeGraphChanges: Subscription = DocumentChanges.knowledgeGraphChanged.subscribeOnMain {
         // By what the page shows: its first load may be under way.
-        if (pageManager.currentPage.currentDocument?.isKnowledgeGraph != true) return@subscribeOnMain
+        val page = pageManager.currentPage
+        if (page.currentDocument?.isKnowledgeGraph != true && (page.key as? BookAndKeyList)?.wordTap == null)
+            return@subscribeOnMain
         if (isVisible) loadText() else displayedBook = null
     }
 
