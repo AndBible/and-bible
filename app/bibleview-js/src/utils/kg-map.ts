@@ -133,14 +133,20 @@ export interface LabelBox {
     bottom: number
 }
 
-/** Which of [boxes] can be shown without covering each other; the earlier one wins. */
-export function labelsThatFit(boxes: LabelBox[]): boolean[] {
-    const kept: LabelBox[] = [];
-    return boxes.map(box => {
-        const fits = !kept.some(other =>
-            box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom);
-        if (fits) kept.push(box);
-        return fits;
+/**
+ * Places labels one after the other, each at the first of its [choices] that lies in [area] and meets neither [taken]
+ * nor a label placed before it. Gives the index of the choice of each, -1 where none fits. A null [area] is no limit.
+ */
+export function placeLabels(taken: LabelBox[], choices: LabelBox[][], area: LabelBox | null): number[] {
+    const kept = [...taken];
+    const inside = (box: LabelBox) => !area ||
+        (box.left >= area.left && box.top >= area.top && box.right <= area.right && box.bottom <= area.bottom);
+    const meets = (box: LabelBox) => kept.some(other =>
+        box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom);
+    return choices.map(boxes => {
+        const index = boxes.findIndex(box => inside(box) && !meets(box));
+        if (index >= 0) kept.push(boxes[index]);
+        return index;
     });
 }
 

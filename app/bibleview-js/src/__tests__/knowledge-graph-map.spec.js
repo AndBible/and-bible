@@ -176,8 +176,12 @@ describe("the drawing", () => {
         await show(placeMap);
         const box = wrapper.get(".leaflet-container");
         expect(box.attributes()).toMatchObject({
-            role: "group", "aria-label": "Map: Holm", tabindex: "0", dir: "ltr", "data-own-gestures": expect.anything(),
+            role: "group", "aria-label": "Map: Holm", tabindex: "0", dir: "ltr",
         });
+        // The buttons too: a double press on one of them is not for the app.
+        for (const control of all(".leaflet-container, .kg-map-controls button")) {
+            expect(control.element.closest("[data-own-gestures]")).toBe(wrapper.get(".kg-map").element);
+        }
         expect(wrapper.get(".leaflet-marker-pane").attributes("aria-hidden")).toBe("true");
         expect(all(".leaflet-marker-icon[tabindex]")).toHaveLength(0);
         expect(all(".leaflet-control-attribution, .leaflet-control-zoom")).toHaveLength(0);
@@ -268,7 +272,8 @@ describe("the drawing", () => {
             expect.objectContaining(still), expect.objectContaining(still),
         ]);
         expect(create.mock.calls[0][1]).toMatchObject({
-            attributionControl: false, zoomControl: false, keyboard: false, scrollWheelZoom: false, minZoom: 3, maxZoom: 11,
+            attributionControl: false, zoomControl: false, keyboard: false, scrollWheelZoom: false, boxZoom: false, minZoom: 3,
+            maxZoom: 11,
         });
     });
 
@@ -282,6 +287,41 @@ describe("the drawing", () => {
         wrapper.unmount();
         wrapper = undefined;
         expect(() => instance._onZoomTransitionEnd()).not.toThrow();
+    });
+
+    it("can be left during a pinch", async () => {
+        const errors = vi.fn(event => event.preventDefault());
+        window.addEventListener("error", errors);
+        await show(placeMap);
+        const box = wrapper.get(".leaflet-container").element;
+        const touch = (target, type, ...xs) => {
+            const event = new Event(type, {bubbles: true, cancelable: true});
+            const touches = xs.map(x => ({clientX: x, clientY: 100, target: box}));
+            Object.defineProperties(event, {touches: {value: touches}, changedTouches: {value: touches}});
+            target.dispatchEvent(event);
+        };
+        const frame = () => new Promise(resolve => setTimeout(resolve, 60));
+        touch(box, "touchstart", 100, 200);
+        touch(document, "touchmove", 80, 220);
+        wrapper.unmount();
+        wrapper = undefined;
+        await frame();
+        touch(document, "touchmove", 60, 240);
+        touch(document, "touchend");
+        await frame();
+        expect(errors).not.toHaveBeenCalled();
+        window.removeEventListener("error", errors);
+    });
+
+    it("keeps room for the buttons on their side", async () => {
+        const L = (await import("leaflet")).default;
+        const fit = vi.spyOn(L.Map.prototype, "fitBounds");
+        await show(placeMap);
+        expect(fit.mock.lastCall[1]).toMatchObject({paddingTopLeft: [12, 12], paddingBottomRight: [56, 12]});
+        wrapper.unmount();
+        appSettings = {rightToLeft: true};
+        await show(placeMap);
+        expect(fit.mock.lastCall[1]).toMatchObject({paddingTopLeft: [56, 12], paddingBottomRight: [56, 12]});
     });
 
     it("has buttons that stop at the limits and keep the focus", async () => {
@@ -347,8 +387,11 @@ describe("the drawing", () => {
         await show(journeyMap);
         expect(text(wrapper)).toContain(strings.kgLoadFailed);
         expect(wrapper.find(".leaflet-container").exists()).toBe(false);
-        await click(button(wrapper.get(".kg-map-places"), "Show Holm on the map"));
-        expect(text(panel())).toContain("Village by the reeds");
+        expect(all("button").filter(b => /Show only|on the map/.test(text(b) + b.attributes("aria-label")))).toEqual([]);
+        expect(wrapper.find(".kg-map-panel").exists()).toBe(false);
+        expect(wrapper.find(".kg-map-legend").exists()).toBe(false);
+        expect(all(".kg-map-places li")).toHaveLength(2);
+        expect(all(".kg-map-leg")).toHaveLength(2);
     });
 
     it("ignores a library that arrives after the page is gone", async () => {
@@ -365,6 +408,70 @@ describe("the drawing", () => {
         arrive();
         await settle();
         expect(android.kgBaseMap).not.toHaveBeenCalled();
+    });
+});
+
+describe("the names", () => {
+    // jsdom lays nothing out: where each mark is, and how wide its name is, is told here.
+    let at;
+    const rect = (left, top, width, height) => ({left, top, width, height, right: left + width, bottom: top + height});
+    function layOut(positions) {
+        at = positions;
+        vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function () {
+            if (this.classList.contains("kg-map-canvas")) return rect(0, 0, 400, 400);
+            const item = this.closest(".kg-map-place, .kg-map-candidate");
+            if (!item) return rect(0, 0, 0, 0);
+            const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
+            const [x, y, width = 70] = at[name];
+            if (this === item) return rect(x, y, 30, 30);
+            if (this.classList.contains("kg-map-mark")) return rect(x + 8, y + 8, 14, 14);
+            // The element of the mark is 30 wide; the name begins 28 from its left, or ends 28 from its right.
+            return rect(this.classList.contains("kg-name-left") ? x + 2 - width : x + 28, y + 5, width, 20);
+        });
+    }
+    const nameOf = key => markerOf(key).get(".kg-map-name").element;
+    const where = key => nameOf(key).style.visibility === "hidden" ? "hidden"
+        : nameOf(key).classList.contains("kg-name-left") ? "left" : "right";
+
+    it("stand on the left when there is no room on the right, and are hidden when there is none on either side", async () => {
+        layOut({a: [100, 100], b: [360, 100], c: [360, 200, 390]});
+        await show(map({markers: ABC}));
+        expect(["a", "b", "c"].map(where)).toEqual(["right", "left", "hidden"]);
+    });
+
+    it("of the chosen place stays, on the right unless it leaves the map there", async () => {
+        // The marks of b and c are in the way of a's name on both sides; d's name is wider than the map.
+        layOut({a: [100, 100], b: [150, 100], c: [40, 100], d: [360, 200, 390]});
+        await show(map({markers: [...ABC, marker("d", 13, 23)]}));
+        expect(where("a")).toBe("hidden");
+        await click(markerOf("a"));
+        expect(where("a")).toBe("right");
+        await click(markerOf("d"));
+        expect(where("d")).toBe("left");
+    });
+
+    it("are placed again when the map has moved", async () => {
+        appSettings = {disableAnimations: true};
+        layOut({a: [100, 100]});
+        await show(map({markers: [ABC[0]]}));
+        expect(where("a")).toBe("right");
+        at.a = [360, 100];
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        await settle();
+        expect(where("a")).toBe("left");
+    });
+
+    it("of other proposed positions come before those of other places", async () => {
+        const candidates = [{lat: 10, lon: 20.5, score: 100, label: "other"}];
+        // b is where the other position is, and its name would meet that one's on either side.
+        layOut({a: [100, 100], b: [200, 200], other: [200, 200]});
+        await show(map({markers: [marker("a", 10, 20, {candidates}), ABC[1]]}));
+        expect(where("b")).toBe("right");
+        await click(markerOf("a"));
+        await click(button(panel(), "Other proposed positions: 1"));
+        const other = wrapper.get(".kg-map-candidate .kg-map-name").element;
+        expect(other.style.visibility).toBe("");
+        expect(where("b")).not.toBe("right");
     });
 });
 
@@ -408,6 +515,36 @@ describe("the panel", () => {
 
         await click(toggle);
         expect(all(".kg-map-candidate")).toHaveLength(0);
+    });
+
+    it("stays when the mark of another position is pressed", async () => {
+        await show(placeMap);
+        await click(markerOf("holm"));
+        await click(button(panel(), "Other proposed positions: 1"));
+        await click(wrapper.get(".kg-map-candidate"));
+        expect(panel().get("a").text()).toBe("Holm");
+        expect(all(".kg-map-candidate")).toHaveLength(1);
+    });
+
+    it("takes the focus when the button that had it goes", async () => {
+        await show(map({markers: [marker("a", 10, 20), marker("b", 10, 20)]}));
+        const press = async b => {
+            b.element.focus();
+            await click(b);
+        };
+        await click(markerOf("a"));
+        await press(button(panel(), "b"));
+        expect(document.activeElement).toBe(panel().element);
+        await press(button(panel(), strings.kgMapClose));
+        expect(document.activeElement).toBe(panel().element);
+        expect(panel().attributes("tabindex")).toBe("-1");
+
+        // Not when the focus was elsewhere.
+        await click(markerOf("a"));
+        await click(button(panel(), "b"));
+        panel().element.blur();
+        await click(button(panel(), strings.kgMapClose));
+        expect(document.activeElement).toBe(document.body);
     });
 
     it("names a position that has no label", async () => {
@@ -457,9 +594,9 @@ describe("the journeys", () => {
         await show(journeyMap);
         expect(journey().get("h3 a").text()).toBe("The wandering");
         expect(legs().map(l => l.get("a").text())).toEqual(["The long walk", "The homeward walk"]);
-        // The stops of a long journey are folded.
-        expect(journey().findAll(".kg-map-stops")).toHaveLength(0);
-        for (const fold of journey().findAll(".kg-fold")) await click(fold);
+        // The stops of a long journey are folded, but not where the reader has to see why the line is broken.
+        expect(legs().map(l => l.find(".kg-map-stops").exists())).toEqual([true, false]);
+        await click(legs()[1].get(".kg-fold"));
         expect(legs().map(l => text(l.get(".kg-map-stops")))).toEqual([
             `1 Black Tarn → 2 Reed Ford ${strings.kgMapNoPosition} → 3 Holm`, "3 Holm → 4 Black Tarn",
         ]);
@@ -473,6 +610,13 @@ describe("the journeys", () => {
         expect(legs()).toHaveLength(0);
     });
 
+    it("start a leg with an uncertain stop unfolded, and let it be folded", async () => {
+        await show(twoLegs({}, {stops: [stop("b"), stop("c", true)]}));
+        expect(legs().map(l => l.find(".kg-map-stops").exists())).toEqual([false, true]);
+        await click(legs()[1].get(".kg-fold"));
+        expect(legs()[1].find(".kg-map-stops").exists()).toBe(false);
+    });
+
     it("show only a chosen leg, and all again when it is pressed again", async () => {
         await show(journeyMap);
         expect(shownNames()).toEqual(["1, 4 Black Tarn", "3 Holm"]);
@@ -483,9 +627,13 @@ describe("the journeys", () => {
         expect(dashed()).toHaveLength(0);
         expect(shownNames()).toEqual(["3 Holm", "4 Black Tarn"]);
         expect(legend()).toEqual([]);
+        vi.spyOn(wrapper.get(".kg-map").element, "getBoundingClientRect").mockReturnValue({top: -900, bottom: -500, height: 400});
+        window.scrollBy.mockClear();
         await click(only);
         expect(only.attributes("aria-pressed")).toBe("false");
         expect(lines()).toHaveLength(2);
+        // Showing all again is not a reason to move the page.
+        expect(window.scrollBy).not.toHaveBeenCalled();
     });
 
     it("keep the map as it was for a part without a located stop", async () => {
@@ -540,7 +688,8 @@ describe("the journeys", () => {
         expect(journey().get(".kg-map-heading .kg-uncertain").text()).toBe(words);
         expect(legs()[1].get(".kg-uncertain").text()).toBe(words);
         expect(legs()[0].find(".kg-uncertain").exists()).toBe(false);
-        expect(dashed()).toHaveLength(2);
+        // The person is surely on the first part: its own certainty says so.
+        expect(dashed()).toHaveLength(1);
         expect(legend()).toEqual([strings.kgMapLegendDoubt]);
     });
 
@@ -579,6 +728,13 @@ describe("the places", () => {
         expect(list().findAll("li")).toHaveLength(30);
         await click(button(list(), "Show all (35)"));
         expect(list().findAll("li")).toHaveLength(35);
+    });
+
+    it("list the other positions as text when the best one cannot be shown", async () => {
+        const candidates = [{lat: 10, lon: 20.5, score: 300, label: "Mound"}, {lat: 10, lon: 20, score: 5, label: null}];
+        await show(map({markers: [marker("a", 89, 20, {candidates}), ABC[1]]}));
+        expect(wrapper.findAll(".kg-map-places li li").map(text))
+            .toEqual(["Mound confidence 30 %", `${strings.kgMapOtherPosition} confidence <1 %`]);
     });
 
     it("tell of other proposed positions", async () => {

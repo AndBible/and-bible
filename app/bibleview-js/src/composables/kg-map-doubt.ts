@@ -21,22 +21,25 @@ import {KgLeg, KgMapPage, KgMarker, KgRoute} from "@/types/knowledge-graph";
 /** Below this score out of 1000, a position is doubtful. */
 export const LIKELY_SCORE = 500;
 
-/** What is doubtful about the things of a map, in words; null when nothing is. */
-export function useKgMapDoubt(page: KgMapPage) {
+/**
+ * What is doubtful about the things of a map, in words; null when nothing is. The doubt of places and journeys needs the
+ * [page]; how sure a proposed position is does not.
+ */
+export function useKgMapDoubt(page?: KgMapPage) {
     const {strings, sprintf} = useKgLabels();
 
     function markerDoubt({ref, certainty, score}: KgMarker): string | null {
         const uncertain = certainty === "uncertain";
         // On the map of the place itself, there is nothing to doubt but where it is.
-        if ((uncertain && page.scope?.key === ref.key) || score < LIKELY_SCORE) return strings.kgMapDoubtPosition;
+        if ((uncertain && page?.scope?.key === ref.key) || score < LIKELY_SCORE) return strings.kgMapDoubtPosition;
         return uncertain ? strings.kgMapDoubtPlace : null;
     }
 
     function routeDoubt({certainty}: KgRoute): string | null {
         if (certainty !== "uncertain") return null;
-        return page.scope
-            ? sprintf(strings.kgMapDoubtJourneyOf, page.title)
-            : sprintf(strings.kgMapDoubtJourneyIn, page.title);
+        return page!.scope
+            ? sprintf(strings.kgMapDoubtJourneyOf, page!.title)
+            : sprintf(strings.kgMapDoubtJourneyIn, page!.title);
     }
 
     function legDoubt(route: KgRoute, {certainty}: KgLeg): string | null {
@@ -44,5 +47,9 @@ export function useKgMapDoubt(page: KgMapPage) {
         return routeDoubt(route) ?? strings.kgMapDoubtPart;
     }
 
-    return {markerDoubt, routeDoubt, legDoubt};
+    /** Of a proposed position, as on the pages of places. */
+    const confidence = (score: number) =>
+        sprintf(strings.kgConfidence, score > 0 && score < 10 ? "<1" : Math.round(score / 10));
+
+    return {markerDoubt, routeDoubt, legDoubt, confidence};
 }

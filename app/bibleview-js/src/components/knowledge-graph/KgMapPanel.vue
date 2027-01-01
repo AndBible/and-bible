@@ -16,12 +16,12 @@
   -->
 <!-- What the map says about the place that was pressed, or the places that it can have meant. -->
 <template>
-  <div class="kg-map-panel" aria-live="polite">
+  <div ref="panel" class="kg-map-panel" aria-live="polite" tabindex="-1">
     <p v-if="places.length === 0" class="kg-muted">{{ strings.kgMapHint }}</p>
     <template v-else-if="places.length > 1">
       <p>{{ strings.kgMapSeveral }}</p>
       <div class="kg-map-choices">
-        <button v-for="{ref} in places" :key="ref.key" type="button" class="kg-map-button" @click.stop="$emit('select', ref.key)">
+        <button v-for="{ref} in places" :key="ref.key" type="button" class="kg-map-button" @click.stop="leave(() => $emit('select', ref.key))">
           <bdi dir="auto">{{ ref.name }}</bdi>
         </button>
       </div>
@@ -40,7 +40,7 @@
         >
           {{ sprintf(strings.kgMapOtherPositions, candidates.length) }}
         </button>
-        <button type="button" class="kg-map-button" @click.stop="$emit('close')">{{ strings.kgMapClose }}</button>
+        <button type="button" class="kg-map-button" @click.stop="leave(() => $emit('close'))">{{ strings.kgMapClose }}</button>
       </div>
       <ul v-if="open" class="kg-list">
         <li v-for="(candidate, index) in candidates" :key="index">
@@ -52,7 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from "vue";
+import {computed, ref} from "vue";
+import {useKgMapDoubt} from "@/composables/kg-map-doubt";
 import {useKgLabels} from "@/composables/knowledge-graph";
 import {KgCandidate, KgMarker} from "@/types/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
@@ -71,8 +72,15 @@ const props = defineProps<{
 defineEmits<{ select: [key: string], toggle: [], close: [] }>();
 
 const {strings, sprintf} = useKgLabels();
+const {confidence} = useKgMapDoubt();
 
 const place = computed(() => props.places[0]);
 
-const confidence = (score: number) => sprintf(strings.kgConfidence, score > 0 && score < 10 ? "<1" : Math.round(score / 10));
+const panel = ref<HTMLElement>();
+
+/** For a press that takes its own button away: the focus would be lost with it. */
+function leave(press: () => void) {
+    if (panel.value!.contains(document.activeElement)) panel.value!.focus({preventScroll: true});
+    press();
+}
 </script>

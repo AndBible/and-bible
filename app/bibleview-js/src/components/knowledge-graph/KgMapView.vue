@@ -16,15 +16,16 @@
   -->
 <!-- The drawing of a map. Nothing outside this file knows about the map library. -->
 <template>
-  <div class="kg-map kg-map-colours" :style="{height}">
+  <!-- The gestures here are the map's own, also those on its buttons. -->
+  <div class="kg-map kg-map-colours" data-own-gestures :style="{height}">
     <p v-if="failed" class="kg-failed">{{ strings.kgLoadFailed }}</p>
     <template v-else>
       <!-- Leaflet needs left to right, and gets an element of its own: it adds classes that Vue must not remove. -->
       <div
-          ref="container" class="kg-map-canvas" dir="ltr" data-own-gestures tabindex="0" role="group"
+          ref="container" class="kg-map-canvas" dir="ltr" tabindex="0" role="group"
           :aria-label="label" @click.stop @keydown="onKey" @touchstart.passive="onTouch"
       />
-      <div class="kg-map-controls">
+      <div ref="controlBox" class="kg-map-controls">
         <button
             v-for="control in controls" :key="control.label" type="button" :aria-label="control.label"
             :aria-disabled="control.disabled" @click.stop="control.press"
@@ -43,7 +44,7 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faExpand, faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {useCommon} from "@/composables";
 import {KgLeg, KgMarker} from "@/types/knowledge-graph";
-import {baseShapes, boundsOf, hasPosition, labelsThatFit, legLines, neighboursOf} from "@/utils/kg-map";
+import {baseShapes, boundsOf, hasPosition, LabelBox, legLines, neighboursOf, placeLabels} from "@/utils/kg-map";
 
 const props = defineProps<{
     /** The places to show. */
@@ -63,6 +64,8 @@ const emit = defineEmits<{
     /** The places that a press can mean, the pressed one first; none for a press beside them. */
     select: [keys: string[]]
     showAll: []
+    /** The map library could not be loaded: there is no map. */
+    failed: []
 }>();
 
 const {android, appSettings, calculatedConfig, strings} = useCommon();
@@ -89,15 +92,19 @@ const zoom = ref<number>();
 
 const still = appSettings.disableAnimations || appSettings.einkMode;
 const viewOptions = still ? {animate: false} : {};
-/** In pixels: room for the names, which stand to the right of their marks, and for the buttons there. */
-const FIT_PADDING: {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} =
-    {paddingTopLeft: [12, 12], paddingBottomRight: [56, 12]};
+/** In pixels: room on the right for the names, which prefer that side, and on the side of the buttons for those. */
+const fitPadding = (): {paddingTopLeft: [number, number], paddingBottomRight: [number, number]} =>
+    ({paddingTopLeft: [appSettings.rightToLeft ? 56 : 12, 12], paddingBottomRight: [56, 12]});
 
-interface Place {
-    marker: Marker
+/** A mark with its name. */
+interface Named {
     element: HTMLElement
     name: HTMLElement
     mark: HTMLElement
+}
+
+interface Place extends Named {
+    marker: Marker
 }
 
 let L: typeof import("leaflet");
@@ -106,6 +113,8 @@ let lines: LayerGroup;
 let candidateMarks: LayerGroup;
 let observer: ResizeObserver | undefined;
 const places = new Map<string, Place>();
+let candidateNames: Named[] = [];
+const controlBox = ref<HTMLElement>();
 let arrows: {marker: Marker, from: [number, number], to: [number, number]}[] = [];
 /** Until the user moves the map, it stays fitted to the places. */
 let moved = false;
@@ -118,7 +127,7 @@ const hasSize = () => !!container.value && container.value.clientWidth > 0 && co
 
 function fitView(options: {animate?: boolean} = viewOptions) {
     const bounds = boundsOf(located());
-    if (map && bounds && hasSize()) map.fitBounds(bounds, {...FIT_PADDING, ...options});
+    if (map && bounds && hasSize()) map.fitBounds(bounds, {...fitPadding(), ...options});
 }
 
 /** Back to all places that are shown, also after the user has moved the map. */
@@ -199,18 +208,48 @@ function updatePlaces() {
     showNames();
 }
 
-/** Hides the names that would cover each other or a mark. The more important name wins. */
+/** Puts each name beside its mark where it can be read, or hides it. The more important name chooses first. */
 function showNames() {
-    const rank = ({ref}: KgMarker) => ref.key === props.selected ? 0 : props.numbers?.has(ref.key) || onLine(ref.key) ? 1 : 2;
-    const ordered = [...located()]
+    if (!map) return;
+    const onLines = new Set(props.legs.flatMap(leg => leg.stops.map(stop => stop.place)));
+    const rank = ({ref}: KgMarker) => props.numbers?.has(ref.key) || onLines.has(ref.key) ? 0 : 1;
+    const selected = props.selected === null ? undefined : places.get(props.selected);
+    const others = located()
+        .filter(({ref}) => ref.key !== props.selected)
         .sort((a, b) => rank(a) - rank(b) || b.score - a.score)
         .flatMap(({ref}) => places.get(ref.key) ?? []);
-    const box = (e: HTMLElement) => e.getBoundingClientRect();
-    const fits = labelsThatFit([...ordered.map(({mark}) => box(mark)), ...ordered.map(({name}) => box(name))]);
-    ordered.forEach(({name}, index) => name.style.visibility = fits[ordered.length + index] ? "" : "hidden");
-}
+    const items: Named[] = [...(selected ? [selected] : []), ...candidateNames, ...others];
 
-const onLine = (key: string) => props.legs.some(leg => leg.stops.some(stop => stop.place === key));
+    // Everything is read before anything is written: the page is then laid out only once.
+    const rect = (e: Element) => e.getBoundingClientRect();
+    const choices = items.map(({element, name}): [LabelBox, LabelBox] => {
+        const {left, right, top, bottom} = rect(name);
+        const {left: start, right: end} = rect(element);
+        // On the other side of its mark, the name is the mirror image.
+        const other = {left: start + end - right, right: start + end - left, top, bottom};
+        const here = {left, right, top, bottom};
+        return name.classList.contains("kg-name-left") ? [other, here] : [here, other];
+    });
+    const taken: LabelBox[] = items.map(({mark}) => rect(mark));
+    if (controlBox.value) taken.push(rect(controlBox.value));
+    const box = rect(container.value!);
+    const area = box.width > 0 ? box : null;
+
+    const sides: number[] = [];
+    if (selected) {
+        // The chosen name is always there: also over others, on a side where it is in the map.
+        let [side] = placeLabels(taken, [choices[0]], area);
+        if (side < 0) side = placeLabels([], [[choices[0][0]]], area)[0] === 0 ? 0 : 1;
+        sides.push(side);
+        taken.push(choices[0][side]);
+    }
+    sides.push(...placeLabels(taken, choices.slice(sides.length), area));
+
+    items.forEach(({name}, index) => {
+        name.classList.toggle("kg-name-left", sides[index] === 1);
+        name.style.visibility = sides[index] < 0 ? "hidden" : "";
+    });
+}
 
 function arrowIcon(angle: number) {
     const ns = "http://www.w3.org/2000/svg";
@@ -256,23 +295,27 @@ function showArrows() {
 function updateCandidates() {
     if (!map) return;
     candidateMarks.clearLayers();
+    candidateNames = [];
     for (const {lat, lon, label} of props.candidates) {
         const root = element("div", "kg-map-candidate");
         const name = element("span", "kg-map-name");
         const bdi = element("bdi", "", label);
         bdi.setAttribute("dir", "auto");
         name.append(bdi);
-        root.append(element("span", "kg-map-mark"), name);
-        // Interactive, so that a press on it is not a press on the sea.
+        const mark = element("span", "kg-map-mark");
+        root.append(mark, name);
+        candidateNames.push({element: root, name, mark});
         const icon = L.divIcon({html: root, className: "kg-map-marker", iconSize: [30, 30]});
-        candidateMarks.addLayer(L.marker([lat, lon], {icon, keyboard: false}));
+        // With a listener, however empty: Leaflet takes a press on a marker without one for a press on the sea.
+        candidateMarks.addLayer(L.marker([lat, lon], {icon, keyboard: false}).on("click", () => {}));
     }
     const out = props.candidates.filter(({lat, lon}) => !map!.getBounds().contains([lat, lon]));
     if (out.length > 0 && hasSize()) {
         moved = true;
         const bounds = map.getBounds().extend(L.latLngBounds(out.map(({lat, lon}) => [lat, lon])));
-        map.fitBounds(bounds, {...FIT_PADDING, ...viewOptions});
+        map.fitBounds(bounds, {...fitPadding(), ...viewOptions});
     }
+    showNames();
 }
 
 async function drawBaseMap() {
@@ -295,6 +338,7 @@ function createMap(at: HTMLElement) {
         zoomControl: false,
         keyboard: false,
         scrollWheelZoom: false,
+        boxZoom: false,
         minZoom: MIN_ZOOM,
         maxZoom: MAX_ZOOM,
         zoomSnap: 0.5,
@@ -315,8 +359,9 @@ function createMap(at: HTMLElement) {
     map.on("zoomend", () => {
         zoom.value = map!.getZoom();
         showArrows();
-        showNames();
     });
+    // Also after a pan: the edge of the map has moved over the names.
+    map.on("moveend", showNames);
     zoom.value = map.getZoom();
     at.addEventListener("wheel", onWheel, {passive: false});
 
@@ -399,6 +444,7 @@ onMounted(async () => {
     } catch (e) {
         console.warn("The map library could not be loaded", e);
         failed.value = true;
+        emit("failed");
         return;
     }
     updateLines();
@@ -412,12 +458,26 @@ watch(() => props.legs, updateLines, {flush: "post"});
 watch(() => [props.markers, props.numbers, props.selected], updatePlaces, {flush: "post"});
 watch(() => props.candidates, updateCandidates, {flush: "post"});
 
+/** `remove` leaves a pinch that is going on: its next frame and its listeners on the document then fail. */
+function stopPinch() {
+    const pinch = (map as unknown as {touchZoom?: Record<string, any>}).touchZoom;
+    if (!pinch?._zooming) return;
+    pinch._zooming = false;
+    L.Util.cancelAnimFrame(pinch._animRequest);
+    const page = document as unknown as HTMLElement;
+    L.DomEvent.off(page, "touchmove", pinch._onTouchMove, pinch);
+    L.DomEvent.off(page, "touchend touchcancel", pinch._onTouchEnd, pinch);
+}
+
 onUnmounted(() => {
     disposed = true;
     observer?.disconnect();
     // Leaflet ends a zoom animation with a timer that `remove` leaves running, and that then fails.
-    if (map) (map as unknown as {_animatingZoom: boolean})._animatingZoom = false;
-    map?.remove();
+    if (map) {
+        (map as unknown as {_animatingZoom: boolean})._animatingZoom = false;
+        stopPinch();
+        map.remove();
+    }
     map = undefined;
 });
 </script>
@@ -532,12 +592,21 @@ onUnmounted(() => {
     position: absolute;
     top: 50%;
     left: 28px;
+    max-width: 12em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px; // room for the halo inside what is cut off
+    margin: 0 -2px;
     transform: translateY(-50%);
     white-space: nowrap;
     font-size: 0.85em;
     line-height: 1.2;
     text-shadow: 0 0 2px var(--kg-mark-halo), 1px 1px 1px var(--kg-mark-halo), -1px -1px 1px var(--kg-mark-halo),
         1px -1px 1px var(--kg-mark-halo), -1px 1px 1px var(--kg-mark-halo);
+  }
+  .kg-map-name.kg-name-left {
+    left: auto;
+    right: 28px;
   }
   .kg-selected > .kg-map-name {
     font-weight: bold;

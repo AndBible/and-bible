@@ -16,7 +16,7 @@
  */
 
 import {describe, expect, it} from "vitest";
-import {brokenBecause, baseShapes, boundsOf, hasPosition, labelsThatFit, legLines, neighboursOf, numberStops, stopNumbers, thumbPath} from "@/utils/kg-map";
+import {brokenBecause, baseShapes, boundsOf, hasPosition, legLines, neighboursOf, numberStops, placeLabels, stopNumbers, thumbPath} from "@/utils/kg-map";
 
 const marker = (key, lat, lon, values) => [key, {ref: {key}, lat, lon, hollow: false, certainty: "stated", ...values}];
 const stop = (place, uncertain = false) => ({place, role: null, uncertain});
@@ -102,10 +102,23 @@ describe("numbers of the stops", () => {
 describe("labels and neighbours", () => {
     const box = (left, top) => ({left, top, right: left + 10, bottom: top + 10});
 
-    it("keeps the labels that meet none already kept", () => {
-        expect(labelsThatFit([box(0, 0), box(5, 5), box(12, 0), box(0, 20), box(10, 20)])).toEqual([true, false, true, true, true]);
-        // The second is not kept, so it does not keep the third away.
-        expect(labelsThatFit([box(0, 0), box(8, 0), box(16, 0)])).toEqual([true, false, true]);
+    it("gives each label its first choice that meets nothing placed before it", () => {
+        expect(placeLabels([], [[box(0, 0)], [box(5, 5), box(20, 0)], [box(8, 0), box(25, 0)]], null)).toEqual([0, 1, -1]);
+    });
+
+    it("lets a label without a place keep no other away", () => {
+        expect(placeLabels([], [[box(0, 0)], [box(8, 0)], [box(16, 0)]], null)).toEqual([0, -1, 0]);
+    });
+
+    it("keeps away from what is taken already", () => {
+        expect(placeLabels([box(0, 0)], [[box(5, 5), box(0, 20)]], null)).toEqual([1]);
+    });
+
+    it("does not place a label outside the area", () => {
+        const area = {left: 0, top: 0, right: 100, bottom: 100};
+        const outside = [box(95, 0), box(-1, 0), box(0, -1), box(0, 95)];
+        expect(placeLabels([], [...outside.map(o => [o]), [box(95, 0), box(50, 0)], [box(90, 90)]], area))
+            .toEqual([-1, -1, -1, -1, 1, 0]);
     });
 
     it("gives the others nearby, the nearest first", () => {

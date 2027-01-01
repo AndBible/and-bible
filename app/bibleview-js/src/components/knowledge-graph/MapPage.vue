@@ -25,27 +25,27 @@
           <KgMapView
               ref="mapView" :markers="shownMarkers" :legs="shownLegs" :numbers="numbers" :candidates="candidatesOnMap"
               :selected="selected?.ref.key ?? null" :label="sprintf(strings.kgMapOf, page.title)"
-              @select="select" @show-all="chosen = null"
+              @select="select" @show-all="chosen = null" @failed="failed = true"
           />
         </div>
         <KgMapPanel
-            :places="selectedPlaces" :doubt="selected ? markerDoubt(selected) : null" :candidates="candidates"
+            v-if="!failed" :places="selectedPlaces" :doubt="selected ? markerDoubt(selected) : null" :candidates="candidates"
             :open="showCandidates" @select="key => select([key])" @close="select([])"
             @toggle="showCandidates = !showCandidates"
         />
-        <ul v-if="legend.length > 0" class="kg-map-legend">
+        <ul v-if="!failed && legend.length > 0" class="kg-map-legend">
           <li v-for="text in legend" :key="text">{{ text }}</li>
         </ul>
       </template>
 
-      <KgMapJourneys :page="page" :can-choose="hasMap" :chosen="chosen" @choose="choose"/>
+      <KgMapJourneys :page="page" :can-choose="canShow" :chosen="chosen" @choose="choose"/>
 
       <section v-if="page.markers.length > 0" class="kg-section kg-map-places">
         <h3>{{ strings.kgSection_places }}</h3>
         <ul class="kg-list">
           <li v-for="{marker, located, doubt} in rows" :key="marker.ref.key">
             <button
-                v-if="hasMap && located" type="button" class="kg-map-button kg-map-show"
+                v-if="canShow && located" type="button" class="kg-map-button kg-map-show"
                 :aria-label="sprintf(strings.kgMapShowPlace, marker.ref.name)" @click.stop="showPlace(marker.ref.key)"
             >
               <FontAwesomeIcon :icon="faLocationDot"/>
@@ -53,7 +53,12 @@
             <a :href="kgLink('entity/' + marker.ref.key)"><bdi dir="auto">{{ marker.ref.name }}</bdi></a>
             <template v-if="doubt">{{ " " }}<span class="kg-uncertain">{{ doubt }}</span></template>
             <template v-if="!located">{{ " " }}<span class="kg-muted">{{ strings.kgMapNoPosition }}</span></template>
-            <span v-if="marker.candidates.length > 0" class="kg-summary">
+            <ul v-if="!located && marker.candidates.length > 0" class="kg-summary">
+              <li v-for="(candidate, index) in marker.candidates" :key="index">
+                <bdi dir="auto">{{ candidate.label ?? strings.kgMapOtherPosition }}</bdi>{{ " " }}{{ confidence(candidate.score) }}
+              </li>
+            </ul>
+            <span v-else-if="marker.candidates.length > 0" class="kg-summary">
               {{ sprintf(strings.kgMapOtherPositions, marker.candidates.length) }}
             </span>
           </li>
@@ -92,7 +97,7 @@ import {kgLink} from "@/utils/knowledge-graph";
 const props = defineProps<{ page: KgMapPage, pageKey: string }>();
 
 const {strings, sprintf, calculatedConfig} = useCommon();
-const {markerDoubt} = useKgMapDoubt(props.page);
+const {markerDoubt, confidence} = useKgMapDoubt(props.page);
 
 const FIRST_ROWS = 30;
 
@@ -106,16 +111,19 @@ const backKey = computed(() => {
 const located = props.page.markers.filter(hasPosition);
 const hasMap = located.length > 0;
 const byKey = new Map(props.page.markers.map(marker => [marker.ref.key, marker]));
+/** Whether the map library could not be loaded. */
+const failed = ref(false);
+/** Whether there is a map to show things on. */
+const canShow = computed(() => hasMap && !failed.value);
 
 // What is shown alone
 
 const chosen = shallowRef<{route: number, leg: number | null} | null>(null);
 
-/** The legs of a route, each broken also when the whole journey is in doubt. */
+/** The certainty of a leg has the doubt of its journey in it already, and can be surer. */
 const legsOf = ({route, leg}: {route: number, leg: number | null}): KgLeg[] => {
-    const {certainty, legs} = props.page.routes[route];
-    return (leg === null ? legs : [legs[leg]])
-        .map(part => certainty === "uncertain" ? {...part, certainty} : part);
+    const {legs} = props.page.routes[route];
+    return leg === null ? legs : [legs[leg]];
 };
 const stopKeys = (legs: KgLeg[]) => new Set(legs.flatMap(leg => leg.stops.map(stop => stop.place)));
 
@@ -203,7 +211,8 @@ async function choose(route: number, leg: number | null) {
     select([]);
     await nextTick();
     mapView.value?.fit();
-    bringIntoSight();
+    // Showing all again is no reason to move the page.
+    if (chosen.value) bringIntoSight();
 }
 
 async function showPlace(key: string) {

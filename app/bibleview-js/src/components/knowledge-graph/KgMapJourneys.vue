@@ -39,10 +39,10 @@
           </div>
         </template>
         <KgFold
-            v-if="journey.folds" :model-value="open.has(`${r}/${l}`)" :title="strings.kgRoute"
-            :count="String(part.stops.length)" @update:model-value="toggle(`${r}/${l}`)"
+            v-if="journey.folds" :model-value="isOpen(`${r}/${l}`, part)" :title="strings.kgRoute"
+            :count="String(part.stops.length)" @update:model-value="value => opened.set(`${r}/${l}`, value)"
         />
-        <ul v-if="!journey.folds || open.has(`${r}/${l}`)" class="kg-inline kg-map-stops">
+        <ul v-if="!journey.folds || isOpen(`${r}/${l}`, part)" class="kg-inline kg-map-stops">
           <li v-for="(stop, index) in part.stops" :key="index">
             <template v-if="index > 0">{{ " " }}<span class="kg-map-arrow-text">→</span>{{ " " }}</template>{{ stop.number }}{{ " " }}<a
                 :href="kgLink('entity/' + stop.place)"><bdi dir="auto">{{ stop.name }}</bdi></a>
@@ -77,8 +77,11 @@ defineEmits<{ choose: [route: number, leg: number | null] }>();
 const {strings} = useKgLabels();
 const {routeDoubt, legDoubt} = useKgMapDoubt(props.page);
 
-const open = reactive(new Set<string>());
-const toggle = (key: string) => open.has(key) ? open.delete(key) : open.add(key);
+/** The legs that the reader has folded or unfolded. */
+const opened = reactive(new Map<string, boolean>());
+/** A leg with a stop that breaks its line starts unfolded: the reason has to be seen without a press. */
+const isOpen = (key: string, {stops}: {stops: {uncertain: boolean, located: boolean}[]}) =>
+    opened.get(key) ?? stops.some(stop => stop.uncertain || !stop.located);
 
 const isPressed = (route: number, leg: number | null) => props.chosen?.route === route && props.chosen.leg === leg;
 
