@@ -58,6 +58,8 @@ import net.bible.android.database.migrations.oldMonolithicAppDatabaseMigrations
 import net.bible.android.database.migrations.readingPlanMigrations
 import net.bible.android.database.migrations.workspacesMigrations
 import net.bible.android.database.temporaryMigrations
+import net.bible.android.control.backup.INCOMPLETE_BACKUP_SUFFIX
+import net.bible.android.control.backup.isIncompleteBackup
 import net.bible.android.control.readingplan.CurrentReadingPlan
 import net.bible.sharedlogic.settings.DatabaseAppSettings
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
@@ -458,8 +460,10 @@ class DatabaseContainer private constructor() {
             }
         }
 
-        private fun backupDatabaseIfNeeded() {
+        /** [create]'s safety backup of the databases it is about to upgrade. */
+        internal fun backupDatabaseIfNeeded() {
             if(host.isRunningTests) return
+            removeIncompleteBackups()
             val oldDb = host.databasePath(OLD_MONOLITHIC_DATABASE_NAME)
             if(FileSystem.SYSTEM.exists(oldDb.toPath())) {
                 backupOldDatabase(oldDb)
@@ -492,18 +496,49 @@ class DatabaseContainer private constructor() {
                 val backupPath = host.dbBackupPath
                 val timeStamp = host.formatTimestamp(kotlin.time.Clock.System.now().toEpochMilliseconds(), "yyyyMMdd-HHmmss", deviceLocale = true)
                 val backupFile = backupPath.toPath() / "dbBackup-${host.applicationVersionNumber}-$versionString-$timeStamp${host.databaseBackupSuffix}"
-                copyOverwriting(backupZipFile, backupFile)
-                try { FileSystem.SYSTEM.delete(backupZipFile, mustExist = false) } catch (_: okio.IOException) { }
+                try {
+                    copyOverwriting(backupZipFile, backupFile)
+                } finally {
+                    deleteBackupFileQuietly(backupZipFile)
+                }
             }
         }
 
-        /** `File.copyTo(target, overwrite = true)`: creates the parent directory and replaces an existing target. */
+        /**
+         * Copies [source] to [target], creating the parent directory and replacing an existing target. The copy is made
+         * under another name and renamed when whole, so a full storage leaves no [target] that looks like a backup
+         * (#4465).
+         */
         private fun copyOverwriting(source: Path, target: Path) {
-            val fs = FileSystem.SYSTEM
+            val fs = backupFileSystem
             target.parent?.let { fs.createDirectories(it) }
-            fs.delete(target, mustExist = false)
-            fs.copy(source, target)
+            val incomplete = "$target$INCOMPLETE_BACKUP_SUFFIX".toPath()
+            try {
+                fs.copy(source, incomplete)
+                fs.atomicMove(incomplete, target)
+            } catch (t: Throwable) {
+                deleteBackupFileQuietly(incomplete)
+                throw t
+            }
         }
+
+        /** Removes the copies that a killed process left half made. */
+        private fun removeIncompleteBackups() {
+            val leftovers = backupFileSystem.listOrNull(host.dbBackupPath.toPath()).orEmpty()
+            leftovers.filter { isIncompleteBackup(it.name) }.forEach { deleteBackupFileQuietly(it) }
+        }
+
+        /** A failed clean-up is only logged: it must not hide the error that made it necessary. */
+        private fun deleteBackupFileQuietly(path: Path) {
+            try {
+                backupFileSystem.delete(path, mustExist = false)
+            } catch (e: IOException) {
+                Log.w(TAG, "Could not delete $path", e)
+            }
+        }
+
+        /** Test seam: where the safety backups are copied, so a test can make the storage full. */
+        @VisibleForTesting internal var backupFileSystem: FileSystem = FileSystem.SYSTEM
 
         /** The platform side of the container; installed once at startup by [installHost]. */
         @Volatile private var _host: DatabaseHost? = null

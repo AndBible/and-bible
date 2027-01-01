@@ -152,6 +152,15 @@ class BackupServiceImplTest {
         assertTrue(service.load().backupFiles.isEmpty())
     }
 
+    /** #4465: a copy still being made, or cut off by a killed process, is not a backup. */
+    @Test fun load_doesNotShowAnIncompleteAutomaticBackup() = runBlocking {
+        File(CommonUtils.dbBackupPath, "dbBackup-1-20260101-000000.abdb.zip").writeBytes(ByteArray(1))
+        File(CommonUtils.dbBackupPath, "dbBackup-1-20260701-000000.abdb.zip.andbible-incomplete").writeBytes(ByteArray(1))
+        File(CommonUtils.dbBackupPath, "AndBibleDatabaseBackup.abdb.zip.tmp").writeBytes(ByteArray(1))
+
+        assertEquals(listOf("dbBackup-1-20260101-000000.abdb.zip"), service.load().backupFiles.map { it.token })
+    }
+
     @Test fun load_parsesBackupFileName_intoDisplayDateAndDetail() = runBlocking {
         val file = File(CommonUtils.dbBackupPath, "dbBackup-123-20260724-080000.abdb.zip")
         file.writeBytes(ByteArray(2 * 1024 * 1024)) // 2 MB -- forces the "N MB" branch

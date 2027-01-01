@@ -17,6 +17,7 @@
 
 package net.bible.service.db
 
+import net.bible.sharedcore.log.Log
 import okio.use
 import kotlinx.coroutines.IO
 import androidx.annotation.VisibleForTesting
@@ -40,9 +41,9 @@ import net.bible.service.common.dosDateTime
 import kotlin.time.Clock
 import kotlin.random.Random
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
-import org.crosswire.common.compress.ZipWriter
 import org.koin.mp.KoinPlatform
 
 private const val TAG = "ExportStudyPad"
@@ -186,23 +187,33 @@ suspend fun exportStudyPads(
     chooseDestination: (suspend () -> SaveOrShare?)? = null,
 ) = withContext(Dispatchers.IO) {
     val exportDbFile = environment.tmpDir.toPath() / "andbible-${Random.nextLong().toULong().toString(36)}.tmp"
-    FileSystem.SYSTEM.write(exportDbFile, mustCreate = true) { }
-    writeStudyPadExportDb(exportDbFile, labels)
-
     val filename = if (labels.size > 1) "StudyPads$DATABASE_BACKUP_SUFFIX" else sanitizeFilename(labels.first().name) + DATABASE_BACKUP_SUFFIX
     val zipFile = backupControl.internalDbBackupDir / filename
-    val manifest = AndBibleBackupManifest(
-        backupType = BackupType.STUDYPAD_EXPORT,
-        contains = setOf(DbType.BOOKMARKS),
-        andBibleVersion = environment.versionNumber.toInt(),
-    )
-    val dateTimeFormats = KoinPlatform.getKoin().get<DateTimeFormats>()
-    ZipWriter(FileSystem.SYSTEM.sink(zipFile)).use { zip ->
-        val dosTime = dosDateTime(Clock.System.now().toEpochMilliseconds(), dateTimeFormats)
-        manifest.saveToZip(zip, dosTime)
-        zip.putEntry("db/${BookmarkDatabase.dbFileName}", FileSystem.SYSTEM.source(exportDbFile), dosTime)
+    try {
+        FileSystem.SYSTEM.write(exportDbFile, mustCreate = true) { }
+        writeStudyPadExportDb(exportDbFile, labels)
+
+        val manifest = AndBibleBackupManifest(
+            backupType = BackupType.STUDYPAD_EXPORT,
+            contains = setOf(DbType.BOOKMARKS),
+            andBibleVersion = environment.versionNumber.toInt(),
+        )
+        val dateTimeFormats = KoinPlatform.getKoin().get<DateTimeFormats>()
+        backupControl.writeZipAtomically(zipFile) { zip ->
+            val dosTime = dosDateTime(Clock.System.now().toEpochMilliseconds(), dateTimeFormats)
+            manifest.saveToZip(zip, dosTime)
+            zip.putEntry("db/${BookmarkDatabase.dbFileName}", FileSystem.SYSTEM.source(exportDbFile), dosTime)
+        }
+    } finally {
+        // Also what SQLite and Room left beside the working database. A failure must not hide the first error.
+        for (suffix in listOf("") + SIBLING_SUFFIXES) {
+            try {
+                FileSystem.SYSTEM.delete("$exportDbFile$suffix".toPath(), mustExist = false)
+            } catch (e: IOException) {
+                Log.w(TAG, "Could not delete $exportDbFile$suffix", e)
+            }
+        }
     }
-    FileSystem.SYSTEM.delete(exportDbFile, mustExist = false)
     backupControl.saveOrShare(
         host = host,
         file = zipFile,

@@ -17,6 +17,7 @@
 package net.bible.service.backup
 
 
+import net.bible.android.control.backup.isIncompleteBackup
 import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.IO
 import net.bible.sharedcore.log.Log
@@ -166,7 +167,10 @@ class BackupServiceImpl(
 
     /** Classic `BackupActivity.onCreate`'s file-list section, verbatim (sort + parse + detail text). */
     private fun loadBackupFiles(): List<BackupFileRow> {
-        val files = FileSystem.SYSTEM.listOrNull(env.dbBackupPath.toPath())?.sortedByDescending { it.name } ?: return emptyList()
+        val files = FileSystem.SYSTEM.listOrNull(env.dbBackupPath.toPath())
+            // On desktop this is also the folder of the internal ZIPs, which are written as `*.tmp` until whole.
+            ?.filterNot { isIncompleteBackup(it.name) || it.name.endsWith(".tmp") }
+            ?.sortedByDescending { it.name } ?: return emptyList()
         return backupControl.parseBackupFiles(files).map { info ->
             val sizeKb = (FileSystem.SYSTEM.metadataOrNull(info.file)?.size ?: 0L) / 1024
             val sizeStr = if (sizeKb > 1024) "${sizeKb / 1024} MB" else "$sizeKb KB"

@@ -754,7 +754,7 @@ class BackupControl(
      * Writes a ZIP to `<zipFile>.tmp` and moves it to [zipFile] only when complete, so a backup that fails halfway
      * (a module file vanishing, a full disk) leaves nothing under the final name that looks like a finished archive.
      */
-    private fun writeZipAtomically(zipFile: Path, write: (ZipWriter) -> Unit) {
+    internal fun writeZipAtomically(zipFile: Path, write: (ZipWriter) -> Unit) {
         val tmp = zipFile.parent!! / "${zipFile.name}.tmp"
         // a failed backup must not leave a stale archive that could be shared as a fresh backup
         fileSystem.delete(zipFile, mustExist = false)
@@ -762,7 +762,7 @@ class BackupControl(
             ZipWriter(openSink(tmp)).use(write)
             fileSystem.atomicMove(tmp, zipFile)
         } catch (t: Throwable) {
-            fileSystem.delete(tmp, mustExist = false)
+            deleteQuietly(tmp)
             throw t
         }
     }
@@ -838,7 +838,15 @@ class BackupControl(
         try {
             withContext(Dispatchers.IO) {
                 fileSystem.delete(tempFile, mustExist = false)
-                fileSystem.copy(apkPath.toPath(), tempFile)
+                try {
+                    fileSystem.source(apkPath.toPath()).use { apk ->
+                        openSink(tempFile).buffer().use { it.writeAll(apk) }
+                    }
+                } catch (t: Throwable) {
+                    // A cut-off copy would keep the storage full, also for the database backup after this one (#4465).
+                    deleteQuietly(tempFile)
+                    throw t
+                }
             }
         } catch (e: Exception) {
             return showStorageFullOrThrow(e)
