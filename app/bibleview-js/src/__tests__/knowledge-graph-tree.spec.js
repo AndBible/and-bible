@@ -583,13 +583,18 @@ describe("the place and size of the tree", () => {
             const {wrapper} = show(page);
             await flushPromises();
             const box = wrapper.get(".kg-tree-group");
+            // They are in the label of the button, and would be read twice.
+            expect(box.get(".kg-tree-mark").attributes("aria-hidden")).toBe("true");
             return [box.get(".kg-tree-mark").text().replace(/\s+/g, " "), box.get("button").attributes("aria-label"),
                 box.get("button").attributes("title"), wrapper.findAll(".kg-tree-legend > div").map(text).includes(strings.kgTreeSomeMeans)];
         };
         expect(await said(() => ({role: "adoptive"})))
             .toEqual(["adoptive (x)", "12 sons, adoptive (x)", "12 sons, adoptive (x)", false]);
+        // Or else it would read as if only some of them were uncertain.
+        expect((await said(i => ({certainty: "uncertain", role: ["legal", "adoptive", "step", null][i % 4]})))[1])
+            .toBe("12 sons, some legal (x), some adoptive (x), some step (x), uncertain (x)");
         expect(await said(i => i % 2 ? {certainty: "uncertain"} : {role: i % 4 ? "legal" : "adoptive"})).toEqual([
-            "some adoptive, some legal some uncertain", ...Array(2).fill("12 sons, some adoptive (x), some legal (x), some uncertain (x)"), true]);
+            "some adoptive, some legal, some uncertain", ...Array(2).fill("12 sons, some adoptive (x), some legal (x), some uncertain (x)"), true]);
     });
 
     it("folds nobody who was visible before more was asked for", async () => {

@@ -53,10 +53,11 @@
               <bdi dir="auto">{{ box.name }}</bdi>
             </button>
             <a v-else class="kg-tree-name" :href="box.href" :aria-label="box.label" :title="box.title"><bdi dir="auto">{{ box.name }}</bdi></a>
-            <span v-for="mark in box.marks" :key="mark.side" class="kg-tree-mark" :class="`kg-tree-${mark.side}`">
+            <!-- The label of a group has its marks already. -->
+            <span v-for="mark in box.marks" :key="mark.side" :aria-hidden="box.group ? 'true' : undefined" class="kg-tree-mark" :class="`kg-tree-${mark.side}`">
               <span class="kg-tree-word">
                 <bdi v-if="mark.roles" class="kg-tree-roles" dir="auto">{{ mark.roles }}</bdi>
-                <template v-if="mark.doubt">{{ " " }}<span class="kg-uncertain"><bdi dir="auto">{{ mark.doubt }}</bdi></span></template>
+                <template v-if="mark.doubt">{{ mark.roles ? mark.gap : "" }}<span class="kg-uncertain"><bdi dir="auto">{{ mark.doubt }}</bdi></span></template>
               </span>
             </span>
           </li>
@@ -134,7 +135,9 @@ function wordsOf(mark: TreeMark) {
         };
     };
     const {roles, doubt} = words(false);
-    return {...words(true), text: [roles, doubt].filter(Boolean).join(mark.some ? ", " : " ")};
+    // Or else a doubt of all would read as one of those who have the role.
+    const gap = mark.some || mark.roles.some(role => role.some) ? ", " : " ";
+    return {...words(true), gap, text: [roles, doubt].filter(Boolean).join(gap)};
 }
 
 const groupText = ({word, people}: TreeGroup) => sprintf(
@@ -142,8 +145,8 @@ const groupText = ({word, people}: TreeGroup) => sprintf(
 
 const layout = computed(() => layoutTree(props.page, {
     room: room.value / MIN_FIT, opened: opened.value, kept: kept.value, groupText, markText: mark => {
-        const {roles, doubt} = wordsOf(mark);
-        return [roles, doubt].filter(Boolean).join(" ");
+        const {roles, doubt, gap} = wordsOf(mark);
+        return [roles, doubt].filter(Boolean).join(gap);
     },
 }));
 

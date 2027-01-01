@@ -49,7 +49,7 @@ export type Size = { w: number, h: number }
 
 /** How much is done to make the tree narrower. */
 interface Measures {
-    /** The groups that are not folded whatever their size. */
+    /** The columns that are not folded whatever their size, by key. */
     opened: ReadonlySet<string>
     /** Only children of whom the same is said are folded together. */
     isExact: boolean
@@ -71,9 +71,10 @@ export interface Folding {
     saidOf: (id: number) => string
 }
 
-/** Of the group with the number [index] among those of a column. */
-const keyOf = (family: Family, unit: DownUnit, column: Column, index: number) =>
-    JSON.stringify([...[unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]), ...index > 0 ? [index] : []]);
+/** What the keys of all groups of a column start with. */
+const keyOf = (family: Family, unit: DownUnit, column: Column) =>
+    JSON.stringify([unit.id, column.id, ...column.away].map(id => id === null ? null : family.keys[id]));
+const withoutIndex = (key: string) => key.replace(/ \d+$/, "");
 
 /** A rectangle with a part of the tree in it, [bands] rows high. */
 interface Part {
@@ -152,11 +153,14 @@ export class Placer {
     private groups = 0;
     /** The units in which somebody is who must stay visible. */
     private kept = new Set<DownUnit>();
+    /** The columns of which the reader has opened a group, by key. */
+    private opened: ReadonlySet<string>;
 
     constructor(
         private family: Family, private tree: Tree, private folding: Folding,
         private sizeOf: (id: number) => Size, private sizeOfGroup: (group: Group) => Size,
     ) {
+        this.opened = new Set([...folding.opened].map(withoutIndex));
         const isKept = (id: number | null) => id !== null && folding.kept.has(family.keys[id]);
         // From the last generation on, so that all below a unit are known before it.
         for (const unit of [...tree.down].reverse()) {
@@ -176,7 +180,7 @@ export class Placer {
         const folds = [...new Set(sizes)].sort((a, b) => b - a);
         const {down, up, rest} = this.tree;
         const partWith = (measures: Partial<Measures>) => this.downPart(
-            down[0], {opened: this.folding.opened, isExact: false, foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity, ...measures});
+            down[0], {opened: this.opened, isExact: false, foldFrom: Infinity, perLine: Infinity, maxWidth: Infinity, ...measures});
         const choices = [true, false].flatMap(isExact => [Infinity, ...folds].map(foldFrom => ({foldFrom, isExact})));
         const fold = choices.find(choice => partWith({...choice, opened: new Set()}).width <= room) ?? {foldFrom: MIN_FOLD, isExact: false};
         const steps = [fold, ...[3, 2, 1].map(perLine => ({...fold, perLine})), {...fold, perLine: 3, maxWidth: room}];
@@ -255,16 +259,17 @@ export class Placer {
         const {children} = column;
         // The families of the children of the focus are there because the reader asked for them.
         const isAsked = unit.id === family.focus && children.some(child => child.columns.length > 0);
-        if (children.length < foldFrom || isAsked || children.some(child => this.kept.has(child)) || !haveSameParents(family, column)) return [];
+        if (children.length < foldFrom || isAsked || !haveSameParents(family, column)) return [];
+        // All of a column are opened together, as they are not the same groups when there is less room.
+        const key = keyOf(family, unit, column);
+        if (opened.has(key)) return [];
         const kinds = new Map<string, number[]>();
-        for (const {id} of children) {
+        for (const {id} of children.filter(child => !this.kept.has(child))) {
             const kind = isExact ? folding.saidOf(id) : "";
             kinds.set(kind, [...kinds.get(kind) ?? [], id]);
         }
-        const groups = [...kinds.values()].filter(people => people.length >= MIN_FOLD)
-            .map((people, index): Group => ({unit, column, people, word: wordFor(family, people), key: keyOf(family, unit, column, index)}));
-        // All of a column are opened together.
-        return groups.some(group => opened.has(group.key)) ? [] : groups;
+        return [...kinds.values()].filter(people => people.length >= MIN_FOLD)
+            .map((people, index): Group => ({unit, column, people, word: wordFor(family, people), key: index === 0 ? key : `${key} ${index}`}));
     }
 
     /** On both sides of the focus; those for whom there is no [room] above it. Returns how many lines are above. */

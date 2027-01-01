@@ -98,8 +98,10 @@ class Taken {
     private isFree(owner: Route, channel: number, x: number, apart: number): boolean {
         const list = this.channels.get(channel) ?? [];
         // When it is crowded, double lines come closer together too.
-        const needed = (other: Route) => 0.99 * Math.max(apart, Math.min(1, apart / APART) * between(owner, other));
-        const most = Math.max(apart, APART_DOUBLE);
+        const share = Math.min(1, apart / APART);
+        const needed = (other: Route) => 0.99 * Math.max(apart, share * between(owner, other));
+        // No further than it has to be: in a crowd there are thousands of lines.
+        const most = 0.99 * Math.max(apart, isDouble(owner) ? share * APART_DOUBLE : 0);
         for (let i = this.indexOf(list, x - most); i < list.length && list[i].x < x + most; i++) {
             if (list[i].owner !== owner && Math.abs(list[i].x - x) < needed(list[i].owner)) return false;
         }

@@ -161,6 +161,10 @@ function marks(family: Family, tree: Tree): { above: TreeMark[], below: TreeMark
     return {above: finish(above, doubtfulParent), below: finish(below, () => null)};
 }
 
+/** The same for all marks that say the same, in whatever order. */
+const kindOf = ({roles, uncertain, uncertainOf}: TreeMark) =>
+    JSON.stringify([roles.map(({role, of}) => JSON.stringify([role, of])).sort(), uncertain, uncertainOf]);
+
 /** What is said of several people together. */
 function commonMark(marks: TreeMark[]): TreeMark {
     const roles = new Map<string, { role: TreeRole, count: number }>();
@@ -229,7 +233,7 @@ export function layoutTree(page: KgTreePage, options: TreeOptions = {}): TreeLay
     const aboveOf = ({id, group}: Node) => group ? markOfGroup(group) : above[id];
     const belowOf = ({id, group}: Node) => group ? noMark() : below[id];
     const placer = new Placer(
-        family, tree, {opened, kept, saidOf: id => JSON.stringify(above[id])}, id => sizes[id],
+        family, tree, {opened, kept, saidOf: id => kindOf(above[id])}, id => sizes[id],
         group => groupSize(groupText(groupOf(group)), textOf(markOfGroup(group))));
     const places = placer.placeWithin(room - 2 * MARGIN);
     const nodes = places.nodes.filter(Boolean);

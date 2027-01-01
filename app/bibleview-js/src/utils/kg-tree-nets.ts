@@ -36,7 +36,7 @@ export interface Net {
     level?: boolean
     /** Across: where it should go down to further rows. */
     riser?: number
-    /** The children of a partner who are not of the person above that partner. */
+    /** The children of somebody who has a partner above, and who are not of that partner. */
     isOfPartnerAlone?: boolean
 }
 
@@ -104,23 +104,21 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
     for (const unit of tree.down) {
         for (const column of unit.columns) column.children.forEach(child => placeOf.set(child.id, {unit, column}));
     }
-    /** Whether lines of partners come to somebody from other people above than the one of the [unit]. */
-    const hasOtherAbove = (unit: DownUnit, id: number) => family.partners[id].map(r => nodes[otherOf(r, id)])
-        .some(other => other && other.id !== unit.id && other.band < nodes[id].band);
+    /** The partners from whom lines come to somebody from above. */
+    const partnersAbove = (id: number) => family.partners[id].map(r => nodes[otherOf(r, id)])
+        .filter(other => other && other.band < nodes[id].band);
     /**
      * Partners below somebody with whom all their children are, and with nobody else who is shown: a line from the
      * partner alone says enough.
      */
     const tellsBoth = (unit: DownUnit, column: Column) => {
-        if (!column.partner || hasOtherAbove(unit, column.id!)) return false;
+        if (!column.partner || partnersAbove(column.id!).some(other => other.id !== unit.id)) return false;
         const here = new Set(column.children.map(child => child.id));
         return family.children[column.id!].filter(r => nodes[r.from] || here.has(r.from)).every(({from}) => {
             const parents = family.parents[from].map(r => r.to).filter(id => nodes[id]);
             return parents.length === 2 && parents.includes(unit.id);
         });
     };
-    /** Those who stand below their partner. */
-    const isBelow = new Set(tree.down.flatMap(unit => unit.columns).filter(c => c.partner).map(c => c.id!));
 
     const groups = new Map<string, Kid[]>();
     const add = (kid: Kid, name = "") => {
@@ -156,7 +154,7 @@ function parentNets(family: Family, tree: Tree, places: Places): Net[] {
         const column = kids.map(kid => kid.column).find(Boolean);
         return {
             kind: "parent", riser: column && risers.get(column),
-            isOfPartnerAlone: ends.length === 1 && isBelow.has(ends[0].node.id) && !kids[0].isOfBoth,
+            isOfPartnerAlone: ends.length === 1 && !kids[0].isOfBoth && partnersAbove(ends[0].node.id).length > 0,
             ends: [...ends, ...kids.map(({node, uncertain}): End => ({node, side: "top", uncertain}))],
         };
     });

@@ -172,7 +172,6 @@ function expectTrueAndWhole(input, layout, nets, mayOmit) {
     for (const {kind, top, bottom} of nets) {
         if (kind === "partner" && bottom.size === 1) top.forEach(t => pushTo(partnerOf, t, [...bottom][0]));
     }
-    const isPartnerBox = new Set(layout.boxes.filter(b => b.isPartner).map(b => b.key));
     const told = new Map();
     const tell = (kind, from, to) => {
         const way = pairKey(kind, from, to);
@@ -188,7 +187,7 @@ function expectTrueAndWhole(input, layout, nets, mayOmit) {
             expect(Math.min(tops.length, bottoms.length)).toBeGreaterThan(0);
             const rings = ringsOf(layout, net);
             // One line from a partner is of both, and with a ring of that partner alone. Several lines say who is meant.
-            const above = bottoms.length === 1 && isPartnerBox.has(bottoms[0]) ? partnerOf.get(bottoms[0]) : [];
+            const above = bottoms.length === 1 ? partnerOf.get(bottoms[0]) ?? [] : [];
             if (!layout.omitted) expect([tops, rings.length]).toEqual([tops, above.length > 0 ? Math.min(rings.length, 1) : 0]);
             const isOfBoth = above.length > 0 && rings.length === 0;
             // Else it could not be seen who the other one is.

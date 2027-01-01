@@ -267,6 +267,16 @@ describe("family tree layout: a child of one of two partners", () => {
         expect(Math.abs(one.rings[0].x - middleOf(one, "milcah"))).toBeLessThan(milcahBox.w / 2);
     });
 
+    it("has the ring also when the partner stands below a parent of their own", () => {
+        // Haran is born first, so Milcah hangs from him and only a long line joins her with Nahor.
+        const family = (...parents) => check(page(["terah", "nahor", "haran", "milcah", "k"],
+            parent("nahor", "terah", {seq: 2}), parent("haran", "terah", {seq: 1}), parent("milcah", "haran"),
+            partner("nahor", "milcah"), parents.map(p => parent("k", p))));
+        const one = family("milcah");
+        expect([box(one, "milcah").isPartner, one.rings.length]).toEqual([false, 1]);
+        expect(family("nahor", "milcah").rings).toEqual([]);
+    });
+
     it("has a ring also beside children of both, and for children in one box", () => {
         const mixed = check(page(["f", "w", "own", "other"],
             partner("f", "w"), parent("own", "f"), parent("own", "w"), parent("other", "w")));
@@ -369,6 +379,18 @@ describe("family tree layout: what a folded group says", () => {
         groups.forEach(({key}) => expect(groupsOf(check(input, {room: 200, opened: new Set([key])}))).toEqual([]));
     });
 
+    it("stays open when there is less room, whichever box was opened", () => {
+        const input = page(["f", ...keysOf("c", 10)], range(10, i => parent(`c${i}`, "f", i < 5 ? unsure : {})));
+        groupsOf(check(input, {room: 200})).forEach(({key}) =>
+            expect(groupsOf(check(input, {room: 110, opened: new Set([key])}))).toEqual([]));
+    });
+
+    it("has those with the same roles in one box, in whatever order they are told", () => {
+        const input = page(["f", ...keysOf("c", 8)], range(8, i =>
+            (i % 2 ? ["legal", "adoptive"] : ["adoptive", "legal"]).map(role => parent(`c${i}`, "f", {role}))));
+        expect(groupsOf(check(input, {room: 250})).map(b => b.group.people.length)).toEqual([8]);
+    });
+
     it("makes room for its words", () => {
         const width = text => box(check(six(() => unsure), {room: 110, markText: mark => mark.uncertain ? text : ""}), "f") && groupsOf(
             check(six(() => unsure), {room: 110, markText: mark => mark.uncertain ? text : ""}))[0].w;
@@ -390,13 +412,22 @@ describe("family tree layout: what was visible before", () => {
         grandsons.forEach(g => expect(box(layout, g)).toBeDefined());
     });
 
+    it("does not open the box beside which somebody is left out", () => {
+        const input = page(["f", ...keysOf("c", 8)], range(8, i => parent(`c${i}`, "f", {seq: i, ...i === 3 ? unsure : {}})));
+        const first = check(input, {room: 250});
+        const visible = first.boxes.filter(b => !b.group).map(b => b.key);
+        expect(visible).toEqual(["f", "c3"]);
+        const layout = check(input, {room: 250, kept: new Set(visible)});
+        expect(layout.boxes.map(b => b.key)).toEqual(first.boxes.map(b => b.key));
+    });
+
     it("is not hidden by folding those from whom it hangs, and new groups are folded as before", () => {
         const input = page(["f", ...keysOf("c", 5), "w", ...keysOf("x", 6)], childrenOf("f", "c", 5), partner("c0", "w"),
             childrenOf(["c0", "w"], "x", 6));
         const layout = check(page(["top", ...input.people.map(p => p.ref.key)], parent("f", "top"), input.links),
             {room: 200, kept: new Set(["w"])});
         expect(box(layout, "w")).toBeDefined();
-        expect(groupsOf(layout).map(b => b.group.people.length)).toEqual([6]);
+        expect(groupsOf(layout).map(b => b.group.people)).toEqual([keysOf("c", 5).slice(1), keysOf("x", 6)]);
     });
 });
 
