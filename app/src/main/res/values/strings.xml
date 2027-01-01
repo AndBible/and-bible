@@ -2745,4 +2745,25 @@
     <string name="welcome_redownload_hint">Previous documents found</string>
     <string name="welcome_redownload_hint_action">Redownload</string>
     <string name="error_opening_link">Unable to open link. No app found to handle: %s</string>
+    <!-- knowledge graph chooser -->
+    <string name="knowledge_graph_search_hint">Search names and themes</string>
+    <string name="knowledge_graph_people">People</string>
+    <string name="knowledge_graph_places">Places</string>
+    <string name="knowledge_graph_events">Events</string>
+    <string name="knowledge_graph_themes">Themes</string>
+    <string name="knowledge_graph_groups">Groups</string>
+    <string name="knowledge_graph_beings">Spiritual beings</string>
+    <string name="knowledge_graph_things">Things</string>
+    <string name="knowledge_graph_person">Person</string>
+    <string name="knowledge_graph_place">Place</string>
+    <string name="knowledge_graph_event">Event</string>
+    <string name="knowledge_graph_theme">Theme</string>
+    <string name="knowledge_graph_group">Group</string>
+    <string name="knowledge_graph_being">Spiritual being</string>
+    <string name="knowledge_graph_thing">Thing</string>
+    <string name="knowledge_graph_expand">Expand</string>
+    <string name="knowledge_graph_collapse">Collapse</string>
+    <string name="knowledge_graph_no_matches">No matches</string>
+    <string name="knowledge_graph_not_installed">The Bible Knowledge Graph is not installed.</string>
+    <string name="knowledge_graph_results_cut">Only the first %1$d are shown. Type more letters to narrow the list.</string>
 </resources>
