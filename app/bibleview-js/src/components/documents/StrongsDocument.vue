@@ -216,7 +216,9 @@ const frontKgTab = computed(() => kgTabs.value.find(tab => tab.id === selectedKg
 function handleStrongsTabChange(tabId: string) {
     const isKgTab = kgTabs.value.some(tab => tab.id === tabId);
     const kind: StrongsTabKind = isKgTab ? "entity" : "dictionary";
-    if (kind !== (frontKgTab.value ? "entity" : "dictionary")) {
+    // Against the setting, not the tab in front: another window may have changed it. With one kind there is no choice.
+    const hasBothKinds = kgTabs.value.length > 0 && strongsDictionaries.value.size > 0;
+    if (hasBothKinds && kind !== appSettings.strongsLastTabKind) {
         android.setStrongsLastTabKind(kind);
         appSettings.strongsLastTabKind = kind;
     }

@@ -104,6 +104,20 @@ describe("knowledge graph tabs of the Strong's document", () => {
         expect(appSettings.strongsLastTabKind).toBe("entity");
     });
 
+    it("stores the chosen kind when the setting was changed elsewhere", async () => {
+        const {wrapper, android, appSettings} = show({knowledgeGraph: [PERSON, PLACE]});
+        appSettings.strongsLastTabKind = "dictionary";
+        await choose(wrapper, place.name);
+        expect(android.setStrongsLastTabKind.mock.calls).toEqual([["entity"]]);
+        expect(appSettings.strongsLastTabKind).toBe("entity");
+    });
+
+    it("stores nothing when there are only dictionary tabs", async () => {
+        const {wrapper, android} = show({appSettings: {strongsLastTabKind: "entity"}});
+        await choose(wrapper, "dict_b");
+        expect(android.setStrongsLastTabKind).not.toHaveBeenCalled();
+    });
+
     it("goes back to the dictionary that is already selected", async () => {
         const {wrapper, android} = show({knowledgeGraph: [PERSON]});
         await choose(wrapper, "dict_a");
