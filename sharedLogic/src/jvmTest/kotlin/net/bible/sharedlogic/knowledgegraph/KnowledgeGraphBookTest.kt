@@ -52,7 +52,8 @@ class KnowledgeGraphBookTest {
             single<CoreStrings> { ActivityTestStrings() }
             single<PlatformLocales> {
                 object : PlatformLocales {
-                    override val defaultLanguage get() = language
+                    override val defaultLanguage get() = language.substringBefore('-')
+                    override val languageTag get() = language
                     override fun iso3ByIso2() = emptyMap<String, String>()
                 }
             }
@@ -160,8 +161,11 @@ class KnowledgeGraphBookTest {
         assertEquals("Alef", key.getName())
     }
 
-    @Test fun legacyLanguageCodesAreModernised() {
-        for ((reported, expected) in listOf("iw" to "he", "in" to "id", "ji" to "yi", "fi" to "fi")) {
+    @Test fun theLanguageKeepsItsScriptAndRegionAndLegacyCodesAreModernised() {
+        for ((reported, expected) in listOf(
+            "iw" to "he", "in" to "id", "ji" to "yi", "fi" to "fi", "iw-IL" to "he-IL", "in_ID" to "id-ID",
+            "pt-BR" to "pt-BR", "zh-Hant-TW" to "zh-Hant-TW", "sr-Latn-RS" to "sr-Latn-RS", "inh-RU" to "inh-RU",
+        )) {
             language = reported
             assertEquals(expected, knowledgeGraphLanguage())
         }

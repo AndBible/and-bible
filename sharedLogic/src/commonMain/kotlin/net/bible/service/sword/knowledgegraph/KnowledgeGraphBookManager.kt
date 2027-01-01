@@ -18,10 +18,11 @@
 package net.bible.service.sword.knowledgegraph
 
 import kotlinx.coroutines.CancellationException
-import net.bible.service.sword.mydocument.defaultLanguageCode
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedcore.util.modernLanguageTag
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.platform.PlatformLocales
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordBookDriver
@@ -34,13 +35,8 @@ private const val CONF_PROPERTY = "AndBibleKnowledgeGraphBook"
 val Book.isKnowledgeGraph: Boolean
     get() = bookMetaData.getProperty(CONF_PROPERTY) != null
 
-/** The app's language as the graph's texts name it. */
-fun knowledgeGraphLanguage(): String = when (val code = defaultLanguageCode()) {
-    "iw" -> "he"
-    "in" -> "id"
-    "ji" -> "yi"
-    else -> code
-}
+/** The app's language as the graph's texts name it: a BCP 47 tag with the script and region that are known. */
+fun knowledgeGraphLanguage(): String = modernLanguageTag(KoinPlatform.getKoin().get<PlatformLocales>().languageTag)
 
 /*
  * How the pages of the knowledge graph fit the app's documents:
@@ -100,7 +96,7 @@ object KnowledgeGraphBookManager {
             "Description=$name\n" +
             "Abbreviation=$name\n" +
             "Category=Generic Books\n" +
-            "Lang=${knowledgeGraphLanguage()}\n" +
+            "Lang=${knowledgeGraphLanguage().substringBefore('-')}\n" +
             "Version=1.0\n" +
             "Encoding=UTF-8\n" +
             "SourceType=OSIS\n" +

@@ -262,7 +262,10 @@ fun desktopPlatformModule(
         // --- locale, calendar, text
         single<DateTimeFormats> { DesktopDateTimeFormats() }
         single<LocalCalendar> { DesktopLocalCalendar() }
-        single<PlatformLocales> { DesktopPlatformLocales() }
+        single<PlatformLocales> {
+            val settings = get<DesktopDeviceSettings>()
+            DesktopPlatformLocales(languageTagProvider = { DesktopUiLanguage.languageTag(settings) })
+        }
         single<LocaleSupport> { DesktopLocaleSupport }
         single<HtmlToPlainText> { CommonHtmlToPlainText }
         single<SearchTextHighlighter> { CommonSearchHighlighter }

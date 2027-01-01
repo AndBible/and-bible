@@ -22,6 +22,12 @@ interface PlatformLocales {
     /** The default language code as the platform reports it (Android: `iw`, `in`, `ji`, not `he`, `id`, `yi`). */
     val defaultLanguage: String
 
+    /**
+     * The language of the app as a BCP 47 tag with its script and region when they are known, such as `zh-Hant-TW`: the one
+     * chosen in the app's settings, else that of the device.
+     */
+    val languageTag: String
+
     /** ISO 639-1 two-letter code to ISO 639-2/T three-letter code, for every language the platform knows. */
     fun iso3ByIso2(): Map<String, String>
 }

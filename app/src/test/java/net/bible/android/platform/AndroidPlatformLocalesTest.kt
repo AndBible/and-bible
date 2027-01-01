@@ -48,6 +48,13 @@ class AndroidPlatformLocalesTest {
         }
     }
 
+    @Test fun languageTagHasTheScriptAndTheRegion() {
+        for ((locale, tag) in listOf(
+            Locale.forLanguageTag("zh-Hant-TW") to "zh-Hant-TW", Locale.forLanguageTag("sr-Latn-RS") to "sr-Latn-RS",
+            Locale("pt", "BR") to "pt-BR", Locale("iw", "IL") to "he-IL",
+        )) assertEquals(tag, AndroidPlatformLocales(defaultLocale = { locale }).languageTag)
+    }
+
     @Test fun iso3ByIso2MatchesTheOldLanguageGroupingComputation() {
         val old = Locale.getISOLanguages().mapNotNull { iso2 ->
             val iso3 = try {
