@@ -223,6 +223,10 @@ onBeforeUnmount(() => observer?.disconnect());
       }
     }
   }
+  // Its frame stays whole at the end of a line, and clear of the one on the next line.
+  .kg-uncertain {
+    display: inline-block;
+  }
   .kg-when {
     font-size: var(--kg-small);
   }

@@ -217,7 +217,7 @@ An item:
 | `sort` | the position in time, by which the items are in order. It is no year and not for showing |
 | `yearFrom`, `yearTo` | astronomical years as in [Values](#values), but numbers. Both are null when the graph gives no year: show none then |
 | `timeCertainty` | how sure the years are, or without years the position in time. See [Certainty](#certainty) |
-| `partCertainty` | how sure it is that `scope` has a part in the event, or for a place that the event happened there. `stated` in the timeline of all events, and for a birth and death |
+| `partCertainty` | how sure it is that `scope` has a part in the event, or for a place that the event happened there. `stated` in the timeline of all events, for a birth and death, and for an event in its own timeline |
 | `passage` | where the Bible first tells of the event: verses, or null |
 | `book`, `bookName` | the OSIS id of the book of `passage`, and its full name, for a heading; null without `passage` |
 

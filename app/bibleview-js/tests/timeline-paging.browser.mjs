@@ -30,6 +30,7 @@ async function openTimeline(t) {
     const context = await browser.newContext({viewport: {width: 390, height: 800}});
     t.after(() => context.close());
     const page = await context.newPage();
+    page.setDefaultTimeout(120000); // the first page waits for Vite, longer on a busy computer
     await page.goto(origin);
     await page.waitForFunction(() => window.bibleViewDebug?.documents);
     await page.evaluate(({TOTAL, PART, source}) => {
@@ -53,8 +54,9 @@ async function openTimeline(t) {
     return page;
 }
 
-/** What was read when the page has had time for many reads, and how many events it shows. */
-async function settled(page) {
+/** What was read and how many events the page has, when `count` are there and it has had time for many more reads. */
+async function settled(page, count) {
+    await page.waitForFunction(count => document.querySelectorAll('.kg-event').length >= count, count);
     await page.waitForTimeout(1500);
     return page.evaluate(() => ({reads: window.reads, events: document.querySelectorAll('.kg-event').length}));
 }
@@ -68,18 +70,18 @@ const scrollToTopOf = (page, selector) => page.evaluate(
 describe('the end of a long timeline', {concurrency: true}, () => {
     test('the empty space at the end of the page, where the End key goes, reads one part', async t => {
         const page = await openTimeline(t);
-        assert.deepEqual((await settled(page)).reads, [], 'nothing is read at the top');
+        assert.deepEqual((await settled(page, PART)).reads, [], 'nothing is read at the top');
         await page.keyboard.press('End');
-        assert.deepEqual(await settled(page), ONE_READ);
+        assert.deepEqual(await settled(page, 2 * PART), ONE_READ);
         await page.keyboard.press('End');
-        assert.deepEqual(await settled(page), {reads: [PART, 2 * PART], events: 3 * PART}, 'and again when asked again');
+        assert.deepEqual(await settled(page, 3 * PART), {reads: [PART, 2 * PART], events: 3 * PART}, 'and again when asked again');
     });
 
     for (const [name, selector] of [['only the sources', '.kg-sources'], ['only the button and the sources', '.kg-later']]) {
         test(`${name} on the screen reads one part`, async t => {
             const page = await openTimeline(t);
             await scrollToTopOf(page, selector);
-            assert.deepEqual(await settled(page), ONE_READ);
+            assert.deepEqual(await settled(page, 2 * PART), ONE_READ);
         });
     }
 
