@@ -1,5 +1,13 @@
 package net.bible.android.view.activity.page
 
+import org.koin.dsl.module
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
+import net.bible.test.KoinFactorySnapshot
+import net.bible.sharedcore.ai.PromptService
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.android.control.page.KnowledgeGraphDocument
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -126,6 +134,26 @@ class BibleViewTwoStepBookmarkMenuTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+
+    /** Its pages are not sent to an LLM. */
+    @Test fun aKnowledgeGraphPageHasNoAiRow() {
+        val koin = org.koin.core.context.GlobalContext.get()
+        val saved = KoinFactorySnapshot.of<PromptService>(koin)
+        try {
+            val real = koin.get<PromptService>()
+            koin.loadModules(listOf(module { single<PromptService> {
+                object : PromptService by real { override val configured = MutableStateFlow(true) }
+            } }))
+            view.firstDocument = KnowledgeGraphDocument(KgPage.NoVerses, "no-verses")
+            view.currentSelectionText = "Alef"
+            view.menuPrepared = true
+            mode.start()
+            assertTrue(R.id.copy in mode.shownIds)
+            assertFalse(R.id.llm_action in mode.shownIds)
+        } finally {
+            saved.restore()
+        }
+    }
 
     @Test fun tappingBookmarkShowsTheSelectionAndVerseRows() {
         // The page has reported a verse selection (what setCurrentSelection does after querySelection()).

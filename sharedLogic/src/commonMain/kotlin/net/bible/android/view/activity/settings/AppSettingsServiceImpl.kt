@@ -30,6 +30,8 @@ import net.bible.sharedcore.settings.STRONGS_GREEK_NUMBERING_KEY
 import net.bible.sharedcore.settings.SettingsPlatformFlags
 import net.bible.sharedcore.settings.strongsGreekNumbering
 import net.bible.sharedcore.settings.doubleTapToFullscreen
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import org.koin.mp.KoinPlatform
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -89,6 +91,9 @@ object RealDictionaryOptionsProvider : DictionaryOptionsProvider {
         }.map { DictOption(it.initials, it.name) }
 }
 
+/** The id of the "Explore" button in `prefs_bible_bookmark_modal_action_ids`. */
+private const val EXPLORE_BUTTON = "EXPLORE"
+
 /**
  * Platform-neutral impl of [AppSettingsService]. Reproduces the classic `PreferenceStore` routing
  * (`SettingsActivity.kt`) key-for-key: `locale_pref`/`calculator_pin`/`show_calculator`/
@@ -140,6 +145,7 @@ class AppSettingsServiceImpl(
     private val notificationsDenied: NotificationsDenied? = try { KoinPlatform.getKoin().getOrNull() } catch (e: IllegalStateException) { null },
     private val notificationSettingsLink: NotificationSettingsLink? = try { KoinPlatform.getKoin().getOrNull() } catch (e: IllegalStateException) { null },
     private val scope: CoroutineScope = try { KoinPlatform.getKoin().get<AppCoroutineScope>() } catch (e: IllegalStateException) { AppCoroutineScope() },
+    private val knowledgeGraph: KnowledgeGraph? = try { KoinPlatform.getKoin().getOrNull() } catch (e: IllegalStateException) { null },
 ) : AppSettingsService {
 
     // The four dictionary/morphology option lists each do a live Books.installed() scan; a routine
@@ -215,8 +221,20 @@ class AppSettingsServiceImpl(
         else
             choicesFrom(strings.prefsNightModeDescriptionsSystemManual, strings.prefsNightModeValuesSystemManual)
 
-    private fun bibleBookmarkModalOptions(): List<DictOption> =
-        dictOptionsFrom(strings.prefsBibleBookmarkModalActionNames, strings.prefsBibleBookmarkModalActionIds)
+    /** "Explore" is listed only with a knowledge graph. */
+    private fun bibleBookmarkModalOptions(): List<DictOption> {
+        val all = dictOptionsFrom(strings.prefsBibleBookmarkModalActionNames, strings.prefsBibleBookmarkModalActionIds)
+        return if (knowledgeGraph?.availability?.value is KgAvailability.Available) all
+        else all.filterNot { it.initials == EXPLORE_BUTTON }
+    }
+
+    /** As [writeInverseSet] for the options that were shown, but a hidden "Explore" that was not shown stays hidden. */
+    private fun writeBibleBookmarkModalButtons(key: String, positive: Set<String>) {
+        val offered = _snapshot.value.bibleBookmarkModalOptions.map { it.initials }.toSet()
+        val unlisted = if (EXPLORE_BUTTON in offered) emptySet()
+            else readStringSet(key, emptySet()).filter { it == EXPLORE_BUTTON }.toSet()
+        settings.setStringSet(key, offered - positive + unlisted)
+    }
 
     private fun genBookmarkModalOptions(): List<DictOption> =
         dictOptionsFrom(strings.prefsGenBookmarkModalActionNames, strings.prefsGenBookmarkModalActionIds)
@@ -358,8 +376,7 @@ class AppSettingsServiceImpl(
         when (key) {
             "disabled_word_lookup_dictionaries" ->
                 writeInverseSet(key, value, wordLookupDictOptions.map { it.initials }.toSet())
-            "disable_bible_bookmark_modal_buttons" ->
-                writeInverseSet(key, value, bibleBookmarkModalOptions().map { it.initials }.toSet())
+            "disable_bible_bookmark_modal_buttons" -> writeBibleBookmarkModalButtons(key, value)
             "disable_gen_bookmark_modal_buttons" ->
                 writeInverseSet(key, value, genBookmarkModalOptions().map { it.initials }.toSet())
             else -> settings.setStringSet(key, value)

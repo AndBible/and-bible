@@ -30,6 +30,8 @@ import net.bible.android.view.activity.page.positiveOrNull
 import net.bible.service.common.ReadingProgressSettings
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.of
 import net.bible.sharedui.reading.session.BibleWindowSession
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.basic.AbstractPassageBook
@@ -42,7 +44,7 @@ import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.versification.system.Versifications
 
 /**
- * The compare, memorization, reading-progress and speak calls of the JS bridge. Progress writes are
+ * The compare, explore, memorization, reading-progress and speak calls of the JS bridge. Progress writes are
  * queued through [ProgressJsActions] under the window's id and are not dropped after the session is
  * disposed (they are keyed by verse range, never by window state); everything that opens UI or
  * starts speech is skipped for a disposed session.
@@ -67,6 +69,17 @@ internal class ProgressSpeakBridgeFamily(
     fun compareSelection(selection: Selection?) {
         val verseRange = selection?.verseRange ?: return
         session.linkControl.openCompare(verseRange)
+    }
+
+    /** Opens the knowledge graph page of the selected verses. */
+    fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int) {
+        if (session.isDisposed) return
+        val ticket = session.documentTicket()
+        session.scope.launch(Dispatchers.Main) {
+            if (!session.holdsDocument(ticket)) return@launch
+            val range = Selection(bookInitials, startOrdinal, positiveOrNull(endOrdinal)).verseRange ?: return@launch
+            session.linkControl.openKnowledgeGraph(KgKey.of(range))
+        }
     }
 
     /** Opens the memorize document for [selection] (also the selection menu's Memorize action). */

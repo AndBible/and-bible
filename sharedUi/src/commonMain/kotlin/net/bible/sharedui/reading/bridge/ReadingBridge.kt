@@ -392,6 +392,7 @@ class ReadingBridge(
     override fun addGenericParagraphBreakBookmark(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int) = bookmarks.addGenericParagraphBreakBookmark(bookInitials, osisRef, startOrdinal, endOrdinal)
     override fun createWholePageBookmark(bookInitials: String, bookKey: String) = bookmarks.createWholePageBookmark(bookInitials, bookKey)
     override fun compare(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = progressSpeak.compare(bookInitials, verseOrdinal, endOrdinal)
+    override fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.exploreVerses(bookInitials, startOrdinal, endOrdinal)
     override fun memorize(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = progressSpeak.memorize(bookInitials, verseOrdinal, endOrdinal)
     override fun markAsMemorized(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.markAsMemorized(bookInitials, startOrdinal, endOrdinal)
     override fun addMemorizationTarget(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.addMemorizationTarget(bookInitials, startOrdinal, endOrdinal)

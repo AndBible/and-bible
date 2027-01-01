@@ -110,7 +110,7 @@ object BridgeGenerationPolicy {
         "setStudyPadCursor", "toggleCompareDocument", "setLimitAmbiguousModalSize",
         // Navigate the window or the active window: links in the page's document (in-app osis:, sword:, MyBible and
         // MySword links; a browser link is only a tap), verse actions that open a document.
-        "openEpubLink", "openStudyPad", "openMyNotes", "openAiDocPage", "openExternalLink", "compare", "memorize",
+        "openEpubLink", "openStudyPad", "openMyNotes", "openAiDocPage", "openExternalLink", "compare", "exploreVerses", "memorize",
         // Speech follows the spoken text in the window.
         "speak", "speakMemorizationLoop", "speakGeneric",
         // The prompt selector takes the active window's document category.

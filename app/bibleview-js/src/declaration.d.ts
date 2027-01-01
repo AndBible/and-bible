@@ -115,6 +115,7 @@ type TranslatedStrings = {
     verseSpeak: string
     verseCompare: string
     verseMemorize: string
+    exploreButton: string
     verseNote: string
     verseMyNotes: string
     verseParagraphBreak: string

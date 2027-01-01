@@ -39,6 +39,7 @@ import kotlin.test.assertTrue
 
 class DesktopSelectionMenuTest {
     private class FakeWindow(override val isBible: Boolean = true) : SelectionMenuWindow {
+        override var isKnowledgeGraph = false
         val calls = mutableListOf<String>()
         override fun makeBookmark(selection: Selection?, wholeVerse: Boolean) { calls += "bookmark wholeVerse=$wholeVerse" }
         override fun addParagraphBreak(selection: Selection?) { calls += "paragraph" }
@@ -52,7 +53,7 @@ class DesktopSelectionMenuTest {
         override val twoStepDisabled = false
         override val paragraphBreakEnabled = false
         override val hasLookupDictionaries = false
-        override val llmConfigured = false
+        override var llmConfigured = false
         val calls = mutableListOf<String>()
         override fun resolveRef(text: String): String? = null
         override fun openRef(text: String) { calls += "openRef $text" }
@@ -98,6 +99,19 @@ class DesktopSelectionMenuTest {
     )
 
     private fun menuItem(item: String) = input.handleMessage("w1", """{"desktopInput":{"type":"menuItem","item":"$item"}}""")
+
+    /** The page can name any item, and a menu can outlive the page it was made on. */
+    @Test fun aKnowledgeGraphPageHasNoAiRowAndDoesNotRunIt() {
+        env.llmConfigured = true
+        var asked = 0
+        val logic = HostSelectionMenu({ window }, env, { KeyedSelectionMenuStrings(table) }, { _, _ -> asked++ })
+        logic.cacheSelection("w1", verse())
+        assertTrue(SelectionMenuItem.LlmAction in logic.items("w1"))
+        window.isKnowledgeGraph = true
+        assertTrue(SelectionMenuItem.LlmAction !in logic.items("w1"))
+        logic.run("w1", SelectionMenuItem.LlmAction)
+        assertEquals(0, asked)
+    }
 
     @Test fun chromiumMenuSuppressed() {
         val calls = mutableListOf<String>()

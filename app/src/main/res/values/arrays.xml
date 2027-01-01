@@ -249,6 +249,7 @@
 		<item>@string/compare</item>
         <item>@string/speak</item>
 		<item>@string/memorize_abbreviation</item>
+		<item>@string/knowledge_graph_explore</item>
 	</string-array>
 	<string-array name="prefs_bible_bookmark_modal_action_ids">
 		<item>BOOKMARK</item>
@@ -259,6 +260,7 @@
 		<item>COMPARE</item>
         <item>SPEAK</item>
         <item>MEMORIZE</item>
+        <item>EXPLORE</item>
 	</string-array>
 	<string-array name="prefs_gen_bookmark_modal_action_names">
 		<item>@string/create_bookmark</item>

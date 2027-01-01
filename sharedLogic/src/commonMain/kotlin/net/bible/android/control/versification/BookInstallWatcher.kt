@@ -196,7 +196,11 @@ class BookInstallWatcher(
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
-            if (ev.book!!.isKnowledgeGraph) return
+            if (ev.book!!.isKnowledgeGraph) {
+                // Registering the Sword driver again drops the app-made book: bring it back while there is a graph.
+                launcher.launch(KNOWLEDGE_GRAPH_KEY) { refreshKnowledgeGraph() }
+                return
+            }
             clearAddonCaches()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }

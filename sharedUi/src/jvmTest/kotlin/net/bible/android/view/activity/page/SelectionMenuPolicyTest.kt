@@ -16,6 +16,11 @@
  */
 package net.bible.android.view.activity.page
 
+import net.bible.android.view.activity.page.SelectionMenuItem.LlmAction
+import net.bible.android.view.activity.page.SelectionMenuItem.LookupDictionary
+import net.bible.android.view.activity.page.SelectionMenuItem.WebSearch
+import net.bible.android.view.activity.page.SelectionMenuItem.Search
+import net.bible.android.view.activity.page.SelectionMenuItem.Copy
 import net.bible.android.view.activity.page.SelectionMenuItem.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,7 +38,17 @@ class SelectionMenuPolicyTest {
         paragraphBreakEnabled: Boolean = false,
         hasLookupDictionaries: Boolean = false,
         llmConfigured: Boolean = false,
-    ) = SelectionMenuInput(isBible, twoStepDisabled, hasVerseSelection, selectionText, resolvedRef, paragraphBreakEnabled, hasLookupDictionaries, llmConfigured)
+        isKnowledgeGraph: Boolean = false,
+    ) = SelectionMenuInput(isBible, twoStepDisabled, hasVerseSelection, selectionText, resolvedRef, paragraphBreakEnabled, hasLookupDictionaries, llmConfigured, isKnowledgeGraph)
+
+    @Test fun knowledgeGraphPagesHaveNoAiRowAndKeepTheRest() {
+        fun page(graph: Boolean) = selectionMenuItems(
+            input(isBible = false, hasVerseSelection = false, hasLookupDictionaries = true, llmConfigured = true, isKnowledgeGraph = graph),
+            step2 = false,
+        )
+        assertEquals(listOf(Copy, Search, WebSearch, LookupDictionary), page(true))
+        assertEquals(page(true) + LlmAction, page(false))
+    }
 
     @Test fun oneStepShowsSelectionAndWholeVerse() {
         val items = selectionMenuItems(input(twoStepDisabled = true), step2 = false)

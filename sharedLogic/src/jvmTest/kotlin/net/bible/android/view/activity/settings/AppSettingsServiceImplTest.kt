@@ -1,5 +1,9 @@
 package net.bible.android.view.activity.settings
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import java.lang.reflect.Proxy
 import kotlin.test.*
 import net.bible.sharedcore.platform.AppSettings
@@ -263,6 +267,62 @@ class AppSettingsServiceImplTest {
         }
         s.refresh()
         assertEquals(4, scans)
+    }
+
+    private val exploreStrings = Proxy.newProxyInstance(CoreStrings::class.java.classLoader, arrayOf(CoreStrings::class.java)) { _, method, args ->
+        when (method.name) {
+            "getPrefsBibleBookmarkModalActionIds" -> listOf("A", "EXPLORE")
+            "getPrefsBibleBookmarkModalActionNames" -> listOf("Alpha", "Explore")
+            else -> method.invoke(strings, *args.orEmpty())
+        }
+    } as CoreStrings
+
+    private val graphState = MutableStateFlow<KgAvailability>(KgAvailability.Absent)
+    private val graph = object : KnowledgeGraph by KnowledgeGraphService({ emptyList() }) {
+        override val availability = graphState
+    }
+
+    private fun exploreService() =
+        AppSettingsServiceImpl(dictionaries, db, local, exploreStrings, flags, knowledgeGraph = graph)
+
+    private val installed = KgAvailability.Available(emptySet(), emptySet(), "1")
+    private val bibleButtons = "disable_bible_bookmark_modal_buttons"
+
+    @Test fun exploreButtonIsOfferedOnlyWithAKnowledgeGraph() {
+        val s = exploreService()
+        fun offered() = s.snapshot.value.bibleBookmarkModalOptions.map { it.initials }
+        assertEquals(listOf("A"), offered())
+        assertEquals(setOf("A"), s.snapshot.value.enabledBibleBookmarkModalButtons)
+        graphState.value = installed
+        s.refresh()
+        assertEquals(listOf("A", "EXPLORE"), offered())
+        assertEquals(setOf("A", "EXPLORE"), s.snapshot.value.enabledBibleBookmarkModalButtons)
+    }
+
+    @Test fun hiddenExploreButtonStaysHiddenWhenButtonsAreChosenWithoutAGraph() {
+        db.setStringSet(bibleButtons, setOf("EXPLORE"))
+        val s = exploreService()
+        s.setStringSet(bibleButtons, emptySet())
+        assertEquals(setOf("A", "EXPLORE"), db.getStringSet(bibleButtons))
+        s.setStringSet(bibleButtons, setOf("A"))
+        assertEquals(setOf("EXPLORE"), db.getStringSet(bibleButtons))
+        graphState.value = installed
+        s.refresh()
+        assertEquals(setOf("A"), s.snapshot.value.enabledBibleBookmarkModalButtons)
+        s.setStringSet(bibleButtons, setOf("A", "EXPLORE"))
+        assertEquals(emptySet<String>(), db.getStringSet(bibleButtons))
+    }
+
+    @Test fun choosingButtonsWithoutAGraphDoesNotHideExplore() {
+        exploreService().setStringSet(bibleButtons, emptySet())
+        assertEquals(setOf("A"), db.getStringSet(bibleButtons))
+    }
+
+    @Test fun aGraphThatAppearedSinceTheListWasShownDoesNotHideExplore() {
+        val s = exploreService()
+        graphState.value = installed
+        s.setStringSet(bibleButtons, emptySet())
+        assertEquals(setOf("A"), db.getStringSet(bibleButtons))
     }
 
     @Test fun legacyImportVisibleIsMappedIntoTheSnapshot() {

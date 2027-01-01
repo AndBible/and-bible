@@ -63,6 +63,7 @@ open class UnimplementedBibleBridge(
     override fun addGenericParagraphBreakBookmark(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int) = unimplemented("addGenericParagraphBreakBookmark", listOf(bookInitials, osisRef, startOrdinal, endOrdinal))
     override fun createWholePageBookmark(bookInitials: String, bookKey: String) = unimplemented("createWholePageBookmark", listOf(bookInitials, bookKey))
     override fun compare(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = unimplemented("compare", listOf(bookInitials, verseOrdinal, endOrdinal))
+    override fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = unimplemented("exploreVerses", listOf(bookInitials, startOrdinal, endOrdinal))
     override fun memorize(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = unimplemented("memorize", listOf(bookInitials, verseOrdinal, endOrdinal))
     override fun markAsMemorized(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = unimplemented("markAsMemorized", listOf(bookInitials, startOrdinal, endOrdinal))
     override fun addMemorizationTarget(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = unimplemented("addMemorizationTarget", listOf(bookInitials, startOrdinal, endOrdinal))

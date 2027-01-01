@@ -17,6 +17,11 @@
 
 package net.bible.android.view.activity.page
 
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.dsl.module
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -48,6 +53,7 @@ import net.bible.service.sword.BookAndKeyList
 import net.bible.service.sword.BookAndKeySerialized
 import net.bible.service.sword.StrongsUncertain
 import net.bible.sharedcore.platform.UserNotifier
+import net.bible.test.KoinFactorySnapshot
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import net.bible.service.download.doesNotExist
@@ -118,6 +124,8 @@ class ReadingLinkHandlerTest {
     private lateinit var handler: ReadingLinkHandler
     private var epubOpened = 0
 
+    private lateinit var knowledgeGraphBinding: KoinFactorySnapshot
+
     @Before fun setUp() {
         repo = net.bible.test.testWindowRepository()
         windowControl.windowRepository = repo
@@ -135,6 +143,14 @@ class ReadingLinkHandlerTest {
             GlobalContext.get().get<SearchControl>(), testAppSettings(), notifier, testCoreStrings(), linkPlatform)
         // Show links in the active window so the effect is observable on it.
         linkControl.windowMode = WindowMode.WINDOW_MODE_THIS
+        // Knowledge graph links open only while there is a graph.
+        knowledgeGraphBinding = KoinFactorySnapshot.of<KnowledgeGraph>()
+        val graph = GlobalContext.get().get<KnowledgeGraphService>()
+        GlobalContext.get().loadModules(listOf(module { single<KnowledgeGraph> {
+            object : KnowledgeGraph by graph {
+                override val availability = MutableStateFlow<KgAvailability>(KgAvailability.Available(emptySet(), emptySet(), "test"))
+            }
+        } }))
         hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         val session = BibleWindowSession(
             repo.activeWindow, BibleViewJsChannel(mock<JsHost>()) {}, { hostScope },
@@ -152,6 +168,7 @@ class ReadingLinkHandlerTest {
 
     @After fun tearDown() {
         hostScope.cancel()
+        knowledgeGraphBinding.restore()
         DatabaseResetter.resetDatabase(repo.scope, hostScope)
     }
 

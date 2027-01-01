@@ -235,7 +235,11 @@ private val pageJson = Json {
 }
 
 /** Every property is always there. Equal pages give equal text. */
-fun KgPage.toJson(): String = pageJson.encodeToString(KgPage.serializer(), this)
+fun KgPage.toJson(): String = pageJson.encodeToString(KgPage.serializer(), this).escapeJsLineEnds()
 
 /** The answer of [KnowledgeGraph.rows], written as in a page. */
-fun List<KgItem>.toJson(): String = pageJson.encodeToString(ListSerializer(KgItem.serializer()), this)
+fun List<KgItem>.toJson(): String =
+    pageJson.encodeToString(ListSerializer(KgItem.serializer()), this).escapeJsLineEnds()
+
+/** The text is run as JavaScript, where U+2028 and U+2029 end a string literal on pre-ES2019 WebViews. */
+private fun String.escapeJsLineEnds(): String = replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")

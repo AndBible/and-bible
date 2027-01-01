@@ -302,6 +302,10 @@ class SpeakControl constructor(
 
     fun speakAny() {
         val page = speakPageManager.currentPage
+        if (!page.isSpeakable) {
+            notifier.showInfo(strings.speakNoBooksAvailable)
+            return
+        }
         val fromBook = page.currentDocument
         if (fromBook?.bookCategory == BookCategory.BIBLE) {
             resetPassageRepeatIfOutsideRange()

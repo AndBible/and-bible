@@ -2176,6 +2176,7 @@
     <string name="show_secret">Show</string>
     <string name="hide_secret">Hide</string>
     <string name="ai_documents_name">AI Documents</string>
+    <string name="knowledge_graph_explore">Explore</string>
     <string name="knowledge_graph_document_name">Bible Knowledge Graph</string>
     <string name="ai_documents_description">Automatically generated documents from AI</string>
     <string name="my_document_save_changes">Save changes?</string>

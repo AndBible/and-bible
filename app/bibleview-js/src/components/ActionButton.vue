@@ -29,6 +29,7 @@
     <FontAwesomeIcon v-else-if="button === 'MY_NOTES'" icon="file-alt"/>
     <FontAwesomeIcon v-else-if="button === 'COMPARE'" icon="custom-compare"/>
     <FontAwesomeIcon v-else-if="button === 'MEMORIZE'" :icon="faBrain"/>
+    <FontAwesomeIcon v-else-if="button === 'EXPLORE'" :icon="faCompass"/>
     <FontAwesomeLayers v-else-if="button === 'ADD_MEMORIZATION_TARGET'">
       <FontAwesomeIcon :icon="faBrain"/>
       <FontAwesomeIcon icon="plus" transform="shrink-5 down-6 right-12"/>
@@ -47,6 +48,7 @@
       <template v-else-if="button === 'MY_NOTES'">{{ strings.verseMyNotes }}</template>
       <template v-else-if="button === 'COMPARE'">{{ vertical ? strings.verseCompareLong : strings.verseCompare }}</template>
       <template v-else-if="button === 'MEMORIZE'">{{ vertical ? strings.verseMemorizeLong : strings.verseMemorize }}</template>
+      <template v-else-if="button === 'EXPLORE'">{{ strings.exploreButton }}</template>
       <template v-else-if="button === 'ADD_MEMORIZATION_TARGET'">{{ vertical ? strings.addMemorizationTargetLong : strings.addMemorizationTarget }}</template>
       <template v-else-if="button === 'REMOVE_MEMORIZATION_TARGET'">{{ vertical ? strings.removeMemorizationTargetLong : strings.removeMemorizationTarget }}</template>
       <template v-else-if="button === 'SPEAK'">{{ strings.verseSpeak }}</template>
@@ -61,7 +63,7 @@ import { PropType } from "vue";
 import { FontAwesomeIcon, FontAwesomeLayers } from "@fortawesome/vue-fontawesome";
 import { useCommon } from "@/composables";
 import { ModalButtonId } from "@/composables/config";
-import { faBrain, faParagraph, faRobot } from "@fortawesome/free-solid-svg-icons";
+import { faBrain, faCompass, faParagraph, faRobot } from "@fortawesome/free-solid-svg-icons";
 
 defineProps({
   button: {
