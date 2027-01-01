@@ -17,6 +17,13 @@
 
 package net.bible.android.view.activity.page
 
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.service.common.AndBibleAddons
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedcore.platform.OrderedLauncher
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import android.os.Looper
 import com.nhaarman.mockitokotlin2.mock
 import java.io.File
@@ -97,8 +104,19 @@ class KgRowsBridgeTest {
         session.dispose()
         hostScope.cancel()
         Books.installed().getBook("KgAddon")?.let { Books.installed().removeBook(it) }
+        AndBibleAddons.clearCaches()
         graph.refresh()
+        awaitApplicationWatcher()
+        // The application's install watcher registers the graph's book, in the list that the whole JVM shares.
+        KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** What the install events above launched. Its launcher is not the one that `get()` gives in this application. */
+    private fun awaitApplicationWatcher() {
+        val watcher = get<BookInstallWatcher>(BookInstallWatcher::class.java)
+        val field = BookInstallWatcher::class.java.getDeclaredField("launcher").apply { isAccessible = true }
+        runBlocking { withTimeout(30_000) { (field.get(watcher) as OrderedLauncher).joinAll() } }
     }
 
     private fun installAddon() {

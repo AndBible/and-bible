@@ -17,6 +17,8 @@
 
 package net.bible.android.view.activity.page
 
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
 import java.util.concurrent.CopyOnWriteArrayList
@@ -232,6 +234,20 @@ class ReadingBridgeProgressLinkFamilyTest {
         bridge.recordChapterRead("NoSuchBook", 1, 1, "AUTO")
         drain()
         assertEquals(0, chapterReads())
+    }
+
+    @Test fun aKnowledgeGraphPageIsNotSpoken() {
+        val available = KgAvailability.Available(emptySet(), emptySet(), "1")
+        KnowledgeGraphBookManager.syncRegistration { available }
+        try {
+            bridge.speakGeneric(KnowledgeGraphBookManager.INITIALS, "start", 0, -1)
+            // Runs after the call above: both post to the main thread.
+            bridge.speak("KJV", "KJV", 1000, -1)
+            awaitMain { "speakBible" in speaker.calls }
+            assertEquals(listOf("speakBible"), speaker.calls.toList())
+        } finally {
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
+        }
     }
 
     @Test fun speakPausesARunningSessionFirst() {

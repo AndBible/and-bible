@@ -29,6 +29,7 @@ import net.bible.android.view.activity.page.Selection
 import net.bible.android.view.activity.page.positiveOrNull
 import net.bible.service.common.ReadingProgressSettings
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedui.reading.session.BibleWindowSession
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.basic.AbstractPassageBook
@@ -186,6 +187,8 @@ internal class ProgressSpeakBridgeFamily(
         session.scope.launch(Dispatchers.Main) {
             if (!session.holdsDocument(ticket)) return@launch
             val book = Books.installed().getBook(bookInitials)
+            // Its pages are not read aloud.
+            if (book?.isKnowledgeGraph == true) return@launch
             val origKey = try {
                 book!!.getKey(osisRef)
             } catch (e: NoSuchKeyException) {
