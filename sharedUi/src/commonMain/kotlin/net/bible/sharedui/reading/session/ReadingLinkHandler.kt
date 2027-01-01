@@ -28,6 +28,7 @@ import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.StrongsUncertain
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.sharedcore.log.Log
+import net.bible.sharedlogic.knowledgegraph.KgKey
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.SwordGenBook
 import org.crosswire.jsword.passage.NoSuchKeyException
@@ -42,6 +43,8 @@ object UriConstants {
     /** The retry link of an error document shown after a failed load (`ErrorDocument.retry`): loads the window again. */
     const val SCHEME_RETRY = "ab-retry"
     const val SCHEME_W = "ab-w"
+    /** A page of the knowledge graph: `ab-kg://open?key=` and the string of its `KgKey`. */
+    const val SCHEME_KNOWLEDGE_GRAPH = "ab-kg"
     const val SCHEME_REFERENCE = "osis"
     const val MULTI_REFERENCE = "multi"
     const val SCHEME_MYNOTES = "my-notes"
@@ -120,6 +123,10 @@ class ReadingLinkHandler(
                 } else {
                     linkControl.loadApplicationUrl(links.first(), null)
                 }
+                true
+            }
+            UriConstants.SCHEME_KNOWLEDGE_GRAPH -> {
+                linkControl.openKnowledgeGraph(link.param("key")?.let { KgKey.parse(it) } ?: KgKey.Start)
                 true
             }
             UriConstants.SCHEME_MYNOTES -> {

@@ -40,6 +40,7 @@ import net.bible.android.control.search.SearchControl
 import net.bible.android.control.link.WindowMode
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.BookAndKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.service.history.HistoryItem
 import net.bible.service.history.HistoryManager
 import net.bible.service.history.HistoryPlatform
@@ -187,6 +188,20 @@ class ReadingLinkHandlerTest {
         assertFalse(handler.handle("epub-ref://?book=KJV&toKey=ch1&toId="))
         assertFalse(handler.handle("epub-ref://?book=NoSuchBook&toKey=ch1&toId="))
         assertEquals(0, epubOpened)
+    }
+
+    @Test fun knowledgeGraphLinkOpensItsPage() {
+        assertTrue(handler.handle("ab-kg://open?key=entity%2Fperson%3Aalef"))
+        assertEquals("entity/person:alef", shownKey?.getOsisRef())
+        assertEquals(KnowledgeGraphBookManager.INITIALS, shownDocument?.initials)
+    }
+
+    @Test fun malformedOrMissingKnowledgeGraphKeyOpensStart() {
+        assertTrue(handler.handle("ab-kg://open?key=nonsense"))
+        assertEquals("start", shownKey?.getOsisRef())
+        assertTrue(handler.handle("ab-kg://open?key=entity%2Fperson%3Aalef"))
+        assertTrue(handler.handle("ab-kg://open"))
+        assertEquals("start", shownKey?.getOsisRef())
     }
 
     @Test fun downloadSchemeOpensDownloadSearch() {
