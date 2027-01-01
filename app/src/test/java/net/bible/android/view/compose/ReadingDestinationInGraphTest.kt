@@ -711,8 +711,9 @@ class ReadingDestinationInGraphTest {
         )
         // Only the handoff starts a reading host. MULTIPLE_TASK elsewhere in the file is #4450's restart of a link start
         // (launcherStartFor). It starts StartupActivity, not a host, and cannot lead to a second host: it runs only in a
-        // StartupActivity that is the root of its task, so no host is below it, and only when the app has no other live
-        // task, so no host is elsewhere; its own task is removed. StartupHandoffTest pins both conditions.
+        // StartupActivity that is the root of its task, so no host is below it, and only when no other task of the app is
+        // live; its own task is removed. StartupHandoffTest pins both conditions. (A host in another app's task, such as
+        // an install opened from a file manager, is not listed there; the plain handoff would not reuse it either.)
         val handoff = ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY)
             .substringAfter("internal fun bootHandoffIntent(", "").substringBefore("\n}")
         assertTrue(handoff.contains("NavHostComposeActivity.intentFor("), "bootHandoffIntent's body was not found: $handoff")

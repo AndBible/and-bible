@@ -302,7 +302,16 @@ class StartupHandoffTest {
         assertEquals(NavRoutes.WELCOME, afterRecovery(screen, NavRoutes.WELCOME).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
     }
 
-    /** StartupActivity is exported: only what an outside start can open anyway is taken over, and never from Recents. */
+    /** StartupActivity is exported: a route that the reading host could not read would crash the app. */
+    @Test
+    fun aMalformedRouteIsIgnored() {
+        for (route in listOf("reading/search?request=x", "reading/search", "documents/installZip?installUris=%25")) {
+            val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
+            assertEquals(route, NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        }
+    }
+
+    /** StartupActivity is exported: only a file to install and a search are taken over, and never from Recents. */
     @Test
     fun noOtherScreenIsReopened() {
         val settings = NavHostComposeActivity.intentFor(context, NavRoutes.BACKUP)

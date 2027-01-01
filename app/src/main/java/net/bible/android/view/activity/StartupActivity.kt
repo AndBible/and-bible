@@ -214,7 +214,7 @@ open class StartupActivity : CustomTitlebarActivityBase() {
     }
 
     /**
-     * Whether the app runs in another task too: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). The verse
+     * Whether another task of the app is live (not seen: a screen of the app inside another app's task): a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). The verse
      * widget's configuration does not count: its task of its own never holds a reading host.
      */
     private fun hasAnotherLiveTask(): Boolean = try {
@@ -378,16 +378,21 @@ internal fun startupComponent(context: Context): ComponentName =
 /**
  * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
  * the install screen of a shared or opened file, or a search when the app starts on [bootRoute] reading. Null for any
- * other route: [StartupActivity] is exported, so only what an outside start can open anyway is taken over (the discrete
- * build takes no files from outside). Null also for a Recents relaunch, which would repeat the request.
+ * other route and for a malformed one: [StartupActivity] is exported, so another app can send anything here. Files can
+ * come from outside anyway, but not in the discrete build. Null also for a Recents relaunch, which would repeat the
+ * request.
  */
 private fun screenToReopen(launching: Intent, bootRoute: String): String? {
     if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
     val route = launching.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE) ?: return null
     return route.takeIf {
         when (it.substringBefore('?')) {
-            NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') -> !BuildVariant.Appearance.isDiscrete
-            NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') -> bootRoute == NavRoutes.READING
+            NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') -> !BuildVariant.Appearance.isDiscrete && runCatching {
+                val uris = it.substringAfter("${NavRoutes.ARG_INSTALL_URIS}=", "").substringBefore('&')
+                NavRoutes.decodeInstallZipUris(NavRoutes.decodeArg(uris))
+            }.isSuccess
+            NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') ->
+                bootRoute == NavRoutes.READING && runCatching { NavRoutes.readReadingSearch(it) }.isSuccess
             else -> false
         }
     }
