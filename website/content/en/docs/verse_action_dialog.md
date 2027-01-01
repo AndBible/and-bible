@@ -82,7 +82,11 @@ Swipe left or right to compare the next or previous verse. The new comparison st
 
 Pressing and holding on text starts a text selection and opens the selection menu. On Android
 it appears as the action bar at the top of the screen; on the other platforms it is a menu
-next to the selection. Which entries it shows depends on what you selected:
+next to the selection. Which entries it shows depends on what you selected.
+
+The entries that use the selected text (*Copy*, *Find*, *Open*, *Web search*, dictionary lookup and
+the AI actions) leave out the footnote and cross reference marks, verse numbers and Strong's numbers
+that are drawn inside the selection.
 
 - **Bookmark**: bookmarks the selection. In a Bible this opens a second step with *Selection*
     (the selected text) and *Verses* (the whole verses). Turn on *One-step bookmarking* in
@@ -92,8 +96,7 @@ next to the selection. Which entries it shows depends on what you selected:
 - **Copy**: copies the selected text. It is shown when the selection is not Bible verses, or is
     plain text.
 - **Find "text"** (or **Find** for a long selection): searches the Bible for the selected text as
-    a phrase. See [Search](search.md). Footnote and cross reference marks, verse numbers and Strong's
-    numbers that are drawn inside the selection are left out of the text.
+    a phrase. See [Search](search.md).
 - **Open** followed by the reference: shown instead of *Find* when the selected text is a Bible reference such as
     *John 3:16*, and opens that passage.
 - **Web search**: searches the web for the selected text in your browser.
