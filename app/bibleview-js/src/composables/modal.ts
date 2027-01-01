@@ -79,12 +79,12 @@ export function useModal(android: ReturnType<typeof useAndroid>) {
 
     watch(() => modalOpen.value || popupCloseArray.length > 0, v => android.reportModalState(v), {flush: "sync"})
 
-    // Native toggles full screen on a double tap, except inside a dialog (#4367). It cannot see where the dialogs are, and
-    // an open one alone says nothing: a tap on any verse opens the verse menu. Every press is reported, not only the
+    // Native toggles full screen on a double tap, except inside a dialog (#4367) or an element with gestures of its own,
+    // such as a map. It cannot see where those are, and an open dialog alone says nothing: a tap on any verse opens the verse menu. Every press is reported, not only the
     // changes: native forgets the last one when it gives this page to another window.
     // Pointer events: a mouse press sends no touchstart. Capture phase: a dialog may stop the event.
     setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
-        android.reportPressInModal(!!(event.target as Element | null)?.closest("#modals, .document-popup"));
+        android.reportPressInModal(!!(event.target as Element | null)?.closest("#modals, .document-popup, [data-own-gestures]"));
     }, {capture: true, passive: true});
 
     return {register, registerPopup, closeModals, modalOpen}
