@@ -49,6 +49,15 @@ class KgVerseNamesTest {
         assertEquals("KJVA Gen.11.31-Gen.12.3", name("KJVA", 1011031, 1012003))
     }
 
+    /** At a moved chapter border the mapping also gives the verse 0 of the other Bible's chapter, which nobody can read. */
+    @Test
+    fun verseZeroIsNotShown() {
+        assertEquals("MT Exod.8.1", name("MT", 2008005))
+        assertEquals("MT Isa.9.1-Isa.9.2", name("MT", 23009002, 23009003))
+        assertEquals("Synodal Josh.6.1", name("Synodal", 6006002))
+        assertEquals("KJVA Song.1.1", name("Synodal", 22001001), "only verse 0 there")
+    }
+
     @Test
     fun aVerseWithoutCounterpartKeepsItsKjvaNumbers() {
         // MT has no New Testament.

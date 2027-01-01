@@ -64,9 +64,7 @@ import org.crosswire.common.util.KUri
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
-import com.nhaarman.mockitokotlin2.mock
 import org.crosswire.jsword.book.sword.NullBackend
-import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.passage.Verse
 import org.crosswire.jsword.passage.VerseRange
 import org.crosswire.jsword.versification.BibleBook
@@ -231,17 +229,13 @@ class KnowledgeGraphPageTest {
         assertEquals(bible.getShortName(BibleBook.GEN), mentions.second.name)
         assertEquals(bible, page.knowledgeGraphVersification)
 
-        val synodal = Versifications.instance().getVersification("Synodal")!!
-        val other = mock<SwordBook> {
-            on { versification }.thenReturn(synodal)
-            on { bookCategory }.thenReturn(BookCategory.BIBLE)
-            on { initials }.thenReturn("Other")
-        }
-        window.pageManager.currentBible.onlySetCurrentDocument(other)
-        assertEquals(synodal, window.pageManager.currentBible.versification)
+        // A real module: the page asks the driver of its document, which a mock does not have.
+        val german = Versifications.instance().getVersification("German")!!
+        window.pageManager.currentBible.onlySetCurrentDocument(Books.installed().getBook("FinRK")!!)
+        assertEquals(german, window.pageManager.currentBible.versification)
         assertEquals("the page is still the old one", bible, page.knowledgeGraphVersification)
         shownPage()
-        assertEquals(synodal, page.knowledgeGraphVersification)
+        assertEquals(german, page.knowledgeGraphVersification)
     }
 
     @Test fun `next and previous and scrolling do not move the page`() {

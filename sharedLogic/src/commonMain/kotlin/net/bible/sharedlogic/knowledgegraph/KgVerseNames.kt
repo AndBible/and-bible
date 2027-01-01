@@ -30,7 +30,7 @@ import org.crosswire.jsword.versification.VersificationsMapper
  * and [ofBook] make. Only what is shown changes: the numbers and OSIS ids of a [KgVerseRange] stay KJVA.
  */
 class KgVerseNames(
-    private val versification: Versification = KJVA,
+    val versification: Versification = KJVA,
     private val ofRange: (VerseRange) -> String,
     private val ofBook: (BibleBook) -> String,
 ) {
@@ -65,9 +65,13 @@ class KgVerseNames(
         return if (from.ordinal <= to.ordinal) VerseRange(versification, from, to) else null
     }
 
-    /** Not Verse.toV11n: that makes up a similar verse when there is none. */
+    /**
+     * Not Verse.toV11n: that makes up a similar verse when there is none. Verse 0, which the mapping also gives where a
+     * chapter begins elsewhere and for psalm titles, is no verse to a reader.
+     */
     private fun counterparts(verse: Verse): List<Verse> = try {
         VersificationsMapper.instance().mapVerse(verse, versification).asSequence().filterIsInstance<Verse>()
+            .filter { it.chapter != 0 && it.verse != 0 }
             .sortedBy { it.ordinal }.toList()
     } catch (e: Exception) {
         Log.w(TAG, "No verse of ${versification.name} for ${verse.getOsisID()}", e)
