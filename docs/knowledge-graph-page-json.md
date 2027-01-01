@@ -39,6 +39,11 @@ A page is asked for by its key, a string. Links between pages are made from the 
 | `choice/<verse>/<strong>` | what a word of a verse can mean | a verse number and a Strong's number: `choice/1022003/H85` |
 | `word/<strong>` | what is linked to a word of the original language | a Strong's number: `word/G5485` |
 | `start` | the start page | |
+| `tree/<key>` | a family tree | `key` of a `ref`: `tree/person:abraham` |
+| `map/entity/<key>`, `map/verse/<first>-<last>` | a map | as `entity/` and `verse/` above: `map/entity/place:ur`, `map/verse/44013001-44013052` |
+| `timeline/all`, `timeline/entity/<key>` | a timeline, of everything or of one entity | as above. With `@<key>` after it, it opens at that entity: `timeline/all@event:binding-of-isaac`. In the key after `entity/`, and only there, `%` is written `%25` and then `@` is written `%40` |
+
+The links to trees, maps and timelines are in `views` of the pages, with their keys ready: see [Links to views](#links-to-views).
 
 There is no page that lists the entities of a type, such as all people. That list comes from the search (`KnowledgeGraph.search`) with that type
 and an empty query; its rows are refs, as in `ref` below.
@@ -50,11 +55,14 @@ The property `type` tells which page it is.
 | `type` | Properties besides `type` | Examples |
 |---|---|---|
 | `entity` | see below | [person][person], [person with a long list][long], [person with a note on a section][note], [group][group], [being][being], [place][place], [event][event], [journey][journey], [theme][theme], [thing][thing] |
-| `verses` | `verses`, `sections`, `sources` | [verses][verses] |
+| `verses` | `verses`, `sections`, `sources`, `views` | [verses][verses] |
 | `no-verses` | none | [no-verses][no-verses] |
 | `choice` | `verses` (the verse of the word), `strong` (its number), `sections`, `sources` | [choice][choice] |
 | `word` | `strong`, `sections`, `sources` | [word][word] |
-| `start` | `types`, `sections`, `sources` | [start][start] |
+| `start` | `types`, `sections`, `sources`, `views` | [start][start] |
+| `tree` | see [The family tree](#the-family-tree) | [tree][tree] |
+| `map` | see [The map](#the-map) | [place][map], [journey with legs][map-of-journey], [verses][map-of-verses] |
+| `timeline` | see [The timeline](#the-timeline) | [all events][timeline], [person][timeline-of-person] |
 | `not-found` | `key` | [not-found][not-found] |
 | `unavailable` | `key` | [unavailable][unavailable] |
 
@@ -80,6 +88,7 @@ The property `type` tells which page it is.
 | `mentionBooks` | the books of the section `mentions`, see [Long sections](#long-sections) |
 | `sections` | see [Sections](#sections) |
 | `sources` | see [Sources](#sources) |
+| `views` | see [Links to views](#links-to-views) |
 
 A name in `originalNames` and `aliases`:
 
@@ -100,6 +109,136 @@ A fact:
 | `alternatives` | values that others give. They belong to the key: when it has several facts, each has the same list. Show them once, as a note |
 
 Several facts can have the same key. They follow each other.
+
+### Links to views
+
+`views` of the pages `entity`, `verses` and `start` has the views that have something to show, and is `[]` when none has:
+
+| Property | Content |
+|---|---|
+| `kind` | `tree`, `map` or `timeline`. Leave out others |
+| `key` | the key of the page to open |
+| `label` | `chapter` for the map of the whole chapter that the verses of the page are in, else null |
+
+- `tree`: on a person with a parent, partner, child, sibling or an ancestor.
+- `map`: on a person, place or event, and on verses, when one of the places of the map has a position. The map of the chapter is there
+  only when the verses are a part of one chapter.
+- `timeline`: on a person or place with events in time (a person's birth and death count), on an event with a place in time, where it is the
+  timeline of everything opened at that event, and on the start page.
+
+### The family tree
+
+The page has two generations above the person in the middle and one below. `KnowledgeGraph.tree` gives the same page with others, and with
+the siblings (in BibleView, `kgTree` of `composables/android.ts`).
+
+| Property | Content |
+|---|---|
+| `focus` | a ref: the one in the middle |
+| `people` | everyone in the tree, once: `{"ref", "gender"}`, `gender` being `m`, `f` or null. First `focus`, then the parents, their parents and so on, far ancestors, partners, siblings, children in the order of birth, their children, and last the other parents of all those descendants. At most 500 |
+| `links` | the lines, see below. Both ends are always in `people` |
+| `notes` | remarks about the relations in the tree and readings that are not adopted, as texts to show below it. A reading that is not adopted is never a line |
+| `kin` | relatives who are not in the tree: items as in the section `family.kin`, with `role` `descendant` for a descendant with unknown generations between, otherwise as there |
+| `up`, `down` | how many generations of ancestors and descendants were asked for |
+| `moreUp`, `moreDown` | there is a further generation, so asking for one more makes sense |
+| `hasSiblings` | `focus` has brothers or sisters, whether they are in the tree now or not |
+| `sources` | see [Sources](#sources) |
+
+A link:
+
+| Property | Content |
+|---|---|
+| `from`, `to` | keys of two entities |
+| `kind` | `parent`: `to` is the father or mother of `from`. `partner`. `ancestor`: `to` is an ancestor of `from`, and the generations between are not known. `sibling`: `from` is `focus`. There only when siblings were asked for |
+| `role` | as in `family.father`, `family.partners` and `family.siblings`: null, `legal`, `concubine`, `half-sibling` or any other text |
+| `seq` | of a `parent` link: the place of the child among the children of `to`, or null when it is not known. In other links null |
+| `certainty` | see [Certainty](#certainty) |
+
+- A family is no tree. A partner can be a relative too, and then has several links; a child can have two parents who are no partners of each
+  other, and more than two parents (`legal`). In faulty data someone can be his own ancestor: follow nobody twice.
+- All parent and partner relations between people who are in the tree are there, also those that nobody was followed by.
+- Somebody without relatives has no `links`: say that there is nothing to draw.
+
+### The map
+
+| Property | Content |
+|---|---|
+| `scope` | a ref: the entity whose places these are. Null for a map of verses |
+| `verses` | the verses whose places these are, see [Sections](#sections). Null for a map of an entity |
+| `title` | the name of either |
+| `markers` | the places with a position, by name. At most 1,000 |
+| `routes` | journeys, in the order of time |
+| `notLocated` | refs of the places without a position, by name |
+| `sources` | see [Sources](#sources) |
+
+Whose places they are: a place has itself; an event where it happens, its parts included; anyone else the places of their life and those of the events
+with them; verses the places that they mention and those of the events that are told there (not of events that are only referred to).
+Without any marker, say that there is nothing to draw.
+
+A marker:
+
+| Property | Content |
+|---|---|
+| `ref` | the place |
+| `lat`, `lon`, `score`, `label` | the most likely position: decimal degrees (WGS 84), from 0 to 1000 how likely it is, and its name or null. These are numbers, not strings as in `locations` |
+| `hollow` | draw it as doubtful: the position is uncertain or its `score` is less than 500, or it is uncertain that the place belongs to this map |
+| `certainty` | the weaker one of the certainty of the position and that of why the place is on this map |
+| `candidates` | the other positions that have been proposed, the most likely first, at most 20: `lat`, `lon`, `score`, `label` |
+
+A route:
+
+| Property | Content |
+|---|---|
+| `event` | a ref: the journey |
+| `certainty` | of why the journey is on this map: that the person was on it, or that the verses tell of it. `stated` on the map of the journey itself |
+| `legs` | at least one, in the order of travel |
+
+A leg:
+
+| Property | Content |
+|---|---|
+| `event` | a ref: the part of the journey that this leg is. Null when the journey has no parts; then it has one leg |
+| `certainty` | the weaker one of two: that the leg is a part of the journey, and that it belongs on this map. The latter is the `certainty` of the route, or that of a surer reason of the leg itself or of a part of the journey that it belongs to (the person was surely on this leg, but only perhaps on the whole journey). Such a reason does not make it a surer part of the journey |
+| `stops` | at least two, in the order of travel: `place`, the key of an entity; `role`, `origin`, `waypoint`, `destination`, another text or null; `uncertain`, true when it is uncertain that the journey went there. It says nothing of the `certainty` of the leg |
+
+- A place can be there several times. It has a position when a marker has the same key; otherwise it is in `notLocated`.
+- All legs together have at most 1,000 stops, and a graph with very many ways from journeys to their parts is not looked through to the end. What is
+  beyond that has no lines, but its places have markers.
+- Draw a leg whose `certainty` is `uncertain` with a broken line, and show the text of the certainty ([Certainty](#certainty)) where the leg or the route
+  is named: the line alone does not say it. Where only a stop is `uncertain`, the same goes for the lines to and from that stop. Do not take the doubt
+  from the markers: a place can be certain here for another reason, such as that the person lived there, while the journey is not.
+- A part that several journeys of the same map share is a leg of each of them, with the `certainty` that it has there. The markers of its places have
+  that of the surest way in which the places belong on this map, and can be surer than all of these legs. In one journey a part is a leg only once: where it comes first, with the certainty
+  of the surest way in which it is a part.
+- A graph can have places but no routes. Then the places of a journey are there without lines.
+
+### The timeline
+
+| Property | Content |
+|---|---|
+| `scope` | a ref: the entity whose events these are. Null for all events |
+| `chronology` | the system that the years come from: show it once, as what all years are estimates of. Null when no item has a year |
+| `total` | how many items there are in all |
+| `offset` | the position of the first of `items` among them. It is greater than 0 when the page was opened at an entity far from the beginning |
+| `items` | 100 items at most |
+| `anchor` | the key of the entity that the page is opened at, or null when it was asked for none or that one is not in this timeline |
+| `sources` | see [Sources](#sources), of all items |
+
+An item:
+
+| Property | Content |
+|---|---|
+| `ref` | the event; for a birth or death the person |
+| `kind` | `event`, `birth` or `death`. The last two only in the timeline of that person |
+| `sort` | the position in time, by which the items are in order. It is no year and not for showing |
+| `yearFrom`, `yearTo` | astronomical years as in [Values](#values), but numbers. Both are null when the graph gives no year: show none then |
+| `certainty` | the weaker one of the certainty of the place in time and, in the timeline of an entity, that of its part in the event. See [Certainty](#certainty) |
+| `passage` | where the Bible first tells of the event: verses, or null |
+| `book`, `bookName` | the OSIS id of the book of `passage`, and its short name to show; null without `passage` |
+
+The items before and after those of the page are asked for with the page key, an offset and a limit (`KnowledgeGraph.timelineRows`, whose answer
+`timelineToJson()` writes; in BibleView, `kgTimelineRows` of `composables/android.ts`, which gets at most 500 items in one call). Offset 0
+is the first of all items. The answer is empty beyond the end, and also when the file cannot be read: an empty answer ends the list, even when there
+are fewer items than `total`.
 
 ## Sections
 
@@ -226,7 +365,8 @@ A renderer leaves out a section whose id it does not know.
 A page has at most 10 rows of a section. When `total` is greater than the number of `items`, the others are asked for with the page key, the id
 of the section, an offset and a limit (`KnowledgeGraph.rows`, whose answer `List<KgItem>.toJson()` writes;
 in BibleView, `kgRows` of `composables/android.ts`, which gets at most 500 rows in one call). The answer is a JSON list of items of the same form. Offset 0 is the first row
-of the section, so the rows after those on the page start at offset `items.length`. The answer is empty beyond the end.
+of the section, so the rows after those on the page start at offset `items.length`. The answer is empty beyond the end, and also when the file cannot be read: an empty answer ends the
+list, even when there are fewer rows than `total`.
 
 `mentions` can have thousands of rows. `mentionBooks` divides them by Bible book, in the same order:
 
@@ -294,5 +434,11 @@ is then the last of the sources.
 [choice]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/choice.json
 [word]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/word.json
 [start]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/start.json
+[tree]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/tree.json
+[map]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/map.json
+[map-of-journey]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/map-of-journey.json
+[map-of-verses]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/map-of-verses.json
+[timeline]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/timeline.json
+[timeline-of-person]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/timeline-of-person.json
 [not-found]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/not-found.json
 [unavailable]: ../app/bibleview-js/src/__tests__/data/knowledge-graph/unavailable.json

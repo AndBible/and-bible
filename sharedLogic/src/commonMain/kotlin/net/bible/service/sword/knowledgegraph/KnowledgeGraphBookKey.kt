@@ -20,6 +20,7 @@ package net.bible.service.sword.knowledgegraph
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgScope
 import net.bible.sharedlogic.knowledgegraph.KgVerseCodes
 import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.crosswire.jsword.passage.VerseRange
@@ -34,12 +35,23 @@ class KnowledgeGraphBookKey(val kgKey: KgKey) : DefaultLeafKeyList(kgKey.toStrin
     override fun getName(): String = title ?: defaultName()
 
     private fun defaultName(): String = when (val key = kgKey) {
-        is KgKey.Entity -> key.key.substringAfter(':')
+        is KgKey.Entity -> entityName(key.key)
+        is KgKey.Tree -> entityName(key.entity)
+        is KgKey.Map -> scopeName(key.scope)
+        is KgKey.Timeline -> scopeName(key.scope)
         is KgKey.Word -> key.strong
         is KgKey.Verses -> verseName(key.first, key.last)
         is KgKey.Choice -> verseName(key.verse, key.verse)
         else -> null
     } ?: KoinPlatform.getKoin().get<CoreStrings>().knowledgeGraphDocumentName
+
+    private fun entityName(key: String) = key.substringAfter(':')
+
+    private fun scopeName(scope: KgScope): String? = when (scope) {
+        KgScope.All -> null
+        is KgScope.Entity -> entityName(scope.key)
+        is KgScope.Verses -> verseName(scope.first, scope.last)
+    }
 
     private fun verseName(first: Int, last: Int): String? {
         val start = KgVerseCodes.decode(first) ?: return null

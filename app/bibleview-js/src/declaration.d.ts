@@ -302,6 +302,21 @@ type TranslatedStrings = {
     kgPassage_secondary: string
     kgPassage_reference: string
     kgReferredMark: string
+    // Links to other views
+    kgShowTree: string
+    kgShowOnMap: string
+    kgMapOfChapter: string
+    kgShowTimeline: string
+    // Family tree
+    kgTree: string
+    kgTreeEmpty: string
+    // Map
+    kgMap: string
+    kgMapEmpty: string
+    kgNotLocated: string
+    // Timeline
+    kgTimeline: string
+    kgTimelineEmpty: string
 }
 
 type Strings = TranslatedStrings & UntranslatedStrings

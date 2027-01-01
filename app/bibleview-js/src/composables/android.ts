@@ -34,7 +34,7 @@ import {
     TextContentType,
 } from "@/types/client-objects";
 import {AnyDocument, ReadingProgressSettings} from "@/types/documents";
-import {KgBaseMap, KgItem} from "@/types/knowledge-graph";
+import {KgBaseMap, KgItem, KgPage, KgTimelineItem} from "@/types/knowledge-graph";
 import {isBibleBookmark, isGenericBookmark, isWholePageBookmark} from "@/composables/bookmarks";
 
 export type BibleJavascriptInterface = {
@@ -124,6 +124,8 @@ export type BibleJavascriptInterface = {
     getMyDocumentPageRawContent: (callId: number, bookInitials: string, pageKey: string) => void,
     kgRows: (callId: number, key: string, section: string, offset: number, limit: number) => void,
     kgBaseMap: (callId: number) => void,
+    kgTree: (callId: number, entity: string, up: number, down: number, siblings: boolean) => void,
+    kgTimelineRows: (callId: number, key: string, offset: number, limit: number) => void,
     saveMyDocumentPageContent: (bookInitials: string, pageId: string, content: string, title: string | null) => void,
     reloadMyDocumentPage: (bookInitials: string) => void,
     regenerateMyDocumentPage: (pageId: string) => void,
@@ -680,6 +682,16 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         return await deferredCall((callId) => window.android.kgRows(callId, key, section, offset, limit)) ?? [];
     }
 
+    /** The family tree around [entity], or a page that says why there is none; null when reading failed. */
+    async function kgTree(entity: string, up: number, down: number, siblings: boolean): Promise<KgPage | null> {
+        return await deferredCall((callId) => window.android.kgTree(callId, entity, up, down, siblings)) ?? null;
+    }
+
+    /** At most 500 items of the timeline page [key] from [offset] on; empty when they cannot be read. */
+    async function kgTimelineRows(key: string, offset: number, limit: number): Promise<KgTimelineItem[]> {
+        return await deferredCall((callId) => window.android.kgTimelineRows(callId, key, offset, limit)) ?? [];
+    }
+
     /** The base map of the knowledge graph; null when there is none or its file is not a GeoJSON FeatureCollection. */
     async function kgBaseMap(): Promise<KgBaseMap | null> {
         const text: string | null = await deferredCall((callId) => window.android.kgBaseMap(callId));
@@ -795,6 +807,8 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         getMyDocumentPageRawContent,
         kgRows,
         kgBaseMap,
+        kgTree,
+        kgTimelineRows,
         saveMyDocumentPageContent,
         reloadMyDocumentPage,
         regenerateMyDocumentPage,
