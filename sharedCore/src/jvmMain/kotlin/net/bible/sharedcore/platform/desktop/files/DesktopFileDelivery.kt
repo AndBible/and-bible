@@ -1,6 +1,7 @@
 package net.bible.sharedcore.platform.desktop.files
 
-import net.bible.sharedcore.platform.files.isDiskFull
+import net.bible.sharedcore.platform.files.PartlyReplacedException
+import net.bible.sharedcore.platform.files.failedDeliveryResult
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -39,7 +40,7 @@ class DesktopFileDelivery(
             lastSavedPath = target.toString()
             return DeliveryResult.DELIVERED
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
-            return if (isDiskFull(e)) DeliveryResult.DISK_FULL else DeliveryResult.FAILED
+            return failedDeliveryResult(e)
         }
     }
 
@@ -63,6 +64,8 @@ class DesktopFileDelivery(
             }
             coroutineContext.ensureActive()
             if (portal) {
+                // Unknown counts as content: then the user is told, should the overwrite fail.
+                val targetWasEmpty = runCatching { Files.size(target) == 0L }.getOrDefault(false)
                 var targetOpened = false
                 try {
                     openInput(part).use { input ->
@@ -80,6 +83,9 @@ class DesktopFileDelivery(
                 } catch (error: Throwable) {
                     if (targetOpened) {
                         try { Files.newOutputStream(target, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING).close() } catch (_: Exception) { }
+                    }
+                    if (targetOpened && !targetWasEmpty && error is Exception && error !is CancellationException) {
+                        throw PartlyReplacedException(error)
                     }
                     throw error
                 }

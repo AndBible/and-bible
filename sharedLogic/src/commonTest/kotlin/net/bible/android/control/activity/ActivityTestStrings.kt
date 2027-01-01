@@ -243,6 +243,7 @@ internal class ActivityTestStrings : CoreStrings {
     override val restoreFailedUnchanged = "restoreFailedUnchanged"
     override val storageFullTitle = "storageFullTitle"
     override val storageFullMessage = "storageFullMessage"
+    override val chosenFileIncomplete = "chosenFileIncomplete"
     override fun restoreFailedSection(section: String): String = "restoreFailedSection ${section}"
     override val restoreNotUndone = "restoreNotUndone"
     override fun restoreNewerSections(sections: String): String = "restoreNewerSections ${sections}"
