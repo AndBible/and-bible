@@ -25,15 +25,22 @@ import {KgTreeLink, KgTreePage} from "@/types/knowledge-graph";
 import {assign, Family, read} from "@/utils/kg-tree-family";
 import {placeDown, placeRest, placeUp, Places} from "@/utils/kg-tree-place";
 import {
-    ancestorBuses, assignLanes, connectDown, connectRest, Drawing, parentBuses, Ports, siblingBuses,
+    ancestorBuses, assignLanes, connectDown, connectRest, Drawing, jointsOf, parentBuses, Ports, siblingBuses,
 } from "@/utils/kg-tree-connect";
 import {BOX_H, BOX_W, channelHeight, CLEARANCE, LANE, lowest, MARGIN, MARK_H} from "@/utils/kg-tree-sizes";
 
 export * from "@/utils/kg-tree-sizes";
 
+export interface TreeRole {
+    /** A data word, not translated. */
+    role: string
+    /** Of a parent link of a child with more than one parent: the key of that parent; else null. */
+    of: string | null
+}
+
 export interface TreeMark {
-    /** Distinct data words, not translated. */
-    roles: string[]
+    /** Distinct. */
+    roles: TreeRole[]
     uncertain: boolean
 }
 
@@ -65,6 +72,8 @@ export interface TreeLine {
     kind: KgTreeLink["kind"]
     dashed: boolean
     dotted: boolean
+    /** A straight line of a parent link: its points go from the parent to the child. */
+    arrow: boolean
     /** A polyline. */
     points: TreePoint[]
 }
@@ -79,31 +88,39 @@ export interface TreeLayout {
     boxes: TreeBox[]
     lines: TreeLine[]
     trunks: TreeTrunk[]
+    /** Where four ways of one family meet, which would look like two unrelated lines crossing. */
+    joints: TreePoint[]
     width: number
     height: number
 }
 
 function marks(family: Family): { above: TreeMark[], below: TreeMark[] } {
-    const empty = () => family.keys.map(() => ({roles: new Set<string>(), uncertain: false}));
+    // By role and parent, so that each is told once.
+    const empty = () => family.keys.map(() => ({roles: new Map<string, TreeRole>(), uncertain: false}));
     const above = empty();
     const below = empty();
-    for (const {kind, from, to, roles, uncertain} of family.relations) {
-        // Of a sibling or partner link the other one than the focus is marked, else [to].
+    for (const {kind, from, to, roles, uncertain, beside} of family.relations) {
+        // Of a sibling link the other one than the focus is marked; of a partner link the one who stands beside
+        // the other, or [to] of a straight line.
         let mark = above[from];
         if (kind === "sibling") mark = above[to === family.focus ? from : to];
-        if (kind === "partner") mark = below[to === family.focus ? from : to];
+        if (kind === "partner") mark = below[beside ?? to];
         if (kind === "ancestor") mark = below[to];
-        (kind === "ancestor" ? ["ancestor"] : roles).forEach(role => mark.roles.add(role));
+        const of = kind === "parent" && family.parents[from].length > 1 ? family.keys[to] : null;
+        for (const role of kind === "ancestor" ? ["ancestor"] : roles) {
+            mark.roles.set(JSON.stringify([role, of]), {role, of});
+        }
         mark.uncertain ||= uncertain;
     }
-    const finish = (list: ReturnType<typeof empty>) => list.map(m => ({roles: [...m.roles], uncertain: m.uncertain}));
+    const finish = (list: ReturnType<typeof empty>) =>
+        list.map(m => ({roles: [...m.roles.values()], uncertain: m.uncertain}));
     return {above: finish(above), below: finish(below)};
 }
 
 const hasMark = (mark: TreeMark) => mark.roles.length > 0 || mark.uncertain;
 
 /** Moves everything so that it starts at the margin, and measures it. */
-function frame(boxes: TreeBox[], lines: TreeLine[], trunks: TreeTrunk[]): TreeLayout {
+function frame(boxes: TreeBox[], lines: TreeLine[], trunks: TreeTrunk[], joints: TreePoint[]): TreeLayout {
     let left = Infinity;
     let top = Infinity;
     let right = -Infinity;
@@ -118,10 +135,10 @@ function frame(boxes: TreeBox[], lines: TreeLine[], trunks: TreeTrunk[]): TreeLa
         include(box.x, box.y - (hasMark(box.above) ? MARK_H : 0));
         include(box.x + box.w, box.y + box.h + (hasMark(box.below) ? MARK_H : 0));
     }
-    const points = [...lines, ...trunks].map(l => l.points);
+    const points = [...lines, ...trunks].map(l => l.points).concat([joints]);
     points.forEach(list => list.forEach(p => include(p.x, p.y)));
     if (boxes.length === 0) {
-        return {boxes, lines, trunks, width: 2 * MARGIN, height: 2 * MARGIN};
+        return {boxes, lines, trunks, joints, width: 2 * MARGIN, height: 2 * MARGIN};
     }
     const moveX = MARGIN - left;
     const moveY = MARGIN - top;
@@ -130,7 +147,7 @@ function frame(boxes: TreeBox[], lines: TreeLine[], trunks: TreeTrunk[]): TreeLa
         item.x += moveX;
         item.y += moveY;
     }
-    return {boxes, lines, trunks, width: right + moveX + MARGIN, height: bottom + moveY + MARGIN};
+    return {boxes, lines, trunks, joints, width: right + moveX + MARGIN, height: bottom + moveY + MARGIN};
 }
 
 /** The tops of the rows down to row 0: the channel above a row is as high as its lanes need. */
@@ -146,7 +163,7 @@ function rowTopsFor(topRow: number, laneCount: Map<number, number>): Map<number,
 
 export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}): TreeLayout {
     const family = read(page);
-    if (family.keys.length === 0) return frame([], [], []);
+    if (family.keys.length === 0) return frame([], [], [], []);
     const maxPerRow = Number.isFinite(opts.maxPerRow) ? Math.max(1, Math.floor(opts.maxPerRow!)) : 6;
     const tree = assign(family);
     // The rows of the focus, the ancestors and the far ancestors, by person.
@@ -178,6 +195,8 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
         bus.draw(above + BOX_H + CLEARANCE + lanes.get(bus)! * LANE);
     }
     connectDown(family, drawing, tree.down);
+    // Before the straight lines, which run behind boxes and join nothing.
+    const joints = jointsOf([...drawing.trunks, ...drawing.lines]);
     connectRest(family, drawing);
 
     const {above, below} = marks(family);
@@ -185,5 +204,5 @@ export function layoutTree(page: KgTreePage, opts: { maxPerRow?: number } = {}):
         key, x: places[id].x, y: places[id].y, w: BOX_W, h: BOX_H, row: tree.rowOf[id],
         isFocus: id === family.focus, above: above[id], below: below[id],
     }));
-    return frame(boxes, drawing.lines, drawing.trunks);
+    return frame(boxes, drawing.lines, drawing.trunks, joints);
 }

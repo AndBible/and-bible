@@ -31,11 +31,13 @@ export class Drawing {
     constructor(private family: Family, readonly places: Places) {
     }
 
-    line(kind: TreeLine["kind"], from: number, to: number[], points: TreePoint[], uncertain: boolean) {
+    line(
+        kind: TreeLine["kind"], from: number, to: number[], points: TreePoint[], uncertain: boolean, arrow = false,
+    ) {
         const {keys} = this.family;
         const dotted = kind === "ancestor";
         this.lines.push({
-            from: keys[from], to: to.map(id => keys[id]), kind, points, dotted, dashed: uncertain && !dotted,
+            from: keys[from], to: to.map(id => keys[id]), kind, points, dotted, dashed: uncertain && !dotted, arrow,
         });
     }
 
@@ -286,22 +288,70 @@ export function assignLanes(buses: Bus[]): { lanes: Map<Bus, number>, count: Map
     return {lanes, count: new Map([...ends].map(([row, used]) => [row, used.length]))};
 }
 
-/** Every relation without a line yet: straight from box to box. */
+/** Between two straight lines of the same two people. */
+const APART = 8;
+
+/** Every relation without a line yet: straight from box to box. One of a parent points at the child. */
 export function connectRest(family: Family, drawing: Drawing) {
     const {places} = drawing;
+    const linesOfPair = new Map<string, number>();
     for (const {kind, from, to, uncertain, drawn} of family.relations) {
         if (drawn) continue;
+        // There are at most six relations of two people, so the lines stay within the boxes' edges.
+        const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
+        const before = linesOfPair.get(pair) ?? 0;
+        linesOfPair.set(pair, before + 1);
+        const aside = Math.ceil(before / 2) * (before % 2 === 1 ? APART : -APART);
         const a = places[from];
         const b = places[to];
         let points: TreePoint[];
         if (a.y !== b.y) {
             const down = a.y < b.y ? BOX_H : 0;
-            points = [point(middle(a), a.y + down), point(middle(b), b.y + BOX_H - down)];
+            points = [point(middle(a) + aside, a.y + down), point(middle(b) + aside, b.y + BOX_H - down)];
         } else {
             const right = a.x < b.x ? BOX_W : 0;
-            points = [point(a.x + right, a.y + BOX_H / 2), point(b.x + BOX_W - right, b.y + BOX_H / 2)];
+            const y = a.y + BOX_H / 2 + aside;
+            points = [point(a.x + right, y), point(b.x + BOX_W - right, y)];
         }
-        drawing.line(kind, from, [to], points, uncertain);
+        const arrow = kind === "parent";
+        // [from] is the child of a parent relation, and the line starts at the parent.
+        if (arrow) points.reverse();
+        drawing.line(kind, from, [to], points, uncertain, arrow);
     }
+}
+
+/**
+ * Where four ways of one family meet: a level line goes on to both sides and an upright one up and down. Unrelated
+ * lines never end on each other, so a crossing of them is not one. [parts] are all but the straight box to box lines.
+ */
+export function jointsOf(parts: { points: TreePoint[] }[]): TreePoint[] {
+    const level = new Map<number, [number, number][]>();
+    const ends = new Map<string, { at: TreePoint, up: boolean, down: boolean }>();
+    const endOfUpright = (at: TreePoint, other: TreePoint) => {
+        const id = `${at.x} ${at.y}`;
+        const end = ends.get(id) ?? {at, up: false, down: false};
+        ends.set(id, end);
+        if (other.y < at.y) end.up = true;
+        else end.down = true;
+    };
+    for (const {points} of parts) {
+        for (let i = 1; i < points.length; i++) {
+            const a = points[i - 1];
+            const b = points[i];
+            if (a.y === b.y && a.x !== b.x) {
+                const spans = level.get(a.y) ?? [];
+                level.set(a.y, spans);
+                spans.push([Math.min(a.x, b.x), Math.max(a.x, b.x)]);
+            } else if (a.x === b.x && a.y !== b.y) {
+                endOfUpright(a, b);
+                endOfUpright(b, a);
+            }
+        }
+    }
+    return [...ends.values()].filter(({at, up, down}) => {
+        const spans = up && down ? level.get(at.y) ?? [] : [];
+        return spans.some(([from, to]) => from < at.x && to >= at.x)
+            && spans.some(([from, to]) => from <= at.x && to > at.x);
+    }).map(({at}) => point(at.x, at.y));
 }
 

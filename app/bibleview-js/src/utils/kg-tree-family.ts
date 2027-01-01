@@ -35,6 +35,8 @@ export interface Relation {
     roles: string[]
     uncertain: boolean
     seq: number | null
+    /** Of a partner relation: the one who stands beside the other in the tree. */
+    beside?: number
     /** Set when a line stands for it, or when it needs none. */
     drawn: boolean
 }
@@ -161,14 +163,28 @@ export function assign(family: Family): Tree {
     const {focus} = family;
     take(focus, 0);
     const up = assignAncestors(family, take);
-    const partners: Column[] = family.partners[focus]
-        .map(relation => ({id: otherOf(relation, focus), partner: relation, children: []}))
-        .filter(column => take(column.id, 0));
+    const partners = partnerColumns(family, focus, 0, take);
     const siblings = family.siblings[focus].map(r => otherOf(r, focus)).filter(id => take(id, 0)).sort((a, b) => a - b);
     const down = assignDescendants(family, partners, rowOf, take);
     const lowestRow = highest(rowOf.filter(row => row !== undefined));
     const rest = family.keys.map((_, id) => id).filter(id => take(id, lowestRow + 1));
     return {up, down, siblings, rest, rowOf};
+}
+
+/** Those without a role first, otherwise in the given order. */
+const unmarkedFirst = <T>(list: T[], marked: (item: T) => boolean) =>
+    [...list].sort((a, b) => Number(marked(a)) - Number(marked(b)));
+
+/** The partners of [id] who have no place yet. */
+function partnerColumns(family: Family, id: number, row: number, take: Take): Column[] {
+    const columns: Column[] = [];
+    for (const relation of unmarkedFirst(family.partners[id], r => r.roles.length > 0)) {
+        const other = otherOf(relation, id);
+        if (!take(other, row)) continue;
+        relation.beside = other;
+        columns.push({id: other, partner: relation, children: []});
+    }
+    return columns;
 }
 
 /** Breadth first, so that everyone is above the nearest child; then the far ancestors above them. */
@@ -207,25 +223,22 @@ function assignDescendants(
 
 /** Adds the partners, co-parents and children of [unit]; returns the units of the children. */
 function assignFamilyOf(family: Family, unit: DownUnit, rowOf: number[], take: Take): DownUnit[] {
-    for (const relation of family.partners[unit.id]) {
-        const id = otherOf(relation, unit.id);
-        if (take(id, unit.row)) unit.columns.push({id, partner: relation, children: []});
-    }
+    unit.columns.push(...partnerColumns(family, unit.id, unit.row, take));
     const children = family.children[unit.id].filter(r => rowOf[r.from] === undefined);
     sortByBirth(family, children);
     const isChild = new Set(children.map(r => r.from));
-    for (const {from} of children) {
-        for (const {to} of family.parents[from]) {
-            if (!isChild.has(to) && take(to, unit.row)) unit.columns.push({id: to, children: []});
-        }
+    const others = children.flatMap(child => family.parents[child.from]).filter(r => !isChild.has(r.to));
+    const withRole = new Set(others.filter(r => r.roles.length > 0).map(r => r.to));
+    for (const id of unmarkedFirst(others.map(r => r.to), to => withRole.has(to))) {
+        if (take(id, unit.row)) unit.columns.push({id, children: []});
     }
     const columnOf = new Map(unit.columns.map((column, index) => [column.id, index]));
     return children.map(({from}) => {
         // The first column that is the other parent, else the person alone.
-        const others = family.parents[from].map(r => columnOf.get(r.to) ?? 0).filter(index => index > 0);
+        const indexes = family.parents[from].map(r => columnOf.get(r.to) ?? 0).filter(index => index > 0);
         const child = unitOf(from, unit.row + 1);
         take(from, child.row);
-        unit.columns[others.length > 0 ? lowest(others) : 0].children.push(child);
+        unit.columns[indexes.length > 0 ? lowest(indexes) : 0].children.push(child);
         return child;
     });
 }

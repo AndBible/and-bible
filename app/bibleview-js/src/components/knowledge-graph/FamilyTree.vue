@@ -34,6 +34,8 @@
     <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">
       <svg class="kg-tree-lines" aria-hidden="true" :viewBox="`0 0 ${layout.width} ${layout.height}`">
         <path v-for="(path, index) in paths" :key="index" :d="path.d" :class="{'kg-dashed': path.dashed, 'kg-dotted': path.dotted}"/>
+        <path v-for="(d, index) in arrows" :key="`arrow${index}`" :d="d" class="kg-arrow"/>
+        <circle v-for="(joint, index) in layout.joints" :key="`joint${index}`" :cx="joint.x" :cy="joint.y" r="2.5"/>
       </svg>
       <ul class="kg-tree-people" :aria-label="sprintf(strings.kgTreeOf, page.focus.name)">
         <li
@@ -61,7 +63,10 @@
   </div>
   <div v-if="legend.length > 0" class="kg-tree-legend">
     <div v-for="line in legend" :key="line.style">
-      <svg aria-hidden="true" viewBox="0 0 40 8"><path d="M1 4H39" :class="line.style"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 40 8">
+        <path d="M1 4H39" :class="line.style === 'kg-arrow' ? undefined : line.style"/>
+        <path v-if="line.style === 'kg-arrow'" d="M39 4L32 0.5V7.5Z" class="kg-arrow"/>
+      </svg>
       {{ line.text }}
     </div>
   </div>
@@ -74,7 +79,7 @@ import {faFileLines, faMagnifyingGlassMinus, faMagnifyingGlassPlus} from "@forta
 import {KgTreePage} from "@/types/knowledge-graph";
 import {useKgLabels} from "@/composables/knowledge-graph";
 import {kgLink} from "@/utils/knowledge-graph";
-import {BOX_W, GAP_X, layoutTree, TreeMark, TreePoint} from "@/utils/kg-tree-layout";
+import {BOX_W, GAP_X, layoutTree, TreeMark, TreePoint, TreeRole} from "@/utils/kg-tree-layout";
 
 const props = defineProps<{ page: KgTreePage, busy: boolean }>();
 
@@ -100,12 +105,17 @@ const maxPerRow = ref(6);
 const hasTree = computed(() => props.page.links.length > 0);
 const layout = computed(() => layoutTree(props.page, {maxPerRow: maxPerRow.value}));
 
-const markOf = (side: "above" | "below", {roles, uncertain}: TreeMark) =>
-    roles.length > 0 || uncertain ? [{side, roles: roles.map(roleLabel).join(", "), uncertain}] : [];
-
 const names = computed(() => new Map(props.page.people.map(person => [person.ref?.key, person.ref?.name])));
+const nameOf = (key: string) => names.value.get(key) ?? key;
+
+/** "legal (Joseph)" when it has to be said whose the role is. */
+const roleText = ({role, of}: TreeRole) =>
+    of === null ? roleLabel(role) : sprintf(strings.kgTreeRoleOf, roleLabel(role), nameOf(of));
+
+const markOf = (side: "above" | "below", {roles, uncertain}: TreeMark) =>
+    roles.length > 0 || uncertain ? [{side, roles: roles.map(roleText).join(", "), uncertain}] : [];
 const boxes = computed(() => (hasTree.value ? layout.value.boxes : []).map(box => {
-    const name = names.value.get(box.key) ?? box.key;
+    const name = nameOf(box.key);
     return {
         ...box, name, open: sprintf(strings.kgOpenPageOf, name),
         marks: [...markOf("above", box.above), ...markOf("below", box.below)],
@@ -118,9 +128,20 @@ const paths = computed(() => [
     ...layout.value.lines.map(({points, dashed, dotted}) => ({d: pathOf(points), dashed, dotted})),
 ]);
 
+/** The heads of the lines that point from a parent to a child. */
+const arrows = computed(() => layout.value.lines.filter(line => line.arrow).map(({points}) => {
+    const [from, tip] = points.slice(-2);
+    const length = Math.hypot(tip.x - from.x, tip.y - from.y) || 1;
+    const back = {x: (tip.x - from.x) / length * 7, y: (tip.y - from.y) / length * 7};
+    const corner = (side: number) =>
+        ({x: tip.x - back.x - side * back.y / 2, y: tip.y - back.y + side * back.x / 2});
+    return `${pathOf([corner(1), tip, corner(-1)])}Z`;
+}));
+
 const legend = computed(() => [
     {style: "kg-dashed", text: strings.kgTreeDashed, shown: paths.value.some(path => path.dashed)},
     {style: "kg-dotted", text: strings.kgTreeDotted, shown: paths.value.some(path => path.dotted)},
+    {style: "kg-arrow", text: strings.kgTreeArrow, shown: arrows.value.length > 0},
 ].filter(line => line.shown));
 
 // Size
@@ -263,6 +284,17 @@ watch([() => props.page, maxPerRow], centreFocus);
         stroke-linecap: round;
         stroke-dasharray: 0 6px;
     }
+}
+
+// Arrow heads and the dots of the joints are filled.
+.kg-tree-lines path.kg-arrow,
+.kg-tree-legend path.kg-arrow {
+    fill: currentColor;
+    stroke: none;
+}
+
+.kg-tree-lines circle {
+    fill: currentColor;
 }
 
 .kg-tree-lines {

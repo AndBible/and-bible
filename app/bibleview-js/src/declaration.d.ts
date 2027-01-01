@@ -318,6 +318,8 @@ type TranslatedStrings = {
     kgOpenPageOf: string
     kgTreeDashed: string
     kgTreeDotted: string
+    kgTreeArrow: string
+    kgTreeRoleOf: string
     kgTreeAsText: string
     kgTreeParents: string
     kgTreeAncestors: string

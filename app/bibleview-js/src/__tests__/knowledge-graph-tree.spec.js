@@ -117,6 +117,30 @@ describe("the family tree page", () => {
         expect(wrapper.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeDashed, strings.kgTreeDotted]);
     });
 
+    it("says whose the role of a parent is when there are two", () => {
+        const {wrapper} = show(tree(["x", "joseph", "mary"],
+            [link("x", "joseph", "parent", {role: "legal"}), link("x", "mary", "parent")]));
+        expect(text(boxes(wrapper)[0].get(".kg-tree-mark"))).toBe("legal (joseph)");
+    });
+
+    it("points a straight line to a parent at the child, and explains the arrow", () => {
+        const {wrapper} = show(tree(["x", "dad", "x2"],
+            [link("x", "dad", "parent"), link("x2", "x", "parent"), link("x", "x2", "parent")]));
+        expect(wrapper.findAll(".kg-tree-lines path.kg-arrow").length).toBeGreaterThan(0);
+        expect(wrapper.findAll(".kg-tree-legend > div").map(text)).toEqual([strings.kgTreeArrow]);
+        expect(show(family()).wrapper.find(".kg-arrow").exists()).toBe(false);
+    });
+
+    it("draws a dot where lines of one family join across", () => {
+        const {wrapper} = show(tree(["x", "a", "b", "c"], ["a", "b", "c"].map(c => link(c, "x", "parent"))));
+        expect(wrapper.findAll(".kg-tree-lines circle").length).toBe(1);
+    });
+
+    it("has the notes before the fold of the text, not among its content", () => {
+        const {wrapper} = show(family({notes: ["A remark"]}));
+        expect(text(wrapper).indexOf("A remark")).toBeLessThan(text(wrapper).indexOf(strings.kgTreeAsText));
+    });
+
     it("has no legend without such lines", () => {
         expect(show(family()).wrapper.find(".kg-tree-legend").exists()).toBe(false);
     });

@@ -310,6 +310,10 @@ kgOpenPageOf: Open the page of %s
 # What the kinds of lines in the tree mean.
 kgTreeDashed: "Broken line: uncertain"
 kgTreeDotted: "Dotted line: an ancestor, with an unknown number of generations between"
+kgTreeArrow: "Arrow: from parent to child"
+# A role of a parent in the tree, when the child has more than one parent. %1$s is the role, such as "legal"; %2$s is
+# the name of the parent whose role it is.
+kgTreeRoleOf: "%1$s (%2$s)"
 # The tree as a list of words, and two headings in it (plural nouns).
 kgTreeAsText: The tree as text
 kgTreeParents: Parents

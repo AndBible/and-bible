@@ -17,7 +17,7 @@
 
 // The measures of a family tree. One unit is 1/16 em: the page draws everything in em.
 
-export const BOX_W = 112;
+export const BOX_W = 120;
 export const BOX_H = 52;
 export const GAP_X = 12;
 /** Free room around the whole tree. */
@@ -27,7 +27,7 @@ export const MARK_H = 18;
 /** The part of a line that stays visible beyond a mark. */
 export const STUB = 14;
 /** Between parallel horizontal lines. */
-export const LANE = 10;
+export const LANE = 14;
 /** Room at the start of a wrapped block of children, for the line to the further rows. */
 export const GUTTER = 14;
 export const MAX_LINKS = 5000;

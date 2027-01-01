@@ -235,6 +235,40 @@ function expectNoSharedStretch(layout) {
     expect(bad).toEqual([]);
 }
 
+const samePoint = (a, b) => Math.abs(a.x - b.x) < 0.001 && Math.abs(a.y - b.y) < 0.001;
+
+/**
+ * Joints are exactly the places where one line goes on to both sides and another up and down from it: four ways that
+ * belong together. Unrelated lines only cross, and get none.
+ */
+function expectJoints(layout) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const all = [...layout.trunks, ...layout.lines.filter(l => !isCross(l, boxes))].flatMap(p => segments(p.points));
+    const upright = all.filter(([a, b]) => a.x === b.x && a.y !== b.y);
+    const level = all.filter(([a, b]) => a.y === b.y && a.x !== b.x);
+    const isJoint = p => upright.some(([a, b]) => (samePoint(a, p) && b.y < p.y) || (samePoint(b, p) && a.y < p.y))
+        && upright.some(([a, b]) => (samePoint(a, p) && b.y > p.y) || (samePoint(b, p) && a.y > p.y))
+        && [-0.01, 0.01].every(side => level.some(s => onSegment({x: p.x + side, y: p.y}, s)));
+    const id = p => `${Math.round(p.x * 100)} ${Math.round(p.y * 100)}`;
+    // Comparing every end with every part is too slow for the largest trees.
+    if (all.length > 1500) return;
+    const expected = new Set(upright.flat().filter(isJoint).map(id));
+    expect(layout.joints.map(id).sort()).toEqual([...expected].sort());
+}
+
+/** Straight lines from box to box do not hide each other, and those of parents point from the parent to the child. */
+function expectCrossLines(layout) {
+    const boxes = new Map(layout.boxes.map(b => [b.key, b]));
+    const cross = layout.lines.filter(l => isCross(l, boxes));
+    const places = cross.map(l => l.points.map(p => `${p.x},${p.y}`).sort().join(" "));
+    expect(new Set(places).size).toBe(places.length);
+    expect(layout.lines.filter(l => l.arrow !== (l.kind === "parent" && isCross(l, boxes)))).toEqual([]);
+    for (const line of layout.lines.filter(l => l.arrow)) {
+        expect(onEdge(line.points[0], boxes.get(line.to[0]))).toBe(true);
+        expect(onEdge(line.points[1], boxes.get(line.from))).toBe(true);
+    }
+}
+
 function check(input, opts) {
     const layout = layoutTree(input, opts);
     const keys = [...new Set(input.people.map(p => p.ref.key))];
@@ -251,6 +285,8 @@ function check(input, opts) {
     expectLinesConnected(layout);
     expectLineStyles(input, layout);
     expectNoSharedStretch(layout);
+    expectJoints(layout);
+    expectCrossLines(layout);
     return layout;
 }
 
@@ -345,6 +381,61 @@ describe("family tree layout: the usual families", () => {
         expect((box(layout, "dad").x + box(layout, "mum").x) / 2).toBeCloseTo(box(layout, "me").x);
     });
 
+    it("puts partners without a role first, and co-parents likewise after them", () => {
+        const concubine = {role: "concubine"};
+        const layout = check(page(["abraham", "hagar", "keturah", "sarah", "x", "y", "k1", "k2"],
+            partner("abraham", "hagar", concubine), partner("abraham", "keturah", concubine),
+            partner("abraham", "sarah"),
+            parent("k1", "abraham", {seq: 1}), parent("k1", "x", {role: "legal"}),
+            parent("k2", "abraham", {seq: 2}), parent("k2", "y")));
+        expect(xOrder(layout, ["abraham", "sarah", "hagar", "keturah", "y", "x"]))
+            .toEqual(["abraham", "sarah", "hagar", "keturah", "y", "x"]);
+    });
+
+    it("marks the partner who is beside the person, whichever way the link is written", () => {
+        const layout = check(page(["a", "c", "d"], parent("c", "a"), partner("d", "c", {role: "concubine"})));
+        expect(box(layout, "d").below.roles).toEqual([{role: "concubine", of: null}]);
+        expect(box(layout, "c").below.roles).toEqual([]);
+    });
+
+    it("says whose a role is when the child has more than one parent", () => {
+        const two = check(page(["jesus", "joseph", "mary"],
+            parent("jesus", "joseph", {role: "legal"}), parent("jesus", "mary")));
+        expect(box(two, "jesus").above.roles).toEqual([{role: "legal", of: "joseph"}]);
+        const one = check(page(["jesus", "joseph"], parent("jesus", "joseph", {role: "legal"})));
+        expect(box(one, "jesus").above.roles).toEqual([{role: "legal", of: null}]);
+    });
+
+    it("keeps two straight lines between the same two apart", () => {
+        const layout = check(page(["a", "x", "y"],
+            partner("x", "y", {certainty: "uncertain"}), parent("x", "y"), parent("y", "x")));
+        expect(layout.lines).toHaveLength(3);
+    });
+
+    it("puts a joint where four ways of one family meet", () => {
+        const wives = ["w1", "w2", "w3"];
+        const layout = check(page(["f", ...wives, "c1", "c2", "c3"], wives.map((w, i) =>
+            [partner("f", w), parent(`c${i + 1}`, "f"), parent(`c${i + 1}`, w)])));
+        const middleOf = key => box(layout, key).x + BOX_W / 2;
+        // The last partner's line only turns.
+        expect(layout.joints.map(j => j.x).sort((a, b) => a - b)).toEqual([middleOf("w1"), middleOf("w2")]);
+        const straight = check(page(["a", "c1", "c2", "c3"], ["c1", "c2", "c3"].map(c => parent(c, "a"))));
+        expect(straight.joints).toHaveLength(1);
+        expect(straight.joints[0].x).toBe(box(straight, "a").x + BOX_W / 2);
+    });
+
+    it("puts no joint where unrelated lines cross", () => {
+        const layout = check(page(["me", "dad", "mum", "half"],
+            parent("me", "dad"), parent("me", "mum"), parent("half", "dad"), sibling("me", "half")));
+        const parts = [...layout.trunks, ...layout.lines].flatMap(p => p.points.slice(1).map((b, i) => [p.points[i], b]));
+        const crossings = parts.filter(([a, b]) => a.x === b.x).flatMap(([a, b]) => parts
+            .filter(([c, d]) => c.y === d.y && c.y > Math.min(a.y, b.y) && c.y < Math.max(a.y, b.y)
+                && a.x > Math.min(c.x, d.x) && a.x < Math.max(c.x, d.x))
+            .map(([c]) => ({x: a.x, y: c.y})));
+        expect(crossings.length).toBeGreaterThan(0);
+        expect(layout.joints.filter(j => crossings.some(c => samePoint(c, j)))).toEqual([]);
+    });
+
     it("draws grandchildren with partners and co-parents", () => {
         const layout = check(page(["a", "b", "c", "d", "e", "g1", "g2"],
             partner("a", "b"), parent("c", "a"), parent("c", "b"), partner("c", "d"),
@@ -362,7 +453,7 @@ describe("family tree layout: the usual families", () => {
     it("draws the third parent with a line of its own", () => {
         const layout = check(page(["kid", "father", "mother", "legal"],
             parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
-        expect(box(layout, "kid").above).toEqual({roles: ["legal"], uncertain: false});
+        expect(box(layout, "kid").above).toEqual({roles: [{role: "legal", of: "legal"}], uncertain: false});
         expect(rowsOf(layout, ["father", "mother", "legal"])).toEqual([-1, -1, -1]);
         const down = check(page(["father", "mother", "legal", "kid"],
             parent("kid", "father"), parent("kid", "mother"), parent("kid", "legal", {role: "legal"})));
@@ -374,7 +465,7 @@ describe("family tree layout: the usual families", () => {
             parent("abraham", "terah"), parent("sarah", "terah"), partner("abraham", "sarah"),
             sibling("abraham", "sarah", {role: "half-sibling"}), parent("isaac", "abraham"), parent("isaac", "sarah")));
         expect(rowsOf(layout, ["terah", "sarah", "isaac"])).toEqual([-1, 0, 1]);
-        expect(box(layout, "sarah").above.roles).toEqual(["half-sibling"]);
+        expect(box(layout, "sarah").above.roles).toEqual([{role: "half-sibling", of: null}]);
         // Their father's lines say it already: no line of its own, which would pass behind others.
         expect(layout.lines.filter(l => l.kind === "sibling")).toEqual([]);
     });
@@ -399,7 +490,7 @@ describe("family tree layout: the usual families", () => {
         const ofMe = layout.lines.find(l => l.from === "me");
         const ofHalf = layout.lines.find(l => l.from === "half");
         expect(ofMe.points[0].y).not.toBe(ofHalf.points[0].y);
-        expect(box(layout, "half").above.roles).toEqual(["half-sibling"]);
+        expect(box(layout, "half").above.roles).toEqual([{role: "half-sibling", of: null}]);
     });
 
     it("joins stored siblings without parents by a line", () => {
@@ -417,8 +508,8 @@ describe("family tree layout: the usual families", () => {
         expect(rowsOf(layout, ["adam", "eve"])).toEqual([-3, -3]);
         const lines = layout.lines.filter(l => l.kind === "ancestor");
         expect(lines.map(l => [l.dotted, l.dashed])).toEqual([[true, false], [true, false]]);
-        expect(box(layout, "adam").below).toEqual({roles: ["ancestor"], uncertain: false});
-        expect(box(layout, "eve").below).toEqual({roles: ["ancestor"], uncertain: true});
+        expect(box(layout, "adam").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: false});
+        expect(box(layout, "eve").below).toEqual({roles: [{role: "ancestor", of: null}], uncertain: true});
     });
 
     it("dashes uncertain lines, and the trunk when all of them are", () => {
@@ -427,7 +518,7 @@ describe("family tree layout: the usual families", () => {
             parent("c1", "a", unsure), parent("c2", "a", unsure)));
         expect(layout.lines.every(l => l.dashed)).toBe(true);
         expect(layout.trunks.every(t => t.dashed)).toBe(true);
-        expect(box(layout, "b").below).toEqual({roles: ["concubine"], uncertain: true});
+        expect(box(layout, "b").below).toEqual({roles: [{role: "concubine", of: null}], uncertain: true});
     });
 
     it("draws every page of the example data", () => {

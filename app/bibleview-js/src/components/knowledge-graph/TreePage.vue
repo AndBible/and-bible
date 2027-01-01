@@ -35,6 +35,7 @@
     </FamilyTree>
     <div v-if="failed" class="kg-failed" role="alert">{{ strings.kgLoadFailed }}</div>
 
+    <KgNotes :notes="shown.notes"/>
     <section v-if="hasTree" class="kg-section">
       <KgFold v-model="textOpen" :title="strings.kgTreeAsText"/>
       <ul v-if="textOpen" class="kg-list kg-tree-text">
@@ -50,7 +51,6 @@
       </ul>
     </section>
 
-    <KgNotes :notes="shown.notes"/>
     <section v-if="shown.kin.length > 0" class="kg-section">
       <h3>{{ strings.kgSection_family_kin }}</h3>
       <KgItemList :items="shown.kin" display="rows"/>
