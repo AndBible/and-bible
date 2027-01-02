@@ -89,7 +89,8 @@ import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
 import net.bible.android.database.SettingsDatabase
 import net.bible.service.cloudsync.clearSyncState
-import net.bible.service.db.deleteUnfinishedMerge
+import net.bible.service.db.MergeNotEndedException
+import net.bible.service.db.setUnfinishedMergeAside
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
 import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
@@ -487,14 +488,14 @@ class BackupControl(
 
     /**
      * Before the files are read or deleted with the databases closed: a restore that was cut off is undone first, or a
-     * backup would hold a mix of old and restored data and the next start would undo a reset (#4421). Throws
-     * [RestoreFailedException] when it cannot be undone.
+     * backup would hold a mix of old and restored data and the next start would undo a reset (#4421). A cloud merge that
+     * was cut off is ended too (#4480). Throws [RestoreFailedException], which says which of them is not possible.
      */
     private fun undoInterruptedRestore() = try {
         DatabaseContainer.recoverInterruptedReplacement(internalDbDir)
     } catch (e: IOException) {
-        Log.e(TAG, "An interrupted restore cannot be undone", e)
-        val text = listOfNotNull(strings.restoreNotUndone, strings.storageFullMessage.takeIf { isDiskFull(e) })
+        Log.e(TAG, "An interrupted restore or merge cannot be undone", e)
+        val text = listOfNotNull(if (e is MergeNotEndedException) strings.syncError else strings.restoreNotUndone, strings.storageFullMessage.takeIf { isDiskFull(e) })
         throw RestoreFailedException(text.joinToString("\n\n"), e)
     }
 
@@ -1057,7 +1058,8 @@ class BackupControl(
             cloudSync.waitUntilFinished()
             turnOff()
         }
-        return cloudSync.withoutSyncPasses {
+        // Also for data that is not synchronized: a pass reads and writes the settings, and joins with every database open.
+        return cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }) {
             turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
             replace()
         }
@@ -1190,7 +1192,7 @@ class BackupControl(
                 return@withContext false
             }
             showProgress()
-            restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
+            val anythingChosen = restoreSelectedFiles(selection, unzipFolder, object : RestorePrompts {
                 override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) =
                     askIfRestoreOrImport(category, backupFile)
                 override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) =
@@ -1201,6 +1203,7 @@ class BackupControl(
                         destructive = true,
                     )
             })
+            if (!anythingChosen) return@withContext false
             Log.i(TAG, "Restored database successfully")
             true
         } finally {
@@ -1266,16 +1269,19 @@ class BackupControl(
      * [RestoreFailedException], which names the section. See [DatabaseFileReplacement], which also covers the end of the
      * process. With the databases closed each restored one is opened once, so that here too the old file goes only when
      * the new one is known to open. Only the rows of an import that had already succeeded stay: nothing was replaced for them.
+     *
+     * False when the user declined every section: nothing was touched then, and no sync pass waited for.
      */
     @VisibleForTesting suspend fun restoreSelectedFiles(
         selection: List<String>,
         unzipFolder: Path,
         prompts: RestorePrompts,
-    ) = reloadingAfterReplace {
+    ): Boolean = reloadingAfterReplace {
         val syncWasOn = mutableSetOf<SyncableDatabaseDefinition>()
         var dataAsBefore = true
         try {
             val plan = collectRestoreDecisions(selection, unzipFolder, prompts)
+            if (plan.toRestore.isEmpty() && plan.toImport.isEmpty()) return@reloadingAfterReplace false
             withSyncOff(plan.restoredCategories, syncWasOn) {
                 DatabaseContainer.replacingDatabases { token ->
                     currentCoroutineContext().ensureActive()
@@ -1340,6 +1346,7 @@ class BackupControl(
                     }
                 }
             }
+            true
         } catch (e: Throwable) {
             if (dataAsBefore) turnSyncOnAgain(syncWasOn)
             throw e
@@ -1831,7 +1838,7 @@ class BackupControl(
                                     DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
                                 }
 
-                                deleteUnfinishedMerge(dbFileName)
+                                setUnfinishedMergeAside(dbFileName)
                                 dataAsBefore = false
                                 deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
 

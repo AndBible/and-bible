@@ -54,6 +54,9 @@ When you tap **Apply**, a *Checking the cloud…* dialog looks for data that you
         this device’s data is restored as it was and sync stays off for that
         category. If changes from another device are missing on the server, see
         [Missing Changes from Another Device](#missing-changes-from-another-device).
+        If the app is closed in the middle of a merge, the data is restored when
+        you next open the app. *AndBible* tells you about it, and if it had to set
+        some data aside, names the [auto-backup](backup_restore.md) where it is.
     - **Copy from cloud** — replaces this device’s data with the cloud data.
     - **Copy to cloud** — replaces the cloud’s data with this device’s data.
     - **Don’t sync** — leaves the category off.

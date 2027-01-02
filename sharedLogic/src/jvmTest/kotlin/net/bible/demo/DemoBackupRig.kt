@@ -76,7 +76,8 @@ internal class DemoBackupRig(
 
 internal class RecordingNotifier : UserNotifier {
     val errors = mutableListOf<String>()
-    override fun showInfo(message: String, long: Boolean) {}
+    val infos: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+    override fun showInfo(message: String, long: Boolean) { infos += message }
     override fun showError(message: String, cause: Throwable?) { errors += message }
 }
 
