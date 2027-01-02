@@ -397,7 +397,8 @@ private fun mayOpenBackupFirst(launching: Intent): Boolean = !CommonUtils.showCa
 
 /**
  * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
- * the install screen of a shared or opened file, or a search when the app starts on [bootRoute] reading. Null for any
+ * the install screen of a shared or opened file (rebuilt from the values read out of the request, so that the host
+ * never gets the string as it was sent), or a search when the app starts on [bootRoute] reading. Null for any
  * other route and for a malformed one: [StartupActivity] is exported, so another app can send anything here. Files can
  * come from outside anyway, but not in the discrete build. Null also for a Recents relaunch, which would repeat the
  * request, and for a start from the web ([isWebLink]): the link filter is BROWSABLE and a browser's `intent:` link can
@@ -406,18 +407,25 @@ private fun mayOpenBackupFirst(launching: Intent): Boolean = !CommonUtils.showCa
 private fun screenToReopen(launching: Intent, bootRoute: String): String? {
     if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 || isWebLink(launching)) return null
     val route = launching.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE) ?: return null
-    return route.takeIf {
-        when (it.substringBefore('?')) {
-            NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') -> !BuildVariant.Appearance.isDiscrete && runCatching {
-                // Read as the host's navigation reads them; whichever of a repeated name it takes must decode.
-                Uri.parse(it).getQueryParameters(NavRoutes.ARG_INSTALL_URIS).forEach(NavRoutes::decodeInstallZipUris)
-            }.isSuccess
-            NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') ->
-                bootRoute == NavRoutes.READING && runCatching { NavRoutes.readReadingSearch(it) }.isSuccess
-            else -> false
-        }
+    return when (route.substringBefore('?')) {
+        NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') ->
+            if (BuildVariant.Appearance.isDiscrete) null else rebuiltInstallZipRoute(route)
+        NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') ->
+            route.takeIf { bootRoute == NavRoutes.READING && runCatching { NavRoutes.readReadingSearch(it) }.isSuccess }
+        else -> null
     }
 }
+
+/**
+ * [route] built again from its install arguments; null when one cannot be decoded. It is parsed behind a prefix as the
+ * host's navigation parses it: alone, a ':' further on would end a "scheme" and hide the query.
+ */
+private fun rebuiltInstallZipRoute(route: String): String? = runCatching {
+    val uri = Uri.parse("android-app://androidx.navigation/$route")
+    // Every value of a repeated name must decode.
+    val files = uri.getQueryParameters(NavRoutes.ARG_INSTALL_URIS).map(NavRoutes::decodeInstallZipUris)
+    NavRoutes.installZip(uri.getQueryParameters(NavRoutes.ARG_INSTALL_ACTION).firstOrNull(), files.firstOrNull().orEmpty())
+}.getOrNull()
 
 /** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
 internal fun launcherStartFor(context: Context, launching: Intent): Intent {
@@ -432,9 +440,11 @@ internal fun launcherStartFor(context: Context, launching: Intent): Intent {
  * redirect is never handed off as a link. A file or search that met damaged data goes on to its own screen.
  */
 internal fun bootHandoffIntent(context: Context, launching: Intent?, route: String): Intent {
-    if (launching != null && screenToReopen(launching, route) != null) {
-        // The copy keeps the route, the shared file and the grant to read it.
+    val screen = launching?.let { screenToReopen(it, route) }
+    if (screen != null) {
+        // The copy keeps the shared file and the grant to read it.
         return composeForwardIntent(launching, context)
+            .putExtra(NavHostComposeActivity.EXTRA_ROUTE, screen)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)

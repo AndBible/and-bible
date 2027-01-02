@@ -467,6 +467,8 @@ class StartupHandoffTest {
             // The reading host's navigation reads arguments by name, and any of a repeated one.
             "$install?xinstallUris=a&installUris=%25", "$install?installUris=a&installUris=%25",
             "$install?installUris=%25&installUris=a",
+            // Alone, a ':' further on reads as the end of a scheme; behind the navigation's prefix it does not.
+            "$install?installUris=%25&x=a:/b", "$install?installUris=%25&x=\n:/b",
         )) {
             val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
             assertEquals(route, NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
@@ -483,7 +485,8 @@ class StartupHandoffTest {
         val install = "documents/installZip"
         for (route in listOf(install, "$install?installUris", "$install?installUris=", "$install?xinstallUris=%25", "$install?install%55ris=%25")) {
             val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
-            assertEquals(route, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+            // Rebuilt from what was read: the host never gets the string as it was sent.
+            assertEquals(route, NavRoutes.installZip(), handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
         }
     }
 
