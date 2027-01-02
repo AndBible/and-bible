@@ -116,6 +116,8 @@ class CurrentGeneralBookPage internal constructor(
         val kgKey = (key as? KnowledgeGraphBookKey)?.kgKey ?: KgKey.parse(key.getOsisRef()) ?: KgKey.Start
         val versification = pageManager.currentBible.versification
         val language = knowledgeGraphLanguage()
+        val names = KoinPlatform.getKoin().get<KnowledgeGraphNames>()
+        val generation = names.generation
         // Reads a file, and the caller may be on the main thread.
         val page = withContext(Dispatchers.IO) {
             KoinPlatform.getKoin().get<KnowledgeGraph>()
@@ -130,7 +132,7 @@ class CurrentGeneralBookPage internal constructor(
             else -> null
         }
         kgKey.entityKey?.let { entity ->
-            if (entityName != null) KoinPlatform.getKoin().get<KnowledgeGraphNames>().add(entity, entityName, language)
+            if (entityName != null) names.add(entity, entityName, language, generation)
         }
         if (page is KgPage.Map && page.verses != null) (key as? KnowledgeGraphBookKey)?.versesTitle = page.title
         annotateKey = null

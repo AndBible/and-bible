@@ -42,13 +42,16 @@ class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
     /** How many times the graph has changed. Under [lock]. */
     private var changes = 0
 
+    /** Taken before a page is read, for [add]. */
+    val generation: Int get() = synchronized(lock) { changes }
+
     /** The name of [entity], in the language in which it was read last; null when it is not known. */
     operator fun get(entity: String): String? = names[entity]?.text
 
-    /** The name that a loaded page gives. */
-    fun add(entity: String, name: String, language: String) {
+    /** The name that a loaded page gives. Not kept when the graph has changed since [generation]: it may be the old one. */
+    fun add(entity: String, name: String, language: String, generation: Int) = synchronized(lock) {
         // Of an entity without a name the page has the key.
-        if (name != entity) store(listOf(entity), mapOf(entity to name), language)
+        if (name != entity && generation == changes) store(listOf(entity), mapOf(entity to name), language)
     }
 
     /**

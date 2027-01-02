@@ -156,9 +156,18 @@ class KnowledgeGraphNamesTest {
 
     /** A page without a name has the key in its place. */
     @Test fun aLoadedPageGivesItsName() {
-        names.add("a", "a", "en")
+        names.add("a", "a", "en", names.generation)
         assertNull(names["a"])
-        names.add("a", "A", "en")
+        names.add("a", "A", "en", names.generation)
         assertEquals("A", names["a"])
+    }
+
+    /** Its name is that of the graph before the change, and would not be asked for again. */
+    @Test fun aPageThatWasReadBeforeAChangeDoesNotGiveItsName() = runBlocking {
+        names.load(listOf("a"))
+        val before = names.generation
+        change()
+        names.add("a", "old", "en", before)
+        assertEquals("name of a", names["a"])
     }
 }
