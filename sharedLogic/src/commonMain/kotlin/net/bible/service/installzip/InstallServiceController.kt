@@ -207,8 +207,12 @@ class InstallServiceController(
             decisions.remove(jobId)
             jobCoroutines.remove(jobId)
         }
-        removeJob(jobId)
-        onTerminal(jobId, terminal)
+        // Reported before the job leaves [jobs]: a screen that closes when the list empties would drop the message.
+        try {
+            onTerminal(jobId, terminal)
+        } finally {
+            removeJob(jobId)
+        }
         return terminal
     }
 
