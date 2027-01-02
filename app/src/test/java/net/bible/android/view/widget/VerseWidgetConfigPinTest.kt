@@ -57,7 +57,7 @@ class VerseWidgetConfigPinTest {
     }
 
     @After fun restore() {
-        screen.close()
+        if (::screen.isInitialized) screen.close() // not when a test is skipped
         CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
         CommonUtils.initialized = wasInitialized
     }

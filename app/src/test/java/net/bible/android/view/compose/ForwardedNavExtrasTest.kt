@@ -61,11 +61,16 @@ class ForwardedNavExtrasTest {
         val controller = Robolectric.buildActivity(NavHostComposeActivity::class.java, target)
         try {
             controller.create().start().resume().visible()
+            val field = NavHostComposeActivity::class.java.getDeclaredField("navController").apply { isAccessible = true }
+            // The host composes its graph once settings are loaded, which happens on another thread.
+            val deadline = System.currentTimeMillis() + 30_000
+            while (field.get(controller.get()) == null) {
+                check(System.currentTimeMillis() < deadline) { "no graph: ${controller.get().startStageForTest}" }
+                shadowOf(Looper.getMainLooper()).idle()
+                Thread.sleep(10)
+            }
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-            block(
-                NavHostComposeActivity::class.java.getDeclaredField("navController")
-                    .apply { isAccessible = true }.get(controller.get()) as NavHostController
-            )
+            block(field.get(controller.get()) as NavHostController)
         } finally {
             controller.close()
         }
