@@ -65,6 +65,7 @@ verseShare: Поділитись
 verseSpeak: Озвучити
 verseCompare: Порівняти
 verseMemorize: Завчити
+exploreButton: Дослідити
 verseNote: Примітка
 verseMyNotes: Мої примітки
 verseParagraphBreak: Параграф
@@ -131,3 +132,190 @@ aiDocumentDelete: Видалити
 aiDocumentsName: Документи ШІ
 aiGeneratedBy: "Згенеровано %s"
 aiGeneratedByWithModel: "Згенеровано %s (%s)"
+kgGraphName: Біблійний граф знань
+kgStart: Початкова сторінка
+kgExplore: Дослідити
+kgWord: Слово
+kgChoice: Виберіть
+kgChoiceSeveral: Це ім’я мають кілька людей або місць
+kgChoiceOne: Що може означати це ім’я
+kgChoiceReferred: На кого або що вказує це слово
+kgNotThisOne: Не те? Інші з цим іменем тут
+kgNotThisOneReferred: Не те? Інші тут
+kgOpenPage: Відкрити сторінку
+kgOpenStart: Відкрити початкову сторінку
+kgOpenDictionary: Відкрити у словнику
+kgTabSeveral: Кілька
+kgTabThemes: Теми
+kgShowAll: "Показати все (%s)"
+kgPartOf: "%1$s з %2$s"
+kgLoading: Завантаження…
+kgLoadFailed: Не вдалося прочитати.
+kgSources: Джерела
+kgNothingHere: У графі знань немає нічого про ці вірші.
+kgNotFoundTitle: Сторінку не знайдено
+kgNotFound: У встановленій версії графа знань немає цієї сторінки.
+kgUnavailableTitle: Недоступно
+kgUnavailable: Граф знань не встановлено, або ця версія застосунку не може його прочитати.
+kgOtherNames: Інші імена
+kgDictionary: Словник
+kgRoute: Маршрут
+kgOthers: "Інші дані: %s"
+kgMentionCount: "згадок: %s"
+kgMentionTotal: "Згадок: %s"
+kgConfidence: "достовірність %s %%"
+kgAbout: "близько %s"
+kgAboutIn: "близько %1$s (%2$s)"
+kgYearBc: "%s до Р. Х."
+kgYearAd: "%s від Р. Х."
+kgYearsBcToAd: "%1$s до Р. Х. – %2$s від Р. Х."
+kgChronology_ussher: хронологія Ашшера
+kgCertainty_uncertain: непевно
+kgType_person: Людина
+kgType_group: Група
+kgType_being: Духовна істота
+kgType_place: Місце
+kgType_event: Подія
+kgType_theme: Тема
+kgType_thing: Предмет
+kgTypes_person: Люди
+kgTypes_group: Групи
+kgTypes_being: Духовні істоти
+kgTypes_place: Місця
+kgTypes_event: Події
+kgTypes_theme: Теми
+kgTypes_thing: Предмети
+kgFact_role: Роль
+kgFact_tribe: Коліно
+kgFact_age_at_death: Вік на момент смерті
+kgFact_occupation: Рід занять
+kgSection_family: Сім’я
+kgSection_family_father: Батько
+kgSection_family_mother: Мати
+kgSection_family_partners: Подружжя та партнери
+kgSection_family_children: Діти
+kgSection_family_siblings: Брати і сестри
+kgSection_family_kin: Родичі
+kgSection_sameAs: Ототожнення
+kgSection_memberOf: Входить до груп
+kgSection_members: Учасники
+kgSection_places: Місця
+kgSection_people: Люди
+kgSection_partOf: Входить до складу
+kgSection_parts: Частини
+kgSection_events: Події
+kgSection_participants: Хто і що
+kgSection_location: Місце
+kgSection_location_origin: Звідки
+kgSection_location_waypoint: Через
+kgSection_location_destination: Куди
+kgSection_before: Раніше
+kgSection_after: Пізніше
+kgSection_time: Час
+kgSection_time_birth: Народження
+kgSection_time_event: Час
+kgSection_time_death: Смерть
+kgSection_themes: Теми
+kgSection_broader: Ширші теми
+kgSection_narrower: Вужчі теми
+kgSection_related: Пов’язане
+kgNearby: Місця поблизу
+kgSection_contrast: Протиставлення
+kgSection_words: Слова
+kgSection_tagged: Пов’язано з цією темою
+kgPassage: Уривок
+kgSection_passages_primary: Основні уривки
+kgSection_passages_secondary: Інші уривки
+kgSection_passages_reference: Посилання в інших місцях
+kgSection_locations: Можливі розташування
+kgSection_mentions: Згадки
+kgSection_named: Названі тут на ім’я
+kgSection_referred: Згадуються без імені
+kgSection_others: Тут також ідеться про
+kgSection_candidates: Можливо, тут
+kgSection_entities: Пов’язано з цим словом
+kgPredicateRole_legal: за законом
+kgPredicateRole_adoptive: через усиновлення
+kgPredicateRole_step: зведена спорідненість
+kgPredicateRole_concubine: наложництво
+kgPredicateRole_betrothed: заручини
+kgPredicateRole_half_sibling: неповнорідна спорідненість
+kgPredicateRole_ancestor: предок
+kgPredicateRole_descendant: нащадок
+kgPredicateRole_same_as: Те саме, що
+kgPredicateRole_possibly_same_as: Можливо, те саме, що
+kgPredicateRole_born_in: Народження
+kgPredicateRole_lived_in: Проживання
+kgPredicateRole_died_in: Смерть
+kgPredicateRole_origin: звідси
+kgPredicateRole_waypoint: через це місце
+kgPredicateRole_destination: сюди
+kgPassage_secondary: побіжно
+kgPassage_reference: посилання
+kgReferredMark: Самого імені в цьому вірші немає, є лише слово на зразок «він» або «там».
+kgShowTree: Показати родовідне дерево
+kgShowOnMap: Показати на карті
+kgMapOfChapter: Карта цього розділу
+kgShowTimeline: Показати стрічку часу
+kgZoomIn: Збільшити
+kgZoomOut: Зменшити
+kgTree: Родовідне дерево
+kgTreeEmpty: У графі знань немає родинних зв’язків цієї людини.
+kgTreeOnlySiblings: Відомі лише брати і сестри цієї людини.
+kgTreeOf: "Родовідне дерево: %s"
+kgTreeEarlier: Давніші покоління
+kgTreeLater: Пізніші покоління
+kgTreeSiblings: Брати і сестри
+kgOpenPageOf: "Відкрити сторінку: %s"
+kgTreeDashed: "Штрихова лінія: непевно"
+kgTreeDotted: "Пунктирна лінія: предок, між ними невідома кількість поколінь"
+kgTreeDouble: "Подвійна лінія: подружжя або партнери"
+kgTreeRing: "Кільце під чоловіком, дружиною чи партнером: дитина, про чийого другого з батьків не відомо, що це той, хто вище"
+kgTreeOmitted: Деякі довгі лінії пропущено. Усі зв’язки є в розділі «Дерево у вигляді тексту».
+kgTreeSons: "Сини: %s"
+kgTreeDaughters: "Доньки: %s"
+kgTreeChildren: "Діти: %s"
+kgTreeSome: "у деяких: %s"
+kgTreeSomeMeans: "«у деяких»: стосується частини дітей у блоці; натисніть його, щоб побачити, кого саме"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Дерево у вигляді тексту
+kgTreeParents: Батьки
+kgTreeAncestors: Предки
+kgMap: Карта
+kgMapEmpty: Розташування жодного з місць тут не відоме.
+kgNotLocated: Розташування не встановлено
+kgMapHint: Торкніться місця, щоб прочитати про нього.
+kgMapShowAll: Показати всі місця
+kgMapOf: "Карта: %s"
+kgMapShowPlace: "Показати на карті: %s"
+kgMapClose: Закрити
+kgMapSeveral: Тут кілька місць
+kgMapOtherPositions: "Інші запропоновані розташування: %s"
+kgMapOtherPosition: інше запропоноване розташування
+kgMapDoubtPosition: розташування непевне
+kgMapDoubtPlace: неясно, чи належить це місце до цієї карти
+kgMapDoubtBoth: "непевно: розташування, а також чи належить це місце до цієї карти"
+kgMapDoubtJourneyOf: "неясно, чи бере %s участь у цій подорожі"
+kgMapDoubtJourneyIn: "неясно, чи йдеться про цю подорож тут: %s"
+kgMapDoubtPart: неясно, чи це частина подорожі
+kgMapDoubtStop: неясно, чи проходила подорож тут
+kgMapNoPosition: розташування невідоме
+kgMapOnlyJourney: Показати лише цю подорож
+kgMapOnlyPart: Показати лише цю частину
+kgMapLegendDoubt: "Штрихова лінія: непевно"
+kgMapLegendSkipped: "Штрихова лінія: проходить через місце, розташування якого невідоме"
+kgMapLegendHollow: "Порожня позначка: непевно"
+kgTimeline: Стрічка часу
+kgTimelineEmpty: У графі знань тут немає подій.
+kgTimelineOf: "Події: %s"
+kgTimelineShowAll: Показати всі події
+kgYearsAreEstimates: "Роки приблизні (%s)"
+kgYearUncertain: рік непевний
+kgYearUncertainTitle: Непевний рік
+kgYearUncertainIn: "Рік точно не відомий. Роки приблизні (%s)."
+kgYearUncertainText: Рік точно не відомий.
+kgTimelineTimeUncertain: час невідомий
+kgTimelinePartUncertain: участь під питанням
+kgTimelinePlaceUncertain: місце під питанням
+kgTimelineEarlier: Показати давніші події
+kgTimelineLater: Показати пізніші події

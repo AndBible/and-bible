@@ -1202,6 +1202,7 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="book_menu_group_by_category">Groepeer boeken bij categorie</string>
   <string name="book_menu_show_long_book_name">Laat lange boeknaam zien</string>
   <string name="book_menu_show_progress_bars">Voortgangsbalken tonen</string>
+  <string name="book_menu_high_contrast">Hoog contrast</string>
   <string name="book_menu_full_screen">Volledig scherm</string>
   <string name="reset_workspace_labels">Wilt u auto-toewijzen en favouriet instelling resetten voor dit werkblad?</string>
   <string name="clear_auto_assign_labels">Automatisch toegewezen labels wissen</string>
@@ -1269,6 +1270,8 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="start_offset">Beginpositie</string>
   <string name="end_offset">Eindpositie</string>
   <string name="custom_icon">Aangepast pictogram</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versificatie</string>
   <string name="last_updated_at">Laatst bijgewerkt op</string>
   <string name="bookmark_notes">Bladwijzernotities</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1347,6 +1350,8 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="sync_group_n">Groep %d</string>
   <string name="disable_sync">Synchroniseer uitzetten</string>
   <string name="open_in_window">Open resultaten in een venster</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Het venster toont de eerste %1$d van %2$d resultaten</string>
   <string name="open_result_in_links_window">Resultaat openen in linkvenster</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1975,6 +1980,16 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="show_secret">Tonen</string>
   <string name="hide_secret">Verbergen</string>
   <string name="ai_documents_name">AI-documenten</string>
+  <string name="knowledge_graph_explore">Verkennen</string>
+  <string name="knowledge_graph_document_name">Bijbelse kennisgraaf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Personen, plaatsen, gebeurtenissen en thema’s van de Bijbel als gekoppelde pagina’s</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Kaart</string>
+  <string name="knowledge_graph_timeline">Tijdlijn</string>
+  <string name="knowledge_graph_tree">Stamboom</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatisch door AI gegenereerde documenten</string>
   <string name="my_document_save_changes">Wijzigingen opslaan?</string>
   <string name="my_document_no_description">Geen beschrijving</string>
@@ -2460,6 +2475,14 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="sync_too_old_lead">Deze app is te oud om %s te synchroniseren.</string>
   <string name="sync_patch_gap">Synchronisatie van %s is gepauzeerd: wijzigingen van een ander apparaat ontbreken op de server. Inkomende wijzigingen van al je apparaten zijn gepauzeerd totdat de ontbrekende wijzigingen binnenkomen of je ze overslaat; je wijzigingen op dit apparaat worden nog steeds geüpload. Open de synchronisatie-instellingen om ze over te slaan.</string>
   <string name="sync_upload_refused_report">Je wijzigingen in %s konden in meerdere synchronisaties achter elkaar niet worden geüpload: de server weigert het nieuwe bestand. Wijzigingen van je andere apparaten komen nog steeds binnen. Meld dit probleem aan de ontwikkelaars.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: het samenvoegen met de cloud is onderbroken. De eigen gegevens van dit apparaat van vóór het samenvoegen zijn terug, en de synchronisatie ervan staat uit. Zet de synchronisatie weer aan om opnieuw samen te voegen.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">De gegevens die na de onderbreking in gebruik waren, staan in de automatische back-up %s. Je kunt ze importeren via Back-up en herstel.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: het samenvoegen met de cloud is eerder onderbroken. De gegevens die na de onderbreking in gebruik waren, staan in de automatische back-up %2$s. Je kunt ze importeren via Back-up en herstel.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: het samenvoegen met de cloud is eerder onderbroken. De gegevens die nu op dit apparaat staan, blijven in gebruik, en de synchronisatie ervan staat uit. De gegevens van dit apparaat van vóór het samenvoegen staan in de automatische back-up %2$s. Je kunt ze importeren via Back-up en herstel.</string>
   <string name="sync_join_waits">Synchronisatie van %s wacht: de gegevens in de cloud ontbreken of zijn onvolledig (mogelijk kopieert een ander apparaat zijn gegevens nog naar de cloud). Er is niets gewijzigd op dit apparaat. Open de synchronisatie-instellingen om te beslissen wat u wilt doen.</string>
   <string name="sync_merge_patch_gap">%s kon niet worden samengevoegd: wijzigingen van een ander apparaat ontbreken op de server. De gegevens van dit apparaat zijn ongewijzigd en de synchronisatie ervan staat uit. Zet de synchronisatie weer aan om samen te voegen zonder de ontbrekende wijzigingen, of kopieer in plaats daarvan de gegevens uit de cloud, waardoor de eigen gegevens van dit apparaat worden vervangen.</string>
   <string name="sync_merge_skip_gap_lead">De ontbrekende wijzigingen overslaan en %s samenvoegen?</string>
@@ -2547,4 +2570,28 @@ Hiermee is het bv mogelijk de Bijbel documenten als vastgemaakt venster te gebru
   <string name="welcome_redownload_hint">Eerdere documenten gevonden</string>
   <string name="welcome_redownload_hint_action">Opnieuw downloaden</string>
   <string name="error_opening_link">Kan de link niet openen. Geen app gevonden die dit kan afhandelen: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Namen en thema’s</string>
+  <string name="knowledge_graph_people">Personen</string>
+  <string name="knowledge_graph_places">Plaatsen</string>
+  <string name="knowledge_graph_events">Gebeurtenissen</string>
+  <string name="knowledge_graph_themes">Thema’s</string>
+  <string name="knowledge_graph_groups">Groepen</string>
+  <string name="knowledge_graph_beings">Geestelijke wezens</string>
+  <string name="knowledge_graph_things">Dingen</string>
+  <string name="knowledge_graph_person">Persoon</string>
+  <string name="knowledge_graph_place">Plaats</string>
+  <string name="knowledge_graph_event">Gebeurtenis</string>
+  <string name="knowledge_graph_theme">Thema</string>
+  <string name="knowledge_graph_group">Groep</string>
+  <string name="knowledge_graph_being">Geestelijk wezen</string>
+  <string name="knowledge_graph_thing">Ding</string>
+  <string name="knowledge_graph_expand">%1$s uitklappen</string>
+  <string name="knowledge_graph_collapse">%1$s inklappen</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Niveau %1$d</string>
+  <string name="knowledge_graph_no_matches">Geen overeenkomsten</string>
+  <string name="knowledge_graph_not_installed">De Bijbelse kennisgraaf is niet geïnstalleerd.</string>
+  <string name="knowledge_graph_results_cut">Alleen de eerste %1$d worden getoond. Typ meer letters om de lijst te beperken.</string>
+  <string name="knowledge_graph_themes_cut">Sommige lijsten met thema’s tonen alleen de eerste %1$d. Gebruik zoeken om de andere te vinden.</string>
 </resources>

@@ -65,6 +65,7 @@ verseShare: Kunhavigi
 verseSpeak: Paroli
 verseCompare: Kompari
 verseMemorize: Parkerigi
+exploreButton: Esplori
 verseNote: Noto
 verseMyNotes: Notoj
 verseParagraphBreak: Alineo
@@ -131,3 +132,190 @@ aiDocumentDelete: Forigi
 aiDocumentsName: AI-dokumentoj
 aiGeneratedBy: "Generita de %s"
 aiGeneratedByWithModel: "Generita de %s (%s)"
+kgGraphName: Biblia scigrafo
+kgStart: Komenca paĝo
+kgExplore: Esplori
+kgWord: Vorto
+kgChoice: Elektu
+kgChoiceSeveral: Pli ol unu persono aŭ loko havas ĉi tiun nomon
+kgChoiceOne: Kion ĉi tiu nomo povas signifi
+kgChoiceReferred: Al kiu aŭ kio ĉi tiu vorto referencas
+kgNotThisOne: Ne la ĝusta? Aliaj kun tiu ĉi nomo ĉi tie
+kgNotThisOneReferred: Ne la ĝusta? Aliaj ĉi tie
+kgOpenPage: Malfermi paĝon
+kgOpenStart: Malfermi la komencan paĝon
+kgOpenDictionary: Malfermi en la vortaro
+kgTabSeveral: Pluraj
+kgTabThemes: Temoj
+kgShowAll: "Montri ĉiujn (%s)"
+kgPartOf: "%1$s el %2$s"
+kgLoading: Ŝargante…
+kgLoadFailed: Ne eblis legi tion ĉi.
+kgSources: Fontoj
+kgNothingHere: En la scigrafo estas nenio pri ĉi tiuj versoj.
+kgNotFoundTitle: Paĝo ne trovita
+kgNotFound: La instalita versio de la scigrafo ne havas ĉi tiun paĝon.
+kgUnavailableTitle: Ne disponebla
+kgUnavailable: La scigrafo ne estas instalita, aŭ ĉi tiu versio de la aplikaĵo ne povas legi ĝin.
+kgOtherNames: Ankaŭ nomata
+kgDictionary: Vortaro
+kgRoute: Itinero
+kgOthers: "Aliaj: %s"
+kgMentionCount: "mencioj: %s"
+kgMentionTotal: "Mencioj: %s"
+kgConfidence: "certeco %s %%"
+kgAbout: "ĉirkaŭ %s"
+kgAboutIn: "ĉirkaŭ %1$s (%2$s)"
+kgYearBc: "%s a.K."
+kgYearAd: "%s p.K."
+kgYearsBcToAd: "%1$s a.K. – %2$s p.K."
+kgChronology_ussher: Kronologio de Ussher
+kgCertainty_uncertain: necerta
+kgType_person: Persono
+kgType_group: Grupo
+kgType_being: Spirita estaĵo
+kgType_place: Loko
+kgType_event: Evento
+kgType_theme: Temo
+kgType_thing: Aĵo
+kgTypes_person: Personoj
+kgTypes_group: Grupoj
+kgTypes_being: Spiritaj estaĵoj
+kgTypes_place: Lokoj
+kgTypes_event: Eventoj
+kgTypes_theme: Temoj
+kgTypes_thing: Aĵoj
+kgFact_role: Rolo
+kgFact_tribe: Tribo
+kgFact_age_at_death: Aĝo ĉe la morto
+kgFact_occupation: Okupo
+kgSection_family: Familio
+kgSection_family_father: Patro
+kgSection_family_mother: Patrino
+kgSection_family_partners: Geedzoj kaj partneroj
+kgSection_family_children: Gefiloj
+kgSection_family_siblings: Gefratoj
+kgSection_family_kin: Parencoj
+kgSection_sameAs: Identeco
+kgSection_memberOf: Membro de
+kgSection_members: Membroj
+kgSection_places: Lokoj
+kgSection_people: Personoj
+kgSection_partOf: Parto de
+kgSection_parts: Partoj
+kgSection_events: Eventoj
+kgSection_participants: Kiuj kaj kio
+kgSection_location: Loko
+kgSection_location_origin: De
+kgSection_location_waypoint: Tra
+kgSection_location_destination: Al
+kgSection_before: Pli frue
+kgSection_after: Pli poste
+kgSection_time: Tempo
+kgSection_time_birth: Naskiĝo
+kgSection_time_event: Tempo
+kgSection_time_death: Morto
+kgSection_themes: Temoj
+kgSection_broader: Pli vastaj temoj
+kgSection_narrower: Pli mallarĝaj temoj
+kgSection_related: Rilataj
+kgNearby: Proksimaj lokoj
+kgSection_contrast: Kontrasto
+kgSection_words: Vortoj
+kgSection_tagged: Ligitaj al ĉi tiu temo
+kgPassage: Teksero
+kgSection_passages_primary: Ĉefaj tekseroj
+kgSection_passages_secondary: Aliaj tekseroj
+kgSection_passages_reference: Referencata en
+kgSection_locations: Eblaj lokoj
+kgSection_mentions: Mencioj
+kgSection_named: Nomataj ĉi tie
+kgSection_referred: Referencataj sen la nomo
+kgSection_others: Ankaŭ pri
+kgSection_candidates: Eblaj ĉi tie
+kgSection_entities: Ligitaj al ĉi tiu vorto
+kgPredicateRole_legal: laŭleĝa
+kgPredicateRole_adoptive: adopta
+kgPredicateRole_step: duonparenca
+kgPredicateRole_concubine: kromvirineco
+kgPredicateRole_betrothed: fianĉeco
+kgPredicateRole_half_sibling: duongefrato
+kgPredicateRole_ancestor: prapatro
+kgPredicateRole_descendant: posteulo
+kgPredicateRole_same_as: Sama kiel
+kgPredicateRole_possibly_same_as: Eble sama kiel
+kgPredicateRole_born_in: Naskiĝis
+kgPredicateRole_lived_in: Loĝis
+kgPredicateRole_died_in: Mortis
+kgPredicateRole_origin: de ĉi tie
+kgPredicateRole_waypoint: tra ĉi tie
+kgPredicateRole_destination: al ĉi tie
+kgPassage_secondary: preterpase
+kgPassage_reference: referencata
+kgReferredMark: La nomo mem ne estas en ĉi tiu verso, nur vorto kiel “li” aŭ “tie”.
+kgShowTree: Montri familiarbon
+kgShowOnMap: Montri sur la mapo
+kgMapOfChapter: Mapo de ĉi tiu ĉapitro
+kgShowTimeline: Montri templinion
+kgZoomIn: Zomi
+kgZoomOut: Malzomi
+kgTree: Familiarbo
+kgTreeEmpty: La scigrafo havas neniujn familiajn rilatojn por ĉi tiu persono.
+kgTreeOnlySiblings: Konatas nur la gefratoj de ĉi tiu persono.
+kgTreeOf: "Familiarbo: %s"
+kgTreeEarlier: Pli fruaj generacioj
+kgTreeLater: Pli postaj generacioj
+kgTreeSiblings: Gefratoj
+kgOpenPageOf: "Malfermi la paĝon: %s"
+kgTreeDashed: "Streketa linio: necerta"
+kgTreeDotted: "Punkta linio: prapatro, kun nekonata nombro da generacioj inter ili"
+kgTreeDouble: "Duobla linio: partneroj"
+kgTreeRing: "Ringo sub partnero: infano, kies alia gepatro ne certe estas la partnero supre"
+kgTreeOmitted: Iuj longaj linioj estas ellasitaj. “La arbo kiel teksto” enhavas ĉiujn rilatojn.
+kgTreeSons: "%s filoj"
+kgTreeDaughters: "%s filinoj"
+kgTreeChildren: "%s gefiloj"
+kgTreeSome: "iuj: %s"
+kgTreeSomeMeans: "“iuj”: validas por iuj el la infanoj en la kesto; premu ĝin por vidi, por kiuj"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: La arbo kiel teksto
+kgTreeParents: Gepatroj
+kgTreeAncestors: Prapatroj
+kgMap: Mapo
+kgMapEmpty: Neniu loko ĉi tie havas konatan pozicion.
+kgNotLocated: Nelokigitaj
+kgMapHint: Frapetu lokon por legi pri ĝi.
+kgMapShowAll: Montri ĉiujn lokojn
+kgMapOf: "Mapo: %s"
+kgMapShowPlace: "Montri sur la mapo: %s"
+kgMapClose: Fermi
+kgMapSeveral: Pluraj lokoj ĉi tie
+kgMapOtherPositions: "Aliaj proponitaj pozicioj: %s"
+kgMapOtherPosition: alia proponita pozicio
+kgMapDoubtPosition: pozicio necerta
+kgMapDoubtPlace: necertas, ĉu ĝi apartenas al ĉi tiu mapo
+kgMapDoubtBoth: "necerta: ĝia pozicio, kaj ĉu ĝi apartenas al ĉi tiu mapo"
+kgMapDoubtJourneyOf: "necertas, ĉu %s apartenas al ĉi tiu vojaĝo"
+kgMapDoubtJourneyIn: "necertas, ĉu %s rakontas pri ĉi tiu vojaĝo"
+kgMapDoubtPart: necertas, ĉu ĉi tio estas parto de la vojaĝo
+kgMapDoubtStop: necertas, ĉu la vojaĝo iris ĉi tien
+kgMapNoPosition: pozicio nekonata
+kgMapOnlyJourney: Montri nur ĉi tiun vojaĝon
+kgMapOnlyPart: Montri nur ĉi tiun parton
+kgMapLegendDoubt: "Streketa linio: necerta"
+kgMapLegendSkipped: "Streketa linio: pasas tra loko, kies pozicio ne estas konata"
+kgMapLegendHollow: "Malplena marko: necerta"
+kgTimeline: Templinio
+kgTimelineEmpty: La scigrafo havas neniujn eventojn ĉi tie.
+kgTimelineOf: "Eventoj: %s"
+kgTimelineShowAll: Montri ĉiujn eventojn
+kgYearsAreEstimates: "Jaroj estas taksoj (%s)"
+kgYearUncertain: jaro necerta
+kgYearUncertainTitle: Necerta jaro
+kgYearUncertainIn: "La jaro estas necerta. Jaroj estas taksoj (%s)."
+kgYearUncertainText: La jaro estas necerta.
+kgTimelineTimeUncertain: tempo necerta
+kgTimelinePartUncertain: partopreno necerta
+kgTimelinePlaceUncertain: loko necerta
+kgTimelineEarlier: Montri pli fruajn eventojn
+kgTimelineLater: Montri pli postajn eventojn

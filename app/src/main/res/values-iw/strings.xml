@@ -1180,6 +1180,7 @@
   <string name="book_menu_group_by_category">קבץ ספרים לפי קטגוריה</string>
   <string name="book_menu_show_long_book_name">הצגת שם הספר המלא</string>
   <string name="book_menu_show_progress_bars">הצג פסי התקדמות</string>
+  <string name="book_menu_high_contrast">ניגודיות גבוהה</string>
   <string name="book_menu_full_screen">מסך מלא</string>
   <string name="reset_workspace_labels">האם לאפס הגדרות העדפות והשמה אוטומטית עבור סביבת עבודה זו?</string>
   <string name="clear_auto_assign_labels">ניקוי תוויות להקצאה אוטומטית</string>
@@ -1247,6 +1248,8 @@
   <string name="start_offset">הסטת התחלה</string>
   <string name="end_offset">הסטת סיום</string>
   <string name="custom_icon">סמל מותאם אישית</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">חלוקת פסוקים</string>
   <string name="last_updated_at">עודכן לאחרונה ב-</string>
   <string name="bookmark_notes">הערות סימניה</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1316,6 +1319,8 @@
   <string name="sync_group_n">קבוצה %d</string>
   <string name="disable_sync">בטל סנכרון</string>
   <string name="open_in_window">הצג תוצאות בחלון</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">בחלון מוצגות %1$d התוצאות הראשונות מתוך %2$d</string>
   <string name="open_result_in_links_window">פתיחת התוצאה בחלון הקישורים</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1944,6 +1949,16 @@
   <string name="show_secret">הצג</string>
   <string name="hide_secret">הסתר</string>
   <string name="ai_documents_name">מסמכי AI</string>
+  <string name="knowledge_graph_explore">עיון</string>
+  <string name="knowledge_graph_document_name">גרף הידע המקראי</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">אנשים, מקומות, אירועים ונושאים בתנ״ך כדפים מקושרים</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">מפה</string>
+  <string name="knowledge_graph_timeline">ציר זמן</string>
+  <string name="knowledge_graph_tree">אילן יוחסין</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">מסמכים שנוצרו אוטומטית על ידי AI</string>
   <string name="my_document_save_changes">לשמור שינויים?</string>
   <string name="my_document_no_description">אין תיאור</string>
@@ -2443,6 +2458,14 @@
   <string name="sync_too_old_lead">היישום ישן מדי לסנכרון %s.</string>
   <string name="sync_patch_gap">הסנכרון של %s מושהה: חסרים בשרת שינויים ממכשיר אחר. שינויים נכנסים מכל המכשירים שלך מושהים עד שהשינויים החסרים יגיעו או שתדלג עליהם; השינויים שלך במכשיר זה עדיין מועלים. כדי לדלג עליהם, פתח את הגדרות הסנכרון.</string>
   <string name="sync_upload_refused_report">לא ניתן היה להעלות את השינויים שלך ב-%s במספר סנכרונים ברצף: השרת מסרב לקובץ החדש. שינויים מהמכשירים האחרים שלך עדיין מגיעים. נא דווח על בעיה זו למפתחים.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: המיזוג עם הענן נקטע. הנתונים של מכשיר זה מלפני המיזוג שוחזרו, והסנכרון שלהם כבוי. כדי למזג שוב, יש להפעיל את הסנכרון.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">הנתונים שהיו בשימוש לאחר הקטיעה נמצאים בגיבוי האוטומטי %s. אפשר לייבא אותם דרך ״גיבוי ושחזור״.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: המיזוג עם הענן נקטע בעבר. הנתונים שהיו בשימוש לאחר הקטיעה נמצאים בגיבוי האוטומטי %2$s. אפשר לייבא אותם דרך ״גיבוי ושחזור״.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: המיזוג עם הענן נקטע בעבר. הנתונים שנמצאים כעת במכשיר זה נשארים בשימוש, והסנכרון שלהם כבוי. הנתונים של מכשיר זה מלפני המיזוג נמצאים בגיבוי האוטומטי %2$s. אפשר לייבא אותם דרך ״גיבוי ושחזור״.</string>
   <string name="sync_join_waits">הסנכרון של %s ממתין: הנתונים שלו בענן חסרים או לא שלמים (ייתכן שמכשיר אחר עדיין מעתיק את הנתונים שלו לענן). דבר לא השתנה במכשיר הזה. כדי להחליט מה לעשות, פתחו את הגדרות הסנכרון.</string>
   <string name="sync_merge_patch_gap">לא ניתן היה למזג את %s: חסרים בשרת שינויים ממכשיר אחר. הנתונים במכשיר זה לא שונו והסנכרון שלו כבוי. הפעל את הסנכרון שלו שוב כדי למזג בלי השינויים החסרים, או העתק במקום זאת את נתוני הענן, מה שמחליף את הנתונים של מכשיר זה.</string>
   <string name="sync_merge_skip_gap_lead">לדלג על השינויים החסרים ולמזג את %s?</string>
@@ -2538,4 +2561,28 @@
   <string name="welcome_redownload_hint">נמצאו מסמכים קודמים</string>
   <string name="welcome_redownload_hint_action">הורדה מחדש</string>
   <string name="error_opening_link">לא ניתן לפתוח את הקישור. לא נמצאה אפליקציה שיכולה לטפל ב: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">שמות ונושאים</string>
+  <string name="knowledge_graph_people">אנשים</string>
+  <string name="knowledge_graph_places">מקומות</string>
+  <string name="knowledge_graph_events">אירועים</string>
+  <string name="knowledge_graph_themes">נושאים</string>
+  <string name="knowledge_graph_groups">קבוצות</string>
+  <string name="knowledge_graph_beings">ישויות רוחניות</string>
+  <string name="knowledge_graph_things">דברים</string>
+  <string name="knowledge_graph_person">אדם</string>
+  <string name="knowledge_graph_place">מקום</string>
+  <string name="knowledge_graph_event">אירוע</string>
+  <string name="knowledge_graph_theme">נושא</string>
+  <string name="knowledge_graph_group">קבוצה</string>
+  <string name="knowledge_graph_being">ישות רוחנית</string>
+  <string name="knowledge_graph_thing">דבר</string>
+  <string name="knowledge_graph_expand">הרחבת %1$s</string>
+  <string name="knowledge_graph_collapse">כיווץ %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">רמה %1$d</string>
+  <string name="knowledge_graph_no_matches">אין התאמות</string>
+  <string name="knowledge_graph_not_installed">״גרף הידע המקראי״ אינו מותקן.</string>
+  <string name="knowledge_graph_results_cut">מוצגות רק %1$d התוצאות הראשונות. הקלידו אותיות נוספות כדי לצמצם את הרשימה.</string>
+  <string name="knowledge_graph_themes_cut">ברשימות נושאים מסוימות מוצגים רק %1$d הראשונים. חפשו כדי למצוא את האחרים.</string>
 </resources>

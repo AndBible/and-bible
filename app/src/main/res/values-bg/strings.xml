@@ -1126,6 +1126,7 @@
   <string name="book_menu_group_by_category">Групирай книгите по категория</string>
   <string name="book_menu_show_long_book_name">Показвай пълното име на книгата</string>
   <string name="book_menu_show_progress_bars">Показвай ленти за напредък</string>
+  <string name="book_menu_high_contrast">Висок контраст</string>
   <string name="book_menu_full_screen">Цял екран</string>
   <string name="reset_workspace_labels">Искате ли да изчистите настройките за автоматично присвояване и любими за това работно пространство?</string>
   <string name="clear_auto_assign_labels">Изчисти автоматично присвояваните етикети</string>
@@ -1193,6 +1194,8 @@
   <string name="start_offset">Начално отместване</string>
   <string name="end_offset">Крайно отместване</string>
   <string name="custom_icon">Персонализирана икона</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Версификация</string>
   <string name="last_updated_at">Последно обновено на</string>
   <string name="bookmark_notes">Бележки към отметката</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1262,6 +1265,8 @@
   <string name="sync_group_n">Група %d</string>
   <string name="disable_sync">Забрани синхронизирането</string>
   <string name="open_in_window">Отвори резултатите в прозорец</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Прозорецът показва първите %1$d от %2$d резултата</string>
   <string name="open_result_in_links_window">Отвори резултата в прозореца за връзки</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1886,6 +1891,16 @@
   <string name="show_secret">Показване</string>
   <string name="hide_secret">Скриване</string>
   <string name="ai_documents_name">AI документи</string>
+  <string name="knowledge_graph_explore">Разгледай</string>
+  <string name="knowledge_graph_document_name">Библейски граф на знанията</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Хората, местата, събитията и темите на Библията като свързани страници</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Карта</string>
+  <string name="knowledge_graph_timeline">Времева линия</string>
+  <string name="knowledge_graph_tree">Родословно дърво</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Автоматично генерирани документи от AI</string>
   <string name="my_document_save_changes">Запази промените?</string>
   <string name="my_document_no_description">Няма описание</string>
@@ -2371,6 +2386,14 @@
   <string name="sync_too_old_lead">Това приложение е твърде старо, за да синхронизира %s.</string>
   <string name="sync_patch_gap">Синхронизирането на „%s“ е спряно: на сървъра липсват промени от друго устройство. Входящите промени от всички ваши устройства са спрени, докато липсващите промени пристигнат или ги пропуснете; промените от това устройство все още се качват. За да ги пропуснете, отворете настройките за синхронизиране.</string>
   <string name="sync_upload_refused_report">Промените ви в „%s“ не можаха да бъдат качени при няколко последователни синхронизирания: сървърът отказва новия файл. Промените от другите ви устройства все още пристигат. Моля, съобщете за този проблем на разработчиците.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: сливането с облака беше прекъснато. Собствените данни на това устройство отпреди сливането са върнати, а синхронизирането му е изключено. За да слеете отново, включете синхронизирането му.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Данните, използвани след прекъсването, са в автоматичното резервно копие %s. Можете да ги импортирате в „Резервно копие“.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: сливането с облака беше прекъснато по-рано. Данните, използвани след прекъсването, са в автоматичното резервно копие %2$s. Можете да ги импортирате в „Резервно копие“.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: сливането с облака беше прекъснато по-рано. Данните, които сега са на това устройство, продължават да се използват, а синхронизирането му е изключено. Данните на това устройство отпреди сливането са в автоматичното резервно копие %2$s. Можете да ги импортирате в „Резервно копие“.</string>
   <string name="sync_join_waits">Синхронизирането на %s изчаква: данните му в облака липсват или са непълни (възможно е друго устройство все още да копира данните си в облака). Нищо на това устройство не е променено. За да решите какво да направите, отворете настройките за синхронизиране.</string>
   <string name="sync_merge_patch_gap">„%s“ не можа да бъде слято: на сървъра липсват промени от друго устройство. Данните на това устройство са непроменени, а синхронизирането му е изключено. Включете отново синхронизирането, за да слеете без липсващите промени, или вместо това копирайте данните от облака, което замества собствените данни на това устройство.</string>
   <string name="sync_merge_skip_gap_lead">Да се пропуснат ли липсващите промени и да се слее ли „%s“?</string>
@@ -2458,4 +2481,28 @@
   <string name="welcome_redownload_hint">Намерени са предишни документи</string>
   <string name="welcome_redownload_hint_action">Изтегли отново</string>
   <string name="error_opening_link">Връзката не може да се отвори. Не е намерено приложение за: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Имена и теми</string>
+  <string name="knowledge_graph_people">Хора</string>
+  <string name="knowledge_graph_places">Места</string>
+  <string name="knowledge_graph_events">Събития</string>
+  <string name="knowledge_graph_themes">Теми</string>
+  <string name="knowledge_graph_groups">Групи</string>
+  <string name="knowledge_graph_beings">Духовни същества</string>
+  <string name="knowledge_graph_things">Предмети</string>
+  <string name="knowledge_graph_person">Човек</string>
+  <string name="knowledge_graph_place">Място</string>
+  <string name="knowledge_graph_event">Събитие</string>
+  <string name="knowledge_graph_theme">Тема</string>
+  <string name="knowledge_graph_group">Група</string>
+  <string name="knowledge_graph_being">Духовно същество</string>
+  <string name="knowledge_graph_thing">Предмет</string>
+  <string name="knowledge_graph_expand">Разгъване: %1$s</string>
+  <string name="knowledge_graph_collapse">Свиване: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Ниво %1$d</string>
+  <string name="knowledge_graph_no_matches">Няма съвпадения</string>
+  <string name="knowledge_graph_not_installed">Библейският граф на знанията не е инсталиран.</string>
+  <string name="knowledge_graph_results_cut">Показани са само първите %1$d. Въведете още букви, за да стесните списъка.</string>
+  <string name="knowledge_graph_themes_cut">Някои списъци с теми показват само първите си %1$d. Използвайте търсенето, за да намерите останалите.</string>
 </resources>

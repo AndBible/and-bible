@@ -65,6 +65,7 @@ verseShare: Trimite
 verseSpeak: Vorbește
 verseCompare: Compară
 verseMemorize: Memorează
+exploreButton: Explorează
 verseNote: Notiță
 verseMyNotes: Notițele mele
 verseParagraphBreak: Paragraf
@@ -131,3 +132,190 @@ aiDocumentDelete: Șterge
 aiDocumentsName: Documente AI
 aiGeneratedBy: "Generat de %s"
 aiGeneratedByWithModel: "Generat de %s (%s)"
+kgGraphName: Graful de cunoștințe biblice
+kgStart: Pagina de pornire
+kgExplore: Explorează
+kgWord: Cuvânt
+kgChoice: Alege
+kgChoiceSeveral: Mai multe persoane sau locuri au acest nume
+kgChoiceOne: Ce poate însemna acest nume
+kgChoiceReferred: La cine sau la ce se referă acest cuvânt
+kgNotThisOne: Nu e cel căutat? Alții cu acest nume aici
+kgNotThisOneReferred: Nu e cel căutat? Alții aici
+kgOpenPage: Deschide pagina
+kgOpenStart: Deschide pagina de pornire
+kgOpenDictionary: Deschide în dicționar
+kgTabSeveral: Mai multe
+kgTabThemes: Teme
+kgShowAll: "Arată tot (%s)"
+kgPartOf: "%1$s din %2$s"
+kgLoading: Se încarcă…
+kgLoadFailed: Nu s-a putut citi.
+kgSources: Surse
+kgNothingHere: În graful de cunoștințe nu există nimic despre aceste versete.
+kgNotFoundTitle: Pagina nu a fost găsită
+kgNotFound: Versiunea instalată a grafului de cunoștințe nu are această pagină.
+kgUnavailableTitle: Indisponibil
+kgUnavailable: Graful de cunoștințe nu este instalat sau această versiune a aplicației nu îl poate citi.
+kgOtherNames: Numit și
+kgDictionary: Dicționar
+kgRoute: Traseu
+kgOthers: "Alții: %s"
+kgMentionCount: "mențiuni: %s"
+kgMentionTotal: "Mențiuni: %s"
+kgConfidence: "încredere %s %%"
+kgAbout: "circa %s"
+kgAboutIn: "circa %1$s (%2$s)"
+kgYearBc: "%s î.Hr."
+kgYearAd: "%s d.Hr."
+kgYearsBcToAd: "%1$s î.Hr. – %2$s d.Hr."
+kgChronology_ussher: cronologia lui Ussher
+kgCertainty_uncertain: nesigur
+kgType_person: Persoană
+kgType_group: Grup
+kgType_being: Ființă spirituală
+kgType_place: Loc
+kgType_event: Eveniment
+kgType_theme: Temă
+kgType_thing: Lucru
+kgTypes_person: Persoane
+kgTypes_group: Grupuri
+kgTypes_being: Ființe spirituale
+kgTypes_place: Locuri
+kgTypes_event: Evenimente
+kgTypes_theme: Teme
+kgTypes_thing: Lucruri
+kgFact_role: Rol
+kgFact_tribe: Seminție
+kgFact_age_at_death: Vârsta la moarte
+kgFact_occupation: Ocupație
+kgSection_family: Familie
+kgSection_family_father: Tată
+kgSection_family_mother: Mamă
+kgSection_family_partners: Parteneri
+kgSection_family_children: Copii
+kgSection_family_siblings: Frați și surori
+kgSection_family_kin: Rude
+kgSection_sameAs: Identitate
+kgSection_memberOf: Membru în
+kgSection_members: Membri
+kgSection_places: Locuri
+kgSection_people: Persoane
+kgSection_partOf: Parte din
+kgSection_parts: Părți
+kgSection_events: Evenimente
+kgSection_participants: Cine și ce
+kgSection_location: Loc
+kgSection_location_origin: De la
+kgSection_location_waypoint: Prin
+kgSection_location_destination: Spre
+kgSection_before: Mai înainte
+kgSection_after: Mai târziu
+kgSection_time: Timp
+kgSection_time_birth: Naștere
+kgSection_time_event: Timp
+kgSection_time_death: Moarte
+kgSection_themes: Teme
+kgSection_broader: Teme mai largi
+kgSection_narrower: Teme mai restrânse
+kgSection_related: Înrudite
+kgNearby: Locuri din apropiere
+kgSection_contrast: Contrast
+kgSection_words: Cuvinte
+kgSection_tagged: Legate de această temă
+kgPassage: Pasaj
+kgSection_passages_primary: Pasaje principale
+kgSection_passages_secondary: Alte pasaje
+kgSection_passages_reference: Amintit ulterior în
+kgSection_locations: Localizări posibile
+kgSection_mentions: Mențiuni
+kgSection_named: Numiți aici
+kgSection_referred: Referiri fără nume
+kgSection_others: Este și despre
+kgSection_candidates: Posibili aici
+kgSection_entities: Legate de acest cuvânt
+kgPredicateRole_legal: legal
+kgPredicateRole_adoptive: adoptiv
+kgPredicateRole_step: vitreg
+kgPredicateRole_concubine: concubinaj
+kgPredicateRole_betrothed: logodnă
+kgPredicateRole_half_sibling: frate vitreg
+kgPredicateRole_ancestor: strămoș
+kgPredicateRole_descendant: urmaș
+kgPredicateRole_same_as: Aceeași identitate cu
+kgPredicateRole_possibly_same_as: Posibil aceeași identitate cu
+kgPredicateRole_born_in: Născut în
+kgPredicateRole_lived_in: A trăit în
+kgPredicateRole_died_in: A murit în
+kgPredicateRole_origin: de aici
+kgPredicateRole_waypoint: prin acest loc
+kgPredicateRole_destination: până aici
+kgPassage_secondary: în treacăt
+kgPassage_reference: referire
+kgReferredMark: Numele însuși nu apare în acest verset, doar un cuvânt precum „el” sau „acolo”.
+kgShowTree: Arată arborele genealogic
+kgShowOnMap: Arată pe hartă
+kgMapOfChapter: Harta acestui capitol
+kgShowTimeline: Arată cronologia
+kgZoomIn: Mărește
+kgZoomOut: Micșorează
+kgTree: Arbore genealogic
+kgTreeEmpty: Graful de cunoștințe nu are relații de familie pentru această persoană.
+kgTreeOnlySiblings: Sunt cunoscuți doar frații și surorile acestei persoane.
+kgTreeOf: "Arbore genealogic: %s"
+kgTreeEarlier: Generații anterioare
+kgTreeLater: Generații următoare
+kgTreeSiblings: Frați și surori
+kgOpenPageOf: "Deschide pagina: %s"
+kgTreeDashed: "Linie întreruptă: nesigur"
+kgTreeDotted: "Linie punctată: strămoș, cu un număr necunoscut de generații între ei"
+kgTreeDouble: "Linie dublă: parteneri"
+kgTreeRing: "Inel sub un partener: copil al cărui celălalt părinte nu se știe să fie partenerul de deasupra"
+kgTreeOmitted: Unele linii lungi sunt omise. „Arborele ca text” conține toate relațiile.
+kgTreeSons: "Fii: %s"
+kgTreeDaughters: "Fiice: %s"
+kgTreeChildren: "Copii: %s"
+kgTreeSome: "în parte %s"
+kgTreeSomeMeans: "„în parte”: valabil pentru unii dintre copiii din casetă; apasă pe ea pentru a vedea care"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Arborele ca text
+kgTreeParents: Părinți
+kgTreeAncestors: Strămoși
+kgMap: Hartă
+kgMapEmpty: Niciun loc de aici nu are o poziție cunoscută.
+kgNotLocated: Nelocalizate
+kgMapHint: Atinge un loc pentru a citi despre el.
+kgMapShowAll: Arată toate locurile
+kgMapOf: "Hartă: %s"
+kgMapShowPlace: "Arată pe hartă: %s"
+kgMapClose: Închide
+kgMapSeveral: Aici sunt mai multe locuri
+kgMapOtherPositions: "Alte poziții propuse: %s"
+kgMapOtherPosition: altă poziție propusă
+kgMapDoubtPosition: poziție nesigură
+kgMapDoubtPlace: nu este sigur că aparține acestei hărți
+kgMapDoubtBoth: "nesigur: poziția sa și apartenența la această hartă"
+kgMapDoubtJourneyOf: "nu este sigur că %s a luat parte la această călătorie"
+kgMapDoubtJourneyIn: "nu este sigur că %s relatează această călătorie"
+kgMapDoubtPart: nu este sigur că aceasta face parte din călătorie
+kgMapDoubtStop: nu este sigur că traseul călătoriei a trecut pe aici
+kgMapNoPosition: poziție necunoscută
+kgMapOnlyJourney: Arată doar această călătorie
+kgMapOnlyPart: Arată doar această parte
+kgMapLegendDoubt: "Linie întreruptă: nesigur"
+kgMapLegendSkipped: "Linie întreruptă: trece printr-un loc cu poziție necunoscută"
+kgMapLegendHollow: "Marcaj gol: nesigur"
+kgTimeline: Cronologie
+kgTimelineEmpty: Graful de cunoștințe nu are evenimente aici.
+kgTimelineOf: "Evenimente: %s"
+kgTimelineShowAll: Arată toate evenimentele
+kgYearsAreEstimates: "Anii sunt estimări (%s)"
+kgYearUncertain: an nesigur
+kgYearUncertainTitle: An nesigur
+kgYearUncertainIn: "Anul este nesigur. Anii sunt estimări (%s)."
+kgYearUncertainText: Anul este nesigur.
+kgTimelineTimeUncertain: dată nesigură
+kgTimelinePartUncertain: implicare nesigură
+kgTimelinePlaceUncertain: loc nesigur
+kgTimelineEarlier: Arată evenimentele anterioare
+kgTimelineLater: Arată evenimentele ulterioare

@@ -1126,6 +1126,7 @@
   <string name="book_menu_group_by_category">Gruppér bøger efter kategori</string>
   <string name="book_menu_show_long_book_name">Vis langt bognavn</string>
   <string name="book_menu_show_progress_bars">Vis fremskridtslinjer</string>
+  <string name="book_menu_high_contrast">Høj kontrast</string>
   <string name="book_menu_full_screen">Fuldskærm</string>
   <string name="reset_workspace_labels">Vil du nulstille automatisk tildeling og favorit-indstillinger for dette arbejdsområde?</string>
   <string name="clear_auto_assign_labels">Ryd automatisk tildelte etiketter</string>
@@ -1193,6 +1194,8 @@
   <string name="start_offset">Startforskydning</string>
   <string name="end_offset">Slutforskydning</string>
   <string name="custom_icon">Tilpasset ikon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versifikation</string>
   <string name="last_updated_at">Sidst opdateret den</string>
   <string name="bookmark_notes">Bogmærkenoter</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1262,6 +1265,8 @@
   <string name="sync_group_n">Gruppe %d</string>
   <string name="disable_sync">Deaktiver synkronisering</string>
   <string name="open_in_window">Åbn resultater i et vindue</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Vinduet viser de første %1$d af %2$d resultater</string>
   <string name="open_result_in_links_window">Åbn resultat i henvisningsvindue</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1886,6 +1891,16 @@
   <string name="show_secret">Vis</string>
   <string name="hide_secret">Skjul</string>
   <string name="ai_documents_name">AI-dokumenter</string>
+  <string name="knowledge_graph_explore">Udforsk</string>
+  <string name="knowledge_graph_document_name">Bibelens vidensgraf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Bibelens personer, steder, begivenheder og temaer som sammenkædede sider</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Kort</string>
+  <string name="knowledge_graph_timeline">Tidslinje</string>
+  <string name="knowledge_graph_tree">Stamtræ</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatisk genererede dokumenter fra AI</string>
   <string name="my_document_save_changes">Gem ændringer?</string>
   <string name="my_document_no_description">Ingen beskrivelse</string>
@@ -2371,6 +2386,14 @@
   <string name="sync_too_old_lead">Denne app er for gammel til at synkronisere %s.</string>
   <string name="sync_patch_gap">Synkroniseringen af %s er sat på pause: ændringer fra en anden enhed mangler på serveren. Indgående ændringer fra alle dine enheder er sat på pause, indtil de manglende ændringer ankommer, eller du springer dem over; dine ændringer på denne enhed bliver stadig uploadet. Åbn synkroniseringsindstillingerne for at springe dem over.</string>
   <string name="sync_upload_refused_report">Dine ændringer i %s kunne ikke uploades ved flere synkroniseringer i træk: serveren afviser den nye fil. Ændringer fra dine andre enheder ankommer stadig. Rapportér venligst dette problem til udviklerne.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: fletningen med skyen blev afbrudt. Denne enheds egne data fra før fletningen er tilbage, og dens synkronisering er slået fra. Slå synkroniseringen til for at flette igen.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">De data, der var i brug efter afbrydelsen, findes i den automatiske sikkerhedskopi %s. Du kan importere den under Sikkerhedskopi og gendannelse.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: fletningen med skyen blev tidligere afbrudt. De data, der var i brug efter afbrydelsen, findes i den automatiske sikkerhedskopi %2$s. Du kan importere den under Sikkerhedskopi og gendannelse.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: fletningen med skyen blev tidligere afbrudt. De data, der nu er på denne enhed, forbliver i brug, og dens synkronisering er slået fra. Denne enheds data fra før fletningen findes i den automatiske sikkerhedskopi %2$s. Du kan importere den under Sikkerhedskopi og gendannelse.</string>
   <string name="sync_join_waits">Synkroniseringen af %s venter: dens data i skyen mangler eller er ikke komplette (en anden enhed er måske stadig i gang med at kopiere sine data til skyen). Intet på denne enhed er ændret. Åbn synkroniseringsindstillingerne for at beslutte, hvad du vil gøre.</string>
   <string name="sync_merge_patch_gap">%s kunne ikke flettes: ændringer fra en anden enhed mangler på serveren. Denne enheds data er uændrede, og dens synkronisering er slået fra. Slå dens synkronisering til igen for at flette uden de manglende ændringer, eller kopiér i stedet skyens data, hvilket erstatter denne enheds egne data.</string>
   <string name="sync_merge_skip_gap_lead">Spring de manglende ændringer over og flet %s?</string>
@@ -2458,4 +2481,28 @@
   <string name="welcome_redownload_hint">Tidligere dokumenter fundet</string>
   <string name="welcome_redownload_hint_action">Download igen</string>
   <string name="error_opening_link">Linket kan ikke åbnes. Der blev ikke fundet nogen app, der kan håndtere: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Navne og temaer</string>
+  <string name="knowledge_graph_people">Personer</string>
+  <string name="knowledge_graph_places">Steder</string>
+  <string name="knowledge_graph_events">Begivenheder</string>
+  <string name="knowledge_graph_themes">Temaer</string>
+  <string name="knowledge_graph_groups">Grupper</string>
+  <string name="knowledge_graph_beings">Åndelige væsener</string>
+  <string name="knowledge_graph_things">Ting</string>
+  <string name="knowledge_graph_person">Person</string>
+  <string name="knowledge_graph_place">Sted</string>
+  <string name="knowledge_graph_event">Begivenhed</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Gruppe</string>
+  <string name="knowledge_graph_being">Åndeligt væsen</string>
+  <string name="knowledge_graph_thing">Ting</string>
+  <string name="knowledge_graph_expand">Udvid %1$s</string>
+  <string name="knowledge_graph_collapse">Skjul %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Niveau %1$d</string>
+  <string name="knowledge_graph_no_matches">Ingen match</string>
+  <string name="knowledge_graph_not_installed">Bibelens vidensgraf er ikke installeret.</string>
+  <string name="knowledge_graph_results_cut">Kun de første %1$d vises. Skriv flere bogstaver for at indsnævre listen.</string>
+  <string name="knowledge_graph_themes_cut">Nogle lister over temaer viser kun de første %1$d. Søg for at finde de øvrige.</string>
 </resources>

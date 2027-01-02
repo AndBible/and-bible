@@ -1231,6 +1231,7 @@
   <string name="book_menu_group_by_category">Kitapları kategoriye göre gruplayın</string>
   <string name="book_menu_show_long_book_name">Uzun kitap adını göster</string>
   <string name="book_menu_show_progress_bars">İlerleme çubuklarını göster</string>
+  <string name="book_menu_high_contrast">Yüksek kontrast</string>
   <string name="book_menu_full_screen">Tam ekran</string>
   <string name="reset_workspace_labels">Bu çalışma alanı için otomatik atama ve sık kullanılan ayarlarını sıfırlamak istiyor musunuz?</string>
   <string name="clear_auto_assign_labels">Otomatik atanan etiketleri temizle</string>
@@ -1298,6 +1299,8 @@
   <string name="start_offset">Başlangıç Kayması</string>
   <string name="end_offset">Bitiş Kayması</string>
   <string name="custom_icon">Özel Simge</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Ayet düzeni</string>
   <string name="last_updated_at">Son güncelleme tarihi</string>
   <string name="bookmark_notes">Yer imi notları</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1382,6 +1385,8 @@
   <string name="sync_group_n">Grup %d</string>
   <string name="disable_sync">Senkronizasyonu devre dışı bırak</string>
   <string name="open_in_window">Sonuçları bir pencerede açın</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Pencerede %2$d sonuçtan ilk %1$d tanesi gösteriliyor</string>
   <string name="open_result_in_links_window">Sonucu bağlantılar penceresinde aç</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2012,6 +2017,16 @@
   <string name="show_secret">Göster</string>
   <string name="hide_secret">Gizle</string>
   <string name="ai_documents_name">AI Belgeleri</string>
+  <string name="knowledge_graph_explore">Keşfet</string>
+  <string name="knowledge_graph_document_name">Kutsal Kitap Bilgi Grafiği</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Kutsal Kitap’taki kişiler, yerler, olaylar ve temalar, birbirine bağlı sayfalar halinde</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Harita</string>
+  <string name="knowledge_graph_timeline">Zaman çizelgesi</string>
+  <string name="knowledge_graph_tree">Soy ağacı</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI tarafından otomatik olarak oluşturulan belgeler</string>
   <string name="my_document_save_changes">Değişiklikler kaydedilsin mi?</string>
   <string name="my_document_no_description">Açıklama yok</string>
@@ -2497,6 +2512,14 @@
   <string name="sync_too_old_lead">Bu uygulama %s verilerini eşitlemek için çok eski.</string>
   <string name="sync_patch_gap">%s senkronizasyonu duraklatıldı: sunucuda başka bir cihazdan gelen değişiklikler eksik. Tüm cihazlarınızdan gelen değişiklikler, eksikler gelene veya siz onları atlayana kadar duraklatılır; bu cihazdaki değişiklikleriniz yüklenmeye devam eder. Atlamak için senkronizasyon ayarlarını açın.</string>
   <string name="sync_upload_refused_report">%s için yaptığınız değişiklikler art arda birkaç senkronizasyonda yüklenemedi: sunucu yeni dosyayı reddediyor. Diğer cihazlarınızdan gelen değişiklikler yine de ulaşıyor. Lütfen bu sorunu geliştiricilere bildirin.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: bulutla birleştirme yarıda kesildi. Bu cihazın birleştirme öncesindeki kendi verileri geri getirildi ve eşitlemesi kapalı. Yeniden birleştirmek için eşitlemesini açın.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Kesintiden sonra kullanımda olan veriler %s adlı otomatik yedekte bulunuyor. Bunu Yedekle &amp; Geri Al bölümünden içe aktarabilirsiniz.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: bulutla birleştirme daha önce yarıda kesildi. Kesintiden sonra kullanımda olan veriler %2$s adlı otomatik yedekte bulunuyor. Bunu Yedekle &amp; Geri Al bölümünden içe aktarabilirsiniz.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: bulutla birleştirme daha önce yarıda kesildi. Bu cihazda şu anda bulunan veriler kullanılmaya devam ediyor ve eşitlemesi kapalı. Bu cihazın birleştirme öncesindeki verileri %2$s adlı otomatik yedekte bulunuyor. Bunu Yedekle &amp; Geri Al bölümünden içe aktarabilirsiniz.</string>
   <string name="sync_join_waits">%s eşitlemesi bekliyor: buluttaki verileri eksik veya tamamlanmamış (başka bir cihaz verilerini hâlâ buluta kopyalıyor olabilir). Bu cihazda hiçbir şey değişmedi. Ne yapılacağına karar vermek için eşitleme ayarlarını açın.</string>
   <string name="sync_merge_patch_gap">%s birleştirilemedi: sunucuda başka bir cihazdan gelen değişiklikler eksik. Bu cihazın verileri değişmedi ve senkronizasyonu kapalı. Eksik değişiklikler olmadan birleştirmek için senkronizasyonunu yeniden açın ya da bunun yerine bulut verilerini kopyalayın; bu, bu cihazın kendi verilerinin yerine geçer.</string>
   <string name="sync_merge_skip_gap_lead">Eksik değişiklikler atlanıp %s birleştirilsin mi?</string>
@@ -2584,4 +2607,28 @@
   <string name="welcome_redownload_hint">Önceki belgeler bulundu</string>
   <string name="welcome_redownload_hint_action">Yeniden indir</string>
   <string name="error_opening_link">Bağlantı açılamadı. Şunu işleyecek uygulama bulunamadı: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Adlar ve temalar</string>
+  <string name="knowledge_graph_people">Kişiler</string>
+  <string name="knowledge_graph_places">Yerler</string>
+  <string name="knowledge_graph_events">Olaylar</string>
+  <string name="knowledge_graph_themes">Temalar</string>
+  <string name="knowledge_graph_groups">Gruplar</string>
+  <string name="knowledge_graph_beings">Ruhsal varlıklar</string>
+  <string name="knowledge_graph_things">Nesneler</string>
+  <string name="knowledge_graph_person">Kişi</string>
+  <string name="knowledge_graph_place">Yer</string>
+  <string name="knowledge_graph_event">Olay</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Grup</string>
+  <string name="knowledge_graph_being">Ruhsal varlık</string>
+  <string name="knowledge_graph_thing">Nesne</string>
+  <string name="knowledge_graph_expand">Genişlet: %1$s</string>
+  <string name="knowledge_graph_collapse">Daralt: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Düzey %1$d</string>
+  <string name="knowledge_graph_no_matches">Eşleşme yok</string>
+  <string name="knowledge_graph_not_installed">Kutsal Kitap Bilgi Grafiği yüklü değil.</string>
+  <string name="knowledge_graph_results_cut">Yalnızca ilk %1$d tanesi gösteriliyor. Listeyi daraltmak için daha fazla harf yazın.</string>
+  <string name="knowledge_graph_themes_cut">Bazı tema listeleri yalnızca ilk %1$d öğeyi gösterir. Diğerlerini bulmak için arama yapın.</string>
 </resources>

@@ -65,6 +65,7 @@ verseShare: Del
 verseSpeak: Høytlesing
 verseCompare: Sammenlign
 verseMemorize: Memorer
+exploreButton: Utforsk
 verseNote: Notat
 verseMyNotes: Mine notater
 verseParagraphBreak: Avsnitt
@@ -131,3 +132,190 @@ aiDocumentDelete: Slett
 aiDocumentsName: KI-dokumenter
 aiGeneratedBy: "Generert av %s"
 aiGeneratedByWithModel: "Generert av %s (%s)"
+kgGraphName: Bibelens kunnskapsgraf
+kgStart: Startside
+kgExplore: Utforsk
+kgWord: Ord
+kgChoice: Velg
+kgChoiceSeveral: Flere personer eller steder har dette navnet
+kgChoiceOne: Hva dette navnet kan bety
+kgChoiceReferred: Hvem eller hva dette ordet viser til
+kgNotThisOne: Ikke den rette? Andre med dette navnet her
+kgNotThisOneReferred: Ikke den rette? Andre her
+kgOpenPage: Åpne siden
+kgOpenStart: Åpne startsiden
+kgOpenDictionary: Åpne i ordboken
+kgTabSeveral: Flere
+kgTabThemes: Temaer
+kgShowAll: "Vis alle (%s)"
+kgPartOf: "%1$s av %2$s"
+kgLoading: Laster…
+kgLoadFailed: Dette kunne ikke leses.
+kgSources: Kilder
+kgNothingHere: Det finnes ingenting om disse versene i kunnskapsgrafen.
+kgNotFoundTitle: Siden ble ikke funnet
+kgNotFound: Den installerte versjonen av kunnskapsgrafen har ikke denne siden.
+kgUnavailableTitle: Ikke tilgjengelig
+kgUnavailable: Kunnskapsgrafen er ikke installert, eller denne versjonen av appen kan ikke lese den.
+kgOtherNames: Også kalt
+kgDictionary: Ordbok
+kgRoute: Rute
+kgOthers: "Andre: %s"
+kgMentionCount: "omtaler: %s"
+kgMentionTotal: "Omtaler: %s"
+kgConfidence: "sikkerhet %s %%"
+kgAbout: "omkring %s"
+kgAboutIn: "omkring %1$s (%2$s)"
+kgYearBc: "%s f.Kr."
+kgYearAd: "%s e.Kr."
+kgYearsBcToAd: "%1$s f.Kr. – %2$s e.Kr."
+kgChronology_ussher: Usshers kronologi
+kgCertainty_uncertain: usikker
+kgType_person: Person
+kgType_group: Gruppe
+kgType_being: Åndelig vesen
+kgType_place: Sted
+kgType_event: Hendelse
+kgType_theme: Tema
+kgType_thing: Ting
+kgTypes_person: Personer
+kgTypes_group: Grupper
+kgTypes_being: Åndelige vesener
+kgTypes_place: Steder
+kgTypes_event: Hendelser
+kgTypes_theme: Temaer
+kgTypes_thing: Ting
+kgFact_role: Rolle
+kgFact_tribe: Stamme
+kgFact_age_at_death: Alder ved døden
+kgFact_occupation: Yrke
+kgSection_family: Familie
+kgSection_family_father: Far
+kgSection_family_mother: Mor
+kgSection_family_partners: Partnere
+kgSection_family_children: Barn
+kgSection_family_siblings: Søsken
+kgSection_family_kin: Slektninger
+kgSection_sameAs: Identitet
+kgSection_memberOf: Medlem av
+kgSection_members: Medlemmer
+kgSection_places: Steder
+kgSection_people: Personer
+kgSection_partOf: Del av
+kgSection_parts: Deler
+kgSection_events: Hendelser
+kgSection_participants: Hvem og hva
+kgSection_location: Sted
+kgSection_location_origin: Fra
+kgSection_location_waypoint: Gjennom
+kgSection_location_destination: Til
+kgSection_before: Tidligere
+kgSection_after: Senere
+kgSection_time: Tid
+kgSection_time_birth: Fødsel
+kgSection_time_event: Tid
+kgSection_time_death: Død
+kgSection_themes: Temaer
+kgSection_broader: Videre temaer
+kgSection_narrower: Snevrere temaer
+kgSection_related: Beslektet
+kgNearby: Steder i nærheten
+kgSection_contrast: Kontrast
+kgSection_words: Ord
+kgSection_tagged: Knyttet til dette temaet
+kgPassage: Avsnitt
+kgSection_passages_primary: Hovedavsnitt
+kgSection_passages_secondary: Andre avsnitt
+kgSection_passages_reference: Henvist til i
+kgSection_locations: Mulige plasseringer
+kgSection_mentions: Omtaler
+kgSection_named: Nevnt ved navn her
+kgSection_referred: Omtalt uten navnet
+kgSection_others: Handler også om
+kgSection_candidates: Mulige her
+kgSection_entities: Knyttet til dette ordet
+kgPredicateRole_legal: juridisk
+kgPredicateRole_adoptive: adoptiv
+kgPredicateRole_step: ste-
+kgPredicateRole_concubine: konkubinat
+kgPredicateRole_betrothed: forlovelse
+kgPredicateRole_half_sibling: halvsøsken
+kgPredicateRole_ancestor: forfar
+kgPredicateRole_descendant: etterkommer
+kgPredicateRole_same_as: Samme som
+kgPredicateRole_possibly_same_as: Muligens samme som
+kgPredicateRole_born_in: Født
+kgPredicateRole_lived_in: Bodde
+kgPredicateRole_died_in: Døde
+kgPredicateRole_origin: herfra
+kgPredicateRole_waypoint: gjennom her
+kgPredicateRole_destination: hit
+kgPassage_secondary: i forbifarten
+kgPassage_reference: henvist til
+kgReferredMark: Selve navnet står ikke i dette verset, bare et ord som «han» eller «der».
+kgShowTree: Vis slektstre
+kgShowOnMap: Vis på kart
+kgMapOfChapter: Kart over dette kapitlet
+kgShowTimeline: Vis tidslinje
+kgZoomIn: Zoom inn
+kgZoomOut: Zoom ut
+kgTree: Slektstre
+kgTreeEmpty: Kunnskapsgrafen har ingen slektsforhold for denne personen.
+kgTreeOnlySiblings: Bare brødre og søstre av denne personen er kjent.
+kgTreeOf: "Slektstre: %s"
+kgTreeEarlier: Tidligere generasjoner
+kgTreeLater: Senere generasjoner
+kgTreeSiblings: Brødre og søstre
+kgOpenPageOf: "Åpne siden: %s"
+kgTreeDashed: "Brutt linje: usikkert"
+kgTreeDotted: "Prikket linje: en forfar, med et ukjent antall generasjoner imellom"
+kgTreeDouble: "Dobbel linje: partnere"
+kgTreeRing: "Ring, under en partner: et barn der det ikke er kjent at den andre forelderen er partneren over"
+kgTreeOmitted: Noen lange linjer er utelatt. «Treet som tekst» har alle forholdene.
+kgTreeSons: "%s sønner"
+kgTreeDaughters: "%s døtre"
+kgTreeChildren: "%s barn"
+kgTreeSome: "noen: %s"
+kgTreeSomeMeans: "«noen»: gjelder noen av barna i boksen; trykk på den for å se hvem"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Treet som tekst
+kgTreeParents: Foreldre
+kgTreeAncestors: Forfedre
+kgMap: Kart
+kgMapEmpty: Ingen steder her har en kjent posisjon.
+kgNotLocated: Ikke stedfestet
+kgMapHint: Trykk på et sted for å lese om det.
+kgMapShowAll: Vis alle steder
+kgMapOf: "Kart: %s"
+kgMapShowPlace: "Vis %s på kartet"
+kgMapClose: Lukk
+kgMapSeveral: Flere steder her
+kgMapOtherPositions: "Andre foreslåtte posisjoner: %s"
+kgMapOtherPosition: en annen foreslått posisjon
+kgMapDoubtPosition: usikker posisjon
+kgMapDoubtPlace: usikkert om det hører hjemme på dette kartet
+kgMapDoubtBoth: "usikkert: posisjonen, og om det hører hjemme på dette kartet"
+kgMapDoubtJourneyOf: "usikkert om %s hører til denne reisen"
+kgMapDoubtJourneyIn: "usikkert om %s forteller om denne reisen"
+kgMapDoubtPart: usikkert om dette er en del av reisen
+kgMapDoubtStop: usikkert om reisen gikk hit
+kgMapNoPosition: ukjent posisjon
+kgMapOnlyJourney: Vis bare denne reisen
+kgMapOnlyPart: Vis bare denne delen
+kgMapLegendDoubt: "Brutt linje: usikkert"
+kgMapLegendSkipped: "Brutt linje: går gjennom et sted med ukjent posisjon"
+kgMapLegendHollow: "Åpent merke: usikkert"
+kgTimeline: Tidslinje
+kgTimelineEmpty: Kunnskapsgrafen har ingen hendelser her.
+kgTimelineOf: "Hendelser: %s"
+kgTimelineShowAll: Vis alle hendelser
+kgYearsAreEstimates: "Årstallene er anslag (%s)"
+kgYearUncertain: usikkert årstall
+kgYearUncertainTitle: Usikkert årstall
+kgYearUncertainIn: "Årstallet er usikkert. Årstallene er anslag (%s)."
+kgYearUncertainText: Årstallet er usikkert.
+kgTimelineTimeUncertain: usikker tid
+kgTimelinePartUncertain: usikker deltakelse
+kgTimelinePlaceUncertain: usikkert sted
+kgTimelineEarlier: Vis tidligere hendelser
+kgTimelineLater: Vis senere hendelser

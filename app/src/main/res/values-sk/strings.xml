@@ -1232,6 +1232,7 @@ Režim opakovania bol vypnutý, pretože
   <string name="book_menu_group_by_category">Zoskupiť knihy podľa kategórie</string>
   <string name="book_menu_show_long_book_name">Zobraziť dlhý názov knihy</string>
   <string name="book_menu_show_progress_bars">Zobraziť ukazovatele postupu</string>
+  <string name="book_menu_high_contrast">Vysoký kontrast</string>
   <string name="book_menu_full_screen">Celá obrazovka</string>
   <string name="reset_workspace_labels">Chcete zresetovať automaticky priraďovanie a obľúbené nastavenia pre túto pracovnú plochu?</string>
   <string name="clear_auto_assign_labels">Vymazať automaticky priraďované štítky</string>
@@ -1299,6 +1300,8 @@ Režim opakovania bol vypnutý, pretože
   <string name="start_offset">Začiatočný posun</string>
   <string name="end_offset">Koncový posun</string>
   <string name="custom_icon">Vlastná ikona</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Verzifikácia</string>
   <string name="last_updated_at">Naposledy aktualizované</string>
   <string name="bookmark_notes">Poznámky k záložke</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1383,6 +1386,8 @@ Režim opakovania bol vypnutý, pretože
   <string name="sync_group_n">Skupina %d</string>
   <string name="disable_sync">Vypnúť synchronizáciu</string>
   <string name="open_in_window">Otvoriť výsledky v okne</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Okno zobrazuje prvé výsledky: %1$d z %2$d</string>
   <string name="open_result_in_links_window">Otvoriť výsledok v okne odkazov</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2015,6 +2020,16 @@ Režim opakovania bol vypnutý, pretože
   <string name="show_secret">Zobraziť</string>
   <string name="hide_secret">Skryť</string>
   <string name="ai_documents_name">Dokumenty AI</string>
+  <string name="knowledge_graph_explore">Preskúmať</string>
+  <string name="knowledge_graph_document_name">Biblický znalostný graf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Osoby, miesta, udalosti a témy Biblie ako navzájom prepojené stránky</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Mapa</string>
+  <string name="knowledge_graph_timeline">Časová os</string>
+  <string name="knowledge_graph_tree">Rodokmeň</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automaticky vygenerované dokumenty od AI</string>
   <string name="my_document_save_changes">Uložiť zmeny?</string>
   <string name="my_document_no_description">Bez popisu</string>
@@ -2514,6 +2529,14 @@ Režim opakovania bol vypnutý, pretože
   <string name="sync_too_old_lead">Táto aplikácia je príliš stará na synchronizáciu %s.</string>
   <string name="sync_patch_gap">Synchronizácia %s je pozastavená: na serveri chýbajú zmeny z iného zariadenia. Prichádzajúce zmeny zo všetkých vašich zariadení sú pozastavené, kým chýbajúce zmeny nedorazia alebo ich nepreskočíte; zmeny z tohto zariadenia sa naďalej nahrávajú. Ak ich chcete preskočiť, otvorte nastavenia synchronizácie.</string>
   <string name="sync_upload_refused_report">Vaše zmeny v %s sa nepodarilo nahrať pri viacerých synchronizáciách po sebe: server nový súbor odmieta. Zmeny z vašich ostatných zariadení stále prichádzajú. Nahláste, prosím, tento problém vývojárom.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: zlučovanie s cloudom bolo prerušené. Údaje tohto zariadenia spred zlúčenia sú obnovené a jeho synchronizácia je vypnutá. Ak chcete zlúčiť znova, zapnite jeho synchronizáciu.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Údaje, ktoré sa používali po prerušení, sú v automatickej zálohe %s. Môžete ich importovať v ponuke Záloha a obnovenie.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: zlučovanie s cloudom bolo predtým prerušené. Údaje, ktoré sa používali po prerušení, sú v automatickej zálohe %2$s. Môžete ich importovať v ponuke Záloha a obnovenie.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: zlučovanie s cloudom bolo predtým prerušené. Údaje, ktoré sú teraz na tomto zariadení, sa používajú ďalej a jeho synchronizácia je vypnutá. Údaje tohto zariadenia spred zlúčenia sú v automatickej zálohe %2$s. Môžete ich importovať v ponuke Záloha a obnovenie.</string>
   <string name="sync_join_waits">Synchronizácia %s čaká: jej dáta v cloude chýbajú alebo nie sú úplné (iné zariadenie možno ešte kopíruje svoje dáta do cloudu). Na tomto zariadení sa nič nezmenilo. Ak sa chcete rozhodnúť, čo robiť, otvorte nastavenia synchronizácie.</string>
   <string name="sync_merge_patch_gap">%s sa nepodarilo zlúčiť: na serveri chýbajú zmeny z iného zariadenia. Údaje tohto zariadenia ostali nezmenené a jeho synchronizácia je vypnutá. Znova zapnite jeho synchronizáciu, aby sa zlúčilo bez chýbajúcich zmien, alebo namiesto toho skopírujte údaje z cloudu, čím sa nahradia údaje tohto zariadenia.</string>
   <string name="sync_merge_skip_gap_lead">Preskočiť chýbajúce zmeny a zlúčiť %s?</string>
@@ -2609,4 +2632,28 @@ Režim opakovania bol vypnutý, pretože
   <string name="welcome_redownload_hint">Nájdené predchádzajúce dokumenty</string>
   <string name="welcome_redownload_hint_action">Stiahnuť znova</string>
   <string name="error_opening_link">Odkaz sa nepodarilo otvoriť. Nenašla sa aplikácia, ktorá by dokázala spracovať: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Mená, názvy a témy</string>
+  <string name="knowledge_graph_people">Osoby</string>
+  <string name="knowledge_graph_places">Miesta</string>
+  <string name="knowledge_graph_events">Udalosti</string>
+  <string name="knowledge_graph_themes">Témy</string>
+  <string name="knowledge_graph_groups">Skupiny</string>
+  <string name="knowledge_graph_beings">Duchovné bytosti</string>
+  <string name="knowledge_graph_things">Veci</string>
+  <string name="knowledge_graph_person">Osoba</string>
+  <string name="knowledge_graph_place">Miesto</string>
+  <string name="knowledge_graph_event">Udalosť</string>
+  <string name="knowledge_graph_theme">Téma</string>
+  <string name="knowledge_graph_group">Skupina</string>
+  <string name="knowledge_graph_being">Duchovná bytosť</string>
+  <string name="knowledge_graph_thing">Vec</string>
+  <string name="knowledge_graph_expand">Rozbaliť: %1$s</string>
+  <string name="knowledge_graph_collapse">Zbaliť: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Úroveň %1$d</string>
+  <string name="knowledge_graph_no_matches">Žiadne zhody</string>
+  <string name="knowledge_graph_not_installed">Biblický znalostný graf nie je nainštalovaný.</string>
+  <string name="knowledge_graph_results_cut">Počet zobrazených položiek je obmedzený na %1$d. Ak chcete zoznam zúžiť, napíšte viac písmen.</string>
+  <string name="knowledge_graph_themes_cut">Niektoré zoznamy tém zobrazujú len prvé položky (limit: %1$d). Ostatné nájdete vyhľadávaním.</string>
 </resources>

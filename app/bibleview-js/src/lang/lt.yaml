@@ -65,6 +65,7 @@ verseShare: Bendrinti
 verseSpeak: Klausytis
 verseCompare: Lyginti
 verseMemorize: Išmokti mintinai
+exploreButton: Tyrinėti
 verseNote: Pastaba
 verseMyNotes: Mano pastabos
 verseParagraphBreak: Pastraipa
@@ -131,3 +132,190 @@ aiDocumentDelete: Ištrinti
 aiDocumentsName: DI dokumentai
 aiGeneratedBy: "Sugeneravo %s"
 aiGeneratedByWithModel: "Sugeneravo %s (%s)"
+kgGraphName: Biblijos žinių grafas
+kgStart: Pradžios puslapis
+kgExplore: Tyrinėti
+kgWord: Žodis
+kgChoice: Pasirinkite
+kgChoiceSeveral: Šį vardą turi daugiau nei vienas asmuo ar vieta
+kgChoiceOne: Ką gali reikšti šis vardas
+kgChoiceReferred: Į ką ar ką nurodo šis žodis
+kgNotThisOne: Ne tas? Kiti tokiu pat vardu čia
+kgNotThisOneReferred: Ne tas? Kiti čia
+kgOpenPage: Atverti puslapį
+kgOpenStart: Atverti pradžios puslapį
+kgOpenDictionary: Atverti žodyne
+kgTabSeveral: Keli
+kgTabThemes: Temos
+kgShowAll: "Rodyti visus (%s)"
+kgPartOf: "%1$s iš %2$s"
+kgLoading: Įkeliama…
+kgLoadFailed: Nepavyko to perskaityti.
+kgSources: Šaltiniai
+kgNothingHere: Žinių grafe nieko nėra apie šias eilutes.
+kgNotFoundTitle: Puslapis nerastas
+kgNotFound: Įdiegtoje žinių grafo versijoje šio puslapio nėra.
+kgUnavailableTitle: Nepasiekiama
+kgUnavailable: Žinių grafas neįdiegtas arba ši programėlės versija negali jo perskaityti.
+kgOtherNames: Taip pat vadinama
+kgDictionary: Žodynas
+kgRoute: Maršrutas
+kgOthers: "Kiti duomenys: %s"
+kgMentionCount: "paminėjimų: %s"
+kgMentionTotal: "Paminėjimų: %s"
+kgConfidence: "patikimumas %s %%"
+kgAbout: "apie %s"
+kgAboutIn: "apie %1$s (%2$s)"
+kgYearBc: "%s m. pr. Kr."
+kgYearAd: "%s m. po Kr."
+kgYearsBcToAd: "%1$s m. pr. Kr. – %2$s m. po Kr."
+kgChronology_ussher: Ašerio chronologija
+kgCertainty_uncertain: neaišku
+kgType_person: Asmuo
+kgType_group: Grupė
+kgType_being: Dvasinė būtybė
+kgType_place: Vieta
+kgType_event: Įvykis
+kgType_theme: Tema
+kgType_thing: Daiktas
+kgTypes_person: Asmenys
+kgTypes_group: Grupės
+kgTypes_being: Dvasinės būtybės
+kgTypes_place: Vietos
+kgTypes_event: Įvykiai
+kgTypes_theme: Temos
+kgTypes_thing: Daiktai
+kgFact_role: Vaidmuo
+kgFact_tribe: Giminė
+kgFact_age_at_death: Amžius mirštant
+kgFact_occupation: Užsiėmimas
+kgSection_family: Šeima
+kgSection_family_father: Tėvas
+kgSection_family_mother: Motina
+kgSection_family_partners: Sutuoktiniai ir partneriai
+kgSection_family_children: Vaikai
+kgSection_family_siblings: Broliai ir seserys
+kgSection_family_kin: Giminaičiai
+kgSection_sameAs: Tapatybė
+kgSection_memberOf: Priklauso grupei
+kgSection_members: Nariai
+kgSection_places: Vietos
+kgSection_people: Asmenys
+kgSection_partOf: Yra dalis
+kgSection_parts: Dalys
+kgSection_events: Įvykiai
+kgSection_participants: Kas dalyvauja
+kgSection_location: Vieta
+kgSection_location_origin: Iš
+kgSection_location_waypoint: Per
+kgSection_location_destination: Į
+kgSection_before: Anksčiau
+kgSection_after: Vėliau
+kgSection_time: Laikas
+kgSection_time_birth: Gimimas
+kgSection_time_event: Laikas
+kgSection_time_death: Mirtis
+kgSection_themes: Temos
+kgSection_broader: Platesnės temos
+kgSection_narrower: Siauresnės temos
+kgSection_related: Susiję
+kgNearby: Netoliese esančios vietos
+kgSection_contrast: Priešprieša
+kgSection_words: Žodžiai
+kgSection_tagged: Susiję su šia tema
+kgPassage: Ištrauka
+kgSection_passages_primary: Pagrindinės ištraukos
+kgSection_passages_secondary: Kitos ištraukos
+kgSection_passages_reference: Minima ištraukose
+kgSection_locations: Galimos vietos
+kgSection_mentions: Paminėjimai
+kgSection_named: Čia įvardyta
+kgSection_referred: Minima neįvardijant
+kgSection_others: Taip pat kalbama apie
+kgSection_candidates: Čia galimi
+kgSection_entities: Susiję su šiuo žodžiu
+kgPredicateRole_legal: teisinis
+kgPredicateRole_adoptive: įvaikinimo ryšys
+kgPredicateRole_step: įseserystės ar įbrolystės ryšys
+kgPredicateRole_concubine: sugulovystė
+kgPredicateRole_betrothed: sužadėtuvės
+kgPredicateRole_half_sibling: netikri broliai ar seserys
+kgPredicateRole_ancestor: protėvis
+kgPredicateRole_descendant: palikuonis
+kgPredicateRole_same_as: Tas pats kaip
+kgPredicateRole_possibly_same_as: Galbūt tas pats kaip
+kgPredicateRole_born_in: Gimė
+kgPredicateRole_lived_in: Gyveno
+kgPredicateRole_died_in: Mirė
+kgPredicateRole_origin: iš čia
+kgPredicateRole_waypoint: per čia
+kgPredicateRole_destination: į čia
+kgPassage_secondary: probėgšmiais
+kgPassage_reference: paminėta
+kgReferredMark: Paties vardo šioje eilutėje nėra, tik žodis, pavyzdžiui, „jis“ arba „ten“.
+kgShowTree: Rodyti šeimos medį
+kgShowOnMap: Rodyti žemėlapyje
+kgMapOfChapter: Šio skyriaus žemėlapis
+kgShowTimeline: Rodyti laiko juostą
+kgZoomIn: Priartinti
+kgZoomOut: Atitolinti
+kgTree: Šeimos medis
+kgTreeEmpty: Žinių grafe nėra šio asmens šeimos ryšių.
+kgTreeOnlySiblings: Žinomi tik šio asmens broliai ir seserys.
+kgTreeOf: "Šeimos medis: %s"
+kgTreeEarlier: Ankstesnės kartos
+kgTreeLater: Vėlesnės kartos
+kgTreeSiblings: Broliai ir seserys
+kgOpenPageOf: "Atverti puslapį: %s"
+kgTreeDashed: "Brūkšninė linija: neaišku"
+kgTreeDotted: "Taškinė linija: protėvis, tarp jų nežinomas kartų skaičius"
+kgTreeDouble: "Dviguba linija: partneriai"
+kgTreeRing: "Žiedas po partneriu: vaikas, kurio kitas iš tėvų nebūtinai yra aukščiau parodytas partneris"
+kgTreeOmitted: Kai kurios ilgos linijos praleistos. Skiltyje „Medis tekstu“ pateikti visi ryšiai.
+kgTreeSons: "Sūnūs: %s"
+kgTreeDaughters: "Dukterys: %s"
+kgTreeChildren: "Vaikai: %s"
+kgTreeSome: "kai kurie: %s"
+kgTreeSomeMeans: "„kai kurie“: tinka tik kai kuriems langelyje esantiems vaikams; paspauskite jį, kad pamatytumėte, kuriems"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Medis tekstu
+kgTreeParents: Tėvai
+kgTreeAncestors: Protėviai
+kgMap: Žemėlapis
+kgMapEmpty: Nė vienos čia esančios vietos padėtis nežinoma.
+kgNotLocated: Vieta nenustatyta
+kgMapHint: Palieskite vietą, kad apie ją paskaitytumėte.
+kgMapShowAll: Rodyti visas vietas
+kgMapOf: "Žemėlapis: %s"
+kgMapShowPlace: "Rodyti žemėlapyje: %s"
+kgMapClose: Užverti
+kgMapSeveral: Čia kelios vietos
+kgMapOtherPositions: "Kitos siūlomos padėtys: %s"
+kgMapOtherPosition: kita siūloma padėtis
+kgMapDoubtPosition: padėtis neaiški
+kgMapDoubtPlace: neaišku, ar tai priklauso šiam žemėlapiui
+kgMapDoubtBoth: "neaišku: nei padėtis, nei ar tai priklauso šiam žemėlapiui"
+kgMapDoubtJourneyOf: "neaišku, ar %s priklauso šiai kelionei"
+kgMapDoubtJourneyIn: "neaišku, ar %s pasakoja apie šią kelionę"
+kgMapDoubtPart: neaišku, ar tai kelionės dalis
+kgMapDoubtStop: neaišku, ar kelionė ėjo per čia
+kgMapNoPosition: padėtis nežinoma
+kgMapOnlyJourney: Rodyti tik šią kelionę
+kgMapOnlyPart: Rodyti tik šią dalį
+kgMapLegendDoubt: "Brūkšninė linija: neaišku"
+kgMapLegendSkipped: "Brūkšninė linija: eina per vietą, kurios padėtis nežinoma"
+kgMapLegendHollow: "Tuščiaviduris ženklas: neaišku"
+kgTimeline: Laiko juosta
+kgTimelineEmpty: Žinių grafe čia nėra įvykių.
+kgTimelineOf: "Įvykiai: %s"
+kgTimelineShowAll: Rodyti visus įvykius
+kgYearsAreEstimates: "Metai apytiksliai (%s)"
+kgYearUncertain: metai neaiškūs
+kgYearUncertainTitle: Neaiškūs metai
+kgYearUncertainIn: "Metai neaiškūs. Metai apytiksliai (%s)."
+kgYearUncertainText: Metai neaiškūs.
+kgTimelineTimeUncertain: laikas neaiškus
+kgTimelinePartUncertain: dalyvavimas neaiškus
+kgTimelinePlaceUncertain: vieta neaiški
+kgTimelineEarlier: Rodyti ankstesnius įvykius
+kgTimelineLater: Rodyti vėlesnius įvykius

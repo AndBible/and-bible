@@ -1207,6 +1207,7 @@ http://www.heartlight.org 准予使用
   <string name="book_menu_group_by_category">按書卷類別分組</string>
   <string name="book_menu_show_long_book_name">顯示詳細書名</string>
   <string name="book_menu_show_progress_bars">顯示進度條</string>
+  <string name="book_menu_high_contrast">高對比</string>
   <string name="book_menu_full_screen">全螢幕</string>
   <string name="reset_workspace_labels">你想重設此工作區的自動標示及最愛設定嗎？</string>
   <string name="clear_auto_assign_labels">清除自動指派標籤</string>
@@ -1274,6 +1275,8 @@ http://www.heartlight.org 准予使用
   <string name="start_offset">起始偏移</string>
   <string name="end_offset">結束偏移</string>
   <string name="custom_icon">自訂圖示</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">章節化</string>
   <string name="last_updated_at">最後更新時間</string>
   <string name="bookmark_notes">書籤備註</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1354,6 +1357,8 @@ http://www.heartlight.org 准予使用
   <string name="sync_group_n">小組 %d</string>
   <string name="disable_sync">停用同步</string>
   <string name="open_in_window">在視窗中打開結果</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">視窗顯示前 %1$d 筆結果（共 %2$d 筆）</string>
   <string name="open_result_in_links_window">在連結視窗中開啟結果</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1983,6 +1988,16 @@ http://www.heartlight.org 准予使用
   <string name="show_secret">顯示</string>
   <string name="hide_secret">隱藏</string>
   <string name="ai_documents_name">AI 文件</string>
+  <string name="knowledge_graph_explore">探索</string>
+  <string name="knowledge_graph_document_name">聖經知識圖譜</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">聖經中的人物、地點、事件和主題，以相互連結的頁面呈現</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">地圖</string>
+  <string name="knowledge_graph_timeline">時間軸</string>
+  <string name="knowledge_graph_tree">家譜</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s：%2$s</string>
   <string name="ai_documents_description">由 AI 自動產生的文件</string>
   <string name="my_document_save_changes">儲存變更？</string>
   <string name="my_document_no_description">無描述</string>
@@ -2461,6 +2476,14 @@ http://www.heartlight.org 准予使用
   <string name="sync_too_old_lead">此應用程式版本過舊，無法同步%s。</string>
   <string name="sync_patch_gap">%s 的同步已暫停：伺服器上缺少來自其他裝置的變更。在缺少的變更送達或您略過它們之前，來自您所有裝置的傳入變更都會暫停；此裝置上的變更仍會繼續上傳。若要略過，請開啟同步設定。</string>
   <string name="sync_upload_refused_report">您對 %s 的變更在連續多次同步中都無法上傳：伺服器拒絕了新檔案。來自其他裝置的變更仍會送達。請將此問題回報給開發人員。</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s：與雲端的合併中斷了。此裝置在合併前的自有資料已回復，其同步已關閉。若要再次合併，請開啟其同步。</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">中斷之後所使用的資料保存在自動備份 %s 中。您可以在「備份及回復」中匯入。</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s：先前與雲端的合併中斷了。中斷之後所使用的資料保存在自動備份 %2$s 中。您可以在「備份及回復」中匯入。</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s：先前與雲端的合併中斷了。此裝置上現有的資料會繼續使用，其同步已關閉。此裝置在合併前的資料保存在自動備份 %2$s 中。您可以在「備份及回復」中匯入。</string>
   <string name="sync_join_waits">%s 的同步正在等待：其雲端資料遺失或不完整（可能有其他裝置仍在將資料複製到雲端）。此裝置上沒有任何變更。若要決定如何處理，請開啟同步設定。</string>
   <string name="sync_merge_patch_gap">無法合併 %s：伺服器上缺少來自其他裝置的變更。此裝置的資料未變動，且其同步已關閉。您可以重新開啟其同步，在不含缺少變更的情況下合併，或改為複製雲端的資料（這會取代此裝置本身的資料）。</string>
   <string name="sync_merge_skip_gap_lead">要略過缺少的變更並合併 %s 嗎？</string>
@@ -2544,4 +2567,28 @@ http://www.heartlight.org 准予使用
   <string name="welcome_redownload_hint">發現先前的文件</string>
   <string name="welcome_redownload_hint_action">重新下載</string>
   <string name="error_opening_link">無法開啟連結。找不到可處理以下內容的應用程式：%s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">名稱與主題</string>
+  <string name="knowledge_graph_people">人物</string>
+  <string name="knowledge_graph_places">地點</string>
+  <string name="knowledge_graph_events">事件</string>
+  <string name="knowledge_graph_themes">主題</string>
+  <string name="knowledge_graph_groups">群體</string>
+  <string name="knowledge_graph_beings">靈界存有</string>
+  <string name="knowledge_graph_things">事物</string>
+  <string name="knowledge_graph_person">人物</string>
+  <string name="knowledge_graph_place">地點</string>
+  <string name="knowledge_graph_event">事件</string>
+  <string name="knowledge_graph_theme">主題</string>
+  <string name="knowledge_graph_group">群體</string>
+  <string name="knowledge_graph_being">靈界存有</string>
+  <string name="knowledge_graph_thing">事物</string>
+  <string name="knowledge_graph_expand">展開%1$s</string>
+  <string name="knowledge_graph_collapse">收合%1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">第 %1$d 層</string>
+  <string name="knowledge_graph_no_matches">沒有符合的項目</string>
+  <string name="knowledge_graph_not_installed">尚未安裝聖經知識圖譜。</string>
+  <string name="knowledge_graph_results_cut">僅顯示前 %1$d 項。輸入更多文字以縮小範圍。</string>
+  <string name="knowledge_graph_themes_cut">部分主題清單僅顯示前 %1$d 項。請以搜尋尋找其他主題。</string>
 </resources>

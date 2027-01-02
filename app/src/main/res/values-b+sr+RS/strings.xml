@@ -1218,6 +1218,7 @@
   <string name="book_menu_group_by_category">Групиши књиге по категоријама</string>
   <string name="book_menu_show_long_book_name">Прикажи дуго име књиге</string>
   <string name="book_menu_show_progress_bars">Прикажи траке напретка</string>
+  <string name="book_menu_high_contrast">Висок контраст</string>
   <string name="book_menu_full_screen">Цео екран</string>
   <string name="reset_workspace_labels">Да ли желите да ресетује ауто-додељивање и омиљена подешавања за ову радну површ?</string>
   <string name="clear_auto_assign_labels">Обриши ознаке за аутоматско додељивање</string>
@@ -1285,6 +1286,8 @@
   <string name="start_offset">Почетни помак</string>
   <string name="end_offset">Крајњи помак</string>
   <string name="custom_icon">Прилагођена икона</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Версификација</string>
   <string name="last_updated_at">Последња измена</string>
   <string name="bookmark_notes">Белешке обележивача</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1363,6 +1366,8 @@
   <string name="sync_group_n">Група %d</string>
   <string name="disable_sync">Онемогући усклађивање</string>
   <string name="open_in_window">Отвори резултате у прозору</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Прозор приказује првих %1$d од %2$d резултата</string>
   <string name="open_result_in_links_window">Отвори резултат у прозору веза</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1991,6 +1996,16 @@
   <string name="show_secret">Прикажи</string>
   <string name="hide_secret">Сакриј</string>
   <string name="ai_documents_name">ВИ документи</string>
+  <string name="knowledge_graph_explore">Истражи</string>
+  <string name="knowledge_graph_document_name">Библијски граф знања</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Особе, места, догађаји и теме Библије као повезане странице</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Карта</string>
+  <string name="knowledge_graph_timeline">Временска линија</string>
+  <string name="knowledge_graph_tree">Породично стабло</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Документи које аутоматски генерише ВИ</string>
   <string name="my_document_save_changes">Сачувати измене?</string>
   <string name="my_document_no_description">Нема описа</string>
@@ -2483,6 +2498,14 @@
   <string name="sync_too_old_lead">Ова апликација је превише стара за синхронизацију: %s.</string>
   <string name="sync_patch_gap">Синхронизација за %s је паузирана: на серверу недостају промене са другог уређаја. Долазне промене са свих ваших уређаја су паузиране док не стигну недостајуће промене или док их не прескочите; промене са овог уређаја се и даље отпремају. Да бисте их прескочили, отворите подешавања синхронизације.</string>
   <string name="sync_upload_refused_report">Ваше промене у %s није било могуће отпремити у неколико узастопних синхронизација: сервер одбија нови фајл. Промене са ваших осталих уређаја и даље стижу. Пријавите овај проблем програмерима.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: спајање са облаком је прекинуто. Враћени су подаци овог уређаја од пре спајања, а синхронизација је искључена. Да бисте поново спојили податке, укључите синхронизацију.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Подаци који су били у употреби после прекида налазе се у аутоматској резервној копији %s. Можете их увести у менију Резервна копија и враћање.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: спајање са облаком је раније прекинуто. Подаци који су били у употреби после прекида налазе се у аутоматској резервној копији %2$s. Можете их увести у менију Резервна копија и враћање.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: спајање са облаком је раније прекинуто. Подаци који су сада на овом уређају остају у употреби, а синхронизација је искључена. Подаци овог уређаја од пре спајања налазе се у аутоматској резервној копији %2$s. Можете их увести у менију Резервна копија и враћање.</string>
   <string name="sync_join_waits">Синхронизација за %s чека: њени подаци у облаку недостају или нису потпуни (други уређај можда још копира своје податке у облак). Ништа се није променило на овом уређају. Да бисте одлучили шта да радите, отворите подешавања синхронизације.</string>
   <string name="sync_merge_patch_gap">%s није могло бити спојено: на серверу недостају промене са другог уређаја. Подаци овог уређаја су непромењени, а његова синхронизација је искључена. Поново укључите његову синхронизацију да бисте спојили без недостајућих промена или уместо тога копирајте податке из облака, који замењују сопствене податке овог уређаја.</string>
   <string name="sync_merge_skip_gap_lead">Прескочити недостајуће промене и спојити %s?</string>
@@ -2574,4 +2597,28 @@
   <string name="welcome_redownload_hint">Пронађени су претходни документи</string>
   <string name="welcome_redownload_hint_action">Преузми поново</string>
   <string name="error_opening_link">Није могуће отворити везу. Није пронађена апликација која може да обради: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Имена и теме</string>
+  <string name="knowledge_graph_people">Особе</string>
+  <string name="knowledge_graph_places">Места</string>
+  <string name="knowledge_graph_events">Догађаји</string>
+  <string name="knowledge_graph_themes">Теме</string>
+  <string name="knowledge_graph_groups">Групе</string>
+  <string name="knowledge_graph_beings">Духовна бића</string>
+  <string name="knowledge_graph_things">Ствари</string>
+  <string name="knowledge_graph_person">Особа</string>
+  <string name="knowledge_graph_place">Место</string>
+  <string name="knowledge_graph_event">Догађај</string>
+  <string name="knowledge_graph_theme">Тема</string>
+  <string name="knowledge_graph_group">Група</string>
+  <string name="knowledge_graph_being">Духовно биће</string>
+  <string name="knowledge_graph_thing">Ствар</string>
+  <string name="knowledge_graph_expand">Прошири: %1$s</string>
+  <string name="knowledge_graph_collapse">Скупи: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Ниво %1$d</string>
+  <string name="knowledge_graph_no_matches">Нема резултата</string>
+  <string name="knowledge_graph_not_installed">Библијски граф знања није инсталиран.</string>
+  <string name="knowledge_graph_results_cut">Приказано је само првих %1$d. Унесите још слова да бисте сузили листу.</string>
+  <string name="knowledge_graph_themes_cut">Неке листе тема приказују само првих %1$d. Претражите да бисте нашли остале.</string>
 </resources>

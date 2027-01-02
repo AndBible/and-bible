@@ -1126,6 +1126,7 @@
   <string name="book_menu_group_by_category">کتابیں زمرے کے مطابق گروپ کریں</string>
   <string name="book_menu_show_long_book_name">کتاب کا مکمل نام دکھائیں</string>
   <string name="book_menu_show_progress_bars">پیشرفت بار دکھائیں</string>
+  <string name="book_menu_high_contrast">زیادہ کنٹراسٹ</string>
   <string name="book_menu_full_screen">فل اسکرین</string>
   <string name="reset_workspace_labels">کیا آپ اس ورک اسپیس کے لیے خودکار تفویض اور پسندیدہ ترتیبات ری سیٹ کرنا چاہتے ہیں؟</string>
   <string name="clear_auto_assign_labels">خود کار تفویض لیبل صاف کریں</string>
@@ -1193,6 +1194,8 @@
   <string name="start_offset">شروع آف سیٹ</string>
   <string name="end_offset">اختتام آف سیٹ</string>
   <string name="custom_icon">کسٹم آئیکن</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">آیت شماری کا نظام</string>
   <string name="last_updated_at">آخری اپ ڈیٹ</string>
   <string name="bookmark_notes">بک مارک نوٹس</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1262,6 +1265,8 @@
   <string name="sync_group_n">گروپ %d</string>
   <string name="disable_sync">ہم آہنگی غیر فعال کریں</string>
   <string name="open_in_window">نتائج ایک ونڈو میں کھولیں</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">ونڈو میں %2$d میں سے پہلے %1$d نتائج دکھائے گئے ہیں</string>
   <string name="open_result_in_links_window">نتیجہ لنکس ونڈو میں کھولیں</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1886,6 +1891,16 @@
   <string name="show_secret">دکھائیں</string>
   <string name="hide_secret">چھپائیں</string>
   <string name="ai_documents_name">AI دستاویزات</string>
+  <string name="knowledge_graph_explore">کھوجیں</string>
+  <string name="knowledge_graph_document_name">بائبل نالج گراف</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">بائبل کے لوگ، مقامات، واقعات اور موضوعات، باہم منسلک صفحات کی صورت میں</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">نقشہ</string>
+  <string name="knowledge_graph_timeline">ٹائم لائن</string>
+  <string name="knowledge_graph_tree">شجرۂ نسب</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI سے خودکار طور پر بنائی گئی دستاویزات</string>
   <string name="my_document_save_changes">تبدیلیاں محفوظ کریں؟</string>
   <string name="my_document_no_description">کوئی تفصیل نہیں</string>
@@ -2371,6 +2386,14 @@
   <string name="sync_too_old_lead">یہ ایپ %s کو سنک کرنے کے لیے بہت پرانی ہے۔</string>
   <string name="sync_patch_gap">%s کی سنک روک دی گئی ہے: سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں۔ آپ کے تمام ڈیوائسز سے آنے والی تبدیلیاں اس وقت تک رکی رہیں گی جب تک غائب تبدیلیاں پہنچ نہ جائیں یا آپ انہیں چھوڑ نہ دیں؛ اس ڈیوائس پر آپ کی تبدیلیاں اب بھی اپ لوڈ ہوتی ہیں۔ انہیں چھوڑنے کے لیے سنک کی ترتیبات کھولیں۔</string>
   <string name="sync_upload_refused_report">%s میں آپ کی تبدیلیاں لگاتار کئی سنک میں اپ لوڈ نہیں ہو سکیں: سرور نئی فائل قبول نہیں کر رہا۔ آپ کے دوسرے ڈیوائسز کی تبدیلیاں اب بھی آ رہی ہیں۔ براہ کرم اس مسئلے کی اطلاع ڈیولپرز کو دیں۔</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: کلاؤڈ کے ساتھ ضم کرنے کا عمل منقطع ہو گیا۔ ضم کرنے سے پہلے کا اس ڈیوائس کا اپنا ڈیٹا واپس آ گیا ہے، اور اس کی ہم آہنگی بند ہے۔ دوبارہ ضم کرنے کے لیے اس کی ہم آہنگی آن کریں۔</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">انقطاع کے بعد زیرِ استعمال ڈیٹا خودکار بیک اپ %s میں موجود ہے۔ آپ اسے “بیک اپ اور بحالی” میں درآمد کر سکتے ہیں۔</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: کلاؤڈ کے ساتھ ضم کرنے کا عمل پہلے منقطع ہو گیا تھا۔ انقطاع کے بعد زیرِ استعمال ڈیٹا خودکار بیک اپ %2$s میں موجود ہے۔ آپ اسے “بیک اپ اور بحالی” میں درآمد کر سکتے ہیں۔</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: کلاؤڈ کے ساتھ ضم کرنے کا عمل پہلے منقطع ہو گیا تھا۔ اس ڈیوائس پر اب موجود ڈیٹا زیرِ استعمال رہے گا، اور اس کی ہم آہنگی بند ہے۔ ضم کرنے سے پہلے کا اس ڈیوائس کا ڈیٹا خودکار بیک اپ %2$s میں موجود ہے۔ آپ اسے “بیک اپ اور بحالی” میں درآمد کر سکتے ہیں۔</string>
   <string name="sync_join_waits">%s کی ہم وقت سازی انتظار میں ہے: کلاؤڈ میں اس کا ڈیٹا موجود نہیں یا مکمل نہیں (ممکن ہے کوئی دوسرا آلہ ابھی اپنا ڈیٹا کلاؤڈ میں نقل کر رہا ہو)۔ اس آلے پر کچھ تبدیل نہیں ہوا۔ آگے کیا کرنا ہے، یہ طے کرنے کے لیے ہم وقت سازی کی ترتیبات کھولیں۔</string>
   <string name="sync_merge_patch_gap">%s کو ضم نہیں کیا جا سکا: سرور پر دوسرے ڈیوائس کی تبدیلیاں غائب ہیں۔ اس ڈیوائس کا ڈیٹا بدلا نہیں ہے اور اس کی سنک بند ہے۔ غائب تبدیلیوں کے بغیر ضم کرنے کے لیے اس کی سنک دوبارہ آن کریں، یا اس کے بجائے کلاؤڈ کا ڈیٹا کاپی کریں، جو اس ڈیوائس کے اپنے ڈیٹا کو بدل دے گا۔</string>
   <string name="sync_merge_skip_gap_lead">غائب تبدیلیاں چھوڑ کر %s کو ضم کریں؟</string>
@@ -2458,4 +2481,28 @@
   <string name="welcome_redownload_hint">پچھلی دستاویزات ملیں</string>
   <string name="welcome_redownload_hint_action">دوبارہ ڈاؤنلوڈ کریں</string>
   <string name="error_opening_link">لنک نہیں کھل سکا۔ اسے سنبھالنے کے لیے کوئی ایپ نہیں ملی: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">نام اور موضوعات</string>
+  <string name="knowledge_graph_people">لوگ</string>
+  <string name="knowledge_graph_places">مقامات</string>
+  <string name="knowledge_graph_events">واقعات</string>
+  <string name="knowledge_graph_themes">موضوعات</string>
+  <string name="knowledge_graph_groups">گروہ</string>
+  <string name="knowledge_graph_beings">روحانی ہستیاں</string>
+  <string name="knowledge_graph_things">چیزیں</string>
+  <string name="knowledge_graph_person">شخص</string>
+  <string name="knowledge_graph_place">مقام</string>
+  <string name="knowledge_graph_event">واقعہ</string>
+  <string name="knowledge_graph_theme">موضوع</string>
+  <string name="knowledge_graph_group">گروہ</string>
+  <string name="knowledge_graph_being">روحانی ہستی</string>
+  <string name="knowledge_graph_thing">چیز</string>
+  <string name="knowledge_graph_expand">%1$s کو پھیلائیں</string>
+  <string name="knowledge_graph_collapse">%1$s کو سمیٹیں</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">سطح %1$d</string>
+  <string name="knowledge_graph_no_matches">کوئی مطابقت نہیں</string>
+  <string name="knowledge_graph_not_installed">“بائبل نالج گراف” انسٹال نہیں ہے۔</string>
+  <string name="knowledge_graph_results_cut">صرف پہلے %1$d دکھائے گئے ہیں۔ فہرست محدود کرنے کے لیے مزید حروف لکھیں۔</string>
+  <string name="knowledge_graph_themes_cut">موضوعات کی کچھ فہرستوں میں صرف پہلے %1$d دکھائے جاتے ہیں۔ باقی تلاش کے ذریعے ڈھونڈیں۔</string>
 </resources>

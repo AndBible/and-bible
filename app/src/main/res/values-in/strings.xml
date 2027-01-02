@@ -1159,6 +1159,7 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="book_menu_group_by_category">Kelompokkan kitab berdasarkan kategori</string>
   <string name="book_menu_show_long_book_name">Tampilkan nama kitab panjang</string>
   <string name="book_menu_show_progress_bars">Tampilkan bilah kemajuan</string>
+  <string name="book_menu_high_contrast">Kontras tinggi</string>
   <string name="book_menu_full_screen">Layar Penuh</string>
   <string name="reset_workspace_labels">Apakah Anda ingin mengatur ulang pengaturan penetapan otomatis dan favorit untuk ruang kerja ini?</string>
   <string name="clear_auto_assign_labels">Hapus label tetapan otomatis</string>
@@ -1226,6 +1227,8 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="start_offset">Offset Awal</string>
   <string name="end_offset">Offset Akhir</string>
   <string name="custom_icon">Ikon Kustom</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versifikasi</string>
   <string name="last_updated_at">Terakhir diperbarui pada</string>
   <string name="bookmark_notes">Catatan penanda buku</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1295,6 +1298,8 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="sync_group_n">Grup %d</string>
   <string name="disable_sync">Nonaktifkan sinkronisasi</string>
   <string name="open_in_window">Buka hasil di jendela</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Jendela menampilkan %1$d pertama dari %2$d hasil</string>
   <string name="open_result_in_links_window">Buka hasil di jendela tautan</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1918,6 +1923,16 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="show_secret">Tampilkan</string>
   <string name="hide_secret">Sembunyikan</string>
   <string name="ai_documents_name">Dokumen AI</string>
+  <string name="knowledge_graph_explore">Jelajahi</string>
+  <string name="knowledge_graph_document_name">Graf Pengetahuan Alkitab</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Tokoh, tempat, peristiwa, dan tema Alkitab sebagai halaman yang saling tertaut</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Peta</string>
+  <string name="knowledge_graph_timeline">Linimasa</string>
+  <string name="knowledge_graph_tree">Silsilah</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Dokumen yang dibuat otomatis oleh AI</string>
   <string name="my_document_save_changes">Simpan perubahan?</string>
   <string name="my_document_no_description">Tidak ada deskripsi</string>
@@ -2396,6 +2411,14 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyinkronkan %s.</string>
   <string name="sync_patch_gap">Sinkronisasi %s dijeda: perubahan dari perangkat lain tidak ada di server. Perubahan masuk dari semua perangkat Anda dijeda sampai perubahan yang hilang tiba atau Anda melewatinya; perubahan Anda di perangkat ini tetap diunggah. Untuk melewatinya, buka pengaturan sinkronisasi.</string>
   <string name="sync_upload_refused_report">Perubahan Anda pada %s tidak dapat diunggah dalam beberapa sinkronisasi berturut-turut: server menolak file baru. Perubahan dari perangkat Anda yang lain tetap masuk. Mohon laporkan masalah ini kepada pengembang.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: penggabungan dengan cloud terputus. Data milik perangkat ini dari sebelum penggabungan sudah dikembalikan, dan sinkronisasinya nonaktif. Untuk menggabungkan lagi, aktifkan sinkronisasinya.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Data yang digunakan setelah gangguan tersebut ada di cadangan otomatis %s. Anda dapat mengimpornya di Cadangkan &amp; Pulihkan.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: penggabungan dengan cloud sebelumnya terputus. Data yang digunakan setelah gangguan tersebut ada di cadangan otomatis %2$s. Anda dapat mengimpornya di Cadangkan &amp; Pulihkan.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: penggabungan dengan cloud sebelumnya terputus. Data yang sekarang ada di perangkat ini tetap digunakan, dan sinkronisasinya nonaktif. Data perangkat ini dari sebelum penggabungan ada di cadangan otomatis %2$s. Anda dapat mengimpornya di Cadangkan &amp; Pulihkan.</string>
   <string name="sync_join_waits">Sinkronisasi %s sedang menunggu: datanya di cloud hilang atau belum lengkap (mungkin perangkat lain masih menyalin datanya ke cloud). Tidak ada yang berubah di perangkat ini. Untuk memutuskan apa yang harus dilakukan, buka pengaturan sinkronisasi.</string>
   <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan dari perangkat lain tidak ada di server. Data perangkat ini tidak berubah dan sinkronisasinya nonaktif. Aktifkan kembali sinkronisasinya untuk menggabungkan tanpa perubahan yang hilang, atau salin data cloud sebagai gantinya, yang akan menggantikan data milik perangkat ini.</string>
   <string name="sync_merge_skip_gap_lead">Lewati perubahan yang hilang dan gabungkan %s?</string>
@@ -2479,4 +2502,28 @@ Menu konteks Pengaturan Penanda Buku memungkinkan penanda buku untuk dikelompokk
   <string name="welcome_redownload_hint">Dokumen sebelumnya ditemukan</string>
   <string name="welcome_redownload_hint_action">Unduh ulang</string>
   <string name="error_opening_link">Tidak dapat membuka tautan. Tidak ada aplikasi yang dapat menangani: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nama dan tema</string>
+  <string name="knowledge_graph_people">Tokoh</string>
+  <string name="knowledge_graph_places">Tempat</string>
+  <string name="knowledge_graph_events">Peristiwa</string>
+  <string name="knowledge_graph_themes">Tema</string>
+  <string name="knowledge_graph_groups">Kelompok</string>
+  <string name="knowledge_graph_beings">Makhluk rohani</string>
+  <string name="knowledge_graph_things">Benda</string>
+  <string name="knowledge_graph_person">Tokoh</string>
+  <string name="knowledge_graph_place">Tempat</string>
+  <string name="knowledge_graph_event">Peristiwa</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Kelompok</string>
+  <string name="knowledge_graph_being">Makhluk rohani</string>
+  <string name="knowledge_graph_thing">Benda</string>
+  <string name="knowledge_graph_expand">Bentangkan %1$s</string>
+  <string name="knowledge_graph_collapse">Ciutkan %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Tingkat %1$d</string>
+  <string name="knowledge_graph_no_matches">Tidak ada yang cocok</string>
+  <string name="knowledge_graph_not_installed">Graf Pengetahuan Alkitab belum dipasang.</string>
+  <string name="knowledge_graph_results_cut">Hanya %1$d pertama yang ditampilkan. Ketik lebih banyak huruf untuk mempersempit daftar.</string>
+  <string name="knowledge_graph_themes_cut">Beberapa daftar tema hanya menampilkan %1$d pertama. Gunakan pencarian untuk menemukan yang lain.</string>
 </resources>

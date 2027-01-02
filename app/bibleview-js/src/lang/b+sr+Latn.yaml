@@ -65,6 +65,7 @@ verseShare: Deli
 verseSpeak: Izgovori
 verseCompare: Uporedite
 verseMemorize: Memorisanje
+exploreButton: Istraži
 verseNote: Beleška
 verseMyNotes: Moje beleške
 verseParagraphBreak: Pasus
@@ -131,3 +132,190 @@ aiDocumentDelete: Obriši
 aiDocumentsName: VI dokumenti
 aiGeneratedBy: "Generisano od strane %s"
 aiGeneratedByWithModel: "Generisano od strane %s (%s)"
+kgGraphName: Biblijski graf znanja
+kgStart: Početna stranica
+kgExplore: Istraži
+kgWord: Reč
+kgChoice: Izaberite
+kgChoiceSeveral: Više osoba ili mesta ima ovo ime
+kgChoiceOne: Šta ovo ime može da znači
+kgChoiceReferred: Na koga ili na šta se ova reč odnosi
+kgNotThisOne: Nije to pravo? Ostali sa ovim imenom ovde
+kgNotThisOneReferred: Nije to pravo? Ostali ovde
+kgOpenPage: Otvori stranicu
+kgOpenStart: Otvori početnu stranicu
+kgOpenDictionary: Otvori u rečniku
+kgTabSeveral: Više njih
+kgTabThemes: Teme
+kgShowAll: "Prikaži sve (%s)"
+kgPartOf: "%1$s od %2$s"
+kgLoading: Učitavanje…
+kgLoadFailed: Nije moguće učitati.
+kgSources: Izvori
+kgNothingHere: U grafu znanja nema ničega o ovim stihovima.
+kgNotFoundTitle: Stranica nije pronađena
+kgNotFound: Instalirana verzija grafa znanja nema ovu stranicu.
+kgUnavailableTitle: Nije dostupno
+kgUnavailable: Graf znanja nije instaliran ili ova verzija aplikacije ne može da ga pročita.
+kgOtherNames: Naziva se i
+kgDictionary: Rečnik
+kgRoute: Ruta
+kgOthers: "Drugi: %s"
+kgMentionCount: "pominjanja: %s"
+kgMentionTotal: "Pominjanja: %s"
+kgConfidence: "pouzdanost %s %%"
+kgAbout: "oko %s"
+kgAboutIn: "oko %1$s (%2$s)"
+kgYearBc: "%s. pre Hr."
+kgYearAd: "%s. po Hr."
+kgYearsBcToAd: "%1$s. pre Hr. – %2$s. po Hr."
+kgChronology_ussher: Ašerova hronologija
+kgCertainty_uncertain: nesigurno
+kgType_person: Osoba
+kgType_group: Grupa
+kgType_being: Duhovno biće
+kgType_place: Mesto
+kgType_event: Događaj
+kgType_theme: Tema
+kgType_thing: Stvar
+kgTypes_person: Osobe
+kgTypes_group: Grupe
+kgTypes_being: Duhovna bića
+kgTypes_place: Mesta
+kgTypes_event: Događaji
+kgTypes_theme: Teme
+kgTypes_thing: Stvari
+kgFact_role: Uloga
+kgFact_tribe: Pleme
+kgFact_age_at_death: Starost u trenutku smrti
+kgFact_occupation: Zanimanje
+kgSection_family: Porodica
+kgSection_family_father: Otac
+kgSection_family_mother: Majka
+kgSection_family_partners: Partneri
+kgSection_family_children: Deca
+kgSection_family_siblings: Braća i sestre
+kgSection_family_kin: Rođaci
+kgSection_sameAs: Identitet
+kgSection_memberOf: Pripada grupi
+kgSection_members: Članovi
+kgSection_places: Mesta
+kgSection_people: Osobe
+kgSection_partOf: Deo celine
+kgSection_parts: Delovi
+kgSection_events: Događaji
+kgSection_participants: Ko i šta
+kgSection_location: Mesto
+kgSection_location_origin: Polazište
+kgSection_location_waypoint: Preko
+kgSection_location_destination: Odredište
+kgSection_before: Ranije
+kgSection_after: Kasnije
+kgSection_time: Vreme
+kgSection_time_birth: Rođenje
+kgSection_time_event: Vreme
+kgSection_time_death: Smrt
+kgSection_themes: Teme
+kgSection_broader: Šire teme
+kgSection_narrower: Uže teme
+kgSection_related: Povezano
+kgNearby: Obližnja mesta
+kgSection_contrast: Suprotnost
+kgSection_words: Reči
+kgSection_tagged: Povezano sa ovom temom
+kgPassage: Odlomak
+kgSection_passages_primary: Glavni odlomci
+kgSection_passages_secondary: Ostali odlomci
+kgSection_passages_reference: Pominje se u
+kgSection_locations: Moguće lokacije
+kgSection_mentions: Pominjanja
+kgSection_named: Ovde imenovani
+kgSection_referred: Pomenuti bez imena
+kgSection_others: Govori i o
+kgSection_candidates: Ovde mogući
+kgSection_entities: Povezano sa ovom rečju
+kgPredicateRole_legal: po zakonu
+kgPredicateRole_adoptive: usvojenjem
+kgPredicateRole_step: po braku roditelja
+kgPredicateRole_concubine: konkubinat
+kgPredicateRole_betrothed: veridba
+kgPredicateRole_half_sibling: polubrat ili polusestra
+kgPredicateRole_ancestor: predak
+kgPredicateRole_descendant: potomak
+kgPredicateRole_same_as: Isto što i
+kgPredicateRole_possibly_same_as: Možda isto što i
+kgPredicateRole_born_in: Mesto rođenja
+kgPredicateRole_lived_in: Prebivalište
+kgPredicateRole_died_in: Mesto smrti
+kgPredicateRole_origin: odavde
+kgPredicateRole_waypoint: ovuda
+kgPredicateRole_destination: ovamo
+kgPassage_secondary: uzgred
+kgPassage_reference: pomenuto
+kgReferredMark: Samo ime nije u ovom stihu, već samo reč kao što je „on“ ili „tamo“.
+kgShowTree: Prikaži porodično stablo
+kgShowOnMap: Prikaži na karti
+kgMapOfChapter: Karta ovog poglavlja
+kgShowTimeline: Prikaži vremensku liniju
+kgZoomIn: Uvećaj
+kgZoomOut: Umanji
+kgTree: Porodično stablo
+kgTreeEmpty: Graf znanja nema porodične veze za ovu osobu.
+kgTreeOnlySiblings: Poznati su samo braća i sestre ove osobe.
+kgTreeOf: "Porodično stablo: %s"
+kgTreeEarlier: Ranije generacije
+kgTreeLater: Kasnije generacije
+kgTreeSiblings: Braća i sestre
+kgOpenPageOf: "Otvori stranicu: %s"
+kgTreeDashed: "Isprekidana linija: nesigurno"
+kgTreeDotted: "Tačkasta linija: predak, sa nepoznatim brojem generacija između"
+kgTreeDouble: "Dvostruka linija: partneri"
+kgTreeRing: "Kružić ispod partnera: dete za čijeg se drugog roditelja ne zna da je partner iznad"
+kgTreeOmitted: Neke dugačke linije su izostavljene. „Stablo u obliku teksta“ sadrži sve veze.
+kgTreeSons: "Sinovi: %s"
+kgTreeDaughters: "Kćeri: %s"
+kgTreeChildren: "Deca: %s"
+kgTreeSome: "neki: %s"
+kgTreeSomeMeans: "„neki“: važi za neku decu u okviru; pritisnite ga da vidite za koju"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Stablo u obliku teksta
+kgTreeParents: Roditelji
+kgTreeAncestors: Preci
+kgMap: Karta
+kgMapEmpty: Nijedno mesto ovde nema poznat položaj.
+kgNotLocated: Nije locirano
+kgMapHint: Dodirnite mesto da biste čitali o njemu.
+kgMapShowAll: Prikaži sva mesta
+kgMapOf: "Karta: %s"
+kgMapShowPlace: "Prikaži na karti: %s"
+kgMapClose: Zatvori
+kgMapSeveral: Ovde je više mesta
+kgMapOtherPositions: "Drugi predloženi položaji: %s"
+kgMapOtherPosition: drugi predloženi položaj
+kgMapDoubtPosition: položaj nesiguran
+kgMapDoubtPlace: nije sigurno da li pripada ovoj karti
+kgMapDoubtBoth: "nesigurno: položaj i da li pripada ovoj karti"
+kgMapDoubtJourneyOf: "nije sigurno da li %s učestvuje u ovom putovanju"
+kgMapDoubtJourneyIn: "nije sigurno da li %s govori o ovom putovanju"
+kgMapDoubtPart: nije sigurno da li je ovo deo putovanja
+kgMapDoubtStop: nije sigurno da li je putovanje vodilo ovuda
+kgMapNoPosition: položaj nije poznat
+kgMapOnlyJourney: Prikaži samo ovo putovanje
+kgMapOnlyPart: Prikaži samo ovaj deo
+kgMapLegendDoubt: "Isprekidana linija: nesigurno"
+kgMapLegendSkipped: "Isprekidana linija: prolazi kroz mesto čiji položaj nije poznat"
+kgMapLegendHollow: "Šuplja oznaka: nesigurno"
+kgTimeline: Vremenska linija
+kgTimelineEmpty: Graf znanja ovde nema događaja.
+kgTimelineOf: "Događaji: %s"
+kgTimelineShowAll: Prikaži sve događaje
+kgYearsAreEstimates: "Godine su procene (%s)"
+kgYearUncertain: godina nesigurna
+kgYearUncertainTitle: Nesigurna godina
+kgYearUncertainIn: "Godina je nesigurna. Godine su procene (%s)."
+kgYearUncertainText: Godina je nesigurna.
+kgTimelineTimeUncertain: vreme nesigurno
+kgTimelinePartUncertain: učešće nesigurno
+kgTimelinePlaceUncertain: mesto nesigurno
+kgTimelineEarlier: Prikaži ranije događaje
+kgTimelineLater: Prikaži kasnije događaje

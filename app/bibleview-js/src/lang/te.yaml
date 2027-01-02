@@ -65,6 +65,7 @@ verseShare: షేర్ చేయండి
 verseSpeak: మాట్లాడు
 verseCompare: సరిపోల్చండి
 verseMemorize: కంఠస్థం
+exploreButton: అన్వేషించండి
 verseNote: నోట్
 verseMyNotes: నా నోట్స్
 verseParagraphBreak: పేరా
@@ -131,3 +132,190 @@ aiDocumentDelete: తొలగించు
 aiDocumentsName: AI పత్రాలు
 aiGeneratedBy: "%s ద్వారా జనరేట్ చేయబడింది"
 aiGeneratedByWithModel: "%s (%s) ద్వారా జనరేట్ చేయబడింది"
+kgGraphName: బైబిలు విజ్ఞాన గ్రాఫ్
+kgStart: ప్రారంభ పేజీ
+kgExplore: అన్వేషించండి
+kgWord: పదం
+kgChoice: ఎంచుకోండి
+kgChoiceSeveral: ఒకరికంటే ఎక్కువ వ్యక్తులకు లేదా స్థలాలకు ఈ పేరు ఉంది
+kgChoiceOne: ఈ పేరుకు ఉండగల అర్థాలు
+kgChoiceReferred: ఈ పదం ఎవరిని లేదా దేనిని సూచిస్తుంది
+kgNotThisOne: ఇది సరైనది కాదా? ఇక్కడ ఇదే పేరుగల ఇతరులు
+kgNotThisOneReferred: ఇది సరైనది కాదా? ఇక్కడి ఇతరులు
+kgOpenPage: పేజీని తెరవండి
+kgOpenStart: ప్రారంభ పేజీని తెరవండి
+kgOpenDictionary: నిఘంటువులో తెరవండి
+kgTabSeveral: అనేకం
+kgTabThemes: అంశాలు
+kgShowAll: "అన్నీ చూపు (%s)"
+kgPartOf: "%2$sలో %1$s"
+kgLoading: లోడ్ అవుతోంది…
+kgLoadFailed: దీన్ని చదవడం సాధ్యం కాలేదు.
+kgSources: మూలాలు
+kgNothingHere: విజ్ఞాన గ్రాఫ్‌లో ఈ వచనాల గురించి ఏమీ లేదు.
+kgNotFoundTitle: పేజీ కనబడలేదు
+kgNotFound: ఇన్‌స్టాల్ చేసిన విజ్ఞాన గ్రాఫ్ సంస్కరణలో ఈ పేజీ లేదు.
+kgUnavailableTitle: అందుబాటులో లేదు
+kgUnavailable: విజ్ఞాన గ్రాఫ్ ఇన్‌స్టాల్ చేయబడలేదు, లేదా యాప్ యొక్క ఈ సంస్కరణ దాన్ని చదవలేదు.
+kgOtherNames: ఇతర పేర్లు
+kgDictionary: నిఘంటువు
+kgRoute: మార్గం
+kgOthers: "ఇతరాలు: %s"
+kgMentionCount: "ప్రస్తావనలు: %s"
+kgMentionTotal: "ప్రస్తావనలు: %s"
+kgConfidence: "విశ్వసనీయత %s %%"
+kgAbout: "సుమారు %s"
+kgAboutIn: "సుమారు %1$s (%2$s)"
+kgYearBc: "క్రీ.పూ. %s"
+kgYearAd: "క్రీ.శ. %s"
+kgYearsBcToAd: "క్రీ.పూ. %1$s – క్రీ.శ. %2$s"
+kgChronology_ussher: అషర్ కాలగణన
+kgCertainty_uncertain: అనిశ్చితం
+kgType_person: వ్యక్తి
+kgType_group: సమూహం
+kgType_being: ఆత్మీయ జీవి
+kgType_place: స్థలం
+kgType_event: సంఘటన
+kgType_theme: అంశం
+kgType_thing: వస్తువు
+kgTypes_person: వ్యక్తులు
+kgTypes_group: సమూహాలు
+kgTypes_being: ఆత్మీయ జీవులు
+kgTypes_place: స్థలాలు
+kgTypes_event: సంఘటనలు
+kgTypes_theme: అంశాలు
+kgTypes_thing: వస్తువులు
+kgFact_role: పాత్ర
+kgFact_tribe: గోత్రం
+kgFact_age_at_death: మరణ సమయంలో వయస్సు
+kgFact_occupation: వృత్తి
+kgSection_family: కుటుంబం
+kgSection_family_father: తండ్రి
+kgSection_family_mother: తల్లి
+kgSection_family_partners: జీవిత భాగస్వాములు
+kgSection_family_children: పిల్లలు
+kgSection_family_siblings: తోబుట్టువులు
+kgSection_family_kin: బంధువులు
+kgSection_sameAs: గుర్తింపు
+kgSection_memberOf: సభ్యత్వం
+kgSection_members: సభ్యులు
+kgSection_places: స్థలాలు
+kgSection_people: వ్యక్తులు
+kgSection_partOf: దీనిలో భాగం
+kgSection_parts: భాగాలు
+kgSection_events: సంఘటనలు
+kgSection_participants: ఎవరు, ఏమిటి
+kgSection_location: స్థలం
+kgSection_location_origin: బయలుదేరిన చోటు
+kgSection_location_waypoint: మీదుగా
+kgSection_location_destination: గమ్యం
+kgSection_before: ముందు
+kgSection_after: తరువాత
+kgSection_time: కాలం
+kgSection_time_birth: జననం
+kgSection_time_event: కాలం
+kgSection_time_death: మరణం
+kgSection_themes: అంశాలు
+kgSection_broader: విస్తృత అంశాలు
+kgSection_narrower: సంకుచిత అంశాలు
+kgSection_related: సంబంధితాలు
+kgNearby: సమీప స్థలాలు
+kgSection_contrast: వ్యత్యాసం
+kgSection_words: పదాలు
+kgSection_tagged: ఈ అంశానికి లింక్ చేయబడినవి
+kgPassage: వాక్యభాగం
+kgSection_passages_primary: ప్రధాన వాక్యభాగాలు
+kgSection_passages_secondary: ఇతర వాక్యభాగాలు
+kgSection_passages_reference: దీన్ని ప్రస్తావించే భాగాలు
+kgSection_locations: సాధ్యమైన స్థానాలు
+kgSection_mentions: ప్రస్తావనలు
+kgSection_named: ఇక్కడ పేరుతో పేర్కొన్నవి
+kgSection_referred: పేరు లేకుండా ప్రస్తావించినవి
+kgSection_others: వీటి గురించి కూడా
+kgSection_candidates: ఇక్కడ ఉండే అవకాశం ఉన్నవి
+kgSection_entities: ఈ పదానికి లింక్ చేయబడినవి
+kgPredicateRole_legal: చట్టపరమైన
+kgPredicateRole_adoptive: దత్తత
+kgPredicateRole_step: సవతి
+kgPredicateRole_concubine: ఉపపత్ని సంబంధం
+kgPredicateRole_betrothed: ప్రధానం
+kgPredicateRole_half_sibling: ఒక తల్లి లేదా తండ్రి వైపు తోబుట్టువు
+kgPredicateRole_ancestor: పూర్వీకులు
+kgPredicateRole_descendant: వంశస్థులు
+kgPredicateRole_same_as: ఇతనే/ఇదే
+kgPredicateRole_possibly_same_as: బహుశా ఇతనే/ఇదే
+kgPredicateRole_born_in: జన్మస్థలం
+kgPredicateRole_lived_in: నివాసం
+kgPredicateRole_died_in: మరణస్థలం
+kgPredicateRole_origin: ఇక్కడి నుండి
+kgPredicateRole_waypoint: ఇక్కడి మీదుగా
+kgPredicateRole_destination: ఇక్కడికి
+kgPassage_secondary: క్లుప్తంగా
+kgPassage_reference: ప్రస్తావన
+kgReferredMark: ఈ వచనంలో పేరు లేదు; “అతడు” లేదా “అక్కడ” వంటి పదం మాత్రమే ఉంది.
+kgShowTree: వంశవృక్షం చూపు
+kgShowOnMap: మ్యాప్‌లో చూపు
+kgMapOfChapter: ఈ అధ్యాయం యొక్క మ్యాప్
+kgShowTimeline: కాలక్రమం చూపు
+kgZoomIn: జూమ్ ఇన్
+kgZoomOut: జూమ్ అవుట్
+kgTree: వంశవృక్షం
+kgTreeEmpty: విజ్ఞాన గ్రాఫ్‌లో ఈ వ్యక్తికి కుటుంబ సంబంధాలేవీ లేవు.
+kgTreeOnlySiblings: ఈ వ్యక్తి తోబుట్టువులు మాత్రమే తెలుసు.
+kgTreeOf: "వంశవృక్షం: %s"
+kgTreeEarlier: మునుపటి తరాలు
+kgTreeLater: తరువాతి తరాలు
+kgTreeSiblings: తోబుట్టువులు
+kgOpenPageOf: "పేజీని తెరవండి: %s"
+kgTreeDashed: "విరిగిన గీత: అనిశ్చితం"
+kgTreeDotted: "చుక్కల గీత: ఒక పూర్వీకుడు; మధ్యలో ఎన్ని తరాలున్నాయో తెలియదు"
+kgTreeDouble: "జంట గీత: జీవిత భాగస్వాములు"
+kgTreeRing: "భాగస్వామి కింద వలయం: ఈ బిడ్డ యొక్క మరొక తల్లి లేదా తండ్రి పైన ఉన్న భాగస్వామి అని తెలియదు"
+kgTreeOmitted: కొన్ని పొడవైన గీతలు వదిలివేయబడ్డాయి. “పాఠ్య రూపంలో వంశవృక్షం”లో అన్ని సంబంధాలు ఉన్నాయి.
+kgTreeSons: "%s కుమారులు"
+kgTreeDaughters: "%s కుమార్తెలు"
+kgTreeChildren: "%s పిల్లలు"
+kgTreeSome: "కొందరు %s"
+kgTreeSomeMeans: "“కొందరు”: పెట్టెలోని పిల్లల్లో కొందరికి మాత్రమే వర్తిస్తుంది; ఎవరికో చూడటానికి దాన్ని నొక్కండి"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: పాఠ్య రూపంలో వంశవృక్షం
+kgTreeParents: తల్లిదండ్రులు
+kgTreeAncestors: పూర్వీకులు
+kgMap: మ్యాప్
+kgMapEmpty: ఇక్కడి ఏ స్థలానికీ స్థానం తెలియదు.
+kgNotLocated: స్థానం గుర్తించనివి
+kgMapHint: ఒక స్థలం గురించి చదవడానికి దాన్ని నొక్కండి.
+kgMapShowAll: అన్ని స్థలాలనూ చూపు
+kgMapOf: "మ్యాప్: %s"
+kgMapShowPlace: "మ్యాప్‌లో చూపు: %s"
+kgMapClose: మూసివేయండి
+kgMapSeveral: ఇక్కడ అనేక స్థలాలు ఉన్నాయి
+kgMapOtherPositions: "ప్రతిపాదిత ఇతర స్థానాలు: %s"
+kgMapOtherPosition: ప్రతిపాదిత మరొక స్థానం
+kgMapDoubtPosition: స్థానం అనిశ్చితం
+kgMapDoubtPlace: ఈ మ్యాప్‌కు చెందుతుందో లేదో అనిశ్చితం
+kgMapDoubtBoth: "అనిశ్చితం: దాని స్థానం, అలాగే అది ఈ మ్యాప్‌కు చెందుతుందో లేదో"
+kgMapDoubtJourneyOf: "%s ఈ ప్రయాణంలో ఉన్నారో లేదో అనిశ్చితం"
+kgMapDoubtJourneyIn: "%s ఈ ప్రయాణం గురించి చెబుతుందో లేదో అనిశ్చితం"
+kgMapDoubtPart: ఇది ప్రయాణంలో భాగమో కాదో అనిశ్చితం
+kgMapDoubtStop: ప్రయాణం ఇక్కడికి వెళ్లిందో లేదో అనిశ్చితం
+kgMapNoPosition: స్థానం తెలియదు
+kgMapOnlyJourney: ఈ ప్రయాణాన్ని మాత్రమే చూపు
+kgMapOnlyPart: ఈ భాగాన్ని మాత్రమే చూపు
+kgMapLegendDoubt: "విరిగిన గీత: అనిశ్చితం"
+kgMapLegendSkipped: "విరిగిన గీత: స్థానం తెలియని స్థలం మీదుగా వెళుతుంది"
+kgMapLegendHollow: "బోలు గుర్తు: అనిశ్చితం"
+kgTimeline: కాలక్రమం
+kgTimelineEmpty: విజ్ఞాన గ్రాఫ్‌లో ఇక్కడ సంఘటనలేవీ లేవు.
+kgTimelineOf: "సంఘటనలు: %s"
+kgTimelineShowAll: అన్ని సంఘటనలనూ చూపు
+kgYearsAreEstimates: "సంవత్సరాలు అంచనాలు మాత్రమే (%s)"
+kgYearUncertain: సంవత్సరం అనిశ్చితం
+kgYearUncertainTitle: అనిశ్చిత సంవత్సరం
+kgYearUncertainIn: "సంవత్సరం అనిశ్చితం. సంవత్సరాలు అంచనాలు మాత్రమే (%s)."
+kgYearUncertainText: సంవత్సరం అనిశ్చితం.
+kgTimelineTimeUncertain: కాలం అనిశ్చితం
+kgTimelinePartUncertain: పాల్గొనడం అనిశ్చితం
+kgTimelinePlaceUncertain: స్థలం అనిశ్చితం
+kgTimelineEarlier: మునుపటి సంఘటనలను చూపు
+kgTimelineLater: తరువాతి సంఘటనలను చూపు

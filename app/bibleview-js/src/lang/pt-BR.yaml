@@ -65,6 +65,7 @@ verseShare: Compartilhar
 verseSpeak: Escutar
 verseCompare: Comparar
 verseMemorize: Memorizar
+exploreButton: Explorar
 verseNote: Nota
 verseMyNotes: Minhas Notas
 verseParagraphBreak: Parágrafo
@@ -131,3 +132,190 @@ aiDocumentDelete: Excluir
 aiDocumentsName: Documentos de IA
 aiGeneratedBy: "Gerado por %s"
 aiGeneratedByWithModel: "Gerado por %s (%s)"
+kgGraphName: Grafo de conhecimento bíblico
+kgStart: Página inicial
+kgExplore: Explorar
+kgWord: Palavra
+kgChoice: Escolher
+kgChoiceSeveral: Mais de uma pessoa ou lugar tem este nome
+kgChoiceOne: O que este nome pode significar
+kgChoiceReferred: A quem ou a que se refere esta palavra
+kgNotThisOne: Não é o que você procura? Outros com este nome aqui
+kgNotThisOneReferred: Não é o que você procura? Outros aqui
+kgOpenPage: Abrir página
+kgOpenStart: Abrir a página inicial
+kgOpenDictionary: Abrir no dicionário
+kgTabSeveral: Vários
+kgTabThemes: Temas
+kgShowAll: "Mostrar tudo (%s)"
+kgPartOf: "%1$s de %2$s"
+kgLoading: Carregando…
+kgLoadFailed: Não foi possível ler.
+kgSources: Fontes
+kgNothingHere: Não há nada sobre estes versículos no grafo de conhecimento.
+kgNotFoundTitle: Página não encontrada
+kgNotFound: A versão instalada do grafo de conhecimento não tem esta página.
+kgUnavailableTitle: Não disponível
+kgUnavailable: O grafo de conhecimento não está instalado, ou esta versão do aplicativo não consegue lê-lo.
+kgOtherNames: Também chamado
+kgDictionary: Dicionário
+kgRoute: Percurso
+kgOthers: "Outros: %s"
+kgMentionCount: "menções: %s"
+kgMentionTotal: "Menções: %s"
+kgConfidence: "confiança %s %%"
+kgAbout: "cerca de %s"
+kgAboutIn: "cerca de %1$s (%2$s)"
+kgYearBc: "%s a.C."
+kgYearAd: "%s d.C."
+kgYearsBcToAd: "%1$s a.C. – %2$s d.C."
+kgChronology_ussher: Cronologia de Ussher
+kgCertainty_uncertain: incerto
+kgType_person: Pessoa
+kgType_group: Grupo
+kgType_being: Ser espiritual
+kgType_place: Lugar
+kgType_event: Acontecimento
+kgType_theme: Tema
+kgType_thing: Coisa
+kgTypes_person: Pessoas
+kgTypes_group: Grupos
+kgTypes_being: Seres espirituais
+kgTypes_place: Lugares
+kgTypes_event: Acontecimentos
+kgTypes_theme: Temas
+kgTypes_thing: Coisas
+kgFact_role: Função
+kgFact_tribe: Tribo
+kgFact_age_at_death: Idade ao morrer
+kgFact_occupation: Ocupação
+kgSection_family: Família
+kgSection_family_father: Pai
+kgSection_family_mother: Mãe
+kgSection_family_partners: Cônjuges e companheiros
+kgSection_family_children: Filhos
+kgSection_family_siblings: Irmãos
+kgSection_family_kin: Parentes
+kgSection_sameAs: Identidade
+kgSection_memberOf: Membro de
+kgSection_members: Membros
+kgSection_places: Lugares
+kgSection_people: Pessoas
+kgSection_partOf: Parte de
+kgSection_parts: Partes
+kgSection_events: Acontecimentos
+kgSection_participants: Quem e o quê
+kgSection_location: Lugar
+kgSection_location_origin: De
+kgSection_location_waypoint: Por
+kgSection_location_destination: Para
+kgSection_before: Antes
+kgSection_after: Depois
+kgSection_time: Época
+kgSection_time_birth: Nascimento
+kgSection_time_event: Época
+kgSection_time_death: Morte
+kgSection_themes: Temas
+kgSection_broader: Temas mais abrangentes
+kgSection_narrower: Temas mais específicos
+kgSection_related: Relacionados
+kgNearby: Lugares próximos
+kgSection_contrast: Contraste
+kgSection_words: Palavras
+kgSection_tagged: Associado a este tema
+kgPassage: Passagem
+kgSection_passages_primary: Passagens principais
+kgSection_passages_secondary: Outras passagens
+kgSection_passages_reference: Mencionado em
+kgSection_locations: Localizações possíveis
+kgSection_mentions: Menções
+kgSection_named: Nomeados aqui
+kgSection_referred: Mencionados sem o nome
+kgSection_others: Também sobre
+kgSection_candidates: Possíveis aqui
+kgSection_entities: Associado a esta palavra
+kgPredicateRole_legal: legal
+kgPredicateRole_adoptive: adoção
+kgPredicateRole_step: padrasto/enteado
+kgPredicateRole_concubine: concubinato
+kgPredicateRole_betrothed: noivado
+kgPredicateRole_half_sibling: meio-irmão
+kgPredicateRole_ancestor: antepassado
+kgPredicateRole_descendant: descendente
+kgPredicateRole_same_as: O mesmo que
+kgPredicateRole_possibly_same_as: Possivelmente o mesmo que
+kgPredicateRole_born_in: Nascimento
+kgPredicateRole_lived_in: Residência
+kgPredicateRole_died_in: Morte
+kgPredicateRole_origin: daqui
+kgPredicateRole_waypoint: por aqui
+kgPredicateRole_destination: para aqui
+kgPassage_secondary: de passagem
+kgPassage_reference: mencionado
+kgReferredMark: O próprio nome não está neste versículo, apenas uma palavra como “ele” ou “ali”.
+kgShowTree: Mostrar árvore genealógica
+kgShowOnMap: Mostrar no mapa
+kgMapOfChapter: Mapa deste capítulo
+kgShowTimeline: Mostrar linha do tempo
+kgZoomIn: Ampliar
+kgZoomOut: Reduzir
+kgTree: Árvore genealógica
+kgTreeEmpty: O grafo de conhecimento não tem relações familiares desta pessoa.
+kgTreeOnlySiblings: Só se conhecem os irmãos e irmãs desta pessoa.
+kgTreeOf: "Árvore genealógica de %s"
+kgTreeEarlier: Gerações anteriores
+kgTreeLater: Gerações posteriores
+kgTreeSiblings: Irmãos e irmãs
+kgOpenPageOf: "Abrir a página de %s"
+kgTreeDashed: "Linha tracejada: incerto"
+kgTreeDotted: "Linha pontilhada: um antepassado, com um número desconhecido de gerações pelo meio"
+kgTreeDouble: "Linha dupla: cônjuges ou companheiros"
+kgTreeRing: "Anel, abaixo de um cônjuge: um filho cujo outro progenitor não se sabe se é o cônjuge acima"
+kgTreeOmitted: Algumas linhas longas são omitidas. “A árvore em texto” tem todas as relações.
+kgTreeSons: "%s filhos homens"
+kgTreeDaughters: "%s filhas"
+kgTreeChildren: "%s filhos"
+kgTreeSome: "alguns: %s"
+kgTreeSomeMeans: "“alguns”: verdadeiro para alguns dos filhos na caixa; toque nela para ver de quem se trata"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: A árvore em texto
+kgTreeParents: Pais
+kgTreeAncestors: Antepassados
+kgMap: Mapa
+kgMapEmpty: Nenhum lugar aqui tem uma posição conhecida.
+kgNotLocated: Não localizados
+kgMapHint: Toque em um lugar para ler sobre ele.
+kgMapShowAll: Mostrar todos os lugares
+kgMapOf: "Mapa: %s"
+kgMapShowPlace: "Mostrar %s no mapa"
+kgMapClose: Fechar
+kgMapSeveral: Vários lugares aqui
+kgMapOtherPositions: "Outras posições propostas: %s"
+kgMapOtherPosition: outra posição proposta
+kgMapDoubtPosition: posição incerta
+kgMapDoubtPlace: não é certo que pertença a este mapa
+kgMapDoubtBoth: "incerto: a sua posição e se pertence a este mapa"
+kgMapDoubtJourneyOf: "não é certo que %s pertença a esta viagem"
+kgMapDoubtJourneyIn: "não é certo que %s relate esta viagem"
+kgMapDoubtPart: não é certo que isto faça parte da viagem
+kgMapDoubtStop: não é certo que a viagem tenha passado por aqui
+kgMapNoPosition: posição desconhecida
+kgMapOnlyJourney: Mostrar apenas esta viagem
+kgMapOnlyPart: Mostrar apenas esta parte
+kgMapLegendDoubt: "Linha tracejada: incerto"
+kgMapLegendSkipped: "Linha tracejada: passa por um lugar cuja posição é desconhecida"
+kgMapLegendHollow: "Marca oca: incerto"
+kgTimeline: Linha do tempo
+kgTimelineEmpty: O grafo de conhecimento não tem acontecimentos aqui.
+kgTimelineOf: "Acontecimentos de %s"
+kgTimelineShowAll: Mostrar todos os acontecimentos
+kgYearsAreEstimates: "Os anos são estimativas (%s)"
+kgYearUncertain: ano incerto
+kgYearUncertainTitle: Ano incerto
+kgYearUncertainIn: "O ano é incerto. Os anos são estimativas (%s)."
+kgYearUncertainText: O ano é incerto.
+kgTimelineTimeUncertain: data incerta
+kgTimelinePartUncertain: participação incerta
+kgTimelinePlaceUncertain: lugar incerto
+kgTimelineEarlier: Mostrar acontecimentos anteriores
+kgTimelineLater: Mostrar acontecimentos posteriores

@@ -1177,6 +1177,7 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="book_menu_group_by_category">Grupeeri raamatud teema järgi</string>
   <string name="book_menu_show_long_book_name">Näita täisnimesid</string>
   <string name="book_menu_show_progress_bars">Näita edenemisribasid</string>
+  <string name="book_menu_high_contrast">Kõrge kontrast</string>
   <string name="book_menu_full_screen">Täisekraan</string>
   <string name="reset_workspace_labels">Kas soovid lähtestada selle tööala automaatse määramise ja lemmik seaded?</string>
   <string name="clear_auto_assign_labels">Tühjenda automaatselt määratavad sildid</string>
@@ -1244,6 +1245,8 @@ Positiivsed ja põhjalikud arvustused aitavad väga palju AndBibel\'i avatud lä
   <string name="start_offset">Alguse nihge</string>
   <string name="end_offset">Lõpu nihge</string>
   <string name="custom_icon">Kohandatud ikoon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Salmideks jagamine</string>
   <string name="last_updated_at">Viimati uuendatud</string>
   <string name="bookmark_notes">Järjehoidja märkmed</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1314,6 +1317,8 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="sync_group_n">Gropp %d</string>
   <string name="disable_sync">Keela sünkroonimine</string>
   <string name="open_in_window">Ava tulemused aknas</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Aknas kuvatakse %2$d tulemusest esimesed %1$d</string>
   <string name="open_result_in_links_window">Ava tulemus linkide aknas</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1940,6 +1945,16 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="show_secret">Näita</string>
   <string name="hide_secret">Peida</string>
   <string name="ai_documents_name">AI dokumendid</string>
+  <string name="knowledge_graph_explore">Uuri</string>
+  <string name="knowledge_graph_document_name">Piibli teadmusgraaf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Piibli inimesed, kohad, sündmused ja teemad omavahel lingitud lehtedena</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Kaart</string>
+  <string name="knowledge_graph_timeline">Ajatelg</string>
+  <string name="knowledge_graph_tree">Sugupuu</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI poolt automaatselt loodud dokumendid</string>
   <string name="my_document_save_changes">Salvestada muudatused?</string>
   <string name="my_document_no_description">Kirjeldus puudub</string>
@@ -2425,6 +2440,14 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="sync_too_old_lead">See rakendus on liiga vana, et sünkroonida: %s.</string>
   <string name="sync_patch_gap">Koha %s sünkroonimine on peatatud: serverist puuduvad teise seadme muudatused. Kõigi sinu seadmete saabuvad muudatused on peatatud, kuni puuduvad muudatused kohale jõuavad või sa need vahele jätad; selle seadme muudatusi laaditakse endiselt üles. Vahele jätmiseks ava sünkroonimise seaded.</string>
   <string name="sync_upload_refused_report">Sinu muudatusi kohas %s ei õnnestunud mitmel järjestikusel sünkroonimisel üles laadida: server keeldub uuest failist. Muude seadmete muudatused jõuavad endiselt kohale. Palun teata sellest probleemist arendajatele.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: pilvega liitmine katkestati. Selle seadme enda andmed, mis olid olemas enne liitmist, on taastatud ja andmete sünkroonimine on välja lülitatud. Uuesti liitmiseks lülita sünkroonimine sisse.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Pärast katkestust kasutusel olnud andmed on automaatses varukoopias %s. Saad need importida jaotises „Varundamine ja taastamine“.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: pilvega liitmine katkestati varem. Pärast katkestust kasutusel olnud andmed on automaatses varukoopias %2$s. Saad need importida jaotises „Varundamine ja taastamine“.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: pilvega liitmine katkestati varem. Praegu selles seadmes olevad andmed jäävad kasutusse ja nende sünkroonimine on välja lülitatud. Selle seadme andmed, mis olid olemas enne liitmist, on automaatses varukoopias %2$s. Saad need importida jaotises „Varundamine ja taastamine“.</string>
   <string name="sync_join_waits">Sünkroonimine „%s“ ootab: selle andmed pilves puuduvad või on poolikud (võib-olla kopeerib mõni teine seade oma andmeid alles pilve). Selles seadmes ei ole midagi muutunud. Otsustamiseks, mida teha, avage sünkroonimise seaded.</string>
   <string name="sync_merge_patch_gap">Kohta %s ei saanud ühendada: serverist puuduvad teise seadme muudatused. Selle seadme andmed on muutmata ja selle sünkroonimine on välja lülitatud. Lülita selle sünkroonimine uuesti sisse, et ühendada ilma puuduvate muudatusteta, või kopeeri selle asemel pilve andmed, mis asendab selle seadme enda andmed.</string>
   <string name="sync_merge_skip_gap_lead">Jäta puuduvad muudatused vahele ja ühenda %s?</string>
@@ -2512,4 +2535,28 @@ Enne rakendusse sisenemist näidatakse kalkulaatori ekraani.</string>
   <string name="welcome_redownload_hint">Leiti varasemad dokumendid</string>
   <string name="welcome_redownload_hint_action">Laadi uuesti alla</string>
   <string name="error_opening_link">Linki ei saa avada. Ei leitud rakendust, mis sellega hakkama saaks: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nimed ja teemad</string>
+  <string name="knowledge_graph_people">Isikud</string>
+  <string name="knowledge_graph_places">Kohad</string>
+  <string name="knowledge_graph_events">Sündmused</string>
+  <string name="knowledge_graph_themes">Teemad</string>
+  <string name="knowledge_graph_groups">Rühmad</string>
+  <string name="knowledge_graph_beings">Vaimolendid</string>
+  <string name="knowledge_graph_things">Asjad</string>
+  <string name="knowledge_graph_person">Isik</string>
+  <string name="knowledge_graph_place">Koht</string>
+  <string name="knowledge_graph_event">Sündmus</string>
+  <string name="knowledge_graph_theme">Teema</string>
+  <string name="knowledge_graph_group">Rühm</string>
+  <string name="knowledge_graph_being">Vaimolend</string>
+  <string name="knowledge_graph_thing">Asi</string>
+  <string name="knowledge_graph_expand">Laienda: %1$s</string>
+  <string name="knowledge_graph_collapse">Ahenda: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Tase %1$d</string>
+  <string name="knowledge_graph_no_matches">Vasteid pole</string>
+  <string name="knowledge_graph_not_installed">Piibli teadmusgraaf pole paigaldatud.</string>
+  <string name="knowledge_graph_results_cut">Kuvatakse ainult esimesed %1$d. Loendi kitsendamiseks sisesta rohkem tähti.</string>
+  <string name="knowledge_graph_themes_cut">Mõni teemade loend näitab ainult esimesi %1$d. Ülejäänute leidmiseks kasuta otsingut.</string>
 </resources>

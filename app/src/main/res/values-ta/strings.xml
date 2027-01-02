@@ -1227,6 +1227,7 @@
   <string name="book_menu_group_by_category">நூல்களை வகை அடிப்படையில் அடுக்கு</string>
   <string name="book_menu_show_long_book_name">நூலின் முழு பெயரையும் காட்டு</string>
   <string name="book_menu_show_progress_bars">முன்னேற்ற பட்டைகளை காட்டு</string>
+  <string name="book_menu_high_contrast">உயர் மாறுபாடு</string>
   <string name="book_menu_full_screen">முழு திரை</string>
   <string name="reset_workspace_labels">இந்தப் பணியிடத்திற்கான தானியங்கி மற்றும் பிடித்த அமைப்புகளை மீட்டமைக்க விரும்புகிறீர்களா?</string>
   <string name="clear_auto_assign_labels">தானாக ஒதுக்கும் லேபிள்களை அழி</string>
@@ -1294,6 +1295,8 @@
   <string name="start_offset">தொடக்க இடம்</string>
   <string name="end_offset">முடிவு இடம்</string>
   <string name="custom_icon">தனிப்பயன் சின்னம்</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">வசனங்கள் பகுப்பு முறை</string>
   <string name="last_updated_at">கடைசியாக புதுப்பிக்கப்பட்டது</string>
   <string name="bookmark_notes">புக்மார்க் குறிப்புகள்</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1378,6 +1381,8 @@
   <string name="sync_group_n">தோகுதி %d</string>
   <string name="disable_sync">ஒத்திசைவை முடக்கு</string>
   <string name="open_in_window">முடிவுகளை சாளரத்தில் திற</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">சாளரம் %2$d முடிவுகளில் முதல் %1$d-ஐக் காட்டுகிறது</string>
   <string name="open_result_in_links_window">முடிவை இணைப்புகள் சாளரத்தில் திற</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2008,6 +2013,16 @@
   <string name="show_secret">காட்டு</string>
   <string name="hide_secret">மறை</string>
   <string name="ai_documents_name">AI ஆவணங்கள்</string>
+  <string name="knowledge_graph_explore">ஆராய்க</string>
+  <string name="knowledge_graph_document_name">விவிலிய அறிவு வரைபடம்</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">விவிலியத்தின் நபர்கள், இடங்கள், நிகழ்வுகள் மற்றும் கருப்பொருள்கள், ஒன்றோடொன்று இணைக்கப்பட்ட பக்கங்களாக</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">வரைபடம்</string>
+  <string name="knowledge_graph_timeline">காலவரிசை</string>
+  <string name="knowledge_graph_tree">குடும்ப மரம்</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI இலிருந்து தானாக உருவாக்கப்பட்ட ஆவணங்கள்</string>
   <string name="my_document_save_changes">மாற்றங்களை சேமிக்கவா?</string>
   <string name="my_document_no_description">விவரம் இல்லை</string>
@@ -2493,6 +2508,14 @@
   <string name="sync_too_old_lead">%s ஐ ஒத்திசைக்க இந்தச் செயலி மிகவும் பழையது.</string>
   <string name="sync_patch_gap">%s இன் ஒத்திசைவு இடைநிறுத்தப்பட்டது: வேறொரு சாதனத்தின் மாற்றங்கள் சேவையகத்தில் இல்லை. விடுபட்ட மாற்றங்கள் வரும் வரை அல்லது நீங்கள் அவற்றைத் தவிர்க்கும் வரை உங்கள் எல்லா சாதனங்களிலிருந்தும் வரும் மாற்றங்கள் இடைநிறுத்தப்படும்; இந்தச் சாதனத்தில் உள்ள உங்கள் மாற்றங்கள் தொடர்ந்து பதிவேற்றப்படும். அவற்றைத் தவிர்க்க, ஒத்திசைவு அமைப்புகளைத் திறக்கவும்.</string>
   <string name="sync_upload_refused_report">%s இல் உங்கள் மாற்றங்களைத் தொடர்ச்சியாகப் பல ஒத்திசைவுகளில் பதிவேற்ற முடியவில்லை: சேவையகம் புதிய கோப்பை ஏற்க மறுக்கிறது. உங்கள் மற்ற சாதனங்களின் மாற்றங்கள் தொடர்ந்து வருகின்றன. இந்தச் சிக்கலை உருவாக்குநர்களுக்குத் தெரிவிக்கவும்.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: மேகத்துடன் ஒன்றிணைப்பது தடைப்பட்டது. ஒன்றிணைப்புக்கு முன் இந்தச் சாதனத்தில் இருந்த தரவு மீண்டும் வந்துவிட்டது, அதன் ஒத்திசைவு முடக்கப்பட்டுள்ளது. மீண்டும் ஒன்றிணைக்க, அதன் ஒத்திசைவை இயக்கவும்.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">தடைக்குப் பிறகு பயன்பாட்டில் இருந்த தரவு %s என்ற தானியக்க காப்புப்பிரதியில் உள்ளது. அதைக் காப்பு நகல் &amp; மீட்டமைத்தல் பகுதியில் இறக்குமதி செய்யலாம்.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: மேகத்துடன் ஒன்றிணைப்பது முன்பு தடைப்பட்டது. தடைக்குப் பிறகு பயன்பாட்டில் இருந்த தரவு %2$s என்ற தானியக்க காப்புப்பிரதியில் உள்ளது. அதைக் காப்பு நகல் &amp; மீட்டமைத்தல் பகுதியில் இறக்குமதி செய்யலாம்.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: மேகத்துடன் ஒன்றிணைப்பது முன்பு தடைப்பட்டது. இப்போது இந்தச் சாதனத்தில் உள்ள தரவே தொடர்ந்து பயன்பாட்டில் இருக்கும், அதன் ஒத்திசைவு முடக்கப்பட்டுள்ளது. ஒன்றிணைப்புக்கு முன் இந்தச் சாதனத்தில் இருந்த தரவு %2$s என்ற தானியக்க காப்புப்பிரதியில் உள்ளது. அதைக் காப்பு நகல் &amp; மீட்டமைத்தல் பகுதியில் இறக்குமதி செய்யலாம்.</string>
   <string name="sync_join_waits">%s ஒத்திசைவு காத்திருக்கிறது: கிளவுடில் அதன் தரவு இல்லை அல்லது முழுமையாக இல்லை (மற்றொரு சாதனம் இன்னும் தனது தரவை கிளவுடுக்கு நகலெடுத்துக்கொண்டிருக்கலாம்). இந்தச் சாதனத்தில் எதுவும் மாறவில்லை. என்ன செய்வது என்று முடிவு செய்ய, ஒத்திசைவு அமைப்புகளைத் திறக்கவும்.</string>
   <string name="sync_merge_patch_gap">%s ஐ ஒன்றிணைக்க முடியவில்லை: வேறொரு சாதனத்தின் மாற்றங்கள் சேவையகத்தில் இல்லை. இந்தச் சாதனத்தின் தரவு மாறவில்லை, அதன் ஒத்திசைவு அணைக்கப்பட்டுள்ளது. விடுபட்ட மாற்றங்கள் இல்லாமல் ஒன்றிணைக்க அதன் ஒத்திசைவை மீண்டும் இயக்கவும், அல்லது அதற்குப் பதிலாக மேகக்கணிணியின் தரவை நகலெடுக்கவும்; அது இந்தச் சாதனத்தின் சொந்தத் தரவை மாற்றிவிடும்.</string>
   <string name="sync_merge_skip_gap_lead">விடுபட்ட மாற்றங்களைத் தவிர்த்து %s ஐ ஒன்றிணைக்கவா?</string>
@@ -2580,4 +2603,28 @@
   <string name="welcome_redownload_hint">முந்தைய கோப்புகள் கண்டறியப்பட்டன</string>
   <string name="welcome_redownload_hint_action">மீண்டும் தரவிறக்கு</string>
   <string name="error_opening_link">இணைப்பைத் திறக்க முடியவில்லை. இதைக் கையாள பயன்பாடு எதுவும் இல்லை: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">பெயர்கள் மற்றும் கருப்பொருள்கள்</string>
+  <string name="knowledge_graph_people">நபர்கள்</string>
+  <string name="knowledge_graph_places">இடங்கள்</string>
+  <string name="knowledge_graph_events">நிகழ்வுகள்</string>
+  <string name="knowledge_graph_themes">கருப்பொருள்கள்</string>
+  <string name="knowledge_graph_groups">குழுக்கள்</string>
+  <string name="knowledge_graph_beings">ஆவிக்குரிய ஜீவன்கள்</string>
+  <string name="knowledge_graph_things">பொருட்கள்</string>
+  <string name="knowledge_graph_person">நபர்</string>
+  <string name="knowledge_graph_place">இடம்</string>
+  <string name="knowledge_graph_event">நிகழ்வு</string>
+  <string name="knowledge_graph_theme">கருப்பொருள்</string>
+  <string name="knowledge_graph_group">குழு</string>
+  <string name="knowledge_graph_being">ஆவிக்குரிய ஜீவன்</string>
+  <string name="knowledge_graph_thing">பொருள்</string>
+  <string name="knowledge_graph_expand">%1$s: விரிவாக்கு</string>
+  <string name="knowledge_graph_collapse">%1$s: சுருக்கு</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">நிலை %1$d</string>
+  <string name="knowledge_graph_no_matches">பொருத்தங்கள் இல்லை</string>
+  <string name="knowledge_graph_not_installed">விவிலிய அறிவு வரைபடம் நிறுவப்படவில்லை.</string>
+  <string name="knowledge_graph_results_cut">முதல் %1$d மட்டுமே காட்டப்படுகின்றன. பட்டியலைச் சுருக்க மேலும் எழுத்துகளைத் தட்டச்சு செய்யவும்.</string>
+  <string name="knowledge_graph_themes_cut">சில கருப்பொருள் பட்டியல்கள் அவற்றின் முதல் %1$d-ஐ மட்டுமே காட்டுகின்றன. மற்றவற்றைக் காணத் தேடவும்.</string>
 </resources>

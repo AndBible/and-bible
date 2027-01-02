@@ -65,6 +65,7 @@ verseShare: Megosztás
 verseSpeak: Felolvasás
 verseCompare: Összehasonlítás
 verseMemorize: Memorizálás
+exploreButton: Felfedezés
 verseNote: Jegyzet
 verseMyNotes: Jegyzeteim
 verseParagraphBreak: Bekezdés
@@ -131,3 +132,190 @@ aiDocumentDelete: Törlés
 aiDocumentsName: MI-dokumentumok
 aiGeneratedBy: "Generálta: %s"
 aiGeneratedByWithModel: "Generálta: %s (%s)"
+kgGraphName: Bibliai tudásgráf
+kgStart: Kezdőoldal
+kgExplore: Felfedezés
+kgWord: Szó
+kgChoice: Válassz
+kgChoiceSeveral: Több személy vagy hely is viseli ezt a nevet
+kgChoiceOne: Mit jelenthet ez a név
+kgChoiceReferred: Kire vagy mire utal ez a szó
+kgNotThisOne: Nem ezt kerested? Mások itt ezzel a névvel
+kgNotThisOneReferred: Nem ezt kerested? Mások itt
+kgOpenPage: Oldal megnyitása
+kgOpenStart: Kezdőoldal megnyitása
+kgOpenDictionary: Megnyitás a szótárban
+kgTabSeveral: Több
+kgTabThemes: Témák
+kgShowAll: "Összes megjelenítése (%s)"
+kgPartOf: "%1$s / %2$s"
+kgLoading: Betöltés…
+kgLoadFailed: Ezt nem sikerült beolvasni.
+kgSources: Források
+kgNothingHere: A tudásgráfban nincs semmi ezekről a versekről.
+kgNotFoundTitle: Az oldal nem található
+kgNotFound: A tudásgráf telepített verziójában nincs ilyen oldal.
+kgUnavailableTitle: Nem elérhető
+kgUnavailable: A tudásgráf nincs telepítve, vagy az alkalmazás ezen verziója nem tudja olvasni.
+kgOtherNames: Más néven
+kgDictionary: Szótár
+kgRoute: Útvonal
+kgOthers: "Mások szerint: %s"
+kgMentionCount: "említés: %s"
+kgMentionTotal: "Említés: %s"
+kgConfidence: "megbízhatóság: %s %%"
+kgAbout: "kb. %s"
+kgAboutIn: "kb. %1$s (%2$s)"
+kgYearBc: "Kr. e. %s"
+kgYearAd: "Kr. u. %s"
+kgYearsBcToAd: "Kr. e. %1$s – Kr. u. %2$s"
+kgChronology_ussher: Ussher kronológiája
+kgCertainty_uncertain: bizonytalan
+kgType_person: Személy
+kgType_group: Csoport
+kgType_being: Szellemi lény
+kgType_place: Hely
+kgType_event: Esemény
+kgType_theme: Téma
+kgType_thing: Dolog
+kgTypes_person: Személyek
+kgTypes_group: Csoportok
+kgTypes_being: Szellemi lények
+kgTypes_place: Helyek
+kgTypes_event: Események
+kgTypes_theme: Témák
+kgTypes_thing: Dolgok
+kgFact_role: Szerep
+kgFact_tribe: Törzs
+kgFact_age_at_death: Életkor a halálakor
+kgFact_occupation: Foglalkozás
+kgSection_family: Család
+kgSection_family_father: Apa
+kgSection_family_mother: Anya
+kgSection_family_partners: Társak
+kgSection_family_children: Gyermekek
+kgSection_family_siblings: Testvérek
+kgSection_family_kin: Rokonok
+kgSection_sameAs: Azonosság
+kgSection_memberOf: Tagja ennek
+kgSection_members: Tagok
+kgSection_places: Helyek
+kgSection_people: Személyek
+kgSection_partOf: Része ennek
+kgSection_parts: Részei
+kgSection_events: Események
+kgSection_participants: Kik és mik
+kgSection_location: Hely
+kgSection_location_origin: Honnan
+kgSection_location_waypoint: Merre
+kgSection_location_destination: Hová
+kgSection_before: Korábban
+kgSection_after: Később
+kgSection_time: Idő
+kgSection_time_birth: Születés
+kgSection_time_event: Idő
+kgSection_time_death: Halál
+kgSection_themes: Témák
+kgSection_broader: Tágabb témák
+kgSection_narrower: Szűkebb témák
+kgSection_related: Kapcsolódó
+kgNearby: Közeli helyek
+kgSection_contrast: Ellentét
+kgSection_words: Szavak
+kgSection_tagged: A témához kapcsolva
+kgPassage: Igeszakasz
+kgSection_passages_primary: Fő igeszakaszok
+kgSection_passages_secondary: További igeszakaszok
+kgSection_passages_reference: Hivatkozás rá
+kgSection_locations: Lehetséges helyszínek
+kgSection_mentions: Említések
+kgSection_named: Itt név szerint
+kgSection_referred: Név nélkül utalva
+kgSection_others: Még erről is szól
+kgSection_candidates: Itt lehetséges
+kgSection_entities: A szóhoz kapcsolva
+kgPredicateRole_legal: törvényes
+kgPredicateRole_adoptive: örökbefogadó
+kgPredicateRole_step: mostoha
+kgPredicateRole_concubine: ágyasság
+kgPredicateRole_betrothed: eljegyzés
+kgPredicateRole_half_sibling: féltestvér
+kgPredicateRole_ancestor: ős
+kgPredicateRole_descendant: leszármazott
+kgPredicateRole_same_as: Azonos vele
+kgPredicateRole_possibly_same_as: Talán azonos vele
+kgPredicateRole_born_in: Születési hely
+kgPredicateRole_lived_in: Lakóhely
+kgPredicateRole_died_in: Halálozási hely
+kgPredicateRole_origin: innen
+kgPredicateRole_waypoint: erre
+kgPredicateRole_destination: ide
+kgPassage_secondary: mellékesen
+kgPassage_reference: utalás
+kgReferredMark: Maga a név nem szerepel ebben a versben, csak egy olyan szó, mint „ő” vagy „ott”.
+kgShowTree: Családfa megjelenítése
+kgShowOnMap: Megjelenítés a térképen
+kgMapOfChapter: A fejezet térképe
+kgShowTimeline: Idővonal megjelenítése
+kgZoomIn: Nagyítás
+kgZoomOut: Kicsinyítés
+kgTree: Családfa
+kgTreeEmpty: A tudásgráfban nincs családi kapcsolat ehhez a személyhez.
+kgTreeOnlySiblings: Ennek a személynek csak a testvérei ismertek.
+kgTreeOf: "Családfa: %s"
+kgTreeEarlier: Korábbi nemzedékek
+kgTreeLater: Későbbi nemzedékek
+kgTreeSiblings: Testvérek
+kgOpenPageOf: "Oldal megnyitása: %s"
+kgTreeDashed: "Szaggatott vonal: bizonytalan"
+kgTreeDotted: "Pontozott vonal: ős, a köztes nemzedékek száma ismeretlen"
+kgTreeDouble: "Kettős vonal: társak"
+kgTreeRing: "Gyűrű a társ alatt: olyan gyermek, akinek a másik szülőjéről nem tudni, hogy a fenti társ"
+kgTreeOmitted: "Néhány hosszú vonal hiányzik. Minden kapcsolat megtalálható itt: „A családfa szövegként”."
+kgTreeSons: "%s fiú"
+kgTreeDaughters: "%s lány"
+kgTreeChildren: "%s gyermek"
+kgTreeSome: "részben %s"
+kgTreeSomeMeans: "„részben”: a dobozban lévő gyermekek egy részére igaz; koppints rá, hogy lásd, kikre"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: A családfa szövegként
+kgTreeParents: Szülők
+kgTreeAncestors: Ősök
+kgMap: Térkép
+kgMapEmpty: Itt egyetlen hely fekvése sem ismert.
+kgNotLocated: Ismeretlen fekvésű
+kgMapHint: Koppints egy helyre, hogy olvass róla.
+kgMapShowAll: Összes hely megjelenítése
+kgMapOf: "Térkép: %s"
+kgMapShowPlace: "Megjelenítés a térképen: %s"
+kgMapClose: Bezárás
+kgMapSeveral: Itt több hely is van
+kgMapOtherPositions: "Más javasolt helyszínek: %s"
+kgMapOtherPosition: másik javasolt helyszín
+kgMapDoubtPosition: bizonytalan fekvés
+kgMapDoubtPlace: bizonytalan, hogy ezen a térképen a helye
+kgMapDoubtBoth: "bizonytalan: a fekvése, és az, hogy ezen a térképen a helye"
+kgMapDoubtJourneyOf: "bizonytalan, hogy %s részt vett-e ezen az úton"
+kgMapDoubtJourneyIn: "bizonytalan, hogy %s erről az útról szól-e"
+kgMapDoubtPart: bizonytalan, hogy ez az út része-e
+kgMapDoubtStop: bizonytalan, hogy az út erre vezetett-e
+kgMapNoPosition: ismeretlen fekvés
+kgMapOnlyJourney: Csak ennek az útnak a megjelenítése
+kgMapOnlyPart: Csak ennek a résznek a megjelenítése
+kgMapLegendDoubt: "Szaggatott vonal: bizonytalan"
+kgMapLegendSkipped: "Szaggatott vonal: ismeretlen fekvésű helyen halad át"
+kgMapLegendHollow: "Üres jel: bizonytalan"
+kgTimeline: Idővonal
+kgTimelineEmpty: A tudásgráfban itt nincs esemény.
+kgTimelineOf: "Események: %s"
+kgTimelineShowAll: Összes esemény megjelenítése
+kgYearsAreEstimates: "Az évszámok becslések (%s)"
+kgYearUncertain: bizonytalan évszám
+kgYearUncertainTitle: Bizonytalan évszám
+kgYearUncertainIn: "Az évszám bizonytalan. Az évszámok becslések (%s)."
+kgYearUncertainText: Az évszám bizonytalan.
+kgTimelineTimeUncertain: bizonytalan időpont
+kgTimelinePartUncertain: bizonytalan részvétel
+kgTimelinePlaceUncertain: bizonytalan helyszín
+kgTimelineEarlier: Korábbi események megjelenítése
+kgTimelineLater: Későbbi események megjelenítése

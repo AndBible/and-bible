@@ -65,6 +65,7 @@ verseShare: שתף
 verseSpeak: הקראה
 verseCompare: השוואה
 verseMemorize: שינון
+exploreButton: עיון
 verseNote: הערה
 verseMyNotes: הערות אישיות
 verseParagraphBreak: פסקה
@@ -131,3 +132,190 @@ aiDocumentDelete: מחק
 aiDocumentsName: מסמכי AI
 aiGeneratedBy: "נוצר על ידי %s"
 aiGeneratedByWithModel: "נוצר על ידי %s (%s)"
+kgGraphName: גרף הידע המקראי
+kgStart: דף הפתיחה
+kgExplore: עיון
+kgWord: מילה
+kgChoice: בחר
+kgChoiceSeveral: יש יותר מאדם או מקום אחד בשם זה
+kgChoiceOne: למה שם זה יכול להתייחס
+kgChoiceReferred: למי או למה מתייחסת מילה זו
+kgNotThisOne: לא זה? אחרים בשם זה כאן
+kgNotThisOneReferred: לא זה? אחרים כאן
+kgOpenPage: פתח דף
+kgOpenStart: פתח את דף הפתיחה
+kgOpenDictionary: פתח במילון
+kgTabSeveral: כמה
+kgTabThemes: נושאים
+kgShowAll: "הצג הכל (%s)"
+kgPartOf: "%1$s מתוך %2$s"
+kgLoading: טוען…
+kgLoadFailed: לא ניתן לקרוא את זה.
+kgSources: מקורות
+kgNothingHere: אין בגרף הידע דבר על פסוקים אלה.
+kgNotFoundTitle: הדף לא נמצא
+kgNotFound: בגרסה המותקנת של גרף הידע אין דף כזה.
+kgUnavailableTitle: לא זמין
+kgUnavailable: גרף הידע אינו מותקן, או שגרסה זו של היישום אינה יכולה לקרוא אותו.
+kgOtherNames: נקרא גם
+kgDictionary: מילון
+kgRoute: מסלול
+kgOthers: "לפי אחרים: %s"
+kgMentionCount: "אזכורים: %s"
+kgMentionTotal: "אזכורים: %s"
+kgConfidence: "רמת ודאות %s %%"
+kgAbout: "בערך %s"
+kgAboutIn: "בערך %1$s (%2$s)"
+kgYearBc: "%s לפנה״ס"
+kgYearAd: "%s לספירה"
+kgYearsBcToAd: "%1$s לפנה״ס – %2$s לספירה"
+kgChronology_ussher: הכרונולוגיה של ג׳יימס אשר
+kgCertainty_uncertain: לא ודאי
+kgType_person: אדם
+kgType_group: קבוצה
+kgType_being: ישות רוחנית
+kgType_place: מקום
+kgType_event: אירוע
+kgType_theme: נושא
+kgType_thing: דבר
+kgTypes_person: אנשים
+kgTypes_group: קבוצות
+kgTypes_being: ישויות רוחניות
+kgTypes_place: מקומות
+kgTypes_event: אירועים
+kgTypes_theme: נושאים
+kgTypes_thing: דברים
+kgFact_role: תפקיד
+kgFact_tribe: שבט
+kgFact_age_at_death: גיל במותו
+kgFact_occupation: עיסוק
+kgSection_family: משפחה
+kgSection_family_father: אב
+kgSection_family_mother: אם
+kgSection_family_partners: בני זוג
+kgSection_family_children: ילדים
+kgSection_family_siblings: אחים ואחיות
+kgSection_family_kin: קרובים
+kgSection_sameAs: זהות
+kgSection_memberOf: חבר ב־
+kgSection_members: חברים
+kgSection_places: מקומות
+kgSection_people: אנשים
+kgSection_partOf: חלק מתוך
+kgSection_parts: חלקים
+kgSection_events: אירועים
+kgSection_participants: מי ומה
+kgSection_location: מקום
+kgSection_location_origin: מוצא
+kgSection_location_waypoint: דרך
+kgSection_location_destination: אל
+kgSection_before: לפני כן
+kgSection_after: לאחר מכן
+kgSection_time: זמן
+kgSection_time_birth: לידה
+kgSection_time_event: זמן
+kgSection_time_death: מוות
+kgSection_themes: נושאים
+kgSection_broader: נושאים רחבים יותר
+kgSection_narrower: נושאים מצומצמים יותר
+kgSection_related: קשורים
+kgNearby: מקומות סמוכים
+kgSection_contrast: ניגוד
+kgSection_words: מילים
+kgSection_tagged: מקושרים לנושא זה
+kgPassage: קטע
+kgSection_passages_primary: קטעים עיקריים
+kgSection_passages_secondary: קטעים אחרים
+kgSection_passages_reference: נזכר ב־
+kgSection_locations: מיקומים אפשריים
+kgSection_mentions: אזכורים
+kgSection_named: נזכר כאן בשמו
+kgSection_referred: נרמז ללא השם
+kgSection_others: עוסק גם ב־
+kgSection_candidates: האפשרויות כאן
+kgSection_entities: מקושרים למילה זו
+kgPredicateRole_legal: על פי החוק
+kgPredicateRole_adoptive: באימוץ
+kgPredicateRole_step: חורג
+kgPredicateRole_concubine: פילגשות
+kgPredicateRole_betrothed: אירוסין
+kgPredicateRole_half_sibling: למחצה
+kgPredicateRole_ancestor: אב קדמון
+kgPredicateRole_descendant: צאצא
+kgPredicateRole_same_as: זהה ל־
+kgPredicateRole_possibly_same_as: אולי זהה ל־
+kgPredicateRole_born_in: מקום לידה
+kgPredicateRole_lived_in: מקום מגורים
+kgPredicateRole_died_in: מקום פטירה
+kgPredicateRole_origin: מכאן
+kgPredicateRole_waypoint: דרך כאן
+kgPredicateRole_destination: לכאן
+kgPassage_secondary: כבדרך אגב
+kgPassage_reference: נזכר לאחור
+kgReferredMark: השם עצמו אינו מופיע בפסוק זה, אלא רק מילה כגון ״הוא״ או ״שם״.
+kgShowTree: הצג אילן יוחסין
+kgShowOnMap: הצג על המפה
+kgMapOfChapter: מפה של פרק זה
+kgShowTimeline: הצג ציר זמן
+kgZoomIn: הגדלה
+kgZoomOut: הקטנה
+kgTree: אילן יוחסין
+kgTreeEmpty: בגרף הידע אין קשרי משפחה לאדם זה.
+kgTreeOnlySiblings: ידועים רק האחים והאחיות של אדם זה.
+kgTreeOf: "אילן יוחסין: %s"
+kgTreeEarlier: דורות קודמים
+kgTreeLater: דורות מאוחרים
+kgTreeSiblings: אחים ואחיות
+kgOpenPageOf: "פתח את הדף: %s"
+kgTreeDashed: "קו מקווקו: לא ודאי"
+kgTreeDotted: "קו מנוקד: אב קדמון, עם מספר לא ידוע של דורות ביניהם"
+kgTreeDouble: "קו כפול: בני זוג"
+kgTreeRing: "טבעת מתחת לבן זוג: ילד שלא ידוע שההורה האחר שלו הוא בן הזוג שמעל"
+kgTreeOmitted: חלק מהקווים הארוכים הושמטו. ״האילן כטקסט״ כולל את כל הקשרים.
+kgTreeSons: "%s בנים"
+kgTreeDaughters: "%s בנות"
+kgTreeChildren: "%s ילדים"
+kgTreeSome: "חלקם: %s"
+kgTreeSomeMeans: "״חלקם״: נכון לגבי חלק מהילדים שבתיבה; לחצו עליה כדי לראות לגבי מי"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: האילן כטקסט
+kgTreeParents: הורים
+kgTreeAncestors: אבות קדמונים
+kgMap: מפה
+kgMapEmpty: לאף מקום כאן אין מיקום ידוע.
+kgNotLocated: ללא מיקום
+kgMapHint: הקישו על מקום כדי לקרוא עליו.
+kgMapShowAll: הצג את כל המקומות
+kgMapOf: "מפה: %s"
+kgMapShowPlace: "הצג את %s על המפה"
+kgMapClose: סגירה
+kgMapSeveral: כמה מקומות כאן
+kgMapOtherPositions: "מיקומים מוצעים אחרים: %s"
+kgMapOtherPosition: מיקום מוצע אחר
+kgMapDoubtPosition: המיקום לא ודאי
+kgMapDoubtPlace: לא ודאי שהוא שייך למפה זו
+kgMapDoubtBoth: "לא ודאי: מיקומו, והאם הוא שייך למפה זו"
+kgMapDoubtJourneyOf: "לא ודאי ש־%s חלק ממסע זה"
+kgMapDoubtJourneyIn: "לא ודאי ש־%s מספר על מסע זה"
+kgMapDoubtPart: לא ודאי שזהו חלק מהמסע
+kgMapDoubtStop: לא ודאי שהמסע עבר כאן
+kgMapNoPosition: המיקום אינו ידוע
+kgMapOnlyJourney: הצג רק מסע זה
+kgMapOnlyPart: הצג רק חלק זה
+kgMapLegendDoubt: "קו מקווקו: לא ודאי"
+kgMapLegendSkipped: "קו מקווקו: עובר דרך מקום שמיקומו אינו ידוע"
+kgMapLegendHollow: "סימן חלול: לא ודאי"
+kgTimeline: ציר זמן
+kgTimelineEmpty: בגרף הידע אין כאן אירועים.
+kgTimelineOf: "אירועים: %s"
+kgTimelineShowAll: הצג את כל האירועים
+kgYearsAreEstimates: "השנים הן הערכה (%s)"
+kgYearUncertain: השנה לא ודאית
+kgYearUncertainTitle: שנה לא ודאית
+kgYearUncertainIn: "השנה אינה ודאית. השנים הן הערכה (%s)."
+kgYearUncertainText: השנה אינה ודאית.
+kgTimelineTimeUncertain: הזמן לא ודאי
+kgTimelinePartUncertain: המעורבות לא ודאית
+kgTimelinePlaceUncertain: המקום לא ודאי
+kgTimelineEarlier: הצג אירועים קודמים
+kgTimelineLater: הצג אירועים מאוחרים יותר

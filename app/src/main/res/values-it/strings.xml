@@ -1189,6 +1189,7 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="book_menu_group_by_category">Raggruppa libri per categoria</string>
   <string name="book_menu_show_long_book_name">Mostra nome libro per esteso</string>
   <string name="book_menu_show_progress_bars">Mostra barre di avanzamento</string>
+  <string name="book_menu_high_contrast">Contrasto elevato</string>
   <string name="book_menu_full_screen">Schermo intero</string>
   <string name="reset_workspace_labels">Vuoi resettare le impostazioni di assegnamento automatico e dei preferiti per questo spazio di lavoro?</string>
   <string name="clear_auto_assign_labels">Cancella etichette assegnate automaticamente</string>
@@ -1256,6 +1257,8 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="start_offset">Offset iniziale</string>
   <string name="end_offset">Offset finale</string>
   <string name="custom_icon">Icona personalizzata</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versificazione</string>
   <string name="last_updated_at">Ultimo aggiornamento il</string>
   <string name="bookmark_notes">Note dei segnalibri</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1340,6 +1343,8 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="sync_group_n">Gruppo %d</string>
   <string name="disable_sync">Disattiva sincronizzazione</string>
   <string name="open_in_window">Apri i risultati in una finestra</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">La finestra mostra i primi %1$d di %2$d risultati</string>
   <string name="open_result_in_links_window">Apri il risultato nella finestra dei collegamenti</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1971,6 +1976,16 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="show_secret">Mostra</string>
   <string name="hide_secret">Nascondi</string>
   <string name="ai_documents_name">Documenti IA</string>
+  <string name="knowledge_graph_explore">Esplora</string>
+  <string name="knowledge_graph_document_name">Grafo della conoscenza biblica</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Persone, luoghi, eventi e temi della Bibbia come pagine collegate</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Mappa</string>
+  <string name="knowledge_graph_timeline">Cronologia</string>
+  <string name="knowledge_graph_tree">Albero genealogico</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Documenti generati automaticamente dall\'IA</string>
   <string name="my_document_save_changes">Salvare le modifiche?</string>
   <string name="my_document_no_description">Nessuna descrizione</string>
@@ -2463,6 +2478,14 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="sync_too_old_lead">Questa app è troppo vecchia per sincronizzare %s.</string>
   <string name="sync_patch_gap">La sincronizzazione di %s è in pausa: sul server mancano modifiche di un altro dispositivo. Le modifiche in arrivo da tutti i tuoi dispositivi sono in pausa finché le modifiche mancanti non arrivano o le salti; le modifiche di questo dispositivo vengono comunque caricate. Per saltarle, apri le impostazioni di sincronizzazione.</string>
   <string name="sync_upload_refused_report">Non è stato possibile caricare le tue modifiche a %s in diverse sincronizzazioni consecutive: il server rifiuta il nuovo file. Le modifiche degli altri dispositivi continuano ad arrivare. Segnala questo problema agli sviluppatori.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: l\'unione con il cloud è stata interrotta. I dati propri di questo dispositivo precedenti all\'unione sono stati ripristinati e la sua sincronizzazione è disattivata. Per unire di nuovo, attiva la sincronizzazione.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">I dati in uso dopo l\'interruzione si trovano nel backup automatico %s. Puoi importarlo in Backup e ripristino.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: l\'unione con il cloud era stata interrotta in precedenza. I dati in uso dopo l\'interruzione si trovano nel backup automatico %2$s. Puoi importarlo in Backup e ripristino.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: l\'unione con il cloud era stata interrotta in precedenza. I dati ora presenti su questo dispositivo restano in uso e la sua sincronizzazione è disattivata. I dati di questo dispositivo precedenti all\'unione si trovano nel backup automatico %2$s. Puoi importarlo in Backup e ripristino.</string>
   <string name="sync_join_waits">La sincronizzazione di %s è in attesa: i suoi dati nel cloud mancano o sono incompleti (un altro dispositivo potrebbe ancora star copiando i propri dati nel cloud). Su questo dispositivo non è cambiato nulla. Per decidere cosa fare, apri le impostazioni di sincronizzazione.</string>
   <string name="sync_merge_patch_gap">Impossibile unire %s: sul server mancano modifiche di un altro dispositivo. I dati di questo dispositivo sono invariati e la sua sincronizzazione è disattivata. Riattiva la sincronizzazione per unire senza le modifiche mancanti, oppure copia invece i dati del cloud, che sostituiscono i dati propri di questo dispositivo.</string>
   <string name="sync_merge_skip_gap_lead">Saltare le modifiche mancanti e unire %s?</string>
@@ -2554,4 +2577,28 @@ Quando questa funzione è attiva, puoi mostrare diverse finestre fisse nella vis
   <string name="welcome_redownload_hint">Trovati documenti precedenti</string>
   <string name="welcome_redownload_hint_action">Scarica di nuovo</string>
   <string name="error_opening_link">Impossibile aprire il link. Nessuna app trovata per gestire: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nomi e temi</string>
+  <string name="knowledge_graph_people">Persone</string>
+  <string name="knowledge_graph_places">Luoghi</string>
+  <string name="knowledge_graph_events">Eventi</string>
+  <string name="knowledge_graph_themes">Temi</string>
+  <string name="knowledge_graph_groups">Gruppi</string>
+  <string name="knowledge_graph_beings">Esseri spirituali</string>
+  <string name="knowledge_graph_things">Cose</string>
+  <string name="knowledge_graph_person">Persona</string>
+  <string name="knowledge_graph_place">Luogo</string>
+  <string name="knowledge_graph_event">Evento</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Gruppo</string>
+  <string name="knowledge_graph_being">Essere spirituale</string>
+  <string name="knowledge_graph_thing">Cosa</string>
+  <string name="knowledge_graph_expand">Espandi %1$s</string>
+  <string name="knowledge_graph_collapse">Comprimi %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Livello %1$d</string>
+  <string name="knowledge_graph_no_matches">Nessun risultato</string>
+  <string name="knowledge_graph_not_installed">Il Grafo della conoscenza biblica non è installato.</string>
+  <string name="knowledge_graph_results_cut">Sono mostrati solo i primi %1$d. Digita altre lettere per restringere l\'elenco.</string>
+  <string name="knowledge_graph_themes_cut">Alcuni elenchi di temi mostrano solo le prime %1$d voci. Usa la ricerca per trovare le altre.</string>
 </resources>

@@ -1168,6 +1168,7 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="book_menu_group_by_category">Grupuj wg. kategorii</string>
   <string name="book_menu_show_long_book_name">Wyświetl pełne tytuły</string>
   <string name="book_menu_show_progress_bars">Pokaż paski postępu</string>
+  <string name="book_menu_high_contrast">Wysoki kontrast</string>
   <string name="book_menu_full_screen">Pełny ekran</string>
   <string name="reset_workspace_labels">Czy chcesz zresetować ustawienia automatycznego przypisywania i ulubionych dla tego obszaru roboczego?</string>
   <string name="clear_auto_assign_labels">Wyczyść etykiety przypisywane automatycznie</string>
@@ -1235,6 +1236,8 @@ zgłoś go do opiekuna tego modułu</string>
   <string name="start_offset">Początkowe przesunięcie</string>
   <string name="end_offset">Końcowe przesunięcie</string>
   <string name="custom_icon">Własna ikona</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Wersyfikacja</string>
   <string name="last_updated_at">Data modyfikacji</string>
   <string name="bookmark_notes">Notatka zakładki</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1310,6 +1313,8 @@ Najnowszą dyskretną wersję aplikacji możesz pobrać ze strony %s.</string>
   <string name="sync_group_n">Grupa %d</string>
   <string name="disable_sync">Wyłącz synchronizację</string>
   <string name="open_in_window">Otwórz wyniki w oknie</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Okno pokazuje pierwsze wyniki: %1$d z %2$d</string>
   <string name="open_result_in_links_window">Otwórz wynik w oknie odsyłaczy</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1939,6 +1944,16 @@ Nie wyświetlaj tego ponownie</string>
   <string name="show_secret">Pokaż</string>
   <string name="hide_secret">Ukryj</string>
   <string name="ai_documents_name">Dokumenty AI</string>
+  <string name="knowledge_graph_explore">Odkrywaj</string>
+  <string name="knowledge_graph_document_name">Biblijny graf wiedzy</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Osoby, miejsca, wydarzenia i tematy biblijne jako powiązane ze sobą strony</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Mapa</string>
+  <string name="knowledge_graph_timeline">Oś czasu</string>
+  <string name="knowledge_graph_tree">Drzewo genealogiczne</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatycznie generowane dokumenty z AI</string>
   <string name="my_document_save_changes">Zapisać zmiany?</string>
   <string name="my_document_no_description">Brak opisu</string>
@@ -2438,6 +2453,14 @@ Nie wyświetlaj tego ponownie</string>
   <string name="sync_too_old_lead">Ta aplikacja jest zbyt stara, aby synchronizować dane: %s.</string>
   <string name="sync_patch_gap">Synchronizacja %s jest wstrzymana: na serwerze brakuje zmian z innego urządzenia. Zmiany przychodzące ze wszystkich Twoich urządzeń są wstrzymane do czasu nadejścia brakujących zmian lub ich pominięcia; Twoje zmiany na tym urządzeniu są nadal przesyłane. Aby je pominąć, otwórz ustawienia synchronizacji.</string>
   <string name="sync_upload_refused_report">Nie udało się przesłać Twoich zmian w %s podczas kilku kolejnych synchronizacji: serwer odrzuca nowy plik. Zmiany z Twoich pozostałych urządzeń nadal docierają. Zgłoś ten problem twórcom aplikacji.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: scalanie z chmurą zostało przerwane. Przywrócono dane tego urządzenia sprzed scalania, a jego synchronizacja jest wyłączona. Aby scalić ponownie, włącz jego synchronizację.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Dane używane po przerwaniu znajdują się w automatycznej kopii zapasowej %s. Możesz je zaimportować w sekcji Kopia zapasowa.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: scalanie z chmurą zostało wcześniej przerwane. Dane używane po przerwaniu znajdują się w automatycznej kopii zapasowej %2$s. Możesz je zaimportować w sekcji Kopia zapasowa.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: scalanie z chmurą zostało wcześniej przerwane. Dane znajdujące się teraz na tym urządzeniu pozostają w użyciu, a jego synchronizacja jest wyłączona. Dane tego urządzenia sprzed scalania znajdują się w automatycznej kopii zapasowej %2$s. Możesz je zaimportować w sekcji Kopia zapasowa.</string>
   <string name="sync_join_waits">Synchronizacja „%s” oczekuje: jej dane w chmurze są niedostępne lub niekompletne (inne urządzenie może jeszcze kopiować swoje dane do chmury). Nic na tym urządzeniu nie zostało zmienione. Aby zdecydować, co zrobić, otwórz ustawienia synchronizacji.</string>
   <string name="sync_merge_patch_gap">Nie udało się scalić %s: na serwerze brakuje zmian z innego urządzenia. Dane tego urządzenia pozostały bez zmian, a jego synchronizacja jest wyłączona. Włącz ją ponownie, aby scalić bez brakujących zmian, albo skopiuj zamiast tego dane z chmury, co zastąpi dane tego urządzenia.</string>
   <string name="sync_merge_skip_gap_lead">Pominąć brakujące zmiany i scalić %s?</string>
@@ -2533,4 +2556,28 @@ Nie wyświetlaj tego ponownie</string>
   <string name="welcome_redownload_hint">Znaleziono poprzednie dokumenty</string>
   <string name="welcome_redownload_hint_action">Pobierz ponownie</string>
   <string name="error_opening_link">Nie można otworzyć linku. Nie znaleziono aplikacji obsługującej: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Imiona, nazwy i tematy</string>
+  <string name="knowledge_graph_people">Osoby</string>
+  <string name="knowledge_graph_places">Miejsca</string>
+  <string name="knowledge_graph_events">Wydarzenia</string>
+  <string name="knowledge_graph_themes">Tematy</string>
+  <string name="knowledge_graph_groups">Grupy</string>
+  <string name="knowledge_graph_beings">Istoty duchowe</string>
+  <string name="knowledge_graph_things">Rzeczy</string>
+  <string name="knowledge_graph_person">Osoba</string>
+  <string name="knowledge_graph_place">Miejsce</string>
+  <string name="knowledge_graph_event">Wydarzenie</string>
+  <string name="knowledge_graph_theme">Temat</string>
+  <string name="knowledge_graph_group">Grupa</string>
+  <string name="knowledge_graph_being">Istota duchowa</string>
+  <string name="knowledge_graph_thing">Rzecz</string>
+  <string name="knowledge_graph_expand">Rozwiń: %1$s</string>
+  <string name="knowledge_graph_collapse">Zwiń: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Poziom %1$d</string>
+  <string name="knowledge_graph_no_matches">Brak wyników</string>
+  <string name="knowledge_graph_not_installed">Biblijny graf wiedzy nie jest zainstalowany.</string>
+  <string name="knowledge_graph_results_cut">Liczba pokazanych pozycji jest ograniczona do %1$d. Wpisz więcej liter, aby zawęzić listę.</string>
+  <string name="knowledge_graph_themes_cut">Niektóre listy tematów pokazują tylko pierwsze pozycje (limit: %1$d). Użyj wyszukiwania, aby znaleźć pozostałe.</string>
 </resources>

@@ -65,6 +65,7 @@ verseShare: साझा गर्नुहोस्
 verseSpeak: बोल्नुहोस्
 verseCompare: तुलना
 verseMemorize: कण्ठस्थ
+exploreButton: अन्वेषण गर्नुहोस्
 verseNote: टिप्पणी
 verseMyNotes: मेरा टिप्पणीहरू
 verseParagraphBreak: अनुच्छेद
@@ -131,3 +132,190 @@ aiDocumentDelete: मेट्नुहोस्
 aiDocumentsName: AI कागजातहरू
 aiGeneratedBy: "%s द्वारा उत्पन्न"
 aiGeneratedByWithModel: "%s (%s) द्वारा उत्पन्न"
+kgGraphName: बाइबल ज्ञान ग्राफ
+kgStart: सुरु पृष्ठ
+kgExplore: अन्वेषण गर्नुहोस्
+kgWord: शब्द
+kgChoice: छान्नुहोस्
+kgChoiceSeveral: यो नाम भएका एकभन्दा बढी व्यक्ति वा स्थान छन्
+kgChoiceOne: यो नामले के जनाउन सक्छ
+kgChoiceReferred: यो शब्दले कसलाई वा केलाई जनाउँछ
+kgNotThisOne: यो होइन? यहाँ यही नाम भएका अरू
+kgNotThisOneReferred: यो होइन? यहाँका अरू
+kgOpenPage: पृष्ठ खोल्नुहोस्
+kgOpenStart: सुरु पृष्ठ खोल्नुहोस्
+kgOpenDictionary: शब्दकोशमा खोल्नुहोस्
+kgTabSeveral: एकभन्दा बढी
+kgTabThemes: विषयहरू
+kgShowAll: "सबै देखाउनुहोस् (%s)"
+kgPartOf: "%2$s मध्ये %1$s"
+kgLoading: लोड हुँदैछ…
+kgLoadFailed: यो पढ्न सकिएन।
+kgSources: स्रोतहरू
+kgNothingHere: ज्ञान ग्राफमा यी श्लोकहरूबारे केही छैन।
+kgNotFoundTitle: पृष्ठ फेला परेन
+kgNotFound: ज्ञान ग्राफको स्थापित संस्करणमा यो पृष्ठ छैन।
+kgUnavailableTitle: उपलब्ध छैन
+kgUnavailable: ज्ञान ग्राफ स्थापना गरिएको छैन, वा एपको यो संस्करणले यसलाई पढ्न सक्दैन।
+kgOtherNames: अन्य नाम
+kgDictionary: शब्दकोश
+kgRoute: मार्ग
+kgOthers: "अन्य मत: %s"
+kgMentionCount: "उल्लेख: %s"
+kgMentionTotal: "उल्लेख: %s"
+kgConfidence: "विश्वसनीयता %s %%"
+kgAbout: "लगभग %s"
+kgAboutIn: "लगभग %1$s (%2$s)"
+kgYearBc: "ई.पू. %s"
+kgYearAd: "ई.सं. %s"
+kgYearsBcToAd: "ई.पू. %1$s – ई.सं. %2$s"
+kgChronology_ussher: अशरको कालक्रम
+kgCertainty_uncertain: अनिश्चित
+kgType_person: व्यक्ति
+kgType_group: समूह
+kgType_being: आत्मिक प्राणी
+kgType_place: स्थान
+kgType_event: घटना
+kgType_theme: विषय
+kgType_thing: वस्तु
+kgTypes_person: मानिसहरू
+kgTypes_group: समूहहरू
+kgTypes_being: आत्मिक प्राणीहरू
+kgTypes_place: स्थानहरू
+kgTypes_event: घटनाहरू
+kgTypes_theme: विषयहरू
+kgTypes_thing: वस्तुहरू
+kgFact_role: भूमिका
+kgFact_tribe: कुल
+kgFact_age_at_death: मृत्यु हुँदाको उमेर
+kgFact_occupation: पेसा
+kgSection_family: परिवार
+kgSection_family_father: बुबा
+kgSection_family_mother: आमा
+kgSection_family_partners: जीवनसाथी
+kgSection_family_children: छोराछोरी
+kgSection_family_siblings: दाजुभाइ र दिदीबहिनी
+kgSection_family_kin: आफन्तहरू
+kgSection_sameAs: पहिचान
+kgSection_memberOf: यसका सदस्य
+kgSection_members: सदस्यहरू
+kgSection_places: स्थानहरू
+kgSection_people: मानिसहरू
+kgSection_partOf: यसको भाग
+kgSection_parts: भागहरू
+kgSection_events: घटनाहरू
+kgSection_participants: को र के
+kgSection_location: स्थान
+kgSection_location_origin: कहाँबाट
+kgSection_location_waypoint: हुँदै
+kgSection_location_destination: कहाँसम्म
+kgSection_before: पहिले
+kgSection_after: पछि
+kgSection_time: समय
+kgSection_time_birth: जन्म
+kgSection_time_event: समय
+kgSection_time_death: मृत्यु
+kgSection_themes: विषयहरू
+kgSection_broader: व्यापक विषयहरू
+kgSection_narrower: सीमित विषयहरू
+kgSection_related: सम्बन्धित
+kgNearby: नजिकका स्थानहरू
+kgSection_contrast: विपरीत
+kgSection_words: शब्दहरू
+kgSection_tagged: यस विषयसँग जोडिएका
+kgPassage: खण्ड
+kgSection_passages_primary: मुख्य खण्डहरू
+kgSection_passages_secondary: अन्य खण्डहरू
+kgSection_passages_reference: यहाँ यसको सन्दर्भ दिइएको छ
+kgSection_locations: सम्भावित स्थानहरू
+kgSection_mentions: उल्लेखहरू
+kgSection_named: यहाँ नाम लिइएको
+kgSection_referred: नाम नलिई जनाइएको
+kgSection_others: यिनको बारेमा पनि
+kgSection_candidates: यहाँ सम्भावित
+kgSection_entities: यस शब्दसँग जोडिएका
+kgPredicateRole_legal: कानुनी
+kgPredicateRole_adoptive: धर्मपुत्र सम्बन्ध
+kgPredicateRole_step: सौतेनी
+kgPredicateRole_concubine: उपपत्नी सम्बन्ध
+kgPredicateRole_betrothed: मगनी
+kgPredicateRole_half_sibling: सौतेनी दाजुभाइ वा दिदीबहिनी
+kgPredicateRole_ancestor: पुर्खा
+kgPredicateRole_descendant: वंशज
+kgPredicateRole_same_as: उही
+kgPredicateRole_possibly_same_as: सम्भवतः उही
+kgPredicateRole_born_in: जन्म
+kgPredicateRole_lived_in: बसोबास
+kgPredicateRole_died_in: मृत्यु
+kgPredicateRole_origin: यहाँबाट
+kgPredicateRole_waypoint: यहाँ हुँदै
+kgPredicateRole_destination: यहाँसम्म
+kgPassage_secondary: प्रसङ्गवश
+kgPassage_reference: सन्दर्भ दिइएको
+kgReferredMark: यस श्लोकमा नाम आफै छैन, “ऊ” वा “त्यहाँ” जस्तो शब्द मात्र छ।
+kgShowTree: वंश वृक्ष देखाउनुहोस्
+kgShowOnMap: नक्सामा देखाउनुहोस्
+kgMapOfChapter: यस अध्यायको नक्सा
+kgShowTimeline: समयरेखा देखाउनुहोस्
+kgZoomIn: जुम इन गर्नुहोस्
+kgZoomOut: जुम आउट गर्नुहोस्
+kgTree: वंश वृक्ष
+kgTreeEmpty: ज्ञान ग्राफमा यस व्यक्तिका कुनै पारिवारिक सम्बन्ध छैनन्।
+kgTreeOnlySiblings: यस व्यक्तिका दाजुभाइ र दिदीबहिनी मात्र ज्ञात छन्।
+kgTreeOf: "वंश वृक्ष: %s"
+kgTreeEarlier: अघिल्ला पुस्ताहरू
+kgTreeLater: पछिल्ला पुस्ताहरू
+kgTreeSiblings: दाजुभाइ र दिदीबहिनी
+kgOpenPageOf: "पृष्ठ खोल्नुहोस्: %s"
+kgTreeDashed: "टुटेको रेखा: अनिश्चित"
+kgTreeDotted: "थोप्ले रेखा: पुर्खा, बीचका पुस्ताको सङ्ख्या अज्ञात"
+kgTreeDouble: "दोहोरो रेखा: जीवनसाथी"
+kgTreeRing: "जीवनसाथीमुनि घेरा: यस्तो सन्तान जसका अर्का आमा वा बुबा माथिका जीवनसाथी नै हुन् भन्ने थाहा छैन"
+kgTreeOmitted: केही लामा रेखाहरू छोडिएका छन्। “पाठका रूपमा वंश वृक्ष” मा सबै सम्बन्धहरू छन्।
+kgTreeSons: "%s छोरा"
+kgTreeDaughters: "%s छोरी"
+kgTreeChildren: "%s सन्तान"
+kgTreeSome: "केही %s"
+kgTreeSomeMeans: "“केही”: बाकसका केही सन्तानका हकमा सत्य; कसको हो हेर्न यसलाई थिच्नुहोस्"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: पाठका रूपमा वंश वृक्ष
+kgTreeParents: आमाबुबा
+kgTreeAncestors: पुर्खाहरू
+kgMap: नक्सा
+kgMapEmpty: यहाँ कुनै पनि स्थानको अवस्थिति थाहा छैन।
+kgNotLocated: अवस्थिति पत्ता नलागेको
+kgMapHint: कुनै स्थानबारे पढ्न त्यसमा ट्याप गर्नुहोस्।
+kgMapShowAll: सबै स्थानहरू देखाउनुहोस्
+kgMapOf: "नक्सा: %s"
+kgMapShowPlace: "नक्सामा देखाउनुहोस्: %s"
+kgMapClose: बन्द गर्नुहोस्
+kgMapSeveral: यहाँ धेरै स्थान छन्
+kgMapOtherPositions: "अन्य प्रस्तावित अवस्थितिहरू: %s"
+kgMapOtherPosition: अर्को प्रस्तावित अवस्थिति
+kgMapDoubtPosition: अवस्थिति अनिश्चित
+kgMapDoubtPlace: यो यस नक्सामा पर्छ कि पर्दैन अनिश्चित
+kgMapDoubtBoth: "अनिश्चित: यसको अवस्थिति, र यो यस नक्सामा पर्छ कि पर्दैन"
+kgMapDoubtJourneyOf: "%s यस यात्रामा सहभागी थिए कि थिएनन् अनिश्चित"
+kgMapDoubtJourneyIn: "%s ले यस यात्राको वर्णन गर्छ कि गर्दैन अनिश्चित"
+kgMapDoubtPart: यो यात्राको भाग हो कि होइन अनिश्चित
+kgMapDoubtStop: यात्रा यहाँ पुगेको थियो कि थिएन अनिश्चित
+kgMapNoPosition: अवस्थिति थाहा छैन
+kgMapOnlyJourney: यो यात्रा मात्र देखाउनुहोस्
+kgMapOnlyPart: यो भाग मात्र देखाउनुहोस्
+kgMapLegendDoubt: "टुटेको रेखा: अनिश्चित"
+kgMapLegendSkipped: "टुटेको रेखा: अवस्थिति थाहा नभएको स्थान हुँदै जान्छ"
+kgMapLegendHollow: "खोक्रो चिन्ह: अनिश्चित"
+kgTimeline: समयरेखा
+kgTimelineEmpty: ज्ञान ग्राफमा यहाँ कुनै घटना छैन।
+kgTimelineOf: "घटनाहरू: %s"
+kgTimelineShowAll: सबै घटनाहरू देखाउनुहोस्
+kgYearsAreEstimates: "वर्षहरू अनुमानित हुन् (%s)"
+kgYearUncertain: वर्ष अनिश्चित
+kgYearUncertainTitle: अनिश्चित वर्ष
+kgYearUncertainIn: "वर्ष अनिश्चित छ। वर्षहरू अनुमानित हुन् (%s)।"
+kgYearUncertainText: वर्ष अनिश्चित छ।
+kgTimelineTimeUncertain: समय अनिश्चित
+kgTimelinePartUncertain: संलग्नता अनिश्चित
+kgTimelinePlaceUncertain: स्थान अनिश्चित
+kgTimelineEarlier: अघिल्ला घटनाहरू देखाउनुहोस्
+kgTimelineLater: पछिल्ला घटनाहरू देखाउनुहोस्

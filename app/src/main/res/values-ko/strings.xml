@@ -1225,6 +1225,7 @@
   <string name="book_menu_group_by_category">카테고리별로 도서 그룹화</string>
   <string name="book_menu_show_long_book_name">긴 도서 이름 표시</string>
   <string name="book_menu_show_progress_bars">진행률 막대 표시</string>
+  <string name="book_menu_high_contrast">고대비</string>
   <string name="book_menu_full_screen">전체 화면</string>
   <string name="reset_workspace_labels">이 워크스페이스의 자동 할당 및 즐겨찾기 설정을 재설정하시겠습니까?</string>
   <string name="clear_auto_assign_labels">자동 지정 레이블 지우기</string>
@@ -1292,6 +1293,8 @@
   <string name="start_offset">시작 오프셋</string>
   <string name="end_offset">끝 오프셋</string>
   <string name="custom_icon">사용자 지정 아이콘</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">장절 체계</string>
   <string name="last_updated_at">마지막 업데이트</string>
   <string name="bookmark_notes">북마크 노트</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1376,6 +1379,8 @@
   <string name="sync_group_n">그룹 %d</string>
   <string name="disable_sync">동기화 비활성화</string>
   <string name="open_in_window">창에서 결과 열기</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">창에는 결과 %2$d개 중 처음 %1$d개가 표시됩니다</string>
   <string name="open_result_in_links_window">결과를 링크 창에서 열기</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2005,6 +2010,16 @@
   <string name="show_secret">표시</string>
   <string name="hide_secret">숨기기</string>
   <string name="ai_documents_name">AI 문서</string>
+  <string name="knowledge_graph_explore">둘러보기</string>
+  <string name="knowledge_graph_document_name">성경 지식 그래프</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">성경의 인물, 장소, 사건, 주제를 서로 연결된 페이지로 보기</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">지도</string>
+  <string name="knowledge_graph_timeline">타임라인</string>
+  <string name="knowledge_graph_tree">가계도</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI가 자동으로 생성한 문서</string>
   <string name="my_document_save_changes">변경 사항을 저장하시겠습니까?</string>
   <string name="my_document_no_description">설명 없음</string>
@@ -2483,6 +2498,14 @@
   <string name="sync_too_old_lead">이 앱은 %s을(를) 동기화하기에는 너무 오래되었습니다.</string>
   <string name="sync_patch_gap">%s 동기화가 일시 중지되었습니다. 다른 기기의 변경 사항이 서버에 없습니다. 누락된 변경 사항이 도착하거나 건너뛸 때까지 모든 기기에서 들어오는 변경 사항이 일시 중지됩니다. 이 기기의 변경 사항은 계속 업로드됩니다. 건너뛰려면 동기화 설정을 여세요.</string>
   <string name="sync_upload_refused_report">%s의 변경 사항이 여러 번 연속으로 업로드되지 못했습니다. 서버가 새 파일을 거부하고 있습니다. 다른 기기의 변경 사항은 계속 도착합니다. 이 문제를 개발자에게 알려 주세요.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: 클라우드와의 병합이 중단되었습니다. 병합 전 이 기기의 데이터가 복원되었으며 동기화는 꺼져 있습니다. 다시 병합하려면 동기화를 켜세요.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">중단 이후 사용하던 데이터는 자동 백업 %s에 있습니다. 백업과 복원에서 가져올 수 있습니다.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: 이전에 클라우드와의 병합이 중단되었습니다. 중단 이후 사용하던 데이터는 자동 백업 %2$s에 있습니다. 백업과 복원에서 가져올 수 있습니다.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: 이전에 클라우드와의 병합이 중단되었습니다. 지금 이 기기에 있는 데이터를 계속 사용하며 동기화는 꺼져 있습니다. 병합 전 이 기기의 데이터는 자동 백업 %2$s에 있습니다. 백업과 복원에서 가져올 수 있습니다.</string>
   <string name="sync_join_waits">%s 동기화가 대기 중입니다. 클라우드에 있는 데이터가 없거나 완전하지 않습니다(다른 기기가 아직 데이터를 클라우드에 복사하는 중일 수 있습니다). 이 기기에서는 아무것도 변경되지 않았습니다. 어떻게 할지 결정하려면 동기화 설정을 여세요.</string>
   <string name="sync_merge_patch_gap">%s을(를) 병합할 수 없습니다. 다른 기기의 변경 사항이 서버에 없습니다. 이 기기의 데이터는 그대로이며 동기화는 꺼져 있습니다. 동기화를 다시 켜면 누락된 변경 사항 없이 병합하거나, 대신 클라우드 데이터를 복사할 수 있으며 이 경우 이 기기의 데이터가 대체됩니다.</string>
   <string name="sync_merge_skip_gap_lead">누락된 변경 사항을 건너뛰고 %s을(를) 병합할까요?</string>
@@ -2566,4 +2589,28 @@
   <string name="welcome_redownload_hint">이전 문서를 찾았습니다</string>
   <string name="welcome_redownload_hint_action">다시 다운로드</string>
   <string name="error_opening_link">링크를 열 수 없습니다. 다음을 처리할 앱이 없습니다: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">이름과 주제</string>
+  <string name="knowledge_graph_people">인물</string>
+  <string name="knowledge_graph_places">장소</string>
+  <string name="knowledge_graph_events">사건</string>
+  <string name="knowledge_graph_themes">주제</string>
+  <string name="knowledge_graph_groups">집단</string>
+  <string name="knowledge_graph_beings">영적 존재</string>
+  <string name="knowledge_graph_things">사물</string>
+  <string name="knowledge_graph_person">인물</string>
+  <string name="knowledge_graph_place">장소</string>
+  <string name="knowledge_graph_event">사건</string>
+  <string name="knowledge_graph_theme">주제</string>
+  <string name="knowledge_graph_group">집단</string>
+  <string name="knowledge_graph_being">영적 존재</string>
+  <string name="knowledge_graph_thing">사물</string>
+  <string name="knowledge_graph_expand">%1$s 펼치기</string>
+  <string name="knowledge_graph_collapse">%1$s 접기</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">%1$d단계</string>
+  <string name="knowledge_graph_no_matches">일치하는 항목 없음</string>
+  <string name="knowledge_graph_not_installed">성경 지식 그래프가 설치되어 있지 않습니다.</string>
+  <string name="knowledge_graph_results_cut">처음 %1$d개만 표시됩니다. 글자를 더 입력하여 목록을 좁히세요.</string>
+  <string name="knowledge_graph_themes_cut">일부 주제 목록은 처음 %1$d개만 표시됩니다. 나머지는 검색해서 찾으세요.</string>
 </resources>

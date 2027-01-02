@@ -1203,6 +1203,7 @@ Si un texte particulier n’est pas disponible dans l’application, %s.
   <string name="book_menu_group_by_category">Groupe de livres par catégories</string>
   <string name="book_menu_show_long_book_name">Montrer le nom long du livre</string>
   <string name="book_menu_show_progress_bars">Afficher les barres de progression</string>
+  <string name="book_menu_high_contrast">Contraste élevé</string>
   <string name="book_menu_full_screen">Plein écran</string>
   <string name="reset_workspace_labels">Voulez-vous réinitialiser les paramètres d’auto-assignation et de favoris pour cet espace de travail ?</string>
   <string name="clear_auto_assign_labels">Effacer les étiquettes à attribution automatique</string>
@@ -1270,6 +1271,8 @@ Si un texte particulier n’est pas disponible dans l’application, %s.
   <string name="start_offset">Décalage de départ</string>
   <string name="end_offset">Décalage de fin</string>
   <string name="custom_icon">Icône personnalisée</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versification</string>
   <string name="last_updated_at">Dernière mise à jour à</string>
   <string name="bookmark_notes">Notes de signet</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1353,6 +1356,8 @@ Vous pouvez télécharger la dernière version de la version discrète à l’ad
   <string name="sync_group_n">Groupe %d</string>
   <string name="disable_sync">Désactiver la synchronisation</string>
   <string name="open_in_window">Ouvre les résultats dans une fenêtre</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">La fenêtre affiche les %1$d premiers résultats sur %2$d</string>
   <string name="open_result_in_links_window">Ouvrir le résultat dans la fenêtre des liens</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1984,6 +1989,16 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="show_secret">Afficher</string>
   <string name="hide_secret">Masquer</string>
   <string name="ai_documents_name">Documents IA</string>
+  <string name="knowledge_graph_explore">Explorer</string>
+  <string name="knowledge_graph_document_name">Graphe de connaissances bibliques</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Les personnes, lieux, événements et thèmes de la Bible sous forme de pages liées</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Carte</string>
+  <string name="knowledge_graph_timeline">Chronologie</string>
+  <string name="knowledge_graph_tree">Arbre généalogique</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s : %2$s</string>
   <string name="ai_documents_description">Documents générés automatiquement par l\'IA</string>
   <string name="my_document_save_changes">Enregistrer les modifications ?</string>
   <string name="my_document_no_description">Aucune description</string>
@@ -2476,6 +2491,14 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="sync_too_old_lead">Cette application est trop ancienne pour synchroniser %s.</string>
   <string name="sync_patch_gap">La synchronisation de %s est en pause : des modifications d\'un autre appareil manquent sur le serveur. Les modifications entrantes de tous vos appareils sont suspendues jusqu\'à l\'arrivée des modifications manquantes ou jusqu\'à ce que vous les ignoriez ; vos modifications sur cet appareil sont toujours envoyées. Pour les ignorer, ouvrez les paramètres de synchronisation.</string>
   <string name="sync_upload_refused_report">Vos modifications de %s n\'ont pas pu être envoyées lors de plusieurs synchronisations de suite : le serveur refuse le nouveau fichier. Les modifications de vos autres appareils arrivent toujours. Merci de signaler ce problème aux développeurs.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s : la fusion avec le cloud a été interrompue. Les données propres à cet appareil d\'avant la fusion sont rétablies et sa synchronisation est désactivée. Pour fusionner à nouveau, activez sa synchronisation.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Les données utilisées après l\'interruption se trouvent dans la sauvegarde automatique %s. Vous pouvez l\'importer dans Sauvegarder &amp; Restaurer.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s : la fusion avec le cloud avait été interrompue. Les données utilisées après l\'interruption se trouvent dans la sauvegarde automatique %2$s. Vous pouvez l\'importer dans Sauvegarder &amp; Restaurer.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s : la fusion avec le cloud avait été interrompue. Les données actuellement sur cet appareil restent utilisées et sa synchronisation est désactivée. Les données de cet appareil d\'avant la fusion se trouvent dans la sauvegarde automatique %2$s. Vous pouvez l\'importer dans Sauvegarder &amp; Restaurer.</string>
   <string name="sync_join_waits">La synchronisation de %s est en attente : ses données dans le cloud sont manquantes ou incomplètes (un autre appareil est peut-être encore en train de les copier dans le cloud). Rien n\'a changé sur cet appareil. Pour décider quoi faire, ouvrez les paramètres de synchronisation.</string>
   <string name="sync_merge_patch_gap">%s n\'a pas pu être fusionné : des modifications d\'un autre appareil manquent sur le serveur. Les données de cet appareil sont inchangées et sa synchronisation est désactivée. Réactivez sa synchronisation pour fusionner sans les modifications manquantes, ou copiez plutôt les données du cloud, ce qui remplace les données propres à cet appareil.</string>
   <string name="sync_merge_skip_gap_lead">Ignorer les modifications manquantes et fusionner %s ?</string>
@@ -2567,4 +2590,28 @@ Lors de l’utilisation de Google Drive, l’accès à %s n’est accordé qu’
   <string name="welcome_redownload_hint">Documents précédents trouvés</string>
   <string name="welcome_redownload_hint_action">Télécharger à nouveau</string>
   <string name="error_opening_link">Impossible d\'ouvrir le lien. Aucune application trouvée pour gérer : %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Noms et thèmes</string>
+  <string name="knowledge_graph_people">Personnes</string>
+  <string name="knowledge_graph_places">Lieux</string>
+  <string name="knowledge_graph_events">Événements</string>
+  <string name="knowledge_graph_themes">Thèmes</string>
+  <string name="knowledge_graph_groups">Groupes</string>
+  <string name="knowledge_graph_beings">Êtres spirituels</string>
+  <string name="knowledge_graph_things">Choses</string>
+  <string name="knowledge_graph_person">Personne</string>
+  <string name="knowledge_graph_place">Lieu</string>
+  <string name="knowledge_graph_event">Événement</string>
+  <string name="knowledge_graph_theme">Thème</string>
+  <string name="knowledge_graph_group">Groupe</string>
+  <string name="knowledge_graph_being">Être spirituel</string>
+  <string name="knowledge_graph_thing">Chose</string>
+  <string name="knowledge_graph_expand">Développer %1$s</string>
+  <string name="knowledge_graph_collapse">Réduire %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Niveau %1$d</string>
+  <string name="knowledge_graph_no_matches">Aucun résultat</string>
+  <string name="knowledge_graph_not_installed">Le Graphe de connaissances bibliques n\'est pas installé.</string>
+  <string name="knowledge_graph_results_cut">Seuls les %1$d premiers sont affichés. Saisissez plus de lettres pour restreindre la liste.</string>
+  <string name="knowledge_graph_themes_cut">Certaines listes de thèmes n\'affichent que leurs %1$d premiers éléments. Faites une recherche pour trouver les autres.</string>
 </resources>

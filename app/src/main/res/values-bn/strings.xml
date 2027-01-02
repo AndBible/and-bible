@@ -1199,6 +1199,7 @@ Google Play এ এগিয়ে যান</string>
   <string name="book_menu_group_by_category">বিভাগ অনুসারে বই গ্রুপ করুন</string>
   <string name="book_menu_show_long_book_name">দীর্ঘ বইয়ের নাম দেখান</string>
   <string name="book_menu_show_progress_bars">অগ্রগতি বার দেখান</string>
+  <string name="book_menu_high_contrast">উচ্চ কনট্রাস্ট</string>
   <string name="book_menu_full_screen">ফুলস্ক্রিন</string>
   <string name="reset_workspace_labels">আপনি কি এই ওয়ার্কস্পেসের জন্য অটো-অ্যাসাইন এবং প্রিয় সেটিংস রিসেট করতে চান?</string>
   <string name="clear_auto_assign_labels">স্বয়ংক্রিয় লেবেল মুছুন</string>
@@ -1266,6 +1267,8 @@ Google Play এ এগিয়ে যান</string>
   <string name="start_offset">শুরুর অফসেট</string>
   <string name="end_offset">শেষের অফসেট</string>
   <string name="custom_icon">কাস্টম আইকন</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">পদ-বিন্যাস</string>
   <string name="last_updated_at">সর্বশেষ আপডেটের তারিখ</string>
   <string name="bookmark_notes">বুকমার্ক নোট</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1343,6 +1346,8 @@ Google Play এ এগিয়ে যান</string>
   <string name="sync_group_n">গ্রুপ%d</string>
   <string name="disable_sync">সিঙ্ক্রোনাইজ অক্ষম করুন</string>
   <string name="open_in_window">একটি উইন্ডোতে ফলাফল খুলুন</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">উইন্ডোতে %2$d টি ফলাফলের মধ্যে প্রথম %1$d টি দেখানো হচ্ছে</string>
   <string name="open_result_in_links_window">ফলাফল লিংক উইন্ডোতে খুলুন</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1970,6 +1975,16 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="show_secret">দেখান</string>
   <string name="hide_secret">লুকান</string>
   <string name="ai_documents_name">AI ডকুমেন্ট</string>
+  <string name="knowledge_graph_explore">অন্বেষণ করুন</string>
+  <string name="knowledge_graph_document_name">বাইবেল জ্ঞান গ্রাফ</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">বাইবেলের ব্যক্তি, স্থান, ঘটনা ও বিষয়, পরস্পর যুক্ত পৃষ্ঠা হিসেবে</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">মানচিত্র</string>
+  <string name="knowledge_graph_timeline">সময়রেখা</string>
+  <string name="knowledge_graph_tree">বংশলতিকা</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI দ্বারা স্বয়ংক্রিয়ভাবে তৈরি ডকুমেন্ট</string>
   <string name="my_document_save_changes">পরিবর্তন সংরক্ষণ করবেন?</string>
   <string name="my_document_no_description">কোনো বিবরণ নেই</string>
@@ -2455,6 +2470,14 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="sync_too_old_lead">%s সিঙ্ক করার জন্য এই অ্যাপটি খুব পুরনো।</string>
   <string name="sync_patch_gap">%s-এর সিঙ্ক স্থগিত: সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত। অনুপস্থিত পরিবর্তন না আসা বা আপনি সেগুলো এড়িয়ে না যাওয়া পর্যন্ত আপনার সব ডিভাইস থেকে আসা পরিবর্তন স্থগিত থাকবে; এই ডিভাইসে আপনার পরিবর্তন তবুও আপলোড হবে। সেগুলো এড়িয়ে যেতে সিঙ্ক সেটিংস খুলুন।</string>
   <string name="sync_upload_refused_report">পরপর কয়েকটি সিঙ্কে %s-এ আপনার পরিবর্তন আপলোড করা যায়নি: সার্ভার নতুন ফাইলটি প্রত্যাখ্যান করছে। আপনার অন্য ডিভাইসের পরিবর্তন এখনও আসছে। অনুগ্রহ করে এই সমস্যাটি ডেভেলপারদের জানান।</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: ক্লাউডের সাথে একত্র করার কাজ মাঝপথে থেমে গিয়েছিল। একত্র করার আগের এই ডিভাইসের নিজস্ব ডেটা ফিরিয়ে আনা হয়েছে এবং এর সিঙ্ক বন্ধ আছে। আবার একত্র করতে এর সিঙ্ক চালু করুন।</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">বাধার পরে যে ডেটা ব্যবহৃত হচ্ছিল তা %s নামের স্বয়ংক্রিয় ব্যাকআপে আছে। আপনি সেটি ব্যাকআপ &amp; প্রত্যর্পণ করা থেকে আমদানি করতে পারেন।</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: ক্লাউডের সাথে একত্র করার কাজ আগে মাঝপথে থেমে গিয়েছিল। বাধার পরে যে ডেটা ব্যবহৃত হচ্ছিল তা %2$s নামের স্বয়ংক্রিয় ব্যাকআপে আছে। আপনি সেটি ব্যাকআপ &amp; প্রত্যর্পণ করা থেকে আমদানি করতে পারেন।</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: ক্লাউডের সাথে একত্র করার কাজ আগে মাঝপথে থেমে গিয়েছিল। এই ডিভাইসে এখন যে ডেটা আছে সেটিই ব্যবহৃত হতে থাকবে, এবং এর সিঙ্ক বন্ধ আছে। একত্র করার আগের এই ডিভাইসের ডেটা %2$s নামের স্বয়ংক্রিয় ব্যাকআপে আছে। আপনি সেটি ব্যাকআপ &amp; প্রত্যর্পণ করা থেকে আমদানি করতে পারেন।</string>
   <string name="sync_join_waits">%s-এর সিঙ্ক অপেক্ষা করছে: ক্লাউডে এর ডেটা নেই বা অসম্পূর্ণ (অন্য কোনো ডিভাইস হয়তো এখনও ক্লাউডে তার ডেটা কপি করছে)। এই ডিভাইসে কিছুই বদলায়নি। কী করবেন তা ঠিক করতে সিঙ্ক সেটিংস খুলুন।</string>
   <string name="sync_merge_patch_gap">%s মার্জ করা যায়নি: সার্ভারে অন্য ডিভাইসের পরিবর্তন অনুপস্থিত। এই ডিভাইসের ডেটা অপরিবর্তিত আছে এবং এর সিঙ্ক বন্ধ। অনুপস্থিত পরিবর্তন ছাড়াই মার্জ করতে এর সিঙ্ক আবার চালু করুন, অথবা তার বদলে ক্লাউডের ডেটা কপি করুন, যা এই ডিভাইসের নিজস্ব ডেটা প্রতিস্থাপন করবে।</string>
   <string name="sync_merge_skip_gap_lead">অনুপস্থিত পরিবর্তন এড়িয়ে গিয়ে %s মার্জ করবেন?</string>
@@ -2542,4 +2565,28 @@ Google ড্রাইভ ব্যবহার করার সময়, %sশ
   <string name="welcome_redownload_hint">আগের নথি পাওয়া গেছে</string>
   <string name="welcome_redownload_hint_action">আবার ডাউনলোড করুন</string>
   <string name="error_opening_link">লিংক খোলা যায়নি। এটি পরিচালনা করার মতো কোনো অ্যাপ পাওয়া যায়নি: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">নাম ও বিষয়</string>
+  <string name="knowledge_graph_people">ব্যক্তিবর্গ</string>
+  <string name="knowledge_graph_places">স্থানসমূহ</string>
+  <string name="knowledge_graph_events">ঘটনাবলি</string>
+  <string name="knowledge_graph_themes">বিষয়সমূহ</string>
+  <string name="knowledge_graph_groups">দলসমূহ</string>
+  <string name="knowledge_graph_beings">আত্মিক সত্তাসমূহ</string>
+  <string name="knowledge_graph_things">বস্তুসমূহ</string>
+  <string name="knowledge_graph_person">ব্যক্তি</string>
+  <string name="knowledge_graph_place">স্থান</string>
+  <string name="knowledge_graph_event">ঘটনা</string>
+  <string name="knowledge_graph_theme">বিষয়</string>
+  <string name="knowledge_graph_group">দল</string>
+  <string name="knowledge_graph_being">আত্মিক সত্তা</string>
+  <string name="knowledge_graph_thing">বস্তু</string>
+  <string name="knowledge_graph_expand">%1$s প্রসারিত করুন</string>
+  <string name="knowledge_graph_collapse">%1$s সংকুচিত করুন</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">স্তর %1$d</string>
+  <string name="knowledge_graph_no_matches">কোনো মিল নেই</string>
+  <string name="knowledge_graph_not_installed">বাইবেল জ্ঞান গ্রাফ ইনস্টল করা নেই।</string>
+  <string name="knowledge_graph_results_cut">শুধু প্রথম %1$d টি দেখানো হচ্ছে। তালিকা ছোট করতে আরও অক্ষর লিখুন।</string>
+  <string name="knowledge_graph_themes_cut">বিষয়ের কিছু তালিকায় শুধু প্রথম %1$d টি দেখানো হয়। বাকিগুলো পেতে অনুসন্ধান করুন।</string>
 </resources>

@@ -1221,6 +1221,7 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="book_menu_group_by_category">Razvrsti knjige po kategorijah</string>
   <string name="book_menu_show_long_book_name">Prikaži dolgo ime knjige</string>
   <string name="book_menu_show_progress_bars">Prikaži potek napredka</string>
+  <string name="book_menu_high_contrast">Visok kontrast</string>
   <string name="book_menu_full_screen">Celoten zaslon</string>
   <string name="reset_workspace_labels">Ali želite ponastaviti nastavitve za ta delovni prostor?</string>
   <string name="clear_auto_assign_labels">Počisti samodejno dodeljene oznake</string>
@@ -1288,6 +1289,8 @@ poglavij, toda Rimljane počasneje, z zvoki ob spremembah poglavja, potem
   <string name="start_offset">Začetni odmik</string>
   <string name="end_offset">Končni odmik</string>
   <string name="custom_icon">Ikona po meri</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Verzifikacija</string>
   <string name="last_updated_at">Zadnja posodobitev ob</string>
   <string name="bookmark_notes">Zapiski o zaznamkih</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1372,6 +1375,8 @@ lahko.
   <string name="sync_group_n">Skupina %d</string>
   <string name="disable_sync">Onemogoči sinhronizacijo</string>
   <string name="open_in_window">Rezultate odprite v oknu</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Okno prikazuje prve rezultate: %1$d od %2$d</string>
   <string name="open_result_in_links_window">Odpri rezultat v oknu povezav</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2003,6 +2008,16 @@ Tega sporočila ne prikaži več
   <string name="show_secret">Pokaži</string>
   <string name="hide_secret">Skrij</string>
   <string name="ai_documents_name">Dokumenti AI</string>
+  <string name="knowledge_graph_explore">Razišči</string>
+  <string name="knowledge_graph_document_name">Svetopisemski graf znanja</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Osebe, kraji, dogodki in teme Svetega pisma kot povezane strani</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Zemljevid</string>
+  <string name="knowledge_graph_timeline">Časovnica</string>
+  <string name="knowledge_graph_tree">Družinsko drevo</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Samodejno ustvarjeni dokumenti iz AI</string>
   <string name="my_document_save_changes">Shranim spremembe?</string>
   <string name="my_document_no_description">Ni opisa</string>
@@ -2502,6 +2517,14 @@ Tega sporočila ne prikaži več
   <string name="sync_too_old_lead">Ta aplikacija je prestara za sinhronizacijo: %s.</string>
   <string name="sync_patch_gap">Sinhronizacija %s je ustavljena: na strežniku manjkajo spremembe iz druge naprave. Dohodne spremembe z vseh vaših naprav so ustavljene, dokler manjkajoče spremembe ne prispejo ali jih ne preskočite; vaše spremembe na tej napravi se še vedno nalagajo. Če jih želite preskočiti, odprite nastavitve sinhronizacije.</string>
   <string name="sync_upload_refused_report">Vaših sprememb v %s ni bilo mogoče naložiti pri več zaporednih sinhronizacijah: strežnik zavrača novo datoteko. Spremembe z vaših drugih naprav še vedno prispejo. Prosimo, prijavite to težavo razvijalcem.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: združevanje z oblakom je bilo prekinjeno. Lastni podatki te naprave izpred združevanja so obnovljeni, njihova sinhronizacija pa je izklopljena. Za ponovno združevanje vklopite njihovo sinhronizacijo.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Podatki, ki so bili v uporabi po prekinitvi, so v samodejni varnostni kopiji %s. Uvozite jo lahko na zaslonu »Varnostna kopija &amp; Obnova«.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: združevanje z oblakom je bilo prej prekinjeno. Podatki, ki so bili v uporabi po prekinitvi, so v samodejni varnostni kopiji %2$s. Uvozite jo lahko na zaslonu »Varnostna kopija &amp; Obnova«.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: združevanje z oblakom je bilo prej prekinjeno. Podatki, ki so zdaj v tej napravi, ostajajo v uporabi, njihova sinhronizacija pa je izklopljena. Podatki te naprave izpred združevanja so v samodejni varnostni kopiji %2$s. Uvozite jo lahko na zaslonu »Varnostna kopija &amp; Obnova«.</string>
   <string name="sync_join_waits">Sinhronizacija %s čaka: njeni podatki v oblaku manjkajo ali niso popolni (druga naprava morda še kopira svoje podatke v oblak). Na tej napravi se ni nič spremenilo. Če se želite odločiti, kaj storiti, odprite nastavitve sinhronizacije.</string>
   <string name="sync_merge_patch_gap">%s ni bilo mogoče združiti: na strežniku manjkajo spremembe iz druge naprave. Podatki te naprave so nespremenjeni, njena sinhronizacija pa je izklopljena. Ponovno vklopite njeno sinhronizacijo, da združite brez manjkajočih sprememb, ali pa namesto tega kopirajte podatke iz oblaka, kar nadomesti lastne podatke te naprave.</string>
   <string name="sync_merge_skip_gap_lead">Preskočim manjkajoče spremembe in združim %s?</string>
@@ -2597,4 +2620,28 @@ Tega sporočila ne prikaži več
   <string name="welcome_redownload_hint">Najdeni so bili prejšnji dokumenti</string>
   <string name="welcome_redownload_hint_action">Znova prenesi</string>
   <string name="error_opening_link">Povezave ni mogoče odpreti. Ni aplikacije, ki bi lahko obravnavala: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Imena in teme</string>
+  <string name="knowledge_graph_people">Osebe</string>
+  <string name="knowledge_graph_places">Kraji</string>
+  <string name="knowledge_graph_events">Dogodki</string>
+  <string name="knowledge_graph_themes">Teme</string>
+  <string name="knowledge_graph_groups">Skupine</string>
+  <string name="knowledge_graph_beings">Duhovna bitja</string>
+  <string name="knowledge_graph_things">Stvari</string>
+  <string name="knowledge_graph_person">Oseba</string>
+  <string name="knowledge_graph_place">Kraj</string>
+  <string name="knowledge_graph_event">Dogodek</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Skupina</string>
+  <string name="knowledge_graph_being">Duhovno bitje</string>
+  <string name="knowledge_graph_thing">Stvar</string>
+  <string name="knowledge_graph_expand">Razširi: %1$s</string>
+  <string name="knowledge_graph_collapse">Strni: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Raven %1$d</string>
+  <string name="knowledge_graph_no_matches">Ni zadetkov</string>
+  <string name="knowledge_graph_not_installed">Svetopisemski graf znanja ni nameščen.</string>
+  <string name="knowledge_graph_results_cut">Prikazani so samo prvi zadetki (%1$d). Vnesite več črk, da zožite seznam.</string>
+  <string name="knowledge_graph_themes_cut">Nekateri seznami tem prikazujejo samo prve vnose (%1$d). Druge poiščite z iskanjem.</string>
 </resources>

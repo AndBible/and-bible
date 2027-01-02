@@ -65,6 +65,7 @@ verseShare: مشاركة
 verseSpeak: تكلم
 verseCompare: مقارنة
 verseMemorize: حفظ
+exploreButton: استكشاف
 verseNote: ملاحظة
 verseMyNotes: ملاحظاتي
 verseParagraphBreak: فقرة
@@ -131,3 +132,190 @@ aiDocumentDelete: حذف
 aiDocumentsName: مستندات الذكاء الاصطناعي
 aiGeneratedBy: "أُنشئ بواسطة %s"
 aiGeneratedByWithModel: "أُنشئ بواسطة %s (%s)"
+kgGraphName: شبكة معارف الكتاب المقدس
+kgStart: صفحة البداية
+kgExplore: استكشاف
+kgWord: الكلمة
+kgChoice: اختر
+kgChoiceSeveral: يحمل هذا الاسم أكثر من شخص أو مكان
+kgChoiceOne: ما يمكن أن يعنيه هذا الاسم
+kgChoiceReferred: من أو ما تشير إليه هذه الكلمة
+kgNotThisOne: ليس المقصود؟ آخرون بهذا الاسم هنا
+kgNotThisOneReferred: ليس المقصود؟ آخرون هنا
+kgOpenPage: فتح الصفحة
+kgOpenStart: فتح صفحة البداية
+kgOpenDictionary: فتح في القاموس
+kgTabSeveral: عدة
+kgTabThemes: المواضيع
+kgShowAll: "عرض الكل (%s)"
+kgPartOf: "%1$s من %2$s"
+kgLoading: جارٍ التحميل…
+kgLoadFailed: تعذرت قراءة هذا.
+kgSources: المصادر
+kgNothingHere: لا يوجد شيء عن هذه الآيات في شبكة المعارف.
+kgNotFoundTitle: الصفحة غير موجودة
+kgNotFound: لا تحتوي النسخة المثبَّتة من شبكة المعارف على هذه الصفحة.
+kgUnavailableTitle: غير متاح
+kgUnavailable: شبكة المعارف غير مثبَّتة، أو أن هذا الإصدار من التطبيق لا يستطيع قراءتها.
+kgOtherNames: يُدعى أيضًا
+kgDictionary: القاموس
+kgRoute: المسار
+kgOthers: "أقوال أخرى: %s"
+kgMentionCount: "مرات الذكر: %s"
+kgMentionTotal: "مرات الذكر: %s"
+kgConfidence: "درجة الثقة %s %%"
+kgAbout: "نحو %s"
+kgAboutIn: "نحو %1$s (%2$s)"
+kgYearBc: "%s ق.م"
+kgYearAd: "%s م"
+kgYearsBcToAd: "%1$s ق.م – %2$s م"
+kgChronology_ussher: التسلسل الزمني لجيمس أشر
+kgCertainty_uncertain: غير مؤكد
+kgType_person: شخص
+kgType_group: جماعة
+kgType_being: كائن روحي
+kgType_place: مكان
+kgType_event: حدث
+kgType_theme: موضوع
+kgType_thing: شيء
+kgTypes_person: الأشخاص
+kgTypes_group: الجماعات
+kgTypes_being: الكائنات الروحية
+kgTypes_place: الأماكن
+kgTypes_event: الأحداث
+kgTypes_theme: المواضيع
+kgTypes_thing: الأشياء
+kgFact_role: الدور
+kgFact_tribe: السبط
+kgFact_age_at_death: العمر عند الوفاة
+kgFact_occupation: المهنة
+kgSection_family: العائلة
+kgSection_family_father: الأب
+kgSection_family_mother: الأم
+kgSection_family_partners: الأزواج
+kgSection_family_children: الأولاد
+kgSection_family_siblings: الإخوة والأخوات
+kgSection_family_kin: الأقارب
+kgSection_sameAs: الهوية
+kgSection_memberOf: عضو في
+kgSection_members: الأعضاء
+kgSection_places: الأماكن
+kgSection_people: الأشخاص
+kgSection_partOf: جزء من
+kgSection_parts: الأجزاء
+kgSection_events: الأحداث
+kgSection_participants: من وماذا
+kgSection_location: مكان
+kgSection_location_origin: من
+kgSection_location_waypoint: عبر
+kgSection_location_destination: إلى
+kgSection_before: ما قبله
+kgSection_after: ما بعده
+kgSection_time: الزمن
+kgSection_time_birth: الولادة
+kgSection_time_event: الزمن
+kgSection_time_death: الوفاة
+kgSection_themes: المواضيع
+kgSection_broader: مواضيع أعم
+kgSection_narrower: مواضيع أخص
+kgSection_related: ذات صلة
+kgNearby: أماكن قريبة
+kgSection_contrast: المقابلة
+kgSection_words: الكلمات
+kgSection_tagged: مرتبط بهذا الموضوع
+kgPassage: المقطع
+kgSection_passages_primary: المقاطع الرئيسية
+kgSection_passages_secondary: مقاطع أخرى
+kgSection_passages_reference: مشار إليه في
+kgSection_locations: المواقع المحتملة
+kgSection_mentions: مواضع الذكر
+kgSection_named: مذكور بالاسم هنا
+kgSection_referred: مشار إليه دون ذكر الاسم
+kgSection_others: يتناول أيضًا
+kgSection_candidates: المحتملون هنا
+kgSection_entities: مرتبط بهذه الكلمة
+kgPredicateRole_legal: شرعًا
+kgPredicateRole_adoptive: بالتبني
+kgPredicateRole_step: بالزواج
+kgPredicateRole_concubine: تسرٍّ
+kgPredicateRole_betrothed: خطبة
+kgPredicateRole_half_sibling: غير شقيق
+kgPredicateRole_ancestor: من الأسلاف
+kgPredicateRole_descendant: من النسل
+kgPredicateRole_same_as: هو نفسه
+kgPredicateRole_possibly_same_as: ربما هو نفسه
+kgPredicateRole_born_in: مكان الولادة
+kgPredicateRole_lived_in: مكان السكن
+kgPredicateRole_died_in: مكان الوفاة
+kgPredicateRole_origin: من هنا
+kgPredicateRole_waypoint: مرورًا بهنا
+kgPredicateRole_destination: إلى هنا
+kgPassage_secondary: ذكر عابر
+kgPassage_reference: إشارة إليه
+kgReferredMark: الاسم نفسه غير وارد في هذه الآية، بل كلمة مثل «هو» أو «هناك» فقط.
+kgShowTree: عرض شجرة العائلة
+kgShowOnMap: العرض على الخريطة
+kgMapOfChapter: خريطة هذا الإصحاح
+kgShowTimeline: عرض الخط الزمني
+kgZoomIn: تكبير
+kgZoomOut: تصغير
+kgTree: شجرة العائلة
+kgTreeEmpty: لا توجد في شبكة المعارف صلات عائلية لهذا الشخص.
+kgTreeOnlySiblings: لا يُعرف لهذا الشخص سوى إخوته وأخواته.
+kgTreeOf: "شجرة العائلة: %s"
+kgTreeEarlier: أجيال أسبق
+kgTreeLater: أجيال لاحقة
+kgTreeSiblings: الإخوة والأخوات
+kgOpenPageOf: "فتح صفحة: %s"
+kgTreeDashed: "خط متقطع: غير مؤكد"
+kgTreeDotted: "خط منقط: سلف، وبينهما عدد غير معروف من الأجيال"
+kgTreeDouble: "خط مزدوج: زوجان"
+kgTreeRing: "حلقة أسفل أحد الزوجين: ولد لا يُعرف أن والده الآخر هو الزوج المذكور أعلاه"
+kgTreeOmitted: أُغفلت بعض الخطوط الطويلة. يحتوي «الشجرة كنص» على جميع الصلات.
+kgTreeSons: "الأبناء: %s"
+kgTreeDaughters: "البنات: %s"
+kgTreeChildren: "الأولاد: %s"
+kgTreeSome: "بعضهم: %s"
+kgTreeSomeMeans: "«بعضهم»: ينطبق على بعض الأولاد في المربع؛ اضغط عليه لمعرفة من هم"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: الشجرة كنص
+kgTreeParents: الوالدان
+kgTreeAncestors: الأسلاف
+kgMap: خريطة
+kgMapEmpty: لا يوجد هنا مكان معروف الموقع.
+kgNotLocated: غير محدد الموقع
+kgMapHint: انقر على مكان للقراءة عنه.
+kgMapShowAll: عرض كل الأماكن
+kgMapOf: "خريطة: %s"
+kgMapShowPlace: "عرض %s على الخريطة"
+kgMapClose: إغلاق
+kgMapSeveral: عدة أماكن هنا
+kgMapOtherPositions: "مواقع مقترحة أخرى: %s"
+kgMapOtherPosition: موقع مقترح آخر
+kgMapDoubtPosition: الموقع غير مؤكد
+kgMapDoubtPlace: من غير المؤكد أنه يخص هذه الخريطة
+kgMapDoubtBoth: "غير مؤكد: موقعه، وكونه يخص هذه الخريطة"
+kgMapDoubtJourneyOf: "من غير المؤكد أن %s ضمن هذه الرحلة"
+kgMapDoubtJourneyIn: "من غير المؤكد أن %s يروي هذه الرحلة"
+kgMapDoubtPart: من غير المؤكد أن هذا جزء من الرحلة
+kgMapDoubtStop: من غير المؤكد أن الرحلة مرّت من هنا
+kgMapNoPosition: الموقع غير معروف
+kgMapOnlyJourney: عرض هذه الرحلة فقط
+kgMapOnlyPart: عرض هذا الجزء فقط
+kgMapLegendDoubt: "خط متقطع: غير مؤكد"
+kgMapLegendSkipped: "خط متقطع: يمر بمكان موقعه غير معروف"
+kgMapLegendHollow: "علامة مفرغة: غير مؤكد"
+kgTimeline: الخط الزمني
+kgTimelineEmpty: لا توجد أحداث هنا في شبكة المعارف.
+kgTimelineOf: "أحداث: %s"
+kgTimelineShowAll: عرض كل الأحداث
+kgYearsAreEstimates: "السنوات تقديرية (%s)"
+kgYearUncertain: السنة غير مؤكدة
+kgYearUncertainTitle: سنة غير مؤكدة
+kgYearUncertainIn: "السنة غير مؤكدة. السنوات تقديرية (%s)."
+kgYearUncertainText: السنة غير مؤكدة.
+kgTimelineTimeUncertain: الزمن غير مؤكد
+kgTimelinePartUncertain: المشاركة غير مؤكدة
+kgTimelinePlaceUncertain: المكان غير مؤكد
+kgTimelineEarlier: عرض أحداث أسبق
+kgTimelineLater: عرض أحداث لاحقة

@@ -65,6 +65,7 @@ verseShare: شیئر کریں
 verseSpeak: بولیں
 verseCompare: موازنہ کریں
 verseMemorize: حفظ کریں
+exploreButton: کھوجیں
 verseNote: نوٹ
 verseMyNotes: میرے نوٹس
 verseParagraphBreak: پیراگراف
@@ -131,3 +132,190 @@ aiDocumentDelete: حذف کریں
 aiDocumentsName: AI دستاویزات
 aiGeneratedBy: "%s کی طرف سے بنایا گیا"
 aiGeneratedByWithModel: "%s (%s) کی طرف سے بنایا گیا"
+kgGraphName: بائبل نالج گراف
+kgStart: ابتدائی صفحہ
+kgExplore: کھوجیں
+kgWord: لفظ
+kgChoice: منتخب کریں
+kgChoiceSeveral: اس نام کے ایک سے زیادہ اشخاص یا مقامات ہیں
+kgChoiceOne: اس نام سے کیا مراد ہو سکتی ہے
+kgChoiceReferred: اس لفظ سے کون یا کیا مراد ہے
+kgNotThisOne: یہ مطلوبہ نہیں؟ اس نام والے دیگر یہاں
+kgNotThisOneReferred: یہ مطلوبہ نہیں؟ دیگر یہاں
+kgOpenPage: صفحہ کھولیں
+kgOpenStart: ابتدائی صفحہ کھولیں
+kgOpenDictionary: لغت میں کھولیں
+kgTabSeveral: کئی
+kgTabThemes: موضوعات
+kgShowAll: "سب دکھائیں (%s)"
+kgPartOf: "%2$s میں سے %1$s"
+kgLoading: لوڈ ہو رہا ہے…
+kgLoadFailed: اسے پڑھا نہیں جا سکا۔
+kgSources: مآخذ
+kgNothingHere: نالج گراف میں ان آیات کے بارے میں کچھ نہیں ہے۔
+kgNotFoundTitle: صفحہ نہیں ملا
+kgNotFound: نالج گراف کے انسٹال شدہ ورژن میں یہ صفحہ نہیں ہے۔
+kgUnavailableTitle: دستیاب نہیں
+kgUnavailable: نالج گراف انسٹال نہیں ہے، یا ایپ کا یہ ورژن اسے نہیں پڑھ سکتا۔
+kgOtherNames: دیگر نام
+kgDictionary: لغت
+kgRoute: راستہ
+kgOthers: "دیگر آراء: %s"
+kgMentionCount: "تذکرے: %s"
+kgMentionTotal: "تذکرے: %s"
+kgConfidence: "اعتماد %s %%"
+kgAbout: "تقریباً %s"
+kgAboutIn: "تقریباً %1$s (%2$s)"
+kgYearBc: "%s ق م"
+kgYearAd: "%s عیسوی"
+kgYearsBcToAd: "%1$s ق م – %2$s عیسوی"
+kgChronology_ussher: اشر کی تقویمِ واقعات
+kgCertainty_uncertain: غیر یقینی
+kgType_person: شخص
+kgType_group: گروہ
+kgType_being: روحانی ہستی
+kgType_place: مقام
+kgType_event: واقعہ
+kgType_theme: موضوع
+kgType_thing: چیز
+kgTypes_person: لوگ
+kgTypes_group: گروہ
+kgTypes_being: روحانی ہستیاں
+kgTypes_place: مقامات
+kgTypes_event: واقعات
+kgTypes_theme: موضوعات
+kgTypes_thing: چیزیں
+kgFact_role: کردار
+kgFact_tribe: قبیلہ
+kgFact_age_at_death: وفات کے وقت عمر
+kgFact_occupation: پیشہ
+kgSection_family: خاندان
+kgSection_family_father: باپ
+kgSection_family_mother: ماں
+kgSection_family_partners: شریکِ حیات
+kgSection_family_children: اولاد
+kgSection_family_siblings: بہن بھائی
+kgSection_family_kin: رشتہ دار
+kgSection_sameAs: شناخت
+kgSection_memberOf: رکنیت
+kgSection_members: ارکان
+kgSection_places: مقامات
+kgSection_people: لوگ
+kgSection_partOf: کا حصہ
+kgSection_parts: حصے
+kgSection_events: واقعات
+kgSection_participants: کون اور کیا
+kgSection_location: مقام
+kgSection_location_origin: کہاں سے
+kgSection_location_waypoint: براستہ
+kgSection_location_destination: کہاں تک
+kgSection_before: اس سے پہلے
+kgSection_after: اس کے بعد
+kgSection_time: وقت
+kgSection_time_birth: پیدائش
+kgSection_time_event: وقت
+kgSection_time_death: وفات
+kgSection_themes: موضوعات
+kgSection_broader: وسیع تر موضوعات
+kgSection_narrower: محدود تر موضوعات
+kgSection_related: متعلقہ
+kgNearby: قریبی مقامات
+kgSection_contrast: تقابل
+kgSection_words: الفاظ
+kgSection_tagged: اس موضوع سے منسلک
+kgPassage: اقتباس
+kgSection_passages_primary: مرکزی اقتباسات
+kgSection_passages_secondary: دیگر اقتباسات
+kgSection_passages_reference: جہاں حوالہ دیا گیا
+kgSection_locations: ممکنہ محلِ وقوع
+kgSection_mentions: تذکرے
+kgSection_named: یہاں نام سے مذکور
+kgSection_referred: نام لیے بغیر مذکور
+kgSection_others: ان کے بارے میں بھی
+kgSection_candidates: یہاں ممکنہ
+kgSection_entities: اس لفظ سے منسلک
+kgPredicateRole_legal: قانونی
+kgPredicateRole_adoptive: لے پالک رشتہ
+kgPredicateRole_step: سوتیلا رشتہ
+kgPredicateRole_concubine: حرم
+kgPredicateRole_betrothed: منگنی
+kgPredicateRole_half_sibling: سوتیلے بہن بھائی
+kgPredicateRole_ancestor: جدِ امجد
+kgPredicateRole_descendant: نسل سے
+kgPredicateRole_same_as: وہی جو
+kgPredicateRole_possibly_same_as: غالباً وہی جو
+kgPredicateRole_born_in: جائے پیدائش
+kgPredicateRole_lived_in: جائے سکونت
+kgPredicateRole_died_in: جائے وفات
+kgPredicateRole_origin: یہاں سے
+kgPredicateRole_waypoint: یہاں سے گزر کر
+kgPredicateRole_destination: یہاں تک
+kgPassage_secondary: ضمناً
+kgPassage_reference: حوالہ دیا گیا
+kgReferredMark: اس آیت میں خود نام نہیں ہے، صرف کوئی لفظ جیسے “وہ” یا “وہاں” ہے۔
+kgShowTree: شجرۂ نسب دکھائیں
+kgShowOnMap: نقشے پر دکھائیں
+kgMapOfChapter: اس باب کا نقشہ
+kgShowTimeline: ٹائم لائن دکھائیں
+kgZoomIn: زوم اِن کریں
+kgZoomOut: زوم آؤٹ کریں
+kgTree: شجرۂ نسب
+kgTreeEmpty: نالج گراف میں اس شخص کے کوئی خاندانی رشتے نہیں ہیں۔
+kgTreeOnlySiblings: اس شخص کے صرف بہن بھائی معلوم ہیں۔
+kgTreeOf: "شجرۂ نسب: %s"
+kgTreeEarlier: پہلے کی پشتیں
+kgTreeLater: بعد کی پشتیں
+kgTreeSiblings: بہن بھائی
+kgOpenPageOf: "صفحہ کھولیں: %s"
+kgTreeDashed: "ٹوٹی لکیر: غیر یقینی"
+kgTreeDotted: "نقطہ دار لکیر: جدِ امجد، درمیان میں پشتوں کی تعداد نامعلوم"
+kgTreeDouble: "دوہری لکیر: شریکِ حیات"
+kgTreeRing: "شریکِ حیات کے نیچے دائرہ: ایسا بچہ جس کے بارے میں معلوم نہیں کہ اس کا دوسرا والد یا والدہ اوپر والا شریکِ حیات ہے"
+kgTreeOmitted: کچھ لمبی لکیریں چھوڑ دی گئی ہیں۔ “شجرہ بطور متن” میں تمام رشتے موجود ہیں۔
+kgTreeSons: "%s بیٹے"
+kgTreeDaughters: "%s بیٹیاں"
+kgTreeChildren: "%s بچے"
+kgTreeSome: "کچھ %s"
+kgTreeSomeMeans: "“کچھ”: خانے میں موجود بعض بچوں پر صادق آتا ہے؛ کن پر، یہ دیکھنے کے لیے اسے دبائیں"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: شجرہ بطور متن
+kgTreeParents: والدین
+kgTreeAncestors: آباء و اجداد
+kgMap: نقشہ
+kgMapEmpty: یہاں کسی مقام کا محلِ وقوع معلوم نہیں۔
+kgNotLocated: محلِ وقوع نامعلوم
+kgMapHint: کسی مقام کے بارے میں پڑھنے کے لیے اسے ٹیپ کریں۔
+kgMapShowAll: تمام مقامات دکھائیں
+kgMapOf: "نقشہ: %s"
+kgMapShowPlace: "%s کو نقشے پر دکھائیں"
+kgMapClose: بند کریں
+kgMapSeveral: یہاں کئی مقامات ہیں
+kgMapOtherPositions: "دیگر مجوزہ محلِ وقوع: %s"
+kgMapOtherPosition: ایک اور مجوزہ محلِ وقوع
+kgMapDoubtPosition: محلِ وقوع غیر یقینی
+kgMapDoubtPlace: یقینی نہیں کہ یہ اس نقشے سے متعلق ہے
+kgMapDoubtBoth: "غیر یقینی: اس کا محلِ وقوع، اور یہ کہ آیا یہ اس نقشے سے متعلق ہے"
+kgMapDoubtJourneyOf: "یقینی نہیں کہ %s اس سفر میں شامل ہے"
+kgMapDoubtJourneyIn: "یقینی نہیں کہ %s میں اس سفر کا بیان ہے"
+kgMapDoubtPart: یقینی نہیں کہ یہ سفر کا حصہ ہے
+kgMapDoubtStop: یقینی نہیں کہ سفر یہاں سے گزرا
+kgMapNoPosition: محلِ وقوع معلوم نہیں
+kgMapOnlyJourney: صرف یہ سفر دکھائیں
+kgMapOnlyPart: صرف یہ حصہ دکھائیں
+kgMapLegendDoubt: "ٹوٹی لکیر: غیر یقینی"
+kgMapLegendSkipped: "ٹوٹی لکیر: ایسے مقام سے گزرتی ہے جس کا محلِ وقوع معلوم نہیں"
+kgMapLegendHollow: "کھوکھلا نشان: غیر یقینی"
+kgTimeline: ٹائم لائن
+kgTimelineEmpty: نالج گراف میں یہاں کوئی واقعات نہیں ہیں۔
+kgTimelineOf: "واقعات: %s"
+kgTimelineShowAll: تمام واقعات دکھائیں
+kgYearsAreEstimates: "سال اندازاً ہیں (%s)"
+kgYearUncertain: سال غیر یقینی
+kgYearUncertainTitle: غیر یقینی سال
+kgYearUncertainIn: "سال غیر یقینی ہے۔ سال اندازاً ہیں (%s)۔"
+kgYearUncertainText: سال غیر یقینی ہے۔
+kgTimelineTimeUncertain: وقت غیر یقینی
+kgTimelinePartUncertain: شمولیت غیر یقینی
+kgTimelinePlaceUncertain: مقام غیر یقینی
+kgTimelineEarlier: پہلے کے واقعات دکھائیں
+kgTimelineLater: بعد کے واقعات دکھائیں

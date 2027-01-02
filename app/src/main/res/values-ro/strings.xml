@@ -1234,6 +1234,7 @@
   <string name="book_menu_group_by_category">Grupează cărțile pe categorii</string>
   <string name="book_menu_show_long_book_name">Arată numele lung al cărții</string>
   <string name="book_menu_show_progress_bars">Afișează bare de progres</string>
+  <string name="book_menu_high_contrast">Contrast ridicat</string>
   <string name="book_menu_full_screen">Ecran complet</string>
   <string name="reset_workspace_labels">Vrei să restabilești reglările pentru punere automată și preferate ale acestui spațiu de studiu?</string>
   <string name="clear_auto_assign_labels">Șterge etichetele atribuite automat</string>
@@ -1301,6 +1302,8 @@
   <string name="start_offset">Poziția de început</string>
   <string name="end_offset">Poziția de sfârșit</string>
   <string name="custom_icon">Simbol personalizat</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versificare</string>
   <string name="last_updated_at">Ultima actualizare la</string>
   <string name="bookmark_notes">Notițele semnului de carte</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1385,6 +1388,8 @@
   <string name="sync_group_n">Grupul %d</string>
   <string name="disable_sync">Dezactivează sincronizarea</string>
   <string name="open_in_window">Deschide rezultatele într-o fereastră</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Rezultate afișate în fereastră: primele %1$d din %2$d</string>
   <string name="open_result_in_links_window">Deschide rezultatul în fereastra de trimiteri</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2016,6 +2021,16 @@
   <string name="show_secret">Arată</string>
   <string name="hide_secret">Ascunde</string>
   <string name="ai_documents_name">Documente AI</string>
+  <string name="knowledge_graph_explore">Explorează</string>
+  <string name="knowledge_graph_document_name">Graful de cunoștințe biblice</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Persoanele, locurile, evenimentele și temele Bibliei, ca pagini legate între ele</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Hartă</string>
+  <string name="knowledge_graph_timeline">Cronologie</string>
+  <string name="knowledge_graph_tree">Arbore genealogic</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Documente generate automat de AI</string>
   <string name="my_document_save_changes">Salvați modificările?</string>
   <string name="my_document_no_description">Fără descriere</string>
@@ -2508,6 +2523,14 @@
   <string name="sync_too_old_lead">Această aplicație este prea veche pentru a sincroniza %s.</string>
   <string name="sync_patch_gap">Sincronizarea pentru %s este în pauză: pe server lipsesc modificări de la un alt dispozitiv. Modificările primite de la toate dispozitivele tale sunt în pauză până sosesc modificările lipsă sau până le omiți; modificările de pe acest dispozitiv se încarcă în continuare. Pentru a le omite, deschide setările de sincronizare.</string>
   <string name="sync_upload_refused_report">Modificările tale la %s nu au putut fi încărcate în mai multe sincronizări la rând: serverul refuză fișierul nou. Modificările de la celelalte dispozitive continuă să sosească. Te rugăm să raportezi această problemă dezvoltatorilor.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: îmbinarea cu cloudul a fost întreruptă. Datele proprii ale acestui dispozitiv de dinainte de îmbinare au fost readuse, iar sincronizarea lui este oprită. Pentru a îmbina din nou, pornește sincronizarea.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Datele folosite după întrerupere se află în copia de rezervă automată %s. O poți importa din Copiere și Recuperare.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: îmbinarea cu cloudul a fost întreruptă mai devreme. Datele folosite după întrerupere se află în copia de rezervă automată %2$s. O poți importa din Copiere și Recuperare.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: îmbinarea cu cloudul a fost întreruptă mai devreme. Datele aflate acum pe acest dispozitiv rămân în uz, iar sincronizarea lor este oprită. Datele acestui dispozitiv de dinainte de îmbinare se află în copia de rezervă automată %2$s. O poți importa din Copiere și Recuperare.</string>
   <string name="sync_join_waits">Sincronizarea pentru %s este în așteptare: datele ei din cloud lipsesc sau sunt incomplete (este posibil ca un alt dispozitiv să încă își copieze datele în cloud). Nimic nu s-a schimbat pe acest dispozitiv. Pentru a decide ce să faci, deschide setările de sincronizare.</string>
   <string name="sync_merge_patch_gap">%s nu a putut fi îmbinat: pe server lipsesc modificări de la un alt dispozitiv. Datele acestui dispozitiv sunt neschimbate, iar sincronizarea lui este oprită. Pornește din nou sincronizarea pentru a îmbina fără modificările lipsă sau copiază în schimb datele din cloud, care le înlocuiesc pe cele proprii ale acestui dispozitiv.</string>
   <string name="sync_merge_skip_gap_lead">Omiți modificările lipsă și îmbini %s?</string>
@@ -2599,4 +2622,28 @@
   <string name="welcome_redownload_hint">Au fost găsite documente anterioare</string>
   <string name="welcome_redownload_hint_action">Descarcă din nou</string>
   <string name="error_opening_link">Linkul nu poate fi deschis. Nu s-a găsit nicio aplicație care să gestioneze: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nume și teme</string>
+  <string name="knowledge_graph_people">Persoane</string>
+  <string name="knowledge_graph_places">Locuri</string>
+  <string name="knowledge_graph_events">Evenimente</string>
+  <string name="knowledge_graph_themes">Teme</string>
+  <string name="knowledge_graph_groups">Grupuri</string>
+  <string name="knowledge_graph_beings">Ființe spirituale</string>
+  <string name="knowledge_graph_things">Lucruri</string>
+  <string name="knowledge_graph_person">Persoană</string>
+  <string name="knowledge_graph_place">Loc</string>
+  <string name="knowledge_graph_event">Eveniment</string>
+  <string name="knowledge_graph_theme">Temă</string>
+  <string name="knowledge_graph_group">Grup</string>
+  <string name="knowledge_graph_being">Ființă spirituală</string>
+  <string name="knowledge_graph_thing">Lucru</string>
+  <string name="knowledge_graph_expand">Extinde: %1$s</string>
+  <string name="knowledge_graph_collapse">Restrânge: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Nivelul %1$d</string>
+  <string name="knowledge_graph_no_matches">Nicio potrivire</string>
+  <string name="knowledge_graph_not_installed">Graful de cunoștințe biblice nu este instalat.</string>
+  <string name="knowledge_graph_results_cut">Se afișează doar primele rezultate (%1$d). Scrie mai multe litere pentru a restrânge lista.</string>
+  <string name="knowledge_graph_themes_cut">Unele liste de teme arată doar primele elemente (%1$d). Caută pentru a le găsi pe celelalte.</string>
 </resources>

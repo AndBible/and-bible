@@ -65,6 +65,7 @@ verseShare: ভাগ / শেয়ার
 verseSpeak: কথাবলুন
 verseCompare: তুলনা করুন
 verseMemorize: মুখস্থ
+exploreButton: অন্বেষণ করুন
 verseNote: দ্রষ্টব্য
 verseMyNotes: আমার নোটস
 verseParagraphBreak: অনুচ্ছেদ
@@ -131,3 +132,190 @@ aiDocumentDelete: মুছুন
 aiDocumentsName: AI ডকুমেন্ট
 aiGeneratedBy: "%s দ্বারা তৈরি"
 aiGeneratedByWithModel: "%s দ্বারা তৈরি (%s)"
+kgGraphName: বাইবেল জ্ঞান গ্রাফ
+kgStart: শুরুর পৃষ্ঠা
+kgExplore: অন্বেষণ করুন
+kgWord: শব্দ
+kgChoice: বেছে নিন
+kgChoiceSeveral: একাধিক ব্যক্তি বা স্থানের এই নাম আছে
+kgChoiceOne: এই নাম যা বোঝাতে পারে
+kgChoiceReferred: এই শব্দটি কাকে বা কী বোঝায়
+kgNotThisOne: ইনি বা এটি নয়? এখানে একই নামের অন্যরা
+kgNotThisOneReferred: ইনি বা এটি নয়? এখানে অন্যরা
+kgOpenPage: পৃষ্ঠা খুলুন
+kgOpenStart: শুরুর পৃষ্ঠা খুলুন
+kgOpenDictionary: অভিধানে খুলুন
+kgTabSeveral: একাধিক
+kgTabThemes: বিষয়সমূহ
+kgShowAll: "সব দেখান (%s)"
+kgPartOf: "%2$s-এর মধ্যে %1$s"
+kgLoading: লোড হচ্ছে…
+kgLoadFailed: এটি পড়া যায়নি।
+kgSources: উৎস
+kgNothingHere: জ্ঞান গ্রাফে এই পদগুলো সম্পর্কে কিছু নেই।
+kgNotFoundTitle: পৃষ্ঠা পাওয়া যায়নি
+kgNotFound: জ্ঞান গ্রাফের ইনস্টল করা সংস্করণে এই পৃষ্ঠাটি নেই।
+kgUnavailableTitle: উপলব্ধ নয়
+kgUnavailable: জ্ঞান গ্রাফ ইনস্টল করা নেই, অথবা অ্যাপের এই সংস্করণ এটি পড়তে পারে না।
+kgOtherNames: অন্য নাম
+kgDictionary: অভিধান
+kgRoute: যাত্রাপথ
+kgOthers: "অন্য মত: %s"
+kgMentionCount: "উল্লেখ: %s"
+kgMentionTotal: "উল্লেখ: %s"
+kgConfidence: "নির্ভরযোগ্যতা %s %%"
+kgAbout: "আনুমানিক %s"
+kgAboutIn: "আনুমানিক %1$s (%2$s)"
+kgYearBc: "খ্রিস্টপূর্ব %s"
+kgYearAd: "%s খ্রিস্টাব্দ"
+kgYearsBcToAd: "খ্রিস্টপূর্ব %1$s – %2$s খ্রিস্টাব্দ"
+kgChronology_ussher: আশারের কালপঞ্জি
+kgCertainty_uncertain: অনিশ্চিত
+kgType_person: ব্যক্তি
+kgType_group: দল
+kgType_being: আত্মিক সত্তা
+kgType_place: স্থান
+kgType_event: ঘটনা
+kgType_theme: বিষয়
+kgType_thing: বস্তু
+kgTypes_person: ব্যক্তিবর্গ
+kgTypes_group: দলসমূহ
+kgTypes_being: আত্মিক সত্তাসমূহ
+kgTypes_place: স্থানসমূহ
+kgTypes_event: ঘটনাবলি
+kgTypes_theme: বিষয়সমূহ
+kgTypes_thing: বস্তুসমূহ
+kgFact_role: ভূমিকা
+kgFact_tribe: গোষ্ঠী
+kgFact_age_at_death: মৃত্যুকালে বয়স
+kgFact_occupation: পেশা
+kgSection_family: পরিবার
+kgSection_family_father: পিতা
+kgSection_family_mother: মাতা
+kgSection_family_partners: দাম্পত্যসঙ্গী
+kgSection_family_children: সন্তান
+kgSection_family_siblings: ভাইবোন
+kgSection_family_kin: আত্মীয়
+kgSection_sameAs: পরিচয়
+kgSection_memberOf: যার সদস্য
+kgSection_members: সদস্য
+kgSection_places: স্থানসমূহ
+kgSection_people: ব্যক্তিবর্গ
+kgSection_partOf: যার অংশ
+kgSection_parts: অংশসমূহ
+kgSection_events: ঘটনাবলি
+kgSection_participants: কে ও কী
+kgSection_location: স্থান
+kgSection_location_origin: যেখান থেকে
+kgSection_location_waypoint: যার মধ্য দিয়ে
+kgSection_location_destination: যেখানে
+kgSection_before: আগে
+kgSection_after: পরে
+kgSection_time: সময়
+kgSection_time_birth: জন্ম
+kgSection_time_event: সময়
+kgSection_time_death: মৃত্যু
+kgSection_themes: বিষয়সমূহ
+kgSection_broader: বৃহত্তর বিষয়
+kgSection_narrower: সংকীর্ণতর বিষয়
+kgSection_related: সম্পর্কিত
+kgNearby: কাছাকাছি স্থান
+kgSection_contrast: বৈপরীত্য
+kgSection_words: শব্দ
+kgSection_tagged: এই বিষয়ের সাথে যুক্ত
+kgPassage: অংশ
+kgSection_passages_primary: প্রধান অংশ
+kgSection_passages_secondary: অন্যান্য অংশ
+kgSection_passages_reference: যেখানে এর উল্লেখ ফিরে আসে
+kgSection_locations: সম্ভাব্য অবস্থান
+kgSection_mentions: উল্লেখসমূহ
+kgSection_named: এখানে নাম আছে
+kgSection_referred: নাম ছাড়া ইঙ্গিত
+kgSection_others: আরও যাদের বিষয়ে
+kgSection_candidates: এখানে সম্ভাব্য
+kgSection_entities: এই শব্দের সাথে যুক্ত
+kgPredicateRole_legal: আইনগত
+kgPredicateRole_adoptive: দত্তক
+kgPredicateRole_step: সৎ
+kgPredicateRole_concubine: উপপত্নী-সম্পর্ক
+kgPredicateRole_betrothed: বাগ্‌দান
+kgPredicateRole_half_sibling: সৎ ভাইবোন
+kgPredicateRole_ancestor: পূর্বপুরুষ
+kgPredicateRole_descendant: বংশধর
+kgPredicateRole_same_as: একই ব্যক্তি বা বিষয়
+kgPredicateRole_possibly_same_as: সম্ভবত একই
+kgPredicateRole_born_in: জন্ম
+kgPredicateRole_lived_in: বাস
+kgPredicateRole_died_in: মৃত্যু
+kgPredicateRole_origin: এখান থেকে
+kgPredicateRole_waypoint: এখান দিয়ে
+kgPredicateRole_destination: এখানে
+kgPassage_secondary: প্রসঙ্গক্রমে
+kgPassage_reference: পরোক্ষ উল্লেখ
+kgReferredMark: এই পদে নামটি নিজে নেই, শুধু “তিনি” বা “সেখানে”-র মতো একটি শব্দ আছে।
+kgShowTree: বংশলতিকা দেখান
+kgShowOnMap: মানচিত্রে দেখান
+kgMapOfChapter: এই অধ্যায়ের মানচিত্র
+kgShowTimeline: সময়রেখা দেখান
+kgZoomIn: বড় করুন
+kgZoomOut: ছোট করুন
+kgTree: বংশলতিকা
+kgTreeEmpty: জ্ঞান গ্রাফে এই ব্যক্তির কোনো পারিবারিক সম্পর্ক নেই।
+kgTreeOnlySiblings: এই ব্যক্তির শুধু ভাইবোনদের কথা জানা যায়।
+kgTreeOf: "বংশলতিকা: %s"
+kgTreeEarlier: আগের প্রজন্ম
+kgTreeLater: পরের প্রজন্ম
+kgTreeSiblings: ভাই ও বোন
+kgOpenPageOf: "পৃষ্ঠা খুলুন: %s"
+kgTreeDashed: "ভাঙা রেখা: অনিশ্চিত"
+kgTreeDotted: "বিন্দু-রেখা: পূর্বপুরুষ, মাঝের প্রজন্মের সংখ্যা অজানা"
+kgTreeDouble: "দ্বৈত রেখা: দাম্পত্যসঙ্গী"
+kgTreeRing: "সঙ্গীর নিচে বৃত্ত: এমন সন্তান যার অপর পিতা বা মাতা যে উপরের সঙ্গী, তা জানা নেই"
+kgTreeOmitted: কিছু লম্বা রেখা বাদ দেওয়া হয়েছে। “লেখা আকারে বংশলতিকা” অংশে সব সম্পর্ক আছে।
+kgTreeSons: "%s জন পুত্র"
+kgTreeDaughters: "%s জন কন্যা"
+kgTreeChildren: "%s জন সন্তান"
+kgTreeSome: "কিছু %s"
+kgTreeSomeMeans: "“কিছু”: বাক্সের কয়েকজন সন্তানের ক্ষেত্রে সত্য; কাদের, তা দেখতে এতে চাপুন"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: লেখা আকারে বংশলতিকা
+kgTreeParents: পিতামাতা
+kgTreeAncestors: পূর্বপুরুষগণ
+kgMap: মানচিত্র
+kgMapEmpty: এখানে কোনো স্থানের অবস্থান জানা নেই।
+kgNotLocated: অবস্থান অনির্ণীত
+kgMapHint: কোনো স্থান সম্পর্কে পড়তে সেটিতে ট্যাপ করুন।
+kgMapShowAll: সব স্থান দেখান
+kgMapOf: "মানচিত্র: %s"
+kgMapShowPlace: "মানচিত্রে দেখান: %s"
+kgMapClose: বন্ধ করুন
+kgMapSeveral: এখানে একাধিক স্থান
+kgMapOtherPositions: "অন্যান্য প্রস্তাবিত অবস্থান: %s"
+kgMapOtherPosition: আরেকটি প্রস্তাবিত অবস্থান
+kgMapDoubtPosition: অবস্থান অনিশ্চিত
+kgMapDoubtPlace: এটি এই মানচিত্রে থাকা উচিত কিনা তা অনিশ্চিত
+kgMapDoubtBoth: "অনিশ্চিত: এর অবস্থান, এবং এটি এই মানচিত্রে থাকা উচিত কিনা"
+kgMapDoubtJourneyOf: "%s এই যাত্রায় ছিলেন কিনা তা অনিশ্চিত"
+kgMapDoubtJourneyIn: "%s এই যাত্রার কথা বলে কিনা তা অনিশ্চিত"
+kgMapDoubtPart: এটি যাত্রার অংশ কিনা তা অনিশ্চিত
+kgMapDoubtStop: যাত্রাটি এখানে গিয়েছিল কিনা তা অনিশ্চিত
+kgMapNoPosition: অবস্থান জানা নেই
+kgMapOnlyJourney: শুধু এই যাত্রা দেখান
+kgMapOnlyPart: শুধু এই অংশ দেখান
+kgMapLegendDoubt: "ভাঙা রেখা: অনিশ্চিত"
+kgMapLegendSkipped: "ভাঙা রেখা: এমন স্থানের মধ্য দিয়ে যায় যার অবস্থান জানা নেই"
+kgMapLegendHollow: "ফাঁপা চিহ্ন: অনিশ্চিত"
+kgTimeline: সময়রেখা
+kgTimelineEmpty: জ্ঞান গ্রাফে এখানে কোনো ঘটনা নেই।
+kgTimelineOf: "ঘটনাবলি: %s"
+kgTimelineShowAll: সব ঘটনা দেখান
+kgYearsAreEstimates: "সালগুলো আনুমানিক (%s)"
+kgYearUncertain: সাল অনিশ্চিত
+kgYearUncertainTitle: অনিশ্চিত সাল
+kgYearUncertainIn: "সালটি অনিশ্চিত। সালগুলো আনুমানিক (%s)।"
+kgYearUncertainText: সালটি অনিশ্চিত।
+kgTimelineTimeUncertain: সময় অনিশ্চিত
+kgTimelinePartUncertain: অংশগ্রহণ অনিশ্চিত
+kgTimelinePlaceUncertain: স্থান অনিশ্চিত
+kgTimelineEarlier: আগের ঘটনা দেখান
+kgTimelineLater: পরের ঘটনা দেখান

@@ -1123,6 +1123,7 @@
   <string name="book_menu_group_by_category">カテゴリ別に書をグループ化</string>
   <string name="book_menu_show_long_book_name">書の長い名前を表示</string>
   <string name="book_menu_show_progress_bars">進捗バーを表示</string>
+  <string name="book_menu_high_contrast">ハイコントラスト</string>
   <string name="book_menu_full_screen">全画面表示</string>
   <string name="reset_workspace_labels">このワークスペースの自動割り当てとお気に入り設定をリセットしますか？</string>
   <string name="clear_auto_assign_labels">自動割り当てラベルをクリア</string>
@@ -1190,6 +1191,8 @@
   <string name="start_offset">開始オフセット</string>
   <string name="end_offset">終了オフセット</string>
   <string name="custom_icon">カスタムアイコン</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">節区分</string>
   <string name="last_updated_at">最終更新日時</string>
   <string name="bookmark_notes">ブックマークのノート</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1259,6 +1262,8 @@
   <string name="sync_group_n">グループ %d</string>
   <string name="disable_sync">同期を無効化</string>
   <string name="open_in_window">結果をウィンドウで開く</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">ウィンドウには %2$d 件中の最初の %1$d 件が表示されます</string>
   <string name="open_result_in_links_window">結果をリンクウィンドウで開く</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1882,6 +1887,16 @@
   <string name="show_secret">表示</string>
   <string name="hide_secret">非表示</string>
   <string name="ai_documents_name">AIドキュメント</string>
+  <string name="knowledge_graph_explore">探索</string>
+  <string name="knowledge_graph_document_name">聖書ナレッジグラフ</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">聖書の人物、場所、出来事、テーマを相互にリンクしたページで表示</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">地図</string>
+  <string name="knowledge_graph_timeline">年表</string>
+  <string name="knowledge_graph_tree">系図</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s：%2$s</string>
   <string name="ai_documents_description">AIによって自動生成されたドキュメント</string>
   <string name="my_document_save_changes">変更を保存しますか？</string>
   <string name="my_document_no_description">説明なし</string>
@@ -2360,6 +2375,14 @@
   <string name="sync_too_old_lead">このアプリは古いため、%sを同期できません。</string>
   <string name="sync_patch_gap">%s の同期は一時停止中です: 別のデバイスからの変更がサーバー上に見つかりません。見つからない変更が届くか、スキップするまで、すべてのデバイスからの受信変更は一時停止されます。このデバイスでの変更は引き続きアップロードされます。スキップするには、同期設定を開いてください。</string>
   <string name="sync_upload_refused_report">%s への変更が、連続した複数回の同期でアップロードできませんでした: サーバーが新しいファイルを拒否しています。他のデバイスからの変更は引き続き届きます。この問題を開発者に報告してください。</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s：クラウドとのマージが中断されました。このデバイス自身のマージ前のデータは元に戻され、同期はオフになっています。もう一度マージするには、同期をオンにしてください。</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">中断後に使用されていたデータは、自動バックアップ %s にあります。「バックアップと復元」でインポートできます。</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s：以前、クラウドとのマージが中断されました。中断後に使用されていたデータは、自動バックアップ %2$s にあります。「バックアップと復元」でインポートできます。</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s：以前、クラウドとのマージが中断されました。現在このデバイスにあるデータは引き続き使用され、同期はオフになっています。このデバイスのマージ前のデータは、自動バックアップ %2$s にあります。「バックアップと復元」でインポートできます。</string>
   <string name="sync_join_waits">%sの同期は待機中です。クラウド上のデータが見つからないか不完全です（別のデバイスがまだクラウドへデータをコピーしている可能性があります）。このデバイスでは何も変更されていません。対処を決めるには、同期設定を開いてください。</string>
   <string name="sync_merge_patch_gap">%s をマージできませんでした: 別のデバイスからの変更がサーバー上に見つかりません。このデバイスのデータは変更されず、同期はオフのままです。見つからない変更なしでマージするには同期を再度オンにするか、代わりにクラウドのデータをコピーしてください (このデバイス自身のデータは置き換えられます)。</string>
   <string name="sync_merge_skip_gap_lead">見つからない変更をスキップして %s をマージしますか？</string>
@@ -2443,4 +2466,28 @@
   <string name="welcome_redownload_hint">以前の文書が見つかりました</string>
   <string name="welcome_redownload_hint_action">再ダウンロード</string>
   <string name="error_opening_link">リンクを開けません。次を処理できるアプリが見つかりません: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">名前とテーマ</string>
+  <string name="knowledge_graph_people">人物</string>
+  <string name="knowledge_graph_places">場所</string>
+  <string name="knowledge_graph_events">出来事</string>
+  <string name="knowledge_graph_themes">テーマ</string>
+  <string name="knowledge_graph_groups">集団</string>
+  <string name="knowledge_graph_beings">霊的存在</string>
+  <string name="knowledge_graph_things">物事</string>
+  <string name="knowledge_graph_person">人物</string>
+  <string name="knowledge_graph_place">場所</string>
+  <string name="knowledge_graph_event">出来事</string>
+  <string name="knowledge_graph_theme">テーマ</string>
+  <string name="knowledge_graph_group">集団</string>
+  <string name="knowledge_graph_being">霊的存在</string>
+  <string name="knowledge_graph_thing">物事</string>
+  <string name="knowledge_graph_expand">%1$sを展開</string>
+  <string name="knowledge_graph_collapse">%1$sを折りたたむ</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">レベル %1$d</string>
+  <string name="knowledge_graph_no_matches">一致するものはありません</string>
+  <string name="knowledge_graph_not_installed">聖書ナレッジグラフはインストールされていません。</string>
+  <string name="knowledge_graph_results_cut">最初の %1$d 件のみを表示しています。さらに文字を入力して絞り込んでください。</string>
+  <string name="knowledge_graph_themes_cut">一部のテーマ一覧は最初の %1$d 件のみを表示しています。その他は検索して見つけてください。</string>
 </resources>

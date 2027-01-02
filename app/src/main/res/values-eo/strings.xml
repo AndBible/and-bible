@@ -1170,6 +1170,7 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="book_menu_group_by_category">Grupigi laŭ kategorioj</string>
   <string name="book_menu_show_long_book_name">Montri longajn nomojn</string>
   <string name="book_menu_show_progress_bars">Montri progres-striojn</string>
+  <string name="book_menu_high_contrast">Alta kontrasto</string>
   <string name="book_menu_full_screen">Plenekrano</string>
   <string name="reset_workspace_labels">Ĉu vi volas nuligi agordojn pri aŭtomata atribuo kaj ŝatataj etikedoj por tiu ĉi laborspaco?</string>
   <string name="clear_auto_assign_labels">Forigi aŭtomate asignatajn etikedojn</string>
@@ -1237,6 +1238,8 @@ raportu ĝin al prizorganto de modulo</string>
   <string name="start_offset">Komenca deŝovo</string>
   <string name="end_offset">Fina deŝovo</string>
   <string name="custom_icon">Propra bildsimbolo</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versarto</string>
   <string name="last_updated_at">Dato de modifo</string>
   <string name="bookmark_notes">Noto pri legosigno</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1312,6 +1315,8 @@ Vi povas elŝuti la plej aktualan diskretan version el %s.</string>
   <string name="sync_group_n">Grupo %d</string>
   <string name="disable_sync">Malaktivigi samtempigon</string>
   <string name="open_in_window">Malfermi rezultojn en fenestro</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">La fenestro montras la unuajn %1$d el %2$d serĉrezultoj</string>
   <string name="open_result_in_links_window">Malfermi rezulton en ligila fenestro</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1939,6 +1944,16 @@ Ne montri tion ĉi denove</string>
   <string name="show_secret">Montri</string>
   <string name="hide_secret">Kaŝi</string>
   <string name="ai_documents_name">AI-dokumentoj</string>
+  <string name="knowledge_graph_explore">Esplori</string>
+  <string name="knowledge_graph_document_name">Biblia scigrafo</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Homoj, lokoj, eventoj kaj temoj de la Biblio kiel interligitaj paĝoj</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Mapo</string>
+  <string name="knowledge_graph_timeline">Templinio</string>
+  <string name="knowledge_graph_tree">Familiarbo</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Aŭtomate generitaj dokumentoj de AI</string>
   <string name="my_document_save_changes">Ĉu konservi ŝanĝojn?</string>
   <string name="my_document_no_description">Neniu priskribo</string>
@@ -2424,6 +2439,14 @@ Ne montri tion ĉi denove</string>
   <string name="sync_too_old_lead">Ĉi tiu aplikaĵo estas tro malnova por sinkronigi %s.</string>
   <string name="sync_patch_gap">Samtempigo de %s estas paŭzigita: ŝanĝoj de alia aparato mankas en la servilo. Envenantaj ŝanĝoj de ĉiuj viaj aparatoj estas paŭzigitaj ĝis alvenos la mankantaj ŝanĝoj aŭ vi preterlasos ilin; viaj ŝanĝoj en tiu ĉi aparato ankoraŭ estas alŝutataj. Por preterlasi ilin, malfermu la agordojn pri samtempigo.</string>
   <string name="sync_upload_refused_report">Viaj ŝanĝoj en %s ne povis esti alŝutitaj dum pluraj samtempigoj sinsekve: la servilo rifuzas la novan dosieron. Ŝanĝoj de viaj aliaj aparatoj ankoraŭ alvenas. Bonvolu raporti tiun problemon al la programistoj.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: kunfandado kun la nubo estis interrompita. La propraj datumoj de tiu ĉi aparato de antaŭ la kunfandado estas restarigitaj, kaj ĝia samtempigo estas malŝaltita. Por kunfandi denove, ŝaltu ĝian samtempigon.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">La datumoj uzataj post la interrompo troviĝas en la aŭtomata sekurkopio %s. Vi povas enporti ilin en “Sekurkopio”.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: kunfandado kun la nubo estis interrompita antaŭe. La datumoj uzataj post la interrompo troviĝas en la aŭtomata sekurkopio %2$s. Vi povas enporti ilin en “Sekurkopio”.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: kunfandado kun la nubo estis interrompita antaŭe. La datumoj nun en tiu ĉi aparato restas uzataj, kaj ĝia samtempigo estas malŝaltita. La datumoj de tiu ĉi aparato de antaŭ la kunfandado troviĝas en la aŭtomata sekurkopio %2$s. Vi povas enporti ilin en “Sekurkopio”.</string>
   <string name="sync_join_waits">Sinkronigo de %s atendas: ĝiaj datumoj en la nubo mankas aŭ estas nekompletaj (alia aparato eble ankoraŭ kopias siajn datumojn al la nubo). Nenio sur ĉi tiu aparato ŝanĝiĝis. Por decidi kion fari, malfermu la sinkronigajn agordojn.</string>
   <string name="sync_merge_patch_gap">%s ne povis esti kunfandita: ŝanĝoj de alia aparato mankas en la servilo. La datumoj de tiu ĉi aparato ne ŝanĝiĝis kaj ĝia samtempigo estas malŝaltita. Ŝaltu ĝian samtempigon denove por kunfandi sen la mankantaj ŝanĝoj, aŭ kopiu anstataŭe la datumojn de la nubo, kio anstataŭigas la proprajn datumojn de tiu ĉi aparato.</string>
   <string name="sync_merge_skip_gap_lead">Ĉu preterlasi la mankantajn ŝanĝojn kaj kunfandi %s?</string>
@@ -2511,4 +2534,28 @@ Ne montri tion ĉi denove</string>
   <string name="welcome_redownload_hint">Trovitaj antaŭaj dokumentoj</string>
   <string name="welcome_redownload_hint_action">Reelŝuti</string>
   <string name="error_opening_link">Ne eblas malfermi la ligilon. Neniu aplikaĵo trovita por trakti: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nomoj kaj temoj</string>
+  <string name="knowledge_graph_people">Personoj</string>
+  <string name="knowledge_graph_places">Lokoj</string>
+  <string name="knowledge_graph_events">Eventoj</string>
+  <string name="knowledge_graph_themes">Temoj</string>
+  <string name="knowledge_graph_groups">Grupoj</string>
+  <string name="knowledge_graph_beings">Spiritaj estaĵoj</string>
+  <string name="knowledge_graph_things">Aĵoj</string>
+  <string name="knowledge_graph_person">Persono</string>
+  <string name="knowledge_graph_place">Loko</string>
+  <string name="knowledge_graph_event">Evento</string>
+  <string name="knowledge_graph_theme">Temo</string>
+  <string name="knowledge_graph_group">Grupo</string>
+  <string name="knowledge_graph_being">Spirita estaĵo</string>
+  <string name="knowledge_graph_thing">Aĵo</string>
+  <string name="knowledge_graph_expand">Etendi: %1$s</string>
+  <string name="knowledge_graph_collapse">Maletendi: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Nivelo %1$d</string>
+  <string name="knowledge_graph_no_matches">Neniu serĉrezulto</string>
+  <string name="knowledge_graph_not_installed">La Biblia scigrafo ne estas instalita.</string>
+  <string name="knowledge_graph_results_cut">Nur la unuaj %1$d estas montrataj. Tajpu pliajn literojn por mallongigi la liston.</string>
+  <string name="knowledge_graph_themes_cut">Iuj listoj de temoj montras nur siajn unuajn %1$d. Serĉu por trovi la aliajn.</string>
 </resources>

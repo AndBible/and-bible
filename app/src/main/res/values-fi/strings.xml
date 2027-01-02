@@ -1160,6 +1160,7 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="book_menu_group_by_category">Ryhmittele kirjat kategorian mukaan</string>
   <string name="book_menu_show_long_book_name">Näytä kirjan pitkä nimi</string>
   <string name="book_menu_show_progress_bars">Näytä edistymispalkit</string>
+  <string name="book_menu_high_contrast">Suuri kontrasti</string>
   <string name="book_menu_full_screen">Koko näyttö</string>
   <string name="reset_workspace_labels">Haluatko alustaa työtilaan liittyvät kirjanmerkkiryhmien asetukset? Tämä koskee suosikkikirjamerkkiryhmiä ja automaattisesti uusiin kirjanmerkkehin lisättäviä kirjanmerkkiryhmiä. </string>
   <string name="clear_auto_assign_labels">Tyhjennä automaattisesti liitettävät ryhmät</string>
@@ -1227,6 +1228,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="start_offset"> Alun siirtymä</string>
   <string name="end_offset">Lopun siirtymä</string>
   <string name="custom_icon">Valittu kuvake</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Jaejärjestelmä</string>
   <string name="last_updated_at">Viimeksi päivitetty</string>
   <string name="bookmark_notes">Kirjanmerkin muistiinpanot</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1296,6 +1299,8 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="sync_group_n">Ryhmä %d</string>
   <string name="disable_sync">Kytke pois synkronointi</string>
   <string name="open_in_window">Avaa tulokset ikkunassa</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Ikkunassa näytetään tuloksista ensimmäiset %1$d (yhteensä %2$d)</string>
   <string name="open_result_in_links_window">Avaa tulos linkki-ikkunassa</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1920,6 +1925,16 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="show_secret">Näytä</string>
   <string name="hide_secret">Piilota</string>
   <string name="ai_documents_name">Tekoälydokumentit</string>
+  <string name="knowledge_graph_explore">Tutki</string>
+  <string name="knowledge_graph_document_name">Raamatun tietograafi</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Raamatun henkilöt, paikat, tapahtumat ja teemat toisiinsa linkitettyinä sivuina</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Kartta</string>
+  <string name="knowledge_graph_timeline">Aikajana</string>
+  <string name="knowledge_graph_tree">Sukupuu</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Tekoälyn automaattisesti luomat dokumentit</string>
   <string name="my_document_save_changes">Tallennetaanko muutokset?</string>
   <string name="my_document_no_description">Ei kuvausta</string>
@@ -2405,6 +2420,14 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="sync_too_old_lead">Tämä sovellus on liian vanha synkronoimaan tiedot (%s).</string>
   <string name="sync_patch_gap">Kohteen %s synkronointi on keskeytetty: toisen laitteen muutoksia puuttuu palvelimelta. Kaikkien laitteidesi saapuvat muutokset odottavat, kunnes puuttuvat muutokset saapuvat tai ohitat ne; tämän laitteen muutokset lähetetään edelleen. Ohita ne avaamalla synkronoinnin asetukset.</string>
   <string name="sync_upload_refused_report">Kohteen %s muutoksia ei voitu lähettää useassa peräkkäisessä synkronoinnissa: palvelin hylkää uuden tiedoston. Muiden laitteidesi muutokset saapuvat edelleen. Ilmoita tästä ongelmasta kehittäjille.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: yhdistäminen pilven kanssa keskeytyi. Tämän laitteen omat tiedot ajalta ennen yhdistämistä on palautettu, ja sen synkronointi on pois päältä. Jos haluat yhdistää uudelleen, kytke sen synkronointi päälle.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Keskeytyksen jälkeen käytössä olleet tiedot ovat automaattisessa varmuuskopiossa %s. Voit tuoda sen toiminnolla Varmuuskopioi &amp; palauta.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: yhdistäminen pilven kanssa keskeytyi aiemmin. Keskeytyksen jälkeen käytössä olleet tiedot ovat automaattisessa varmuuskopiossa %2$s. Voit tuoda sen toiminnolla Varmuuskopioi &amp; palauta.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: yhdistäminen pilven kanssa keskeytyi aiemmin. Tällä laitteella nyt olevat tiedot pysyvät käytössä, ja sen synkronointi on pois päältä. Tämän laitteen tiedot ajalta ennen yhdistämistä ovat automaattisessa varmuuskopiossa %2$s. Voit tuoda sen toiminnolla Varmuuskopioi &amp; palauta.</string>
   <string name="sync_join_waits">Kohteen %s synkronointi odottaa: sen tiedot pilvessä puuttuvat tai ovat vielä keskeneräiset (toinen laite voi yhä kopioida tietojaan pilveen). Tämän laitteen tietoihin ei ole tehty muutoksia. Voit päättää jatkotoimista synkronointiasetuksissa.</string>
   <string name="sync_merge_patch_gap">Kohdetta %s ei voitu yhdistää: toisen laitteen muutoksia puuttuu palvelimelta. Tämän laitteen tiedot ovat ennallaan ja sen synkronointi on pois päältä. Kytke sen synkronointi uudelleen päälle yhdistääksesi ilman puuttuvia muutoksia tai kopioi sen sijaan pilven tiedot, mikä korvaa tämän laitteen omat tiedot.</string>
   <string name="sync_merge_skip_gap_lead">Ohitetaanko puuttuvat muutokset ja yhdistetäänkö %s?</string>
@@ -2492,4 +2515,28 @@ Voit laittaa ikkunoiden kiinnityksen päälle ylävalikosta (valikko joka merkit
   <string name="welcome_redownload_hint">Aiemmat teokset löytyivät</string>
   <string name="welcome_redownload_hint_action">Lataa uudelleen</string>
   <string name="error_opening_link">Linkkiä ei voi avata. Mikään sovellus ei osaa käsitellä osoitetta: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nimet ja teemat</string>
+  <string name="knowledge_graph_people">Henkilöt</string>
+  <string name="knowledge_graph_places">Paikat</string>
+  <string name="knowledge_graph_events">Tapahtumat</string>
+  <string name="knowledge_graph_themes">Teemat</string>
+  <string name="knowledge_graph_groups">Ryhmät</string>
+  <string name="knowledge_graph_beings">Henkiolennot</string>
+  <string name="knowledge_graph_things">Esineet</string>
+  <string name="knowledge_graph_person">Henkilö</string>
+  <string name="knowledge_graph_place">Paikka</string>
+  <string name="knowledge_graph_event">Tapahtuma</string>
+  <string name="knowledge_graph_theme">Teema</string>
+  <string name="knowledge_graph_group">Ryhmä</string>
+  <string name="knowledge_graph_being">Henkiolento</string>
+  <string name="knowledge_graph_thing">Esine</string>
+  <string name="knowledge_graph_expand">Laajenna: %1$s</string>
+  <string name="knowledge_graph_collapse">Supista: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Taso %1$d</string>
+  <string name="knowledge_graph_no_matches">Ei osumia</string>
+  <string name="knowledge_graph_not_installed">Raamatun tietograafia ei ole asennettu.</string>
+  <string name="knowledge_graph_results_cut">Vain ensimmäiset %1$d näytetään. Rajaa luetteloa kirjoittamalla lisää kirjaimia.</string>
+  <string name="knowledge_graph_themes_cut">Joissakin teemaluetteloissa näytetään vain ensimmäiset %1$d. Löydät muut haulla.</string>
 </resources>

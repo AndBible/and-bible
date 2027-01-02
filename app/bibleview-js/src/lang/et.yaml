@@ -65,6 +65,7 @@ verseShare: Jaga
 verseSpeak: Loe ette
 verseCompare: Võrdle
 verseMemorize: Õpi pähe
+exploreButton: Uuri
 verseNote: Märge
 verseMyNotes: Minu märkmed
 verseParagraphBreak: Lõik
@@ -131,3 +132,190 @@ aiDocumentDelete: Kustuta
 aiDocumentsName: AI dokumendid
 aiGeneratedBy: "Genereeritud rakendusega %s"
 aiGeneratedByWithModel: "Genereeritud rakendusega %s (%s)"
+kgGraphName: Piibli teadmusgraaf
+kgStart: Avaleht
+kgExplore: Uuri
+kgWord: Sõna
+kgChoice: Vali
+kgChoiceSeveral: See nimi on mitmel isikul või kohal
+kgChoiceOne: Mida see nimi võib tähendada
+kgChoiceReferred: Kellele või millele see sõna viitab
+kgNotThisOne: Pole õige? Teised sama nimega siin
+kgNotThisOneReferred: Pole õige? Teised siin
+kgOpenPage: Ava leht
+kgOpenStart: Ava avaleht
+kgOpenDictionary: Ava sõnaraamatus
+kgTabSeveral: Mitu
+kgTabThemes: Teemad
+kgShowAll: "Näita kõiki (%s)"
+kgPartOf: "%1$s / %2$s"
+kgLoading: Laadimine…
+kgLoadFailed: Seda ei õnnestunud lugeda.
+kgSources: Allikad
+kgNothingHere: Teadmusgraafis pole nende salmide kohta midagi.
+kgNotFoundTitle: Lehte ei leitud
+kgNotFound: Teadmusgraafi paigaldatud versioonis seda lehte pole.
+kgUnavailableTitle: Pole saadaval
+kgUnavailable: Teadmusgraaf pole paigaldatud või see rakenduse versioon ei suuda seda lugeda.
+kgOtherNames: Teised nimed
+kgDictionary: Sõnaraamat
+kgRoute: Teekond
+kgOthers: "Teised andmed: %s"
+kgMentionCount: "mainimisi: %s"
+kgMentionTotal: "Mainimisi: %s"
+kgConfidence: "usaldusväärsus %s %%"
+kgAbout: "umbes %s"
+kgAboutIn: "umbes %1$s (%2$s)"
+kgYearBc: "%s eKr"
+kgYearAd: "%s pKr"
+kgYearsBcToAd: "%1$s eKr – %2$s pKr"
+kgChronology_ussher: Ussheri kronoloogia
+kgCertainty_uncertain: ebakindel
+kgType_person: Isik
+kgType_group: Rühm
+kgType_being: Vaimolend
+kgType_place: Koht
+kgType_event: Sündmus
+kgType_theme: Teema
+kgType_thing: Asi
+kgTypes_person: Isikud
+kgTypes_group: Rühmad
+kgTypes_being: Vaimolendid
+kgTypes_place: Kohad
+kgTypes_event: Sündmused
+kgTypes_theme: Teemad
+kgTypes_thing: Asjad
+kgFact_role: Roll
+kgFact_tribe: Suguharu
+kgFact_age_at_death: Vanus surres
+kgFact_occupation: Tegevusala
+kgSection_family: Perekond
+kgSection_family_father: Isa
+kgSection_family_mother: Ema
+kgSection_family_partners: Abikaasad ja kaaslased
+kgSection_family_children: Lapsed
+kgSection_family_siblings: Õed ja vennad
+kgSection_family_kin: Sugulased
+kgSection_sameAs: Samasus
+kgSection_memberOf: Kuulub rühma
+kgSection_members: Liikmed
+kgSection_places: Kohad
+kgSection_people: Isikud
+kgSection_partOf: Osa tervikust
+kgSection_parts: Osad
+kgSection_events: Sündmused
+kgSection_participants: Kes ja mis
+kgSection_location: Koht
+kgSection_location_origin: Kust
+kgSection_location_waypoint: Läbi
+kgSection_location_destination: Kuhu
+kgSection_before: Varem
+kgSection_after: Hiljem
+kgSection_time: Aeg
+kgSection_time_birth: Sünd
+kgSection_time_event: Aeg
+kgSection_time_death: Surm
+kgSection_themes: Teemad
+kgSection_broader: Laiemad teemad
+kgSection_narrower: Kitsamad teemad
+kgSection_related: Seotud
+kgNearby: Lähedal asuvad kohad
+kgSection_contrast: Vastandus
+kgSection_words: Sõnad
+kgSection_tagged: Selle teemaga seotud
+kgPassage: Kirjakoht
+kgSection_passages_primary: Peamised kirjakohad
+kgSection_passages_secondary: Teised kirjakohad
+kgSection_passages_reference: Viidatud kirjakohtades
+kgSection_locations: Võimalikud asukohad
+kgSection_mentions: Mainimised
+kgSection_named: Siin nimetatud
+kgSection_referred: Viidatud nime nimetamata
+kgSection_others: Räägib ka
+kgSection_candidates: Siin võimalikud
+kgSection_entities: Selle sõnaga seotud
+kgPredicateRole_legal: seaduslik
+kgPredicateRole_adoptive: lapsendamise teel
+kgPredicateRole_step: kasusuhe
+kgPredicateRole_concubine: liignaisepõlv
+kgPredicateRole_betrothed: kihlus
+kgPredicateRole_half_sibling: poolõde või -vend
+kgPredicateRole_ancestor: esivanem
+kgPredicateRole_descendant: järeltulija
+kgPredicateRole_same_as: Sama kui
+kgPredicateRole_possibly_same_as: Võib-olla sama kui
+kgPredicateRole_born_in: Sünnikoht
+kgPredicateRole_lived_in: Elukoht
+kgPredicateRole_died_in: Surmakoht
+kgPredicateRole_origin: siit
+kgPredicateRole_waypoint: siit läbi
+kgPredicateRole_destination: siia
+kgPassage_secondary: möödaminnes
+kgPassage_reference: viidatud
+kgReferredMark: Nime ennast selles salmis pole, on ainult sõna nagu „tema“ või „seal“.
+kgShowTree: Näita sugupuud
+kgShowOnMap: Näita kaardil
+kgMapOfChapter: Selle peatüki kaart
+kgShowTimeline: Näita ajatelge
+kgZoomIn: Suurenda
+kgZoomOut: Vähenda
+kgTree: Sugupuu
+kgTreeEmpty: Teadmusgraafis pole selle isiku perekondlikke seoseid.
+kgTreeOnlySiblings: Selle isiku kohta on teada ainult õed ja vennad.
+kgTreeOf: "Sugupuu: %s"
+kgTreeEarlier: Varasemad põlvkonnad
+kgTreeLater: Hilisemad põlvkonnad
+kgTreeSiblings: Vennad ja õed
+kgOpenPageOf: "Ava leht: %s"
+kgTreeDashed: "Katkendjoon: ebakindel"
+kgTreeDotted: "Punktiirjoon: esivanem, vahepealsete põlvkondade arv pole teada"
+kgTreeDouble: "Kaksikjoon: kaaslased"
+kgTreeRing: "Rõngas kaaslase all: laps, kelle teine vanem ei pruugi olla ülal näidatud kaaslane"
+kgTreeOmitted: Mõned pikad jooned on välja jäetud. Jaotises „Sugupuu tekstina“ on kõik seosed.
+kgTreeSons: "%s poega"
+kgTreeDaughters: "%s tütart"
+kgTreeChildren: "%s last"
+kgTreeSome: "osa: %s"
+kgTreeSomeMeans: "„osa“: kehtib mõne kastis oleva lapse kohta; vajuta kastile, et näha, kelle kohta"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Sugupuu tekstina
+kgTreeParents: Vanemad
+kgTreeAncestors: Esivanemad
+kgMap: Kaart
+kgMapEmpty: Ühegi siinse koha asukoht pole teada.
+kgNotLocated: Asukoht teadmata
+kgMapHint: Koha kohta lugemiseks puuduta seda.
+kgMapShowAll: Näita kõiki kohti
+kgMapOf: "Kaart: %s"
+kgMapShowPlace: "Näita kaardil: %s"
+kgMapClose: Sulge
+kgMapSeveral: Siin on mitu kohta
+kgMapOtherPositions: "Teisi pakutud asukohti: %s"
+kgMapOtherPosition: teine pakutud asukoht
+kgMapDoubtPosition: asukoht ebakindel
+kgMapDoubtPlace: pole kindel, kas see kuulub sellele kaardile
+kgMapDoubtBoth: "ebakindel: nii asukoht kui ka see, kas koht kuulub sellele kaardile"
+kgMapDoubtJourneyOf: "pole kindel, kas %s kuulub sellele teekonnale"
+kgMapDoubtJourneyIn: "pole kindel, kas %s jutustab sellest teekonnast"
+kgMapDoubtPart: pole kindel, kas see on teekonna osa
+kgMapDoubtStop: pole kindel, kas teekond kulges siit kaudu
+kgMapNoPosition: asukoht teadmata
+kgMapOnlyJourney: Näita ainult seda teekonda
+kgMapOnlyPart: Näita ainult seda osa
+kgMapLegendDoubt: "Katkendjoon: ebakindel"
+kgMapLegendSkipped: "Katkendjoon: kulgeb läbi koha, mille asukoht pole teada"
+kgMapLegendHollow: "Õõnes märk: ebakindel"
+kgTimeline: Ajatelg
+kgTimelineEmpty: Teadmusgraafis pole siin sündmusi.
+kgTimelineOf: "Sündmused: %s"
+kgTimelineShowAll: Näita kõiki sündmusi
+kgYearsAreEstimates: "Aastaarvud on hinnangulised (%s)"
+kgYearUncertain: aasta ebakindel
+kgYearUncertainTitle: Ebakindel aasta
+kgYearUncertainIn: "Aasta on ebakindel. Aastaarvud on hinnangulised (%s)."
+kgYearUncertainText: Aasta on ebakindel.
+kgTimelineTimeUncertain: aeg ebakindel
+kgTimelinePartUncertain: osalus ebakindel
+kgTimelinePlaceUncertain: koht ebakindel
+kgTimelineEarlier: Näita varasemaid sündmusi
+kgTimelineLater: Näita hilisemaid sündmusi

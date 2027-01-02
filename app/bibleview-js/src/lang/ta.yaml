@@ -65,6 +65,7 @@ verseShare: பகிர்
 verseSpeak: பேசுக
 verseCompare: ஒப்பிடுக
 verseMemorize: மனன பயிற்சி
+exploreButton: ஆராய்க
 verseNote: குறிப்பு
 verseMyNotes: என் குறிப்புகள்
 verseParagraphBreak: பத்தி
@@ -131,3 +132,190 @@ aiDocumentDelete: நீக்கு
 aiDocumentsName: AI ஆவணங்கள்
 aiGeneratedBy: "%s மூலம் உருவாக்கப்பட்டது"
 aiGeneratedByWithModel: "%s (%s) மூலம் உருவாக்கப்பட்டது"
+kgGraphName: விவிலிய அறிவு வரைபடம்
+kgStart: தொடக்கப் பக்கம்
+kgExplore: ஆராய்க
+kgWord: சொல்
+kgChoice: தேர்வு செய்க
+kgChoiceSeveral: ஒன்றுக்கு மேற்பட்ட நபர்கள் அல்லது இடங்களுக்கு இந்தப் பெயர் உள்ளது
+kgChoiceOne: இந்தப் பெயர் எதைக் குறிக்கலாம்
+kgChoiceReferred: இந்தச் சொல் யாரை அல்லது எதைக் குறிக்கிறது
+kgNotThisOne: இவர்/இது இல்லையா? இங்கே இதே பெயருள்ள மற்றவை
+kgNotThisOneReferred: இவர்/இது இல்லையா? இங்குள்ள மற்றவை
+kgOpenPage: பக்கத்தைத் திற
+kgOpenStart: தொடக்கப் பக்கத்தைத் திற
+kgOpenDictionary: அகராதியில் திற
+kgTabSeveral: பல
+kgTabThemes: கருப்பொருள்கள்
+kgShowAll: "அனைத்தையும் காட்டு (%s)"
+kgPartOf: "%2$s-இல் %1$s"
+kgLoading: ஏற்றுகிறது…
+kgLoadFailed: இதைப் படிக்க முடியவில்லை.
+kgSources: ஆதாரங்கள்
+kgNothingHere: அறிவு வரைபடத்தில் இந்த வசனங்களைப் பற்றி எதுவும் இல்லை.
+kgNotFoundTitle: பக்கம் கிடைக்கவில்லை
+kgNotFound: நிறுவப்பட்டுள்ள அறிவு வரைபடப் பதிப்பில் இந்தப் பக்கம் இல்லை.
+kgUnavailableTitle: கிடைக்கவில்லை
+kgUnavailable: அறிவு வரைபடம் நிறுவப்படவில்லை, அல்லது செயலியின் இந்தப் பதிப்பால் அதைப் படிக்க முடியாது.
+kgOtherNames: வேறு பெயர்கள்
+kgDictionary: அகராதி
+kgRoute: பாதை
+kgOthers: "மற்றவை: %s"
+kgMentionCount: "குறிப்பிடுதல்கள்: %s"
+kgMentionTotal: "குறிப்பிடுதல்கள்: %s"
+kgConfidence: "நம்பகத்தன்மை %s %%"
+kgAbout: "ஏறத்தாழ %s"
+kgAboutIn: "ஏறத்தாழ %1$s (%2$s)"
+kgYearBc: "கி.மு. %s"
+kgYearAd: "கி.பி. %s"
+kgYearsBcToAd: "கி.மு. %1$s – கி.பி. %2$s"
+kgChronology_ussher: அஷரின் காலக்கணிப்பு
+kgCertainty_uncertain: உறுதியற்றது
+kgType_person: நபர்
+kgType_group: குழு
+kgType_being: ஆவிக்குரிய ஜீவன்
+kgType_place: இடம்
+kgType_event: நிகழ்வு
+kgType_theme: கருப்பொருள்
+kgType_thing: பொருள்
+kgTypes_person: நபர்கள்
+kgTypes_group: குழுக்கள்
+kgTypes_being: ஆவிக்குரிய ஜீவன்கள்
+kgTypes_place: இடங்கள்
+kgTypes_event: நிகழ்வுகள்
+kgTypes_theme: கருப்பொருள்கள்
+kgTypes_thing: பொருட்கள்
+kgFact_role: பங்கு
+kgFact_tribe: கோத்திரம்
+kgFact_age_at_death: இறக்கும்போது வயது
+kgFact_occupation: தொழில்
+kgSection_family: குடும்பம்
+kgSection_family_father: தந்தை
+kgSection_family_mother: தாய்
+kgSection_family_partners: துணைவர்கள்
+kgSection_family_children: பிள்ளைகள்
+kgSection_family_siblings: உடன்பிறந்தோர்
+kgSection_family_kin: உறவினர்கள்
+kgSection_sameAs: அடையாளம்
+kgSection_memberOf: உறுப்பினராக உள்ளவை
+kgSection_members: உறுப்பினர்கள்
+kgSection_places: இடங்கள்
+kgSection_people: நபர்கள்
+kgSection_partOf: இதன் பகுதி
+kgSection_parts: பகுதிகள்
+kgSection_events: நிகழ்வுகள்
+kgSection_participants: யார், என்ன
+kgSection_location: இடம்
+kgSection_location_origin: புறப்பட்ட இடம்
+kgSection_location_waypoint: வழியாக
+kgSection_location_destination: சேருமிடம்
+kgSection_before: முன்னர்
+kgSection_after: பின்னர்
+kgSection_time: காலம்
+kgSection_time_birth: பிறப்பு
+kgSection_time_event: காலம்
+kgSection_time_death: இறப்பு
+kgSection_themes: கருப்பொருள்கள்
+kgSection_broader: பரந்த கருப்பொருள்கள்
+kgSection_narrower: குறுகிய கருப்பொருள்கள்
+kgSection_related: தொடர்புடையவை
+kgNearby: அருகிலுள்ள இடங்கள்
+kgSection_contrast: எதிர்நிலை
+kgSection_words: சொற்கள்
+kgSection_tagged: இந்தக் கருப்பொருளுடன் இணைக்கப்பட்டவை
+kgPassage: வேதப்பகுதி
+kgSection_passages_primary: முதன்மை வேதப்பகுதிகள்
+kgSection_passages_secondary: பிற வேதப்பகுதிகள்
+kgSection_passages_reference: மேற்கோள் காட்டப்படும் இடங்கள்
+kgSection_locations: சாத்தியமான அமைவிடங்கள்
+kgSection_mentions: குறிப்பிடுதல்கள்
+kgSection_named: இங்கே பெயரிடப்பட்டவை
+kgSection_referred: பெயர் சொல்லாமல் குறிப்பிடப்பட்டவை
+kgSection_others: இவற்றைப் பற்றியும்
+kgSection_candidates: இங்கே இருக்கக்கூடியவை
+kgSection_entities: இந்தச் சொல்லுடன் இணைக்கப்பட்டவை
+kgPredicateRole_legal: சட்டப்படி
+kgPredicateRole_adoptive: தத்து
+kgPredicateRole_step: மாற்றான்
+kgPredicateRole_concubine: மறுமனையாட்டி உறவு
+kgPredicateRole_betrothed: நிச்சயதார்த்தம்
+kgPredicateRole_half_sibling: ஒரு பெற்றோர்வழி உடன்பிறப்பு
+kgPredicateRole_ancestor: மூதாதையர்
+kgPredicateRole_descendant: வழித்தோன்றல்
+kgPredicateRole_same_as: இவரும் ஒருவரே
+kgPredicateRole_possibly_same_as: ஒருவேளை இவரும் ஒருவரே
+kgPredicateRole_born_in: பிறந்த இடம்
+kgPredicateRole_lived_in: வாழ்ந்த இடம்
+kgPredicateRole_died_in: இறந்த இடம்
+kgPredicateRole_origin: இங்கிருந்து
+kgPredicateRole_waypoint: இதன் வழியாக
+kgPredicateRole_destination: இங்கே
+kgPassage_secondary: போகிறபோக்கில்
+kgPassage_reference: மேற்கோள்
+kgReferredMark: பெயர் இந்த வசனத்தில் இல்லை; “அவன்” அல்லது “அங்கே” போன்ற சொல் மட்டுமே உள்ளது.
+kgShowTree: குடும்ப மரத்தைக் காட்டு
+kgShowOnMap: வரைபடத்தில் காட்டு
+kgMapOfChapter: இந்த அதிகாரத்தின் வரைபடம்
+kgShowTimeline: காலவரிசையைக் காட்டு
+kgZoomIn: பெரிதாக்கு
+kgZoomOut: சிறிதாக்கு
+kgTree: குடும்ப மரம்
+kgTreeEmpty: அறிவு வரைபடத்தில் இந்த நபருக்குக் குடும்ப உறவுகள் எதுவும் இல்லை.
+kgTreeOnlySiblings: இந்த நபரின் உடன்பிறந்தோர் மட்டுமே அறியப்படுகின்றனர்.
+kgTreeOf: "குடும்ப மரம்: %s"
+kgTreeEarlier: முந்தைய தலைமுறைகள்
+kgTreeLater: பிந்தைய தலைமுறைகள்
+kgTreeSiblings: உடன்பிறந்தோர்
+kgOpenPageOf: "பக்கத்தைத் திற: %s"
+kgTreeDashed: "துண்டுக் கோடு: உறுதியற்றது"
+kgTreeDotted: "புள்ளிக் கோடு: ஒரு மூதாதை; இடையில் எத்தனை தலைமுறைகள் என்று தெரியாது"
+kgTreeDouble: "இரட்டைக் கோடு: துணைவர்கள்"
+kgTreeRing: "துணைவருக்குக் கீழே வளையம்: இப்பிள்ளையின் மற்றொரு பெற்றோர் மேலே உள்ள துணைவர் என்று அறியப்படவில்லை"
+kgTreeOmitted: சில நீண்ட கோடுகள் விடப்பட்டுள்ளன. “உரை வடிவில் குடும்ப மரம்” பகுதியில் எல்லா உறவுகளும் உள்ளன.
+kgTreeSons: "%s மகன்கள்"
+kgTreeDaughters: "%s மகள்கள்"
+kgTreeChildren: "%s பிள்ளைகள்"
+kgTreeSome: "சிலர் %s"
+kgTreeSomeMeans: "“சிலர்”: பெட்டியில் உள்ள பிள்ளைகளில் சிலருக்கு மட்டும் பொருந்தும்; யாருக்கு என்று காண அதை அழுத்தவும்"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: உரை வடிவில் குடும்ப மரம்
+kgTreeParents: பெற்றோர்
+kgTreeAncestors: மூதாதையர்
+kgMap: வரைபடம்
+kgMapEmpty: இங்குள்ள எந்த இடத்தின் அமைவிடமும் அறியப்படவில்லை.
+kgNotLocated: அமைவிடம் அறியப்படாதவை
+kgMapHint: ஓர் இடத்தைப் பற்றிப் படிக்க அதைத் தட்டவும்.
+kgMapShowAll: எல்லா இடங்களையும் காட்டு
+kgMapOf: "வரைபடம்: %s"
+kgMapShowPlace: "வரைபடத்தில் காட்டு: %s"
+kgMapClose: மூடு
+kgMapSeveral: இங்கே பல இடங்கள்
+kgMapOtherPositions: "முன்மொழியப்பட்ட பிற அமைவிடங்கள்: %s"
+kgMapOtherPosition: முன்மொழியப்பட்ட மற்றோர் அமைவிடம்
+kgMapDoubtPosition: அமைவிடம் உறுதியற்றது
+kgMapDoubtPlace: இந்த வரைபடத்துக்கு உரியதா என்பது உறுதியற்றது
+kgMapDoubtBoth: "உறுதியற்றவை: அதன் அமைவிடம், மற்றும் இந்த வரைபடத்துக்கு உரியதா என்பது"
+kgMapDoubtJourneyOf: "%s இந்தப் பயணத்தில் சேர்ந்தவரா என்பது உறுதியற்றது"
+kgMapDoubtJourneyIn: "%s இந்தப் பயணத்தைப் பற்றிக் கூறுகிறதா என்பது உறுதியற்றது"
+kgMapDoubtPart: இது பயணத்தின் ஒரு பகுதியா என்பது உறுதியற்றது
+kgMapDoubtStop: பயணம் இங்கே சென்றதா என்பது உறுதியற்றது
+kgMapNoPosition: அமைவிடம் அறியப்படவில்லை
+kgMapOnlyJourney: இந்தப் பயணத்தை மட்டும் காட்டு
+kgMapOnlyPart: இந்தப் பகுதியை மட்டும் காட்டு
+kgMapLegendDoubt: "துண்டுக் கோடு: உறுதியற்றது"
+kgMapLegendSkipped: "துண்டுக் கோடு: அமைவிடம் அறியப்படாத ஓர் இடத்தின் வழியாகச் செல்கிறது"
+kgMapLegendHollow: "உள்ளீடற்ற குறி: உறுதியற்றது"
+kgTimeline: காலவரிசை
+kgTimelineEmpty: அறிவு வரைபடத்தில் இங்கே நிகழ்வுகள் எதுவும் இல்லை.
+kgTimelineOf: "நிகழ்வுகள்: %s"
+kgTimelineShowAll: எல்லா நிகழ்வுகளையும் காட்டு
+kgYearsAreEstimates: "ஆண்டுகள் மதிப்பீடுகளே (%s)"
+kgYearUncertain: ஆண்டு உறுதியற்றது
+kgYearUncertainTitle: உறுதியற்ற ஆண்டு
+kgYearUncertainIn: "ஆண்டு உறுதியற்றது. ஆண்டுகள் மதிப்பீடுகளே (%s)."
+kgYearUncertainText: ஆண்டு உறுதியற்றது.
+kgTimelineTimeUncertain: காலம் உறுதியற்றது
+kgTimelinePartUncertain: பங்கேற்பு உறுதியற்றது
+kgTimelinePlaceUncertain: இடம் உறுதியற்றது
+kgTimelineEarlier: முந்தைய நிகழ்வுகளைக் காட்டு
+kgTimelineLater: பிந்தைய நிகழ்வுகளைக் காட்டு

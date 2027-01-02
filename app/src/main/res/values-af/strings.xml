@@ -1206,6 +1206,7 @@ rapporteer asseblief kwessies aan tekshandhaar</string>
   <string name="book_menu_group_by_category">Groepeer boeke volgens kategorie</string>
   <string name="book_menu_show_long_book_name">Wys lang boek naam </string>
   <string name="book_menu_show_progress_bars">Wys vordering-stafies</string>
+  <string name="book_menu_high_contrast">Hoë kontras</string>
   <string name="book_menu_full_screen">Volskerm</string>
   <string name="reset_workspace_labels">Wil jy outo-toewysing en gunsteling instellings vir hierdie werkruimte terugstel?</string>
   <string name="clear_auto_assign_labels">Maak outomaties-toegewysde etikette skoon</string>
@@ -1273,6 +1274,8 @@ rapporteer asseblief kwessies aan tekshandhaar</string>
   <string name="start_offset">Begin Verskuiwing</string>
   <string name="end_offset">Einde Verskuiwing</string>
   <string name="custom_icon">Pasgemaakte Ikoon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versnommering</string>
   <string name="last_updated_at">Laas opgedateer op</string>
   <string name="bookmark_notes">Boekmerk notas</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1351,6 +1354,8 @@ Jy kan die nuutste weergawe van diskrete weergawe aflaai vanaf %s.</string>
   <string name="sync_group_n">Groep %d</string>
   <string name="disable_sync">Deaktiveer sinchroniseer</string>
   <string name="open_in_window">Maak resultate in \'n venster oop</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Die venster wys die eerste %1$d van %2$d resultate</string>
   <string name="open_result_in_links_window">Maak resultaat oop in skakelvenster</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1978,6 +1983,16 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="show_secret">Wys</string>
   <string name="hide_secret">Versteek</string>
   <string name="ai_documents_name">KI-dokumente</string>
+  <string name="knowledge_graph_explore">Verken</string>
+  <string name="knowledge_graph_document_name">Bybelse kennisgrafiek</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Persone, plekke, gebeure en temas van die Bybel as gekoppelde bladsye</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Kaart</string>
+  <string name="knowledge_graph_timeline">Tydlyn</string>
+  <string name="knowledge_graph_tree">Stamboom</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Outomaties gegenereerde dokumente van KI</string>
   <string name="my_document_save_changes">Wysigings bêre?</string>
   <string name="my_document_no_description">Geen beskrywing</string>
@@ -2463,6 +2478,14 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="sync_too_old_lead">Hierdie toep is te oud om %s te sinchroniseer.</string>
   <string name="sync_patch_gap">Sinchronisasie van %s is onderbreek: veranderinge van \'n ander toestel ontbreek op die bediener. Inkomende veranderinge van al jou toestelle is onderbreek totdat die ontbrekende veranderinge opdaag of jy dit oorslaan; jou veranderinge op hierdie toestel word steeds opgelaai. Maak die sinchronisasie-instellings oop om dit oor te slaan.</string>
   <string name="sync_upload_refused_report">Jou veranderinge aan %s kon in verskeie sinchronisasies agtereenvolgens nie opgelaai word nie: die bediener weier die nuwe lêer. Veranderinge van jou ander toestelle kom steeds aan. Rapporteer asseblief hierdie probleem aan die ontwikkelaars.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: samevoeging met die wolk is onderbreek. Hierdie toestel se eie data van voor die samevoeging is terug, en die sinkronisering daarvan is af. Skakel sinkronisering weer aan om weer saam te voeg.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Die data wat ná die onderbreking in gebruik was, is in die outomatiese rugsteun %s. Jy kan dit in Rugsteun &amp; herstel invoer.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: samevoeging met die wolk is vroeër onderbreek. Die data wat ná die onderbreking in gebruik was, is in die outomatiese rugsteun %2$s. Jy kan dit in Rugsteun &amp; herstel invoer.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: samevoeging met die wolk is vroeër onderbreek. Die data wat nou op hierdie toestel is, bly in gebruik, en die sinkronisering daarvan is af. Hierdie toestel se data van voor die samevoeging is in die outomatiese rugsteun %2$s. Jy kan dit in Rugsteun &amp; herstel invoer.</string>
   <string name="sync_join_waits">Sinkronisering van %s wag: sy data in die wolk ontbreek of is onvolledig (dalk kopieer \'n ander toestel nog sy data na die wolk). Niks op hierdie toestel het verander nie. Maak die sinkroniseringsinstellings oop om te besluit wat om te doen.</string>
   <string name="sync_merge_patch_gap">%s kon nie saamgevoeg word nie: veranderinge van \'n ander toestel ontbreek op die bediener. Hierdie toestel se data is onveranderd en sy sinchronisasie is af. Skakel sy sinchronisasie weer aan om saam te voeg sonder die ontbrekende veranderinge, of kopieer eerder die wolk se data, wat hierdie toestel se eie data vervang.</string>
   <string name="sync_merge_skip_gap_lead">Slaan die ontbrekende veranderinge oor en voeg %s saam?</string>
@@ -2550,4 +2573,28 @@ Moenie hierdie boodskap weer wys nie</string>
   <string name="welcome_redownload_hint">Vorige dokumente gevind</string>
   <string name="welcome_redownload_hint_action">Laai weer af</string>
   <string name="error_opening_link">Kan nie skakel oopmaak nie. Geen program gevind om dit te hanteer nie: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Name en temas</string>
+  <string name="knowledge_graph_people">Persone</string>
+  <string name="knowledge_graph_places">Plekke</string>
+  <string name="knowledge_graph_events">Gebeure</string>
+  <string name="knowledge_graph_themes">Temas</string>
+  <string name="knowledge_graph_groups">Groepe</string>
+  <string name="knowledge_graph_beings">Geestelike wesens</string>
+  <string name="knowledge_graph_things">Dinge</string>
+  <string name="knowledge_graph_person">Persoon</string>
+  <string name="knowledge_graph_place">Plek</string>
+  <string name="knowledge_graph_event">Gebeurtenis</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Groep</string>
+  <string name="knowledge_graph_being">Geestelike wese</string>
+  <string name="knowledge_graph_thing">Ding</string>
+  <string name="knowledge_graph_expand">Vou %1$s oop</string>
+  <string name="knowledge_graph_collapse">Vou %1$s toe</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Vlak %1$d</string>
+  <string name="knowledge_graph_no_matches">Geen treffers nie</string>
+  <string name="knowledge_graph_not_installed">Die Bybelse kennisgrafiek is nie geïnstalleer nie.</string>
+  <string name="knowledge_graph_results_cut">Slegs die eerste %1$d word gewys. Tik meer letters om die lys te vernou.</string>
+  <string name="knowledge_graph_themes_cut">Sommige lyste van temas wys slegs hul eerste %1$d. Soek om die ander te vind.</string>
 </resources>

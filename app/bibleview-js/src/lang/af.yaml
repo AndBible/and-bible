@@ -65,6 +65,7 @@ verseShare: Deel
 verseSpeak: Praat
 verseCompare: Vergelyk
 verseMemorize: Memoriseer
+exploreButton: Verken
 verseNote: Nota
 verseMyNotes: My Notas
 verseParagraphBreak: Paragraaf
@@ -131,3 +132,190 @@ aiDocumentDelete: Verwyder
 aiDocumentsName: KI-dokumente
 aiGeneratedBy: "Gegenereer deur %s"
 aiGeneratedByWithModel: "Gegenereer deur %s (%s)"
+kgGraphName: Bybelse kennisgrafiek
+kgStart: Beginbladsy
+kgExplore: Verken
+kgWord: Woord
+kgChoice: Kies
+kgChoiceSeveral: Meer as een persoon of plek het hierdie naam
+kgChoiceOne: Wat hierdie naam kan beteken
+kgChoiceReferred: Na wie of wat hierdie woord verwys
+kgNotThisOne: Nie die regte een nie? Ander met hierdie naam hier
+kgNotThisOneReferred: Nie die regte een nie? Ander hier
+kgOpenPage: Maak bladsy oop
+kgOpenStart: Maak die beginbladsy oop
+kgOpenDictionary: Maak in die woordeboek oop
+kgTabSeveral: Verskeie
+kgTabThemes: Temas
+kgShowAll: "Wys alles (%s)"
+kgPartOf: "%1$s van %2$s"
+kgLoading: Laai tans…
+kgLoadFailed: Dit kon nie gelees word nie.
+kgSources: Bronne
+kgNothingHere: Daar is niks oor hierdie verse in die kennisgrafiek nie.
+kgNotFoundTitle: Bladsy nie gevind nie
+kgNotFound: Die geïnstalleerde weergawe van die kennisgrafiek het nie hierdie bladsy nie.
+kgUnavailableTitle: Nie beskikbaar nie
+kgUnavailable: Die kennisgrafiek is nie geïnstalleer nie, of hierdie weergawe van die toep kan dit nie lees nie.
+kgOtherNames: Ook genoem
+kgDictionary: Woordeboek
+kgRoute: Roete
+kgOthers: "Ander: %s"
+kgMentionCount: "vermeldings: %s"
+kgMentionTotal: "Vermeldings: %s"
+kgConfidence: "sekerheid %s %%"
+kgAbout: "ongeveer %s"
+kgAboutIn: "ongeveer %1$s (%2$s)"
+kgYearBc: "%s v.C."
+kgYearAd: "%s n.C."
+kgYearsBcToAd: "%1$s v.C. – %2$s n.C."
+kgChronology_ussher: Ussher se chronologie
+kgCertainty_uncertain: onseker
+kgType_person: Persoon
+kgType_group: Groep
+kgType_being: Geestelike wese
+kgType_place: Plek
+kgType_event: Gebeurtenis
+kgType_theme: Tema
+kgType_thing: Ding
+kgTypes_person: Persone
+kgTypes_group: Groepe
+kgTypes_being: Geestelike wesens
+kgTypes_place: Plekke
+kgTypes_event: Gebeure
+kgTypes_theme: Temas
+kgTypes_thing: Dinge
+kgFact_role: Rol
+kgFact_tribe: Stam
+kgFact_age_at_death: Ouderdom by dood
+kgFact_occupation: Beroep
+kgSection_family: Familie
+kgSection_family_father: Vader
+kgSection_family_mother: Moeder
+kgSection_family_partners: Lewensmaats
+kgSection_family_children: Kinders
+kgSection_family_siblings: Broers en susters
+kgSection_family_kin: Familielede
+kgSection_sameAs: Identiteit
+kgSection_memberOf: Lid van
+kgSection_members: Lede
+kgSection_places: Plekke
+kgSection_people: Persone
+kgSection_partOf: Deel van
+kgSection_parts: Dele
+kgSection_events: Gebeure
+kgSection_participants: Wie en wat
+kgSection_location: Plek
+kgSection_location_origin: Van
+kgSection_location_waypoint: Deur
+kgSection_location_destination: Na
+kgSection_before: Vroeër
+kgSection_after: Later
+kgSection_time: Tyd
+kgSection_time_birth: Geboorte
+kgSection_time_event: Tyd
+kgSection_time_death: Dood
+kgSection_themes: Temas
+kgSection_broader: Breër temas
+kgSection_narrower: Nouer temas
+kgSection_related: Verwant
+kgNearby: Plekke naby
+kgSection_contrast: Teenstelling
+kgSection_words: Woorde
+kgSection_tagged: Gekoppel aan hierdie tema
+kgPassage: Skrifgedeelte
+kgSection_passages_primary: Hoofgedeeltes
+kgSection_passages_secondary: Ander gedeeltes
+kgSection_passages_reference: Na verwys in
+kgSection_locations: Moontlike liggings
+kgSection_mentions: Vermeldings
+kgSection_named: Hier genoem
+kgSection_referred: Na verwys sonder die naam
+kgSection_others: Handel ook oor
+kgSection_candidates: Moontlik hier
+kgSection_entities: Gekoppel aan hierdie woord
+kgPredicateRole_legal: wetlik
+kgPredicateRole_adoptive: aanneming
+kgPredicateRole_step: stief
+kgPredicateRole_concubine: byvrouskap
+kgPredicateRole_betrothed: ondertroue
+kgPredicateRole_half_sibling: halfbroer of -suster
+kgPredicateRole_ancestor: voorouer
+kgPredicateRole_descendant: nakomeling
+kgPredicateRole_same_as: Dieselfde as
+kgPredicateRole_possibly_same_as: Moontlik dieselfde as
+kgPredicateRole_born_in: Gebore
+kgPredicateRole_lived_in: Gewoon
+kgPredicateRole_died_in: Gesterf
+kgPredicateRole_origin: van hier af
+kgPredicateRole_waypoint: deur hier
+kgPredicateRole_destination: hierheen
+kgPassage_secondary: terloops
+kgPassage_reference: na verwys
+kgReferredMark: Die naam self is nie in hierdie vers nie, slegs ’n woord soos “hy” of “daar”.
+kgShowTree: Wys stamboom
+kgShowOnMap: Wys op kaart
+kgMapOfChapter: Kaart van hierdie hoofstuk
+kgShowTimeline: Wys tydlyn
+kgZoomIn: Zoem in
+kgZoomOut: Zoem uit
+kgTree: Stamboom
+kgTreeEmpty: Die kennisgrafiek het geen familieverwantskappe vir hierdie persoon nie.
+kgTreeOnlySiblings: Slegs broers en susters van hierdie persoon is bekend.
+kgTreeOf: "Stamboom: %s"
+kgTreeEarlier: Vroeër geslagte
+kgTreeLater: Later geslagte
+kgTreeSiblings: Broers en susters
+kgOpenPageOf: "Maak die bladsy oop: %s"
+kgTreeDashed: "Gebroke lyn: onseker"
+kgTreeDotted: "Stippellyn: ’n voorouer, met ’n onbekende aantal geslagte tussenin"
+kgTreeDouble: "Dubbele lyn: lewensmaats"
+kgTreeRing: "Ring onder ’n lewensmaat: ’n kind wie se ander ouer nie as die lewensmaat daarbo bekend is nie"
+kgTreeOmitted: Sommige lang lyne is weggelaat. “Die stamboom as teks” bevat alle verwantskappe.
+kgTreeSons: "%s seuns"
+kgTreeDaughters: "%s dogters"
+kgTreeChildren: "%s kinders"
+kgTreeSome: "deels %s"
+kgTreeSomeMeans: "“deels”: geld vir sommige van die kinders in die blokkie; druk daarop om te sien vir wie"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Die stamboom as teks
+kgTreeParents: Ouers
+kgTreeAncestors: Voorouers
+kgMap: Kaart
+kgMapEmpty: Geen plek hier het ’n bekende ligging nie.
+kgNotLocated: Nie gelokaliseer nie
+kgMapHint: Tik op ’n plek om daaroor te lees.
+kgMapShowAll: Wys alle plekke
+kgMapOf: "Kaart: %s"
+kgMapShowPlace: "Wys %s op die kaart"
+kgMapClose: Sluit
+kgMapSeveral: Verskeie plekke hier
+kgMapOtherPositions: "Ander voorgestelde liggings: %s"
+kgMapOtherPosition: ’n ander voorgestelde ligging
+kgMapDoubtPosition: ligging onseker
+kgMapDoubtPlace: onseker of dit op hierdie kaart hoort
+kgMapDoubtBoth: "onseker: die ligging, en of dit op hierdie kaart hoort"
+kgMapDoubtJourneyOf: "onseker of %s by hierdie reis hoort"
+kgMapDoubtJourneyIn: "onseker of %s van hierdie reis vertel"
+kgMapDoubtPart: onseker of dit ’n deel van die reis is
+kgMapDoubtStop: onseker of die reis hierlangs gegaan het
+kgMapNoPosition: ligging onbekend
+kgMapOnlyJourney: Wys slegs hierdie reis
+kgMapOnlyPart: Wys slegs hierdie deel
+kgMapLegendDoubt: "Gebroke lyn: onseker"
+kgMapLegendSkipped: "Gebroke lyn: gaan deur ’n plek waarvan die ligging onbekend is"
+kgMapLegendHollow: "Hol merk: onseker"
+kgTimeline: Tydlyn
+kgTimelineEmpty: Die kennisgrafiek het geen gebeure hier nie.
+kgTimelineOf: "Gebeure: %s"
+kgTimelineShowAll: Wys alle gebeure
+kgYearsAreEstimates: "Jaartalle is skattings (%s)"
+kgYearUncertain: jaar onseker
+kgYearUncertainTitle: Onseker jaar
+kgYearUncertainIn: "Die jaar is onseker. Jaartalle is skattings (%s)."
+kgYearUncertainText: Die jaar is onseker.
+kgTimelineTimeUncertain: tyd onseker
+kgTimelinePartUncertain: betrokkenheid onseker
+kgTimelinePlaceUncertain: plek onseker
+kgTimelineEarlier: Wys vroeër gebeure
+kgTimelineLater: Wys later gebeure

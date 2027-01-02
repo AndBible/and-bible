@@ -1190,6 +1190,7 @@ jelentse be az észlelt problémát</string>
   <string name="book_menu_group_by_category">Könyvek kategória szerint való csoportosítása</string>
   <string name="book_menu_show_long_book_name">Hosszú könyvnév mutatása</string>
   <string name="book_menu_show_progress_bars">Folyamatjelző sávok megjelenítése</string>
+  <string name="book_menu_high_contrast">Nagy kontraszt</string>
   <string name="book_menu_full_screen">Teljes képernyő</string>
   <string name="reset_workspace_labels">Vissza szeretné állítani az automatikus hozzárendelés és a kedvencek beállításait ehhez munkaterülethez?</string>
   <string name="clear_auto_assign_labels">Automatikusan hozzárendelt címkék törlése</string>
@@ -1257,6 +1258,8 @@ jelentse be az észlelt problémát</string>
   <string name="start_offset">Kezdő eltolás</string>
   <string name="end_offset">Záró eltolás</string>
   <string name="custom_icon">Egyéni ikon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versszámozás</string>
   <string name="last_updated_at">Utoljára frissítve</string>
   <string name="bookmark_notes">Könyvjelző jegyzetek</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1341,6 +1344,8 @@ jelentse be az észlelt problémát</string>
   <string name="sync_group_n">%d csoport</string>
   <string name="disable_sync">Összehangolás kikapcsolása</string>
   <string name="open_in_window">Eredmény megnyitása ablakban</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Az ablak %2$d találatból az első %1$d találatot mutatja</string>
   <string name="open_result_in_links_window">Találat megnyitása a hivatkozások ablakában</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1971,6 +1976,16 @@ jelentse be az észlelt problémát</string>
   <string name="show_secret">Megjelenítés</string>
   <string name="hide_secret">Elrejtés</string>
   <string name="ai_documents_name">MI-dokumentumok</string>
+  <string name="knowledge_graph_explore">Felfedezés</string>
+  <string name="knowledge_graph_document_name">Bibliai tudásgráf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">A Biblia személyei, helyei, eseményei és témái egymásra hivatkozó oldalakon</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Térkép</string>
+  <string name="knowledge_graph_timeline">Idővonal</string>
+  <string name="knowledge_graph_tree">Családfa</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Mesterséges intelligencia által automatikusan létrehozott dokumentumok</string>
   <string name="my_document_save_changes">Menti a módosításokat?</string>
   <string name="my_document_no_description">Nincs leírás</string>
@@ -2456,6 +2471,14 @@ jelentse be az észlelt problémát</string>
   <string name="sync_too_old_lead">Ez az alkalmazás túl régi a(z) %s szinkronizálásához.</string>
   <string name="sync_patch_gap">A(z) %s szinkronizálása szünetel: a kiszolgálón hiányoznak egy másik eszköz módosításai. Az összes eszközöd beérkező módosításai szünetelnek, amíg a hiányzó módosítások meg nem érkeznek, vagy ki nem hagyod őket; az ezen az eszközön végzett módosítások továbbra is feltöltődnek. A kihagyáshoz nyisd meg a szinkronizálási beállításokat.</string>
   <string name="sync_upload_refused_report">A(z) %s módosításaidat több szinkronizálás után sem sikerült feltölteni: a kiszolgáló elutasítja az új fájlt. A többi eszközöd módosításai továbbra is megérkeznek. Kérjük, jelezd a problémát a fejlesztőknek.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: a felhővel való összefésülés megszakadt. Ennek az eszköznek az összefésülés előtti saját adatai visszaálltak, a szinkronizálása pedig ki van kapcsolva. Az újbóli összefésüléshez kapcsold be a szinkronizálását.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">A megszakítás után használatban lévő adatok a(z) %s nevű automatikus biztonsági mentésben vannak. A Biztonsági mentés és helyreállítás képernyőn importálhatod.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: a felhővel való összefésülés korábban megszakadt. A megszakítás után használatban lévő adatok a(z) %2$s nevű automatikus biztonsági mentésben vannak. A Biztonsági mentés és helyreállítás képernyőn importálhatod.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: a felhővel való összefésülés korábban megszakadt. Az eszközön most lévő adatok maradnak használatban, a szinkronizálásuk pedig ki van kapcsolva. Az eszköz összefésülés előtti adatai a(z) %2$s nevű automatikus biztonsági mentésben vannak. A Biztonsági mentés és helyreállítás képernyőn importálhatod.</string>
   <string name="sync_join_waits">A(z) %s szinkronizálása várakozik: a felhőben lévő adatai hiányoznak vagy hiányosak (lehet, hogy egy másik eszköz még másolja az adatait a felhőbe). Ezen az eszközön semmi sem változott. A teendő eldöntéséhez nyissa meg a szinkronizálási beállításokat.</string>
   <string name="sync_merge_patch_gap">A(z) %s nem egyesíthető: a kiszolgálón hiányoznak egy másik eszköz módosításai. Ennek az eszköznek az adatai változatlanok, a szinkronizálása ki van kapcsolva. Kapcsold be újra a szinkronizálását, hogy a hiányzó módosítások nélkül egyesíthess, vagy másold inkább a felhő adatait, ami felülírja az eszköz saját adatait.</string>
   <string name="sync_merge_skip_gap_lead">Kihagyod a hiányzó módosításokat, és egyesíted: %s?</string>
@@ -2543,4 +2566,28 @@ jelentse be az észlelt problémát</string>
   <string name="welcome_redownload_hint">Korábbi dokumentumok találhatók</string>
   <string name="welcome_redownload_hint_action">Letöltés újra</string>
   <string name="error_opening_link">A hivatkozás nem nyitható meg. Nem található alkalmazás, amely kezelni tudná: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nevek és témák</string>
+  <string name="knowledge_graph_people">Személyek</string>
+  <string name="knowledge_graph_places">Helyek</string>
+  <string name="knowledge_graph_events">Események</string>
+  <string name="knowledge_graph_themes">Témák</string>
+  <string name="knowledge_graph_groups">Csoportok</string>
+  <string name="knowledge_graph_beings">Szellemi lények</string>
+  <string name="knowledge_graph_things">Dolgok</string>
+  <string name="knowledge_graph_person">Személy</string>
+  <string name="knowledge_graph_place">Hely</string>
+  <string name="knowledge_graph_event">Esemény</string>
+  <string name="knowledge_graph_theme">Téma</string>
+  <string name="knowledge_graph_group">Csoport</string>
+  <string name="knowledge_graph_being">Szellemi lény</string>
+  <string name="knowledge_graph_thing">Dolog</string>
+  <string name="knowledge_graph_expand">Kibontás: %1$s</string>
+  <string name="knowledge_graph_collapse">Összecsukás: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">%1$d. szint</string>
+  <string name="knowledge_graph_no_matches">Nincs találat</string>
+  <string name="knowledge_graph_not_installed">A Bibliai tudásgráf nincs telepítve.</string>
+  <string name="knowledge_graph_results_cut">Csak az első %1$d látható. A lista szűkítéséhez írj be több betűt.</string>
+  <string name="knowledge_graph_themes_cut">Egyes témalisták csak az első %1$d elemet mutatják. A többit kereséssel találhatod meg.</string>
 </resources>

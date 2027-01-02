@@ -65,6 +65,7 @@ verseShare: Сподели
 verseSpeak: Изчети на глас
 verseCompare: Сравни
 verseMemorize: Запомни
+exploreButton: Разгледай
 verseNote: Бележка
 verseMyNotes: Мои бележки
 verseParagraphBreak: Абзац
@@ -131,3 +132,190 @@ aiDocumentDelete: Изтрий
 aiDocumentsName: AI документи
 aiGeneratedBy: "Генерирано от %s"
 aiGeneratedByWithModel: "Генерирано от %s (%s)"
+kgGraphName: Библейски граф на знанията
+kgStart: Начална страница
+kgExplore: Разгледай
+kgWord: Дума
+kgChoice: Изберете
+kgChoiceSeveral: Това име носят повече от един човек или място
+kgChoiceOne: Какво може да означава това име
+kgChoiceReferred: Кого или какво означава тази дума
+kgNotThisOne: Не е това? Други с това име тук
+kgNotThisOneReferred: Не е това? Други тук
+kgOpenPage: Отвори страницата
+kgOpenStart: Отвори началната страница
+kgOpenDictionary: Отвори в речника
+kgTabSeveral: Няколко
+kgTabThemes: Теми
+kgShowAll: "Покажи всички (%s)"
+kgPartOf: "%1$s от %2$s"
+kgLoading: Зареждане…
+kgLoadFailed: Неуспешно прочитане.
+kgSources: Източници
+kgNothingHere: В графа на знанията няма нищо за тези стихове.
+kgNotFoundTitle: Страницата не е намерена
+kgNotFound: Инсталираната версия на графа на знанията няма тази страница.
+kgUnavailableTitle: Не е достъпно
+kgUnavailable: Графът на знанията не е инсталиран или тази версия на приложението не може да го прочете.
+kgOtherNames: Наричан още
+kgDictionary: Речник
+kgRoute: Маршрут
+kgOthers: "Други данни: %s"
+kgMentionCount: "споменавания: %s"
+kgMentionTotal: "Споменавания: %s"
+kgConfidence: "достоверност %s %%"
+kgAbout: "около %s"
+kgAboutIn: "около %1$s (%2$s)"
+kgYearBc: "%s г. пр. Хр."
+kgYearAd: "%s г. сл. Хр."
+kgYearsBcToAd: "%1$s г. пр. Хр. – %2$s г. сл. Хр."
+kgChronology_ussher: хронология на Ъшър
+kgCertainty_uncertain: несигурно
+kgType_person: Човек
+kgType_group: Група
+kgType_being: Духовно същество
+kgType_place: Място
+kgType_event: Събитие
+kgType_theme: Тема
+kgType_thing: Предмет
+kgTypes_person: Хора
+kgTypes_group: Групи
+kgTypes_being: Духовни същества
+kgTypes_place: Места
+kgTypes_event: Събития
+kgTypes_theme: Теми
+kgTypes_thing: Предмети
+kgFact_role: Роля
+kgFact_tribe: Племе
+kgFact_age_at_death: Възраст при смъртта
+kgFact_occupation: Занятие
+kgSection_family: Семейство
+kgSection_family_father: Баща
+kgSection_family_mother: Майка
+kgSection_family_partners: Съпрузи и партньори
+kgSection_family_children: Деца
+kgSection_family_siblings: Братя и сестри
+kgSection_family_kin: Роднини
+kgSection_sameAs: Отъждествяване
+kgSection_memberOf: Член на
+kgSection_members: Членове
+kgSection_places: Места
+kgSection_people: Хора
+kgSection_partOf: Част от
+kgSection_parts: Части
+kgSection_events: Събития
+kgSection_participants: Кой и какво
+kgSection_location: Място
+kgSection_location_origin: От
+kgSection_location_waypoint: През
+kgSection_location_destination: До
+kgSection_before: По-рано
+kgSection_after: По-късно
+kgSection_time: Време
+kgSection_time_birth: Раждане
+kgSection_time_event: Време
+kgSection_time_death: Смърт
+kgSection_themes: Теми
+kgSection_broader: По-широки теми
+kgSection_narrower: По-тесни теми
+kgSection_related: Свързани
+kgNearby: Места наблизо
+kgSection_contrast: Противопоставяне
+kgSection_words: Думи
+kgSection_tagged: Свързани с тази тема
+kgPassage: Пасаж
+kgSection_passages_primary: Основни пасажи
+kgSection_passages_secondary: Други пасажи
+kgSection_passages_reference: Препратки на други места
+kgSection_locations: Възможни местоположения
+kgSection_mentions: Споменавания
+kgSection_named: Назовани тук по име
+kgSection_referred: Споменати без име
+kgSection_others: Тук се говори и за
+kgSection_candidates: Възможно е тук
+kgSection_entities: Свързани с тази дума
+kgPredicateRole_legal: по закон
+kgPredicateRole_adoptive: чрез осиновяване
+kgPredicateRole_step: доведено родство
+kgPredicateRole_concubine: наложничество
+kgPredicateRole_betrothed: годеж
+kgPredicateRole_half_sibling: полукръвно родство
+kgPredicateRole_ancestor: предшественик
+kgPredicateRole_descendant: потомък
+kgPredicateRole_same_as: Същото като
+kgPredicateRole_possibly_same_as: Вероятно същото като
+kgPredicateRole_born_in: Раждане
+kgPredicateRole_lived_in: Живеене
+kgPredicateRole_died_in: Смърт
+kgPredicateRole_origin: оттук
+kgPredicateRole_waypoint: през това място
+kgPredicateRole_destination: дотук
+kgPassage_secondary: мимоходом
+kgPassage_reference: препратка
+kgReferredMark: Самото име не е в този стих, а само дума като „той“ или „там“.
+kgShowTree: Покажи родословното дърво
+kgShowOnMap: Покажи на картата
+kgMapOfChapter: Карта на тази глава
+kgShowTimeline: Покажи времевата линия
+kgZoomIn: Увеличи
+kgZoomOut: Намали
+kgTree: Родословно дърво
+kgTreeEmpty: В графа на знанията няма родствени връзки за този човек.
+kgTreeOnlySiblings: Известни са само братята и сестрите на този човек.
+kgTreeOf: "Родословно дърво: %s"
+kgTreeEarlier: По-ранни поколения
+kgTreeLater: По-късни поколения
+kgTreeSiblings: Братя и сестри
+kgOpenPageOf: "Отваряне на страницата: %s"
+kgTreeDashed: "Прекъсната линия: несигурно"
+kgTreeDotted: "Пунктирана линия: предшественик, с неизвестен брой поколения между тях"
+kgTreeDouble: "Двойна линия: съпрузи или партньори"
+kgTreeRing: "Пръстен под партньор: дете, за чийто друг родител не се знае, че е партньорът по-горе"
+kgTreeOmitted: Някои дълги линии са пропуснати. Всички връзки има в „Дървото като текст“.
+kgTreeSons: "%s синове"
+kgTreeDaughters: "%s дъщери"
+kgTreeChildren: "%s деца"
+kgTreeSome: "при някои: %s"
+kgTreeSomeMeans: "„при някои“: вярно за някои от децата в кутията; натиснете я, за да видите за кои"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Дървото като текст
+kgTreeParents: Родители
+kgTreeAncestors: Предшественици
+kgMap: Карта
+kgMapEmpty: Нито едно място тук няма известно местоположение.
+kgNotLocated: Неустановено местоположение
+kgMapHint: Докоснете място, за да прочетете за него.
+kgMapShowAll: Покажи всички места
+kgMapOf: "Карта: %s"
+kgMapShowPlace: "Покажи на картата: %s"
+kgMapClose: Затвори
+kgMapSeveral: Тук има няколко места
+kgMapOtherPositions: "Други предложени местоположения: %s"
+kgMapOtherPosition: друго предложено местоположение
+kgMapDoubtPosition: несигурно местоположение
+kgMapDoubtPlace: не е сигурно дали мястото принадлежи на тази карта
+kgMapDoubtBoth: "несигурно: местоположението и дали мястото принадлежи на тази карта"
+kgMapDoubtJourneyOf: "не е сигурно дали %s участва в това пътуване"
+kgMapDoubtJourneyIn: "не е сигурно дали за това пътуване се разказва тук: %s"
+kgMapDoubtPart: не е сигурно дали това е част от пътуването
+kgMapDoubtStop: не е сигурно дали пътуването е минало оттук
+kgMapNoPosition: неизвестно местоположение
+kgMapOnlyJourney: Покажи само това пътуване
+kgMapOnlyPart: Покажи само тази част
+kgMapLegendDoubt: "Прекъсната линия: несигурно"
+kgMapLegendSkipped: "Прекъсната линия: минава през място с неизвестно местоположение"
+kgMapLegendHollow: "Кух знак: несигурно"
+kgTimeline: Времева линия
+kgTimelineEmpty: В графа на знанията тук няма събития.
+kgTimelineOf: "Събития: %s"
+kgTimelineShowAll: Покажи всички събития
+kgYearsAreEstimates: "Годините са приблизителни (%s)"
+kgYearUncertain: несигурна година
+kgYearUncertainTitle: Несигурна година
+kgYearUncertainIn: "Годината не е сигурна. Годините са приблизителни (%s)."
+kgYearUncertainText: Годината не е сигурна.
+kgTimelineTimeUncertain: несигурно време
+kgTimelinePartUncertain: несигурно участие
+kgTimelinePlaceUncertain: несигурно място
+kgTimelineEarlier: Покажи по-ранни събития
+kgTimelineLater: Покажи по-късни събития

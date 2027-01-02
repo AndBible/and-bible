@@ -1123,6 +1123,7 @@
   <string name="book_menu_group_by_category">Kumpulkan buku mengikut kategori</string>
   <string name="book_menu_show_long_book_name">Tunjukkan nama buku panjang</string>
   <string name="book_menu_show_progress_bars">Tunjukkan bar kemajuan</string>
+  <string name="book_menu_high_contrast">Kontras tinggi</string>
   <string name="book_menu_full_screen">Skrin penuh</string>
   <string name="reset_workspace_labels">Adakah anda ingin menetapkan semula tetapan auto-tugasan dan kegemaran untuk ruang kerja ini?</string>
   <string name="clear_auto_assign_labels">Kosongkan label tetapan automatik</string>
@@ -1190,6 +1191,8 @@
   <string name="start_offset">Ofset Mula</string>
   <string name="end_offset">Ofset Akhir</string>
   <string name="custom_icon">Ikon tersuai</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versifikasi</string>
   <string name="last_updated_at">Dikemas kini terakhir pada</string>
   <string name="bookmark_notes">Nota penanda buku</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1259,6 +1262,8 @@
   <string name="sync_group_n">Kumpulan %d</string>
   <string name="disable_sync">Nyahdayakan penyegerakan</string>
   <string name="open_in_window">Buka keputusan dalam tetingkap</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Tetingkap ini memaparkan %1$d pertama daripada %2$d hasil</string>
   <string name="open_result_in_links_window">Buka hasil dalam tetingkap pautan</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1882,6 +1887,16 @@
   <string name="show_secret">Tunjukkan</string>
   <string name="hide_secret">Sembunyikan</string>
   <string name="ai_documents_name">Dokumen AI</string>
+  <string name="knowledge_graph_explore">Terokai</string>
+  <string name="knowledge_graph_document_name">Graf Pengetahuan Alkitab</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Tokoh, tempat, peristiwa dan tema Alkitab sebagai halaman yang saling berpaut</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Peta</string>
+  <string name="knowledge_graph_timeline">Garis masa</string>
+  <string name="knowledge_graph_tree">Salasilah</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Dokumen yang dijana secara automatik oleh AI</string>
   <string name="my_document_save_changes">Simpan perubahan?</string>
   <string name="my_document_no_description">Tiada penerangan</string>
@@ -2360,6 +2375,14 @@
   <string name="sync_too_old_lead">Aplikasi ini terlalu lama untuk menyegerakkan %s.</string>
   <string name="sync_patch_gap">Penyegerakan %s dijeda: perubahan daripada peranti lain tiada di pelayan. Perubahan masuk daripada semua peranti anda dijeda sehingga perubahan yang tiada itu tiba atau anda melangkaunya; perubahan anda pada peranti ini masih dimuat naik. Untuk melangkaunya, buka tetapan penyegerakan.</string>
   <string name="sync_upload_refused_report">Perubahan anda pada %s tidak dapat dimuat naik dalam beberapa penyegerakan berturut-turut: pelayan menolak fail baharu itu. Perubahan daripada peranti anda yang lain masih tiba. Sila laporkan masalah ini kepada pembangun.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: penggabungan dengan awan telah terganggu. Data milik peranti ini dari sebelum penggabungan telah dipulihkan, dan penyegerakannya dimatikan. Untuk menggabungkan semula, hidupkan penyegerakannya.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Data yang digunakan selepas gangguan itu terdapat dalam sandaran auto %s. Anda boleh mengimportnya di Sandaran &amp; Pulih.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: penggabungan dengan awan telah terganggu sebelum ini. Data yang digunakan selepas gangguan itu terdapat dalam sandaran auto %2$s. Anda boleh mengimportnya di Sandaran &amp; Pulih.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: penggabungan dengan awan telah terganggu sebelum ini. Data yang kini ada pada peranti ini terus digunakan, dan penyegerakannya dimatikan. Data peranti ini dari sebelum penggabungan terdapat dalam sandaran auto %2$s. Anda boleh mengimportnya di Sandaran &amp; Pulih.</string>
   <string name="sync_join_waits">Penyegerakan %s sedang menunggu: datanya dalam awan tiada atau tidak lengkap (peranti lain mungkin masih menyalin datanya ke awan). Tiada apa-apa yang berubah pada peranti ini. Untuk membuat keputusan, buka tetapan penyegerakan.</string>
   <string name="sync_merge_patch_gap">%s tidak dapat digabungkan: perubahan daripada peranti lain tiada di pelayan. Data peranti ini tidak berubah dan penyegerakannya dimatikan. Hidupkan semula penyegerakannya untuk menggabungkan tanpa perubahan yang tiada, atau salin data awan sebaliknya, yang menggantikan data sendiri peranti ini.</string>
   <string name="sync_merge_skip_gap_lead">Langkau perubahan yang tiada dan gabungkan %s?</string>
@@ -2443,4 +2466,28 @@
   <string name="welcome_redownload_hint">Dokumen terdahulu ditemui</string>
   <string name="welcome_redownload_hint_action">Muat turun semula</string>
   <string name="error_opening_link">Tidak dapat membuka pautan. Tiada apl ditemui untuk mengendalikan: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Nama dan tema</string>
+  <string name="knowledge_graph_people">Tokoh</string>
+  <string name="knowledge_graph_places">Tempat</string>
+  <string name="knowledge_graph_events">Peristiwa</string>
+  <string name="knowledge_graph_themes">Tema</string>
+  <string name="knowledge_graph_groups">Kumpulan</string>
+  <string name="knowledge_graph_beings">Makhluk rohani</string>
+  <string name="knowledge_graph_things">Benda</string>
+  <string name="knowledge_graph_person">Tokoh</string>
+  <string name="knowledge_graph_place">Tempat</string>
+  <string name="knowledge_graph_event">Peristiwa</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Kumpulan</string>
+  <string name="knowledge_graph_being">Makhluk rohani</string>
+  <string name="knowledge_graph_thing">Benda</string>
+  <string name="knowledge_graph_expand">Kembangkan %1$s</string>
+  <string name="knowledge_graph_collapse">Runtuhkan %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Tahap %1$d</string>
+  <string name="knowledge_graph_no_matches">Tiada padanan</string>
+  <string name="knowledge_graph_not_installed">Graf Pengetahuan Alkitab tidak dipasang.</string>
+  <string name="knowledge_graph_results_cut">Hanya %1$d pertama dipaparkan. Taip lebih banyak huruf untuk mengecilkan senarai.</string>
+  <string name="knowledge_graph_themes_cut">Sesetengah senarai tema hanya memaparkan %1$d pertama. Gunakan carian untuk mencari yang lain.</string>
 </resources>

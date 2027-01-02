@@ -65,6 +65,7 @@ verseShare: Jaa
 verseSpeak: Puhe
 verseCompare: Vertaa
 verseMemorize: Opettele
+exploreButton: Tutki
 verseNote: Muistiinpano
 verseMyNotes: Omat merkinnät
 verseParagraphBreak: Kappale
@@ -131,3 +132,190 @@ aiDocumentDelete: Poista
 aiDocumentsName: Tekoälydokumentit
 aiGeneratedBy: "Luonut %s"
 aiGeneratedByWithModel: "Luonut %s (%s)"
+kgGraphName: Raamatun tietograafi
+kgStart: Aloitussivu
+kgExplore: Tutki
+kgWord: Sana
+kgChoice: Valitse
+kgChoiceSeveral: Tämä nimi on useammalla kuin yhdellä henkilöllä tai paikalla
+kgChoiceOne: Mitä tämä nimi voi tarkoittaa
+kgChoiceReferred: Keneen tai mihin tämä sana viittaa
+kgNotThisOne: Väärä? Muut samannimiset tässä kohdassa
+kgNotThisOneReferred: Väärä? Muut tässä kohdassa
+kgOpenPage: Avaa sivu
+kgOpenStart: Avaa aloitussivu
+kgOpenDictionary: Avaa sanakirjassa
+kgTabSeveral: Useita
+kgTabThemes: Teemat
+kgShowAll: "Näytä kaikki (%s)"
+kgPartOf: "%1$s/%2$s"
+kgLoading: Ladataan…
+kgLoadFailed: Tätä ei voitu lukea.
+kgSources: Lähteet
+kgNothingHere: Tietograafissa ei ole mitään näistä jakeista.
+kgNotFoundTitle: Sivua ei löytynyt
+kgNotFound: Asennetussa tietograafin versiossa ei ole tätä sivua.
+kgUnavailableTitle: Ei saatavilla
+kgUnavailable: Tietograafia ei ole asennettu, tai tämä sovellusversio ei pysty lukemaan sitä.
+kgOtherNames: Muut nimet
+kgDictionary: Sanakirja
+kgRoute: Reitti
+kgOthers: "Toiset: %s"
+kgMentionCount: "mainintoja: %s"
+kgMentionTotal: "Mainintoja: %s"
+kgConfidence: "varmuus %s %%"
+kgAbout: "noin %s"
+kgAboutIn: "noin %1$s (%2$s)"
+kgYearBc: "%s eKr."
+kgYearAd: "%s jKr."
+kgYearsBcToAd: "%1$s eKr. – %2$s jKr."
+kgChronology_ussher: Ussherin kronologia
+kgCertainty_uncertain: epävarma
+kgType_person: Henkilö
+kgType_group: Ryhmä
+kgType_being: Henkiolento
+kgType_place: Paikka
+kgType_event: Tapahtuma
+kgType_theme: Teema
+kgType_thing: Esine
+kgTypes_person: Henkilöt
+kgTypes_group: Ryhmät
+kgTypes_being: Henkiolennot
+kgTypes_place: Paikat
+kgTypes_event: Tapahtumat
+kgTypes_theme: Teemat
+kgTypes_thing: Esineet
+kgFact_role: Rooli
+kgFact_tribe: Heimo
+kgFact_age_at_death: Kuolinikä
+kgFact_occupation: Ammatti
+kgSection_family: Perhe
+kgSection_family_father: Isä
+kgSection_family_mother: Äiti
+kgSection_family_partners: Puolisot ja kumppanit
+kgSection_family_children: Lapset
+kgSection_family_siblings: Sisarukset
+kgSection_family_kin: Sukulaiset
+kgSection_sameAs: Henkilöllisyys
+kgSection_memberOf: Jäsenenä
+kgSection_members: Jäsenet
+kgSection_places: Paikat
+kgSection_people: Henkilöt
+kgSection_partOf: Kuuluu kokonaisuuteen
+kgSection_parts: Osat
+kgSection_events: Tapahtumat
+kgSection_participants: Keitä ja mitä
+kgSection_location: Paikka
+kgSection_location_origin: Mistä
+kgSection_location_waypoint: Minkä kautta
+kgSection_location_destination: Minne
+kgSection_before: Aiemmin
+kgSection_after: Myöhemmin
+kgSection_time: Aika
+kgSection_time_birth: Syntymä
+kgSection_time_event: Aika
+kgSection_time_death: Kuolema
+kgSection_themes: Teemat
+kgSection_broader: Laajemmat teemat
+kgSection_narrower: Suppeammat teemat
+kgSection_related: Aiheeseen liittyvät
+kgNearby: Lähistön paikat
+kgSection_contrast: Vastakohta
+kgSection_words: Sanat
+kgSection_tagged: Tähän teemaan liitetyt
+kgPassage: Raamatunkohta
+kgSection_passages_primary: Pääkohdat
+kgSection_passages_secondary: Muut kohdat
+kgSection_passages_reference: Viittaukset tähän
+kgSection_locations: Mahdolliset sijainnit
+kgSection_mentions: Maininnat
+kgSection_named: Mainittu nimeltä tässä
+kgSection_referred: Viitattu ilman nimeä
+kgSection_others: Kertoo myös näistä
+kgSection_candidates: Mahdollisia tässä
+kgSection_entities: Tähän sanaan liitetyt
+kgPredicateRole_legal: laillinen
+kgPredicateRole_adoptive: adoption kautta
+kgPredicateRole_step: uusperheen kautta
+kgPredicateRole_concubine: sivuvaimosuhde
+kgPredicateRole_betrothed: kihlaus
+kgPredicateRole_half_sibling: puolisisarus
+kgPredicateRole_ancestor: esivanhempi
+kgPredicateRole_descendant: jälkeläinen
+kgPredicateRole_same_as: Sama kuin
+kgPredicateRole_possibly_same_as: Mahdollisesti sama kuin
+kgPredicateRole_born_in: Syntyi
+kgPredicateRole_lived_in: Asui
+kgPredicateRole_died_in: Kuoli
+kgPredicateRole_origin: täältä
+kgPredicateRole_waypoint: tämän kautta
+kgPredicateRole_destination: tänne
+kgPassage_secondary: ohimennen
+kgPassage_reference: viittaus
+kgReferredMark: Itse nimeä ei ole tässä jakeessa, vain sana kuten ”hän” tai ”siellä”.
+kgShowTree: Näytä sukupuu
+kgShowOnMap: Näytä kartalla
+kgMapOfChapter: Tämän luvun kartta
+kgShowTimeline: Näytä aikajana
+kgZoomIn: Lähennä
+kgZoomOut: Loitonna
+kgTree: Sukupuu
+kgTreeEmpty: Tietograafissa ei ole tämän henkilön sukulaisuussuhteita.
+kgTreeOnlySiblings: Tästä henkilöstä tunnetaan vain sisarukset.
+kgTreeOf: "Sukupuu: %s"
+kgTreeEarlier: Aiemmat sukupolvet
+kgTreeLater: Myöhemmät sukupolvet
+kgTreeSiblings: Sisarukset
+kgOpenPageOf: "Avaa sivu: %s"
+kgTreeDashed: "Katkoviiva: epävarma"
+kgTreeDotted: "Pisteviiva: esivanhempi, välissä tuntematon määrä sukupolvia"
+kgTreeDouble: "Kaksoisviiva: puolisot tai kumppanit"
+kgTreeRing: "Rengas kumppanin alapuolella: lapsi, jonka toisen vanhemman ei tiedetä olevan yläpuolella oleva kumppani"
+kgTreeOmitted: Joitakin pitkiä viivoja on jätetty pois. Kaikki suhteet näkyvät kohdassa ”Sukupuu tekstinä”.
+kgTreeSons: "%s poikaa"
+kgTreeDaughters: "%s tytärtä"
+kgTreeChildren: "%s lasta"
+kgTreeSome: "osalla: %s"
+kgTreeSomeMeans: "”osalla”: pätee vain joihinkin ruudun lapsista; napauta ruutua nähdäksesi, keihin"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Sukupuu tekstinä
+kgTreeParents: Vanhemmat
+kgTreeAncestors: Esivanhemmat
+kgMap: Kartta
+kgMapEmpty: Minkään tässä olevan paikan sijaintia ei tunneta.
+kgNotLocated: Ei sijaintia
+kgMapHint: Napauta paikkaa lukeaksesi siitä.
+kgMapShowAll: Näytä kaikki paikat
+kgMapOf: "Kartta: %s"
+kgMapShowPlace: "Näytä kartalla: %s"
+kgMapClose: Sulje
+kgMapSeveral: Tässä on useita paikkoja
+kgMapOtherPositions: "Muita ehdotettuja sijainteja: %s"
+kgMapOtherPosition: toinen ehdotettu sijainti
+kgMapDoubtPosition: sijainti epävarma
+kgMapDoubtPlace: epävarmaa, kuuluuko tälle kartalle
+kgMapDoubtBoth: "epävarma: sekä sijainti että se, kuuluuko se tälle kartalle"
+kgMapDoubtJourneyOf: "epävarmaa, kuuluuko %s tälle matkalle"
+kgMapDoubtJourneyIn: "epävarmaa, kertooko %s tästä matkasta"
+kgMapDoubtPart: epävarmaa, onko tämä osa matkaa
+kgMapDoubtStop: epävarmaa, kulkiko matka tätä kautta
+kgMapNoPosition: sijaintia ei tunneta
+kgMapOnlyJourney: Näytä vain tämä matka
+kgMapOnlyPart: Näytä vain tämä osuus
+kgMapLegendDoubt: "Katkoviiva: epävarma"
+kgMapLegendSkipped: "Katkoviiva: kulkee paikan kautta, jonka sijaintia ei tunneta"
+kgMapLegendHollow: "Ontto merkki: epävarma"
+kgTimeline: Aikajana
+kgTimelineEmpty: Tietograafissa ei ole tässä tapahtumia.
+kgTimelineOf: "Tapahtumat: %s"
+kgTimelineShowAll: Näytä kaikki tapahtumat
+kgYearsAreEstimates: "Vuosiluvut ovat arvioita (%s)"
+kgYearUncertain: vuosiluku epävarma
+kgYearUncertainTitle: Epävarma vuosiluku
+kgYearUncertainIn: "Vuosiluku on epävarma. Vuosiluvut ovat arvioita (%s)."
+kgYearUncertainText: Vuosiluku on epävarma.
+kgTimelineTimeUncertain: ajankohta epävarma
+kgTimelinePartUncertain: osallisuus epävarma
+kgTimelinePlaceUncertain: paikka epävarma
+kgTimelineEarlier: Näytä aiemmat tapahtumat
+kgTimelineLater: Näytä myöhemmät tapahtumat

@@ -65,6 +65,7 @@ verseShare: Поделиться
 verseSpeak: Прослушать
 verseCompare: Сравнить
 verseMemorize: Заучивать
+exploreButton: Исследовать
 verseNote: Заметка
 verseMyNotes: Мои заметки
 verseParagraphBreak: Абзац
@@ -131,3 +132,190 @@ aiDocumentDelete: Удалить
 aiDocumentsName: Документы ИИ
 aiGeneratedBy: "Создано с помощью %s"
 aiGeneratedByWithModel: "Создано с помощью %s (%s)"
+kgGraphName: Библейский граф знаний
+kgStart: Начальная страница
+kgExplore: Исследовать
+kgWord: Слово
+kgChoice: Выберите
+kgChoiceSeveral: Это имя носят несколько человек или мест
+kgChoiceOne: Что может означать это имя
+kgChoiceReferred: На кого или что указывает это слово
+kgNotThisOne: Не то? Другие с этим именем здесь
+kgNotThisOneReferred: Не то? Другие здесь
+kgOpenPage: Открыть страницу
+kgOpenStart: Открыть начальную страницу
+kgOpenDictionary: Открыть в словаре
+kgTabSeveral: Несколько
+kgTabThemes: Темы
+kgShowAll: "Показать все (%s)"
+kgPartOf: "%1$s из %2$s"
+kgLoading: Загрузка…
+kgLoadFailed: Не удалось прочитать.
+kgSources: Источники
+kgNothingHere: В графе знаний нет ничего об этих стихах.
+kgNotFoundTitle: Страница не найдена
+kgNotFound: В установленной версии графа знаний нет этой страницы.
+kgUnavailableTitle: Недоступно
+kgUnavailable: Граф знаний не установлен, или эта версия приложения не может его прочитать.
+kgOtherNames: Другие имена
+kgDictionary: Словарь
+kgRoute: Маршрут
+kgOthers: "Другие данные: %s"
+kgMentionCount: "упоминаний: %s"
+kgMentionTotal: "Упоминаний: %s"
+kgConfidence: "достоверность %s %%"
+kgAbout: "около %s"
+kgAboutIn: "около %1$s (%2$s)"
+kgYearBc: "%s до Р. Х."
+kgYearAd: "%s по Р. Х."
+kgYearsBcToAd: "%1$s до Р. Х. – %2$s по Р. Х."
+kgChronology_ussher: хронология Ашшера
+kgCertainty_uncertain: недостоверно
+kgType_person: Человек
+kgType_group: Группа
+kgType_being: Духовное существо
+kgType_place: Место
+kgType_event: Событие
+kgType_theme: Тема
+kgType_thing: Предмет
+kgTypes_person: Люди
+kgTypes_group: Группы
+kgTypes_being: Духовные существа
+kgTypes_place: Места
+kgTypes_event: События
+kgTypes_theme: Темы
+kgTypes_thing: Предметы
+kgFact_role: Роль
+kgFact_tribe: Колено
+kgFact_age_at_death: Возраст на момент смерти
+kgFact_occupation: Род занятий
+kgSection_family: Семья
+kgSection_family_father: Отец
+kgSection_family_mother: Мать
+kgSection_family_partners: Супруги и партнёры
+kgSection_family_children: Дети
+kgSection_family_siblings: Братья и сёстры
+kgSection_family_kin: Родственники
+kgSection_sameAs: Отождествление
+kgSection_memberOf: Входит в группы
+kgSection_members: Участники
+kgSection_places: Места
+kgSection_people: Люди
+kgSection_partOf: Входит в состав
+kgSection_parts: Части
+kgSection_events: События
+kgSection_participants: Кто и что
+kgSection_location: Место
+kgSection_location_origin: Откуда
+kgSection_location_waypoint: Через
+kgSection_location_destination: Куда
+kgSection_before: Раньше
+kgSection_after: Позже
+kgSection_time: Время
+kgSection_time_birth: Рождение
+kgSection_time_event: Время
+kgSection_time_death: Смерть
+kgSection_themes: Темы
+kgSection_broader: Более широкие темы
+kgSection_narrower: Более узкие темы
+kgSection_related: Связанное
+kgNearby: Места поблизости
+kgSection_contrast: Противопоставление
+kgSection_words: Слова
+kgSection_tagged: Связано с этой темой
+kgPassage: Отрывок
+kgSection_passages_primary: Основные отрывки
+kgSection_passages_secondary: Другие отрывки
+kgSection_passages_reference: Ссылки в других местах
+kgSection_locations: Возможные местоположения
+kgSection_mentions: Упоминания
+kgSection_named: Названы здесь по имени
+kgSection_referred: Упоминаются без имени
+kgSection_others: Здесь также говорится о
+kgSection_candidates: Возможно, здесь
+kgSection_entities: Связано с этим словом
+kgPredicateRole_legal: по закону
+kgPredicateRole_adoptive: по усыновлению
+kgPredicateRole_step: сводное родство
+kgPredicateRole_concubine: наложничество
+kgPredicateRole_betrothed: обручение
+kgPredicateRole_half_sibling: неполнородное родство
+kgPredicateRole_ancestor: предок
+kgPredicateRole_descendant: потомок
+kgPredicateRole_same_as: То же, что
+kgPredicateRole_possibly_same_as: Возможно, то же, что
+kgPredicateRole_born_in: Рождение
+kgPredicateRole_lived_in: Проживание
+kgPredicateRole_died_in: Смерть
+kgPredicateRole_origin: отсюда
+kgPredicateRole_waypoint: через это место
+kgPredicateRole_destination: сюда
+kgPassage_secondary: вскользь
+kgPassage_reference: ссылка
+kgReferredMark: Самого имени в этом стихе нет, есть только слово вроде «он» или «там».
+kgShowTree: Показать родословное древо
+kgShowOnMap: Показать на карте
+kgMapOfChapter: Карта этой главы
+kgShowTimeline: Показать ленту времени
+kgZoomIn: Увеличить
+kgZoomOut: Уменьшить
+kgTree: Родословное древо
+kgTreeEmpty: В графе знаний нет родственных связей этого человека.
+kgTreeOnlySiblings: Известны только братья и сёстры этого человека.
+kgTreeOf: "Родословное древо: %s"
+kgTreeEarlier: Более ранние поколения
+kgTreeLater: Более поздние поколения
+kgTreeSiblings: Братья и сёстры
+kgOpenPageOf: "Открыть страницу: %s"
+kgTreeDashed: "Штриховая линия: недостоверно"
+kgTreeDotted: "Пунктирная линия: предок, между ними неизвестное число поколений"
+kgTreeDouble: "Двойная линия: супруги или партнёры"
+kgTreeRing: "Кольцо под супругом или партнёром: ребёнок, о другом родителе которого не известно, что это тот, кто выше"
+kgTreeOmitted: Некоторые длинные линии опущены. Все связи есть в разделе «Древо в виде текста».
+kgTreeSons: "Сыновья: %s"
+kgTreeDaughters: "Дочери: %s"
+kgTreeChildren: "Дети: %s"
+kgTreeSome: "у некоторых: %s"
+kgTreeSomeMeans: "«у некоторых»: верно для части детей в блоке; нажмите на него, чтобы увидеть, для кого именно"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Древо в виде текста
+kgTreeParents: Родители
+kgTreeAncestors: Предки
+kgMap: Карта
+kgMapEmpty: Положение ни одного из мест здесь не известно.
+kgNotLocated: Местоположение не установлено
+kgMapHint: Нажмите на место, чтобы прочитать о нём.
+kgMapShowAll: Показать все места
+kgMapOf: "Карта: %s"
+kgMapShowPlace: "Показать на карте: %s"
+kgMapClose: Закрыть
+kgMapSeveral: Здесь несколько мест
+kgMapOtherPositions: "Другие предполагаемые местоположения: %s"
+kgMapOtherPosition: другое предполагаемое местоположение
+kgMapDoubtPosition: местоположение недостоверно
+kgMapDoubtPlace: неясно, относится ли это место к данной карте
+kgMapDoubtBoth: "недостоверно: местоположение, а также то, относится ли это место к данной карте"
+kgMapDoubtJourneyOf: "неясно, участвует ли %s в этом путешествии"
+kgMapDoubtJourneyIn: "неясно, говорится ли об этом путешествии здесь: %s"
+kgMapDoubtPart: неясно, является ли это частью путешествия
+kgMapDoubtStop: неясно, проходило ли путешествие здесь
+kgMapNoPosition: местоположение неизвестно
+kgMapOnlyJourney: Показать только это путешествие
+kgMapOnlyPart: Показать только эту часть
+kgMapLegendDoubt: "Штриховая линия: недостоверно"
+kgMapLegendSkipped: "Штриховая линия: проходит через место, положение которого неизвестно"
+kgMapLegendHollow: "Полый значок: недостоверно"
+kgTimeline: Лента времени
+kgTimelineEmpty: В графе знаний здесь нет событий.
+kgTimelineOf: "События: %s"
+kgTimelineShowAll: Показать все события
+kgYearsAreEstimates: "Годы приблизительны (%s)"
+kgYearUncertain: год недостоверен
+kgYearUncertainTitle: Недостоверный год
+kgYearUncertainIn: "Год точно не известен. Годы приблизительны (%s)."
+kgYearUncertainText: Год точно не известен.
+kgTimelineTimeUncertain: время неизвестно
+kgTimelinePartUncertain: участие под вопросом
+kgTimelinePlaceUncertain: место под вопросом
+kgTimelineEarlier: Показать более ранние события
+kgTimelineLater: Показать более поздние события

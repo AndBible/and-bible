@@ -1126,6 +1126,7 @@
   <string name="book_menu_group_by_category">पुस्तकहरू वर्गअनुसार समूह गर्नुहोस्</string>
   <string name="book_menu_show_long_book_name">पुस्तकको लामो नाम देखाउनुहोस्</string>
   <string name="book_menu_show_progress_bars">प्रगति पट्टीहरू देखाउनुहोस्</string>
+  <string name="book_menu_high_contrast">उच्च कन्ट्रास्ट</string>
   <string name="book_menu_full_screen">पूर्णस्क्रिन</string>
   <string name="reset_workspace_labels">के तपाईं यस कार्यक्षेत्रको लागि स्वतः-असाइन र मनपर्ने सेटिङहरू रिसेट गर्न चाहनुहुन्छ?</string>
   <string name="clear_auto_assign_labels">स्वतः तोक्ने लेबलहरू मेट्नुहोस्</string>
@@ -1193,6 +1194,8 @@
   <string name="start_offset">सुरु अफसेट</string>
   <string name="end_offset">अन्त अफसेट</string>
   <string name="custom_icon">कस्टम आइकन</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">वर्सिफिकेशन</string>
   <string name="last_updated_at">अन्तिम अपडेट मिति</string>
   <string name="bookmark_notes">बुकमार्क टिप्पणीहरू</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1262,6 +1265,8 @@
   <string name="sync_group_n">समूह %d</string>
   <string name="disable_sync">समन्वय असक्षम गर्नुहोस्</string>
   <string name="open_in_window">विन्डोमा परिणामहरू खोल्नुहोस्</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">विन्डोमा %2$d मध्ये पहिला %1$d परिणाम देखाइएका छन्</string>
   <string name="open_result_in_links_window">नतिजा लिङ्क विन्डोमा खोल्नुहोस्</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1886,6 +1891,16 @@
   <string name="show_secret">देखाउनुहोस्</string>
   <string name="hide_secret">लुकाउनुहोस्</string>
   <string name="ai_documents_name">AI कागजातहरू</string>
+  <string name="knowledge_graph_explore">अन्वेषण गर्नुहोस्</string>
+  <string name="knowledge_graph_document_name">बाइबल ज्ञान ग्राफ</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">बाइबलका मानिस, स्थान, घटना र विषयहरू, आपसमा जोडिएका पृष्ठहरूका रूपमा</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">नक्सा</string>
+  <string name="knowledge_graph_timeline">समयरेखा</string>
+  <string name="knowledge_graph_tree">वंश वृक्ष</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI द्वारा स्वचालित रूपमा उत्पन्न कागजातहरू</string>
   <string name="my_document_save_changes">परिवर्तनहरू सुरक्षित गर्ने?</string>
   <string name="my_document_no_description">कुनै विवरण छैन</string>
@@ -2371,6 +2386,14 @@
   <string name="sync_too_old_lead">%s सिङ्क गर्न यो अनुप्रयोग धेरै पुरानो छ।</string>
   <string name="sync_patch_gap">%s को समन्वय रोकिएको छ: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। तपाईंका सबै उपकरणबाट आउने परिवर्तनहरू छुटेका परिवर्तनहरू नआउञ्जेल वा तपाईंले तिनलाई छोड्नुहुन्जेल रोकिएका छन्; यो उपकरणका तपाईंका परिवर्तनहरू अझै अपलोड हुन्छन्। तिनलाई छोड्न समन्वय सेटिङहरू खोल्नुहोस्।</string>
   <string name="sync_upload_refused_report">%s मा तपाईंका परिवर्तनहरू लगातार धेरै समन्वयमा अपलोड हुन सकेनन्: सर्भरले नयाँ फाइल अस्वीकार गर्छ। तपाईंका अन्य उपकरणका परिवर्तनहरू अझै आइरहेका छन्। कृपया यो समस्या विकासकर्ताहरूलाई रिपोर्ट गर्नुहोस्।</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: क्लाउडसँग मर्ज गर्ने काम बीचमै रोकिएको थियो। मर्ज हुनुअघिको यो उपकरणको आफ्नै डेटा फर्काइएको छ र यसको समन्वय बन्द छ। फेरि मर्ज गर्न यसको समन्वय खोल्नुहोस्।</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">अवरोधपछि प्रयोगमा रहेको डेटा %s नामको स्वत: ब्याकअपमा छ। तपाईं यसलाई ब्याकअप र पुनर्स्थापनामा आयात गर्न सक्नुहुन्छ।</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: क्लाउडसँग मर्ज गर्ने काम पहिले बीचमै रोकिएको थियो। अवरोधपछि प्रयोगमा रहेको डेटा %2$s नामको स्वत: ब्याकअपमा छ। तपाईं यसलाई ब्याकअप र पुनर्स्थापनामा आयात गर्न सक्नुहुन्छ।</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: क्लाउडसँग मर्ज गर्ने काम पहिले बीचमै रोकिएको थियो। अहिले यो उपकरणमा भएको डेटा नै प्रयोगमा रहन्छ, र यसको समन्वय बन्द छ। मर्ज हुनुअघिको यो उपकरणको डेटा %2$s नामको स्वत: ब्याकअपमा छ। तपाईं यसलाई ब्याकअप र पुनर्स्थापनामा आयात गर्न सक्नुहुन्छ।</string>
   <string name="sync_join_waits">%s को सिंक पर्खिरहेको छ: क्लाउडमा यसको डेटा हराइरहेको छ वा पूर्ण छैन (अर्को उपकरणले अझै आफ्नो डेटा क्लाउडमा प्रतिलिपि गरिरहेको हुन सक्छ)। यो उपकरणमा केही पनि परिवर्तन भएको छैन। के गर्ने भनी निर्णय गर्न सिंक सेटिङहरू खोल्नुहोस्।</string>
   <string name="sync_merge_patch_gap">%s गाभ्न सकिएन: अर्को उपकरणका परिवर्तनहरू सर्भरमा छैनन्। यो उपकरणको डेटा अपरिवर्तित छ र यसको समन्वय बन्द छ। छुटेका परिवर्तनहरू बिना गाभ्न यसको समन्वय फेरि खोल्नुहोस्, वा बरु क्लाउडको डेटा प्रतिलिपि गर्नुहोस्, जसले यो उपकरणको आफ्नै डेटा प्रतिस्थापन गर्छ।</string>
   <string name="sync_merge_skip_gap_lead">छुटेका परिवर्तनहरू छोडेर %s गाभ्ने?</string>
@@ -2458,4 +2481,28 @@
   <string name="welcome_redownload_hint">अघिल्ला कागजातहरू फेला परे</string>
   <string name="welcome_redownload_hint_action">फेरि डाउनलोड गर्नुहोस्</string>
   <string name="error_opening_link">लिङ्क खोल्न सकिएन। यो ह्यान्डल गर्ने कुनै एप फेला परेन: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">नाम र विषयहरू</string>
+  <string name="knowledge_graph_people">मानिसहरू</string>
+  <string name="knowledge_graph_places">स्थानहरू</string>
+  <string name="knowledge_graph_events">घटनाहरू</string>
+  <string name="knowledge_graph_themes">विषयहरू</string>
+  <string name="knowledge_graph_groups">समूहहरू</string>
+  <string name="knowledge_graph_beings">आत्मिक प्राणीहरू</string>
+  <string name="knowledge_graph_things">वस्तुहरू</string>
+  <string name="knowledge_graph_person">व्यक्ति</string>
+  <string name="knowledge_graph_place">स्थान</string>
+  <string name="knowledge_graph_event">घटना</string>
+  <string name="knowledge_graph_theme">विषय</string>
+  <string name="knowledge_graph_group">समूह</string>
+  <string name="knowledge_graph_being">आत्मिक प्राणी</string>
+  <string name="knowledge_graph_thing">वस्तु</string>
+  <string name="knowledge_graph_expand">%1$s विस्तार गर्नुहोस्</string>
+  <string name="knowledge_graph_collapse">%1$s खुम्च्याउनुहोस्</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">तह %1$d</string>
+  <string name="knowledge_graph_no_matches">कुनै मिल्दो भेटिएन</string>
+  <string name="knowledge_graph_not_installed">बाइबल ज्ञान ग्राफ स्थापना गरिएको छैन।</string>
+  <string name="knowledge_graph_results_cut">पहिला %1$d वटा मात्र देखाइएका छन्। सूची छोट्याउन थप अक्षर टाइप गर्नुहोस्।</string>
+  <string name="knowledge_graph_themes_cut">विषयहरूका केही सूचीले पहिला %1$d वटा मात्र देखाउँछन्। बाँकी फेला पार्न खोज्नुहोस्।</string>
 </resources>

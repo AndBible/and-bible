@@ -65,6 +65,7 @@ verseShare: Paylaş
 verseSpeak: Sesli Oku
 verseCompare: Karşılaştır
 verseMemorize: "Ezberleyin<br>"
+exploreButton: Keşfet
 verseNote: Not
 verseMyNotes: Notlarım
 verseParagraphBreak: Paragraf
@@ -131,3 +132,190 @@ aiDocumentDelete: Sil
 aiDocumentsName: AI Belgeleri
 aiGeneratedBy: "%s tarafından oluşturuldu"
 aiGeneratedByWithModel: "%s (%s) tarafından oluşturuldu"
+kgGraphName: Kutsal Kitap Bilgi Grafiği
+kgStart: Başlangıç sayfası
+kgExplore: Keşfet
+kgWord: Sözcük
+kgChoice: Seçin
+kgChoiceSeveral: Bu ada sahip birden fazla kişi veya yer var
+kgChoiceOne: Bu ad ne anlama gelebilir
+kgChoiceReferred: Bu sözcük kimi veya neyi kastediyor
+kgNotThisOne: Aradığınız bu değil mi? Burada bu ada sahip diğerleri
+kgNotThisOneReferred: Aradığınız bu değil mi? Buradaki diğerleri
+kgOpenPage: Sayfayı aç
+kgOpenStart: Başlangıç sayfasını aç
+kgOpenDictionary: Sözlükte aç
+kgTabSeveral: Birden fazla
+kgTabThemes: Temalar
+kgShowAll: "Tümünü göster (%s)"
+kgPartOf: "%1$s / %2$s"
+kgLoading: Yükleniyor…
+kgLoadFailed: Bu okunamadı.
+kgSources: Kaynaklar
+kgNothingHere: Bilgi grafiğinde bu ayetlerle ilgili bir şey yok.
+kgNotFoundTitle: Sayfa bulunamadı
+kgNotFound: Bilgi grafiğinin yüklü sürümünde bu sayfa yok.
+kgUnavailableTitle: Kullanılamıyor
+kgUnavailable: Bilgi grafiği yüklü değil veya uygulamanın bu sürümü onu okuyamıyor.
+kgOtherNames: Diğer adları
+kgDictionary: Sözlük
+kgRoute: Güzergâh
+kgOthers: "Diğerleri: %s"
+kgMentionCount: "anılma: %s"
+kgMentionTotal: "Anılma: %s"
+kgConfidence: "güven %%%s"
+kgAbout: "yaklaşık %s"
+kgAboutIn: "yaklaşık %1$s (%2$s)"
+kgYearBc: "MÖ %s"
+kgYearAd: "MS %s"
+kgYearsBcToAd: "MÖ %1$s – MS %2$s"
+kgChronology_ussher: Ussher kronolojisi
+kgCertainty_uncertain: belirsiz
+kgType_person: Kişi
+kgType_group: Grup
+kgType_being: Ruhsal varlık
+kgType_place: Yer
+kgType_event: Olay
+kgType_theme: Tema
+kgType_thing: Nesne
+kgTypes_person: Kişiler
+kgTypes_group: Gruplar
+kgTypes_being: Ruhsal varlıklar
+kgTypes_place: Yerler
+kgTypes_event: Olaylar
+kgTypes_theme: Temalar
+kgTypes_thing: Nesneler
+kgFact_role: Görev
+kgFact_tribe: Oymak
+kgFact_age_at_death: Ölüm yaşı
+kgFact_occupation: Meslek
+kgSection_family: Aile
+kgSection_family_father: Baba
+kgSection_family_mother: Anne
+kgSection_family_partners: Eşler
+kgSection_family_children: Çocuklar
+kgSection_family_siblings: Kardeşler
+kgSection_family_kin: Akrabalar
+kgSection_sameAs: Kimlik
+kgSection_memberOf: Üyesi olduğu
+kgSection_members: Üyeler
+kgSection_places: Yerler
+kgSection_people: Kişiler
+kgSection_partOf: Parçası olduğu
+kgSection_parts: Bölümleri
+kgSection_events: Olaylar
+kgSection_participants: Kimler ve neler
+kgSection_location: Yer
+kgSection_location_origin: Nereden
+kgSection_location_waypoint: Nereden geçerek
+kgSection_location_destination: Nereye
+kgSection_before: Önce
+kgSection_after: Sonra
+kgSection_time: Zaman
+kgSection_time_birth: Doğum
+kgSection_time_event: Zaman
+kgSection_time_death: Ölüm
+kgSection_themes: Temalar
+kgSection_broader: Daha geniş temalar
+kgSection_narrower: Daha dar temalar
+kgSection_related: İlgili
+kgNearby: Yakındaki yerler
+kgSection_contrast: Karşıtlık
+kgSection_words: Sözcükler
+kgSection_tagged: Bu temaya bağlı
+kgPassage: Metin parçası
+kgSection_passages_primary: Başlıca metinler
+kgSection_passages_secondary: Diğer metinler
+kgSection_passages_reference: Gönderme yapılan yerler
+kgSection_locations: Olası konumlar
+kgSection_mentions: Anıldığı yerler
+kgSection_named: Adıyla anılanlar
+kgSection_referred: Adı verilmeden kastedilenler
+kgSection_others: Ayrıca şunlarla ilgili
+kgSection_candidates: Burada olabilecekler
+kgSection_entities: Bu sözcüğe bağlı
+kgPredicateRole_legal: yasal
+kgPredicateRole_adoptive: evlat edinme yoluyla
+kgPredicateRole_step: üvey
+kgPredicateRole_concubine: cariyelik
+kgPredicateRole_betrothed: nişanlılık
+kgPredicateRole_half_sibling: ana bir ya da baba bir kardeş
+kgPredicateRole_ancestor: ata
+kgPredicateRole_descendant: soyundan gelen
+kgPredicateRole_same_as: Aynısı
+kgPredicateRole_possibly_same_as: Muhtemelen aynısı
+kgPredicateRole_born_in: Doğduğu yer
+kgPredicateRole_lived_in: Yaşadığı yer
+kgPredicateRole_died_in: Öldüğü yer
+kgPredicateRole_origin: buradan
+kgPredicateRole_waypoint: buradan geçerek
+kgPredicateRole_destination: buraya
+kgPassage_secondary: yeri gelmişken
+kgPassage_reference: gönderme
+kgReferredMark: Adın kendisi bu ayette geçmiyor, yalnızca “o” veya “orada” gibi bir sözcük var.
+kgShowTree: Soy ağacını göster
+kgShowOnMap: Haritada göster
+kgMapOfChapter: Bu bölümün haritası
+kgShowTimeline: Zaman çizelgesini göster
+kgZoomIn: Yakınlaştır
+kgZoomOut: Uzaklaştır
+kgTree: Soy ağacı
+kgTreeEmpty: Bilgi grafiğinde bu kişiye ait aile ilişkisi yok.
+kgTreeOnlySiblings: Bu kişinin yalnızca kardeşleri biliniyor.
+kgTreeOf: "Soy ağacı: %s"
+kgTreeEarlier: Önceki kuşaklar
+kgTreeLater: Sonraki kuşaklar
+kgTreeSiblings: Kardeşler
+kgOpenPageOf: "Sayfayı aç: %s"
+kgTreeDashed: "Kesik çizgi: belirsiz"
+kgTreeDotted: "Noktalı çizgi: ata; aradaki kuşak sayısı bilinmiyor"
+kgTreeDouble: "Çift çizgi: eşler"
+kgTreeRing: "Eşin altındaki halka: diğer ebeveyninin yukarıdaki eş olduğu bilinmeyen çocuk"
+kgTreeOmitted: Bazı uzun çizgiler gösterilmiyor. Tüm ilişkiler “Metin olarak soy ağacı” bölümünde yer alır.
+kgTreeSons: "%s oğul"
+kgTreeDaughters: "%s kız"
+kgTreeChildren: "%s çocuk"
+kgTreeSome: "bir kısmı %s"
+kgTreeSomeMeans: "“bir kısmı”: kutudaki çocukların bazıları için geçerli; hangileri olduğunu görmek için kutuya basın"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Metin olarak soy ağacı
+kgTreeParents: Anne ve babalar
+kgTreeAncestors: Atalar
+kgMap: Harita
+kgMapEmpty: Buradaki hiçbir yerin konumu bilinmiyor.
+kgNotLocated: Konumu belirlenmemiş
+kgMapHint: Hakkında bilgi okumak için bir yere dokunun.
+kgMapShowAll: Tüm yerleri göster
+kgMapOf: "Harita: %s"
+kgMapShowPlace: "Haritada göster: %s"
+kgMapClose: Kapat
+kgMapSeveral: Burada birden fazla yer var
+kgMapOtherPositions: "Önerilen diğer konumlar: %s"
+kgMapOtherPosition: önerilen başka bir konum
+kgMapDoubtPosition: konumu belirsiz
+kgMapDoubtPlace: bu haritaya ait olup olmadığı belirsiz
+kgMapDoubtBoth: "belirsiz: hem konumu hem de bu haritaya ait olup olmadığı"
+kgMapDoubtJourneyOf: "%s bu yolculukta yer aldı mı, belirsiz"
+kgMapDoubtJourneyIn: "%s bu yolculuğu mu anlatıyor, belirsiz"
+kgMapDoubtPart: bunun yolculuğun bir parçası olup olmadığı belirsiz
+kgMapDoubtStop: yolculuğun buraya uğrayıp uğramadığı belirsiz
+kgMapNoPosition: konum bilinmiyor
+kgMapOnlyJourney: Yalnızca bu yolculuğu göster
+kgMapOnlyPart: Yalnızca bu bölümü göster
+kgMapLegendDoubt: "Kesik çizgi: belirsiz"
+kgMapLegendSkipped: "Kesik çizgi: konumu bilinmeyen bir yerden geçiyor"
+kgMapLegendHollow: "İçi boş işaret: belirsiz"
+kgTimeline: Zaman çizelgesi
+kgTimelineEmpty: Bilgi grafiğinde burada hiçbir olay yok.
+kgTimelineOf: "Olaylar: %s"
+kgTimelineShowAll: Tüm olayları göster
+kgYearsAreEstimates: "Yıllar tahminidir (%s)"
+kgYearUncertain: yıl belirsiz
+kgYearUncertainTitle: Belirsiz yıl
+kgYearUncertainIn: "Yıl belirsiz. Yıllar tahminidir (%s)."
+kgYearUncertainText: Yıl belirsiz.
+kgTimelineTimeUncertain: zamanı belirsiz
+kgTimelinePartUncertain: katılımı belirsiz
+kgTimelinePlaceUncertain: yeri belirsiz
+kgTimelineEarlier: Önceki olayları göster
+kgTimelineLater: Sonraki olayları göster

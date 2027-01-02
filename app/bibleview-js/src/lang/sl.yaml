@@ -65,6 +65,7 @@ verseShare: Deli
 verseSpeak: Govor
 verseCompare: Primerjaj
 verseMemorize: Zapomni si
+exploreButton: Razišči
 verseNote: Beležka
 verseMyNotes: Moje opombe
 verseParagraphBreak: Odstavek
@@ -131,3 +132,190 @@ aiDocumentDelete: Izbriši
 aiDocumentsName: Dokumenti AI
 aiGeneratedBy: "Ustvaril %s"
 aiGeneratedByWithModel: "Ustvaril %s (%s)"
+kgGraphName: Svetopisemski graf znanja
+kgStart: Začetna stran
+kgExplore: Razišči
+kgWord: Beseda
+kgChoice: Izberite
+kgChoiceSeveral: To ime ima več oseb ali krajev
+kgChoiceOne: Kaj lahko pomeni to ime
+kgChoiceReferred: Na koga ali na kaj se nanaša ta beseda
+kgNotThisOne: Ni pravi zadetek? Drugi s tem imenom so tukaj
+kgNotThisOneReferred: Ni pravi zadetek? Drugi so tukaj
+kgOpenPage: Odpri stran
+kgOpenStart: Odpri začetno stran
+kgOpenDictionary: Odpri v slovarju
+kgTabSeveral: Več
+kgTabThemes: Teme
+kgShowAll: "Pokaži vse (%s)"
+kgPartOf: "%1$s od %2$s"
+kgLoading: Nalaganje…
+kgLoadFailed: Tega ni bilo mogoče prebrati.
+kgSources: Viri
+kgNothingHere: V grafu znanja ni ničesar o teh vrsticah.
+kgNotFoundTitle: Strani ni mogoče najti
+kgNotFound: Nameščena različica grafa znanja nima te strani.
+kgUnavailableTitle: Ni na voljo
+kgUnavailable: Graf znanja ni nameščen ali pa ga ta različica aplikacije ne more prebrati.
+kgOtherNames: Imenovan tudi
+kgDictionary: Slovar
+kgRoute: Pot
+kgOthers: "Drugi: %s"
+kgMentionCount: "omembe: %s"
+kgMentionTotal: "Omembe: %s"
+kgConfidence: "zanesljivost %s %%"
+kgAbout: "okoli %s"
+kgAboutIn: "okoli %1$s (%2$s)"
+kgYearBc: "%s pr. Kr."
+kgYearAd: "%s po Kr."
+kgYearsBcToAd: "%1$s pr. Kr. – %2$s po Kr."
+kgChronology_ussher: Ussherjeva kronologija
+kgCertainty_uncertain: negotovo
+kgType_person: Oseba
+kgType_group: Skupina
+kgType_being: Duhovno bitje
+kgType_place: Kraj
+kgType_event: Dogodek
+kgType_theme: Tema
+kgType_thing: Stvar
+kgTypes_person: Osebe
+kgTypes_group: Skupine
+kgTypes_being: Duhovna bitja
+kgTypes_place: Kraji
+kgTypes_event: Dogodki
+kgTypes_theme: Teme
+kgTypes_thing: Stvari
+kgFact_role: Vloga
+kgFact_tribe: Rod
+kgFact_age_at_death: Starost ob smrti
+kgFact_occupation: Poklic
+kgSection_family: Družina
+kgSection_family_father: Oče
+kgSection_family_mother: Mati
+kgSection_family_partners: Partnerji
+kgSection_family_children: Otroci
+kgSection_family_siblings: Bratje in sestre
+kgSection_family_kin: Sorodniki
+kgSection_sameAs: Istovetnost
+kgSection_memberOf: Član skupine
+kgSection_members: Člani
+kgSection_places: Kraji
+kgSection_people: Osebe
+kgSection_partOf: Del celote
+kgSection_parts: Deli
+kgSection_events: Dogodki
+kgSection_participants: Kdo in kaj
+kgSection_location: Kraj
+kgSection_location_origin: Od
+kgSection_location_waypoint: Skozi
+kgSection_location_destination: Do
+kgSection_before: Prej
+kgSection_after: Pozneje
+kgSection_time: Čas
+kgSection_time_birth: Rojstvo
+kgSection_time_event: Čas
+kgSection_time_death: Smrt
+kgSection_themes: Teme
+kgSection_broader: Širše teme
+kgSection_narrower: Ožje teme
+kgSection_related: Sorodno
+kgNearby: Bližnji kraji
+kgSection_contrast: Nasprotje
+kgSection_words: Besede
+kgSection_tagged: Povezano s to temo
+kgPassage: Odlomek
+kgSection_passages_primary: Glavni odlomki
+kgSection_passages_secondary: Drugi odlomki
+kgSection_passages_reference: Omenjeno v
+kgSection_locations: Možne lokacije
+kgSection_mentions: Omembe
+kgSection_named: Imenovani tukaj
+kgSection_referred: Omenjeni brez imena
+kgSection_others: Govori tudi o
+kgSection_candidates: Možni tukaj
+kgSection_entities: Povezano s to besedo
+kgPredicateRole_legal: zakonski
+kgPredicateRole_adoptive: posvojitveni
+kgPredicateRole_step: po ponovni poroki
+kgPredicateRole_concubine: priležništvo
+kgPredicateRole_betrothed: zaroka
+kgPredicateRole_half_sibling: polbrat ali polsestra
+kgPredicateRole_ancestor: prednik
+kgPredicateRole_descendant: potomec
+kgPredicateRole_same_as: Isto kot
+kgPredicateRole_possibly_same_as: Morda isto kot
+kgPredicateRole_born_in: Rojstvo
+kgPredicateRole_lived_in: Bivanje
+kgPredicateRole_died_in: Smrt
+kgPredicateRole_origin: od tod
+kgPredicateRole_waypoint: skozi ta kraj
+kgPredicateRole_destination: sem
+kgPassage_secondary: mimogrede
+kgPassage_reference: omenjeno
+kgReferredMark: Samega imena v tej vrstici ni, le beseda, kot je »on« ali »tam«.
+kgShowTree: Pokaži družinsko drevo
+kgShowOnMap: Pokaži na zemljevidu
+kgMapOfChapter: Zemljevid tega poglavja
+kgShowTimeline: Pokaži časovnico
+kgZoomIn: Povečaj
+kgZoomOut: Pomanjšaj
+kgTree: Družinsko drevo
+kgTreeEmpty: Graf znanja nima družinskih povezav za to osebo.
+kgTreeOnlySiblings: Znani so samo bratje in sestre te osebe.
+kgTreeOf: "Družinsko drevo: %s"
+kgTreeEarlier: Prejšnji rodovi
+kgTreeLater: Poznejši rodovi
+kgTreeSiblings: Bratje in sestre
+kgOpenPageOf: "Odpri stran: %s"
+kgTreeDashed: "Prekinjena črta: negotovo"
+kgTreeDotted: "Pikčasta črta: prednik, vmes je neznano število rodov"
+kgTreeDouble: "Dvojna črta: partnerja"
+kgTreeRing: "Obroček pod partnerjem: otrok, za katerega ni znano, da je njegov drugi starš partner zgoraj"
+kgTreeOmitted: Nekatere dolge črte so izpuščene. »Drevo kot besedilo« vsebuje vse povezave.
+kgTreeSons: "Sinovi: %s"
+kgTreeDaughters: "Hčere: %s"
+kgTreeChildren: "Otroci: %s"
+kgTreeSome: "nekateri: %s"
+kgTreeSomeMeans: "»nekateri«: velja za nekatere otroke v okvirčku; pritisnite ga, da vidite, za katere"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Drevo kot besedilo
+kgTreeParents: Starši
+kgTreeAncestors: Predniki
+kgMap: Zemljevid
+kgMapEmpty: Noben kraj tukaj nima znane lege.
+kgNotLocated: Brez določene lege
+kgMapHint: Tapnite kraj, da preberete o njem.
+kgMapShowAll: Pokaži vse kraje
+kgMapOf: "Zemljevid: %s"
+kgMapShowPlace: "Pokaži na zemljevidu: %s"
+kgMapClose: Zapri
+kgMapSeveral: Tukaj je več krajev
+kgMapOtherPositions: "Druge predlagane lege: %s"
+kgMapOtherPosition: druga predlagana lega
+kgMapDoubtPosition: negotova lega
+kgMapDoubtPlace: negotovo, ali sodi na ta zemljevid
+kgMapDoubtBoth: "negotovo: njegova lega in ali sodi na ta zemljevid"
+kgMapDoubtJourneyOf: "negotovo, ali %s sodi k temu potovanju"
+kgMapDoubtJourneyIn: "negotovo, ali %s pripoveduje o tem potovanju"
+kgMapDoubtPart: negotovo, ali je to del potovanja
+kgMapDoubtStop: negotovo, ali je potovanje vodilo sem
+kgMapNoPosition: lega ni znana
+kgMapOnlyJourney: Pokaži samo to potovanje
+kgMapOnlyPart: Pokaži samo ta del
+kgMapLegendDoubt: "Prekinjena črta: negotovo"
+kgMapLegendSkipped: "Prekinjena črta: poteka skozi kraj z neznano lego"
+kgMapLegendHollow: "Prazna oznaka: negotovo"
+kgTimeline: Časovnica
+kgTimelineEmpty: Graf znanja tukaj nima dogodkov.
+kgTimelineOf: "Dogodki: %s"
+kgTimelineShowAll: Pokaži vse dogodke
+kgYearsAreEstimates: "Letnice so ocene (%s)"
+kgYearUncertain: negotova letnica
+kgYearUncertainTitle: Negotova letnica
+kgYearUncertainIn: "Letnica je negotova. Letnice so ocene (%s)."
+kgYearUncertainText: Letnica je negotova.
+kgTimelineTimeUncertain: čas negotov
+kgTimelinePartUncertain: udeležba negotova
+kgTimelinePlaceUncertain: kraj negotov
+kgTimelineEarlier: Pokaži zgodnejše dogodke
+kgTimelineLater: Pokaži poznejše dogodke

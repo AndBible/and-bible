@@ -1172,6 +1172,7 @@ Bitte informiere die Textmaintainer über Probleme</string>
   <string name="book_menu_group_by_category">Bücher nach Kategorie gruppieren</string>
   <string name="book_menu_show_long_book_name">Zeige langen Buchnamen</string>
   <string name="book_menu_show_progress_bars">Fortschrittsbalken anzeigen</string>
+  <string name="book_menu_high_contrast">Hoher Kontrast</string>
   <string name="book_menu_full_screen">Vollbildschirm</string>
   <string name="reset_workspace_labels">Möchtest du die automatische Zuweisung und Favoriteneinstellung für diesen Arbeitsbereich auf Standardwerte zurücksetzen?</string>
   <string name="clear_auto_assign_labels">Automatisch zugewiesene Kategorien löschen</string>
@@ -1239,6 +1240,8 @@ Bitte informiere die Textmaintainer über Probleme</string>
   <string name="start_offset">Start-Offset</string>
   <string name="end_offset">End-Offset</string>
   <string name="custom_icon">Benutzerdefiniertes Icon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versnummerierung</string>
   <string name="last_updated_at">Zuletzt aktualisiert:</string>
   <string name="bookmark_notes">Lesezeichen-Notizen</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1317,6 +1320,8 @@ den echten Namen und das Anwendungssymbol in der Anwendungsinfo zu sehen.
   <string name="sync_group_n">Gruppe %d</string>
   <string name="disable_sync">Synchronisation abschalten</string>
   <string name="open_in_window">Ergebnisse in einem Fenster öffnen</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Das Fenster zeigt die ersten %1$d von %2$d Ergebnissen</string>
   <string name="open_result_in_links_window">Ergebnis im Link-Fenster öffnen</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1944,6 +1949,16 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="show_secret">Anzeigen</string>
   <string name="hide_secret">Verbergen</string>
   <string name="ai_documents_name">KI-Dokumente</string>
+  <string name="knowledge_graph_explore">Erkunden</string>
+  <string name="knowledge_graph_document_name">Bibel-Wissensgraph</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Personen, Orte, Ereignisse und Themen der Bibel als verlinkte Seiten</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Karte</string>
+  <string name="knowledge_graph_timeline">Zeitleiste</string>
+  <string name="knowledge_graph_tree">Stammbaum</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatisch von KI erzeugte Dokumente</string>
   <string name="my_document_save_changes">Änderungen speichern?</string>
   <string name="my_document_no_description">Keine Beschreibung</string>
@@ -2429,6 +2444,14 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="sync_too_old_lead">Diese App ist zu alt, um %s zu synchronisieren.</string>
   <string name="sync_patch_gap">Die Synchronisierung von %s ist angehalten: Änderungen eines anderen Geräts fehlen auf dem Server. Eingehende Änderungen von allen deinen Geräten sind angehalten, bis die fehlenden Änderungen eintreffen oder du sie überspringst; deine Änderungen auf diesem Gerät werden weiterhin hochgeladen. Öffne zum Überspringen die Synchronisierungseinstellungen.</string>
   <string name="sync_upload_refused_report">Deine Änderungen an %s konnten in mehreren Synchronisierungen hintereinander nicht hochgeladen werden: Der Server lehnt die neue Datei ab. Änderungen deiner anderen Geräte kommen weiterhin an. Bitte melde dieses Problem den Entwicklern.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: Das Zusammenführen mit der Cloud wurde unterbrochen. Die eigenen Daten dieses Geräts von vor dem Zusammenführen sind wiederhergestellt, und die Synchronisierung ist deaktiviert. Um erneut zusammenzuführen, schalte die Synchronisierung wieder ein.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Die Daten, die nach der Unterbrechung verwendet wurden, befinden sich in der automatischen Sicherung %s. Du kannst sie unter „Sicherung &amp; Wiederherstellung“ importieren.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: Das Zusammenführen mit der Cloud wurde früher unterbrochen. Die Daten, die nach der Unterbrechung verwendet wurden, befinden sich in der automatischen Sicherung %2$s. Du kannst sie unter „Sicherung &amp; Wiederherstellung“ importieren.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: Das Zusammenführen mit der Cloud wurde früher unterbrochen. Die jetzt auf diesem Gerät vorhandenen Daten bleiben in Gebrauch, und die Synchronisierung ist deaktiviert. Die Daten dieses Geräts von vor dem Zusammenführen befinden sich in der automatischen Sicherung %2$s. Du kannst sie unter „Sicherung &amp; Wiederherstellung“ importieren.</string>
   <string name="sync_join_waits">Die Synchronisierung von %s wartet: Die Daten in der Cloud fehlen oder sind unvollständig (möglicherweise kopiert ein anderes Gerät seine Daten noch in die Cloud). Auf diesem Gerät wurde nichts geändert. Öffnen Sie die Synchronisierungseinstellungen, um zu entscheiden, was zu tun ist.</string>
   <string name="sync_merge_patch_gap">%s konnte nicht zusammengeführt werden: Änderungen eines anderen Geräts fehlen auf dem Server. Die Daten dieses Geräts sind unverändert und seine Synchronisierung ist ausgeschaltet. Schalte die Synchronisierung wieder ein, um ohne die fehlenden Änderungen zusammenzuführen, oder kopiere stattdessen die Daten aus der Cloud, wodurch die eigenen Daten dieses Geräts ersetzt werden.</string>
   <string name="sync_merge_skip_gap_lead">Fehlende Änderungen überspringen und %s zusammenführen?</string>
@@ -2516,4 +2539,28 @@ Diese Nachricht nicht mehr anzeigen</string>
   <string name="welcome_redownload_hint">Frühere Dokumente gefunden</string>
   <string name="welcome_redownload_hint_action">Erneut herunterladen</string>
   <string name="error_opening_link">Der Link kann nicht geöffnet werden. Keine App gefunden, die dies verarbeiten kann: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Namen und Themen</string>
+  <string name="knowledge_graph_people">Personen</string>
+  <string name="knowledge_graph_places">Orte</string>
+  <string name="knowledge_graph_events">Ereignisse</string>
+  <string name="knowledge_graph_themes">Themen</string>
+  <string name="knowledge_graph_groups">Gruppen</string>
+  <string name="knowledge_graph_beings">Geistwesen</string>
+  <string name="knowledge_graph_things">Dinge</string>
+  <string name="knowledge_graph_person">Person</string>
+  <string name="knowledge_graph_place">Ort</string>
+  <string name="knowledge_graph_event">Ereignis</string>
+  <string name="knowledge_graph_theme">Thema</string>
+  <string name="knowledge_graph_group">Gruppe</string>
+  <string name="knowledge_graph_being">Geistwesen</string>
+  <string name="knowledge_graph_thing">Ding</string>
+  <string name="knowledge_graph_expand">%1$s aufklappen</string>
+  <string name="knowledge_graph_collapse">%1$s zuklappen</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Ebene %1$d</string>
+  <string name="knowledge_graph_no_matches">Keine Treffer</string>
+  <string name="knowledge_graph_not_installed">Der Bibel-Wissensgraph ist nicht installiert.</string>
+  <string name="knowledge_graph_results_cut">Nur die ersten %1$d werden angezeigt. Gib weitere Buchstaben ein, um die Liste einzugrenzen.</string>
+  <string name="knowledge_graph_themes_cut">Manche Themenlisten zeigen nur ihre ersten %1$d Einträge. Nutze die Suche, um die übrigen zu finden.</string>
 </resources>

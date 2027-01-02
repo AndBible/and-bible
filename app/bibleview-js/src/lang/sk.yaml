@@ -65,6 +65,7 @@ verseShare: Zdielať
 verseSpeak: Čítať
 verseCompare: Porovnať
 verseMemorize: Memorovať
+exploreButton: Preskúmať
 verseNote: Poznámka
 verseMyNotes: Moje poznámky
 verseParagraphBreak: Odsek
@@ -131,3 +132,190 @@ aiDocumentDelete: Odstrániť
 aiDocumentsName: Dokumenty AI
 aiGeneratedBy: "Vygenerované pomocou %s"
 aiGeneratedByWithModel: "Vygenerované pomocou %s (%s)"
+kgGraphName: Biblický znalostný graf
+kgStart: Úvodná stránka
+kgExplore: Preskúmať
+kgWord: Slovo
+kgChoice: Vyberte
+kgChoiceSeveral: Toto meno alebo názov nesie viac osôb alebo miest
+kgChoiceOne: Čo môže toto meno alebo názov znamenať
+kgChoiceReferred: Na koho alebo čo toto slovo odkazuje
+kgNotThisOne: Nie je to ono? Ostatní s týmto menom alebo názvom na tomto mieste
+kgNotThisOneReferred: Nie je to ono? Ďalšie možnosti na tomto mieste
+kgOpenPage: Otvoriť stránku
+kgOpenStart: Otvoriť úvodnú stránku
+kgOpenDictionary: Otvoriť v slovníku
+kgTabSeveral: Viaceré
+kgTabThemes: Témy
+kgShowAll: "Zobraziť všetko (%s)"
+kgPartOf: "%1$s z %2$s"
+kgLoading: Načítava sa…
+kgLoadFailed: Toto sa nepodarilo načítať.
+kgSources: Zdroje
+kgNothingHere: O týchto veršoch v znalostnom grafe nič nie je.
+kgNotFoundTitle: Stránka sa nenašla
+kgNotFound: Nainštalovaná verzia znalostného grafu túto stránku neobsahuje.
+kgUnavailableTitle: Nedostupné
+kgUnavailable: Znalostný graf nie je nainštalovaný alebo ho táto verzia aplikácie nedokáže prečítať.
+kgOtherNames: Nazývaný aj
+kgDictionary: Slovník
+kgRoute: Trasa
+kgOthers: "Iné údaje: %s"
+kgMentionCount: "zmienky: %s"
+kgMentionTotal: "Zmienky: %s"
+kgConfidence: "istota %s %%"
+kgAbout: "asi %s"
+kgAboutIn: "asi %1$s (%2$s)"
+kgYearBc: "%s pred Kr."
+kgYearAd: "%s po Kr."
+kgYearsBcToAd: "%1$s pred Kr. – %2$s po Kr."
+kgChronology_ussher: Ussherova chronológia
+kgCertainty_uncertain: neisté
+kgType_person: Osoba
+kgType_group: Skupina
+kgType_being: Duchovná bytosť
+kgType_place: Miesto
+kgType_event: Udalosť
+kgType_theme: Téma
+kgType_thing: Vec
+kgTypes_person: Osoby
+kgTypes_group: Skupiny
+kgTypes_being: Duchovné bytosti
+kgTypes_place: Miesta
+kgTypes_event: Udalosti
+kgTypes_theme: Témy
+kgTypes_thing: Veci
+kgFact_role: Úloha
+kgFact_tribe: Kmeň
+kgFact_age_at_death: Vek pri smrti
+kgFact_occupation: Povolanie
+kgSection_family: Rodina
+kgSection_family_father: Otec
+kgSection_family_mother: Matka
+kgSection_family_partners: Manželia a partneri
+kgSection_family_children: Deti
+kgSection_family_siblings: Súrodenci
+kgSection_family_kin: Príbuzní
+kgSection_sameAs: Totožnosť
+kgSection_memberOf: Patrí do
+kgSection_members: Členovia
+kgSection_places: Miesta
+kgSection_people: Osoby
+kgSection_partOf: Súčasť
+kgSection_parts: Časti
+kgSection_events: Udalosti
+kgSection_participants: Kto a čo
+kgSection_location: Miesto
+kgSection_location_origin: Odkiaľ
+kgSection_location_waypoint: Cez
+kgSection_location_destination: Kam
+kgSection_before: Skôr
+kgSection_after: Neskôr
+kgSection_time: Čas
+kgSection_time_birth: Narodenie
+kgSection_time_event: Čas
+kgSection_time_death: Smrť
+kgSection_themes: Témy
+kgSection_broader: Širšie témy
+kgSection_narrower: Užšie témy
+kgSection_related: Súvisiace
+kgNearby: Blízke miesta
+kgSection_contrast: Protiklad
+kgSection_words: Slová
+kgSection_tagged: Prepojené s touto témou
+kgPassage: Pasáž
+kgSection_passages_primary: Hlavné pasáže
+kgSection_passages_secondary: Ďalšie pasáže
+kgSection_passages_reference: Odkazuje sa na to v
+kgSection_locations: Možné polohy
+kgSection_mentions: Zmienky
+kgSection_named: Tu menovaní
+kgSection_referred: Spomenutí bez mena
+kgSection_others: Týka sa aj
+kgSection_candidates: Tu možní
+kgSection_entities: Prepojené s týmto slovom
+kgPredicateRole_legal: právne
+kgPredicateRole_adoptive: adopciou
+kgPredicateRole_step: nevlastný
+kgPredicateRole_concubine: konkubinát
+kgPredicateRole_betrothed: zasnúbenie
+kgPredicateRole_half_sibling: polorodý súrodenec
+kgPredicateRole_ancestor: predok
+kgPredicateRole_descendant: potomok
+kgPredicateRole_same_as: To isté ako
+kgPredicateRole_possibly_same_as: Možno to isté ako
+kgPredicateRole_born_in: Narodenie
+kgPredicateRole_lived_in: Pobyt
+kgPredicateRole_died_in: Smrť
+kgPredicateRole_origin: odtiaľto
+kgPredicateRole_waypoint: tadiaľto
+kgPredicateRole_destination: sem
+kgPassage_secondary: okrajovo
+kgPassage_reference: odkaz
+kgReferredMark: Samotné meno alebo názov v tomto verši nie je, je tu len slovo ako „on“ alebo „tam“.
+kgShowTree: Zobraziť rodokmeň
+kgShowOnMap: Zobraziť na mape
+kgMapOfChapter: Mapa tejto kapitoly
+kgShowTimeline: Zobraziť časovú os
+kgZoomIn: Priblížiť
+kgZoomOut: Oddialiť
+kgTree: Rodokmeň
+kgTreeEmpty: Znalostný graf neobsahuje pre túto osobu žiadne rodinné vzťahy.
+kgTreeOnlySiblings: Známi sú len súrodenci tejto osoby.
+kgTreeOf: "Rodokmeň: %s"
+kgTreeEarlier: Skoršie generácie
+kgTreeLater: Neskoršie generácie
+kgTreeSiblings: Bratia a sestry
+kgOpenPageOf: "Otvoriť stránku: %s"
+kgTreeDashed: "Prerušovaná čiara: neisté"
+kgTreeDotted: "Bodkovaná čiara: predok, medzi nimi je neznámy počet generácií"
+kgTreeDouble: "Dvojitá čiara: manželia alebo partneri"
+kgTreeRing: "Krúžok pod partnerom: dieťa, o ktorom nie je známe, že jeho druhým rodičom je partner uvedený vyššie"
+kgTreeOmitted: Niektoré dlhé čiary sú vynechané. „Rodokmeň ako text“ obsahuje všetky vzťahy.
+kgTreeSons: "Synovia: %s"
+kgTreeDaughters: "Dcéry: %s"
+kgTreeChildren: "Deti: %s"
+kgTreeSome: "u niektorých: %s"
+kgTreeSomeMeans: "„u niektorých“: platí len pre niektoré z detí v rámčeku; stlačením zistíte, pre ktoré"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Rodokmeň ako text
+kgTreeParents: Rodičia
+kgTreeAncestors: Predkovia
+kgMap: Mapa
+kgMapEmpty: Žiadne z tunajších miest nemá známu polohu.
+kgNotLocated: Nelokalizované
+kgMapHint: Ťuknutím na miesto si o ňom prečítate.
+kgMapShowAll: Zobraziť všetky miesta
+kgMapOf: "Mapa: %s"
+kgMapShowPlace: "Zobraziť na mape: %s"
+kgMapClose: Zavrieť
+kgMapSeveral: Na tomto mieste je viacero miest
+kgMapOtherPositions: "Ďalšie navrhované polohy: %s"
+kgMapOtherPosition: iná navrhovaná poloha
+kgMapDoubtPosition: poloha neistá
+kgMapDoubtPlace: nie je isté, či patrí na túto mapu
+kgMapDoubtBoth: "neisté: poloha aj to, či patrí na túto mapu"
+kgMapDoubtJourneyOf: "neistá účasť na tejto ceste: %s"
+kgMapDoubtJourneyIn: "nie je isté, či %s rozpráva o tejto ceste"
+kgMapDoubtPart: nie je isté, či ide o časť tejto cesty
+kgMapDoubtStop: nie je isté, či cesta viedla tadiaľto
+kgMapNoPosition: poloha nie je známa
+kgMapOnlyJourney: Zobraziť len túto cestu
+kgMapOnlyPart: Zobraziť len túto časť
+kgMapLegendDoubt: "Prerušovaná čiara: neisté"
+kgMapLegendSkipped: "Prerušovaná čiara: prechádza miestom, ktorého poloha nie je známa"
+kgMapLegendHollow: "Prázdna značka: neisté"
+kgTimeline: Časová os
+kgTimelineEmpty: Znalostný graf tu neobsahuje žiadne udalosti.
+kgTimelineOf: "Udalosti: %s"
+kgTimelineShowAll: Zobraziť všetky udalosti
+kgYearsAreEstimates: "Roky sú odhady (%s)"
+kgYearUncertain: rok neistý
+kgYearUncertainTitle: Neistý rok
+kgYearUncertainIn: "Rok je neistý. Roky sú odhady (%s)."
+kgYearUncertainText: Rok je neistý.
+kgTimelineTimeUncertain: čas neistý
+kgTimelinePartUncertain: účasť neistá
+kgTimelinePlaceUncertain: miesto neisté
+kgTimelineEarlier: Zobraziť skoršie udalosti
+kgTimelineLater: Zobraziť neskoršie udalosti

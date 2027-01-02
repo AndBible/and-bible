@@ -1230,6 +1230,7 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="book_menu_group_by_category">Seskupit podle kategorie</string>
   <string name="book_menu_show_long_book_name">Zobrazit dlouhý název knihy</string>
   <string name="book_menu_show_progress_bars">Zobrazit ukazatele průběhu</string>
+  <string name="book_menu_high_contrast">Vysoký kontrast</string>
   <string name="book_menu_full_screen">Celá obrazovka</string>
   <string name="reset_workspace_labels">Vymazat nastavení automaticky přiřazovaných a oblíbených štítků této pracovní plochy?</string>
   <string name="clear_auto_assign_labels">Vymazat automaticky přiřazované štítky</string>
@@ -1297,6 +1298,8 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="start_offset">Počáteční posun</string>
   <string name="end_offset">Koncový posun</string>
   <string name="custom_icon">Vlastní ikona</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Veršování</string>
   <string name="last_updated_at">Naposledy aktualizováno</string>
   <string name="bookmark_notes">Poznámky k záložce</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1381,6 +1384,8 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_group_n">Skupina %d</string>
   <string name="disable_sync">Zakázat synchronizaci</string>
   <string name="open_in_window">Otevřít výsledky v okně</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Okno zobrazuje první výsledky: %1$d z %2$d</string>
   <string name="open_result_in_links_window">Otevřít výsledek v okně odkazů</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2013,6 +2018,16 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="show_secret">Zobrazit</string>
   <string name="hide_secret">Skrýt</string>
   <string name="ai_documents_name">AI dokumenty</string>
+  <string name="knowledge_graph_explore">Prozkoumat</string>
+  <string name="knowledge_graph_document_name">Biblický znalostní graf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Osoby, místa, události a témata Bible jako vzájemně propojené stránky</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Mapa</string>
+  <string name="knowledge_graph_timeline">Časová osa</string>
+  <string name="knowledge_graph_tree">Rodokmen</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automaticky generované dokumenty od AI</string>
   <string name="my_document_save_changes">Uložit změny?</string>
   <string name="my_document_no_description">Bez popisu</string>
@@ -2512,6 +2527,14 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="sync_too_old_lead">Tato aplikace je příliš stará na synchronizaci: %s.</string>
   <string name="sync_patch_gap">Synchronizace %s je pozastavena: na serveru chybí změny z jiného zařízení. Příchozí změny ze všech vašich zařízení jsou pozastaveny, dokud chybějící změny nedorazí nebo je nepřeskočíte; změny z tohoto zařízení se nadále nahrávají. Chcete-li je přeskočit, otevřete nastavení synchronizace.</string>
   <string name="sync_upload_refused_report">Vaše změny v %s se nepodařilo nahrát při několika synchronizacích po sobě: server nový soubor odmítá. Změny z vašich ostatních zařízení stále přicházejí. Nahlaste prosím tento problém vývojářům.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: slučování s cloudem bylo přerušeno. Data tohoto zařízení z doby před sloučením jsou obnovena a jeho synchronizace je vypnutá. Chcete-li sloučit znovu, zapněte jeho synchronizaci.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Data, která se používala po přerušení, jsou v automatické záloze %s. Můžete je importovat v nabídce Záloha a obnova.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: slučování s cloudem bylo dříve přerušeno. Data, která se používala po přerušení, jsou v automatické záloze %2$s. Můžete je importovat v nabídce Záloha a obnova.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: slučování s cloudem bylo dříve přerušeno. Data, která jsou nyní na tomto zařízení, se používají dál a jeho synchronizace je vypnutá. Data tohoto zařízení z doby před sloučením jsou v automatické záloze %2$s. Můžete je importovat v nabídce Záloha a obnova.</string>
   <string name="sync_join_waits">Synchronizace %s čeká: její data v cloudu chybí nebo jsou neúplná (jiné zařízení je možná stále kopíruje do cloudu). Na tomto zařízení se nic nezměnilo. Chcete-li se rozhodnout, co dál, otevřete nastavení synchronizace.</string>
   <string name="sync_merge_patch_gap">%s se nepodařilo sloučit: na serveru chybí změny z jiného zařízení. Data tohoto zařízení zůstala beze změny a jeho synchronizace je vypnutá. Zapněte jeho synchronizaci znovu, aby se sloučilo bez chybějících změn, nebo místo toho zkopírujte data z cloudu, čímž se data tohoto zařízení nahradí.</string>
   <string name="sync_merge_skip_gap_lead">Přeskočit chybějící změny a sloučit %s?</string>
@@ -2607,4 +2630,28 @@ bylo spuštěno předčítání mimo stanovený rozsah veršů.
   <string name="welcome_redownload_hint">Nalezeny dřívější dokumenty</string>
   <string name="welcome_redownload_hint_action">Stáhnout znovu</string>
   <string name="error_opening_link">Odkaz nelze otevřít. Nebyla nalezena aplikace, která by zvládla: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Jména, názvy a témata</string>
+  <string name="knowledge_graph_people">Osoby</string>
+  <string name="knowledge_graph_places">Místa</string>
+  <string name="knowledge_graph_events">Události</string>
+  <string name="knowledge_graph_themes">Témata</string>
+  <string name="knowledge_graph_groups">Skupiny</string>
+  <string name="knowledge_graph_beings">Duchovní bytosti</string>
+  <string name="knowledge_graph_things">Věci</string>
+  <string name="knowledge_graph_person">Osoba</string>
+  <string name="knowledge_graph_place">Místo</string>
+  <string name="knowledge_graph_event">Událost</string>
+  <string name="knowledge_graph_theme">Téma</string>
+  <string name="knowledge_graph_group">Skupina</string>
+  <string name="knowledge_graph_being">Duchovní bytost</string>
+  <string name="knowledge_graph_thing">Věc</string>
+  <string name="knowledge_graph_expand">Rozbalit: %1$s</string>
+  <string name="knowledge_graph_collapse">Sbalit: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Úroveň %1$d</string>
+  <string name="knowledge_graph_no_matches">Žádné shody</string>
+  <string name="knowledge_graph_not_installed">Biblický znalostní graf není nainstalován.</string>
+  <string name="knowledge_graph_results_cut">Počet zobrazených položek je omezen na %1$d. Chcete-li seznam zúžit, napište více písmen.</string>
+  <string name="knowledge_graph_themes_cut">Některé seznamy témat zobrazují jen první položky (limit: %1$d). Ostatní najdete vyhledáváním.</string>
 </resources>

@@ -1227,6 +1227,7 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="book_menu_group_by_category">Группировать книги по категориям</string>
   <string name="book_menu_show_long_book_name">Показать длинное название книги</string>
   <string name="book_menu_show_progress_bars">Показать индикаторы прогресса</string>
+  <string name="book_menu_high_contrast">Высокий контраст</string>
   <string name="book_menu_full_screen">Полный экран</string>
   <string name="reset_workspace_labels">Вы хотите сбросить настройки автоматического назначения и любимых ярлыков для этой рабочей области?</string>
   <string name="clear_auto_assign_labels">Очистить автоназначаемые метки</string>
@@ -1294,6 +1295,8 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="start_offset">Начальное смещение</string>
   <string name="end_offset">Конечное смещение</string>
   <string name="custom_icon">Пользовательский значок</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Версификация</string>
   <string name="last_updated_at">Последнее обновление</string>
   <string name="bookmark_notes">Заметки к закладке</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1378,6 +1381,8 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="sync_group_n">Группа %d</string>
   <string name="disable_sync">Отключить синхронизацию</string>
   <string name="open_in_window">Открыть результаты в окне</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">В окне показаны первые %1$d из %2$d результатов</string>
   <string name="open_result_in_links_window">Открыть результат в окне ссылок</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2010,6 +2015,16 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="show_secret">Показать</string>
   <string name="hide_secret">Скрыть</string>
   <string name="ai_documents_name">Документы ИИ</string>
+  <string name="knowledge_graph_explore">Исследовать</string>
+  <string name="knowledge_graph_document_name">Библейский граф знаний</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Люди, места, события и темы Библии в виде связанных страниц</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Карта</string>
+  <string name="knowledge_graph_timeline">Лента времени</string>
+  <string name="knowledge_graph_tree">Родословное древо</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Автоматически созданные ИИ документы</string>
   <string name="my_document_save_changes">Сохранить изменения?</string>
   <string name="my_document_no_description">Нет описания</string>
@@ -2509,6 +2524,14 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="sync_too_old_lead">Это приложение слишком старое для синхронизации: %s.</string>
   <string name="sync_patch_gap">Синхронизация «%s» приостановлена: на сервере отсутствуют изменения с другого устройства. Входящие изменения со всех ваших устройств приостановлены, пока недостающие изменения не поступят или вы их не пропустите; ваши изменения на этом устройстве по-прежнему загружаются. Чтобы пропустить их, откройте настройки синхронизации.</string>
   <string name="sync_upload_refused_report">Ваши изменения в «%s» не удалось загрузить при нескольких синхронизациях подряд: сервер отклоняет новый файл. Изменения с ваших других устройств по-прежнему поступают. Пожалуйста, сообщите об этой проблеме разработчикам.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: объединение с облаком было прервано. Собственные данные этого устройства, какими они были до объединения, восстановлены, а его синхронизация отключена. Чтобы объединить данные снова, включите синхронизацию.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Данные, которые использовались после прерывания, находятся в автоматической резервной копии %s. Их можно импортировать в разделе «Бэкап &amp; Восстановление».</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: объединение с облаком ранее было прервано. Данные, которые использовались после прерывания, находятся в автоматической резервной копии %2$s. Их можно импортировать в разделе «Бэкап &amp; Восстановление».</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: объединение с облаком ранее было прервано. Данные, которые сейчас находятся на этом устройстве, продолжают использоваться, а его синхронизация отключена. Данные этого устройства, какими они были до объединения, находятся в автоматической резервной копии %2$s. Их можно импортировать в разделе «Бэкап &amp; Восстановление».</string>
   <string name="sync_join_waits">Синхронизация «%s» ожидает: её данные в облаке отсутствуют или неполные (возможно, другое устройство ещё копирует свои данные в облако). На этом устройстве ничего не изменилось. Чтобы решить, что делать, откройте настройки синхронизации.</string>
   <string name="sync_merge_patch_gap">Не удалось объединить «%s»: на сервере отсутствуют изменения с другого устройства. Данные этого устройства не изменены, его синхронизация отключена. Снова включите синхронизацию, чтобы объединить данные без недостающих изменений, или вместо этого скопируйте данные из облака, что заменит собственные данные этого устройства.</string>
   <string name="sync_merge_skip_gap_lead">Пропустить недостающие изменения и объединить «%s»?</string>
@@ -2604,4 +2627,28 @@ http://www.heartlight.org, разрешение предоставлено
   <string name="welcome_redownload_hint">Найдены ранее установленные ресурсы</string>
   <string name="welcome_redownload_hint_action">Скачать снова</string>
   <string name="error_opening_link">Не удалось открыть ссылку. Не найдено приложение для обработки: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Имена и темы</string>
+  <string name="knowledge_graph_people">Люди</string>
+  <string name="knowledge_graph_places">Места</string>
+  <string name="knowledge_graph_events">События</string>
+  <string name="knowledge_graph_themes">Темы</string>
+  <string name="knowledge_graph_groups">Группы</string>
+  <string name="knowledge_graph_beings">Духовные существа</string>
+  <string name="knowledge_graph_things">Предметы</string>
+  <string name="knowledge_graph_person">Человек</string>
+  <string name="knowledge_graph_place">Место</string>
+  <string name="knowledge_graph_event">Событие</string>
+  <string name="knowledge_graph_theme">Тема</string>
+  <string name="knowledge_graph_group">Группа</string>
+  <string name="knowledge_graph_being">Духовное существо</string>
+  <string name="knowledge_graph_thing">Предмет</string>
+  <string name="knowledge_graph_expand">Развернуть: %1$s</string>
+  <string name="knowledge_graph_collapse">Свернуть: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Уровень %1$d</string>
+  <string name="knowledge_graph_no_matches">Совпадений нет</string>
+  <string name="knowledge_graph_not_installed">Библейский граф знаний не установлен.</string>
+  <string name="knowledge_graph_results_cut">Показаны только первые %1$d. Введите больше букв, чтобы сузить список.</string>
+  <string name="knowledge_graph_themes_cut">В некоторых списках тем показаны только первые %1$d. Остальные можно найти через поиск.</string>
 </resources>

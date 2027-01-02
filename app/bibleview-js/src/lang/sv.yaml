@@ -65,6 +65,7 @@ verseShare: Dela
 verseSpeak: Läs upp
 verseCompare: Jämför
 verseMemorize: Memorera
+exploreButton: Utforska
 verseNote: Anteckning
 verseMyNotes: Egna anteckningar
 verseParagraphBreak: Stycke
@@ -131,3 +132,190 @@ aiDocumentDelete: Radera
 aiDocumentsName: AI-dokument
 aiGeneratedBy: "Genererad av %s"
 aiGeneratedByWithModel: "Genererad av %s (%s)"
+kgGraphName: Bibelns kunskapsgraf
+kgStart: Startsida
+kgExplore: Utforska
+kgWord: Ord
+kgChoice: Välj
+kgChoiceSeveral: Flera personer eller platser har det här namnet
+kgChoiceOne: Vad det här namnet kan betyda
+kgChoiceReferred: Vem eller vad det här ordet syftar på
+kgNotThisOne: Fel träff? Andra med samma namn här
+kgNotThisOneReferred: Fel träff? Andra här
+kgOpenPage: Öppna sidan
+kgOpenStart: Öppna startsidan
+kgOpenDictionary: Öppna i lexikonet
+kgTabSeveral: Flera
+kgTabThemes: Teman
+kgShowAll: "Visa alla (%s)"
+kgPartOf: "%1$s av %2$s"
+kgLoading: Laddar…
+kgLoadFailed: Det här kunde inte läsas in.
+kgSources: Källor
+kgNothingHere: Det finns inget om de här verserna i kunskapsgrafen.
+kgNotFoundTitle: Sidan hittades inte
+kgNotFound: Den installerade versionen av kunskapsgrafen har inte den här sidan.
+kgUnavailableTitle: Inte tillgänglig
+kgUnavailable: Kunskapsgrafen är inte installerad, eller så kan den här versionen av appen inte läsa den.
+kgOtherNames: Kallas även
+kgDictionary: Lexikon
+kgRoute: Rutt
+kgOthers: "Andra: %s"
+kgMentionCount: "omnämnanden: %s"
+kgMentionTotal: "Omnämnanden: %s"
+kgConfidence: "säkerhet %s %%"
+kgAbout: "omkring %s"
+kgAboutIn: "omkring %1$s (%2$s)"
+kgYearBc: "%s f.Kr."
+kgYearAd: "%s e.Kr."
+kgYearsBcToAd: "%1$s f.Kr. – %2$s e.Kr."
+kgChronology_ussher: Usshers kronologi
+kgCertainty_uncertain: osäker
+kgType_person: Person
+kgType_group: Grupp
+kgType_being: Andeväsen
+kgType_place: Plats
+kgType_event: Händelse
+kgType_theme: Tema
+kgType_thing: Föremål
+kgTypes_person: Personer
+kgTypes_group: Grupper
+kgTypes_being: Andeväsen
+kgTypes_place: Platser
+kgTypes_event: Händelser
+kgTypes_theme: Teman
+kgTypes_thing: Föremål
+kgFact_role: Roll
+kgFact_tribe: Stam
+kgFact_age_at_death: Ålder vid döden
+kgFact_occupation: Yrke
+kgSection_family: Familj
+kgSection_family_father: Far
+kgSection_family_mother: Mor
+kgSection_family_partners: Partner
+kgSection_family_children: Barn
+kgSection_family_siblings: Syskon
+kgSection_family_kin: Släktingar
+kgSection_sameAs: Identitet
+kgSection_memberOf: Medlem i
+kgSection_members: Medlemmar
+kgSection_places: Platser
+kgSection_people: Personer
+kgSection_partOf: Del av
+kgSection_parts: Delar
+kgSection_events: Händelser
+kgSection_participants: Vem och vad
+kgSection_location: Plats
+kgSection_location_origin: Från
+kgSection_location_waypoint: Genom
+kgSection_location_destination: Till
+kgSection_before: Tidigare
+kgSection_after: Senare
+kgSection_time: Tid
+kgSection_time_birth: Födelse
+kgSection_time_event: Tid
+kgSection_time_death: Död
+kgSection_themes: Teman
+kgSection_broader: Bredare teman
+kgSection_narrower: Snävare teman
+kgSection_related: Relaterat
+kgNearby: Platser i närheten
+kgSection_contrast: Motsats
+kgSection_words: Ord
+kgSection_tagged: Kopplat till detta tema
+kgPassage: Bibelställe
+kgSection_passages_primary: Huvudställen
+kgSection_passages_secondary: Andra ställen
+kgSection_passages_reference: Omtalas i
+kgSection_locations: Möjliga lägen
+kgSection_mentions: Omnämnanden
+kgSection_named: Nämns vid namn här
+kgSection_referred: Omtalas utan namn
+kgSection_others: Handlar även om
+kgSection_candidates: Möjliga här
+kgSection_entities: Kopplat till detta ord
+kgPredicateRole_legal: juridisk
+kgPredicateRole_adoptive: genom adoption
+kgPredicateRole_step: styvrelation
+kgPredicateRole_concubine: konkubinat
+kgPredicateRole_betrothed: trolovning
+kgPredicateRole_half_sibling: halvsyskon
+kgPredicateRole_ancestor: förfader
+kgPredicateRole_descendant: ättling
+kgPredicateRole_same_as: Samma som
+kgPredicateRole_possibly_same_as: Möjligen samma som
+kgPredicateRole_born_in: Född
+kgPredicateRole_lived_in: Bodde
+kgPredicateRole_died_in: Död
+kgPredicateRole_origin: härifrån
+kgPredicateRole_waypoint: genom denna plats
+kgPredicateRole_destination: hit
+kgPassage_secondary: i förbigående
+kgPassage_reference: omtalas
+kgReferredMark: Själva namnet finns inte i den här versen, bara ett ord som ”han” eller ”där”.
+kgShowTree: Visa släktträd
+kgShowOnMap: Visa på kartan
+kgMapOfChapter: Karta över det här kapitlet
+kgShowTimeline: Visa tidslinje
+kgZoomIn: Zooma in
+kgZoomOut: Zooma ut
+kgTree: Släktträd
+kgTreeEmpty: Kunskapsgrafen har inga släktrelationer för den här personen.
+kgTreeOnlySiblings: Endast den här personens syskon är kända.
+kgTreeOf: "Släktträd: %s"
+kgTreeEarlier: Tidigare generationer
+kgTreeLater: Senare generationer
+kgTreeSiblings: Bröder och systrar
+kgOpenPageOf: "Öppna sidan om %s"
+kgTreeDashed: "Streckad linje: osäker"
+kgTreeDotted: "Prickad linje: en förfader, med okänt antal generationer emellan"
+kgTreeDouble: "Dubbel linje: partner"
+kgTreeRing: "Ring, under en partner: ett barn vars andra förälder inte är känd som partnern ovanför"
+kgTreeOmitted: Några långa linjer har utelämnats. ”Trädet som text” har alla relationer.
+kgTreeSons: "%s söner"
+kgTreeDaughters: "%s döttrar"
+kgTreeChildren: "%s barn"
+kgTreeSome: "vissa: %s"
+kgTreeSomeMeans: "”vissa”: gäller några av barnen i rutan; tryck på den för att se vilka"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Trädet som text
+kgTreeParents: Föräldrar
+kgTreeAncestors: Förfäder
+kgMap: Karta
+kgMapEmpty: Ingen plats här har ett känt läge.
+kgNotLocated: Ej lokaliserade
+kgMapHint: Tryck på en plats för att läsa om den.
+kgMapShowAll: Visa alla platser
+kgMapOf: "Karta: %s"
+kgMapShowPlace: "Visa %s på kartan"
+kgMapClose: Stäng
+kgMapSeveral: Flera platser här
+kgMapOtherPositions: "Andra föreslagna lägen: %s"
+kgMapOtherPosition: ett annat föreslaget läge
+kgMapDoubtPosition: osäkert läge
+kgMapDoubtPlace: osäkert om den hör till den här kartan
+kgMapDoubtBoth: "osäkert: dess läge och om den hör till den här kartan"
+kgMapDoubtJourneyOf: "osäkert om %s hör till den här resan"
+kgMapDoubtJourneyIn: "osäkert om %s berättar om den här resan"
+kgMapDoubtPart: osäkert om detta är en del av resan
+kgMapDoubtStop: osäkert om resan gick hit
+kgMapNoPosition: okänt läge
+kgMapOnlyJourney: Visa endast den här resan
+kgMapOnlyPart: Visa endast den här delen
+kgMapLegendDoubt: "Streckad linje: osäker"
+kgMapLegendSkipped: "Streckad linje: går genom en plats vars läge är okänt"
+kgMapLegendHollow: "Ihåligt märke: osäker"
+kgTimeline: Tidslinje
+kgTimelineEmpty: Kunskapsgrafen har inga händelser här.
+kgTimelineOf: "Händelser: %s"
+kgTimelineShowAll: Visa alla händelser
+kgYearsAreEstimates: "Årtalen är uppskattningar (%s)"
+kgYearUncertain: osäkert årtal
+kgYearUncertainTitle: Osäkert årtal
+kgYearUncertainIn: "Årtalet är osäkert. Årtalen är uppskattningar (%s)."
+kgYearUncertainText: Årtalet är osäkert.
+kgTimelineTimeUncertain: osäker tidpunkt
+kgTimelinePartUncertain: osäker medverkan
+kgTimelinePlaceUncertain: osäker plats
+kgTimelineEarlier: Visa tidigare händelser
+kgTimelineLater: Visa senare händelser

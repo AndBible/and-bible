@@ -65,6 +65,7 @@ verseShare: 공유
 verseSpeak: 읽기
 verseCompare: 비교
 verseMemorize: 암송
+exploreButton: 둘러보기
 verseNote: 노트
 verseMyNotes: 내 노트
 verseParagraphBreak: 단락
@@ -131,3 +132,190 @@ aiDocumentDelete: 삭제
 aiDocumentsName: AI 문서
 aiGeneratedBy: "%s에서 생성됨"
 aiGeneratedByWithModel: "%s (%s)에서 생성됨"
+kgGraphName: 성경 지식 그래프
+kgStart: 시작 페이지
+kgExplore: 둘러보기
+kgWord: 단어
+kgChoice: 선택
+kgChoiceSeveral: 이 이름을 가진 인물이나 장소가 둘 이상입니다
+kgChoiceOne: 이 이름이 가리킬 수 있는 대상
+kgChoiceReferred: 이 단어가 가리키는 대상
+kgNotThisOne: 찾는 항목이 아닌가요? 여기의 같은 이름 다른 항목
+kgNotThisOneReferred: 찾는 항목이 아닌가요? 여기의 다른 항목
+kgOpenPage: 페이지 열기
+kgOpenStart: 시작 페이지 열기
+kgOpenDictionary: 사전에서 열기
+kgTabSeveral: 여러 항목
+kgTabThemes: 주제
+kgShowAll: "모두 보기 (%s)"
+kgPartOf: "%2$s개 중 %1$s개"
+kgLoading: 불러오는 중…
+kgLoadFailed: 읽을 수 없습니다.
+kgSources: 출처
+kgNothingHere: 지식 그래프에는 이 구절들에 관한 내용이 없습니다.
+kgNotFoundTitle: 페이지를 찾을 수 없음
+kgNotFound: 설치된 버전의 지식 그래프에는 이 페이지가 없습니다.
+kgUnavailableTitle: 사용할 수 없음
+kgUnavailable: 지식 그래프가 설치되어 있지 않거나 이 버전의 앱에서 읽을 수 없습니다.
+kgOtherNames: 다른 이름
+kgDictionary: 사전
+kgRoute: 경로
+kgOthers: "다른 견해: %s"
+kgMentionCount: "언급: %s"
+kgMentionTotal: "언급: %s"
+kgConfidence: "신뢰도 %s %%"
+kgAbout: "약 %s"
+kgAboutIn: "약 %1$s (%2$s)"
+kgYearBc: "주전 %s년"
+kgYearAd: "주후 %s년"
+kgYearsBcToAd: "주전 %1$s년 – 주후 %2$s년"
+kgChronology_ussher: 어셔 연대기
+kgCertainty_uncertain: 불확실
+kgType_person: 인물
+kgType_group: 집단
+kgType_being: 영적 존재
+kgType_place: 장소
+kgType_event: 사건
+kgType_theme: 주제
+kgType_thing: 사물
+kgTypes_person: 인물
+kgTypes_group: 집단
+kgTypes_being: 영적 존재
+kgTypes_place: 장소
+kgTypes_event: 사건
+kgTypes_theme: 주제
+kgTypes_thing: 사물
+kgFact_role: 역할
+kgFact_tribe: 지파
+kgFact_age_at_death: 사망 당시 나이
+kgFact_occupation: 직업
+kgSection_family: 가족
+kgSection_family_father: 아버지
+kgSection_family_mother: 어머니
+kgSection_family_partners: 배우자
+kgSection_family_children: 자녀
+kgSection_family_siblings: 형제자매
+kgSection_family_kin: 친척
+kgSection_sameAs: 동일 인물·대상
+kgSection_memberOf: 소속
+kgSection_members: 구성원
+kgSection_places: 장소
+kgSection_people: 인물
+kgSection_partOf: 상위 항목
+kgSection_parts: 하위 항목
+kgSection_events: 사건
+kgSection_participants: 관련 인물과 대상
+kgSection_location: 장소
+kgSection_location_origin: 출발지
+kgSection_location_waypoint: 경유지
+kgSection_location_destination: 도착지
+kgSection_before: 이전
+kgSection_after: 이후
+kgSection_time: 시기
+kgSection_time_birth: 출생
+kgSection_time_event: 시기
+kgSection_time_death: 사망
+kgSection_themes: 주제
+kgSection_broader: 상위 주제
+kgSection_narrower: 하위 주제
+kgSection_related: 관련 항목
+kgNearby: 가까운 장소
+kgSection_contrast: 대조
+kgSection_words: 원어 단어
+kgSection_tagged: 이 주제와 연결된 항목
+kgPassage: 본문
+kgSection_passages_primary: 주요 본문
+kgSection_passages_secondary: 기타 본문
+kgSection_passages_reference: 다시 언급한 본문
+kgSection_locations: 추정 위치
+kgSection_mentions: 언급
+kgSection_named: 여기에 이름이 나옴
+kgSection_referred: 이름 없이 언급됨
+kgSection_others: 함께 다루는 항목
+kgSection_candidates: 여기서 가능한 대상
+kgSection_entities: 이 단어와 연결된 항목
+kgPredicateRole_legal: 법적
+kgPredicateRole_adoptive: 입양
+kgPredicateRole_step: 의붓
+kgPredicateRole_concubine: 첩 관계
+kgPredicateRole_betrothed: 정혼
+kgPredicateRole_half_sibling: 이복·동복
+kgPredicateRole_ancestor: 조상
+kgPredicateRole_descendant: 후손
+kgPredicateRole_same_as: "동일:"
+kgPredicateRole_possibly_same_as: "동일 가능성:"
+kgPredicateRole_born_in: 출생
+kgPredicateRole_lived_in: 거주
+kgPredicateRole_died_in: 사망
+kgPredicateRole_origin: 여기서 출발
+kgPredicateRole_waypoint: 여기를 경유
+kgPredicateRole_destination: 여기에 도착
+kgPassage_secondary: 간략히 언급
+kgPassage_reference: 다시 언급
+kgReferredMark: 이 구절에는 이름 자체가 없고 “그”나 “거기” 같은 말만 있습니다.
+kgShowTree: 가계도 보기
+kgShowOnMap: 지도에서 보기
+kgMapOfChapter: 이 장의 지도
+kgShowTimeline: 타임라인 보기
+kgZoomIn: 확대
+kgZoomOut: 축소
+kgTree: 가계도
+kgTreeEmpty: 지식 그래프에 이 인물의 가족 관계가 없습니다.
+kgTreeOnlySiblings: 이 인물은 형제자매만 알려져 있습니다.
+kgTreeOf: "가계도: %s"
+kgTreeEarlier: 윗세대
+kgTreeLater: 아랫세대
+kgTreeSiblings: 형제자매
+kgOpenPageOf: "%s 페이지 열기"
+kgTreeDashed: "파선: 불확실"
+kgTreeDotted: "점선: 조상, 사이의 세대 수는 알 수 없음"
+kgTreeDouble: "이중선: 배우자"
+kgTreeRing: "배우자 아래의 고리: 다른 부모가 위의 배우자인지 알려지지 않은 자녀"
+kgTreeOmitted: 일부 긴 선은 생략되었습니다. “텍스트로 보는 가계도”에 모든 관계가 있습니다.
+kgTreeSons: "아들 %s명"
+kgTreeDaughters: "딸 %s명"
+kgTreeChildren: "자녀 %s명"
+kgTreeSome: "일부 %s"
+kgTreeSomeMeans: "“일부”: 상자 안의 자녀 중 일부에게만 해당합니다. 누가 해당하는지 보려면 상자를 누르세요"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: 텍스트로 보는 가계도
+kgTreeParents: 부모
+kgTreeAncestors: 조상
+kgMap: 지도
+kgMapEmpty: 여기에는 위치가 알려진 장소가 없습니다.
+kgNotLocated: 위치 미상
+kgMapHint: 장소를 탭하면 설명을 읽을 수 있습니다.
+kgMapShowAll: 모든 장소 보기
+kgMapOf: "지도: %s"
+kgMapShowPlace: "지도에서 %s 보기"
+kgMapClose: 닫기
+kgMapSeveral: 여기에 여러 장소가 있음
+kgMapOtherPositions: "다른 추정 위치: %s"
+kgMapOtherPosition: 다른 추정 위치
+kgMapDoubtPosition: 위치 불확실
+kgMapDoubtPlace: 이 지도에 속하는지 불확실
+kgMapDoubtBoth: "불확실: 위치와 이 지도에 속하는지 여부"
+kgMapDoubtJourneyOf: "%s의 이 여정 참여 여부 불확실"
+kgMapDoubtJourneyIn: "%s 본문이 이 여정을 말하는지 불확실"
+kgMapDoubtPart: 이 여정의 일부인지 불확실
+kgMapDoubtStop: 여정이 이곳을 거쳤는지 불확실
+kgMapNoPosition: 위치를 알 수 없음
+kgMapOnlyJourney: 이 여정만 보기
+kgMapOnlyPart: 이 구간만 보기
+kgMapLegendDoubt: "파선: 불확실"
+kgMapLegendSkipped: "파선: 위치를 알 수 없는 장소를 거침"
+kgMapLegendHollow: "속이 빈 표시: 불확실"
+kgTimeline: 타임라인
+kgTimelineEmpty: 지식 그래프에 여기에 해당하는 사건이 없습니다.
+kgTimelineOf: "%s 관련 사건"
+kgTimelineShowAll: 모든 사건 보기
+kgYearsAreEstimates: "연도는 추정치입니다 (%s)"
+kgYearUncertain: 연도 불확실
+kgYearUncertainTitle: 불확실한 연도
+kgYearUncertainIn: "연도가 불확실합니다. 연도는 추정치입니다 (%s)."
+kgYearUncertainText: 연도가 불확실합니다.
+kgTimelineTimeUncertain: 시기 불확실
+kgTimelinePartUncertain: 관여 여부 불확실
+kgTimelinePlaceUncertain: 장소 불확실
+kgTimelineEarlier: 이전 사건 보기
+kgTimelineLater: 이후 사건 보기

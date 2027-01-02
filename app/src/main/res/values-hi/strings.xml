@@ -1218,6 +1218,7 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="book_menu_group_by_category">श्रेणी के अनुसार पुस्तकें समूहित करें</string>
   <string name="book_menu_show_long_book_name">लंबा पुस्तक नाम दिखाएं</string>
   <string name="book_menu_show_progress_bars">प्रगति बार दिखाएं</string>
+  <string name="book_menu_high_contrast">उच्च कंट्रास्ट</string>
   <string name="book_menu_full_screen">फुलस्क्रीन</string>
   <string name="reset_workspace_labels">क्या आप इस कार्यक्षेत्र के लिए ऑटो-असाइन और पसंदीदा सेटिंग्स रीसेट करना चाहते हैं?</string>
   <string name="clear_auto_assign_labels">स्वतः-दिए जाने वाले लेबल साफ़ करें</string>
@@ -1285,6 +1286,8 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="start_offset">आरंभ ऑफ़सेट</string>
   <string name="end_offset">अंत ऑफ़सेट</string>
   <string name="custom_icon">कस्टम आइकन</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">छंद क्रमांकन</string>
   <string name="last_updated_at">अंतिम अपडेट</string>
   <string name="bookmark_notes">बुकमार्क नोट्स</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1354,6 +1357,8 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="sync_group_n">समूह %d</string>
   <string name="disable_sync">सिंक्रनाइज़ेशन अक्षम करें</string>
   <string name="open_in_window">परिणाम एक विंडो में खोलें</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">विंडो में %2$d में से पहले %1$d परिणाम दिखाए गए हैं</string>
   <string name="open_result_in_links_window">परिणाम को लिंक विंडो में खोलें</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1978,6 +1983,16 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="show_secret">दिखाएँ</string>
   <string name="hide_secret">छिपाएँ</string>
   <string name="ai_documents_name">AI दस्तावेज़</string>
+  <string name="knowledge_graph_explore">खोजबीन करें</string>
+  <string name="knowledge_graph_document_name">बाइबिल ज्ञान ग्राफ़</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">बाइबिल के लोग, स्थान, घटनाएँ और विषय, आपस में जुड़े पेजों के रूप में</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">मानचित्र</string>
+  <string name="knowledge_graph_timeline">समयरेखा</string>
+  <string name="knowledge_graph_tree">वंश वृक्ष</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">AI द्वारा स्वचालित रूप से बनाए गए दस्तावेज़</string>
   <string name="my_document_save_changes">बदलाव सहेजें?</string>
   <string name="my_document_no_description">कोई विवरण नहीं</string>
@@ -2463,6 +2478,14 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="sync_too_old_lead">यह ऐप %s को सिंक करने के लिए बहुत पुराना है।</string>
   <string name="sync_patch_gap">%s का सिंक रुका हुआ है: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। आपके सभी डिवाइसों से आने वाले बदलाव तब तक रुके रहेंगे जब तक छूटे हुए बदलाव आ नहीं जाते या आप उन्हें छोड़ नहीं देते; इस डिवाइस के आपके बदलाव अब भी अपलोड हो रहे हैं। उन्हें छोड़ने के लिए सिंक सेटिंग्स खोलें।</string>
   <string name="sync_upload_refused_report">%s में आपके बदलाव लगातार कई सिंक में अपलोड नहीं हो सके: सर्वर नई फ़ाइल को अस्वीकार कर रहा है। आपके अन्य डिवाइसों के बदलाव अब भी आ रहे हैं। कृपया इस समस्या की सूचना डेवलपरों को दें।</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: क्लाउड के साथ मर्ज करना बीच में रुक गया था। इस डिवाइस का मर्ज से पहले का अपना डेटा वापस आ गया है और इसका सिंक बंद है। फिर से मर्ज करने के लिए इसका सिंक चालू करें।</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">रुकावट के बाद जो डेटा उपयोग में था, वह स्वचालित बैकअप %s में है। आप उसे बैकअप &amp; रिस्टोर में आयात कर सकते हैं।</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: क्लाउड के साथ मर्ज करना पहले बीच में रुक गया था। रुकावट के बाद जो डेटा उपयोग में था, वह स्वचालित बैकअप %2$s में है। आप उसे बैकअप &amp; रिस्टोर में आयात कर सकते हैं।</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: क्लाउड के साथ मर्ज करना पहले बीच में रुक गया था। इस डिवाइस पर अभी मौजूद डेटा उपयोग में बना रहेगा और इसका सिंक बंद है। इस डिवाइस का मर्ज से पहले का डेटा स्वचालित बैकअप %2$s में है। आप उसे बैकअप &amp; रिस्टोर में आयात कर सकते हैं।</string>
   <string name="sync_join_waits">%s का सिंक इंतज़ार कर रहा है: क्लाउड में उसका डेटा गायब है या अधूरा है (हो सकता है कोई दूसरा डिवाइस अभी अपना डेटा क्लाउड में कॉपी कर रहा हो)। इस डिवाइस पर कुछ भी नहीं बदला है। आगे क्या करना है, यह तय करने के लिए सिंक सेटिंग खोलें।</string>
   <string name="sync_merge_patch_gap">%s का विलय नहीं हो सका: दूसरे डिवाइस के बदलाव सर्वर पर नहीं मिल रहे हैं। इस डिवाइस का डेटा अपरिवर्तित है और इसका सिंक बंद है। छूटे हुए बदलावों के बिना विलय करने के लिए इसका सिंक फिर चालू करें, या इसके बजाय क्लाउड का डेटा कॉपी करें, जो इस डिवाइस के अपने डेटा को बदल देता है।</string>
   <string name="sync_merge_skip_gap_lead">छूटे हुए बदलाव छोड़कर %s का विलय करें?</string>
@@ -2550,4 +2573,28 @@ Wholesome Words के सौजन्य से, http://www.wholesomewords.org/
   <string name="welcome_redownload_hint">पहले के दस्तावेज़ मिले</string>
   <string name="welcome_redownload_hint_action">दोबारा डाउनलोड करें</string>
   <string name="error_opening_link">लिंक नहीं खुल सका। इसे संभालने के लिए कोई ऐप नहीं मिला: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">नाम और विषय</string>
+  <string name="knowledge_graph_people">लोग</string>
+  <string name="knowledge_graph_places">स्थान</string>
+  <string name="knowledge_graph_events">घटनाएँ</string>
+  <string name="knowledge_graph_themes">विषय</string>
+  <string name="knowledge_graph_groups">समूह</string>
+  <string name="knowledge_graph_beings">आत्मिक प्राणी</string>
+  <string name="knowledge_graph_things">वस्तुएँ</string>
+  <string name="knowledge_graph_person">व्यक्ति</string>
+  <string name="knowledge_graph_place">स्थान</string>
+  <string name="knowledge_graph_event">घटना</string>
+  <string name="knowledge_graph_theme">विषय</string>
+  <string name="knowledge_graph_group">समूह</string>
+  <string name="knowledge_graph_being">आत्मिक प्राणी</string>
+  <string name="knowledge_graph_thing">वस्तु</string>
+  <string name="knowledge_graph_expand">%1$s को फैलाएँ</string>
+  <string name="knowledge_graph_collapse">%1$s को समेटें</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">स्तर %1$d</string>
+  <string name="knowledge_graph_no_matches">कोई मिलान नहीं</string>
+  <string name="knowledge_graph_not_installed">बाइबिल ज्ञान ग्राफ़ इंस्टॉल नहीं है।</string>
+  <string name="knowledge_graph_results_cut">केवल पहले %1$d दिखाए गए हैं। सूची को छोटा करने के लिए और अक्षर लिखें।</string>
+  <string name="knowledge_graph_themes_cut">विषयों की कुछ सूचियों में केवल पहले %1$d ही दिखाए जाते हैं। बाकी को पाने के लिए खोजें।</string>
 </resources>

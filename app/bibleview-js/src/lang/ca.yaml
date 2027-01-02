@@ -65,6 +65,7 @@ verseShare: Comparteix
 verseSpeak: Parla
 verseCompare: Compara
 verseMemorize: Memoritza
+exploreButton: Explora
 verseNote: Nota
 verseMyNotes: Les meves notes
 verseParagraphBreak: Paràgraf
@@ -131,3 +132,190 @@ aiDocumentDelete: Suprimeix
 aiDocumentsName: "Documents d'IA"
 aiGeneratedBy: "Generat per %s"
 aiGeneratedByWithModel: "Generat per %s (%s)"
+kgGraphName: Graf de coneixement bíblic
+kgStart: Pàgina d’inici
+kgExplore: Explora
+kgWord: Paraula
+kgChoice: Tria
+kgChoiceSeveral: Més d’una persona o lloc té aquest nom
+kgChoiceOne: Què pot designar aquest nom
+kgChoiceReferred: A qui o a què es refereix aquesta paraula
+kgNotThisOne: No és el que busques? Altres amb aquest nom aquí
+kgNotThisOneReferred: No és el que busques? Altres aquí
+kgOpenPage: Obre la pàgina
+kgOpenStart: Obre la pàgina d’inici
+kgOpenDictionary: Obre al diccionari
+kgTabSeveral: Diversos
+kgTabThemes: Temes
+kgShowAll: "Mostra-ho tot (%s)"
+kgPartOf: "%1$s de %2$s"
+kgLoading: S’està carregant…
+kgLoadFailed: No s’ha pogut llegir.
+kgSources: Fonts
+kgNothingHere: El graf de coneixement no té res sobre aquests versets.
+kgNotFoundTitle: No s’ha trobat la pàgina
+kgNotFound: La versió instal·lada del graf de coneixement no té aquesta pàgina.
+kgUnavailableTitle: No disponible
+kgUnavailable: El graf de coneixement no està instal·lat, o aquesta versió de l’aplicació no el pot llegir.
+kgOtherNames: També anomenat
+kgDictionary: Diccionari
+kgRoute: Itinerari
+kgOthers: "Altres: %s"
+kgMentionCount: "mencions: %s"
+kgMentionTotal: "Mencions: %s"
+kgConfidence: "fiabilitat %s %%"
+kgAbout: "aprox. %s"
+kgAboutIn: "aprox. %1$s (%2$s)"
+kgYearBc: "%s aC"
+kgYearAd: "%s dC"
+kgYearsBcToAd: "%1$s aC – %2$s dC"
+kgChronology_ussher: cronologia d’Ussher
+kgCertainty_uncertain: incert
+kgType_person: Persona
+kgType_group: Grup
+kgType_being: Ésser espiritual
+kgType_place: Lloc
+kgType_event: Esdeveniment
+kgType_theme: Tema
+kgType_thing: Cosa
+kgTypes_person: Persones
+kgTypes_group: Grups
+kgTypes_being: Éssers espirituals
+kgTypes_place: Llocs
+kgTypes_event: Esdeveniments
+kgTypes_theme: Temes
+kgTypes_thing: Coses
+kgFact_role: Paper
+kgFact_tribe: Tribu
+kgFact_age_at_death: Edat en morir
+kgFact_occupation: Ofici
+kgSection_family: Família
+kgSection_family_father: Pare
+kgSection_family_mother: Mare
+kgSection_family_partners: Parelles
+kgSection_family_children: Fills
+kgSection_family_siblings: Germans i germanes
+kgSection_family_kin: Parents
+kgSection_sameAs: Identitat
+kgSection_memberOf: Membre de
+kgSection_members: Membres
+kgSection_places: Llocs
+kgSection_people: Persones
+kgSection_partOf: Forma part de
+kgSection_parts: Parts
+kgSection_events: Esdeveniments
+kgSection_participants: Qui i què
+kgSection_location: Lloc
+kgSection_location_origin: Des de
+kgSection_location_waypoint: Per
+kgSection_location_destination: Fins a
+kgSection_before: Abans
+kgSection_after: Després
+kgSection_time: Època
+kgSection_time_birth: Naixement
+kgSection_time_event: Època
+kgSection_time_death: Mort
+kgSection_themes: Temes
+kgSection_broader: Temes més amplis
+kgSection_narrower: Temes més concrets
+kgSection_related: Relacionats
+kgNearby: Llocs propers
+kgSection_contrast: Contrast
+kgSection_words: Paraules
+kgSection_tagged: Enllaçats amb aquest tema
+kgPassage: Passatge
+kgSection_passages_primary: Passatges principals
+kgSection_passages_secondary: Altres passatges
+kgSection_passages_reference: Esmentat a
+kgSection_locations: Ubicacions possibles
+kgSection_mentions: Mencions
+kgSection_named: Anomenats aquí
+kgSection_referred: Al·ludits sense el nom
+kgSection_others: També tracta de
+kgSection_candidates: Possibles aquí
+kgSection_entities: Enllaçats amb aquesta paraula
+kgPredicateRole_legal: legal
+kgPredicateRole_adoptive: adoptiu
+kgPredicateRole_step: per afinitat
+kgPredicateRole_concubine: concubinatge
+kgPredicateRole_betrothed: esposalles
+kgPredicateRole_half_sibling: germanastre o germanastra
+kgPredicateRole_ancestor: avantpassat
+kgPredicateRole_descendant: descendent
+kgPredicateRole_same_as: El mateix que
+kgPredicateRole_possibly_same_as: Possiblement el mateix que
+kgPredicateRole_born_in: Naixement
+kgPredicateRole_lived_in: Residència
+kgPredicateRole_died_in: Mort
+kgPredicateRole_origin: d’aquí
+kgPredicateRole_waypoint: per aquí
+kgPredicateRole_destination: fins aquí
+kgPassage_secondary: de passada
+kgPassage_reference: esmentat
+kgReferredMark: El nom mateix no apareix en aquest verset, només una paraula com ara «ell» o «allà».
+kgShowTree: Mostra l’arbre genealògic
+kgShowOnMap: Mostra al mapa
+kgMapOfChapter: Mapa d’aquest capítol
+kgShowTimeline: Mostra la cronologia
+kgZoomIn: Apropa
+kgZoomOut: Allunya
+kgTree: Arbre genealògic
+kgTreeEmpty: El graf de coneixement no té relacions familiars d’aquesta persona.
+kgTreeOnlySiblings: D’aquesta persona només se’n coneixen els germans i germanes.
+kgTreeOf: "Arbre genealògic: %s"
+kgTreeEarlier: Generacions anteriors
+kgTreeLater: Generacions posteriors
+kgTreeSiblings: Germans i germanes
+kgOpenPageOf: "Obre la pàgina: %s"
+kgTreeDashed: "Línia discontínua: incert"
+kgTreeDotted: "Línia de punts: un avantpassat, amb un nombre desconegut de generacions entremig"
+kgTreeDouble: "Línia doble: parelles"
+kgTreeRing: "Anella, sota una parella: un fill de qui no se sap si l’altre progenitor és la parella de sobre"
+kgTreeOmitted: S’han omès algunes línies llargues. «L’arbre en forma de text» conté totes les relacions.
+kgTreeSons: "%s fills barons"
+kgTreeDaughters: "%s filles"
+kgTreeChildren: "%s fills i filles"
+kgTreeSome: "alguns: %s"
+kgTreeSomeMeans: "«alguns»: val per a alguns dels fills de la casella; prem-la per veure quins"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: L’arbre en forma de text
+kgTreeParents: Pares
+kgTreeAncestors: Avantpassats
+kgMap: Mapa
+kgMapEmpty: Cap lloc d’aquí té una posició coneguda.
+kgNotLocated: Sense localitzar
+kgMapHint: Toca un lloc per llegir-ne informació.
+kgMapShowAll: Mostra tots els llocs
+kgMapOf: "Mapa: %s"
+kgMapShowPlace: "Mostra %s al mapa"
+kgMapClose: Tanca
+kgMapSeveral: Diversos llocs aquí
+kgMapOtherPositions: "Altres posicions proposades: %s"
+kgMapOtherPosition: una altra posició proposada
+kgMapDoubtPosition: posició incerta
+kgMapDoubtPlace: no és segur que pertanyi a aquest mapa
+kgMapDoubtBoth: "incert: la posició i si pertany a aquest mapa"
+kgMapDoubtJourneyOf: "participació en aquest viatge incerta: %s"
+kgMapDoubtJourneyIn: "no és segur que %s relati aquest viatge"
+kgMapDoubtPart: no és segur que això sigui una part del viatge
+kgMapDoubtStop: no és segur que el viatge passés per aquí
+kgMapNoPosition: posició desconeguda
+kgMapOnlyJourney: Mostra només aquest viatge
+kgMapOnlyPart: Mostra només aquesta part
+kgMapLegendDoubt: "Línia discontínua: incert"
+kgMapLegendSkipped: "Línia discontínua: passa per un lloc de posició desconeguda"
+kgMapLegendHollow: "Marca buida: incert"
+kgTimeline: Cronologia
+kgTimelineEmpty: El graf de coneixement no té esdeveniments aquí.
+kgTimelineOf: "Esdeveniments: %s"
+kgTimelineShowAll: Mostra tots els esdeveniments
+kgYearsAreEstimates: "Els anys són estimacions (%s)"
+kgYearUncertain: any incert
+kgYearUncertainTitle: Any incert
+kgYearUncertainIn: "L’any és incert. Els anys són estimacions (%s)."
+kgYearUncertainText: L’any és incert.
+kgTimelineTimeUncertain: època incerta
+kgTimelinePartUncertain: participació incerta
+kgTimelinePlaceUncertain: lloc incert
+kgTimelineEarlier: Mostra esdeveniments anteriors
+kgTimelineLater: Mostra esdeveniments posteriors

@@ -65,6 +65,7 @@ verseShare: Διαμοιρασμός
 verseSpeak: Μιλήστε
 verseCompare: Σύγκριση
 verseMemorize: Απομνημόνευση
+exploreButton: Εξερεύνηση
 verseNote: Σημείωση
 verseMyNotes: Οι Σημειώσεις Μου
 verseParagraphBreak: Παράγραφος
@@ -131,3 +132,190 @@ aiDocumentDelete: Διαγραφή
 aiDocumentsName: Έγγραφα AI
 aiGeneratedBy: "Δημιουργήθηκε από %s"
 aiGeneratedByWithModel: "Δημιουργήθηκε από %s (%s)"
+kgGraphName: Γράφος γνώσεων της Βίβλου
+kgStart: Αρχική σελίδα
+kgExplore: Εξερεύνηση
+kgWord: Λέξη
+kgChoice: Επιλέξτε
+kgChoiceSeveral: Περισσότερα από ένα πρόσωπα ή τόποι έχουν αυτό το όνομα
+kgChoiceOne: Τι μπορεί να σημαίνει αυτό το όνομα
+kgChoiceReferred: Σε ποιον ή σε τι αναφέρεται αυτή η λέξη
+kgNotThisOne: Δεν είναι αυτό που ψάχνετε; Άλλοι με αυτό το όνομα εδώ
+kgNotThisOneReferred: Δεν είναι αυτό που ψάχνετε; Άλλοι εδώ
+kgOpenPage: Άνοιγμα σελίδας
+kgOpenStart: Άνοιγμα της αρχικής σελίδας
+kgOpenDictionary: Άνοιγμα στο λεξικό
+kgTabSeveral: Πολλά
+kgTabThemes: Θέματα
+kgShowAll: "Εμφάνιση όλων (%s)"
+kgPartOf: "%1$s από %2$s"
+kgLoading: Φόρτωση…
+kgLoadFailed: Δεν ήταν δυνατή η ανάγνωση.
+kgSources: Πηγές
+kgNothingHere: Δεν υπάρχει τίποτα για αυτούς τους στίχους στον γράφο γνώσεων.
+kgNotFoundTitle: Η σελίδα δεν βρέθηκε
+kgNotFound: Η εγκατεστημένη έκδοση του γράφου γνώσεων δεν έχει αυτή τη σελίδα.
+kgUnavailableTitle: Μη διαθέσιμο
+kgUnavailable: Ο γράφος γνώσεων δεν είναι εγκατεστημένος ή αυτή η έκδοση της εφαρμογής δεν μπορεί να τον διαβάσει.
+kgOtherNames: Άλλες ονομασίες
+kgDictionary: Λεξικό
+kgRoute: Διαδρομή
+kgOthers: "Άλλοι: %s"
+kgMentionCount: "αναφορές: %s"
+kgMentionTotal: "Αναφορές: %s"
+kgConfidence: "βεβαιότητα %s %%"
+kgAbout: "περίπου %s"
+kgAboutIn: "περίπου %1$s (%2$s)"
+kgYearBc: "%s π.Χ."
+kgYearAd: "%s μ.Χ."
+kgYearsBcToAd: "%1$s π.Χ. – %2$s μ.Χ."
+kgChronology_ussher: χρονολόγηση του Ussher
+kgCertainty_uncertain: αβέβαιο
+kgType_person: Πρόσωπο
+kgType_group: Ομάδα
+kgType_being: Πνευματικό ον
+kgType_place: Τόπος
+kgType_event: Γεγονός
+kgType_theme: Θέμα
+kgType_thing: Πράγμα
+kgTypes_person: Πρόσωπα
+kgTypes_group: Ομάδες
+kgTypes_being: Πνευματικά όντα
+kgTypes_place: Τόποι
+kgTypes_event: Γεγονότα
+kgTypes_theme: Θέματα
+kgTypes_thing: Πράγματα
+kgFact_role: Ρόλος
+kgFact_tribe: Φυλή
+kgFact_age_at_death: Ηλικία θανάτου
+kgFact_occupation: Επάγγελμα
+kgSection_family: Οικογένεια
+kgSection_family_father: Πατέρας
+kgSection_family_mother: Μητέρα
+kgSection_family_partners: Σύντροφοι
+kgSection_family_children: Παιδιά
+kgSection_family_siblings: Αδέλφια
+kgSection_family_kin: Συγγενείς
+kgSection_sameAs: Ταυτότητα
+kgSection_memberOf: Μέλος σε
+kgSection_members: Μέλη
+kgSection_places: Τόποι
+kgSection_people: Πρόσωπα
+kgSection_partOf: Μέρος του
+kgSection_parts: Μέρη
+kgSection_events: Γεγονότα
+kgSection_participants: Ποιοι και τι
+kgSection_location: Τόπος
+kgSection_location_origin: Από
+kgSection_location_waypoint: Μέσω
+kgSection_location_destination: Προς
+kgSection_before: Νωρίτερα
+kgSection_after: Αργότερα
+kgSection_time: Χρόνος
+kgSection_time_birth: Γέννηση
+kgSection_time_event: Χρόνος
+kgSection_time_death: Θάνατος
+kgSection_themes: Θέματα
+kgSection_broader: Ευρύτερα θέματα
+kgSection_narrower: Ειδικότερα θέματα
+kgSection_related: Σχετικά
+kgNearby: Κοντινοί τόποι
+kgSection_contrast: Αντίθεση
+kgSection_words: Λέξεις
+kgSection_tagged: Συνδέονται με αυτό το θέμα
+kgPassage: Χωρίο
+kgSection_passages_primary: Κύρια χωρία
+kgSection_passages_secondary: Άλλα χωρία
+kgSection_passages_reference: Αναφέρεται σε
+kgSection_locations: Πιθανές τοποθεσίες
+kgSection_mentions: Αναφορές
+kgSection_named: Κατονομάζονται εδώ
+kgSection_referred: Αναφέρονται χωρίς το όνομα
+kgSection_others: Αφορά επίσης
+kgSection_candidates: Πιθανοί εδώ
+kgSection_entities: Συνδέονται με αυτή τη λέξη
+kgPredicateRole_legal: κατά τον νόμο
+kgPredicateRole_adoptive: από υιοθεσία
+kgPredicateRole_step: από δεύτερο γάμο
+kgPredicateRole_concubine: παλλακεία
+kgPredicateRole_betrothed: μνηστεία
+kgPredicateRole_half_sibling: ετεροθαλής συγγένεια
+kgPredicateRole_ancestor: πρόγονος
+kgPredicateRole_descendant: απόγονος
+kgPredicateRole_same_as: Ταυτίζεται με
+kgPredicateRole_possibly_same_as: Πιθανώς ταυτίζεται με
+kgPredicateRole_born_in: Γέννηση
+kgPredicateRole_lived_in: Διαμονή
+kgPredicateRole_died_in: Θάνατος
+kgPredicateRole_origin: από εδώ
+kgPredicateRole_waypoint: μέσω εδώ
+kgPredicateRole_destination: προς εδώ
+kgPassage_secondary: παρεμπιπτόντως
+kgPassage_reference: γίνεται αναφορά
+kgReferredMark: Το ίδιο το όνομα δεν υπάρχει σε αυτόν τον στίχο, μόνο μια λέξη όπως «αυτός» ή «εκεί».
+kgShowTree: Εμφάνιση γενεαλογικού δέντρου
+kgShowOnMap: Εμφάνιση στον χάρτη
+kgMapOfChapter: Χάρτης αυτού του κεφαλαίου
+kgShowTimeline: Εμφάνιση χρονολογίου
+kgZoomIn: Μεγέθυνση
+kgZoomOut: Σμίκρυνση
+kgTree: Γενεαλογικό δέντρο
+kgTreeEmpty: Ο γράφος γνώσεων δεν έχει οικογενειακές σχέσεις για αυτό το πρόσωπο.
+kgTreeOnlySiblings: Είναι γνωστοί μόνο αδελφοί και αδελφές αυτού του προσώπου.
+kgTreeOf: "Γενεαλογικό δέντρο: %s"
+kgTreeEarlier: Προηγούμενες γενιές
+kgTreeLater: Επόμενες γενιές
+kgTreeSiblings: Αδελφοί και αδελφές
+kgOpenPageOf: "Άνοιγμα σελίδας: %s"
+kgTreeDashed: "Διακεκομμένη γραμμή: αβέβαιο"
+kgTreeDotted: "Εστιγμένη γραμμή: πρόγονος, με άγνωστο αριθμό γενεών ενδιάμεσα"
+kgTreeDouble: "Διπλή γραμμή: σύντροφοι"
+kgTreeRing: "Δακτύλιος, κάτω από έναν σύντροφο: παιδί του οποίου ο άλλος γονέας δεν είναι γνωστό ότι είναι ο σύντροφος από πάνω"
+kgTreeOmitted: Ορισμένες μακριές γραμμές παραλείπονται. «Το δέντρο ως κείμενο» περιέχει όλες τις σχέσεις.
+kgTreeSons: "%s γιοι"
+kgTreeDaughters: "%s κόρες"
+kgTreeChildren: "%s παιδιά"
+kgTreeSome: "μερικοί: %s"
+kgTreeSomeMeans: "«μερικοί»: ισχύει για μερικά από τα παιδιά στο πλαίσιο· πατήστε το για να δείτε για ποια"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Το δέντρο ως κείμενο
+kgTreeParents: Γονείς
+kgTreeAncestors: Πρόγονοι
+kgMap: Χάρτης
+kgMapEmpty: Κανένας τόπος εδώ δεν έχει γνωστή θέση.
+kgNotLocated: Χωρίς εντοπισμένη θέση
+kgMapHint: Πατήστε έναν τόπο για να διαβάσετε γι’ αυτόν.
+kgMapShowAll: Εμφάνιση όλων των τόπων
+kgMapOf: "Χάρτης: %s"
+kgMapShowPlace: "Εμφάνιση στον χάρτη: %s"
+kgMapClose: Κλείσιμο
+kgMapSeveral: Πολλοί τόποι εδώ
+kgMapOtherPositions: "Άλλες προτεινόμενες θέσεις: %s"
+kgMapOtherPosition: άλλη προτεινόμενη θέση
+kgMapDoubtPosition: αβέβαιη θέση
+kgMapDoubtPlace: αβέβαιο αν ανήκει σε αυτόν τον χάρτη
+kgMapDoubtBoth: "αβέβαιο: η θέση του και αν ανήκει σε αυτόν τον χάρτη"
+kgMapDoubtJourneyOf: "αβέβαιη συμμετοχή σε αυτό το ταξίδι: %s"
+kgMapDoubtJourneyIn: "αβέβαιο αν αυτό το ταξίδι περιγράφεται εδώ: %s"
+kgMapDoubtPart: αβέβαιο αν αυτό είναι μέρος του ταξιδιού
+kgMapDoubtStop: αβέβαιο αν το ταξίδι πέρασε από εδώ
+kgMapNoPosition: άγνωστη θέση
+kgMapOnlyJourney: Εμφάνιση μόνο αυτού του ταξιδιού
+kgMapOnlyPart: Εμφάνιση μόνο αυτού του μέρους
+kgMapLegendDoubt: "Διακεκομμένη γραμμή: αβέβαιο"
+kgMapLegendSkipped: "Διακεκομμένη γραμμή: περνά από τόπο του οποίου η θέση δεν είναι γνωστή"
+kgMapLegendHollow: "Κενό σημάδι: αβέβαιο"
+kgTimeline: Χρονολόγιο
+kgTimelineEmpty: Ο γράφος γνώσεων δεν έχει γεγονότα εδώ.
+kgTimelineOf: "Γεγονότα: %s"
+kgTimelineShowAll: Εμφάνιση όλων των γεγονότων
+kgYearsAreEstimates: "Τα έτη είναι εκτιμήσεις (%s)"
+kgYearUncertain: αβέβαιο έτος
+kgYearUncertainTitle: Αβέβαιο έτος
+kgYearUncertainIn: "Το έτος είναι αβέβαιο. Τα έτη είναι εκτιμήσεις (%s)."
+kgYearUncertainText: Το έτος είναι αβέβαιο.
+kgTimelineTimeUncertain: αβέβαιος χρόνος
+kgTimelinePartUncertain: αβέβαιη συμμετοχή
+kgTimelinePlaceUncertain: αβέβαιος τόπος
+kgTimelineEarlier: Εμφάνιση προηγούμενων γεγονότων
+kgTimelineLater: Εμφάνιση επόμενων γεγονότων

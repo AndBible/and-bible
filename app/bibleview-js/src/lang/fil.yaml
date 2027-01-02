@@ -65,6 +65,7 @@ verseShare: I-share
 verseSpeak: Magsalita
 verseCompare: Ihambing
 verseMemorize: Kabisahin
+exploreButton: Galugarin
 verseNote: Tala
 verseMyNotes: My Notes
 verseParagraphBreak: Talata
@@ -131,3 +132,190 @@ aiDocumentDelete: Tanggalin
 aiDocumentsName: Mga AI Document
 aiGeneratedBy: "Ginawa ng %s"
 aiGeneratedByWithModel: "Ginawa ng %s (%s)"
+kgGraphName: Knowledge Graph ng Bibliya
+kgStart: Panimulang pahina
+kgExplore: Galugarin
+kgWord: Salita
+kgChoice: Pumili
+kgChoiceSeveral: Higit sa isang tao o lugar ang may ganitong pangalan
+kgChoiceOne: Ang maaaring tinutukoy ng pangalang ito
+kgChoiceReferred: Sino o ano ang tinutukoy ng salitang ito
+kgNotThisOne: Hindi ito ang hanap mo? Iba pang may ganitong pangalan dito
+kgNotThisOneReferred: Hindi ito ang hanap mo? Iba pa rito
+kgOpenPage: Buksan ang pahina
+kgOpenStart: Buksan ang panimulang pahina
+kgOpenDictionary: Buksan sa diksyonaryo
+kgTabSeveral: Marami
+kgTabThemes: Mga tema
+kgShowAll: "Ipakita lahat (%s)"
+kgPartOf: "%1$s sa %2$s"
+kgLoading: Nilo-load…
+kgLoadFailed: Hindi ito mabasa.
+kgSources: Mga pinagkunan
+kgNothingHere: Walang anuman tungkol sa mga talatang ito sa knowledge graph.
+kgNotFoundTitle: Hindi nahanap ang pahina
+kgNotFound: Wala ang pahinang ito sa naka-install na bersyon ng knowledge graph.
+kgUnavailableTitle: Hindi available
+kgUnavailable: Hindi naka-install ang knowledge graph, o hindi ito mabasa ng bersyong ito ng app.
+kgOtherNames: Tinatawag ding
+kgDictionary: Diksyonaryo
+kgRoute: Ruta
+kgOthers: "Iba pa: %s"
+kgMentionCount: "pagbanggit: %s"
+kgMentionTotal: "Mga pagbanggit: %s"
+kgConfidence: "kumpiyansa %s %%"
+kgAbout: "mga %s"
+kgAboutIn: "mga %1$s (%2$s)"
+kgYearBc: "%s BC"
+kgYearAd: "AD %s"
+kgYearsBcToAd: "%1$s BC – AD %2$s"
+kgChronology_ussher: Kronolohiya ni Ussher
+kgCertainty_uncertain: hindi tiyak
+kgType_person: Tao
+kgType_group: Grupo
+kgType_being: Espirituwal na nilalang
+kgType_place: Lugar
+kgType_event: Pangyayari
+kgType_theme: Tema
+kgType_thing: Bagay
+kgTypes_person: Mga tao
+kgTypes_group: Mga grupo
+kgTypes_being: Mga espirituwal na nilalang
+kgTypes_place: Mga lugar
+kgTypes_event: Mga pangyayari
+kgTypes_theme: Mga tema
+kgTypes_thing: Mga bagay
+kgFact_role: Tungkulin
+kgFact_tribe: Lipi
+kgFact_age_at_death: Edad nang mamatay
+kgFact_occupation: Hanapbuhay
+kgSection_family: Pamilya
+kgSection_family_father: Ama
+kgSection_family_mother: Ina
+kgSection_family_partners: Mga asawa at kapareha
+kgSection_family_children: Mga anak
+kgSection_family_siblings: Mga kapatid
+kgSection_family_kin: Mga kamag-anak
+kgSection_sameAs: Pagkakakilanlan
+kgSection_memberOf: Kasapi ng
+kgSection_members: Mga kasapi
+kgSection_places: Mga lugar
+kgSection_people: Mga tao
+kgSection_partOf: Bahagi ng
+kgSection_parts: Mga bahagi
+kgSection_events: Mga pangyayari
+kgSection_participants: Sino at ano
+kgSection_location: Lugar
+kgSection_location_origin: Mula
+kgSection_location_waypoint: Dumaan sa
+kgSection_location_destination: Patungo
+kgSection_before: Bago nito
+kgSection_after: Pagkatapos nito
+kgSection_time: Panahon
+kgSection_time_birth: Kapanganakan
+kgSection_time_event: Panahon
+kgSection_time_death: Kamatayan
+kgSection_themes: Mga tema
+kgSection_broader: Mas malawak na tema
+kgSection_narrower: Mas tiyak na tema
+kgSection_related: Kaugnay
+kgNearby: Mga kalapit na lugar
+kgSection_contrast: Pagsasalungat
+kgSection_words: Mga salita
+kgSection_tagged: Nakaugnay sa temang ito
+kgPassage: Sipi
+kgSection_passages_primary: Mga pangunahing sipi
+kgSection_passages_secondary: Iba pang sipi
+kgSection_passages_reference: Tinutukoy sa
+kgSection_locations: Mga posibleng lokasyon
+kgSection_mentions: Mga pagbanggit
+kgSection_named: Pinangalanan dito
+kgSection_referred: Tinutukoy nang hindi pinapangalanan
+kgSection_others: Tungkol din sa
+kgSection_candidates: Posible rito
+kgSection_entities: Nakaugnay sa salitang ito
+kgPredicateRole_legal: ayon sa batas
+kgPredicateRole_adoptive: sa pag-aampon
+kgPredicateRole_step: sa muling pag-aasawa
+kgPredicateRole_concubine: pagiging kalunya
+kgPredicateRole_betrothed: pagkakatipan
+kgPredicateRole_half_sibling: kapatid sa ama o sa ina
+kgPredicateRole_ancestor: ninuno
+kgPredicateRole_descendant: inapo
+kgPredicateRole_same_as: Kapareho ng
+kgPredicateRole_possibly_same_as: Posibleng kapareho ng
+kgPredicateRole_born_in: Ipinanganak
+kgPredicateRole_lived_in: Nanirahan
+kgPredicateRole_died_in: Namatay
+kgPredicateRole_origin: mula rito
+kgPredicateRole_waypoint: dumaan dito
+kgPredicateRole_destination: patungo rito
+kgPassage_secondary: pahapyaw
+kgPassage_reference: tinutukoy
+kgReferredMark: Wala sa talatang ito ang mismong pangalan, salita lang gaya ng “siya” o “doon”.
+kgShowTree: Ipakita ang family tree
+kgShowOnMap: Ipakita sa mapa
+kgMapOfChapter: Mapa ng kabanatang ito
+kgShowTimeline: Ipakita ang timeline
+kgZoomIn: Mag-zoom in
+kgZoomOut: Mag-zoom out
+kgTree: Family tree
+kgTreeEmpty: Walang ugnayang pampamilya ang knowledge graph para sa taong ito.
+kgTreeOnlySiblings: Mga kapatid na lalaki at babae lang ng taong ito ang kilala.
+kgTreeOf: "Family tree ni %s"
+kgTreeEarlier: Mga naunang salinlahi
+kgTreeLater: Mga sumunod na salinlahi
+kgTreeSiblings: Mga kapatid na lalaki at babae
+kgOpenPageOf: "Buksan ang pahina ni %s"
+kgTreeDashed: "Putol-putol na linya: hindi tiyak"
+kgTreeDotted: "Tuldok-tuldok na linya: ninuno, na hindi alam ang bilang ng mga salinlahing nasa pagitan"
+kgTreeDouble: "Dobleng linya: magkapareha"
+kgTreeRing: "Singsing, sa ibaba ng kapareha: anak na ang isa pang magulang ay hindi alam kung ang kaparehang nasa itaas"
+kgTreeOmitted: May ilang mahahabang linyang hindi iginuhit. Nasa “Family tree bilang teksto” ang lahat ng ugnayan.
+kgTreeSons: "Mga anak na lalaki: %s"
+kgTreeDaughters: "Mga anak na babae: %s"
+kgTreeChildren: "Mga anak: %s"
+kgTreeSome: "ilang %s"
+kgTreeSomeMeans: "“ilang”: totoo sa ilan sa mga anak na nasa kahon; pindutin ito para makita kung kanino"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Family tree bilang teksto
+kgTreeParents: Mga magulang
+kgTreeAncestors: Mga ninuno
+kgMap: Mapa
+kgMapEmpty: Walang lugar dito na may kilalang posisyon.
+kgNotLocated: Hindi matukoy ang lokasyon
+kgMapHint: I-tap ang isang lugar para magbasa tungkol dito.
+kgMapShowAll: Ipakita ang lahat ng lugar
+kgMapOf: "Mapa: %s"
+kgMapShowPlace: "Ipakita ang %s sa mapa"
+kgMapClose: Isara
+kgMapSeveral: Maraming lugar dito
+kgMapOtherPositions: "Iba pang iminungkahing posisyon: %s"
+kgMapOtherPosition: isa pang iminungkahing posisyon
+kgMapDoubtPosition: hindi tiyak ang posisyon
+kgMapDoubtPlace: hindi tiyak kung kabilang ito sa mapang ito
+kgMapDoubtBoth: "hindi tiyak: ang posisyon nito, at kung kabilang ito sa mapang ito"
+kgMapDoubtJourneyOf: "hindi tiyak kung kabilang sa paglalakbay na ito si %s"
+kgMapDoubtJourneyIn: "hindi tiyak kung isinasalaysay ng %s ang paglalakbay na ito"
+kgMapDoubtPart: hindi tiyak kung bahagi ito ng paglalakbay
+kgMapDoubtStop: hindi tiyak kung nakarating dito ang paglalakbay
+kgMapNoPosition: hindi alam ang posisyon
+kgMapOnlyJourney: Ipakita lang ang paglalakbay na ito
+kgMapOnlyPart: Ipakita lang ang bahaging ito
+kgMapLegendDoubt: "Putol-putol na linya: hindi tiyak"
+kgMapLegendSkipped: "Putol-putol na linya: dumaraan sa lugar na hindi alam ang posisyon"
+kgMapLegendHollow: "Markang walang laman ang loob: hindi tiyak"
+kgTimeline: Timeline
+kgTimelineEmpty: Walang pangyayari rito ang knowledge graph.
+kgTimelineOf: "Mga pangyayari: %s"
+kgTimelineShowAll: Ipakita ang lahat ng pangyayari
+kgYearsAreEstimates: "Mga tantiya ang mga taon (%s)"
+kgYearUncertain: hindi tiyak ang taon
+kgYearUncertainTitle: Hindi tiyak na taon
+kgYearUncertainIn: "Hindi tiyak ang taon. Mga tantiya ang mga taon (%s)."
+kgYearUncertainText: Hindi tiyak ang taon.
+kgTimelineTimeUncertain: hindi tiyak ang panahon
+kgTimelinePartUncertain: hindi tiyak ang pagkakasangkot
+kgTimelinePlaceUncertain: hindi tiyak ang lugar
+kgTimelineEarlier: Ipakita ang mga naunang pangyayari
+kgTimelineLater: Ipakita ang mga sumunod na pangyayari

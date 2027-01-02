@@ -65,6 +65,7 @@ verseShare: Shiriki
 verseSpeak: Soma kwa sauti
 verseCompare: Linganisha
 verseMemorize: Kariri
+exploreButton: Chunguza
 verseNote: Maelezo
 verseMyNotes: Maelezo Yangu
 verseParagraphBreak: Aya
@@ -131,3 +132,190 @@ aiDocumentDelete: Futa
 aiDocumentsName: Hati za AI
 aiGeneratedBy: "Imeundwa na %s"
 aiGeneratedByWithModel: "Imeundwa na %s (%s)"
+kgGraphName: Mtandao wa Maarifa ya Biblia
+kgStart: Ukurasa wa mwanzo
+kgExplore: Chunguza
+kgWord: Neno
+kgChoice: Chagua
+kgChoiceSeveral: Zaidi ya mtu au mahali pamoja pana jina hili
+kgChoiceOne: Jina hili linaweza kumaanisha nini
+kgChoiceReferred: Neno hili linamrejelea nani au nini
+kgNotThisOne: Siye unayemtafuta? Wengine wenye jina hili hapa
+kgNotThisOneReferred: Siye unayemtafuta? Wengine hapa
+kgOpenPage: Fungua ukurasa
+kgOpenStart: Fungua ukurasa wa mwanzo
+kgOpenDictionary: Fungua kwenye kamusi
+kgTabSeveral: Kadhaa
+kgTabThemes: Mada
+kgShowAll: "Onyesha zote (%s)"
+kgPartOf: "%1$s kati ya %2$s"
+kgLoading: Inapakia…
+kgLoadFailed: Hili halikuweza kusomwa.
+kgSources: Vyanzo
+kgNothingHere: Hakuna chochote kuhusu mistari hii katika mtandao wa maarifa.
+kgNotFoundTitle: Ukurasa haukupatikana
+kgNotFound: Toleo lililosakinishwa la mtandao wa maarifa halina ukurasa huu.
+kgUnavailableTitle: Haipatikani
+kgUnavailable: Mtandao wa maarifa haujasakinishwa, au toleo hili la programu haliwezi kuusoma.
+kgOtherNames: Pia huitwa
+kgDictionary: Kamusi
+kgRoute: Njia
+kgOthers: "Mengine: %s"
+kgMentionCount: "mitajo: %s"
+kgMentionTotal: "Mitajo: %s"
+kgConfidence: "uhakika %s %%"
+kgAbout: "takriban %s"
+kgAboutIn: "takriban %1$s (%2$s)"
+kgYearBc: "%s KK"
+kgYearAd: "%s BK"
+kgYearsBcToAd: "%1$s KK – %2$s BK"
+kgChronology_ussher: Kronolojia ya Ussher
+kgCertainty_uncertain: haina uhakika
+kgType_person: Mtu
+kgType_group: Kundi
+kgType_being: Kiumbe wa kiroho
+kgType_place: Mahali
+kgType_event: Tukio
+kgType_theme: Mada
+kgType_thing: Kitu
+kgTypes_person: Watu
+kgTypes_group: Makundi
+kgTypes_being: Viumbe wa kiroho
+kgTypes_place: Mahali
+kgTypes_event: Matukio
+kgTypes_theme: Mada
+kgTypes_thing: Vitu
+kgFact_role: Wajibu
+kgFact_tribe: Kabila
+kgFact_age_at_death: Umri wakati wa kifo
+kgFact_occupation: Kazi
+kgSection_family: Familia
+kgSection_family_father: Baba
+kgSection_family_mother: Mama
+kgSection_family_partners: Wenzi
+kgSection_family_children: Watoto
+kgSection_family_siblings: Ndugu
+kgSection_family_kin: Jamaa
+kgSection_sameAs: Utambulisho
+kgSection_memberOf: Mwanachama wa
+kgSection_members: Wanachama
+kgSection_places: Mahali
+kgSection_people: Watu
+kgSection_partOf: Sehemu ya
+kgSection_parts: Sehemu
+kgSection_events: Matukio
+kgSection_participants: Nani na nini
+kgSection_location: Mahali
+kgSection_location_origin: Kutoka
+kgSection_location_waypoint: Kupitia
+kgSection_location_destination: Kwenda
+kgSection_before: Kabla
+kgSection_after: Baadaye
+kgSection_time: Wakati
+kgSection_time_birth: Kuzaliwa
+kgSection_time_event: Wakati
+kgSection_time_death: Kifo
+kgSection_themes: Mada
+kgSection_broader: Mada pana zaidi
+kgSection_narrower: Mada finyu zaidi
+kgSection_related: Zinazohusiana
+kgNearby: Mahali pa karibu
+kgSection_contrast: Tofauti
+kgSection_words: Maneno
+kgSection_tagged: Vilivyounganishwa na mada hii
+kgPassage: Kifungu
+kgSection_passages_primary: Vifungu vikuu
+kgSection_passages_secondary: Vifungu vingine
+kgSection_passages_reference: Inarejelewa katika
+kgSection_locations: Maeneo yanayowezekana
+kgSection_mentions: Mitajo
+kgSection_named: Waliotajwa kwa jina hapa
+kgSection_referred: Waliorejelewa bila jina
+kgSection_others: Pia kuhusu
+kgSection_candidates: Inawezekana hapa
+kgSection_entities: Vilivyounganishwa na neno hili
+kgPredicateRole_legal: kisheria
+kgPredicateRole_adoptive: kwa kuasili
+kgPredicateRole_step: wa kambo
+kgPredicateRole_concubine: usuria
+kgPredicateRole_betrothed: uchumba
+kgPredicateRole_half_sibling: ndugu wa upande mmoja
+kgPredicateRole_ancestor: babu wa kale
+kgPredicateRole_descendant: mzao
+kgPredicateRole_same_as: Ni yule yule
+kgPredicateRole_possibly_same_as: Huenda ni yule yule
+kgPredicateRole_born_in: Alizaliwa
+kgPredicateRole_lived_in: Aliishi
+kgPredicateRole_died_in: Alikufa
+kgPredicateRole_origin: kutoka hapa
+kgPredicateRole_waypoint: kupitia hapa
+kgPredicateRole_destination: hadi hapa
+kgPassage_secondary: kwa kupitia tu
+kgPassage_reference: inarejelewa
+kgReferredMark: Jina lenyewe halimo katika mstari huu, ila tu neno kama “yeye” au “huko”.
+kgShowTree: Onyesha mti wa familia
+kgShowOnMap: Onyesha kwenye ramani
+kgMapOfChapter: Ramani ya sura hii
+kgShowTimeline: Onyesha mfuatano wa matukio
+kgZoomIn: Kuza
+kgZoomOut: Punguza
+kgTree: Mti wa familia
+kgTreeEmpty: Mtandao wa maarifa hauna mahusiano ya kifamilia ya mtu huyu.
+kgTreeOnlySiblings: Ni kaka na dada za mtu huyu tu wanaojulikana.
+kgTreeOf: "Mti wa familia: %s"
+kgTreeEarlier: Vizazi vya awali
+kgTreeLater: Vizazi vya baadaye
+kgTreeSiblings: Kaka na dada
+kgOpenPageOf: "Fungua ukurasa: %s"
+kgTreeDashed: "Mstari uliokatika: haina uhakika"
+kgTreeDotted: "Mstari wa nukta: babu wa kale, na idadi ya vizazi kati yao haijulikani"
+kgTreeDouble: "Mstari maradufu: wenzi"
+kgTreeRing: "Duara, chini ya mwenzi: mtoto ambaye mzazi wake mwingine hajulikani kuwa ni mwenzi aliye juu"
+kgTreeOmitted: Baadhi ya mistari mirefu imeachwa. “Mti kama maandishi” una mahusiano yote.
+kgTreeSons: "Wana: %s"
+kgTreeDaughters: "Mabinti: %s"
+kgTreeChildren: "Watoto: %s"
+kgTreeSome: "baadhi: %s"
+kgTreeSomeMeans: "“baadhi”: ni kweli kwa baadhi ya watoto walio kwenye kisanduku; kibonyeze uone ni wa nani"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Mti kama maandishi
+kgTreeParents: Wazazi
+kgTreeAncestors: Mababu
+kgMap: Ramani
+kgMapEmpty: Hakuna mahali hapa ambapo nafasi yake inajulikana.
+kgNotLocated: Mahali pasipojulikana
+kgMapHint: Gusa mahali ili usome kuhusu hapo.
+kgMapShowAll: Onyesha mahali pote
+kgMapOf: "Ramani: %s"
+kgMapShowPlace: "Onyesha %s kwenye ramani"
+kgMapClose: Funga
+kgMapSeveral: Mahali kadhaa hapa
+kgMapOtherPositions: "Nafasi nyingine zilizopendekezwa: %s"
+kgMapOtherPosition: nafasi nyingine iliyopendekezwa
+kgMapDoubtPosition: nafasi haina uhakika
+kgMapDoubtPlace: haina uhakika kama inastahili kuwa kwenye ramani hii
+kgMapDoubtBoth: "haina uhakika: nafasi yake, na kama inastahili kuwa kwenye ramani hii"
+kgMapDoubtJourneyOf: "haina uhakika kama %s ni sehemu ya safari hii"
+kgMapDoubtJourneyIn: "haina uhakika kama %s inaeleza safari hii"
+kgMapDoubtPart: haina uhakika kama hii ni sehemu ya safari
+kgMapDoubtStop: haina uhakika kama safari ilipita hapa
+kgMapNoPosition: nafasi haijulikani
+kgMapOnlyJourney: Onyesha safari hii tu
+kgMapOnlyPart: Onyesha sehemu hii tu
+kgMapLegendDoubt: "Mstari uliokatika: haina uhakika"
+kgMapLegendSkipped: "Mstari uliokatika: unapitia mahali ambapo nafasi yake haijulikani"
+kgMapLegendHollow: "Alama yenye uwazi ndani: haina uhakika"
+kgTimeline: Mfuatano wa matukio
+kgTimelineEmpty: Mtandao wa maarifa hauna matukio hapa.
+kgTimelineOf: "Matukio: %s"
+kgTimelineShowAll: Onyesha matukio yote
+kgYearsAreEstimates: "Miaka ni makadirio (%s)"
+kgYearUncertain: mwaka hauna uhakika
+kgYearUncertainTitle: Mwaka usio na uhakika
+kgYearUncertainIn: "Mwaka hauna uhakika. Miaka ni makadirio (%s)."
+kgYearUncertainText: Mwaka hauna uhakika.
+kgTimelineTimeUncertain: wakati hauna uhakika
+kgTimelinePartUncertain: kuhusika hakuna uhakika
+kgTimelinePlaceUncertain: mahali hapana uhakika
+kgTimelineEarlier: Onyesha matukio ya awali
+kgTimelineLater: Onyesha matukio ya baadaye

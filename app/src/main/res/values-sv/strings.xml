@@ -1230,6 +1230,7 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="book_menu_group_by_category">Gruppera böcker enligt kategori</string>
   <string name="book_menu_show_long_book_name">Visa långt boknamn</string>
   <string name="book_menu_show_progress_bars">Visa förloppsindikatorer</string>
+  <string name="book_menu_high_contrast">Hög kontrast</string>
   <string name="book_menu_full_screen">Helskärm</string>
   <string name="reset_workspace_labels">Vill du återställa inställningarna för att tilldela automatiskt och favoritmarkera i denna arbetsyta?</string>
   <string name="clear_auto_assign_labels">Rensa automatiskt tilldelade etiketter</string>
@@ -1297,6 +1298,8 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="start_offset">Förskjutning i början</string>
   <string name="end_offset">Förskjutning i slutet</string>
   <string name="custom_icon">Anpassad ikon</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Versifikation</string>
   <string name="last_updated_at">Uppdaterades senast</string>
   <string name="bookmark_notes">Bokmärkesanteckningar</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1380,6 +1383,8 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="sync_group_n">Grupp %d</string>
   <string name="disable_sync">Inaktivera synkronisering</string>
   <string name="open_in_window">Öppna resultat i ett fönster</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Fönstret visar de första %1$d av %2$d träffar</string>
   <string name="open_result_in_links_window">Öppna resultatet i länkfönstret</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2010,6 +2015,16 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="show_secret">Visa</string>
   <string name="hide_secret">Dölj</string>
   <string name="ai_documents_name">AI-dokument</string>
+  <string name="knowledge_graph_explore">Utforska</string>
+  <string name="knowledge_graph_document_name">Bibelns kunskapsgraf</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Bibelns personer, platser, händelser och teman som länkade sidor</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Karta</string>
+  <string name="knowledge_graph_timeline">Tidslinje</string>
+  <string name="knowledge_graph_tree">Släktträd</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatiskt genererade dokument från AI</string>
   <string name="my_document_save_changes">Spara ändringar?</string>
   <string name="my_document_no_description">Ingen beskrivning</string>
@@ -2495,6 +2510,14 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="sync_too_old_lead">Den här appen är för gammal för att synkronisera %s.</string>
   <string name="sync_patch_gap">Synkroniseringen av %s är pausad: ändringar från en annan enhet saknas på servern. Inkommande ändringar från alla dina enheter är pausade tills de saknade ändringarna kommer fram eller du hoppar över dem; dina ändringar på den här enheten laddas fortfarande upp. Öppna synkroniseringsinställningarna för att hoppa över dem.</string>
   <string name="sync_upload_refused_report">Dina ändringar i %s kunde inte laddas upp vid flera synkroniseringar i rad: servern vägrar den nya filen. Ändringar från dina andra enheter kommer fortfarande fram. Rapportera det här problemet till utvecklarna.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: sammanslagningen med molnet avbröts. Den här enhetens egna data från före sammanslagningen är tillbaka och dess synkronisering är avstängd. Slå på synkroniseringen för att slå ihop igen.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">De data som användes efter avbrottet finns i den automatiska säkerhetskopian %s. Du kan importera den i Säkerhetskopiera &amp; återställ.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: sammanslagningen med molnet avbröts tidigare. De data som användes efter avbrottet finns i den automatiska säkerhetskopian %2$s. Du kan importera den i Säkerhetskopiera &amp; återställ.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: sammanslagningen med molnet avbröts tidigare. De data som nu finns på den här enheten fortsätter att användas och dess synkronisering är avstängd. Den här enhetens data från före sammanslagningen finns i den automatiska säkerhetskopian %2$s. Du kan importera den i Säkerhetskopiera &amp; återställ.</string>
   <string name="sync_join_waits">Synkroniseringen av %s väntar: dess data i molnet saknas eller är ofullständig (en annan enhet kanske fortfarande kopierar sina data till molnet). Ingenting på den här enheten har ändrats. Öppna synkroniseringsinställningarna för att bestämma vad du vill göra.</string>
   <string name="sync_merge_patch_gap">%s kunde inte slås ihop: ändringar från en annan enhet saknas på servern. Den här enhetens data är oförändrade och dess synkronisering är avstängd. Slå på dess synkronisering igen för att slå ihop utan de saknade ändringarna, eller kopiera molnets data i stället, vilket ersätter den här enhetens egna data.</string>
   <string name="sync_merge_skip_gap_lead">Hoppa över de saknade ändringarna och slå ihop %s?</string>
@@ -2582,4 +2605,28 @@ vänligen rapportera problemen till dem som underhåller texten
   <string name="welcome_redownload_hint">Tidigare dokument hittades</string>
   <string name="welcome_redownload_hint_action">Ladda ner igen</string>
   <string name="error_opening_link">Det gick inte att öppna länken. Ingen app hittades som kan hantera: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Namn och teman</string>
+  <string name="knowledge_graph_people">Personer</string>
+  <string name="knowledge_graph_places">Platser</string>
+  <string name="knowledge_graph_events">Händelser</string>
+  <string name="knowledge_graph_themes">Teman</string>
+  <string name="knowledge_graph_groups">Grupper</string>
+  <string name="knowledge_graph_beings">Andeväsen</string>
+  <string name="knowledge_graph_things">Föremål</string>
+  <string name="knowledge_graph_person">Person</string>
+  <string name="knowledge_graph_place">Plats</string>
+  <string name="knowledge_graph_event">Händelse</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Grupp</string>
+  <string name="knowledge_graph_being">Andeväsen</string>
+  <string name="knowledge_graph_thing">Föremål</string>
+  <string name="knowledge_graph_expand">Expandera %1$s</string>
+  <string name="knowledge_graph_collapse">Minimera %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Nivå %1$d</string>
+  <string name="knowledge_graph_no_matches">Inga träffar</string>
+  <string name="knowledge_graph_not_installed">Bibelns kunskapsgraf är inte installerad.</string>
+  <string name="knowledge_graph_results_cut">Endast de första %1$d visas. Skriv fler bokstäver för att begränsa listan.</string>
+  <string name="knowledge_graph_themes_cut">Vissa listor över teman visar bara de första %1$d. Sök för att hitta de övriga.</string>
 </resources>

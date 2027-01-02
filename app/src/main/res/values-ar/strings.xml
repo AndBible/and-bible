@@ -1189,6 +1189,7 @@
   <string name="book_menu_group_by_category">تجميع الأسفار حسب الفئة</string>
   <string name="book_menu_show_long_book_name">إظهار اسم السفر الكامل</string>
   <string name="book_menu_show_progress_bars">إظهار أشرطة التقدم</string>
+  <string name="book_menu_high_contrast">تباين عالٍ</string>
   <string name="book_menu_full_screen">ملء الشاشة</string>
   <string name="reset_workspace_labels">هل تريد إعادة تعيين الإعدادات التلقائية والمفضلة لهذه مساحة العمل؟</string>
   <string name="clear_auto_assign_labels">مسح تسميات التعيين التلقائي</string>
@@ -1256,6 +1257,8 @@
   <string name="start_offset">إزاحة البداية</string>
   <string name="end_offset">إزاحة النهاية</string>
   <string name="custom_icon">أيقونة مخصصة</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">نظام ترقيم الآيات</string>
   <string name="last_updated_at">آخر تحديث</string>
   <string name="bookmark_notes">ملاحظات الإشارة المرجعية</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1325,6 +1328,8 @@
   <string name="sync_group_n">المجموعة %d</string>
   <string name="disable_sync">إيقاف المزامنة</string>
   <string name="open_in_window">افتح النتائج في نافذة</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">تعرض النافذة أول %1$d من النتائج البالغ عددها %2$d</string>
   <string name="open_result_in_links_window">فتح النتيجة في نافذة الروابط</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1955,6 +1960,16 @@
   <string name="show_secret">إظهار</string>
   <string name="hide_secret">إخفاء</string>
   <string name="ai_documents_name">مستندات الذكاء الاصطناعي</string>
+  <string name="knowledge_graph_explore">استكشاف</string>
+  <string name="knowledge_graph_document_name">شبكة معارف الكتاب المقدس</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">أشخاص الكتاب المقدس وأماكنه وأحداثه ومواضيعه في صفحات مترابطة</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">خريطة</string>
+  <string name="knowledge_graph_timeline">الخط الزمني</string>
+  <string name="knowledge_graph_tree">شجرة العائلة</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">مستندات يتم إنشاؤها تلقائيًا بواسطة الذكاء الاصطناعي</string>
   <string name="my_document_save_changes">حفظ التغييرات؟</string>
   <string name="my_document_no_description">بدون وصف</string>
@@ -2468,6 +2483,14 @@
   <string name="sync_too_old_lead">هذا التطبيق قديم جدًا لمزامنة %s.</string>
   <string name="sync_patch_gap">تم إيقاف مزامنة %s مؤقتًا: هناك تغييرات من جهاز آخر مفقودة على الخادم. تم إيقاف استقبال التغييرات من جميع أجهزتك مؤقتًا إلى أن تصل التغييرات المفقودة أو تتخطاها؛ أما تغييرات هذا الجهاز فما زالت تُرفع. لتخطيها، افتح إعدادات المزامنة.</string>
   <string name="sync_upload_refused_report">تعذر رفع تغييراتك في %s خلال عدة عمليات مزامنة متتالية: الخادم يرفض الملف الجديد. التغييرات من أجهزتك الأخرى ما زالت تصل. يرجى إبلاغ المطورين بهذه المشكلة.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: انقطع الدمج مع السحابة. استُعيدت بيانات هذا الجهاز كما كانت قبل الدمج، ومزامنتها متوقفة. للدمج مرة أخرى، فعّل المزامنة.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">البيانات التي كانت قيد الاستخدام بعد الانقطاع موجودة في النسخة الاحتياطية التلقائية %s. يمكنك استيرادها من «النسخ الاحتياطي و الاستعادة».</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: انقطع الدمج مع السحابة في وقت سابق. البيانات التي كانت قيد الاستخدام بعد الانقطاع موجودة في النسخة الاحتياطية التلقائية %2$s. يمكنك استيرادها من «النسخ الاحتياطي و الاستعادة».</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: انقطع الدمج مع السحابة في وقت سابق. تبقى البيانات الموجودة الآن على هذا الجهاز قيد الاستخدام، ومزامنتها متوقفة. بيانات هذا الجهاز من قبل الدمج موجودة في النسخة الاحتياطية التلقائية %2$s. يمكنك استيرادها من «النسخ الاحتياطي و الاستعادة».</string>
   <string name="sync_join_waits">مزامنة %s في الانتظار: بياناتها في السحابة مفقودة أو غير مكتملة (قد يكون جهاز آخر لا يزال ينسخ بياناته إلى السحابة). لم يتغير شيء على هذا الجهاز. لتحديد ما يجب فعله، افتح إعدادات المزامنة.</string>
   <string name="sync_merge_patch_gap">تعذر دمج %s: هناك تغييرات من جهاز آخر مفقودة على الخادم. بيانات هذا الجهاز لم تتغير ومزامنته متوقفة. شغّل مزامنته من جديد للدمج بدون التغييرات المفقودة، أو انسخ بيانات السحابة بدلًا من ذلك، وسيحل ذلك محل بيانات هذا الجهاز.</string>
   <string name="sync_merge_skip_gap_lead">هل تريد تخطي التغييرات المفقودة ودمج %s؟</string>
@@ -2571,4 +2594,28 @@
   <string name="welcome_redownload_hint">تم العثور على مستندات سابقة</string>
   <string name="welcome_redownload_hint_action">إعادة التنزيل</string>
   <string name="error_opening_link">تعذّر فتح الرابط. لم يتم العثور على تطبيق للتعامل مع: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">الأسماء والمواضيع</string>
+  <string name="knowledge_graph_people">الأشخاص</string>
+  <string name="knowledge_graph_places">الأماكن</string>
+  <string name="knowledge_graph_events">الأحداث</string>
+  <string name="knowledge_graph_themes">المواضيع</string>
+  <string name="knowledge_graph_groups">الجماعات</string>
+  <string name="knowledge_graph_beings">الكائنات الروحية</string>
+  <string name="knowledge_graph_things">الأشياء</string>
+  <string name="knowledge_graph_person">شخص</string>
+  <string name="knowledge_graph_place">مكان</string>
+  <string name="knowledge_graph_event">حدث</string>
+  <string name="knowledge_graph_theme">موضوع</string>
+  <string name="knowledge_graph_group">جماعة</string>
+  <string name="knowledge_graph_being">كائن روحي</string>
+  <string name="knowledge_graph_thing">شيء</string>
+  <string name="knowledge_graph_expand">توسيع %1$s</string>
+  <string name="knowledge_graph_collapse">طي %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">المستوى %1$d</string>
+  <string name="knowledge_graph_no_matches">لا توجد نتائج مطابقة</string>
+  <string name="knowledge_graph_not_installed">«شبكة معارف الكتاب المقدس» غير مثبَّتة.</string>
+  <string name="knowledge_graph_results_cut">لا يُعرض سوى أول %1$d. اكتب مزيدًا من الأحرف لتضييق القائمة.</string>
+  <string name="knowledge_graph_themes_cut">بعض قوائم المواضيع لا تعرض سوى أول %1$d منها. استخدم البحث للعثور على الباقي.</string>
 </resources>

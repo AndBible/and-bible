@@ -1225,6 +1225,7 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="book_menu_group_by_category">Grupuoti knygas pagal kategoriją</string>
   <string name="book_menu_show_long_book_name">Rodyti ilguosius knygų pavadinimus</string>
   <string name="book_menu_show_progress_bars">Rodyti eigos juostas</string>
+  <string name="book_menu_high_contrast">Didelis kontrastas</string>
   <string name="book_menu_full_screen">Visas ekranas</string>
   <string name="reset_workspace_labels">Ar norite atstatyti šios darbo srities automatinio priskyrimo ir mėgstamų nustatymus?</string>
   <string name="clear_auto_assign_labels">Išvalyti automatiškai priskiriamas etiketes</string>
@@ -1292,6 +1293,8 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="start_offset">Pradžios poslinkis</string>
   <string name="end_offset">Pabaigos poslinkis</string>
   <string name="custom_icon">Tinkinta piktograma</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Eilučių numeracija</string>
   <string name="last_updated_at">Paskiausiai atnaujinta</string>
   <string name="bookmark_notes">Žymių pastabos</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1377,6 +1380,8 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="sync_group_n">Grupė %d</string>
   <string name="disable_sync">Išjungti sinchronizavimą</string>
   <string name="open_in_window">Atverti rezultatus lange</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Lange rodomi pirmieji %1$d rezultatų iš %2$d</string>
   <string name="open_result_in_links_window">Atidaryti rezultatą nuorodų lange</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -2009,6 +2014,16 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="show_secret">Rodyti</string>
   <string name="hide_secret">Slėpti</string>
   <string name="ai_documents_name">DI dokumentai</string>
+  <string name="knowledge_graph_explore">Tyrinėti</string>
+  <string name="knowledge_graph_document_name">Biblijos žinių grafas</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Biblijos žmonės, vietos, įvykiai ir temos kaip tarpusavyje susieti puslapiai</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Žemėlapis</string>
+  <string name="knowledge_graph_timeline">Laiko juosta</string>
+  <string name="knowledge_graph_tree">Šeimos medis</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Automatiškai DI sukurti dokumentai</string>
   <string name="my_document_save_changes">Išsaugoti pakeitimus?</string>
   <string name="my_document_no_description">Nėra aprašymo</string>
@@ -2508,6 +2523,14 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="sync_too_old_lead">Ši programa per sena, kad sinchronizuotų %s.</string>
   <string name="sync_patch_gap">%s sinchronizavimas pristabdytas: serveryje trūksta kito įrenginio pakeitimų. Gaunami pakeitimai iš visų jūsų įrenginių pristabdyti, kol atkeliaus trūkstami pakeitimai arba juos praleisite; šio įrenginio pakeitimai vis dar įkeliami. Norėdami juos praleisti, atidarykite sinchronizavimo nustatymus.</string>
   <string name="sync_upload_refused_report">Jūsų pakeitimų (%s) nepavyko įkelti per kelis sinchronizavimus iš eilės: serveris atmeta naują failą. Kitų jūsų įrenginių pakeitimai vis dar gaunami. Prašome pranešti apie šią problemą kūrėjams.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: sujungimas su debesimi buvo nutrauktas. Šio įrenginio duomenys, buvę prieš sujungimą, atkurti, o jų sinchronizavimas išjungtas. Norėdami sujungti dar kartą, įjunkite sinchronizavimą.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Po nutraukimo naudoti duomenys yra automatinėje atsarginėje kopijoje %s. Juos galite importuoti skiltyje „Saugoti ir atkurti atsargines kopijas“.</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: sujungimas su debesimi anksčiau buvo nutrauktas. Po nutraukimo naudoti duomenys yra automatinėje atsarginėje kopijoje %2$s. Juos galite importuoti skiltyje „Saugoti ir atkurti atsargines kopijas“.</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: sujungimas su debesimi anksčiau buvo nutrauktas. Dabar šiame įrenginyje esantys duomenys naudojami toliau, o jų sinchronizavimas išjungtas. Šio įrenginio duomenys, buvę prieš sujungimą, yra automatinėje atsarginėje kopijoje %2$s. Juos galite importuoti skiltyje „Saugoti ir atkurti atsargines kopijas“.</string>
   <string name="sync_join_waits">%s sinchronizavimas laukia: jo duomenų debesyje trūksta arba jie nepilni (kitas įrenginys gali vis dar kopijuoti savo duomenis į debesį). Šiame įrenginyje niekas nepasikeitė. Norėdami nuspręsti, ką daryti, atidarykite sinchronizavimo nustatymus.</string>
   <string name="sync_merge_patch_gap">Nepavyko sujungti %s: serveryje trūksta kito įrenginio pakeitimų. Šio įrenginio duomenys nepakito, o jo sinchronizavimas išjungtas. Vėl įjunkite jo sinchronizavimą, kad sujungtumėte be trūkstamų pakeitimų, arba vietoj to nukopijuokite debesies duomenis, kurie pakeis šio įrenginio duomenis.</string>
   <string name="sync_merge_skip_gap_lead">Praleisti trūkstamus pakeitimus ir sujungti %s?</string>
@@ -2603,4 +2626,28 @@ Paspauskite ir palaikykite klausymo mygtuką, kad greitai pasiektumėte klausymo
   <string name="welcome_redownload_hint">Rasti ankstesni dokumentai</string>
   <string name="welcome_redownload_hint_action">Atsisiųsti iš naujo</string>
   <string name="error_opening_link">Nepavyko atidaryti nuorodos. Nerasta programos, galinčios apdoroti: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Vardai ir temos</string>
+  <string name="knowledge_graph_people">Asmenys</string>
+  <string name="knowledge_graph_places">Vietos</string>
+  <string name="knowledge_graph_events">Įvykiai</string>
+  <string name="knowledge_graph_themes">Temos</string>
+  <string name="knowledge_graph_groups">Grupės</string>
+  <string name="knowledge_graph_beings">Dvasinės būtybės</string>
+  <string name="knowledge_graph_things">Daiktai</string>
+  <string name="knowledge_graph_person">Asmuo</string>
+  <string name="knowledge_graph_place">Vieta</string>
+  <string name="knowledge_graph_event">Įvykis</string>
+  <string name="knowledge_graph_theme">Tema</string>
+  <string name="knowledge_graph_group">Grupė</string>
+  <string name="knowledge_graph_being">Dvasinė būtybė</string>
+  <string name="knowledge_graph_thing">Daiktas</string>
+  <string name="knowledge_graph_expand">Išskleisti: %1$s</string>
+  <string name="knowledge_graph_collapse">Suskleisti: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">%1$d lygis</string>
+  <string name="knowledge_graph_no_matches">Atitikmenų nėra</string>
+  <string name="knowledge_graph_not_installed">Biblijos žinių grafas neįdiegtas.</string>
+  <string name="knowledge_graph_results_cut">Rodomi tik pirmieji %1$d. Įveskite daugiau raidžių, kad susiaurintumėte sąrašą.</string>
+  <string name="knowledge_graph_themes_cut">Kai kurie temų sąrašai rodo tik pirmąsias %1$d. Kitas raskite naudodami paiešką.</string>
 </resources>

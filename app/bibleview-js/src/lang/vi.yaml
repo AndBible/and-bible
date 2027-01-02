@@ -65,6 +65,7 @@ verseShare: Chia sẻ
 verseSpeak: Đọc
 verseCompare: So sánh
 verseMemorize: Ghi nhớ
+exploreButton: Khám phá
 verseNote: Ghi chú
 verseMyNotes: Ghi chú của tôi
 verseParagraphBreak: Đoạn văn
@@ -131,3 +132,190 @@ aiDocumentDelete: Xóa
 aiDocumentsName: Tài liệu AI
 aiGeneratedBy: "Được tạo bởi %s"
 aiGeneratedByWithModel: "Được tạo bởi %s (%s)"
+kgGraphName: Đồ thị tri thức Kinh Thánh
+kgStart: Trang bắt đầu
+kgExplore: Khám phá
+kgWord: Từ
+kgChoice: Chọn
+kgChoiceSeveral: Có nhiều người hoặc nơi mang tên này
+kgChoiceOne: Tên này có thể chỉ ai hoặc nơi nào
+kgChoiceReferred: Từ này chỉ ai hoặc cái gì
+kgNotThisOne: Không đúng mục cần tìm? Những mục khác cùng tên ở đây
+kgNotThisOneReferred: Không đúng mục cần tìm? Những mục khác ở đây
+kgOpenPage: Mở trang
+kgOpenStart: Mở trang bắt đầu
+kgOpenDictionary: Mở trong từ điển
+kgTabSeveral: Nhiều mục
+kgTabThemes: Chủ đề
+kgShowAll: "Hiện tất cả (%s)"
+kgPartOf: "%1$s trên %2$s"
+kgLoading: Đang tải…
+kgLoadFailed: Không đọc được nội dung này.
+kgSources: Nguồn
+kgNothingHere: Đồ thị tri thức không có thông tin gì về các câu này.
+kgNotFoundTitle: Không tìm thấy trang
+kgNotFound: Phiên bản đồ thị tri thức đã cài đặt không có trang này.
+kgUnavailableTitle: Không khả dụng
+kgUnavailable: Đồ thị tri thức chưa được cài đặt, hoặc phiên bản ứng dụng này không đọc được.
+kgOtherNames: Còn gọi là
+kgDictionary: Từ điển
+kgRoute: Lộ trình
+kgOthers: "Ý kiến khác: %s"
+kgMentionCount: "số lần nhắc: %s"
+kgMentionTotal: "Số lần nhắc: %s"
+kgConfidence: "độ tin cậy %s %%"
+kgAbout: "khoảng %s"
+kgAboutIn: "khoảng %1$s (%2$s)"
+kgYearBc: "%s TCN"
+kgYearAd: "%s SCN"
+kgYearsBcToAd: "%1$s TCN – %2$s SCN"
+kgChronology_ussher: niên đại học của Ussher
+kgCertainty_uncertain: chưa chắc chắn
+kgType_person: Nhân vật
+kgType_group: Nhóm
+kgType_being: Hữu thể thiêng liêng
+kgType_place: Địa điểm
+kgType_event: Sự kiện
+kgType_theme: Chủ đề
+kgType_thing: Sự vật
+kgTypes_person: Nhân vật
+kgTypes_group: Nhóm
+kgTypes_being: Hữu thể thiêng liêng
+kgTypes_place: Địa điểm
+kgTypes_event: Sự kiện
+kgTypes_theme: Chủ đề
+kgTypes_thing: Sự vật
+kgFact_role: Vai trò
+kgFact_tribe: Chi phái
+kgFact_age_at_death: Tuổi khi qua đời
+kgFact_occupation: Nghề nghiệp
+kgSection_family: Gia đình
+kgSection_family_father: Cha
+kgSection_family_mother: Mẹ
+kgSection_family_partners: Bạn đời
+kgSection_family_children: Con cái
+kgSection_family_siblings: Anh chị em
+kgSection_family_kin: Họ hàng
+kgSection_sameAs: Danh tính
+kgSection_memberOf: Thành viên của
+kgSection_members: Thành viên
+kgSection_places: Địa điểm
+kgSection_people: Nhân vật
+kgSection_partOf: Thuộc về
+kgSection_parts: Các phần
+kgSection_events: Sự kiện
+kgSection_participants: Ai và cái gì
+kgSection_location: Địa điểm
+kgSection_location_origin: Từ
+kgSection_location_waypoint: Đi qua
+kgSection_location_destination: Đến
+kgSection_before: Trước đó
+kgSection_after: Sau đó
+kgSection_time: Thời gian
+kgSection_time_birth: Sinh
+kgSection_time_event: Thời gian
+kgSection_time_death: Qua đời
+kgSection_themes: Chủ đề
+kgSection_broader: Chủ đề rộng hơn
+kgSection_narrower: Chủ đề hẹp hơn
+kgSection_related: Liên quan
+kgNearby: Địa điểm lân cận
+kgSection_contrast: Tương phản
+kgSection_words: Từ ngữ
+kgSection_tagged: Liên kết với chủ đề này
+kgPassage: Phân đoạn
+kgSection_passages_primary: Phân đoạn chính
+kgSection_passages_secondary: Phân đoạn khác
+kgSection_passages_reference: Được nhắc lại trong
+kgSection_locations: Vị trí có thể
+kgSection_mentions: Nhắc đến
+kgSection_named: Được nêu tên ở đây
+kgSection_referred: Được nhắc đến mà không nêu tên
+kgSection_others: Cũng nói về
+kgSection_candidates: Có thể là ở đây
+kgSection_entities: Liên kết với từ này
+kgPredicateRole_legal: theo luật pháp
+kgPredicateRole_adoptive: nuôi
+kgPredicateRole_step: kế
+kgPredicateRole_concubine: quan hệ thê thiếp
+kgPredicateRole_betrothed: đính hôn
+kgPredicateRole_half_sibling: cùng cha hoặc cùng mẹ
+kgPredicateRole_ancestor: tổ tiên
+kgPredicateRole_descendant: hậu duệ
+kgPredicateRole_same_as: Cũng là
+kgPredicateRole_possibly_same_as: Có thể cũng là
+kgPredicateRole_born_in: Sinh ra
+kgPredicateRole_lived_in: Sinh sống
+kgPredicateRole_died_in: Qua đời
+kgPredicateRole_origin: từ đây
+kgPredicateRole_waypoint: đi qua đây
+kgPredicateRole_destination: đến đây
+kgPassage_secondary: nhắc thoáng qua
+kgPassage_reference: được nhắc lại
+kgReferredMark: Câu này không có chính tên gọi, chỉ có một từ như “ông ấy” hay “ở đó”.
+kgShowTree: Hiện gia phả
+kgShowOnMap: Hiện trên bản đồ
+kgMapOfChapter: Bản đồ của chương này
+kgShowTimeline: Hiện dòng thời gian
+kgZoomIn: Phóng to
+kgZoomOut: Thu nhỏ
+kgTree: Gia phả
+kgTreeEmpty: Đồ thị tri thức không có quan hệ gia đình nào của nhân vật này.
+kgTreeOnlySiblings: Chỉ biết về anh chị em của nhân vật này.
+kgTreeOf: "Gia phả: %s"
+kgTreeEarlier: Các thế hệ trước
+kgTreeLater: Các thế hệ sau
+kgTreeSiblings: Anh chị em
+kgOpenPageOf: "Mở trang của %s"
+kgTreeDashed: "Đường gạch đứt: chưa chắc chắn"
+kgTreeDotted: "Đường chấm: tổ tiên, không rõ số thế hệ ở giữa"
+kgTreeDouble: "Đường đôi: bạn đời"
+kgTreeRing: "Vòng tròn, bên dưới một người bạn đời: người con mà không rõ cha hoặc mẹ còn lại có phải là người bạn đời ở trên"
+kgTreeOmitted: Một số đường dài đã được lược bỏ. “Gia phả dạng văn bản” có đầy đủ mọi quan hệ.
+kgTreeSons: "%s con trai"
+kgTreeDaughters: "%s con gái"
+kgTreeChildren: "%s người con"
+kgTreeSome: "một số %s"
+kgTreeSomeMeans: "“một số”: đúng với một số người con trong ô; nhấn vào ô để xem là những ai"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Gia phả dạng văn bản
+kgTreeParents: Cha mẹ
+kgTreeAncestors: Tổ tiên
+kgMap: Bản đồ
+kgMapEmpty: Không có địa điểm nào ở đây có vị trí đã biết.
+kgNotLocated: Chưa xác định vị trí
+kgMapHint: Nhấn vào một địa điểm để đọc về nơi đó.
+kgMapShowAll: Hiện tất cả địa điểm
+kgMapOf: "Bản đồ: %s"
+kgMapShowPlace: "Hiện %s trên bản đồ"
+kgMapClose: Đóng
+kgMapSeveral: Có nhiều địa điểm tại đây
+kgMapOtherPositions: "Số vị trí đề xuất khác: %s"
+kgMapOtherPosition: một vị trí đề xuất khác
+kgMapDoubtPosition: vị trí chưa chắc chắn
+kgMapDoubtPlace: chưa chắc có thuộc bản đồ này
+kgMapDoubtBoth: "chưa chắc chắn: vị trí của nó, và nó có thuộc bản đồ này hay không"
+kgMapDoubtJourneyOf: "chưa chắc %s có thuộc hành trình này"
+kgMapDoubtJourneyIn: "chưa chắc %s có kể về hành trình này"
+kgMapDoubtPart: chưa chắc đây có phải là một phần của hành trình
+kgMapDoubtStop: chưa chắc hành trình có đi qua đây
+kgMapNoPosition: không rõ vị trí
+kgMapOnlyJourney: Chỉ hiện hành trình này
+kgMapOnlyPart: Chỉ hiện phần này
+kgMapLegendDoubt: "Đường gạch đứt: chưa chắc chắn"
+kgMapLegendSkipped: "Đường gạch đứt: đi qua một nơi không rõ vị trí"
+kgMapLegendHollow: "Dấu rỗng: chưa chắc chắn"
+kgTimeline: Dòng thời gian
+kgTimelineEmpty: Đồ thị tri thức không có sự kiện nào ở đây.
+kgTimelineOf: "Sự kiện: %s"
+kgTimelineShowAll: Hiện tất cả sự kiện
+kgYearsAreEstimates: "Các năm chỉ là ước tính (%s)"
+kgYearUncertain: năm chưa chắc chắn
+kgYearUncertainTitle: Năm chưa chắc chắn
+kgYearUncertainIn: "Năm này chưa chắc chắn. Các năm chỉ là ước tính (%s)."
+kgYearUncertainText: Năm này chưa chắc chắn.
+kgTimelineTimeUncertain: thời gian chưa chắc chắn
+kgTimelinePartUncertain: sự tham gia chưa chắc chắn
+kgTimelinePlaceUncertain: địa điểm chưa chắc chắn
+kgTimelineEarlier: Hiện các sự kiện trước đó
+kgTimelineLater: Hiện các sự kiện sau đó

@@ -65,6 +65,7 @@ verseShare: Bagikan
 verseSpeak: Bicara
 verseCompare: Bandingkan
 verseMemorize: Hafalkan
+exploreButton: Jelajahi
 verseNote: Catatan
 verseMyNotes: Catatanku
 verseParagraphBreak: Paragraf
@@ -131,3 +132,190 @@ aiDocumentDelete: Hapus
 aiDocumentsName: Dokumen AI
 aiGeneratedBy: "Dibuat oleh %s"
 aiGeneratedByWithModel: "Dibuat oleh %s (%s)"
+kgGraphName: Graf Pengetahuan Alkitab
+kgStart: Halaman awal
+kgExplore: Jelajahi
+kgWord: Kata
+kgChoice: Pilih
+kgChoiceSeveral: Lebih dari satu tokoh atau tempat memiliki nama ini
+kgChoiceOne: Apa yang dapat dimaksud nama ini
+kgChoiceReferred: Siapa atau apa yang dimaksud kata ini
+kgNotThisOne: Bukan yang dicari? Yang lain dengan nama ini di sini
+kgNotThisOneReferred: Bukan yang dicari? Yang lain di sini
+kgOpenPage: Buka halaman
+kgOpenStart: Buka halaman awal
+kgOpenDictionary: Buka di kamus
+kgTabSeveral: Beberapa
+kgTabThemes: Tema
+kgShowAll: "Tampilkan semua (%s)"
+kgPartOf: "%1$s dari %2$s"
+kgLoading: Memuat…
+kgLoadFailed: Ini tidak dapat dibaca.
+kgSources: Sumber
+kgNothingHere: Tidak ada apa pun tentang ayat-ayat ini di graf pengetahuan.
+kgNotFoundTitle: Halaman tidak ditemukan
+kgNotFound: Versi graf pengetahuan yang terpasang tidak memiliki halaman ini.
+kgUnavailableTitle: Tidak tersedia
+kgUnavailable: Graf pengetahuan belum dipasang, atau versi aplikasi ini tidak dapat membacanya.
+kgOtherNames: Disebut juga
+kgDictionary: Kamus
+kgRoute: Rute
+kgOthers: "Lainnya: %s"
+kgMentionCount: "penyebutan: %s"
+kgMentionTotal: "Penyebutan: %s"
+kgConfidence: "keyakinan %s %%"
+kgAbout: "sekitar %s"
+kgAboutIn: "sekitar %1$s (%2$s)"
+kgYearBc: "%s SM"
+kgYearAd: "%s M"
+kgYearsBcToAd: "%1$s SM – %2$s M"
+kgChronology_ussher: Kronologi Ussher
+kgCertainty_uncertain: tidak pasti
+kgType_person: Tokoh
+kgType_group: Kelompok
+kgType_being: Makhluk rohani
+kgType_place: Tempat
+kgType_event: Peristiwa
+kgType_theme: Tema
+kgType_thing: Benda
+kgTypes_person: Tokoh
+kgTypes_group: Kelompok
+kgTypes_being: Makhluk rohani
+kgTypes_place: Tempat
+kgTypes_event: Peristiwa
+kgTypes_theme: Tema
+kgTypes_thing: Benda
+kgFact_role: Peran
+kgFact_tribe: Suku
+kgFact_age_at_death: Usia saat meninggal
+kgFact_occupation: Pekerjaan
+kgSection_family: Keluarga
+kgSection_family_father: Ayah
+kgSection_family_mother: Ibu
+kgSection_family_partners: Pasangan
+kgSection_family_children: Anak
+kgSection_family_siblings: Saudara kandung
+kgSection_family_kin: Kerabat
+kgSection_sameAs: Identitas
+kgSection_memberOf: Anggota dari
+kgSection_members: Anggota
+kgSection_places: Tempat
+kgSection_people: Tokoh
+kgSection_partOf: Bagian dari
+kgSection_parts: Bagian-bagian
+kgSection_events: Peristiwa
+kgSection_participants: Siapa dan apa
+kgSection_location: Tempat
+kgSection_location_origin: Dari
+kgSection_location_waypoint: Melalui
+kgSection_location_destination: Ke
+kgSection_before: Sebelumnya
+kgSection_after: Sesudahnya
+kgSection_time: Waktu
+kgSection_time_birth: Kelahiran
+kgSection_time_event: Waktu
+kgSection_time_death: Kematian
+kgSection_themes: Tema
+kgSection_broader: Tema yang lebih luas
+kgSection_narrower: Tema yang lebih sempit
+kgSection_related: Terkait
+kgNearby: Tempat di dekatnya
+kgSection_contrast: Pertentangan
+kgSection_words: Kata
+kgSection_tagged: Tertaut ke tema ini
+kgPassage: Perikop
+kgSection_passages_primary: Perikop utama
+kgSection_passages_secondary: Perikop lain
+kgSection_passages_reference: Dirujuk dalam
+kgSection_locations: Kemungkinan lokasi
+kgSection_mentions: Penyebutan
+kgSection_named: Disebut namanya di sini
+kgSection_referred: Dirujuk tanpa menyebut nama
+kgSection_others: Juga tentang
+kgSection_candidates: Mungkin di sini
+kgSection_entities: Tertaut ke kata ini
+kgPredicateRole_legal: secara hukum
+kgPredicateRole_adoptive: angkat
+kgPredicateRole_step: tiri
+kgPredicateRole_concubine: pergundikan
+kgPredicateRole_betrothed: pertunangan
+kgPredicateRole_half_sibling: saudara seayah atau seibu
+kgPredicateRole_ancestor: leluhur
+kgPredicateRole_descendant: keturunan
+kgPredicateRole_same_as: Sama dengan
+kgPredicateRole_possibly_same_as: Mungkin sama dengan
+kgPredicateRole_born_in: Lahir
+kgPredicateRole_lived_in: Tinggal
+kgPredicateRole_died_in: Meninggal
+kgPredicateRole_origin: dari sini
+kgPredicateRole_waypoint: melalui sini
+kgPredicateRole_destination: ke sini
+kgPassage_secondary: sepintas
+kgPassage_reference: dirujuk
+kgReferredMark: Nama itu sendiri tidak ada dalam ayat ini, hanya kata seperti “ia” atau “di sana”.
+kgShowTree: Tampilkan silsilah
+kgShowOnMap: Tampilkan di peta
+kgMapOfChapter: Peta pasal ini
+kgShowTimeline: Tampilkan linimasa
+kgZoomIn: Perbesar
+kgZoomOut: Perkecil
+kgTree: Silsilah
+kgTreeEmpty: Graf pengetahuan tidak memiliki hubungan keluarga untuk tokoh ini.
+kgTreeOnlySiblings: Hanya saudara laki-laki dan perempuan tokoh ini yang diketahui.
+kgTreeOf: "Silsilah %s"
+kgTreeEarlier: Generasi sebelumnya
+kgTreeLater: Generasi sesudahnya
+kgTreeSiblings: Saudara laki-laki dan perempuan
+kgOpenPageOf: "Buka halaman %s"
+kgTreeDashed: "Garis putus-putus: tidak pasti"
+kgTreeDotted: "Garis titik-titik: leluhur, dengan jumlah generasi di antaranya tidak diketahui"
+kgTreeDouble: "Garis ganda: pasangan"
+kgTreeRing: "Lingkaran, di bawah pasangan: anak yang orang tua lainnya tidak diketahui sebagai pasangan di atasnya"
+kgTreeOmitted: Beberapa garis panjang tidak digambar. “Silsilah sebagai teks” memuat semua hubungan.
+kgTreeSons: "Anak laki-laki: %s"
+kgTreeDaughters: "Anak perempuan: %s"
+kgTreeChildren: "%s anak"
+kgTreeSome: "sebagian %s"
+kgTreeSomeMeans: "“sebagian”: berlaku untuk sebagian anak di dalam kotak; tekan kotak untuk melihat yang mana"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: Silsilah sebagai teks
+kgTreeParents: Orang tua
+kgTreeAncestors: Leluhur
+kgMap: Peta
+kgMapEmpty: Tidak ada tempat di sini yang posisinya diketahui.
+kgNotLocated: Lokasi tidak diketahui
+kgMapHint: Ketuk sebuah tempat untuk membaca tentangnya.
+kgMapShowAll: Tampilkan semua tempat
+kgMapOf: "Peta: %s"
+kgMapShowPlace: "Tampilkan %s di peta"
+kgMapClose: Tutup
+kgMapSeveral: Beberapa tempat di sini
+kgMapOtherPositions: "Usulan posisi lain: %s"
+kgMapOtherPosition: usulan posisi lain
+kgMapDoubtPosition: posisi tidak pasti
+kgMapDoubtPlace: tidak pasti apakah termasuk dalam peta ini
+kgMapDoubtBoth: "tidak pasti: posisinya, dan apakah termasuk dalam peta ini"
+kgMapDoubtJourneyOf: "tidak pasti apakah %s termasuk dalam perjalanan ini"
+kgMapDoubtJourneyIn: "tidak pasti apakah %s menceritakan perjalanan ini"
+kgMapDoubtPart: tidak pasti apakah ini bagian dari perjalanan
+kgMapDoubtStop: tidak pasti apakah perjalanan itu sampai ke sini
+kgMapNoPosition: posisi tidak diketahui
+kgMapOnlyJourney: Tampilkan hanya perjalanan ini
+kgMapOnlyPart: Tampilkan hanya bagian ini
+kgMapLegendDoubt: "Garis putus-putus: tidak pasti"
+kgMapLegendSkipped: "Garis putus-putus: melewati tempat yang posisinya tidak diketahui"
+kgMapLegendHollow: "Tanda berongga: tidak pasti"
+kgTimeline: Linimasa
+kgTimelineEmpty: Graf pengetahuan tidak memiliki peristiwa di sini.
+kgTimelineOf: "Peristiwa %s"
+kgTimelineShowAll: Tampilkan semua peristiwa
+kgYearsAreEstimates: "Tahun merupakan perkiraan (%s)"
+kgYearUncertain: tahun tidak pasti
+kgYearUncertainTitle: Tahun tidak pasti
+kgYearUncertainIn: "Tahunnya tidak pasti. Tahun merupakan perkiraan (%s)."
+kgYearUncertainText: Tahunnya tidak pasti.
+kgTimelineTimeUncertain: waktu tidak pasti
+kgTimelinePartUncertain: keterlibatan tidak pasti
+kgTimelinePlaceUncertain: tempat tidak pasti
+kgTimelineEarlier: Tampilkan peristiwa sebelumnya
+kgTimelineLater: Tampilkan peristiwa sesudahnya

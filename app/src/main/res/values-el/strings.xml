@@ -1186,6 +1186,7 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="book_menu_group_by_category">Διάταξη βιβλίων ανα κατηγορία</string>
   <string name="book_menu_show_long_book_name">Εμφάνιση ολόκληρου ονόματος βιβλίου</string>
   <string name="book_menu_show_progress_bars">Εμφάνιση γραμμών προόδου</string>
+  <string name="book_menu_high_contrast">Υψηλή αντίθεση</string>
   <string name="book_menu_full_screen">Πλήρης οθόνη</string>
   <string name="reset_workspace_labels">Θέλετε να επαναφέρτε τις προκαθορισμένες και προτιμώμενες ρυθμίσεις γι\'αυτόν τον Χώρο Εργασίας?</string>
   <string name="clear_auto_assign_labels">Εκκαθάριση ετικετών αυτόματης ανάθεσης</string>
@@ -1253,6 +1254,8 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="start_offset">Δείκτης έναρξης</string>
   <string name="end_offset">Δείκτης λήξης</string>
   <string name="custom_icon">Προσαρμοσμένο εικονίδιο</string>
+  <!--Title of a column in the bookmark CSV export: the system of chapter and verse numbers that the Bible reference uses, e.g. "KJVA" or "German"-->
+  <string name="versification">Στιχαρίθμηση</string>
   <string name="last_updated_at">Τελευταία ενημέρωση στις</string>
   <string name="bookmark_notes">Σημειώσεις σελιδοδείκτη</string>
   <!--First param is language name, second is app name (app_name_long), third is "instruction for translators" which will be marked as a hyperlink in dialog. I hope we will never need this string, but nobody knows if some translators will drop us one day ...-->
@@ -1330,6 +1333,8 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="sync_group_n">Ομάδα %d</string>
   <string name="disable_sync">Απενεργοποίηση συγχρονισμού</string>
   <string name="open_in_window">Άνοιγμα αποτελεσμάτων σε ένα παράθυρο</string>
+  <!--Shown briefly after "Open results in a window" when there are too many results for one window-->
+  <string name="search_results_in_window_limited">Το παράθυρο εμφανίζει τα πρώτα %1$d από %2$d αποτελέσματα</string>
   <string name="open_result_in_links_window">Άνοιγμα αποτελέσματος στο παράθυρο συνδέσμων</string>
   <!--Custom repositories-->
   <!--Custom document repositories that can store any AndBible-compatible documents. User can easily install documents from such repositories by adding repository url here.-->
@@ -1958,6 +1963,16 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="show_secret">Εμφάνιση</string>
   <string name="hide_secret">Απόκρυψη</string>
   <string name="ai_documents_name">Έγγραφα AI</string>
+  <string name="knowledge_graph_explore">Εξερεύνηση</string>
+  <string name="knowledge_graph_document_name">Γράφος γνώσεων της Βίβλου</string>
+  <!--After the name "Bible Knowledge Graph" in lists of documents.-->
+  <string name="knowledge_graph_description">Πρόσωπα, τόποι, γεγονότα και θέματα της Βίβλου ως συνδεδεμένες σελίδες</string>
+  <!--Names of views of the knowledge graph.-->
+  <string name="knowledge_graph_map">Χάρτης</string>
+  <string name="knowledge_graph_timeline">Χρονολόγιο</string>
+  <string name="knowledge_graph_tree">Γενεαλογικό δέντρο</string>
+  <!--Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham".-->
+  <string name="knowledge_graph_view_of">%1$s: %2$s</string>
   <string name="ai_documents_description">Έγγραφα που δημιουργούνται αυτόματα από AI</string>
   <string name="my_document_save_changes">Αποθήκευση αλλαγών;</string>
   <string name="my_document_no_description">Χωρίς περιγραφή</string>
@@ -2443,6 +2458,14 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="sync_too_old_lead">Αυτή η εφαρμογή είναι πολύ παλιά για τον συγχρονισμό: %s.</string>
   <string name="sync_patch_gap">Ο συγχρονισμός του %s έχει τεθεί σε παύση: λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή. Οι εισερχόμενες αλλαγές από όλες τις συσκευές σας είναι σε παύση μέχρι να φτάσουν οι αλλαγές που λείπουν ή να τις παραλείψετε· οι αλλαγές αυτής της συσκευής εξακολουθούν να ανεβαίνουν. Για να τις παραλείψετε, ανοίξτε τις ρυθμίσεις συγχρονισμού.</string>
   <string name="sync_upload_refused_report">Οι αλλαγές σας στο %s δεν ανέβηκαν σε αρκετούς συγχρονισμούς στη σειρά: ο διακομιστής απορρίπτει το νέο αρχείο. Οι αλλαγές από τις άλλες συσκευές σας εξακολουθούν να φτάνουν. Παρακαλούμε αναφέρετε αυτό το πρόβλημα στους προγραμματιστές.</string>
+  <!--#4480: %s is a kind of data, e.g. "Bookmarks, notes and StudyPads". Shown once, when the app starts.-->
+  <string name="sync_merge_undone">%s: η συγχώνευση με το σύννεφο διακόπηκε. Τα δεδομένα αυτής της συσκευής από πριν από τη συγχώνευση επανήλθαν και ο συγχρονισμός τους είναι απενεργοποιημένος. Για νέα συγχώνευση, ενεργοποιήστε τον συγχρονισμό τους.</string>
+  <!--#4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list.-->
+  <string name="sync_merge_edits_kept">Τα δεδομένα που χρησιμοποιούνταν μετά τη διακοπή βρίσκονται στο αυτόματο αντίγραφο ασφαλείας %s. Μπορείτε να τα εισαγάγετε από την οθόνη «Αντίγραφο ασφαλείας &amp; επαναφορά».</string>
+  <!--#4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_only_edits_kept">%1$s: η συγχώνευση με το σύννεφο είχε διακοπεί νωρίτερα. Τα δεδομένα που χρησιμοποιούνταν μετά τη διακοπή βρίσκονται στο αυτόματο αντίγραφο ασφαλείας %2$s. Μπορείτε να τα εισαγάγετε από την οθόνη «Αντίγραφο ασφαλείας &amp; επαναφορά».</string>
+  <!--#4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list.-->
+  <string name="sync_merge_original_kept">%1$s: η συγχώνευση με το σύννεφο είχε διακοπεί νωρίτερα. Τα δεδομένα που υπάρχουν τώρα σε αυτή τη συσκευή παραμένουν σε χρήση και ο συγχρονισμός τους είναι απενεργοποιημένος. Τα δεδομένα αυτής της συσκευής από πριν από τη συγχώνευση βρίσκονται στο αυτόματο αντίγραφο ασφαλείας %2$s. Μπορείτε να τα εισαγάγετε από την οθόνη «Αντίγραφο ασφαλείας &amp; επαναφορά».</string>
   <string name="sync_join_waits">Ο συγχρονισμός του %s βρίσκεται σε αναμονή: τα δεδομένα του στο cloud λείπουν ή είναι ελλιπή (ίσως μια άλλη συσκευή αντιγράφει ακόμη τα δεδομένα της στο cloud). Δεν έχει αλλάξει τίποτα σε αυτή τη συσκευή. Για να αποφασίσετε τι θα κάνετε, ανοίξτε τις ρυθμίσεις συγχρονισμού.</string>
   <string name="sync_merge_patch_gap">Δεν ήταν δυνατή η συγχώνευση του %s: λείπουν από τον διακομιστή αλλαγές από άλλη συσκευή. Τα δεδομένα αυτής της συσκευής δεν άλλαξαν και ο συγχρονισμός της είναι ανενεργός. Ενεργοποιήστε ξανά τον συγχρονισμό της για συγχώνευση χωρίς τις αλλαγές που λείπουν, ή αντιγράψτε αντί γι\' αυτό τα δεδομένα του cloud, που αντικαθιστά τα δικά δεδομένα αυτής της συσκευής.</string>
   <string name="sync_merge_skip_gap_lead">Παράλειψη των αλλαγών που λείπουν και συγχώνευση του %s;</string>
@@ -2530,4 +2553,28 @@ http://www.heartlight.org, κατόπιν άδειας</string>
   <string name="welcome_redownload_hint">Βρέθηκαν προηγούμενα έγγραφα</string>
   <string name="welcome_redownload_hint_action">Νέα λήψη</string>
   <string name="error_opening_link">Δεν είναι δυνατό το άνοιγμα του συνδέσμου. Δεν βρέθηκε εφαρμογή για τη διαχείριση του: %s</string>
+  <!--knowledge graph chooser-->
+  <string name="knowledge_graph_search_hint">Ονόματα και θέματα</string>
+  <string name="knowledge_graph_people">Πρόσωπα</string>
+  <string name="knowledge_graph_places">Τόποι</string>
+  <string name="knowledge_graph_events">Γεγονότα</string>
+  <string name="knowledge_graph_themes">Θέματα</string>
+  <string name="knowledge_graph_groups">Ομάδες</string>
+  <string name="knowledge_graph_beings">Πνευματικά όντα</string>
+  <string name="knowledge_graph_things">Πράγματα</string>
+  <string name="knowledge_graph_person">Πρόσωπο</string>
+  <string name="knowledge_graph_place">Τόπος</string>
+  <string name="knowledge_graph_event">Γεγονός</string>
+  <string name="knowledge_graph_theme">Θέμα</string>
+  <string name="knowledge_graph_group">Ομάδα</string>
+  <string name="knowledge_graph_being">Πνευματικό ον</string>
+  <string name="knowledge_graph_thing">Πράγμα</string>
+  <string name="knowledge_graph_expand">Ανάπτυξη: %1$s</string>
+  <string name="knowledge_graph_collapse">Σύμπτυξη: %1$s</string>
+  <!--Read aloud by a screen reader: how deep a theme is in the tree of themes; 1 is the top level.-->
+  <string name="knowledge_graph_theme_level">Επίπεδο %1$d</string>
+  <string name="knowledge_graph_no_matches">Καμία αντιστοιχία</string>
+  <string name="knowledge_graph_not_installed">Ο Γράφος γνώσεων της Βίβλου δεν είναι εγκατεστημένος.</string>
+  <string name="knowledge_graph_results_cut">Εμφανίζονται μόνο τα πρώτα %1$d. Πληκτρολογήστε περισσότερα γράμματα για να περιορίσετε τη λίστα.</string>
+  <string name="knowledge_graph_themes_cut">Ορισμένες λίστες θεμάτων εμφανίζουν μόνο τα πρώτα %1$d. Κάντε αναζήτηση για να βρείτε τα υπόλοιπα.</string>
 </resources>

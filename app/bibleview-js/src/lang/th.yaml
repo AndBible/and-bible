@@ -65,6 +65,7 @@ verseShare: แชร์
 verseSpeak: อ่านออกเสียง
 verseCompare: เปรียบเทียบ
 verseMemorize: ท่องจำ
+exploreButton: สำรวจ
 verseNote: บันทึก
 verseMyNotes: บันทึกของฉัน
 verseParagraphBreak: ย่อหน้า
@@ -131,3 +132,190 @@ aiDocumentDelete: ลบ
 aiDocumentsName: เอกสาร AI
 aiGeneratedBy: "สร้างโดย %s"
 aiGeneratedByWithModel: "สร้างโดย %s (%s)"
+kgGraphName: กราฟความรู้พระคัมภีร์
+kgStart: หน้าเริ่มต้น
+kgExplore: สำรวจ
+kgWord: คำ
+kgChoice: เลือก
+kgChoiceSeveral: มีบุคคลหรือสถานที่มากกว่าหนึ่งที่ใช้ชื่อนี้
+kgChoiceOne: ชื่อนี้อาจหมายถึง
+kgChoiceReferred: คำนี้หมายถึงใครหรืออะไร
+kgNotThisOne: ไม่ใช่รายการที่ต้องการ? รายการอื่นที่ใช้ชื่อนี้ในตอนนี้
+kgNotThisOneReferred: ไม่ใช่รายการที่ต้องการ? รายการอื่นในตอนนี้
+kgOpenPage: เปิดหน้า
+kgOpenStart: เปิดหน้าเริ่มต้น
+kgOpenDictionary: เปิดในพจนานุกรม
+kgTabSeveral: หลายรายการ
+kgTabThemes: หัวข้อ
+kgShowAll: "แสดงทั้งหมด (%s)"
+kgPartOf: "%1$s จาก %2$s"
+kgLoading: กำลังโหลด…
+kgLoadFailed: ไม่สามารถอ่านข้อมูลนี้ได้
+kgSources: แหล่งข้อมูล
+kgNothingHere: กราฟความรู้ไม่มีข้อมูลเกี่ยวกับข้อพระคัมภีร์เหล่านี้
+kgNotFoundTitle: ไม่พบหน้า
+kgNotFound: กราฟความรู้เวอร์ชันที่ติดตั้งไม่มีหน้านี้
+kgUnavailableTitle: ไม่พร้อมใช้งาน
+kgUnavailable: ยังไม่ได้ติดตั้งกราฟความรู้ หรือแอปเวอร์ชันนี้อ่านไม่ได้
+kgOtherNames: ชื่ออื่น
+kgDictionary: พจนานุกรม
+kgRoute: เส้นทาง
+kgOthers: "ความเห็นอื่น: %s"
+kgMentionCount: "การกล่าวถึง: %s"
+kgMentionTotal: "การกล่าวถึง: %s"
+kgConfidence: "ความเชื่อมั่น %s %%"
+kgAbout: "ประมาณ %s"
+kgAboutIn: "ประมาณ %1$s (%2$s)"
+kgYearBc: "%s ปีก่อน ค.ศ."
+kgYearAd: "ค.ศ. %s"
+kgYearsBcToAd: "%1$s ปีก่อน ค.ศ. – ค.ศ. %2$s"
+kgChronology_ussher: ลำดับเวลาของอัชเชอร์
+kgCertainty_uncertain: ไม่แน่นอน
+kgType_person: บุคคล
+kgType_group: กลุ่ม
+kgType_being: สิ่งมีชีวิตฝ่ายวิญญาณ
+kgType_place: สถานที่
+kgType_event: เหตุการณ์
+kgType_theme: หัวข้อ
+kgType_thing: สิ่งของ
+kgTypes_person: บุคคล
+kgTypes_group: กลุ่ม
+kgTypes_being: สิ่งมีชีวิตฝ่ายวิญญาณ
+kgTypes_place: สถานที่
+kgTypes_event: เหตุการณ์
+kgTypes_theme: หัวข้อ
+kgTypes_thing: สิ่งของ
+kgFact_role: บทบาท
+kgFact_tribe: เผ่า
+kgFact_age_at_death: อายุเมื่อเสียชีวิต
+kgFact_occupation: อาชีพ
+kgSection_family: ครอบครัว
+kgSection_family_father: บิดา
+kgSection_family_mother: มารดา
+kgSection_family_partners: คู่ครอง
+kgSection_family_children: บุตร
+kgSection_family_siblings: พี่น้อง
+kgSection_family_kin: ญาติ
+kgSection_sameAs: อัตลักษณ์
+kgSection_memberOf: เป็นสมาชิกของ
+kgSection_members: สมาชิก
+kgSection_places: สถานที่
+kgSection_people: บุคคล
+kgSection_partOf: เป็นส่วนหนึ่งของ
+kgSection_parts: ส่วนประกอบ
+kgSection_events: เหตุการณ์
+kgSection_participants: ผู้และสิ่งที่เกี่ยวข้อง
+kgSection_location: สถานที่
+kgSection_location_origin: จาก
+kgSection_location_waypoint: ผ่าน
+kgSection_location_destination: ถึง
+kgSection_before: ก่อนหน้า
+kgSection_after: ภายหลัง
+kgSection_time: เวลา
+kgSection_time_birth: การเกิด
+kgSection_time_event: เวลา
+kgSection_time_death: การเสียชีวิต
+kgSection_themes: หัวข้อ
+kgSection_broader: หัวข้อที่กว้างกว่า
+kgSection_narrower: หัวข้อย่อย
+kgSection_related: ที่เกี่ยวข้อง
+kgNearby: สถานที่ใกล้เคียง
+kgSection_contrast: ข้อเปรียบต่าง
+kgSection_words: คำ
+kgSection_tagged: เชื่อมโยงกับหัวข้อนี้
+kgPassage: ตอนพระคัมภีร์
+kgSection_passages_primary: ตอนหลัก
+kgSection_passages_secondary: ตอนอื่น
+kgSection_passages_reference: ถูกอ้างถึงใน
+kgSection_locations: ตำแหน่งที่เป็นไปได้
+kgSection_mentions: การกล่าวถึง
+kgSection_named: ระบุชื่อในตอนนี้
+kgSection_referred: กล่าวถึงโดยไม่ระบุชื่อ
+kgSection_others: เกี่ยวกับสิ่งเหล่านี้ด้วย
+kgSection_candidates: ที่อาจหมายถึงในตอนนี้
+kgSection_entities: เชื่อมโยงกับคำนี้
+kgPredicateRole_legal: ตามกฎหมาย
+kgPredicateRole_adoptive: บุญธรรม
+kgPredicateRole_step: เลี้ยง
+kgPredicateRole_concubine: ความสัมพันธ์แบบภรรยาน้อย
+kgPredicateRole_betrothed: การหมั้น
+kgPredicateRole_half_sibling: ร่วมบิดาหรือมารดา
+kgPredicateRole_ancestor: บรรพบุรุษ
+kgPredicateRole_descendant: ผู้สืบเชื้อสาย
+kgPredicateRole_same_as: เป็นคนหรือสิ่งเดียวกับ
+kgPredicateRole_possibly_same_as: อาจเป็นคนหรือสิ่งเดียวกับ
+kgPredicateRole_born_in: เกิด
+kgPredicateRole_lived_in: อาศัย
+kgPredicateRole_died_in: เสียชีวิต
+kgPredicateRole_origin: จากที่นี่
+kgPredicateRole_waypoint: ผ่านที่นี่
+kgPredicateRole_destination: มาที่นี่
+kgPassage_secondary: กล่าวถึงโดยผ่าน
+kgPassage_reference: ถูกอ้างถึง
+kgReferredMark: ข้อนี้ไม่มีชื่อโดยตรง มีเพียงคำอย่าง “เขา” หรือ “ที่นั่น”
+kgShowTree: แสดงผังครอบครัว
+kgShowOnMap: แสดงบนแผนที่
+kgMapOfChapter: แผนที่ของบทนี้
+kgShowTimeline: แสดงเส้นเวลา
+kgZoomIn: ขยาย
+kgZoomOut: ย่อ
+kgTree: ผังครอบครัว
+kgTreeEmpty: กราฟความรู้ไม่มีความสัมพันธ์ในครอบครัวของบุคคลนี้
+kgTreeOnlySiblings: ทราบเพียงพี่น้องของบุคคลนี้
+kgTreeOf: "ผังครอบครัว: %s"
+kgTreeEarlier: รุ่นก่อนหน้า
+kgTreeLater: รุ่นถัดไป
+kgTreeSiblings: พี่น้อง
+kgOpenPageOf: "เปิดหน้าของ %s"
+kgTreeDashed: "เส้นประ: ไม่แน่นอน"
+kgTreeDotted: "เส้นจุด: บรรพบุรุษ โดยไม่ทราบจำนวนรุ่นที่อยู่ระหว่างกลาง"
+kgTreeDouble: "เส้นคู่: คู่ครอง"
+kgTreeRing: "วงแหวนใต้คู่ครอง: บุตรที่ไม่ทราบว่าบิดาหรือมารดาอีกฝ่ายคือคู่ครองที่อยู่ด้านบนหรือไม่"
+kgTreeOmitted: มีเส้นยาวบางเส้นถูกละไว้ “ผังครอบครัวแบบข้อความ” มีความสัมพันธ์ทั้งหมด
+kgTreeSons: "บุตรชาย %s คน"
+kgTreeDaughters: "บุตรสาว %s คน"
+kgTreeChildren: "บุตร %s คน"
+kgTreeSome: "บางคน%s"
+kgTreeSomeMeans: "“บางคน”: เป็นจริงกับบุตรบางคนในกล่อง กดที่กล่องเพื่อดูว่าเป็นใคร"
+kgTreeRoleOf: "%1$s (%2$s)"
+kgTreeAsText: ผังครอบครัวแบบข้อความ
+kgTreeParents: บิดามารดา
+kgTreeAncestors: บรรพบุรุษ
+kgMap: แผนที่
+kgMapEmpty: ไม่มีสถานที่ใดในที่นี้ที่ทราบตำแหน่ง
+kgNotLocated: ไม่ทราบที่ตั้ง
+kgMapHint: แตะสถานที่เพื่ออ่านข้อมูล
+kgMapShowAll: แสดงสถานที่ทั้งหมด
+kgMapOf: "แผนที่: %s"
+kgMapShowPlace: "แสดง %s บนแผนที่"
+kgMapClose: ปิด
+kgMapSeveral: มีหลายสถานที่ตรงนี้
+kgMapOtherPositions: "ตำแหน่งอื่นที่มีผู้เสนอ: %s"
+kgMapOtherPosition: อีกตำแหน่งที่มีผู้เสนอ
+kgMapDoubtPosition: ตำแหน่งไม่แน่นอน
+kgMapDoubtPlace: ไม่แน่ว่าควรอยู่บนแผนที่นี้หรือไม่
+kgMapDoubtBoth: "ไม่แน่นอน: ทั้งตำแหน่ง และการที่ควรอยู่บนแผนที่นี้หรือไม่"
+kgMapDoubtJourneyOf: "ไม่แน่ว่า %s ร่วมอยู่ในการเดินทางนี้หรือไม่"
+kgMapDoubtJourneyIn: "ไม่แน่ว่า %s เล่าถึงการเดินทางนี้หรือไม่"
+kgMapDoubtPart: ไม่แน่ว่านี่เป็นส่วนหนึ่งของการเดินทางหรือไม่
+kgMapDoubtStop: ไม่แน่ว่าการเดินทางมาถึงที่นี่หรือไม่
+kgMapNoPosition: ไม่ทราบตำแหน่ง
+kgMapOnlyJourney: แสดงเฉพาะการเดินทางนี้
+kgMapOnlyPart: แสดงเฉพาะช่วงนี้
+kgMapLegendDoubt: "เส้นประ: ไม่แน่นอน"
+kgMapLegendSkipped: "เส้นประ: ผ่านสถานที่ที่ไม่ทราบตำแหน่ง"
+kgMapLegendHollow: "เครื่องหมายโปร่ง: ไม่แน่นอน"
+kgTimeline: เส้นเวลา
+kgTimelineEmpty: กราฟความรู้ไม่มีเหตุการณ์ในที่นี้
+kgTimelineOf: "เหตุการณ์ของ %s"
+kgTimelineShowAll: แสดงเหตุการณ์ทั้งหมด
+kgYearsAreEstimates: "ปีเป็นค่าประมาณ (%s)"
+kgYearUncertain: ปีไม่แน่นอน
+kgYearUncertainTitle: ปีไม่แน่นอน
+kgYearUncertainIn: "ปีนี้ไม่แน่นอน ปีเป็นค่าประมาณ (%s)"
+kgYearUncertainText: ปีนี้ไม่แน่นอน
+kgTimelineTimeUncertain: เวลาไม่แน่นอน
+kgTimelinePartUncertain: การมีส่วนร่วมไม่แน่นอน
+kgTimelinePlaceUncertain: สถานที่ไม่แน่นอน
+kgTimelineEarlier: แสดงเหตุการณ์ก่อนหน้า
+kgTimelineLater: แสดงเหตุการณ์ภายหลัง
