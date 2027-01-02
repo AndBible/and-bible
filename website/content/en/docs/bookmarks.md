@@ -114,8 +114,9 @@ spreadsheets or for moving bookmarks between apps.
     and the notes search if used). First you choose the columns to include in
     *Select CSV Columns*, then where to save the file
     (`bible_bookmarks_<date>.csv`). The app confirms with *Exported N bookmarks to CSV*.
-    A whole-verse bookmark is marked in the *Whole verse* column (`wholeVerse`);
-    leave it selected if the file will be imported again. The first name in the
+    A whole-verse bookmark is marked in the *Whole verse* column (`wholeVerse`), and
+    the *Versification* column names the verse numbering of the reference.
+    Leave both selected if the file will be imported again. The first name in the
     `labels` column is the bookmark's primary label.
 - **Import CSV** asks for a CSV file and creates or updates bookmarks from it.
     The result is shown as *Import completed: N created, M updated*; if some rows

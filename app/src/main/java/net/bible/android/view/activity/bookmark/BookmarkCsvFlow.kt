@@ -67,6 +67,7 @@ class AndroidCsvColumnTitles(private val context: Context) : CsvColumnTitles {
         BookmarkCsvUtils.HEADER_NOTES -> R.string.bookmark_notes
         BookmarkCsvUtils.HEADER_CUSTOM_ICON -> R.string.custom_icon
         BookmarkCsvUtils.HEADER_WHOLE_VERSE -> R.string.bookmark_style_tag_whole_verse
+        BookmarkCsvUtils.HEADER_VERSIFICATION -> R.string.versification
         else -> throw IllegalArgumentException("No title for CSV column ${column.key}")
     })
 }

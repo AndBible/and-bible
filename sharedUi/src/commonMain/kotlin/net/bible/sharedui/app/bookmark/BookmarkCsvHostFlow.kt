@@ -107,6 +107,6 @@ class BookmarkCsvHostFlow(
         "notes" -> "bookmark_notes"
         "customIcon" -> "custom_icon"
         "wholeVerse" -> "bookmark_style_tag_whole_verse"
-        else -> key // document, book, id, labels have matching string keys.
+        else -> key // document, book, id, labels, versification have matching string keys.
     }
 }

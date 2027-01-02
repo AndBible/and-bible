@@ -32,6 +32,7 @@ import net.bible.service.db.exec
 import net.bible.service.db.inTransaction
 import net.bible.service.db.queryLong
 import net.bible.service.db.queryRows
+import net.bible.service.db.repairKjvaOrdinals
 import net.bible.service.db.useWriterConnectionMarked
 import net.bible.service.db.withCleanup
 import net.bible.service.common.createTempFile
@@ -314,7 +315,10 @@ suspend fun applyPatchesForDatabase(
                                         addAll(readPatchData(this@inTransaction, tableDef, restoreDropped = tableDef.tableName in restorable))
                                         dbDef.dao.setConfig(TRIGGERS_DISABLED_KEY, false)
                                     }
-                                }.also { inPatchTransaction(patchIndex) }
+                                }.also {
+                                    if (dbDef.category == SyncableDatabaseDefinition.BOOKMARKS) repairPatchedBookmarks(this)
+                                    inPatchTransaction(patchIndex)
+                                }
                             }
                         } catch (e: Exception) {
                             Log.e(TAG, "Error occurred in applyPatchesForDatabase", e)
@@ -355,6 +359,14 @@ suspend fun applyPatchesForDatabase(
         }
     }
     return applied.values.toList()
+}
+
+/**
+ * A device with the old mapping tables sends bookmarks with the KJVA ordinals of those tables (#4471). Corrected in the
+ * patch's own transaction, so that no reader or listener sees them, and not logged: nothing goes back to that device.
+ */
+private suspend fun repairPatchedBookmarks(db: PooledConnection) {
+    if (db.queryLong("SELECT EXISTS (SELECT 1 FROM patch.BibleBookmark)") == 1L) db.repairKjvaOrdinals()
 }
 
 /** Records completion before notifying consumers. */

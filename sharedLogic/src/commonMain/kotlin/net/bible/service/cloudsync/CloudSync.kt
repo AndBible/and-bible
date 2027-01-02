@@ -17,6 +17,7 @@
 
 package net.bible.service.cloudsync
 
+import net.bible.android.database.BookmarkDatabase
 import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.IO
 import net.bible.sharedcore.ui.dialog.DialogAnswer
@@ -69,6 +70,7 @@ import net.bible.service.llm.AiDatabaseLifetime
 import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
 import net.bible.service.db.queryLong
+import net.bible.service.db.repairStoredKjvaOrdinals
 import net.bible.service.db.replaceDatabaseFile
 import net.bible.service.db.requireIntactDatabase
 import net.bible.sharedcore.event.EventSource
@@ -1623,6 +1625,7 @@ class CloudSync(
                     runCatching { FileSystem.SYSTEM.delete(downloaded, mustExist = false) } // best-effort: must not leave the local db closed
                     dbDef.resetLocalDbOwned(token)
                     restoreAddonLocalState(dbDef, addonState)
+                    repairSwappedInBookmarks(dbDef)
                     mergeStageHookForTest?.invoke("swapped")
                     if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
                     afterReset()
@@ -1634,6 +1637,14 @@ class CloudSync(
             // epoch is already bumped, so the repository must reload to end the save freeze.
             if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
         }
+    }
+
+    /**
+     * The file may come from a device with the old mapping tables (#4471): the cloud's initial file, or the copy that a
+     * merge of an older app version left behind. Neither goes through [DatabaseContainer.create].
+     */
+    private suspend fun repairSwappedInBookmarks(dbDef: SyncableDatabaseAccessor<*>) {
+        (dbDef.localDb as? BookmarkDatabase)?.let { repairStoredKjvaOrdinals(it) }
     }
 
     private fun stripAddonRowsFromFile(file: Path) {
