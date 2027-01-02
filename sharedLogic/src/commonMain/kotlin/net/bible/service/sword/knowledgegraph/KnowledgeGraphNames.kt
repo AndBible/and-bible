@@ -53,7 +53,8 @@ class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
 
     /**
      * Reads the names of those of [entities] that have not been asked for yet, and all again when the language of the app has
-     * changed. Gives up after the time limit of [readKnowledgeGraph]. True when any name is another one than before.
+     * changed. Gives up after the time limit of [readKnowledgeGraph]; what could not be read is asked for again the next time.
+     * True when any name is another one than before.
      */
     suspend fun load(entities: Collection<String>): Boolean {
         val language = knowledgeGraphLanguage()
@@ -83,7 +84,7 @@ class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
         val asked = synchronized(lock) { changes++; names.keys }
         if (asked.isEmpty()) return
         val language = knowledgeGraphLanguage()
-        store(asked, graph().names(asked, language), language)
+        graph().names(asked, language)?.let { store(asked, it, language) }
     }
 
     /** What the graph does not name, or no longer names, keeps the name that it had. */

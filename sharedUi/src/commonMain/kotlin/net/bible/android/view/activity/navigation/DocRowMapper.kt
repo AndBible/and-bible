@@ -101,6 +101,7 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
             addonFor = strongsTarget.takeIf { bookCategory == BookCategory.AND_BIBLE },
             installed = installedCopy != null,
             placeholder = isPseudoBook,
+            searchable = !isKnowledgeGraph,
         )
     }
 

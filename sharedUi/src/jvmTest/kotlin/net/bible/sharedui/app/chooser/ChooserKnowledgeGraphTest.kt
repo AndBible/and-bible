@@ -32,6 +32,7 @@ import net.bible.service.download.FakeBookFactory
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionController
+import net.bible.sharedcore.navigation.anySelectedSearchable
 import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import net.bible.sharedlogic.platform.PlatformLocales
@@ -48,6 +49,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -125,5 +127,25 @@ class ChooserKnowledgeGraphTest {
         assertEquals(book.abbreviation, row.abbreviation)
         assertNotEquals(row.abbreviation, row.name)
         assertTrue(row.name.isNotBlank())
+    }
+
+    /** Alone it offers no deletion of an index; with another document only that one is asked about. */
+    @Test fun thePagesHaveNoSearchIndexToDelete() {
+        val pages = DocRowMapper(downloads, listOf(KnowledgeGraphBookManager.book)).toDocRow(KnowledgeGraphBookManager.book)
+        val other = pages.copy(docId = "Other", name = "Other book", searchable = true)
+        assertFalse(anySelectedSearchable(listOf(pages, other), setOf(initials)))
+        assertTrue(anySelectedSearchable(listOf(pages, other), setOf(initials, "Other")))
+        val deleted = mutableListOf<String>()
+        val controller = DocumentSelectionController(
+            langComparator = compareBy { it.displayName }, onSelect = {}, onDelete = {}, onAbout = {}, onUnlock = {}, onStickyLanguage = {},
+            onConfirmDeleteIndex = { deleted += it }, scope = CoroutineScope(Job() + Dispatchers.Unconfined),
+        )
+        controller.setDocuments(listOf(pages, other))
+        controller.enterSelection()
+        controller.toggle(initials)
+        controller.toggle("Other")
+        controller.deleteIndex()
+        controller.confirmDialog()
+        assertEquals(listOf("Other"), deleted)
     }
 }

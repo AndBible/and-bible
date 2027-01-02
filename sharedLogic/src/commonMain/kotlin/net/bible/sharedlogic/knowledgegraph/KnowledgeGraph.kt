@@ -96,9 +96,9 @@ interface KnowledgeGraph {
 
     /**
      * The display names of the entities with the keys [entities], by the key, as [page] gives them. Without those that are not
-     * in the graph or have no name. Reads the file once.
+     * in the graph or have no name; empty when no graph is installed. Null when the graph cannot be read. Reads the file once.
      */
-    fun names(entities: Collection<String>, lang: String): Map<String, String>
+    fun names(entities: Collection<String>, lang: String): Map<String, String>?
 }
 
 /**
@@ -248,8 +248,10 @@ class KnowledgeGraphService(
     override fun search(query: String, types: Set<String>, lang: String, limit: Int): List<KgEntitySummary> =
         graph?.read(lang) { it.search(query, types, limit) }.orEmpty()
 
-    override fun names(entities: Collection<String>, lang: String): Map<String, String> =
-        if (entities.isEmpty()) emptyMap() else graph?.read(lang) { it.names(entities) }.orEmpty()
+    override fun names(entities: Collection<String>, lang: String): Map<String, String>? {
+        val graph = graph
+        return if (graph == null || entities.isEmpty()) emptyMap() else graph.read(lang) { it.names(entities) }
+    }
 
     private companion object {
         const val TAG = "KnowledgeGraphService"

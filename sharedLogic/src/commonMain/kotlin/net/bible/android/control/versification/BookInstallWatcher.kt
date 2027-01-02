@@ -124,8 +124,9 @@ class BookInstallWatcher(
     private fun refreshKnowledgeGraph() {
         val graph = knowledgeGraph ?: return
         val changed = graph.refresh()
-        if (changed) knowledgeGraphNames?.graphChanged()
         KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
+        // Before the windows are told.
+        if (changed) knowledgeGraphNames?.graphChanged()
         if (changed) DocumentChanges.notifyKnowledgeGraphChanged()
     }
 

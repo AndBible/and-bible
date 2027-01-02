@@ -121,6 +121,7 @@ fun DocumentSelectionScreen(
     onSelectionUnlock: () -> Unit,
     unlockVisible: Boolean,
     deleteVisible: Boolean,
+    deleteIndexVisible: Boolean = true,
     onDismissError: () -> Unit,
     onConfirmDialog: () -> Unit,
     onDismissDialog: () -> Unit,
@@ -174,8 +175,10 @@ fun DocumentSelectionScreen(
                     Icon(Icons.Filled.Delete, contentDescription = strings.deleteLabel)
                 }
             }
-            IconButton(onClick = onSelectionDeleteIndex) {
-                Icon(Icons.Filled.SearchOff, contentDescription = strings.deleteIndexLabel)
+            if (deleteIndexVisible) {
+                IconButton(onClick = onSelectionDeleteIndex) {
+                    Icon(Icons.Filled.SearchOff, contentDescription = strings.deleteIndexLabel)
+                }
             }
             if (unlockVisible) {
                 IconButton(onClick = onSelectionUnlock) {
