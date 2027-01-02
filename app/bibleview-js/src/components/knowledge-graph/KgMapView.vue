@@ -240,12 +240,19 @@ function updatePlaces() {
     showNames();
 }
 
+/** What the classes of a name can say of where it stands; without any it is on the right. */
+const NAME_CLASSES = ["kg-name-left", "kg-name-short", "kg-name-above", "kg-name-below"];
+type Choice = {box: LabelBox, classes: string[]};
+
+/** In pixels, from the middle of a mark to a name above or below it. */
+const NAME_ABOVE = 10;
+
 /**
  * Where a mark is in the map, and its name on the right and on the left of it, then the same for a name that is only
- * [shortWidth] wide without what tells it from another place. From the map and not from where the
- * browser draws them: at the end of a zoom they can still be on their way there.
+ * [shortWidth] wide without what tells it from another place. With [isEnd], above and below the mark come last. From the map
+ * and not from where the browser draws them: at the end of a zoom they can still be on their way there.
  */
-function boxesOf({marker, element, name, mark}: Named, shortWidth?: number): {mark: LabelBox, choices: LabelBox[]} {
+function boxesOf({marker, element, name, mark}: Named, isEnd: boolean, shortWidth?: number): {mark: LabelBox, choices: Choice[]} {
     const {x, y} = map!.latLngToContainerPoint(marker.getLatLng());
     const box = (left: number, {offsetWidth, offsetHeight}: HTMLElement, width = offsetWidth): LabelBox =>
         ({left, right: left + width, top: y - offsetHeight / 2, bottom: y + offsetHeight / 2});
@@ -254,10 +261,24 @@ function boxesOf({marker, element, name, mark}: Named, shortWidth?: number): {ma
     const gap = name.classList.contains("kg-name-left") ? middle - name.offsetLeft - width : name.offsetLeft - middle;
     // Cut off, a name could lose what is its own: that is at the end when it is written from the right. Then it fits nowhere.
     const isCut = shortWidth !== undefined && name.scrollWidth > name.clientWidth + 1;
-    const sides = (width: number) => [box(x + gap, name, width), box(x - gap - width, name, width)];
+    const sides = (width: number, ...classes: string[]): Choice[] => [
+        {box: box(x + gap, name, width), classes}, {box: box(x - gap - width, name, width), classes: ["kg-name-left", ...classes]},
+    ];
+    const upright = (width: number, ...classes: string[]): Choice[] => {
+        const at = (top: number) => ({left: x - width / 2, right: x + width / 2, top, bottom: top + name.offsetHeight});
+        return [
+            {box: at(y - NAME_ABOVE - name.offsetHeight), classes: ["kg-name-above", ...classes]},
+            {box: at(y + NAME_ABOVE), classes: ["kg-name-below", ...classes]},
+        ];
+    };
+    const fullWidth = isCut ? Infinity : width;
     return {
         mark: box(x - mark.offsetWidth / 2, mark),
-        choices: [...sides(isCut ? Infinity : width), ...(shortWidth === undefined ? [] : sides(shortWidth))],
+        choices: [
+            ...sides(fullWidth), ...(shortWidth === undefined ? [] : sides(shortWidth, "kg-name-short")),
+            ...(isEnd ? upright(fullWidth) : []),
+            ...(isEnd && shortWidth !== undefined ? upright(shortWidth, "kg-name-short") : []),
+        ],
     };
 }
 
@@ -272,15 +293,19 @@ function showNames() {
         .filter(({ref}) => ref.key !== props.selected)
         .sort((a, b) => rank(a) - rank(b) || b.score - a.score)
         .flatMap(({ref}) => places.get(ref.key) ?? []);
+    /** Those that may also stand above or below; the chosen one has a larger mark and is always shown. */
+    const endNames = new Set([...props.ends].filter(key => key !== props.selected).map(key => places.get(key)));
     const items: Named[] = [...(selected ? [selected] : []), ...candidateNames, ...others];
 
     // Everything is read before anything is written: the page is then laid out only once, and once more for short names.
+    // First back to the side, because its distance from the mark is read there.
+    items.forEach(({name}) => name.classList.remove("kg-name-above", "kg-name-below"));
     const shortened = items.filter(({name}) => name.classList.contains("kg-name-told-apart"));
     shortened.forEach(({name}) => name.classList.add("kg-name-short"));
     const shortWidths = new Map(shortened.map(item => [item, item.name.offsetWidth]));
     shortened.forEach(({name}) => name.classList.remove("kg-name-short"));
-    const boxes = items.map(item => boxesOf(item, shortWidths.get(item)));
-    const choices = boxes.map(({choices}) => choices);
+    const boxes = items.map(item => boxesOf(item, endNames.has(item), shortWidths.get(item)));
+    const choices = boxes.map(({choices}) => choices.map(({box}) => box));
     const taken = boxes.map(({mark}) => mark);
     if (controlBox.value) {
         const {offsetLeft: left, offsetTop: top, offsetWidth, offsetHeight} = controlBox.value;
@@ -301,8 +326,8 @@ function showNames() {
     sides.push(...placeLabels(taken, choices.slice(sides.length), area));
 
     items.forEach(({name}, index) => {
-        name.classList.toggle("kg-name-left", sides[index] % 2 === 1);
-        name.classList.toggle("kg-name-short", sides[index] > 1);
+        const classes = boxes[index].choices[sides[index]]?.classes ?? [];
+        NAME_CLASSES.forEach(it => name.classList.toggle(it, classes.includes(it)));
         name.style.visibility = sides[index] < 0 ? "hidden" : "";
     });
 }
@@ -675,6 +700,16 @@ onUnmounted(() => {
   .kg-map-name.kg-name-left {
     left: auto;
     right: 28px;
+  }
+  .kg-map-name.kg-name-above, .kg-map-name.kg-name-below {
+    top: 5px; // NAME_ABOVE from the middle
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -100%);
+  }
+  .kg-map-name.kg-name-below {
+    top: 25px;
+    transform: translate(-50%, 0);
   }
   .kg-selected > .kg-map-name {
     font-weight: bold;

@@ -531,7 +531,7 @@ describe("the names", () => {
     }
     const nameOf = key => markerOf(key).get(".kg-map-name").element;
     const where = key => nameOf(key).style.visibility === "hidden" ? "hidden"
-        : nameOf(key).classList.contains("kg-name-left") ? "left" : "right";
+        : ["above", "below"].find(side => nameOf(key).classList.contains(`kg-name-${side}`)) ?? (nameOf(key).classList.contains("kg-name-left") ? "left" : "right");
 
     it("stand on the left when there is no room on the right, and are hidden when there is none on either side", async () => {
         layOut({a: [100, 100], b: [360, 100], c: [360, 200, 390]});
@@ -604,6 +604,35 @@ describe("the names", () => {
         await show(map({markers: [...between, ...ABC], routes}));
         expect(["a", "b", "c"].map(where)).toEqual(["right", "left", "left"]);
         expect(where("e")).toBe("hidden");
+    });
+
+    it("of the first and the last stop of a journey stand above or below when there is room on neither side", async () => {
+        appSettings = {disableAnimations: true};
+        // On the right is the edge of the map, on the left the mark of b or e; above d is that of c.
+        layOut({a: [350, 100], b: [330, 105], d: [350, 300], e: [325, 298], c: [350, 277]});
+        const places = [...ABC, marker("d", 13, 23), marker("e", 14, 24)];
+        const journey = names => map({markers: places, routes: [route("trip", [leg("out", names.map(name => stop(name)))])]});
+        await show(journey(["a", "b", "c", "e", "d"]));
+        expect([where("a"), where("d")]).toEqual(["above", "below"]);
+        // At the side again as soon as there is room.
+        at.a = [100, 100];
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        await settle();
+        expect(where("a")).toBe("right");
+        // The chosen one stays at a side, and so does a stop between: that one is rather hidden.
+        await click(markerOf("d"));
+        expect(where("d")).toBe("left");
+        wrapper.unmount();
+        at.a = [350, 100];
+        await show(journey(["b", "a", "d", "e"]));
+        expect([where("a"), where("d")]).toEqual(["hidden", "hidden"]);
+    });
+
+    it("of the first and the last stop are shortened above a mark where only the name itself has room", async () => {
+        layOut({a: [350, 100, 180], b: [330, 105]});
+        const [a, b] = ["a", "b"].map((key, i) => ({...ABC[i], label: `Antioch of ${key}`, ref: {...ref(key), name: "Antioch"}}));
+        await show(map({markers: [a, b], routes: [route("trip", [leg("out", [stop("a"), stop("b")])])]}));
+        expect([where("a"), nameOf("a").classList.contains("kg-name-short")]).toEqual(["above", true]);
     });
 
     it("of other proposed positions come before those of other places", async () => {
