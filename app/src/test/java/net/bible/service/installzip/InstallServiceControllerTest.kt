@@ -18,6 +18,7 @@
 package net.bible.service.installzip
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -105,6 +106,28 @@ class InstallServiceControllerTest {
         c.enqueue(listOf(src("a.zip")), deps())
         assertEquals(1, listedAtReport?.size)
         assertEquals(emptyList<InstallJobState>(), c.jobs.value)
+    }
+
+    /** The reporter shows messages and feeds lists; a failure there must not leave the later files queued. */
+    @Test fun `a throwing result reporter does not stop the later jobs`() = runTest {
+        val reported = mutableListOf<JobId>()
+        val c = controller(onTerminal = { id, _ -> reported += id; error("reporter failed") })
+        c.runOne = { _, _, _, _, _ -> InstallPhase.Done }
+        val outcome = c.enqueue(listOf(src("a.zip"), src("b.zip")), deps())
+        assertEquals(listOf("job-0", "job-1"), reported)
+        assertEquals(InstallOutcome.Ok, outcome)
+        assertEquals(emptyList<InstallJobState>(), c.jobs.value)
+    }
+
+    /** Cancellation is not a reporter failure: it ends the worker as it did before. */
+    @Test fun `a cancellation from the result reporter is not swallowed`() = runTest {
+        val reported = mutableListOf<JobId>()
+        val c = controller(onTerminal = { id, _ -> reported += id; throw CancellationException("stop") })
+        c.runOne = { _, _, _, _, _ -> InstallPhase.Done }
+        val waiting = launch { c.enqueue(listOf(src("a.zip"), src("b.zip")), deps()) }
+        testScheduler.runCurrent()
+        assertEquals(listOf("job-0"), reported)
+        waiting.cancel()
     }
 
     @Test fun `two sources run sequentially and jobs are removed on terminal`() = runTest {
