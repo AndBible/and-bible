@@ -23,10 +23,15 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Environment
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.base.damagedDataRecoveryIntent
+import net.bible.android.view.activity.base.CrashSafeModeActivity
+import net.bible.android.view.activity.base.firstTime
+import net.bible.android.view.activity.discrete.CalculatorComposeActivity
 import net.bible.android.view.activity.installzip.InstallZipEntryDecision
 import net.bible.android.view.activity.installzip.installZipRedirectIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
@@ -54,6 +59,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowAppTask
+import org.robolectric.shadows.ShadowEnvironment
+import org.robolectric.shadows.ShadowToast
 
 /** Slice 8 E4 (spec §4 gate a): the boot handoff's two decisions, as plain functions. */
 @RunWith(RobolectricTestRunner::class)
@@ -116,6 +123,130 @@ class StartupHandoffTest {
         } finally {
             startup.close()
         }
+    }
+
+    private val normalLauncher get() = net.bible.android.activity.StartupActivity::class.java
+
+    /**
+     * The first activity that a start with [launching] opens, past the recreate of the first start. Waits for it: after
+     * the databases the start goes on asynchronously.
+     */
+    private fun firstStartedBy(launching: Intent, taskRoot: Boolean = true, pin: Boolean = false): Intent {
+        val wasFirstTime = firstTime
+        val storage = Environment.getExternalStorageState()
+        firstTime = false
+        ShadowEnvironment.setExternalStorageState(Environment.MEDIA_MOUNTED)
+        CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", pin).commit()
+        val startup = Robolectric.buildActivity(normalLauncher, launching)
+        try {
+            shadowOf(startup.get()).setIsTaskRoot(taskRoot)
+            startup.create()
+            val deadline = System.currentTimeMillis() + 30_000
+            while (true) {
+                shadowOf(Looper.getMainLooper()).idle()
+                shadowOf(startup.get()).nextStartedActivity?.let { return it }
+                check(System.currentTimeMillis() < deadline) { "nothing was started" }
+                Thread.sleep(20)
+            }
+        } finally {
+            startup.close()
+            CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
+            ShadowEnvironment.setExternalStorageState(storage)
+            firstTime = wasFirstTime
+        }
+    }
+
+    private fun Intent.route() = getStringExtra(NavHostComposeActivity.EXTRA_ROUTE)
+
+    private fun withBackupExtra(intent: Intent) = intent.putExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP, true)
+
+    private val verseLink = "https://read.andbible.org/John.3.16"
+
+    /** #4176: with the calculator on, nothing of the app opens before the PIN. */
+    @Test
+    fun theBackupRequestDoesNotPassTheCalculator() {
+        val starts = mapOf(
+            "launcher" to (Intent(Intent.ACTION_MAIN) to true),
+            "web link" to (view(verseLink).addCategory(Intent.CATEGORY_BROWSABLE) to false),
+        )
+        for ((source, start) in starts) {
+            val first = firstStartedBy(withBackupExtra(start.first), taskRoot = start.second, pin = true)
+            assertEquals(source, CalculatorComposeActivity::class.java.name, first.component?.className)
+        }
+    }
+
+    /** The discrete flavour has the calculator always on. */
+    @Test
+    fun theBackupRequestDoesNotPassTheDiscreteCalculator() {
+        org.junit.Assume.assumeTrue(BuildVariant.Appearance.isDiscrete)
+        val first = firstStartedBy(withBackupExtra(Intent(Intent.ACTION_MAIN)))
+        assertEquals(CalculatorComposeActivity::class.java.name, first.component?.className)
+    }
+
+    /** Only the crash safe mode asks for Backup: not a link from the web, and not a Recents relaunch. */
+    @Test
+    fun theBackupRequestIsIgnoredFromTheWebAndFromRecents() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val starts = mapOf(
+            "web address" to view(verseLink),
+            "browsable" to Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_BROWSABLE),
+            "selector" to Intent(Intent.ACTION_MAIN).apply { selector = view(verseLink) },
+            "Recents" to Intent(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY),
+        )
+        for ((source, launching) in starts) {
+            val first = firstStartedBy(withBackupExtra(launching), taskRoot = false)
+            assertEquals(source, NavHostComposeActivity::class.java.name, first.component?.className)
+            assertTrue("$source: ${first.route()}", first.route() in listOf(NavRoutes.READING, NavRoutes.WELCOME))
+        }
+    }
+
+    @Test
+    fun theSafeModeRestartOpensBackupFirst() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val first = firstStartedBy(CrashSafeModeActivity.restartIntent(context, openBackup = true))
+        assertEquals(NavRoutes.BACKUP, first.route())
+    }
+
+    @Test
+    fun aRestartedWebLinkDoesNotCarryTheBackupRequest() {
+        val restart = startedBy(withBackupExtra(view(verseLink))).first!!
+        assertFalse(restart.hasExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP))
+    }
+
+    /** The message names the app's sign-in: not under the calculator disguise, before the PIN. */
+    @Test
+    fun aStaleSignInRedirectSaysNothingUnderTheCalculator() {
+        for (pin in listOf(true, false)) {
+            ShadowToast.reset()
+            firstStartedBy(view(redirect), taskRoot = false, pin = pin)
+            assertEquals("calculator $pin", if (pin) 0 else 1, ShadowToast.shownToastCount())
+        }
+    }
+
+    /** A start that a browser or web view built may keep no web address; its category or selector tells it. */
+    @Test
+    fun aStartFromABrowserCannotChooseAScreen() {
+        val install = NavRoutes.installZip(Intent.ACTION_SEND, listOf("https://example.org/module.zip"))
+        val starts = mapOf(
+            "browsable" to Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_BROWSABLE),
+            "selector" to Intent(Intent.ACTION_MAIN).apply { selector = view(verseLink) },
+        )
+        for ((source, launching) in starts) {
+            launching.putExtra(NavHostComposeActivity.EXTRA_ROUTE, install)
+            assertEquals(source, NavRoutes.READING, bootHandoffIntent(context, launching, NavRoutes.READING).route())
+        }
+    }
+
+    /** The app's own recovery start carries neither mark, whatever the screen was started with. */
+    @Test
+    fun theRecoveryStartIsNoBrowserStart() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val screen = sharedFile(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_BROWSABLE)
+            .apply { selector = view(verseLink) }
+        val recovery = damagedDataRecoveryIntent(context, screen)
+        assertNull(recovery.categories)
+        assertNull(recovery.selector)
+        assertEquals(screen.route(), afterRecovery(screen).route())
     }
 
     /**

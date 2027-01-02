@@ -136,8 +136,10 @@ open class StartupActivity : CustomTitlebarActivityBase() {
                     returnToSignInTask()
                     return
                 }
-                OAuthRedirectOutcome.STALE ->
+                // The message names the app's sign-in: not before the PIN.
+                OAuthRedirectOutcome.STALE -> if (!CommonUtils.showCalculator) {
                     Toast.makeText(this, R.string.google_drive_signin_interrupted, Toast.LENGTH_LONG).show()
+                }
                 OAuthRedirectOutcome.FROM_HISTORY, OAuthRedirectOutcome.NOT_A_REDIRECT -> {}
             }
             if (restartedAsLauncherStart()) return
@@ -169,10 +171,10 @@ open class StartupActivity : CustomTitlebarActivityBase() {
             }
 
             // #4176: "Backup & Restore" from the crash safe mode: before the databases are opened, as in checkCrash.
-            if (intent.getBooleanExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP, false)) {
-                intent.removeExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP)
-                if (!BuildVariant.Appearance.isDiscrete) BackupNavigation.backupPopup(this@StartupActivity)
-            }
+            // This runs before the calculator, and this activity is exported: see mayOpenBackupFirst.
+            val openBackup = intent.getBooleanExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP, false)
+            intent.removeExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP)
+            if (openBackup && mayOpenBackupFirst(intent)) BackupNavigation.backupPopup(this@StartupActivity)
 
             // switch back to ui thread to continue
             postBasicInitialisationControl()
@@ -376,17 +378,30 @@ internal fun startupComponent(context: Context): ComponentName =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
         ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
 
-/** Whether [launching] opens a web address, in any letter case. */
-private fun isWebLink(launching: Intent): Boolean = launching.action == Intent.ACTION_VIEW &&
-    launching.data?.scheme.let { it.equals("http", ignoreCase = true) || it.equals("https", ignoreCase = true) }
+/**
+ * Whether [launching] comes from the web: it opens a web address (in any letter case), or it carries the BROWSABLE
+ * category or a selector, which a browser or an in-app web view may pass on with a link of another kind. The app's own
+ * recovery start ([damagedDataRecoveryIntent]) copies neither.
+ */
+private fun isWebLink(launching: Intent): Boolean =
+    launching.hasCategory(Intent.CATEGORY_BROWSABLE) || launching.selector != null || launching.action == Intent.ACTION_VIEW &&
+        launching.data?.scheme.let { it.equals("http", ignoreCase = true) || it.equals("https", ignoreCase = true) }
+
+/**
+ * Whether the crash safe mode's request to open Backup & Restore may be followed, which happens before the calculator.
+ * Never with the calculator on: safe mode does not start then, so the request is not its own, and nothing of the app may
+ * show before the PIN. Nor for a start from the web, or a Recents relaunch, which would repeat an old request.
+ */
+private fun mayOpenBackupFirst(launching: Intent): Boolean = !CommonUtils.showCalculator && !isWebLink(launching) &&
+    (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
 
 /**
  * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
  * the install screen of a shared or opened file, or a search when the app starts on [bootRoute] reading. Null for any
  * other route and for a malformed one: [StartupActivity] is exported, so another app can send anything here. Files can
  * come from outside anyway, but not in the discrete build. Null also for a Recents relaunch, which would repeat the
- * request, and for a web link: its filter is BROWSABLE and a browser's `intent:` link can add extras, so a tapped link
- * must not choose a screen. The app's own recovery starts carry no web address.
+ * request, and for a start from the web ([isWebLink]): the link filter is BROWSABLE and a browser's `intent:` link can
+ * add extras, so a tapped link must not choose a screen.
  */
 private fun screenToReopen(launching: Intent, bootRoute: String): String? {
     if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 || isWebLink(launching)) return null
