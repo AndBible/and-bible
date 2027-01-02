@@ -159,6 +159,16 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         assertEquals("the app is not opened either", false, CommonUtils.initialized)
     }
 
+    /** #4176: a widget or the notification is starting speech, so there is something for the button to control. */
+    @Test fun withTheCalculatorOnPlayWorksWhileSpeechIsBeingPrepared() = withCalculator {
+        CommonUtils.initialized = false
+        TextToSpeechNotificationManager.prepareStart()
+        assertTrue("speech is being prepared", TextToSpeechNotificationManager.isPreparing)
+        pressPlay()
+        assertTrue(CommonUtils.initialized)
+        assertEquals("speech was asked for once", 1, enginesCreated)
+    }
+
     @Test fun withTheCalculatorOnPlayStillWorksInAnOpenApp() = withCalculator {
         pressPlay(newProcess = false)
         assertEquals("speech was asked for once", 1, enginesCreated)

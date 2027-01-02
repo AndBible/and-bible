@@ -44,7 +44,9 @@ class ExternalEntryManifestTest {
      * only with a reason, and check what it shows or does while the calculator is on.
      */
     @Test fun exportedComponentsAreExactlyTheListedOnes() {
-        val expected = EXPORTED + (if (BuildVariant.Appearance.isDiscrete) emptyList() else EXPORTED_STANDARD)
+        val expected = EXPORTED + (if (BuildVariant.Appearance.isDiscrete) emptyList() else EXPORTED_STANDARD) +
+            // Google Play services are a dependency of every distribution channel but F-Droid (app/build.gradle.kts).
+            (if (BuildVariant.DistributionChannel.isFdroid) emptyList() else EXPORTED_PLAY_SERVICES)
         assertEquals(
             expected.map { "${it.name} ${it.permission}" }.sorted().joinToString("\n"),
             exportedComponents().filterNot { entry -> TEST_AND_DEBUG_ONLY.any { entry.startsWith(it) } }.sorted().joinToString("\n"),
@@ -82,14 +84,17 @@ class ExternalEntryManifestTest {
                 "launcher icon while religious symbols are hidden (always in discrete); starts StartupActivity, which asks for the PIN"),
             Exported("net.bible.service.device.speak.AndBibleMediaButtonReceiver", null,
                 "the system sends headset buttons here; starts no speech in a process that has not opened the app while the calculator is on"),
-            Exported("com.google.android.gms.auth.api.signin.RevocationBoundService",
-                "com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION", "Google Play services only"),
             Exported("androidx.glance.appwidget.GlanceRemoteViewsService", "android.permission.BIND_REMOTEVIEWS",
                 "the system reads the rows of a widget"),
             Exported("androidx.work.impl.background.systemjob.SystemJobService", "android.permission.BIND_JOB_SERVICE",
                 "the system's job scheduler"),
             Exported("androidx.work.impl.diagnostics.DiagnosticsReceiver", "android.permission.DUMP", "adb only"),
             Exported("androidx.profileinstaller.ProfileInstallReceiver", "android.permission.DUMP", "adb only"),
+        )
+
+        val EXPORTED_PLAY_SERVICES = listOf(
+            Exported("com.google.android.gms.auth.api.signin.RevocationBoundService",
+                "com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION", "Google Play services only"),
         )
 
         private const val WIDGET = "the system sends widget updates here; it draws the widget and opens no screen"
