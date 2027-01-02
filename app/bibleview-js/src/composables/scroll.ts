@@ -119,6 +119,7 @@ export function useScroll(
     function doScrolling(elementY: number, duration = 1000) {
         console.log("doScrolling", elementY, duration);
         const noScrolling = duration === 0 || appSettings.disableAnimations;
+        const interruptsAnimation = isAnimating();
         stopScrolling(!noScrolling);
         const startingY = window.scrollY;
         const diff = elementY - startingY;
@@ -126,7 +127,9 @@ export function useScroll(
 
         if (noScrolling) {
             scrollWindowTo(elementY);
-            if (currentScrollAnimation.value === -1) settleInstantScroll();
+            // Only a mark made here: page steps faster than the timer must not extend an earlier one, as the title
+            // and the synchronised windows follow the text only without it (#4458).
+            if (interruptsAnimation) settleInstantScroll();
             updateReadingPosition();
             return;
         }
