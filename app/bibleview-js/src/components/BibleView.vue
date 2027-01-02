@@ -391,6 +391,7 @@ setupEventBusListener("config_changed", async (deferred: Deferred) => {
         // Settings that do not move the text (colours) must not cause a scroll.
         const delta = reflowedAnchor.getBoundingClientRect().top - top;
         if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
+        else scroll.updateReadingPosition();
     }
 })
 

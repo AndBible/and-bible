@@ -1789,6 +1789,38 @@ final class ReadingUITests: RealAppUITestCase {
                       "after the rotations: \(readingPaneFrame(app)), at the start: \(paneBefore)")
     }
 
+    /// #4458: the page is laid out again for the other width; the verse at the top of the view stays there, also after
+    /// several turns.
+    func testTurningTheDeviceKeepsTheVerseAtTheTop() throws {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        let app = try launchReading()
+        if isPad { maximizePadWindow(app) }
+        continueAfterFailure = true
+        /// The distance of verse 16 from the top of the pane, once it has stopped moving.
+        func verseTop(_ step: String) -> CGFloat {
+            var last = CGFloat.nan, same = 0
+            _ = waitUntil(timeout: 8) {
+                let top = (self.verse16Number(app)?.frame.minY ?? .nan) - self.readingPaneFrame(app).minY
+                same = abs(top - last) < 0.5 ? same + 1 : 0
+                last = top
+                return same >= 3
+            }
+            NSLog("%@", "TURN \(step): verse 16 is \(last) pt below the top of \(readingPaneFrame(app))")
+            screenShot("turn-\(step)")
+            return last
+        }
+        let start = verseTop("0-portrait")
+        for round in 1...3 {
+            for (orientation, name) in [(UIDeviceOrientation.landscapeLeft, "landscape"), (.portrait, "portrait")] {
+                device.orientation = orientation
+                _ = waitUntil(timeout: 2) { false }
+                let top = verseTop("\(round)-\(name)")
+                XCTAssertEqual(top, start, accuracy: 12, "round \(round), \(name): the turn moved verse 16")
+            }
+        }
+    }
+
     /// #4436: a phone on its side has about 110 pt between the toolbar and the keyboard. A note that is edited there shows its
     /// header with the close button and at least one line of its text.
     func testNoteEditedInLandscapeShowsItsHeaderAndText() throws {

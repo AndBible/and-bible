@@ -15,13 +15,15 @@
  * If not, see http://www.gnu.org/licenses/.
  */
 
-import {computed, nextTick, ref, Ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, ref, Ref, watch} from "vue";
 import {setupEventBusListener} from "@/eventbus";
 import {isInViewport, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
 import {AppSettings, CalculatedConfig, Config} from "@/composables/config";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {Nullable} from "@/types/common";
 import {documentEpoch} from "@/bridge/document-generation";
+import {lineY, positionOfElement, ReadingPosition, readingPositionAt} from "@/composables/reading-position";
+import {throttle} from "lodash";
 
 export type UseScroll = ReturnType<typeof useScroll>;
 
@@ -68,11 +70,20 @@ export function useScroll(
 
         if (diff !== 0 && !doNotScroll) {
             doScrolling(window.scrollY + diff, delay)
+            const position = readingPosition;
+            // The space at the start of the page follows the offset and moves the text once more, unless the browser
+            // anchors the scroll to it (WebKit does not).
+            nextTick(() => {
+                if (!isAnimating() && readingPosition === position) scrollToReadingPosition();
+            });
+        } else if (diff !== 0) {
+            updateReadingPosition();
         }
     }
 
     function stopScrolling(nullify = true) {
         console.log("stopScrolling!");
+        unfinishedJump = null;
         if (currentScrollAnimation.value != null) {
             window.cancelAnimationFrame(currentScrollAnimation.value);
             if (nullify) {
@@ -107,6 +118,7 @@ export function useScroll(
         if (noScrolling) {
             scrollWindowTo(elementY);
             if (currentScrollAnimation.value === -1) settleInstantScroll();
+            updateReadingPosition();
             return;
         }
 
@@ -126,6 +138,7 @@ export function useScroll(
                 currentScrollAnimation.value = window.requestAnimationFrame(step);
             } else {
                 stopScrolling();
+                updateReadingPosition();
             }
         })
     }
@@ -211,11 +224,84 @@ export function useScroll(
                 currentScrollAnimation.value = -1;
                 scrollWindowTo(targetY);
                 settleInstantScroll();
+                readingPosition = positionOfElement(toElement, appSettings.topOffset);
+                layoutWidth = currentLayoutWidth();
             } else {
                 doScrolling(targetY, duration);
+                unfinishedJump = toId;
             }
         }
     }
+
+    // The text at the top of the view, to put it back there when the page is laid out for another width: a turned phone, a
+    // split or resized window (#4458). It stays the same until the text moves in the view, so turning back and forth
+    // ends where it began.
+    let readingPosition: Nullable<ReadingPosition> = null;
+    /** The width that [readingPosition] was seen at. */
+    let layoutWidth = 0;
+    /** The target of a running scroll animation to a verse. */
+    let unfinishedJump: Nullable<string> = null;
+
+    // Not innerWidth: that changes when the page is zoomed, without a new layout.
+    const currentLayoutWidth = () => document.documentElement.clientWidth || window.innerWidth;
+    const isAnimating = () => currentScrollAnimation.value !== null && currentScrollAnimation.value !== -1;
+
+    /** To be called when the text may have moved in the view other than by a new width. */
+    function updateReadingPosition() {
+        // In between, neither the old nor the new place of the text is the one to keep.
+        if (isAnimating()) return;
+        if (layoutWidth !== 0 && currentLayoutWidth() !== layoutWidth) {
+            // The browser scrolled for the new width, or a scrollbar came or went, which no resize event tells.
+            restoreReadingPosition();
+            return;
+        }
+        layoutWidth = currentLayoutWidth();
+        // A view that is not laid out yet (#4026).
+        if (layoutWidth <= 1) return;
+        const line = readingPosition && lineY(readingPosition);
+        if (line !== null && Math.abs(line - appSettings.topOffset - readingPosition!.top) <= 1) return;
+        const content = document.getElementById("content");
+        if (!content) return;
+        const {lineHeight, fontSize} = window.getComputedStyle(content);
+        const {topOffset} = calculatedConfig.value;
+        readingPosition = readingPositionAt(content, appSettings.topOffset, topOffset - appSettings.topOffset,
+            parseFloat(lineHeight) || 1.5 * parseFloat(fontSize) || 20);
+    }
+
+    /** Scrolls [readingPosition] back to its place after a change of the width, before the new layout is painted. */
+    function restoreReadingPosition() {
+        const width = currentLayoutWidth();
+        if (width <= 1 || width === layoutWidth) return;
+        layoutWidth = width;
+        if (isAnimating()) {
+            // The animation goes to where its target was in the old layout.
+            const jump = unfinishedJump;
+            stopScrolling();
+            if (jump) {
+                scrollToId(jump, {now: true});
+                return;
+            }
+        }
+        scrollToReadingPosition();
+    }
+
+    function scrollToReadingPosition() {
+        const line = readingPosition && lineY(readingPosition);
+        if (line === null) return;
+        const delta = line - appSettings.topOffset - readingPosition!.top;
+        // Also without a scroll of ours: the same verse stays the current one, although the other lines of the new layout
+        // can begin with the next verse. The title and the synchronised windows do not move.
+        currentScrollAnimation.value = -1;
+        if (Math.abs(delta) >= 0.5) scrollWindowTo(window.scrollY + delta);
+        settleInstantScroll();
+    }
+
+    const readingPositionScrolled = throttle(updateReadingPosition, 50);
+    setupWindowEventListener("scroll", readingPositionScrolled);
+    // Before the resize listeners of the editors, which then show their cursor if it is out of the view.
+    setupWindowEventListener("resize", restoreReadingPosition);
+    onMounted(() => { layoutWidth = currentLayoutWidth(); });
+    onUnmounted(() => readingPositionScrolled.cancel());
 
     /**
      * Resolves once the view has a real size. The desktop off-screen pane is a 1 x 1 view until it is laid out: a document set up before that lays out one word per line, and a scroll to a verse there
@@ -361,6 +447,6 @@ export function useScroll(
         scrollWindowTo(Math.max(0, targetY));
     });
 
-    return {scrollToId, isScrolling, doScrolling, scrollY}
+    return {scrollToId, isScrolling, doScrolling, scrollY, updateReadingPosition}
 }
 
