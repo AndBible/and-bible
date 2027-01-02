@@ -131,7 +131,7 @@
         <activity
             android:name="net.bible.android.view.activity.base.ErrorActivity"
             android:label="@string/error_occurred"
-            android:exported="true"
+            android:exported="false"
             />
         <service
             android:name="net.bible.service.cloudsync.SyncService"
@@ -168,7 +168,7 @@
 
         <receiver
             android:name="net.bible.service.device.speak.TextToSpeechNotificationManager$NotificationReceiver"
-            android:exported="true" />
+            android:exported="false" />
 
         <receiver android:name="net.bible.service.device.speak.AndBibleMediaButtonReceiver" android:exported="true">
             <intent-filter>
