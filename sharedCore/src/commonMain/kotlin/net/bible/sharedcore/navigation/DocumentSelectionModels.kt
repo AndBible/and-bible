@@ -74,6 +74,7 @@ val DocTypeFilter.iconCategory: DocCategory?
  * @property parentDocId set on a sub-row only: the [docId] of the Bible row it belongs to
  * @property addonLabel set on a sub-row only, and only when its Bible has several Strong's add-ons: what tells this one from
  *   the others
+ * @property searchable false for a document that can have no search index
  * @property waiting with [DocInstallStatus.BEING_INSTALLED]: the download waits for its turn or for its Bible, nothing is transferred yet
  */
 data class DocRow(
@@ -102,6 +103,7 @@ data class DocRow(
     val parentDocId: String? = null,
     val addonLabel: String? = null,
     val waiting: Boolean = false,
+    val searchable: Boolean = true,
 ) : DocSortable {
     /** Unique in a displayed list, unlike [docId]: one add-on can be a sub-row of several Bible rows. */
     val listKey: String get() = if (parentDocId == null) docId else "$parentDocId>$docId"
@@ -138,6 +140,10 @@ data class DocRow(
  */
 fun anySelectedDeletable(rows: List<DocRow>, selectedIds: Set<String>): Boolean =
     rows.any { it.docId in selectedIds && it.canDelete }
+
+/** As [anySelectedDeletable], for the action that deletes search indexes. */
+fun anySelectedSearchable(rows: List<DocRow>, selectedIds: Set<String>): Boolean =
+    rows.any { it.docId in selectedIds && it.searchable }
 
 /**
  * The repository copy of ONE Strong's add-on that serves the [bible] row, from its [copies] (all with the same

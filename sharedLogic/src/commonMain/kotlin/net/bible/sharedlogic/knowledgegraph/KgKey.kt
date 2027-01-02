@@ -51,6 +51,16 @@ sealed interface KgScope {
  * back.
  */
 sealed interface KgKey {
+    /** The key of the entity that the page is about; null when it is about something else. */
+    val entityKey: String?
+        get() = when (this) {
+            is Entity -> key
+            is Tree -> entity
+            is Map -> (scope as? KgScope.Entity)?.key
+            is Timeline -> (scope as? KgScope.Entity)?.key
+            else -> null
+        }
+
     /** One entity, by its stable key, such as "person:abraham". */
     data class Entity(val key: String) : KgKey {
         override fun toString() = "$ENTITY/$key"

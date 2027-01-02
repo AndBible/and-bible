@@ -43,6 +43,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
@@ -67,6 +68,7 @@ class BookInstallWatcher(
     private val documentSettings: DocumentSyncSettings,
     private val addonCatalog: AddonCatalog,
     private val knowledgeGraph: KnowledgeGraphService? = null,
+    private val knowledgeGraphNames: KnowledgeGraphNames? = null,
 ) {
     /** For tests only: runs at the start of every backup-db write, inside the ordered launch. */
     @VisibleForTesting
@@ -123,6 +125,8 @@ class BookInstallWatcher(
         val graph = knowledgeGraph ?: return
         val changed = graph.refresh()
         KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
+        // Before the windows are told.
+        if (changed) knowledgeGraphNames?.graphChanged()
         if (changed) DocumentChanges.notifyKnowledgeGraphChanged()
     }
 

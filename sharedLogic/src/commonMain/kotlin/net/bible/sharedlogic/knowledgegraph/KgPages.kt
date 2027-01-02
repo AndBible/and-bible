@@ -97,6 +97,19 @@ internal class KgPages(private val db: SQLiteConnection, meta: KgMeta, lang: Str
 
     fun search(query: String, types: Set<String>, limit: Int) = KgSearch(db, texts).search(query, types, limit)
 
+    /** The names of the entities with these [keys] that have one. */
+    fun names(keys: Collection<String>): Map<String, String> {
+        val entities = keys.distinct().chunked(KgSql.CHUNK).flatMap { some ->
+            db.query(
+                "SELECT ${KgSql.entityColumns()} FROM entity WHERE entity.key IN (${some.joinToString { "?" }}) AND ${KgSql.knownEntity()}",
+                *some.toTypedArray(),
+            ) { KgSql.entity(it) }
+        }
+        texts.loadNames(entities)
+        // The key stands in where there is no name.
+        return entities.associate { it.key to texts.name(it).text }.filter { (key, name) -> name != key }
+    }
+
     private fun sections(key: KgKey): KgSections? = when (key) {
         is KgKey.Entity -> entity(key.key)?.let { KgEntityPage(db, texts, it).sections }
         // A range that ends before it starts holds nothing.

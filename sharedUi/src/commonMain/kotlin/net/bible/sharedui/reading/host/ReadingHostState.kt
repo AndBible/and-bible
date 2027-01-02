@@ -35,6 +35,9 @@ import net.bible.android.view.activity.page.screen.ReadingDialog
 import net.bible.android.view.activity.page.screen.WindowButtonsVisibility
 import net.bible.service.history.HistoryItem
 import net.bible.service.history.HistoryManager
+import net.bible.service.history.KeyHistoryItem
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.service.llm.PromptContext
 import net.bible.sharedcore.history.HistoryEntry
 import net.bible.sharedcore.navigation.DocRow
@@ -54,6 +57,7 @@ import net.bible.sharedcore.window.WindowPaneMenuItem
 import net.bible.sharedui.reading.session.ReadingSheets
 import org.crosswire.jsword.passage.Key
 import org.crosswire.jsword.passage.VerseRange
+import org.koin.mp.KoinPlatform
 
 /**
  * The platform-owned parts [ReadingHostState] cannot reach from common code: the three overlays whose
@@ -263,6 +267,15 @@ class ReadingHostState(
                 timestamp = hooks.formatHistoryTimestamp(item.createdAt),
             )
         }
+    }
+
+    /**
+     * Reads the names of the listed knowledge graph pages that are not known yet, or are in another language than the app is
+     * now. True when the entries have to be listed again.
+     */
+    suspend fun loadHistoryNames(): Boolean {
+        val entities = historyItems.mapNotNull { ((it as? KeyHistoryItem)?.key as? KnowledgeGraphBookKey)?.kgKey?.entityKey }
+        return entities.isNotEmpty() && KoinPlatform.getKoin().get<KnowledgeGraphNames>().load(entities)
     }
 
     fun revertToHistoryItem(id: Int) {

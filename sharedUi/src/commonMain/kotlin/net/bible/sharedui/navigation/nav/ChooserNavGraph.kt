@@ -42,6 +42,7 @@ import net.bible.sharedcore.navigation.DictRow
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionController
 import net.bible.sharedcore.navigation.anySelectedDeletable
+import net.bible.sharedcore.navigation.anySelectedSearchable
 import net.bible.sharedui.navigation.KnowledgeGraphChooserController
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.nav.NavResultChannel
@@ -101,7 +102,8 @@ class ChooseDictionaryWordDeps(
  * - [loadDocuments] is classic's `lifecycleScope.launch { loadDocuments() }` (`:136-138`): a JSword
  *   `SwordDocumentFacade.documents` scan flattened through `DocRowMapper`, pushed onto the controller
  *   and mirrored host-side in the `docId -> Book` map every seam below reads. The arm owns only WHEN
- *   it runs (once per entry, as classic ran it once per Activity).
+ *   it runs (once per entry, as classic ran it once per Activity). It does not return while the entry is
+ *   shown: it loads the list again when the knowledge graph comes or goes.
  * - [topBarActions] is classic's `OverflowMenu()` (`:373-392`) -- Download / Backup modules /
  *   Install zip. Host-composed in full, like
  *   [net.bible.sharedui.download.nav.CloudDocumentsDeps.topBarActions]: every row needs an
@@ -422,6 +424,7 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onSelectionUnlock = controller::unlock,
             unlockVisible = displayed.firstOrNull { it.docId in selectedIds }?.enciphered == true,
             deleteVisible = anySelectedDeletable(displayed, selectedIds),
+            deleteIndexVisible = anySelectedSearchable(displayed, selectedIds),
             onDismissError = controller::dismissError,
             onConfirmDialog = controller::confirmDialog,
             onDismissDialog = controller::dismissDialog,

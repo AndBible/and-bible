@@ -292,6 +292,9 @@ class KgHostileGraphTest {
         val (found, time) = measureWork { graph.search("x1", emptySet(), "xx", 10) }
         assertTrue(time < LIMIT, "$time")
         assertEquals(List(10) { "\uFFFD\uFFFD" }, found.map { it.key })
+        val (names, timeOfNames) = measureWork { graph.names(listOf("\uFFFD\uFFFD", "person:gone"), "xx") }
+        assertTrue(timeOfNames < LIMIT, "$timeOfNames")
+        assertTrue(names!!.size <= 1, "$names")
     }
 
     private val views = mapOf<String, String?>("types" to "person,place,event", "features" to "locations,routes,times")

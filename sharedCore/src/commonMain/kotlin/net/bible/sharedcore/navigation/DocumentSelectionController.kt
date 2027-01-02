@@ -564,7 +564,7 @@ class DocumentSelectionController(
     fun deleteIndex() {
         val ids = _selectedIds.value
         deleteIndexQueue.clear()
-        deleteIndexQueue.addAll(all.filter { it.docId in ids })
+        deleteIndexQueue.addAll(all.filter { it.docId in ids && it.searchable })
         showNextDeleteIndex()
     }
 

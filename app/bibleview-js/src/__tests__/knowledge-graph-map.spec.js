@@ -584,6 +584,14 @@ describe("the names", () => {
         expect(where("a")).toBe("left");
     });
 
+    it("of the first and the last stop of a journey come before those of the stops between", async () => {
+        // All names have room on the left only, and only every second one of them.
+        layOut({a: [360, 100], b: [360, 112], c: [360, 124], d: [360, 136]});
+        const journey = route("trip", [leg("out", [stop("a"), stop("b")]), leg("on", [stop("b"), stop("c"), stop("d")])]);
+        await show(map({markers: [ABC[1], ABC[2], ABC[0], marker("d", 13, 23)], routes: [journey]}));
+        expect(["a", "b", "c", "d"].map(where)).toEqual(["left", "hidden", "hidden", "left"]);
+    });
+
     it("of other proposed positions come before those of other places", async () => {
         const candidates = [{lat: 10, lon: 20.5, score: 100, label: "other"}];
         // b is where the other position is, and its name would meet that one's on either side.

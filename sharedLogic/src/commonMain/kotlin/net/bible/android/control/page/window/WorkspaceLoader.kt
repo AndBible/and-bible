@@ -22,6 +22,7 @@ import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceDao
 import net.bible.android.database.WorkspaceEntities
 import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.sharedcore.platform.CoreStrings
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -85,6 +86,8 @@ open class WorkspaceLoader(
             } else null
             LoadedWindow(window, pageManager, workspaceDao.historyItems(window.id), label)
         }
+        // Before the windows are made, so that none shows a page of the knowledge graph without its name.
+        getKoin().getOrNull<KnowledgeGraphNames>()?.loadFor(windows.map { it.pageManager }, windows.flatMap { it.history })
         return LoadedWorkspace(entity, windows, restoring)
     }
 

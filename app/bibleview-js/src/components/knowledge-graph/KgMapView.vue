@@ -264,7 +264,11 @@ function showNames() {
     // A map that is removed while it moves says that it has stopped.
     if (!map || !container.value) return;
     const onLines = new Set(props.legs.flatMap(leg => leg.stops.map(stop => stop.place)));
-    const rank = ({ref}: KgMarker) => props.numbers?.has(ref.key) || onLines.has(ref.key) ? 0 : 1;
+    const firstLeg = props.legs[0];
+    const lastLeg = props.legs[props.legs.length - 1];
+    /** Where the journey begins and where it ends. */
+    const ends = new Set([firstLeg?.stops[0]?.place, lastLeg?.stops[lastLeg.stops.length - 1]?.place]);
+    const rank = ({ref}: KgMarker) => ends.has(ref.key) ? 0 : props.numbers?.has(ref.key) || onLines.has(ref.key) ? 1 : 2;
     const selected = props.selected === null ? undefined : places.get(props.selected);
     const others = located()
         .filter(({ref}) => ref.key !== props.selected)
