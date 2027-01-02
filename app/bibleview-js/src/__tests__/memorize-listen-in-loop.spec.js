@@ -27,7 +27,7 @@ globalThis.ResizeObserver = vi.fn().mockImplementation(function () {
 });
 
 // Set per test: the platform capability arrives as appSettings.speakSupported, separate from the user's hidden modal buttons.
-const mockAppSettings = {disableBibleModalButtons: [], speakSupported: true};
+const mockAppSettings = {disableBibleModalButtons: [], speakSupported: true, knowledgeGraph: {available: false}};
 
 vi.mock("@/composables", () => ({
     useCommon: () => ({

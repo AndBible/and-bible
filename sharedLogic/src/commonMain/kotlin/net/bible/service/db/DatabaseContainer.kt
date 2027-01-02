@@ -37,6 +37,7 @@ import net.bible.android.database.ReadingPlanDatabase
 import net.bible.android.database.RepoDatabase
 import net.bible.android.database.SETTINGS_DATABASE_VERSION
 import net.bible.android.database.SettingsDatabase
+import net.bible.android.database.SyncableRoomDatabase
 import net.bible.android.database.TemporaryDatabase
 import net.bible.android.database.AiSettingsDatabase
 import net.bible.android.database.AI_SETTINGS_DATABASE_VERSION
@@ -64,6 +65,7 @@ import net.bible.android.control.readingplan.CurrentReadingPlan
 import net.bible.sharedlogic.settings.DatabaseAppSettings
 import net.bible.service.cloudsync.SyncableDatabaseDefinition
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
+import net.bible.service.cloudsync.clearSyncState
 import net.bible.service.cloudsync.createTriggers
 import net.bible.service.cloudsync.dropTriggers
 import net.bible.service.cloudsync.refreshSyncTriggers
@@ -243,11 +245,13 @@ class DatabaseContainer private constructor() {
      * thread reaching the store's writer, a UI save) throws instead of reaching either file; settings writes made
      * then are logged by the store's `onWriteError` and dropped.
      * Closing an already closed database is a no-op, so `closeAll` after this is safe.
+     * Call it inside [closingForReplaceOwned], together with the file change and [resetOwned]: uses made with [keepOpen]
+     * then wait through the whole window.
      */
     suspend fun closeForReplaceOwned(fileName: String, token: net.bible.service.llm.AiDatabaseLifetime.Replacement) {
         aiLifetime.requireOwner(token)
         if (fileName == SettingsDatabase.dbFileName) settingsStore.flush()
-        dbByFilename[fileName]?.close()
+        useGate.closing { dbByFilename[fileName]?.close() }
     }
 
     /**
@@ -261,7 +265,7 @@ class DatabaseContainer private constructor() {
         aiLifetime.requireOwner(token)
         // Flush BEFORE cancelling the scope: writes still queued at cancel are dropped.
         settingsStore.flush()
-        synchronized(Companion) { closeDatabasesAfterFlush() } // L1-common-ok: atomicfu lock
+        useGate.closing { synchronized(Companion) { closeDatabasesAfterFlush() } } // L1-common-ok: atomicfu lock
     }
 
     private fun closeDatabasesAfterFlush() {
@@ -271,13 +275,17 @@ class DatabaseContainer private constructor() {
 
     companion object : SynchronizedObject() {
         /**
-         * Opens the container in the one order that matters: corruption check, backup, orphan delete, legacy split,
-         * construct, trigger setup, settings load. Throws [CorruptDatabasesException] for damaged user-data files
+         * Opens the container in the one order that matters: interrupted restore, interrupted cloud merges, corruption
+         * check, backup, orphan delete, legacy split, construct, trigger setup, settings load. Throws [CorruptDatabasesException] for damaged user-data files
          * (#4112). Suspends instead of blocking; the host's `openContainer` bridges it.
          */
         suspend fun create(): DatabaseContainer {
             // #4421: before anything looks at the files, as a restore that was cut off may have moved them aside.
             undoInterruptedRestore()
+            // #4480: before anything can be edited, whether sync is on or off.
+            withContext(Dispatchers.IO) {
+                try { endInterruptedMerges() } catch (e: DatabaseFilesException) { throw stuck(e.names, e) }
+            }
             // #4112: a damaged user-data file is reported before anything (backup, migration, Room) touches it.
             checkForCorruptDatabases()
             var container: DatabaseContainer? = null
@@ -291,8 +299,10 @@ class DatabaseContainer private constructor() {
                     for (dbDef in getDatabaseAccessorFactories(container).map { it.invoke() }) {
                         refreshSyncTriggers(dbDef)
                     }
+                    repairStoredKjvaOrdinals(container.bookmarkDb)
                 }
                 container.settingsStore.load()
+                turnSyncOffAfterInterruptedMerges(container)
                 return container
             } catch (e: Exception) {
                 // Nothing this failed open built may stay open: the recovery (reset, restore) and the checks below
@@ -316,26 +326,53 @@ class DatabaseContainer private constructor() {
             } catch (e: IOException) {
                 Log.e(TAG, "An interrupted restore cannot be undone", e)
                 val names = (e as? DatabaseFilesException)?.names ?: ALL_DB_FILENAMES.toList()
-                throw CorruptDatabasesException(names.map { CorruptDatabase(it, host.databasePath(it)) }, e)
+                throw stuck(names, e)
             }
             DatabaseFileReplacement.deletePartialCopies(dbDir)
         }
 
+        private fun stuck(names: List<String>, e: IOException) =
+            CorruptDatabasesException(names.map { CorruptDatabase(it, host.databasePath(it)) }, e)
+
+        /** #4480: puts the data from before every merge that was cut off back; what it set aside becomes automatic backups. */
+        private fun endInterruptedMerges() = InterruptedMergeRecovery.ofApp().run {
+            recoverAll()
+            publishKept(host.dbBackupPath.toPath()) { InterruptedMergeRecovery.backupName(it, host) }
+        }
+
+        /** #4480: the switch is in another database, so a [MergeNote] remembers it until it is off; the user is told later. */
+        private suspend fun turnSyncOffAfterInterruptedMerges(container: DatabaseContainer) {
+            val merges = InterruptedMergeRecovery.ofApp()
+            for (category in SyncableDatabaseDefinition.ALL) try {
+                val note = merges.readNote(category.filename)?.takeUnless { it.syncOff } ?: continue
+                container.settingsStore.setBoolean(category.syncEnabledKey, false)
+                container.settingsStore.flush()
+                merges.writeNote(category.filename, note.copy(syncOff = true))
+            } catch (e: IOException) {
+                Log.e(TAG, "The sync of $category could not be turned off after an interrupted merge", e)
+            }
+        }
+
         /**
          * For work on the database files of [dbDir] outside the container (a backup or a reset with the databases
-         * closed): undoes a restore that was cut off (#4421). Does nothing while they are open, as opening them did it.
-         * Throws an [IOException] when that is not possible; the files are then not what the user takes them for.
+         * closed): undoes a restore that was cut off (#4421) and ends cut-off merges (#4480). Does nothing while they are open, as opening them did it.
+         * Throws an [IOException] when that is not possible ([MergeNotEndedException] for a merge); the files are then not
+         * what the user takes them for.
          */
         internal fun recoverInterruptedReplacement(dbDir: Path) = synchronized(Companion) { // L1-common-ok: atomicfu lock
-            if (_instance == null) DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+            if (_instance == null) {
+                DatabaseFileReplacement.recoverInterruptedReplacement(dbDir)
+                endInterruptedMerges()
+            }
         }
 
         /**
          * Opens, and so migrates, the restored database [fileName] at [path] once and closes it again: the check of a
          * restore made with the databases closed (#4421). Only this one file, as another one may be the damaged data
-         * that the user is recovering from. Throws what the opening throws.
+         * that the user is recovering from. Throws what the opening throws. With [clearSyncState] the sync state that came
+         * with the backup goes in the same opening (#4447).
          */
-        internal suspend fun openOnce(fileName: String, path: String) {
+        internal suspend fun openOnce(fileName: String, path: String, clearSyncState: Boolean = false) {
             val db: RoomDatabase = when (fileName) {
                 BookmarkDatabase.dbFileName -> buildAppDatabase<BookmarkDatabase>(path, *bookmarkMigrations)
                 ReadingPlanDatabase.dbFileName -> buildAppDatabase<ReadingPlanDatabase>(path, *readingPlanMigrations)
@@ -347,7 +384,10 @@ class DatabaseContainer private constructor() {
                 ProgressDatabase.dbFileName -> buildAppDatabase<ProgressDatabase>(path, *progressMigrations)
                 else -> throw IllegalStateException("Unknown database file: $fileName")
             }
-            try { db.useWriterConnection { } } finally { db.close() }
+            try {
+                db.useWriterConnection { }
+                if (clearSyncState) (db as? SyncableRoomDatabase)?.clearSyncState()
+            } finally { db.close() }
         }
 
         /**
@@ -416,6 +456,10 @@ class DatabaseContainer private constructor() {
             databases.mapNotNull { db ->
                 val stillToMove = if (db.confirmed) isDamagedDatabase(db.path) else FileSystem.SYSTEM.exists(db.path.toPath())
                 if (!stillToMove) return@mapNotNull null
+                // First: cut off in between, the file would be gone and a repeated reset would not get here.
+                try { InterruptedMergeRecovery.ofApp().databaseReplaced(db.fileName) } catch (e: IOException) {
+                    Log.e(TAG, "The note on a merge of ${db.fileName} could not be corrected", e)
+                }
                 val moved = moveAside(db.path) ?: throw CorruptDatabaseResetException(db, null)
                 Log.w(TAG, "User reset damaged database ${db.fileName}; kept as $moved")
                 moved
@@ -602,6 +646,36 @@ class DatabaseContainer private constructor() {
          * neither run under a restore nor are lost to it; writes submitted meanwhile run after it ends.
          */
         val writeGate = DatabaseWriteGate()
+
+        /** Every close of an open container's databases goes through this; short uses are made with [keepOpen]. */
+        internal val useGate = DatabaseUseGate()
+
+        /**
+         * Runs the DAO calls of [block] so that no restore, reset or sync closes the databases under them, which would
+         * crash the process natively. Waits only for a close, never for a whole replace. Resolve the DAO inside
+         * [block]; the rules for the block are those of [DatabaseUseGate.use].
+         */
+        suspend fun <T> keepOpen(block: suspend () -> T): T = useGate.use(block)
+
+        /**
+         * One close for a whole file replacement: [block] closes the databases, changes the files and retires or reopens
+         * what it closed, and no [keepOpen] block runs before all of that is done. Otherwise a held-back write would meet
+         * the closed database, which stays published in between, and be lost (#4388). When [block] fails, the container is
+         * dropped for the same reason. Local database and file work only: every reader of the databases waits for it.
+         */
+        internal suspend fun <T> closingForReplaceOwned(token: net.bible.service.llm.AiDatabaseLifetime.Replacement, block: suspend () -> T): T {
+            aiLifetime.requireOwner(token)
+            return useGate.closing {
+                try { block() } catch (e: Throwable) {
+                    try { dropInstanceWithoutOpeningOwned(token) } catch (dropFailure: Throwable) { e.addSuppressed(dropFailure) }
+                    throw e
+                }
+            }
+        }
+
+        /** Whether a close of the databases runs or waits for the [keepOpen] blocks. */
+        @VisibleForTesting
+        val closingForTest: Boolean get() = useGate.closingForTest
         /** Backs [replaceEpoch]; atomic because CloudSync categories replace concurrently. */
         private val replaceEpochCounter = atomic(0L)
 
@@ -687,7 +761,7 @@ class DatabaseContainer private constructor() {
 
         /** Tests share one JVM: `DatabaseResetter.resetDatabase()` calls this so no epoch leaks into the next class (C1). */
         @VisibleForTesting
-        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
+        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); useGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
 
         /** Test seam: lets a test make opening the container throw (a migration failing after a restore). */
         @VisibleForTesting
@@ -709,7 +783,7 @@ class DatabaseContainer private constructor() {
             val current = synchronized(Companion) { _instance } // L1-common-ok: atomicfu lock
             try { current?.settingsStore?.flush() }
             finally {
-                synchronized(Companion) { // L1-common-ok: atomicfu lock
+                useGate.closing { synchronized(Companion) { // L1-common-ok: atomicfu lock
                     try { current?.closeDatabasesAfterFlush() }
                     finally {
                         if (_instance === current) _instance = null
@@ -718,7 +792,7 @@ class DatabaseContainer private constructor() {
                             try { _instance?.closeDatabasesAfterFlush() } finally { _instance = null; whileClosed() }
                         }
                     }
-                }
+                } }
             }
         }
 
@@ -808,10 +882,10 @@ class DatabaseContainer private constructor() {
             current?.settingsStore?.flush()
             // Keep native close and publication atomic with respect to container construction.
             // Only the suspendable settings flush is outside the original monitor contract.
-            synchronized(Companion) { // L1-common-ok: atomicfu lock
+            useGate.closing { synchronized(Companion) { // L1-common-ok: atomicfu lock
                 current?.closeDatabasesAfterFlush()
                 if (_instance === current) _instance = null
-            }
+            } }
         }
 
         fun maxDatabaseVersion(filename: String): Int = when(filename) {

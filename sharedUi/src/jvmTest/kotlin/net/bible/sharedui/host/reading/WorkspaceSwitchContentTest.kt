@@ -31,9 +31,12 @@ import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import net.bible.android.control.page.window.WindowControl
 import net.bible.android.database.WorkspaceEntities
+import net.bible.android.view.activity.page.SwipeAction
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseHost
 import net.bible.service.startup.ReadingAppInit
+import net.bible.sharedcore.bibleview.BibleViewEvents
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.platform.desktop.DesktopPaths
 import net.bible.sharedlogic.fixtures.StartupFixture
 import net.bible.sharedlogic.platform.NightModeState
@@ -91,15 +94,16 @@ class WorkspaceSwitchContentTest {
         Dispatchers.setMain(main)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreCwProject = snapshotCwProject()
-        root = Files.createTempDirectory("workspace-switch-content")
+        root = net.bible.sharedui.guardedTestRoot("workspace-switch-content")
     }
 
     @AfterTest fun tearDown() {
         try {
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             restoreCwProject()
@@ -644,6 +648,14 @@ class WorkspaceSwitchContentTest {
             val staleView = incoming.bibleView
             val previousGeneration = HostReadingWindows.switchGeneration
             session.jsChannel.markClientReady()
+            // The page needs the point where a swipe began: one on a map must not turn the page.
+            adopted.evaluated.clear()
+            HostReadingWindows.performSwipe(id, SwipeAction.PageDown, PagePoint(10f, 20f))
+            HostReadingWindows.performSwipe(id, SwipeAction.PageUp, PagePoint(30f, 40f))
+            assertEquals(
+                listOf(BibleViewEvents.scrollDown(PagePoint(10f, 20f)), BibleViewEvents.scrollUp(PagePoint(30f, 40f))).map { "${it.js};" },
+                adopted.evaluated.filter { "scroll_" in it },
+            )
             actions.switchToWorkspace(target.id.toString(), saveOutgoing = false)
             val reconstructed = repository.activeWindow
             assertEquals(incoming.id, reconstructed.id)

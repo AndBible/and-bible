@@ -27,6 +27,16 @@ import net.bible.service.db.DatabaseHost
 import net.bible.service.startup.ReadingAppInit
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.platform.desktop.DesktopPaths
+import net.bible.sharedcore.nav.KeyChooserResult
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.sword.SwordGenBook
+import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.crosswire.jsword.book.sword.SwordBookDriver
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBackend
 import net.bible.sharedcore.reading.KeyChooserKind
 import net.bible.sharedcore.reading.ReadingQuickSheet
 import net.bible.sharedlogic.fixtures.StartupFixture
@@ -86,16 +96,17 @@ class KeyChooserEntryPointsTest {
         assertNull(KoinPlatform.getKoinOrNull(), "a Koin context leaked into this test")
         Dispatchers.setMain(SwingMainDispatcher)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
-        root = Files.createTempDirectory("key-chooser-entry-points")
+        root = net.bible.sharedui.guardedTestRoot("key-chooser-entry-points")
     }
 
     @AfterTest fun tearDown() {
         try {
             HostRootLinks.reset()
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             root.toFile().deleteRecursively()
@@ -203,6 +214,73 @@ class KeyChooserEntryPointsTest {
         host.navigator.startKeyChooser(asking.pageManager.currentPage)
         assertGridSheet(host, awaitSheet(host))
         assertSame(asking, control.activeWindow, "the sheet answers the active window, so the asking window is activated")
+    }
+
+    private val graphBook get() = KnowledgeGraphBookManager.book
+    private val alef = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
+
+    private fun showGraphPage(control: WindowControl) {
+        control.activeWindow.pageManager.setCurrentDocumentAndKey(graphBook, KnowledgeGraphBookKey(KgKey.Start))
+        routes.clear()
+    }
+
+    private suspend fun awaitRoutes(host: HostReadingHost) {
+        awaitSheet(host)
+        assertEquals(listOf(NavRoutes.KNOWLEDGE_GRAPH_CHOOSER), routes.toList())
+        assertNull(host.hostState.quickSheet.value)
+    }
+
+    @Test fun aTitleTapOnAKnowledgeGraphPageNavigatesToItsChooser() = withHost { host, control ->
+        showGraphPage(control)
+        host.toolbarHost.startKeyChooser()
+        awaitRoutes(host)
+    }
+
+    @Test fun keyChooserLauncherNavigatesToTheKnowledgeGraphChooser() = withHost { host, control ->
+        HostRootLinks.attachReading(host.navigator, { _, _ -> false })
+        showGraphPage(control)
+        KoinPlatform.getKoin().get<KeyChooserLauncher>().startKeyChooser(control.activeWindow.pageManager.currentPage)
+        awaitRoutes(host)
+    }
+
+    /** The module can be removed while its chooser is open: the answer then names a book that is not installed. */
+    @Test fun aKnowledgeGraphAnswerOpensItsPageWithAndWithoutTheBook() = withHost { _, control ->
+        val pageManager = control.activeWindow.pageManager
+        val target = hostChooserTarget(KoinPlatform.getKoin(), HostStartup.stringTable, pageManager, HostReadingReady.scope)
+        val bible = checkNotNull(pageManager.currentPage.currentDocument)
+        fun answer() {
+            pageManager.setCurrentDocument(bible)
+            target.applyKey(KeyChooserResult(key = alef.getOsisRef(), book = KnowledgeGraphBookManager.INITIALS))
+            assertEquals(KnowledgeGraphBookManager.INITIALS, pageManager.currentPage.currentDocument?.initials)
+            assertEquals(true, pageManager.currentPage.currentDocument?.isKnowledgeGraph)
+            assertEquals(alef, pageManager.currentPage.key)
+        }
+        Books.installed().addBook(graphBook)
+        try {
+            answer()
+        } finally {
+            Books.installed().removeBook(graphBook)
+        }
+        answer()
+    }
+
+    @Test fun aKnowledgeGraphAnswerNeverOpensAnotherModuleWithItsInitials() = withHost { _, control ->
+        val pageManager = control.activeWindow.pageManager
+        val target = hostChooserTarget(KoinPlatform.getKoin(), HostStartup.stringTable, pageManager, HostReadingReady.scope)
+        val metadata = SwordBookMetaData(
+            ("[${KnowledgeGraphBookManager.INITIALS}]\nDescription=Other\nCategory=Generic Books\nLang=en\nVersion=1.0\n" +
+                "Encoding=UTF-8\nSourceType=OSIS\nModDrv=RawGenBook").encodeToByteArray(),
+            KnowledgeGraphBookManager.INITIALS,
+        ).also { it.setDriver(SwordBookDriver.instance()) }
+        val other = SwordGenBook(metadata, KnowledgeGraphBackend(metadata))
+        Books.installed().addBook(other)
+        try {
+            target.applyKey(KeyChooserResult(key = alef.getOsisRef(), book = KnowledgeGraphBookManager.INITIALS))
+            assertSame<Any?>(graphBook, pageManager.currentPage.currentDocument)
+            assertEquals(alef, pageManager.currentPage.key)
+        } finally {
+            Books.installed().removeBook(other)
+        }
     }
 
     @Test fun dictionaryKeepsItsFullScreenChooser() = withHost { host, control ->

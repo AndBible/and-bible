@@ -48,6 +48,7 @@ const ALLOWED_JS: Record<string, [uses: number, reason: string]> = {
     ".take()": [2, "lodash's own method"],
     ".use()": [2, "marked's own method"],
     ".toArray()": [1, "Sortable's own method"],
+    ".isValid()": [4, "Leaflet's own method of its bounds"],
 };
 
 /** The same for CSS, without the count: an old WebView ignores what it does not know. */
@@ -64,6 +65,11 @@ const ALLOWED_CSS: Record<string, string> = {
     "text-underline-offset": "underline sits at the default place",
     "text-decoration-thickness": "underline has the default thickness",
     "font-smooth": "no WebView has it",
+    ":focus-visible": "the ring of an uncertain year's mark is the default one, around all of its touch area",
+    // Leaflet's stylesheet, for things that the map does not have: tiles and controls of its own.
+    "mix-blend-mode: plus-lighter": "only for tiles while they fade",
+    "print-color-adjust": "only for printing Leaflet's controls",
+    "print-color-adjust: exact": "only for printing Leaflet's controls",
 };
 
 // #4342: a build tool or dependency update raised the needed WebView to 93 unnoticed, and older ones showed blank text.
@@ -71,6 +77,7 @@ describe("the built bundle runs on the oldest supported WebView", () => {
     let dir: string;
     let findings: Finding[];
     let js: {file: string, code: string}[];
+    let texts: {file: string, code: string}[];
 
     beforeAll(() => {
         dir = mkdtempSync(join(tmpdir(), "bibleview-compat-"));
@@ -78,6 +85,8 @@ describe("the built bundle runs on the oldest supported WebView", () => {
             {cwd: jsRoot, env: {...process.env, NODE_ENV: "production"}, stdio: "pipe"});
         const assets = readdirSync(join(dir, "assets")).map(file => ({file, code: readFileSync(join(dir, "assets", file), "utf8")}));
         js = assets.filter(a => a.file.endsWith(".js"));
+        texts = [...assets.filter(a => /\.(js|css)$/.test(a.file)),
+            {file: "index.html", code: readFileSync(join(dir, "index.html"), "utf8")}];
         findings = [
             ...js.flatMap(a => checkJs(a.file, a.code, MINIMUM_WEBVIEW)),
             ...assets.filter(a => a.file.endsWith(".css")).flatMap(a => checkCss(a.file, a.code, MINIMUM_WEBVIEW)),
@@ -109,6 +118,22 @@ describe("the built bundle runs on the oldest supported WebView", () => {
         // Lost when build.target names only Chromium.
         const css = readdirSync(join(dir, "assets")).filter(f => f.endsWith(".css")).map(f => readFileSync(join(dir, "assets", f), "utf8")).join("");
         expect(css).toContain("-webkit-user-select:none");
+    });
+
+    // Reading the Bible must not load the map library, and no map may ask the net for anything.
+    it("keeps the map library apart from what is loaded at the start", () => {
+        // A class name that only Leaflet's own code has.
+        const withLeaflet = js.filter(a => a.code.includes("leaflet-zoom-animated"));
+        expect(withLeaflet.map(a => a.file)).toEqual([expect.not.stringMatching(/^main-/)]);
+        const main = js.find(a => a.file.startsWith("main-"))!.code;
+        expect(main).toContain(withLeaflet[0].file);   // it is loaded from there, dynamically
+        const index = texts.find(a => a.file === "index.html")!.code;
+        expect(index).not.toContain(withLeaflet[0].file);
+    });
+
+    it("has no address of map tiles", () => {
+        const tiles = /\{z\}\/\{[xy]\}|tile\.openstreetmap|\/tiles?\/\{/i;
+        expect(texts.filter(a => tiles.test(a.code)).map(a => a.file)).toEqual([]);
     });
 
     it("has exactly the known exceptions", () => {

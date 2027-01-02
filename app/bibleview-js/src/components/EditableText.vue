@@ -18,15 +18,15 @@
 <template>
   <div :style="parentStyle" class="editable-text">
     <div class="editor-container" :class="{constraintDisplayHeight}" v-if="editMode">
-      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
-      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <MarkdownEditor v-if="editorType === 'MARKDOWN'" :text="editText || ''" :tapped="tapped" :at-start="cursorAtStart" :note-editor-context="noteEditorContext" :content-type-name="editorType" @save="textChanged" @close="editMode = false"/>
+      <HtmlEditor v-else :text="editText || ''" :osis="contentType === 'OSIS'" :note-editor-context="noteEditorContext" :content-type-name="editorType" :caret="tappedCaret" :tapped="tapped" :at-start="cursorAtStart" @save="textChanged" @close="editMode = false"/>
       <!-- Takes a tap that lands just below a toolbar button, so that it does not interrupt the writing (#4398). An
            element of its own, not padding of the toolbar: Chromium moves a touch on the toolbar to the nearest button. -->
       <div class="below-toolbar" @mousedown.prevent @click.stop/>
     </div>
     <template v-else>
       <div v-if="editText" class="notes-display" :class="[{constraintDisplayHeight}, isMarkdown ? 'markdown-notes' : '']" @click="handleClicks">
-        <div v-html="displayHtml"/>
+        <div ref="displayedText" v-html="displayHtml"/>
       </div>
       <div class="placeholder" v-else-if="showPlaceholder && !exportMode" @click="handleClicks">
         <slot>
@@ -47,7 +47,7 @@ let cancelOpen = () => {}
 </script>
 
 <script lang="ts" setup>
-import {computed, inject, ref, watch} from "vue";
+import {computed, inject, nextTick, ref, watch} from "vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {useCommon} from "@/composables";
@@ -57,6 +57,7 @@ import {TextContentType} from "@/types/client-objects";
 import {Marked} from "marked";
 import DOMPurify from "dompurify";
 import {PURIFY_CONFIG} from "@/composables/slot-html-content";
+import {NoteCaret, noteCaretAt} from "@/composables/note-caret";
 
 const markdownParser = new Marked({breaks: true, gfm: true});
 
@@ -73,6 +74,8 @@ const props = withDefaults(defineProps<{
     /** Read-only content (add-on collections): never enters edit mode by click. */
     readOnly?: boolean
     noteEditorContext?: NoteEditorContext | null
+    /** A whole page, not a note: it opens with the cursor at its start. */
+    cursorAtStart?: boolean
 }>(), {
     editDirectly: false,
     showPlaceholder: false,
@@ -82,7 +85,8 @@ const props = withDefaults(defineProps<{
     constraintDisplayHeight: false,
     disableClickToEdit: false,
     readOnly: false,
-    noteEditorContext: null
+    noteEditorContext: null,
+    cursorAtStart: false
 })
 
 const appSettings = inject(appSettingsKey)!;
@@ -104,6 +108,10 @@ const displayHtml = computed(() => {
 const editMode = ref<boolean>(props.editDirectly);
 const parentStyle = ref(`--max-height: ${props.maxEditorHeight}; font-family: var(--font-family); --bold-shadow: var(--font-bold-shadow); font-size: var(--font-size);`);
 const editText = ref(props.text);
+const displayedText = ref<HTMLElement | null>(null);
+/** Where the displayed note was tapped to open the editor (#4461). */
+const tappedCaret = ref<NoteCaret | null>(null);
+const tapped = ref(false);
 const exportMode = inject(exportModeKey, ref(false));
 /** What the open editor started from, or saved last. A text that comes from outside meanwhile is not in the editor. */
 let madeFrom = "";
@@ -119,6 +127,8 @@ function cancelFunc() {
 
 watch(editMode, (mode, oldValue) => {
     if (!mode) {
+        tappedCaret.value = null;
+        tapped.value = false;
         emit("closed", editText.value);
     }
     else {
@@ -158,7 +168,7 @@ function textChanged(newText: string) {
 // parses query-parameter URLs like "osis://?osis=Gen.1.1&v11n=KJV". The simple
 // scheme:key form (e.g. "osis:Gen.1.1" from AI content) keeps using
 // openExternalLink, which routes via linkControl.loadApplicationUrl.
-const INTERNAL_SCHEMES = /^(?:sword|osis|strongs|morphology|my-notes|journal|ab-w|ab-find-all|ab-error|epub-ref|multi|download):\/\//i;
+const INTERNAL_SCHEMES = /^(?:sword|osis|strongs|morphology|my-notes|journal|ab-w|ab-kg|ab-find-all|ab-error|epub-ref|multi|download):\/\//i;
 
 function handleClicks(event: MouseEvent) {
     const link = (event.target as HTMLElement).closest("a") as HTMLAnchorElement | null;
@@ -176,7 +186,15 @@ function handleClicks(event: MouseEvent) {
         return;
     }
     if (!props.disableClickToEdit && !props.readOnly) {
+        tappedCaret.value = displayedText.value && noteCaretAt(displayedText.value, event.clientX, event.clientY);
+        tapped.value = true;
         editMode.value = true;
+        // A Markdown editor is two lines high until it has measured its text: on the shorter page the browser scrolls up.
+        // An HTML editor goes back to the tapped place itself (placeNoteCaret).
+        const {scrollY} = window;
+        nextTick(() => {
+            if (editorType.value === "MARKDOWN" && window.scrollY !== scrollY) window.scrollTo({top: scrollY, behavior: "instant"});
+        });
     }
 }
 

@@ -19,32 +19,51 @@ When a result opens in the links window, Find stays with the window you searched
 from: its search bar remains, and Back reopens the results.
 
 When you type your search on a hardware keyboard, the results list receives focus
-when results appear (with touch input, focus stays where it was). The
+when results appear (with touch input, focus stays where it was unless the list is in full
+screen). The
 first result is highlighted; use Up and Down to move through results and Enter to
 open the highlighted passage. Press Up at the first result or Ctrl+F (Command+F on
 Apple hardware) to return to the query. Typing a character in the results starts a
 replacement query in the field.
 
 All searches open their results in the reading view's search sheet, including searches
-started from selected text, a Strong's link, or another screen. There is no separate
-full-screen results screen. The sheet appears on top of the reading text, like a dialog;
+started from selected text, a Strong's link, or another screen. The sheet appears on top of the reading text, like a dialog;
 it does not add a bottom margin to the reading windows. Tap a result to hide the sheet
 and open the passage. Press Back to return to the results list.
 
-In the results sheet's overflow menu, **Open result in links window** controls where an
+### Full-screen results
+
+To see more results at once, open the ⋮ menu of the results and tick **Full screen**. The list
+then fills the whole screen, or the whole app window on a computer. AndBible remembers the
+choice for all later searches: Bible searches, Strong's number searches and EPUB searches, in
+every window. Untick it to get the smaller sheet back.
+
+A full-screen list covers the search bar. Tap the **X** or press Back to hide the list and
+edit your search; **Show search results** in the search bar brings the list back. As with
+the sheet, opening a result hides the list and Back returns to it. On a hardware keyboard,
+typing a character, Up at the first result or Ctrl+F (Command+F) also takes you back to the
+search bar. If you hide the progress of an index being created, the list does not open over
+your text when the index is ready: tap **Show search results**.
+
+### Where results open
+
+In the results' ⋮ menu, **Open result in links window** controls where an
 individual result opens. When checked, the result opens in the links window; when unchecked,
 it opens in the active window. This choice takes precedence over the general Links window
 setting. Strong's-link searches default to the links window, while searches you type default
 to the active window (including a Strong's number you type yourself). AndBible remembers your
 choice separately for these two kinds of search.
 
-The separate **Open results in a window** action still opens the whole Bible result list
-in a reading window; it does not change the destination of individual result taps.
+The separate **Open results in a window** action opens the Bible results as one page
+in a reading window; it does not change the destination of individual result taps. The
+page holds at most 1000 passages (a verse found in two translations counts as two).
+When there are more, a message tells how many of the results the window shows; the
+results list still has them all.
 
 Tap the **X in the results
 sheet** to hide the results without leaving search mode; the **X in the search
 toolbar** leaves search mode. You can also swipe down on the results header to
-hide the sheet. Swiping inside the results list scrolls the list without moving the
+hide the sheet (not when the results are in full screen). Swiping inside the results list scrolls the list without moving the
 sheet, even at the top. The results sheet has no drag bar: it fits its content rather than offering
 multiple sizes. Search options have their own close button too. While an index is
 being created, the progress sheet's **X** hides progress without cancelling indexing.

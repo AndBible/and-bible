@@ -84,6 +84,8 @@ class ReadingSearchController(
     private val deferSearch: (resume: () -> Unit) -> Boolean = { false },
     /** Whether the last search of the given kind ended without a result (an error, a cancellation, or a missing index). */
     private val searchFailed: (forEpub: Boolean) -> Boolean = { false },
+    /** Whether the results, when shown, cover the toolbar's query field (the full-screen list, #4434). */
+    private val resultsCoverField: () -> Boolean = { false },
 ) {
     private val _phase = MutableStateFlow<ReadingSearchPhase>(ReadingSearchPhase.Closed)
     val phase: StateFlow<ReadingSearchPhase> = _phase.asStateFlow()
@@ -111,6 +113,11 @@ class ReadingSearchController(
      */
     private fun requestFieldFocus() { _imeRequest.value = SearchFieldImeRequest.Focus }
     private fun requestFieldRelease() { _imeRequest.value = SearchFieldImeRequest.Release }
+
+    /** Going back to the query hides results that lie over its field; the user would otherwise type blind. */
+    private fun uncoverField() {
+        if (_phase.value is ReadingSearchPhase.Results && resultsCoverField()) _sheetVisible.value = false
+    }
 
     private val _searchedQuery = MutableStateFlow<String?>(null)
 
@@ -256,6 +263,7 @@ class ReadingSearchController(
             queries.setQuery(text)
             queryEdited()
         }
+        uncoverField()
         requestFieldFocus()
     }
 
@@ -267,6 +275,7 @@ class ReadingSearchController(
             is ReadingSearchPhase.Form, is ReadingSearchPhase.Results -> {
                 onLeaveFullScreen()
                 resultTapPending = false
+                uncoverField()
                 _imeRequest.value = SearchFieldImeRequest.FocusSelectAll
             }
             // Index prompts and in-flight builds keep their normal ownership; do not open an
@@ -294,14 +303,14 @@ class ReadingSearchController(
         }
     }
 
-    private fun runSearch(docId: String, forEpub: Boolean, query: String, touchIme: Boolean = true) {
+    private fun runSearch(docId: String, forEpub: Boolean, query: String, touchIme: Boolean = true, raiseSheet: Boolean = true) {
         resultTapPending = false
         dropInterceptedSearch()
         searchedDocIds = setOfNotNull(docId, docIdOf(searchKindFor(resolveDoc())))
         onRunSearch(docId, query, forEpub)
         lastResults = ResultsKey(query, docId, forEpub)
         _phase.value = ReadingSearchPhase.Results(docId, forEpub)
-        _sheetVisible.value = true
+        if (raiseSheet) _sheetVisible.value = true
         // `touchIme = false` only from the asynchronous indexing completion — see onIndexingFinished.
         if (touchIme) requestFieldRelease()
     }
@@ -604,7 +613,9 @@ class ReadingSearchController(
             _sheetVisible.value = false
             if (stillWatching) requestFieldFocus()
         } else {
-            runSearch(interceptedSearchDocId ?: p.docId, p.forEpub, q, touchIme = stillWatching)
+            // A full-screen list would also cover what they are typing, so it waits behind "Show search results".
+            runSearch(interceptedSearchDocId ?: p.docId, p.forEpub, q, touchIme = stillWatching,
+                raiseSheet = stillWatching || !resultsCoverField())
         }
     }
 

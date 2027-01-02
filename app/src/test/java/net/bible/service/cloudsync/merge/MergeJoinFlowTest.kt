@@ -662,6 +662,75 @@ class MergeJoinFlowTest {
         assertEquals(emptyList<String>(), mine.getFolders(documents.id).map { it.name })
     }
 
+    /** The files of the bookmarks database, which the end of the process leaves as they are. */
+    private fun bookmarkFiles(): List<File> = File(b.localDbPath).let { db -> db.parentFile!!.listFiles { f -> f.isFile && f.name.startsWith(db.name) }!!.toList() }
+
+    /**
+     * Joins with "Merge data" and ends the process at [stage]: the files of that moment are what the next start finds.
+     * The category is on, as nothing in the dead process could turn it off.
+     */
+    private suspend fun kotlinx.coroutines.test.TestScope.mergeKilledAt(stage: String) {
+        var atDeath: Map<String, ByteArray>? = null
+        cloud.mergeStageHookForTest = { s ->
+            if (s == stage && atDeath == null) {
+                atDeath = bookmarkFiles().associate { it.name to it.readBytes() }
+                throw IllegalStateException("the process ends at $stage")
+            }
+        }
+        val dbDir = File(b.localDbPath).parentFile!!
+        syncAnswering(choice = "merge")
+        cloud.mergeStageHookForTest = null
+        reopen {
+            for (f in dbDir.listFiles { f -> f.isFile && f.name.startsWith(category.filename) }!!) f.delete()
+            for ((name, bytes) in checkNotNull(atDeath) { "the merge never got to $stage" }) File(dbDir, name).writeBytes(bytes)
+        }
+        category.setSyncEnabled(settings, true)
+    }
+
+    /** The next start of the app, with [whileClosed] done to the files before it. */
+    private suspend fun reopen(whileClosed: () -> Unit = {}) {
+        DatabaseContainer.aiLifetime.replace { DatabaseContainer.dropInstanceWithoutOpeningOwned(it, whileClosed) }
+        DatabaseContainer.instance
+    }
+
+    /** #4480: the main timeline, at each point of the merge after the cloud's file took the place of the device's. */
+    private fun whatIsSavedAfterAnInterruptedMergeStays(stage: String) = runTest(testDispatcher, timeout = 120.seconds) {
+        val (_, adapterA) = signedInAdapters()
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        mergeKilledAt(stage)
+
+        reopen()
+        val atTheStart = labelNames()
+        bDao.insert(BookmarkEntities.Label(name = "t-saved-after-the-start"))
+        syncAnswering(choice = "merge")
+
+        assertTrue("$stage: what was saved after the start is lost: ${labelNames()}", "t-saved-after-the-start" in labelNames())
+        assertEquals("the device's own data is back before anything can be edited", setOf("t-from-b"), atTheStart)
+    }
+    @Test fun whatIsSavedAfterAMergeCutOffAtTheSwapStays() = whatIsSavedAfterAnInterruptedMergeStays("swapped")
+    @Test fun whatIsSavedAfterAMergeCutOffAfterThePatchesStays() = whatIsSavedAfterAnInterruptedMergeStays("afterPatches")
+    @Test fun whatIsSavedAfterAMergeCutOffBeforeItsEndStays() = whatIsSavedAfterAnInterruptedMergeStays("afterMerge")
+
+    /** #4480: the merge is complete then, and only its copy is left: the copy is not put back over the merged data. */
+    @Test fun aMergeThatEndedBeforeItsCopyWasDeletedStays() = runTest(testDispatcher, timeout = 120.seconds) {
+        val (_, adapterA) = signedInAdapters()
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        mergeKilledAt("finished")
+        assertEquals(setOf("t-from-a", "t-from-b"), labelNames())
+
+        syncAnswering(choice = "merge")
+
+        assertEquals(setOf("t-from-a", "t-from-b"), labelNames())
+        assertTrue(category.isSyncEnabled(settings))
+        assertEquals(emptyList<String>(), mergeTempFiles())
+    }
+
     /** Puts the device's database into the state a process death leaves after the swap-in: cloud rows, folder keys, enabled. */
     private suspend fun simulateCloudStateAfterSwap() {
         b.localDb.useWriterConnectionMarked { it.exec("DELETE FROM Label WHERE name = 't-from-b'") }
@@ -681,11 +750,12 @@ class MergeJoinFlowTest {
         b.localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
         File(b.localDbPath).copyTo(File(b.localDbPath + ".merge-original"), overwrite = true)
         simulateCloudStateAfterSwap()
+        b.dao.setConfig(net.bible.android.database.SyncConfiguration("mergeState", stringValue = "running", longValue = System.currentTimeMillis()))
         assertTrue(labelNames().contains("t-cloud"))
 
-        syncAnswering(choice = "merge")
+        reopen()
 
-        assertEquals(before, dump(b))
+        assertEquals(before - "SyncConfiguration" - "SyncStatus", dump(b) - "SyncConfiguration" - "SyncStatus")
         assertNull(config(SYNC_FOLDER_FILE_ID_KEY))
         assertNull(config(SYNC_DEVICE_FOLDER_FILE_ID_KEY))
         assertNull(config(LAST_PATCH_WRITTEN_KEY))
@@ -694,21 +764,32 @@ class MergeJoinFlowTest {
         assertEquals(emptyList<String>(), mergeTempFiles())
     }
 
+    /** #4480: an opening that could not end the merge leaves it to the next one; a pass neither syncs nor replaces anything. */
+    @Test fun aPassDoesNotTouchADatabaseWhoseMergeIsUnfinished() = runTest(testDispatcher, timeout = 120.seconds) {
+        signedInAdapters()
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        val copy = File(b.localDbPath + ".merge-original")
+        File(b.localDbPath).copyTo(copy, overwrite = true)
+        simulateCloudStateAfterSwap()
+
+        syncAnswering(choice = "merge")
+
+        assertEquals(setOf("t-cloud"), labelNames())
+        assertTrue(copy.delete())
+        assertFalse(category.isSyncEnabled(settings))
+    }
+
     @Test fun aLonePartialCopyIsDeletedAndTheLiveDbIsLeftAlone() = runTest(testDispatcher, timeout = 120.seconds) {
         signedInAdapters()
         bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
         val before = dump(b)
         File(b.localDbPath + ".merge-original.partial").writeBytes(byteArrayOf(1, 2, 3))
-        b.dao.setConfig(SYNC_FOLDER_FILE_ID_KEY, "AndBible/stale")
-        b.dao.setConfig("webDavSecretFile", "device-known-stale")
         category.setSyncEnabled(settings, true)
 
-        syncAnswering(choice = "merge")
+        reopen()
 
         assertEquals(before, dump(b))
-        assertNull(config(SYNC_FOLDER_FILE_ID_KEY))
-        assertNull(config("webDavSecretFile"))
-        assertFalse(category.isSyncEnabled(settings))
+        assertTrue("nothing was replaced: the category is asked again", category.isSyncEnabled(settings))
         assertEquals(emptyList<String>(), mergeTempFiles())
         assertEquals(setOf("t-from-b"), labelNames())
     }
@@ -735,5 +816,32 @@ class MergeJoinFlowTest {
         assertFalse(category.isSyncEnabled(settings))
         assertEquals(setOf("t-from-b"), labelNames())
         assertEquals(emptyList<String>(), mergeTempFiles())
+    }
+
+    /** #4488: while the merge runs, the live file holds the cloud's data only. A backup made then lacked this device's rows. */
+    @Test fun aBackupAskedForDuringAMergeHasThisDevicesData() = runTest(testDispatcher, timeout = 120.seconds) {
+        val (_, adapterA) = signedInAdapters()
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        val backup = net.bible.test.testBackupControl() // Koin's keeps the database folder of the first test of the JVM
+        var made: kotlinx.coroutines.Deferred<okio.Path?>? = null
+        cloud.mergeStageHookForTest = { s ->
+            if (s == "afterPatches") {
+                val started = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { backup.makeDatabaseBackupFile() }
+                made = started
+                withContext(Dispatchers.Default) { kotlinx.coroutines.withTimeoutOrNull(3_000) { started.join() } }
+            }
+        }
+        syncAnswering(choice = "merge")
+        val run = checkNotNull(made) { "sanity: the merge never got there" }
+        while (!run.isCompleted) { advanceUntilIdle(); withContext(Dispatchers.Default) { delay(10) } }
+        val zip = checkNotNull(run.await()).toFile()
+        val copy = File.createTempFile("from-backup-", ".sqlite3", CommonUtils.tmpDir).also { files += it }
+        java.util.zip.ZipFile(zip).use { z -> z.getInputStream(z.getEntry("db/${category.filename}")).use { input -> copy.outputStream().use { input.copyTo(it) } } }
+        val names = openSqlite(copy.absolutePath).use { c -> c.prepare("SELECT name FROM Label WHERE name LIKE 't-%'").use { st -> buildSet { while (st.step()) add(st.getText(0)) } } }
+        assertEquals(setOf("t-from-a", "t-from-b"), names)
+        zip.delete()
     }
 }

@@ -133,7 +133,7 @@ import {setupEventBusListener} from "@/eventbus";
 import {useScroll} from "@/composables/scroll";
 import {useTapPageTurns} from "@/composables/tap-page-turns";
 import {clearLog, useAndroid} from "@/composables/android";
-import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame} from "@/utils";
+import {cssFontFamily, Deferred, setupWindowEventListener, waitNextAnimationFrame, setupDocumentEventListener} from "@/utils";
 import ErrorBox from "@/components/ErrorBox.vue";
 import BookmarkModal from "@/components/modals/BookmarkModal.vue";
 import DevelopmentMode from "@/components/DevelopmentMode.vue";
@@ -171,6 +171,7 @@ import {
 } from "@/composables/page-scroll";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {useModal} from "@/composables/modal";
+import {useOwnGestures} from "@/composables/own-gestures";
 import {useCustomCss} from "@/composables/custom-css";
 import {useCustomFeatures} from "@/composables/features";
 import {useSharing} from "@/composables/sharing";
@@ -218,7 +219,7 @@ const {resetHighlights} = verseHighlight;
 const customCss = useCustomCss();
 provide(customCssKey, customCss);
 
-const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise);
+const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise, documents);
 const {doScrolling, scrollY} = scroll;
 provide(scrollKey, scroll);
 const globalBookmarks = useGlobalBookmarks(config);
@@ -226,7 +227,7 @@ const changesWhileLoading = useChangesWhileLoading(globalBookmarks.bookmarkMap);
 const android = useAndroid(globalBookmarks, config);
 const modal = useModal(android);
 provide(modalKey, modal);
-const keyboard = useKeyboard(android, scroll, lineHeight);
+const keyboard = useKeyboard(android, scroll, lineHeight, scrollToTextEnd);
 provide(keyboardKey, keyboard);
 const {isEditing} = keyboard;
 
@@ -238,7 +239,7 @@ function getFootNoteCount() {
 
 provide(footnoteCountKey, {getFootNoteCount});
 
-const {closeModals, modalOpen} = modal;
+const {closeModals, modalOpen, blockingModalOpen} = modal;
 
 const mounted = ref(false);
 
@@ -281,6 +282,7 @@ provide(customFeaturesKey, customFeatures);
 
 const {
     documentsCleared,
+    addMoreAtEnd,
     loadingAtEnd,
     loadingAtTop,
     loadTextAtTop,
@@ -290,6 +292,47 @@ const {
     reachedEnd,
     reachedStart,
 } = useInfiniteScroll(android, documents, config);
+
+// Where the reader pressed last: with nothing focused, as after a click on plain text, the browser's scrolling keys
+// still go to the box that was clicked.
+let lastPressed: EventTarget | null = null;
+setupDocumentEventListener("pointerdown", (event: PointerEvent) => {
+    lastPressed = event.target;
+}, {capture: true, passive: true});
+
+/**
+ * Whether [node] is in a list of a dialog that has room below: the browser's End then scrolls that list. A list at its
+ * end passes the key on to the page.
+ */
+function hasDialogBoxRoomBelow(node: EventTarget | null): boolean {
+    if (!(node instanceof Element) || !node.closest("#modals")) return false;
+    for (let el: Element | null = node; el && el.id !== "modals"; el = el.parentElement) {
+        const {overflowY} = getComputedStyle(el);
+        // Zoomed, a box at its end can be a fraction of a pixel short of it.
+        if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight - el.clientHeight - el.scrollTop >= 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * The End key: the end of the text at the bottom of the view, not the end of the page (#4445). Also beside a dialog that
+ * does not block the page, such as the verse menu that a click on a verse opens: it stays open, as with Page Down.
+ * Returns false when the key is for the browser.
+ */
+function scrollToTextEnd(target: EventTarget | null): boolean {
+    const pressed = target === document.body ? lastPressed : target;
+    if (hasDialogBoxRoomBelow(pressed)) return false;
+    // Behind a blocking dialog the page stays where it is, and so it does beside an open editor: in its text the key never
+    // comes here, and with the focus elsewhere the browser would show the empty space.
+    if (blockingModalOpen.value || isEditing.value) return true;
+    updateContentMetrics();
+    doScrolling(maxScrollY.value, 0);
+    // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
+    addMoreAtEnd();
+    return true;
+}
 
 const showChapterNavButtons = computed(() => {
     return documentSupportsChapterNavigation.value && !infiniteScrollIsEnabled.value;
@@ -338,18 +381,16 @@ setupEventBusListener("config_changed", async (deferred: Deferred) => {
     // previous viewport. Measure before reflow, including a position partway through a verse.
     updateCurrentVerse(true);
     const anchorId = `o-${currentVerse.value}`;
-    const anchor = document.getElementById(anchorId);
-    if (!anchor) return;
-    const top = anchor.getBoundingClientRect().top;
+    const top = document.getElementById(anchorId)?.getBoundingClientRect().top;
     const generation = documentGeneration;
     await deferred.wait();
     if (generation !== documentGeneration) return;
     const reflowedAnchor = document.getElementById(anchorId);
-    if (reflowedAnchor) {
-        // Settings that do not move the text (colours) must not cause a scroll.
-        const delta = reflowedAnchor.getBoundingClientRect().top - top;
-        if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
-    }
+    // Settings that do not move the text (colours) must not cause a scroll.
+    const delta = top !== undefined && reflowedAnchor ? reflowedAnchor.getBoundingClientRect().top - top : 0;
+    if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
+    // Also without a verse, as in a dictionary entry: the new layout moved the text without a scroll (#4458).
+    else scroll.updateReadingPosition();
 })
 
 setupEventBusListener("clear_document", function clearDocument(nativeDocumentGeneration?: number) {
@@ -562,8 +603,10 @@ const pageNumbers = computed(() =>
 const pageNumber = computed(() => pageNumbers.value.current.toFixed(1));
 const pageCount = computed(() => pageNumbers.value.total);
 
-setupEventBusListener("scroll_down", () => scrollUpDown());
-setupEventBusListener("scroll_up", () => scrollUpDown(true));
+// A swipe that native reads as a page turn may have been made in an element with gestures of its own.
+const {isOwnSwipe} = useOwnGestures();
+setupEventBusListener("scroll_down", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(); });
+setupEventBusListener("scroll_up", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(true); });
 
 useSharing({topElement, android});
 const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");
@@ -752,8 +795,11 @@ a {
   height: 1em;
 }
 
+// The empty space below the text must not be the browser's scroll anchor. Anchored to it, a view below the text moves
+// down with every chapter added above it: it stays blank and the next chapter is loaded again and again (#4445).
 #bottom {
   padding-bottom: 200vh;
+  overflow-anchor: none;
 }
 
 .modal-action-button {

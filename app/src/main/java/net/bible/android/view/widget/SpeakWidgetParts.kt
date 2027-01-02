@@ -153,7 +153,8 @@ fun AttentionGlanceContent() {
     }
 }
 
-internal fun recoveryIntent(context: Context): Intent = Intent(context, net.bible.android.view.activity.StartupActivity::class.java)
+internal fun recoveryIntent(context: Context): Intent = Intent()
+    .setComponent(net.bible.android.view.activity.startupComponent(context))
     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
 internal fun attentionText(): Int =

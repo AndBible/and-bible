@@ -276,8 +276,7 @@ object ProgressControl {
     /** Get total read count for a chapter. */
     suspend fun getChapterReadCount(v11n: Versification, book: BibleBook, chapter: Int): Int {
         val kjvBook = Verse(v11n, book, 1, 1).toV11n(KJVA).book
-        val cycle = getCurrentCycle()
-        return dao.getChapterReadCount(kjvBook.ordinal, chapter, cycle)
+        return DatabaseContainer.keepOpen { dao.getChapterReadCount(kjvBook.ordinal, chapter, getCurrentCycle()) }
     }
 
     suspend fun getCurrentCycle(): Int {
@@ -586,11 +585,11 @@ object ProgressControl {
 
     /** Returns memorized KJV ordinals within the given range (for BibleView indicators). */
     suspend fun getMemorizedOrdinalsInRange(startOrdinal: Int, endOrdinal: Int): List<Int> =
-        dao.memorizedOrdinalsInRange(startOrdinal, endOrdinal)
+        DatabaseContainer.keepOpen { dao.memorizedOrdinalsInRange(startOrdinal, endOrdinal) }
 
     /** Returns target KJV ordinals within the given range (for BibleView indicators). */
     suspend fun getTargetOrdinalsInRange(startOrdinal: Int, endOrdinal: Int): List<Int> {
-        val targets = dao.memorizationTargetsOverlapping(startOrdinal, endOrdinal)
+        val targets = DatabaseContainer.keepOpen { dao.memorizationTargetsOverlapping(startOrdinal, endOrdinal) }
         val ordinals = mutableListOf<Int>()
         for (target in targets) {
             val start = maxOf(target.kjvOrdinalStart, startOrdinal)

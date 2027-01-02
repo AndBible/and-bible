@@ -57,6 +57,7 @@ import {get} from "lodash";
 import {computed, inject, provide, ref} from "vue";
 import {addEventFunction, EventPriorities, isBottomHalfClicked} from "@/utils";
 import OpenAllLink from "@/components/OpenAllLink.vue";
+import {provideNoteContent} from "@/composables/verse-words";
 import {exportModeKey, footnoteCountKey, osisFragmentKey, referenceCollectorKey} from "@/types/constants";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 
@@ -118,6 +119,7 @@ const typeStrings = {
 const {v11n, bookCategory} = inject(osisFragmentKey)!
 const referenceCollector = useReferenceCollector();
 provide(referenceCollectorKey, referenceCollector);
+provideNoteContent();
 
 const exportMode = inject(exportModeKey, ref(false));
 

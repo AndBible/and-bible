@@ -17,6 +17,7 @@
 package net.bible.sharedui.ios.reading
 
 import net.bible.android.view.activity.page.SwipeAction
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.platform.AppSettings
 import platform.Foundation.isiOSAppOnMac
 import net.bible.sharedui.reading.host.ReadingFullScreen
@@ -47,8 +48,9 @@ class IosReadingGesturesTest {
     private val fullScreen = ReadingFullScreen()
     private val settings = MemorySettings()
     private val swipes = mutableListOf<Pair<String, SwipeAction>>()
+    private val starts = mutableListOf<PagePoint?>()
     private var rtl = false
-    private val gestures = HostReadingGestures(fullScreen, settings, { rtl }, { id, action -> swipes += id to action })
+    private val gestures = HostReadingGestures(fullScreen, settings, { rtl }, { id, action, from -> swipes += id to action; starts += from })
 
     /** Scrolls forward (finger up) in steps; the first step of a fresh tracker is spent by the direction rule. */
     private fun scrollForward(steps: Int, stepPoints: Float = 30f, startMillis: Long = 100L) {
@@ -57,7 +59,7 @@ class IosReadingGesturesTest {
 
     @Test fun touchesAndScrollStartsReportPaneTouched() {
         var touched = 0
-        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _ -> }, onPaneTouched = { touched++ })
+        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _, _ -> }, onPaneTouched = { touched++ })
         g.onTouched()
         assertEquals(1, touched)
         g.onScrollGestureBegan(10L)
@@ -68,7 +70,7 @@ class IosReadingGesturesTest {
 
     @Test fun onlyActualScrollMovementReportsPaneScrolled() {
         var scrolled = 0
-        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _ -> }, onPaneScrolled = { scrolled++ })
+        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _, _ -> }, onPaneScrolled = { scrolled++ })
         g.onTouched()
         g.onScrollGestureBegan(10L)
         g.onScroll(0f, 20L)
@@ -146,15 +148,16 @@ class IosReadingGesturesTest {
     @Test fun fullScreenChangesGoThroughTheHostFunction() {
         settings.setBoolean("double_tap_to_fullscreen", true)
         val applied = mutableListOf<Pair<Boolean, Boolean>>()
-        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _ -> }) { v, d -> applied += v to d; fullScreen.set(v, d) }
+        val g = HostReadingGestures(fullScreen, settings, { false }, { _, _, _ -> }) { v, d -> applied += v to d; fullScreen.set(v, d) }
         g.onDoubleTap()
         assertEquals(listOf(true to true), applied)
     }
 
     @Test fun swipeRoutesToTheSwipedWindow() {
         gestures.onSwipe("w2", towardsNext = true)
-        gestures.onSwipe("w3", towardsNext = false)
+        gestures.onSwipe("w3", towardsNext = false, from = PagePoint(1f, 2f))
         assertEquals(listOf("w2" to SwipeAction.NextChapter, "w3" to SwipeAction.PreviousChapter), swipes)
+        assertEquals(listOf(null, PagePoint(1f, 2f)), starts)
     }
 
     @Test fun swipeFollowsTheModeAndRtl() {

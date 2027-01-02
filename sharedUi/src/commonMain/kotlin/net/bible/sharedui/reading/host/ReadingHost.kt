@@ -25,6 +25,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import net.bible.sharedui.components.AbNavigationDrawer
 import net.bible.sharedui.components.detectVerticalDragAfterTouchSlop
+import net.bible.sharedui.components.topBarCutoutTop
+import net.bible.sharedui.components.windowControls
 import net.bible.sharedui.reading.rememberReadingFocusRegions
 import net.bible.sharedui.reading.LocalReadingFocusRegions
 import net.bible.sharedui.components.OverlayPresence
@@ -38,6 +40,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.BottomSheetScaffold
@@ -46,6 +55,9 @@ import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarDuration
+import net.bible.sharedui.reading.host.slots.ResultsWindowLimit
+import kotlinx.coroutines.launch
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -208,9 +220,14 @@ class ReadingHostDeps(
     val searchBar: StateFlow<ReadingSearchBarState?> = MutableStateFlow<ReadingSearchBarState?>(null).asStateFlow(),
     val searchBarCallbacks: ReadingSearchBarCallbacks? = null,
     val searchSheetVisible: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow(),
+    /** Whether the open search sheet covers the whole reading view instead of its lower part. */
+    val searchSheetFullScreen: @Composable () -> Boolean = { false },
     val onSearchSheetDismissed: () -> Unit = {},
     val searchUnavailableDocName: StateFlow<String?> = MutableStateFlow<String?>(null).asStateFlow(),
     val onSearchUnavailableMessageShown: () -> Unit = {},
+    /** Set when "Open results in a window" left results out; shown as a snackbar. */
+    val searchWindowLimit: StateFlow<ResultsWindowLimit?> = MutableStateFlow<ResultsWindowLimit?>(null).asStateFlow(),
+    val onSearchWindowLimitShown: () -> Unit = {},
 
     // --- platform-built slots (phase 2 must join: see the class kdoc) ---
     val agentLogSlot: (@Composable (
@@ -400,11 +417,16 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
         searchBarOpen = searchBar != null,
     )
 
+    val searchSheetVisible by deps.searchSheetVisible.collectAsState()
+    val searchSheetFullScreen = deps.searchSheetFullScreen()
+    val resultsCoverScreen = searchSheetVisible && searchSheetFullScreen
     val focusRegions = rememberReadingFocusRegions()
     if (focusRegions != null) SideEffect {
         focusRegions.windowsShown(layout.windows.map { it.id }, layout.activeWindowId)
         // The search row counts as an overlay for giving the keys back, but it covers nothing.
-        focusRegions.covered = { OverlayPresence.count > if (searchBar != null) 1 else 0 }
+        focusRegions.covered = {
+            resultsCoverScreen || OverlayPresence.count > if (searchBar != null) 1 else 0
+        }
     }
     CompositionLocalProvider(LocalReadingFocusRegions provides focusRegions) { AbNavigationDrawer(
         modifier = modifier,
@@ -443,7 +465,6 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                 skipHiddenState = false,
             ),
         )
-        val searchSheetVisible by deps.searchSheetVisible.collectAsState()
         DriveSearchSheet(searchSheetState, searchSheetVisible, deps.onSearchSheetDismissed)
         // The "<document> cannot be searched" snackbar, through this scaffold's `snackbarHost` (the one
         // `BottomSheetScaffold` of this host). `onUnavailable` fires outside composition, which is why
@@ -456,6 +477,15 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
             strings = LocalStrings.current,
             onShown = deps.onSearchUnavailableMessageShown,
         )
+        val searchWindowLimit by deps.searchWindowLimit.collectAsState()
+        val hostStrings = LocalStrings.current
+        LaunchedEffect(searchWindowLimit) {
+            val limit = searchWindowLimit ?: return@LaunchedEffect
+            val message = hostStrings.searchResultsInWindowLimited(limit.shown, limit.total)
+            // Not in this effect: clearing the pending limit restarts it.
+            edgeScope.launch { searchSnackbarHostState.showSnackbar(message, duration = SnackbarDuration.Long) }
+            deps.onSearchWindowLimitShown()
+        }
         BottomSheetScaffold(
             modifier = Modifier
                 .drawerEdgeGestureExclusion(enabled = edgeSwipeEnabled, rtl = edgeRtl, leadingInset = edgeLeadingInset)
@@ -467,6 +497,10 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
                 ),
             scaffoldState = searchSheetState,
             sheetPeekHeight = 0.dp,
+            sheetMaxWidth = if (searchSheetFullScreen) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth,
+            sheetShape = if (searchSheetFullScreen) RectangleShape else BottomSheetDefaults.ExpandedShape,
+            // A full-screen list is closed with its X or Back, like the full-screen book chooser.
+            sheetSwipeEnabled = !searchSheetFullScreen,
             // The mounted hidden sheet's shadow otherwise spills onto grey-base (MONO and B&W) paper.
             sheetShadowElevation = searchSheetShadowElevation(LocalDisplayColorMode.current),
             // BottomSheetScaffold applies no window insets (material3 1.4.0) and this tree is
@@ -474,27 +508,11 @@ fun ReadingHost(deps: ReadingHostDeps, modifier: Modifier = Modifier) {
             snackbarHost = { SnackbarHost(searchSnackbarHostState, Modifier.readingSheetInsetPadding()) },
             sheetDragHandle = null,
             sheetContent = {
-                // Exactly as tall as its content, but never taller than [SearchSheetMaxHeightFraction]
-                // of the window, so the reading text it was opened from stays visible above it.
-                // `BoxWithConstraints` supplies that ceiling in Dp without reaching for a platform
-                // configuration.
-                //
-                // The 1.dp FLOOR is load-bearing: an empty sheet measures to zero, and M3 publishes no
-                // `Expanded` anchor for a zero-height sheet at all, so an `expand()` landing before the
-                // first layout pass would be a silent no-op.
-                BoxWithConstraints(Modifier.fillMaxWidth().readingSheetInsetPadding()) {
-                    Box(
-                        Modifier
-                            .heightIn(
-                                min = 1.dp,
-                                max = maxHeight * SearchSheetMaxHeightFraction,
-                            )
-                    ) {
-                        val onScreen = searchSheetState.bottomSheetState.currentValue != SheetValue.Hidden
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            net.bible.sharedui.reading.host.slots.LocalSearchSheetOnScreen provides onScreen,
-                        ) { deps.searchSheetSlot() }
-                    }
+                SearchSheetFrame(searchSheetFullScreen, Modifier.fillMaxWidth().readingSheetInsetPadding()) {
+                    val onScreen = searchSheetState.bottomSheetState.currentValue != SheetValue.Hidden
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        net.bible.sharedui.reading.host.slots.LocalSearchSheetOnScreen provides onScreen,
+                    ) { deps.searchSheetSlot() }
                 }
             },
         ) { _ ->
@@ -671,6 +689,34 @@ private fun onPaneMenuItemClick(deps: ReadingHostDeps, windowId: String, id: Str
  * self-sizing, so a short index prompt does not become a half-screen panel.
  */
 private const val SearchSheetMaxHeightFraction = 0.6f
+
+/**
+ * The height of the search sheet's [content]. Normally exactly as tall as the content, but never taller than
+ * [SearchSheetMaxHeightFraction] of the window, so the reading text it was opened from stays visible above it.
+ * `BoxWithConstraints` supplies that ceiling in Dp without reaching for a platform configuration.
+ *
+ * With [fullScreen], all of the height below the status bar, also for a short or still loading list. The toolbar's
+ * colour stays behind the status bar, whose icons are tinted for it. The top edge is the toolbar's own
+ * (`statusBars` and [topBarCutoutTop]): with the status bar hidden the toolbar is drawn into a cutout, and so is the
+ * list. The window buttons of the iOS app on a Mac have no status bar above them and the toolbar only steps aside for
+ * them, so there the sheet covers the window to its top edge and the [content] starts below their band.
+ *
+ * The 1.dp FLOOR is load-bearing: an empty sheet measures to zero, and M3 publishes no `Expanded` anchor for a
+ * zero-height sheet at all, so an `expand()` landing before the first layout pass would be a silent no-op.
+ */
+@kotlin.native.HiddenFromObjC
+@Composable
+fun SearchSheetFrame(fullScreen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val topInset = with(density) { WindowInsets.statusBars.union(topBarCutoutTop()).getTop(density).toDp() }
+    val controlsBand = (windowControls().top.dp - topInset).coerceAtLeast(0.dp)
+    BoxWithConstraints(modifier) {
+        Box(
+            if (fullScreen) Modifier.fillMaxWidth().height((maxHeight - topInset).coerceAtLeast(1.dp)).padding(top = controlsBand)
+            else Modifier.heightIn(min = 1.dp, max = maxHeight * SearchSheetMaxHeightFraction)
+        ) { content() }
+    }
+}
 
 /**
  * Idle time after which the reading chrome hides again: the window buttons after the last touch (classic

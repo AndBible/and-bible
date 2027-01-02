@@ -494,6 +494,7 @@ interface Strings {
     val menuGroupByCategory: String
     val menuShowLongName: String
     val menuShowProgressBars: String
+    val menuHighContrast: String
     val menuFullScreen: String
 
     // Batch 4 — document selection
@@ -577,6 +578,7 @@ interface Strings {
     val create: String
     val rebuildIndex: String
     val openResultsInWindow: String
+    fun searchResultsInWindowLimited(shown: Int, total: Int): String  // R.string.search_results_in_window_limited (%1$d, %2$d)
     val openResultInLinksWindow: String
     fun createIndexFor(documentName: String): String
     fun rebuildIndexFor(documentName: String): String
@@ -1541,6 +1543,30 @@ interface Strings {
     val cloudDocPurgeDetail: String                        // R.string.cloud_doc_purge_detail
     val cloudDocBlockConfirmButton: String                 // R.string.cloud_doc_block_confirm_button
     // end dialog copy: B3b
+
+    // knowledge graph chooser
+    val knowledgeGraphSearchHint: String                    // R.string.knowledge_graph_search_hint
+    val knowledgeGraphPeople: String                        // R.string.knowledge_graph_people
+    val knowledgeGraphPlaces: String                        // R.string.knowledge_graph_places
+    val knowledgeGraphEvents: String                        // R.string.knowledge_graph_events
+    val knowledgeGraphThemes: String                        // R.string.knowledge_graph_themes
+    val knowledgeGraphGroups: String                        // R.string.knowledge_graph_groups
+    val knowledgeGraphBeings: String                        // R.string.knowledge_graph_beings
+    val knowledgeGraphThings: String                        // R.string.knowledge_graph_things
+    val knowledgeGraphPerson: String                        // R.string.knowledge_graph_person
+    val knowledgeGraphPlace: String                         // R.string.knowledge_graph_place
+    val knowledgeGraphEvent: String                         // R.string.knowledge_graph_event
+    val knowledgeGraphTheme: String                         // R.string.knowledge_graph_theme
+    val knowledgeGraphGroup: String                         // R.string.knowledge_graph_group
+    val knowledgeGraphBeing: String                         // R.string.knowledge_graph_being
+    val knowledgeGraphThing: String                         // R.string.knowledge_graph_thing
+    fun knowledgeGraphExpand(name: String): String          // R.string.knowledge_graph_expand
+    fun knowledgeGraphCollapse(name: String): String        // R.string.knowledge_graph_collapse
+    val knowledgeGraphNoMatches: String                     // R.string.knowledge_graph_no_matches
+    val knowledgeGraphNotInstalled: String                  // R.string.knowledge_graph_not_installed
+    fun knowledgeGraphThemeLevel(level: Int): String        // R.string.knowledge_graph_theme_level
+    fun knowledgeGraphResultsCut(count: Int): String        // R.string.knowledge_graph_results_cut
+    fun knowledgeGraphThemesCut(count: Int): String         // R.string.knowledge_graph_themes_cut
 }
 
 val LocalStrings = staticCompositionLocalOf<Strings> { error("LocalStrings not provided") }

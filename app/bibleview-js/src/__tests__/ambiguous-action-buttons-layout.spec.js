@@ -42,6 +42,7 @@ function mountButtons(targets, settings = {}, selectionInfo = {
     const appSettings = reactive({
         enabledExperimentalFeatures: [], llmConfigured: false,
         disableBibleModalButtons: [], disableGenericModalButtons: [],
+        knowledgeGraph: {available: false},
         ...settings,
     });
     return mount(AmbiguousActionButtons, {

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.sharedcore.log.Log
@@ -23,7 +24,8 @@ import net.bible.sharedcore.platform.OrderedLauncher
  * database. So the snapshot reloads on [replacements] (restore), [syncReplacements] (sync refresh) and on table
  * [invalidations]. Reloads run on the same ordered key as the writes, so they see every earlier write, and a
  * reload never overwrites the snapshot while a local write is still pending. A write queued before a restore is
- * dropped: it must not land in the restored database.
+ * dropped: it must not land in the restored database. [source] tells that before [replacements] does, for a write that
+ * waited while the databases were closed.
  *
  * Before [load] [current] is the factory default, which is also what an absent row means; such reads are logged once.
  */
@@ -42,25 +44,36 @@ class GlobalTextDisplaySettingsStore(
     private var pendingWrites = 0
     private val preLoad = mutableListOf<(TextDisplaySettings) -> TextDisplaySettings>()
     private var replacementEpoch = 0L
+    /** What the snapshot was last read from; Room has one DAO per open database. */
+    private var source: GlobalTextDisplaySettingsDao? = null
     private var observing = false
     private val generation = kotlinx.coroutines.flow.MutableStateFlow(0L)
 
     /**
      * Reads the row once. Writes made before this ran ([set], [update]) are held as transforms and applied here to the
      * real row, so a one-field setter on a not-yet-loaded store cannot persist defaults over the other fields.
-     * Idempotent: later calls only make sure observation is running.
+     * Later calls only make sure observation is running, and read the row again when another database has been opened
+     * without an announcement that could be followed (the recovery question after a restore, #4476).
      */
     suspend fun load() {
-        val row = dao().get()?.textDisplaySettings
-        synchronized(lock) { // L1-common-ok: atomicfu lock
+        val from = dao()
+        val row = from.get()?.textDisplaySettings
+        val reopened = synchronized(lock) { // L1-common-ok: atomicfu lock
+            val otherDatabase = loaded && from !== source
             if (!loaded) {
                 loaded = true
+                source = from
                 if (preLoad.isNotEmpty()) {
                     val applied = preLoad.fold(row ?: TextDisplaySettings()) { acc, t -> t(acc) }
                     preLoad.clear()
                     commit(applied)
                 } else snapshot = row
             }
+            otherDatabase
+        }
+        if (reopened) {
+            generation.value++
+            reload()
         }
         startObserving()
     }
@@ -98,8 +111,11 @@ class GlobalTextDisplaySettingsStore(
 
     private fun reload() {
         launcher.launch(KEY) {
-            val row = dao().get()?.textDisplaySettings ?: TextDisplaySettings()
-            synchronized(lock) { if (pendingWrites == 0) snapshot = row } // L1-common-ok: atomicfu lock
+            val (from, row) = DatabaseContainer.keepOpen { dao().let { it to it.get() } }
+            synchronized(lock) { // L1-common-ok: atomicfu lock
+                source = from
+                if (pendingWrites == 0) snapshot = row?.textDisplaySettings ?: TextDisplaySettings()
+            }
         }
     }
 
@@ -134,7 +150,15 @@ class GlobalTextDisplaySettingsStore(
         val epoch = replacementEpoch
         launcher.launch(KEY) {
             try {
-                if (synchronized(lock) { epoch == replacementEpoch }) dao().set(GlobalTextDisplaySettings(textDisplaySettings = copy)) // L1-common-ok: atomicfu lock
+                DatabaseContainer.keepOpen {
+                    val to = dao()
+                    val (announced, otherDatabase) = synchronized(lock) { (epoch != replacementEpoch) to (to !== source) } // L1-common-ok: atomicfu lock
+                    if (!announced && !otherDatabase) to.set(GlobalTextDisplaySettings(textDisplaySettings = copy))
+                    else {
+                        Log.w(TAG, "Dropped a change from before the database was replaced")
+                        if (!announced) reload() // so that the next change is saved, whatever becomes of the announcement
+                    }
+                }
             } finally {
                 synchronized(lock) { pendingWrites-- } // L1-common-ok: atomicfu lock
             }

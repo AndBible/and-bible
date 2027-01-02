@@ -5,6 +5,7 @@
     "strict": true,
     "moduleResolution": "bundler",
     "allowJs": true,
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "esModuleInterop": true,

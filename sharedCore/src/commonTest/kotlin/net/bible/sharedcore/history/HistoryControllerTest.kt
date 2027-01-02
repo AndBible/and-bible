@@ -17,6 +17,16 @@ class HistoryControllerTest {
     }
 
     @Test
+    fun reload_lists_the_entries_again() {
+        var entries = sample
+        val c = HistoryController(loadEntries = { entries }, onRevert = {})
+        entries = sample.map { it.copy(title = it.title + "!") }
+        assertEquals(sample, c.entries.value)
+        c.reload()
+        assertEquals(entries, c.entries.value)
+    }
+
+    @Test
     fun select_forwards_id_to_revert() {
         var reverted = -1
         val c = HistoryController(loadEntries = { sample }, onRevert = { reverted = it })

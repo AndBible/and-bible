@@ -30,6 +30,7 @@ import net.bible.android.control.speak.SpeakPlatform
 import net.bible.android.control.speak.SpeakPlaybackState
 import net.bible.android.platform.AndroidMediaSession
 import net.bible.android.platform.AndroidSpeakPlatform
+import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
 import net.bible.service.device.speak.TextToSpeechNotificationManager.ForegroundService
 import org.junit.After
@@ -37,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,14 +117,13 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         TextToSpeechNotificationManager.startService = originalStart
     }
 
-    private fun pressPlay() {
-        CommonUtils.initialized = false
+    private fun pressPlay(newProcess: Boolean = true) {
+        if (newProcess) CommonUtils.initialized = false
         for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
             AndBibleMediaButtonReceiver().onReceive(app, Intent(Intent.ACTION_MEDIA_BUTTON)
                 .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, KeyEvent.KEYCODE_MEDIA_PLAY)))
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
-        assertTrue(CommonUtils.initialized)
     }
 
     /** The stop commands sent to the service. */
@@ -131,7 +132,9 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
             .filter { it == ForegroundService.STOP_FOREGROUND || it == ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION }.toList()
 
     @Test fun playReachesTheSpeechControlThroughTheSessionThatTheReceiverCreated() {
+        assumeCalculatorOff()
         pressPlay()
+        assertTrue(CommonUtils.initialized)
         assertNotNull("the media session", AndroidMediaSession.current)
         assertEquals("speech was asked for once", 1, enginesCreated)
         assertTrue(GlobalContext.get().get<SpeakControl>().isStarting)
@@ -146,8 +149,41 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         assertEquals(0, enginesCreated)
     }
 
+    /** The discrete flavour has the calculator always on, and then a button does not open the app. */
+    private fun assumeCalculatorOff() = Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+
+    private fun withCalculator(block: () -> Unit) {
+        CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", true).commit()
+        try { block() } finally { CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit() }
+    }
+
+    /** #4176 */
+    @Test fun withTheCalculatorOnPlayInANewProcessStartsNothing() = withCalculator {
+        pressPlay()
+        assertEquals(emptyList<String>(), starts)
+        assertEquals(0, enginesCreated)
+        assertEquals("the app is not opened either", false, CommonUtils.initialized)
+    }
+
+    /** #4176: a widget or the notification is starting speech, so there is something for the button to control. */
+    @Test fun withTheCalculatorOnPlayWorksWhileSpeechIsBeingPrepared() = withCalculator {
+        CommonUtils.initialized = false
+        TextToSpeechNotificationManager.prepareStart()
+        assertTrue("speech is being prepared", TextToSpeechNotificationManager.isPreparing)
+        pressPlay()
+        assertTrue(CommonUtils.initialized)
+        assertEquals("speech was asked for once", 1, enginesCreated)
+    }
+
+    @Test fun withTheCalculatorOnPlayStillWorksInAnOpenApp() = withCalculator {
+        pressPlay(newProcess = false)
+        assertEquals("speech was asked for once", 1, enginesCreated)
+        assertEquals(listOf(ForegroundService.START_SERVICE), starts)
+    }
+
     /** The copy that is read before the app opens is corrected from the real setting (a restored backup, an update of the app). */
     @Test fun aStaleCopyOfTheSettingIsCorrectedWhenTheAppOpens() {
+        assumeCalculatorOff()
         CommonUtils.settings.setBoolean("enable_bluetooth_pref", false)
         MediaButtonsStartCopy.enabled = true
         pressPlay()

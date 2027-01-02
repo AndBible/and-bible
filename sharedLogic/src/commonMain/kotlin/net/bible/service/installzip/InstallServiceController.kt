@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import net.bible.sharedcore.log.Log
 import okio.FileSystem
 import okio.Path
 
@@ -207,8 +208,17 @@ class InstallServiceController(
             decisions.remove(jobId)
             jobCoroutines.remove(jobId)
         }
-        removeJob(jobId)
-        onTerminal(jobId, terminal)
+        // Reported before the job leaves [jobs]: a screen that closes when the list empties would drop the message.
+        try {
+            onTerminal(jobId, terminal)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // The same worker runs the later files of the batch; a report that fails must not leave them queued.
+            Log.e("InstallServiceController", "Could not report the result of job $jobId", e)
+        } finally {
+            removeJob(jobId)
+        }
         return terminal
     }
 

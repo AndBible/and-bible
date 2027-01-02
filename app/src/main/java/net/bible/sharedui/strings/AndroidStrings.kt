@@ -482,6 +482,7 @@ class AndroidStrings(private val context: Context) : Strings {
     override val menuGroupByCategory: String get() = context.getString(R.string.book_menu_group_by_category)
     override val menuShowLongName: String get() = context.getString(R.string.book_menu_show_long_book_name)
     override val menuShowProgressBars: String get() = context.getString(R.string.book_menu_show_progress_bars)
+    override val menuHighContrast: String get() = context.getString(R.string.book_menu_high_contrast)
     override val menuFullScreen: String get() = context.getString(R.string.book_menu_full_screen)
 
     // Batch 4 — document selection
@@ -569,6 +570,8 @@ class AndroidStrings(private val context: Context) : Strings {
     override val create: String get() = context.getString(R.string.index_create)
     override val rebuildIndex: String get() = context.getString(R.string.rebuild_index)
     override val openResultsInWindow: String get() = context.getString(R.string.open_in_window)
+    override fun searchResultsInWindowLimited(shown: Int, total: Int): String =
+        context.getString(R.string.search_results_in_window_limited, shown, total)
     override val openResultInLinksWindow: String get() = context.getString(R.string.open_result_in_links_window)
     override fun createIndexFor(documentName: String): String =
         context.getString(R.string.create_index_for, documentName)
@@ -1459,4 +1462,27 @@ class AndroidStrings(private val context: Context) : Strings {
     override val cloudDocPurgeDetail: String get() = context.getString(R.string.cloud_doc_purge_detail)
     override val cloudDocBlockConfirmButton: String get() = context.getString(R.string.cloud_doc_block_confirm_button)
     // end dialog copy: B3b
+    // knowledge graph chooser
+    override val knowledgeGraphSearchHint: String get() = context.getString(R.string.knowledge_graph_search_hint)
+    override val knowledgeGraphPeople: String get() = context.getString(R.string.knowledge_graph_people)
+    override val knowledgeGraphPlaces: String get() = context.getString(R.string.knowledge_graph_places)
+    override val knowledgeGraphEvents: String get() = context.getString(R.string.knowledge_graph_events)
+    override val knowledgeGraphThemes: String get() = context.getString(R.string.knowledge_graph_themes)
+    override val knowledgeGraphGroups: String get() = context.getString(R.string.knowledge_graph_groups)
+    override val knowledgeGraphBeings: String get() = context.getString(R.string.knowledge_graph_beings)
+    override val knowledgeGraphThings: String get() = context.getString(R.string.knowledge_graph_things)
+    override val knowledgeGraphPerson: String get() = context.getString(R.string.knowledge_graph_person)
+    override val knowledgeGraphPlace: String get() = context.getString(R.string.knowledge_graph_place)
+    override val knowledgeGraphEvent: String get() = context.getString(R.string.knowledge_graph_event)
+    override val knowledgeGraphTheme: String get() = context.getString(R.string.knowledge_graph_theme)
+    override val knowledgeGraphGroup: String get() = context.getString(R.string.knowledge_graph_group)
+    override val knowledgeGraphBeing: String get() = context.getString(R.string.knowledge_graph_being)
+    override val knowledgeGraphThing: String get() = context.getString(R.string.knowledge_graph_thing)
+    override fun knowledgeGraphExpand(name: String): String = context.getString(R.string.knowledge_graph_expand, name)
+    override fun knowledgeGraphCollapse(name: String): String = context.getString(R.string.knowledge_graph_collapse, name)
+    override val knowledgeGraphNoMatches: String get() = context.getString(R.string.knowledge_graph_no_matches)
+    override val knowledgeGraphNotInstalled: String get() = context.getString(R.string.knowledge_graph_not_installed)
+    override fun knowledgeGraphThemeLevel(level: Int): String = context.getString(R.string.knowledge_graph_theme_level, level)
+    override fun knowledgeGraphResultsCut(count: Int): String = context.getString(R.string.knowledge_graph_results_cut, count)
+    override fun knowledgeGraphThemesCut(count: Int): String = context.getString(R.string.knowledge_graph_themes_cut, count)
 }

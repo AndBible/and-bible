@@ -24,7 +24,7 @@ import {emit} from "@/eventbus";
  * in addition to the standard ones (http, https, mailto, etc.).
  */
 export const PURIFY_CONFIG = {
-    ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|sword|bible|strongs|morphology|osis|my-notes|journal|ab-w|ab-find-all|ab-error|epub-ref|multi|download):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i
+    ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|sword|bible|strongs|morphology|osis|my-notes|journal|ab-w|ab-kg|ab-find-all|ab-error|epub-ref|multi|download):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i
 };
 
 const OSIS_ATTRIBUTES = ["osisref", "osisid", "sid", "eid", "subtype", "n", "lemma", "morph", "gloss", "marker", "who", "level", "rend"];

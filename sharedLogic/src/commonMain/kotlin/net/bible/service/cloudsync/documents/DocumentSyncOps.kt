@@ -16,6 +16,7 @@
  */
 package net.bible.service.cloudsync.documents
 
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.download.isPseudoBook
 import net.bible.service.sword.mydocument.isMyDocument
 import org.crosswire.jsword.book.Book
@@ -36,7 +37,7 @@ import okio.IOException
  *
  * Every entry point that can enqueue a push must consult this — not just the periodic scan.
  */
-val Book.isSyncableDocument: Boolean get() = !isPseudoBook && !isMyDocument
+val Book.isSyncableDocument: Boolean get() = !isPseudoBook && !isMyDocument && !isKnowledgeGraph
 
 /** A single document-sync operation the [DocumentSyncService] queue can process. */
 sealed class DocumentSyncOp {

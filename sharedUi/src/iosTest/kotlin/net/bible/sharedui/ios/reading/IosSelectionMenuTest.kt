@@ -34,6 +34,7 @@ class IosSelectionMenuTest {
     private class FakeWindow(override val isBible: Boolean = true) : SelectionMenuWindow {
         val calls = mutableListOf<String>()
         var lastSelection: Selection? = null
+        override val isKnowledgeGraph = false
         override fun makeBookmark(selection: Selection?, wholeVerse: Boolean) { lastSelection = selection; calls += "bookmark wholeVerse=$wholeVerse" }
         override fun addParagraphBreak(selection: Selection?) { calls += "paragraph" }
         override fun compare(selection: Selection?) { calls += "compare" }

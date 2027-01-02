@@ -4,8 +4,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import net.bible.android.SharedConstants
 import net.bible.android.activity.R
@@ -21,6 +19,7 @@ import net.bible.sharedui.app.ports.DocumentRef
 import net.bible.sharedui.app.ports.ImportedFile
 import net.bible.sharedui.app.ports.ImportedPage
 import net.bible.sharedui.app.ports.MyDocumentFiles
+import net.bible.sharedui.app.ports.forEachThenThrow
 import okio.Path.Companion.toOkioPath
 import java.io.File
 import java.io.IOException
@@ -142,17 +141,4 @@ class AndroidMyDocumentFiles(
         }
     }
 
-    /** Exports what can be exported, then throws the first failure: nothing may be left out in silence (#4463). */
-    private suspend fun <T> forEachThenThrow(items: Iterable<T>, export: suspend (T) -> Unit) {
-        var failure: IOException? = null
-        for (item in items) {
-            currentCoroutineContext().ensureActive()
-            try {
-                export(item)
-            } catch (e: IOException) {
-                failure?.addSuppressed(e) ?: run { failure = e }
-            }
-        }
-        failure?.let { throw it }
-    }
 }

@@ -82,7 +82,11 @@ Swipe left or right to compare the next or previous verse. The new comparison st
 
 Pressing and holding on text starts a text selection and opens the selection menu. On Android
 it appears as the action bar at the top of the screen; on the other platforms it is a menu
-next to the selection. Which entries it shows depends on what you selected:
+next to the selection. Which entries it shows depends on what you selected.
+
+The entries that use the selected text (*Copy*, *Find*, *Open*, *Web search*, dictionary lookup and
+the AI actions) leave out the footnote and cross reference marks, verse numbers and Strong's numbers
+that are drawn inside the selection.
 
 - **Bookmark**: bookmarks the selection. In a Bible this opens a second step with *Selection*
     (the selected text) and *Verses* (the whole verses). Turn on *One-step bookmarking* in

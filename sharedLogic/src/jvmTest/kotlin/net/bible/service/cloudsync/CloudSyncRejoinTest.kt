@@ -1,5 +1,10 @@
 package net.bible.service.cloudsync
 
+import org.crosswire.jsword.versification.system.Versifications
+import org.crosswire.jsword.passage.VerseRangeFactory
+import net.bible.service.db.importDatabaseFile
+import net.bible.service.db.KjvaMappingChanges
+import net.bible.android.database.IdType
 import net.bible.sharedcore.settings.SkipGapResult
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -245,6 +250,7 @@ class CloudSyncRejoinTest {
                 override fun clearCaches() {}
                 override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
                 override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
+                override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
             })
             documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
             assertEquals(true, cloud.signIn())
@@ -348,6 +354,78 @@ class CloudSyncRejoinTest {
         previousLife(f)
         rejoinThenEditAndSync(f, CloudSync.InitialOperation.FETCH_INITIAL)
         assertRejoinedCleanly(f)
+    }
+
+    // ---- #4471: data of a device with the former mapping tables
+
+    private val catholicHosea12 = VerseRangeFactory.fromString(Versifications.instance().getVersification("Catholic")!!, "Hos.12.2")
+
+    /** A bookmark on Catholic Hos 12:2 as an app with the former tables stored it: with the KJVA ordinals of Hos 1:1. */
+    private suspend fun insertFormerBookmark(f: Fixture, log: Boolean = true): IdType {
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(catholicHosea12, null, true, null)
+        val former = checkNotNull(KjvaMappingChanges.formerKjvaRange(catholicHosea12))
+        bookmark.kjvOrdinalStart = former.start.ordinal
+        bookmark.kjvOrdinalEnd = former.end.ordinal
+        f.dao.insert(bookmark.bookmarkEntity)
+        if (!log) f.db.dao.clearLog()
+        return bookmark.id
+    }
+
+    private suspend fun kjva(f: Fixture, id: IdType) = f.dao.bibleBookmarkById(id)?.kjvVerseRange?.getOsisRef()
+
+    @Test fun copyFromCloudRepairsTheBookmarksOfTheCloudsFile() = withFixture(webDav = true) { f ->
+        val id = insertFormerBookmark(f)
+        previousLife(f)
+        f.dao.deleteBookmarksById(listOf(id))
+        f.db.dao.clearLog()
+        rejoin(f, CloudSync.InitialOperation.FETCH_INITIAL)
+        assertEquals("Hos.12.1", kjva(f, id))
+        f.cloud.synchronize()
+        assertEquals("Hos.12.1", kjva(f, id))
+        assertEquals(emptyList(), f.adapter.uploads.toList(), "the repair is not a change to send")
+    }
+
+    /** "Merge data": one bookmark comes from the cloud's file, the other is this device's own, not repaired yet. */
+    @Test fun mergeWithTheCloudRepairsTheBookmarksOfBothSides() = withFixture(webDav = true) { f ->
+        val cloud = insertFormerBookmark(f)
+        previousLife(f)
+        f.dao.deleteBookmarksById(listOf(cloud))
+        f.db.dao.clearLog()
+        val own = insertFormerBookmark(f)
+        rejoin(f, CloudSync.InitialOperation.MERGE)
+        assertEquals("Hos.12.1" to "Hos.12.1", kjva(f, cloud) to kjva(f, own))
+    }
+
+    /** The copy that an interrupted merge of an older app version left is put back only after the database was opened. */
+    @Test fun aSwappedInCopyIsRepaired() = withFixture(webDav = true) { f ->
+        val id = insertFormerBookmark(f, log = false)
+        val copy = f.env.tmpDir.toPath() / "copy.sqlite3"
+        FileSystem.SYSTEM.copy(f.db.localDbPath.toPath(), copy)
+        f.cloud.swapInInitialDb(f.db, copy) {}
+        assertEquals("Hos.12.1", kjva(f, id))
+        assertEquals(emptyList(), f.db.dao.allLogEntries())
+    }
+
+    /** App start, and so an app update and a restore, which opens the container again. */
+    @Test fun openingTheDatabasesRepairsTheBookmarks() = withFixture(webDav = true) { f ->
+        val id = insertFormerBookmark(f, log = false)
+        assertEquals("Hos.1.1", kjva(f, id))
+        val reopened = DatabaseContainer.create()
+        try {
+            assertEquals("Hos.12.1", reopened.bookmarkDb.bookmarkDao().bibleBookmarkById(id)?.kjvVerseRange?.getOsisRef())
+            assertEquals(emptyList(), reopened.bookmarkDb.syncDao().allLogEntries())
+        } finally {
+            DatabaseContainer.aiLifetime.replace { reopened.closeAllOwned(it) }
+        }
+    }
+
+    @Test fun anImportedDatabaseIsRepaired() = withFixture(webDav = true) { f ->
+        val id = insertFormerBookmark(f)
+        val file = f.env.tmpDir.toPath() / "import.sqlite3"
+        FileSystem.SYSTEM.copy(f.db.localDbPath.toPath(), file)
+        f.dao.deleteBookmarksById(listOf(id))
+        importDatabaseFile(SyncableDatabaseDefinition.BOOKMARKS, file)
+        assertEquals("Hos.12.1", kjva(f, id))
     }
 
     /**

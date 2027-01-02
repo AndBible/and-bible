@@ -45,6 +45,7 @@ import net.bible.service.common.tinyName
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeySerialized
 import net.bible.android.misc.OsisFragment
+import net.bible.service.sword.mydocument.keepOpenForText
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.passage.KeyUtil
@@ -145,8 +146,7 @@ class GeneralSpeakTextProvider(
                 }
                 bookmark.playbackSettings = newPlaybackSettings
                 launcher.launch(SPEAK_KEY) {
-                    bookmark.new = !bookmarkControl.isBookmarkPersisted(bookmark.id)
-                    bookmarkControl.addOrUpdateGenericBookmark(bookmark)
+                    bookmarkControl.addOrUpdateSpeakBookmark(bookmark)
                 }
             }
         }
@@ -171,7 +171,7 @@ class GeneralSpeakTextProvider(
         }
     }
 
-    private fun getCommandsForKey(prevKey: BookAndKey, key: BookAndKey, readingSettings: SpeakSettings, readingPhrases: SpeakPhrases): SpeakCommandArray {
+    private suspend fun getCommandsForKey(prevKey: BookAndKey, key: BookAndKey, readingSettings: SpeakSettings, readingPhrases: SpeakPhrases): SpeakCommandArray {
         val cmds = SpeakCommandArray(platform.maxSpeechInputLength)
         val content = getSpeakCommandsForKey(key, readingSettings)
         // A missing commentary entry must not produce a reference announcement on its own.
@@ -307,8 +307,8 @@ class GeneralSpeakTextProvider(
 
     override fun getText(utteranceId: String): String = currentState.command.toString()
 
-    private fun getSpeakCommandsForKey(key: BookAndKey, readingSettings: SpeakSettings): SpeakCommandArray =
-        swordContentFacade.getGenBookSpeakCommands(key, readingSettings)
+    private suspend fun getSpeakCommandsForKey(key: BookAndKey, readingSettings: SpeakSettings): SpeakCommandArray =
+        keepOpenForText(key.document) { swordContentFacade.getGenBookSpeakCommands(key, readingSettings) }
 
     override fun pause() {
         lock.withLock {
@@ -334,8 +334,7 @@ class GeneralSpeakTextProvider(
         // Publish the intended position on the caller; the worker must not resurrect it after stop().
         bookmark = if (autoBookmark || previous != null) target else null
         launcher.launch(SPEAK_KEY) {
-            val wasRemoved = removeBookmark(previous)
-            saveBookmark(wasRemoved, target, autoBookmark)
+            bookmarkControl.moveSpeakBookmark(previous, target, autoBookmark)
         }
     }
 
@@ -395,40 +394,6 @@ class GeneralSpeakTextProvider(
         } else null
         val loaded = if (found != null && bookmarkControl.labelsForBookmark(found).any { it.id == bookmarkControl.speakLabel().id }) found else null
         lock.withLock { checkRevision(expected); loadedBookmark = loaded }
-    }
-
-    private suspend fun removeBookmark(previous: GenericBookmarkWithNotes?): Boolean {
-        var bookmark = previous ?: return false
-
-        val labelList = bookmarkControl.labelsForBookmark(bookmark).toMutableList()
-        val speakLabel = bookmarkControl.speakLabel()
-        val ttsLabel = labelList.find { it.id == speakLabel.id }
-        var wasRemoved = false
-
-        if(ttsLabel != null) {
-            if(labelList.size > 1 || bookmark.playbackSettings?.bookmarkWasCreated == false) {
-                labelList.remove(ttsLabel)
-                bookmark.playbackSettings = null
-                bookmark.new = !bookmarkControl.isBookmarkPersisted(bookmark.id)
-                bookmark = bookmarkControl.addOrUpdateGenericBookmark(bookmark)
-                bookmarkControl.setLabelsForBookmark(bookmark, labelList)
-                Log.i("SpeakBookmark", "Removed speak label from bookmark $bookmark")
-            }
-            else {
-                bookmarkControl.deleteBookmark(bookmark)
-                Log.i("SpeakBookmark", "Removed bookmark from $bookmark")
-            }
-            wasRemoved = true
-        }
-        return wasRemoved
-    }
-
-    private suspend fun saveBookmark(wasRemoved: Boolean, target: GenericBookmarkWithNotes, autoBookmark: Boolean) {
-        if (autoBookmark || wasRemoved) {
-            val saved = bookmarkControl.addOrUpdateGenericBookmark(target)
-            bookmarkControl.setLabelsForBookmark(saved, listOf(bookmarkControl.speakLabel()))
-            lock.withLock { if (bookmark === target) bookmark = saved }
-        }
     }
 
     private fun limitToRange(key: BookAndKey): BookAndKey = key // If we want to implement repeat

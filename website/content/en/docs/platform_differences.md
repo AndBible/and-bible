@@ -64,6 +64,7 @@ the heading, as the area below it scrolls.
 
 When you add a Verse widget, a window asks what it should show. You can change this later on Android 12 and newer by
 long-pressing the widget and choosing to reconfigure it, and on any version by tapping the line with the source and date.
+While the calculator is on, the window asks for the PIN first.
 
 - **Verses from**: **A label** (one of your own labels; the verses are its Bible bookmarks), **Random verse** (**Whole Bible**, **New Testament** or **Psalms & Proverbs**) or **Today's reading plan** (the first passage of today's reading; offered only while you have a reading plan).
 - **Changes**: **Daily**, **Every few hours** (every three hours) or **Only when I tap shuffle**. The widget shows the same verse for the whole period, and changes once at its end.

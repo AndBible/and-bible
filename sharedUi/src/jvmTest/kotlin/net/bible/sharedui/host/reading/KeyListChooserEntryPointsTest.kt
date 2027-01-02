@@ -88,16 +88,17 @@ class KeyListChooserEntryPointsTest {
         assertNull(KoinPlatform.getKoinOrNull(), "a Koin context leaked into this test")
         Dispatchers.setMain(SwingMainDispatcher)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
-        root = Files.createTempDirectory("key-list-chooser-entry-points")
+        root = net.bible.sharedui.guardedTestRoot("key-list-chooser-entry-points")
     }
 
     @AfterTest fun tearDown() {
         try {
             HostRootLinks.reset()
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             listOf(GEN_BOOK, MAP).forEach { id -> Books.installed().getBook(id)?.let { Books.installed().removeBook(it) } }
             previousHost?.let { DatabaseContainer.installHost(it) }

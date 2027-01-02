@@ -110,9 +110,11 @@ class ReadingHostLauncherGuardTest {
         // #3210: an external link opens in the ACTIVE window of the host that already exists, so the handoff
         // must reuse the running task (NEW_TASK + CLEAR_TOP + SINGLE_TOP finds the live host by affinity and
         // delivers onNewIntent) instead of stacking a second host the way MULTIPLE_TASK did.
-        val viewArm = body.substringAfter("ACTION_VIEW").substringBefore("} else {")
+        val linkBranch = "if (link != null) {"
+        assertTrue("the link branch ('$linkBranch') was not found. Body was:\n$body", body.contains(linkBranch))
+        val viewArm = body.substringAfter(linkBranch).substringBefore("} else {")
         assertTrue(
-            "the ACTION_VIEW arm must reuse the existing task and host: NEW_TASK | CLEAR_TOP | SINGLE_TOP. Arm was:\n$viewArm",
+            "the link branch must reuse the existing task and host: NEW_TASK | CLEAR_TOP | SINGLE_TOP. Arm was:\n$viewArm",
             listOf("FLAG_ACTIVITY_NEW_TASK", "FLAG_ACTIVITY_CLEAR_TOP", "FLAG_ACTIVITY_SINGLE_TOP").all { viewArm.contains("Intent.$it") },
         )
         assertFalse(
@@ -240,9 +242,9 @@ class ReadingHostLauncherGuardTest {
             Regex("awaitIntent\\(").findAll(code).count(),
         )
         assertEquals(
-            "the other two arms — multi-document and my-document — each await through awaitChosenKey " +
-                "(2 calls in the dispatch body; a plain general book opens the key-list sheet, #4172)",
-            2,
+            "the other three arms — multi-document, my-document and knowledge graph — each await through awaitChosenKey " +
+                "(3 calls in the dispatch body; a plain general book opens the key-list sheet, #4172)",
+            3,
             Regex("awaitChosenKey\\(").findAll(code).count(),
         )
         assertTrue(

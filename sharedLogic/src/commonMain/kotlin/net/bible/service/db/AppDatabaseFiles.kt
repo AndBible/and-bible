@@ -45,6 +45,22 @@ private const val SQLITE_NOTADB = 26
 internal val SIBLING_SUFFIXES = listOf("-journal", "-wal", "-shm", ".lck")
 
 /**
+ * The copy of a database from before a cloud "Merge data", kept beside it until the merge ends; [MERGE_PARTIAL_SUFFIX]
+ * while it is being written. Left by a merge that was cut off, the next opening of the databases puts it in place of the
+ * database ([InterruptedMergeRecovery]).
+ */
+internal const val MERGE_ORIGINAL_SUFFIX = ".merge-original"
+internal const val MERGE_PARTIAL_SUFFIX = "$MERGE_ORIGINAL_SUFFIX.partial"
+
+/**
+ * What belongs to the content of one database file and must not outlive it (#4443): a restore moves these away with the
+ * file, or they would be applied to the data that replaced it ([setUnfinishedMergeAside] is the reset's part). The
+ * exception is a damaged file set aside ([moveCorruptAside]): the copy from before an unfinished merge is then the
+ * user's only whole one, so it stays, and the next opening, which comes before anything is written, puts it back.
+ */
+internal val CONTENT_BOUND_SUFFIXES = SIBLING_SUFFIXES + listOf(MERGE_PARTIAL_SUFFIX, MERGE_ORIGINAL_SUFFIX, "$MERGE_ORIGINAL_SUFFIX-journal")
+
+/**
  * The configuration every app database is built with: the bundled SQLite driver ([sqliteDriverFactory]),
  * queries on [Dispatchers.IO] and TRUNCATE journaling (which makes Room 3's pool a single connection).
  * Migrations are added per database by the caller.
@@ -223,6 +239,13 @@ internal fun corruptTarget(path: String): String {
 fun userVersionOrZero(path: String): Int =
     if (FileSystem.SYSTEM.metadataOrNull(path.toPath())?.isRegularFile == true) readUserVersion(path) else 0
 
+/**
+ * Ends the unfinished cloud merge of the database [name], if any, before the user's reset deletes that database (#4443).
+ * Throws when that fails. Call it first: cut off in between, the reset can be repeated, whereas a copy that outlives
+ * the database would replace whatever is added to the new one. The copy becomes an automatic backup, and a note on an earlier merge no longer says that the data is back (#4480).
+ */
+internal fun setUnfinishedMergeAside(name: String) = InterruptedMergeRecovery.ofApp().endBeforeReset(name)
+
 /** [android.content.Context.deleteDatabase], plus Room 3's `<name>.lck` lock file, which it does not know about. */
 fun deleteAppDatabase(name: String): Boolean {
     val host = DatabaseContainer.host
@@ -256,6 +279,19 @@ class CorruptDatabasesException(val databases: List<CorruptDatabase>, cause: Thr
 /** The [CorruptDatabasesException] in this throwable's cause chain (hosts wrap startup failures), or null. */
 fun Throwable.corruptDatabasesOrNull(): CorruptDatabasesException? =
     generateSequence(this) { it.cause.takeIf { cause -> cause !== it } }.filterIsInstance<CorruptDatabasesException>().firstOrNull()
+
+/**
+ * A synchronous settings [read], or [default] while the databases cannot be read: not opened yet ([DataBaseNotReady]), or
+ * damaged or left without files by a restore that could not be undone ([CorruptDatabasesException]). Compositions, view
+ * callbacks and animations read settings on Main, where the exception would crash the app before the host has opened
+ * its recovery question (#4476). That question does not depend on this read: a start opens the databases itself, and
+ * after a restore every host does so when it reloads (Android's `reloadRestoredDatabase`, `HostApp.installRestoreReload`).
+ */
+inline fun <T> settingOrDefault(default: T, read: () -> T): T = try {
+    read()
+} catch (e: Exception) {
+    if (e is DataBaseNotReady || e.corruptDatabasesOrNull() != null) default else throw e
+}
 
 /**
  * The user's answer when damaged user-data databases were found (#4112): [RESET] the damaged data, [RETRY] the open

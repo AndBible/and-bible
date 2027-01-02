@@ -16,6 +16,10 @@
  */
 package net.bible.sharedui.desktop.assembly
 
+import net.bible.sharedcore.settings.STRONGS_LAST_TAB_KIND_KEY
+import net.bible.sharedcore.settings.StrongsTabKind
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.async
 import okio.Path.Companion.toPath
@@ -93,12 +97,13 @@ class DesktopAppStartupTest {
         Dispatchers.setMain(mainThread)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreCwProject = snapshotCwProject()
-        root = Files.createTempDirectory("desktop-startup")
+        root = net.bible.sharedui.guardedTestRoot("desktop-startup")
     }
 
     @AfterTest fun after() {
         try {
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             // A start here may have established JSword's project home inside [root]; later test classes in this JVM
@@ -464,6 +469,19 @@ class DesktopAppStartupTest {
         )
         assertEquals(listOf("StudyFonts"), withFonts.configInputs(emptyList()).fontModuleNames)
         assertEquals(1, catalogReads, "the config reads the injected catalog once per build")
+        assertEquals(KgAvailability.Absent, platform.configInputs(emptyList()).knowledgeGraph, "no module installed")
+        assertEquals(StrongsTabKind.ENTITY, platform.configInputs(emptyList()).strongsLastTabKind, "nothing chosen yet")
+        koin.get<net.bible.sharedcore.platform.AppSettings>()
+            .setString(STRONGS_LAST_TAB_KIND_KEY, StrongsTabKind.DICTIONARY.value)
+        assertEquals(StrongsTabKind.DICTIONARY, platform.configInputs(emptyList()).strongsLastTabKind)
+        val available = KgAvailability.Available(setOf("person"), emptySet(), "1")
+        val graph = object : KnowledgeGraph by koin.get<KnowledgeGraph>() {
+            override val availability = kotlinx.coroutines.flow.MutableStateFlow<KgAvailability>(available)
+        }
+        // The next start resets Koin, so the replaced binding does not outlive this test.
+        koin.loadModules(listOf(org.koin.dsl.module { single<KnowledgeGraph> { graph } }))
+        assertEquals(available, platform.configInputs(emptyList()).knowledgeGraph,
+            "the config reads the bound graph each time it is built")
     }
 
     /**
@@ -769,7 +787,7 @@ class DesktopAppStartupTest {
         assertFalse(DatabaseContainer.ready)
         // And a new start in a fresh directory works again.
         root.toFile().deleteRecursively()
-        root = Files.createTempDirectory("desktop-startup")
+        root = net.bible.sharedui.guardedTestRoot("desktop-startup")
         assertEquals(StartupPhase.Ready, start())
     }
 
@@ -797,6 +815,7 @@ class DesktopAppStartupTest {
             reading.resetForTest()
             net.bible.service.startup.ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
             assertEquals(StartupPhase.Ready, start(paths))
             reading.ensure(HostStartup.stringTable)
             val restored = KoinPlatform.getKoin().get<net.bible.android.control.page.window.WindowControl>().windowRepository

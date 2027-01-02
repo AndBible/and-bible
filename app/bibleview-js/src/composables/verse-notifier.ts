@@ -22,6 +22,8 @@ import {UseAndroid} from "@/composables/android";
 import {useScroll} from "@/composables/scroll";
 import {Nullable} from "@/types/common";
 
+const ORDINAL_SELECTOR = "[data-scroll-ordinal], .ordinal";
+
 export function useVerseNotifier(
     calculatedConfig: CalculatedConfig,
     {scrolledToOrdinal}: UseAndroid,
@@ -71,6 +73,8 @@ export function useVerseNotifier(
             lastAcceptedScrollY = window.scrollY;
             return;
         }
+        // Without verses the search below would try every point of the screen, at each scroll: seconds on a long page.
+        if (!document.querySelector(ORDINAL_SELECTOR)) return;
         const distanceUp = lastAcceptedScrollY - window.scrollY;
         const scrollingUp = distanceUp > 0 && distanceUp < jitterWindow();
         let y = calculatedConfig.value.topOffset + lineHeight.value * 0.3;
@@ -87,7 +91,7 @@ export function useVerseNotifier(
                         // Raised note handles and bookmark markers can reach the next verse's first line at
                         // wide line spacing (RSP, #4219). Sync to the text, not the previous verse's annotation.
                         if (element.closest(".noteHandle, .bookmark-marker")) continue;
-                        element = element.closest("[data-scroll-ordinal], .ordinal") as Nullable<HTMLElement>;
+                        element = element.closest(ORDINAL_SELECTOR) as Nullable<HTMLElement>;
                         if (element) {
                             const direction = window.getComputedStyle(element).getPropertyValue("direction");
                             if (direction !== lastDirection) {

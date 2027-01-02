@@ -53,7 +53,7 @@ class MyBibleInstallerTest {
     private lateinit var previousBooks: List<Book>
     private var previousTransport: HttpTransport? = null
     private val root get() = File(SharedConstants.modulesDir, "mybible")
-    private var manifestBytes: ByteArray? = null
+    private var manifestBytes = mapOf<String, ByteArray>()
     private val id = "dl15${System.nanoTime()}"
     private val base = "https://$id.test"
     private val settings get() = get<AppSettings>(AppSettings::class.java)
@@ -72,7 +72,7 @@ class MyBibleInstallerTest {
         ShadowStatFs.registerStats(File(temp, "mybible").path, 4096, 10000, 10000)
         previousBooks = Books.installed().getBooks().toList()
         previousTransport = WebResource.transport
-        manifestBytes = File(root, "manifest.json").takeIf { it.exists() }?.readBytes()
+        manifestBytes = manifestFiles().associate { it.name to it.readBytes() }
         WebResource.transport = object : HttpTransport {
             override suspend fun head(uri: URI, timeoutMs: Int) = HttpHead(200, null, -1, 0)
             override suspend fun get(uri: URI, timeoutMs: Int): HttpBody {
@@ -107,11 +107,14 @@ class MyBibleInstallerTest {
         WebResource.transport = previousTransport
         listOf("manifest", "module").forEach { settings.removeLong("last-downloaded-$base/$it") }
         root.listFiles()?.filter { it.name.contains(id) }?.forEach { it.deleteRecursively() }
-        File(root, "manifest.json").let { file -> manifestBytes?.let { file.writeBytes(it) } ?: file.delete() }
+        manifestFiles().forEach { it.delete() }
+        manifestBytes.forEach { (name, bytes) -> File(root, name).writeBytes(bytes) }
         ShadowStatFs.unregisterStats(root.path)
         ShadowStatFs.unregisterStats(File(temp, "mybible").path)
         temp.deleteRecursively()
     }
+
+    private fun manifestFiles() = root.listFiles().orEmpty().filter { it.name.startsWith("manifest") }
 
     private fun sqlite(supported: Boolean = true): ByteArray {
         val file = File(temp, "fixture.SQLite3")
@@ -194,7 +197,7 @@ class MyBibleInstallerTest {
         val (installer, _) = installer("$id.dictionary.SQLite3", sqlite())
         offline = true
         for (earlierList in listOf(true, false)) {
-            if (!earlierList) File(root, "manifest.json").delete()
+            if (!earlierList) manifestFiles().forEach { it.delete() }
             val error = runCatching { installer.reloadBookList() }.exceptionOrNull()
             assertTrue("earlier list: $earlierList, got $error", error is InstallException)
             // The page names the repository; its address would stay in "Download errors" after a retry that finds
@@ -232,7 +235,7 @@ class MyBibleInstallerTest {
                     assertEquals("$failure, refresh $refresh", listOf(book.initials), load(refresh))
                     assertEquals(listOf(name), manager.failedRepos)
                 }
-                assertEquals(emptyList<String>(), root.list()!!.filter { it.startsWith("manifest-") })
+                assertEquals(emptyList<String>(), root.list()!!.filter { it.endsWith(".tmp") })
             }
             offline = false
             bodies["/manifest"] = manifest

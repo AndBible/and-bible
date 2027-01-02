@@ -35,6 +35,7 @@ import net.bible.sharedui.navigation.LONG_NAME_MIN_FONT_SIZE_FRACTION
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
+import net.bible.sharedui.theme.WithTestFont
 import org.jetbrains.skia.FontMgr
 import org.jetbrains.skia.FontStyle
 import org.junit.Assume.assumeTrue
@@ -133,7 +134,9 @@ class GridFillsFullScreenTest {
                         override val containerSize = px
                     },
                 ) {
-                    AbTheme(darkTheme = false, disableAnimations = true) { GridKeyChooserSheetFor(controller, "Fallback") {} }
+                    AbTheme(darkTheme = false, disableAnimations = true) {
+                        WithTestFont { GridKeyChooserSheetFor(controller, "Fallback") {} }
+                    }
                 }
             }
             waitForIdle()
@@ -276,7 +279,7 @@ class GridFillsFullScreenTest {
         }
     }
 
-    /** The names that stay cut at their smallest size, with this test's font; every other one shows whole. */
+    /** The names that stay cut at their smallest size, with the test font; every other one shows whole. */
     @Test fun onlyTheLongestNamesAreCutOnASmallPhone() {
         fun cutAt(name: String, width: Int, height: Int): Set<String> {
             assertFills(cases.single { it.name == name }, width, height, Density(1f))

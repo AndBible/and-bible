@@ -30,6 +30,7 @@ import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.activity.base.ErrorActivity
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.activity.nav.ReadingResultKind
+import net.bible.android.view.activity.nav.ReadingResultRequest
 import net.bible.android.view.activity.nav.ReadingResultRequests
 import net.bible.android.view.activity.nav.readingResultKindForLaunch
 import net.bible.sharedcore.nav.NavRoutes
@@ -209,7 +210,7 @@ class ReadingResultRequestTest {
         requests.record(ReadingResultKind.ManageLabels, 1900)
 
         assertTrue(requests.isAwaiting(ReadingResultKind.ManageLabels))
-        assertEquals(1900, requests.claim(ReadingResultKind.ManageLabels))
+        assertEquals(1900, requests.claim(ReadingResultKind.ManageLabels)?.code)
         assertFalse(requests.isAwaiting(ReadingResultKind.ManageLabels), "the request must be gone")
         assertNull(requests.claim(ReadingResultKind.ManageLabels), "and stay gone")
     }
@@ -227,7 +228,7 @@ class ReadingResultRequestTest {
         requests.record(ReadingResultKind.Bookmarks, 1)
         requests.record(ReadingResultKind.Bookmarks, 1903)
 
-        assertEquals(1903, requests.claim(ReadingResultKind.Bookmarks))
+        assertEquals(1903, requests.claim(ReadingResultKind.Bookmarks)?.code)
     }
 
     /** Each channel is gated on its OWN request; arming one must not open another. */
@@ -239,5 +240,33 @@ class ReadingResultRequestTest {
         for (kind in ReadingResultKind.entries.filter { it != ReadingResultKind.ManageLabels }) {
             assertFalse(requests.isAwaiting(kind), "$kind must not be opened by a ManageLabels request")
         }
+    }
+
+    // ——— across a recreation of the host ————————————————————————————————————————————————————————————
+
+    private fun recreated(requests: ReadingResultRequests, activeWindow: String) =
+        ReadingResultRequests().also { it.restore(requests.save(activeWindow)) }
+
+    @Test
+    fun aSynchronousRequestIsKeptForTheWindowThatWasActiveWhenItWasFirstSaved() {
+        val requests = ReadingResultRequests()
+        requests.record(ReadingResultKind.Workspace, 94)
+        val restored = recreated(recreated(requests, "active"), "another")
+        assertEquals(ReadingResultRequest(94, "active"), restored.claim(ReadingResultKind.Workspace))
+        assertNull(restored.claim(ReadingResultKind.Workspace))
+    }
+
+    /** A code of the old host names nothing in the new one, or somebody else's request. */
+    @Test
+    fun anAwaitedRequestIsKeptOnlyForAKeyChooserAndNeverAtItsCode() {
+        val requests = ReadingResultRequests()
+        requests.record(ReadingResultKind.ManageLabels, 1900)
+        requests.record(ReadingResultKind.KeyChooser, 1901, "first")
+        requests.record(ReadingResultKind.MyDocumentPages, 1902, "second")
+        val restored = recreated(requests, "active")
+        assertFalse(restored.isAwaiting(ReadingResultKind.ManageLabels))
+        assertEquals(ReadingResultRequest(1, "first"), restored.claim(ReadingResultKind.KeyChooser))
+        assertEquals(ReadingResultRequest(1, "second"), restored.claim(ReadingResultKind.MyDocumentPages))
+        assertEquals(1902, requests.claim(ReadingResultKind.MyDocumentPages)?.code, "saving must not change a host that lives on")
     }
 }

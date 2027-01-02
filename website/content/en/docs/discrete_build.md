@@ -42,6 +42,13 @@ screen on a fresh start), rather than opening the separate progress screen.
 The same PIN protection applies when the calculator is enabled in the standard
 Android build, including notifications posted before it was enabled.
 
+While the calculator is on, a headset button does not start speech when the app is not
+running; it works as usual while the app runs, also when only a widget has started it. **Play** in the speech
+notification still starts speech. Error notifications have no **Report** button then.
+
+With the calculator on in the standard Android build, sharing a module file to the
+app or opening one with it asks for the PIN first. Nothing is installed without it.
+
 The discrete build does not accept module files shared or opened from other apps.
 To install a module file, unlock the app and use its internal installation command.
 

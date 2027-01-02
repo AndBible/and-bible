@@ -45,6 +45,7 @@ import net.bible.sharedui.mydocuments.nav.MyDocumentsNavDeps
 import net.bible.sharedui.nav.NavResultChannel
 import net.bible.sharedui.nav.awaitEntryGone
 import net.bible.sharedui.strings.Strings
+import okio.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val TAG_MY_DOCUMENT_PAGES = "MyDocPagesNavHost"
@@ -305,7 +306,7 @@ class MyDocumentsHost(
     /** Import a single text file as a new page. False when the document takes no pages now. */
     private suspend fun importMyDocumentPageFile(ref: DocumentRef, target: PageImportTarget): Boolean {
         try {
-            val page = files.importPageFile(ref) ?: return true
+            val page = files.importPageFile(ref) ?: throw IOException("Cannot read the picked file")
             return target.addPage(page.title, page.contentType, page.content).await()
         } catch (e: CancellationException) {
             throw e
@@ -320,8 +321,15 @@ class MyDocumentsHost(
     private fun exportMyDocumentPage(id: Long) {
         val page = myDocumentPagesEntityByLong[id] ?: return
         shell.hostScope.launch {
-            val pageWithContent = withContext(Dispatchers.IO) { myDocumentDao.pageByIdWithContent(page.id) } ?: return@launch
-            files.exportPage(pageWithContent)
+            try {
+                val pageWithContent = withContext(Dispatchers.IO) { myDocumentDao.pageByIdWithContent(page.id) } ?: return@launch
+                files.exportPage(pageWithContent)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG_MY_DOCUMENT_PAGES, "Failed to export page", e)
+                userNotifier.showInfo(strings.errorOccurred)
+            }
         }
     }
 
@@ -332,7 +340,7 @@ class MyDocumentsHost(
                 val pages = withContext(Dispatchers.IO) {
                     ids.mapNotNull { myDocumentDao.pageByIdWithContent(IdType.fromString(it)) }
                 }
-                if (!files.exportPagesToFolder(pages, tree)) return@launch
+                if (!files.exportPagesToFolder(pages, tree)) return@launch reportUnopenedExportFolder()
                 userNotifier.showInfo(strings.myDocumentExportSuccess)
             } catch (e: CancellationException) {
                 throw e
@@ -707,6 +715,12 @@ class MyDocumentsHost(
         }
     }
 
+    /** A folder was picked but cannot be opened: a failure, unlike a cancelled pick. */
+    private fun reportUnopenedExportFolder() {
+        Log.e(TAG_MY_DOCUMENTS, "The picked export folder cannot be opened")
+        userNotifier.showInfo(strings.errorOccurred)
+    }
+
     /** A folder was picked but the export target is gone: never drop it silently. */
     private fun reportLostMyDocumentExport() {
         Log.e(TAG_MY_DOCUMENTS, "Export folder picked but no pending export target survived")
@@ -850,7 +864,7 @@ class MyDocumentsHost(
         try {
             val pages = withContext(Dispatchers.IO) { myDocumentDao.pagesWithContentForDocument(document.id) }
             if (pages.isEmpty()) return
-            if (!files.exportPagesToFolder(pages, tree)) return
+            if (!files.exportPagesToFolder(pages, tree)) return reportUnopenedExportFolder()
             userNotifier.showInfo(strings.myDocumentExportSuccess)
         } catch (e: CancellationException) {
             throw e
@@ -881,7 +895,7 @@ class MyDocumentsHost(
                         DocumentFolderExport(folderName, pages)
                     }
                 }
-                if (!files.exportDocumentsToFolder(exports, tree)) return@launch
+                if (!files.exportDocumentsToFolder(exports, tree)) return@launch reportUnopenedExportFolder()
                 userNotifier.showInfo(strings.myDocumentExportSuccess)
             } catch (e: CancellationException) {
                 throw e

@@ -19,7 +19,7 @@
 // as plain text and formats a selection object as verses only for a Bible, so querySelection must
 // keep returning a string for text outside a `.document` (popups such as footnotes, #3462).
 
-import {afterEach, beforeAll, describe, expect, it} from "vitest";
+import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {ref} from "vue";
 import {useConfig} from "@/composables/config";
 import {useAndroid} from "@/composables/android";
@@ -44,6 +44,7 @@ describe("querySelection", () => {
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
         window.getSelection().removeAllRanges();
         document.body.innerHTML = "";
     });
@@ -71,6 +72,41 @@ describe("querySelection", () => {
         expect(selection.bookInitials).toBe("MHC");
         expect(selection.startOrdinal).toBe(5);
         expect(selection.text).toBe("Selected paragraph");
+    });
+
+    // jsdom's toString() ignores styles; an engine leaves out what is not displayed. The real one is checked in
+    // tests/selection-marks.browser.mjs.
+    it.each([
+        ["in a document", `<div class="document" data-book-initials="ESV" data-osis-ref="John.3">
+            <span class="ordinal" id="o-29"><span class="skip-offset"><span class="noteHandle">k</span></span>rejoices </span></div>`],
+        ["in a popup", `<p id="o-29"><span class="skip-offset"><span class="noteHandle">k</span></span>rejoices </p>`],
+    ])("leaves note marks and the spaces around the word out of the selected text, %s (#4457)", (name, html) => {
+        document.body.innerHTML = `<div id="content">${html}</div>`;
+        // As a double click selects it: from inside the mark to the space after the word.
+        const word = document.getElementById("o-29").lastChild;
+        const original = window.getSelection();
+        original.removeAllRanges();
+        const range = document.createRange();
+        range.setStart(document.querySelector(".noteHandle").firstChild, 0);
+        range.setEnd(word, word.length);
+        original.addRange(range);
+        vi.spyOn(window, "getSelection").mockReturnValue({
+            rangeCount: 1,
+            isCollapsed: false,
+            getRangeAt: i => original.getRangeAt(i),
+            removeAllRanges: () => original.removeAllRanges(),
+            toString() {
+                const copy = original.getRangeAt(0).cloneContents();
+                const hidden = [...document.querySelectorAll(".noteHandle")].some(el => el.style.display === "none");
+                if (hidden) copy.querySelectorAll(".noteHandle").forEach(el => el.remove());
+                return copy.textContent;
+            },
+        });
+
+        const result = querySelection();
+
+        expect(result.text ?? result).toBe("rejoices");
+        expect(document.querySelector(".noteHandle").style.display).toBe("");
     });
 
     it("returns null without a selection", () => {

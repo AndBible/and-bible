@@ -417,9 +417,25 @@ class BookmarksMapper : CategoryMapper {
                 VERIFIED_ANDROID -> provenance == "androidImport"
                 else -> (provenance == "nativeMapping" || provenance == "legacyMigration") &&
                     v.text("bookInitials")?.isNotBlank() == true &&
-                    rederivedKjvaRange(v.text("ordinalSourceVersification")!!.trim(), sourceStart!!, sourceEnd!!) == start..end
+                    verifiedKjvaRange(v.text("ordinalSourceVersification")!!.trim(), sourceStart!!, sourceEnd!!, start..end) != null
             }
         return if (consistent) null else "$state inconsistent"
+    }
+
+    /**
+     * The KJVA ordinals to write for a trusted bookmark. A `verifiedMappingV1` row may hold those of a mapping that was
+     * corrected since ([verifiedKjvaRange]); an Android one keeps its own, which the repair at the next start of the
+     * database corrects from the row itself ([net.bible.service.db.repairKjvaOrdinals]).
+     */
+    private fun trustedKjvaOrdinals(v: Map<String, LegacyValue?>): Pair<Int, Int> {
+        val start = v.int("kjvOrdinalStart") ?: 0
+        val end = v.int("kjvOrdinalEnd") ?: 0
+        if (v.text("ordinalTrustStateRaw") != VERIFIED_MAPPING_V1) return start to end
+        val range = verifiedKjvaRange(
+            v.text("ordinalSourceVersification")!!.trim(), v.long("ordinalSourceStart")!!, v.long("ordinalSourceEnd")!!,
+            start.toLong()..end.toLong(),
+        )!!
+        return range.first.toInt() to range.last.toInt()
     }
 
     private fun bibleBookmark(
@@ -435,10 +451,11 @@ class BookmarksMapper : CategoryMapper {
         // Swift `androidBookColumnValue`, unless the exact Android value was preserved (the NULL sentinel included).
         val book = if (id.toString() in fidelity.book) fidelity.book.getValue(id.toString())
         else v.text("bookInitials")?.trim()?.ifEmpty { null }
+        val (kjvOrdinalStart, kjvOrdinalEnd) = trustedKjvaOrdinals(v)
         return StagedBibleBookmark(
             id = id,
-            kjvOrdinalStart = v.int("kjvOrdinalStart") ?: 0,
-            kjvOrdinalEnd = v.int("kjvOrdinalEnd") ?: 0,
+            kjvOrdinalStart = kjvOrdinalStart,
+            kjvOrdinalEnd = kjvOrdinalEnd,
             ordinalStart = v.int("ordinalStart") ?: 0,
             ordinalEnd = v.int("ordinalEnd") ?: 0,
             v11n = v11n,

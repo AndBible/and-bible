@@ -25,6 +25,7 @@ import net.bible.android.control.page.window.WindowRepository
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.service.common.CommonUtils
+import net.bible.sharedcore.log.Log
 import net.bible.test.DatabaseResetter
 import org.crosswire.common.util.NetUtil
 import org.crosswire.common.util.NetUtilJvm
@@ -34,10 +35,12 @@ import org.crosswire.jsword.book.sword.SwordBookDriver
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.book.sword.SwordBookMetaDataJvm
 import org.crosswire.jsword.book.sword.SwordBookPathJvm
+import org.crosswire.jsword.passage.DefaultLeafKeyList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -150,6 +153,82 @@ class CurrentPageManagerNoActivityTest {
 
         assertFalse("expected dictionary content, got ErrorDocument", content is ErrorDocument)
         assertEquals("strong", page.key?.getName())
+    }
+
+    /** Reading the entries of a big dictionary takes time, and its key chooser is open meanwhile. */
+    @Test
+    fun aKeyChosenWhileTheFirstEntryIsLookedUpIsKept() = kotlinx.coroutines.runBlocking {
+        windowRepository = net.bible.test.testWindowRepository()
+        CommonUtils.windowControl.windowRepository = windowRepository
+        windowRepository.initializeAtEdge()
+        val page = CommonUtils.windowControl.activeWindowPageManager.currentDictionary
+        page.setCurrentDocument(requireNotNull(Books.installed().getBook("TestDict")))
+        page.doSetKey(null)
+        var isLookedUp = false
+        val sink = Log.sinkOverride
+        Log.sinkOverride = { _, _, message, _ ->
+            if (message.startsWith("Start to create cached key list")) {
+                isLookedUp = true
+                page.doSetKey(DefaultLeafKeyList("chosen"))
+            }
+        }
+        try {
+            page.currentPageContent()
+        } finally {
+            Log.sinkOverride = sink
+        }
+
+        assertTrue("fixture: the entries were read", isLookedUp)
+        assertEquals("chosen", page.key?.getName())
+    }
+
+    /** Runs [duringLookup] once, when [message] is logged while a dictionary page without a key gets its content. */
+    private fun dictionaryPageAfterLookup(message: String, duringLookup: (CurrentDictionaryPage) -> Unit): CurrentDictionaryPage {
+        windowRepository = net.bible.test.testWindowRepository()
+        CommonUtils.windowControl.windowRepository = windowRepository
+        windowRepository.initializeAtEdge()
+        val page = CommonUtils.windowControl.activeWindowPageManager.currentDictionary
+        page.setCurrentDocument(requireNotNull(Books.installed().getBook("TestDict")))
+        page.doSetKey(null)
+        var isReached = false
+        val sink = Log.sinkOverride
+        Log.sinkOverride = { _, _, logged, _ ->
+            if (!isReached && logged.startsWith(message)) {
+                isReached = true
+                duringLookup(page)
+            }
+        }
+        try {
+            kotlinx.coroutines.runBlocking { page.currentPageContent() }
+        } finally {
+            Log.sinkOverride = sink
+        }
+        assertTrue("fixture: $message", isReached)
+        return page
+    }
+
+    private fun assertTheOtherDictionaryHasNoKeyOfTheFirst(message: String, choose: CurrentDictionaryPage.(Book) -> Unit) {
+        val other = requireNotNull(Books.installed().getBook("StrongsGreek"))
+        val page = dictionaryPageAfterLookup(message) { it.choose(other) }
+        assertEquals("StrongsGreek", page.currentDocument?.initials)
+        assertNull("the first entry of another dictionary", page.key)
+        kotlinx.coroutines.runBlocking { page.currentPageContent() }
+        assertEquals(page.cachedGlobalKeyList!!.first(), page.key)
+    }
+
+    @Test
+    fun aDictionaryChosenWhileTheFirstEntryOfAnotherIsLookedUpDoesNotGetIt() =
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Start to create cached key list") { setCurrentDocument(it) }
+
+    /** A switch that saw no key to clear, and sets its document when the fallback has just been set. */
+    @Test
+    fun aDictionaryChosenWhenTheFirstEntryOfAnotherIsSetDoesNotKeepIt() =
+        assertTheOtherDictionaryHasNoKeyOfTheFirst("Key was null, falling back") { onlySetCurrentDocument(it) }
+
+    @Test
+    fun aKeyChosenWhenTheFirstEntryIsSetIsKept() {
+        val page = dictionaryPageAfterLookup("Key was null, falling back") { it.doSetKey(DefaultLeafKeyList("chosen")) }
+        assertEquals("chosen", page.key?.getName())
     }
 
     /**

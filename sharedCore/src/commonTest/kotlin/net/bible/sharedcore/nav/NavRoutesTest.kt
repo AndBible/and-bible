@@ -199,6 +199,7 @@ class NavRoutesTest {
     fun argumentFreeRoutesAreStableStrings() {
         assertEquals("reading", NavRoutes.READING)
         assertEquals("navigation/chooseDictionaryWord", NavRoutes.CHOOSE_DICTIONARY_WORD)
+        assertEquals("navigation/knowledgeGraphChooser", NavRoutes.KNOWLEDGE_GRAPH_CHOOSER)
         assertEquals("workspaces/selector", NavRoutes.WORKSPACE_SELECTOR)
     }
 

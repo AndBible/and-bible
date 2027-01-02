@@ -110,7 +110,7 @@ object BridgeGenerationPolicy {
         "setStudyPadCursor", "toggleCompareDocument", "setLimitAmbiguousModalSize",
         // Navigate the window or the active window: links in the page's document (in-app osis:, sword:, MyBible and
         // MySword links; a browser link is only a tap), verse actions that open a document.
-        "openEpubLink", "openStudyPad", "openMyNotes", "openAiDocPage", "openExternalLink", "compare", "memorize",
+        "openEpubLink", "openStudyPad", "openMyNotes", "openAiDocPage", "openExternalLink", "compare", "exploreVerses", "memorize",
         // Speech follows the spoken text in the window.
         "speak", "speakMemorizationLoop", "speakGeneric",
         // The prompt selector takes the active window's document category.
@@ -128,7 +128,10 @@ object BridgeGenerationPolicy {
         "setClientReady", "documentShown", "console", "selectionCleared", "reportInputFocus", "setEditing", "reportModalState",
         "reportPressInModal", "toast", "crash",
         // Deferred reads answering the page itself.
-        "parseRef", "refChooserDialog", "getMyDocumentPageRawContent",
+        "parseRef", "refChooserDialog", "getMyDocumentPageRawContent", "kgRows", "kgBaseMap",
+        "kgTree", "kgTimelineRows",
+        // A global setting, whatever page set it.
+        "setStrongsLastTabKind",
         // Bookmark, label and StudyPad data, addressed by id.
         "saveBookmarkNote", "saveGenericBookmarkNote", "removeBookmark", "removeGenericBookmark", "assignLabels",
         "genericAssignLabels", "setBookmarkEditAction", "createNewStudyPadEntry", "deleteStudyPadEntry",

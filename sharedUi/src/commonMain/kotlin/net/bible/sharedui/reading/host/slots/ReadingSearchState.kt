@@ -2,6 +2,8 @@
 
 package net.bible.sharedui.reading.host.slots
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.reading.ReadingSearchBarState
+import net.bible.sharedcore.search.ReadingSearchPhase
 import net.bible.sharedcore.search.ReadingSearchRequest
 import net.bible.sharedcore.search.EpubSearchMode
 import net.bible.sharedcore.window.WindowStateService
@@ -45,6 +48,9 @@ class ReadingSearchState(
     private val indexValidationDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val windowState: WindowStateService? = null,
 ) {
+    /** Shared by all sessions: the choice holds in every window at once. */
+    val resultsFullScreen = SearchResultsFullScreen(settings)
+
     private data class OwnedSession(val state: ReadingSearchSession, val lifetime: Job, val resultLifetime: Job)
     private val sessions = mutableMapOf<String, OwnedSession>()
 
@@ -55,7 +61,7 @@ class ReadingSearchState(
         val resultScope = CoroutineScope(resultsScope.coroutineContext + resultLifetime)
         return OwnedSession(
             ReadingSearchSession(settings, sessionScope, linksResultsKeepOwner(id, platform.forWindow(id)), indexJobs, services,
-                onLeaveFullScreen, resultScope, pollPause, indexValidationDispatcher),
+                onLeaveFullScreen, resultScope, pollPause, indexValidationDispatcher, resultsFullScreen),
             lifetime, resultLifetime,
         )
     }
@@ -100,6 +106,14 @@ class ReadingSearchState(
     internal val composedSession: ReadingSearchSession get() = selectedSession
     private val activeSession = MutableStateFlow(selectedSession)
 
+    /** Whether the search sheet fills the screen: the user's choice, for results only (an index prompt stays a small sheet). */
+    @Composable
+    fun sheetFillsScreen(): Boolean {
+        val phase by composedSession.controller.phase.collectAsState()
+        val chosen by resultsFullScreen.on.collectAsState()
+        return chosen && phase is ReadingSearchPhase.Results
+    }
+
     private fun <T> follow(initial: T, read: (ReadingSearchSession) -> StateFlow<T>): StateFlow<T> {
         val updates = activeSession.flatMapLatest(read).stateIn(scope, SharingStarted.Eagerly, initial)
         // Hosts also read .value synchronously in Back/key handlers. A second stateIn hop can
@@ -114,6 +128,7 @@ class ReadingSearchState(
     val searchSheetVisible = follow(false) { it.searchSheetVisible }
     val searchFieldFocused = follow(false) { it.searchFieldFocused }
     val searchUnavailableDocName = follow<String?>(null) { it.searchUnavailableDocName }
+    val windowLimit = follow<ResultsWindowLimit?>(null) { it.windowLimit }
 
     private fun discard(id: String) {
         sessions.remove(id)?.let {
@@ -204,6 +219,7 @@ class ReadingSearchState(
     fun persistEpubSearchMode(mode: EpubSearchMode) = session.persistEpubSearchMode(mode)
     fun reloadEpubSearchMode() = session.reloadEpubSearchMode()
     fun searchUnavailableMessageShown() = session.searchUnavailableMessageShown()
+    fun windowLimitMessageShown() = session.windowLimitMessageShown()
     fun buildSearchRequest(docId: String, query: String) = session.buildSearchRequest(docId, query)
     fun runSearch(docId: String, query: String) = session.runSearch(docId, query)
     fun runEpubSearch(docId: String, query: String) = session.runEpubSearch(docId, query)

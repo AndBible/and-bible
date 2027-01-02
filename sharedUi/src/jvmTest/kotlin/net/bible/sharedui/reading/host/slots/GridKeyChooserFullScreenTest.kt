@@ -38,6 +38,7 @@ import net.bible.sharedui.components.AbQuickSheetTag
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.iosStrings
 import net.bible.sharedui.theme.AbTheme
+import net.bible.sharedui.theme.WithTestFont
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -106,7 +107,7 @@ class GridKeyChooserFullScreenTest {
                             onDispose { dispatcher.removeInput(backInput) }
                         }
                         PlatformBackHandler(true) { outer++ }
-                        GridKeyChooserSheetFor(c, "Fallback") { closed++ }
+                        WithTestFont { GridKeyChooserSheetFor(c, "Fallback") { closed++ } }
                     }
                 }
             }

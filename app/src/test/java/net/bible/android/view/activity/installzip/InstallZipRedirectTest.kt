@@ -21,10 +21,13 @@ import android.net.Uri
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.BuildVariant
 import net.bible.sharedcore.nav.NavRoutes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -42,6 +45,9 @@ class InstallZipRedirectTest {
     // Review Focus #5: a URI list with `,`, `%` and non-ASCII, round-tripped through the real
     // NavRoutes.installZip encoding (proven against the real NavHost in D1's InstallZipFlowTest).
     private val uri3 = Uri.parse("content://com.example.files/doc/50%25 säästö, käyttö.zip")
+
+    /** Only the standard build accepts files from other apps; discrete has the calculator, and so the PIN, always on. */
+    @Before fun standardOnly() = Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
 
     @Test
     fun anExternalViewGoesToTheNavHostInTheSameTaskWithItsGrant() {

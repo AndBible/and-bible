@@ -21,6 +21,7 @@ package net.bible.sharedui.host.app
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import net.bible.service.startup.ReadingAppInit
 import net.bible.service.startup.ReadingAppInitPlatform
 import net.bible.sharedui.strings.keyed.StringTable
@@ -87,12 +89,18 @@ internal object HostReadingReady {
         }
     }
 
-    internal fun resetForTest() {
+    /**
+     * Test only. Waits for the cancelled work: a window load still inside SQLite when the next step of a teardown closes
+     * the databases would crash the process (#4460). Never call it while blocking Main, which that work needs to end.
+     */
+    internal suspend fun resetForTest() {
         ready = false
-        currentScope?.cancel()
+        val job = currentScope?.coroutineContext?.get(Job)
         currentScope = null
         initialise = { ReadingAppInit.initialise(it) }
         prepareData = { ReadingAppInit.prepareData(it) }
         createRepository = { ReadingAppInit.createWindowRepository(it) }
+        job?.cancel()
+        withTimeoutOrNull(10_000) { job?.join(); true } ?: error("reading jobs outlived the test: ${job?.children?.toList()}")
     }
 }

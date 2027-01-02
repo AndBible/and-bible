@@ -16,6 +16,10 @@
  */
 package net.bible.android.view.activity.page
 
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import net.bible.android.BibleApplication.Companion.application
@@ -510,6 +514,32 @@ Lang=en""",
         val disableSync = findInSubmenus(items(window), "disableSync")
         assertTrue(disableSync != null, "sanity: disableSync must actually be present to test its iconKey")
         assertNull(disableSync.iconKey)
+    }
+
+    /** A knowledge graph page is no text: nothing to bookmark, and nothing to send to an LLM. */
+    @Test
+    fun aKnowledgeGraphPageOffersNoWholePageBookmarkAndNoLlmActions() {
+        val withLlm = WindowPaneMenuStateBuilder(
+            windowControl = windowControl,
+            speakControl = GlobalContext.get().get(),
+            strings = AndroidPaneMenuStrings(),
+            prefItems = net.bible.android.platform.AndroidTextDisplayPrefItems(),
+            recentDisplaySettings = { CommonUtils.lastDisplaySettingsSorted },
+            globalTextDisplaySettings = { CommonUtils.globalTextDisplaySettings },
+            llmConfigured = { true },
+        )
+        val window = windowRepository.activeWindow
+        val affected = setOf(WindowPaneMenuStateBuilder.ID_ADD_WHOLE_PAGE_BOOKMARK, WindowPaneMenuStateBuilder.ID_LLM_ACTIONS_SUBMENU)
+        fun offered() = withLlm.build(window).map { it.id }.filter { it in affected }.toSet()
+
+        val dictionary = Books.installed().getBooks().first { it.bookCategory == BookCategory.DICTIONARY }
+        window.pageManager.setCurrentDocumentAndKey(dictionary, dictionary.getGlobalKeyList().get(0)!!)
+        assertEquals(affected, offered(), "premise: a page of text offers both")
+
+        window.pageManager.setCurrentDocumentAndKey(
+            KnowledgeGraphBookManager.book, KnowledgeGraphBookKey(KgKey.Entity("person:alef")))
+        assertTrue(window.pageManager.currentPage.currentDocument!!.isKnowledgeGraph)
+        assertEquals(emptySet<String>(), offered())
     }
 
     /**

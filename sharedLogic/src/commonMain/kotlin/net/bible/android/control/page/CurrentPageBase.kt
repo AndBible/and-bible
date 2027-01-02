@@ -38,9 +38,12 @@ import net.bible.service.sword.DocumentNotFound
 import net.bible.service.sword.OsisError
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.mydocument.myDocumentId
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.sword.mydocument.keepOpenForText
 import net.bible.service.llm.PromptRepository
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
@@ -69,7 +72,10 @@ abstract class CurrentPageBase protected constructor(
 
     override var isInhibitChangeNotifications: Boolean = false
 
-    override var _key: Key? = null
+    private val keyRef = kotlinx.atomicfu.atomic<Key?>(null)
+    override var _key: Key?
+        get() = keyRef.value
+        set(value) { keyRef.value = value }
 
     // just pretend we are at the top of the page if error occurs
     // if key has changed then offsetRatio must be reset because user has changed page
@@ -158,11 +164,24 @@ abstract class CurrentPageBase protected constructor(
     /** A key to show when the page has none, e.g. after switching to a dictionary and dismissing its key chooser. */
     override fun fallbackKey(): Key? = null
 
-    override suspend fun currentPageContent(): Document {
-        val key = key ?: fallbackKey()?.also {
-            Log.w(TAG, "Key was null, falling back to ${it.getName()}")
-            doSetKey(it)
+    /**
+     * Sets [fallbackKey] on a page without a key, and returns the key the page then has. Finding the fallback can take
+     * long (it reads all entries of a dictionary): a key chosen meanwhile wins, and a document chosen meanwhile does not
+     * get the key of the previous one. Its own load finds its fallback.
+     */
+    private fun setFallbackKey(): Key? {
+        val document = currentDocument
+        val fallback = fallbackKey() ?: return key
+        if (currentDocument === document && keyRef.compareAndSet(null, fallback)) {
+            Log.w(TAG, "Key was null, falling back to ${fallback.getName()}")
+            // The document can change between the check and the set.
+            if (currentDocument !== document) keyRef.compareAndSet(fallback, null)
         }
+        return key
+    }
+
+    override suspend fun currentPageContent(): Document {
+        val key = key ?: setFallbackKey()
         if(currentDocument?.doesNotExist == true) {
             val link = "<AndBibleLink href='download://?initials=${currentDocument?.initials}'>${currentDocument?.initials}</AndBibleLink>"
             val errorXml = strings.documentNotInstalled(link)
@@ -196,48 +215,54 @@ abstract class CurrentPageBase protected constructor(
     open suspend fun getPageContent(key: Key, document: Book): Document = try {
         val currentDocument = document
 
-        val frag = withMonitor(currentDocument) {
-            val xml = SwordContentFacade.readOsisFragment(currentDocument, key, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>())
-            OsisFragment(xml, key, currentDocument)
+        val frag = keepOpenForText(currentDocument) {
+            withMonitor(currentDocument) {
+                val xml = SwordContentFacade.readOsisFragment(currentDocument, key, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>())
+                OsisFragment(xml, key, currentDocument)
+            }
         }
 
         annotateKey = frag.annotateRef
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
 
-        // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
-        val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
-        val myDocumentPage = if (currentDocument.isMyDocument) {
-            val documentId = currentDocument.myDocumentId
-            val pageKey = key.getOsisRef()?.takeIf { it.isNotEmpty() } ?: key.getName()
-            if (documentId != null) {
-                myDocumentDao.pageByKey(documentId, pageKey)
-            } else null
-        } else null
-
-        // Fetch AI generation metadata (prompt name + model) for footer display
-        val promptId = myDocumentPage?.sourcePromptId
-        val cacheEntry = if (promptId != null) {
-            myDocumentDao.getCacheEntry(myDocumentPage.id)
-        } else null
-        val promptName = if (promptId != null) {
-            PromptRepository.promptById(promptId)?.name ?: strings.aiUnknownPrompt
-        } else null
-
         val effectiveKey = annotateKey ?: key
-        val aiDocMarkers = myDocumentDao.aiDocMarkersForPage(currentDocument.initials, effectiveKey.getOsisRef())
+        val genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true)
+        val commentaryRange = commentaryRangeFor(key, currentDocument) // reads the book's text
+        DatabaseContainer.keepOpen {
+            // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
+            val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+            val myDocumentPage = if (currentDocument.isMyDocument) {
+                val documentId = currentDocument.myDocumentId
+                val pageKey = key.getOsisRef()?.takeIf { it.isNotEmpty() } ?: key.getName()
+                if (documentId != null) {
+                    myDocumentDao.pageByKey(documentId, pageKey)
+                } else null
+            } else null
 
-        OsisDocument(
-            book = currentDocument,
-            key = key,
-            osisFragment = frag,
-            genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true),
-            myDocumentPageId = myDocumentPage?.id?.toString(),
-            sourcePromptId = myDocumentPage?.sourcePromptId?.toString(),
-            sourcePromptName = promptName,
-            sourceModelName = cacheEntry?.sourceModelName,
-            aiDocMarkers = aiDocMarkers,
-            commentaryRange = commentaryRangeFor(key, currentDocument),
-        )
+            // Fetch AI generation metadata (prompt name + model) for footer display
+            val promptId = myDocumentPage?.sourcePromptId
+            val cacheEntry = if (promptId != null) {
+                myDocumentDao.getCacheEntry(myDocumentPage.id)
+            } else null
+            val promptName = if (promptId != null) {
+                PromptRepository.promptById(promptId)?.name ?: strings.aiUnknownPrompt
+            } else null
+
+            val aiDocMarkers = myDocumentDao.aiDocMarkersForPage(currentDocument.initials, effectiveKey.getOsisRef())
+
+            OsisDocument(
+                book = currentDocument,
+                key = key,
+                osisFragment = frag,
+                genericBookmarks = genericBookmarks,
+                myDocumentPageId = myDocumentPage?.id?.toString(),
+                sourcePromptId = myDocumentPage?.sourcePromptId?.toString(),
+                sourcePromptName = promptName,
+                sourceModelName = cacheEntry?.sourceModelName,
+                aiDocMarkers = aiDocMarkers,
+                commentaryRange = commentaryRange,
+            )
+        }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -282,8 +307,9 @@ abstract class CurrentPageBase protected constructor(
                 }
             }
             // A replaced module (EPUB or SWORD) registers a new Book under the same initials; windows must follow it, because
-            // the old Book keeps the old metadata and file handles.
-            _currentDocument?.takeIf { it.isEpub || it.bookMetaData.driver is SwordBookDriver }?.let { previous ->
+            // the old Book keeps the old metadata and file handles. The knowledge graph has one Book, which nothing replaces:
+            // another with its initials is another module.
+            _currentDocument?.takeIf { !it.isKnowledgeGraph && (it.isEpub || it.bookMetaData.driver is SwordBookDriver) }?.let { previous ->
                 Books.installed().getBook(previous.initials)?.let { installed ->
                     // getBook also matches names/case-insensitively; only the same initials is a replacement.
                     if (installed !== previous && installed.initials == previous.initials) _currentDocument = installed
@@ -293,7 +319,8 @@ abstract class CurrentPageBase protected constructor(
             // Keep missing-module placeholders so their download link survives repeated reads.
             // Window.loadText reads this on IO workers while the main thread may clear the document: test and use one
             // snapshot, never a second read of the field (a `!!` after the check threw an uncaught NPE).
-            _currentDocument?.takeIf { it.isRemoved && !it.doesNotExist }?.let { removed ->
+            // The knowledge graph book stays too: its page says that it is unavailable, and comes back.
+            _currentDocument?.takeIf { it.isRemoved && !it.doesNotExist && !it.isKnowledgeGraph }?.let { removed ->
                 // Re-check the registry after the pending test: the replacement may register between the two reads.
                 val pending = removed.isEpub && isEpubInstallPending(removed.initials)
                 val replacement = if (removed.isEpub) Books.installed().getBook(removed.initials) else null
@@ -309,11 +336,11 @@ abstract class CurrentPageBase protected constructor(
         // The document-selection host stores this category-specific default.
         val savedDefaultBook = SwordDocumentFacade.getDocumentByInitials(
             settings.getString("default-${documentCategory.bookCategory.name}", ""))
+            // The knowledge graph is no default: a window that never opened it must not save it, and keep it.
+            ?.takeUnless { it.isKnowledgeGraph }
 
-        return savedDefaultBook ?: {
-            val books = SwordDocumentFacade.getBooks(documentCategory.bookCategory).filter { !it.isLocked }
-            if (books.isNotEmpty()) books[0] else null
-        }()
+        return savedDefaultBook ?: SwordDocumentFacade.getBooks(documentCategory.bookCategory)
+            .firstOrNull { !it.isLocked && !it.isKnowledgeGraph }
     }
 
     override fun setCurrentDocument(doc: Book?) {
@@ -369,6 +396,7 @@ abstract class CurrentPageBase protected constructor(
         val document = entity.document
         Log.i(TAG, "State document:$document")
         val book = SwordDocumentFacade.getDocumentByInitials(document)
+            ?: KnowledgeGraphBookManager.bookFor(document)
             ?: if(document != null) fakeBookFactory.giveDoesNotExist(document, BookCategory.GENERAL_BOOK) else null
         if (book != null) {
             Log.i(TAG, "Restored document: ${book.name} ${book.initials}")

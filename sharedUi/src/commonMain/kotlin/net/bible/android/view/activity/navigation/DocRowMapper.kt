@@ -25,13 +25,16 @@ import net.bible.android.control.document.canDelete
 import net.bible.android.view.activity.download.installedDocument
 import net.bible.service.download.DownloadManager
 import net.bible.service.download.isPseudoBook
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.navigation.DocInstallStatus
 import net.bible.sharedcore.navigation.DocRow
 import net.bible.sharedcore.navigation.LangOption
+import net.bible.sharedcore.platform.CoreStrings
 import net.bible.sharedlogic.platform.strongsTarget
 import net.bible.sharedui.docCategoryOf
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookCategory
+import org.koin.mp.KoinPlatform
 
 /**
  * The one `Book` -> [DocRow] mapping, shared by the full ChooseDocument screen
@@ -77,7 +80,8 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
             docId = initials,
             osisId = osisID,
             abbreviation = abbreviation,
-            name = name,
+            // As the other documents made by the app: a name, then what it is. The add-on module has its own row.
+            name = if (isKnowledgeGraph) KoinPlatform.getKoin().get<CoreStrings>().knowledgeGraphDescription else name,
             language = langByKey[key]
                 ?: LangOption(language.code ?: "", language.name, key),
             repository = getProperty(DownloadManager.REPOSITORY_KEY) ?: "",
@@ -97,6 +101,7 @@ class DocRowMapper(private val downloadControl: DownloadControl, books: List<Boo
             addonFor = strongsTarget.takeIf { bookCategory == BookCategory.AND_BIBLE },
             installed = installedCopy != null,
             placeholder = isPseudoBook,
+            searchable = !isKnowledgeGraph,
         )
     }
 

@@ -165,3 +165,6 @@ car audio systems, etc.) to start and stop text-to-speech playback.
 
 This feature is enabled by default. To disable it, go to `Application preferences` >
 `Advanced settings` > `Enable Bluetooth media buttons`.
+
+While the calculator is on ([discrete build](discrete_build.md) or the calculator setting), a button does not start speech
+when the app is not running.

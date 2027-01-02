@@ -22,6 +22,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -29,11 +30,14 @@ import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.bible.android.control.widget.VerseCandidates
 import net.bible.android.control.widget.VerseWidgetConfig
 import net.bible.android.control.widget.VerseWidgetSources
+import net.bible.android.view.Screen
+import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.util.locale.LocaleHelper
 import net.bible.service.common.CommonUtils
 import net.bible.sharedui.AbAppTheme
@@ -46,8 +50,21 @@ import kotlin.random.Random
  */
 class VerseWidgetConfigActivity : ComponentActivity() {
     private var options by mutableStateOf<VerseConfigOptions?>(null)
+    internal val optionsLoaded: Boolean get() = options != null
     private var existing: VerseWidgetConfig? = null
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    /** False while the calculator is on and its PIN has not been given (#4176): no options are loaded or shown. */
+    private var unlocked = false
+    private var askingPin = false
+    private var loading: Job? = null
+    private val askPin = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        askingPin = false
+        if (it.resultCode == Activity.RESULT_OK) {
+            unlocked = true
+            loadOptions()
+        } else finish()
+    }
 
     /** Follows the in-app language, like [net.bible.android.view.activity.base.ActivityBase]. */
     override fun attachBaseContext(newBase: Context) {
@@ -74,7 +91,36 @@ class VerseWidgetConfigActivity : ComponentActivity() {
                 }
             }
         }
-        lifecycleScope.launch {
+        unlocked = !CommonUtils.showCalculator || savedInstanceState?.getBoolean(STATE_UNLOCKED) == true
+        askingPin = savedInstanceState?.getBoolean(STATE_ASKING_PIN) == true
+        if (unlocked) loadOptions()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (unlocked || askingPin || isFinishing) return
+        askingPin = true
+        askPin.launch(ScreenLauncher.intentFor(this, Screen.Calculator))
+    }
+
+    /** Left with the calculator on: the PIN is asked again on return, as on the app's other screens; a rotation keeps it. */
+    override fun onStop() {
+        super.onStop()
+        if (!unlocked || isChangingConfigurations || !CommonUtils.showCalculator) return
+        unlocked = false
+        loading?.cancel()
+        options = null
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Before Android 9 this runs before onStop.
+        outState.putBoolean(STATE_UNLOCKED, unlocked && isChangingConfigurations)
+        outState.putBoolean(STATE_ASKING_PIN, askingPin)
+    }
+
+    private fun loadOptions() {
+        loading = lifecycleScope.launch {
             val ok = withContext(Dispatchers.Main.immediate) { CommonUtils.initializeAppForHeadlessEntry() }
             if (!ok) { finish(); return@launch }
             // Resolve on Main (main-bound singletons, #4175); only the reads run on IO.
@@ -107,5 +153,10 @@ class VerseWidgetConfigActivity : ComponentActivity() {
             runCatching { VerseGlanceWidget().update(app, GlanceAppWidgetManager(app).getGlanceIdBy(id)) }
         }
         finish()
+    }
+
+    private companion object {
+        const val STATE_UNLOCKED = "unlocked"
+        const val STATE_ASKING_PIN = "askingPin"
     }
 }

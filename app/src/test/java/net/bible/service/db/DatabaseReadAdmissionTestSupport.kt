@@ -8,8 +8,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 
 /** [read] waits while the databases are replaced (closing one under a read crashes the process) and goes on afterwards. */
 fun assertWaitsForADatabaseReplacement(read: suspend () -> Unit) = runBlocking {
@@ -28,6 +31,30 @@ fun assertWaitsForADatabaseReplacement(read: suspend () -> Unit) = runBlocking {
     replacement.join()
     assertNotNull("the read goes on afterwards", withTimeoutOrNull(10_000) { reading.await() })
     Unit
+}
+
+/**
+ * A reset of the databases waits for [read], whose query on [sql] is held inside SQLite: closing the database then would
+ * crash the process (#4460). [read] gets its result after that. Reopens the databases first.
+ */
+fun assertKeepsDatabasesOpen(sql: Regex, read: suspend () -> Unit) = HeldSqliteQuery(sql).use { held ->
+    DatabaseContainer.reset()
+    TestSqliteUseGuard.takeViolations()
+    runBlocking {
+        read() // what is made once (special labels) exists
+        held.arm()
+        val reading = async(Dispatchers.IO) { read() }
+        assertTrue("no query on $sql ran", held.awaitHeld())
+        val reset = launch(Dispatchers.IO) { DatabaseContainer.aiLifetime.replace { DatabaseContainer.resetOwned(it) } }
+        while (!DatabaseContainer.closingForTest && !reset.isCompleted) kotlinx.coroutines.delay(5)
+        kotlinx.coroutines.delay(100) // it is at the gate: time to pass it, if the read did not hold it
+        val closed = reset.isCompleted
+        held.release()
+        assertNotNull("the read finishes", withTimeoutOrNull(30_000) { reading.await() })
+        assertNotNull("the reset finishes", withTimeoutOrNull(30_000) { reset.join() })
+        assertEquals("closed under the query", emptyList<String>(), TestSqliteUseGuard.takeViolations())
+        assertFalse("the reset did not wait", closed)
+    }
 }
 
 /**

@@ -86,6 +86,12 @@ interface CoreStrings {
     val stop: String // R.string.stop
     val speakStatusStopped: String // R.string.speak_status_stopped
     val aiDocumentsName: String // R.string.ai_documents_name
+    val knowledgeGraphDocumentName: String // R.string.knowledge_graph_document_name
+    val knowledgeGraphDescription: String // R.string.knowledge_graph_description
+    val knowledgeGraphMap: String // R.string.knowledge_graph_map
+    val knowledgeGraphTimeline: String // R.string.knowledge_graph_timeline
+    val knowledgeGraphTree: String // R.string.knowledge_graph_tree
+    fun knowledgeGraphViewOf(view: String, subject: String): String // R.string.knowledge_graph_view_of
     val aiDocumentsDescription: String // R.string.ai_documents_description
     val unsavedPagesName: String // R.string.unsaved_pages_name
     fun myDocumentPageTextKept(documentName: String): String // R.string.my_document_text_kept_in
@@ -235,6 +241,13 @@ interface CoreStrings {
     fun syncPatchGap(contents: String): String
     /** The server refused this device's patch upload of [contents] in several passes in a row (#4294 follow-up). */
     fun syncUploadRefused(contents: String): String
+    /** An interrupted cloud merge of [contents] was undone at the next opening of the databases (#4480). */
+    fun syncMergeUndone(contents: String): String
+    /** Follows [syncMergeUndone] when edits made meanwhile were set aside in the automatic backup [backup]. */
+    fun syncMergeEditsKept(backup: String): String
+    fun syncMergeOnlyEditsKept(contents: String, backup: String): String
+    /** The data of [contents] stayed as it was; what it was before an interrupted merge is in the automatic backup [backup]. */
+    fun syncMergeOriginalKept(contents: String, backup: String): String
     fun syncMergePatchGap(contents: String): String
     /**
      * An automatic pass leaves [contents] unjoined because its cloud folder is missing or has no initial file yet

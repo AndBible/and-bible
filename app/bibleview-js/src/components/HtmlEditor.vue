@@ -55,9 +55,10 @@ import {icon} from "@fortawesome/fontawesome-svg-core";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {scrollEditorToolbarIntoView, useCursorInLowField, useToolbarTouches} from "@/composables/editor-toolbar";
+import {isInsideOwnScrollBox, scrollEditorToolbarIntoView, useCursorInShrinkingField, useToolbarTouches} from "@/composables/editor-toolbar";
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
+import {NoteCaret, placeNoteCaret} from "@/composables/note-caret";
 import DOMPurify from "dompurify";
 import {OSIS_PURIFY_CONFIG, PURIFY_CONFIG} from "@/composables/slot-html-content";
 
@@ -67,10 +68,19 @@ const props = withDefaults(defineProps<{
     contentTypeName?: string
     /** The text is OSIS, whose elements are to be kept. */
     osis?: boolean
+    /** Where the note was tapped to open it; the cursor goes to the end without it. */
+    caret?: NoteCaret | null
+    /** Opened with a tap, also one beside the text, and not with a button. */
+    tapped?: boolean
+    /** A whole page, not a note: the cursor stays at its start and nothing scrolls. */
+    atStart?: boolean
 }>(), {
     noteEditorContext: null,
     contentTypeName: "HTML",
-    osis: false
+    osis: false,
+    caret: null,
+    tapped: false,
+    atStart: false
 });
 const emit = defineEmits(["save", "close"]);
 
@@ -233,13 +243,22 @@ onMounted(() => {
     });
     // The text can come from an AI model (#4422). [editText] stays as it is: a note that is only opened is not saved.
     editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
-    editor.value!.content.focus();
+    // As in the Markdown editor: the focus alone would show the start of the text.
+    const {content} = editor.value!;
+    content.focus({preventScroll: props.atStart || (props.tapped && !isInsideOwnScrollBox(content))});
+    if (!props.atStart) {
+        // After a tap the page only stays where the tapped place was; without that place it does not move.
+        placeNoteCaret(editor.value!.content, props.caret, appSettings.topOffset, appSettings.bottomOffset,
+            !props.tapped || !!props.caret);
+        // Opened with the edit button: no keyboard may open to resize the view, so the toolbar is shown at once.
+        if (!props.tapped) scrollToCursor();
+    }
     editorMode.value ++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
 });
 
 useToolbarTouches(() => editorElement.value?.querySelector('.pell-actionbar'));
-useCursorInLowField(() => editor.value?.content);
+useCursorInShrinkingField(() => editor.value?.content);
 
 // Esc closes the editor on key-up; marking the key-down used keeps the page from also reporting it as an Esc-Back to
 // the host (focus on the toolbar button would otherwise close Find as well, #4203).

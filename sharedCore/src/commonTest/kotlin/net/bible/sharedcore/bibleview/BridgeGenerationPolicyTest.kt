@@ -69,7 +69,7 @@ class BridgeGenerationPolicyTest {
         val mustGuard = setOf(
             // Navigation of the window or the active window (LinkControl resolves the active window).
             "goToNextChapter", "goToPreviousChapter", "openEpubLink", "openStudyPad", "openMyNotes", "openAiDocPage",
-            "openExternalLink", "compare", "memorize",
+            "openExternalLink", "compare", "memorize", "exploreVerses",
             // Speech moves the window along the text it speaks.
             "speak", "speakMemorizationLoop", "speakGeneric",
             // The prompt selector reads the active window's document category.

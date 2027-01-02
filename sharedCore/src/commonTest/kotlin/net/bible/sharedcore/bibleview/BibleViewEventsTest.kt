@@ -24,6 +24,9 @@ class BibleViewEventsTest {
     @Test fun noArgumentEvents() {
         assertEquals("bibleView.emit(\"scroll_up\")", e.scrollUp().js)
         assertEquals("bibleView.emit(\"scroll_down\")", e.scrollDown().js)
+        val from = PagePoint(10.5f, 200f)
+        assertEquals("bibleView.emit(\"scroll_up\", {\"x\": 10.5, \"y\": 200.0})", e.scrollUp(from).js)
+        assertEquals("bibleView.emit(\"scroll_down\", {\"x\": 10.5, \"y\": 200.0})", e.scrollDown(from).js)
         assertEquals("bibleView.emit(\"reset_loading_count\")", e.resetLoadingCount().js)
         assertEquals("bibleView.emit(\"remove_ranges\")", e.removeRanges().js)
         assertEquals("bibleView.emit(\"close_modals\")", e.closeModals().js)

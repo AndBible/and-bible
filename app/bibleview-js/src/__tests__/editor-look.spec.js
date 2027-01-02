@@ -91,6 +91,8 @@ describe("editorLook", () => {
         const html = '<div>a<span style="-webkit-text-size-adjust: auto;">b</span></div>';
         expect(remove(html)).toBe("<div>ab</div>");
         expect(remove(html, html)).toBe(html);
+        // The value that the page itself has (common.scss) is not stored either.
+        expect(remove(html.replace("auto", "100%"))).toBe("<div>ab</div>");
     });
 });
 

@@ -19,6 +19,7 @@
 package net.bible.sharedui.host.reading
 
 import kotlinx.coroutines.CoroutineScope
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import org.koin.core.Koin
 import net.bible.sharedui.strings.keyed.StringTable
 import net.bible.sharedcore.reading.ToolbarStateService
@@ -300,7 +301,11 @@ class PageManagerChooserTarget(
             return
         }
         val initials = result.book ?: return
-        val book = Books.installed().getBook(initials) ?: fakeBooks().giveDoesNotExist(initials)
+        // The graph's own book first: another module can have its initials, and the graph's module can be
+        // removed while its chooser is open.
+        val book = KnowledgeGraphBookManager.bookFor(initials)
+            ?: Books.installed().getBook(initials)
+            ?: fakeBooks().giveDoesNotExist(initials)
         pageManager.setCurrentDocumentAndKey(book, book.getKey(result.key))
     }
 

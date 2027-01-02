@@ -72,6 +72,43 @@ class SpeakControlMessagesTest {
         }
     }
 
+    /** `speakAny` reads the spoken window's page, which need not be the active one. */
+    @Test fun unspeakablePageOfTheSpeakWindowIsNotSpoken() {
+        val strings = testCoreStrings()
+        val infos = mutableListOf<String>()
+        val notifier = object : UserNotifier {
+            override fun showInfo(message: String, long: Boolean) { infos += message }
+            override fun showError(message: String, cause: Throwable?) { error(message) }
+        }
+        val manager = mock(CurrentPageManager::class.java)
+        val page = mock(CurrentPage::class.java)
+        val book = mock(Book::class.java)
+        org.robolectric.util.ReflectionHelpers.setField(manager, "currentPage", page)
+        `when`(page.currentDocument).thenReturn(book)
+        `when`(book.bookCategory).thenReturn(BookCategory.GENERAL_BOOK)
+        `when`(page.key).thenReturn(mock(org.crosswire.jsword.passage.Key::class.java))
+        `when`(page.isSpeakable).thenReturn(false)
+        val scope = AppCoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var created: SpeakControl? = null
+        try {
+            val settings = testAppSettings()
+            val control = SpeakControl(
+                lazy { error("TTS must not initialize for an unspeakable page") }, mock(WindowControl::class.java),
+                FakeSpeakPlatform(FakeSpeakEngine(emptyMap())), notifier, strings, settings,
+                scope, AdvancedSpeakSettings(settings), OrderedLauncher(scope), net.bible.service.download.FakeBookFactory(strings),
+            )
+            created = control
+            org.robolectric.util.ReflectionHelpers.setField(control, "_speakPageManager", manager)
+            control.speakAny()
+            assertEquals(listOf(strings.speakNoBooksAvailable), infos)
+        } finally {
+            created?.release()
+            scope.cancel()
+            SpeakChanges.resetSubscribersForTest()
+            SpeakSettingsChanges.resetSubscribersForTest()
+        }
+    }
+
     @Test fun sleepTimerFiresOnceThenClears() = kotlinx.coroutines.test.runTest {
         val strings = testCoreStrings()
         val notifier = object : UserNotifier {

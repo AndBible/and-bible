@@ -17,6 +17,15 @@
 
 package net.bible.android.view.activity.page
 
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.crosswire.jsword.book.Books
+import org.koin.dsl.module
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
 import java.util.concurrent.CopyOnWriteArrayList
@@ -62,6 +71,7 @@ import net.bible.sharedui.reading.bridge.ReadingWindowSurface
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.ReadingSheets
 import net.bible.test.DatabaseResetter
+import net.bible.test.KoinFactorySnapshot
 import net.bible.test.testAppSettings
 import net.bible.test.testCoreStrings
 import org.crosswire.jsword.book.sword.SwordBook
@@ -176,6 +186,50 @@ class ReadingBridgeProgressLinkFamilyTest {
     private val memorizeShown get() =
         repo.windowList.any { it.pageManager.currentPage.currentDocument === memorizeDocument }
 
+    private val openedGraphPages
+        get() = repo.windowList.mapNotNull { (it.pageManager.currentPage.key as? KnowledgeGraphBookKey)?.kgKey }
+
+    /** Runs [block] as if a knowledge graph were installed. */
+    private fun withKnowledgeGraph(block: () -> Unit) {
+        val available = KgAvailability.Available(emptySet(), emptySet(), "1")
+        val koin = GlobalContext.get()
+        val binding = KoinFactorySnapshot.of<KnowledgeGraph>(koin)
+        val fake = object : KnowledgeGraph by koin.get<KnowledgeGraphService>() {
+            override val availability = MutableStateFlow<KgAvailability>(available)
+        }
+        koin.loadModules(listOf(module { single<KnowledgeGraph> { fake } }))
+        try {
+            KnowledgeGraphBookManager.syncRegistration { available }
+            block()
+        } finally {
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
+            binding.restore()
+        }
+    }
+
+    private fun kjvOrdinal(chapter: Int, verse: Int) =
+        (Books.installed().getBook("KJV") as SwordBook).versification.let { Verse(it, BibleBook.GEN, chapter, verse).ordinal }
+
+    @Test fun exploreOpensTheGraphPageOfTheSelectedVerses() = withKnowledgeGraph {
+        bridge.exploreVerses("KJV", kjvOrdinal(22, 3), kjvOrdinal(22, 5))
+        awaitMain { openedGraphPages.isNotEmpty() }
+        assertEquals(listOf(KgKey.Verses(1022003, 1022005)), openedGraphPages)
+    }
+
+    @Test fun exploreWithoutAnEndOrdinalOpensOneVerse() = withKnowledgeGraph {
+        bridge.exploreVerses("KJV", kjvOrdinal(22, 3), -1)
+        awaitMain { openedGraphPages.isNotEmpty() }
+        assertEquals(listOf(KgKey.Verses(1022003, 1022003)), openedGraphPages)
+    }
+
+    @Test fun exploreOfAPageThatIsGoneWhenItsTurnComesOpensNothing() = withKnowledgeGraph {
+        val otherWindow = repo.addNewWindow(repo.activeWindow)
+        bridge.exploreVerses("KJV", kjvOrdinal(22, 3), -1)
+        session.window = otherWindow
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue(openedGraphPages.isEmpty())
+    }
+
     @Test fun memorizeAddsATargetThenStartsMemorizeMode() {
         bridge.memorize("KJV", 1000, 1002)
         awaitMain { memorizeShown }
@@ -232,6 +286,20 @@ class ReadingBridgeProgressLinkFamilyTest {
         bridge.recordChapterRead("NoSuchBook", 1, 1, "AUTO")
         drain()
         assertEquals(0, chapterReads())
+    }
+
+    @Test fun aKnowledgeGraphPageIsNotSpoken() {
+        val available = KgAvailability.Available(emptySet(), emptySet(), "1")
+        KnowledgeGraphBookManager.syncRegistration { available }
+        try {
+            bridge.speakGeneric(KnowledgeGraphBookManager.INITIALS, "start", 0, -1)
+            // Runs after the call above: both post to the main thread.
+            bridge.speak("KJV", "KJV", 1000, -1)
+            awaitMain { "speakBible" in speaker.calls }
+            assertEquals(listOf("speakBible"), speaker.calls.toList())
+        } finally {
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
+        }
     }
 
     @Test fun speakPausesARunningSessionFirst() {

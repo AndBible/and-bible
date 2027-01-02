@@ -14,6 +14,13 @@
  * You should have received a copy of the GNU General Public License along with AndBible.
  * If not, see http://www.gnu.org/licenses/.
  */
+// WebKit on iPhone enlarges the text of a page that is turned to landscape unless the page forbids it (#4458). The text
+// size is the reader's setting alone. Inherited by every document from the root. 100%, not none.
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 .paragraphBreak {
   display: block;
   height: 0.5em;

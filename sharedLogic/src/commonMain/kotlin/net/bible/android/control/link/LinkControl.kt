@@ -17,6 +17,13 @@
 package net.bible.android.control.link
 
 import androidx.annotation.VisibleForTesting
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import org.koin.mp.KoinPlatform
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KgWordTap
 import net.bible.sharedcore.log.Log
 import net.bible.android.control.bookmark.BookmarkControl
 import net.bible.android.control.page.CurrentPageManager
@@ -79,17 +86,34 @@ class LinkControl constructor(
 )  {
     var windowMode: WindowMode = WindowMode.WINDOW_MODE_UNDEFINED
 
-    fun openMulti(links: List<BibleLink>): Boolean {
-        val key = BookAndKeyList()
-        val bookKeys = links.mapNotNull {
-            try {
-                getBookAndKey(it.url, it.versification, null)?.withUncertainty(it.strongsUncertain)
-            } catch (e: NoSuchKeyException) {
-                null
-            }
-        }
+    fun openMulti(links: List<BibleLink>, windowMode: WindowMode = this.windowMode): Boolean {
+        val bookKeys = bookKeysOf(links)
         // As a certain number that no dictionary has, which goes through loadApplicationUrl.
         if (bookKeys.isEmpty() && links.singleOrNull()?.strongsUncertain != null) return false
+        showLink(fakeBookFactory.multiDocument, multiKey(bookKeys), windowMode = windowMode)
+        return true
+    }
+
+    /**
+     * [openMulti] for a tapped word that the knowledge graph has something for. Opens also when no dictionary has
+     * anything.
+     */
+    fun openWordTap(links: List<BibleLink>, wordTap: KgWordTap, windowMode: WindowMode = this.windowMode) {
+        val key = multiKey(bookKeysOf(links))
+        key.wordTap = wordTap
+        showLink(fakeBookFactory.multiDocument, key, windowMode = windowMode)
+    }
+
+    private fun bookKeysOf(links: List<BibleLink>): List<Key> = links.mapNotNull {
+        try {
+            getBookAndKey(it.url, it.versification, null)?.withUncertainty(it.strongsUncertain)
+        } catch (e: NoSuchKeyException) {
+            null
+        }
+    }
+
+    private fun multiKey(bookKeys: List<Key>): BookAndKeyList {
+        val key = BookAndKeyList()
         for(k in bookKeys) {
             when(k) {
                 is BookAndKeyList -> {
@@ -101,8 +125,7 @@ class LinkControl constructor(
                 else -> throw Exception("Unknown key type: ${k::class}")
             }
         }
-        showLink(fakeBookFactory.multiDocument, key)
-        return true
+        return key
     }
 
     /** This Strong's number ([BookAndKey], or [BookAndKeyList] with one entry per dictionary) marked with [uncertain]. */
@@ -141,7 +164,8 @@ class LinkControl constructor(
         return true
     }
 
-    fun loadApplicationUrl(link: BibleLink, book: Book? = null): Boolean = loadApplicationUrl(link.url, link.versification, link.forceDoc, book)
+    fun loadApplicationUrl(link: BibleLink, book: Book? = null, windowMode: WindowMode = this.windowMode): Boolean =
+        loadApplicationUrl(link.url, link.versification, link.forceDoc, book, windowMode)
 
     fun errorLink() {
         platform.reportJsError()
@@ -182,7 +206,9 @@ class LinkControl constructor(
         return null
     }
 
-    private fun loadApplicationUrl(uriStr: String, versification: Versification, forceDoc: Boolean, book: Book?): Boolean {
+    private fun loadApplicationUrl(
+        uriStr: String, versification: Versification, forceDoc: Boolean, book: Book?, windowMode: WindowMode,
+    ): Boolean {
         val bookAndKeys =
             try {getBookAndKey(uriStr, versification, if(forceDoc) book else null)}
             catch (e: NoSuchKeyException) {return false} ?: return false
@@ -195,14 +221,14 @@ class LinkControl constructor(
                     for( range in (0 until key.countRanges(RestrictionType.NONE)).map { key.getRangeAt(it, RestrictionType.NONE) }) {
                         keyList.addAll(BookAndKey(range, bookAndKeys.document))
                     }
-                    showLink(fakeBookFactory.multiDocument, keyList)
+                    showLink(fakeBookFactory.multiDocument, keyList, windowMode = windowMode)
                 } else {
                     // Pass the full BookAndKey (not just .key) to preserve htmlId for anchor navigation
-                    showLink(bookAndKeys.document, bookAndKeys)
+                    showLink(bookAndKeys.document, bookAndKeys, windowMode = windowMode)
                 }
             }
             is BookAndKeyList -> {
-                showLink(fakeBookFactory.multiDocument, bookAndKeys)
+                showLink(fakeBookFactory.multiDocument, bookAndKeys, windowMode = windowMode)
             }
         }
 
@@ -451,6 +477,15 @@ class LinkControl constructor(
 
     private val currentPageManager: CurrentPageManager
         get() = windowControl.activeWindowPageManager
+
+    /** A page of the knowledge graph opens like a link to a dictionary. Without a graph nothing is opened or changed. */
+    fun openKnowledgeGraph(key: KgKey) {
+        if (KoinPlatform.getKoin().get<KnowledgeGraph>().availability.value !is KgAvailability.Available) {
+            notifier.showError(strings.documentNotInstalled(strings.knowledgeGraphDocumentName))
+            return
+        }
+        showLink(KnowledgeGraphBookManager.book, KnowledgeGraphBookKey(key))
+    }
 
     fun openMyNotes(v11nName: String, ordinal: Int): Boolean {
         val v11n = Versifications.instance().getVersification(v11nName)

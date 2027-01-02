@@ -2,6 +2,8 @@ package net.bible.android.view.activity.page
 
 import android.app.Activity
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.ViewGroup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,6 +107,29 @@ class BibleViewJsChannelWiringTest {
         assertFalse(view.jsChannel.loading)
         assertTrue(view.emit(BibleViewEvents.scrollUp()))
         assertEquals("bibleView.emit(\"scroll_up\");", shadowOf(view).lastEvaluatedJavascript)
+    }
+
+    // The page has to know where the swipe began: in a map it is not a page turn. Density 2: the page counts in CSS pixels.
+    @Config(qualifiers = "+xhdpi")
+    @Test fun aPageSwipeSaysWhereItBegan() = withView { view, _ ->
+        val mode = CommonUtils.settings.getString("bible_view_swipe_mode", null)
+        CommonUtils.settings.setString("bible_view_swipe_mode", "PAGE")
+        try {
+            view.setClientReady()
+            shadowOf(Looper.getMainLooper()).idle()
+            val down = SystemClock.uptimeMillis()
+            val listener = shadowOf(view).onTouchListener
+            fun touch(action: Int, offset: Long, x: Float) =
+                MotionEvent.obtain(down, down + offset, action, x, 500f, 0).let { listener.onTouch(view, it); it.recycle() }
+            touch(MotionEvent.ACTION_DOWN, 0, 800f)
+            for (i in 1..8) touch(MotionEvent.ACTION_MOVE, i * 10L, 800f - i * 60f)
+            touch(MotionEvent.ACTION_UP, 90, 260f)
+            assertEquals("bibleView.emit(\"scroll_down\", {\"x\": 400.0, \"y\": 250.0});", shadowOf(view).lastEvaluatedJavascript)
+            view.volumeDownPressed()
+            assertEquals("bibleView.emit(\"scroll_down\");", shadowOf(view).lastEvaluatedJavascript)
+        } finally {
+            CommonUtils.settings.setString("bible_view_swipe_mode", mode)
+        }
     }
 
     @Test fun detachedReadinessFlushesWhenReattached() = withView { view, activity ->

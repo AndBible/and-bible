@@ -18,6 +18,8 @@ package net.bible.sharedui.assembly
 
 import androidx.compose.ui.unit.LayoutDirection
 import net.bible.sharedcore.settings.DeviceLocalPrefs
+import net.bible.sharedcore.util.languageTagFallbacks
+import net.bible.sharedcore.util.modernLanguageTag
 import net.bible.sharedui.strings.layoutDirectionForLanguage
 import net.bible.sharedui.strings.StringsData
 
@@ -33,17 +35,16 @@ object HostUiLanguage {
      */
     fun resolve(localePref: String?, preferred: List<String>, supported: Set<String>): String {
         val byLowercase = supported.associateBy { it.lowercase() }
-        val candidates = listOfNotNull(localePref?.takeIf { it.isNotBlank() }) + preferred
-        for (candidate in candidates) {
-            var tag = candidate.trim().replace('_', '-')
-            while (tag.isNotEmpty()) {
-                byLowercase[tag.lowercase()]?.let { return it }
-                val dash = tag.lastIndexOf('-')
-                if (dash <= 0) break
-                tag = tag.substring(0, dash)
-            }
-        }
-        return FALLBACK
+        return languageTagFallbacks(resolveTag(localePref, preferred, supported)).firstNotNullOfOrNull { byLowercase[it.lowercase()] }
+            ?: FALLBACK
+    }
+
+    /** The whole tag by which [resolve] found its answer: `zh-Hant-TW` also when [supported] has only `zh`. */
+    fun resolveTag(localePref: String?, preferred: List<String>, supported: Set<String>): String {
+        val lowercase = supported.mapTo(HashSet()) { it.lowercase() }
+        // The settings have the old codes of Hebrew and Indonesian, and the string tables the new ones.
+        return (listOfNotNull(localePref?.takeIf { it.isNotBlank() }) + preferred).map { modernLanguageTag(it) }
+            .firstOrNull { candidate -> languageTagFallbacks(candidate).any { it.lowercase() in lowercase } } ?: FALLBACK
     }
 
     /**
@@ -52,6 +53,10 @@ object HostUiLanguage {
      */
     fun isRtl(language: String): Boolean = layoutDirectionForLanguage(language) == LayoutDirection.Rtl
 }
+
+/** As [resolveDeviceUiLanguage], with the script and region that the user's choice has ([HostUiLanguage.resolveTag]). */
+internal fun resolveDeviceLanguageTag(settings: DeviceLocalPrefs, preferredLanguages: () -> List<String>): String =
+    HostUiLanguage.resolveTag(settings.getString("locale_pref", null), preferredLanguages(), StringsData.data.keys)
 
 /**
  * The one place the UI language is read from the device: `locale_pref`, the device languages, the string table.

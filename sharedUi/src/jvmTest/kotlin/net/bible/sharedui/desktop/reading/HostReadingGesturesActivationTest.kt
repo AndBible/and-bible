@@ -46,7 +46,7 @@ class HostReadingGesturesActivationTest {
     private var touched = 0
     private val fullScreen = ReadingFullScreen()
     private val gestures = HostReadingGestures(
-        fullScreen, NoSettings, { false }, { _, _ -> },
+        fullScreen, NoSettings, { false }, { _, _, _ -> },
         onPaneTouched = { touched++ }, onPaneActivated = { activated += it },
     )
 

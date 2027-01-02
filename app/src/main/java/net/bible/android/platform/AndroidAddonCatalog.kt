@@ -22,6 +22,8 @@ import net.bible.sharedlogic.platform.AddonBackgroundImage
 import net.bible.sharedlogic.platform.BackgroundImageCatalog
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.AddonReadingPlan
+import net.bible.sharedlogic.platform.KnowledgeGraphAddon
+import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import net.bible.sharedlogic.platform.StrongsAddonRef
 import okio.Path.Companion.toOkioPath
 
@@ -40,4 +42,8 @@ class AndroidAddonCatalog : AddonCatalog, BackgroundImageCatalog {
         }
 
     override val strongsAddons: List<StrongsAddonRef> get() = AndBibleAddons.providedStrongs
+
+    override val knowledgeGraphBases: List<KnowledgeGraphAddon> get() = AndBibleAddons.providedKnowledgeGraphs
+
+    override val knowledgeGraphLanguages: List<KnowledgeGraphLanguageAddon> get() = AndBibleAddons.providedKnowledgeGraphLanguages
 }

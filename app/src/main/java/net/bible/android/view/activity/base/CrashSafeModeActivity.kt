@@ -17,7 +17,6 @@
 package net.bible.android.view.activity.base
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -31,6 +30,7 @@ import net.bible.android.control.report.StartupCrashGuard
 import net.bible.android.control.report.LAST_CRASH_LOGCAT_FILE
 import net.bible.android.control.report.LAST_CRASH_SCREENSHOT_FILE
 import net.bible.android.control.report.StartupCrashStore
+import net.bible.android.view.activity.startupComponent
 import java.io.File
 
 /**
@@ -149,7 +149,7 @@ class CrashSafeModeActivity : Activity() {
         }
 
         internal fun restartIntent(context: Context, openBackup: Boolean): Intent =
-            Intent.makeRestartActivityTask(ComponentName(context, net.bible.android.activity.StartupActivity::class.java)).apply {
+            Intent.makeRestartActivityTask(startupComponent(context)).apply {
                 if (openBackup) putExtra(EXTRA_OPEN_BACKUP, true)
             }
 

@@ -8,11 +8,12 @@ afterEach(() => { for (const wrapper of wrappers.splice(0)) wrapper.unmount(); }
 
 function keyboard() {
     const commands = [];
+    const scrollToTextEnd = vi.fn(() => true);
     let api;
     wrappers.push(mount(defineComponent({
         setup() {
             api = useKeyboard({onKeyDown: key => commands.push(key), setEditing: vi.fn()},
-                {doScrolling: vi.fn()}, ref(20));
+                {doScrolling: vi.fn()}, ref(20), scrollToTextEnd);
             return () => null;
         },
     })));
@@ -21,7 +22,7 @@ function keyboard() {
         document.dispatchEvent(event);
         return event;
     };
-    return {commands, api, press};
+    return {commands, api, press, scrollToTextEnd};
 }
 
 describe("reading shortcut ownership", () => {

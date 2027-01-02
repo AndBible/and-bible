@@ -1,5 +1,8 @@
 package net.bible.service.legacymigration.map
 
+import org.crosswire.jsword.passage.VerseRange
+import org.crosswire.jsword.passage.VerseRangeFactory
+import net.bible.service.db.KjvaMappingChanges
 import androidx.room3.useReaderConnection
 import androidx.sqlite.execSQL
 import java.io.File
@@ -349,6 +352,34 @@ class BookmarksMapperTest {
             assertEquals(0, written, what)
             assertEquals(v1Mismatch, skipped, what)
         }
+    }
+
+    /** #4471, #4449: the Swift app mapped these verses with the tables from before their correction. */
+    @Test
+    fun verifiedMappingV1WithTheFormerMappingIsMigratedWithTheCurrentOne() {
+        var id = 10
+        for (name in KjvaMappingChanges.versifications) for (ordinal in KjvaMappingChanges.changedOrdinals(name)) {
+            val verse = Verse(Versifications.instance().getVersification(name)!!, ordinal)
+            val former = KjvaMappingChanges.formerKjvaOrdinal(verse)!!
+            val report = MigrationReport()
+            val row = v1Row(id++, name, ordinal, ordinal, kjvaStart = former, kjvaEnd = former)
+            val stage = BookmarksMapper().build(data(bible = listOf(row)), report)
+            assertEquals(emptyList(), report.entries.filterIsInstance<ReportEntry.Skipped>(), "$name ${verse.getOsisID()}")
+            val current = verse.toV11n(KJVA).ordinal
+            assertEquals(listOf(current to current), stage.bibleBookmarks.map { it.kjvOrdinalStart to it.kjvOrdinalEnd }, "$name ${verse.getOsisID()}")
+            // Any other value is still no proof.
+            assertEquals(0 to v1Mismatch, trustOutcome(v1Row(id++, name, ordinal, ordinal, kjvaStart = former + 40, kjvaEnd = former + 40)))
+        }
+    }
+
+    @Test
+    fun aRangeThatTheFormerMappingTurnedAroundIsMigratedInOrder() {
+        val catholic = Versifications.instance().getVersification("Catholic")!!
+        val range = VerseRangeFactory.fromString(catholic, "Hos.12.1-Hos.12.2")
+        val former = KjvaMappingChanges.formerKjvaRange(range)!!
+        val row = v1Row(10, "Catholic", range.start.ordinal, range.end.ordinal, kjvaStart = former.start.ordinal, kjvaEnd = former.end.ordinal)
+        val bookmark = BookmarksMapper().build(data(bible = listOf(row)), MigrationReport()).bibleBookmarks.single()
+        assertEquals("Hos.11.12-Hos.12.1", VerseRange(KJVA, Verse(KJVA, bookmark.kjvOrdinalStart), Verse(KJVA, bookmark.kjvOrdinalEnd)).getOsisRef())
     }
 
     @Test

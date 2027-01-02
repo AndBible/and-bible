@@ -146,3 +146,42 @@ describe("margin page turns of a double tap (#4083)", () => {
         expect(scroll.y).toBe(turned);
     });
 });
+
+describe("page turns beside an element with gestures of its own", () => {
+    let map;
+    beforeEach(() => {
+        map = document.createElement("div");
+        map.setAttribute("data-own-gestures", "");
+        document.body.append(map);
+    });
+    afterEach(() => map.remove());
+
+    function finger(type, target, x) {
+        const event = new Event(type, {bubbles: true});
+        Object.defineProperty(event, "touches", {value: {length: type === "touchstart" ? 1 : 0}});
+        Object.defineProperty(event, "changedTouches", {value: [{clientX: x, clientY: 100}]});
+        target.dispatchEvent(event);
+    }
+    function swipe(target, from) {
+        finger("touchstart", target, from);
+        finger("touchend", target, from - 200);
+    }
+
+    it("are made by volume keys and by swipes on the text, however often the map was moved before", () => {
+        mountView(false);
+        for (let i = 0; i < 3; i++) swipe(map, 300);
+        emit("scroll_down");
+        emit("scroll_up");
+        swipe(document.body, 350);
+        emit("scroll_down", {x: 350, y: 100});
+        expect(scroll.positions).toHaveLength(3);
+    });
+
+    it("are not made by a swipe on the map", () => {
+        mountView(false);
+        swipe(map, 300);
+        emit("scroll_down", {x: 300, y: 100});
+        emit("scroll_up", {x: 300, y: 100});
+        expect(scroll.positions).toHaveLength(0);
+    });
+});

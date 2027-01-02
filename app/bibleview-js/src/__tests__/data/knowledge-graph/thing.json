@@ -1,0 +1,126 @@
+{
+  "type": "entity",
+  "key": "thing:bell",
+  "entityType": "thing",
+  "name": "The bell",
+  "originalNames": [],
+  "aliases": [],
+  "summary": null,
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 3,
+      "offset": 0,
+      "name": "Gen"
+    }
+  ],
+  "sections": [
+    {
+      "id": "events",
+      "items": [
+        {
+          "ref": {
+            "key": "event:bell-feast",
+            "type": "event",
+            "name": "The bell feast",
+            "summary": "Alef gives the bell at Holm."
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001025,
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
+          },
+          "label": null,
+          "role": "offered",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "words",
+      "items": [
+        {
+          "ref": null,
+          "verses": null,
+          "label": "H9033",
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001012,
+            "last": 1001012,
+            "osis": "Gen.1.12",
+            "name": "Gen 1:12"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001014,
+            "last": 1001014,
+            "osis": "Gen.1.14",
+            "name": "Gen 1:14"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001020,
+            "last": 1001020,
+            "osis": "Gen.1.20",
+            "name": "Gen 1:20"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 3,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ],
+  "views": []
+}

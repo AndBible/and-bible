@@ -22,7 +22,8 @@ data class DocumentFolderExport(val folderName: String, val pages: List<MyDocume
  * `DocumentFile` or the backup save-or-share flow on Android. Host-scoped: the Android implementation needs the
  * Activity. The picking itself goes through [DocumentPicker].
  *
- * Methods throw on an I/O failure; the host reports it to the user.
+ * Methods throw on an I/O failure; the host reports it to the user. A folder export first writes everything it can
+ * ([forEachThenThrow]). A cancelled folder pick never reaches this port.
  */
 @kotlin.native.HiddenFromObjC
 interface MyDocumentFiles {

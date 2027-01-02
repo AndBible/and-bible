@@ -17,6 +17,7 @@
 package net.bible.sharedui.reading.host
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,6 +45,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -146,6 +148,9 @@ class ReadingHostCompositionTest {
         fullScreen: androidx.compose.runtime.State<Boolean> = mutableStateOf(false),
         onExitFullScreen: (() -> Unit)? = null,
         onRailLayoutChanged: (Set<String>, Set<String>?) -> Unit = { _, _ -> },
+        searchSheetFullScreen: androidx.compose.runtime.State<Boolean>? = null,
+        searchWindowLimit: MutableStateFlow<net.bible.sharedui.reading.host.slots.ResultsWindowLimit?> = MutableStateFlow(null),
+        searchSheetSlot: @Composable () -> Unit = {},
     ): ReadingHostDeps {
         val icon = ColorPainter(Color.Gray)
         return ReadingHostDeps(
@@ -165,7 +170,57 @@ class ReadingHostCompositionTest {
             fullScreen = fullScreen,
             onExitFullScreen = onExitFullScreen,
             onRailLayoutChanged = onRailLayoutChanged,
+            searchSheetVisible = MutableStateFlow(searchSheetFullScreen != null),
+            searchSheetFullScreen = { searchSheetFullScreen?.value == true },
+            searchWindowLimit = searchWindowLimit,
+            onSearchWindowLimitShown = { searchWindowLimit.value = null },
+            searchSheetSlot = searchSheetSlot,
         )
+    }
+
+    // The host clears the pending limit at once; the message must outlive that.
+    @Test
+    fun aWindowWithOnlyTheFirstResultsSaysSo() = runComposeUiTest {
+        val limit = MutableStateFlow<net.bible.sharedui.reading.host.slots.ResultsWindowLimit?>(null)
+        val deps = deps(newState(), controller("w1"), searchWindowLimit = limit)
+        setContent {
+            Themed {
+                CompositionLocalProvider(LocalReadingPane provides { _, modifier -> Box(modifier) }) { ReadingHost(deps) }
+            }
+        }
+        limit.value = net.bible.sharedui.reading.host.slots.ResultsWindowLimit(1000, 4321)
+        waitForIdle()
+        onNodeWithText("The window shows the first 1000 of 4321 results").assertIsDisplayed()
+        assertEquals(null, limit.value)
+    }
+
+    // #4434: the results fill the window in both directions (a sheet is at most 640 dp wide and 60 % high), and
+    // switching back and forth keeps the sheet open and its content composed.
+    @Test
+    fun fullScreenSearchSheetFillsAWideWindowAndReturnsToASheet() = runDesktopComposeUiTest(width = 1400, height = 900) {
+        val full = mutableStateOf(false)
+        val compositions = mutableListOf<Unit>()
+        val deps = deps(newState(), controller("w1"), searchSheetFullScreen = full) {
+            androidx.compose.runtime.remember { compositions += Unit }
+            Box(androidx.compose.ui.Modifier.fillMaxSize().testTag("results"))
+        }
+        setContent {
+            Themed {
+                CompositionLocalProvider(LocalReadingPane provides { _, modifier -> Box(modifier) }) { ReadingHost(deps) }
+            }
+        }
+        fun bounds() = onNodeWithTag("results").fetchSemanticsNode().boundsInRoot
+        val sheet = bounds()
+        assertEquals(640f, sheet.width, 1f)
+        assertEquals(540f, sheet.height, 1f)
+        assertEquals(900f, sheet.bottom, 1f)
+
+        runOnIdle { full.value = true }
+        assertEquals(androidx.compose.ui.geometry.Rect(0f, 0f, 1400f, 900f), bounds())
+
+        runOnIdle { full.value = false }
+        assertEquals(sheet, bounds())
+        assertEquals(1, compositions.size)
     }
 
     @Composable

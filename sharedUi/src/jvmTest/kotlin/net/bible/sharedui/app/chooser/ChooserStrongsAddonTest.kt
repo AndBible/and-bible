@@ -104,7 +104,7 @@ class ChooserStrongsAddonTest {
                 @Suppress("UNCHECKED_CAST")
                 if (name == "docRows") (args[0] as List<Book>).let { books -> DocRowMapper(downloads, books).let { m -> books.map(m::toDocRow) } } else null
             },
-            { _, _, _ -> }, { error("unused") }, { control }, { downloads }, { FakeBookFactory(stub()) }, { stub() },
+            { _, _, _ -> }, { error("unused") }, { control }, { downloads }, { FakeBookFactory(stub()) }, { stub() }, { stub() },
         )
         val controller = ChooserHost::class.java.declaredMethods.single { it.name == "chooseDocumentControllerFor" }
             .apply { isAccessible = true }.invoke(host, DocTypeFilter.ALL, { _: Any -> error("nothing is opened") }) as DocumentSelectionController

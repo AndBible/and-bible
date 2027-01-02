@@ -30,7 +30,10 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.savedstate.read
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
 import net.bible.sharedcore.nav.NavRoutes
@@ -39,11 +42,14 @@ import net.bible.sharedcore.navigation.DictRow
 import net.bible.sharedcore.navigation.DocTypeFilter
 import net.bible.sharedcore.navigation.DocumentSelectionController
 import net.bible.sharedcore.navigation.anySelectedDeletable
+import net.bible.sharedcore.navigation.anySelectedSearchable
+import net.bible.sharedui.navigation.KnowledgeGraphChooserController
 import net.bible.sharedui.PlatformBackHandler
 import net.bible.sharedui.nav.NavResultChannel
 import net.bible.sharedui.nav.popOrExitFrom
 import net.bible.sharedui.navigation.ChooseDictionaryWordScreen
 import net.bible.sharedui.navigation.DocumentSelectionScreen
+import net.bible.sharedui.navigation.KnowledgeGraphChooserScreen
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.strings.Strings
 
@@ -96,7 +102,8 @@ class ChooseDictionaryWordDeps(
  * - [loadDocuments] is classic's `lifecycleScope.launch { loadDocuments() }` (`:136-138`): a JSword
  *   `SwordDocumentFacade.documents` scan flattened through `DocRowMapper`, pushed onto the controller
  *   and mirrored host-side in the `docId -> Book` map every seam below reads. The arm owns only WHEN
- *   it runs (once per entry, as classic ran it once per Activity).
+ *   it runs (once per entry, as classic ran it once per Activity). It does not return while the entry is
+ *   shown: it loads the list again when the knowledge graph comes or goes.
  * - [topBarActions] is classic's `OverflowMenu()` (`:373-392`) -- Download / Backup modules /
  *   Install zip. Host-composed in full, like
  *   [net.bible.sharedui.download.nav.CloudDocumentsDeps.topBarActions]: every row needs an
@@ -141,8 +148,8 @@ class ChooseDocumentDeps(
  * [net.bible.sharedui.mydocuments.nav.MyDocumentsNavDeps]: [exitHost] and [setWindowTitle] are
  * graph-wide, the result channels next, then one nested holder per destination.
  *
- * **One channel per destination** (design §6.2): the key channel is the dictionary word chooser's,
- * once shared with the full-screen general-book and map key choosers (removed by #4172: those keys
+ * **One channel per destination** (design §6.2): the key channel is the dictionary word and knowledge graph
+ * choosers', once shared with the full-screen general-book and map key choosers (removed by #4172: those keys
  * are chosen in the reading view's key-list quick sheet) and the passage grid (removed by #4169).
  */
 class ChooserNavDeps(
@@ -163,7 +170,7 @@ class ChooserNavDeps(
      */
     val setWindowTitle: (String) -> Unit,
     /**
-     * The dictionary word chooser's key channel -- see this class's own kdoc, and
+     * The dictionary word and knowledge graph choosers' key channel -- see this class's own kdoc, and
      * [NavResultChannel]'s for the two branches `deliver` can take. Design §1.1 rules out the exit
      * branch for this slice entirely: the host's `exitWithResult` for this channel is an `error(...)`,
      * so a destination reached with no parent entry fails loudly instead of silently packing an
@@ -176,6 +183,14 @@ class ChooserNavDeps(
     val chooseDictionaryWord: ChooseDictionaryWordDeps,
     // — CHOOSE DOCUMENT —
     val chooseDocument: ChooseDocumentDeps,
+    // — KNOWLEDGE GRAPH CHOOSER —
+    val knowledgeGraphChooser: KnowledgeGraphChooserDeps,
+)
+
+class KnowledgeGraphChooserDeps(
+    val title: String,
+    /** A new controller for each entry; nothing is read before the screen runs it. */
+    val controllerFor: () -> KnowledgeGraphChooserController,
 )
 
 /**
@@ -212,8 +227,8 @@ private fun chooserTypeFilterLabels(strings: Strings): List<Pair<DocTypeFilter, 
 // ——————————————————————————————————————————————————————————————————————————————————————————————
 
 /**
- * The chooser destinations (dictionary word and choose document), registered into the app's single
- * `NavHost` by the host Activity.
+ * The chooser destinations (dictionary word, knowledge graph and choose document), registered into the app's
+ * single `NavHost` by the host Activity.
  *
  * **Nothing routes to any of them yet.** `ScreenLauncher.MIGRATED` is untouched until nav-graph
  * slice 7 Task 8, the reading destination that consumes the channels arrives in Task 9, and
@@ -270,6 +285,34 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onSelect = controller::select,
             onDismissError = controller::dismissError,
             onNavigateUp = { navController.popOrExit(entry, deps.exitHost) },
+        )
+    }
+
+    // ——— KNOWLEDGE GRAPH CHOOSER ———
+    composable(route = NavRoutes.KNOWLEDGE_GRAPH_CHOOSER) { entry ->
+        val d = deps.knowledgeGraphChooser
+        // Kept when Android recreates the activity: folding, a split-screen resize, a dark mode switch.
+        val controller = rememberSaveable(
+            saver = listSaver(save = { it.save() }, restore = { saved -> d.controllerFor().apply { restore(saved) } }),
+        ) { d.controllerFor() }
+        LaunchedEffect(d.title) { deps.setWindowTitle(d.title) }
+        LaunchedEffect(controller) { controller.run() }
+        val state by controller.state.collectAsState()
+
+        KnowledgeGraphChooserScreen(
+            title = d.title,
+            state = state,
+            onQueryChange = controller::setQuery,
+            onTypeChange = controller::setType,
+            onToggle = controller::toggle,
+            onSelect = { key ->
+                deps.keyChooserResults.deliver(
+                    navController,
+                    entry,
+                    KeyChooserResult(key = key.toString(), book = KnowledgeGraphBookManager.INITIALS),
+                )
+            },
+            onBack = { navController.popOrExit(entry, deps.exitHost) },
         )
     }
 
@@ -381,6 +424,7 @@ fun NavGraphBuilder.chooserNavGraph(navController: NavHostController, deps: Choo
             onSelectionUnlock = controller::unlock,
             unlockVisible = displayed.firstOrNull { it.docId in selectedIds }?.enciphered == true,
             deleteVisible = anySelectedDeletable(displayed, selectedIds),
+            deleteIndexVisible = anySelectedSearchable(displayed, selectedIds),
             onDismissError = controller::dismissError,
             onConfirmDialog = controller::confirmDialog,
             onDismissDialog = controller::dismissDialog,

@@ -100,16 +100,22 @@ import type {NoteEditorContext} from "@/components/EditableText.vue";
 import {debounce} from "lodash";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {findScrollContainer, scrollEditorToolbarIntoView, useCursorInLowField, useToolbarTouches} from "@/composables/editor-toolbar";
+import {findScrollContainer, isInsideOwnScrollBox, scrollEditorToolbarIntoView, useCursorInShrinkingField, useToolbarTouches} from "@/composables/editor-toolbar";
 import {useNoteSave} from "@/composables/note-save";
 
 const props = withDefaults(defineProps<{
     text: string,
     noteEditorContext?: NoteEditorContext | null,
     contentTypeName?: string
+    /** Opened with a tap and not with a button. */
+    tapped?: boolean
+    /** A whole page, not a note: the cursor starts at its start and nothing scrolls. */
+    atStart?: boolean
 }>(), {
     noteEditorContext: null,
-    contentTypeName: "MARKDOWN"
+    contentTypeName: "MARKDOWN",
+    tapped: false,
+    atStart: false
 });
 const emit = defineEmits(["save", "close"]);
 
@@ -125,7 +131,7 @@ const textStyleWrapperEl = ref<HTMLElement | null>(null);
 const indentWrapperEl = ref<HTMLElement | null>(null);
 
 useToolbarTouches(() => actionbarEl.value);
-useCursorInLowField(() => textareaEl.value);
+useCursorInShrinkingField(() => textareaEl.value);
 
 const inputText = ref<InstanceType<typeof InputText> | null>(null);
 const strings = useStrings();
@@ -606,8 +612,16 @@ function onDocumentClick(e: MouseEvent) {
 }
 
 onMounted(() => {
-    textareaEl.value?.focus();
+    const ta = textareaEl.value;
+    if (ta) {
+        if (props.atStart) ta.setSelectionRange(0, 0);
+        // The cursor of a note is at its end: after a tap the focus does not jump there. In a box of its own, such as
+        // the bookmark's window, only the box scrolls.
+        ta.focus({preventScroll: props.atStart || (props.tapped && !isInsideOwnScrollBox(ta))});
+    }
     autoResize();
+    // Opened with the edit button: no keyboard may open to resize the view, so the toolbar is shown at once.
+    if (!props.tapped && !props.atStart) scrollToCursor();
     editorMode.value++;
     window.visualViewport?.addEventListener("resize", onViewportResize);
     document.addEventListener("click", onDocumentClick, true);

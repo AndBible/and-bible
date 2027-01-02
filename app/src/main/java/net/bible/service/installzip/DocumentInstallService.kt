@@ -29,9 +29,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import android.provider.OpenableColumns
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +44,9 @@ import net.bible.android.activity.R
 import net.bible.android.control.activity.ActivityCenter
 import net.bible.android.control.activity.ZipInstallActivityAdapter
 import net.bible.android.control.event.UserMessages
+import net.bible.android.view.activity.installzip.installZipColumn
+import net.bible.android.view.activity.installzip.installZipDisplayName
+import net.bible.android.view.activity.installzip.startPassingGrant
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.service.device.notificationActivityIntent
@@ -63,6 +67,7 @@ import okio.Path.Companion.toOkioPath
 import okio.source
 import java.io.FileNotFoundException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 private const val NOTIFICATION_ID = 7
 
@@ -90,6 +95,10 @@ class DocumentInstallService : Service() {
 
     companion object {
         private const val EXTRA_ACTION = "sourceAction"
+        private const val EXTRA_SUBMISSION = "submission"
+
+        /** The [startAndAwait] callers, by the id their start Intent carries. */
+        private val submissions = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
         /** Number of currently-bound host UIs (Plan B increments/decrements this while a
          *  screen is actively observing [controller]). Zero here -- this task only defines the
@@ -168,7 +177,25 @@ class DocumentInstallService : Service() {
 
         /** Builds [enqueueIntent] and starts this Service with it. */
         fun start(context: Context, uris: List<Uri>, action: String? = null) {
-            startServiceCompat(context, enqueueIntent(context, uris, action))
+            startPassingGrant(enqueueIntent(context, uris, action)) { startServiceCompat(context, it) }
+        }
+
+        /**
+         * [start], then waits until every job of this submission has ended. The [controller]'s queue cannot tell that:
+         * a job that fails at once can be added and removed before an observer looks. Cancelling the caller stops only
+         * the waiting.
+         */
+        suspend fun startAndAwait(context: Context, uris: List<Uri>, action: String? = null) {
+            val id = UUID.randomUUID().toString()
+            val done = CompletableDeferred<Unit>()
+            submissions[id] = done
+            try {
+                val intent = enqueueIntent(context, uris, action).putExtra(EXTRA_SUBMISSION, id)
+                startPassingGrant(intent) { startServiceCompat(context, it) }
+                done.await()
+            } finally {
+                submissions.remove(id)
+            }
         }
 
         /**
@@ -224,7 +251,11 @@ class DocumentInstallService : Service() {
         val action = intent?.getStringExtra(EXTRA_ACTION)
         val sources = uris.map { uri -> buildSource(uri, action) }
         val deps = buildDeps()
-        serviceScope.launch { controller.enqueue(sources, deps) }
+        val submission = intent?.getStringExtra(EXTRA_SUBMISSION)
+        // Undispatched: the jobs are listed and their worker started before this returns, so a Service that stops right
+        // after cannot drop them. Completion of any kind releases a waiter, also when the Service goes away.
+        serviceScope.launch(start = CoroutineStart.UNDISPATCHED) { controller.enqueue(sources, deps) }
+            .invokeOnCompletion { submission?.let { submissions[it]?.complete(Unit) } }
         return START_NOT_STICKY
     }
 
@@ -240,25 +271,9 @@ class DocumentInstallService : Service() {
     // --- InstallSource / JobDeps wiring (mirrors classic InstallZip's collaborators) ---
 
     private fun buildSource(uri: Uri, action: String?): InstallSource =
-        InstallSource(uri.toString(), action, getDisplayName(uri), getMimeType(uri), uri.lastPathSegment)
-
-    /** Mirrors classic `InstallZip.getDisplayName` exactly. */
-    private fun getDisplayName(uri: Uri): String? =
-        contentResolver.query(uri, null, null, null, null)?.use {
-            if (it.isLast) return null
-            it.moveToFirst()
-            val idx = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (idx < 0) null else it.getString(idx)
-        }
-
-    /** Mirrors classic `InstallZip.getMimeType` exactly. */
-    private fun getMimeType(uri: Uri): String? =
-        contentResolver.query(uri, null, null, null, null)?.use {
-            if (it.isLast) return null
-            it.moveToFirst()
-            val idx = it.getColumnIndex("mime_type")
-            if (idx < 0) null else it.getString(idx)
-        }
+        InstallSource(
+            uri.toString(), action, installZipDisplayName(this, uri), installZipColumn(this, uri, "mime_type"), uri.lastPathSegment,
+        )
 
     private fun buildDeps(): InstallServiceController.JobDeps = InstallServiceController.JobDeps(
         acquireDir = File(cacheDir, "installzip").toOkioPath(),

@@ -110,7 +110,7 @@ export type Config = {
     showPageButtons: boolean,
 }
 
-export type BibleModalButtonId = "BOOKMARK"|"BOOKMARK_NOTES"|"MY_NOTES"|"SHARE"|"COMPARE"|"SPEAK"|"MEMORIZE"|"ADD_MEMORIZATION_TARGET"|"REMOVE_MEMORIZATION_TARGET"|"ADD_PARAGRAPH_BREAK"|"LLM_ACTION"
+export type BibleModalButtonId = "BOOKMARK"|"BOOKMARK_NOTES"|"MY_NOTES"|"SHARE"|"COMPARE"|"SPEAK"|"MEMORIZE"|"EXPLORE"|"ADD_MEMORIZATION_TARGET"|"REMOVE_MEMORIZATION_TARGET"|"ADD_PARAGRAPH_BREAK"|"LLM_ACTION"
 export type GenericModalButtonId = "BOOKMARK"|"BOOKMARK_NOTES"|"SPEAK"|"ADD_PARAGRAPH_BREAK"|"LLM_ACTION"
 export type ModalButtonId = BibleModalButtonId | GenericModalButtonId
 
@@ -186,6 +186,18 @@ export function bibleViewRootClasses(appSettings: AppSettings): Record<string, b
     };
 }
 
+/** What the installed Bible knowledge graph offers; [available] is false and the lists are empty when there is none. */
+export type KnowledgeGraphSettings = {
+    available: boolean,
+    /** Entity types present in the graph, e.g. person, place. */
+    types: string[],
+    /** Optional data the graph has, e.g. locations, times. */
+    features: string[],
+}
+
+/** The kind of tab chosen last in the Strong's document: a knowledge graph page or a dictionary. */
+export type StrongsTabKind = "entity" | "dictionary"
+
 export type AppSettings = {
     isBottomWindow: boolean,
     topOffset: number,
@@ -231,6 +243,8 @@ export type AppSettings = {
      */
     strongHighlights: boolean,
     strongsNumbering: StrongsNumbering,
+    knowledgeGraph: KnowledgeGraphSettings,
+    strongsLastTabKind: StrongsTabKind,
 }
 
 export type CalculatedConfig = Ref<{
@@ -238,6 +252,8 @@ export type CalculatedConfig = Ref<{
     topMargin: number
     marginLeft: number
     marginRight: number
+    /** The height of the window without the toolbars. */
+    pageHeight: number
 }>
 
 export function useConfig(documentType: Ref<BibleViewDocumentType>) {
@@ -347,6 +363,8 @@ export function useConfig(documentType: Ref<BibleViewDocumentType>) {
         themeColors: null,
         strongHighlights: false,
         strongsNumbering: "AS_IN_BIBLE",
+        knowledgeGraph: {available: false, types: [], features: []},
+        strongsLastTabKind: "entity",
     });
 
     function calcMmInPx() {

@@ -17,6 +17,7 @@
 
 package net.bible.sharedui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -82,6 +83,9 @@ fun AbOverflowMenu(
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
-    AbActionIcon(Icons.Filled.MoreVert, contentDescription = contentDescription ?: LocalStrings.current.menu) { expanded = true }
-    AbDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) { content { expanded = false } }
+    // The menu opens at its parent's bounds: the Box keeps them the button's, whatever row this is placed in (#4434).
+    Box {
+        AbActionIcon(Icons.Filled.MoreVert, contentDescription = contentDescription ?: LocalStrings.current.menu) { expanded = true }
+        AbDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) { content { expanded = false } }
+    }
 }

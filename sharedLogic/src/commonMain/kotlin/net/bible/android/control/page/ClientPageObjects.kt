@@ -58,6 +58,10 @@ import org.crosswire.jsword.versification.BibleBook
 import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.Versification
 import kotlin.uuid.Uuid
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KgTab
+import net.bible.sharedlogic.knowledgegraph.KgVerseNames
+import net.bible.sharedlogic.knowledgegraph.toJson
 import kotlin.math.abs
 import net.bible.sharedcore.bookmark.BookmarkDisplayStyle
 
@@ -80,6 +84,10 @@ val VerseRange.abbreviated: String get() = withMonitor(bookNameMonitor) {
         BookName.setFullBookName(wasFullBookName)
     }
 }
+
+/** The names of the verses of knowledge graph pages in the numbers of [versification], short as [abbreviated], and of their books. */
+fun knowledgeGraphVerseNames(versification: Versification) =
+    KgVerseNames(versification, { it.abbreviated }, { versification.getShortName(it) }, { versification.getLongName(it) })
 
 interface Document {
     suspend fun contentMap(): Map<String, Any>
@@ -148,7 +156,7 @@ open class OsisDocument(
 ): Document {
     override suspend fun contentMap(): Map<String, String> {
         val ordinals = if (book.bookCategory != BookCategory.BIBLE)
-            SwordContentFacade.ordinalRangeFor(book, key, strings = org.koin.mp.KoinPlatform.getKoin().get())
+            net.bible.service.sword.mydocument.keepOpenForText(book) { SwordContentFacade.ordinalRangeFor(book, key, strings = org.koin.mp.KoinPlatform.getKoin().get()) }
         else null
         return contentHashMap(ordinals).toMutableMap().apply {
             book.epubBackend?.let {
@@ -265,13 +273,27 @@ class BibleDocument(
     }
 }
 
+/** A page of the knowledge graph; [key] is the string of its `KgKey`. */
+class KnowledgeGraphDocument(val page: KgPage, val key: String): SynchronousDocument {
+    private val id = Uuid.random().toString()
+    override val asHashMap: Map<String, Any>
+        get() = mapOf(
+            "id" to wrapString(id),
+            "type" to wrapString("knowledge-graph"),
+            "key" to wrapString(key),
+            "page" to page.toJson(),
+        )
+}
+
 class MultiFragmentDocument(
     private val osisFragments: List<OsisFragment>,
     private val compare: Boolean = false,
-    private val state: String? = null
+    private val state: String? = null,
+    private val knowledgeGraph: List<KgTab> = emptyList(),
 ): SynchronousDocument {
     private val contentType: String? get() {
         if (compare) return null
+        if (knowledgeGraph.isNotEmpty()) return "strongs"
         val hasStrongs = osisFragments.any { it.isStrongsDictionary }
         val hasMorph = osisFragments.any { it.isMorphDictionary }
         return if (hasStrongs || hasMorph) "strongs" else null
@@ -285,7 +307,7 @@ class MultiFragmentDocument(
             "compare" to json.encodeToString(serializer(), compare),
             "contentType" to wrapString(contentType),
             "state" to (state ?: "undefined"),
-        )
+        ) + if (knowledgeGraph.isEmpty()) emptyMap() else mapOf("knowledgeGraph" to knowledgeGraph.toJson())
 }
 
 class MemorizeDocument(

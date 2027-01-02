@@ -134,8 +134,9 @@ class BibleGestureListener(
             when (swipeAction(flingEv.x > e2.x, CommonUtils.isRtl, CommonUtils.settings.bibleViewSwipeMode)) {
                 SwipeAction.NextChapter -> onNext()
                 SwipeAction.PreviousChapter -> onPrevious()
-                SwipeAction.PageDown -> bibleView.volumeDownPressed()
-                SwipeAction.PageUp -> bibleView.volumeUpPressed()
+                // Where the finger went down, and not flingEv, which can be a later point of the movement.
+                SwipeAction.PageDown -> bibleView.pageSwiped(down = true, e1.x, e1.y)
+                SwipeAction.PageUp -> bibleView.pageSwiped(down = false, e1.x, e1.y)
                 SwipeAction.None -> {}
             }
             return true

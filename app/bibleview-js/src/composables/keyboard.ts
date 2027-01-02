@@ -20,6 +20,7 @@ import {UseAndroid} from "@/composables/android";
 import {useScroll} from "@/composables/scroll";
 import {computed, ComputedRef, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {sortBy} from "lodash";
+import {isEditable} from "@/bridge/reading-escape";
 
 const altKeys: Set<string> = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyM", "KeyO"]);
 const ctrlKeys: Set<string> = new Set(["KeyC", "KeyF", "KeyB", "KeyW"]);
@@ -30,10 +31,15 @@ const handleJsSide: Set<string> = new Set(["ArrowUp", "ArrowDown"]);
 
 type KeyboardEventHandler = ((event: any) => boolean) | (() => boolean)
 
+/**
+ * @param scrollToTextEnd handles End pressed on [target] outside text fields; returns false when the key is for the
+ *     browser (a list of a dialog)
+ */
 export function useKeyboard(
     {onKeyDown, setEditing}: UseAndroid,
     {doScrolling}: ReturnType<typeof useScroll>,
-    lineHeight: ComputedRef<number>
+    lineHeight: ComputedRef<number>,
+    scrollToTextEnd: (target: EventTarget | null) => boolean,
 ) {
     const editorMode = ref(0);
     const isEditing = computed(() => editorMode.value > 0);
@@ -73,6 +79,14 @@ export function useKeyboard(
         }
         // Keep this chord contract aligned with sharedUi's ReadingShortcuts.kt. Command is not Control.
         if (e.metaKey || (e.ctrlKey && e.altKey)) return;
+        // The browser's own End goes to the end of the page, an empty space below the text (#4445).
+        if (e.key === "End" && !e.altKey && !e.shiftKey && !isEditable(e.target)) {
+            if (scrollToTextEnd(e.target)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            return;
+        }
         if (keys.has(e.code) || (e.altKey && altKeys.has(e.code)) || (e.ctrlKey && ctrlKeys.has(e.code))) {
             console.log("Base listener", e);
             let key = e.code;

@@ -81,7 +81,7 @@ class DesktopReadingInputImplTest {
             AppSettings::class.java.classLoader, arrayOf(AppSettings::class.java),
         ) { _, method, args -> if (method.name.startsWith("get")) args[1] else null } as AppSettings
         val gestures = HostReadingGestures(
-            ReadingFullScreen(), settings, { false }, { _, _ -> }, onPaneActivated = { activated += it },
+            ReadingFullScreen(), settings, { false }, { _, _, _ -> }, onPaneActivated = { activated += it },
         )
         val paneInput = DesktopReadingInputImpl(
             DesktopShortcuts(rec) { false }, DesktopReadingGestures({ gestures }), {}, x11Toolkit = false,
@@ -344,7 +344,7 @@ class DesktopReadingInputImplTest {
             }
         } as AppSettings
         val fullScreen = ReadingFullScreen()
-        val real = HostReadingGestures(fullScreen, settings, { false }, { _, _ -> }, onPaneTouched = {})
+        val real = HostReadingGestures(fullScreen, settings, { false }, { _, _, _ -> }, onPaneTouched = {})
         val wheelInput = DesktopReadingInputImpl(
             DesktopShortcuts(rec) { false }, DesktopReadingGestures({ real }), {}, x11Toolkit = false, clockMillis = { now },
         )

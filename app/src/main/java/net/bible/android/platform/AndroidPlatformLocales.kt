@@ -29,6 +29,9 @@ class AndroidPlatformLocales(
 ) : PlatformLocales {
     override val defaultLanguage: String get() = languageOf(defaultLocale())
 
+    /** `LocaleHelper` makes the language chosen in the app the default locale. */
+    override val languageTag: String get() = defaultLocale().toLanguageTag()
+
     override fun iso3ByIso2(): Map<String, String> =
         Locale.getISOLanguages().mapNotNull { iso2 ->
             try {

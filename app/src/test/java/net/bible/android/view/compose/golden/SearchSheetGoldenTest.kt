@@ -19,6 +19,11 @@ package net.bible.android.view.compose.golden
 
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import net.bible.sharedui.reading.host.SearchSheetFrame
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -52,6 +57,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [TEST_SDK], application = android.app.Application::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 class SearchSheetGoldenTest {
 
     /** A preview with a highlighted query term in the middle, so highlight styling shows. */
@@ -148,7 +154,26 @@ class SearchSheetGoldenTest {
     fun results_rtl() = captureRtl("SearchSheet", "results", heightDp = 400, content = sheet())
 
     @Test fun checkedResultTargetMenu() = captureMatrix("SearchSheet", "checkedResultTargetMenu") {
-        Column { SearchResultTargetMenuRows(true, {}, {}, {}) }
+        Column { SearchResultTargetMenuRows(true, {}, false, {}, {}, {}) }
+    }
+
+    @Test fun fullScreenChosenMenu() = captureMatrix("SearchSheet", "fullScreenChosenMenu") {
+        Column { SearchResultTargetMenuRows(false, {}, true, {}, {}, {}) }
+    }
+
+    // #4434: the list with "Full screen" chosen, on a whole phone screen: square corners, no reading text above.
+    @Test fun fullScreenResults() = captureMatrix("SearchSheet", "fullScreenResults", heightDp = 740) {
+        val many = List(4) { i -> rows.map { it.copy(referenceName = it.referenceName + if (i == 0) "" else "$i") } }.flatten()
+        Surface(Modifier.fillMaxSize(), color = BottomSheetDefaults.ContainerColor) {
+            SearchSheetFrame(fullScreen = true) { sheet(countLabel = "12 results", rows = many)() }
+        }
+    }
+
+    // A short list keeps its rows at the top and still fills the screen.
+    @Test fun fullScreenEmpty() = captureGolden("SearchSheet", "fullScreenEmpty", EDGE_MODE, heightDp = 740) {
+        Surface(Modifier.fillMaxSize(), color = BottomSheetDefaults.ContainerColor) {
+            SearchSheetFrame(fullScreen = true) { sheet(countLabel = "0 results", empty = true, rows = emptyList())() }
+        }
     }
 
     @Test fun loading() =

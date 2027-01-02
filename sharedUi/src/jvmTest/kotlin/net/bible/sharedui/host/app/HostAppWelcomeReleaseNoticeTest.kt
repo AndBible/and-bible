@@ -67,7 +67,7 @@ class HostAppWelcomeReleaseNoticeTest {
             Dispatchers.setMain(dispatcher)
             val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
             val restoreProject = snapshotProject()
-            val root = Files.createTempDirectory("host-welcome-notice")
+            val root = net.bible.sharedui.guardedTestRoot("host-welcome-notice")
             try {
                 System.setProperty("andbible.version", "6.0.7")
                 val paths = DesktopPaths({ name ->
@@ -133,7 +133,7 @@ class HostAppWelcomeReleaseNoticeTest {
                     }
                 }
             } finally {
-                HostReadingReady.resetForTest()
+                kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
                 net.bible.service.startup.ReadingAppInit.resetForTest()
                 DesktopAppStartup.resetForTest()
                 HostRootLinks.reset()
@@ -143,6 +143,7 @@ class HostAppWelcomeReleaseNoticeTest {
                 Dispatchers.resetMain()
                 if (previousVersion == null) System.clearProperty("andbible.version")
                 else System.setProperty("andbible.version", previousVersion)
+                net.bible.sharedui.requireNoSqliteViolations() // last: it must not keep the globals from being put back
             }
         }
     }

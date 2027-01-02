@@ -16,6 +16,7 @@
  */
 package net.bible.sharedui.cloud
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -362,7 +363,7 @@ private fun statusColor(status: CloudDocStatus): Color =
     } else Color(accentArgbFor(statusBaseArgb(status), LocalDisplayColorMode.current))
 
 @Composable
-private fun CloudDocRow(
+internal fun CloudDocRow(
     item: CloudDocItem,
     selectionMode: Boolean,
     selected: Boolean,
@@ -401,17 +402,20 @@ private fun CloudDocRow(
                 tint = statusColor(status), modifier = Modifier.size(20.dp))
             if (!selectionMode) {
                 var expanded by remember { mutableStateOf(false) }
-                IconButton(onClick = { expanded = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = strings.menu)
-                }
-                AbDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    documentMenuActions(item, syncEnabled).forEach { action ->
-                        val kind = actionLabelKind(action, item.localOnly, syncEnabled)
-                        AbMenuItem(
-                            text = actionLabel(kind, strings),
-                            onClick = { expanded = false; onAction(action) },
-                            icon = { Icon(cloudActionIcon(kind), contentDescription = null) },
-                        )
+                // The Box anchors the menu to the button, not to the whole row.
+                Box {
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = strings.menu)
+                    }
+                    AbDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                        documentMenuActions(item, syncEnabled).forEach { action ->
+                            val kind = actionLabelKind(action, item.localOnly, syncEnabled)
+                            AbMenuItem(
+                                text = actionLabel(kind, strings),
+                                onClick = { expanded = false; onAction(action) },
+                                icon = { Icon(cloudActionIcon(kind), contentDescription = null) },
+                            )
+                        }
                     }
                 }
             }

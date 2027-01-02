@@ -48,6 +48,7 @@
 </template>
 
 <script lang="ts" setup>
+import {selectedText} from "@/dom";
 import {computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {useCommon} from "@/composables";
@@ -91,7 +92,7 @@ const visibleButtonCount = ref(4);
 const modalButtons = computed<ModalButtonId[]>(() => {
     let allButtons: ModalButtonId[]
     if(verseInfo.value) {
-         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "LLM_ACTION", "MEMORIZE", "SHARE", "COMPARE", "MY_NOTES", "SPEAK", "ADD_PARAGRAPH_BREAK", "REMOVE_MEMORIZATION_TARGET"];
+         allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "LLM_ACTION", "MEMORIZE", "EXPLORE", "SHARE", "COMPARE", "MY_NOTES", "SPEAK", "ADD_PARAGRAPH_BREAK", "REMOVE_MEMORIZATION_TARGET"];
     } else {
          allButtons = ["BOOKMARK", "BOOKMARK_NOTES", "LLM_ACTION", "SPEAK", "ADD_PARAGRAPH_BREAK"];
     }
@@ -108,6 +109,9 @@ const modalButtons = computed<ModalButtonId[]>(() => {
         if (!allTargeted) {
             allButtons = allButtons.filter(b => b !== "REMOVE_MEMORIZATION_TARGET");
         }
+    }
+    if (!appSettings.knowledgeGraph.available) {
+        allButtons = allButtons.filter(b => b !== "EXPLORE");
     }
     if (!appSettings.llmConfigured) {
         allButtons = allButtons.filter(b => b !== "LLM_ACTION");
@@ -220,6 +224,9 @@ function handleButtonClick(buttonId: ModalButtonId) {
         case 'MEMORIZE':
             memorize();
             break;
+        case 'EXPLORE':
+            explore();
+            break;
         case 'REMOVE_MEMORIZATION_TARGET':
             removeMemorizationTarget();
             break;
@@ -250,11 +257,18 @@ function addBookmark() {
     emit("close");
 }
 
-// Compare, Memorize and My Notes open another view, usually in the links window, which leaves this page and its
+// Compare, Memorize, Explore and My Notes open another view, usually in the links window, which leaves this page and its
 // verse menu in place: close the menu as Bookmark and Note do (#4123).
 function compare() {
     if(verseInfo.value) {
         android.compare(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value);
+    }
+    emit("close");
+}
+
+function explore() {
+    if(verseInfo.value) {
+        android.exploreVerses(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value);
     }
     emit("close");
 }
@@ -308,11 +322,12 @@ function addParagraphBreak() {
 }
 
 function llmAction() {
-    const selectedText = window.getSelection()?.toString() ?? "";
+    const selection = window.getSelection();
+    const text = selection ? selectedText(selection) : "";
     if(verseInfo.value) {
-        android.llmAction(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value, selectedText);
+        android.llmAction(verseInfo.value.bookInitials, startOrdinal.value, endOrdinal.value, text);
     } else if(ordinalInfo.value) {
-        android.llmActionGeneric(ordinalInfo.value.bookInitials, ordinalInfo.value.osisRef, startOrdinal.value, endOrdinal.value, selectedText);
+        android.llmActionGeneric(ordinalInfo.value.bookInitials, ordinalInfo.value.osisRef, startOrdinal.value, endOrdinal.value, text);
     }
     emit("close");
 }

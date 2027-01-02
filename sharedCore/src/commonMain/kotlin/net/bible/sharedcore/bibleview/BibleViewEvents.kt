@@ -14,6 +14,9 @@ data class SetupContent(
     val osisRef: String?,
 )
 
+/** A point of the web view, from its top left corner, in density-independent pixels: CSS pixels when the page is not zoomed. */
+data class PagePoint(val x: Float, val y: Float)
+
 /**
  * Every native→JS BibleView event as a typed function (L2a spec §3.2 item 5). Key presence matches
  * what `BibleView.kt` sent before L2a (R3): keys omitted then are omitted here, keys sent as `null`
@@ -85,8 +88,18 @@ object BibleViewEvents {
     fun setConfig(payload: JsExpr) = emit("set_config", payload.js)
     fun setActive(isActive: Boolean, hasActiveIndicator: Boolean) =
         emit("set_active", obj("isActive" to isActive.toString(), "hasActiveIndicator" to hasActiveIndicator.toString()))
-    fun scrollUp() = emit("scroll_up")
-    fun scrollDown() = emit("scroll_down")
+    /**
+     * Turns the page back. A swipe says where it began ([swipeFrom]): the page ignores it when that is an element with
+     * gestures of its own, such as a map. Volume keys and other presses have no such point.
+     */
+    fun scrollUp(swipeFrom: PagePoint? = null) = scroll("scroll_up", swipeFrom)
+
+    /** Turns the page on, see [scrollUp]. */
+    fun scrollDown(swipeFrom: PagePoint? = null) = scroll("scroll_down", swipeFrom)
+
+    private fun scroll(event: String, swipeFrom: PagePoint?) =
+        if (swipeFrom == null) emit(event) else emit(event, obj("x" to num(swipeFrom.x), "y" to num(swipeFrom.y)))
+
     fun resetLoadingCount() = emit("reset_loading_count")
     fun removeRanges() = emit("remove_ranges")
     fun closeModals() = emit("close_modals")

@@ -49,7 +49,7 @@ class DesktopReadingGesturesTest {
     private val swipes = mutableListOf<Pair<String, SwipeAction>>()
     private var touched = 0
     private val activated = mutableListOf<String>()
-    private val real = HostReadingGestures(fullScreen, settings, { false }, { id, a -> swipes += id to a }, onPaneTouched = { touched++ }, onPaneActivated = { activated += it })
+    private val real = HostReadingGestures(fullScreen, settings, { false }, { id, a, _ -> swipes += id to a }, onPaneTouched = { touched++ }, onPaneActivated = { activated += it })
     private val gestures = DesktopReadingGestures({ real })
 
     @Test fun aClickInThePageActivatesItsWindowAndCountsAsATouch() {

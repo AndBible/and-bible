@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.serializer
 import net.bible.android.common.toV11n
 import net.bible.android.control.bookmark.BookmarkChange
+import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.page.BibleDocument
 import net.bible.android.control.page.ClientAiDocMarker
 import net.bible.android.control.page.ClientBibleBookmark
@@ -77,12 +78,13 @@ interface SessionEventRelayPlatform {
 
 /**
  * Forwards the controller change streams that concern one reading window (bookmarks, windows,
- * read status, memorization, reading-progress settings, AI document pages, workspace-settings edits) to JS. Moved out of
- * Android's `BibleView`; [start] and [stop] are called where `BibleView.listenEvents` flips.
+ * read status, memorization, reading-progress settings, AI document pages, workspace-settings edits, the knowledge
+ * graph) to JS. Moved out of Android's `BibleView`; [start] and [stop] are called where `BibleView.listenEvents` flips.
  *
- * Handlers run on the emitter's thread like the subscribers they replace; bookmark and AI document page changes
- * are handled in order on [BibleWindowSession.scope]. [stop] cancels the subscriptions only: their
- * jobs already queued keep running until the session is disposed ([BibleWindowSession.dispose] cancels its scope).
+ * Handlers run on the emitter's thread like the subscribers they replace, except knowledge graph changes (main thread);
+ * bookmark and AI document page changes are handled in order on [BibleWindowSession.scope]. [stop] cancels the
+ * subscriptions only: their jobs already queued keep running until the session is disposed
+ * ([BibleWindowSession.dispose] cancels its scope).
  */
 @kotlin.native.HiddenFromObjC
 class SessionEventRelay(
@@ -98,6 +100,8 @@ class SessionEventRelay(
     private val bookmarkChangeEvents: () -> Events<BookmarkChange> = { session.bookmarkControl.changes },
     /** A provider: [WorkspaceChanges.changes] is replaced by its test reset. */
     private val workspaceChanges: () -> Events<WorkspaceChange> = { WorkspaceChanges.changes },
+    /** A provider for the same reason: [DocumentChanges] replaces its streams on a test reset. */
+    private val knowledgeGraphChanges: () -> Events<Unit> = { DocumentChanges.knowledgeGraphChanged },
 ) {
     private val subscriptions = Subscriptions()
     private val bookmarkChanges by lazy { OrderedLauncher(session.scope) }
@@ -141,6 +145,9 @@ class SessionEventRelay(
         // The config carries workspace settings (StudyPad cursors, recent and auto-assign labels, compare hiding):
         // re-send it after an edit. Until #4285 only Android's BibleView listened, so iOS/desktop never moved the cursor.
         subscriptions.add(workspaceChanges().subscribe { if (it == WorkspaceChange.SettingsEdited) platform.updateConfig() })
+        // The config says what the knowledge graph offers. Its change is found on a background thread, and the config
+        // reads view state; `started` drops a change that was still on its way when the relay stopped.
+        subscriptions.add(knowledgeGraphChanges().subscribeOnMain { if (started) platform.updateConfig() })
     }
 
     /** A document being loaded may have been read before the change: it is sent again after it ([ChangesDuringLoad]). */
@@ -235,8 +242,9 @@ class SessionEventRelay(
             }
             is BookmarkChange.LabelUpserted -> {
                 val workspaceId = session.windowControl.windowRepository.id
-                val dao = DatabaseContainer.instance.workspaceDb.workspaceDao()
-                documentLoader.labelOverrides = dao.labelOverrides(workspaceId).associateBy { it.labelId }
+                documentLoader.labelOverrides = DatabaseContainer.keepOpen {
+                    DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId)
+                }.associateBy { it.labelId }
                 val overriddenLabel = change.label.withStyleOverrides(documentLoader.labelOverrides[change.label.id])
                 val labelStr = json.encodeToString(serializer(), ClientBookmarkLabel(overriddenLabel))
                 emit(BibleViewEvents.updateLabels(JsExpr("[$labelStr]")))

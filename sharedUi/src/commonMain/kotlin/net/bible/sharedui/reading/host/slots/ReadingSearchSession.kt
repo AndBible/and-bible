@@ -124,6 +124,7 @@ internal class ReadingSearchSession(
     resultsScope: CoroutineScope = scope,
     private val pollPause: suspend () -> Unit = { delay(SEARCH_INDEX_POLL_INTERVAL_MS) },
     private val indexValidationDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    val resultsFullScreen: SearchResultsFullScreen = SearchResultsFullScreen(settings),
 ) {
     private val bibleSearchService: BibleSearchService = services.bible
     internal val searchIndexService: SearchIndexService = services.index
@@ -350,6 +351,7 @@ internal class ReadingSearchSession(
             } else false
         },
         searchFailed = { forEpub -> (if (forEpub) epubSearchResults.failed else searchResults.failed).value },
+        resultsCoverField = { resultsFullScreen.on.value },
     )
 
     /** The cache lives as long as the process, so [dispose] ends this. */
@@ -778,10 +780,24 @@ internal class ReadingSearchSession(
         }
     }
 
-    /** "Open results in a window": every displayed match as one multi-document in the links window, then drop the sheet. */
+    private val _windowLimit = MutableStateFlow<ResultsWindowLimit?>(null)
+
+    /** Non-null while the message that a window holds only the first results is waiting to be shown. */
+    val windowLimit: StateFlow<ResultsWindowLimit?> = _windowLimit.asStateFlow()
+
+    fun windowLimitMessageShown() {
+        _windowLimit.value = null
+    }
+
+    /**
+     * "Open results in a window": the displayed matches as one multi-document in the links window, then drop the
+     * sheet. At most [MAX_ENTRIES_IN_WINDOW] passages; what is left out is told through [windowLimit].
+     */
     fun openSearchResultsInWindow() {
         val list = BookAndKeyList()
-        for (row in searchResults.displayed.value) {
+        val displayed = searchResults.displayed.value
+        val shown = displayed.take(rowsWithinWindowLimit(displayed.map { it.matches.size }))
+        for (row in shown) {
             for (match in row.matches) {
                 val book = resolveSearchResultBook(match.translationId) ?: continue
                 val key = try {
@@ -795,6 +811,7 @@ internal class ReadingSearchSession(
         }
         platform.showInLinksWindow(list)
         controller.closeSheet()
+        if (shown.size < displayed.size) _windowLimit.value = ResultsWindowLimit(shown.size, displayed.size)
     }
 
     /** The target book by initials, falling back to the first selected translation. */
@@ -987,6 +1004,32 @@ internal class ReadingSearchSession(
     internal companion object {
         const val TAG = "ComposeReadingViewHost"
     }
+}
+
+/** [shown] of the [total] listed results went into the window. */
+@kotlin.native.HiddenFromObjC
+data class ResultsWindowLimit(val shown: Int, val total: Int)
+
+/**
+ * The most passages "Open results in a window" puts in one document (#4434). A document over
+ * [net.bible.sharedui.reading.session.MAX_DOC_STR_LENGTH] is replaced by a "Page is too large" message, which is what
+ * 5000 verses gave. A KJV verse takes about 1200 characters of it, so 1000 leave room for modules with more than three
+ * times as much markup. Loading grows evenly with the number: on the emulator (debug build, busy machine, 2027-01-01)
+ * 542 verses took 21 s of processor time and 190 MB, 1000 took 33 s and 270 MB.
+ */
+internal const val MAX_ENTRIES_IN_WINDOW = 1000
+
+/**
+ * How many of the result rows fit in [MAX_ENTRIES_IN_WINDOW] passages. [matchesPerRow]: a verse found in several
+ * translations is one passage in each. Rows stay whole, and the first one always fits.
+ */
+internal fun rowsWithinWindowLimit(matchesPerRow: List<Int>, limit: Int = MAX_ENTRIES_IN_WINDOW): Int {
+    var entries = 0
+    for ((index, matches) in matchesPerRow.withIndex()) {
+        entries += matches
+        if (entries > limit) return maxOf(index, 1)
+    }
+    return matchesPerRow.size
 }
 
 /** `SearchIndexProgressComposeActivity`'s post-finish poll interval; its ~4 s "no tasks" reveal is deliberately not reproduced. */

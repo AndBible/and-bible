@@ -19,6 +19,7 @@ package net.bible.android.control.versification
 import androidx.annotation.VisibleForTesting
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
@@ -26,6 +27,7 @@ import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.addons.StrongsAddonProvider
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.sharedlogic.platform.STRONGS_TARGET_KEY
 import net.bible.sharedlogic.sync.withMonitor
@@ -40,8 +42,12 @@ import net.bible.service.cloudsync.documents.shouldAutoUpload
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
+import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.BooksEvent
 import org.crosswire.jsword.book.BooksListener
@@ -61,6 +67,8 @@ class BookInstallWatcher(
     private val documentSync: net.bible.service.cloudsync.DocumentSyncProvider,
     private val documentSettings: DocumentSyncSettings,
     private val addonCatalog: AddonCatalog,
+    private val knowledgeGraph: KnowledgeGraphService? = null,
+    private val knowledgeGraphNames: KnowledgeGraphNames? = null,
 ) {
     /** For tests only: runs at the start of every backup-db write, inside the ordered launch. */
     @VisibleForTesting
@@ -88,7 +96,8 @@ class BookInstallWatcher(
      * one watcher listener, the latest, stays registered.
      *
      * Also gives JSword the installed Strong's add-ons. They are registered here because what they cache is right only
-     * while this watcher clears it.
+     * while this watcher clears it. The installed knowledge graph is looked up before this returns, so that it is known
+     * when the windows are restored.
      */
     fun startListening() {
         // Before and after: an update between adding the listener and the second pass has replaced the conf already.
@@ -102,6 +111,45 @@ class BookInstallWatcher(
             StrongsOverlays.provider = strongsAddons
         }
         rememberStrongsTargets()
+        // Not in the monitor, because the list of add-ons takes the lock of [Books].
+        try {
+            if (lookForKnowledgeGraph()) {
+                DocumentChanges.notifyKnowledgeGraphChanged()
+                // Names are known already only when this is not the start of the app. They read a file, so not here.
+                launcher.launch(KNOWLEDGE_GRAPH_KEY) {
+                    if (knowledgeGraphNames?.load(emptyList()) == true) DocumentChanges.notifyKnowledgeGraphChanged()
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e(TAG, "Looking for a knowledge graph failed", e)
+        }
+    }
+
+    /** True when the graph is another one than before. The windows are not told. */
+    private fun lookForKnowledgeGraph(): Boolean {
+        val graph = knowledgeGraph ?: return false
+        val changed = graph.refresh()
+        KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
+        if (changed) knowledgeGraphNames?.graphChanged()
+        return changed
+    }
+
+    private suspend fun refreshKnowledgeGraph() {
+        if (!lookForKnowledgeGraph()) return
+        // Before the windows are told. Names that are not read in time are asked for again when a list shows them.
+        knowledgeGraphNames?.load(emptyList())
+        DocumentChanges.notifyKnowledgeGraphChanged()
+    }
+
+    /**
+     * After the caches are cleared: looks for the knowledge graph again when [book] is an add-on. Any add-on, because a
+     * replacement may no longer name the graph that it had. Launched, for the reason given at [launchStrongsChange].
+     */
+    private fun launchKnowledgeGraphChange(book: Book) {
+        if (book.bookCategory != BookCategory.AND_BIBLE) return
+        launcher.launch(KNOWLEDGE_GRAPH_KEY) { refreshKnowledgeGraph() }
     }
 
     /**
@@ -122,6 +170,8 @@ class BookInstallWatcher(
     @VisibleForTesting val listener: BooksListener = object : BooksListener {
         override fun bookAdded(ev: BooksEvent) {
             val book = ev.book!!
+            // Made by the app: no module to back up, upload or cache.
+            if (book.isKnowledgeGraph) return
             Activator.deactivate(book)
             initialiseRequiredMapping(book)
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { addBookToDb(book) } }
@@ -157,15 +207,22 @@ class BookInstallWatcher(
             clearAddonCaches()
             val targets = changedStrongsTargets(book, installed = true)
             if (!startupDiscovery) launchStrongsChange(targets)
+            launchKnowledgeGraphChange(book)
         }
 
         override fun bookRemoved(ev: BooksEvent) {
             // Document sync: local uninstall does NOT propagate to the cloud by default.
             // "Remove from sync" (tombstone) is an explicit action in CloudDocumentsActivity.
+            if (ev.book!!.isKnowledgeGraph) {
+                // Registering the Sword driver again drops the app-made book: bring it back while there is a graph.
+                launcher.launch(KNOWLEDGE_GRAPH_KEY) { refreshKnowledgeGraph() }
+                return
+            }
             clearAddonCaches()
             val book = ev.book!!
             launcher.launch(DB_KEY) { DatabaseContainer.writeGate.pass { removeBookFromDb(book) } }
             launchStrongsChange(changedStrongsTargets(book, installed = false))
+            launchKnowledgeGraphChange(book)
         }
     }
 
@@ -336,5 +393,6 @@ class BookInstallWatcher(
         const val TAG = "BookInstallWatcher"
         const val DB_KEY = "book-install"
         const val STRONGS_KEY = "strongs-addon"
+        const val KNOWLEDGE_GRAPH_KEY = "knowledge-graph-addon"
     }
 }

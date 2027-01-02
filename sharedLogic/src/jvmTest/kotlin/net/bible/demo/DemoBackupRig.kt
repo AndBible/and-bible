@@ -11,6 +11,7 @@ import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.DocumentSyncProvider
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.cloudsync.ios.StubCoreStrings
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.newTestDir
 import net.bible.sharedcore.cloud.DocumentSyncStarter
 import net.bible.sharedcore.platform.AppDirectories
@@ -33,7 +34,11 @@ import okio.Source
  * its collaborators. The generator uses it for `zipDatabaseFiles()`, the round-trip test for the restore flow.
  * Needs a started Koin with [FixedDateTimeFormats] (BackupControl stamps zip entries through it).
  */
-internal class DemoBackupRig(dir: String) {
+internal class DemoBackupRig(
+    dir: String,
+    private val settings: AppSettings = MapSettings(),
+    private val adapter: () -> CloudAdapter = { error("no sign-in in a backup test") },
+) {
     val dialogs = AppDialogController()
     val notices = RecordingNotifier()
     val host = ByteBackupHost()
@@ -46,13 +51,12 @@ internal class DemoBackupRig(dir: String) {
         override val manualReadingPlanDir = filesDir / "readingplans"
     }
     private val env = DirEnvironment(dir)
-    private val settings = MapSettings()
-    private val cloudSync = CloudSync(
+    val cloudSync = CloudSync(
         dialogs, StubCoreStrings(), env, settings,
         object : CloudAdapterFactory {
             override val available = listOf("NEXT_CLOUD")
             override fun displayName(id: String) = id
-            override fun create(id: String): CloudAdapter = error("no sign-in in a backup test")
+            override fun create(id: String): CloudAdapter = adapter()
         },
         SyncScheduler { error("no sync in a backup test") },
         object : DocumentSyncStarter {
@@ -61,14 +65,19 @@ internal class DemoBackupRig(dir: String) {
             override fun stop() = error("unused")
         },
         DocumentSyncProvider { error("no document sync in a backup test") },
-        DocumentSyncSettings({ error("unused") }, { error("unused") }, { error("unused") }, OrderedLauncher(CoroutineScope(Job())), env),
+        DocumentSyncSettings(
+            { DatabaseContainer.instance.documentSyncDb.documentSyncPreferencesDao() },
+            { DatabaseContainer.instance.documentSyncDb.cloudListingStateDao() },
+            { DatabaseContainer.instance.documentSyncDb.cloudDocumentSyncTimestampDao() },
+            OrderedLauncher(CoroutineScope(Job())), env),
     )
     val backup = BackupControl(dialogs, StubCoreStrings(), env, settings, WindowControl(), cloudSync, notices, dirs)
 }
 
 internal class RecordingNotifier : UserNotifier {
     val errors = mutableListOf<String>()
-    override fun showInfo(message: String, long: Boolean) {}
+    val infos: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+    override fun showInfo(message: String, long: Boolean) { infos += message }
     override fun showError(message: String, cause: Throwable?) { errors += message }
 }
 

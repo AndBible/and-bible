@@ -3,11 +3,21 @@ import XCTest
 final class FontSizeMultiplierUITests: RealAppUITestCase {
     override var usesReadingDomProbe: Bool { true }
 
+    /// A first launch can cover the reading view with the release notice.
+    private func requireReading(_ app: XCUIApplication) {
+        let host = element(app, "reading-host")
+        _ = waitUntil(timeout: 90) {
+            self.dismissProvisioningReleaseNotice(app)
+            return host.exists
+        }
+        harnessRequire(host.exists, app, "Reading host")
+    }
+
     func testApplicationFontMultiplierUpdatesOpenReading() {
         ensureKJVInstalled()
         let app = launch(["-standardTestFixture", "-resetDatabases", "-openDocument", "KJV", "-openRef", "John.3.16"])
         defer { app.terminate() }
-        harnessRequire(element(app, "reading-host").waitForExistence(timeout: 90), app, "Reading host")
+        requireReading(app)
         let before = settledDomVerse16(app, "multiplier-before")
         harnessRequire(before.count == 4, app, "John 3:16 DOM baseline")
         shot(app, "multiplier-before")
@@ -55,5 +65,40 @@ final class FontSizeMultiplierUITests: RealAppUITestCase {
         }
         XCTAssertEqual(after.count, 4, "All four tracked words must grow without relaunch")
         shot(app, "multiplier-after")
+    }
+
+    /// #4458: WebKit on iPhone enlarges the text of a page in landscape unless the page forbids it. The words of a verse
+    /// are as wide and as tall on a phone on its side as upright. Only an iPhone can fail this: an iPad does not enlarge.
+    func testTurningTheDeviceKeepsTheTextSize() {
+        let device = XCUIDevice.shared
+        addTeardownBlock { device.orientation = .portrait }
+        device.orientation = .portrait
+        ensureKJVInstalled()
+        let app = launch(["-standardTestFixture", "-resetDatabases", "-openDocument", "KJV", "-openRef", "John.3.16"])
+        defer { app.terminate() }
+        requireReading(app)
+        func measure(_ step: String) -> [DomWordMetrics] {
+            let action = Date().timeIntervalSince1970
+            let words = settledDomVerse16(app, step, after: action)
+            NSLog("%@", "TEXT-SIZE \(step): " + words.map { "\($0.width)x\($0.height)" }.joined(separator: " "))
+            // The whole screen; `app.screenshot()` cuts a landscape iPhone to the portrait width.
+            let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            picture.name = step
+            picture.lifetime = .keepAlways
+            add(picture)
+            return words
+        }
+        let portrait = measure("text-size-portrait")
+        harnessRequire(portrait.count == 4, app, "John 3:16 DOM baseline")
+        device.orientation = .landscapeLeft
+        _ = waitUntil(timeout: 4) { false }
+        let pane = element(app, "reading-host").frame
+        harnessRequire(pane.width > pane.height, app, "The app turned to landscape")
+        let landscape = measure("text-size-landscape")
+        harnessRequire(landscape.count == 4, app, "John 3:16 DOM geometry in landscape")
+        for (upright, turned) in zip(portrait, landscape) {
+            XCTAssertEqual(turned.width, upright.width, accuracy: 0.5, "a word got another width in landscape")
+            XCTAssertEqual(turned.height, upright.height, accuracy: 0.5, "a word got another height in landscape")
+        }
     }
 }

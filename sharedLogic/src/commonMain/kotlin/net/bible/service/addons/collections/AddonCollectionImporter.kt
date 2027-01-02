@@ -48,6 +48,7 @@ import net.bible.service.db.inTransaction
 import net.bible.service.db.openSqlite
 import net.bible.service.db.queryLong
 import net.bible.service.db.queryRows
+import net.bible.service.db.repairKjvaOrdinals
 import net.bible.service.db.useReaderConnectionMarked
 import net.bible.service.db.useWriterConnectionMarked
 import net.bible.service.db.withCleanup
@@ -140,6 +141,7 @@ class AddonCollectionImporter(
             if (specials.isNotEmpty()) ensureSpecialLabels(specials)
             writeLocal(ref.moduleInitials, attach = copy) {
                 insertFromCopy(this, ref.moduleInitials)
+                repairKjvaOrdinals() // the module may be made with the old mapping tables (#4471)
                 exec(
                     "INSERT OR REPLACE INTO AddonCollectionModule (moduleInitials, version, contentHash, importedAt) VALUES (?, ?, ?, ?)",
                     ref.moduleInitials, ref.version, contentHash, Clock.System.now().toEpochMilliseconds(),

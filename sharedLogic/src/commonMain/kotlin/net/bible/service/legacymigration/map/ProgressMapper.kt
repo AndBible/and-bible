@@ -192,9 +192,9 @@ class ProgressMapper : CategoryMapper {
         val sourceEnd: Long?,
     )
 
-    private class VerseRow(val id: IdType, val ordinal: Long, val memorizedAt: Long, val trust: Trust)
+    private data class VerseRow(val id: IdType, val ordinal: Long, val memorizedAt: Long, val trust: Trust)
 
-    private class TargetRow(val id: IdType, val start: Long, val end: Long, val createdAt: Long, val trust: Trust, val idGenerated: Boolean = false)
+    private data class TargetRow(val id: IdType, val start: Long, val end: Long, val createdAt: Long, val trust: Trust, val idGenerated: Boolean = false)
 
     private fun readMemorization(text: String?, skip: (String, String, Long) -> Unit): Pair<List<MemorizedVerse>, List<MemorizationTarget>> {
         val none = emptyList<MemorizedVerse>() to emptyList<MemorizationTarget>()
@@ -242,8 +242,10 @@ class ProgressMapper : CategoryMapper {
         val trustedVerses = LinkedHashMap<Long, VerseRow>()
         var untrustedVerses = legacyUntrustedVerses
         var duplicateVerses = 0L
-        for (v in verses) {
-            if (!isTrusted(v.trust, v.ordinal, v.ordinal)) { untrustedVerses++; continue }
+        for (stored in verses) {
+            val range = trustedRange(stored.trust, stored.ordinal, stored.ordinal)
+            if (range == null) { untrustedVerses++; continue }
+            val v = stored.copy(ordinal = range.first)
             val existing = trustedVerses[v.ordinal]
             if (existing == null) { trustedVerses[v.ordinal] = v; continue }
             duplicateVerses++
@@ -260,7 +262,7 @@ class ProgressMapper : CategoryMapper {
         }
         skip("MemorizedVerse", "duplicate memorized verse id", duplicateVerseIds)
 
-        val trustedTargets = targets.filter { isTrusted(it.trust, it.start, it.end) }
+        val trustedTargets = targets.mapNotNull { t -> trustedRange(t.trust, t.start, t.end)?.let { t.copy(start = it.first, end = it.last) } }
         skip("MemorizationTarget", "memorization target without trusted ordinals", (targets.size - trustedTargets.size).toLong())
         val seenTargetIds = HashSet<IdType>()
         var duplicateTargetIds = 0L
@@ -340,21 +342,21 @@ class ProgressMapper : CategoryMapper {
 
     /**
      * Port of `PersistedOrdinalTrustPolicy.isTrustedKJVARange`, including the last step for `verifiedMappingV1`: the source
-     * ordinals are re-mapped to KJVA through JSword and must equal the stored KJVA ordinals.
+     * ordinals are re-mapped to KJVA through JSword and must equal the stored KJVA ordinals. Returns the range to write,
+     * which differs from the stored one when the mapping was corrected since ([verifiedKjvaRange]); null when untrusted.
      */
-    private fun isTrusted(t: Trust, start: Long, end: Long): Boolean {
-        if (t.state != VERIFIED_ANDROID && t.state != VERIFIED_MAPPING_V1) return false
+    private fun trustedRange(t: Trust, start: Long, end: Long): LongRange? {
+        if (t.state != VERIFIED_ANDROID && t.state != VERIFIED_MAPPING_V1) return null
         val versification = t.sourceVersification?.trim()
         val sourceStart = t.sourceStart
         val sourceEnd = t.sourceEnd
         if (t.mappingVersion != CURRENT_MAPPING_VERSION || !isValidRange(start, end) ||
             versification.isNullOrEmpty() || !isKnownVersification(versification) ||
             sourceStart == null || sourceEnd == null || sourceStart <= 0 || sourceEnd < sourceStart
-        ) return false
-        if (t.state == VERIFIED_ANDROID) return t.provenance == "androidImport"
-        return (t.provenance == "nativeMapping" || t.provenance == "legacyMigration") &&
-            t.sourceBookInitials?.isBlank() == false &&
-            rederivedKjvaRange(versification, sourceStart, sourceEnd) == start..end
+        ) return null
+        if (t.state == VERIFIED_ANDROID) return if (t.provenance == "androidImport") start..end else null
+        if ((t.provenance != "nativeMapping" && t.provenance != "legacyMigration") || t.sourceBookInitials?.isBlank() != false) return null
+        return verifiedKjvaRange(versification, sourceStart, sourceEnd, start..end)
     }
 
     private fun isValidRange(start: Long, end: Long) = start in 1..MAX_ORDINAL && end in 1..MAX_ORDINAL && end >= start

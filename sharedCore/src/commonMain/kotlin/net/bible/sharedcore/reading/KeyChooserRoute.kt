@@ -17,8 +17,8 @@
 package net.bible.sharedcore.reading
 
 /**
- * The shapes `CurrentPage.startKeyChooser` can dispatch to. The four `GENERAL_BOOK_*` cases mirror
- * the branch inside `CurrentGeneralBookPage.startKeyChooser` (`:79-109`); the host maps its JSword
+ * The shapes `CurrentPage.startKeyChooser` can dispatch to. The five `GENERAL_BOOK_*` cases mirror
+ * the general-book branch of the key-chooser launcher; the host maps its JSword
  * page onto one of these so no JSword type crosses into `:sharedCore`.
  *
  * **IMPORTANT: Subtype-check ordering.** `CurrentMyNotePage` extends `CurrentCommentaryPage`
@@ -34,7 +34,7 @@ enum class KeyChooserPage {
     BIBLE, COMMENTARY, MY_NOTE,
     DICTIONARY, MAP,
     GENERAL_BOOK,
-    GENERAL_BOOK_STUDY_PAD, GENERAL_BOOK_MY_DOCUMENT, GENERAL_BOOK_MULTI_DOCUMENT,
+    GENERAL_BOOK_STUDY_PAD, GENERAL_BOOK_MY_DOCUMENT, GENERAL_BOOK_MULTI_DOCUMENT, GENERAL_BOOK_KNOWLEDGE_GRAPH,
 }
 
 /**
@@ -58,6 +58,8 @@ object KeyChooserRoute {
 
         // A search field plus the IME inside a sheet.
         KeyChooserPage.DICTIONARY,
+        // The knowledge graph chooser has a search field too.
+        KeyChooserPage.GENERAL_BOOK_KNOWLEDGE_GRAPH,
         // Search mode, a per-row overflow and three dialogs.
         KeyChooserPage.GENERAL_BOOK_MY_DOCUMENT,
         // Launches ManageLabels.

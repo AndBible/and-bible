@@ -39,6 +39,7 @@ import net.bible.android.database.bookmarks.BookmarkSortOrder
 import net.bible.android.database.bookmarks.BookmarkType
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.database.bookmarks.LabelType
+import net.bible.service.cloudsync.CloudSync
 import net.bible.service.cloudsync.documents.DocumentSyncSettings
 import net.bible.service.common.GlobalTextDisplaySettingsStore
 import net.bible.service.common.ReadingProgressSettingsStore
@@ -129,6 +130,7 @@ object ReadingAppInit {
     @VisibleForTesting internal var loadDocumentSyncSettings: suspend () -> Unit = {
         KoinPlatform.getKoin().get<DocumentSyncSettings>().ensureLoaded()
     }
+    @VisibleForTesting internal var tellInterruptedMerges: suspend () -> Unit = ::tellInterruptedMergesFromKoin
     @VisibleForTesting internal var installManualBooks: suspend () -> Unit = ::installManualBooksFromKoin
     @VisibleForTesting internal var hasInstalledBible: () -> Boolean = {
         Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty()
@@ -171,6 +173,7 @@ object ReadingAppInit {
             platform.sweepOrphanSearchIndexes()
             initialized = true
         }
+        tellInterruptedMerges()
         unlockStoredCipherKeys()
     }
 
@@ -247,9 +250,10 @@ object ReadingAppInit {
      * unlocked, or when no background unlock was ever started (the synchronous path unlocks before it returns).
      * If the job ended without unlocking (cancelled by a database reset or restore, or failed), the unlock is retried
      * here under the same mutex, in the awaiting coroutine; it is attempted once per call, so a process with no
-     * Bible installed does not loop.
+     * Bible installed does not loop. Never call it inside [DatabaseContainer.keepOpen]: the unlock waits for a replace.
      */
     suspend fun awaitCipherUnlock() {
+        DatabaseContainer.useGate.requireNoUse()
         if (booksInitialized) return
         val job = cipherUnlockJob ?: return
         job.join()
@@ -466,5 +470,11 @@ object ReadingAppInit {
         hasInstalledBible = { Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty() }
         unlockBook = { initials, key -> Books.installed().getBook(initials)?.unlock(key) }
         loadRepository = { it.initializeAtEdge() }
+        tellInterruptedMerges = ::tellInterruptedMergesFromKoin
+    }
+
+    /** #4480: no-op without the Koin graph (tests). */
+    private suspend fun tellInterruptedMergesFromKoin() {
+        KoinPlatform.getKoinOrNull()?.getOrNull<CloudSync>()?.tellInterruptedMerges()
     }
 }

@@ -58,6 +58,11 @@ in the header of the *Book Chooser* at the book step, in both sheet and full-scr
 >     book name under its abbreviation.
 > - **Show progress bars:** Shows the [reading progress](reading_progress.md#progress-indicators)
 >     bars on the book and chapter buttons.
+> - **High contrast:** The buttons are colored by the group of the book: the Law, History,
+>     the Gospels, and so on. Check this to use stronger colors, which are easier to tell
+>     apart, in the book, chapter and verse choosers. The change applies immediately and is
+>     remembered. The item is not shown in the black-and-white and e-ink color modes, which do not
+>     color the buttons.
 > - **Full screen:** Check this to show the book, chapter and verse choosers on the whole screen
 >     instead of in a sheet; uncheck it to use the sheet. The change applies immediately and is
 >     remembered. Until you choose, a phone uses the full screen when the sheet cannot show all the
@@ -338,6 +343,7 @@ work while a native text field of the app (for example the search field) has foc
 | **F11** | Toggle the reading fullscreen of the app (in the desktop app the window itself also goes fullscreen; on iOS and Mac it does not toggle the Mac window's full screen; a Mac keyboard may need **Fn**+**F11**) | Desktop, iOS |
 | **Esc** | Close the topmost open thing or screen, see [below](#esc-key-as-back) | All |
 | **Up / Down** | Scroll the text; while the search results list has focus they move its selection instead, and **Up** on the first result returns to the search field | All |
+| **End** in the text | Go to the end of the loaded text. With infinite scroll on, the next chapter then loads below it | All |
 | **F6**, **Shift+F6** | Move the keyboard focus between the toolbar, the text of the active window and the window buttons at the bottom, see [below](#keyboard-focus) | Desktop |
 | **Tab**, **Shift+Tab** | Move to the next / previous button; in the text, to the next / previous link | Desktop |
 | **Enter** or **Space** on a button | Press it | Desktop |
