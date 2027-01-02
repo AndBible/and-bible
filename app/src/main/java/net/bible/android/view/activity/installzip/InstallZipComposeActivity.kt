@@ -117,12 +117,18 @@ private const val URI_GRANT_FLAGS =
         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
 
 /**
+ * The navigation library's own extras, which it reads from the host's Intent to choose destinations. The sender is
+ * another app, and the host goes only where the forwarded route says.
+ */
+private const val NAV_EXTRA_PREFIX = "android-support-nav:"
+
+/**
  * Readdresses an inbound Intent to the nav host, keeping the sender's URI grant (slice 8 §3.2: it
  * IS the forwarding hop again -- [InstallZipComposeActivity] redirects every external module-file
  * Intent to the host's INSTALL_ZIP destination through it).
  *
  * Building it from a **copy** of the whole Intent keeps every part of the contract the
- * receiving host reads: `action`, `data` + `type`, `clipData`, and all extras.
+ * receiving host reads: `action`, `data` + `type`, `clipData`, and all extras but [NAV_EXTRA_PREFIX]'s.
  *
  * The **flags** are NOT copied wholesale, though — only [URI_GRANT_FLAGS] survive, most
  * importantly `FLAG_GRANT_READ_URI_PERMISSION`, without which the `content://` uri would fail to
@@ -139,7 +145,10 @@ internal fun composeForwardIntent(original: Intent?, context: Context): Intent =
     if (original == null) Intent(context, NavHostComposeActivity::class.java)
     else Intent(original)
         .setClass(context, NavHostComposeActivity::class.java)
-        .also { it.flags = it.flags and URI_GRANT_FLAGS }
+        .also { forwarded ->
+            forwarded.flags = forwarded.flags and URI_GRANT_FLAGS
+            forwarded.extras?.keySet()?.filter { it.startsWith(NAV_EXTRA_PREFIX) }?.forEach(forwarded::removeExtra)
+        }
 
 /**
  * The redirect's Intent (slice 8 §3.2): [composeForwardIntent]'s copy of [original] -- data, clipData and
