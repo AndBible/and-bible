@@ -68,6 +68,7 @@ import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedlogic.knowledgegraph.KgKey
 import net.bible.sharedlogic.knowledgegraph.KgPage
 import net.bible.sharedlogic.knowledgegraph.KgScope
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
 import net.bible.test.DatabaseResetter
@@ -95,6 +96,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
+import org.koin.dsl.module
 import org.koin.java.KoinJavaComponent.get
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
@@ -114,6 +117,8 @@ class KnowledgeGraphPageTest {
     /** The test's own watcher, so that its work can be waited for. */
     private val watcherScope = AppCoroutineScope()
     private val launcher = OrderedLauncher(watcherScope)
+    /** Those of the application, which outlives a test: what one test read must not help the next. */
+    private lateinit var previousNames: KnowledgeGraphNames
     private lateinit var watcher: BookInstallWatcher
     /** Of the files that are made; the clock of the file system may not move between two of them. */
     private var clock = 1_700_000_000_000
@@ -123,7 +128,11 @@ class KnowledgeGraphPageTest {
     private val installed get() = Books.installed().getBook(KnowledgeGraphBookManager.INITIALS)
     private val alef = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
 
+    private fun useNames(names: KnowledgeGraphNames) = GlobalContext.get().loadModules(listOf(module { single { names } }))
+
     @Before fun setUp() {
+        previousNames = get(KnowledgeGraphNames::class.java)
+        useNames(KnowledgeGraphNames { get(KnowledgeGraph::class.java) })
         Dispatchers.setMain(UnconfinedTestDispatcher())
         DatabaseResetter.resetDatabase()
         val starter = object : DocumentSyncStarter {
@@ -159,6 +168,7 @@ class KnowledgeGraphPageTest {
                 CommonUtils.windowControl.windowRepository = previousRepo
                 DatabaseResetter.resetDatabase()
             } finally {
+                useNames(previousNames)
                 Dispatchers.resetMain()
             }
         }
@@ -536,6 +546,8 @@ class KnowledgeGraphPageTest {
         installAddon()
         open(KnowledgeGraphBookKey(KgKey.parse("tree/place:ford")!!))
         history.restoreFrom(window, walks.reversed().map { historyEntity(it) })
+        val names = get<KnowledgeGraphNames>(KnowledgeGraphNames::class.java)
+        assertEquals("not known yet", emptyList<String>(), listOf("event:long-walk", "person:alef-smith", "place:ford").mapNotNull { names[it] })
         saveAndReload()
         assertEquals(titlesOfWalks, historyTitles())
         assertEquals("Family tree: Reed Ford", pageTitleText(get(PageControl::class.java)))

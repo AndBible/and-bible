@@ -6,6 +6,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBackend
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBook
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
@@ -16,6 +18,9 @@ import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.SwordBookMetaData
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import kotlin.test.*
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -82,22 +87,34 @@ class DocumentDialogsCoreTest {
         assertFalse("module_about_versification" in html, html)
         assertContains(html, "module_about_osisIdTestStrongs")
     }
-    @Test fun theKnowledgeGraphIsDescribedByItsModuleWithTheLicence() {
+    /** [KnowledgeGraph.moduleInitials] comes from Koin, as in the app. */
+    @Test fun theAboutOfTheKnowledgeGraphIsThatOfItsModuleWithTheLicence() = runTest {
         fun metadata(initials: String, more: String) =
             SwordBookMetaData("[$initials]\nDescription=Graph\nModDrv=RawGenBook\n$more\n".encodeToByteArray(), initials)
         val own = metadata("AndBibleKnowledgeGraph", "Version=1.0")
         val graph = KnowledgeGraphBook(own, KnowledgeGraphBackend(own))
-        val module = SwordBook(metadata("AboutTestGraph", "Version=0.2\nDistributionLicense=Creative Commons: BY-SA 4.0"), NullBackend())
+        val addon = SwordBook(metadata("AboutTestGraph", "Version=0.2\nDistributionLicense=Creative Commons: BY-SA 4.0"), NullBackend())
         val core = core()
-        Books.installed().addBook(module)
+        val installed = object : KnowledgeGraph by KnowledgeGraphService(addons = { emptyList() }) {
+            override val moduleInitials = "AboutTestGraph"
+        }
+        Books.installed().addBook(addon)
+        startKoin { modules(module { single<KnowledgeGraph> { installed } }) }
         try {
-            val html = core.aboutHtml(core.describedBook(graph) { "AboutTestGraph" }, installed = null)
+            val about = async { core.showAbout(graph) }
+            runCurrent()
+            val shown = dialogs.pending.value!!
+            val html = (shown.request as AppDialogRequest.Message).message
             assertContains(html, "Creative Commons: BY-SA 4.0")
+            assertContains(html, "0.2", message = "the installed version")
             assertFalse("Public Domain" in html)
+            dialogs.respond(shown.id, AppDialogResult.Ok)
+            about.await()
             assertEquals(graph, core.describedBook(graph) { null }, "the module was removed meanwhile")
-            assertEquals(module, core.describedBook(module) { "Other" }, "another book describes itself")
+            assertEquals(addon, core.describedBook(addon) { "Other" }, "another book describes itself")
         } finally {
-            Books.installed().removeBook(module)
+            stopKoin()
+            Books.installed().removeBook(addon)
         }
     }
     @Test fun aboutHtmlSortsSwordHistoryByNumericVersionNewestFirst() {
