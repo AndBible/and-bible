@@ -235,7 +235,9 @@ private const val OWN_TASK_CATEGORY = "net.bible.android.category.INSTALL_PIN."
  *
  * A share that started a task of its own would be that task's identity while the PIN is waited for: Android compares it
  * with a new intent without the extras (`filterEquals`), and for an equal one only brings the task to the front. The PIN
- * would then install the earlier file, so the task is started anew with an intent that equals no share.
+ * would then install the earlier file, so the task is started anew with an intent that equals no share. That task is a
+ * document task: it is gone from Recents once the PIN is refused or the install screen closes, where its label would give
+ * the disguise away.
  *
  * [classifyEntry] runs with `isStudyPadExport = { false }`: the redirect needs only the URIs and validity; the
  * destination re-classifies with the real manifest peek ([classifyInstallZipRoute]). `Main.immediate` so the
@@ -259,7 +261,8 @@ class InstallZipComposeActivity : ComponentActivity() {
         startPassingGrant(Intent(intent).apply {
             // The copy grants the file again; a category of an intent with a component plays no part in resolving it.
             addCategory(OWN_TASK_CATEGORY + UUID.randomUUID())
-            flags = (intent.flags and URI_GRANT_FLAGS) or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+            flags = (intent.flags and (URI_GRANT_FLAGS or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)) or
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT
         }, ::startActivity)
         finishAndRemoveTask()
     }

@@ -156,6 +156,24 @@ class InstallZipPinTest {
         assertForwarded(file, again)
     }
 
+    /**
+     * A task that stays in Recents after the entry is gone carries the label "Install Bible Module", which gives the
+     * calculator disguise away. The system removes a document task once its last activity finishes, whether the PIN was
+     * refused or the install screen was closed, and keeps it listed while the PIN is waited for.
+     */
+    @Test fun theOwnTaskLeavesRecentsWhenItEnds() {
+        val restart = shadowOf(open(shareIntent(file), taskRoot = true).get()).nextStartedActivity!!
+        assertTrue(restart.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+        assertEquals(0, restart.flags and Intent.FLAG_ACTIVITY_RETAIN_IN_RECENTS)
+        assertEquals(0, restart.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+    }
+
+    @Test fun aSenderThatKeepsTheShareOutOfRecentsStillDoes() {
+        val hidden = shareIntent(file).addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        val restart = shadowOf(open(hidden, taskRoot = true).get()).nextStartedActivity!!
+        assertTrue(restart.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS != 0)
+    }
+
     @Test fun aSecondShareAsksForItself() {
         val first = share(file).get()
         val firstRequest = calculatorRequest(first)
