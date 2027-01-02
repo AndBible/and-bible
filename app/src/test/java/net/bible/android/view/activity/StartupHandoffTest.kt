@@ -219,7 +219,9 @@ class StartupHandoffTest {
         for (pin in listOf(true, false)) {
             ShadowToast.reset()
             firstStartedBy(view(redirect), taskRoot = false, pin = pin)
-            assertEquals("calculator $pin", if (pin) 0 else 1, ShadowToast.shownToastCount())
+            // The discrete flavour has the calculator on whatever the preference says.
+            val calculator = pin || BuildVariant.Appearance.isDiscrete
+            assertEquals("calculator $pin", if (calculator) 0 else 1, ShadowToast.shownToastCount())
         }
     }
 
