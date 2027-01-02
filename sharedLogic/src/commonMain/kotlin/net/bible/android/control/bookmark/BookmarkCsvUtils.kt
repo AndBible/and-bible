@@ -359,7 +359,7 @@ object BookmarkCsvUtils {
      * what it was mapped to before a correction of the mapping tables ([KjvaMappingChanges]). For a new bookmark that is safe
      * with a named versification too: there is no stored verse that the user could have meant to change. Files from before that column do
      * not name one. The versification of [document] is then assumed, but only for the former ordinals. That is wrong for a
-     * KJVA bookmark with such a document (the AI tools and the CSV import make them), and on 25 of the changed verses, such as
+     * KJVA bookmark with such a document (the AI tools and the CSV import make them), and on 28 of the changed verses, such as
      * Synodal Ps 12:6, nothing in the file tells the two apart.
      */
     private fun verseRangeOfReference(

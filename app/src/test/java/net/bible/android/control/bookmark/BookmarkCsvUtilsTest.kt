@@ -2739,7 +2739,7 @@ newlines
             val titles = (1..v11n.maximumOrdinal()).filter { Verse(v11n, it).run { verse > 0 && toV11n(KJVA).verse == 0 } }
             (KjvaMappingChanges.changedOrdinals(name) + titles).distinct().map { VerseRange(v11n, Verse(v11n, it)) }
         }
-        assertTrue(KjvaMappingChanges.versifications.sumOf { KjvaMappingChanges.changedOrdinals(it).size } >= 68)
+        assertTrue(KjvaMappingChanges.versifications.sumOf { KjvaMappingChanges.changedOrdinals(it).size } >= 71)
         assertEquals(82, verses.getValue("German").count { it.start.toV11n(KJVA).verse == 0 && KjvaMappingChanges.formerKjvaRange(it) == null })
         val bookmarks = verses.values.flatten().map(::csvBookmark)
         val out = ByteArrayOutputStream()

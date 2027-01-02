@@ -47,14 +47,15 @@ object KjvaMappingChanges {
     private const val HOSEA_12 = "Hos.12.2=Hos.1.1 Hos.12.3=Hos.1.2 Hos.12.4=Hos.1.3 Hos.12.5=Hos.1.4 Hos.12.6=Hos.1.5 " +
         "Hos.12.7=Hos.1.6 Hos.12.8=Hos.1.7 Hos.12.9=Hos.1.8 Hos.12.10=Hos.1.9 Hos.12.11=Hos.1.10 Hos.12.12=Hos.1.11 " +
         "Hos.12.13=Hos.2.0 Hos.12.14=Hos.2.1 Hos.12.15=Hos.2.2"
+    private const val CORINTHIANS = "2Cor.13.13=2Cor.13.13"
     private const val GERMAN = "Ps.51.2=Ps.51.1 Ps.52.2=Ps.52.1 Ps.54.2=Ps.54.1 Ps.60.2=Ps.60.1 2Cor.13.12=2Cor.13.13"
     private const val HEBREW = "Neh.7.68=Neh.7.68"
     private const val SYNODAL = "Ps.12.6=Ps.12.6 2Cor.13.12=2Cor.13.13"
 
     /** Per versification: its verse = the KJVA verse it was mapped to. */
     internal val formerVerses: Map<String, String> = mapOf(
-        "Catholic" to HOSEA_12,
-        "Catholic2" to HOSEA_12,
+        "Catholic" to "$HOSEA_12 $CORINTHIANS",
+        "Catholic2" to "$HOSEA_12 $CORINTHIANS",
         "Segond" to "Ps.22.1=Ps.21.1 Ps.22.2=Ps.21.1 Ps.54.2=Ps.54.2 Ps.68.2=Ps.68.2 Ps.69.2=Ps.69.2 Isa.64.1=Isa.64.1",
         "German" to GERMAN,
         "Luther" to GERMAN,
@@ -64,7 +65,7 @@ object KjvaMappingChanges {
         "SynodalProt" to SYNODAL,
         "Vulg" to "Ps.3.9=Ps.4.0 Ps.4.1=Ps.4.1 Ps.4.2=Ps.4.2 Ps.4.3=Ps.4.3 Ps.4.4=Ps.4.4 Ps.4.5=Ps.4.5 Ps.4.6=Ps.4.6 " +
             "Ps.4.7=Ps.4.7 Ps.4.8=Ps.4.8 Ps.98.1=Ps.98.1 Ps.98.2=Ps.98.2 Ps.98.3=Ps.98.3 Ps.98.4=Ps.98.4 Ps.98.5=Ps.98.5 " +
-            "Ps.98.6=Ps.98.6 Ps.98.7=Ps.98.7 Ps.98.8=Ps.98.8 Ps.98.9=Ps.98.9",
+            "Ps.98.6=Ps.98.6 Ps.98.7=Ps.98.7 Ps.98.8=Ps.98.8 Ps.98.9=Ps.98.9 $CORINTHIANS",
     )
 
     /** The names of the versifications that have changed verses. */

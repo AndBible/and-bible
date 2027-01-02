@@ -102,11 +102,11 @@ class KjvaOrdinalRepairTest {
             val v11n = Versifications.instance().getVersification(name)!!
             KjvaMappingChanges.changedOrdinals(name).map { Verse(v11n, it) }
         }.associateWith { db.bookmark(VerseRange(it.versification, it)) }
-        assertEquals(68, ids.size)
+        assertEquals(71, ids.size)
         val rest = db.rest()
         val log = db.log()
 
-        assertEquals(68, repair(db))
+        assertEquals(71, repair(db))
 
         for ((verse, id) in ids) {
             val what = "${verse.versification.name} ${verse.getOsisID()}"
@@ -130,6 +130,7 @@ class KjvaOrdinalRepairTest {
             ("Leningrad" to "Neh.7.68") to "Neh.7.69", ("MT" to "Neh.7.68") to "Neh.7.69",
             ("Synodal" to "Ps.12.6") to "Ps.13.5", ("SynodalProt" to "2Cor.13.12") to "2Cor.13.12",
             ("Vulg" to "Ps.3.9") to "Ps.3.8", ("Vulg" to "Ps.98.9") to "Ps.99.9",
+            ("Catholic" to "2Cor.13.13") to "2Cor.13.14", ("Catholic2" to "2Cor.13.13") to "2Cor.13.14", ("Vulg" to "2Cor.13.13") to "2Cor.13.14",
             // One end on a changed verse; the former mapping had turned the first one around.
             ("Catholic" to "Hos.12.1-Hos.12.2") to "Hos.11.12-Hos.12.1", ("Catholic" to "Hos.11.5-Hos.12.3") to "Hos.11.5-Hos.12.2",
             ("German" to "Ps.50.3-Ps.51.2") to "Ps.50.3-Ps.51.0", ("Synodal" to "Ps.12.6-Ps.13.2") to "Ps.13.5-Ps.14.2",

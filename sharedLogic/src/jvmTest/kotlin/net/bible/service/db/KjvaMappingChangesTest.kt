@@ -50,7 +50,8 @@ class KjvaMappingChangesTest {
     )
     private fun change(former: String, current: String) = Correction(listOf(former), listOf(current))
 
-    private val catholic = listOf(change("Hos.12.2-Hos.12.15=Hos.1.1-Hos.1.14", "Hos.12.2-Hos.12.15=Hos.12.1-Hos.12.14"))
+    private val corinthians = Correction(emptyList(), listOf("2Cor.13.12=2Cor.13.12-2Cor.13.13", "2Cor.13.13=2Cor.13.14"))
+    private val catholic = listOf(change("Hos.12.2-Hos.12.15=Hos.1.1-Hos.1.14", "Hos.12.2-Hos.12.15=Hos.12.1-Hos.12.14"), corinthians)
     private val german = listOf(51, 52, 54, 60).map(::twoVerseTitle) + listOf(
         Correction(listOf("1Sam.21.2-1Sam.21.15=1Sam.21.1-1Sam.21.14", "1Sam.21.15=1Sam.21.15"), emptyList()),
         change("2Cor.13.12=2Cor.13.13", "2Cor.13.12=2Cor.13.12-2Cor.13.13"),
@@ -71,7 +72,7 @@ class KjvaMappingChangesTest {
         ),
         "Vulg" to listOf(
             Correction(emptyList(), listOf("Ps.98.1-Ps.98.9=Ps.99.1-Ps.99.9")), change("Ps.28.1=Ps.29.0-Ps.29.0", "Ps.28.1=Ps.29.0-Ps.29.1"),
-            Correction(listOf("Ps.3.1-Ps.3.8=Ps.3.0-Ps.3.7"), listOf("Ps.3.1-Ps.3.9=Ps.3.0-Ps.3.8", "Ps.4.1-Ps.4.8=Ps.4.0-Ps.4.7")),
+            Correction(listOf("Ps.3.1-Ps.3.8=Ps.3.0-Ps.3.7"), listOf("Ps.3.1-Ps.3.9=Ps.3.0-Ps.3.8", "Ps.4.1-Ps.4.8=Ps.4.0-Ps.4.7")), corinthians,
         ),
     )
 
@@ -106,7 +107,7 @@ class KjvaMappingChangesTest {
             assertEquals(changed.toSet(), listed.toSet(), name)
             assertEquals(listed.size, listed.toSet().size, name)
         }
-        assertEquals(68, KjvaMappingChanges.formerVerses.values.sumOf { it.split(' ').size })
+        assertEquals(71, KjvaMappingChanges.formerVerses.values.sumOf { it.split(' ').size })
     }
 
     /**
@@ -114,11 +115,11 @@ class KjvaMappingChangesTest {
      * both sides, so a changed canon shows as well.
      */
     private val frozenPlaces = mapOf(
-        "Calvin" to "be35f7c4", "Catholic" to "9caf0340", "Catholic2" to "cea00666", "DarbyFr" to "3e348c98",
+        "Calvin" to "be35f7c4", "Catholic" to "2289631d", "Catholic2" to "7086663b", "DarbyFr" to "3e348c98",
         "German" to "73ea152d", "KJV" to "6d5d6b39", "KJVA" to "673ba44b", "LXX" to "a9052f40",
         "Leningrad" to "44d55882", "Luther" to "9a79ab5a", "MT" to "b8abb5a5", "NRSV" to "758c76bc",
         "NRSVA" to "b6ba6eb9", "Orthodox" to "d000ea4f", "Segond" to "5fb433df", "Synodal" to "12b5fee2",
-        "SynodalProt" to "f875992b", "Vulg" to "80cf3715",
+        "SynodalProt" to "f875992b", "Vulg" to "189ca4cf",
     )
 
     private fun checksumOfPlaces(v11n: Versification): String {
