@@ -23,6 +23,7 @@ import net.bible.android.control.page.OrdinalRange
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.SwordContentFacade
+import net.bible.service.sword.mydocument.keepOpenForText
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.basic.AbstractPassageBook
 import org.crosswire.jsword.book.sword.AbstractKeyBackend
@@ -40,7 +41,7 @@ import org.crosswire.jsword.versification.BookName
 import org.crosswire.jsword.versification.BibleNames
 
 suspend fun Book.getBookAndKey(keyStr: String, strings: net.bible.sharedcore.platform.CoreStrings, ordinal: Int? = null): BookAndKey? {
-    val k = try {getKey(keyStr)} catch (e: NoSuchKeyException) {null} ?: return null
+    val k = keepOpenForText(this) { try {getKey(keyStr)} catch (e: NoSuchKeyException) {null} } ?: return null
     return BookAndKey(k, this, ordinal = OrdinalRange(ordinal?: ordinalRangeFor(k, strings).first))
 }
 
@@ -53,7 +54,7 @@ suspend fun BookAndKey.prev(strings: net.bible.sharedcore.platform.CoreStrings, 
         is Verse -> {
             traverser.getPrevVerse(this.document as AbstractPassageBook, this.key)
         }
-        else -> this.document!!.adjacentGeneralKey(this.key, -1).first
+        else -> keepOpenForText(document) { this.document!!.adjacentGeneralKey(this.key, -1).first }
     }
     return BookAndKey(
         nextKey,
@@ -70,7 +71,7 @@ private suspend fun BookAndKey.nextKeyOrWrap(traverser: BibleTraverser): Pair<Ke
     when(this.key) {
         is VerseRange -> traverser.getNextVerse(this.document as AbstractPassageBook, this.key.end) to false
         is Verse -> traverser.getNextVerse(this.document as AbstractPassageBook, this.key) to false
-        else -> this.document!!.adjacentGeneralKey(this.key, 1)
+        else -> keepOpenForText(document) { this.document!!.adjacentGeneralKey(this.key, 1) }
     }
 
 /**
@@ -141,7 +142,8 @@ suspend fun BookAndKey.nextOrNull(strings: net.bible.sharedcore.platform.CoreStr
 suspend fun BookAndKey.next(strings: net.bible.sharedcore.platform.CoreStrings, traverser: BibleTraverser): BookAndKey =
     startOf(nextKeyOrWrap(traverser).first, strings)
 
-suspend fun Book.ordinalRangeFor(key: Key, strings: net.bible.sharedcore.platform.CoreStrings): IntRange = SwordContentFacade.ordinalRangeFor(this, key, strings)
+suspend fun Book.ordinalRangeFor(key: Key, strings: net.bible.sharedcore.platform.CoreStrings): IntRange =
+    keepOpenForText(this) { SwordContentFacade.ordinalRangeFor(this, key, strings) }
 
 val Key.tinyName: String get() =
     if(this is VerseKey<*>)

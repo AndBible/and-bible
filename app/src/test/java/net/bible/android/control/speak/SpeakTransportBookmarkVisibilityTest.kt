@@ -148,7 +148,57 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
      * the replace, so the replace must not wait for them.
      */
     @Test
-    fun aReplaceStartedDuringSpeechEnds() {
+    fun aReplaceStartedDuringSpeechEnds() = aReplaceDuringSpeechEnds { change ->
+        net.bible.service.db.DatabaseContainer.replacingDatabases {
+            change()
+            net.bible.service.db.DatabaseContainer.resetOwned(it)
+        }
+    }
+
+    @Test
+    fun aResetOfTheBookmarksStartedDuringSpeechEnds() = aReplaceDuringSpeechEnds { change ->
+        net.bible.service.db.DatabaseContainer.onWorkspaceDrainEntered = { change() }
+        val dialogs = GlobalContext.get().get<net.bible.sharedcore.ui.dialog.AppDialogController>()
+        kotlinx.coroutines.coroutineScope {
+            val answers = launch(Dispatchers.Default) {
+                while (true) {
+                    dialogs.pending.value?.let { dialogs.respond(it.id, net.bible.sharedcore.ui.dialog.AppDialogResult.Ok) }
+                    kotlinx.coroutines.delay(10)
+                }
+            }
+            GlobalContext.get().get<net.bible.android.control.backup.BackupControl>().resetDatabase(
+                net.bible.android.database.BookmarkDatabase.dbFileName, net.bible.service.cloudsync.SyncableDatabaseDefinition.BOOKMARKS)
+            answers.cancel()
+        }
+    }
+
+    @Test
+    fun aRestoreOfTheBookmarksStartedDuringSpeechEnds() = aReplaceDuringSpeechEnds { change ->
+        net.bible.service.db.DatabaseContainer.onWorkspaceDrainEntered = { change() }
+        val name = net.bible.android.database.BookmarkDatabase.dbFileName
+        val folder = kotlin.io.path.createTempDirectory("restore-during-speech").toFile()
+        java.io.File(net.bible.service.db.DatabaseContainer.host.databasePath(name)).copyTo(java.io.File(folder, "db/$name"))
+        val all = object : net.bible.android.control.backup.BackupControl.RestorePrompts {
+            override suspend fun restoreOrImport(category: net.bible.service.cloudsync.SyncableDatabaseDefinition, backupFile: okio.Path) = true
+            override suspend fun confirmOverwrite(category: net.bible.service.cloudsync.SyncableDatabaseDefinition) = true
+        }
+        GlobalContext.get().get<net.bible.android.control.backup.BackupControl>().restoreSelectedFiles(listOf(name), okio.Path.Companion.run { folder.toOkioPath() }, all)
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun aCopyFromTheCloudStartedDuringSpeechEnds() = aReplaceDuringSpeechEnds { change ->
+        net.bible.service.db.DatabaseContainer.onWorkspaceDrainEntered = { change() }
+        val bookmarks = net.bible.service.db.DatabaseContainer.databaseAccessorsByCategory.getValue(net.bible.service.cloudsync.SyncableDatabaseDefinition.BOOKMARKS)
+        val initial = java.io.File.createTempFile("initial", ".sqlite3")
+        java.io.File(bookmarks.localDbPath).copyTo(initial, overwrite = true)
+        GlobalContext.get().get<net.bible.service.cloudsync.CloudSync>().swapInInitialDb(bookmarks, okio.Path.Companion.run { initial.toOkioPath() }) {
+            bookmarks.dao.setConfig("swapped", "during speech")
+        }
+    }
+
+    /** [replaceDatabases] calls its argument inside the replace, before it closes anything; speech pauses there. */
+    private fun aReplaceDuringSpeechEnds(replaceDatabases: suspend (change: () -> Unit) -> Unit) {
         val koin = GlobalContext.get()
         val advanced = koin.get<AdvancedSpeakSettings>()
         advanced.autoBookmark = true
@@ -161,12 +211,10 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
         assertTrue(speakControl.isSpeaking)
         val inside = java.util.concurrent.CountDownLatch(1)
         val change = java.util.concurrent.CountDownLatch(1)
+        var failure: Throwable? = null
         val replace = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-            net.bible.service.db.DatabaseContainer.replacingDatabases {
-                inside.countDown()
-                change.await()
-                net.bible.service.db.DatabaseContainer.resetOwned(it)
-            }
+            try { replaceDatabases { inside.countDown(); change.await() } }
+            catch (e: Throwable) { failure = e }
         }
         val looper = shadowOf(Looper.getMainLooper())
         fun pumpUntil(what: String, done: () -> Boolean) {
@@ -181,6 +229,8 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
         pumpUntil("the replace did not end") { replace.isCompleted }
         pumpUntil("the bar's refresh did not end") { transportScope.coroutineContext.job.children.none { it.isActive } }
         runBlocking { launcher.join(SPEAK_KEY) }
+        net.bible.service.db.DatabaseContainer.onWorkspaceDrainEntered = null
+        failure?.let { throw AssertionError("the replace failed", it) }
     }
 
     /** As for the widgets: closing a database under the read, which runs on the app scope, crashes the process. */

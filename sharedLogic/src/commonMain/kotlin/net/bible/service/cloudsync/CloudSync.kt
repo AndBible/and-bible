@@ -1603,6 +1603,7 @@ class CloudSync(
      * not an intact database ([requireIntactDatabase]) is refused with [net.bible.service.db.DamagedDatabaseFileException]
      * before the local database is touched (#4112: damage in a download must never replace the local data).
      * Without a [replacement] it is a "Copy from cloud"; a merge, and the undoing of one, holds its own.
+     * [afterReset] does local database work only: every use of the databases waits for it.
      */
     @VisibleForTesting suspend fun swapInInitialDb(
         dbDef: SyncableDatabaseAccessor<*>,
@@ -1630,17 +1631,19 @@ class CloudSync(
                     // This device's own add-on state (favourites, StudyPad expand state) is not in the file: carry it.
                     val addonState = readAddonLocalState(dbDef)
                     if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
-                    DatabaseContainer.useGate.closing {
+                    // To the end of [afterReset]: a write made before the sync state and the triggers are in place would
+                    // have no usable log entry and never be uploaded.
+                    DatabaseContainer.closingForReplaceOwned(token) {
                         dbDef.localDb.close()
                         replaceDatabaseFile(downloaded, dbDef.localDbPath.toPath()) // the local data stays until the new file is whole (#4421)
                         runCatching { FileSystem.SYSTEM.delete(downloaded, mustExist = false) } // best-effort: must not leave the local db closed
                         dbDef.resetLocalDbOwned(token)
+                        restoreAddonLocalState(dbDef, addonState)
+                        repairSwappedInBookmarks(dbDef)
+                        mergeStageHookForTest?.invoke("swapped")
+                        if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
+                        afterReset()
                     }
-                    restoreAddonLocalState(dbDef, addonState)
-                    repairSwappedInBookmarks(dbDef)
-                    mergeStageHookForTest?.invoke("swapped")
-                    if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
-                    afterReset()
                 }
             }
         } finally {

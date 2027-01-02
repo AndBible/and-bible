@@ -164,4 +164,22 @@ class GlobalTextDisplaySettingsStoreTest {
         assertEquals(expected, store.current)
         assertEquals(expected, stored())
     }
+
+    /** The write waited while a restore closed the databases, and runs before the restore is announced. */
+    @Test fun aWriteHeldBackByARestoreDoesNotLandInTheRestoredDatabase() = runBlocking {
+        store.load()
+        gate.hold()
+        store.set(settings(1))
+        val old = db
+        db = Room.inMemoryDatabaseBuilder(application, WorkspaceDatabase::class.java).setDriver(sqliteDriverFactory()).build()
+        writeBehindTheStore(settings(7))     // the restored database
+        gate.release(); settle()
+        assertEquals(settings(7), stored())
+        restored.emit(Unit)
+        settle()
+        assertEquals(settings(7), store.current)
+        store.set(settings(3)); settle()
+        assertEquals("a change after the restore is saved", settings(3), stored())
+        old.close()
+    }
 }

@@ -135,7 +135,7 @@ open class BookmarkControl constructor(
      */
     private suspend fun onBookmarksSynced(updated: List<LogEntry>) {
         val labelUpserts = updated.filter { it.type == LogEntryTypes.UPSERT && it.tableName == "Label" }.map { it.entityId1 }
-        val labels = dao.labelsById(labelUpserts)
+        val labels = DatabaseContainer.keepOpen { dao.labelsById(labelUpserts) }
         for(l in labels) {
             emitChange(BookmarkChange.LabelUpserted(l))
         }
@@ -168,7 +168,7 @@ open class BookmarkControl constructor(
 
         for(studyPadTextEntryId in studyPadTextEntryTextUpserts) {
             // Its entry may be deleted here (a text without its entry is dropped by the apply).
-            val withText = dao.studyPadTextEntryById(studyPadTextEntryId)
+            val withText = DatabaseContainer.keepOpen { dao.studyPadTextEntryById(studyPadTextEntryId) }
             if (withText == null) {
                 Log.w(TAG, "Synced StudyPad text $studyPadTextEntryId has no entry here: not shown")
                 continue
@@ -183,7 +183,7 @@ open class BookmarkControl constructor(
         val labelIds = mutableSetOf<IdType>()
 
         for(studyPadTextEntryId in studyPadTextEntryUpserts) {
-            val withText = dao.studyPadTextEntryById(studyPadTextEntryId) ?: continue
+            val withText = DatabaseContainer.keepOpen { dao.studyPadTextEntryById(studyPadTextEntryId) } ?: continue
             emitChange(BookmarkChange.StudyPadOrder(withText.labelId, withText, emptyList(), emptyList(), emptyList()))
             labelIds.add(withText.labelId)
         }
@@ -207,16 +207,14 @@ open class BookmarkControl constructor(
         }
 
         for(labelId in labelIds) {
-            sanitizeStudyPadOrder(labelId, true)
+            DatabaseContainer.keepOpen { sanitizeStudyPadOrder(labelId, true) }
         }
 
-        for(b in dao.bibleBookmarksByIds(bookmarkUpserts.toList())) {
-            addLabels(b)
+        for(b in DatabaseContainer.keepOpen { dao.bibleBookmarksByIds(bookmarkUpserts.toList()).onEach { addLabels(it) } }) {
             addText(b)
             emitChange(BookmarkChange.BookmarksUpserted(listOf(b)))
         }
-        for(b in dao.genericBookmarksByIds(genericBookmarkUpserts.toList())) {
-            addLabels(b)
+        for(b in DatabaseContainer.keepOpen { dao.genericBookmarksByIds(genericBookmarkUpserts.toList()).onEach { addLabels(it) } }) {
             addText(b)
             emitChange(BookmarkChange.BookmarksUpserted(listOf(b)))
         }
@@ -234,15 +232,17 @@ open class BookmarkControl constructor(
                 val deletedBookmarks = ids("BibleBookmark", LogEntryTypes.DELETE) + ids("GenericBookmark", LogEntryTypes.DELETE)
                 if (deletedBookmarks.isNotEmpty()) emitChange(BookmarkChange.BookmarksDeleted(deletedBookmarks))
                 if (deletedLabels.isNotEmpty()) emitChange(BookmarkChange.LabelsDeleted(deletedLabels))
-                val labels = dao.labelsById(ids("Label", LogEntryTypes.UPSERT))
-                for (label in labels) emitChange(BookmarkChange.LabelUpserted(withAddonLocalState(label)))
+                val labels = DatabaseContainer.keepOpen { dao.labelsById(ids("Label", LogEntryTypes.UPSERT)).map { it to withAddonLocalState(it) } }
+                for ((_, shown) in labels) emitChange(BookmarkChange.LabelUpserted(shown))
                 // One batch per kind, not one event per row: a collection can have thousands of verses.
-                val bible = ids("BibleBookmark", LogEntryTypes.UPSERT).chunked(500).flatMap { dao.bibleBookmarksByIds(it) }
-                val generic = ids("GenericBookmark", LogEntryTypes.UPSERT).chunked(500).flatMap { dao.genericBookmarksByIds(it) }
-                val shown: List<BaseBookmarkWithNotes> = bible + generic
-                for (b in shown) { addLabels(b); addText(b) }
+                val shown: List<BaseBookmarkWithNotes> = DatabaseContainer.keepOpen {
+                    val bible = ids("BibleBookmark", LogEntryTypes.UPSERT).chunked(500).flatMap { dao.bibleBookmarksByIds(it) }
+                    val generic = ids("GenericBookmark", LogEntryTypes.UPSERT).chunked(500).flatMap { dao.genericBookmarksByIds(it) }
+                    (bible + generic).onEach { addLabels(it) }
+                }
+                for (b in shown) addText(b)
                 if (shown.isNotEmpty()) emitChange(BookmarkChange.BookmarksUpserted(shown))
-                for (label in labels) sanitizeStudyPadOrder(label.id, updateAllInUi = true)
+                for ((label, _) in labels) DatabaseContainer.keepOpen { sanitizeStudyPadOrder(label.id, updateAllInUi = true) }
             }
         }
     }
@@ -366,6 +366,22 @@ open class BookmarkControl constructor(
      * document that is not installed now is lost, because it was read as null.
      */
     suspend fun addOrUpdateBookmark(bookmark: BaseBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null, keepStoredDocument: Boolean = false): BaseBookmarkWithNotes = deferringEffects {
+        storeBookmark(bookmark, labels, updateNotes, replaceLabelLinks, keepStoredDocument)
+        announceStored(bookmark)
+        bookmark
+    }
+
+    /** Reads the text of the stored [bookmark], never inside [DatabaseContainer.keepOpen] ([addText]), and announces it. */
+    private suspend fun announceStored(bookmark: BaseBookmarkWithNotes) {
+        addText(bookmark)
+        emitChange(BookmarkChange.BookmarksUpserted(listOf(bookmark)))
+    }
+
+    /** The database part of [addOrUpdateBookmark]; may run inside [DatabaseContainer.keepOpen]. */
+    private suspend fun storeBookmark(
+        bookmark: BaseBookmarkWithNotes, labels: Set<IdType>? = null, updateNotes: Boolean = false,
+        replaceLabelLinks: List<IdType>? = null, keepStoredDocument: Boolean = false,
+    ) {
         // An add-on collection bookmark is read-only: nothing about it changes (a user who wants to study the verse
         // makes an own bookmark on it).
         requireOwn(bookmark.id)
@@ -457,11 +473,49 @@ open class BookmarkControl constructor(
             }
             addLabels(bookmark)
         }
-        addText(bookmark)
-        emitChange(BookmarkChange.BookmarksUpserted(listOf(bookmark)))
-        bookmark
     }
-    
+
+    /**
+     * Saves the playback settings of speech's [bookmark], which another device or a restore may have removed: then it is
+     * added again. The look and the save are one use of the database, so no replace comes in between (#4388).
+     */
+    suspend fun addOrUpdateSpeakBookmark(bookmark: BaseBookmarkWithNotes) = deferringEffects {
+        DatabaseContainer.keepOpen {
+            bookmark.new = !isBookmarkPersisted(bookmark.id)
+            storeBookmark(bookmark)
+        }
+        announceStored(bookmark)
+    }
+
+    /**
+     * Moves speech's bookmark from [previous] to [target]. [previous] loses the Speak label, or is deleted when speech
+     * made it and it has no other label. [target] is saved with the label when [autoBookmark] is on or [previous] had it;
+     * null saves none. All of it is one use of the database: a replace in between would leave a bookmark without its
+     * label, or a label for a bookmark that is not there (#4388).
+     */
+    suspend fun moveSpeakBookmark(previous: BaseBookmarkWithNotes?, target: BaseBookmarkWithNotes?, autoBookmark: Boolean) = deferringEffects {
+        if (previous == null && (target == null || !autoBookmark)) return@deferringEffects
+        var deleted = false
+        val stored = DatabaseContainer.keepOpen {
+            val speakLabel = speakLabel()
+            val previousLabels = previous?.let { dao.labelsForBookmark(it) }.orEmpty()
+            val hadLabel = previousLabels.any { it.id == speakLabel.id }
+            val kept = if (previous != null && hadLabel && (previousLabels.size > 1 || previous.playbackSettings?.bookmarkWasCreated == false)) previous else null
+            if (kept != null) {
+                kept.playbackSettings = null
+                kept.new = !isBookmarkPersisted(kept.id)
+                storeBookmark(kept, previousLabels.map { it.id }.toSet() - speakLabel.id)
+            } else if (previous != null && hadLabel) {
+                deleteStored(previous)
+                deleted = true
+            }
+            val saved = target?.takeIf { autoBookmark || hadLabel }?.also { storeBookmark(it, setOf(speakLabel.id)) }
+            listOfNotNull(kept, saved)
+        }
+        if (deleted) emitChange(BookmarkChange.BookmarksDeleted(listOf(previous!!.id)))
+        for (bookmark in stored) announceStored(bookmark)
+    }
+
     suspend fun updateBookmarkEditAction(bookmarkId: IdType, editAction: EditAction) = deferringEffects {
         val bookmark = dao.bibleBookmarkById(bookmarkId) ?: dao.genericBookmarkById(bookmarkId) ?: return@deferringEffects
         bookmark.editAction = editAction
@@ -492,12 +546,14 @@ open class BookmarkControl constructor(
     suspend fun bibleBookmarkStartingAtVerse(key: Verse): List<BibleBookmarkWithNotes> = dao.bookmarksStartingAtVerse(key)
 
     suspend fun deleteBookmark(bookmark: BaseBookmarkWithNotes) = deferringEffects {
-        requireOwn(bookmark.id)
-        DatabaseContainer.keepOpen {
-            dao.delete(bookmark)
-            sanitizeStudyPadOrder(bookmark)
-        }
+        DatabaseContainer.keepOpen { deleteStored(bookmark) }
         emitChange(BookmarkChange.BookmarksDeleted(listOf(bookmark.id)))
+    }
+
+    private suspend fun deleteStored(bookmark: BaseBookmarkWithNotes) {
+        requireOwn(bookmark.id)
+        dao.delete(bookmark)
+        sanitizeStudyPadOrder(bookmark)
     }
 
     private suspend fun deleteBookmarks(bookmarks: List<BaseBookmarkWithNotes>) {

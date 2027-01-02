@@ -245,6 +245,8 @@ class DatabaseContainer private constructor() {
      * thread reaching the store's writer, a UI save) throws instead of reaching either file; settings writes made
      * then are logged by the store's `onWriteError` and dropped.
      * Closing an already closed database is a no-op, so `closeAll` after this is safe.
+     * Call it inside [closingForReplaceOwned], together with the file change and [resetOwned]: uses made with [keepOpen]
+     * then wait through the whole window.
      */
     suspend fun closeForReplaceOwned(fileName: String, token: net.bible.service.llm.AiDatabaseLifetime.Replacement) {
         aiLifetime.requireOwner(token)
@@ -654,6 +656,22 @@ class DatabaseContainer private constructor() {
          * [block]; the rules for the block are those of [DatabaseUseGate.use].
          */
         suspend fun <T> keepOpen(block: suspend () -> T): T = useGate.use(block)
+
+        /**
+         * One close for a whole file replacement: [block] closes the databases, changes the files and retires or reopens
+         * what it closed, and no [keepOpen] block runs before all of that is done. Otherwise a held-back write would meet
+         * the closed database, which stays published in between, and be lost (#4388). When [block] fails, the container is
+         * dropped for the same reason. Local database and file work only: every reader of the databases waits for it.
+         */
+        internal suspend fun <T> closingForReplaceOwned(token: net.bible.service.llm.AiDatabaseLifetime.Replacement, block: suspend () -> T): T {
+            aiLifetime.requireOwner(token)
+            return useGate.closing {
+                try { block() } catch (e: Throwable) {
+                    try { dropInstanceWithoutOpeningOwned(token) } catch (dropFailure: Throwable) { e.addSuppressed(dropFailure) }
+                    throw e
+                }
+            }
+        }
 
         /** Whether a close of the databases runs or waits for the [keepOpen] blocks. */
         @VisibleForTesting

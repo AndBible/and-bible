@@ -146,8 +146,7 @@ class BibleSpeakTextProvider(
                 }
                 bookmark.playbackSettings = newPlaybackSettings
                 launcher.launch(SPEAK_KEY) {
-                    bookmark.new = !bookmarkControl.isBookmarkPersisted(bookmark.id)
-                    bookmarkControl.addOrUpdateBibleBookmark(bookmark)
+                    bookmarkControl.addOrUpdateSpeakBookmark(bookmark)
                 }
             }
         }
@@ -348,8 +347,7 @@ class BibleSpeakTextProvider(
         // Publish the intended position on the caller; the worker must not resurrect it after stop().
         bookmark = if (!playback.isMemorizationLoop && (autoBookmark || previous != null)) target else null
         launcher.launch(SPEAK_KEY) {
-            val wasRemoved = removeBookmark(previous)
-            saveBookmark(wasRemoved, target, autoBookmark)
+            bookmarkControl.moveSpeakBookmark(previous, target.takeUnless { playback.isMemorizationLoop }, autoBookmark)
         }
     }
 
@@ -392,41 +390,6 @@ class BibleSpeakTextProvider(
         val found = bookmarkControl.speakBookmarkForVerse(verse)
         val loaded = if (found != null && bookmarkControl.labelsForBookmark(found).any { it.id == bookmarkControl.speakLabel().id }) found else null
         lock.withLock { checkRevision(expected); loadedBookmark = loaded }
-    }
-
-    private suspend fun removeBookmark(previous: BibleBookmarkWithNotes?): Boolean {
-        var bookmark = previous ?: return false
-
-        val labelList = bookmarkControl.labelsForBookmark(bookmark).toMutableList()
-        val speakLabel = bookmarkControl.speakLabel()
-        val ttsLabel = labelList.find { it.id == speakLabel.id }
-        var wasRemoved = false
-
-        if(ttsLabel != null) {
-            if(labelList.size > 1 || bookmark.playbackSettings?.bookmarkWasCreated == false) {
-                labelList.remove(ttsLabel)
-                bookmark.playbackSettings = null
-                bookmark.new = !bookmarkControl.isBookmarkPersisted(bookmark.id)
-                bookmark = bookmarkControl.addOrUpdateBibleBookmark(bookmark)
-                bookmarkControl.setLabelsForBookmark(bookmark, labelList)
-                Log.i("SpeakBookmark", "Removed speak label from bookmark $bookmark")
-            }
-            else {
-                bookmarkControl.deleteBookmark(bookmark)
-                Log.i("SpeakBookmark", "Removed bookmark from $bookmark")
-            }
-            wasRemoved = true
-        }
-        return wasRemoved
-    }
-
-    private suspend fun saveBookmark(wasRemoved: Boolean, target: BibleBookmarkWithNotes, autoBookmark: Boolean) {
-        if (target.playbackSettings!!.isMemorizationLoop) return
-        if (autoBookmark || wasRemoved) {
-            val saved = bookmarkControl.addOrUpdateBibleBookmark(target)
-            bookmarkControl.setLabelsForBookmark(saved, listOf(bookmarkControl.speakLabel()))
-            lock.withLock { if (bookmark === target) bookmark = saved }
-        }
     }
 
     override suspend fun rewind(amount: SpeakSettings.RewindAmount?, isValid: () -> Boolean) = rewind(amount, false, isValid)

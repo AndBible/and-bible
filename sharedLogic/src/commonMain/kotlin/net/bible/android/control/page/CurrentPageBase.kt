@@ -209,6 +209,7 @@ abstract class CurrentPageBase protected constructor(
 
         val effectiveKey = annotateKey ?: key
         val genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true)
+        val commentaryRange = commentaryRangeFor(key, currentDocument) // reads the book's text
         DatabaseContainer.keepOpen {
             // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
             val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
@@ -241,7 +242,7 @@ abstract class CurrentPageBase protected constructor(
                 sourcePromptName = promptName,
                 sourceModelName = cacheEntry?.sourceModelName,
                 aiDocMarkers = aiDocMarkers,
-                commentaryRange = commentaryRangeFor(key, currentDocument),
+                commentaryRange = commentaryRange,
             )
         }
     } catch (e: kotlinx.coroutines.CancellationException) {

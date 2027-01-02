@@ -1,5 +1,8 @@
 package net.bible.demo
 
+import kotlinx.coroutines.coroutineScope
+import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.db.HeldSqliteQuery
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -255,5 +258,49 @@ class RestoreAgainstSyncTest {
         assertTrue(category.isSyncEnabled(settings), "the data of before is back, and its synchronization")
         assertTrue(rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false))
         assertTrue(cloudUsed.isCompleted)
+    }
+
+    /**
+     * #4388: [replace] closes the bookmarks database, and then waits for a queued settings write. A bookmark write that
+     * waited for that close must not run there, on the closed database: it lands in the database that comes after.
+     */
+    private fun aHeldBackWriteIsKept(replace: suspend () -> Unit) = HeldSqliteQuery(Regex("INTO `?LongSetting", RegexOption.IGNORE_CASE)).use { heldSetting ->
+        against(2.minutes) {
+            makeBackup() // opens the databases
+            val label = BookmarkEntities.Label(name = "written during the replace")
+            val used = CompletableDeferred<Unit>()
+            val endUse = CompletableDeferred<Unit>()
+            val use = async(Dispatchers.IO) { DatabaseContainer.keepOpen { used.complete(Unit); endUse.await() } }
+            used.await()
+            heldSetting.arm()
+            settings.setLong("queued", 1)
+            assertTrue(heldSetting.awaitHeld(), "precondition: the settings writer is held")
+            val outer = this
+            val write = CompletableDeferred<Deferred<Result<Unit>>>()
+            // The flush of the settings comes first in some of the replaces: let it go once the close waits for the use.
+            val replacing = async(Dispatchers.IO) { runCatching { replace() } }
+            while (!DatabaseContainer.closingForTest && !replacing.isCompleted) delay(5)
+            write.complete(outer.async(Dispatchers.IO) {
+                runCatching { DatabaseContainer.keepOpen { DatabaseContainer.instance.bookmarkDb.bookmarkDao().insert(label) } }.map { }
+            })
+            delay(200) // the write is at the closed gate
+            endUse.complete(Unit)
+            withTimeoutOrNull(2.seconds) { write.await().await() }
+            heldSetting.release()
+            replacing.await().getOrThrow()
+            use.await()
+            assertNull(write.await().await().exceptionOrNull(), "the write met a closed database")
+            assertEquals(label.name, DatabaseContainer.instance.bookmarkDb.bookmarkDao().labelById(label.id)?.name, "the write is lost")
+        }
+    }
+
+    @Test fun aWriteHeldBackByARestoreIsKept() = aHeldBackWriteIsKept { restore() }
+
+    @Test fun aWriteHeldBackByAResetIsKept() = aHeldBackWriteIsKept {
+        coroutineScope {
+            val answers = launch(Dispatchers.Default) { rig.dialogs.pending.filterNotNull().collect { rig.dialogs.respond(it.id, AppDialogResult.Ok) } }
+            rig.backup.resetDatabase(BookmarkDatabase.dbFileName, category)
+            answers.cancel()
+        }
     }
 }

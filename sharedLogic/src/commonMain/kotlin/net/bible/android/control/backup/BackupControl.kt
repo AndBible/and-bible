@@ -1292,6 +1292,7 @@ class BackupControl(
                         var skippedAddonItems = 0L
                         var section: String? = null // the one being worked on, for the error
                         var openingAll = false
+                        var undone: Boolean? = null // known when the swap itself failed
                         try {
                             if (names.isNotEmpty()) {
                                 replacement.prepare()
@@ -1300,13 +1301,21 @@ class BackupControl(
                                     replacement.stage(f, fileName, consume = true)
                                 }
                                 section = null
-                                for (fileName in names) {
-                                    Log.i(TAG, "Restoring $fileName")
-                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance // open it before, as that is slow
+                                DatabaseContainer.closingForReplaceOwned(token) {
+                                    try {
+                                        for (fileName in names) {
+                                            Log.i(TAG, "Restoring $fileName")
+                                            if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                        }
+                                        replacement.replace()
+                                        DatabaseContainer.resetOwned(token)
+                                    } catch (e: Throwable) {
+                                        undone = undoReplacement(replacement, token, e) // before anything can open the files again
+                                        throw e
+                                    }
                                 }
-                                replacement.replace()
-                            }
-                            DatabaseContainer.resetOwned(token)
+                            } else DatabaseContainer.resetOwned(token)
                             // Room migrates a database on its first access: do it while the old file can still be put back.
                             // The opening of the container already does it for several, so it cannot tell the one at fault.
                             if (DatabaseContainer.ready) {
@@ -1333,7 +1342,7 @@ class BackupControl(
                             // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
                             Log.e(TAG, "Zip restore failed while committing $names", e)
                             if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
-                            dataAsBefore = undoReplacement(replacement, token, e)
+                            dataAsBefore = undone ?: undoReplacement(replacement, token, e)
                             if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
                             // Leaving a section out helps only when others remain, and none is at fault for a full disk.
                             val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
@@ -1834,15 +1843,14 @@ class BackupControl(
                             // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
                             currentCoroutineContext().ensureActive()
                             withContext(NonCancellable) {
-                                if (DatabaseContainer.ready) {
-                                    DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance // open it before, as that is slow
+                                DatabaseContainer.closingForReplaceOwned(token) {
+                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                                    setUnfinishedMergeAside(dbFileName)
+                                    dataAsBefore = false
+                                    deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+                                    DatabaseContainer.resetOwned(token)
                                 }
-
-                                setUnfinishedMergeAside(dbFileName)
-                                dataAsBefore = false
-                                deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
-
-                                DatabaseContainer.resetOwned(token)
                                 if (DatabaseContainer.ready) {
                                     DatabaseContainer.instance
                                     if (syncCategory != null) {
