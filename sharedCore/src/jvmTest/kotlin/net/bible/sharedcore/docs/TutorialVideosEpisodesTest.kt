@@ -29,6 +29,8 @@ class TutorialVideosEpisodesTest {
             // The placeholder has its own constant; the PoC, the 6.0 teaser and the interview series (unlisted until
             // after 6.0) and the behind-the-scenes Q&A series are not part of the tutorial series.
             .filter { it != "placeholder-coming-soon" && it != "poc-title-bar-search" && it != "teaser-6-0" }
+            // A news video, not a tutorial; the Strong's add-ons it presents are not announced yet.
+            .filter { it != "strongs-addons" }
             .filterNot { it.startsWith("interview-") || it.startsWith("behind-") }
             .toSortedSet()
         val registry = TutorialVideos.Episode.entries.map { it.slug }.toSortedSet()

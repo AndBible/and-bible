@@ -55,6 +55,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.view.GestureDetectorCompat
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedui.reading.bridge.ReadingBridge
 import net.bible.sharedui.reading.bridge.ReadingKeyActions
 import net.bible.sharedui.reading.session.LeavingPages
@@ -84,6 +85,7 @@ import net.bible.android.control.download.DownloadControl
 import net.bible.android.control.link.LinkControl
 import net.bible.android.control.link.WindowMode
 import net.bible.android.control.page.BibleDocument
+import net.bible.android.control.page.KnowledgeGraphDocument
 import net.bible.android.control.page.MemorizeDocument
 import net.bible.android.control.page.CurrentPageManager
 import net.bible.android.control.page.Document
@@ -122,6 +124,7 @@ import net.bible.sharedui.theme.themeColorsJson
 import net.bible.sharedcore.platform.resolveExactWorkspaceColor
 import net.bible.sharedcore.platform.resolveUseSystemColors
 import net.bible.sharedcore.settings.strongsGreekNumbering
+import net.bible.sharedcore.settings.strongsLastTabKind
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.epub.EpubBackend
 import net.bible.service.sword.epub.isEpub
@@ -143,6 +146,7 @@ import java.net.URLConnection
 import java.util.*
 import net.bible.sharedcore.bibleview.BibleViewJsChannel
 import net.bible.sharedcore.bibleview.BibleViewEvents
+import net.bible.sharedcore.bibleview.PagePoint
 import net.bible.sharedcore.bibleview.JsCall
 import net.bible.sharedcore.bibleview.JsHost
 import org.koin.core.context.GlobalContext
@@ -197,6 +201,7 @@ class BibleView(
 {
     private lateinit var bibleJavascriptInterface: BibleJavascriptInterface
     private val swordContentFacade: SwordContentFacade by lazy { GlobalContext.get().get() }
+    private val knowledgeGraph: KnowledgeGraph by lazy { GlobalContext.get().get() }
 
     private lateinit var pageTiltScroller: PageTiltScroller
     private var hideScrollBar: Boolean = false
@@ -460,7 +465,8 @@ class BibleView(
             }
             R.id.llm_action -> {
                 val sel = currentSelection
-                if (sel != null) {
+                // The menu can outlive the page it was built on.
+                if (sel != null && !isKnowledgeGraph) {
                     hostCallbacks.showLlmPromptSelector(sel, PromptContext.VERSE_SELECTION)
                 }
                 mode.finish()
@@ -626,6 +632,7 @@ class BibleView(
                     paragraphBreakEnabled = CommonUtils.settings.addParagraphBreakEnabled,
                     hasLookupDictionaries = text != null && SwordDocumentFacade.wordLookupDictionaries(CommonUtils.settings).isNotEmpty(),
                     llmConfigured = text != null && CommonUtils.settings.llmConfigured,
+                    isKnowledgeGraph = isKnowledgeGraph,
                 ),
                 step2 = false,
             )
@@ -670,6 +677,7 @@ class BibleView(
                 applySelectionMenuItems(menu, selectionMenuItems(SelectionMenuInput(
                     isBible = true, twoStepDisabled = false, hasVerseSelection = true, selectionText = currentSelectionText,
                     resolvedRef = false, paragraphBreakEnabled = false, hasLookupDictionaries = false, llmConfigured = false,
+                    isKnowledgeGraph = false,
                 ), step2 = true))
                 step2 = false
                 return true
@@ -1406,6 +1414,8 @@ class BibleView(
         notesContentType = CommonUtils.settings.notesContentType,
         strongsNumbering = CommonUtils.settings.strongsGreekNumbering(),
         strongHighlights = VideoLook.enabled,
+        knowledgeGraph = knowledgeGraph.availability.value,
+        strongsLastTabKind = CommonUtils.settings.strongsLastTabKind(),
     )
 
     // Synchronous, so set_config keeps its place in the JS task queue relative to what is emitted
@@ -1681,6 +1691,7 @@ class BibleView(
     private suspend fun evaluateJavascriptAsync(javascript: String): String = jsChannel.evaluate(javascript)
 
     private val isBible get() = firstDocument is BibleDocument
+    private val isKnowledgeGraph get() = firstDocument is KnowledgeGraphDocument
 
     override val verseRangeLoaded: VerseRange? get() {
         val key = (firstKey as? Verse)?: return null
@@ -1716,6 +1727,13 @@ class BibleView(
     fun volumeDownPressed(): Boolean {
         emit(BibleViewEvents.scrollDown())
         return true
+    }
+
+    /** Turns the page [down] or up for a swipe that began at ([x], [y]) of this view, in pixels. */
+    fun pageSwiped(down: Boolean, x: Float, y: Float) {
+        val density = host.hostContext.resources.displayMetrics.density
+        val from = PagePoint(x / density, y / density)
+        emit(if (down) BibleViewEvents.scrollDown(from) else BibleViewEvents.scrollUp(from))
     }
 
     fun exportHtml() {

@@ -122,6 +122,7 @@ class StrongsAddonLiveChangeTest {
             override fun clearCaches() = onCatalogClear()
             override val readingPlans = emptyMap<String, AddonReadingPlan>()
             override val strongsAddons get() = addons
+            override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
         })
 
         val windowControl = CommonUtils.windowControl

@@ -8,6 +8,7 @@ import net.bible.sharedcore.event.Events
 object DocumentChanges {
     private var source = EventSource<Unit>()
     private var strongsAddonSource = EventSource<String>()
+    private var knowledgeGraphSource = EventSource<Unit>()
 
     /** The set of installed documents changed (download, delete, ZIP install, restore). */
     val installedChanged: Events<Unit> get() = source
@@ -24,8 +25,15 @@ object DocumentChanges {
         strongsAddonSource.emit(target)
     }
 
+    /** The knowledge graph in use, or a language module of it, appeared, changed or went. `KnowledgeGraph.availability` has the new state already. */
+    val knowledgeGraphChanged: Events<Unit> get() = knowledgeGraphSource
+    fun notifyKnowledgeGraphChanged() {
+        knowledgeGraphSource.emit(Unit)
+    }
+
     @VisibleForTesting fun resetSubscribersForTest() {
         source = EventSource()
         strongsAddonSource = EventSource()
+        knowledgeGraphSource = EventSource()
     }
 }

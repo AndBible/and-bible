@@ -46,6 +46,7 @@ import net.bible.sharedcore.bibleview.NO_DOCUMENT_GENERATION
 import org.crosswire.jsword.book.sword.SwordGenBook
 import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.log.Log
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedcore.platform.OrderedLauncher
 import net.bible.sharedui.reading.session.BibleWindowSession
 import net.bible.sharedui.reading.session.BookmarkCreation
@@ -68,6 +69,7 @@ class ReadingBridge(
     viewIsCurrent: () -> Boolean = { true },
     private val progressJsActionsProvider: () -> ProgressJsActions = { KoinPlatform.getKoin().get() },
     private val speakerProvider: () -> ReadingSpeaker = { KoinPlatform.getKoin().get<SpeakControl>().asReadingSpeaker() },
+    private val knowledgeGraphProvider: () -> KnowledgeGraph = { KoinPlatform.getKoin().get() },
     private val bookmarkJsActionsProvider: () -> BookmarkJsActions = { KoinPlatform.getKoin().get() },
 ) : BibleBridge, DocumentGenerationGate {
     private val orderedLauncher: OrderedLauncher by lazy { KoinPlatform.getKoin().get() }
@@ -85,6 +87,10 @@ class ReadingBridge(
     private val links by lazy { LinkBridgeFamily(session, bookmarkJsActionsProvider(), viewIsCurrent) }
 
     private val contentFamily by lazy { ContentBridgeFamily(session, bookmarkJsActionsProvider()) }
+
+    private val knowledgeGraphFamily by lazy {
+        KnowledgeGraphBridgeFamily(session, knowledgeGraphProvider) { KoinPlatform.getKoin().get() }
+    }
 
     /**
      * Opens the compare document for [selection] (the platform view's selection menu action). Like a link, only from a
@@ -388,6 +394,7 @@ class ReadingBridge(
     override fun addGenericParagraphBreakBookmark(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int) = bookmarks.addGenericParagraphBreakBookmark(bookInitials, osisRef, startOrdinal, endOrdinal)
     override fun createWholePageBookmark(bookInitials: String, bookKey: String) = bookmarks.createWholePageBookmark(bookInitials, bookKey)
     override fun compare(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = progressSpeak.compare(bookInitials, verseOrdinal, endOrdinal)
+    override fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.exploreVerses(bookInitials, startOrdinal, endOrdinal)
     override fun memorize(bookInitials: String, verseOrdinal: Int, endOrdinal: Int) = progressSpeak.memorize(bookInitials, verseOrdinal, endOrdinal)
     override fun markAsMemorized(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.markAsMemorized(bookInitials, startOrdinal, endOrdinal)
     override fun addMemorizationTarget(bookInitials: String, startOrdinal: Int, endOrdinal: Int) = progressSpeak.addMemorizationTarget(bookInitials, startOrdinal, endOrdinal)
@@ -422,6 +429,16 @@ class ReadingBridge(
     override fun noteEditorLlmAction(contextJson: String) = contentFamily.noteEditorLlmAction(contextJson)
     override fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String) =
         deferred(callId, "getMyDocumentPageRawContent") { contentFamily.getMyDocumentPageRawContent(callId, bookInitials, pageKey) }
+    override fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) =
+        deferred(callId, "kgRows") { contentFamily.kgRows(callId, key, section, offset, limit) }
+    override fun setStrongsLastTabKind(kind: String) {
+        if (!session.isDisposed) knowledgeGraphFamily.setStrongsLastTabKind(kind)
+    }
+    override fun kgBaseMap(callId: Long) = deferred(callId, "kgBaseMap") { knowledgeGraphFamily.kgBaseMap(callId) }
+    override fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean) =
+        deferred(callId, "kgTree") { knowledgeGraphFamily.kgTree(callId, entity, up, down, siblings) }
+    override fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int) =
+        deferred(callId, "kgTimelineRows") { knowledgeGraphFamily.kgTimelineRows(callId, key, offset, limit) }
     override fun shareMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.shareMyDocumentContent(bookInitials, pageKey)
     override fun copyMyDocumentContent(bookInitials: String, pageKey: String) = contentFamily.copyMyDocumentContent(bookInitials, pageKey)
     override fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?) = contentFamily.saveMyDocumentPageContent(pageId, content, title)

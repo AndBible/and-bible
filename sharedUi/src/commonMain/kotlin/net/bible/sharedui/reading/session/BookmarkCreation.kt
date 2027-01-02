@@ -30,6 +30,7 @@ import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.database.bookmarks.isAddonId
 import net.bible.android.view.activity.page.Selection
 import net.bible.sharedcore.bibleview.BibleViewEvents
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.log.Log
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.Books
@@ -72,6 +73,7 @@ class BookmarkCreation(
     /** Bookmarks [selection] with the workspace's auto-assign labels; a null selection does nothing. */
     fun makeBookmark(selection: Selection?, wholeVerse: Boolean, openNotes: Boolean) {
         selection ?: return
+        if (selection.book?.isKnowledgeGraph == true) return
         Log.i(TAG, "makeBookmark")
 
         val initialLabels = session.workspaceSettings.autoAssignLabels
@@ -116,9 +118,13 @@ class BookmarkCreation(
         }
     }
 
-    /** Bookmarks a whole page (generic document key); an unknown [bookInitials] does nothing. */
+    /**
+     * Bookmarks a whole page (generic document key); an unknown [bookInitials] does nothing. Neither does the knowledge
+     * graph's: a bookmark would outlive the graph, and its pages show none.
+     */
     fun createWholePageBookmark(bookInitials: String, bookKey: String) {
         val book = Books.installed().getBook(bookInitials) ?: return
+        if (book.isKnowledgeGraph) return
 
         val initialLabels = session.workspaceSettings.autoAssignLabels
         val primaryLabelId = session.workspaceSettings.autoAssignPrimaryLabel
@@ -151,6 +157,7 @@ class BookmarkCreation(
     /** Bookmarks [selection] with the paragraph break label as its only and primary label. */
     fun addParagraphBreakBookmark(selection: Selection?) {
         selection ?: return
+        if (selection.book?.isKnowledgeGraph == true) return
         Log.i(TAG, "addParagraphBreakBookmark")
 
         val bookmark = newBookmark(selection, wholeVerse = false)

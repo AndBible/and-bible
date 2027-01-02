@@ -86,6 +86,12 @@ interface CoreStrings {
     val stop: String // R.string.stop
     val speakStatusStopped: String // R.string.speak_status_stopped
     val aiDocumentsName: String // R.string.ai_documents_name
+    val knowledgeGraphDocumentName: String // R.string.knowledge_graph_document_name
+    val knowledgeGraphDescription: String // R.string.knowledge_graph_description
+    val knowledgeGraphMap: String // R.string.knowledge_graph_map
+    val knowledgeGraphTimeline: String // R.string.knowledge_graph_timeline
+    val knowledgeGraphTree: String // R.string.knowledge_graph_tree
+    fun knowledgeGraphViewOf(view: String, subject: String): String // R.string.knowledge_graph_view_of
     val aiDocumentsDescription: String // R.string.ai_documents_description
     val unsavedPagesName: String // R.string.unsaved_pages_name
     fun myDocumentPageTextKept(documentName: String): String // R.string.my_document_text_kept_in

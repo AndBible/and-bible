@@ -61,6 +61,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -530,7 +531,7 @@ class MyDocumentsInGraphResultTest {
         // Mirrors `awaitChosenKey`'s `awaitIntent`: the ORIGINAL launch that pushed `Pages` records
         // it as awaited, at some async request code -- `readingResultRequests.record` would do this
         // for real, from `NavHostComposeActivity.startActivityForResult`'s override.
-        requests.record(ReadingResultKind.MyDocumentPages, 1900)
+        requests.record(ReadingResultKind.MyDocumentPages, 1900, "asking-window")
 
         val d = deps(
             beforeSwitchDocument = {
@@ -539,8 +540,8 @@ class MyDocumentsInGraphResultTest {
                 // method does, just not gone through the Activity to reach it.
                 val enteredFromReading =
                     navController.previousBackStackEntry?.destination?.route == NavRoutes.READING
-                beforeSwitchMyDocument(requests, enteredFromReading) { requestCode ->
-                    resolvedOrphanRequestCode = requestCode
+                beforeSwitchMyDocument(requests, enteredFromReading) { request ->
+                    resolvedOrphanRequestCode = request.code
                 }
             },
         )
@@ -549,7 +550,10 @@ class MyDocumentsInGraphResultTest {
             kind = ReadingResultKind.MyDocuments,
             requests = requests,
             log = { droppedMyDocumentsResults++ },
-            deliver = { result, _ -> appliedMyDocumentsResults += result },
+            deliver = { result, request ->
+                appliedMyDocumentsResults += result
+                assertNull(request.windowId, "without a recreation the answer belongs to the active window")
+            },
         )
 
         compose.setContent {

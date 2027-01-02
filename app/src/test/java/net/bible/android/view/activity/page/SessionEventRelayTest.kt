@@ -127,6 +127,7 @@ class SessionEventRelayTest {
     private val aiDocEvents = EventSource<MyDocumentChange>()
     private val settingsEvents = EventSource<Unit>()
     private val workspaceEvents = EventSource<WorkspaceChange>()
+    private val knowledgeGraphEvents = EventSource<Unit>()
     private val hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private lateinit var session: BibleWindowSession
     private lateinit var relay: SessionEventRelay
@@ -155,6 +156,7 @@ class SessionEventRelayTest {
             aiDocChanges = aiDocEvents,
             bookmarkChangeEvents = { bookmarkEvents },
             workspaceChanges = { workspaceEvents },
+            knowledgeGraphChanges = { knowledgeGraphEvents },
         )
     }
 
@@ -339,6 +341,39 @@ class SessionEventRelayTest {
         relay.start()
         relay.stop()
         workspaceEvents.emit(WorkspaceChange.SettingsEdited)
+        assertEquals(emptyList<String>(), platform.calls.toList())
+    }
+
+    @Test fun knowledgeGraphChangeResendsTheConfigOnce() {
+        relay.start()
+        knowledgeGraphEvents.emit(Unit)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(listOf("config"), platform.calls.toList())
+    }
+
+    /** The change is found on a background thread; the config reads view state, so it is built on the main one. */
+    @Test fun knowledgeGraphChangeFromABackgroundThreadIsHandledOnTheMainThread() {
+        relay.start()
+        kotlin.concurrent.thread { knowledgeGraphEvents.emit(Unit) }.join()
+        assertEquals(emptyList<String>(), platform.calls.toList())
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(listOf("config"), platform.calls.toList())
+    }
+
+    @Test fun stoppedRelayIgnoresKnowledgeGraphChanges() {
+        relay.start()
+        relay.stop()
+        knowledgeGraphEvents.emit(Unit)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(emptyList<String>(), platform.calls.toList())
+    }
+
+    /** A change that is already on its way to the main thread when the relay stops is dropped. */
+    @Test fun knowledgeGraphChangeQueuedBeforeStopIsDropped() {
+        relay.start()
+        kotlin.concurrent.thread { knowledgeGraphEvents.emit(Unit) }.join()
+        relay.stop()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals(emptyList<String>(), platform.calls.toList())
     }
 }

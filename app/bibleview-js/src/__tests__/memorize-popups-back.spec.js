@@ -39,7 +39,7 @@ vi.mock("@/composables", () => ({
     useCommon: () => ({
         strings: new Proxy({}, {get: (_, key) => String(key)}),
         android: {saveState: vi.fn(), showHelpDialog: vi.fn()},
-        appSettings: {disableBibleModalButtons: [], speakSupported: true},
+        appSettings: {disableBibleModalButtons: [], speakSupported: true, knowledgeGraph: {available: false}},
     }),
 }));
 

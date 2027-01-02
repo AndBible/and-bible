@@ -16,6 +16,10 @@
  */
 package net.bible.sharedui.desktop.assembly
 
+import net.bible.sharedcore.settings.STRONGS_LAST_TAB_KIND_KEY
+import net.bible.sharedcore.settings.StrongsTabKind
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.async
 import okio.Path.Companion.toPath
@@ -464,6 +468,19 @@ class DesktopAppStartupTest {
         )
         assertEquals(listOf("StudyFonts"), withFonts.configInputs(emptyList()).fontModuleNames)
         assertEquals(1, catalogReads, "the config reads the injected catalog once per build")
+        assertEquals(KgAvailability.Absent, platform.configInputs(emptyList()).knowledgeGraph, "no module installed")
+        assertEquals(StrongsTabKind.ENTITY, platform.configInputs(emptyList()).strongsLastTabKind, "nothing chosen yet")
+        koin.get<net.bible.sharedcore.platform.AppSettings>()
+            .setString(STRONGS_LAST_TAB_KIND_KEY, StrongsTabKind.DICTIONARY.value)
+        assertEquals(StrongsTabKind.DICTIONARY, platform.configInputs(emptyList()).strongsLastTabKind)
+        val available = KgAvailability.Available(setOf("person"), emptySet(), "1")
+        val graph = object : KnowledgeGraph by koin.get<KnowledgeGraph>() {
+            override val availability = kotlinx.coroutines.flow.MutableStateFlow<KgAvailability>(available)
+        }
+        // The next start resets Koin, so the replaced binding does not outlive this test.
+        koin.loadModules(listOf(org.koin.dsl.module { single<KnowledgeGraph> { graph } }))
+        assertEquals(available, platform.configInputs(emptyList()).knowledgeGraph,
+            "the config reads the bound graph each time it is built")
     }
 
     /**

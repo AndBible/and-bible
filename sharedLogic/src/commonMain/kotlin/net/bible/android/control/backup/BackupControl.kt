@@ -21,6 +21,7 @@ import net.bible.sharedcore.ui.dialog.plainTextToHtml
 import net.bible.sharedcore.platform.files.isDiskFull
 import androidx.room3.useWriterConnection
 import okio.use
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.ui.dialog.DialogAnswer
 import net.bible.sharedcore.ui.dialog.toAnswers
 import kotlinx.coroutines.IO
@@ -833,7 +834,7 @@ class BackupControl(
         val zipFile = internalDbBackupDir / fileName // the getter creates the directory
         val books = selectMany(
             strings.backupModulesTitle,
-            Books.installed().getBooks().filter { !it.isPseudoBook && !it.isMyDocument }.sortedBy { it.language },
+            Books.installed().getBooks().filter { !it.isPseudoBook && !it.isMyDocument && !it.isKnowledgeGraph }.sortedBy { it.language },
             { strings.somethingWithParenthesis(it.name, "${it.initials}, ${it.language.code}") },
         )
 

@@ -358,6 +358,7 @@ private fun HistorySheet(slots: ReadingHostSlots, sheet: ReadingQuickSheet) {
             onRevert = { id -> slots.hostState.revertToHistoryItem(id); slots.hostState.closeQuickSheet() },
         )
     }
+    LaunchedEffect(controller) { if (slots.hostState.loadHistoryNames()) controller.reload() }
     val entries by controller.entries.collectAsState()
     val error by controller.error.collectAsState()
     val listState = rememberLazyListState()

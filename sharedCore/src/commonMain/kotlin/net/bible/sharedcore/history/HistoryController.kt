@@ -44,6 +44,11 @@ class HistoryController(
         _entries.value = loadEntries()
     }
 
+    /** Lists the entries again, when their titles have changed. */
+    fun reload() {
+        _entries.value = loadEntries()
+    }
+
     fun onSelect(id: Int) {
         try {
             onRevert(id)

@@ -4,6 +4,8 @@ package net.bible.sharedui.app.settings
 
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import net.bible.android.control.document.DocumentChanges
 import kotlinx.coroutines.CancellationException
 import net.bible.sharedcore.docs.DocsLink
 import net.bible.sharedcore.log.Log
@@ -108,7 +110,13 @@ class SettingsHost(
             onNavigate = {},
             // The reset question is the controller's own dialog state; confirmDialog() runs this callback.
             onConfirmReset = { resetSettings() },
-        )
+        ).also { refreshAppSettingsWithTheKnowledgeGraph() }
+    }
+
+    /** "Explore" is among the one-tap buttons only with a knowledge graph, which can come and go while the host lives. */
+    private fun refreshAppSettingsWithTheKnowledgeGraph() {
+        val subscription = DocumentChanges.knowledgeGraphChanged.subscribeOnMain { appSettingsService.refresh() }
+        shell.hostScope.coroutineContext[Job]?.invokeOnCompletion { subscription.cancel() }
     }
 
     internal val syncSettingsController: SyncSettingsController by lazy {

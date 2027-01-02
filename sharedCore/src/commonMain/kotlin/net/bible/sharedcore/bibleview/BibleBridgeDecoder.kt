@@ -57,6 +57,8 @@ object BibleBridgeDecoder {
 
     val deferredMethods: Set<String> = setOf(
         "parseRef", "refChooserDialog", "requestMoreToEnd", "requestMoreToBeginning", "getMyDocumentPageRawContent",
+        "kgRows", "kgBaseMap",
+        "kgTree", "kgTimelineRows",
     )
 
     val entries: Map<String, Entry> = mapOf(
@@ -105,6 +107,7 @@ object BibleBridgeDecoder {
         "addGenericParagraphBreakBookmark" to Entry("SSII") { a, b -> b.addGenericParagraphBreakBookmark(a.str(0), a.str(1), a.int(2), a.int(3)) },
         "createWholePageBookmark" to Entry("SS") { a, b -> b.createWholePageBookmark(a.str(0), a.str(1)) },
         "compare" to Entry("SII") { a, b -> b.compare(a.str(0), a.int(1), a.int(2)) },
+        "exploreVerses" to Entry("SII") { a, b -> b.exploreVerses(a.str(0), a.int(1), a.int(2)) },
         "memorize" to Entry("SII") { a, b -> b.memorize(a.str(0), a.int(1), a.int(2)) },
         "markAsMemorized" to Entry("SII") { a, b -> b.markAsMemorized(a.str(0), a.int(1), a.int(2)) },
         "addMemorizationTarget" to Entry("SII") { a, b -> b.addMemorizationTarget(a.str(0), a.int(1), a.int(2)) },
@@ -143,6 +146,11 @@ object BibleBridgeDecoder {
         "llmActionGeneric" to Entry("SSIIS") { a, b -> b.llmActionGeneric(a.str(0), a.str(1), a.int(2), a.int(3), a.str(4)) },
         "noteEditorLlmAction" to Entry("S") { a, b -> b.noteEditorLlmAction(a.str(0)) },
         "getMyDocumentPageRawContent" to Entry("LSS") { a, b -> b.getMyDocumentPageRawContent(a.long(0), a.str(1), a.str(2)) },
+        "kgRows" to Entry("LSSII") { a, b -> b.kgRows(a.long(0), a.str(1), a.str(2), a.int(3), a.int(4)) },
+        "kgBaseMap" to Entry("L") { a, b -> b.kgBaseMap(a.long(0)) },
+        "kgTree" to Entry("LSIIB") { a, b -> b.kgTree(a.long(0), a.str(1), a.int(2), a.int(3), a.bool(4)) },
+        "kgTimelineRows" to Entry("LSII") { a, b -> b.kgTimelineRows(a.long(0), a.str(1), a.int(2), a.int(3)) },
+        "setStrongsLastTabKind" to Entry("S") { a, b -> b.setStrongsLastTabKind(a.str(0)) },
         "shareMyDocumentContent" to Entry("SS") { a, b -> b.shareMyDocumentContent(a.str(0), a.str(1)) },
         "copyMyDocumentContent" to Entry("SS") { a, b -> b.copyMyDocumentContent(a.str(0), a.str(1)) },
         "saveMyDocumentPageContent" to Entry("SSSs") { a, b -> b.saveMyDocumentPageContent(a.str(0), a.str(1), a.str(2), a.strOrNull(3)) },

@@ -27,7 +27,7 @@ let wrapper;
 afterEach(() => wrapper.unmount());
 
 describe("reporting where a press landed", () => {
-    it("tells a press in a dialog, whose own handler stops it, or in a popup of the document from one on the text", () => {
+    it("tells a press in a dialog, whose own handler stops it, in a popup of the document or in an element with its own gestures from one on the text", () => {
         const android = {reportModalState: vi.fn(), reportPressInModal: vi.fn()};
         wrapper = mount(defineComponent({
             setup() {
@@ -36,12 +36,15 @@ describe("reporting where a press landed", () => {
                     h("div", {id: "modals"}, [h("button", {onPointerdown: e => e.stopPropagation()}, [h("i")])]),
                     h("p"),
                     h("ul", {class: "document-popup"}, [h("li")]),
+                    h("div", {"data-own-gestures": ""}, [h("b")]),
+                    // It only scrolls sideways.
+                    h("div", {"data-own-gestures": "swipe"}, [h("u")]),
                 ]);
             },
         }), {attachTo: document.body});
-        for (const selector of ["i", "p", "p", "button", "li"]) {
+        for (const selector of ["i", "p", "p", "button", "li", "b", "u"]) {
             wrapper.find(selector).element.dispatchEvent(new Event("pointerdown", {bubbles: true}));
         }
-        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true], [true]]);
+        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true], [true], [true], [false]]);
     });
 });

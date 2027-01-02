@@ -24,6 +24,8 @@ import kotlin.test.assertTrue
 import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceEntities
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.StrongsTabKind
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 
 class ConfigCommandTest {
     private val labelA = IdType("00000000-0000-0000-0000-00000000000a")
@@ -106,6 +108,28 @@ class ConfigCommandTest {
             val js = noSpace(ConfigCommand.build(false, inputs().copy(strongsNumbering = numbering)).js)
             assertTrue(js.contains("strongsNumbering:\"$name\","), js)
         }
+    }
+
+    @Test
+    fun configCarriesTheKindOfTheLastChosenStrongsTab() {
+        for (kind in StrongsTabKind.entries) {
+            val js = noSpace(ConfigCommand.build(false, inputs().copy(strongsLastTabKind = kind)).js)
+            assertTrue(js.contains("strongsLastTabKind:\"${kind.value}\","), js)
+        }
+    }
+
+    @Test
+    fun configSaysThatThereIsNoKnowledgeGraph() {
+        val js = ConfigCommand.build(false, inputs()).js
+        assertTrue(js.contains("knowledgeGraph: {\"available\":false,\"types\":[],\"features\":[]},"), js)
+    }
+
+    @Test
+    fun configCarriesTheKnowledgeGraphWithSortedLists() {
+        val graph = KgAvailability.Available(setOf("place", "person"), setOf("times", "locations"), "1")
+        val js = ConfigCommand.build(false, inputs().copy(knowledgeGraph = graph)).js
+        val expected = "knowledgeGraph: {\"available\":true,\"types\":[\"person\",\"place\"],\"features\":[\"locations\",\"times\"]},"
+        assertTrue(js.contains(expected), js)
     }
 
     @Test

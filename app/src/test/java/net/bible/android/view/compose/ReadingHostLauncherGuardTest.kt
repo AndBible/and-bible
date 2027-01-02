@@ -242,9 +242,9 @@ class ReadingHostLauncherGuardTest {
             Regex("awaitIntent\\(").findAll(code).count(),
         )
         assertEquals(
-            "the other two arms — multi-document and my-document — each await through awaitChosenKey " +
-                "(2 calls in the dispatch body; a plain general book opens the key-list sheet, #4172)",
-            2,
+            "the other three arms — multi-document, my-document and knowledge graph — each await through awaitChosenKey " +
+                "(3 calls in the dispatch body; a plain general book opens the key-list sheet, #4172)",
+            3,
             Regex("awaitChosenKey\\(").findAll(code).count(),
         )
         assertTrue(

@@ -17,6 +17,27 @@
 package net.bible.android.control.page
 
 import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
+import net.bible.android.control.PassageChangeMediator
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
+import net.bible.sharedlogic.knowledgegraph.KgTab
+import net.bible.sharedlogic.knowledgegraph.KgWordTap
+import net.bible.sharedlogic.knowledgegraph.KNOWLEDGE_GRAPH_ONLY_LIMIT
+import net.bible.sharedlogic.knowledgegraph.knowledgeGraphReadLimit
+import net.bible.sharedlogic.knowledgegraph.readKnowledgeGraph
+import kotlin.time.Duration
+import net.bible.sharedlogic.knowledgegraph.wordTabs
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.crosswire.jsword.versification.Versification
+import org.koin.mp.KoinPlatform
 import net.bible.sharedcore.log.Log
 import net.bible.android.common.toV11n
 import net.bible.android.database.WorkspaceEntities
@@ -74,7 +95,60 @@ class CurrentGeneralBookPage internal constructor(
     val isSpecialDoc get() = setOf(fakeBookFactory.journalDocument, fakeBookFactory.multiDocument).contains(currentDocument)
     val isStudyPad get() = fakeBookFactory.journalDocument == currentDocument
 
-    override val isSpeakable: Boolean get() = !isSpecialDoc
+    override val isSpeakable: Boolean get() = !isSpecialDoc && !isKnowledgeGraphShown
+
+    private val isKnowledgeGraphShown get() = currentDocument?.isKnowledgeGraph == true
+
+    override fun fallbackKey(): Key? = if (isKnowledgeGraphShown) KnowledgeGraphBookKey(KgKey.Start) else null
+
+    override fun updateKeyFromScrolledOsisRef(osisRef: String): Boolean =
+        !isKnowledgeGraphShown && super.updateKeyFromScrolledOsisRef(osisRef)
+
+    /**
+     * The versification that the knowledge graph page of this window was made with. Its later rows use the same one, also
+     * when the window's Bible has changed meanwhile.
+     */
+    var knowledgeGraphVersification: Versification? = null
+        private set
+
+    override suspend fun getPageContent(key: Key, document: Book): Document {
+        if (!document.isKnowledgeGraph) return super.getPageContent(key, document)
+        val kgKey = (key as? KnowledgeGraphBookKey)?.kgKey ?: KgKey.parse(key.getOsisRef()) ?: KgKey.Start
+        val versification = pageManager.currentBible.versification
+        val language = knowledgeGraphLanguage()
+        val names = KoinPlatform.getKoin().get<KnowledgeGraphNames>()
+        val generation = names.generation
+        // Reads a file, and the caller may be on the main thread.
+        val page = withContext(Dispatchers.IO) {
+            KoinPlatform.getKoin().get<KnowledgeGraph>()
+                .page(kgKey, language, knowledgeGraphVerseNames(versification))
+        }
+        knowledgeGraphVersification = versification
+        val entityName = when (page) {
+            is KgPage.Entity -> page.name
+            is KgPage.Tree -> page.focus.name
+            is KgPage.Map -> page.scope?.name
+            is KgPage.Timeline -> page.scope?.name
+            else -> null
+        }
+        kgKey.entityKey?.let { entity ->
+            if (entityName != null) names.add(entity, entityName, language, generation)
+        }
+        if (page is KgPage.Map && page.verses != null) (key as? KnowledgeGraphBookKey)?.versesTitle = page.title
+        annotateKey = null
+        PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
+        return KnowledgeGraphDocument(page, kgKey.toString())
+    }
+
+    private suspend fun knowledgeGraphTabs(tap: KgWordTap, limit: Duration): List<KgTab> {
+        val versification = pageManager.currentBible.versification
+        val tabs = readKnowledgeGraph(limit) {
+            KoinPlatform.getKoin().get<KnowledgeGraph>()
+                .wordTabs(tap, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
+        }.orEmpty()
+        knowledgeGraphVersification = versification
+        return tabs
+    }
 
     private val defaultBibleDoc get() = pageManager.currentBible.currentDocument ?: firstBibleDoc
 
@@ -114,7 +188,7 @@ class CurrentGeneralBookPage internal constructor(
                                 else -> k
                             }
                         }
-                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
+                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
                     } catch (e: OsisError) {
                         if(dropUninstalled && e is DocumentNotFound && Books.installed().getBook(doc.initials) == null) {
                             Log.i(TAG, "Dropping an uninstalled document from an assembled key: ${doc.initials}")
@@ -127,10 +201,23 @@ class CurrentGeneralBookPage internal constructor(
                 }
                 val bookAndKeys = key.filterIsInstance<BookAndKey>()
                 val frags = bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = true) }
+                val readLimit = if (frags.isEmpty()) KNOWLEDGE_GRAPH_ONLY_LIMIT else knowledgeGraphReadLimit
+                val tabs = key.wordTap?.let { knowledgeGraphTabs(it, readLimit) }.orEmpty()
                 // If everything dropped (every document in the assembled key is uninstalled),
                 // fall back to today's behaviour -- showing every card -- rather than an empty page.
-                val shown = frags.ifEmpty { bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = false) } }
-                MultiFragmentDocument(shown, state = pageManager.jsState)
+                // The tabs of the knowledge graph are a page of their own.
+                val shown = frags.ifEmpty {
+                    if (tabs.isNotEmpty()) emptyList()
+                    else bookAndKeys.mapNotNull { fragmentFor(it, dropUninstalled = false) }
+                }
+                // Only a tapped word has a list without entries: no dictionary had it, and the graph that did is away.
+                // The key stays, for the tab to come back with the graph.
+                if (key.wordTap != null && shown.isEmpty() && tabs.isEmpty()) {
+                    val strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()
+                    ErrorDocument(strings.wordNotFoundInDictionaries, ErrorSeverity.NORMAL)
+                } else {
+                    MultiFragmentDocument(shown, state = pageManager.jsState, knowledgeGraph = tabs)
+                }
             }
             else -> super.currentPageContent()
         }
@@ -158,7 +245,7 @@ class CurrentGeneralBookPage internal constructor(
             }
             fakeBookFactory.multiDocument -> {}
             else -> {
-                super.setKey(getKeyPlus(1), true)
+                if (!isKnowledgeGraphShown) super.setKey(getKeyPlus(1), true)
             }
         }
     }
@@ -176,7 +263,7 @@ class CurrentGeneralBookPage internal constructor(
             }
             fakeBookFactory.multiDocument -> {}
             else -> {
-                super.setKey(getKeyPlus(-1), true)
+                if (!isKnowledgeGraphShown) super.setKey(getKeyPlus(-1), true)
             }
         }
     }
@@ -205,7 +292,10 @@ class CurrentGeneralBookPage internal constructor(
                 }
             }
             fakeBookFactory.multiDocument.initials -> {
-                val refs = entity!!.key!!.split("||").map { it.split(":") }.mapNotNull {
+                val (graphParts, parts) = entity!!.key!!.split("||").map { it.split(":") }
+                    // By the name, not the book: the graph may not be installed (yet).
+                    .partition { it[0] == KnowledgeGraphBookManager.INITIALS }
+                val refs = parts.mapNotNull {
                     try {
                         val isUnspecifiedDoc = it[0] == "null"
                         val book: Book? = if(isUnspecifiedDoc) pageManager.currentBible.currentDocument else Books.installed().getBook(it[0])
@@ -222,6 +312,7 @@ class CurrentGeneralBookPage internal constructor(
                 }
 
                 val key = BookAndKeyList()
+                key.wordTap = graphParts.firstOrNull()?.getOrNull(1)?.let { KgWordTap.fromStoredForm(it) }
                 for (ref in refs) {
                     key.addAll(ref)
                 }

@@ -21,6 +21,7 @@ import {isInViewport, setupWindowEventListener, waitNextAnimationFrame} from "@/
 import {AppSettings, CalculatedConfig, Config} from "@/composables/config";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {Nullable} from "@/types/common";
+import {BaseDocument} from "@/types/documents";
 import {documentEpoch} from "@/bridge/document-generation";
 import {lineY, positionOfElement, ReadingPosition, readingPositionAt} from "@/composables/reading-position";
 import {throttle} from "lodash";
@@ -33,6 +34,8 @@ export function useScroll(
     calculatedConfig: CalculatedConfig,
     highlight: ReturnType<typeof useOrdinalHighlight>,
     documentPromise: Ref<Promise<void> | null>,
+    /** What is shown. */
+    documents: readonly BaseDocument[] = [],
 ) {
     const {highlightOrdinal, resetHighlights} = highlight;
     const currentScrollAnimation = ref<number | null>(null);
@@ -417,8 +420,11 @@ export function useScroll(
         } else if (jumpToId !== null) {
             scrollToId(jumpToId, {now: true, force: true});
         } else {
-            console.log("scrolling to beginning of document (now)");
-            scrollToId(null, {now: true, force: true});
+            // The timeline of the knowledge graph says where it opens. Others cannot: the HTML of a module could do it too.
+            const opensAt = documents[0]?.type === "knowledge-graph"
+                ? document.querySelector("[data-opens-here]")?.id ?? null : null;
+            console.log("scrolling to beginning of document, or where it opens (now)", opensAt);
+            scrollToId(opensAt, {now: true, force: true});
         }
 
         console.log("Content is set ready!");

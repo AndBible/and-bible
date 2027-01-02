@@ -133,6 +133,7 @@ class DocumentSyncPreviewRequestsTest {
                 override fun clearCaches() {}
                 override val readingPlans = emptyMap<String, net.bible.sharedlogic.platform.AddonReadingPlan>()
                 override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
+                override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
             })
             documents = DocumentSync(env, CloudSyncProvider { cloud }, starter, watcher, docSettings, { error("no backup") })
             assertEquals(true, cloud.signIn())

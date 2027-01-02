@@ -17,6 +17,15 @@
 
 package net.bible.sharedui.reading.host
 
+import net.bible.service.history.KeyHistoryItem
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
+import net.bible.sharedcore.platform.CoreStrings
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import net.bible.sharedlogic.platform.PlatformLocales
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -185,6 +194,46 @@ class ReadingHostStateTest {
         assertEquals(true, settings.map["share_show_quotes"])
         assertEquals(false, settings.map["show_notes"])
     }
+
+    /** The language of the app changes while the process lives. */
+    @Test
+    fun theNamesOfKnowledgeGraphPagesAreReadForTheHistoryList() = runBlocking {
+        var language = "en"
+        var reads = 0
+        org.koin.core.context.startKoin { modules(org.koin.dsl.module {
+            single<PlatformLocales> { net.bible.sharedlogic.platform.desktop.DesktopPlatformLocales(languageTagProvider = { language }) }
+            single<CoreStrings> { proxyStrings() }
+            single { KnowledgeGraphNames {
+                object : KnowledgeGraph by KnowledgeGraphService(addons = { emptyList() }) {
+                    override fun names(entities: Collection<String>, lang: String) =
+                        entities.associateWith { "$it in $lang" }.also { reads++ }
+                }
+            } }
+        }) }
+        try {
+            val item = KeyHistoryItem(
+                KnowledgeGraphBookManager.book, KnowledgeGraphBookKey(KgKey.Entity("place:ford")), null, allocate(Window::class.java), DbDate(1_000L),
+            )
+            val state = fixture(hooks = ReadingHostHooks(
+                activeWindowId = { IdType() }, formatHistoryTimestamp = { "" }, historyItemsFor = { listOf(item) },
+            )).state
+            fun title() = state.historyEntriesForActiveWindow().single().title.substringBefore(" " + KnowledgeGraphBookManager.book.abbreviation)
+            assertEquals("Ford", title())
+            assertEquals(true, state.loadHistoryNames())
+            assertEquals("place:ford in en", title())
+            assertEquals(false, state.loadHistoryNames())
+            assertEquals(1, reads)
+            language = "fi"
+            assertEquals(true, state.loadHistoryNames())
+            assertEquals("place:ford in fi", title())
+        } finally {
+            org.koin.core.context.stopKoin()
+        }
+    }
+
+    private fun proxyStrings() = java.lang.reflect.Proxy.newProxyInstance(
+        CoreStrings::class.java.classLoader, arrayOf(CoreStrings::class.java),
+    ) { _, method, _ -> if (method.returnType == String::class.java) method.name else null } as CoreStrings
 
     @Test
     fun historySheetListsOnlyTheActiveWindowsItems() {

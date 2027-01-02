@@ -109,6 +109,7 @@ net.bible.service.readingplan.ReadingPlanTextFileDao::_root_
 net.bible.service.sword.ContentSource::_root_
 net.bible.service.sword.HtmlToPlainText::_root_
 net.bible.service.sword.SwordContentFacade::_root_
+net.bible.service.sword.knowledgegraph.KnowledgeGraphNames::_root_
 net.bible.sharedcore.ai.AgentPermissionController::_root_
 net.bible.sharedcore.ai.AiSettingsService::_root_
 net.bible.sharedcore.ai.DocumentFilterService::_root_
@@ -157,6 +158,8 @@ net.bible.sharedcore.ui.dialog.AppDialogController::_root_
 net.bible.sharedcore.window.WindowCommands::_root_
 net.bible.sharedcore.window.WindowStateService::_root_
 net.bible.sharedcore.workspaces.WorkspaceService::_root_
+net.bible.sharedlogic.knowledgegraph.KnowledgeGraph::_root_
+net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService::_root_
 net.bible.sharedlogic.platform.AddonCatalog::_root_
 net.bible.sharedlogic.platform.BackgroundImageCatalog::_root_
 net.bible.sharedlogic.platform.CollectionPackSource::_root_

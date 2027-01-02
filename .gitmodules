@@ -34,3 +34,8 @@
 	url = https://github.com/AndBible/strongs-tagger.git
 	branch = main
 	update = none
+[submodule "tools/knowledge-graph"]
+	path = tools/knowledge-graph
+	url = https://github.com/AndBible/bible-knowledge-graph.git
+	branch = main
+	update = none

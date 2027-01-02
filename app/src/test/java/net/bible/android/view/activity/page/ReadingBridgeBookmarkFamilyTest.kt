@@ -17,6 +17,8 @@
 
 package net.bible.android.view.activity.page
 
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 import com.nhaarman.mockitokotlin2.any
 import com.nhaarman.mockitokotlin2.doReturn
 import com.nhaarman.mockitokotlin2.mock
@@ -158,6 +160,22 @@ class ReadingBridgeBookmarkFamilyTest {
         drain()
         assertTrue(runBlocking { control.allBibleBookmarks() }.isEmpty())
         assertTrue(runBlocking { dao.allGenericBookmarks() }.isEmpty())
+    }
+
+    /** Bookmarks would outlive the graph's module, and its pages never show them. */
+    @Test fun aKnowledgeGraphPageCannotBeBookmarked() {
+        val available = KgAvailability.Available(emptySet(), emptySet(), "1")
+        KnowledgeGraphBookManager.syncRegistration { available }
+        try {
+            val book = KnowledgeGraphBookManager.INITIALS
+            bridge.createWholePageBookmark(book, "start")
+            bridge.addGenericBookmark(book, "start", 0, -1, false)
+            bridge.addGenericParagraphBreakBookmark(book, "start", 0, -1)
+            drain()
+            assertEquals(emptyList<Any>(), runBlocking { dao.allGenericBookmarks() })
+        } finally {
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
+        }
     }
 
     /** The type name that the page sends goes with the note, also against the setting (#4400). */

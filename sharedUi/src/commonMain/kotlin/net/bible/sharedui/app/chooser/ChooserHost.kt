@@ -10,7 +10,10 @@ import fi.sykero.kdom.Element
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.bible.android.control.document.DocumentChanges
 import net.bible.android.control.document.DocumentControl
@@ -23,6 +26,7 @@ import net.bible.service.download.hideFromSelector
 import net.bible.service.sword.OsisError
 import net.bible.service.sword.SwordContentFacade.Companion.readOsisFragment
 import net.bible.service.sword.SwordDocumentFacade
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.nav.DocumentResult
 import net.bible.sharedcore.nav.KeyChooserResult
@@ -45,9 +49,14 @@ import net.bible.sharedui.nav.NavResultChannel
 import net.bible.sharedui.navigation.nav.ChooseDictionaryWordDeps
 import net.bible.sharedui.navigation.nav.ChooseDocumentDeps
 import net.bible.sharedui.navigation.nav.ChooserNavDeps
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedui.navigation.KnowledgeGraphChooserController
+import net.bible.sharedui.navigation.nav.KnowledgeGraphChooserDeps
 import net.bible.sharedui.strings.Strings
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.BooksEvent
+import org.crosswire.jsword.book.BooksListener
 import org.crosswire.jsword.book.BookCategory
 import org.crosswire.jsword.book.sword.SwordBookMetaData
 import org.crosswire.jsword.passage.Key
@@ -106,9 +115,9 @@ internal fun chooseDocumentInitialTypeFilter(type: String?, settings: AppSetting
 }
 
 /**
- * The chooser cluster's deps builder and host baggage: dictionary word and choose document. Ported from the classic
- * chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key screens, #4172:
- * those keys are chosen in the reading view's quick sheets).
+ * The chooser cluster's deps builder and host baggage: dictionary word, knowledge graph and choose document. Ported
+ * from the classic chooser Activities (the full-screen passage grid is gone, #4169, and the general-book and map key
+ * screens, #4172: those keys are chosen in the reading view's quick sheets).
  *
  * `KeyChooserResults` is a frozen `page` contract (A/B boundary), so the result channels stay declared in the
  * activity (the reading destination's collectors read them) and are passed to [navDeps]. Every service sits behind a
@@ -127,6 +136,7 @@ class ChooserHost(
     private val downloadControlProvider: () -> DownloadControl,
     private val fakeBookFactoryProvider: () -> FakeBookFactory,
     private val coreStringsProvider: () -> CoreStrings,
+    private val knowledgeGraphProvider: () -> KnowledgeGraph,
 ) {
     private val appSettings: AppSettings by lazy(appSettingsProvider)
     private val windowControl: WindowControl by lazy(windowControlProvider)
@@ -151,6 +161,10 @@ class ChooserHost(
             controllerFor = { onResult -> chooseDictionaryWordControllerFor(onResult) },
             loadRows = { loadChooseDictionaryRows() },
             loadSnippet = { keyId -> chooseDictionarySnippet(keyId) },
+        ),
+        knowledgeGraphChooser = KnowledgeGraphChooserDeps(
+            title = coreStringsProvider().knowledgeGraphDocumentName,
+            controllerFor = { KnowledgeGraphChooserController(knowledgeGraphProvider()) },
         ),
         chooseDocument = ChooseDocumentDeps(
             title = strings.chooseDocumentTitle,
@@ -312,9 +326,12 @@ class ChooserHost(
         return session.controller
     }
 
+    /** One load at a time, so that the list read last is also the one shown last. */
+    private val chooseDocumentsLoad = Mutex()
+
     /** Classic's `loadDocuments()` (`:236-258`). */
-    private suspend fun loadChooseDocuments() {
-        val session = chooseDocumentSession ?: return
+    private suspend fun loadChooseDocuments() = chooseDocumentsLoad.withLock {
+        val session = chooseDocumentSession ?: return@withLock
         try {
             val books = withContext(Dispatchers.Default) {
                 SwordDocumentFacade.documents + fakeBookFactory.pseudoDocuments.filterNot { it.hideFromSelector }
@@ -468,13 +485,30 @@ class ChooserHost(
      * The chooser's per-entry load ([ChooseDocumentDeps.loadDocuments]). Every (re)composition of the chooser entry
      * runs it, so a return from the Download hop lands here: classic's documents-changed broadcast
      * (`DocumentChanges.notifyInstalledChanged`) runs first, then the reload.
+     *
+     * Does not return while the entry is shown: the pages of the knowledge graph are a document that the app registers and
+     * removes some time after their add-on is installed or deleted, and the list is loaded again then.
      */
     private suspend fun loadChooseDocumentsOnEntry() {
         if (pendingChooseDocumentDownloadReturn) {
             pendingChooseDocumentDownloadReturn = false
             DocumentChanges.notifyInstalledChanged()
         }
-        loadChooseDocuments()
+        val changes = Channel<Unit>(Channel.CONFLATED)
+        val listener = object : BooksListener {
+            override fun bookAdded(ev: BooksEvent) = changed(ev)
+            override fun bookRemoved(ev: BooksEvent) = changed(ev)
+            private fun changed(ev: BooksEvent) {
+                if (ev.book?.isKnowledgeGraph == true) changes.trySend(Unit)
+            }
+        }
+        Books.installed().addBooksListener(listener)
+        try {
+            loadChooseDocuments()
+            for (change in changes) loadChooseDocuments()
+        } finally {
+            Books.installed().removeBooksListener(listener)
+        }
     }
 
     /** Classic `onInstallZip()` (`:414-421`). Slice 8 D2: in-graph, answered through the install-zip opener (M5). */

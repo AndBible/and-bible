@@ -19,6 +19,7 @@ package net.bible.sharedui.reading.bridge
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -31,6 +32,11 @@ import net.bible.android.database.IdType
 import net.bible.sharedcore.docs.HelpLinks
 import net.bible.service.common.displayName
 import net.bible.service.llm.PromptContext
+import net.bible.service.sword.knowledgegraph.knowledgeGraphLanguage
+import net.bible.android.control.page.knowledgeGraphVerseNames
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.toJson
 import net.bible.service.llm.agent.NoteEditorEntityType
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.mydocument.MyDocumentBookManager
@@ -73,6 +79,7 @@ internal class ContentBridgeFamily(
     private val strings: () -> CoreStrings = { KoinPlatform.getKoin().get() },
     private val settings: () -> AppSettings = { KoinPlatform.getKoin().get() },
     private val dialogs: () -> AppDialogController = { KoinPlatform.getKoin().get() },
+    private val knowledgeGraph: () -> KnowledgeGraph = { KoinPlatform.getKoin().get() },
 ) {
     private val windowId get() = session.window.id
 
@@ -291,6 +298,35 @@ internal class ContentBridgeFamily(
         }
     }
 
+    /**
+     * Answers the JS promise [callId] with the rows of [section] of the knowledge graph page [key], from [offset] on,
+     * at most [limit] and [MAX_KG_ROWS]. The list is empty for a request that has no rows and for a file that cannot
+     * be read; `null` is answered only when something else fails. Verses are named as on the page that the window shows. The caller has already answered `null` for a disposed session.
+     */
+    fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int) {
+        session.scope.launch {
+            val json = try {
+                val names = session.window.pageManager.run {
+                    knowledgeGraphVerseNames(currentGeneralBook.knowledgeGraphVersification ?: currentBible.versification)
+                }
+                // Reads a file.
+                withContext(Dispatchers.IO) {
+                    val rows = KgKey.parse(key)?.let {
+                        knowledgeGraph().rows(it, section, offset, minOf(limit, MAX_KG_ROWS), knowledgeGraphLanguage(), names)
+                    }
+                    rows.orEmpty().toJson()
+                }
+            } catch (e: CancellationException) {
+                session.jsChannel.execute(BibleViewEvents.response(callId, null))
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "kgRows failed", e)
+                "null"
+            }
+            session.emit(BibleViewEvents.response(callId, JsExpr(json)))
+        }
+    }
+
     fun shareMyDocumentContent(bookInitials: String, pageKey: String) {
         if (session.isDisposed) return
         session.scope.launch {
@@ -394,5 +430,7 @@ internal class ContentBridgeFamily(
 
     private companion object {
         const val TAG = "ContentBridgeFamily"
+        /** More rows than this are not read for one call; the page asks for the rest. */
+        const val MAX_KG_ROWS = 500
     }
 }

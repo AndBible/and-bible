@@ -68,6 +68,7 @@ import net.bible.android.view.activity.page.screen.clipboardKey
 import net.bible.android.view.activity.settings.getPrefItem
 import net.bible.android.view.activity.settings.textDisplaySettingsRoute
 import net.bible.sharedcore.nav.NavRoutes
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import net.bible.service.common.CommonUtils
 import net.bible.service.db.DatabaseContainer
 import net.bible.android.platform.exportStudyPads
@@ -523,7 +524,7 @@ class ReadingCommands(
      * caller uses too.
      *
      * Three conditions fall through to the launcher: a page shape `KeyChooserRoute` deliberately keeps
-     * on its own screen (dictionary, StudyPad, my-document, multi-document); a map or general book
+     * on its own screen (dictionary, StudyPad, my-document, multi-document, knowledge graph); a map or general book
      * whose key list is EMPTY, for which the launcher shows nothing either (#4172: there is no
      * full-screen map or general-book chooser any more, and an empty sheet with only a ✕ would be no
      * better); and no host mounted yet, which is defensive rather than reachable: this method's only
@@ -1140,7 +1141,8 @@ class ReadingCommands(
     /** Sets the active window's document and remembers it as that category's default. */
     internal fun setCurrentDocument(book: Book?) {
         windowControl.activeWindow.pageManager.setCurrentDocument(book)
-        if (book != null) {
+        // The knowledge graph is never a default, and must not take the place of the user's.
+        if (book != null && !book.isKnowledgeGraph) {
             val bookCategory = book.bookCategory
             // see net.bible.android.control.page.CurrentPageBase.getDefaultBook
             CommonUtils.settings.setString("default-${bookCategory.name}", book.initials)

@@ -17,6 +17,16 @@ import net.bible.sharedcore.platform.UserNotifier
 import net.bible.sharedcore.readingplan.ReadingPlanSource
 import net.bible.sharedcore.search.EpubSearchService
 import net.bible.android.control.speak.SpeakPlatform
+import net.bible.android.control.versification.BookInstallWatcher
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.sharedcore.cloud.DocumentSyncStarter
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
+import net.bible.sharedlogic.knowledgegraph.KgKey
+import net.bible.sharedlogic.knowledgegraph.KgPage
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
+import org.crosswire.jsword.book.Books
+import org.crosswire.jsword.book.strongs.StrongsOverlays
 import org.koin.core.Koin
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -44,13 +54,14 @@ class SharedBindingsPortsTest {
     private val enabler = RecordingEnabler()
     private val planCatalog = DistributedPlanCatalog { listOf(DistributedPlanDetails("code", "name", "desc")) }
 
-    private fun app(): Koin = koinApplication {
+    private fun app(addonCatalog: AddonCatalog = stub()): Koin = koinApplication {
         allowOverride(false)
         modules(
             buildSharedBindings(),
             module {
                 single<AppDirectories> { stub() }
-                single<AddonCatalog> { stub() }
+                single<AddonCatalog> { addonCatalog }
+                single<DocumentSyncStarter> { stub() }
                 single<DistributedPlanCatalog> { planCatalog }
                 single<ManualInstallFolderEnabler> { enabler }
                 single { SaxTextPolicy.MODERN }
@@ -76,6 +87,42 @@ class SharedBindingsPortsTest {
         val epub = koin.get<EpubSearchService>()
         assertTrue(epub is AndroidEpubSearchService)
         assertSame(epub, koin.get<AndroidEpubSearchService>())
+    }
+
+    private class GraphCatalog : AddonCatalog {
+        var listings = 0
+        override fun clearCaches() = Unit
+        override val readingPlans = emptyMap<String, AddonReadingPlan>()
+        override val strongsAddons = emptyList<StrongsAddonRef>()
+        override val knowledgeGraphBases: List<KnowledgeGraphAddon>
+            get() {
+                listings++
+                return listOf(KnowledgeGraphAddon("BibleKnowledgeGraph", "src/commonTest/resources/knowledge-graph/knowledge-graph.sqlite3"))
+            }
+        override val knowledgeGraphLanguages get() = listOf(KnowledgeGraphLanguageAddon(
+            "Xx", "src/commonTest/resources/knowledge-graph/knowledge-graph-xx.sqlite3", "xx", "BibleKnowledgeGraph"))
+    }
+
+    /** One object for both types, and the install watcher refreshes that very one. */
+    @Test
+    fun theKnowledgeGraphThatTheWatcherRefreshesIsTheOneThatIsRead() {
+        val catalog = GraphCatalog()
+        val koin = app(catalog)
+        val graph = koin.get<KnowledgeGraph>()
+        assertSame<Any>(graph, koin.get<KnowledgeGraphService>())
+        val watcher = koin.get<BookInstallWatcher>()
+        assertEquals(0, catalog.listings, "resolving reads nothing")
+        assertEquals(KgAvailability.Absent, graph.availability.value)
+        val savedProvider = StrongsOverlays.provider
+        try {
+            watcher.startListening()
+            assertTrue(graph.availability.value is KgAvailability.Available)
+            assertEquals("Alefo", (graph.page(KgKey.Entity("person:alef"), "xx") as KgPage.Entity).name, "the language modules of the catalog")
+        } finally {
+            Books.installed().removeBooksListener(watcher.listener)
+            KnowledgeGraphBookManager.syncRegistration { KgAvailability.Absent }
+            StrongsOverlays.provider = savedProvider
+        }
     }
 
     @Test

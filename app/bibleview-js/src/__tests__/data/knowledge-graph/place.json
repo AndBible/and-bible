@@ -1,0 +1,264 @@
+{
+  "type": "entity",
+  "key": "place:holm",
+  "entityType": "place",
+  "name": "Holm",
+  "originalNames": [
+    {
+      "name": "הולם",
+      "lang": "he",
+      "kind": "primary",
+      "strong": "H9011"
+    }
+  ],
+  "aliases": [],
+  "summary": "Village by the reeds; two mounds claim to be it.",
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 4,
+      "offset": 0,
+      "name": "Gen"
+    }
+  ],
+  "sections": [
+    {
+      "id": "people",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": "lived-in",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "events",
+      "items": [
+        {
+          "ref": {
+            "key": "event:long-walk",
+            "type": "event",
+            "name": "The long walk",
+            "summary": "Alef walks from Black Tarn by Reed Ford to Holm."
+          },
+          "verses": {
+            "first": 1002005,
+            "last": 1002009,
+            "osis": "Gen.2.5-Gen.2.9",
+            "name": "Gen 2:5-9"
+          },
+          "label": null,
+          "role": "destination",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "event:bell-feast",
+            "type": "event",
+            "name": "The bell feast",
+            "summary": "Alef gives the bell at Holm."
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001025,
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "event:homeward-walk",
+            "type": "event",
+            "name": "The homeward walk",
+            "summary": null
+          },
+          "verses": {
+            "first": 1002011,
+            "last": 1002015,
+            "osis": "Gen.2.11-Gen.2.15",
+            "name": "Gen 2:11-15"
+          },
+          "label": null,
+          "role": "origin",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 3,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "passages.primary",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1003011,
+            "last": 1003011,
+            "osis": "Gen.3.11",
+            "name": "Gen 3:11"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "locations",
+      "items": [
+        {
+          "ref": null,
+          "verses": null,
+          "label": "North mound",
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {
+            "lat": "10.5",
+            "lon": "20.25",
+            "score": "800"
+          }
+        },
+        {
+          "ref": null,
+          "verses": null,
+          "label": "South mound",
+          "role": null,
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {
+            "lat": "10.25",
+            "lon": "20.75",
+            "score": "300"
+          }
+        }
+      ],
+      "total": 2,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001001,
+            "last": 1001001,
+            "osis": "Gen.1.1",
+            "name": "Gen 1:1"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001031,
+            "last": 1001031,
+            "osis": "Gen.1.31",
+            "name": "Gen 1:31"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1002009,
+            "last": 1002009,
+            "osis": "Gen.2.9",
+            "name": "Gen 2:9"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1003011,
+            "last": 1003011,
+            "osis": "Gen.3.11",
+            "name": "Gen 3:11"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 4,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ],
+  "views": [
+    {
+      "kind": "map",
+      "key": "map/entity/place:holm",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/entity/place:holm",
+      "label": null
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+{
+  "type": "entity",
+  "key": "person:alef",
+  "entityType": "person",
+  "name": "Alef",
+  "originalNames": [
+    {
+      "name": "אלף",
+      "lang": "he",
+      "kind": "primary",
+      "strong": "H9001"
+    },
+    {
+      "name": "אלפון",
+      "lang": "he",
+      "kind": "alias",
+      "strong": "H9002"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "Alfon",
+      "lang": "en",
+      "kind": "alias",
+      "strong": "H9002"
+    }
+  ],
+  "summary": "Herdsman of Holm, son of Bet, who gave the bell.",
+  "description": "Alef kept his father's herds at Holm. He walked from Black Tarn to Holm and gave the bell at the feast.",
+  "facts": [
+    {
+      "key": "age-at-death",
+      "value": "90",
+      "certainty": "stated",
+      "alternatives": [
+        "110"
+      ]
+    },
+    {
+      "key": "role",
+      "value": "herdsman",
+      "certainty": "stated",
+      "alternatives": []
+    }
+  ],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 13,
+      "offset": 0,
+      "name": "Gen"
+    }
+  ],
+  "sections": [
+    {
+      "id": "family.father",
+      "items": [
+        {
+          "ref": {
+            "key": "person:bet",
+            "type": "person",
+            "name": "Bet",
+            "summary": "Father of Alef and Zayin."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "family.mother",
+      "items": [
+        {
+          "ref": {
+            "key": "person:gimel",
+            "type": "person",
+            "name": "Gimel",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "family.siblings",
+      "items": [
+        {
+          "ref": {
+            "key": "person:zayin",
+            "type": "person",
+            "name": "Zayin",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": "half-sibling",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "memberOf",
+      "items": [
+        {
+          "ref": {
+            "key": "group:reed-people",
+            "type": "group",
+            "name": "Reed People",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "places",
+      "items": [
+        {
+          "ref": {
+            "key": "place:holm",
+            "type": "place",
+            "name": "Holm",
+            "summary": "Village by the reeds; two mounds claim to be it."
+          },
+          "verses": null,
+          "label": null,
+          "role": "lived-in",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "events",
+      "items": [
+        {
+          "ref": {
+            "key": "event:long-walk",
+            "type": "event",
+            "name": "The long walk",
+            "summary": "Alef walks from Black Tarn by Reed Ford to Holm."
+          },
+          "verses": {
+            "first": 1002005,
+            "last": 1002009,
+            "osis": "Gen.2.5-Gen.2.9",
+            "name": "Gen 2:5-9"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "event:bell-feast",
+            "type": "event",
+            "name": "The bell feast",
+            "summary": "Alef gives the bell at Holm."
+          },
+          "verses": {
+            "first": 1001020,
+            "last": 1001025,
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
+          },
+          "label": null,
+          "role": "offerer",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 2,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "time",
+      "items": [
+        {
+          "ref": null,
+          "verses": null,
+          "label": null,
+          "role": "birth",
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {
+            "yearFrom": "-99",
+            "yearTo": "-99",
+            "chronology": "reed-count"
+          }
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "themes",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:music",
+            "type": "theme",
+            "name": "Music",
+            "summary": "Bells and songs."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "passages.reference",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1003005,
+            "last": 1003006,
+            "osis": "Gen.3.5-Gen.3.6",
+            "name": "Gen 3:5-6"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001001,
+            "last": 1001001,
+            "osis": "Gen.1.1",
+            "name": "Gen 1:1"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001002,
+            "last": 1001002,
+            "osis": "Gen.1.2",
+            "name": "Gen 1:2"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001004,
+            "last": 1001004,
+            "osis": "Gen.1.4",
+            "name": "Gen 1:4"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001005,
+            "last": 1001005,
+            "osis": "Gen.1.5",
+            "name": "Gen 1:5"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001006,
+            "last": 1001006,
+            "osis": "Gen.1.6",
+            "name": "Gen 1:6"
+          },
+          "label": null,
+          "role": "referred",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001008,
+            "last": 1001008,
+            "osis": "Gen.1.8",
+            "name": "Gen 1:8"
+          },
+          "label": null,
+          "role": "referred",
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001012,
+            "last": 1001012,
+            "osis": "Gen.1.12",
+            "name": "Gen 1:12"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001016,
+            "last": 1001016,
+            "osis": "Gen.1.16",
+            "name": "Gen 1:16"
+          },
+          "label": null,
+          "role": "referred",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001017,
+            "last": 1001017,
+            "osis": "Gen.1.17",
+            "name": "Gen 1:17"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001020,
+            "last": 1001020,
+            "osis": "Gen.1.20",
+            "name": "Gen 1:20"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 13,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ],
+  "views": [
+    {
+      "kind": "tree",
+      "key": "tree/person:alef",
+      "label": null
+    },
+    {
+      "kind": "map",
+      "key": "map/entity/person:alef",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/entity/person:alef",
+      "label": null
+    }
+  ]
+}

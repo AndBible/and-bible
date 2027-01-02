@@ -70,6 +70,7 @@ class BookInstallWatcherTest {
         override fun clearCaches() { clears.incrementAndGet() }
         override val readingPlans: Map<String, net.bible.sharedlogic.platform.AddonReadingPlan> get() = emptyMap()
         override val strongsAddons = emptyList<net.bible.sharedlogic.platform.StrongsAddonRef>()
+        override val knowledgeGraphLanguages = emptyList<net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon>()
     }
 
     @After

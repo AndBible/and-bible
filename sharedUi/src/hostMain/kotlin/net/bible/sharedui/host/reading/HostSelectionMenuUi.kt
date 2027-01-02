@@ -39,6 +39,7 @@ internal class HostSelectionMenuWindow(
     private val facade: () -> SwordContentFacade,
 ) : SelectionMenuWindow {
     override val isBible: Boolean get() = session.firstDocument is net.bible.android.control.page.BibleDocument
+    override val isKnowledgeGraph: Boolean get() = session.firstDocument is net.bible.android.control.page.KnowledgeGraphDocument
     override fun makeBookmark(selection: Selection?, wholeVerse: Boolean) = bridge.bookmarkCreation.makeBookmark(selection, wholeVerse, false)
     override fun addParagraphBreak(selection: Selection?) = bridge.bookmarkCreation.addParagraphBreakBookmark(selection)
     override fun compare(selection: Selection?) = bridge.compareSelection(selection)

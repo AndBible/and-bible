@@ -65,7 +65,8 @@ class LinkControlStudyPadTest {
     @After
     fun tearDown() { resetDatabase(windowRepository.scope) }
 
-    private fun control() = LinkControl(fakeBookFactory = net.bible.service.download.FakeBookFactory(net.bible.test.testCoreStrings()),
+    // Koin's own factory: its names are in the language of the first test application of the JVM, and books are equal by name.
+    private fun control() = LinkControl(fakeBookFactory = GlobalContext.get().get<FakeBookFactory>(),
         windowControl, bookmarkControl, GlobalContext.get().get<SearchControl>(),
         testAppSettings(), notifier, Mockito.mock(CoreStrings::class.java), Mockito.mock(LinkPlatform::class.java),
     )

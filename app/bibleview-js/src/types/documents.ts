@@ -29,8 +29,9 @@ import {
     GenericBookmarkToLabel
 } from "@/types/client-objects";
 import {Nullable} from "@/types/common";
+import {KgPage} from "@/types/knowledge-graph";
 
-export type BibleViewDocumentType = "multi" | "osis" | "error" | "bible" | "notes" | "journal" | "memorize"|"none"
+export type BibleViewDocumentType = "multi" | "osis" | "error" | "bible" | "notes" | "journal" | "memorize"|"knowledge-graph"|"none"
 
 export type DocumentReadingProgress =
     | { kind: "bible", unitStart: number, unitEnd: number, chapterCount: number, currentChapter: number }
@@ -44,6 +45,28 @@ export interface BaseDocument {
 export type StrongsDocumentState = {
     selectedStrongsDict?: string
     selectedMorphDict?: string
+    /**
+     * With tabs of the knowledge graph: the [KgTab.key] of the one in front, null when a dictionary was. Absent when the
+     * reader chose nothing.
+     */
+    selectedKgTab?: string | null
+}
+
+/** What the knowledge graph has for a tapped word: a tab beside the dictionaries. */
+export type KgTab = {
+    /** The key of [page], such as `entity/person:abraham`. */
+    key: string
+    page: KgPage
+    /** The Strong's number that led to [page]. */
+    strong: string
+    /** Whether the word means what [page] shows is open to doubt. */
+    uncertain: boolean
+    /** The word only refers to what [page] shows, as a pronoun or a verb does, and does not name it. */
+    referring: boolean
+    /** The key of the page with all that the word can mean here, when [page] is only one of them. */
+    choiceKey: string | null
+    /** As [referring], for the page of [choiceKey]. */
+    choiceReferring: boolean
 }
 
 export interface MultiFragmentDocument extends BaseDocument {
@@ -52,6 +75,8 @@ export interface MultiFragmentDocument extends BaseDocument {
     compare: boolean
     contentType?: "strongs" | null
     state?: StrongsDocumentState
+    /** Absent when the knowledge graph has nothing for the word. */
+    knowledgeGraph?: KgTab[]
 }
 
 
@@ -127,6 +152,14 @@ export interface StudyPadDocument extends BaseDocument {
     label: Label
 }
 
+/** A page of the Bible knowledge graph. */
+export interface KnowledgeGraphDocument extends BaseDocument {
+    type: "knowledge-graph"
+    /** The page key, such as `entity/person:abraham`. */
+    key: string
+    page: KgPage
+}
+
 export type AnyDocument =
     StudyPadDocument
     | MyNotesDocument
@@ -134,6 +167,7 @@ export type AnyDocument =
     | ErrorDocument
     | OsisDocument
     | MultiFragmentDocument
+    | KnowledgeGraphDocument
 
 export type DocumentOfType<T extends BibleViewDocumentType> =
     T extends "journal" ? StudyPadDocument :
@@ -143,7 +177,8 @@ export type DocumentOfType<T extends BibleViewDocumentType> =
                     T extends "osis" ? OsisDocument :
                         T extends "multi" ? MultiFragmentDocument :
                             T extends "memorize" ? MemorizeDocument :
-                                BaseDocument
+                                T extends "knowledge-graph" ? KnowledgeGraphDocument :
+                                    BaseDocument
 
 
 // types for ReadingProgressSettings

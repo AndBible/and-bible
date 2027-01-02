@@ -171,6 +171,7 @@ import {
 } from "@/composables/page-scroll";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {useModal} from "@/composables/modal";
+import {useOwnGestures} from "@/composables/own-gestures";
 import {useCustomCss} from "@/composables/custom-css";
 import {useCustomFeatures} from "@/composables/features";
 import {useSharing} from "@/composables/sharing";
@@ -218,7 +219,7 @@ const {resetHighlights} = verseHighlight;
 const customCss = useCustomCss();
 provide(customCssKey, customCss);
 
-const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise);
+const scroll = useScroll(config, appSettings, calculatedConfig, verseHighlight, documentPromise, documents);
 const {doScrolling, scrollY} = scroll;
 provide(scrollKey, scroll);
 const globalBookmarks = useGlobalBookmarks(config);
@@ -602,8 +603,10 @@ const pageNumbers = computed(() =>
 const pageNumber = computed(() => pageNumbers.value.current.toFixed(1));
 const pageCount = computed(() => pageNumbers.value.total);
 
-setupEventBusListener("scroll_down", () => scrollUpDown());
-setupEventBusListener("scroll_up", () => scrollUpDown(true));
+// A swipe that native reads as a page turn may have been made in an element with gestures of its own.
+const {isOwnSwipe} = useOwnGestures();
+setupEventBusListener("scroll_down", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(); });
+setupEventBusListener("scroll_up", (swipeFrom?: {x: number, y: number}) => { if (!isOwnSwipe(swipeFrom)) scrollUpDown(true); });
 
 useSharing({topElement, android});
 const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");

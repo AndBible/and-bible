@@ -319,7 +319,8 @@ fun GenericSettingsEditorSheet(
                 onCancel = { editor.pop() },
             )
             is SettingsItem.MultiSelectRow -> {
-                var current by remember(row.key, row.selectedValues) {
+                // The same keys as the ticks of AbMultiSelectContent, so that Apply saves what is shown.
+                var current by remember(row.key, row.options.map { it.value }, row.selectedValues) {
                     mutableStateOf(row.selectedValues.toList())
                 }
                 AbMultiSelectContent(

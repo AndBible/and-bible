@@ -63,6 +63,19 @@ class DesktopUiLanguageTest {
         assertEquals("sv", resolve("LANG" to "fi_FI.UTF-8", prefs = Prefs(mapOf("locale_pref" to "sv"))))
     }
 
+    @Test fun theLanguageTagKeepsTheScriptAndRegionOfTheLanguageThatIsUsed() {
+        fun tag(pref: String?, language: String) = DesktopUiLanguage.languageTag(
+            Prefs(listOfNotNull(pref?.let { "locale_pref" to it }).toMap()), { if (it == "LANGUAGE") language else null }, english)
+        assertEquals("zh-Hant-TW", tag(null, "zh_Hant_TW:fi"))
+        assertEquals("fi-FI", tag(null, "xx_YY:fi_FI"), "the app has no texts in the first one")
+        assertEquals("pt-BR", tag("pt_BR", "fi"))
+        assertEquals("de-AT", tag(" ", "de_AT.UTF-8"))
+        // The values in the list of the app's settings.
+        assertEquals("he", tag("iw", "fi"))
+        assertEquals("id", tag("in", "fi"))
+        assertEquals("he", DesktopUiLanguage.resolve(Prefs(mapOf("locale_pref" to "iw")), { null }, english))
+    }
+
     @Test fun jswordLocaleIsTheChosenAppLanguageElseTheSystemLocale() {
         assertEquals("fi", DesktopUiLanguage.jswordLocale(Prefs(mapOf("locale_pref" to "fi")), english).language)
         val brazil = DesktopUiLanguage.jswordLocale(Prefs(mapOf("locale_pref" to "pt_BR")), english)

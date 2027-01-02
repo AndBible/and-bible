@@ -21,7 +21,7 @@ import {Deferred, rangeInside, setupDocumentEventListener, sleep, stubsFor} from
 import {onMounted, reactive, Ref} from "vue";
 import {calculateOffsetToVerse, ReachedRootError, selectedText} from "@/dom";
 import {isFunction, union} from "lodash";
-import {Config, errorBox} from "@/composables/config";
+import {Config, errorBox, StrongsTabKind} from "@/composables/config";
 import {AsyncFunc, StudyPadEntryType, JSONString, LogEntry, Nullable, ReadingSource} from "@/types/common";
 import {
     BaseBookmark,
@@ -34,6 +34,7 @@ import {
     TextContentType,
 } from "@/types/client-objects";
 import {AnyDocument, ReadingProgressSettings} from "@/types/documents";
+import {KgBaseMap, KgItem, KgPage, KgTimelineItem} from "@/types/knowledge-graph";
 import {isBibleBookmark, isGenericBookmark, isWholePageBookmark} from "@/composables/bookmarks";
 
 export type BibleJavascriptInterface = {
@@ -80,6 +81,7 @@ export type BibleJavascriptInterface = {
     addGenericParagraphBreakBookmark: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number) => void,
     createWholePageBookmark: (bookInitials: string, bookKey: string) => void,
     compare: (bookInitials: string, verseOrdinal: number, endOrdinal: number) => void,
+    exploreVerses: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     memorize: (bookInitials: string, verseOrdinal: number, endOrdinal: number) => void,
     markAsMemorized: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
     addMemorizationTarget: (bookInitials: string, startOrdinal: number, endOrdinal: number) => void,
@@ -120,6 +122,11 @@ export type BibleJavascriptInterface = {
     llmActionGeneric: (bookInitials: string, osisRef: string, startOrdinal: number, endOrdinal: number, text: string) => void,
     noteEditorLlmAction: (contextJson: string) => void,
     getMyDocumentPageRawContent: (callId: number, bookInitials: string, pageKey: string) => void,
+    kgRows: (callId: number, key: string, section: string, offset: number, limit: number) => void,
+    kgBaseMap: (callId: number) => void,
+    kgTree: (callId: number, entity: string, up: number, down: number, siblings: boolean) => void,
+    kgTimelineRows: (callId: number, key: string, offset: number, limit: number) => void,
+    setStrongsLastTabKind: (kind: string) => void,
     saveMyDocumentPageContent: (bookInitials: string, pageId: string, content: string, title: string | null) => void,
     reloadMyDocumentPage: (bookInitials: string) => void,
     regenerateMyDocumentPage: (pageId: string) => void,
@@ -211,6 +218,15 @@ export type QuerySelection = {
     text: string
 }
 
+const LOGGED_LENGTH = 200;
+
+/** What the log says of an answer from native. A whole one can be very large, such as the base map of a knowledge graph. */
+function describeAnswer(value: unknown): string {
+    if (typeof value === "string") return `${value.slice(0, LOGGED_LENGTH)} (${value.length} characters)`;
+    if (Array.isArray(value)) return `array of ${value.length}`;
+    return value === null ? "null" : typeof value;
+}
+
 export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, config: Config) {
     const responsePromises = new Map();
 
@@ -219,7 +235,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         if (val) {
             const {promise, func} = val;
             responsePromises.delete(callId);
-            console.log("Returning response from async android function: ", func, callId, returnValue);
+            console.log("Returning response from async android function: ", func, callId, describeAnswer(returnValue));
             promise.resolve(returnValue);
         } else {
             console.error("Promise not found for callId", callId)
@@ -300,7 +316,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         console.log("Calling async android function: ", func, thisCall);
         func(thisCall);
         const returnValue = await promise.wait();
-        console.log("Response from async android function: ", thisCall, returnValue);
+        console.log("Response from async android function: ", thisCall, describeAnswer(returnValue));
         return returnValue
     }
 
@@ -445,6 +461,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
 
     function compare(bookInitials: string, startOrdinal: number, endOrdinal?: number) {
         window.android.compare(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1);
+    }
+
+    function exploreVerses(bookInitials: string, startOrdinal: number, endOrdinal?: number) {
+        window.android.exploreVerses(bookInitials, startOrdinal, endOrdinal ? endOrdinal : -1);
     }
 
     function memorize(bookInitials: string, startOrdinal: number, endOrdinal?: number) {
@@ -626,6 +646,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         window.android.setLimitAmbiguousModalSize(value);
     }
 
+    function setStrongsLastTabKind(kind: StrongsTabKind) {
+        window.android.setStrongsLastTabKind(kind);
+    }
+
     function shareHtml(value: string) {
         window.android.shareHtml(value);
     }
@@ -667,6 +691,34 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         return deferredCall((callId) => window.android.getMyDocumentPageRawContent(callId, bookInitials, pageKey));
     }
 
+    /** The rows of a long section of a knowledge graph page, from [offset] on; empty when they cannot be read. */
+    async function kgRows(key: string, section: string, offset: number, limit: number): Promise<KgItem[]> {
+        return await deferredCall((callId) => window.android.kgRows(callId, key, section, offset, limit)) ?? [];
+    }
+
+    /** The family tree around [entity], or a page that says why there is none; null when reading failed. */
+    async function kgTree(entity: string, up: number, down: number, siblings: boolean): Promise<KgPage | null> {
+        return await deferredCall((callId) => window.android.kgTree(callId, entity, up, down, siblings)) ?? null;
+    }
+
+    /** At most 500 items of the timeline page [key] from [offset] on; empty when they cannot be read. */
+    async function kgTimelineRows(key: string, offset: number, limit: number): Promise<KgTimelineItem[]> {
+        return await deferredCall((callId) => window.android.kgTimelineRows(callId, key, offset, limit)) ?? [];
+    }
+
+    /** The base map of the knowledge graph; null when there is none or its file is not a GeoJSON FeatureCollection. */
+    async function kgBaseMap(): Promise<KgBaseMap | null> {
+        const text: string | null = await deferredCall((callId) => window.android.kgBaseMap(callId));
+        if (text == null) return null;
+        try {
+            const map = JSON.parse(text);
+            return map?.type === "FeatureCollection" && Array.isArray(map.features) ? map : null;
+        } catch (e) {
+            console.warn("The knowledge graph base map is not JSON", e);
+            return null;
+        }
+    }
+
     function saveMyDocumentPageContent(bookInitials: string, pageId: string, content: string, title: string | null) {
         window.android.saveMyDocumentPageContent(bookInitials, pageId, content, title);
     }
@@ -699,6 +751,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         shareHtml,
         helpBookmarks,
         setLimitAmbiguousModalSize,
+        setStrongsLastTabKind,
         setEditing,
         reportInputFocus,
         documentShown,
@@ -742,6 +795,7 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         addGenericParagraphBreakBookmark,
         createWholePageBookmark,
         compare,
+        exploreVerses,
         memorize,
         markAsMemorized,
         addMemorizationTarget,
@@ -766,6 +820,10 @@ export function useAndroid({bookmarks}: { bookmarks: Ref<BaseBookmark[]> }, conf
         llmActionGeneric,
         noteEditorLlmAction,
         getMyDocumentPageRawContent,
+        kgRows,
+        kgBaseMap,
+        kgTree,
+        kgTimelineRows,
         saveMyDocumentPageContent,
         reloadMyDocumentPage,
         regenerateMyDocumentPage,

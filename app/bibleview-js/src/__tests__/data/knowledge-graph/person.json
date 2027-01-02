@@ -1,0 +1,155 @@
+{
+  "type": "entity",
+  "key": "person:zayin",
+  "entityType": "person",
+  "name": "Zayin",
+  "originalNames": [],
+  "aliases": [],
+  "summary": null,
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [
+    {
+      "book": "Gen",
+      "count": 1,
+      "offset": 0,
+      "name": "Gen"
+    }
+  ],
+  "sections": [
+    {
+      "id": "family.father",
+      "items": [
+        {
+          "ref": {
+            "key": "person:bet",
+            "type": "person",
+            "name": "Bet",
+            "summary": "Father of Alef and Zayin."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "family.mother",
+      "items": [
+        {
+          "ref": {
+            "key": "person:dalet",
+            "type": "person",
+            "name": "Dalet",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": "The Almanac makes Gimel his mother, taking \"her son\" of her.",
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "family.children",
+      "items": [
+        {
+          "ref": {
+            "key": "person:lamed",
+            "type": "person",
+            "name": "Lamed",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": "legal",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "family.siblings",
+      "items": [
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": "half-sibling",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "mentions",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001008,
+            "last": 1001008,
+            "osis": "Gen.1.8",
+            "name": "Gen 1:8"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ],
+  "views": [
+    {
+      "kind": "tree",
+      "key": "tree/person:zayin",
+      "label": null
+    }
+  ]
+}

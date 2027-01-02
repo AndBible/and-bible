@@ -1,0 +1,239 @@
+{
+  "type": "entity",
+  "key": "event:bell-feast",
+  "entityType": "event",
+  "name": "The bell feast",
+  "originalNames": [],
+  "aliases": [],
+  "summary": "Alef gives the bell at Holm.",
+  "description": null,
+  "facts": [],
+  "themePaths": [],
+  "mentionBooks": [],
+  "sections": [
+    {
+      "id": "participants",
+      "items": [
+        {
+          "ref": {
+            "key": "thing:bell",
+            "type": "thing",
+            "name": "The bell",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": "offered",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        },
+        {
+          "ref": {
+            "key": "person:alef",
+            "type": "person",
+            "name": "Alef",
+            "summary": "Herdsman of Holm, son of Bet, who gave the bell."
+          },
+          "verses": null,
+          "label": null,
+          "role": "offerer",
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 2,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "location",
+      "items": [
+        {
+          "ref": {
+            "key": "place:holm",
+            "type": "place",
+            "name": "Holm",
+            "summary": "Village by the reeds; two mounds claim to be it."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "before",
+      "items": [
+        {
+          "ref": {
+            "key": "event:autumn-flood",
+            "type": "event",
+            "name": "The autumn flood",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "after",
+      "items": [
+        {
+          "ref": {
+            "key": "event:homeward-walk",
+            "type": "event",
+            "name": "The homeward walk",
+            "summary": null
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "time",
+      "items": [
+        {
+          "ref": null,
+          "verses": null,
+          "label": null,
+          "role": "event",
+          "certainty": "uncertain",
+          "note": null,
+          "extra": {
+            "yearFrom": "-61",
+            "yearTo": "-59",
+            "chronology": "reed-count"
+          }
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": [
+        {
+          "role": "event",
+          "yearFrom": -80,
+          "yearTo": -80,
+          "chronology": "almanac-count"
+        }
+      ]
+    },
+    {
+      "id": "themes",
+      "items": [
+        {
+          "ref": {
+            "key": "theme:music",
+            "type": "theme",
+            "name": "Music",
+            "summary": "Bells and songs."
+          },
+          "verses": null,
+          "label": null,
+          "role": null,
+          "certainty": "inferred",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "passages.primary",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1001020,
+            "last": 1001025,
+            "osis": "Gen.1.20-Gen.1.25",
+            "name": "Gen 1:20-25"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    },
+    {
+      "id": "passages.reference",
+      "items": [
+        {
+          "ref": null,
+          "verses": {
+            "first": 1002004,
+            "last": 1002005,
+            "osis": "Gen.2.4-Gen.2.5",
+            "name": "Gen 2:4-5"
+          },
+          "label": null,
+          "role": null,
+          "certainty": "stated",
+          "note": null,
+          "extra": {}
+        }
+      ],
+      "total": 1,
+      "notes": [],
+      "otherYears": []
+    }
+  ],
+  "sources": [
+    {
+      "key": "almanac",
+      "title": "The Reed Country Almanac (invented)",
+      "licence": "CC BY 4.0",
+      "url": "https://example.org/almanac",
+      "attribution": "The Reed Country Almanac, an invented source"
+    },
+    {
+      "key": "kg",
+      "title": "Bible Knowledge Graph",
+      "licence": "CC BY-SA 4.0",
+      "url": null,
+      "attribution": "Bible Knowledge Graph contributors"
+    }
+  ],
+  "views": [
+    {
+      "kind": "map",
+      "key": "map/entity/event:bell-feast",
+      "label": null
+    },
+    {
+      "kind": "timeline",
+      "key": "timeline/all@event:bell-feast",
+      "label": null
+    }
+  ]
+}

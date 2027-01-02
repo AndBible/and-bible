@@ -19,6 +19,10 @@
 
 package net.bible.sharedui.reading.session
 
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.serializer
 import net.bible.android.database.IdType
 import net.bible.android.database.WorkspaceEntities
@@ -27,6 +31,8 @@ import net.bible.sharedcore.bibleview.BibleViewEvents
 import net.bible.sharedcore.bibleview.JsCall
 import net.bible.sharedcore.bibleview.JsExpr
 import net.bible.sharedcore.settings.StrongsNumbering
+import net.bible.sharedcore.settings.StrongsTabKind
+import net.bible.sharedlogic.knowledgegraph.KgAvailability
 
 /**
  * Everything the `set_config` command reads, gathered by the platform (Android reads its
@@ -68,6 +74,9 @@ data class ConfigInputs(
     val fontModuleNames: List<String>? = null,
     /** Stronger selection and bookmark highlights for tutorial video captures (Android `-PvideoLook=true`). */
     val strongHighlights: Boolean = false,
+    /** What the installed Bible knowledge graph offers; [KgAvailability.Absent] when there is none. */
+    val knowledgeGraph: KgAvailability = KgAvailability.Absent,
+    val strongsLastTabKind: StrongsTabKind = StrongsTabKind.ENTITY,
 )
 
 /** Builds the `set_config` JS call; pure, so equal inputs give the identical script. */
@@ -83,6 +92,7 @@ object ConfigCommand {
         val disableBibleModalButtonsJson = json.encodeToString(serializer(), disableBibleModalButtons)
         val disableGenericModalButtonsJson = json.encodeToString(serializer(), disableGenericModalButtons)
         val enabledExperimentalFeaturesJson = json.encodeToString(serializer(), enabledExperimentalFeatures)
+        val knowledgeGraphJson = knowledgeGraphJson(knowledgeGraph)
         BibleViewEvents.setConfig(JsExpr("""
                 {
                     config: ${displaySettings.toJson()},
@@ -115,11 +125,23 @@ object ConfigCommand {
                         strongsNumbering: "${strongsNumbering.name}",
                         speakSupported: $speakSupported,
                         strongHighlights: $strongHighlights,
+                        knowledgeGraph: $knowledgeGraphJson,
+                        strongsLastTabKind: "${strongsLastTabKind.value}",
                         ${fontModuleNames?.let { "fontModuleNames: ${json.encodeToString(it)}," }.orEmpty()}
                     },
                     initial: $initial,
                     }
                 """))
+    }
+
+    /** The type and feature names come from a third-party file, so they go through the JSON encoder. */
+    private fun knowledgeGraphJson(availability: KgAvailability): String {
+        val available = availability as? KgAvailability.Available
+        return buildJsonObject {
+            put("available", available != null)
+            putJsonArray("types") { available?.types?.sorted()?.forEach { add(it) } }
+            putJsonArray("features") { available?.features?.sorted()?.forEach { add(it) } }
+        }.toString()
     }
 }
 

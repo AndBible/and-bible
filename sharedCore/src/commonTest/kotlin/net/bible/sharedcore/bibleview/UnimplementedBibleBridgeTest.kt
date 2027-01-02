@@ -43,6 +43,15 @@ class UnimplementedBibleBridgeTest {
         assertTrue(attempted)
     }
 
+    @Test fun kgBaseMapAnswersNull() {
+        var respondedWith: Long? = null
+        val bridge = UnimplementedBibleBridge(log = {}, respondNull = { respondedWith = it })
+
+        bridge.kgBaseMap(9L)
+
+        assertEquals(9L, respondedWith)
+    }
+
     @Test fun nonDeferredMethodSwallowsLoggerFailure() {
         val bridge = UnimplementedBibleBridge(log = { error("logger failed") }, respondNull = {})
 

@@ -68,6 +68,7 @@ interface BibleBridge {
     fun addGenericParagraphBreakBookmark(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int)
     fun createWholePageBookmark(bookInitials: String, bookKey: String)
     fun compare(bookInitials: String, verseOrdinal: Int, endOrdinal: Int)
+    fun exploreVerses(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
     fun memorize(bookInitials: String, verseOrdinal: Int, endOrdinal: Int)
     fun markAsMemorized(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
     fun addMemorizationTarget(bookInitials: String, startOrdinal: Int, endOrdinal: Int)
@@ -107,6 +108,13 @@ interface BibleBridge {
     fun llmActionGeneric(bookInitials: String, osisRef: String, startOrdinal: Int, endOrdinal: Int, text: String)
     fun noteEditorLlmAction(contextJson: String)
     fun getMyDocumentPageRawContent(callId: Long, bookInitials: String, pageKey: String)
+    /** Answers the rows of a long section of a knowledge graph page as JSON. */
+    fun kgRows(callId: Long, key: String, section: String, offset: Int, limit: Int)
+    fun kgBaseMap(callId: Long)
+    fun kgTree(callId: Long, entity: String, up: Int, down: Int, siblings: Boolean)
+    fun kgTimelineRows(callId: Long, key: String, offset: Int, limit: Int)
+    /** The kind of tab the user chose in a Strong's document: "entity" or "dictionary". */
+    fun setStrongsLastTabKind(kind: String)
     fun shareMyDocumentContent(bookInitials: String, pageKey: String)
     fun copyMyDocumentContent(bookInitials: String, pageKey: String)
     fun saveMyDocumentPageContent(bookInitials: String, pageId: String, content: String, title: String?)
