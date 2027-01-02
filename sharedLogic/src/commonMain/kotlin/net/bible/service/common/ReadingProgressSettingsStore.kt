@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.event.EventSource
 import net.bible.sharedcore.event.Events
 import net.bible.sharedcore.log.Log
@@ -95,7 +96,7 @@ class ReadingProgressSettingsStore(
     }
 
     private fun reload(): Job = launcher.launch(KEY) {
-        val row = dao().get()
+        val row = DatabaseContainer.keepOpen { dao().get() }
         synchronized(lock) { show(row) } // L1-common-ok: atomicfu lock
     }
 

@@ -219,6 +219,29 @@ class DocumentLoaderTest {
         assertTrue(setup, setup.contains("\"jumpToAnchor\": 5"))
     }
 
+    private fun keepsOpen(sql: String, read: suspend () -> Unit) = net.bible.service.db.assertKeepsDatabasesOpen(Regex(sql, RegexOption.IGNORE_CASE), read)
+
+    /** A window can load while a restore, a reset or a sync closes the databases (#4460). */
+    @Test fun favouriteLabelsKeepTheDatabaseOpen() = keepsOpen("FROM Label WHERE favourite") { loader.refreshFavouriteLabels() }
+
+    @Test fun theLabelsOfALoadKeepTheDatabaseOpen() = keepsOpen("FROM WorkspaceLabelOverride") {
+        loader.loadDocument(doc("held"), false, null, null, null, null)
+    }
+
+    @Test fun aBiblePageKeepsTheDatabasesOpen() = keepsOpen("FROM (\\w*)?BibleBookmark") { repo.activeWindow.pageManager.currentBible.currentPageContent() }
+
+    @Test fun theMarksOfABiblePageKeepTheDatabaseOpen() = keepsOpen("FROM MemorizationTarget") {
+        (repo.activeWindow.pageManager.currentBible.currentPageContent() as net.bible.android.control.page.BibleDocument).contentMap()
+    }
+
+    @Test fun myNotesKeepTheDatabaseOpen() = keepsOpen("FROM (\\w*)?BibleBookmark") { repo.activeWindow.pageManager.currentMyNotePage.currentPageContent() }
+
+    @Test fun aStudyPadKeepsTheDatabaseOpen() = keepsOpen("FROM (\\w*)?StudyPadTextEntry") {
+        val page = repo.activeWindow.pageManager.currentGeneralBook
+        withContext(Dispatchers.Unconfined) { page.setCurrentDocumentAndKey(org.koin.mp.KoinPlatform.getKoin().get<net.bible.service.download.FakeBookFactory>().journalDocument, net.bible.service.sword.StudyPadKey(session.bookmarkControl.speakLabel())) }
+        page.currentPageContent()
+    }
+
     private val bookmarkEvents = net.bible.sharedcore.event.EventSource<BookmarkChange>()
 
     /** Follows [bookmarkEvents] like a live window's relay, for one test. */

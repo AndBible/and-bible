@@ -67,7 +67,7 @@ class HostAppWelcomeReleaseNoticeTest {
             Dispatchers.setMain(dispatcher)
             val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
             val restoreProject = snapshotProject()
-            val root = Files.createTempDirectory("host-welcome-notice")
+            val root = net.bible.sharedui.guardedTestRoot("host-welcome-notice")
             try {
                 System.setProperty("andbible.version", "6.0.7")
                 val paths = DesktopPaths({ name ->
@@ -133,9 +133,10 @@ class HostAppWelcomeReleaseNoticeTest {
                     }
                 }
             } finally {
-                HostReadingReady.resetForTest()
+                kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
                 net.bible.service.startup.ReadingAppInit.resetForTest()
                 DesktopAppStartup.resetForTest()
+                net.bible.sharedui.requireNoSqliteViolations()
                 HostRootLinks.reset()
                 previousHost?.let { DatabaseContainer.installHost(it) }
                 restoreProject()

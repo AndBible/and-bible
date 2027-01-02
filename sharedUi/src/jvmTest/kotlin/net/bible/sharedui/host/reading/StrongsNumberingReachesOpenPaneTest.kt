@@ -76,15 +76,16 @@ class StrongsNumberingReachesOpenPaneTest {
         assertNull(KoinPlatform.getKoinOrNull(), "a Koin context leaked into this test")
         Dispatchers.setMain(SwingMainDispatcher)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
-        root = Files.createTempDirectory("strongs-numbering-pane")
+        root = net.bible.sharedui.guardedTestRoot("strongs-numbering-pane")
     }
 
     @AfterTest fun tearDown() {
         try {
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             root.toFile().deleteRecursively()

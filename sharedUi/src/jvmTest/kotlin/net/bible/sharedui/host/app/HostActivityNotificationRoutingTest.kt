@@ -77,12 +77,13 @@ class HostActivityNotificationRoutingTest {
         Dispatchers.setMain(mainThread)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreProject = snapshotProject()
-        root = Files.createTempDirectory("host-notification-routing")
+        root = net.bible.sharedui.guardedTestRoot("host-notification-routing")
     }
 
     @AfterTest fun after() {
         try {
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             HostRootLinks.reset()
             previousHost?.let { DatabaseContainer.installHost(it) }

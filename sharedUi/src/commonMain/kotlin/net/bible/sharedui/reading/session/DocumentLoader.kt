@@ -157,7 +157,7 @@ class DocumentLoader(
     private fun emit(call: JsCall) = session.emit(call)
 
     suspend fun refreshFavouriteLabels() {
-        favouriteLabels.refresh { session.bookmarkControl.favouriteLabels().map { it.id } }
+        favouriteLabels.refresh { DatabaseContainer.keepOpen { session.bookmarkControl.favouriteLabels().map { it.id } } }
     }
 
     suspend fun loadDocument(
@@ -203,11 +203,14 @@ class DocumentLoader(
             Triple(loadKey, loadAnchor, loadHtmlId)
         }
         val bookmarkControl = session.bookmarkControl
-        bookmarkControl.labelUnlabelled()
-        bookmarkControl.speakLabel()
-        bookmarkControl.paragraphBreakLabel()
-        val overrides = DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId).associateBy { it.labelId }
-        val labels = bookmarkControl.assignableLabels().map { it.withStyleOverrides(overrides[it.id]) }
+        // A window loads at any time, also while a restore or a sync closes the databases (#4460).
+        val (overrides, labels) = DatabaseContainer.keepOpen {
+            bookmarkControl.labelUnlabelled()
+            bookmarkControl.speakLabel()
+            bookmarkControl.paragraphBreakLabel()
+            val overrides = DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId).associateBy { it.labelId }
+            overrides to bookmarkControl.assignableLabels().map { it.withStyleOverrides(overrides[it.id]) }
+        }
         var docStr = withContext(Dispatchers.IO) { document.contentJson() }
         // This independent cache replays concurrent bookmark changes; populate before first config.
         refreshFavouriteLabels()

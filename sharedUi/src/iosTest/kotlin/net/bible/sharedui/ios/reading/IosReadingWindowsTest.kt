@@ -122,7 +122,7 @@ class IosReadingWindowsTest {
             currentHost = null
             HostReadingWindows.resetForTest()
             IosReadingWebViews.resetForTest()
-            HostReadingReady.resetForTest()
+            awaitOnMain { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             awaitStartupOnMain { IosAppStartup.resetForTest() }
         }
@@ -681,7 +681,7 @@ class IosReadingWindowsTest {
             assertNotSame(scopes[0], scopes[1], "a retry builds its repository on a fresh scope")
             assertSame(scopes[1], HostReadingReady.scope)
         } finally {
-            HostReadingReady.resetForTest()
+            awaitOnMain { HostReadingReady.resetForTest() }
             awaitStartupOnMain { IosAppStartup.resetForTest() }
         }
     }

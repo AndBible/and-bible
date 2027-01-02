@@ -76,16 +76,17 @@ class HostReadingHostWindowFullScreenTest {
         assertNull(KoinPlatform.getKoinOrNull(), "a Koin context leaked into this test")
         Dispatchers.setMain(SwingMainDispatcher)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
-        root = Files.createTempDirectory("host-window-fullscreen")
+        root = net.bible.sharedui.guardedTestRoot("host-window-fullscreen")
     }
 
     @AfterTest fun tearDown() {
         try {
             HostRootLinks.reset()
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             root.toFile().deleteRecursively()

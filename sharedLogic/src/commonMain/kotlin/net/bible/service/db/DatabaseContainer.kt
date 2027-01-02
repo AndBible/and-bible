@@ -249,7 +249,7 @@ class DatabaseContainer private constructor() {
     suspend fun closeForReplaceOwned(fileName: String, token: net.bible.service.llm.AiDatabaseLifetime.Replacement) {
         aiLifetime.requireOwner(token)
         if (fileName == SettingsDatabase.dbFileName) settingsStore.flush()
-        dbByFilename[fileName]?.close()
+        useGate.closing { dbByFilename[fileName]?.close() }
     }
 
     /**
@@ -263,7 +263,7 @@ class DatabaseContainer private constructor() {
         aiLifetime.requireOwner(token)
         // Flush BEFORE cancelling the scope: writes still queued at cancel are dropped.
         settingsStore.flush()
-        synchronized(Companion) { closeDatabasesAfterFlush() } // L1-common-ok: atomicfu lock
+        useGate.closing { synchronized(Companion) { closeDatabasesAfterFlush() } } // L1-common-ok: atomicfu lock
     }
 
     private fun closeDatabasesAfterFlush() {
@@ -644,6 +644,16 @@ class DatabaseContainer private constructor() {
          * neither run under a restore nor are lost to it; writes submitted meanwhile run after it ends.
          */
         val writeGate = DatabaseWriteGate()
+
+        /** Every close of an open container's databases goes through this; short uses are made with [keepOpen]. */
+        internal val useGate = DatabaseUseGate()
+
+        /**
+         * Runs the DAO calls of [block] so that no restore, reset or sync closes the databases under them, which would
+         * crash the process natively. Waits only for a close, never for a whole replace. Resolve the DAO inside
+         * [block]; the rules for the block are those of [DatabaseUseGate.use].
+         */
+        suspend fun <T> keepOpen(block: suspend () -> T): T = useGate.use(block)
         /** Backs [replaceEpoch]; atomic because CloudSync categories replace concurrently. */
         private val replaceEpochCounter = atomic(0L)
 
@@ -729,7 +739,7 @@ class DatabaseContainer private constructor() {
 
         /** Tests share one JVM: `DatabaseResetter.resetDatabase()` calls this so no epoch leaks into the next class (C1). */
         @VisibleForTesting
-        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
+        fun forgetReplacesForTest() { corruptionFound = null; onWorkspaceDrainEntered = null; writeGate.resetForTest(); useGate.resetForTest(); replaceDepth.value = 0; replaceEpochCounter.value = 0L; myDocumentsCopyCounter.value = 0L; containerFactory = { host.openContainer() } }
 
         /** Test seam: lets a test make opening the container throw (a migration failing after a restore). */
         @VisibleForTesting
@@ -751,7 +761,7 @@ class DatabaseContainer private constructor() {
             val current = synchronized(Companion) { _instance } // L1-common-ok: atomicfu lock
             try { current?.settingsStore?.flush() }
             finally {
-                synchronized(Companion) { // L1-common-ok: atomicfu lock
+                useGate.closing { synchronized(Companion) { // L1-common-ok: atomicfu lock
                     try { current?.closeDatabasesAfterFlush() }
                     finally {
                         if (_instance === current) _instance = null
@@ -760,7 +770,7 @@ class DatabaseContainer private constructor() {
                             try { _instance?.closeDatabasesAfterFlush() } finally { _instance = null; whileClosed() }
                         }
                     }
-                }
+                } }
             }
         }
 
@@ -850,10 +860,10 @@ class DatabaseContainer private constructor() {
             current?.settingsStore?.flush()
             // Keep native close and publication atomic with respect to container construction.
             // Only the suspendable settings flush is outside the original monitor contract.
-            synchronized(Companion) { // L1-common-ok: atomicfu lock
+            useGate.closing { synchronized(Companion) { // L1-common-ok: atomicfu lock
                 current?.closeDatabasesAfterFlush()
                 if (_instance === current) _instance = null
-            }
+            } }
         }
 
         fun maxDatabaseVersion(filename: String): Int = when(filename) {

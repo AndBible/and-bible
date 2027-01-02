@@ -62,7 +62,7 @@ class BookmarkListMigrationTest {
     fun sortSearchAndNotesFlow() {
         assertNull(KoinPlatform.getKoinOrNull())
         val main = Executors.newSingleThreadExecutor { Thread(it, "bookmark-test-main").apply { isDaemon = true } }.asCoroutineDispatcher()
-        val root = Files.createTempDirectory("bookmark-list")
+        val root = net.bible.sharedui.guardedTestRoot("bookmark-list")
         val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         fun field(name: String) = (runCatching { CWProject::class.java.getDeclaredField(name) }.getOrNull()
             ?: CWProject.Companion::class.java.getDeclaredField(name)).apply { isAccessible = true }
@@ -195,9 +195,10 @@ class BookmarkListMigrationTest {
         } finally {
             scope.cancel()
             runBlocking { withContext(main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
             previousHost?.let { DatabaseContainer.installHost(it) }
             fields.zip(values).forEach { (f, value) -> f.set(owner(f), value) }
             if (established) instanceField.set(owner(instanceField), instance) else {

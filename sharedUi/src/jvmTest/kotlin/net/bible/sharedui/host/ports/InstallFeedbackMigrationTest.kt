@@ -59,7 +59,7 @@ class InstallFeedbackMigrationTest {
     @Test fun invalidArchiveReportsErrorAndNextEpubIsReadable() = runBlocking {
         assertNull(KoinPlatform.getKoinOrNull())
         val main = Executors.newSingleThreadExecutor { Thread(it, "install-feedback-main").apply { isDaemon = true } }.asCoroutineDispatcher()
-        val root = Files.createTempDirectory("install-feedback")
+        val root = net.bible.sharedui.guardedTestRoot("install-feedback")
         val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         fun field(name: String) = (runCatching { CWProject::class.java.getDeclaredField(name) }.getOrNull()
             ?: CWProject.Companion::class.java.getDeclaredField(name)).apply { isAccessible = true }
@@ -168,6 +168,7 @@ class InstallFeedbackMigrationTest {
         } finally {
             scope.cancel()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
             previousHost?.let { DatabaseContainer.installHost(it) }
             fields.zip(values).forEach { (f, value) -> f.set(owner(f), value) }
             if (established) instanceField.set(owner(instanceField), instance) else {

@@ -49,7 +49,7 @@ class FinnishHostWalkTest {
         // v2 pointer injection and composition can run on different test threads; both must count as Main
         // for navigation's LifecycleRegistry, while real IO remains on Dispatchers.IO.
         val main = kotlinx.coroutines.test.UnconfinedTestDispatcher()
-        val root = Files.createTempDirectory("finnish-host-walk")
+        val root = net.bible.sharedui.guardedTestRoot("finnish-host-walk")
         val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         fun field(name: String) = (runCatching { CWProject::class.java.getDeclaredField(name) }.getOrNull()
             ?: CWProject.Companion::class.java.getDeclaredField(name)).apply { isAccessible = true }
@@ -174,9 +174,10 @@ class FinnishHostWalkTest {
             }
         } finally {
             runBlocking { withContext(main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
             previousHost?.let { DatabaseContainer.installHost(it) }
             fields.zip(values).forEach { (f, value) -> f.set(owner(f), value) }
             if (established) instanceField.set(owner(instanceField), instance) else {

@@ -235,8 +235,9 @@ class SessionEventRelay(
             }
             is BookmarkChange.LabelUpserted -> {
                 val workspaceId = session.windowControl.windowRepository.id
-                val dao = DatabaseContainer.instance.workspaceDb.workspaceDao()
-                documentLoader.labelOverrides = dao.labelOverrides(workspaceId).associateBy { it.labelId }
+                documentLoader.labelOverrides = DatabaseContainer.keepOpen {
+                    DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId)
+                }.associateBy { it.labelId }
                 val overriddenLabel = change.label.withStyleOverrides(documentLoader.labelOverrides[change.label.id])
                 val labelStr = json.encodeToString(serializer(), ClientBookmarkLabel(overriddenLabel))
                 emit(BibleViewEvents.updateLabels(JsExpr("[$labelStr]")))

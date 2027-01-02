@@ -113,14 +113,15 @@ class HostCopyFromCloudReloadTest {
         Dispatchers.setMain(mainThread)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreCwProject = snapshotCwProject()
-        root = Files.createTempDirectory("host-copy-from-cloud")
+        root = net.bible.sharedui.guardedTestRoot("host-copy-from-cloud")
     }
 
     @AfterTest fun after() {
         try {
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             // The start established JSword's project home inside [root]; later classes must not keep a deleted one.

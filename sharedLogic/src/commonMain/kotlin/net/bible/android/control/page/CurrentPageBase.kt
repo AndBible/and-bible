@@ -204,40 +204,42 @@ abstract class CurrentPageBase protected constructor(
         annotateKey = frag.annotateRef
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
 
-        // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
-        val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
-        val myDocumentPage = if (currentDocument.isMyDocument) {
-            val documentId = currentDocument.myDocumentId
-            val pageKey = key.getOsisRef()?.takeIf { it.isNotEmpty() } ?: key.getName()
-            if (documentId != null) {
-                myDocumentDao.pageByKey(documentId, pageKey)
+        DatabaseContainer.keepOpen {
+            // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
+            val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+            val myDocumentPage = if (currentDocument.isMyDocument) {
+                val documentId = currentDocument.myDocumentId
+                val pageKey = key.getOsisRef()?.takeIf { it.isNotEmpty() } ?: key.getName()
+                if (documentId != null) {
+                    myDocumentDao.pageByKey(documentId, pageKey)
+                } else null
             } else null
-        } else null
 
-        // Fetch AI generation metadata (prompt name + model) for footer display
-        val promptId = myDocumentPage?.sourcePromptId
-        val cacheEntry = if (promptId != null) {
-            myDocumentDao.getCacheEntry(myDocumentPage.id)
-        } else null
-        val promptName = if (promptId != null) {
-            PromptRepository.promptById(promptId)?.name ?: strings.aiUnknownPrompt
-        } else null
+            // Fetch AI generation metadata (prompt name + model) for footer display
+            val promptId = myDocumentPage?.sourcePromptId
+            val cacheEntry = if (promptId != null) {
+                myDocumentDao.getCacheEntry(myDocumentPage.id)
+            } else null
+            val promptName = if (promptId != null) {
+                PromptRepository.promptById(promptId)?.name ?: strings.aiUnknownPrompt
+            } else null
 
-        val effectiveKey = annotateKey ?: key
-        val aiDocMarkers = myDocumentDao.aiDocMarkersForPage(currentDocument.initials, effectiveKey.getOsisRef())
+            val effectiveKey = annotateKey ?: key
+            val aiDocMarkers = myDocumentDao.aiDocMarkersForPage(currentDocument.initials, effectiveKey.getOsisRef())
 
-        OsisDocument(
-            book = currentDocument,
-            key = key,
-            osisFragment = frag,
-            genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true),
-            myDocumentPageId = myDocumentPage?.id?.toString(),
-            sourcePromptId = myDocumentPage?.sourcePromptId?.toString(),
-            sourcePromptName = promptName,
-            sourceModelName = cacheEntry?.sourceModelName,
-            aiDocMarkers = aiDocMarkers,
-            commentaryRange = commentaryRangeFor(key, currentDocument),
-        )
+            OsisDocument(
+                book = currentDocument,
+                key = key,
+                osisFragment = frag,
+                genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true),
+                myDocumentPageId = myDocumentPage?.id?.toString(),
+                sourcePromptId = myDocumentPage?.sourcePromptId?.toString(),
+                sourcePromptName = promptName,
+                sourceModelName = cacheEntry?.sourceModelName,
+                aiDocMarkers = aiDocMarkers,
+                commentaryRange = commentaryRangeFor(key, currentDocument),
+            )
+        }
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.bible.service.device.speak.SpeakIntegrationTestBase
 import net.bible.sharedcore.platform.AppCoroutineScope
@@ -140,6 +141,46 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
 
         assertTrue("dismiss must stop the speech", speakControl.isStopped)
         assertFalse("dismiss must hide the bar even though speech was live", transport.state.value.visible)
+    }
+
+    /**
+     * #4388: speech plays, pauses (it saves its bookmark) and refreshes the bar inside a replace. The refreshes wait for
+     * the replace, so the replace must not wait for them.
+     */
+    @Test
+    fun aReplaceStartedDuringSpeechEnds() {
+        val koin = GlobalContext.get()
+        val advanced = koin.get<AdvancedSpeakSettings>()
+        advanced.autoBookmark = true
+        val transport = SpeakTransportServiceImpl(transportScope, fakePlatform, advanced, speakControl, bookmarkControl)
+        this.transport = transport
+        val launcher = koin.get<OrderedLauncher>()
+        awaitTransport()
+        speakControl.speakBible(book, (book.getKey("Gen.1.1") as RangedPassage).getVerseAt(0))
+        runBlocking { launcher.join(SPEAK_KEY) }
+        assertTrue(speakControl.isSpeaking)
+        val inside = java.util.concurrent.CountDownLatch(1)
+        val change = java.util.concurrent.CountDownLatch(1)
+        val replace = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            net.bible.service.db.DatabaseContainer.replacingDatabases {
+                inside.countDown()
+                change.await()
+                net.bible.service.db.DatabaseContainer.resetOwned(it)
+            }
+        }
+        val looper = shadowOf(Looper.getMainLooper())
+        fun pumpUntil(what: String, done: () -> Boolean) {
+            val deadline = System.nanoTime() + 20_000_000_000L
+            while (!done()) { looper.idle(); check(System.nanoTime() < deadline) { "deadlock: $what" }; Thread.sleep(5) }
+        }
+        pumpUntil("the replace did not start") { inside.count == 0L }
+        speakSettingsService.setSynchronize(false) // a visibility refresh, which waits for the replace
+        transport.pause() // saves the speech bookmark
+        looper.idle()
+        change.countDown()
+        pumpUntil("the replace did not end") { replace.isCompleted }
+        pumpUntil("the bar's refresh did not end") { transportScope.coroutineContext.job.children.none { it.isActive } }
+        runBlocking { launcher.join(SPEAK_KEY) }
     }
 
     /** As for the widgets: closing a database under the read, which runs on the app scope, crashes the process. */

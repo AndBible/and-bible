@@ -92,15 +92,16 @@ class StudyPadCursorReachesOpenPaneTest {
         // Relays of earlier tests in this JVM must not hear this test's edits (and vice versa).
         WorkspaceChanges.resetSubscribersForTest()
         DatabaseContainer.resetPhase8StreamsForTest()
-        root = Files.createTempDirectory("studypad-cursor-pane")
+        root = net.bible.sharedui.guardedTestRoot("studypad-cursor-pane")
     }
 
     @AfterTest fun tearDown() {
         try {
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             WorkspaceChanges.resetSubscribersForTest()
             DatabaseContainer.resetPhase8StreamsForTest()

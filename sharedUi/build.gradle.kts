@@ -134,6 +134,8 @@ kotlin {
             }
         }
         jvmTest {
+            // TestSqliteUseGuard: a database closed under a query names the test instead of crashing the JVM.
+            kotlin.srcDir(project(":sharedData").file("src/jvmTestFixtures/kotlin"))
             kotlin.srcDir("src/iosTest/kotlin/net/bible/sharedui/ios/report/logic")
             kotlin.srcDir("src/iosMain/kotlin/net/bible/sharedui/ios/startup/logic")
             kotlin.srcDir("src/iosTest/kotlin/net/bible/sharedui/ios/startup/logic")

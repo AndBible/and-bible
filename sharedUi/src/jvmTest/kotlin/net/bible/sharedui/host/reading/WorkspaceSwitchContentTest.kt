@@ -91,15 +91,16 @@ class WorkspaceSwitchContentTest {
         Dispatchers.setMain(main)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreCwProject = snapshotCwProject()
-        root = Files.createTempDirectory("workspace-switch-content")
+        root = net.bible.sharedui.guardedTestRoot("workspace-switch-content")
     }
 
     @AfterTest fun tearDown() {
         try {
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             restoreCwProject()
