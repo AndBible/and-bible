@@ -120,6 +120,7 @@ class DownloadManager(
             manager.addInstaller(r.name, installer)
         }
         installManager = manager
+        MyBibleInstaller.deleteListsExcept(repositories.mapNotNull { r -> r.manifestUrl.takeIf { r.type == "mybible-https" } })
     }
 
     private suspend fun markFailed(repo: String, error: Throwable) {

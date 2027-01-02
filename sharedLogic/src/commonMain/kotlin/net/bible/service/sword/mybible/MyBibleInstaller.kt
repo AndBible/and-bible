@@ -43,6 +43,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.buffer
+import okio.ByteString.Companion.encodeUtf8
 import net.bible.service.download.parseKnownUrl
 import net.bible.service.sword.epub.child
 import net.bible.sharedlogic.util.currentTimeMillis
@@ -73,18 +74,31 @@ class MyBibleRepositorySpec (
     }
 }
 
+/** Where all repositories saved their list before #4428; the `url` in it tells which one's it is. */
+private const val SHARED_MANIFEST = "manifest.json"
+private val OWN_MANIFEST = Regex("manifest-[0-9a-f]{64}\\.json")
+
+/** One list per manifest address: a hash is a safe file name for any address. */
+private fun ownManifestName(manifestUrl: String) = "manifest-${manifestUrl.encodeUtf8().sha256().hex()}.json"
+
 class MyBibleInstaller(private val manifestUrl: String, private val downloader: GenericFileDownloader, private val environment: AppEnvironment): Installer, AbstractBookList() {
     override fun getType(): String  = "mybible-https"
     private val myBibleDir = myBibleModulesDir()
-    private val localManifestFile = myBibleDir.child("manifest.json")
+    private val localManifestFile = myBibleDir.child(ownManifestName(manifestUrl))
+    private val sharedManifestFile = myBibleDir.child(SHARED_MANIFEST)
     private var spec: MyBibleRepositorySpec? = readSpec()
     private val moduleSpecs get() = spec?.modules?.filter { it.download_url.startsWith("https://") }?: emptyList()
-    private fun readSpec(): MyBibleRepositorySpec? {
-        if(KFiles.isFile(localManifestFile)) {
+    /** The list on the device: this repository's own, or else the one saved before #4428, if it is this repository's. */
+    private fun readSpec(): MyBibleRepositorySpec? = readSpec(localManifestFile) ?: readSharedSpec()
+
+    private fun readSharedSpec(): MyBibleRepositorySpec? = readSpec(sharedManifestFile)?.takeIf { it.url == manifestUrl }
+
+    private fun readSpec(manifest: Path): MyBibleRepositorySpec? {
+        if(KFiles.isFile(manifest)) {
             return try {
-                parseSpec(localManifestFile)
+                parseSpec(manifest)
             } catch (e: SerializationException) {
-                KFiles.delete(localManifestFile)
+                KFiles.delete(manifest)
                 null
             }
         }
@@ -161,6 +175,7 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
             val newSpec = parseSpec(newManifest)
             FileSystem.SYSTEM.atomicMove(newManifest, localManifestFile)
             spec = newSpec
+            if (readSharedSpec() != null) KFiles.delete(sharedManifestFile)
         } catch (e: SerializationException) {
             throw InstallException("Unreadable MyBible manifest $manifestUrl", e)
         } finally {
@@ -284,4 +299,18 @@ class MyBibleInstaller(private val manifestUrl: String, private val downloader: 
     override suspend fun downloadSearchIndex(book: Book, tempDest: KUri) {}
 
     override fun close() {}
+
+    companion object {
+        /**
+         * Removes the lists of addresses that no repository has any more (removed or edited). Only files named by
+         * [ownManifestName]: the folder holds the modules.
+         */
+        fun deleteListsExcept(manifestUrls: Collection<String>) {
+            val dir = myBibleModulesDir()
+            val kept = manifestUrls.mapTo(HashSet()) { ownManifestName(it) }
+            KFiles.listOrNull(dir)
+                ?.filter { OWN_MANIFEST.matches(it) && it !in kept && KFiles.isFile(dir.child(it)) }
+                ?.forEach { KFiles.delete(dir.child(it)) }
+        }
+    }
 }
