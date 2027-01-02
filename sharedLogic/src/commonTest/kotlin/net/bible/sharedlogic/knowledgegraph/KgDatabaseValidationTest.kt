@@ -28,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KgDatabaseValidationTest {
@@ -54,9 +55,11 @@ class KgDatabaseValidationTest {
         assertTrue(service.refresh())
         val available = KgAvailability.Available(setOf("person", "theme"), setOf("times"), "1.0")
         assertEquals(available, service.availability.value)
+        assertEquals("A", service.moduleInitials)
         assertFalse(service.refresh(), "nothing changed")
         addons = emptyList()
         assertTrue(service.refresh())
+        assertNull(service.moduleInitials)
         assertEquals(KgAvailability.Absent, service.availability.value)
         assertFalse(service.refresh())
     }
