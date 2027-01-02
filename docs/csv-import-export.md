@@ -75,7 +75,8 @@ A new bookmark needs a verse reference: one of these, or one of the other [metho
 columns are in; `ordinalStart` and `ordinalEnd` are KJVA whatever it says. Without it, or with an unknown name, the references
 of a new bookmark are read as KJVA. There is one exception, for exports of older app versions: some verse mappings have been
 corrected since, and when the ordinals of a row are the old ones of its reference in the versification of its `document`, the
-reference is read in that versification. An existing bookmark keeps its own versification. Keep the column in an export you mean
+reference is read in that versification. An existing bookmark keeps its own versification unless the row moves it (see
+[below](#importing-over-existing-bookmarks)). Keep the column in an export you mean
 to import again: without it, a psalm title that is a verse of its own can come back as the next verse, and a file cannot always
 tell which verse an old ordinal means.
 
@@ -99,6 +100,8 @@ file holds:
 - An empty `document` cell, or a document that is not installed on the device, is ignored: the bookmark keeps the one it has.
 - `osisRef`, `bibleRef` and the book/chapter/verse columns are read in the bookmark's own versification, as the export writes
   them. In a new bookmark they are read in the versification the row names, or as KJVA.
+- Changed ordinals move the bookmark. It then gets the reference in the versification the row names, when that is the same verse
+  as the ordinals; otherwise it becomes a KJVA bookmark.
 - `ordinalStart` and `ordinalEnd` win over the other reference columns when they mean another verse. To move a bookmark to another verse, change the ordinal
   columns or leave them out of the file; if they still have the old verse, a change in `osisRef` or `bibleRef` has no effect.
   The same goes for the other columns, in the order of the [methods](#verse-reference-methods): an unchanged `osisRef` wins
@@ -124,7 +127,8 @@ ordinalStart;ordinalEnd
 The example is Genesis 1:1-3. An ordinal is the position of the verse in the KJVA versification, in which the introductions of
 the Bible, the testaments, the books and the chapters have a number too. If you write a file by hand, leave these columns out
 and use a reference: when a row has both and they disagree, the ordinals win. When they agree and the row names its
-`versification`, the bookmark gets the reference in that versification; otherwise an ordinal gives a KJVA bookmark.
+`versification`, the bookmark gets the reference in that versification; otherwise an ordinal gives a KJVA bookmark. In a row for a
+new bookmark, the ordinals that the reference had before a correction of the verse mappings count as agreeing too.
 
 ### 2. OSIS References
 Use the `osisRef` column for standard OSIS format:

@@ -2713,6 +2713,14 @@ newlines
         }
     }
 
+    /** The range ends on a corrected verse, but the start is the same in both tables: it does not tell which versification it is. */
+    @Test
+    fun anUnchangedStartOrdinalAloneDoesNotMakeAnOldRowAFormerExport(): Unit = runBlocking {
+        val start = VerseRangeFactory.fromString(KJVA, "Ps.50.1")
+        importText("osisRef;document;ordinalStart\nPs.50.1-Ps.51.2;FinRK;${start.start.ordinal}\n")
+        assertEquals(start, bookmarkControl.allBibleBookmarks().single().verseRange)
+    }
+
     // Files of this version: the row names its versification and has the current ordinals.
 
     private fun csvBookmark(verseRange: VerseRange) =

@@ -352,10 +352,12 @@ object BookmarkCsvUtils {
     /**
      * The row's reference, in its own versification, when its ordinals say the same. They alone give a KJVA verse, and lose the
      * verse where several verses share a KJVA one or where it is a psalm title (KJVA verse 0, which is then taken as verse 1).
-     * Null when the two disagree: the ordinals count then. A missing end ordinal does not disagree.
+     * Null when the two disagree: the ordinals count then. A missing end ordinal does not
+     * disagree when the row names its versification; without that it means the start, as everywhere.
      *
      * The reference is in the versification the row names, and the ordinals must be what it is mapped to, or with [orFormer]
-     * what it was mapped to before a correction of the mapping tables ([KjvaMappingChanges]). Files from before that column do
+     * what it was mapped to before a correction of the mapping tables ([KjvaMappingChanges]). For a new bookmark that is safe
+     * with a named versification too: there is no stored verse that the user could have meant to change. Files from before that column do
      * not name one. The versification of [document] is then assumed, but only for the former ordinals. That is wrong for a
      * KJVA bookmark with such a document (the AI tools and the CSV import make them), and on 25 of the changed verses, such as
      * Synodal Ps 12:6, nothing in the file tells the two apart.
@@ -369,7 +371,7 @@ object BookmarkCsvUtils {
         val named = rowVersification(values, headerMap)
         val v11n = named ?: document?.versification ?: return null
         val start = getValueOrNull(values, headerMap, HEADER_ORDINAL_START)?.toIntOrNull() ?: return null
-        val end = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull()
+        val end = getValueOrNull(values, headerMap, HEADER_ORDINAL_END)?.toIntOrNull() ?: if (named == null) start else null
         val reference = getVerseRange(values, headerMap - ORDINAL_HEADERS, v11n)?.let { fromVerseOne(it, values, headerMap) } ?: return null
         val places = listOfNotNull(
             if (named != null) reference.toV11n(KJVA) else null,
