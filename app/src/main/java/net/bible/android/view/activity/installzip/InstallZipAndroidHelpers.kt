@@ -47,9 +47,10 @@ internal fun installZipColumn(context: Context, uri: Uri, column: String): Strin
 }
 
 /**
- * [start]s [intent], which passes a file on with its read grant. The system refuses a grant that the app does not hold;
- * the intent then goes without its flags, so that the install goes on and reports what it cannot read. Grants that the
- * app does hold stay with whatever holds them now.
+ * [start]s [intent], which passes files on with their read grant. The system refuses the whole start when the app does not
+ * hold one of the grants; the intent then goes without its flags, so that the install goes on and reports what it cannot
+ * read. Grants that the app does hold stay with whatever holds them now. At an entry that finishes at once nothing holds
+ * them after that, so there one refused grant makes the whole batch fail with an error.
  */
 internal fun startPassingGrant(intent: Intent, start: (Intent) -> Unit) {
     try {
