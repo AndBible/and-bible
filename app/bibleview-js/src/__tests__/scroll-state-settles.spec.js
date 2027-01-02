@@ -121,4 +121,21 @@ describe("programmatic scroll state settles (#3697)", () => {
         vi.advanceTimersByTime(1000);
         expect(scroll.isScrolling.value).toBe(false);
     });
+
+    // #4458: page steps faster than the mark's 100 ms must not keep the title and the synchronised windows still.
+    it.each([
+        ["a jump", () => scroll.scrollToId("top", {now: true})],
+        ["an interrupted animation", () => { scroll.doScrolling(500, 1000); runFrames(0); }],
+    ])("quick page steps after %s do not extend the mark", (_, before) => {
+        mountScroll();
+        document.body.insertAdjacentHTML("beforeend", '<div id="top" data-multi-heading></div>');
+        document.getElementById("top").innerText = "";
+        before();
+        for (let i = 1; i <= 5; i++) {
+            scroll.doScrolling(i * 100, 0);
+            vi.advanceTimersByTime(40);
+        }
+        expect(scroll.isScrolling.value).toBe(false);
+        document.getElementById("top").remove();
+    });
 });
