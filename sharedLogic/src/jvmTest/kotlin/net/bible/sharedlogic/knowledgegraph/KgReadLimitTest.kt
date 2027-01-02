@@ -69,6 +69,7 @@ class KgReadLimitTest {
         assertNull(readKnowledgeGraph<String> { error("broken file") })
         assertNull(readKnowledgeGraph<String> { throw CancellationException("of the read itself") })
         assertNull(readKnowledgeGraph<String> { null })
+        assertNull(readKnowledgeGraph<String> { throw OutOfMemoryError("a file with too much in it") })
     }
 
     /** The limit is of real time, so that a test's skipped delays do not end a read. */

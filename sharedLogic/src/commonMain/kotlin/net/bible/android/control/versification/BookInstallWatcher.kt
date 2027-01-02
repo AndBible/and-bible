@@ -113,7 +113,13 @@ class BookInstallWatcher(
         rememberStrongsTargets()
         // Not in the monitor, because the list of add-ons takes the lock of [Books].
         try {
-            refreshKnowledgeGraph()
+            if (lookForKnowledgeGraph()) {
+                DocumentChanges.notifyKnowledgeGraphChanged()
+                // Names are known already only when this is not the start of the app. They read a file, so not here.
+                launcher.launch(KNOWLEDGE_GRAPH_KEY) {
+                    if (knowledgeGraphNames?.load(emptyList()) == true) DocumentChanges.notifyKnowledgeGraphChanged()
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -121,13 +127,20 @@ class BookInstallWatcher(
         }
     }
 
-    private fun refreshKnowledgeGraph() {
-        val graph = knowledgeGraph ?: return
+    /** True when the graph is another one than before. The windows are not told. */
+    private fun lookForKnowledgeGraph(): Boolean {
+        val graph = knowledgeGraph ?: return false
         val changed = graph.refresh()
         KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
-        // Before the windows are told.
         if (changed) knowledgeGraphNames?.graphChanged()
-        if (changed) DocumentChanges.notifyKnowledgeGraphChanged()
+        return changed
+    }
+
+    private suspend fun refreshKnowledgeGraph() {
+        if (!lookForKnowledgeGraph()) return
+        // Before the windows are told. Names that are not read in time are asked for again when a list shows them.
+        knowledgeGraphNames?.load(emptyList())
+        DocumentChanges.notifyKnowledgeGraphChanged()
     }
 
     /**

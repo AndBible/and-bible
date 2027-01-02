@@ -81,12 +81,47 @@ class KnowledgeGraphNamesTest {
         assertFalse(names.load(listOf("a")))
         assertFalse(names.load(listOf("a")))
         assertEquals(2, asked.size)
-        answer = { mapOf("a" to "A") }
-        names.graphChanged()
-        assertEquals("A", names["a"])
+    }
+
+    /** The change itself reads nothing, so that it cannot be held up; [KnowledgeGraphNames.load] has the time limit. */
+    @Test fun afterAChangeAllNamesAreAskedForUntilTheyAreRead() = runBlocking {
+        names.load(listOf("a", "b"))
         answer = { null }
         names.graphChanged()
-        assertEquals("A", names["a"])
+        assertEquals(1, asked.size)
+        assertFalse(names.load(listOf("a")))
+        assertEquals("name of a", names["a"], "the old one until there is a new one")
+        answer = { keys -> keys.associateWith { "new $it" } }
+        assertTrue(names.load(listOf("a")))
+        assertEquals("new a" to "new b", names["a"] to names["b"])
+        assertFalse(names.load(listOf("a")))
+        assertEquals(List(3) { setOf("a", "b") }, asked)
+    }
+
+    /** The read after the first change ends last, with the names from before the second. */
+    @Test fun ofTwoChangesAtOnceTheLaterOneGivesTheNames() = runBlocking {
+        names.load(listOf("a"))
+        answer = { keys ->
+            answer = { all -> all.associateWith { "newest $it" } }
+            runBlocking { change() }
+            keys.associateWith { "older $it" }
+        }
+        change()
+        assertEquals("newest a", names["a"])
+    }
+
+    /** As the watcher of the installed books does it. */
+    private suspend fun change() {
+        names.graphChanged()
+        names.load(emptyList())
+    }
+
+    /** The workspace is loaded without the names. */
+    @Test fun aReadThatRunsOutOfMemoryGivesNoNames() = runBlocking {
+        answer = { throw OutOfMemoryError("too many names") }
+        names.loadFor(emptyList(), listOf(item(KnowledgeGraphBookManager.INITIALS, "entity/a")))
+        assertEquals(listOf(setOf("a")), asked)
+        assertNull(names["a"])
     }
 
     @Test fun aSlowReadIsGivenUp() = runBlocking {

@@ -56,9 +56,11 @@ internal class KgTexts(private val db: SQLiteConnection, lang: String, private v
     fun loadNames(entities: Collection<KgEntityRow>) {
         val missing = entities.filterTo(LinkedHashSet()) { it !in names }
         val rows = db.queryIds(missing.map { it.id }, *languageArguments, sql = { ids ->
-            "SELECT name.entity, name.lang, name.name, name.source FROM name WHERE name.entity IN ($ids) " +
-                "AND name.kind = 'primary' AND name.lang IN ($languageMarks) " +
-                "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)} ORDER BY name.name, name.source"
+            KgSql.firstOfEach(
+                "name.entity, name.lang, name.name, name.source", of = "name.entity, name.lang", order = "name.name, name.source",
+                from = "name WHERE name.entity IN ($ids) AND name.kind = 'primary' AND name.lang IN ($languageMarks) " +
+                    "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)}",
+            )
         }) { NamedText(it.getLong(0), it.getText(1), KgText(it.getText(2), it.getLong(3))) }.groupBy { it.entity }
         val translated = module?.primaryNames(missing.map { it.key }).orEmpty()
         for (entity in missing) {

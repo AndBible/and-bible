@@ -99,6 +99,13 @@ internal object KgSql {
     /** The text in [column] is neither empty nor longer than [maxBytes]. */
     fun filled(column: String, maxBytes: Int) = "octet_length($column) BETWEEN 1 AND $maxBytes"
 
+    /**
+     * A query for [columns] of only the first row in the [order] of each group of rows with the same [of]. A group can have rows
+     * without end: they are neither read into memory, nor do they take the place of other groups in [MAX_ROWS].
+     */
+    fun firstOfEach(columns: String, of: String, order: String, from: String) =
+        "SELECT * FROM (SELECT $columns, row_number() OVER (PARTITION BY $of ORDER BY $order) AS place FROM $from) WHERE place = 1"
+
     /** None of [columns] is NULL or very long. */
     fun bounds(vararg columns: String) = columns.joinToString(" AND ") { "octet_length($it) <= $MAX_TEXT" }
 

@@ -31,8 +31,8 @@ import kotlin.concurrent.Volatile
  * when the graph has changed.
  */
 class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
-    /** [text] is null when the graph gave none in [language]. */
-    private class Name(val text: String?, val language: String)
+    /** [text] is null when the graph gave none in [language], which is null when the graph has changed since. */
+    private class Name(val text: String?, val language: String?)
 
     private val lock = SynchronizedObject()
 
@@ -52,8 +52,8 @@ class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
     }
 
     /**
-     * Reads the names of those of [entities] that have not been asked for yet, and all again when the language of the app has
-     * changed. Gives up after the time limit of [readKnowledgeGraph]; what could not be read is asked for again the next time.
+     * Reads the names of those of [entities] that have not been asked for yet, and all again when the language of the app or the
+     * graph has changed. Gives up after the time limit of [readKnowledgeGraph]; what could not be read is asked for again the next time.
      * True when any name is another one than before.
      */
     suspend fun load(entities: Collection<String>): Boolean {
@@ -79,12 +79,10 @@ class KnowledgeGraphNames(private val graph: () -> KnowledgeGraph) {
         })
     }
 
-    /** Reads all names again after the graph has changed. Reads a file. */
-    fun graphChanged() {
-        val asked = synchronized(lock) { changes++; names.keys }
-        if (asked.isEmpty()) return
-        val language = knowledgeGraphLanguage()
-        graph().names(asked, language)?.let { store(asked, it, language) }
+    /** The next [load] reads all names again, also when it is given no others. Until they are read, the old ones stay. */
+    fun graphChanged() = synchronized(lock) {
+        changes++
+        names = names.mapValues { Name(it.value.text, language = null) }
     }
 
     /** What the graph does not name, or no longer names, keeps the name that it had. */
