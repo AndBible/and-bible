@@ -1,8 +1,8 @@
-• Neuspjelo vraćanje ne mijenja podatke
-• Neuspjela sigurnosna kopija se dojavi
-• Jasna poruka kad je pohrana puna
-• Glađe klizanje uz mnogo Biblija
-• iPhone i iPad: tipkovnica više ne prekriva tekst, bilješke i gumbe
+• Rezultati pretrage mogu ispuniti cijeli zaslon
+• Odabir knjige: skupine se lakše razlikuju, uz opciju „Visoki kontrast”
+• Sigurnija sinkronizacija i vraćanje: prekinuto spajanje više ne gubi podatke
+• Tekst ostaje na mjestu kad okrenete uređaj
+• Bolje podudaranje redaka među Biblijama s različitim brojevima
 
 AndBible 6.0: jedna aplikacija za proučavanje Biblije za iPhone, iPad i Mac, sada i za Windows i Linux.
 

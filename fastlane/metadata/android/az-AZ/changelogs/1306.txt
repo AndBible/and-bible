@@ -1,0 +1,7 @@
+• Axtarış nəticələri bütün ekranı tuta bilər
+• Kitab seçimi: qruplar daha asan fərqlənir, yüksək kontrast seçimi var
+• Daha təhlükəsiz sinxronizasiya və bərpa: yarımçıq birləşdirmə məlumat itirmir
+• Cihazı çevirəndə mətn yerində qalır
+• Fərqli nömrələnmiş Bibliyalar arasında ayələr daha yaxşı uyğunlaşır
+
+AndBible 6.0: hər platformada vahid Müqəddəs Kitab proqramı, indi Windows, Mac və Linux-da da. Yeniləmədən əvvəl ehtiyat nüsxə çıxarın. Bütün dəyişikliklər: andbible.org

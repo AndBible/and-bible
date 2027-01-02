@@ -1,0 +1,7 @@
+• Arama sonuçları tüm ekranı kaplayabilir
+• Kitap seçici: gruplar daha kolay ayırt edilir, “Yüksek kontrast” seçeneğiyle
+• Daha güvenli eşitleme: yarıda kalan birleştirme veri kaybettirmez
+• Cihazı döndürdüğünüzde metin yerinde kalır
+• Farklı numaralı Kutsal Kitaplar arasında daha iyi ayet eşleşmesi
+
+AndBible 6.0: her platformda tek Kutsal Kitap çalışma uygulaması, artık Windows, Mac ve Linux'ta da, ortak yenilenmiş arayüzle. Güncellemeden önce yedek alın. Tümü: andbible.org

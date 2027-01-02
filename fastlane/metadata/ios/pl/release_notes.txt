@@ -1,8 +1,8 @@
-• Nieudane przywracanie nie zmienia danych
-• Błąd zapisu kopii jest zawsze zgłaszany
-• Jasny komunikat, gdy brak miejsca
-• Płynniejsze przewijanie wielu Biblii
-• iPhone i iPad: klawiatura nie zasłania już tekstu, notatek ani przycisków
+• Wyniki wyszukiwania mogą wypełnić cały ekran
+• Wybór księgi: grupy łatwiej odróżnić, jest też opcja „Wysoki kontrast”
+• Bezpieczniejsza synchronizacja: przerwane scalanie nie traci danych
+• Tekst pozostaje na miejscu po obróceniu urządzenia
+• Lepsze dopasowanie wersetów między Bibliami o różnej numeracji
 
 AndBible 6.0: jedna aplikacja do studiowania Biblii na iPhone'a, iPada i Maca, teraz także na Windows i Linux.
 

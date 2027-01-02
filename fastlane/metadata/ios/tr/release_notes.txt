@@ -1,8 +1,8 @@
-• Başarısız geri yükleme veriyi bozmaz
-• Kaydedilemeyen yedek hep bildirilir
-• Depolama dolunca açık bir uyarı
-• Çok Kutsal Kitapla akıcı kaydırma
-• iPhone ve iPad: klavye artık metni, notları ve düğmeleri kapatmıyor
+• Arama sonuçları tüm ekranı kaplayabilir
+• Kitap seçici: gruplar daha kolay ayırt edilir, “Yüksek kontrast” seçeneğiyle
+• Daha güvenli eşitleme: yarıda kalan birleştirme veri kaybettirmez
+• Cihazı döndürdüğünüzde metin yerinde kalır
+• Farklı numaralı Kutsal Kitaplar arasında daha iyi ayet eşleşmesi
 
 AndBible 6.0: iPhone, iPad ve Mac için tek Kutsal Kitap çalışma uygulaması, artık Windows ve Linux'ta da.
 

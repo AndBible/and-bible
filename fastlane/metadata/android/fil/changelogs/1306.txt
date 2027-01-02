@@ -1,0 +1,7 @@
+• Resulta ng paghahanap sa buong screen
+• Pagpili ng aklat: mas madaling makilala ang mga grupo, may opsyong “Mataas na contrast”
+• Mas ligtas na sync at restore: hindi nawawala ang data kapag naputol ang merge
+• Nananatili ang teksto sa puwesto kapag inikot ang device
+• Mas tugma ang mga talata sa pagitan ng mga Bibliya
+
+AndBible 6.0: app sa pag-aaral ng Bibliya sa lahat ng platform, nasa Windows, Mac at Linux na rin, may bagong itsura. Mag-backup bago mag-update. Mga pagbabago: andbible.org

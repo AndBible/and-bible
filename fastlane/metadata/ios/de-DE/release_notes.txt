@@ -1,8 +1,8 @@
-• Fehlgeschlagene Wiederherstellung ändert nichts
-• Nicht gespeicherte Backups werden gemeldet
-• Klare Meldung bei vollem Speicher
-• Flüssigeres Scrollen mit vielen Bibeln
-• iPhone und iPad: Die Tastatur verdeckt Text, Notizen und Tasten nicht mehr
+• Suchergebnisse können den ganzen Bildschirm füllen
+• Buchauswahl: Gruppen leichter zu unterscheiden, mit Option „Hoher Kontrast“
+• Sicherere Synchronisierung: abgebrochenes Zusammenführen verliert keine Daten mehr
+• Der Text bleibt beim Drehen des Geräts an seiner Stelle
+• Bessere Verszuordnung zwischen Bibeln mit anderer Zählung
 
 AndBible 6.0: eine Bibelstudien-App für iPhone, iPad und Mac, jetzt auch für Windows und Linux.
 

@@ -1,40 +1,7 @@
-- Search results can fill the screen, with a new Full screen option in the results menu (#4434)
-- Book chooser has a new High contrast option, and its group colours are softer by default (#4470)
-- With the calculator disguise on, a shared or opened Bible file asks for the PIN first, and so does the verse widget's configuration (#4176)
-- CSV export records each bookmark's versification, and CSV import uses it to place verses correctly (#4471)
-- Translations for 224 new strings in 48 languages, not yet proofread by native speakers (57ca48d08c)
-- Double tap and page-turning swipes leave elements with their own gestures alone (40a2f46e25)
-- A note opened for editing puts the cursor where it was tapped, or at its end (#4461)
-- The cursor of a note stays above the on-screen keyboard (#4461)
-- Desktop warns that a file may be incomplete after a failed overwrite (#4463)
-- Failed pages and folders are reported when a My Documents export fails (#4464)
-- The verse at the top stays in place when the phone is turned, and iPhone landscape keeps the text size (#4458)
-- End key goes to the end of the text, not the blank space below it, also in infinite scroll (#4445)
-- Find from the selection menu no longer includes note marks or verse numbers (#4457)
-- Verse mapping corrected for Hosea 12, Psalm 22, Isaiah 64 and other verses; stored bookmarks are repaired (#4471)
-- Synodal 1 Kings 18:34 converts to other Bibles' numbering (#4483)
-- A backup made during "Merge data" includes this device's own data (#4488)
-- Data saved after an interrupted cloud merge is no longer lost at the next sync (#4480)
-- An interrupted cloud merge can no longer overwrite a restored database (#4443)
-- A restore from the recovery screen no longer leaves the backup's sync state in use (#4447)
-- A sync pass no longer runs on a database that is being restored (#4444)
-- A failed restore no longer crashes the app before the recovery question (#4476)
-- The recovery question for damaged data can be opened again (#4479)
-- Backup & Restore works on the recovery screen of a running app (#4476)
-- Database closes during window loads, speech and sync no longer crash the app (#4460)
-- A Bible link that started the app works when opened again (#4450)
-- Two custom MyBible repositories no longer show each other's documents (#4428)
-- An old module folder that cannot be inspected no longer stops an update (#4469)
-- Old module files are removed on Windows after a module is replaced (#4469)
-- EPUB chapter links point to the right chapter on Windows (#4468)
-- Long database paths open on Windows (#4319)
-- Desktop backups use portable paths, so they open on other systems (2b17747896)
-- A Bible file whose install fails at once no longer leaves a blank screen (#4176)
-- Dictionary: a word chosen while the first entry loads is kept, and the first entry is set only on its own document (aa5f50b06a)
-- My Documents: a page list left by system Back no longer answers a later document switch (952da304b4)
-- Key chooser: an answer given after the app is recreated reaches the window that asked (c715646d9d)
-- AI document filter matches initials in any case, and names (d71135c53c)
-
-Huom: Tietokanta-, Bible-tietokanta-aiheinen Knowledge Graph -lisäosa (kartat, aikajana, sukupuu, sanan napautus) on jätetty listasta kokonaan. Sen dokumentaatio on vielä pidätetty, ja projektin muistion mukaan julkistamattomia ominaisuuksia ei kuulu julkaisumuistiinpanoihin. Jos se julkaistaan, lisään sen listaan.
+• Search results can fill the whole screen
+• Book chooser: groups are easier to tell apart, with a High contrast option
+• Safer sync and restore: an interrupted merge no longer loses data
+• The text keeps its place when you turn the device
+• Better verse matching between Bibles with different numbering
 
 AndBible 6.0: one Bible study app on every platform, now also on Windows, Mac and Linux. Make a backup before you update. All changes: andbible.org

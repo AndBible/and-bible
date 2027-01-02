@@ -1,8 +1,8 @@
-• A failed restore leaves your data as it was
-• A backup that could not be saved is always reported
-• Clear message when the storage is full
-• Smoother scrolling with many Bibles
-• iPhone and iPad: the keyboard no longer covers the text, notes and buttons
+• Search results can fill the whole screen
+• Book chooser: groups are easier to tell apart, with a High contrast option
+• Safer sync and restore: an interrupted merge no longer loses data
+• The text keeps its place when you turn the device
+• Better verse matching between Bibles with different numbering
 
 AndBible 6.0: one Bible study app for your iPhone, iPad and Mac, now also on Windows and Linux.
 

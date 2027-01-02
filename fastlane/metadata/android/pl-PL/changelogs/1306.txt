@@ -1,0 +1,7 @@
+• Wyniki wyszukiwania mogą wypełnić cały ekran
+• Wybór księgi: grupy łatwiej odróżnić, jest też opcja „Wysoki kontrast”
+• Bezpieczniejsza synchronizacja: przerwane scalanie nie traci danych
+• Tekst pozostaje na miejscu po obróceniu urządzenia
+• Lepsze dopasowanie wersetów między Bibliami o różnej numeracji
+
+AndBible 6.0: jedna aplikacja do studiowania Biblii także na Windows, Mac i Linux, z odnowionym interfejsem. Zrób kopię zapasową przed aktualizacją. Zmiany: andbible.org

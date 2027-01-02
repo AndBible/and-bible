@@ -1,8 +1,8 @@
-• Mislukt herstel laat je gegevens intact
-• Niet opgeslagen back-up wordt gemeld
-• Duidelijke melding bij volle opslag
-• Soepeler scrollen met veel Bijbels
-• iPhone en iPad: het toetsenbord bedekt tekst, notities en knoppen niet meer
+• Zoekresultaten kunnen het hele scherm vullen
+• Boekkeuze: groepen zijn beter te onderscheiden, met de optie ‘Hoog contrast’
+• Veiliger synchroniseren: een onderbroken samenvoeging verliest geen gegevens meer
+• De tekst blijft op zijn plaats als je het apparaat draait
+• Verzen komen beter overeen tussen Bijbels
 
 AndBible 6.0: één Bijbelstudie-app voor je iPhone, iPad en Mac, nu ook op Windows en Linux.
 

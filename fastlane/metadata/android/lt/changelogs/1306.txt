@@ -1,0 +1,7 @@
+• Paieškos rezultatai gali užimti visą ekraną
+• Knygos pasirinkimas: grupes lengviau atskirti, yra parinktis „Didelis kontrastas“
+• Saugesnis sinchronizavimas: nutrūkęs suliejimas nebepraranda duomenų
+• Pasukus įrenginį tekstas lieka savo vietoje
+• Geriau suderintos skirtingai numeruotų Biblijų eilutės
+
+AndBible 6.0: viena Biblijos studijų programėlė visur, dabar ir Windows, Mac bei Linux, su atnaujinta sąsaja. Prieš atnaujindami padarykite kopiją. Visi pakeitimai: andbible.org

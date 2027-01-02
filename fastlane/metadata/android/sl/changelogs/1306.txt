@@ -1,0 +1,7 @@
+• Rezultati iskanja lahko zapolnijo ves zaslon
+• Izbira knjige: skupine je lažje ločiti, z možnostjo »Visok kontrast«
+• Varnejša sinhronizacija in obnovitev: prekinjeno združevanje ne izgubi podatkov
+• Besedilo ostane na mestu, ko obrnete napravo
+• Boljše ujemanje vrstic med Biblijami z različnim številčenjem
+
+AndBible 6.0: ena aplikacija za študij Biblije zdaj tudi Windows, Mac in Linux, s prenovljenim vmesnikom. Pred posodobitvijo naredite varnostno kopijo. Spremembe: andbible.org

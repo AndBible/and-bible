@@ -1,0 +1,7 @@
+• Rezultati pretrage mogu ispuniti cijeli zaslon
+• Odabir knjige: skupine se lakše razlikuju, uz opciju „Visoki kontrast”
+• Sigurnija sinkronizacija i vraćanje: prekinuto spajanje više ne gubi podatke
+• Tekst ostaje na mjestu kad okrenete uređaj
+• Bolje podudaranje redaka među Biblijama s različitim brojevima
+
+AndBible 6.0: proučavanje Biblije na svim platformama, sada i na Windowsu, Macu i Linuxu, s obnovljenim sučeljem. Napravite sigurnosnu kopiju prije ažuriranja. Promjene: andbible.org

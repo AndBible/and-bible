@@ -1,8 +1,8 @@
-• Nezdařená obnova nechá data beze změny
-• Neuložená záloha se vždy ohlásí
-• Jasná zpráva při plném úložišti
-• Plynulejší posouvání s mnoha Biblemi
-• iPhone a iPad: klávesnice už nezakrývá text, poznámky ani tlačítka
+• Výsledky hledání mohou vyplnit celou obrazovku
+• Výběr knihy: skupiny se lépe rozlišují, s volbou „Vysoký kontrast“
+• Bezpečnější synchronizace a obnova: přerušené sloučení už neztratí data
+• Text zůstane na místě i po otočení zařízení
+• Lepší párování veršů mezi Biblemi s různým číslováním
 
 AndBible 6.0: jedna aplikace pro studium Bible pro váš iPhone, iPad a Mac, nově také na Windows a Linuxu.
 

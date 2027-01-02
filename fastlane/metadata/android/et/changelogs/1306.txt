@@ -1,0 +1,7 @@
+• Otsingutulemused võivad täita kogu ekraani
+• Raamatu valik: rühmi on lihtsam eristada, lisaks valik „Kõrge kontrast“
+• Turvalisem sünkroonimine ja taastamine: katkenud ühendamine ei kaota enam andmeid
+• Tekst jääb seadme pööramisel paigale
+• Salmid vastavad paremini erineva numeratsiooniga piiblites
+
+AndBible 6.0: Piibliuurimise rakendus kõigil platvormidel, nüüd ka Windowsis, Macis ja Linuxis, uuendatud liidesega. Tee enne uuendamist varukoopia. Kõik muudatused: andbible.org

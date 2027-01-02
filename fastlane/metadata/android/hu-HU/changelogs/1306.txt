@@ -1,0 +1,7 @@
+• Keresési találatok teljes képernyőn
+• Könyvválasztó: könnyebben megkülönböztethető csoportok, „Nagy kontraszt” beállítással
+• Biztonságosabb szinkronizálás: a megszakadt egyesítés nem veszít adatot
+• A szöveg a helyén marad az eszköz elforgatásakor
+• Pontosabb versmegfeleltetés a Bibliák között
+
+AndBible 6.0: bibliatanulmányozás minden platformon, mostantól Windowson, Macen és Linuxon is, megújult felülettel. Frissítés előtt készítsen biztonsági mentést. Változások: andbible.org

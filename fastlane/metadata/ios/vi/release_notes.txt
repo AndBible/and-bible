@@ -1,8 +1,8 @@
-• Khôi phục lỗi vẫn giữ nguyên dữ liệu
-• Luôn báo khi không lưu được bản sao
-• Báo rõ khi bộ nhớ đầy
-• Cuộn mượt hơn khi có nhiều Kinh Thánh
-• iPhone và iPad: bàn phím không còn che văn bản, ghi chú và nút
+• Kết quả tìm kiếm có thể hiển thị toàn màn hình
+• Chọn sách: dễ phân biệt các nhóm hơn, có tùy chọn “Độ tương phản cao”
+• Đồng bộ và khôi phục an toàn hơn: hợp nhất bị gián đoạn không còn làm mất dữ liệu
+• Văn bản giữ nguyên vị trí khi bạn xoay thiết bị
+• Khớp câu tốt hơn giữa các bản Kinh Thánh
 
 AndBible 6.0: một ứng dụng học Kinh Thánh cho iPhone, iPad và Mac, nay có cả trên Windows và Linux.
 

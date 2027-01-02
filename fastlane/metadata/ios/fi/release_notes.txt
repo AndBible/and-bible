@@ -1,8 +1,8 @@
-• Epäonnistunut palautus ei muuta tietoja
-• Epäonnistunut varmuuskopio ilmoitetaan
-• Selkeä viesti, kun tila on täynnä
-• Sulavampi vieritys monella Raamatulla
-• iPhone ja iPad: näppäimistö ei enää peitä tekstiä, muistiinpanoja eikä painikkeita
+• Hakutulokset voivat täyttää koko näytön
+• Kirjan valinta: ryhmät erottuvat paremmin, valittavana ”Suuri kontrasti”
+• Turvallisempi synkronointi: keskeytynyt yhdistäminen ei hävitä tietoja
+• Teksti pysyy paikallaan, kun käännät laitetta
+• Jakeet vastaavat paremmin toisiaan eri tavoin numeroiduissa Raamatuissa
 
 AndBible 6.0: yksi raamatuntutkimussovellus iPhonelle, iPadille ja Macille, nyt myös Windowsille ja Linuxille.
 

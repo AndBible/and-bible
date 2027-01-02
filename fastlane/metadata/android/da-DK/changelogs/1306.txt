@@ -1,0 +1,7 @@
+• Søgeresultater kan fylde hele skærmen
+• Bogvælger: grupperne er lettere at skelne, med valget “Høj kontrast”
+• Mere sikker synkronisering og gendannelse: en afbrudt fletning mister ikke data
+• Teksten bliver på sin plads, når du drejer enheden
+• Versene passer bedre sammen mellem bibler med forskellig nummerering
+
+AndBible 6.0: én bibelstudieapp på alle platforme, nu også på Windows, Mac og Linux. Lav en sikkerhedskopi, før du opdaterer. Alle ændringer: andbible.org

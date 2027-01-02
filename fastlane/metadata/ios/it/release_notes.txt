@@ -1,8 +1,8 @@
-• Ripristino fallito: i dati restano intatti
-• Backup non salvato: sempre segnalato
-• Avviso chiaro se la memoria è piena
-• Scorrimento più fluido con molte Bibbie
-• iPhone e iPad: la tastiera non copre più testo, note e pulsanti
+• Risultati della ricerca a schermo intero
+• Scelta del libro: gruppi più facili da distinguere, con l’opzione «Contrasto elevato»
+• Sincronizzazione più sicura: un’unione interrotta non perde più dati
+• Il testo resta al suo posto quando giri il dispositivo
+• Migliore corrispondenza dei versetti tra Bibbie
 
 AndBible 6.0: un'unica app di studio biblico per iPhone, iPad e Mac, ora anche su Windows e Linux.
 

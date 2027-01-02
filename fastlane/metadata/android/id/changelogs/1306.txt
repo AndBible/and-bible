@@ -1,0 +1,7 @@
+• Hasil pencarian dapat memenuhi seluruh layar
+• Pemilih kitab: kelompok lebih mudah dibedakan, dengan opsi “Kontras tinggi”
+• Sinkronisasi dan pemulihan lebih aman: penggabungan yang terputus tidak menghilangkan data
+• Teks tetap di tempatnya saat perangkat diputar
+• Pencocokan ayat antar-Alkitab lebih baik
+
+AndBible 6.0: aplikasi studi Alkitab di semua platform, kini juga di Windows, Mac, dan Linux, dengan antarmuka baru. Cadangkan sebelum memperbarui. Perubahan: andbible.org

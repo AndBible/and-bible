@@ -1,0 +1,7 @@
+• Hakutulokset voivat täyttää koko näytön
+• Kirjan valinta: ryhmät erottuvat paremmin, valittavana ”Suuri kontrasti”
+• Turvallisempi synkronointi: keskeytynyt yhdistäminen ei hävitä tietoja
+• Teksti pysyy paikallaan, kun käännät laitetta
+• Jakeet vastaavat paremmin toisiaan eri tavoin numeroiduissa Raamatuissa
+
+AndBible 6.0: raamatuntutkimus kaikilla alustoilla, nyt myös Windowsilla, Macilla ja Linuxilla, uudistetulla käyttöliittymällä. Tee varmuuskopio ennen päivitystä. Muutokset: andbible.org

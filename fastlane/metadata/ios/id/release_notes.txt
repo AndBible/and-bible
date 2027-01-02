@@ -1,8 +1,8 @@
-• Gagal memulihkan tak mengubah data Anda
-• Cadangan gagal disimpan selalu dilaporkan
-• Pesan jelas saat penyimpanan penuh
-• Gulir lebih mulus dengan banyak Alkitab
-• iPhone dan iPad: papan ketik tidak lagi menutupi teks, catatan, dan tombol
+• Hasil pencarian dapat memenuhi seluruh layar
+• Pemilih kitab: kelompok lebih mudah dibedakan, dengan opsi “Kontras tinggi”
+• Sinkronisasi dan pemulihan lebih aman: penggabungan yang terputus tidak menghilangkan data
+• Teks tetap di tempatnya saat perangkat diputar
+• Pencocokan ayat antar-Alkitab lebih baik
 
 AndBible 6.0: satu aplikasi studi Alkitab untuk iPhone, iPad, dan Mac Anda, kini juga di Windows dan Linux.
 

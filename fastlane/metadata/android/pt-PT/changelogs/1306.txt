@@ -1,0 +1,7 @@
+• Os resultados da pesquisa podem ocupar todo o ecrã
+• Seletor de livros: grupos mais fáceis de distinguir, com a opção “Alto contraste”
+• Sincronização e restauro mais seguros: uma fusão interrompida não perde dados
+• O texto mantém o lugar ao rodar o dispositivo
+• Melhor correspondência de versículos entre Bíblias
+
+AndBible 6.0: uma só aplicação de estudo bíblico, agora também no Windows, Mac e Linux, com interface renovada. Faça um backup antes de atualizar. Alterações: andbible.org

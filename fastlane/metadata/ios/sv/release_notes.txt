@@ -1,8 +1,8 @@
-• Misslyckad återställning ändrar inget
-• Misslyckad säkerhetskopia meddelas
-• Tydligt besked när lagringen är full
-• Jämnare rullning med många biblar
-• iPhone och iPad: tangentbordet täcker inte längre text, anteckningar och knappar
+• Sökresultaten kan fylla hela skärmen
+• Bokväljaren: grupperna är lättare att skilja åt, med valet ”Hög kontrast”
+• Säkrare synkronisering och återställning: en avbruten sammanslagning förlorar inga data
+• Texten ligger kvar när du vrider enheten
+• Verserna stämmer bättre mellan biblar med olika numrering
 
 AndBible 6.0: en bibelstudieapp för din iPhone, iPad och Mac, nu även på Windows och Linux.
 

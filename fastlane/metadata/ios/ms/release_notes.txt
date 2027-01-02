@@ -1,8 +1,8 @@
-• Gagal pulih tidak mengubah data
-• Sandaran gagal sentiasa dimaklumkan
-• Mesej jelas apabila storan penuh
-• Tatal lebih lancar dengan banyak Alkitab
-• iPhone dan iPad: papan kekunci tidak lagi menutup teks, nota dan butang
+• Hasil carian pada skrin penuh
+• Pemilih kitab: kumpulan lebih mudah dibezakan, dengan pilihan “Kontras tinggi”
+• Penyegerakan dan pemulihan lebih selamat: penggabungan yang terganggu tidak menghilangkan data
+• Teks kekal di tempatnya apabila peranti diputar
+• Padanan ayat antara Alkitab lebih baik
 
 AndBible 6.0: satu aplikasi kajian Alkitab untuk iPhone, iPad dan Mac, kini juga untuk Windows dan Linux.
 

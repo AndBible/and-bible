@@ -1,8 +1,8 @@
-• Um restauro falhado não altera os dados
-• Cópia não guardada é sempre comunicada
-• Aviso claro com armazenamento cheio
-• Deslocação mais fluida com muitas Bíblias
-• iPhone e iPad: o teclado já não tapa o texto, as notas nem os botões
+• Os resultados da pesquisa podem ocupar todo o ecrã
+• Seletor de livros: grupos mais fáceis de distinguir, com a opção “Alto contraste”
+• Sincronização e restauro mais seguros: uma fusão interrompida não perde dados
+• O texto mantém o lugar ao rodar o dispositivo
+• Melhor correspondência de versículos entre Bíblias
 
 AndBible 6.0: uma só aplicação de estudo bíblico para o seu iPhone, iPad e Mac, agora também em Windows e Linux.
 

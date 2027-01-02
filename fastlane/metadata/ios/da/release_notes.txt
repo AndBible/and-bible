@@ -1,8 +1,8 @@
-• Mislykket gendannelse bevarer dine data
-• Fejl ved gemning af backup meldes altid
-• Klar besked, når lageret er fuldt
-• Jævnere rulning med mange bibler
-• iPhone og iPad: tastaturet dækker ikke længere tekst, noter og knapper
+• Søgeresultater kan fylde hele skærmen
+• Bogvælger: grupperne er lettere at skelne, med valget “Høj kontrast”
+• Mere sikker synkronisering og gendannelse: en afbrudt fletning mister ikke data
+• Teksten bliver på sin plads, når du drejer enheden
+• Versene passer bedre sammen mellem bibler med forskellig nummerering
 
 AndBible 6.0: én bibelstudieapp til din iPhone, iPad og Mac, nu også på Windows og Linux.
 
