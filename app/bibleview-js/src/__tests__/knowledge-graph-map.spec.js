@@ -503,7 +503,7 @@ describe("the drawing", () => {
 
 describe("the names", () => {
     // jsdom lays nothing out: where each mark is in the map, and how wide its name is, is told here.
-    const POSITIONS = {"10/20": "a", "11/21": "b", "12/22": "c", "13/23": "d", "10/20.5": "other"};
+    const POSITIONS = {"10/20": "a", "11/21": "b", "12/22": "c", "13/23": "d", "14/24": "e", "10/20.5": "other"};
     let at, L;
     // The one that the page gets: other tests reset the modules.
     beforeEach(async () => { L = (await import("leaflet")).default; });
@@ -590,6 +590,20 @@ describe("the names", () => {
         const journey = route("trip", [leg("out", [stop("a"), stop("b")]), leg("on", [stop("b"), stop("c"), stop("d")])]);
         await show(map({markers: [ABC[1], ABC[2], ABC[0], marker("d", 13, 23)], routes: [journey]}));
         expect(["a", "b", "c", "d"].map(where)).toEqual(["left", "hidden", "hidden", "left"]);
+    });
+
+    it("of the first and the last stop of every journey come before those of the stops between", async () => {
+        // As above, in two columns. b and c are where the first journey ends and the second begins.
+        layOut({a: [60, 100], d: [60, 112], b: [360, 100], c: [360, 124], e: [360, 112]});
+        const routes = [
+            route("there", [leg("out", [stop("a"), stop("d"), stop("e"), stop("b")])]),
+            route("back", [leg("on", [stop("c"), stop("e"), stop("d"), stop("a")])]),
+        ];
+        // Those between are more important in everything else.
+        const between = [marker("d", 13, 23, {score: 1000}), marker("e", 14, 24, {score: 1000})];
+        await show(map({markers: [...between, ...ABC], routes}));
+        expect(["a", "b", "c"].map(where)).toEqual(["right", "left", "left"]);
+        expect(where("e")).toBe("hidden");
     });
 
     it("of other proposed positions come before those of other places", async () => {
