@@ -27,7 +27,9 @@ export interface ReadingPosition {
     node: Node
     /** The character in a text node. */
     offset: number
-    /** For an element that starts above the view: which part of its height is above the line, 0..1. */
+    /** The element that the place is in, for when its text was replaced or cut shorter. */
+    element: Element
+    /** Which part of the height of [element] is above the line, 0..1. */
     part: number
     /** Where the line of the place is, relative to the top of the text area (below the toolbar). */
     top: number
@@ -40,12 +42,17 @@ const ORDINAL = "[data-scroll-ordinal], .ordinal";
 const BESIDE_TEXT = ".noteHandle, .bookmark-marker";
 
 /** The viewport y of the line of [position], or null when it is not in the page any more. */
-export function lineY({node, offset, part}: ReadingPosition): Nullable<number> {
-    if (!node.isConnected) return null;
-    if (node instanceof Element) {
-        const rect = node.getBoundingClientRect();
-        return rect.top + part * rect.height;
+export function lineY({node, offset, element, part}: ReadingPosition): Nullable<number> {
+    if (node instanceof Text && node.isConnected && offset < node.length) {
+        const line = characterY(node, offset);
+        if (line !== null) return line;
     }
+    if (!element.isConnected) return null;
+    const rect = element.getBoundingClientRect();
+    return rect.top + part * rect.height;
+}
+
+function characterY(node: Text, offset: number): Nullable<number> {
     const range = document.createRange();
     range.setStart(node, offset);
     range.setEnd(node, offset + 1);
@@ -54,7 +61,7 @@ export function lineY({node, offset, part}: ReadingPosition): Nullable<number> {
 
 /** The position of the start of [element]. [viewTop] is the viewport y of the top of the text area. */
 export function positionOfElement(element: Element, viewTop: number): ReadingPosition {
-    return {node: element, offset: 0, part: 0, top: element.getBoundingClientRect().top - viewTop};
+    return {node: element, offset: 0, element, part: 0, top: element.getBoundingClientRect().top - viewTop};
 }
 
 /** The elements of the page's text at the viewport place ([x], [y]), the innermost first; dialogs above it are skipped. */
@@ -105,18 +112,23 @@ export function readingPositionAt(root: Element, viewTop: number, firstLine: num
         if (!element) continue;
         const rect = element.getBoundingClientRect();
         // It starts on this line.
-        if (rect.top > y - lineHeight) return {node: element, offset: 0, part: 0, top: rect.top - viewTop};
+        if (rect.top > y - lineHeight) return positionOfElement(element, viewTop);
+        const partAbove = (el: Element, line: number) => {
+            const {top, height} = el.getBoundingClientRect();
+            return height > 0 ? (line - top) / height : 0;
+        };
         for (let x = from; x <= to; x += STEP) {
             if (!textElementsAt(root, x, y).some(el => el === element)) continue;
             const character = characterAt(element, x, y);
-            const position = character && {...character, part: 0, top: 0};
-            const line = position && lineY(position);
-            if (position && line !== null) return {...position, top: line - viewTop};
-            break;
+            const line = character && characterY(character.node, character.offset);
+            if (!character || line === null) break;
+            // An element with an id outlives a change of the text in it, such as an edited note.
+            const named = element.closest("[id]");
+            const lasting = named && named !== root && root.contains(named) ? named : element;
+            return {...character, element: lasting, part: partAbove(lasting, line), top: line - viewTop};
         }
         // A picture, a text field, or no way to ask for the character.
-        const part = rect.height > 0 ? (y - rect.top) / rect.height : 0;
-        return {node: element, offset: 0, part, top: y - viewTop};
+        return {node: element, offset: 0, element, part: partAbove(element, y), top: y - viewTop};
     }
     return null;
 }

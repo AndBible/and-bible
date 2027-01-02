@@ -189,6 +189,56 @@ describe("the text at the top of the view after a new width (#4458)", () => {
         expect(topOf(6)).toBe(start);
     });
 
+    it.each([
+        ["cut shorter, as by a highlight", verse => verse.firstChild.splitText(500)],
+        ["replaced, as by the editor of a note", verse => { verse.innerHTML = `<b>${verse.textContent}</b>`; }],
+    ])("is about the same line when its text was %s", (_, change) => {
+        userScrollsTo(docTop(4) + 101 * LINE);
+        change(document.getElementById("o-4"));
+        turn(800);
+        settle();
+        expect(Math.abs(topOf(4) + 50 * LINE)).toBeLessThanOrEqual(LINE);
+        expect(() => userScrollsTo(docTop(6))).not.toThrow();
+        turn(400);
+        expect(topOf(6)).toBe(0);
+    });
+
+    it("stays the verse of a finished scroll, also when the next one begins on its line", () => {
+        const hit = document.elementsFromPoint;
+        // Verse 6 is found on the first line too.
+        document.elementsFromPoint = (x, y) => y < 2 * LINE ? [document.getElementById("o-6"), ...hit(x, y)] : hit(x, y);
+        userScrollsTo(docTop(5) - 100);
+        scroll.scrollToId("o-5", {duration: 300});
+        vi.advanceTimersByTime(1000);
+        const start = topOf(5);
+        turn(800);
+        expect(topOf(5)).toBe(start);
+    });
+
+    it("keeps the verse notifier out of it until the last of several quick steps has settled", () => {
+        scroll.scrollToId("o-6", {now: true});
+        settle();
+        turn(800);
+        vi.advanceTimersByTime(95);
+        turn(400);
+        vi.advanceTimersByTime(20);
+        expect(scroll.isScrolling.value).toBe(true);
+        settle();
+        expect(scroll.isScrolling.value).toBe(false);
+    });
+
+    it("goes with a fast scroll of the reader, also between two looks at the text", () => {
+        userScrollsTo(docTop(4));
+        for (let i = 1; i <= 3; i++) {
+            window.scrollY += 200;
+            window.dispatchEvent(new Event("scroll"));
+            vi.advanceTimersByTime(12);
+        }
+        turn(800);
+        // 600 px is 30 lines further, 15 in the wider layout; a few lines more or less do not matter.
+        expect(-topOf(4) / LINE).toBeGreaterThan(15);
+    });
+
     it("is not scrolled after the document was replaced", () => {
         userScrollsTo(docTop(6));
         document.getElementById("content").innerHTML = "";
@@ -212,6 +262,15 @@ describe("a new offset at the top, for the toolbar or a full screen", () => {
             settle();
             expect(topOf(6)).toBe(start + 50);
         });
+
+    it("shows the start of the text at the start of the page, below the offset", async () => {
+        emit("set_offsets", 50, 0, {immediate: true});
+        spacer = 50;
+        await nextTick();
+        await nextTick();
+        settle();
+        expect([window.scrollY, topOf(1)]).toEqual([0, 50]);
+    });
 
     it("moves the text with it once right after a scroll of the reader", async () => {
         scroll.scrollToId("o-2", {now: true});
