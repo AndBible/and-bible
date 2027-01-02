@@ -82,6 +82,17 @@ open class StartupActivity : CustomTitlebarActivityBase() {
 
     override val doNotInitializeApp = true
 
+    /** A Google sign-in was interrupted ([OAuthRedirectOutcome.STALE]) and the calculator is on: said after the PIN. */
+    private var signInInterrupted = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(EXTRA_SIGN_IN_INTERRUPTED, signInInterrupted)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun showSignInInterrupted() =
+        Toast.makeText(this, R.string.google_drive_signin_interrupted, Toast.LENGTH_LONG).show()
+
     private suspend fun checkForExternalStorage(): Boolean {
         var time = 0L
         val delayMillis = 50L
@@ -137,12 +148,13 @@ open class StartupActivity : CustomTitlebarActivityBase() {
                     return
                 }
                 // The message names the app's sign-in: not before the PIN.
-                OAuthRedirectOutcome.STALE -> if (!CommonUtils.showCalculator) {
-                    Toast.makeText(this, R.string.google_drive_signin_interrupted, Toast.LENGTH_LONG).show()
-                }
+                OAuthRedirectOutcome.STALE -> if (CommonUtils.showCalculator) signInInterrupted = true else showSignInInterrupted()
                 OAuthRedirectOutcome.FROM_HISTORY, OAuthRedirectOutcome.NOT_A_REDIRECT -> {}
             }
+            if (isInterruptedSignInRestart(intent)) signInInterrupted = true
             if (restartedAsLauncherStart()) return
+        } else {
+            signInInterrupted = savedInstanceState.getBoolean(EXTRA_SIGN_IN_INTERRUPTED)
         }
         spinnerBinding = SpinnerBinding.inflate(layoutInflater)
         installProgress = InstallZipProgress.messages.subscribeOnMain { spinnerBinding.progressText.text = it }
@@ -210,7 +222,9 @@ open class StartupActivity : CustomTitlebarActivityBase() {
         if (intent.action != Intent.ACTION_VIEW || screenToReopen(intent, NavRoutes.READING) != null) return false
         // With a live reading host in another task the link goes there, as it is (bootHandoffIntent).
         if (!isTaskRoot || hasAnotherLiveTask()) return false
-        startActivity(launcherStartFor(this, intent))
+        startActivity(launcherStartFor(this, intent).apply {
+            if (signInInterrupted) putExtra(EXTRA_SIGN_IN_INTERRUPTED, true)
+        })
         finishAndRemoveTask()
         return true
     }
@@ -266,6 +280,10 @@ open class StartupActivity : CustomTitlebarActivityBase() {
             },
         )
         if (!passed) return@withContext
+        if (signInInterrupted) {
+            signInInterrupted = false
+            showSignInInterrupted()
+        }
         if (SwordDocumentFacade.bibles.isEmpty()) {
             Log.i(TAG, "No bibles: the handoff opens the first-run welcome")
             // only show the splash screen if user has no bibles
@@ -429,6 +447,13 @@ private fun rebuiltInstallZipRoute(route: String): String? = runCatching {
         .takeIf { it.length <= route.length }
 }.getOrNull()
 
+/** On the launcher start that replaces an interrupted sign-in's redirect; also the key in the saved state. */
+private const val EXTRA_SIGN_IN_INTERRUPTED = "net.bible.android.signInInterrupted"
+
+private fun isInterruptedSignInRestart(launching: Intent): Boolean =
+    launching.getBooleanExtra(EXTRA_SIGN_IN_INTERRUPTED, false) && !isWebLink(launching) &&
+        (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+
 /** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
 internal fun launcherStartFor(context: Context, launching: Intent): Intent {
     return Intent.makeMainActivity(startupComponent(context)).apply {
@@ -448,6 +473,12 @@ internal fun bootHandoffIntent(context: Context, launching: Intent?, route: Stri
         return composeForwardIntent(launching, context)
             .putExtra(NavHostComposeActivity.EXTRA_ROUTE, screen)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .apply {
+                // A link that still waited beside the search. Not for an install: there the data is the file itself.
+                if (screen.substringBefore('?') == NavRoutes.READING_SEARCH_PATTERN.substringBefore('?')) {
+                    linkToOpen(launching)?.let { putExtra("openLink", it) }
+                }
+            }
     }
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)
     val link = linkToOpen(launching)

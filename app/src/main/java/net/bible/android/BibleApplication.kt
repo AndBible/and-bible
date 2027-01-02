@@ -301,7 +301,8 @@ open class BibleApplication : Application() {
             .setSilent(false)
             .setContentTitle(getString(R.string.error_occurred))
 
-        if(message.showReportButton) {
+        // The report screen has no PIN gate of its own.
+        if(message.showReportButton && !CommonUtils.showCalculator) {
             builder.addAction(action)
         }
 

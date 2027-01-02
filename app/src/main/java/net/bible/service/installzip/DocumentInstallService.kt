@@ -29,7 +29,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import android.provider.OpenableColumns
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +42,9 @@ import net.bible.android.activity.R
 import net.bible.android.control.activity.ActivityCenter
 import net.bible.android.control.activity.ZipInstallActivityAdapter
 import net.bible.android.control.event.UserMessages
+import net.bible.android.view.activity.installzip.installZipColumn
+import net.bible.android.view.activity.installzip.installZipDisplayName
+import net.bible.android.view.activity.installzip.startPassingGrant
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.service.device.notificationActivityIntent
@@ -168,7 +170,7 @@ class DocumentInstallService : Service() {
 
         /** Builds [enqueueIntent] and starts this Service with it. */
         fun start(context: Context, uris: List<Uri>, action: String? = null) {
-            startServiceCompat(context, enqueueIntent(context, uris, action))
+            startPassingGrant(enqueueIntent(context, uris, action)) { startServiceCompat(context, it) }
         }
 
         /**
@@ -240,25 +242,9 @@ class DocumentInstallService : Service() {
     // --- InstallSource / JobDeps wiring (mirrors classic InstallZip's collaborators) ---
 
     private fun buildSource(uri: Uri, action: String?): InstallSource =
-        InstallSource(uri.toString(), action, getDisplayName(uri), getMimeType(uri), uri.lastPathSegment)
-
-    /** Mirrors classic `InstallZip.getDisplayName` exactly. */
-    private fun getDisplayName(uri: Uri): String? =
-        contentResolver.query(uri, null, null, null, null)?.use {
-            if (it.isLast) return null
-            it.moveToFirst()
-            val idx = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (idx < 0) null else it.getString(idx)
-        }
-
-    /** Mirrors classic `InstallZip.getMimeType` exactly. */
-    private fun getMimeType(uri: Uri): String? =
-        contentResolver.query(uri, null, null, null, null)?.use {
-            if (it.isLast) return null
-            it.moveToFirst()
-            val idx = it.getColumnIndex("mime_type")
-            if (idx < 0) null else it.getString(idx)
-        }
+        InstallSource(
+            uri.toString(), action, installZipDisplayName(this, uri), installZipColumn(this, uri, "mime_type"), uri.lastPathSegment,
+        )
 
     private fun buildDeps(): InstallServiceController.JobDeps = InstallServiceController.JobDeps(
         acquireDir = File(cacheDir, "installzip").toOkioPath(),

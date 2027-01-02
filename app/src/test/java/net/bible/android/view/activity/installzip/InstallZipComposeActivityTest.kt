@@ -286,11 +286,10 @@ class InstallZipComposeActivityTest {
     // --- composeForwardIntent (the redirect's re-addressing, slice 8 §3.2) ---
 
     @Test
-    fun composeForwardIntent_preservesActionDataTypeClipDataAndExtras() {
+    fun composeForwardIntent_keepsActionDataTypeAndClipData() {
         val original = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/zip")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            putExtra("doNotInitializeApp", true)
             clipData = ClipData.newRawUri("zip", uri)
         }
 
@@ -305,7 +304,6 @@ class InstallZipComposeActivityTest {
         assertEquals("application/zip", forwarded.type)
         // The uri grant only survives if the flag travels with the forwarded Intent.
         assertTrue((forwarded.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0)
-        assertTrue(forwarded.getBooleanExtra("doNotInitializeApp", false))
         assertEquals(uri, forwarded.clipData?.getItemAt(0)?.uri)
     }
 
@@ -336,24 +334,27 @@ class InstallZipComposeActivityTest {
         assertFalse((forwarded.flags and Intent.FLAG_ACTIVITY_MULTIPLE_TASK) != 0)
     }
 
+    /** The caller gives the route, which holds the files; nothing else of a sender's extras is read by the host. */
     @Test
-    fun composeForwardIntent_preservesSendMultipleStreamList() {
+    fun composeForwardIntent_forwardsNoExtraOfTheSender() {
         val original = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = "application/zip"
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(uri, uri2))
+            putExtra(NavHostComposeActivity.EXTRA_ROUTE, "settings")
+            putExtra("openLink", "https://read.andbible.org/John.3.16")
+            putExtra("some.other.extra", 1)
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            selector = Intent(Intent.ACTION_VIEW)
         }
 
         val forwarded = composeForwardIntent(original, context)
 
         assertEquals(Intent.ACTION_SEND_MULTIPLE, forwarded.action)
-        assertEquals(
-            listOf(uri, uri2),
-            forwarded.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.toList()
-        )
-        assertEquals(
-            NavHostComposeActivity::class.java.name,
-            forwarded.component?.className
-        )
+        assertEquals("application/zip", forwarded.type)
+        assertEquals(emptySet<String>(), forwarded.extras?.keySet().orEmpty())
+        assertNull(forwarded.categories)
+        assertNull(forwarded.selector)
+        assertEquals(NavHostComposeActivity::class.java.name, forwarded.component?.className)
     }
 
     @Test

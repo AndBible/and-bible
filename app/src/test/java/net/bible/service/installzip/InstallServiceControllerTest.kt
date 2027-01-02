@@ -93,6 +93,20 @@ class InstallServiceControllerTest {
         assertTrue(c.jobs.value.isEmpty())
     }
 
+    /**
+     * The install screen closes when the list empties, and a message presented after that is dropped: the result is
+     * reported first.
+     */
+    @Test fun `the terminal is reported while its job is still listed`() = runTest {
+        var listedAtReport: List<JobId>? = null
+        lateinit var c: InstallServiceController
+        c = controller(onTerminal = { _, _ -> listedAtReport = c.jobs.value.map { it.jobId } })
+        c.runOne = { _, _, _, _, _ -> InstallPhase.Done }
+        c.enqueue(listOf(src("a.zip")), deps())
+        assertEquals(1, listedAtReport?.size)
+        assertEquals(emptyList<InstallJobState>(), c.jobs.value)
+    }
+
     @Test fun `two sources run sequentially and jobs are removed on terminal`() = runTest {
         val log = mutableListOf<String>()
         var jobsWhenSecondStarts: List<InstallJobState>? = null

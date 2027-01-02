@@ -22,16 +22,21 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.bible.android.activity.R
+import net.bible.android.view.Screen
+import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.CommonUtils
 import net.bible.service.installzip.DecisionRequest
 import net.bible.service.installzip.InstallJobState
 import net.bible.service.installzip.InstallPhase
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.installzip.InstallUiState
+import java.util.UUID
 
 /**
  * Pure entry-dispatch decision, computed from the launching [Intent] alone (mirrors classic
@@ -110,27 +115,22 @@ internal suspend fun classifyEntry(
  * The URI-grant flags an Intent needs to keep the sender's `content://` grant readable
  * (see [composeForwardIntent]) -- and ONLY these; deliberately excludes any `FLAG_ACTIVITY_*`.
  */
-private const val URI_GRANT_FLAGS =
+internal const val URI_GRANT_FLAGS =
     Intent.FLAG_GRANT_READ_URI_PERMISSION or
         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
         Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
         Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
 
 /**
- * The navigation library's own extras, which it reads from the host's Intent to choose destinations. The sender is
- * another app, and the host goes only where the forwarded route says.
- */
-private const val NAV_EXTRA_PREFIX = "android-support-nav:"
-
-/**
  * Readdresses an inbound Intent to the nav host, keeping the sender's URI grant (slice 8 §3.2: it
  * IS the forwarding hop again -- [InstallZipComposeActivity] redirects every external module-file
  * Intent to the host's INSTALL_ZIP destination through it).
  *
- * Building it from a **copy** of the whole Intent keeps every part of the contract the
- * receiving host reads: `action`, `data` + `type`, `clipData`, and all extras but [NAV_EXTRA_PREFIX]'s.
+ * Only what the host reads is taken over: `action`, `data` + `type` and `clipData`. The sender is another app, so none of
+ * its extras travel (the navigation library, for one, reads extras of its own to choose destinations); the callers add
+ * the route, which holds the files, themselves.
  *
- * The **flags** are NOT copied wholesale, though — only [URI_GRANT_FLAGS] survive, most
+ * The **flags** are NOT copied wholesale either — only [URI_GRANT_FLAGS] survive, most
  * importantly `FLAG_GRANT_READ_URI_PERMISSION`, without which the `content://` uri would fail to
  * open with a `SecurityException`. A sender's `FLAG_ACTIVITY_*` flags (e.g. a file manager
  * launching with `FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_MULTIPLE_TASK`) must NOT travel: they'd
@@ -142,17 +142,17 @@ private const val NAV_EXTRA_PREFIX = "android-support-nav:"
  * either Activity's lifecycle — see `InstallZipComposeActivityTest`.
  */
 internal fun composeForwardIntent(original: Intent?, context: Context): Intent =
-    if (original == null) Intent(context, NavHostComposeActivity::class.java)
-    else Intent(original)
-        .setClass(context, NavHostComposeActivity::class.java)
-        .also { forwarded ->
-            forwarded.flags = forwarded.flags and URI_GRANT_FLAGS
-            forwarded.extras?.keySet()?.filter { it.startsWith(NAV_EXTRA_PREFIX) }?.forEach(forwarded::removeExtra)
-        }
+    Intent(context, NavHostComposeActivity::class.java).apply {
+        if (original == null) return@apply
+        action = original.action
+        setDataAndType(original.data, original.type)
+        clipData = original.clipData
+        flags = original.flags and URI_GRANT_FLAGS
+    }
 
 /**
- * The redirect's Intent (slice 8 §3.2): [composeForwardIntent]'s copy of [original] -- data, clipData and
- * extras, so the URI grant travels; only [URI_GRANT_FLAGS] -- carrying the INSTALL_ZIP start route built from
+ * The redirect's Intent (slice 8 §3.2): what [composeForwardIntent] takes over of [original] -- data and
+ * clipData, so the URI grant travels; only [URI_GRANT_FLAGS] -- carrying the INSTALL_ZIP start route built from
  * [decision]. Null for [InstallZipEntryDecision.Invalid]: nothing to install, nothing to start.
  */
 internal fun installZipRedirectIntent(original: Intent?, context: Context, decision: InstallZipEntryDecision): Intent? {
@@ -217,6 +217,9 @@ internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): S
     return if (error.kind == InstallError.STORAGE_FULL) "${context.getString(R.string.storage_full_title)}\n$message" else message
 }
 
+/** Starts the category that gives a task of [InstallZipComposeActivity] an identity of its own. */
+private const val OWN_TASK_CATEGORY = "net.bible.android.category.INSTALL_PIN."
+
 /**
  * The app's EXPORTED entry for module files (slice 8 §3.2): a file manager's "open with", the Share sheet or any
  * ACTION_VIEW on a .zip/.epub/.ttf lands here (filters in `src/standard/AndroidManifest.xml`; discrete overrides
@@ -225,21 +228,47 @@ internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): S
  * caller: the redirect is a plain `startActivity` without `FLAG_ACTIVITY_FORWARD_RESULT`, and this Activity has
  * already finished, so delivering an external result is not a supported contract of this entry.
  *
- * A plain [ComponentActivity], not an `ActivityBase`: it draws nothing, initialises nothing and never resumes
- * from a pause -- which also means it never triggers the calculator, exactly like the Activity it replaces
- * (the external-install calculator bypass is recorded, not fixed; spec §2.1).
+ * A plain [ComponentActivity], not an `ActivityBase`: it draws nothing and initialises nothing. With the calculator on it
+ * asks for the PIN before it does anything with the file (#4176), and finishes without one. It stays alive under the
+ * calculator, which keeps the sender's grant to read the file; the answer reaches it also after a recreation or the death
+ * of the process (the activity result registry saves the request). Each share has its own instance and its own PIN.
+ *
+ * A share that started a task of its own would be that task's identity while the PIN is waited for: Android compares it
+ * with a new intent without the extras (`filterEquals`), and for an equal one only brings the task to the front. The PIN
+ * would then install the earlier file, so the task is started anew with an intent that equals no share.
  *
  * [classifyEntry] runs with `isStudyPadExport = { false }`: the redirect needs only the URIs and validity; the
  * destination re-classifies with the real manifest peek ([classifyInstallZipRoute]). `Main.immediate` so the
- * whole redirect completes inside `onCreate`.
+ * whole redirect completes inside `onCreate` when no PIN is asked.
  */
 class InstallZipComposeActivity : ComponentActivity() {
+    private val askPin = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) redirect() else finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!CommonUtils.showCalculator) redirect()
+        // Recreated: the calculator is already open, and its answer comes here.
+        else if (savedInstanceState != null) return
+        else if (isTaskRoot && intent.categories.orEmpty().none { it.startsWith(OWN_TASK_CATEGORY) }) restartInOwnTask()
+        else askPin.launch(ScreenLauncher.intentFor(this, Screen.Calculator))
+    }
+
+    private fun restartInOwnTask() {
+        startPassingGrant(Intent(intent).apply {
+            // The copy grants the file again; a category of an intent with a component plays no part in resolving it.
+            addCategory(OWN_TASK_CATEGORY + UUID.randomUUID())
+            flags = (intent.flags and URI_GRANT_FLAGS) or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        }, ::startActivity)
+        finishAndRemoveTask()
+    }
+
+    private fun redirect() {
         lifecycleScope.launch(Dispatchers.Main.immediate) {
             val decision = classifyEntry(intent) { false }
             val target = installZipRedirectIntent(intent, this@InstallZipComposeActivity, decision)
-            if (target != null) startActivity(target)
+            if (target != null) startPassingGrant(target, ::startActivity)
             finish()
         }
     }

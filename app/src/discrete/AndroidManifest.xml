@@ -37,11 +37,6 @@
             android:exported="false"
             tools:replace="android:label,android:exported"
             />
-        <activity
-            android:name="net.bible.android.view.activity.base.ErrorActivity"
-            android:exported="false"
-            tools:replace="android:exported"
-            />
     </application>
 
 </manifest>
