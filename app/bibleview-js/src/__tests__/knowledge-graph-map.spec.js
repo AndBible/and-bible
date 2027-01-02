@@ -520,8 +520,10 @@ describe("the names", () => {
             const item = this.closest(".kg-map-place, .kg-map-candidate");
             const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
             const wide = classList.contains("kg-name-short") ? 70 : at[name][2] ?? 70;
-            // The name begins 28 from the left of the element, or ends 28 from its right.
-            return [wide, 20, classList.contains("kg-name-left") ? 2 - wide : 28];
+            // The name begins 28 from the left of the element, or ends 28 from its right. Above or below the mark it begins in
+            // the middle: that it is then drawn half its width further left is not in offsetLeft.
+            const isUpright = classList.contains("kg-name-above") || classList.contains("kg-name-below");
+            return [wide, 20, isUpright ? 15 : classList.contains("kg-name-left") ? 2 - wide : 28];
         };
         ["offsetWidth", "offsetHeight", "offsetLeft"].forEach((property, i) =>
             vi.spyOn(HTMLElement.prototype, property, "get").mockImplementation(function () { return layout.call(this)[i]; }));
