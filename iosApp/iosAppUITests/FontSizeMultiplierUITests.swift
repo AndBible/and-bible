@@ -5,9 +5,9 @@ final class FontSizeMultiplierUITests: RealAppUITestCase {
 
     /// A first launch can cover the reading view with the release notice.
     private func requireReading(_ app: XCUIApplication) {
-        let host = element(app, "reading-host"), close = app.buttons["Close"].firstMatch
+        let host = element(app, "reading-host")
         _ = waitUntil(timeout: 90) {
-            if close.exists && app.staticTexts["Your Bible, now on every device"].exists { close.tap() }
+            self.dismissProvisioningReleaseNotice(app)
             return host.exists
         }
         harnessRequire(host.exists, app, "Reading host")
@@ -68,7 +68,7 @@ final class FontSizeMultiplierUITests: RealAppUITestCase {
     }
 
     /// #4458: WebKit on iPhone enlarges the text of a page in landscape unless the page forbids it. The words of a verse
-    /// are as wide and as tall on a phone on its side as upright.
+    /// are as wide and as tall on a phone on its side as upright. Only an iPhone can fail this: an iPad does not enlarge.
     func testTurningTheDeviceKeepsTheTextSize() {
         let device = XCUIDevice.shared
         addTeardownBlock { device.orientation = .portrait }
@@ -92,6 +92,8 @@ final class FontSizeMultiplierUITests: RealAppUITestCase {
         harnessRequire(portrait.count == 4, app, "John 3:16 DOM baseline")
         device.orientation = .landscapeLeft
         _ = waitUntil(timeout: 4) { false }
+        let pane = element(app, "reading-host").frame
+        harnessRequire(pane.width > pane.height, app, "The app turned to landscape")
         let landscape = measure("text-size-landscape")
         harnessRequire(landscape.count == 4, app, "John 3:16 DOM geometry in landscape")
         for (upright, turned) in zip(portrait, landscape) {
