@@ -20,6 +20,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.discrete.CalculatorComposeActivity
@@ -57,12 +58,23 @@ class InstallZipPinTest {
         CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
     }
 
-    private fun share(file: Uri): ActivityController<InstallZipComposeActivity> {
+    /** A share as a sender builds it; with the same type, two of them differ only in what Android does not compare. */
+    private fun shareIntent(file: Uri): Intent {
         val intent = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, file)
+            .setClass(ApplicationProvider.getApplicationContext(), InstallZipComposeActivity::class.java)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         intent.clipData = ClipData.newRawUri("module", file)
-        return Robolectric.buildActivity(InstallZipComposeActivity::class.java, intent).also { screens += it }.create().start()
+        return intent
     }
+
+    /** Opens the entry in the task of the app that shares, unless [taskRoot]. */
+    private fun open(intent: Intent, taskRoot: Boolean = false): ActivityController<InstallZipComposeActivity> {
+        val controller = Robolectric.buildActivity(InstallZipComposeActivity::class.java, intent).also { screens += it }
+        shadowOf(controller.get()).setIsTaskRoot(taskRoot)
+        return controller.create().start()
+    }
+
+    private fun share(file: Uri) = open(shareIntent(file))
 
     /** The request code with which the calculator, and nothing else, was started. */
     private fun calculatorRequest(activity: Activity): Int {
@@ -114,7 +126,7 @@ class InstallZipPinTest {
             val state = android.os.Bundle()
             first.saveInstanceState(state)
             val again = Robolectric.buildActivity(InstallZipComposeActivity::class.java, first.get().intent).also { screens += it }
-                .create(state).start().get()
+                .also { shadowOf(it.get()).setIsTaskRoot(true) }.create(state).start().get()
             assertNull("the calculator is not started twice", shadowOf(again).nextStartedActivity)
             assertFalse(again.isFinishing)
             answer(again, request, result)
@@ -122,6 +134,26 @@ class InstallZipPinTest {
             else assertNull(shadowOf(again).nextStartedActivity)
             assertTrue(again.isFinishing)
         }
+    }
+
+    /**
+     * Android only brings a task to the front, delivering nothing, when a new intent equals (filterEquals) the one the task
+     * was started with. The PIN would then install the earlier file.
+     */
+    @Test fun aShareThatStartsItsOwnTaskDoesNotBecomeItsIdentity() {
+        val first = open(shareIntent(file), taskRoot = true).get()
+        val restart = shadowOf(first).nextStartedActivity!!
+        assertEquals(InstallZipComposeActivity::class.java.name, restart.component?.className)
+        assertTrue(first.isFinishing)
+        assertFalse("the next share is delivered", restart.filterEquals(shareIntent(otherFile)))
+        val second = shadowOf(open(shareIntent(file), taskRoot = true).get()).nextStartedActivity!!
+        assertFalse("also a later start of this kind", restart.filterEquals(second))
+        val ownTask = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        assertEquals(ownTask, restart.flags and ownTask)
+
+        val again = open(restart, taskRoot = true).get()
+        answer(again, calculatorRequest(again), Activity.RESULT_OK)
+        assertForwarded(file, again)
     }
 
     @Test fun aSecondShareAsksForItself() {

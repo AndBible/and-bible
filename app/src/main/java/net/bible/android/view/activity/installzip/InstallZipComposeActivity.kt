@@ -36,6 +36,7 @@ import net.bible.service.installzip.InstallJobState
 import net.bible.service.installzip.InstallPhase
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedui.installzip.InstallUiState
+import java.util.UUID
 
 /**
  * Pure entry-dispatch decision, computed from the launching [Intent] alone (mirrors classic
@@ -216,6 +217,9 @@ internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): S
     return if (error.kind == InstallError.STORAGE_FULL) "${context.getString(R.string.storage_full_title)}\n$message" else message
 }
 
+/** Starts the category that gives a task of [InstallZipComposeActivity] an identity of its own. */
+private const val OWN_TASK_CATEGORY = "net.bible.android.category.INSTALL_PIN."
+
 /**
  * The app's EXPORTED entry for module files (slice 8 §3.2): a file manager's "open with", the Share sheet or any
  * ACTION_VIEW on a .zip/.epub/.ttf lands here (filters in `src/standard/AndroidManifest.xml`; discrete overrides
@@ -228,6 +232,10 @@ internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): S
  * asks for the PIN before it does anything with the file (#4176), and finishes without one. It stays alive under the
  * calculator, which keeps the sender's grant to read the file; the answer reaches it also after a recreation or the death
  * of the process (the activity result registry saves the request). Each share has its own instance and its own PIN.
+ *
+ * A share that started a task of its own would be that task's identity while the PIN is waited for: Android compares it
+ * with a new intent without the extras (`filterEquals`), and for an equal one only brings the task to the front. The PIN
+ * would then install the earlier file, so the task is started anew with an intent that equals no share.
  *
  * [classifyEntry] runs with `isStudyPadExport = { false }`: the redirect needs only the URIs and validity; the
  * destination re-classifies with the real manifest peek ([classifyInstallZipRoute]). `Main.immediate` so the
@@ -242,7 +250,18 @@ class InstallZipComposeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (!CommonUtils.showCalculator) redirect()
         // Recreated: the calculator is already open, and its answer comes here.
-        else if (savedInstanceState == null) askPin.launch(ScreenLauncher.intentFor(this, Screen.Calculator))
+        else if (savedInstanceState != null) return
+        else if (isTaskRoot && intent.categories.orEmpty().none { it.startsWith(OWN_TASK_CATEGORY) }) restartInOwnTask()
+        else askPin.launch(ScreenLauncher.intentFor(this, Screen.Calculator))
+    }
+
+    private fun restartInOwnTask() {
+        startActivity(Intent(intent).apply {
+            // The copy grants the file again; a category of an intent with a component plays no part in resolving it.
+            addCategory(OWN_TASK_CATEGORY + UUID.randomUUID())
+            flags = (intent.flags and URI_GRANT_FLAGS) or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        })
+        finishAndRemoveTask()
     }
 
     private fun redirect() {
