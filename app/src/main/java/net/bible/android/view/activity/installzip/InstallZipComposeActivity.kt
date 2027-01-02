@@ -22,11 +22,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.bible.android.activity.R
+import net.bible.android.view.Screen
+import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.CommonUtils
 import net.bible.service.installzip.DecisionRequest
 import net.bible.service.installzip.InstallJobState
 import net.bible.service.installzip.InstallPhase
@@ -220,17 +224,28 @@ internal fun resolveErrorMessage(context: Context, error: InstallPhase.Error): S
  * caller: the redirect is a plain `startActivity` without `FLAG_ACTIVITY_FORWARD_RESULT`, and this Activity has
  * already finished, so delivering an external result is not a supported contract of this entry.
  *
- * A plain [ComponentActivity], not an `ActivityBase`: it draws nothing, initialises nothing and never resumes
- * from a pause -- which also means it never triggers the calculator, exactly like the Activity it replaces
- * (the external-install calculator bypass is recorded, not fixed; spec §2.1).
+ * A plain [ComponentActivity], not an `ActivityBase`: it draws nothing and initialises nothing. With the calculator on it
+ * asks for the PIN before it does anything with the file (#4176), and finishes without one. It stays alive under the
+ * calculator, which keeps the sender's grant to read the file; the answer reaches it also after a recreation or the death
+ * of the process (the activity result registry saves the request). Each share has its own instance and its own PIN.
  *
  * [classifyEntry] runs with `isStudyPadExport = { false }`: the redirect needs only the URIs and validity; the
  * destination re-classifies with the real manifest peek ([classifyInstallZipRoute]). `Main.immediate` so the
- * whole redirect completes inside `onCreate`.
+ * whole redirect completes inside `onCreate` when no PIN is asked.
  */
 class InstallZipComposeActivity : ComponentActivity() {
+    private val askPin = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) redirect() else finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!CommonUtils.showCalculator) redirect()
+        // Recreated: the calculator is already open, and its answer comes here.
+        else if (savedInstanceState == null) askPin.launch(ScreenLauncher.intentFor(this, Screen.Calculator))
+    }
+
+    private fun redirect() {
         lifecycleScope.launch(Dispatchers.Main.immediate) {
             val decision = classifyEntry(intent) { false }
             val target = installZipRedirectIntent(intent, this@InstallZipComposeActivity, decision)

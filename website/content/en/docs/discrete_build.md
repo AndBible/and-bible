@@ -46,6 +46,9 @@ While the calculator is on, a headset button cannot start speech until the app h
 been opened; it works as usual once the app is running. Error notifications have no
 **Report** button then.
 
+With the calculator on in the standard Android build, sharing a module file to the
+app or opening one with it asks for the PIN first. Nothing is installed without it.
+
 The discrete build does not accept module files shared or opened from other apps.
 To install a module file, unlock the app and use its internal installation command.
 

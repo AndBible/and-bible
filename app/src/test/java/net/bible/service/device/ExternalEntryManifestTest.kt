@@ -97,7 +97,7 @@ class ExternalEntryManifestTest {
             Exported("net.bible.android.activity.StartupActivity", null,
                 "launcher icon and read.andbible.org links; asks for the PIN before anything opens"),
             Exported("net.bible.android.view.activity.installzip.InstallZipComposeActivity", null,
-                "module files shared or opened from another app"),
+                "module files shared or opened from another app; asks for the PIN before it goes on"),
             Exported("net.bible.android.view.widget.VerseWidgetConfigActivity", null,
                 "the home screen opens it to configure a Verse widget"),
             Exported("net.bible.android.view.widget.VerseWidgetReceiver", null, WIDGET),
