@@ -182,4 +182,21 @@ class GlobalTextDisplaySettingsStoreTest {
         assertEquals("a change after the restore is saved", settings(3), stored())
         old.close()
     }
+
+    /**
+     * #4476: the restore was announced while the databases did not open, and the recovery question opened them again
+     * without another announcement. Later changes must be saved.
+     */
+    @Test fun changesAreSavedAfterTheDatabaseWasReopenedByTheRecoveryQuestion() = runBlocking {
+        store.load()
+        val old = db
+        db = Room.inMemoryDatabaseBuilder(application, WorkspaceDatabase::class.java).setDriver(sqliteDriverFactory()).build()
+        writeBehindTheStore(settings(7))
+        store.load() // the start after the question
+        settle()
+        assertEquals(settings(7), store.current)
+        store.set(settings(3)); settle()
+        assertEquals(settings(3), stored())
+        old.close()
+    }
 }

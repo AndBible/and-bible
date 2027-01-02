@@ -52,12 +52,14 @@ class GlobalTextDisplaySettingsStore(
     /**
      * Reads the row once. Writes made before this ran ([set], [update]) are held as transforms and applied here to the
      * real row, so a one-field setter on a not-yet-loaded store cannot persist defaults over the other fields.
-     * Idempotent: later calls only make sure observation is running.
+     * Later calls only make sure observation is running, and read the row again when another database has been opened
+     * without an announcement that could be followed (the recovery question after a restore, #4476).
      */
     suspend fun load() {
         val from = dao()
         val row = from.get()?.textDisplaySettings
-        synchronized(lock) { // L1-common-ok: atomicfu lock
+        val reopened = synchronized(lock) { // L1-common-ok: atomicfu lock
+            val otherDatabase = loaded && from !== source
             if (!loaded) {
                 loaded = true
                 source = from
@@ -67,6 +69,11 @@ class GlobalTextDisplaySettingsStore(
                     commit(applied)
                 } else snapshot = row
             }
+            otherDatabase
+        }
+        if (reopened) {
+            generation.value++
+            reload()
         }
         startObserving()
     }
@@ -145,8 +152,12 @@ class GlobalTextDisplaySettingsStore(
             try {
                 DatabaseContainer.keepOpen {
                     val to = dao()
-                    val current = synchronized(lock) { epoch == replacementEpoch && to === source } // L1-common-ok: atomicfu lock
-                    if (current) to.set(GlobalTextDisplaySettings(textDisplaySettings = copy))
+                    val (announced, otherDatabase) = synchronized(lock) { (epoch != replacementEpoch) to (to !== source) } // L1-common-ok: atomicfu lock
+                    if (!announced && !otherDatabase) to.set(GlobalTextDisplaySettings(textDisplaySettings = copy))
+                    else {
+                        Log.w(TAG, "Dropped a change from before the database was replaced")
+                        if (!announced) reload() // so that the next change is saved, whatever becomes of the announcement
+                    }
                 }
             } finally {
                 synchronized(lock) { pendingWrites-- } // L1-common-ok: atomicfu lock
