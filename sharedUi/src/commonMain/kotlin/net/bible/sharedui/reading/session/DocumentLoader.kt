@@ -157,7 +157,7 @@ class DocumentLoader(
     private fun emit(call: JsCall) = session.emit(call)
 
     suspend fun refreshFavouriteLabels() {
-        favouriteLabels.refresh { session.bookmarkControl.favouriteLabels().map { it.id } }
+        favouriteLabels.refresh { DatabaseContainer.keepOpen { session.bookmarkControl.favouriteLabels().map { it.id } } }
     }
 
     suspend fun loadDocument(
@@ -203,11 +203,14 @@ class DocumentLoader(
             Triple(loadKey, loadAnchor, loadHtmlId)
         }
         val bookmarkControl = session.bookmarkControl
-        bookmarkControl.labelUnlabelled()
-        bookmarkControl.speakLabel()
-        bookmarkControl.paragraphBreakLabel()
-        val overrides = DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId).associateBy { it.labelId }
-        val labels = bookmarkControl.assignableLabels().map { it.withStyleOverrides(overrides[it.id]) }
+        // A window loads at any time, also while a restore or a sync closes the databases (#4460).
+        val (overrides, labels) = DatabaseContainer.keepOpen {
+            bookmarkControl.labelUnlabelled()
+            bookmarkControl.speakLabel()
+            bookmarkControl.paragraphBreakLabel()
+            val overrides = DatabaseContainer.instance.workspaceDb.workspaceDao().labelOverrides(workspaceId).associateBy { it.labelId }
+            overrides to bookmarkControl.assignableLabels().map { it.withStyleOverrides(overrides[it.id]) }
+        }
         var docStr = withContext(Dispatchers.IO) { document.contentJson() }
         // This independent cache replays concurrent bookmark changes; populate before first config.
         refreshFavouriteLabels()
@@ -616,7 +619,9 @@ class DocumentLoader(
                             val verse = cursor as? Verse ?: return@withContext null
                             if (forward) commentary.nextBlockStart(verse, book) else commentary.prevBlockStart(verse, book)
                         } else {
-                            generalPage!!.getKeyPlus(cursor, if (forward) 1 else -1, book).takeIf { it != cursor }
+                            net.bible.service.sword.mydocument.keepOpenForText(book) {
+                                generalPage!!.getKeyPlus(cursor, if (forward) 1 else -1, book).takeIf { it != cursor }
+                            }
                         }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {

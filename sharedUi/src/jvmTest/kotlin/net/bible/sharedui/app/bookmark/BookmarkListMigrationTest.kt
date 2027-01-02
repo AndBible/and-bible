@@ -62,7 +62,7 @@ class BookmarkListMigrationTest {
     fun sortSearchAndNotesFlow() {
         assertNull(KoinPlatform.getKoinOrNull())
         val main = Executors.newSingleThreadExecutor { Thread(it, "bookmark-test-main").apply { isDaemon = true } }.asCoroutineDispatcher()
-        val root = Files.createTempDirectory("bookmark-list")
+        val root = net.bible.sharedui.guardedTestRoot("bookmark-list")
         val previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         fun field(name: String) = (runCatching { CWProject::class.java.getDeclaredField(name) }.getOrNull()
             ?: CWProject.Companion::class.java.getDeclaredField(name)).apply { isAccessible = true }
@@ -195,7 +195,7 @@ class BookmarkListMigrationTest {
         } finally {
             scope.cancel()
             runBlocking { withContext(main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
             previousHost?.let { DatabaseContainer.installHost(it) }
@@ -208,6 +208,7 @@ class BookmarkListMigrationTest {
             root.toFile().deleteRecursively()
             Dispatchers.resetMain()
             main.close()
+            net.bible.sharedui.requireNoSqliteViolations() // last: it must not keep the globals from being put back
         }
     }
 }

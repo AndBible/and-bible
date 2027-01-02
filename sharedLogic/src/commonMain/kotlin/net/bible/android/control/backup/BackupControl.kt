@@ -906,9 +906,10 @@ class BackupControl(
 
     /**
      * Saves the open windows, flushes queued settings writes, vacuums and checkpoints the databases when they are
-     * open, then zips them ([zipDatabaseFiles]).
+     * open, then zips them ([zipDatabaseFiles]). Waits for a running sync pass, and tells the user: while "Merge data"
+     * runs, the files hold only the cloud's data (#4488). So never call it from inside a pass or a replacement.
      */
-    suspend fun makeDatabaseBackupFile(): Path? {
+    suspend fun makeDatabaseBackupFile(): Path? = withoutSyncPasses {
         undoInterruptedRestore()
         if(env.isInitialized && DatabaseContainer.ready) {
             // The live snapshot stops speech, whose platform cleanup must run on Main.
@@ -920,14 +921,18 @@ class BackupControl(
             DatabaseContainer.vacuum()
             DatabaseContainer.sync()
         }
-        return zipDatabaseFiles()
+        zipDatabaseFiles()
     }
+
+    /** [CloudSync.withoutSyncPasses], telling the user when it has to wait. */
+    private suspend fun <T> withoutSyncPasses(block: suspend () -> T): T =
+        cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }, block)
 
     /**
      * Zips the database files as they are on disk, with the backup manifest; null when there are none. Without
      * [makeDatabaseBackupFile]'s vacuum and checkpoint: the pre-migration safety backup runs while the container is
      * still being built, when the databases are not open yet. Throws [RestoreFailedException] rather than zip files
-     * that a cut-off restore left half replaced.
+     * that a cut-off restore left half replaced. Never waits for a sync pass: a pass may be what opens the container.
      */
     fun zipDatabaseFiles(): Path? {
         undoInterruptedRestore()
@@ -1060,7 +1065,7 @@ class BackupControl(
             turnOff()
         }
         // Also for data that is not synchronized: a pass reads and writes the settings, and joins with every database open.
-        return cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }) {
+        return withoutSyncPasses {
             turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
             replace()
         }
@@ -1293,6 +1298,7 @@ class BackupControl(
                         var skippedAddonItems = 0L
                         var section: String? = null // the one being worked on, for the error
                         var openingAll = false
+                        var undone: Boolean? = null // known when the swap itself failed
                         try {
                             if (names.isNotEmpty()) {
                                 replacement.prepare()
@@ -1301,13 +1307,21 @@ class BackupControl(
                                     replacement.stage(f, fileName, consume = true)
                                 }
                                 section = null
-                                for (fileName in names) {
-                                    Log.i(TAG, "Restoring $fileName")
-                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance // open it before, as that is slow
+                                DatabaseContainer.closingForReplaceOwned(token) {
+                                    try {
+                                        for (fileName in names) {
+                                            Log.i(TAG, "Restoring $fileName")
+                                            if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(fileName, token)
+                                        }
+                                        replacement.replace()
+                                        DatabaseContainer.resetOwned(token)
+                                    } catch (e: Throwable) {
+                                        undone = undoReplacement(replacement, token, e) // before anything can open the files again
+                                        throw e
+                                    }
                                 }
-                                replacement.replace()
-                            }
-                            DatabaseContainer.resetOwned(token)
+                            } else DatabaseContainer.resetOwned(token)
                             // Room migrates a database on its first access: do it while the old file can still be put back.
                             // The opening of the container already does it for several, so it cannot tell the one at fault.
                             if (DatabaseContainer.ready) {
@@ -1334,7 +1348,7 @@ class BackupControl(
                             // The host may already be destroyed when this fails; the log is the only trace of the failed commit.
                             Log.e(TAG, "Zip restore failed while committing $names", e)
                             if (openingAll && e is Exception && !isDiskFull(e)) section = names.firstOrNull { !restoredFileOpens(it) }
-                            dataAsBefore = undoReplacement(replacement, token, e)
+                            dataAsBefore = undone ?: undoReplacement(replacement, token, e)
                             if (e !is Exception || e is kotlin.coroutines.cancellation.CancellationException) throw e
                             // Leaving a section out helps only when others remain, and none is at fault for a full disk.
                             val canLeaveOut = plan.toRestore.size + plan.toImport.size > 1 && !isDiskFull(e)
@@ -1835,15 +1849,14 @@ class BackupControl(
                             // Prompts and admission stay cancellable; once the file is deleted the reset must be finished.
                             currentCoroutineContext().ensureActive()
                             withContext(NonCancellable) {
-                                if (DatabaseContainer.ready) {
-                                    DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                                if (DatabaseContainer.ready) DatabaseContainer.instance // open it before, as that is slow
+                                DatabaseContainer.closingForReplaceOwned(token) {
+                                    if (DatabaseContainer.ready) DatabaseContainer.instance.closeForReplaceOwned(dbFileName, token)
+                                    setUnfinishedMergeAside(dbFileName)
+                                    dataAsBefore = false
+                                    deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
+                                    DatabaseContainer.resetOwned(token)
                                 }
-
-                                setUnfinishedMergeAside(dbFileName)
-                                dataAsBefore = false
-                                deleteAppDatabase(dbFileName) // the file, its journal/WAL leftovers and Room's .lck
-
-                                DatabaseContainer.resetOwned(token)
                                 if (DatabaseContainer.ready) {
                                     DatabaseContainer.instance
                                     if (syncCategory != null) {

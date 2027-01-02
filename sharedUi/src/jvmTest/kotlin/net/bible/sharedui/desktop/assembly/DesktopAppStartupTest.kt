@@ -97,12 +97,13 @@ class DesktopAppStartupTest {
         Dispatchers.setMain(mainThread)
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         restoreCwProject = snapshotCwProject()
-        root = Files.createTempDirectory("desktop-startup")
+        root = net.bible.sharedui.guardedTestRoot("desktop-startup")
     }
 
     @AfterTest fun after() {
         try {
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             // A start here may have established JSword's project home inside [root]; later test classes in this JVM
@@ -786,7 +787,7 @@ class DesktopAppStartupTest {
         assertFalse(DatabaseContainer.ready)
         // And a new start in a fresh directory works again.
         root.toFile().deleteRecursively()
-        root = Files.createTempDirectory("desktop-startup")
+        root = net.bible.sharedui.guardedTestRoot("desktop-startup")
         assertEquals(StartupPhase.Ready, start())
     }
 
@@ -814,6 +815,7 @@ class DesktopAppStartupTest {
             reading.resetForTest()
             net.bible.service.startup.ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
             assertEquals(StartupPhase.Ready, start(paths))
             reading.ensure(HostStartup.stringTable)
             val restored = KoinPlatform.getKoin().get<net.bible.android.control.page.window.WindowControl>().windowRepository

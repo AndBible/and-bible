@@ -817,4 +817,31 @@ class MergeJoinFlowTest {
         assertEquals(setOf("t-from-b"), labelNames())
         assertEquals(emptyList<String>(), mergeTempFiles())
     }
+
+    /** #4488: while the merge runs, the live file holds the cloud's data only. A backup made then lacked this device's rows. */
+    @Test fun aBackupAskedForDuringAMergeHasThisDevicesData() = runTest(testDispatcher, timeout = 120.seconds) {
+        val (_, adapterA) = signedInAdapters()
+        val a = deviceA()
+        a.addLabel("t-from-a")
+        publishFromA(a, adapterA)
+        bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
+        val backup = net.bible.test.testBackupControl() // Koin's keeps the database folder of the first test of the JVM
+        var made: kotlinx.coroutines.Deferred<okio.Path?>? = null
+        cloud.mergeStageHookForTest = { s ->
+            if (s == "afterPatches") {
+                val started = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).async { backup.makeDatabaseBackupFile() }
+                made = started
+                withContext(Dispatchers.Default) { kotlinx.coroutines.withTimeoutOrNull(3_000) { started.join() } }
+            }
+        }
+        syncAnswering(choice = "merge")
+        val run = checkNotNull(made) { "sanity: the merge never got there" }
+        while (!run.isCompleted) { advanceUntilIdle(); withContext(Dispatchers.Default) { delay(10) } }
+        val zip = checkNotNull(run.await()).toFile()
+        val copy = File.createTempFile("from-backup-", ".sqlite3", CommonUtils.tmpDir).also { files += it }
+        java.util.zip.ZipFile(zip).use { z -> z.getInputStream(z.getEntry("db/${category.filename}")).use { input -> copy.outputStream().use { input.copyTo(it) } } }
+        val names = openSqlite(copy.absolutePath).use { c -> c.prepare("SELECT name FROM Label WHERE name LIKE 't-%'").use { st -> buildSet { while (st.step()) add(st.getText(0)) } } }
+        assertEquals(setOf("t-from-a", "t-from-b"), names)
+        zip.delete()
+    }
 }

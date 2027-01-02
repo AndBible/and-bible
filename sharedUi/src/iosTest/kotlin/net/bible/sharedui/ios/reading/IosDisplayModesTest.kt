@@ -119,7 +119,7 @@ class IosDisplayModesTest {
         } finally {
             HostReadingWindows.resetForTest()
             IosReadingWebViews.resetForTest()
-            HostReadingReady.resetForTest()
+            awaitOnMain { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             runBlocking { IosAppStartup.resetForTest() }
         }

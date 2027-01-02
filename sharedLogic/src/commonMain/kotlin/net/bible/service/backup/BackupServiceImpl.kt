@@ -20,6 +20,7 @@ package net.bible.service.backup
 import net.bible.android.control.backup.isIncompleteBackup
 import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.IO
+import net.bible.service.db.DatabaseContainer
 import net.bible.sharedcore.log.Log
 import okio.FileSystem
 import okio.Path.Companion.toPath
@@ -112,7 +113,8 @@ class BackupServiceImpl(
         // Fix batch 1 section 2.4 (F103): the crash sheet opens this screen before DB init, where the
         // settings setters throw DataBaseNotReady. Classic BackupActivity simply did not save then;
         // BackupController keeps the value as screen state and hands it to backup()/restore().
-        if (!env.isInitialized) return
+        // The databases are also closed on the recovery screen of an app that was running (#4476).
+        if (!env.isInitialized || !DatabaseContainer.ready) return
         val key = when (kind) {
             ToggleKind.BackupApp -> KEY_BACKUP_APPLICATION
             ToggleKind.BackupDatabase -> KEY_BACKUP_DATABASE

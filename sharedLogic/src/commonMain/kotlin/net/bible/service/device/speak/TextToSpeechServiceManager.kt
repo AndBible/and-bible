@@ -36,6 +36,7 @@ import net.bible.android.control.speak.SpeakSettingsChange
 import net.bible.android.control.speak.load
 import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.database.bookmarks.SpeakSettings
+import net.bible.service.db.DatabaseContainer
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.mydocument.myDocumentId
@@ -493,8 +494,7 @@ class TextToSpeechServiceManager constructor(
         if (!doc.isMyDocument) return null
         val documentId = doc.myDocumentId ?: return null
         val pageKey = key.key?.getOsisRef() ?: return null
-        val dao = myDocumentDao()
-        return dao.pageByKey(documentId, pageKey)?.languageCode
+        return DatabaseContainer.keepOpen { myDocumentDao().pageByKey(documentId, pageKey) }?.languageCode
     }
 
     private fun getDefaultCountryCode(language: String): String? {

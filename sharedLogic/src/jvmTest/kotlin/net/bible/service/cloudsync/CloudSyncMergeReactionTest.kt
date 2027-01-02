@@ -1,5 +1,7 @@
 package net.bible.service.cloudsync
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1990,5 +1992,26 @@ class CloudSyncMergeReactionTest {
     private companion object {
         const val PLAN = "y1ntpspr"
         const val DOCUMENT_KEY = "mydocument-sync"
+    }
+
+    /** A bookmark write that waited for the swap lands in the cloud's copy only when its sync state is ready: it must be uploaded. */
+    @Test fun aWriteHeldBackByACopyFromTheCloudIsLoggedForUpload() = withFixture { f ->
+        val bookmarks = SyncableDatabaseDefinition.BOOKMARKS
+        val dao = { DatabaseContainer.instance.bookmarkDb.bookmarkDao() }
+        f.cloudHas(bookmarks, { dao().insert(BookmarkEntities.Label(name = "cloud")) })
+        val label = BookmarkEntities.Label(name = "written during the copy")
+        var write: kotlinx.coroutines.Deferred<Unit>? = null
+        f.cloud.mergeStageHookForTest = { if (it == "swapped") {
+            val started = CoroutineScope(SupervisorJob() + Dispatchers.IO).async { DatabaseContainer.keepOpen { dao().insert(label) }; Unit }
+            write = started
+            // The pause after a write that got in: its time must be clearly below the watermark set next.
+            withContext(Dispatchers.Default) { withTimeoutOrNull(1_000) { started.join() }; delay(50) }
+        } }
+        f.join(bookmarks, InitialOperation.FETCH_INITIAL)
+        assertNotNull(write, "sanity").await()
+        assertEquals(label.name, dao().labelById(label.id)?.name)
+        val entry = f.db(bookmarks).dao.findLogEntries("Label", "UPSERT").singleOrNull { it.entityId1 == label.id }
+        assertNotNull(entry, "no log entry: the write would never be uploaded")
+        assertTrue(entry.lastUpdated > assertNotNull(f.db(bookmarks).dao.getLong(LAST_PATCH_WRITTEN_KEY)))
     }
 }

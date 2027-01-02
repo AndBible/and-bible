@@ -88,15 +88,16 @@ class SyncedBookmarkReachesOpenPaneTest {
         previousHost = runCatching { DatabaseContainer.host }.getOrNull()
         // Drop BookmarkControls of earlier desktop startups in this JVM: only this test's control may hear the sync.
         previousBookmarksSynced = DatabaseContainer.resetBookmarksSyncedForTest()
-        root = Files.createTempDirectory("synced-bookmark-pane")
+        root = net.bible.sharedui.guardedTestRoot("synced-bookmark-pane")
     }
 
     @AfterTest fun tearDown() {
         try {
             runBlocking { withContext(Dispatchers.Main) { HostReadingWindows.resetForTest() } }
-            HostReadingReady.resetForTest()
+            kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
             ReadingAppInit.resetForTest()
             DesktopAppStartup.resetForTest()
+            net.bible.sharedui.requireNoSqliteViolations()
         } finally {
             previousHost?.let { DatabaseContainer.installHost(it) }
             previousBookmarksSynced?.let { DatabaseContainer.restoreBookmarksSyncedForTest(it) }

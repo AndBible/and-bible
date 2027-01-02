@@ -221,23 +221,66 @@ class ReadingHostSyncAndRestoreEventsTest {
     @Test
     fun aRestoreThatLeftNothingToOpenGoesToTheRecoveryQuestion() {
         val activity = readingHost().get()
+        awaitReadingComposed(activity)
         while (shadowOf(activity).nextStartedActivity != null) Unit
         activity.intent = NavHostComposeActivity.intentFor(activity, net.bible.sharedcore.nav.NavRoutes.installZip())
             .setAction(android.content.Intent.ACTION_VIEW).setData(android.net.Uri.parse("content://files/module.zip"))
+        withDatabasesThatDoNotOpen {
+            DatabaseContainer.notifyDatabaseRestored()
+            idleMain()
+        }
+        assertHandedOverToRecovery(activity)
+    }
+
+    /**
+     * #4476: the reading view reads settings while it composes. A frame between the failed restore and the recovery
+     * question then met the databases that do not open, and the exception ended the composition: the app crashed.
+     */
+    @Test
+    fun aFrameDrawnWhileTheDatabasesDoNotOpenDoesNotCrashTheHost() {
+        val activity = readingHost().get()
+        awaitReadingComposed(activity)
+        while (shadowOf(activity).nextStartedActivity != null) Unit
+        // Asks for a new composition; its frame comes only when the main looper runs again.
+        assertNotNull(activity.readingCommands.composeReadingViewHost).refreshHostedState(rebuildComposition = true)
+        withDatabasesThatDoNotOpen {
+            idleMain() // the frame, before the restore is announced
+            DatabaseContainer.notifyDatabaseRestored()
+            idleMain()
+        }
+        assertHandedOverToRecovery(activity)
+    }
+
+    /** Waits for the first composition, which runs only after the start settings came from another thread. */
+    private fun awaitReadingComposed(activity: NavHostComposeActivity) {
+        net.bible.test.awaitHostCondition("the reading host did not compose") { activity.startStageForTest == "nav controller published" }
+        idleMain()
+    }
+
+    /** Runs [block] with databases that do not open, as after a restore that could not be undone; no exception may escape. */
+    private fun withDatabasesThatDoNotOpen(block: () -> Unit) {
         val corrupt = net.bible.service.db.CorruptDatabasesException(
             listOf(net.bible.service.db.CorruptDatabase("workspaces.sqlite3", "workspaces.sqlite3")),
         )
+        val uncaught = java.util.concurrent.ConcurrentLinkedQueue<Throwable>()
+        val main = Thread.currentThread()
+        val realHandler = main.uncaughtExceptionHandler
         val realFactory = DatabaseContainer.containerFactory
         val open = DatabaseContainer.detachInstanceForTest()
         try {
+            main.setUncaughtExceptionHandler { _, e -> uncaught += e }
             DatabaseContainer.containerFactory = { throw corrupt }
-            DatabaseContainer.notifyDatabaseRestored()
-            idleMain()
+            block()
         } finally {
             DatabaseContainer.forgetCorruption()
             if (open != null) { DatabaseContainer.containerFactory = { open }; DatabaseContainer.instance } // open again
             DatabaseContainer.containerFactory = realFactory
+            main.uncaughtExceptionHandler = realHandler
         }
+        assertEquals(emptyList(), uncaught.toList(), "an uncaught exception crashes the app")
+    }
+
+    private fun assertHandedOverToRecovery(activity: NavHostComposeActivity) {
         assertTrue(activity.isFinishing, "the reading host must hand over")
         val recovery = shadowOf(activity).nextStartedActivity
         net.bible.test.assertOpensStartup(activity, recovery)
@@ -247,7 +290,6 @@ class ReadingHostSyncAndRestoreEventsTest {
         )
         assertEquals(null, recovery.data, "nor take the file for a link")
     }
-
 
     /**
      * Classic: `bookmarkControl.reset(); bibleViewFactory.clear(); windowSync.setResyncRequired();
