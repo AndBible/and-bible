@@ -44,6 +44,9 @@ sealed interface KgAvailability {
 interface KnowledgeGraph {
     val availability: StateFlow<KgAvailability>
 
+    /** The initials of the add-on that the graph in use comes from, null when none is installed. */
+    val moduleInitials: String? get() = null
+
     /**
      * The GeoJSON text of the base map of the graph in use, read from its file at every call. Null when there is none or
      * it cannot be read, also when the file is larger than 1,000,000 bytes. The text is unchecked data of the module's
@@ -167,6 +170,7 @@ class KnowledgeGraphService(
     private val state = MutableStateFlow<KgAvailability>(KgAvailability.Absent)
 
     override val availability: StateFlow<KgAvailability> = state.asStateFlow()
+    override val moduleInitials: String? get() = graph?.addon?.initials
 
     /** Looks at the installed add-ons again. True when the graph in use, or a language module of it, changed, appeared or went. */
     fun refresh(): Boolean {

@@ -16,6 +16,9 @@ import net.bible.sharedcore.docs.DocsLinks
 import net.bible.sharedcore.docs.HelpLinks
 import net.bible.sharedcore.docs.SiteLinks
 import net.bible.service.download.DownloadManager
+import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
+import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
+import org.koin.mp.KoinPlatform
 
 /** Platform-neutral document metadata and the classic unlock/upgrade dialog sequence. */
 @kotlin.native.HiddenFromObjC
@@ -39,7 +42,18 @@ class DocumentDialogsCore(
             }
         } else last)
     }
-    suspend fun showAbout(document: Book) = await { AppDialogRequest.Message(null, aboutHtml(document, Books.installed().getBook(document.initials)), table().text("okay"), cancellable = false) }
+    suspend fun showAbout(document: Book) {
+        val shown = describedBook(document)
+        await { AppDialogRequest.Message(null, aboutHtml(shown, Books.installed().getBook(shown.initials)), table().text("okay"), cancellable = false) }
+    }
+
+    /**
+     * The book whose conf describes [document]. The knowledge graph's own book is made by the app, without a licence, for
+     * which SWORD's default is "Public Domain": the add-on that the graph comes from is described instead.
+     */
+    fun describedBook(
+        document: Book, graphModule: () -> String? = { KoinPlatform.getKoinOrNull()?.getOrNull<KnowledgeGraph>()?.moduleInitials },
+    ): Book = if (!document.isKnowledgeGraph) document else graphModule()?.let { Books.installed().getBook(it) } ?: document
     fun aboutHtml(document: Book, installed: Book?): String {
         var about = "<b>${document.name}</b>\n\n"
         val badDocument = document.bookMetaData.getProperty("BadDocument")

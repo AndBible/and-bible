@@ -9,7 +9,7 @@ before and after an event, and which verses tell about it.
 
 - **The knowledge graph module.** It is an add-on that you install like other documents, see
     [Download Documents](documents.md#download-documents). Without it, none of the buttons and pages
-    described here are shown.
+    described here are shown. If you have the module as a zip file, see [Load Documents](documents.md#load-documents).
 - **A Bible with Strong’s numbers**, if you want to open a page by tapping a word. For some Bibles you can install
     the numbers separately, see [Strong’s numbers as an add-on](documents.md#strongs-add-ons).
     Everything else here works with any Bible.
@@ -19,8 +19,10 @@ shown. The pages and the map need no internet connection.
 
 ## Tapping a word
 
-Tap a word that has a Strong’s number, such as the name *Abraham*. The dictionary opens as usual, and
-what the knowledge graph has about the word is in a tab beside the dictionaries:
+Open the Strong’s definition of a word that has a Strong’s number, such as the name *Abraham*: tap the word and then
+**Definition & Morphology**. If you first press the *Strong’s numbers* button in the toolbar so that the words are
+underlined, a tap on the word is enough. The dictionary opens as usual, and what the knowledge graph has about the word
+is in a tab beside the dictionaries:
 
 - **A name** has a tab with that name. It shows in short who or what it is, the closest family, the first
     events and the number of mentions. Tap **Open page** to see everything.
@@ -51,10 +53,14 @@ To hide the button, use *One-tap actions (Bibles)* in the
 
 ## The pages
 
-Every name on a page is a link to its own page, and every verse reference opens the verse. A long list shows
+Every name in a list is a link to its own page, and every verse reference in a list opens the verse. A long list shows
 its first rows; **Show all** opens the rest. The pages open in the
 [links window](windows.md) and work like other documents: you can go back, and an open page is still there when you
 restart the app.
+
+A link that you tap inside a links window opens in one more links window, unless a window is maximised. Tap the button of
+the newest one in the bottom bar to close it. If you turn off `Links window` in the application preferences, all links of
+the app, also those in Bibles, open in the window where you tap them. See [Windows](windows.md).
 
 A page shows only what the module knows. It can have:
 
@@ -100,8 +106,8 @@ broken line is uncertain, and a dotted line leads to an ancestor when the number
 ## Timeline
 
 Tap **Show timeline** on the start page for all events, or on the page of a person, place or event. The events are in
-order of time, under the Bible book that tells about them. More events appear when you scroll down; **Show earlier events**
-adds those before. On the timeline of a person or place, **Show all events** opens the full timeline.
+order of time, under the Bible book that tells about them. More events appear when you scroll down. If the timeline opens
+at a later event, **Show earlier events** adds those before. On the timeline of a person or place, **Show all events** opens the full timeline.
 
 All years are estimates, such as *about 2000 BC*. The top of the timeline tells which chronology (system of dating)
 they come from. An event without a year has none in the module.
@@ -128,8 +134,14 @@ part of a journey, or goes through a place whose position is not known. The text
 
 The knowledge graph follows the language of the app, not the language of your Bible. Names and descriptions in another
 language come from a separate language module, if there is one for your language. Install it in addition to the
-knowledge graph module. What has no translation is shown in English. In the search you can use both the
+knowledge graph module. In *Choose Document* it is listed only under the document type *Add-ons*. What has no translation is shown in English. In the search you can use both the
 translated and the English names.
+
+## Removing the module
+
+In *Choose Document*, choose the document type *Add-ons*, press and hold the row of the module and tap the trash can. The
+row **Bible Knowledge Graph** in the full list only opens the start page, so it has no trash can. Pages that are open stay
+in their windows and tell that the knowledge graph is not installed. They come back if you install the module again.
 
 ## How certain is it? {#certainty}
 

@@ -4,12 +4,15 @@ import java.lang.reflect.Proxy
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBackend
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphBook
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogRequest
 import net.bible.sharedcore.ui.dialog.AppDialogResult
 import net.bible.sharedui.strings.keyed.StringTable
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.book.BookMetaData
+import org.crosswire.jsword.book.Books
 import org.crosswire.jsword.book.sword.NullBackend
 import org.crosswire.jsword.book.sword.SwordBook
 import org.crosswire.jsword.book.sword.SwordBookMetaData
@@ -78,6 +81,24 @@ class DocumentDialogsCoreTest {
         val html = core().aboutHtml(addon, installed = null)
         assertFalse("module_about_versification" in html, html)
         assertContains(html, "module_about_osisIdTestStrongs")
+    }
+    @Test fun theKnowledgeGraphIsDescribedByItsModuleWithTheLicence() {
+        fun metadata(initials: String, more: String) =
+            SwordBookMetaData("[$initials]\nDescription=Graph\nModDrv=RawGenBook\n$more\n".encodeToByteArray(), initials)
+        val own = metadata("AndBibleKnowledgeGraph", "Version=1.0")
+        val graph = KnowledgeGraphBook(own, KnowledgeGraphBackend(own))
+        val module = SwordBook(metadata("AboutTestGraph", "Version=0.2\nDistributionLicense=Creative Commons: BY-SA 4.0"), NullBackend())
+        val core = core()
+        Books.installed().addBook(module)
+        try {
+            val html = core.aboutHtml(core.describedBook(graph) { "AboutTestGraph" }, installed = null)
+            assertContains(html, "Creative Commons: BY-SA 4.0")
+            assertFalse("Public Domain" in html)
+            assertEquals(graph, core.describedBook(graph) { null }, "the module was removed meanwhile")
+            assertEquals(module, core.describedBook(module) { "Other" }, "another book describes itself")
+        } finally {
+            Books.installed().removeBook(module)
+        }
     }
     @Test fun aboutHtmlSortsSwordHistoryByNumericVersionNewestFirst() {
         val metadata = SwordBookMetaData("""
