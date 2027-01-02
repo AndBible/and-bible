@@ -380,19 +380,16 @@ setupEventBusListener("config_changed", async (deferred: Deferred) => {
     // previous viewport. Measure before reflow, including a position partway through a verse.
     updateCurrentVerse(true);
     const anchorId = `o-${currentVerse.value}`;
-    const anchor = document.getElementById(anchorId);
-    if (!anchor) return;
-    const top = anchor.getBoundingClientRect().top;
+    const top = document.getElementById(anchorId)?.getBoundingClientRect().top;
     const generation = documentGeneration;
     await deferred.wait();
     if (generation !== documentGeneration) return;
     const reflowedAnchor = document.getElementById(anchorId);
-    if (reflowedAnchor) {
-        // Settings that do not move the text (colours) must not cause a scroll.
-        const delta = reflowedAnchor.getBoundingClientRect().top - top;
-        if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
-        else scroll.updateReadingPosition();
-    }
+    // Settings that do not move the text (colours) must not cause a scroll.
+    const delta = top !== undefined && reflowedAnchor ? reflowedAnchor.getBoundingClientRect().top - top : 0;
+    if (Math.abs(delta) >= 0.5) doScrolling(window.scrollY + delta, 0);
+    // Also without a verse, as in a dictionary entry: the new layout moved the text without a scroll (#4458).
+    else scroll.updateReadingPosition();
 })
 
 setupEventBusListener("clear_document", function clearDocument(nativeDocumentGeneration?: number) {

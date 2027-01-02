@@ -268,6 +268,55 @@ for (const anchoring of [true, false]) {
             }
         }));
 
+        test('keeps the verse at the top when turned right after a chapter was added above it',
+            withPage({config: {infiniteScroll: true}}, async page => {
+                const before = await page.evaluate(() => {
+                    window.scrollTo(0, 0);
+                    return document.getElementById('o-3001').getBoundingClientRect().top;
+                });
+                await page.locator('#o-2001').waitFor({state: 'attached'});
+                await turn(page, LANDSCAPE);
+                near(await verseTop(page, 3001), before, 'landscape', 4);
+                await turn(page, PORTRAIT);
+                near(await verseTop(page, 3001), before, 'portrait', 4);
+            }));
+
+        test('keeps the text of a dictionary entry, turned after a new text size without a scroll', withPage({}, async page => {
+            await page.evaluate(() => {
+                const xml = `<div>${Array.from({length: 60}, (_, i) => `<div>paragraph${i} ${'some words '.repeat(30)}</div>`).join('')}</div>`;
+                const chapter = window.testChapter(3);
+                window.bibleViewDebug.documents.splice(0, Infinity, {...chapter, id: 'entry', type: 'osis', bookCategory: 'DICTIONARY',
+                    osisFragment: {...chapter.osisFragment, bookCategory: 'DICTIONARY', xml}});
+            });
+            await page.getByText('paragraph20 ').waitFor();
+            await settled(page);
+            await page.getByText('paragraph20 ').evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 2));
+            await settled(page);
+            const fontSize = await page.evaluate(() => window.bibleViewDebug.config.fontSize);
+            const setFontSize = size => page.evaluate(size => window.bibleView.emit('set_config',
+                {config: {fontSize: size}, appSettings: {}, initial: false}), size);
+            try {
+                await setFontSize(fontSize + 8);
+                await settled(page);
+                // The larger text moved another line to the top; that one is to stay. Its first character is followed.
+                const start = await page.evaluate(() => {
+                    const caret = document.caretRangeFromPoint(20, 14);
+                    window.testWord = document.createRange();
+                    window.testWord.setStart(caret.startContainer, caret.startOffset);
+                    window.testWord.setEnd(caret.startContainer, caret.startOffset + 1);
+                    return window.testWord.getBoundingClientRect().top;
+                });
+                for (let i = 0; i < 2; i++) {
+                    await turn(page, LANDSCAPE);
+                    near(await wordTop(page), start, `landscape ${i}`, 30);
+                    await turn(page, PORTRAIT);
+                    near(await wordTop(page), start, `portrait ${i}`);
+                }
+            } finally {
+                await setFontSize(fontSize);
+            }
+        }));
+
         test('keeps the verse behind the window of a note that is being edited', withPage({}, async page => {
             const start = await verseTop(page);
             await page.evaluate(label => {
