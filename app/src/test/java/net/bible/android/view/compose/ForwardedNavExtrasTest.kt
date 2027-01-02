@@ -18,18 +18,24 @@
 package net.bible.android.view.compose
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Looper
+import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.test.core.app.ApplicationProvider
 import java.time.Duration
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.view.activity.bootHandoffIntent
 import net.bible.android.view.activity.installzip.InstallZipEntryDecision
 import net.bible.android.view.activity.installzip.installZipRedirectIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.BuildVariant
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.test.resetComposeUiDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -45,9 +51,12 @@ import org.robolectric.annotation.Config
 @Config(application = TestBibleApplication::class, sdk = [TEST_SDK])
 class ForwardedNavExtrasTest {
 
-    private fun destinationOf(original: Intent, block: (NavHostController) -> Unit) {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val target = installZipRedirectIntent(original, context, InstallZipEntryDecision.PickFile)!!
+    private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    private fun destinationOf(original: Intent, block: (NavHostController) -> Unit) =
+        openHost(installZipRedirectIntent(original, context, InstallZipEntryDecision.PickFile)!!, block)
+
+    private fun openHost(target: Intent, block: (NavHostController) -> Unit) {
         resetComposeUiDispatcher()
         val controller = Robolectric.buildActivity(NavHostComposeActivity::class.java, target)
         try {
@@ -72,4 +81,45 @@ class ForwardedNavExtrasTest {
             assertEquals(NavRoutes.INSTALL_ZIP_PATTERN, nav.currentDestination?.route)
         }
     }
+
+    /** The other exported entry: StartupActivity, with the install route of its recovery start. */
+    @Test
+    fun navigationExtrasThroughTheStartupActivityAreNotForwarded() {
+        Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val install = Intent(Intent.ACTION_MAIN).putExtra(NavHostComposeActivity.EXTRA_ROUTE, NavRoutes.installZip())
+        var ids = intArrayOf()
+        openHost(bootHandoffIntent(context, install, NavRoutes.READING)) { nav ->
+            assertEquals(NavRoutes.INSTALL_ZIP_PATTERN, nav.currentDestination?.route)
+            ids = intArrayOf(nav.graph.id, nav.graph.first { it.route == NavRoutes.BACKUP }.id)
+        }
+        val withExtras = Intent(install).putExtra("android-support-nav:controller:deepLinkIds", ids)
+        openHost(bootHandoffIntent(context, withExtras, NavRoutes.READING)) { nav ->
+            assertEquals(NavRoutes.INSTALL_ZIP_PATTERN, nav.currentDestination?.route)
+        }
+    }
+
+    /** The navigation library also matches the address of the host's intent, which is the shared file's. */
+    @Test
+    fun theAddressOfTheFileChoosesNoDestination() {
+        for (address in listOf("android-app://androidx.navigation/${NavRoutes.BACKUP}", "content://files/${NavRoutes.BACKUP}")) {
+            destinationOf(Intent(Intent.ACTION_VIEW, Uri.parse(address))) { nav ->
+                assertEquals(address, NavRoutes.INSTALL_ZIP_PATTERN, nav.currentDestination?.route)
+            }
+        }
+    }
+
+    @Test
+    fun noDestinationDeclaresADeepLink() {
+        destinationOf(Intent()) { nav ->
+            val destinations = nav.graph.toList()
+            assertTrue("${destinations.size}", destinations.size > 10)
+            assertEquals(emptyList<String?>(), (destinations + nav.graph).filter { it.declaredDeepLinks().isNotEmpty() }.map { it.route })
+            // The same reading sees one that is declared.
+            val probe = destinations.first().apply { addDeepLink("https://example.org/probe") }
+            assertEquals(1, probe.declaredDeepLinks().size)
+        }
+    }
+
+    private fun NavDestination.declaredDeepLinks(): List<*> =
+        NavDestination::class.java.getDeclaredMethod("getDeepLinks").apply { isAccessible = true }.invoke(this) as List<*>
 }
