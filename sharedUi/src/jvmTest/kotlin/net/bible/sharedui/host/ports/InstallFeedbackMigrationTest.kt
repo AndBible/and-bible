@@ -168,7 +168,6 @@ class InstallFeedbackMigrationTest {
         } finally {
             scope.cancel()
             DesktopAppStartup.resetForTest()
-            net.bible.sharedui.requireNoSqliteViolations()
             previousHost?.let { DatabaseContainer.installHost(it) }
             fields.zip(values).forEach { (f, value) -> f.set(owner(f), value) }
             if (established) instanceField.set(owner(instanceField), instance) else {
@@ -179,6 +178,7 @@ class InstallFeedbackMigrationTest {
             root.toFile().deleteRecursively()
             Dispatchers.resetMain()
             main.close()
+            net.bible.sharedui.requireNoSqliteViolations() // last: it must not keep the globals from being put back
         }
     }
 }

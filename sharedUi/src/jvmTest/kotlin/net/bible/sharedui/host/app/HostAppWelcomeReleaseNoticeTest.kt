@@ -136,7 +136,6 @@ class HostAppWelcomeReleaseNoticeTest {
                 kotlinx.coroutines.runBlocking { HostReadingReady.resetForTest() }
                 net.bible.service.startup.ReadingAppInit.resetForTest()
                 DesktopAppStartup.resetForTest()
-                net.bible.sharedui.requireNoSqliteViolations()
                 HostRootLinks.reset()
                 previousHost?.let { DatabaseContainer.installHost(it) }
                 restoreProject()
@@ -144,6 +143,7 @@ class HostAppWelcomeReleaseNoticeTest {
                 Dispatchers.resetMain()
                 if (previousVersion == null) System.clearProperty("andbible.version")
                 else System.setProperty("andbible.version", previousVersion)
+                net.bible.sharedui.requireNoSqliteViolations() // last: it must not keep the globals from being put back
             }
         }
     }
