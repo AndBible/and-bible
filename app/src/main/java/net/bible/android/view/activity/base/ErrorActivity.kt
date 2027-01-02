@@ -24,7 +24,8 @@ import net.bible.android.control.report.BugReport
 import net.bible.service.common.CommonUtils
 
 class ErrorActivity: ActivityBase() {
-    override val doNotInitializeApp: Boolean = false
+    /** With the calculator on this screen only closes, see [onCreate]. */
+    override val doNotInitializeApp: Boolean get() = CommonUtils.showCalculator
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (routedAwayAtStart) return

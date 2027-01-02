@@ -32,7 +32,8 @@ import org.koin.mp.KoinPlatform
 class AndBibleMediaButtonReceiver: BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         // #4176: with the calculator on, a button does not open the app to begin speech. In a process that has not opened
-        // the app nothing plays that the button could control, unless a widget or the notification is starting it.
+        // the app nothing plays that the button could control, unless a widget or the notification is starting it. A process
+        // that a widget's redraw has opened counts as open: the button works there as before.
         if (!CommonUtils.initialized && CommonUtils.showCalculator && !TextToSpeechNotificationManager.isPreparing) {
             Log.i("MediaButtons", "Ignored in a new process while the calculator is on")
             return

@@ -79,9 +79,9 @@ class ExternalEntryManifestTest {
     private companion object {
         val EXPORTED = listOf(
             Exported("net.bible.android.view.activity.Calculator", null,
-                "launcher icon while the calculator is on (always in discrete); starts StartupActivity, which asks for the PIN"),
+                "launcher icon while religious symbols are hidden (always in discrete); starts StartupActivity, which asks for the PIN"),
             Exported("net.bible.service.device.speak.AndBibleMediaButtonReceiver", null,
-                "the system sends headset buttons here; starts no speech in a new process while the calculator is on"),
+                "the system sends headset buttons here; starts no speech in a process that has not opened the app while the calculator is on"),
             Exported("com.google.android.gms.auth.api.signin.RevocationBoundService",
                 "com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION", "Google Play services only"),
             Exported("androidx.glance.appwidget.GlanceRemoteViewsService", "android.permission.BIND_REMOTEVIEWS",

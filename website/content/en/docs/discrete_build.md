@@ -42,8 +42,8 @@ screen on a fresh start), rather than opening the separate progress screen.
 The same PIN protection applies when the calculator is enabled in the standard
 Android build, including notifications posted before it was enabled.
 
-While the calculator is on, a headset button cannot start speech until the app has
-been opened; it works as usual once the app is running. Error notifications have no
+While the calculator is on, a headset button does not start speech when the app is not
+running; it works as usual while the app runs, also when only a widget has started it. Error notifications have no
 **Report** button then.
 
 With the calculator on in the standard Android build, sharing a module file to the

@@ -101,11 +101,15 @@ class SyncErrorNotificationTest {
 
     /** A notification from before the calculator was turned on still has its button. */
     @Test fun theReportScreenClosesWhileTheCalculatorIsOn() = withCalculator(true) {
+        val wasInitialized = net.bible.service.common.CommonUtils.initialized
+        net.bible.service.common.CommonUtils.initialized = false
         val screen = org.robolectric.Robolectric.buildActivity(net.bible.android.view.activity.base.ErrorActivity::class.java)
         try {
             assertTrue(screen.create().get().isFinishing)
+            org.junit.Assert.assertFalse("the app is not opened", net.bible.service.common.CommonUtils.initialized)
         } finally {
             screen.close()
+            net.bible.service.common.CommonUtils.initialized = wasInitialized
         }
     }
 
