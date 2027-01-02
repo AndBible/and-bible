@@ -1984,7 +1984,7 @@ class CloudSync(
     private val passesRefused = atomic(0)
 
     /**
-     * Runs [block], a restore or a reset, with no sync pass under way: waits for the running one and refuses those that
+     * Runs [block], a restore, a reset or a backup, with no sync pass under way: waits for the running one and refuses those that
      * ask meanwhile, whether or not anybody is signed in yet (#4444: a pass whose sign-in ended during the restore read
      * the restored databases with the backup's sync state still in them).
      *

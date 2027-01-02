@@ -260,6 +260,30 @@ class RestoreAgainstSyncTest {
         assertTrue(cloudUsed.isCompleted)
     }
 
+    /** #4488: a backup made while a pass runs could hold only the cloud's data. */
+    @Test fun aBackupWaitsForTheRunningPassAndTellsSo() = against(1.minutes) {
+        val pass = runningPass()
+        var passHadEnded: Boolean? = null
+        val backup = async(Dispatchers.IO) { runCatching { rig.backup.makeDatabaseBackupFile() }.also { passHadEnded = cloudGate!!.isCompleted } }
+        withTimeoutOrNull(5.seconds) { while (rig.notices.infos.isEmpty() && !backup.isCompleted) delay(20) }
+        assertEquals(listOf("syncWaitingForPass"), rig.notices.infos)
+        assertNull(passHadEnded, "the backup was made beside the pass")
+        cloudGate!!.complete(Unit)
+        backup.await()
+        assertEquals(true, passHadEnded)
+        pass.await()
+    }
+
+    /** The opening of the databases makes its own backup, and a pass may be what opens them: that one must not wait. */
+    @Test fun theBackupBeforeAnUpdateDoesNotWaitForThePass() = against(1.minutes) {
+        val pass = runningPass()
+        val zip = withTimeoutOrNull(20.seconds) { async(Dispatchers.IO) { rig.backup.zipDatabaseFiles() }.await() }
+        cloudGate!!.complete(Unit)
+        pass.await()
+        assertNotNull(zip)
+        assertEquals(emptyList<String>(), rig.notices.infos.filter { it == "syncWaitingForPass" })
+    }
+
     /**
      * #4388: [replace] closes the bookmarks database, and then waits for a queued settings write. A bookmark write that
      * waited for that close must not run there, on the closed database: it lands in the database that comes after.

@@ -905,9 +905,10 @@ class BackupControl(
 
     /**
      * Saves the open windows, flushes queued settings writes, vacuums and checkpoints the databases when they are
-     * open, then zips them ([zipDatabaseFiles]).
+     * open, then zips them ([zipDatabaseFiles]). Waits for a running sync pass, and tells the user: while "Merge data"
+     * runs, the files hold only the cloud's data (#4488). So never call it from inside a pass or a replacement.
      */
-    suspend fun makeDatabaseBackupFile(): Path? {
+    suspend fun makeDatabaseBackupFile(): Path? = withoutSyncPasses {
         undoInterruptedRestore()
         if(env.isInitialized && DatabaseContainer.ready) {
             // The live snapshot stops speech, whose platform cleanup must run on Main.
@@ -919,14 +920,18 @@ class BackupControl(
             DatabaseContainer.vacuum()
             DatabaseContainer.sync()
         }
-        return zipDatabaseFiles()
+        zipDatabaseFiles()
     }
+
+    /** [CloudSync.withoutSyncPasses], telling the user when it has to wait. */
+    private suspend fun <T> withoutSyncPasses(block: suspend () -> T): T =
+        cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }, block)
 
     /**
      * Zips the database files as they are on disk, with the backup manifest; null when there are none. Without
      * [makeDatabaseBackupFile]'s vacuum and checkpoint: the pre-migration safety backup runs while the container is
      * still being built, when the databases are not open yet. Throws [RestoreFailedException] rather than zip files
-     * that a cut-off restore left half replaced.
+     * that a cut-off restore left half replaced. Never waits for a sync pass: a pass may be what opens the container.
      */
     fun zipDatabaseFiles(): Path? {
         undoInterruptedRestore()
@@ -1059,7 +1064,7 @@ class BackupControl(
             turnOff()
         }
         // Also for data that is not synchronized: a pass reads and writes the settings, and joins with every database open.
-        return cloudSync.withoutSyncPasses(onWait = { notifier.showInfo(strings.syncWaitingForPass, long = true) }) {
+        return withoutSyncPasses {
             turnOff() // a pass that came in between, its sign-in having just ended, may have joined one
             replace()
         }
