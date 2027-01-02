@@ -30,6 +30,7 @@ import net.bible.android.control.speak.SpeakPlatform
 import net.bible.android.control.speak.SpeakPlaybackState
 import net.bible.android.platform.AndroidMediaSession
 import net.bible.android.platform.AndroidSpeakPlatform
+import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
 import net.bible.service.device.speak.TextToSpeechNotificationManager.ForegroundService
 import org.junit.After
@@ -37,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -130,6 +132,7 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
             .filter { it == ForegroundService.STOP_FOREGROUND || it == ForegroundService.STOP_FOREGROUND_REMOVE_NOTIFICATION }.toList()
 
     @Test fun playReachesTheSpeechControlThroughTheSessionThatTheReceiverCreated() {
+        assumeCalculatorOff()
         pressPlay()
         assertTrue(CommonUtils.initialized)
         assertNotNull("the media session", AndroidMediaSession.current)
@@ -145,6 +148,9 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
         assertEquals(emptyList<String>(), starts)
         assertEquals(0, enginesCreated)
     }
+
+    /** The discrete flavour has the calculator always on, and then a button does not open the app. */
+    private fun assumeCalculatorOff() = Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
 
     private fun withCalculator(block: () -> Unit) {
         CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", true).commit()
@@ -177,6 +183,7 @@ class ColdMediaButtonTest : SpeakIntegrationTestBase() {
 
     /** The copy that is read before the app opens is corrected from the real setting (a restored backup, an update of the app). */
     @Test fun aStaleCopyOfTheSettingIsCorrectedWhenTheAppOpens() {
+        assumeCalculatorOff()
         CommonUtils.settings.setBoolean("enable_bluetooth_pref", false)
         MediaButtonsStartCopy.enabled = true
         pressPlay()
