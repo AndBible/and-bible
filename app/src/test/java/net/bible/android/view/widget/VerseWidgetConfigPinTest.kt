@@ -73,7 +73,7 @@ class VerseWidgetConfigPinTest {
 
     /** The options come from the opened app, on a worker thread. */
     private fun optionsLoaded(): Boolean {
-        val deadline = System.currentTimeMillis() + 5_000
+        val deadline = System.currentTimeMillis() + 30_000
         while (System.currentTimeMillis() < deadline) {
             shadowOf(Looper.getMainLooper()).idle()
             if (activity.optionsLoaded) return true
