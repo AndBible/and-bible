@@ -284,7 +284,8 @@ fun Throwable.corruptDatabasesOrNull(): CorruptDatabasesException? =
  * A synchronous settings [read], or [default] while the databases cannot be read: not opened yet ([DataBaseNotReady]), or
  * damaged or left without files by a restore that could not be undone ([CorruptDatabasesException]). Compositions, view
  * callbacks and animations read settings on Main, where the exception would crash the app before the host has opened
- * its recovery question (#4476). That question does not depend on this read: every host opens the databases itself.
+ * its recovery question (#4476). That question does not depend on this read: a start opens the databases itself, and
+ * after a restore every host does so when it reloads (Android's `reloadRestoredDatabase`, `HostApp.installRestoreReload`).
  */
 inline fun <T> settingOrDefault(default: T, read: () -> T): T = try {
     read()

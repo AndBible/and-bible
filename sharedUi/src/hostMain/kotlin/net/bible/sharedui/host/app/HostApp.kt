@@ -313,8 +313,12 @@ private fun hostSettingsChanges(): kotlinx.coroutines.flow.Flow<String> =
  * It also follows [net.bible.service.db.DatabaseContainer.workspacesSynced] ([applyHostWorkspacesSynced], #4285),
  * under the same lock.
  *
- * Skipped while reading is not ready (no repository yet, Android's `readingAppBootstrapped` gate). It never creates
+ * Skipped while reading is not ready (no repository yet, Android's `readingAppBootstrapped` gate) and while the databases
+ * are closed on purpose (a restore on the recovery screen). It never creates
  * a host and never calls `switchToWorkspace`; a failure is logged and swallowed so it cannot break the restore.
+ * After a restore that left databases that do not open, the recovery question takes over
+ * ([net.bible.service.db.DamagedDataRecovery], #4476). When the user has answered it and the app is shown again, the
+ * repository is still that of before, so the restore is announced once more.
  * Call once per app composition; cancel the returned subscription on dispose.
  */
 internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.sharedcore.event.Subscription {
@@ -329,15 +333,20 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
         scope = scope,
         serial = serial,
     ) {
-        if (!HostReadingReady.isReady) return@installRestoreReload
+        if (!HostReadingReady.isReady || !net.bible.service.db.DatabaseContainer.ready) return@installRestoreReload
         try {
-            val repository = koin.get<WindowControl>().windowRepository
-            val settings = koin.get<AppSettings>()
-            net.bible.android.control.backup.reloadAfterRestore(
-                target = net.bible.android.control.backup.restoreReloadTarget(repository),
-                releaseWindow = { HostReadingWindows.release(it) },
-                setCurrentWorkspaceId = { settings.setString("current_workspace_id", it) },
-            )
+            net.bible.service.db.DamagedDataRecovery.orFallback(Unit) {
+                // First, as settings answer defaults instead of failing. A failed open also marks the databases closed,
+                // which Backup & Restore on the recovery screen and the next start need.
+                withContext(Dispatchers.Default) { net.bible.service.db.DatabaseContainer.openForUse() }
+                val repository = koin.get<WindowControl>().windowRepository
+                val settings = koin.get<AppSettings>()
+                net.bible.android.control.backup.reloadAfterRestore(
+                    target = net.bible.android.control.backup.restoreReloadTarget(repository),
+                    releaseWindow = { HostReadingWindows.release(it) },
+                    setCurrentWorkspaceId = { settings.setString("current_workspace_id", it) },
+                )
+            }
         } catch (e: Exception) {
             nsLog("IosApp: reload after restore failed: ${e.stackTraceToString()}")
         }
@@ -358,6 +367,9 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
             }
         }
     }
+    if (HostReadingReady.isReady && net.bible.service.db.DatabaseContainer.ready && !net.bible.service.db.DatabaseContainer.replacing &&
+        koin.get<WindowControl>().currentWindowRepositoryOrNull?.staleAfterRestore == true
+    ) net.bible.service.db.DatabaseContainer.notifyDatabaseRestored()
     return net.bible.sharedcore.event.Subscription { restore.cancel(); synced.cancel() }
 }
 

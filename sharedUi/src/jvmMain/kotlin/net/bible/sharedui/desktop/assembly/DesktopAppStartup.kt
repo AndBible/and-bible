@@ -135,7 +135,9 @@ object DesktopAppStartup {
         HostStartup.register(info)
         try {
             if (koinApp == null) startCore(paths, window, language, repositories, launchArgs, lifecycleEvents, notifierSource, uiScaleOverridden)
-            if (openDatabases && !opened) openDatabasesLocked()
+            // Again when they were closed since: a restore can leave databases that do not open, and the retry after the
+            // recovery question comes here (#4476).
+            if (openDatabases && (!opened || !DatabaseContainer.ready)) openDatabasesLocked()
             StartupPhase.Ready
         } catch (e: Throwable) {
             val failure = e as? DesktopStartupException ?: DesktopStartupException(paths.data, e)

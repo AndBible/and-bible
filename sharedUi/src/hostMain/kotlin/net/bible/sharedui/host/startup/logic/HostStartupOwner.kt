@@ -8,11 +8,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Process ownership of startup and database opening, independent of any UI or BGTask waiter. */
+/**
+ * Process ownership of startup and database opening, independent of any UI or BGTask waiter. [stillOpen] is false when
+ * the databases were closed after a successful opening (a restore left databases that do not open, #4476): the next
+ * [openDatabases] then opens them again.
+ */
 internal class HostStartupOwner<T>(
     private val scope: CoroutineScope,
     private val initialize: suspend () -> T,
     private val open: suspend (T) -> Unit,
+    private val stillOpen: () -> Boolean = { true },
 ) {
     private val lock = Mutex()
     private var startup: Deferred<T>? = null
@@ -44,7 +49,7 @@ internal class HostStartupOwner<T>(
     suspend fun openDatabases() {
         val parts = ensureStarted()
         val attempt = lock.withLock {
-            opening?.takeUnless { it.isCompleted && it.isCancelled }
+            opening?.takeUnless { it.isCompleted && (it.isCancelled || !stillOpen()) }
                 ?: scope.async(start = CoroutineStart.LAZY) { open(parts) }.also { created ->
                     opening = created
                     created.invokeOnCompletion { failure ->

@@ -344,6 +344,49 @@ class HostCopyFromCloudReloadTest {
         }
     }
 
+    /**
+     * #4476: after a restore that could not be undone the databases do not open, and settings answer defaults: only the
+     * recovery question tells the user. Its retry opens the databases again, and the app shown then reloads from them.
+     */
+    @Test fun aRestoreThatLeftNothingToOpenAsksTheRecoveryQuestionAndTheAppReloadsAfterIt() {
+        val koin = startDesktop()
+        val repository = koin.get<WindowControl>().windowRepository
+        saveOnMain(repository, "A")
+        val recovery = net.bible.service.db.DamagedDataRecovery
+        val previousRoute = recovery.route
+        val previousFactory = DatabaseContainer.containerFactory
+        val damaged = net.bible.service.db.CorruptDatabasesException(listOf(net.bible.service.db.CorruptDatabase("workspaces.sqlite3", "workspaces.sqlite3")))
+        val asked = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val hostScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        var subscription = installRestoreReload(koin, hostScope)
+        try {
+            recovery.route = { asked += it }
+            DatabaseContainer.containerFactory = { throw damaged }
+            runBlocking { DatabaseContainer.replacingDatabases { DatabaseContainer.resetOwned(it) } }
+            DatabaseContainer.notifyDatabaseRestored()
+            drainReload(hostScope)
+            assertEquals(listOf<Throwable>(damaged), asked.toList(), "the user must be asked")
+            assertFalse(DatabaseContainer.ready, "Backup & Restore on the recovery screen works with closed databases")
+            subscription.cancel() // the question takes the app's place
+
+            DatabaseContainer.containerFactory = previousFactory // the user has reset the damaged data
+            DatabaseContainer.forgetCorruption()
+            assertEquals(StartupPhase.Ready, DesktopAppStartup.ensureStarted(paths(), FakeWindow(), "en"))
+            assertTrue(DatabaseContainer.ready, "the retry must open the databases")
+            runBlocking { dao.updateWorkspace(dao.workspace(repository.id)!!.copy(name = "restored")) }
+            subscription = installRestoreReload(koin, hostScope) // the app is shown again
+            drainReload(hostScope)
+            assertFalse(repository.staleAfterRestore, "nothing would be saved any more")
+            assertEquals("restored", repository.name)
+            assertEquals(1, asked.size)
+        } finally {
+            subscription.cancel()
+            hostScope.cancel()
+            recovery.route = previousRoute
+            DatabaseContainer.containerFactory = previousFactory
+        }
+    }
+
     /** CWProject's process-wide state, put back after the test (as in `DesktopAppStartupTest`). */
     private fun snapshotCwProject(): () -> Unit {
         fun field(name: String) = (runCatching { CWProject::class.java.getDeclaredField(name) }.getOrNull()

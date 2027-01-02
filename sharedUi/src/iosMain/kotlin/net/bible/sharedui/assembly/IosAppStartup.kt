@@ -293,6 +293,7 @@ object IosAppStartup {
                         runCatching { koin.getOrNull<net.bible.android.control.activity.SystemNotificationsPreference>()?.refresh() }
                     }
                 },
+                stillOpen = { DatabaseContainer.ready },
             ).also { owner = it }
         }
         selected.ensureStarted()

@@ -139,4 +139,16 @@ class IosStartupOwnerTest {
         assertEquals(1, starts)
         assertEquals(2, opens)
     }
+
+    /** #4476: a restore can leave databases that do not open; the retry after the recovery question opens them again. */
+    @Test fun databasesClosedAfterASuccessfulOpeningAreOpenedAgain() = runTest {
+        var opens = 0
+        var open = false
+        val owner = HostStartupOwner(CoroutineScope(backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext[Job])), { "ready" }, { opens++; open = true }, { open })
+        owner.openDatabases(); owner.openDatabases()
+        assertEquals(1, opens)
+        open = false
+        owner.openDatabases(); owner.openDatabases()
+        assertEquals(2, opens)
+    }
 }
