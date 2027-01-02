@@ -35,6 +35,9 @@ class DatabaseWriteGate {
 
     private val state = MutableStateFlow(State())
 
+    /** Whether a [closeAndDrain] holds the gate, or still waits for passes to end. */
+    val closed: Boolean get() = state.value.closeDepth > 0
+
     /** Waits while the gate is closed, then runs [block] counted as in flight, so a [closeAndDrain] waits for it. */
     suspend fun <T> pass(block: suspend () -> T): T {
         var generation = 0

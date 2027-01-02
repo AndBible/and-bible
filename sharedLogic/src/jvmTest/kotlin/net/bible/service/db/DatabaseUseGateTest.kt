@@ -62,7 +62,7 @@ class DatabaseUseGateTest {
         val use = async { gate.use { used.complete(Unit); nest.await(); gate.use { 5 } } }
         used.await()
         val close = launch { gate.closing { } }
-        delay(100) // the close is waiting
+        while (!gate.closingForTest) delay(5)
         nest.complete(Unit)
         assertEquals(5, use.await())
         close.join()
@@ -78,6 +78,11 @@ class DatabaseUseGateTest {
         val gate = DatabaseUseGate()
         assertFailsWith<IllegalStateException> { gate.use { gate.closing { } } }
         gate.closing { }
+    }
+
+    /** The unlock waits for a replace, which may wait for the use: the mistake must show at once, not as a rare hang. */
+    @Test fun theCipherUnlockIsRefusedInsideAUse() = run {
+        assertFailsWith<IllegalStateException> { DatabaseContainer.keepOpen { net.bible.service.startup.ReadingAppInit.awaitCipherUnlock() } }
     }
 
     @Test fun aCloseThatFailsOpensTheGate() = run {
@@ -113,7 +118,8 @@ class DatabaseUseGateTest {
             val read = async(Dispatchers.IO) { DatabaseContainer.keepOpen { DatabaseContainer.instance.bookmarkDb.bookmarkDao().labelById(label.id)?.name } }
             assertTrue(held.awaitHeld(), "the query did not start")
             val closing = launch(Dispatchers.IO) { close() }
-            delay(300)
+            while (!DatabaseContainer.closingForTest && !closing.isCompleted) delay(5)
+            delay(100) // it is at the gate: time to pass it, if the use did not hold it
             assertFalse(closing.isCompleted, "closed under the query")
             held.release()
             assertEquals("Kept open", read.await())

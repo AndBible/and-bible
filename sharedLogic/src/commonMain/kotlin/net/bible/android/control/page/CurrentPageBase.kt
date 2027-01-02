@@ -41,6 +41,7 @@ import net.bible.service.sword.SwordDocumentFacade
 import net.bible.service.sword.mydocument.isMyDocument
 import net.bible.service.sword.mydocument.myDocumentId
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.sword.mydocument.keepOpenForText
 import net.bible.service.llm.PromptRepository
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
@@ -196,14 +197,18 @@ abstract class CurrentPageBase protected constructor(
     open suspend fun getPageContent(key: Key, document: Book): Document = try {
         val currentDocument = document
 
-        val frag = withMonitor(currentDocument) {
-            val xml = SwordContentFacade.readOsisFragment(currentDocument, key, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>())
-            OsisFragment(xml, key, currentDocument)
+        val frag = keepOpenForText(currentDocument) {
+            withMonitor(currentDocument) {
+                val xml = SwordContentFacade.readOsisFragment(currentDocument, key, strings = KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>())
+                OsisFragment(xml, key, currentDocument)
+            }
         }
 
         annotateKey = frag.annotateRef
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
 
+        val effectiveKey = annotateKey ?: key
+        val genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true)
         DatabaseContainer.keepOpen {
             // For MyDocument pages, pass page metadata so Vue.js can render the AI footer
             val myDocumentDao = DatabaseContainer.instance.myDocumentDb.myDocumentDao()
@@ -224,14 +229,13 @@ abstract class CurrentPageBase protected constructor(
                 PromptRepository.promptById(promptId)?.name ?: strings.aiUnknownPrompt
             } else null
 
-            val effectiveKey = annotateKey ?: key
             val aiDocMarkers = myDocumentDao.aiDocMarkersForPage(currentDocument.initials, effectiveKey.getOsisRef())
 
             OsisDocument(
                 book = currentDocument,
                 key = key,
                 osisFragment = frag,
-                genericBookmarks = pageManager.bookmarkControl.genericBookmarksFor(currentDocument, effectiveKey, withLabels = true),
+                genericBookmarks = genericBookmarks,
                 myDocumentPageId = myDocumentPage?.id?.toString(),
                 sourcePromptId = myDocumentPage?.sourcePromptId?.toString(),
                 sourcePromptName = promptName,

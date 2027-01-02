@@ -46,7 +46,8 @@ fun assertKeepsDatabasesOpen(sql: Regex, read: suspend () -> Unit) = HeldSqliteQ
         val reading = async(Dispatchers.IO) { read() }
         assertTrue("no query on $sql ran", held.awaitHeld())
         val reset = launch(Dispatchers.IO) { DatabaseContainer.aiLifetime.replace { DatabaseContainer.resetOwned(it) } }
-        kotlinx.coroutines.delay(300)
+        while (!DatabaseContainer.closingForTest && !reset.isCompleted) kotlinx.coroutines.delay(5)
+        kotlinx.coroutines.delay(100) // it is at the gate: time to pass it, if the read did not hold it
         val closed = reset.isCompleted
         held.release()
         assertNotNull("the read finishes", withTimeoutOrNull(30_000) { reading.await() })

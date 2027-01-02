@@ -21,7 +21,6 @@ import net.bible.android.control.versification.BibleTraverser
 import net.bible.android.database.bookmarks.KJVA
 import net.bible.android.control.versification.wholeChapter
 import net.bible.service.download.FakeBookFactory
-import net.bible.service.db.DatabaseContainer
 import net.bible.service.sword.SwordDocumentFacade
 import org.crosswire.jsword.book.Book
 import org.crosswire.jsword.versification.Versification
@@ -34,7 +33,7 @@ class CurrentMyNotePage internal constructor(
 {
     override suspend fun currentPageContent(): Document {
         val verseRange = wholeChapter(currentBibleVerse.verse, false)
-        val bookmarksForChapter = DatabaseContainer.keepOpen { pageManager.bookmarkControl.bookmarksForVerseRange(verseRange, withLabels = true) }
+        val bookmarksForChapter = pageManager.bookmarkControl.bookmarksForVerseRange(verseRange, withLabels = true)
         return MyNotesDocument(bookmarksForChapter, verseRange.toV11n(KJVA))
     }
 

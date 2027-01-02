@@ -242,6 +242,58 @@ class DocumentLoaderTest {
         page.currentPageContent()
     }
 
+    /** The text of a My Document is in a database, unlike that of another book. */
+    @Test fun theTextOfAMyDocumentKeepsTheDatabaseOpen() = withMyDocument { book ->
+        keepsTextOpen(book) { assertTrue(textOf(readMyDocument(book)).contains("held text")) }
+    }
+
+    @Test fun theDetailsOfAMyDocumentPageKeepTheDatabaseOpen() = withMyDocument { book ->
+        keepsOpen("FROM AiPageCacheEntry c") { readMyDocument(book) }
+    }
+
+    @Test fun aMultiDocumentWithAMyDocumentKeepsTheDatabaseOpen() = withMyDocument { book ->
+        val key = net.bible.service.sword.BookAndKeyList().apply { addAll(net.bible.service.sword.BookAndKey(book.getKey("held"), book)) }
+        keepsTextOpen(book) {
+            val page = repo.activeWindow.pageManager.currentGeneralBook
+            withContext(Dispatchers.Unconfined) { page.setCurrentDocumentAndKey(org.koin.mp.KoinPlatform.getKoin().get<net.bible.service.download.FakeBookFactory>().multiDocument, key) }
+            page.currentPageContent()
+        }
+    }
+
+    /** Each read goes to the database: the rendered text is cached otherwise. */
+    private fun keepsTextOpen(book: org.crosswire.jsword.book.Book, read: suspend () -> Unit) = keepsOpen("FROM MyDocumentPageWithContent") {
+        net.bible.service.sword.SwordContentFacade.evictBook(book.initials)
+        read()
+    }
+
+    private fun textOf(document: Document) = (document as net.bible.android.control.page.OsisDocument).osisFragment.xmlStr
+
+    private suspend fun readMyDocument(book: org.crosswire.jsword.book.Book) =
+        repo.activeWindow.pageManager.currentGeneralBook.getPageContent(book.getKey("held"), book)
+
+    private fun withMyDocument(test: (org.crosswire.jsword.book.Book) -> Unit) {
+        val initials = "MyDocHeld"
+        val document = net.bible.android.database.mydocument.MyDocument(name = "Held", initials = initials)
+        runBlocking {
+            val dao = net.bible.service.db.DatabaseContainer.instance.myDocumentDb.myDocumentDao()
+            dao.insert(document)
+            dao.insertPageWithContent(net.bible.android.database.mydocument.MyDocumentPage(documentId = document.id, title = "held", pageKey = "held",
+                contentType = net.bible.android.database.mydocument.MyDocumentContentType.MARKDOWN, orderNumber = 0), "held text")
+        }
+        try { test(net.bible.service.sword.mydocument.MyDocumentBookManager.registerDocument(document)!!) }
+        finally { net.bible.service.sword.mydocument.MyDocumentBookManager.unregisterDocument(initials) }
+    }
+
+    /** A bookmark's text waits for the cipher unlock, and so for a replace: it is read outside the block that keeps the database open. */
+    @Test fun aBiblePageHasTheTextOfItsBookmarks() = runBlocking {
+        val page = repo.activeWindow.pageManager.currentBible
+        val verse = page.currentBibleVerse.verse
+        session.bookmarkControl.addOrUpdateBibleBookmark(net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes(
+            org.crosswire.jsword.passage.VerseRange(verse.versification, verse), null, true, null))
+        val bookmarks = (page.currentPageContent() as net.bible.android.control.page.BibleDocument).bookmarks
+        assertTrue("the text of ${bookmarks.size} bookmarks", bookmarks.single().fullText!!.isNotBlank())
+    }
+
     private val bookmarkEvents = net.bible.sharedcore.event.EventSource<BookmarkChange>()
 
     /** Follows [bookmarkEvents] like a live window's relay, for one test. */

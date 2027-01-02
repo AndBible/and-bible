@@ -654,6 +654,10 @@ class DatabaseContainer private constructor() {
          * [block]; the rules for the block are those of [DatabaseUseGate.use].
          */
         suspend fun <T> keepOpen(block: suspend () -> T): T = useGate.use(block)
+
+        /** Whether a close of the databases runs or waits for the [keepOpen] blocks. */
+        @VisibleForTesting
+        val closingForTest: Boolean get() = useGate.closingForTest
         /** Backs [replaceEpoch]; atomic because CloudSync categories replace concurrently. */
         private val replaceEpochCounter = atomic(0L)
 

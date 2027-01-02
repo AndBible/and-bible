@@ -81,9 +81,9 @@ class CurrentBiblePage(
         val doc = super.getPageContent(verseRange, document)
         return if(doc is OsisDocument) {
             val kjvRange = verseRange.toV11n(KJVA)
-            val (bookmarksForChapter, aiDocMarkers) = DatabaseContainer.keepOpen {
-                pageManager.bookmarkControl.bookmarksForVerseRange(verseRange, withLabels = true) to
-                    DatabaseContainer.instance.myDocumentDb.myDocumentDao().aiDocMarkersForRange(kjvRange.start.ordinal, kjvRange.end.ordinal)
+            val bookmarksForChapter = pageManager.bookmarkControl.bookmarksForVerseRange(verseRange, withLabels = true)
+            val aiDocMarkers = DatabaseContainer.keepOpen {
+                DatabaseContainer.instance.myDocumentDb.myDocumentDao().aiDocMarkersForRange(kjvRange.start.ordinal, kjvRange.end.ordinal)
             }
             BibleDocument(
                 osisFragment = doc.osisFragment, swordBook = doc.book as SwordBook,

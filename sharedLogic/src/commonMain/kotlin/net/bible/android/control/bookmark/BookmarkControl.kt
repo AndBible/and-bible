@@ -73,6 +73,7 @@ import net.bible.android.database.mydocument.MyDocumentContentType
 import net.bible.android.misc.OsisFragment
 import net.bible.service.cloudsync.COPY_TIME_KEY
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.sword.mydocument.keepOpenForText
 import net.bible.service.db.inTransaction
 import net.bible.service.db.useWriterConnectionMarked
 import net.bible.service.sword.BookAndKey
@@ -513,40 +514,42 @@ open class BookmarkControl constructor(
     suspend fun deleteGenericBookmarksById(bookmarkIds: List<IdType>) = deferringEffects { deleteBookmarks(dao.genericBookmarksByIds(bookmarkIds)) }
 
     suspend fun getBibleBookmarksWithLabel(label: Label, orderBy: BookmarkSortOrder = BookmarkSortOrder.BIBLE_ORDER, addData: Boolean = false, search:String? = null): List<BibleBookmarkWithNotes> = deferringEffects {
-        val bookmarks = when {
-            labelAll == label ->
-                if (search == null) dao.allBookmarks(orderBy)
-                else dao.searchAllBookmarks(orderBy, search)
-            labelUnlabelled() == label ->
-                if (search == null) dao.unlabelledBookmarks(orderBy)
-                else dao.searchUnlabelledBookmarks(orderBy, search)
-            else ->
-                if (search == null) dao.bookmarksWithLabel(label, orderBy)
-                else dao.searchBookmarksWithLabel(label, orderBy, search)
+        val bookmarks = DatabaseContainer.keepOpen {
+            val found = when {
+                labelAll == label ->
+                    if (search == null) dao.allBookmarks(orderBy)
+                    else dao.searchAllBookmarks(orderBy, search)
+                labelUnlabelled() == label ->
+                    if (search == null) dao.unlabelledBookmarks(orderBy)
+                    else dao.searchUnlabelledBookmarks(orderBy, search)
+                else ->
+                    if (search == null) dao.bookmarksWithLabel(label, orderBy)
+                    else dao.searchBookmarksWithLabel(label, orderBy, search)
+            }
+            if (addData) for (b in found) addLabels(b)
+            found
         }
-        if(addData) for (it in bookmarks) {
-            addText(it)
-            addLabels(it)
-        }
+        if (addData) for (b in bookmarks) addText(b)
         bookmarks
     }
 
     suspend fun getGenericBookmarksWithLabel(label: Label, addData: Boolean = false, search:String? = null): List<GenericBookmarkWithNotes> = deferringEffects {
-        val bookmarks = when {
-            labelAll == label ->
-                if (search == null) dao.allGenericBookmarks()
-                else dao.searchAllGenericBookmarks(search)
-            labelUnlabelled() == label ->
-                if (search == null) dao.unlabelledGenericBookmarks()
-                else dao.searchUnlabelledGenericBookmarks(search)
-            else ->
-                if (search == null) dao.genericBookmarksWithLabel(label)
-                else dao.searchGenericBookmarksWithLabel(label, search)
+        val bookmarks = DatabaseContainer.keepOpen {
+            val found = when {
+                labelAll == label ->
+                    if (search == null) dao.allGenericBookmarks()
+                    else dao.searchAllGenericBookmarks(search)
+                labelUnlabelled() == label ->
+                    if (search == null) dao.unlabelledGenericBookmarks()
+                    else dao.searchUnlabelledGenericBookmarks(search)
+                else ->
+                    if (search == null) dao.genericBookmarksWithLabel(label)
+                    else dao.searchGenericBookmarksWithLabel(label, search)
+            }
+            if (addData) for (b in found) addLabels(b)
+            found
         }
-        if(addData) for (it in bookmarks) {
-            addText(it)
-            addLabels(it)
-        }
+        if (addData) for (b in bookmarks) addText(b)
         bookmarks
     }
 
@@ -906,9 +909,8 @@ open class BookmarkControl constructor(
     }
 
     suspend fun bookmarksForVerseRange(verseRange: VerseRange, withLabels: Boolean = false, withText: Boolean = true): List<BibleBookmarkWithNotes> {
-        val bookmarks = dao.bookmarksForVerseRange(verseRange)
-        if(withLabels) for (b in bookmarks) {
-            addLabels(b)
+        val bookmarks = DatabaseContainer.keepOpen {
+            dao.bookmarksForVerseRange(verseRange).also { if (withLabels) for (b in it) addLabels(b) }
         }
         if(withText) for (b in bookmarks) {
             addText(b)
@@ -917,9 +919,8 @@ open class BookmarkControl constructor(
     }
     suspend fun genericBookmarksFor(document: Book, key: Key, withLabels: Boolean = false, withText: Boolean = true): List<GenericBookmarkWithNotes> {
         if (document.bookCategory == BookCategory.BIBLE) return emptyList()
-        val bookmarks = dao.genericBookmarksFor(document, key)
-        if(withLabels) for (b in bookmarks) {
-            addLabels(b)
+        val bookmarks = DatabaseContainer.keepOpen {
+            dao.genericBookmarksFor(document, key).also { if (withLabels) for (b in it) addLabels(b) }
         }
         if(withText) for (b in bookmarks) {
             addText(b)
@@ -936,6 +937,7 @@ open class BookmarkControl constructor(
         b.labelIds = bookmarkToLabels.map { it.labelId }
     }
 
+    /** Never inside [DatabaseContainer.keepOpen]: the cipher unlock may wait for a replace, which may wait for that block. */
     internal suspend fun addText(b: BaseBookmarkWithNotes) = run {
         // Bookmark text reads the book: wait for the startup cipher unlock (no-op once unlocked).
         net.bible.service.startup.ReadingAppInit.awaitCipherUnlock()
@@ -944,7 +946,7 @@ open class BookmarkControl constructor(
 
     private suspend fun addTextUnlocked(b: BaseBookmarkWithNotes) = when(b) {
         is BibleBookmarkWithNotes -> addText(b)
-        is GenericBookmarkWithNotes -> addText(b)
+        is GenericBookmarkWithNotes -> keepOpenForText(b.book) { addText(b) }
         else -> throw RuntimeException("Illegal type")
     }
     private suspend fun addText(b: GenericBookmarkWithNotes) {

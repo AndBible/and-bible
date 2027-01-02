@@ -29,7 +29,8 @@ import kotlin.coroutines.CoroutineContext
  *
  * Unlike [DatabaseWriteGate] and `AiDatabaseLifetime`, which are held for a whole replace, this is held only for the
  * close itself: a "Merge" join holds its replace through the network transfer, and reading must go on meanwhile.
- * A use therefore can find another database than the one before it, and must resolve its DAO inside the block.
+ * A use therefore can find another database than the one before it, and must resolve its DAO inside the block. Where a
+ * replace closes one file and reopens the container later, a use in between fails with an exception, not a crash.
  *
  * Nothing can wait for itself here: a nested [use], and a [use] or [closing] made by the closer, runs at once. What a
  * [use] block must not do is wait for a replace (`AiDatabaseLifetime.use`, `DatabaseWriteGate.pass`), which may be
@@ -64,6 +65,15 @@ class DatabaseUseGate {
             try { block() } finally { gate.open() }
         }
     }
+
+    /**
+     * For code that may wait for a replace: fails when called from inside a [use], on every call and not only in the
+     * rare one that would hang.
+     */
+    suspend fun requireNoUse() = check(holder()?.closing != false) { "This may wait for a database replace, which may wait for the use it is called from" }
+
+    /** Whether a [closing] runs or waits for the uses to end. */
+    val closingForTest: Boolean get() = gate.closed
 
     /** As [DatabaseWriteGate.resetForTest]. */
     fun resetForTest() = gate.resetForTest()
