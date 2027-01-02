@@ -201,7 +201,7 @@ kgChronology_ussher: Ussher's chronology
 kgCertainty_uncertain: uncertain
 kgType_person: Person
 kgType_group: Group
-kgType_being: Being
+kgType_being: Spiritual being
 kgType_place: Place
 kgType_event: Event
 kgType_theme: Theme
@@ -209,7 +209,7 @@ kgType_thing: Thing
 kgTypes_person: People
 kgTypes_group: Groups
 # God, angels and the like.
-kgTypes_being: Beings
+kgTypes_being: Spiritual beings
 kgTypes_place: Places
 kgTypes_event: Events
 kgTypes_theme: Themes
