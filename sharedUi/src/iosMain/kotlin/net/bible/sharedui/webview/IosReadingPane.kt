@@ -467,8 +467,16 @@ object IosReadingWebViews {
     /** Whether a WebView entry is cached for the window (without creating one). */
     internal fun hasEntry(windowId: String): Boolean = entries.containsKey(windowId)
 
+    private fun leavingPages(timeoutMs: Long) = LeavingPages<ReadingEntry>(MainScope(), timeoutMs) { nsLog("bridge: $it") }
+
     /** Released web views whose page still saves its open note editors; see [release]. */
-    private val leaving = LeavingPages<ReadingEntry>(MainScope()) { nsLog("bridge: $it") }
+    private var leaving = leavingPages(LeavingPages.TIMEOUT_MS)
+
+    /** For a test of a page that answers: a slow machine must not run into the limit for hung pages. */
+    internal fun waitLongerForLeavingPages(timeoutMs: Long) {
+        leaving.disposeAll()
+        leaving = leavingPages(timeoutMs)
+    }
 
     /**
      * Drops the window's WebView for good (window closed): it leaves the screen at once and hears nothing of the window
@@ -519,7 +527,7 @@ object IosReadingWebViews {
 
     internal fun resetForTest() {
         for (id in entries.keys.toList()) release(id)
-        leaving.disposeAll()
+        waitLongerForLeavingPages(LeavingPages.TIMEOUT_MS)
         bundleLoader = { webView, lang, dark -> loadBibleBundle(webView, lang, dark) }
         activeLanguages = { "[\"en\"]" }
         diagnosticSink = { IosRuntimeDiagnostics.emit(it) }

@@ -92,16 +92,16 @@ function toolbarOutOfView() {
     });
 }
 
-/** The note as it is shown, and then opened: with its edit button, or with a tap at [tapped]. */
-async function open(format, {tapped} = {}) {
+/** The note as it is shown, and then opened: with its edit button, or with a tap at the text place [tapped], [y] px down. */
+async function open(format, {tapped, y = 0} = {}) {
     wrapper = mount(EditableText, {
         attachTo: document.body,
         props: {text: TEXT[format], contentType: format},
         global: {provide: provide(), stubs},
     });
     if (tapped !== undefined) {
-        document.caretPositionFromPoint = () => tapped;
-        await wrapper.find(".notes-display").trigger("click");
+        document.caretPositionFromPoint = () => typeof tapped === "function" ? tapped() : tapped;
+        await wrapper.find(".notes-display").trigger("click", {clientY: y});
     } else {
         wrapper.vm.editMode = true;
     }
@@ -121,10 +121,29 @@ describe.each(["HTML", "MARKDOWN"])("a %s note opened", format => {
         const field = await open(format, {tapped: null});
         expect(scrollBy).not.toHaveBeenCalled();
         expect(document.activeElement).toBe(field);
-        // A textarea's cursor is at its end: the browser's focus would jump there.
-        if (format === "MARKDOWN") expect(field.focus).toHaveBeenLastCalledWith({preventScroll: true});
+        // A textarea's cursor is at its end and an HTML note's at its start: the browser's focus would jump there.
+        expect(field.focus).toHaveBeenLastCalledWith({preventScroll: true});
         window.visualViewport.dispatchEvent(new Event("resize"));
         expect(scrollBy).toHaveBeenCalled();
+    });
+
+    it("with a tap on its text leaves the page where it was, also when the page got shorter for a moment", async () => {
+        vi.stubGlobal("scrollY", 1000);
+        const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((x, y) => { window.scrollY = typeof x === "object" ? x.top : y; });
+        // The displayed note is gone and the editor is still low when the browser lays out the page for the focus.
+        const focus = HTMLElement.prototype.focus.getMockImplementation();
+        HTMLElement.prototype.focus.mockImplementation(function (options) { window.scrollY = 300; focus.call(this, options); });
+        const first = () => wrapper.find(".notes-display > div").element.firstElementChild.firstChild;
+        // The tapped line ends up 700 px lower in the view, or stays, when the page has moved back.
+        Range.prototype.getClientRects = () => [rect(1100 - window.scrollY, 1120 - window.scrollY)];
+        scrollBy.mockImplementation(({top}) => { window.scrollY += top; });
+        await open(format, {tapped: () => ({offsetNode: first(), offset: 2}), y: 100});
+        expect(window.scrollY).toBe(1000);
+        if (format === "HTML") {
+            const {anchorNode, anchorOffset} = window.getSelection();
+            expect([anchorNode.data, anchorOffset]).toEqual(["first", 2]);
+            expect(scrollTo).not.toHaveBeenCalled();
+        }
     });
 
     it("keeps the line of the cursor in view when the keyboard shrinks the field", async () => {
@@ -166,6 +185,7 @@ describe("a whole My Documents page opened for editing", () => {
         await flushPromises();
         const field = wrapper.find(FIELD[contentType]).element;
         expect(document.activeElement).toBe(field);
+        expect(field.focus).toHaveBeenLastCalledWith({preventScroll: true});
         if (contentType === "MARKDOWN") {
             expect([field.selectionStart, field.selectionEnd]).toEqual([0, 0]);
         } else {

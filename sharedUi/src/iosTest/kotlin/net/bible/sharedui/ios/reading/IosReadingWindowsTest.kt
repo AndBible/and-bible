@@ -406,10 +406,15 @@ class IosReadingWindowsTest {
         assertNotSame(released, IosReadingWebViews.entry(id).webView)
     }
 
-    /** Spins the main run loop until [done] or for ten seconds. */
-    private fun pumpUntil(done: () -> Boolean) {
-        val end = NSDate.dateWithTimeIntervalSinceNow(10.0)
-        while (!done() && NSDate().timeIntervalSinceDate(end) < 0) NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.02))
+    /**
+     * Spins the main run loop until [done] and returns the seconds that took. The limit only keeps a broken test from hanging:
+     * a CI simulator has needed more than ten seconds to load a page (#4478).
+     */
+    private fun pumpUntil(done: () -> Boolean): Double {
+        val start = NSDate()
+        fun elapsed() = NSDate().timeIntervalSinceDate(start)
+        while (!done() && elapsed() < 90.0) NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.02))
+        return elapsed()
     }
 
     /** Attaches a real page that answers `pagehide` with a note save, as an open note editor does, after [onPageHide]. */
@@ -426,8 +431,8 @@ class IosReadingWindowsTest {
             override fun saveBookmarkNote(bookmarkId: String, note: String?, madeFrom: String?, contentType: String?) { saves += "$bookmarkId:$note" }
         }
         attachReadingPane(id, HostReadingWindows::sessionFor, { bridge }, { false }, HostReadingWindows::isOpen)
-        pumpUntil { !session.jsChannel.loading }
-        assertFalse(session.jsChannel.loading, "the test page runs")
+        val seconds = pumpUntil { !session.jsChannel.loading }
+        assertFalse(session.jsChannel.loading, "the test page does not run after $seconds s")
         return IosReadingWebViews.entry(id)
     }
 
@@ -436,24 +441,30 @@ class IosReadingWindowsTest {
     fun aReleasedPageSavesItsOpenEditorsBeforeItsBridgeGoes() = withWindows { id ->
         val saves = mutableListOf<String>()
         val entry = attachEditorPage(id, saves)
+        IosReadingWebViews.waitLongerForLeavingPages(60_000)
         HostReadingWindows.release(id)
         assertFalse(IosReadingWebViews.hasEntry(id), "the window has no web view any more")
         val next = IosReadingWebViews.webViewFor(id) // the same window, shown again meanwhile
         assertNotSame(entry.webView, next)
-        pumpUntil { entry.handlerCount == 0 }
-        assertEquals(listOf("b1:last word"), saves)
-        assertEquals(0, entry.handlerCount)
+        val seconds = pumpUntil { entry.handlerCount == 0 }
+        assertEquals(listOf("b1:last word"), saves, "after $seconds s")
+        assertEquals(0, entry.handlerCount, "the bridge is still there after $seconds s")
+        assertTrue(seconds < 60.0, "the page's answer did not end the wait, the timeout did: $seconds s")
     }
 
-    /** A page that hangs is dropped after the timeout all the same. */
+    /**
+     * A page that hangs is dropped after the timeout all the same: not at once, and before it answers. No upper limit in
+     * seconds (#4478): the page is busy for so long that the order of the two tells enough.
+     */
     @Test
     fun aReleasedPageThatHangsLosesItsBridge() = withWindows { id ->
-        val entry = attachEditorPage(id, mutableListOf(), "const t = Date.now(); while (Date.now() - t < 6000);")
-        val start = NSDate()
+        val saves = mutableListOf<String>()
+        val entry = attachEditorPage(id, saves, "const t = Date.now(); while (Date.now() - t < 30000);")
         HostReadingWindows.release(id)
-        pumpUntil { entry.handlerCount == 0 }
-        assertEquals(0, entry.handlerCount)
-        assertTrue(NSDate().timeIntervalSinceDate(start) in 1.9..5.0, "after the timeout")
+        val seconds = pumpUntil { entry.handlerCount == 0 }
+        assertEquals(0, entry.handlerCount, "the bridge is still there after $seconds s")
+        assertEquals(emptyList(), saves, "dropped only after the page's own answer, after $seconds s")
+        assertTrue(seconds >= 1.9, "dropped without waiting for the page: after $seconds s")
     }
 
     @Test

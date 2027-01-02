@@ -255,7 +255,7 @@ test('follows the moving end of a long selection when the keyboard opens', () =>
     assert.ok(end.line[0] >= end.field[0] - 1 && end.line[1] <= end.field[1] + 1, JSON.stringify(end));
 }));
 
-test('a tap on a long inline Markdown note does not jump to its end before the keyboard opens', async () => {
+for (const paragraph of [20, 55]) test(`a tap on paragraph ${paragraph} of a long inline Markdown note does not move the page before the keyboard opens`, async () => {
     const page = await context.newPage();
     try {
         await page.goto(`${origin}?lang=en-US`);
@@ -273,9 +273,9 @@ test('a tap on a long inline Markdown note does not jump to its end before the k
         const shown = page.locator('.notes-display');
         await shown.waitFor();
         await page.waitForTimeout(500);
-        await shown.locator('p').nth(20).scrollIntoViewIfNeeded();
+        await shown.locator('p').nth(paragraph).scrollIntoViewIfNeeded();
         const before = await page.evaluate(() => window.scrollY);
-        await tapEndOf(page, shown, 'p', 20);
+        await tapEndOf(page, shown, 'p', paragraph);
         await page.locator('textarea.md-content').waitFor();
         await settled(page);
         const after = await page.evaluate(() => window.scrollY);

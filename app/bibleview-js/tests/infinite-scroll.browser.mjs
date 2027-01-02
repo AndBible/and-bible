@@ -285,20 +285,25 @@ test('End at the end of a scrolled box in a dialog does not show the empty space
     }
 });
 
+/** Shows a StudyPad with one long text entry. */
+async function showStudyPad(page) {
+    await page.evaluate(() => {
+        const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
+            displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
+        window.bibleView.emit('update_labels', [label]);
+        window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
+            genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
+            journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', contentType: 'HTML', orderNumber: 0, indentLevel: 0,
+                text: Array.from({length: 60}, (_, i) => `<div>line ${i}</div>`).join('')}]});
+    });
+    await page.locator('.notes-display').waitFor();
+    await page.waitForTimeout(500);
+}
+
 test('End behind a blocking dialog with nothing to scroll does not move the page', async () => {
     const page = await openBook({lastChapter: 5});
     try {
-        await page.evaluate(() => {
-            const label = {id: 'l', name: 'Pad', isRealLabel: true, style: {color: 0, isSpeak: false, isParagraphBreak: false,
-                displayStyle: 'HIGHLIGHT', displayStyleWholeVerse: 'HIGHLIGHT', customIcon: null}};
-            window.bibleView.emit('update_labels', [label]);
-            window.bibleViewDebug.documents.splice(0, Infinity, {id: 'd', type: 'journal', label, bookmarks: [],
-                genericBookmarks: [], bookmarkToLabels: [], genericBookmarkToLabels: [],
-                journalTextEntries: [{id: 'e', type: 'journal', labelId: 'l', contentType: 'HTML', orderNumber: 0, indentLevel: 0,
-                    text: Array.from({length: 60}, (_, i) => `<div>line ${i}</div>`).join('')}]});
-        });
-        await page.locator('.notes-display').waitFor();
-        await page.waitForTimeout(500);
+        await showStudyPad(page);
         await page.locator('.menu.isText .journal-button').last().click();
         await page.locator('.journal-button [data-icon="trash"]').first().click();
         await page.locator('#modals .modal-content.blocking').waitFor();
@@ -306,6 +311,25 @@ test('End behind a blocking dialog with nothing to scroll does not move the page
         const before = await page.evaluate(() => window.scrollY);
         await page.keyboard.press('End');
         await page.waitForTimeout(800);
+        assert.equal(await page.evaluate(() => window.scrollY), before);
+    } finally {
+        await page.close();
+    }
+});
+
+test('End with a StudyPad text open for editing and the focus outside it does not show the empty space', async () => {
+    const page = await openBook({lastChapter: 5});
+    try {
+        await showStudyPad(page);
+        await page.locator('.notes-display').click({position: {x: 50, y: 50}});
+        await page.locator('.pell-content').waitFor();
+        await settled(page);
+        // As after a click on other text.
+        await page.evaluate(() => document.activeElement.blur());
+        const before = await page.evaluate(() => window.scrollY);
+        await page.keyboard.press('End');
+        await page.waitForTimeout(800);
+        assert.equal(await page.locator('.pell-content').count(), 1, 'the editor closed');
         assert.equal(await page.evaluate(() => window.scrollY), before);
     } finally {
         await page.close();

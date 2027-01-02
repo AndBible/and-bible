@@ -47,7 +47,7 @@ let cancelOpen = () => {}
 </script>
 
 <script lang="ts" setup>
-import {computed, inject, ref, watch} from "vue";
+import {computed, inject, nextTick, ref, watch} from "vue";
 import HtmlEditor from "@/components/HtmlEditor.vue";
 import MarkdownEditor from "@/components/MarkdownEditor.vue";
 import {useCommon} from "@/composables";
@@ -189,6 +189,12 @@ function handleClicks(event: MouseEvent) {
         tappedCaret.value = displayedText.value && noteCaretAt(displayedText.value, event.clientX, event.clientY);
         tapped.value = true;
         editMode.value = true;
+        // A Markdown editor is two lines high until it has measured its text: on the shorter page the browser scrolls up.
+        // An HTML editor goes back to the tapped place itself (placeNoteCaret).
+        const {scrollY} = window;
+        nextTick(() => {
+            if (editorType.value === "MARKDOWN" && window.scrollY !== scrollY) window.scrollTo({top: scrollY, behavior: "instant"});
+        });
     }
 }
 

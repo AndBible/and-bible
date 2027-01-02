@@ -55,7 +55,7 @@ import {icon} from "@fortawesome/fontawesome-svg-core";
 import ModalDialog from "@/components/modals/ModalDialog.vue";
 import {setupElementEventListener} from "@/utils";
 import {androidKey, appSettingsKey, customFeaturesKey, keyboardKey} from "@/types/constants";
-import {scrollEditorToolbarIntoView, useCursorInShrinkingField, useToolbarTouches} from "@/composables/editor-toolbar";
+import {isInsideOwnScrollBox, scrollEditorToolbarIntoView, useCursorInShrinkingField, useToolbarTouches} from "@/composables/editor-toolbar";
 import {editorLook, looksLike} from "@/composables/editor-look";
 import {useNoteSave} from "@/composables/note-save";
 import {NoteCaret, placeNoteCaret} from "@/composables/note-caret";
@@ -243,7 +243,9 @@ onMounted(() => {
     });
     // The text can come from an AI model (#4422). [editText] stays as it is: a note that is only opened is not saved.
     editor.value!.content.innerHTML = DOMPurify.sanitize(editText.value, props.osis ? OSIS_PURIFY_CONFIG : PURIFY_CONFIG);
-    editor.value!.content.focus();
+    // As in the Markdown editor: the focus alone would show the start of the text.
+    const {content} = editor.value!;
+    content.focus({preventScroll: props.atStart || (props.tapped && !isInsideOwnScrollBox(content))});
     if (!props.atStart) {
         // After a tap the page only stays where the tapped place was; without that place it does not move.
         placeNoteCaret(editor.value!.content, props.caret, appSettings.topOffset, appSettings.bottomOffset,
