@@ -99,7 +99,7 @@ class ExternalEntryManifestTest {
             Exported("net.bible.android.view.activity.installzip.InstallZipComposeActivity", null,
                 "module files shared or opened from another app; asks for the PIN before it goes on"),
             Exported("net.bible.android.view.widget.VerseWidgetConfigActivity", null,
-                "the home screen opens it to configure a Verse widget"),
+                "the home screen opens it to configure a Verse widget; asks for the PIN before its options are loaded"),
             Exported("net.bible.android.view.widget.VerseWidgetReceiver", null, WIDGET),
             Exported("net.bible.android.activity.SpeakWidgetManager\$SmallSpeakControlWidget", null, WIDGET),
             Exported("net.bible.android.activity.SpeakWidgetManager\$MiddleSpeakControlWidget", null, WIDGET),
