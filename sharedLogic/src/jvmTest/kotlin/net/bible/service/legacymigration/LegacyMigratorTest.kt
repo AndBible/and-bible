@@ -291,6 +291,29 @@ class LegacyMigratorTest {
         assertEquals(emptyList(), beforeImportDirs(e))
     }
 
+    /** #4480: the copy from before an unfinished cloud merge belongs to the replaced data: left behind, it would meet the import. */
+    @Test
+    fun replaceModeMovesTheCopyOfAnUnfinishedMergeAndRollbackRestoresIt() {
+        val e = env()
+        writeSqlite(File(e.databases.toString(), "bookmarks.sqlite3"), rows = 3)
+        val copy = File(e.databases.toString(), "bookmarks.sqlite3.merge-original")
+        writeSqlite(copy, rows = 5)
+        assertIs<LegacyMigrationOutcome.Failed>(run(e.platform, Step.ADOPT_DONE, replaceExisting = true))
+        assertEquals(5, countRows(copy), "back after the rollback")
+        assertIs<LegacyMigrationOutcome.Migrated>(run(e.platform, replaceExisting = true))
+        assertFalse(copy.exists())
+        assertEquals(5, countRows(File(beforeImportDirs(e).single(), copy.name)))
+    }
+
+    /** #4480: the user's data may be in that copy only. */
+    @Test
+    fun anEmptyDatabaseWithACopyOfAnUnfinishedMergeIsNotEmpty() {
+        val e = env()
+        writeSqlite(File(e.databases.toString(), "bookmarks.sqlite3"), rows = 0)
+        writeSqlite(File(e.databases.toString(), "bookmarks.sqlite3.merge-original"), rows = 5)
+        assertEquals(Kind.ADOPTION_FAILED, assertIs<LegacyMigrationOutcome.Failed>(run(e.platform)).kind)
+    }
+
     @Test
     fun withoutReplaceModeNonEmptyStillFails() {
         val e = env()

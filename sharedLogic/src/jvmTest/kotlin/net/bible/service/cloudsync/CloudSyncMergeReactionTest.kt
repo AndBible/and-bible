@@ -61,6 +61,12 @@ import net.bible.service.common.ReadingProgressSettingsStore
 import net.bible.service.common.RecentDocumentsStore
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.InterruptedMergeRecovery
+import net.bible.service.db.DamagedDatabaseFileException
+import net.bible.service.db.MERGE_ORIGINAL_SUFFIX
+import net.bible.service.db.MERGE_PARTIAL_SUFFIX
+import net.bible.service.db.MergeNote
+import net.bible.service.db.sqliteConnectionDecoratorForTest
 import net.bible.service.db.exec
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqlite
@@ -566,6 +572,120 @@ class CloudSyncMergeReactionTest {
         assertTrue(pass.isCancelled)
         assertMerged(f)
         assertEquals(1, seen.size)
+    }
+
+    /** #4480: databases that are opened during a merge (another thread) do not take it for one that was cut off. */
+    @Test fun anOpeningDuringTheMergeLeavesItsCopyAlone() = withFixture { f ->
+        for (fails in listOf(true, false)) {
+            cloudOfOtherPlans(f)
+            val copy = (f.db(readingPlans).localDbPath + MERGE_ORIGINAL_SUFFIX).toPath()
+            val copyStayed = mutableMapOf<String, Boolean>()
+            f.cloud.mergeStageHookForTest = {
+                if (it in listOf("afterPristine", "swapped", "afterPatches", "afterMerge")) {
+                    InterruptedMergeRecovery.ofApp().recoverAll()
+                    // Only the first "swapped": the second one is the failed merge itself moving its copy back.
+                    copyStayed.getOrPut(it) { FileSystem.SYSTEM.exists(copy) }
+                }
+                if (fails && it == "afterMerge") throw IOException("network down")
+            }
+            if (fails) assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) }
+            else f.join(readingPlans, InitialOperation.MERGE)
+            f.cloud.mergeStageHookForTest = null
+
+            assertEquals(listOf("afterPristine", "swapped", "afterPatches", "afterMerge").associateWith { true }, copyStayed)
+            assertFalse(FileSystem.SYSTEM.exists(copy), "the merge deletes its copy itself")
+            if (fails) {
+                assertEquals(devicePlan, f.plans.getPlan(PLAN))
+                assertNull(f.plans.getPlan("patched"), "the cloud's data is out again")
+            } else assertMerged(f)
+        }
+    }
+
+    private fun filesBeside(f: Fixture) = f.db(readingPlans).localDbPath.toPath().let { db ->
+        FileSystem.SYSTEM.list(db.parent!!).map { it.name }.filter { it.startsWith(db.name + ".merge-") }
+    }
+
+    /** #4480: a copy that is torn has the right size. It must fail the merge while the device's database is still in place. */
+    @Test fun aDamagedCopyFailsTheMergeBeforeAnythingIsReplaced() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        val stages = mutableListOf<String>()
+        f.cloud.mergeStageHookForTest = { stage ->
+            stages += stage
+            if (stage == "copied") FileSystem.SYSTEM.openReadWrite((f.db(readingPlans).localDbPath + MERGE_PARTIAL_SUFFIX).toPath(), mustExist = true).use {
+                val size = it.size()
+                it.write(4096, ByteArray(4096) { 0x55 }, 0, 4096) // the second page
+                assertEquals(size, it.size(), "sanity: the size does not tell")
+            }
+        }
+        val before = f.container
+        assertFailsWith<DamagedDatabaseFileException> { f.join(readingPlans, InitialOperation.MERGE) }
+
+        assertEquals("copied", stages.last())
+        assertSame(before, f.container)
+        assertEquals(devicePlan, f.plans.getPlan(PLAN))
+        assertEquals(emptyList(), filesBeside(f))
+        assertFalse(readingPlans.isSyncEnabled(f.settings))
+    }
+
+    @Test fun theCopyIsTheDatabaseByteForByteWithNothingBesideIt() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        var checked = false
+        f.cloud.mergeStageHookForTest = {
+            if (it == "afterPristine") {
+                val live = f.db(readingPlans).localDbPath
+                assertEquals(FileSystem.SYSTEM.read(live.toPath()) { readByteString() }, FileSystem.SYSTEM.read((live + MERGE_ORIGINAL_SUFFIX).toPath()) { readByteString() })
+                assertEquals(listOf(live.toPath().name + MERGE_ORIGINAL_SUFFIX), filesBeside(f))
+                checked = true
+            }
+        }
+        f.join(readingPlans, InitialOperation.MERGE)
+        assertTrue(checked)
+        assertMerged(f)
+    }
+
+    /** #4480: bookmarks and reading plans are written during a merge too; a write during the copy would tear it. */
+    @Test fun aWriteDuringTheCopyWaitsForItsEnd() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        var write: Job? = null
+        var writtenDuringTheCopy: Boolean? = null
+        f.cloud.mergeStageHookForTest = { stage ->
+            if (stage == "copying") {
+                val dao = f.plans
+                write = CoroutineScope(Dispatchers.Default).launch { dao.updatePlan(ReadingPlan("meanwhile", started)) }
+                withContext(Dispatchers.Default) { delay(500) }
+                writtenDuringTheCopy = write!!.isCompleted
+            }
+            if (stage == "copied") withContext(Dispatchers.Default) { withTimeout(30_000) { write!!.join() } }
+        }
+        f.join(readingPlans, InitialOperation.MERGE)
+        assertEquals(false, writtenDuringTheCopy)
+        assertMerged(f)
+    }
+
+    /** #4480: the merge fails and so does putting the data back: the next opening, without a restart of the app, does it. */
+    @Test fun dataThatAFailedMergeCouldNotPutBackIsBackAtTheNextOpening() = withFixture { f ->
+        cloudOfOtherPlans(f)
+        val copy = (f.db(readingPlans).localDbPath + MERGE_ORIGINAL_SUFFIX).toPath()
+        var diskFails = false
+        var refused = 0
+        val previousDecorator = sqliteConnectionDecoratorForTest
+        sqliteConnectionDecoratorForTest = { path, connection ->
+            if (diskFails && path.toPath() == copy) { refused++; connection.close(); throw IOException("the disk fails") }
+            previousDecorator?.invoke(path, connection) ?: connection
+        }
+        // The sync switch is written while the copy cannot be read: that must not open the databases for good.
+        f.cloud.mergeStageHookForTest = { if (it == "afterPatches") { diskFails = true; throw IOException("network down") } }
+        val before = f.container
+        try { assertFailsWith<CancelStartedSync> { f.join(readingPlans, InitialOperation.MERGE) } } finally { sqliteConnectionDecoratorForTest = previousDecorator }
+        assertTrue(refused > 0, "sanity: putting the data back failed")
+        assertTrue(FileSystem.SYSTEM.exists(copy), "sanity: the copy waits")
+
+        assertTrue(f.container !== before, "the databases were closed")
+        assertEquals(devicePlan, f.plans.getPlan(PLAN))
+        assertNull(f.plans.getPlan("patched"), "the cloud's data is out")
+        assertFalse(FileSystem.SYSTEM.exists(copy))
+        assertFalse(readingPlans.isSyncEnabled(f.settings))
+        assertEquals(MergeNote.Kind.PUT_BACK, InterruptedMergeRecovery.ofApp().readNote(f.db(readingPlans).category.filename)?.kind)
     }
 
     // --- The cloud has only its initial file (#4370) ---

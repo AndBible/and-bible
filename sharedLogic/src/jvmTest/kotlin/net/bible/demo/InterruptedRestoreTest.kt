@@ -36,6 +36,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DatabaseFileReplacement
 import net.bible.service.db.DatabaseHost
 import net.bible.service.db.FakeDatabaseHost
+import net.bible.service.db.corruptDatabasesOrNull
 import net.bible.service.db.newTestDir
 import net.bible.service.db.openSqlite
 import net.bible.service.db.sqliteConnectionDecoratorForTest
@@ -58,6 +59,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.db.KjvaMappingChanges
+import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.system.Versifications
 
 /**
  * #4421: Backup & Restore with the databases closed (the crash gate, the damaged-data screen) after a restore was cut
@@ -182,6 +187,239 @@ class InterruptedRestoreTest {
         override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) = true
     }
 
+    private suspend fun addLabel(name: String) = DatabaseContainer.instance.bookmarkDb.bookmarkDao().insert(net.bible.android.database.bookmarks.BookmarkEntities.Label(name = name))
+    private suspend fun labels() = DatabaseContainer.instance.bookmarkDb.bookmarkDao().allLabelsSortedByName().map { it.name }.filter { it.startsWith("t-") }.toSet()
+    private val mergeCopy = dbDir / "$bookmarks.merge-original"
+    private val mergeBackups get() = fs.listOrNull(dbDir / "backups").orEmpty().filter { it.name.startsWith("mergeBackup-bookmarks-") }
+
+    /** Two closed databases of the device: the live one with [live], the copy from before a merge with "t-mine". */
+    private suspend fun leftoverCopy(live: String, alsoMine: suspend () -> Unit = {}) {
+        withDatabasesOpen { addLabel("t-mine"); alsoMine() }
+        closeDatabases()
+        fs.copy(dbDir / bookmarks, mergeCopy)
+        fs.delete(dbDir / bookmarks)
+        withDatabasesOpenKeepingTheCopy {
+            addLabel(live)
+            DatabaseContainer.instance.settingsStore.setBoolean("sync_enable_bookmarks", true)
+            DatabaseContainer.instance.settingsStore.flush()
+        }
+        closeDatabases()
+    }
+    private suspend fun withDatabasesOpenKeepingTheCopy(body: suspend () -> Unit) {
+        net.bible.service.db.RunningMerges.begin((dbDir / bookmarks).toString())
+        try { withDatabasesOpen(body) } finally { net.bible.service.db.RunningMerges.end((dbDir / bookmarks).toString()) }
+    }
+
+    /** What [CloudSync.tellInterruptedMerges][net.bible.service.cloudsync.CloudSync.tellInterruptedMerges] tells. */
+    private suspend fun told(): List<String> {
+        val texts = mutableListOf<String>()
+        val subscription = net.bible.android.control.event.UserMessages.messages.subscribe {
+            (it as? net.bible.android.control.event.UserMessage.ErrorNotification)?.text?.let(texts::add)
+        }
+        try { rig.cloudSync.tellInterruptedMerges() } finally { subscription.cancel() }
+        return texts
+    }
+
+    /** #4480: the opening puts the data back, the category's sync is off, and the user is told once. */
+    @Test fun theOpeningEndsAnInterruptedMerge() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        openSqlite((dbDir / bookmarks).toString()).use { c ->
+            c.prepare("DELETE FROM LogEntry").use { it.step() }
+            c.prepare("INSERT INTO SyncConfiguration (keyName, stringValue, longValue) VALUES ('mergeState', 'running', 1)").use { it.step() }
+        }
+        withDatabasesOpen {
+            assertEquals(setOf("t-mine"), labels())
+            assertFalse(DatabaseContainer.instance.settingsStore.getBoolean("sync_enable_bookmarks", false))
+            assertEquals(listOf("syncMergeUndone"), told().map { it.substringBefore(' ') })
+            addLabel("t-later")
+            DatabaseContainer.instance.settingsStore.setBoolean("sync_enable_bookmarks", true) // the user merges again
+            DatabaseContainer.instance.settingsStore.flush()
+        }
+        closeDatabases()
+        withDatabasesOpen {
+            assertEquals(setOf("t-mine", "t-later"), labels())
+            assertTrue(DatabaseContainer.instance.settingsStore.getBoolean("sync_enable_bookmarks", false), "turned off once only")
+            assertEquals(emptyList(), told())
+        }
+    }
+
+    /** The opening has put "t-mine" back, and the app ended before it told so. [keepsLive]: the live data is in a backup. */
+    private suspend fun mergeUndoneButNotTold(keepsLive: Boolean) {
+        leftoverCopy(live = "t-cloud")
+        openSqlite((dbDir / bookmarks).toString()).use { c ->
+            c.prepare("DELETE FROM LogEntry").use { it.step() }
+            val state = if (keepsLive) "('deviceFolderId', 'folder', NULL), ('lastPatchWritten', NULL, 1)" else "('mergeState', 'running', 1)"
+            c.prepare("INSERT INTO SyncConfiguration (keyName, stringValue, longValue) VALUES $state").use { it.step() }
+        }
+        withDatabasesOpen { assertEquals(setOf("t-mine"), labels()) }
+        closeDatabases()
+        assertEquals(if (keepsLive) 1 else 0, mergeBackups.size)
+    }
+
+    /** What is told after the data that was put back is gone: nothing, or only the name of the backup. */
+    private suspend fun assertOnlyTheBackupIsTold(keepsLive: Boolean) = withDatabasesOpen {
+        val expected = if (keepsLive) listOf("syncMergeOnlyEditsKept" to mergeBackups.single().name) else emptyList()
+        assertEquals(expected, told().map { it.substringBefore(' ') to it.substringAfterLast(' ') })
+    }
+
+    private fun noteAfter(replace: suspend TestScope.() -> Unit) = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (keepsLive in listOf(false, true)) {
+            mergeUndoneButNotTold(keepsLive)
+            replace()
+            assertOnlyTheBackupIsTold(keepsLive)
+            closeDatabases()
+            fs.deleteRecursively(dbDir); fs.createDirectories(dbDir)
+        }
+    }
+
+    @Test fun afterAResetNobodyIsToldThatTheDataIsBack() = noteAfter {
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+    }
+
+    @Test fun afterARestoreNobodyIsToldThatTheDataIsBack() = noteAfter {
+        val unzipped = root / "unzip"
+        fs.createDirectories(unzipped / "db")
+        fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
+        assertNull(restoreClosed(unzipped, bookmarks))
+    }
+
+    @Test fun afterTheResetOfDamagedDataNobodyIsToldThatTheDataIsBack() = noteAfter {
+        fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
+        val damage = assertNotNull(runCatching { DatabaseContainer.create() }.exceptionOrNull()?.corruptDatabasesOrNull())
+        var toldIfCutOffHere: Any? = null
+        val moved = DatabaseContainer.resetCorruptDatabases(damage.databases) {
+            toldIfCutOffHere = net.bible.service.db.InterruptedMergeRecovery.ofApp().readNote(bookmarks)?.kind
+            net.bible.service.db.moveCorruptAside(it)
+        }
+        assertEquals(1, moved.size)
+        assertTrue(toldIfCutOffHere != net.bible.service.db.MergeNote.Kind.PUT_BACK, "the note is corrected before the file goes")
+    }
+
+    @Test fun afterAFailedRestoreTheUserIsStillToldThatTheDataIsBack() = runTest(mainDispatcher, timeout = 10.minutes) {
+        mergeUndoneButNotTold(keepsLive = false)
+        val unzipped = root / "unzip"
+        database(unzipped / "db" / bookmarks, 1) // a sound file, but its migrations from version 1 need tables
+        assertNotNull(restoreClosed(unzipped, bookmarks), "the restore must fail")
+        withDatabasesOpen { assertEquals(listOf("syncMergeUndone"), told().map { it.substringBefore(' ') }) }
+    }
+
+    /** #4480: no restore was involved, so none may be said to be unfinished. */
+    @Test fun aMergeThatCannotBeEndedIsNotCalledARestore() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        fs.delete(dbDir / bookmarks)
+        fs.createDirectory(dbDir / "$bookmarks.merge-note.tmp") // the note cannot be written
+        for (action in listOf<suspend () -> Unit>(
+            { rig.backup.startBackupAppDatabase(rig.host) }, { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) },
+        )) {
+            val job = async { runCatching { action() } }
+            val requests = answerAll(job)
+            assertNull(job.await().exceptionOrNull())
+            assertEquals("syncError", requests.filterIsInstance<AppDialogRequest.Message>().single().message)
+            assertTrue(fs.exists(mergeCopy))
+        }
+    }
+
+    /** #4480, #4471: the copy that an app with the former mapping tables left is put back by the opening, and repaired by it. */
+    @Test fun aCopyThatTheOpeningPutsBackHasItsBookmarksRepaired() = runTest(mainDispatcher, timeout = 10.minutes) {
+        // Catholic Hos 12:2, stored with the KJVA ordinals of Hos 1:1.
+        val hosea = VerseRangeFactory.fromString(Versifications.instance().getVersification("Catholic")!!, "Hos.12.2")
+        val former = checkNotNull(KjvaMappingChanges.formerKjvaRange(hosea))
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(hosea, null, true, null)
+        bookmark.kjvOrdinalStart = former.start.ordinal
+        bookmark.kjvOrdinalEnd = former.end.ordinal
+        leftoverCopy(live = "t-cloud") { DatabaseContainer.instance.bookmarkDb.bookmarkDao().insert(bookmark.bookmarkEntity) }
+        // The live database is a joined one without edits, so the unmarked copy is put back.
+        openSqlite((dbDir / bookmarks).toString()).use { c ->
+            c.prepare("DELETE FROM LogEntry").use { it.step() }
+            c.prepare("INSERT INTO SyncConfiguration (keyName, stringValue, longValue) VALUES ('deviceFolderId', 'folder', NULL), ('lastPatchWritten', NULL, 1)").use { it.step() }
+        }
+        val stored = openSqlite(mergeCopy.toString()).use { c -> c.prepare("SELECT kjvOrdinalStart FROM BibleBookmark").use { it.step(); it.getInt(0) } }
+        assertEquals(former.start.ordinal, stored, "sanity: the copy is not repaired yet")
+
+        withDatabasesOpen {
+            assertFalse(fs.exists(mergeCopy))
+            assertEquals(setOf("t-mine"), labels())
+            val repaired = DatabaseContainer.instance.bookmarkDb.bookmarkDao().bibleBookmarkById(bookmark.id)
+            assertEquals("Hos.12.1", repaired?.kjvVerseRange?.getOsisRef())
+        }
+    }
+
+    /** #4480: a copy left by an earlier version, and a database the user has worked with since: both survive, and can be joined. */
+    @Test fun anOldLeftoverBecomesABackupThatCanBeImported() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-since")
+        withDatabasesOpen {
+            assertEquals(setOf("t-since"), labels())
+            assertFalse(DatabaseContainer.instance.settingsStore.getBoolean("sync_enable_bookmarks", false))
+            val backup = mergeBackups.single()
+            assertTrue(told().single().endsWith(backup.name), "the user is told which backup it is")
+            val unzipped = root / "unzip"
+            fs.createDirectories(unzipped / "db")
+            val zip = fs.openZip(backup)
+            fs.write(unzipped / "db" / bookmarks) { zip.read("/db/$bookmarks".toPath()) { this@write.writeAll(this) } }
+            val import = object : BackupControl.RestorePrompts {
+                override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) = false
+                override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) = error("an import replaces nothing")
+            }
+            val job = async { rig.backup.restoreSelectedFiles(listOf(bookmarks), unzipped, import) }
+            answerAll(job)
+            assertEquals(setOf("t-since", "t-mine"), labels())
+        }
+    }
+
+    /** #4480: the copy is the only whole data then, and must be back before anything is written. */
+    @Test fun theResetOfADamagedDatabaseBringsTheCopyBackAtOnce() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
+        val damage = assertNotNull(runCatching { DatabaseContainer.create() }.exceptionOrNull()?.corruptDatabasesOrNull())
+        assertEquals(1, DatabaseContainer.resetCorruptDatabases(damage.databases).size)
+        withDatabasesOpen {
+            assertEquals(setOf("t-mine"), labels())
+            assertEquals(listOf("syncMergeUndone"), told().map { it.substringBefore(' ') })
+        }
+    }
+
+    /** #4480: the same reset from Backup & Restore empties the data as asked, and keeps the only sound copy as a backup. */
+    @Test fun theResetInBackupAndRestoreKeepsTheCopyAsABackup() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+        assertFalse(fs.exists(mergeCopy))
+        withDatabasesOpen {
+            assertEquals(emptySet(), labels())
+            assertTrue(told().single().endsWith(mergeBackups.single().name))
+        }
+    }
+
+    /** #4480: nothing is told while the copy is still waiting, and no empty database takes the place of a missing one. */
+    @Test fun aRecoveryThatFailedIsNotToldAsDone() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        withDatabasesOpenKeepingTheCopy {
+            net.bible.service.db.InterruptedMergeRecovery.ofApp().writeNote(bookmarks,
+                net.bible.service.db.MergeNote(net.bible.service.db.MergeNote.Kind.PUT_BACK, syncOff = true))
+            assertEquals(emptyList(), told())
+        }
+        closeDatabases()
+        withDatabasesOpen { assertEquals(1, told().size) }
+    }
+
+    /** #4480: the copy may be the only place with the user's newest data, so the restore does not delete it. */
+    @Test fun aRestoreKeepsTheUnfinishedMergeAsABackup() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        val unzipped = root / "unzip"
+        fs.createDirectories(unzipped / "db")
+        fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
+        assertNull(restoreClosed(unzipped, bookmarks))
+        assertFalse(fs.exists(mergeCopy))
+        withDatabasesOpen {
+            assertEquals(setOf("t-cloud"), labels(), "the restored data")
+            assertTrue(told().single().endsWith(mergeBackups.single().name))
+        }
+    }
+
     private fun unfinishedMerge(name: String) = listOf("$name.merge-original", "$name.merge-original.partial").map { dbDir / it }
 
     /** #4443: the next sync pass would put the copy from before the merge in place of the restored data. */
@@ -190,9 +428,13 @@ class InterruptedRestoreTest {
             val unzipped = root / "unzip"
             fs.createDirectories(unzipped / "db")
             fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
-            for (f in unfinishedMerge(bookmarks) + unfinishedMerge(workspaces)) fs.write(f) { writeUtf8("before the merge") }
+            for (name in listOf(bookmarks, workspaces)) {
+                net.bible.service.db.RunningMerges.begin((dbDir / name).toString()) // the opening would end it
+                for (f in unfinishedMerge(name)) fs.write(f) { writeUtf8("before the merge") }
+            }
             val job = async { runCatching { rig.backup.restoreSelectedFiles(listOf(bookmarks), unzipped, restoreAll) } }
             answerAll(job)
+            for (name in listOf(bookmarks, workspaces)) net.bible.service.db.RunningMerges.end((dbDir / name).toString())
             assertNull(job.await().exceptionOrNull())
             assertEquals(emptyList(), unfinishedMerge(bookmarks).filter { fs.exists(it) })
             assertEquals(unfinishedMerge(workspaces), unfinishedMerge(workspaces).filter { fs.exists(it) }, "not restored: its data is still in there")

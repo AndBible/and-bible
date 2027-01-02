@@ -4,7 +4,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -22,7 +21,13 @@ import net.bible.service.db.DatabaseFileReplacement
 import net.bible.service.db.DatabaseHost
 import net.bible.service.db.FakeDatabaseHost
 import net.bible.service.db.newTestDir
+import net.bible.android.database.RepoDatabase
 import net.bible.sharedcore.platform.AppSettings
+import net.bible.sharedcore.ui.dialog.AppDialogResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import net.bible.sharedcore.platform.DateTimeFormats
 import net.bible.sharedlogic.settings.DatabaseAppSettings
 import okio.FileSystem
@@ -38,7 +43,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -57,13 +64,15 @@ class RestoreAgainstSyncTest {
     @Volatile private var signedIn = false
     /** The first use of the cloud by a sync pass. */
     private val cloudUsed = CompletableDeferred<String>()
+    /** Holds a pass at its first use of the cloud, when set. */
+    @Volatile private var cloudGate: CompletableDeferred<Unit>? = null
 
     private val adapter = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(CloudAdapter::class.java)) { _, method, _ ->
         when (method.name) {
             "getSignedIn" -> signedIn
             "signIn" -> { signInStarted.complete(Unit); runBlocking { signInMayEnd.await() }; signedIn = true; true }
             "toString" -> "test adapter"
-            else -> { cloudUsed.complete(method.name); throw okio.IOException("no network") }
+            else -> { cloudUsed.complete(method.name); cloudGate?.let { runBlocking { it.await() } }; throw okio.IOException("no network") }
         }
     } as CloudAdapter
 
@@ -91,6 +100,7 @@ class RestoreAgainstSyncTest {
 
     @AfterTest fun tearDown() {
         signInMayEnd.complete(Unit)
+        cloudGate?.complete(Unit)
         runBlocking { DatabaseContainer.aiLifetime.replace { DatabaseContainer.dropInstanceWithoutOpeningOwned(it) } }
         DatabaseFileReplacement.forgetActiveForTest()
         stopKoin()
@@ -121,44 +131,129 @@ class RestoreAgainstSyncTest {
 
     private suspend fun restore() = rig.backup.restoreSelectedFiles(listOf(BookmarkDatabase.dbFileName, SettingsDatabase.dbFileName), unzipped, restoreAll)
 
-    @Test fun aPassWhoseSignInEndsDuringTheRestoreDoesNotRun() = runBlocking {
-        withTimeout(5.minutes) {
-            coroutineScope {
-                makeBackup()
-                val signIn = async(Dispatchers.IO) { rig.cloudSync.signIn(background = true) }
-                signInStarted.await()
-                var pass: Deferred<Boolean>? = null
-                whenRestored = {
-                    runBlocking {
-                        signInMayEnd.complete(Unit)
-                        assertEquals(true, signIn.await())
-                        assertTrue(rig.cloudSync.signedIn, "precondition: the pass may run")
-                        val started = async(Dispatchers.IO) { rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false) }
-                        pass = started
-                        // Time for the pass to reach the restored database; one that is refused ends at once.
-                        withTimeoutOrNull(10.seconds) { started.await() }
-                    }
-                }
-                restore()
-                val ran = assertNotNull(pass, "precondition: a pass was started").await()
-                assertFalse(cloudUsed.isCompleted, "the pass used the cloud with the sync state of the backup: $cloudUsed")
-                assertFalse(ran, "it ran nothing, so it must not count as a finished sync")
-                assertFalse(category.isSyncEnabled(settings))
+    /**
+     * Opens every gate when [block] ends, also by a failed assertion or the time limit. The gates block their thread, so
+     * cancellation does not reach a pass held at one: the scope would wait for it for ever, and the test would hang
+     * instead of failing.
+     */
+    private fun against(limit: Duration, block: suspend CoroutineScope.() -> Unit) = runBlocking {
+        withTimeout(limit) {
+            try { block() } finally {
+                signInMayEnd.complete(Unit)
+                cloudGate?.complete(Unit)
             }
         }
     }
 
-    /** The refusal ends with the restore, also with a failed one. */
-    @Test fun passesRunAgainAfterTheRestore() = runBlocking {
-        withTimeout(5.minutes) {
-            signInMayEnd.complete(Unit)
-            assertEquals(true, rig.cloudSync.signIn(background = true))
-            makeBackup()
-            fs.write(unzipped / "db" / BookmarkDatabase.dbFileName) { writeUtf8("not a database") }
-            assertNotNull(runCatching { restore() }.exceptionOrNull(), "the restore must fail")
-            assertTrue(category.isSyncEnabled(settings), "the data of before is back, and its synchronization")
-            assertTrue(rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false))
-            assertTrue(cloudUsed.isCompleted)
+    @Test fun aPassWhoseSignInEndsDuringTheRestoreDoesNotRun() = against(5.minutes) {
+        makeBackup()
+        val outer = this // not a child of the restore: a pass that waits for it must fail the test, not hang it
+        val signIn = async(Dispatchers.IO) { rig.cloudSync.signIn(background = true) }
+        signInStarted.await()
+        var pass: Deferred<Boolean>? = null
+        whenRestored = {
+            runBlocking {
+                signInMayEnd.complete(Unit)
+                assertEquals(true, signIn.await())
+                assertTrue(rig.cloudSync.signedIn, "precondition: the pass may run")
+                val started = outer.async(Dispatchers.IO) { rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false) }
+                pass = started
+                // Time for the pass to reach the restored database; one that is refused ends at once.
+                withTimeoutOrNull(10.seconds) { started.await() }
+            }
         }
+        restore()
+        val ran = assertNotNull(pass, "precondition: a pass was started").await()
+        assertFalse(cloudUsed.isCompleted, "the pass used the cloud with the sync state of the backup: $cloudUsed")
+        assertFalse(ran, "it ran nothing, so it must not count as a finished sync")
+        assertFalse(category.isSyncEnabled(settings))
+    }
+
+    /** Signed in, with a pass of the joined bookmarks held at its first use of the cloud. */
+    private suspend fun CoroutineScope.runningPass(): Deferred<Boolean> {
+        signInMayEnd.complete(Unit)
+        assertEquals(true, rig.cloudSync.signIn(background = true))
+        makeBackup()
+        cloudGate = CompletableDeferred()
+        return async(Dispatchers.IO) { rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false) }.also { cloudUsed.await() }
+    }
+
+    /** The lock itself: a restore starts only after the running pass, and no pass starts while it waits. */
+    @Test fun aRestoreWaitsForTheRunningPassAndNoOtherStarts() = against(1.minutes) {
+        val pass = runningPass()
+        val waiting = CompletableDeferred<Unit>()
+        var passHadEnded: Boolean? = null
+        val restore = async(Dispatchers.IO) {
+            rig.cloudSync.withoutSyncPasses(onWait = { waiting.complete(Unit) }) { passHadEnded = cloudGate!!.isCompleted }
+        }
+        withTimeoutOrNull(5.seconds) { waiting.await() }
+        assertNull(passHadEnded, "the restore started beside the pass")
+        assertTrue(waiting.isCompleted, "the user must hear that it waits")
+        assertFalse(rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false), "a pass asked for meanwhile runs nothing")
+        cloudGate!!.complete(Unit)
+        restore.await()
+        assertEquals(true, passHadEnded)
+        assertTrue(pass.await())
+    }
+
+    /** A pass that looked just before the restore raised its flag finds the lock taken: it ran nothing either. */
+    @Test fun aPassThatMeetsTheLockOfARestoreDoesNotCountAsFinished() = against(1.minutes) {
+        signInMayEnd.complete(Unit)
+        assertEquals(true, rig.cloudSync.signIn(background = true))
+        val inside = CompletableDeferred<Unit>()
+        val mayEnd = CompletableDeferred<Unit>()
+        var restore: Deferred<Unit>? = null
+        val outer = this
+        rig.cloudSync.passAdmissionHookForTest = {
+            restore = outer.async(Dispatchers.IO) { rig.cloudSync.withoutSyncPasses { inside.complete(Unit); mayEnd.await() } }
+            inside.await()
+        }
+        assertFalse(rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false))
+        mayEnd.complete(Unit)
+        restore!!.await()
+    }
+
+    /** Nothing is replaced, so the running pass is not waited for. */
+    @Test fun aRestoreWithEverySectionDeclinedDoesNotWait() = against(1.minutes) {
+        val pass = runningPass()
+        val declineAll = object : BackupControl.RestorePrompts {
+            override suspend fun restoreOrImport(category: SyncableDatabaseDefinition, backupFile: Path) = true
+            override suspend fun confirmOverwrite(category: SyncableDatabaseDefinition) = false
+        }
+        val restored = withTimeoutOrNull(10.seconds) {
+            rig.backup.restoreSelectedFiles(listOf(BookmarkDatabase.dbFileName), unzipped, declineAll)
+        }
+        cloudGate!!.complete(Unit)
+        assertEquals(false, restored)
+        assertTrue(pass.await())
+        assertTrue(category.isSyncEnabled(settings))
+    }
+
+    /** Data that is not synchronized waits for the pass too, and says so. */
+    @Test fun aResetOfDataThatIsNotSynchronizedTellsThatItWaits() = against(1.minutes) {
+        val pass = runningPass()
+        val reset = async(Dispatchers.IO) { rig.backup.resetDatabase(RepoDatabase.dbFileName, null) }
+        val answers = launch(Dispatchers.Default) {
+            rig.dialogs.pending.filterNotNull().collect { rig.dialogs.respond(it.id, AppDialogResult.Ok) }
+        }
+        withTimeout(20.seconds) { while (rig.notices.infos.isEmpty()) delay(20) }
+        assertEquals(listOf("syncWaitingForPass"), rig.notices.infos)
+        assertFalse(reset.isCompleted)
+        cloudGate!!.complete(Unit)
+        reset.await()
+        pass.await()
+        answers.cancel()
+    }
+
+    /** The refusal ends with the restore, also with a failed one. */
+    @Test fun passesRunAgainAfterTheRestore() = against(5.minutes) {
+        signInMayEnd.complete(Unit)
+        assertEquals(true, rig.cloudSync.signIn(background = true))
+        makeBackup()
+        fs.write(unzipped / "db" / BookmarkDatabase.dbFileName) { writeUtf8("not a database") }
+        assertNotNull(runCatching { restore() }.exceptionOrNull(), "the restore must fail")
+        assertTrue(category.isSyncEnabled(settings), "the data of before is back, and its synchronization")
+        assertTrue(rig.cloudSync.synchronize(allowInteraction = false, includeDocuments = false))
+        assertTrue(cloudUsed.isCompleted)
     }
 }

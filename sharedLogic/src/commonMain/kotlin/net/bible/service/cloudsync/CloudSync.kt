@@ -64,7 +64,14 @@ import net.bible.service.common.createTempFile
 import net.bible.service.cloudsync.merge.mergeSnapshotIntoLocal
 import net.bible.service.cloudsync.merge.prepareMergeSnapshot
 import net.bible.service.db.DatabaseContainer
+import net.bible.service.db.InterruptedMergeRecovery
+import net.bible.service.db.MERGE_FINISHED
 import net.bible.service.db.MERGE_ORIGINAL_SUFFIX
+import net.bible.service.db.MERGE_RUNNING
+import net.bible.service.db.MERGE_STATE_KEY
+import net.bible.service.db.MergeNote
+import net.bible.service.db.RunningMerges
+import net.bible.service.db.flushToDisk
 import net.bible.service.db.MERGE_PARTIAL_SUFFIX
 import net.bible.service.llm.AiDatabaseLifetime
 import net.bible.service.db.exec
@@ -1376,7 +1383,7 @@ class CloudSync(
         var preliminarySyncFolderId: String? = null
         when (val state = probe.state) {
             JoinState.Ready, is JoinState.CloudIncomplete -> {}
-            JoinState.NeedsRecovery -> recoverInterruptedMerge(dbDef, background = backgroundErrors)
+            JoinState.NeedsRecovery -> refuseInterruptedMerge(dbDef, background = backgroundErrors)
             JoinState.NeedsCreate -> initialOperation = InitialOperation.CREATE_NEW
             is JoinState.NeedsDecision -> {
                 if (operation == null) {
@@ -1555,7 +1562,8 @@ class CloudSync(
             // Already in the file: a write of the user right after the reopen must see the copy as unfinished (#4372).
             // A merge puts this device's rows back itself.
             val copiedAt = patchClockNow()
-            if (replacement == null) markCopyUntoldInFile(tmpFile, copiedAt)
+            // A merge's file says whose data it is from the moment it is in place (#4480).
+            if (replacement == null) markCopyUntoldInFile(tmpFile, copiedAt) else markMergeRunningInFile(tmpFile, copiedAt)
             swapInInitialDb(dbDef, tmpFile, replacement) {
                 // One write: a folder id makes the join look complete ([probeJoin]).
                 dbDef.dao.setConfig(listOf(
@@ -1564,6 +1572,8 @@ class CloudSync(
                     // A merge ([replacement]) tells its listeners itself ([reactToMerge]).
                     if (replacement == null) SyncConfiguration(COPY_UNTOLD_KEY, longValue = COPY_UNTOLD) else null,
                     if (replacement == null) SyncConfiguration(COPY_TIME_KEY, longValue = copiedAt) else null,
+                    // Again: a file of an old version has no table for it until it has been migrated.
+                    if (replacement != null) SyncConfiguration(MERGE_STATE_KEY, stringValue = MERGE_RUNNING, longValue = copiedAt) else null,
                     // 1 ms below now, as after a patch ([createAndUploadNewPatch]): an edit stamped in this very
                     // millisecond goes out with the first patch (a no-op resend at worst) instead of being skipped.
                     SyncConfiguration(LAST_PATCH_WRITTEN_KEY, longValue = patchClockNow() - 1),
@@ -1661,16 +1671,23 @@ class CloudSync(
         }
     }
 
+    private fun markMergeRunningInFile(file: Path, startedAt: Long) {
+        openSqlite(file.toString()).use { conn ->
+            if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
+            conn.exec("INSERT OR REPLACE INTO SyncConfiguration (keyName, stringValue, longValue) VALUES (?, ?, ?)", MERGE_STATE_KEY, MERGE_RUNNING, startedAt)
+        }
+    }
+
     private fun stripDeviceFolderKeysFromFile(file: Path) {
         openSqlite(file.toString()).use { conn ->
             if (conn.queryLong("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'SyncConfiguration'") == 0L) return
             // The listing state too (held folders, per-folder watermarks and listing tokens, the single watermark of
             // old): it is the uploader's, never the joiner's. A version whose fetch kept LAST_SYNCHRONIZED_KEY would
             // list from the uploader's time and miss older patches.
-            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
+            conn.exec("DELETE FROM SyncConfiguration WHERE keyName IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", SYNC_DEVICE_FOLDER_NAME_KEY, SYNC_DEVICE_FOLDER_OWNER_KEY,
                 SYNC_DEVICE_FOLDER_FILE_ID_KEY, PATCH_GAP_DEVICES_KEY, PATCH_WATERMARKS_KEY, LEGACY_PATCH_WATERMARKS_KEY,
                 PATCH_LISTING_TOKENS_KEY, PATCH_FULL_LISTINGS_KEY, LAST_SYNCHRONIZED_KEY,
-                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY, COPY_TIME_KEY)
+                PATCH_DEVICE_WATERMARKS_KEY, SUPERSEDED_DEVICE_FOLDER_KEY, OWN_PATCH_SUSPECTED_LOST_KEY, JOIN_WAIT_NOTIFIED_KEY, COPY_UNTOLD_KEY, COPY_TIME_KEY, MERGE_STATE_KEY)
             conn.exec("DELETE FROM SyncConfiguration WHERE keyName LIKE '$COPY_CONTINUED_KEY_PREFIX%'")
         }
     }
@@ -1703,8 +1720,8 @@ class CloudSync(
      * workspace saves are frozen. Concurrent writers are NOT excluded for bookmark and reading-plan DAO writes (see the
      * trade-off below and [mergeSnapshotIntoLocal]): an own edit during the merge may be counted as a winner and
      * uploaded, which is harmless. Inside the block:
-     * 1. a pristine copy of the local database is written next to it (`<db>.merge-original`, durable, see
-     *    [recoverInterruptedMerge]) and the merge snapshot (every row logged) to the temp dir;
+     * 1. a pristine copy of the local database is written next to it (`<db>.merge-original`, durable: the next opening of
+     *    the databases puts it back after a process death, [InterruptedMergeRecovery]) and the merge snapshot (every row logged) to the temp dir;
      * 2. [createDeviceFolder] and the fetch swap-in of the cloud's initial file ([fetchAndRestoreInitial]);
      * 3. every cloud patch is applied ([downloadAndApplyNewPatches], the user-confirmed gaps in [skip] skipped); a patch
      *    gap fails the merge ([PatchGapDuringMerge]: restored as below, and the gaps are returned without a message, so
@@ -1712,6 +1729,8 @@ class CloudSync(
      * 4. [mergeSnapshotIntoLocal] with a merge time that is strictly above `LAST_PATCH_WRITTEN_KEY` (the fetch stored
      *    1 ms below "now"; the larger of now and that value plus one is used, so a fast merge in the same millisecond still
      *    sits above it and the next patch carries the device's winning rows).
+     *    [MERGE_STATE_KEY], which the cloud's file brought in as [MERGE_RUNNING], then becomes [MERGE_FINISHED]: from here
+     *    on a copy that could not be deleted is never put back over the merged data (#4480).
      * 5. the category's listeners hear of the cloud's patches, once and only now ([reactToMerge], #4341): between 2 and 4
      *    the database lacks the device's own rows, and a failed merge changes nothing for them.
      * The snapshot is deleted at the end, also on failure; the durable copy after success and after every restore.
@@ -1724,7 +1743,7 @@ class CloudSync(
      * follow-up: download first, hold the replace only for swap and merge.
      *
      * **Before the pristine copy is complete** (VACUUM or the copy failed or was cancelled; its size must equal the
-     * source's) the live database is untouched and is NOT replaced: only the sync state written so far is removed.
+     * source's, and it must be an intact database) the live database is untouched and is NOT replaced: only the sync state written so far is removed.
      * The adapter-config removal deletes all of the adapter's keys for the category, which is exact because this path
      * only runs when no sync folder was known.
      *
@@ -1736,7 +1755,7 @@ class CloudSync(
      * adapter's own keys (`adapter.getConfigs`) are removed, so no sync state survives and the device keeps exactly its earlier rows, change log and configuration. Category sync is switched off, except
      * after a cancellation (the pass was cancelled, perhaps for another category's question, #4075): nothing was decided
      * against this category, so it stays on and undecided and is asked again (only a failed restore still switches it
-     * off, and the next start's recovery puts the data back). The
+     * off, and the next opening of the databases, which the failure closed, puts the data back). The
      * device folder created on the server may remain (an empty folder, or with the secret file); it is harmless and
      * is reused or ignored by the next join. After the replace has ended the failure is reported: a newer schema
      * (the cloud's initial file or a cloud patch) shows the "update the app" message and ends in
@@ -1749,7 +1768,7 @@ class CloudSync(
     ): List<PatchGap>? {
         // The pristine copy is DURABLE, next to the database (the temp dir is wiped at every app start, and a process
         // death after the swap-in would otherwise lose the device's data). It is written as `.partial` and renamed
-        // once complete, so `.merge-original` exists only if it is whole; see [recoverInterruptedMerge].
+        // once complete, so `.merge-original` exists only if it is whole; see [InterruptedMergeRecovery].
         val original = mergeOriginalPath(dbDef)
         val partial = mergePartialPath(dbDef)
         val snapshot = createTempFile(env.tmpDir.toPath(), "andbible-merge-snapshot-", ".tmp")
@@ -1761,13 +1780,23 @@ class CloudSync(
             val failure = DatabaseContainer.replacingDatabases { token ->
                 val container = DatabaseContainer.instance
                 var pristineReady = false
+                // Until the copy is gone it is this merge's: nobody who opens the databases meanwhile may put it back.
+                RunningMerges.begin(dbDef.localDbPath)
                 try {
                     mergeStageHookForTest?.invoke("beforePristine")
                     dbDef.localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
                     mergeStageHookForTest?.invoke("afterVacuum")
                     FileSystem.SYSTEM.delete(partial, mustExist = false)
-                    FileSystem.SYSTEM.copy(dbDef.localDbPath.toPath(), partial)
-                    check(partial.size() == dbDef.localDbPath.toPath().size()) { "The pristine copy of ${dbDef.categoryName} is incomplete" }
+                    // The database has this one connection, so no write (a bookmark, a reading plan) lands during the copy.
+                    // Only file work in here: anything that uses the database would wait for the connection forever.
+                    dbDef.localDb.useWriterConnectionMarked {
+                        mergeStageHookForTest?.invoke("copying")
+                        FileSystem.SYSTEM.copy(dbDef.localDbPath.toPath(), partial)
+                        check(partial.size() == dbDef.localDbPath.toPath().size()) { "The pristine copy of ${dbDef.categoryName} is incomplete" }
+                    }
+                    mergeStageHookForTest?.invoke("copied")
+                    flushToDisk(FileSystem.SYSTEM, partial) // soon the only place with the device's data
+                    requireIntactDatabase(partial.toString()) // reads only, and leaves no file beside it
                     FileSystem.SYSTEM.atomicMove(partial, original)
                     pristineReady = true
                     mergeStageHookForTest?.invoke("afterPristine")
@@ -1785,6 +1814,9 @@ class CloudSync(
                     val mergeTime = maxOf(Clock.System.now().toEpochMilliseconds(), watermark + 1)
                     val deviceEntries = mergeSnapshotIntoLocal(dbDef, env, snapshot, mergeTime)
                     mergeStageHookForTest?.invoke("afterMerge")
+                    // The last step that can fail. Not by a cancellation: a merge that is complete stands.
+                    withContext(NonCancellable) { dbDef.dao.setConfig(MERGE_STATE_KEY, MERGE_FINISHED) }
+                    mergeStageHookForTest?.invoke("finished")
                     reactToMerge(dbDef, cloudEntries, deviceEntries)
                     null
                 } catch (t: Throwable) {
@@ -1795,7 +1827,9 @@ class CloudSync(
                             else removeSyncState(dbDef) // the live database was never touched: only forget the keys the join wrote
                         }
                     } catch (restoreFailure: Throwable) {
-                        restoreFailed = true // keep the durable copy: the next start's recovery retries
+                        // Keep the durable copy. The databases are closed now (below): their next opening puts it back.
+                        restoreFailed = true
+                        RunningMerges.end(dbDef.localDbPath)
                         t.addSuppressed(restoreFailure)
                     }
                     // A pass cancelled meanwhile (the desktop close, for another category's question; the app left) decided
@@ -1826,7 +1860,7 @@ class CloudSync(
             dialogs.await(tooOldMessage(dbDef))
             throw CancelStartedSync()
         } catch (e: PatchGapDuringMerge) {
-            // Only when restoring failed (see above). Not "unchanged": the next start's recovery puts the data back.
+            // Only when restoring failed (see above). Not "unchanged": the next opening of the databases puts the data back.
             logSyncFailure(dbDef, "merge", e, "patch gap; restoring the device's data failed")
             reportSyncError(strings.syncError, backgroundErrors, e)
             throw CancelStartedSync()
@@ -1837,7 +1871,11 @@ class CloudSync(
         } finally {
             // On success, and after every restore, the durable copy is no longer needed.
             runCatching { FileSystem.SYSTEM.delete(partial, mustExist = false) }
-            if (!restoreFailed) runCatching { FileSystem.SYSTEM.delete(original, mustExist = false) }
+            if (!restoreFailed) runCatching {
+                FileSystem.SYSTEM.delete(original, mustExist = false)
+                withContext(NonCancellable) { dbDef.dao.removeConfig(MERGE_STATE_KEY) } // only of use beside the copy
+            }
+            RunningMerges.end(dbDef.localDbPath)
             runCatching { FileSystem.SYSTEM.delete(snapshot) }
             if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
         }
@@ -1874,42 +1912,49 @@ class CloudSync(
         refusedUploadPasses.reset(dbDef.category)
     }
 
-    private fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean {
-        val original = mergeOriginalPath(dbDef)
-        return FileSystem.SYSTEM.exists(original) || FileSystem.SYSTEM.exists(mergePartialPath(dbDef))
-    }
+    /** A copy beside merged data is only one that could not be deleted. */
+    private suspend fun hasInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>): Boolean =
+        FileSystem.SYSTEM.exists(mergeOriginalPath(dbDef)) && dbDef.dao.getString(MERGE_STATE_KEY) != MERGE_FINISHED
 
     /**
-     * Finishes a merge that a process death (or a failed restore) interrupted, before anything else touches the
-     * category. `<db>.merge-original` exists only once the pristine copy is whole: the live database may then be the
-     * cloud's data with stored folder ids, so the copy is swapped back in, the sync state removed, category sync
-     * switched off and the sync error shown; the device has exactly its earlier data. A lone `.partial` means the
-     * live database was never touched: it is deleted and only the stale sync state removed. Both end in
-     * [CancelStartedSync]; the user can enable sync again. Runs inside [executeJoin], so a signed-in adapter is
-     * needed first: until then the database stays as the interrupted merge left it.
+     * A pass met the copy from before an unfinished merge. Opening the databases puts it back ([InterruptedMergeRecovery],
+     * #4480), so this is only for an opening that could not: the database may hold the cloud's data without the device's,
+     * which must not be synchronized. Nothing is replaced here, as it may have been edited since; the next opening does.
      */
-    private suspend fun recoverInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>, background: Boolean) {
-        val original = mergeOriginalPath(dbDef)
-        val partial = mergePartialPath(dbDef)
-        val hasOriginal = FileSystem.SYSTEM.exists(original)
-        if (!hasOriginal && !FileSystem.SYSTEM.exists(partial)) return
-        Log.e(TAG, "Recovering an interrupted merge of ${dbDef.categoryName} (original copy present: $hasOriginal)")
-        try {
-            if (hasOriginal) {
-                try {
-                    DatabaseContainer.replacingDatabases { token -> swapInInitialDb(dbDef, original, token) { removeSyncState(dbDef) } }
-                } finally {
-                    if (!DatabaseContainer.replacing) notifyWorkspaceRefreshRequired()
-                }
-            } else {
-                removeSyncState(dbDef)
-            }
-        } finally {
-            runCatching { FileSystem.SYSTEM.delete(partial, mustExist = false) }
-        }
+    private fun refuseInterruptedMerge(dbDef: SyncableDatabaseAccessor<*>, background: Boolean) {
+        Log.e(TAG, "An interrupted merge of ${dbDef.categoryName} waits for the next opening of the databases")
         dbDef.category.setSyncEnabled(settings, false)
         reportSyncError(strings.syncError, background, null)
         throw CancelStartedSync()
+    }
+
+    private val tellMutex = Mutex()
+
+    /**
+     * Tells the user, once, about each interrupted merge that the opening of the databases has ended ([MergeNote]). One
+     * whose set-aside data is not an automatic backup yet (a full storage), or that could not be ended, waits for the
+     * opening that does it.
+     */
+    suspend fun tellInterruptedMerges() = tellMutex.withLock {
+        val merges = InterruptedMergeRecovery.ofApp()
+        for (category in SyncableDatabaseDefinition.ALL) try {
+            val note = merges.readNote(category.filename)?.takeIf { it.syncOff } ?: continue
+            if (merges.isPending(category.filename)) continue
+            if (listOfNotNull(note.kept, note.alsoKept).any { FileSystem.SYSTEM.exists(DatabaseContainer.host.databasePath(it).toPath()) }) continue
+            val contents = strings.syncCategoryContents(category.name)
+            fun backupName(kept: String) = InterruptedMergeRecovery.backupName(kept, DatabaseContainer.host)
+            val backup = note.kept?.let(::backupName)
+            val text: String? = when (note.kind) {
+                MergeNote.Kind.PUT_BACK -> listOfNotNull(strings.syncMergeUndone(contents), backup?.let { strings.syncMergeEditsKept(it) }).joinToString("\n\n")
+                MergeNote.Kind.KEPT -> listOfNotNull(strings.syncMergeOriginalKept(contents, backup.orEmpty()), note.alsoKept?.let { strings.syncMergeEditsKept(backupName(it)) }).joinToString("\n\n")
+                MergeNote.Kind.DAMAGED -> strings.syncError
+                MergeNote.Kind.REPLACED -> backup?.let { strings.syncMergeOnlyEditsKept(contents, it) }
+            }
+            if (text != null) UserMessages.errorNotification(text, showReportButton = note.kind == MergeNote.Kind.DAMAGED, kind = ActivityKind.SYNC)
+            merges.deleteNote(category.filename)
+        } catch (e: IOException) {
+            Log.e(TAG, "Could not tell about an interrupted merge of $category", e)
+        }
     }
 
     private val syncMutex = Mutex()
@@ -1941,12 +1986,21 @@ class CloudSync(
      * The one rule for replacing databases: whoever does it holds the sync lock from before the first change until the
      * new data has lost the old sync state. A pass has the lock too when it replaces one (a join). Lock order: this
      * lock, then [DatabaseContainer.replacingDatabases]; so never call this inside a replacement. Not reentrant, and
-     * [block] must not wait for a pass.
+     * [block] must not wait for a pass. [onWait] is called when a pass is running, before the wait for it.
      */
-    internal suspend fun <T> withoutSyncPasses(block: suspend () -> T): T {
+    internal suspend fun <T> withoutSyncPasses(onWait: () -> Unit = {}, block: suspend () -> T): T {
         passesRefused.incrementAndGet()
-        try { return syncMutex.withLock { block() } } finally { passesRefused.decrementAndGet() }
+        try {
+            if (!syncMutex.tryLock()) {
+                onWait()
+                syncMutex.lock()
+            }
+            try { return block() } finally { syncMutex.unlock() }
+        } finally { passesRefused.decrementAndGet() }
     }
+
+    /** Test seam: called in [synchronize] between its look at [passesRefused] and the one at the sync lock. */
+    @VisibleForTesting internal var passAdmissionHookForTest: (suspend () -> Unit)? = null
 
     /** Drops the adapter so the next foreground sync signs in again (and can prompt), keeping all sync state. */
     fun dropAdapterForReconnect() { _adapter = null }
@@ -2001,16 +2055,20 @@ class CloudSync(
             return@withContext false
         }
         documentSettings.ensureLoaded()
+        tellInterruptedMerges()
         if (passesRefused.value > 0) {
             // Nothing runs, as above. The next pass takes what this one would have.
             Log.i(TAG, "Not synchronizing: databases are being replaced")
             return@withContext false
         }
+        passAdmissionHookForTest?.invoke()
         if(syncMutex.isLocked) {
             // A skip (skipPatchGaps) is no pass: the caller expects one, so wait for the skip and run it afterwards.
             if (!skipRunning) {
-                Log.i(TAG, "Already synchronizing")
-                return@withContext true
+                // The lock may be a restore's that raised the flag since the look above: no pass is running then.
+                val refused = passesRefused.value > 0
+                Log.i(TAG, if (refused) "Not synchronizing: databases are being replaced" else "Already synchronizing")
+                return@withContext !refused
             }
             Log.i(TAG, "A patch gap skip holds the sync lock: waiting for it")
         }
