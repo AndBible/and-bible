@@ -102,7 +102,7 @@ object DesktopAppStartup {
 
     private val info = object : HostStartupInfo {
         override val isStarted: Boolean get() = koinApp != null
-        override val databasesOpen: Boolean get() = opened
+        override val databasesOpen: Boolean get() = this@DesktopAppStartup.databasesOpen
         override val stringTable: StringTable
             get() = checkNotNull(koinApp) { "DesktopAppStartup.ensureStarted has not completed" }.koin.get<HostStringTableHolder>().live
     }
@@ -111,7 +111,7 @@ object DesktopAppStartup {
     val isStarted: Boolean get() = koinApp != null
 
     /** True once the databases are open. */
-    val databasesOpen: Boolean get() = opened
+    val databasesOpen: Boolean get() = opened && DatabaseContainer.ready // closed again when they do not open after a restore (#4476)
 
     /**
      * Starts the app for [paths] and [window] in the UI [language]. [openDatabases] false stops after Koin (the

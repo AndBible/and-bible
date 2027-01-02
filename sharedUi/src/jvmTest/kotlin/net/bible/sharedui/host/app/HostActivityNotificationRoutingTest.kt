@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import net.bible.sharedui.components.AbNavHost
 import net.bible.sharedui.theme.AbTheme
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -93,11 +94,7 @@ class HostActivityNotificationRoutingTest {
         }
     }
 
-    private fun onSettingsRoot(
-        buffered: Boolean = false,
-        enabled: Boolean = true,
-        assertions: ComposeUiTest.(ActivityListRequests, ActivityMenuPreference, NavHostController) -> Unit,
-    ) {
+    private fun startDesktop() {
         val paths = DesktopPaths({ name ->
             when (name) {
                 "XDG_DATA_HOME" -> root.resolve("data").toString()
@@ -115,6 +112,14 @@ class HostActivityNotificationRoutingTest {
             paths, Window, "en", repositories = { PropertyMap() },
             notifierSource = DesktopNotifierSource(DesktopDbus().supportedOs) { NoOpNativeNotifier },
         ))
+    }
+
+    private fun onSettingsRoot(
+        buffered: Boolean = false,
+        enabled: Boolean = true,
+        assertions: ComposeUiTest.(ActivityListRequests, ActivityMenuPreference, NavHostController) -> Unit,
+    ) {
+        startDesktop()
         val koin = KoinPlatform.getKoin()
         val preference = koin.get<ActivityMenuPreference>().also { it.set(enabled) }
         val requests = koin.get<ActivityListRequests>()
@@ -141,6 +146,21 @@ class HostActivityNotificationRoutingTest {
                 onNodeWithText("Application preferences", useUnmergedTree = true).assertExists()
             }
             assertions(requests, preference, nav!!)
+        }
+    }
+
+    /** #4476: the recovery question of an app that was running opens Backup & Restore with the databases closed. */
+    @Test fun backupAndRestoreOpensWhenTheDatabasesWereClosedAfterTheStart() {
+        startDesktop()
+        DatabaseContainer.ready = false // as a failed DatabaseContainer.openForUse() leaves it
+        val desktop = DesktopAppHostPlatform(DesktopHostLifecycle(), DesktopReadingPaneEngine(FakeWebEngine(), {}), Window)
+        runComposeUiTest {
+            setContent { HostApp(desktop, NavRoutes.BACKUP) }
+            onNodeWithTag("recovery-backup-uninitialised").assertExists()
+            waitForIdle()
+            onAllNodes(androidx.compose.ui.test.isToggleable())[0].performClick() // is not stored, and must not crash
+            waitForIdle()
+            onNodeWithTag("recovery-backup-uninitialised").assertExists()
         }
     }
 

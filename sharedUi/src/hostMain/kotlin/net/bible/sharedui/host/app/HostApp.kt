@@ -18,6 +18,7 @@
 
 package net.bible.sharedui.host.app
 
+import net.bible.service.db.corruptDatabasesOrNull
 import net.bible.sharedui.app.bookmark.LabelAssignSheetOpener
 import net.bible.android.control.activity.ActivityCenter
 import net.bible.android.control.activity.ActivityListRequests
@@ -338,7 +339,13 @@ internal fun installRestoreReload(koin: Koin, scope: CoroutineScope): net.bible.
             net.bible.service.db.DamagedDataRecovery.orFallback(Unit) {
                 // First, as settings answer defaults instead of failing. A failed open also marks the databases closed,
                 // which Backup & Restore on the recovery screen and the next start need.
-                withContext(Dispatchers.Default) { net.bible.service.db.DatabaseContainer.openForUse() }
+                withContext(Dispatchers.Default) {
+                    try { net.bible.service.db.DatabaseContainer.openForUse() } catch (e: Exception) {
+                        // No question follows another failure (a full disk): the next use must try to open them again.
+                        if (e.corruptDatabasesOrNull() == null) net.bible.service.db.DatabaseContainer.ready = true
+                        throw e
+                    }
+                }
                 val repository = koin.get<WindowControl>().windowRepository
                 val settings = koin.get<AppSettings>()
                 net.bible.android.control.backup.reloadAfterRestore(

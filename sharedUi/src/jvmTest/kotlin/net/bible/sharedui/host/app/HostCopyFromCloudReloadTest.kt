@@ -366,6 +366,7 @@ class HostCopyFromCloudReloadTest {
             DatabaseContainer.notifyDatabaseRestored()
             drainReload(hostScope)
             assertEquals(listOf<Throwable>(damaged), asked.toList(), "the user must be asked")
+            assertFalse(DesktopAppStartup.databasesOpen)
             assertFalse(DatabaseContainer.ready, "Backup & Restore on the recovery screen works with closed databases")
             subscription.cancel() // the question takes the app's place
 

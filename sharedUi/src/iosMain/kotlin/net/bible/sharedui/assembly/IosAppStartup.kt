@@ -162,7 +162,7 @@ object IosAppStartup {
         private set
 
     /** True once [openDatabases] finished; `DatabaseAppSettings` answers defaults before that. */
-    val databasesOpen: Boolean get() = opened
+    val databasesOpen: Boolean get() = opened && DatabaseContainer.ready // closed again when they do not open after a restore (#4476)
 
     init {
         // Parts exist only after this object ran, so a HostStartup reader before this point sees "not started" either way.
