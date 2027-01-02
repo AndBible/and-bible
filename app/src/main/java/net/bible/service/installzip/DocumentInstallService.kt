@@ -32,6 +32,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -251,8 +252,9 @@ class DocumentInstallService : Service() {
         val sources = uris.map { uri -> buildSource(uri, action) }
         val deps = buildDeps()
         val submission = intent?.getStringExtra(EXTRA_SUBMISSION)
-        // On completion of any kind, so that a waiter is released also when the Service goes away.
-        serviceScope.launch { controller.enqueue(sources, deps) }
+        // Undispatched: the jobs are listed and their worker started before this returns, so a Service that stops right
+        // after cannot drop them. Completion of any kind releases a waiter, also when the Service goes away.
+        serviceScope.launch(start = CoroutineStart.UNDISPATCHED) { controller.enqueue(sources, deps) }
             .invokeOnCompletion { submission?.let { submissions[it]?.complete(Unit) } }
         return START_NOT_STICKY
     }
