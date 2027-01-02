@@ -60,6 +60,23 @@ class DatabaseAppSettingsTest {
         assertEquals(true, s.getBoolean("k", true)) // answered by the initialized guard, the store is never touched
     }
 
+    /** #4476: read by a composition after a restore that could not be undone; the exception crashed the app. */
+    @Test
+    fun gettersAnswerTheDefaultWhileTheDatabasesDoNotOpen() {
+        val corrupt = net.bible.service.db.CorruptDatabasesException(listOf(net.bible.service.db.CorruptDatabase("a", "a")))
+        for (error in listOf(corrupt, RuntimeException("wrapped", corrupt))) {
+            val s = DatabaseAppSettings({ throw error }) { true }
+            assertEquals("d", s.getString("k", "d"))
+            assertEquals(7L, s.getLong("k", 7L))
+            assertEquals(8, s.getInt("k", 8))
+            assertEquals(1.5, s.getDouble("k", 1.5))
+            assertEquals(2.5f, s.getFloat("k", 2.5f))
+            assertEquals(true, s.getBoolean("k", true))
+        }
+        val other = DatabaseAppSettings({ throw IllegalArgumentException() }) { true }
+        assertFailsWith<IllegalArgumentException> { other.getString("k", "d") }
+    }
+
     @Test
     fun getBooleanAnswersTheDefaultUntilInitializedEvenWhenTheStoreHoldsAValue() {
         store.setBoolean("flag", true)

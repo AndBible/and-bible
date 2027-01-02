@@ -16,7 +16,7 @@
  */
 package net.bible.sharedlogic.settings
 
-import net.bible.service.db.DataBaseNotReady
+import net.bible.service.db.settingOrDefault
 import net.bible.sharedcore.platform.AppSettings
 import net.bible.sharedcore.settings.store.SettingsStore
 
@@ -25,7 +25,7 @@ import net.bible.sharedcore.settings.store.SettingsStore
  * `CommonUtils.AndBibleSettings`.
  *
  * [store] is a provider because the store belongs to the current database container (it is replaced on restore).
- * A read before the container exists ([DataBaseNotReady]) answers the default. [getBoolean] is guarded by
+ * A read while the databases are not open yet, or cannot be opened, answers the default ([settingOrDefault]). [getBoolean] is guarded by
  * [initialized] instead and answers the default until app initialisation has finished; the other getters must stay
  * readable before that point (the old-settings-key migration and the screens before the app is initialised read real
  * values). Setters are not guarded: writing before the database exists is a crash, as on Android.
@@ -34,12 +34,12 @@ class DatabaseAppSettings(
     private val store: () -> SettingsStore,
     private val initialized: () -> Boolean,
 ) : AppSettings {
-    override fun getString(key: String, default: String?): String? = orDefault(default) { store().getString(key, default) }
-    override fun getLong(key: String, default: Long): Long = orDefault(default) { store().getLong(key, default) }
-    override fun getInt(key: String, default: Int): Int = orDefault(default) { store().getLong(key, default.toLong()).toInt() }
-    override fun getBoolean(key: String, default: Boolean): Boolean = if (initialized()) store().getBoolean(key, default) else default
-    override fun getDouble(key: String, default: Double): Double = orDefault(default) { store().getDouble(key, default) }
-    override fun getFloat(key: String, default: Float): Float = orDefault(default) { store().getDouble(key, default.toDouble()).toFloat() }
+    override fun getString(key: String, default: String?): String? = settingOrDefault(default) { store().getString(key, default) }
+    override fun getLong(key: String, default: Long): Long = settingOrDefault(default) { store().getLong(key, default) }
+    override fun getInt(key: String, default: Int): Int = settingOrDefault(default) { store().getLong(key, default.toLong()).toInt() }
+    override fun getBoolean(key: String, default: Boolean): Boolean = if (initialized()) settingOrDefault(default) { store().getBoolean(key, default) } else default
+    override fun getDouble(key: String, default: Double): Double = settingOrDefault(default) { store().getDouble(key, default) }
+    override fun getFloat(key: String, default: Float): Float = settingOrDefault(default) { store().getDouble(key, default.toDouble()).toFloat() }
 
     override fun setString(key: String, value: String?) = store().setString(key, value)
     override fun setLong(key: String, value: Long?) = store().setLong(key, value)
@@ -47,6 +47,4 @@ class DatabaseAppSettings(
     override fun setBoolean(key: String, value: Boolean?) = store().setBoolean(key, value)
     override fun setDouble(key: String, value: Double?) = store().setDouble(key, value)
     override fun setFloat(key: String, value: Float?) = store().setDouble(key, value?.toDouble())
-
-    private inline fun <T> orDefault(default: T, read: () -> T): T = try { read() } catch (e: DataBaseNotReady) { default }
 }

@@ -128,6 +128,7 @@ import net.bible.service.db.blockingAtEdge
 import net.bible.service.db.DatabaseContainer
 import net.bible.service.db.DataBaseNotReady
 import net.bible.service.db.corruptDatabasesOrNull
+import net.bible.service.db.settingOrDefault
 import net.bible.service.device.speak.TextToSpeechNotificationManager
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.BookAndKey
@@ -338,32 +339,29 @@ object CommonUtils : CommonUtilsBase() {
 
     private val store get() = DatabaseContainer.instance.settingsStore
 
+    /**
+     * Nav-graph slice 8 C3 (Review Focus #1): a read before the database exists answers [default]
+     * instead of crashing. "Backup & restore" from `ErrorReportControl.checkCrash` runs before
+     * `StartupActivity.initializeDatabase()`, and its host's theme reads `getDisplayColorMode`
+     * through [getString]; `DatabaseContainer.instance` throws [DataBaseNotReady] there.
+     *
+     * The guard ([settingOrDefault]) is on that throw (and on databases that do not open, #4476), NOT on
+     * [initialized] like [getBoolean]: the database is already readable while `initialized` is still false, and those reads must keep their stored values.
+     *  - [migrateOldSettingsKeys] runs inside the first `DatabaseContainer.instance`, before
+     *    `initializeApp` sets `initialized`. Its secret migration reads [getString]; an
+     *    `initialized` guard would return null and never migrate the old cloud-sync credentials.
+     *  - `StartupActivity` sets `DatabaseContainer.ready` in `initializeDatabase()` long before
+     *    `initializeAppCoroutine()`. The calculator, Welcome and crash-check screens in between
+     *    read real settings, such as the theme's colour mode.
+     * Setters stay unguarded: writing before the database exists is still a crash.
+     */
     class AndBibleSettings : AppSettings {
-        override fun getString(key: String, default: String?) = orDefaultIfDbNotReady(default) { store.getString(key, default) }
-        override fun getLong(key: String, default: Long) = orDefaultIfDbNotReady(default) { store.getLong(key, default) }
-        override fun getInt(key: String, default: Int) = orDefaultIfDbNotReady(default) { store.getLong(key, default.toLong()).toInt() }
-        override fun getBoolean(key: String, default: Boolean) = if(initialized) store.getBoolean(key, default) else default
-        override fun getDouble(key: String, default: Double) = orDefaultIfDbNotReady(default) { store.getDouble(key, default) }
-        override fun getFloat(key: String, default: Float): Float = orDefaultIfDbNotReady(default) { store.getDouble(key, default.toDouble()).toFloat() }
-
-        /**
-         * Nav-graph slice 8 C3 (Review Focus #1): a read before the database exists answers [default]
-         * instead of crashing. "Backup & restore" from `ErrorReportControl.checkCrash` runs before
-         * `StartupActivity.initializeDatabase()`, and its host's theme reads `getDisplayColorMode`
-         * through [getString]; `DatabaseContainer.instance` throws [DataBaseNotReady] there.
-         *
-         * The guard is on exactly that throw, NOT on [initialized] like [getBoolean]: the database is
-         * already readable while `initialized` is still false, and those reads must keep their stored values.
-         *  - [migrateOldSettingsKeys] runs inside the first `DatabaseContainer.instance`, before
-         *    `initializeApp` sets `initialized`. Its secret migration reads [getString]; an
-         *    `initialized` guard would return null and never migrate the old cloud-sync credentials.
-         *  - `StartupActivity` sets `DatabaseContainer.ready` in `initializeDatabase()` long before
-         *    `initializeAppCoroutine()`. The calculator, Welcome and crash-check screens in between
-         *    read real settings, such as the theme's colour mode.
-         * Setters stay unguarded: writing before the database exists is still a crash.
-         */
-        private inline fun <T> orDefaultIfDbNotReady(default: T, read: () -> T): T =
-            try { read() } catch (e: DataBaseNotReady) { default }
+        override fun getString(key: String, default: String?) = settingOrDefault(default) { store.getString(key, default) }
+        override fun getLong(key: String, default: Long) = settingOrDefault(default) { store.getLong(key, default) }
+        override fun getInt(key: String, default: Int) = settingOrDefault(default) { store.getLong(key, default.toLong()).toInt() }
+        override fun getBoolean(key: String, default: Boolean) = if(initialized) settingOrDefault(default) { store.getBoolean(key, default) } else default
+        override fun getDouble(key: String, default: Double) = settingOrDefault(default) { store.getDouble(key, default) }
+        override fun getFloat(key: String, default: Float): Float = settingOrDefault(default) { store.getDouble(key, default.toDouble()).toFloat() }
 
         override fun setString(key: String, value: String?) {
             store.setString(key, value)
