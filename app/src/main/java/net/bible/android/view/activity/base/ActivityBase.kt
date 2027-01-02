@@ -52,6 +52,7 @@ import kotlinx.coroutines.withContext
 import net.bible.android.view.activity.StartupActivity
 import net.bible.service.db.corruptDatabasesOrNull
 import net.bible.android.view.activity.comingFromStartupActivity
+import net.bible.android.view.activity.startupComponent
 import net.bible.android.view.Screen
 import net.bible.android.view.ScreenLauncher
 import net.bible.android.view.activity.discrete.CalculatorComposeActivity
@@ -114,9 +115,12 @@ abstract class ActivityBase : AppCompatActivity(), AndBibleActivity {
      * is opened after the recovery as from the launcher.
      */
     fun routeToDamagedDataRecovery() {
-        startActivity(damagedDataRecoveryIntent(this, intent))
+        startActivity(damagedDataRecoveryIntent(this, launchForRecovery))
         finish()
     }
+
+    /** What [routeToDamagedDataRecovery] hands on: what this screen was started with. */
+    protected open val launchForRecovery: Intent? get() = intent
 
     /** Called when the activity is first created.  */
     @SuppressLint("MissingSuperCall")
@@ -607,7 +611,7 @@ fun android.app.Activity.themePixelSize(@AttrRes attr: Int): Int {
  * opened the screen is not lost (StartupActivity hands it on after the recovery, see `bootHandoffIntent`).
  */
 internal fun damagedDataRecoveryIntent(context: android.content.Context, launching: Intent?): Intent =
-    Intent(context, StartupActivity::class.java).apply {
+    Intent().setComponent(startupComponent(context)).apply {
         if (launching != null) {
             action = launching.action
             setDataAndType(launching.data, launching.type)

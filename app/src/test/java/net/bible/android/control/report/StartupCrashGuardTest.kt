@@ -34,10 +34,12 @@ import net.bible.android.activity.R
 import net.bible.android.view.activity.base.CrashSafeModeActivity
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.ui.dialog.AppDialogController
 import net.bible.sharedcore.ui.dialog.AppDialogResult
+import net.bible.test.assertOpensStartup
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -304,6 +306,25 @@ class StartupCrashGuardTest {
         assertEquals(net.bible.android.activity.StartupActivity::class.java.name, restart.component?.className)
         assertTrue(exited)
         safeMode.close()
+    }
+
+    /** The icon can stay on the calculator after the app's storage is cleared: the normal launcher name is then disabled. */
+    @Test fun bothRestartsOpenTheStartupWithTheCalculatorIcon() {
+        org.junit.Assume.assumeFalse(BuildVariant.Appearance.isDiscrete)
+        val pm = app.packageManager
+        val normal = ComponentName(app.packageName, "net.bible.android.activity.StartupActivity")
+        val calculator = ComponentName(app.packageName, "net.bible.android.view.activity.Calculator")
+        pm.setComponentEnabledSetting(normal, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+        pm.setComponentEnabledSetting(calculator, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        try {
+            for (openBackup in listOf(false, true)) {
+                assertOpensStartup(app, CrashSafeModeActivity.restartIntent(app, openBackup))
+            }
+        } finally {
+            for (name in listOf(normal, calculator)) {
+                pm.setComponentEnabledSetting(name, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+            }
+        }
     }
 
     @Test fun sendReportEmailsTheTraceWithTheVersionCodeAndMapId() {

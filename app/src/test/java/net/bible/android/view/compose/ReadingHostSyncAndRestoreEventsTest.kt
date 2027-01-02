@@ -222,6 +222,8 @@ class ReadingHostSyncAndRestoreEventsTest {
     fun aRestoreThatLeftNothingToOpenGoesToTheRecoveryQuestion() {
         val activity = readingHost().get()
         while (shadowOf(activity).nextStartedActivity != null) Unit
+        activity.intent = NavHostComposeActivity.intentFor(activity, net.bible.sharedcore.nav.NavRoutes.installZip())
+            .setAction(android.content.Intent.ACTION_VIEW).setData(android.net.Uri.parse("content://files/module.zip"))
         val corrupt = net.bible.service.db.CorruptDatabasesException(
             listOf(net.bible.service.db.CorruptDatabase("workspaces.sqlite3", "workspaces.sqlite3")),
         )
@@ -237,10 +239,13 @@ class ReadingHostSyncAndRestoreEventsTest {
             DatabaseContainer.containerFactory = realFactory
         }
         assertTrue(activity.isFinishing, "the reading host must hand over")
+        val recovery = shadowOf(activity).nextStartedActivity
+        net.bible.test.assertOpensStartup(activity, recovery)
         assertEquals(
-            net.bible.android.view.activity.StartupActivity::class.java.name,
-            shadowOf(activity).nextStartedActivity?.component?.className,
+            null, recovery.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE),
+            "what opened this host was handled long ago: the recovery must not repeat it",
         )
+        assertEquals(null, recovery.data, "nor take the file for a link")
     }
 
 

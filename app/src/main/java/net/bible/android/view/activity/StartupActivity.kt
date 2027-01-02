@@ -19,8 +19,10 @@ package net.bible.android.view.activity
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
@@ -46,7 +48,9 @@ import net.bible.android.view.Screen
 import net.bible.android.view.ScreenLauncher
 import net.bible.service.installzip.InstallZipProgress
 import net.bible.sharedcore.event.Subscription
+import net.bible.android.view.activity.installzip.composeForwardIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.android.view.widget.VerseWidgetConfigActivity
 import net.bible.service.cloudsync.drivebrowser.OAuthRedirectInbox
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
@@ -132,10 +136,13 @@ open class StartupActivity : CustomTitlebarActivityBase() {
                     returnToSignInTask()
                     return
                 }
-                OAuthRedirectOutcome.STALE ->
+                // The message names the app's sign-in: not before the PIN.
+                OAuthRedirectOutcome.STALE -> if (!CommonUtils.showCalculator) {
                     Toast.makeText(this, R.string.google_drive_signin_interrupted, Toast.LENGTH_LONG).show()
+                }
                 OAuthRedirectOutcome.FROM_HISTORY, OAuthRedirectOutcome.NOT_A_REDIRECT -> {}
             }
+            if (restartedAsLauncherStart()) return
         }
         spinnerBinding = SpinnerBinding.inflate(layoutInflater)
         installProgress = InstallZipProgress.messages.subscribeOnMain { spinnerBinding.progressText.text = it }
@@ -164,10 +171,10 @@ open class StartupActivity : CustomTitlebarActivityBase() {
             }
 
             // #4176: "Backup & Restore" from the crash safe mode: before the databases are opened, as in checkCrash.
-            if (intent.getBooleanExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP, false)) {
-                intent.removeExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP)
-                if (!BuildVariant.Appearance.isDiscrete) BackupNavigation.backupPopup(this@StartupActivity)
-            }
+            // This runs before the calculator, and this activity is exported: see mayOpenBackupFirst.
+            val openBackup = intent.getBooleanExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP, false)
+            intent.removeExtra(CrashSafeModeActivity.EXTRA_OPEN_BACKUP)
+            if (openBackup && mayOpenBackupFirst(intent)) BackupNavigation.backupPopup(this@StartupActivity)
 
             // switch back to ui thread to continue
             postBasicInitialisationControl()
@@ -188,6 +195,39 @@ open class StartupActivity : CustomTitlebarActivityBase() {
             Log.w(TAG, "Could not bring the sign-in task to the front", e)
         }
         finish()
+    }
+
+    /**
+     * #4450: a task keeps the intent that started it as its identity, and Android answers an equal intent by bringing
+     * the task to the front without starting anything. In a task started by a link, that link (a shared verse, the verse
+     * widget) would do nothing when opened again. Such a start is therefore replaced by a launcher start that carries
+     * the link as an extra ([launcherStartFor]); extras are not part of the identity. True when this activity was replaced.
+     *
+     * The replacement needs a new task: `FLAG_ACTIVITY_CLEAR_TASK` empties a task but leaves its identity as it was.
+     */
+    private fun restartedAsLauncherStart(): Boolean {
+        // A file to install (after the damaged-data question) is no link; it needs its URI grant and its own route.
+        if (intent.action != Intent.ACTION_VIEW || screenToReopen(intent, NavRoutes.READING) != null) return false
+        // With a live reading host in another task the link goes there, as it is (bootHandoffIntent).
+        if (!isTaskRoot || hasAnotherLiveTask()) return false
+        startActivity(launcherStartFor(this, intent))
+        finishAndRemoveTask()
+        return true
+    }
+
+    /**
+     * Whether another task of the app is live: a caller can force a new one (`FLAG_ACTIVITY_NEW_DOCUMENT`). A screen of
+     * the app inside another app's task is not seen. The verse widget's configuration does not count: its task of its
+     * own never holds a reading host.
+     */
+    private fun hasAnotherLiveTask(): Boolean = try {
+        getSystemService(ActivityManager::class.java)?.appTasks.orEmpty().map { it.taskInfo }.any {
+            it.numActivities > 0 && it.persistentIdCompat() != taskId &&
+                it.baseActivity?.className != VerseWidgetConfigActivity::class.java.name
+        }
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Could not read the app's tasks", e)
+        true
     }
 
     @Suppress("DEPRECATION")
@@ -319,15 +359,100 @@ internal fun routeOAuthRedirect(launching: Intent?): OAuthRedirectOutcome {
 }
 
 /**
+ * The link [launching] asks to open: a VIEW intent's data, or what [launcherStartFor] carried over from one. Null for a
+ * Recents relaunch, which re-delivers the original intent (replaying it would jump back to the old link), and for
+ * Google's sign-in redirect.
+ */
+private fun linkToOpen(launching: Intent?): String? {
+    if (launching == null || (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null
+    val link = if (launching.action == Intent.ACTION_VIEW) launching.dataString else launching.getStringExtra("openLink")
+    return link?.takeUnless { OAuthRedirectInbox.isOAuthRedirect(Uri.parse(it)) }
+}
+
+/**
+ * The component that starts the app, for an explicit start of [StartupActivity] (which itself is not declared). It is
+ * the launcher's, because the only other declared name, [net.bible.android.activity.StartupActivity], is disabled while
+ * the standard build shows the calculator icon (`CommonUtils.changeAppIconAndName`).
+ */
+internal fun startupComponent(context: Context): ComponentName =
+    context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        ?: ComponentName(context, net.bible.android.activity.StartupActivity::class.java)
+
+/**
+ * Whether [launching] comes from the web: it opens a web address (in any letter case), or it carries the BROWSABLE
+ * category or a selector, which a browser or an in-app web view may pass on with a link of another kind. The app's own
+ * recovery start ([damagedDataRecoveryIntent]) copies neither.
+ */
+private fun isWebLink(launching: Intent): Boolean =
+    launching.hasCategory(Intent.CATEGORY_BROWSABLE) || launching.selector != null || launching.action == Intent.ACTION_VIEW &&
+        launching.data?.scheme.let { it.equals("http", ignoreCase = true) || it.equals("https", ignoreCase = true) }
+
+/**
+ * Whether the crash safe mode's request to open Backup & Restore may be followed, which happens before the calculator.
+ * Never with the calculator on: safe mode does not start then, so the request is not its own, and nothing of the app may
+ * show before the PIN. Nor for a start from the web, or a Recents relaunch, which would repeat an old request.
+ */
+private fun mayOpenBackupFirst(launching: Intent): Boolean = !CommonUtils.showCalculator && !isWebLink(launching) &&
+    (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+
+/**
+ * The route of the screen that [launching] asks to reopen after the damaged-data question (`damagedDataRecoveryIntent`):
+ * the install screen of a shared or opened file (rebuilt from the values read out of the request, so that the host
+ * never gets the string as it was sent), or a search when the app starts on [bootRoute] reading. Null for any
+ * other route and for a malformed one: [StartupActivity] is exported, so another app can send anything here. Files can
+ * come from outside anyway, but not in the discrete build. Null also for a Recents relaunch, which would repeat the
+ * request, and for a start from the web ([isWebLink]): the link filter is BROWSABLE and a browser's `intent:` link can
+ * add extras, so a tapped link must not choose a screen.
+ */
+private fun screenToReopen(launching: Intent, bootRoute: String): String? {
+    if ((launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 || isWebLink(launching)) return null
+    val route = launching.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE) ?: return null
+    return when (route.substringBefore('?')) {
+        NavRoutes.INSTALL_ZIP_PATTERN.substringBefore('?') ->
+            if (BuildVariant.Appearance.isDiscrete) null else rebuiltInstallZipRoute(route)
+        NavRoutes.READING_SEARCH_PATTERN.substringBefore('?') ->
+            route.takeIf { bootRoute == NavRoutes.READING && runCatching { NavRoutes.readReadingSearch(it) }.isSuccess }
+        else -> null
+    }
+}
+
+/**
+ * [route] built again from its install arguments; null when one cannot be decoded. It is parsed behind a prefix as the
+ * host's navigation parses it: alone, a ':' further on would end a "scheme" and hide the query.
+ */
+private fun rebuiltInstallZipRoute(route: String): String? = runCatching {
+    val uri = Uri.parse("android-app://androidx.navigation/$route")
+    // Every value of a repeated name must decode.
+    val files = uri.getQueryParameters(NavRoutes.ARG_INSTALL_URIS).map(NavRoutes::decodeInstallZipUris)
+    NavRoutes.installZip(uri.getQueryParameters(NavRoutes.ARG_INSTALL_ACTION).firstOrNull(), files.firstOrNull().orEmpty())
+        // A route the app built comes out as it was; one that grows could pass the size limit of an Intent.
+        .takeIf { it.length <= route.length }
+}.getOrNull()
+
+/** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
+internal fun launcherStartFor(context: Context, launching: Intent): Intent {
+    return Intent.makeMainActivity(startupComponent(context)).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        linkToOpen(launching)?.let { putExtra("openLink", it) }
+    }
+}
+
+/**
  * Reuse the reading host for external links; a WELCOME host keeps the link until a Bible is usable. Google's sign-in
- * redirect is never handed off as a link.
+ * redirect is never handed off as a link. A file or search that met damaged data goes on to its own screen.
  */
 internal fun bootHandoffIntent(context: Context, launching: Intent?, route: String): Intent {
+    val screen = launching?.let { screenToReopen(it, route) }
+    if (screen != null) {
+        // The copy keeps the shared file and the grant to read it.
+        return composeForwardIntent(launching, context)
+            .putExtra(NavHostComposeActivity.EXTRA_ROUTE, screen)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    }
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)
-    // A Recents relaunch re-delivers the original VIEW intent; replaying it would jump back to the old link.
-    val fromHistory = launching != null && (launching.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
-    if (launching?.action == Intent.ACTION_VIEW && !fromHistory && !OAuthRedirectInbox.isOAuthRedirect(launching.data)) {
-        handlerIntent.putExtra("openLink", launching.dataString)
+    val link = linkToOpen(launching)
+    if (link != null) {
+        handlerIntent.putExtra("openLink", link)
         handlerIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     } else {
         handlerIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

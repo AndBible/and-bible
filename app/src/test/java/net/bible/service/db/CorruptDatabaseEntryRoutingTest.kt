@@ -32,13 +32,13 @@ import androidx.test.core.app.ApplicationProvider
 import net.bible.android.BibleApplication
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
-import net.bible.android.view.activity.StartupActivity
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.service.common.CommonUtils
 import net.bible.service.device.speak.AndBibleMediaButtonReceiver
 import net.bible.service.device.speak.TextToSpeechNotificationManager
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.test.DatabaseResetter
+import net.bible.test.assertOpensStartup
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -121,7 +121,7 @@ class CorruptDatabaseEntryRoutingTest {
         val notifications = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
         assertEquals(1, notifications.size)
         val opens = shadowOf(notifications.single().contentIntent).savedIntent
-        assertEquals(StartupActivity::class.java.name, opens.component?.className)
+        assertOpensStartup(app, opens)
         assertEquals(app.getString(R.string.damaged_data_needs_attention), notifications.single().extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
     }
 
@@ -131,7 +131,7 @@ class CorruptDatabaseEntryRoutingTest {
         assertEquals("only the attention text, no speak buttons", listOf(app.getString(R.string.damaged_data_needs_attention)), shown.texts())
         assertTrue(shown.descriptions().isEmpty())
         assertTrue("a tap opens the startup recovery", shown.rootClickable()!!.performClick())
-        assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
+        assertOpensStartup(app, shadowOf(app).nextStartedActivity)
     }
 
     /**
@@ -163,14 +163,14 @@ class CorruptDatabaseEntryRoutingTest {
 
             assertEquals("no navigation from a host that handed over", routeBefore, host.currentRouteForTest())
             assertTrue(host.isFinishing)
-            assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
+            assertOpensStartup(app, shadowOf(app).nextStartedActivity)
 
             // Its store loads leave Main (the prompt refresh waits for the AI database's admission): one idle() is not its end.
             val afterFlow = host.welcomeAfterFlow()
             net.bible.test.awaitHostUntil("welcomeAfterFlow must finish") { afterFlow.isCompleted }
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals("no navigation from a host that handed over", routeBefore, host.currentRouteForTest())
-            assertEquals(StartupActivity::class.java.name, shadowOf(app).nextStartedActivity?.component?.className)
+            assertOpensStartup(app, shadowOf(app).nextStartedActivity)
         } finally {
             controller.close()
             detached?.let { c -> kotlinx.coroutines.runBlocking { DatabaseContainer.aiLifetime.replace { c.closeAllOwned(it) } } }
@@ -188,11 +188,25 @@ class CorruptDatabaseEntryRoutingTest {
         try {
             controller.create()
             val next = shadowOf(app).nextStartedActivity
-            assertEquals(StartupActivity::class.java.name, next.component?.className)
+            assertOpensStartup(app, next)
             assertEquals(Intent.ACTION_VIEW, next.action)
             assertEquals(link.data, next.data)
             assertEquals("https://andbible.org/bible/John.3.16", next.getStringExtra("openLink"))
             assertTrue(next.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0)
+        } finally {
+            controller.close()
+        }
+    }
+
+    /** #4479: the host takes the search out of its intent before the app is initialised; the recovery must still get it. */
+    @Test fun aScreenStartedByASearchPassesTheSearchToTheStartupRecovery() {
+        val search = NavRoutes.readingSearch(net.bible.sharedcore.search.ReadingSearchRequest(query = "grace"))
+        val controller = Robolectric.buildActivity(NavHostComposeActivity::class.java, NavHostComposeActivity.intentFor(app, search))
+        try {
+            controller.create()
+            val next = shadowOf(app).nextStartedActivity
+            assertOpensStartup(app, next)
+            assertEquals(search, next.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
         } finally {
             controller.close()
         }
@@ -208,7 +222,7 @@ class CorruptDatabaseEntryRoutingTest {
             assertTrue(controller.get().isFinishing)
             val next = shadowOf(app).nextStartedActivity
             assertNotNull(next)
-            assertEquals(StartupActivity::class.java.name, next.component?.className)
+            assertOpensStartup(app, next)
             assertTrue(next.flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0)
         } finally {
             controller.close()

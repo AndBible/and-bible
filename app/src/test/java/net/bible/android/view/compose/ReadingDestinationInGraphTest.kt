@@ -709,9 +709,23 @@ class ReadingDestinationInGraphTest {
                 "without CLEAR_TOP/SINGLE_TOP, so with it on top the running host is not reused. If this " +
                 "changed, re-argue the deletion -- do not just delete this test",
         )
+        // Only the handoff starts a reading host. MULTIPLE_TASK elsewhere in the file is #4450's restart of a link start
+        // (launcherStartFor). It starts StartupActivity, not a host, and cannot lead to a second host: it runs only in a
+        // StartupActivity that is the root of its task, so no host is below it, and only when no other task of the app is
+        // live; its own task is removed. StartupHandoffTest pins both conditions. (A host in another app's task, such as
+        // an install opened from a file manager, is not listed there; the plain handoff would not reuse it either.)
+        val startup = ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY)
+        assertEquals(1, startup.split("FLAG_ACTIVITY_MULTIPLE_TASK").size - 1, "#4450's restart is its only use")
+        assertTrue(
+            startup.substringAfter("internal fun launcherStartFor(", "").substringBefore("\n}")
+                .contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
+            "the one use of MULTIPLE_TASK is in launcherStartFor",
+        )
+        val handoff = startup.substringAfter("internal fun bootHandoffIntent(", "").substringBefore("\n}")
+        assertTrue(handoff.contains("NavHostComposeActivity.intentFor("), "bootHandoffIntent's body was not found: $handoff")
         assertFalse(
-            ClassicRemovalScan.codeLinesOf(STARTUP_ACTIVITY).contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
-            "#3210: the ACTION_VIEW handoff reuses the running host; MULTIPLE_TASK is no longer a way to a second host",
+            handoff.contains("FLAG_ACTIVITY_MULTIPLE_TASK"),
+            "#3210: the link handoff reuses the running host; MULTIPLE_TASK is no longer a way to a second host",
         )
 
         val members = ActivityBase::class.java.methods.map { it.name }
