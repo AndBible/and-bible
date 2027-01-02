@@ -333,8 +333,19 @@ export function useScroll(
     });
     // Before the resize listeners of the editors, which then show their cursor if it is out of the view.
     setupWindowEventListener("resize", restoreReadingPosition);
-    onMounted(() => { layoutWidth = currentLayoutWidth(); });
-    onUnmounted(() => updateReadingPositionSoon.cancel());
+    // WebKit lays the page out while the device turns and sends the resize event only after that; this runs before the new
+    // layout is painted.
+    let layoutObserver: ResizeObserver | null = null;
+    onMounted(() => {
+        layoutWidth = currentLayoutWidth();
+        if (typeof ResizeObserver === "undefined") return;
+        layoutObserver = new ResizeObserver(restoreReadingPosition);
+        layoutObserver.observe(document.documentElement);
+    });
+    onUnmounted(() => {
+        layoutObserver?.disconnect();
+        updateReadingPositionSoon.cancel();
+    });
 
     /**
      * Resolves once the view has a real size. The desktop off-screen pane is a 1 x 1 view until it is laid out: a document set up before that lays out one word per line, and a scroll to a verse there

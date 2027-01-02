@@ -28,7 +28,7 @@ const LINE = 20;
 /** Lines of text of each verse: about half as many in landscape. */
 const VERSES = [10, 30, 10, 200, 10, 30, 10, 10, 30, 10].map((portrait, i) => ({id: i + 1, portrait, landscape: portrait / 2}));
 
-let width, appSettings, scroll, wrapper, scrolls;
+let width, appSettings, scroll, wrapper, scrolls, laidOut;
 
 const lines = verse => width < 500 ? verse.portrait : verse.landscape;
 /** The space at the start of the page is as high as the top offset, once Vue has rendered that. */
@@ -46,6 +46,11 @@ beforeEach(() => {
     spacer = 0;
     scrolls = [];
     vi.stubGlobal("innerHeight", 600);
+    vi.stubGlobal("ResizeObserver", class {
+        constructor(callback) { laidOut = callback; }
+        observe() {}
+        disconnect() {}
+    });
     vi.stubGlobal("scrollY", 0);
     vi.spyOn(document.documentElement, "clientWidth", "get").mockImplementation(() => width);
     vi.spyOn(window, "innerWidth", "get").mockImplementation(() => width);
@@ -119,6 +124,17 @@ describe("the text at the top of the view after a new width (#4458)", () => {
             expect(topOf(6)).toBe(start);
             settle();
         }
+    });
+
+    it("is the same verse at once when the page is laid out long before the resize event, as on iOS", () => {
+        scroll.scrollToId("o-6", {now: true});
+        settle();
+        const start = topOf(6);
+        width = 800;
+        laidOut();
+        expect(topOf(6)).toBe(start);
+        turn(800);
+        expect(topOf(6)).toBe(start);
     });
 
     it("is the same verse right after a jump to it, before the page has told of that scroll", () => {
