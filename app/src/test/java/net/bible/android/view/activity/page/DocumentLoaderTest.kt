@@ -284,6 +284,13 @@ class DocumentLoaderTest {
         finally { net.bible.service.sword.mydocument.MyDocumentBookManager.unregisterDocument(initials) }
     }
 
+    /** Speech saves its bookmark on a pause, which can come while a restore closes the databases (#4388). */
+    @Test fun savingABookmarkKeepsTheDatabaseOpen() = keepsOpen("INTO `?BibleBookmark`? ") {
+        val verse = repo.activeWindow.pageManager.currentBible.currentBibleVerse.verse
+        session.bookmarkControl.addOrUpdateBibleBookmark(net.bible.android.database.bookmarks.BookmarkEntities.BibleBookmarkWithNotes(
+            org.crosswire.jsword.passage.VerseRange(verse.versification, verse), null, true, null), setOf(session.bookmarkControl.speakLabel().id))
+    }
+
     /** A bookmark's text waits for the cipher unlock, and so for a replace: it is read outside the block that keeps the database open. */
     @Test fun aBiblePageHasTheTextOfItsBookmarks() = runBlocking {
         val page = repo.activeWindow.pageManager.currentBible

@@ -350,7 +350,7 @@ open class BookmarkControl constructor(
     fun reportStudyPadEntryNotAdded() = net.bible.android.control.event.UserMessages.toast(strings.studyPadEntryNotAdded, long = true)
 
     suspend fun isBookmarkPersisted(id: IdType): Boolean =
-        dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null
+        DatabaseContainer.keepOpen { dao.bibleBookmarkById(id) != null || dao.genericBookmarkById(id) != null }
 
     suspend fun addOrUpdateBibleBookmark(bookmark: BibleBookmarkWithNotes, labels: Set<IdType>?=null, updateNotes: Boolean = false, replaceLabelLinks: List<IdType>? = null, keepStoredDocument: Boolean = false): BibleBookmarkWithNotes =
         addOrUpdateBookmark(bookmark, labels, updateNotes, replaceLabelLinks, keepStoredDocument) as BibleBookmarkWithNotes
@@ -380,82 +380,84 @@ open class BookmarkControl constructor(
         // written.
         labels?.let { requireNoAddonLabel(it) }
         requireOwn(bookmark.primaryLabelId)
-        val notes = bookmark.noteEntity
-        if(bookmark.new) {
-            dao.insert(bookmark.bookmarkEntity)
-            if(notes != null) {
-                dao.insert(notes)
-            }
-            bookmark.new = false
-        } else {
-            val entity = bookmark.bookmarkEntity
-            if (keepStoredDocument && entity is BibleBookmark) dao.updateKeepingDocument(entity) else dao.update(entity)
-            if(updateNotes) {
-                if (notes != null) {
-                    dao.upsert(notes)
-                } else {
-                    dao.deleteBookmarkNotes(bookmark)
+        // Speech saves its bookmark at any time, also while a restore closes the databases (#4388).
+        DatabaseContainer.keepOpen {
+            val notes = bookmark.noteEntity
+            if(bookmark.new) {
+                dao.insert(bookmark.bookmarkEntity)
+                if(notes != null) {
+                    dao.insert(notes)
                 }
-            }
-        }
-
-        replaceLabelLinks?.let { writeLabelLinkChanges(bookmark, it) }
-
-        val labelIdsInDb = labels?.mapNotNull {dao.labelById(it)?.id }
-
-        if(labelIdsInDb != null) {
-            val existingLabels = dao.labelsForBookmark(bookmark).map { it.id }.toSet()
-            val toBeDeleted = existingLabels.filterNot { labelIdsInDb.contains(it) }
-            val toBeAdded = labelIdsInDb.filterNot { existingLabels.contains(it) }
-
-            dao.deleteLabelsFromBookmark(bookmark, toBeDeleted.map {it})
-            val workspaceSettings = windowControl.windowRepository?.workspaceSettings // for tests "?."
-            when(bookmark) {
-                is BibleBookmarkWithNotes -> {
-                    val addBookmarkToLabels = toBeAdded.filter { !it.isEmpty }.map { labelId ->
-                        val cursor = workspaceSettings?.studyPadCursors[labelId]
-                        // The cursor is a display position: legacy `-1` orders must be real positions first.
-                        if (cursor != null) sanitizeStudyPadOrder(labelId)
-                        val maxOrder = dao.countStudyPadEntities(labelId)
-                        val orderNumber = cursor?.coerceAtMost(maxOrder) ?: maxOrder
-                        if (cursor != null) {
-                            incrementOrderNumbersFrom(labelId, orderNumber)
-                            workspaceSettings.setStudyPadCursor(labelId, orderNumber + 1)
-                        }
-                        BibleBookmarkToLabel(bookmark.id, labelId, orderNumber = orderNumber)
+                bookmark.new = false
+            } else {
+                val entity = bookmark.bookmarkEntity
+                if (keepStoredDocument && entity is BibleBookmark) dao.updateKeepingDocument(entity) else dao.update(entity)
+                if(updateNotes) {
+                    if (notes != null) {
+                        dao.upsert(notes)
+                    } else {
+                        dao.deleteBookmarkNotes(bookmark)
                     }
-                    dao.insertBookmarkToLabels(addBookmarkToLabels)
                 }
-                is GenericBookmarkWithNotes -> {
-                    val addBookmarkToLabels = toBeAdded.filter { !it.isEmpty }.map { labelId ->
-                        val cursor = workspaceSettings?.studyPadCursors[labelId]
-                        // The cursor is a display position: legacy `-1` orders must be real positions first.
-                        if (cursor != null) sanitizeStudyPadOrder(labelId)
-                        val maxOrder = dao.countStudyPadEntities(labelId)
-                        val orderNumber = cursor?.coerceAtMost(maxOrder) ?: maxOrder
-                        if (cursor != null) {
-                            incrementOrderNumbersFrom(labelId, orderNumber)
-                            workspaceSettings.setStudyPadCursor(labelId, orderNumber + 1)
+            }
+
+            replaceLabelLinks?.let { writeLabelLinkChanges(bookmark, it) }
+
+            val labelIdsInDb = labels?.mapNotNull {dao.labelById(it)?.id }
+
+            if(labelIdsInDb != null) {
+                val existingLabels = dao.labelsForBookmark(bookmark).map { it.id }.toSet()
+                val toBeDeleted = existingLabels.filterNot { labelIdsInDb.contains(it) }
+                val toBeAdded = labelIdsInDb.filterNot { existingLabels.contains(it) }
+
+                dao.deleteLabelsFromBookmark(bookmark, toBeDeleted.map {it})
+                val workspaceSettings = windowControl.windowRepository?.workspaceSettings // for tests "?."
+                when(bookmark) {
+                    is BibleBookmarkWithNotes -> {
+                        val addBookmarkToLabels = toBeAdded.filter { !it.isEmpty }.map { labelId ->
+                            val cursor = workspaceSettings?.studyPadCursors[labelId]
+                            // The cursor is a display position: legacy `-1` orders must be real positions first.
+                            if (cursor != null) sanitizeStudyPadOrder(labelId)
+                            val maxOrder = dao.countStudyPadEntities(labelId)
+                            val orderNumber = cursor?.coerceAtMost(maxOrder) ?: maxOrder
+                            if (cursor != null) {
+                                incrementOrderNumbersFrom(labelId, orderNumber)
+                                workspaceSettings.setStudyPadCursor(labelId, orderNumber + 1)
+                            }
+                            BibleBookmarkToLabel(bookmark.id, labelId, orderNumber = orderNumber)
                         }
-                        GenericBookmarkToLabel(bookmark.id, labelId, orderNumber = orderNumber)
+                        dao.insertBookmarkToLabels(addBookmarkToLabels)
                     }
-                    dao.insertGenericBookmarkToLabels(addBookmarkToLabels)
+                    is GenericBookmarkWithNotes -> {
+                        val addBookmarkToLabels = toBeAdded.filter { !it.isEmpty }.map { labelId ->
+                            val cursor = workspaceSettings?.studyPadCursors[labelId]
+                            // The cursor is a display position: legacy `-1` orders must be real positions first.
+                            if (cursor != null) sanitizeStudyPadOrder(labelId)
+                            val maxOrder = dao.countStudyPadEntities(labelId)
+                            val orderNumber = cursor?.coerceAtMost(maxOrder) ?: maxOrder
+                            if (cursor != null) {
+                                incrementOrderNumbersFrom(labelId, orderNumber)
+                                workspaceSettings.setStudyPadCursor(labelId, orderNumber + 1)
+                            }
+                            GenericBookmarkToLabel(bookmark.id, labelId, orderNumber = orderNumber)
+                        }
+                        dao.insertGenericBookmarkToLabels(addBookmarkToLabels)
+                    }
                 }
-            }
 
-            if (toBeAdded.any { workspaceSettings?.studyPadCursors?.containsKey(it) == true}) {
-                afterBridge { WorkspaceChanges.notifySettingsEdited() }
-            }
+                if (toBeAdded.any { workspaceSettings?.studyPadCursors?.containsKey(it) == true}) {
+                    afterBridge { WorkspaceChanges.notifySettingsEdited() }
+                }
 
-            if(labelIdsInDb.find { it == bookmark.primaryLabelId } == null) {
-                bookmark.primaryLabelId = labelIdsInDb.firstOrNull()
-                dao.update(bookmark.bookmarkEntity)
+                if(labelIdsInDb.find { it == bookmark.primaryLabelId } == null) {
+                    bookmark.primaryLabelId = labelIdsInDb.firstOrNull()
+                    dao.update(bookmark.bookmarkEntity)
+                }
+                afterBridge { windowControl.windowRepository?.updateRecentLabels(toBeAdded.union(toBeDeleted).toList()) } // for tests "?."
             }
-            afterBridge { windowControl.windowRepository?.updateRecentLabels(toBeAdded.union(toBeDeleted).toList()) } // for tests "?."
+            addLabels(bookmark)
         }
-
         addText(bookmark)
-        addLabels(bookmark)
         emitChange(BookmarkChange.BookmarksUpserted(listOf(bookmark)))
         bookmark
     }
@@ -491,8 +493,10 @@ open class BookmarkControl constructor(
 
     suspend fun deleteBookmark(bookmark: BaseBookmarkWithNotes) = deferringEffects {
         requireOwn(bookmark.id)
-        dao.delete(bookmark)
-        sanitizeStudyPadOrder(bookmark)
+        DatabaseContainer.keepOpen {
+            dao.delete(bookmark)
+            sanitizeStudyPadOrder(bookmark)
+        }
         emitChange(BookmarkChange.BookmarksDeleted(listOf(bookmark.id)))
     }
 
@@ -661,7 +665,7 @@ open class BookmarkControl constructor(
         return StudyPadSearchResultTextSnippet(snippet, matchStartInSnippet, matchEndInSnippet)
     }
 
-    suspend fun labelsForBookmark(bookmark: BaseBookmarkWithNotes): List<Label> = dao.labelsForBookmark(bookmark)
+    suspend fun labelsForBookmark(bookmark: BaseBookmarkWithNotes): List<Label> = DatabaseContainer.keepOpen { dao.labelsForBookmark(bookmark) }
 
     suspend fun setLabelsForBookmark(bookmark: BaseBookmarkWithNotes, labels: List<Label>) =
         addOrUpdateBookmark(bookmark, labels.map { it.id }.toSet())
@@ -710,10 +714,13 @@ open class BookmarkControl constructor(
         // the DAO calls inside suspend, and a monitor must not be held across a suspension point.
         // The event is posted outside it.
         var created: Label? = null
-        val label = SPECIAL_LABEL_LOCK.withLock {
-            dao.labelById(canonicalId) ?: create().also {
-                dao.insert(it)
-                created = it
+        // keepOpen outside the lock: a caller inside keepOpen may wait for the lock, so its holder must not wait for a close.
+        val label = DatabaseContainer.keepOpen {
+            SPECIAL_LABEL_LOCK.withLock {
+                dao.labelById(canonicalId) ?: create().also {
+                    dao.insert(it)
+                    created = it
+                }
             }
         }
         created?.let {
@@ -764,9 +771,13 @@ open class BookmarkControl constructor(
     fun reset() {}
 
     suspend fun isSpeakBookmark(bookmark: BaseBookmarkWithNotes): Boolean = deferringEffects { dao.labelsForBookmark(bookmark).contains(speakLabel()) }
-    suspend fun speakBookmarkForVerse(verse: Verse) = deferringEffects { dao.bookmarksForVerseStartWithLabel(verse, speakLabel()).firstOrNull { !it.id.isAddonId } }
+    suspend fun speakBookmarkForVerse(verse: Verse) = deferringEffects {
+        DatabaseContainer.keepOpen { dao.bookmarksForVerseStartWithLabel(verse, speakLabel()).firstOrNull { !it.id.isAddonId } }
+    }
     suspend fun speakBookmarkForKey(key: BookAndKey): GenericBookmarkWithNotes? = deferringEffects {
-        dao.bookmarksForKeyStartWithLabel(key.document!!.initials, key.key.getOsisRef(), key.ordinal!!.start, speakLabel().id).firstOrNull()
+        DatabaseContainer.keepOpen {
+            dao.bookmarksForKeyStartWithLabel(key.document!!.initials, key.key.getOsisRef(), key.ordinal!!.start, speakLabel().id).firstOrNull()
+        }
     }
 
     /**
