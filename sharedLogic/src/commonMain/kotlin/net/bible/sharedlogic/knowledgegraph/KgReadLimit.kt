@@ -50,8 +50,8 @@ internal val abandonedKnowledgeGraphReads: Int get() = abandoned.value
 private class Answer<T>(val value: T?)
 
 /**
- * The result of [read], which reads the knowledge graph for a tapped word; null when it fails or takes longer than
- * [limit]: the dictionaries must open also when the file is slow or broken. A read cannot be interrupted, so one that is
+ * The result of [read], which reads the knowledge graph for a tapped word or for names; null when it fails or takes
+ * longer than [limit]: the dictionaries and windows must open also when the file is slow or broken. A read cannot be interrupted, so one that is
  * given up runs to its end without a receiver. While as many of those run as there are threads for, this does not wait.
  */
 suspend fun <T : Any> readKnowledgeGraph(limit: Duration = knowledgeGraphReadLimit, read: () -> T?): T? {
@@ -60,14 +60,14 @@ suspend fun <T : Any> readKnowledgeGraph(limit: Duration = knowledgeGraphReadLim
         try {
             Answer(read())
         } catch (e: Exception) {
-            Log.e(TAG, "Reading the knowledge graph for a tapped word failed", e)
+            Log.e(TAG, "Reading the knowledge graph failed", e)
             Answer(null)
         }
     }
     try {
         // Not on the caller's dispatcher: in a test that one can have a clock of its own.
         val answer = withContext(Dispatchers.Default) { withTimeoutOrNull(limit) { reader.await() } }
-        if (answer == null) Log.w(TAG, "Reading the knowledge graph for a tapped word took over $limit; given up")
+        if (answer == null) Log.w(TAG, "Reading the knowledge graph took over $limit; given up")
         return answer?.value
     } finally {
         if (!reader.isCompleted) {

@@ -2178,6 +2178,14 @@
     <string name="ai_documents_name">AI Documents</string>
     <string name="knowledge_graph_explore">Explore</string>
     <string name="knowledge_graph_document_name">Bible Knowledge Graph</string>
+    <!-- After the name "Bible Knowledge Graph" in lists of documents. -->
+    <string name="knowledge_graph_description">People, places, events and themes of the Bible as linked pages</string>
+    <!-- Names of views of the knowledge graph. -->
+    <string name="knowledge_graph_map">Map</string>
+    <string name="knowledge_graph_timeline">Timeline</string>
+    <string name="knowledge_graph_tree">Family tree</string>
+    <!-- Title of a view: %1$s is one of the three names above, %2$s is what it is about. Example: "Family tree: Abraham". -->
+    <string name="knowledge_graph_view_of">%1$s: %2$s</string>
     <string name="ai_documents_description">Automatically generated documents from AI</string>
     <string name="my_document_save_changes">Save changes?</string>
     <string name="my_document_no_description">No description</string>

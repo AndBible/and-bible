@@ -114,6 +114,7 @@ import net.bible.service.readingplan.ReadingPlanTextFileDao
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.SwordDocumentFacade
 import net.bible.sharedcore.platform.AppDirectories
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraph
 import net.bible.sharedlogic.knowledgegraph.KnowledgeGraphService
 import net.bible.sharedlogic.platform.AddonCatalog
@@ -243,7 +244,8 @@ fun buildSharedBindings() = module {
             koin.get<AddonCatalog>().knowledgeGraphBases
         }
     } bind KnowledgeGraph::class
-    single { BookInstallWatcher(get(), get(), get(), get(), get(), get<KnowledgeGraphService>()) }
+    single { val koin = getKoin(); KnowledgeGraphNames { koin.get<KnowledgeGraph>() } }
+    single { BookInstallWatcher(get(), get(), get(), get(), get(), get<KnowledgeGraphService>(), get()) }
 
     // @ApplicationScope singletons
     singleOf(::BibleTraverser)

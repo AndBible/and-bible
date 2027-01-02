@@ -82,6 +82,16 @@ class KgLanguageTest {
         assertEquals(listOf(ofB), graph.rows(KgKey.Entity("person:b"), "family.partners", 0, 5, "xx"))
     }
 
+    @Test fun namesAreThoseOfThePages() {
+        val graph = graph(smallModule) { small(); entity("person:c", name = null) }
+        val keys = listOf("person:a", "person:b", "person:c", "person:gone", "person:a")
+        assertEquals(mapOf("person:a" to "Xann", "person:b" to "Ben"), graph.names(keys, "xx"), "c has no name")
+        assertEquals(mapOf("person:a" to "Ann", "person:b" to "Ben"), graph.names(keys, "fi"))
+        assertEquals(emptyMap(), graph.names(emptyList(), "xx"))
+        val many = (1..1200).map { "person:n$it" } + "person:a"
+        assertEquals(mapOf("person:a" to "Xann"), graph.names(many, "xx"), "more than one query names")
+    }
+
     /** A page is both in the language of the app and with the verses as the reader's Bible has them, and so are its other rows. */
     @Test fun aTranslatedPageHasItsVersesNamed() {
         val graph = graph(smallModule) { small(); passage("person:a", 19003001, 19003001) }
