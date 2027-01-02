@@ -154,9 +154,10 @@ class CorruptDatabaseEntryRoutingTest {
             val host = controller.get()
             val routeBefore = host.currentRouteForTest()
             assertFalse("precondition: the host has not initialised the app", host.isFinishing)
+            // Before the detach: a background read between the two would open healthy databases.
+            DatabaseContainer.containerFactory = { opens++; throw damaged() }
             detached = DatabaseContainer.detachInstanceForTest()
             CommonUtils.initialized = false
-            DatabaseContainer.containerFactory = { opens++; throw damaged() }
 
             host.welcomeFlow.leaveFor(NavRoutes.download(firstDownload = true))
             shadowOf(Looper.getMainLooper()).idle()

@@ -257,7 +257,13 @@ class ReadingHostSyncAndRestoreEventsTest {
         idleMain()
     }
 
-    /** Runs [block] with databases that do not open, as after a restore that could not be undone; no exception may escape. */
+    /**
+     * Runs [block] with databases that do not open, as after a restore that could not be undone; no exception may escape.
+     *
+     * The failing factory is in place before the open container goes, and is replaced before the damage is forgotten: the
+     * host still loads documents on other threads, and a read between the two steps would open real databases (the
+     * workspace is then reloaded, and there is nothing to hand over) or bring the damage back.
+     */
     private fun withDatabasesThatDoNotOpen(block: () -> Unit) {
         val corrupt = net.bible.service.db.CorruptDatabasesException(
             listOf(net.bible.service.db.CorruptDatabase("workspaces.sqlite3", "workspaces.sqlite3")),
@@ -266,14 +272,16 @@ class ReadingHostSyncAndRestoreEventsTest {
         val main = Thread.currentThread()
         val realHandler = main.uncaughtExceptionHandler
         val realFactory = DatabaseContainer.containerFactory
+        DatabaseContainer.containerFactory = { throw corrupt }
         val open = DatabaseContainer.detachInstanceForTest()
         try {
             main.setUncaughtExceptionHandler { _, e -> uncaught += e }
-            DatabaseContainer.containerFactory = { throw corrupt }
             block()
+            assertEquals(null, DatabaseContainer.detachInstanceForTest(), "fixture: something opened the databases")
         } finally {
+            DatabaseContainer.containerFactory = if (open != null) ({ open }) else realFactory
             DatabaseContainer.forgetCorruption()
-            if (open != null) { DatabaseContainer.containerFactory = { open }; DatabaseContainer.instance } // open again
+            if (open != null) DatabaseContainer.instance // open again
             DatabaseContainer.containerFactory = realFactory
             main.uncaughtExceptionHandler = realHandler
         }

@@ -68,7 +68,16 @@ class KgVerseCodesTest {
 
     @Test
     fun oneVerseCanMapToSeveral() {
-        assertEquals(listOf(16007068, 16007069), encode("Leningrad", BibleBook.NEH, 7, 68))
+        assertEquals(listOf(11020002, 11020003), encode("Leningrad", BibleBook.KGS1, 20, 3))
+        assertEquals(listOf(23063019, 23064001), encode("Leningrad", BibleBook.ISA, 63, 19), "over a chapter boundary")
+    }
+
+    /** Leningrad Neh 7:68 is the camels and donkeys; it lacks the horses and mules of KJV 7:68 (#4471). */
+    @Test
+    fun hebrewVerseAfterOneThatIsMissingThere() {
+        assertEquals(listOf(16007067), encode("Leningrad", BibleBook.NEH, 7, 67))
+        assertEquals(listOf(16007069), encode("Leningrad", BibleBook.NEH, 7, 68))
+        assertEquals(listOf(16007070), encode("Leningrad", BibleBook.NEH, 7, 69))
     }
 
     @Test

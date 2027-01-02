@@ -17,6 +17,7 @@
 package net.bible.android.view.compose
 
 import android.content.Context
+import android.content.Intent
 import android.os.Looper
 import android.os.PowerManager
 import android.view.KeyEvent
@@ -37,6 +38,8 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.control.page.window.Window
 import net.bible.android.view.activity.base.CurrentActivityHolder
+import net.bible.android.view.activity.installzip.InstallZipEntryDecision
+import net.bible.android.view.activity.installzip.installZipRedirectIntent
 import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.sharedcore.reading.ReadingHostPresence
@@ -681,6 +684,8 @@ class ReadingDestinationInGraphTest {
      * Activity on top that starts the host (the exported `InstallZipComposeActivity`, which forwards a
      * zip `ACTION_VIEW` into the CURRENT task with its sender's `FLAG_ACTIVITY_*` flags stripped, or
      * `ErrorActivity`, or another app's task) therefore stacks a SECOND live host above the first.
+     * The calculator's PIN (#4176) did not change that, it added a case: a share that started a task of its own is
+     * restarted in a new document task, and the host it is forwarded to lives there, beside the running one.
      * Whether that host needs a real `freeze()` (two instances subscribed to the owner `Events` streams)
      * is still open (Correction 11), so the hooks stay as that safety net.
      *
@@ -699,15 +704,30 @@ class ReadingDestinationInGraphTest {
                 "any other Activity on top is a SECOND live host. If this changed, re-argue the deletion of " +
                 "freeze()/unFreeze() -- do not just delete this test. Block was: $hostBlock",
         )
-        val forward = ClassicRemovalScan.codeLinesOf(
+        // The real Intent of the forward, from a sender that asks for the running host: only the grant flags are left.
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val uri = android.net.Uri.parse("content://files/module.zip")
+        val reuse = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        val forward = assertNotNull(installZipRedirectIntent(
+            Intent(Intent.ACTION_VIEW, uri).addFlags(reuse or Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            context, InstallZipEntryDecision.ConfirmThenEnqueue(uri, Intent.ACTION_VIEW),
+        ))
+        val whyTheHooksStay = "the reason freeze()/unFreeze() still exist: InstallZipComposeActivity forwards into a NavHost " +
+            "without CLEAR_TOP/SINGLE_TOP, so with it on top the running host is not reused. If this " +
+            "changed, re-argue the deletion -- do not just delete this test"
+        assertEquals(NavHostComposeActivity::class.java.name, forward.component?.className, whyTheHooksStay)
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, forward.flags, whyTheHooksStay)
+        // ...and the Activity starts that Intent as it is, adding no such flag of its own.
+        val installEntry = ClassicRemovalScan.codeLinesOf(
             "src/main/java/net/bible/android/view/activity/installzip/InstallZipComposeActivity.kt",
         )
+        val redirect = installEntry.substringAfter("private fun redirect() {", "").substringBefore("\n    }")
         assertTrue(
-            forward.contains(".setClass(context, NavHostComposeActivity::class.java)") &&
-                !forward.contains("FLAG_ACTIVITY_CLEAR_TOP") && !forward.contains("FLAG_ACTIVITY_SINGLE_TOP"),
-            "the reason freeze()/unFreeze() still exist: InstallZipComposeActivity forwards into a NavHost " +
-                "without CLEAR_TOP/SINGLE_TOP, so with it on top the running host is not reused. If this " +
-                "changed, re-argue the deletion -- do not just delete this test",
+            redirect.contains("installZipRedirectIntent(") && redirect.contains("startPassingGrant(target, ::startActivity)"),
+            "the redirect's body was not found: $redirect",
+        )
+        assertFalse(
+            installEntry.contains("FLAG_ACTIVITY_CLEAR_TOP") || installEntry.contains("FLAG_ACTIVITY_SINGLE_TOP"), whyTheHooksStay,
         )
         // Only the handoff starts a reading host. MULTIPLE_TASK elsewhere in the file is #4450's restart of a link start
         // (launcherStartFor). It starts StartupActivity, not a host, and cannot lead to a second host: it runs only in a
