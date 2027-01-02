@@ -279,7 +279,7 @@ class BarFontScaleCoverageTest {
         setContent {
             Themed {
                 AbTopAppBar(title = {}, actions = {
-                    SearchResultTargetActions(checked, { checked = it })
+                    SearchResultTargetActions(checked, { checked = it }, fullScreen = false, onFullScreenChange = {})
                 })
             }
         }

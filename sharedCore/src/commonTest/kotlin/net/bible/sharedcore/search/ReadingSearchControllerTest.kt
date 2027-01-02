@@ -24,6 +24,7 @@ class ReadingSearchControllerTest {
         unindexedInSelection: String? = null,
         references: Set<String> = emptySet(),
         liveDoc: (() -> SearchDocumentInfo?)? = null,
+        resultsCoverField: Boolean = false,
     ) = r to ReadingSearchController(
         resolveDoc = { liveDoc?.invoke() ?: doc },
         onUnavailable = { r.unavailable++ },
@@ -33,6 +34,7 @@ class ReadingSearchControllerTest {
         firstUnindexedInSelection = { unindexedInSelection },
         tryOpenReference = { q -> r.referencesTried.add(q); q in references },
         onReferenceOpened = { r.referenceOpened++ },
+        resultsCoverField = { resultsCoverField },
     )
 
     // #4197: Enter in the query field while the results of that very query are shown opens a result, not a re-run.
@@ -64,6 +66,41 @@ class ReadingSearchControllerTest {
         assertEquals("ä", c.queries.query.value)
         assertEquals(SearchFieldImeRequest.Focus, c.imeRequest.value)
         assertEquals(listOf(Triple("KJV", "light", false)), r.searchesRun)
+    }
+
+    // #4434: a full-screen list lies over the query field, so going back to the query must uncover it.
+    @Test
+    fun goingBackToTheQueryHidesResultsOnlyWhenTheyCoverItsField() {
+        for (covers in listOf(false, true)) {
+            for (edit in listOf<(ReadingSearchController) -> Unit>({ it.editQuery() }, { it.editQuery("a") }, { it.openFromShortcut() })) {
+                val (r, c) = controller(resultsCoverField = covers)
+                c.open("light")
+                c.imeRequestHandled()
+                edit(c)
+                assertEquals(!covers, c.sheetVisible.value, "covers=$covers")
+                assertTrue(c.imeRequest.value != null, "the field gets the focus")
+                assertTrue(c.showResults(), "the results are kept")
+                assertTrue(c.sheetVisible.value)
+                assertEquals(1, r.searchesRun.size)
+            }
+        }
+    }
+
+    // #4434: a build that ends after its progress was hidden must not cover the screen the user has gone back to.
+    @Test
+    fun resultsOfAHiddenIndexBuildAreRaisedOnlyWhenTheyLeaveTheFieldVisible() {
+        for (covers in listOf(false, true)) for (hidden in listOf(false, true)) {
+            val (r, c) = controller(
+                doc = SearchDocumentInfo("KJV", SearchDocumentCategory.BIBLE, false, false), resultsCoverField = covers,
+            )
+            c.open("light")
+            c.acceptIndexing()
+            if (hidden) c.closeSheet()
+            c.onIndexingFinished(indexDone = true)
+            assertEquals(1, r.searchesRun.size)
+            assertEquals(!(covers && hidden), c.sheetVisible.value, "covers=$covers hidden=$hidden")
+            assertTrue(c.showResults(), "the results are there")
+        }
     }
 
     @Test

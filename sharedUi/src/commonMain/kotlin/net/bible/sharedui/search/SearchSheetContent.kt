@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -71,6 +72,7 @@ import net.bible.sharedui.components.fingerDragSlop
 import net.bible.sharedui.components.keepScrollInSheetBody
 import net.bible.sharedui.components.platformScrollbar
 import net.bible.sharedui.components.sheetUserScrollEnabled
+import net.bible.sharedui.components.topBarCutoutSides
 import net.bible.sharedui.strings.LocalStrings
 import net.bible.sharedui.reading.readingShortcut
 import net.bible.sharedui.reading.searchFieldUsesCommandKeys
@@ -109,6 +111,8 @@ import net.bible.sharedui.reading.searchResultKeyCharacter
  *   while [loading].
  * @param claimFocusAllowed asked just before the list claims focus for a new result set; false while the toolbar
  *   search field has focus (the user is typing a refinement), so late results do not replace the half-typed query.
+ * @param coversScreen the results lie over everything else, the query field included: the list takes the focus for every
+ *   user, so that no key acts on a control hidden under it.
  * @param actionsTakeRemainingWidth the [actions] include a weighted element (the translation chip) that takes the
  *   width left by the count and the buttons; the count then keeps only its own width.
  * @param onClose hides only the result sheet; it must not leave the toolbar's search mode.
@@ -129,6 +133,7 @@ fun SearchSheetContent(
     requestResultsFocus: Boolean = true,
     focusResultsWithoutKeyboard: Boolean = searchResultsAlwaysTakeFocus,
     claimFocusAllowed: () -> Boolean = { true },
+    coversScreen: Boolean = false,
     selection: MutableState<Int>? = null,
     onOpenResult: (Int) -> Unit = {},
     onEditQuery: (String?) -> Unit = {},
@@ -149,17 +154,33 @@ fun SearchSheetContent(
     // Once per shown result set (a new search passes through loading; reopening recomposes this),
     // not on every count change, which would pull focus back from the query while the user types.
     // Touch users keep their focus: only keyboard mode moves it into the list.
-    LaunchedEffect(hasResults, listState) {
-        if (hasResults && (keyboardUser() || focusResultsWithoutKeyboard)) {
+    LaunchedEffect(hasResults, listState, coversScreen) {
+        if (hasResults && (keyboardUser() || focusResultsWithoutKeyboard || coversScreen)) {
             selected = selected.coerceIn(0, resultCount - 1)
             // The toolbar may release its field in the same composition as cached results appear.
             withFrameNanos { }
             // Late results must not pull focus out of a refinement the user is typing in the toolbar field.
-            if (claimFocusAllowed()) focusRequester.requestFocus()
+            if (coversScreen || claimFocusAllowed()) focusRequester.requestFocus()
+        }
+    }
+    // Loading or empty, there is no list to take the focus; over the whole screen the sheet itself takes it.
+    val takesFocusItself = coversScreen && requestResultsFocus && !hasResults
+    val sheetFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(takesFocusItself) {
+        if (takesFocusItself) {
+            withFrameNanos { }
+            sheetFocusRequester.requestFocus()
         }
     }
     Column(
         Modifier.fillMaxWidth().fingerDragSlop(Orientation.Vertical).onKeyEvent { event ->
+            if (takesFocusItself) {
+                val character = searchResultKeyCharacter(event)?.takeIf { it.isNotBlank() }
+                if (character != null) {
+                    onEditQuery(character)
+                    return@onKeyEvent true
+                }
+            }
             // #4197: focus elsewhere in the sheet (it never moved to the list after a mouse-started search) must not
             // leave Enter dead. Bubble phase: a focused button or row consumed its own Enter first, and the list's
             // own handler has already taken it when the list is focused.
@@ -170,15 +191,18 @@ fun SearchSheetContent(
                 onOpenResult(0)
                 true
             } else false
-        },
+        }.then(if (takesFocusItself) Modifier.focusRequester(sheetFocusRequester).focusable() else Modifier),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // [actionsTakeRemainingWidth]: one of the actions is a weighted element that wants all the space the
             // count and the buttons leave (the translation chip, #4303), so the count keeps only its own width
             // (at most 40 %) instead of sharing the spare space with it.
             val countMaxWidth = maxWidth * 0.4f
+            // Over the whole screen the header is at the window's top edge: with the status bar hidden, clear a camera
+            // hole over its ends sideways, as the toolbar does.
+            val cutoutSides = if (coversScreen) Modifier.windowInsetsPadding(topBarCutoutSides()) else Modifier
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                Modifier.fillMaxWidth().then(cutoutSides).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

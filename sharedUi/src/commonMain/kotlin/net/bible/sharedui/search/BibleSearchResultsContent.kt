@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -69,6 +70,7 @@ import net.bible.sharedui.components.AbMenuItem
 import net.bible.sharedui.components.AbMultiSelectDialog
 import net.bible.sharedui.components.AbOverflowMenu
 import net.bible.sharedui.components.UncappedFontScale
+import net.bible.sharedui.components.toggleStateSemantics
 import net.bible.sharedui.strings.LocalStrings
 
 /**
@@ -98,6 +100,8 @@ fun RowScope.BibleResultsActions(
     onSelectTranslations: (List<String>) -> Unit,
     openResultInLinksWindow: Boolean = false,
     onOpenResultInLinksWindowChange: (Boolean) -> Unit = {},
+    fullScreen: Boolean = false,
+    onFullScreenChange: (Boolean) -> Unit = {},
     initiallyChooserOpen: Boolean = false,
 ) {
     val strings = LocalStrings.current
@@ -129,7 +133,9 @@ fun RowScope.BibleResultsActions(
             onClick = onToggleScripture,
         )
     }
-    SearchResultTargetActions(openResultInLinksWindow, onOpenResultInLinksWindowChange, onOpenInWindow)
+    SearchResultTargetActions(
+        openResultInLinksWindow, onOpenResultInLinksWindowChange, fullScreen, onFullScreenChange, onOpenInWindow,
+    )
 
     if (chooserOpen) {
         // Declared inside the top bar's actions, so it would inherit the bar's capped font scale: a dialog keeps the system scale.
@@ -188,10 +194,12 @@ fun fitAbbreviations(abbreviations: List<String>, fits: (String) -> Boolean): St
 fun SearchResultTargetActions(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    fullScreen: Boolean,
+    onFullScreenChange: (Boolean) -> Unit,
     onOpenInWindow: (() -> Unit)? = null,
 ) {
     AbOverflowMenu(contentDescription = null) { close ->
-        SearchResultTargetMenuRows(checked, onCheckedChange, onOpenInWindow, close)
+        SearchResultTargetMenuRows(checked, onCheckedChange, fullScreen, onFullScreenChange, onOpenInWindow, close)
     }
 }
 
@@ -200,6 +208,8 @@ fun SearchResultTargetActions(
 fun SearchResultTargetMenuRows(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    fullScreen: Boolean,
+    onFullScreenChange: (Boolean) -> Unit,
     onOpenInWindow: (() -> Unit)?,
     close: () -> Unit,
 ) {
@@ -216,6 +226,14 @@ fun SearchResultTargetMenuRows(
         onClick = { close(); onCheckedChange(!checked) },
         checkable = true,
         checked = checked,
+    )
+    AbMenuItem(
+        text = strings.menuFullScreen,
+        onClick = { close(); onFullScreenChange(!fullScreen) },
+        icon = { Icon(Icons.Filled.Fullscreen, contentDescription = null) },
+        checkable = true,
+        checked = fullScreen,
+        modifier = Modifier.toggleStateSemantics(fullScreen),
     )
 }
 

@@ -312,6 +312,7 @@ fun ReadingSearchField(
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    var fieldFocused by remember { mutableStateOf(false) }
     LaunchedEffect(imeRequest) {
         when (imeRequest) {
             null -> return@LaunchedEffect
@@ -321,7 +322,9 @@ fun ReadingSearchField(
                 focusRequester.requestFocus()
                 keyboard?.show()
             }
-            SearchFieldImeRequest.Release -> { focusManager.clearFocus(); keyboard?.hide() }
+            // Only the field's own focus: results shown at once may have taken it already, and clearing theirs would
+            // send the next key to a toolbar button, which a full-screen list hides (#4434).
+            SearchFieldImeRequest.Release -> { if (fieldFocused) focusManager.clearFocus(); keyboard?.hide() }
         }
         onImeRequestHandled()
     }
@@ -337,6 +340,7 @@ fun ReadingSearchField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         modifier = modifier.testTag(SEARCH_FIELD_TAG).focusRequester(focusRequester)
+            .onFocusChanged { fieldFocused = it.isFocused }
             // Typing the query on a hardware keyboard makes the results keyboard-focused (#4139).
             .trackFindKeyboardInput()
             .onPreviewKeyEvent { event ->
