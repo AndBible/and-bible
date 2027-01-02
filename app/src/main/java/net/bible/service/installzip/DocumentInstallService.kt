@@ -45,6 +45,7 @@ import net.bible.android.control.event.UserMessages
 import net.bible.android.view.activity.installzip.installZipColumn
 import net.bible.android.view.activity.installzip.installZipDisplayName
 import net.bible.android.view.activity.nav.NavHostComposeActivity
+import net.bible.sharedcore.log.Log
 import net.bible.sharedcore.nav.NavRoutes
 import net.bible.service.device.notificationActivityIntent
 import net.bible.service.common.AndBibleBackupManifest
@@ -169,7 +170,15 @@ class DocumentInstallService : Service() {
 
         /** Builds [enqueueIntent] and starts this Service with it. */
         fun start(context: Context, uris: List<Uri>, action: String? = null) {
-            startServiceCompat(context, enqueueIntent(context, uris, action))
+            val intent = enqueueIntent(context, uris, action)
+            try {
+                startServiceCompat(context, intent)
+            } catch (e: SecurityException) {
+                // The app may not read a file, so it cannot pass a grant on either (the app's own grants still hold for
+                // the service). Without one the service starts, and the job of that file ends in the normal error.
+                Log.w("DocumentInstallService", "Cannot pass on the read grant", e)
+                startServiceCompat(context, intent.apply { this.flags = 0 })
+            }
         }
 
         /**

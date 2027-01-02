@@ -17,7 +17,10 @@
 package net.bible.android.view.activity.installzip
 
 import android.content.ContentProvider
+import android.content.ComponentName
 import android.content.ContentValues
+import android.content.ContextWrapper
+import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -30,7 +33,9 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.activity.R
 import net.bible.android.control.event.UserMessage
 import net.bible.android.control.event.UserMessages
+import net.bible.android.view.activity.nav.ports.AndroidDocumentInstallStarter
 import net.bible.service.installzip.DocumentInstallService
+import net.bible.sharedui.app.ports.DocumentRef
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -95,6 +100,25 @@ class InstallZipUnreadableFileTest {
                 service.destroy()
             }
         }
+    }
+
+    /**
+     * The system refuses to pass on a grant for a file that the app may not read, by throwing at the start of the
+     * service (seen on the emulator). The service must be started all the same, to report the error.
+     */
+    @Test fun theInstallStartsAlsoWhenTheGrantCannotBePassedOn() {
+        val starts = mutableListOf<Intent>()
+        val refusing = object : ContextWrapper(context) {
+            private fun start(service: Intent): ComponentName? {
+                if (service.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0) throw SecurityException("no permission to $empty")
+                starts += Intent(service)
+                return service.component
+            }
+            override fun startService(service: Intent) = start(service)
+            override fun startForegroundService(service: Intent) = start(service)
+        }
+        AndroidDocumentInstallStarter(refusing).start(listOf(DocumentRef(empty.toString())), Intent.ACTION_VIEW)
+        assertEquals(empty, starts.single().data)
     }
 
     private companion object {
