@@ -30,6 +30,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -65,6 +66,7 @@ import okio.Path.Companion.toOkioPath
 import okio.source
 import java.io.FileNotFoundException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 private const val NOTIFICATION_ID = 7
 
@@ -92,6 +94,10 @@ class DocumentInstallService : Service() {
 
     companion object {
         private const val EXTRA_ACTION = "sourceAction"
+        private const val EXTRA_SUBMISSION = "submission"
+
+        /** The [startAndAwait] callers, by the id their start Intent carries. */
+        private val submissions = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
         /** Number of currently-bound host UIs (Plan B increments/decrements this while a
          *  screen is actively observing [controller]). Zero here -- this task only defines the
@@ -174,6 +180,24 @@ class DocumentInstallService : Service() {
         }
 
         /**
+         * [start], then waits until every job of this submission has ended. The [controller]'s queue cannot tell that:
+         * a job that fails at once can be added and removed before an observer looks. Cancelling the caller stops only
+         * the waiting.
+         */
+        suspend fun startAndAwait(context: Context, uris: List<Uri>, action: String? = null) {
+            val id = UUID.randomUUID().toString()
+            val done = CompletableDeferred<Unit>()
+            submissions[id] = done
+            try {
+                val intent = enqueueIntent(context, uris, action).putExtra(EXTRA_SUBMISSION, id)
+                startPassingGrant(intent) { startServiceCompat(context, it) }
+                done.await()
+            } finally {
+                submissions.remove(id)
+            }
+        }
+
+        /**
          * Fires once per job's terminal [InstallPhase] (from [InstallServiceController.onTerminal],
          * potentially off the main thread -- [net.bible.android.control.document.DocumentChanges.notifyInstalledChanged] emits on the caller's thread, so subscribers must tolerate off-main delivery).
          * Mirrors classic `InstallZip`/`ZipHandler`/`installFromFile`'s post-install side effects.
@@ -226,7 +250,10 @@ class DocumentInstallService : Service() {
         val action = intent?.getStringExtra(EXTRA_ACTION)
         val sources = uris.map { uri -> buildSource(uri, action) }
         val deps = buildDeps()
+        val submission = intent?.getStringExtra(EXTRA_SUBMISSION)
+        // On completion of any kind, so that a waiter is released also when the Service goes away.
         serviceScope.launch { controller.enqueue(sources, deps) }
+            .invokeOnCompletion { submission?.let { submissions[it]?.complete(Unit) } }
         return START_NOT_STICKY
     }
 
