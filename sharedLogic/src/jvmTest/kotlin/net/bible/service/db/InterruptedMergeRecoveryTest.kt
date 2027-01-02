@@ -217,6 +217,14 @@ class InterruptedMergeRecoveryTest {
         assertFalse(fs.exists(dbDir / "$name-journal"))
     }
 
+    /** The reset in Backup & Restore wrote its note and was cut off; the reset of the damaged database followed. */
+    @Test fun theNoteOfACutOffResetIsNotToldWhenTheCopyIsPutBack() {
+        copyOfMine()
+        recovery().writeNote(name, MergeNote(MergeNote.Kind.KEPT, "$name${MERGE_KEPT_INFIX}7"))
+        start(fs)
+        assertPutBack()
+    }
+
     @Test fun anOldCloudFileWithoutSyncTablesIsReplaced() {
         copyOfMine(); database(live, "cloud", syncTables = false)
         start(fs)

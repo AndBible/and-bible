@@ -284,7 +284,13 @@ class InterruptedRestoreTest {
     @Test fun afterTheResetOfDamagedDataNobodyIsToldThatTheDataIsBack() = noteAfter {
         fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
         val damage = assertNotNull(runCatching { DatabaseContainer.create() }.exceptionOrNull()?.corruptDatabasesOrNull())
-        assertEquals(1, DatabaseContainer.resetCorruptDatabases(damage.databases).size)
+        var toldIfCutOffHere: Any? = null
+        val moved = DatabaseContainer.resetCorruptDatabases(damage.databases) {
+            toldIfCutOffHere = net.bible.service.db.InterruptedMergeRecovery.ofApp().readNote(bookmarks)?.kind
+            net.bible.service.db.moveCorruptAside(it)
+        }
+        assertEquals(1, moved.size)
+        assertTrue(toldIfCutOffHere != net.bible.service.db.MergeNote.Kind.PUT_BACK, "the note is corrected before the file goes")
     }
 
     @Test fun afterAFailedRestoreTheUserIsStillToldThatTheDataIsBack() = runTest(mainDispatcher, timeout = 10.minutes) {

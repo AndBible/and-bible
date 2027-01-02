@@ -453,11 +453,12 @@ class DatabaseContainer private constructor() {
             databases.mapNotNull { db ->
                 val stillToMove = if (db.confirmed) isDamagedDatabase(db.path) else FileSystem.SYSTEM.exists(db.path.toPath())
                 if (!stillToMove) return@mapNotNull null
-                val moved = moveAside(db.path) ?: throw CorruptDatabaseResetException(db, null)
-                Log.w(TAG, "User reset damaged database ${db.fileName}; kept as $moved")
+                // First: cut off in between, the file would be gone and a repeated reset would not get here.
                 try { InterruptedMergeRecovery.ofApp().databaseReplaced(db.fileName) } catch (e: IOException) {
                     Log.e(TAG, "The note on a merge of ${db.fileName} could not be corrected", e)
                 }
+                val moved = moveAside(db.path) ?: throw CorruptDatabaseResetException(db, null)
+                Log.w(TAG, "User reset damaged database ${db.fileName}; kept as $moved")
                 moved
             }
         } finally {

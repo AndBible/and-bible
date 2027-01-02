@@ -226,8 +226,12 @@ internal class InterruptedMergeRecovery(
     private fun putBack(name: String, live: Path, copy: Path, keepLive: Boolean) {
         val liveExists = fs.exists(live)
         val kept = if (liveExists && keepLive) keptName(name) else null
-        // Without the live file this may go on from a run that was cut off: its note names the file it set aside.
-        if (liveExists || readNote(name) == null) writeNote(name, MergeNote(MergeNote.Kind.PUT_BACK, kept))
+        // Without the live file this may go on from a run that was cut off: its note names the file it set aside. A note of
+        // another kind is from a reset that was cut off before the copy became the backup it names.
+        val earlier = readNote(name)
+        if (liveExists || earlier?.kind != MergeNote.Kind.PUT_BACK) {
+            writeNote(name, MergeNote(MergeNote.Kind.PUT_BACK, kept ?: earlier?.alsoKept?.takeIf { fs.exists(dbDir / it) }))
+        }
         clearSyncState(copy)
         // SQLite would replay a journal of the other database into the copy. Looking at that database has rolled it back.
         for (suffix in SIBLING_SUFFIXES) fs.delete(dbDir / (name + suffix), mustExist = false)
