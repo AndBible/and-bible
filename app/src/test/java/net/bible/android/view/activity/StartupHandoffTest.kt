@@ -476,6 +476,19 @@ class StartupHandoffTest {
         assertEquals(NavRoutes.WELCOME, afterRecovery(screen, NavRoutes.WELCOME).getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
     }
 
+    /** The recovery start of a reading host that still holds an unopened link and a pending search: both go on. */
+    @Test
+    fun aLinkSurvivesTheRecoveryBesideASearch() {
+        val link = "https://read.andbible.org/John.3.16"
+        val search = NavRoutes.readingSearch(ReadingSearchRequest(query = "grace"))
+        val screen = NavHostComposeActivity.intentFor(context, search).putExtra("openLink", link)
+            .putExtra("anotherExtra", "not forwarded")
+        val handoff = afterRecovery(screen)
+        assertEquals(search, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+        assertEquals(link, handoff.getStringExtra("openLink"))
+        assertFalse(handoff.hasExtra("anotherExtra"))
+    }
+
     /**
      * The link alias is BROWSABLE, and a browser's `intent:` link can add string extras: a tapped link must not choose a
      * screen. An install route with `SEND` would even skip the "do you want to install" question.

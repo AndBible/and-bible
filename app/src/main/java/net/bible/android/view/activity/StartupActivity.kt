@@ -473,6 +473,12 @@ internal fun bootHandoffIntent(context: Context, launching: Intent?, route: Stri
         return composeForwardIntent(launching, context)
             .putExtra(NavHostComposeActivity.EXTRA_ROUTE, screen)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .apply {
+                // A link that still waited beside the search. Not for an install: there the data is the file itself.
+                if (screen.substringBefore('?') == NavRoutes.READING_SEARCH_PATTERN.substringBefore('?')) {
+                    linkToOpen(launching)?.let { putExtra("openLink", it) }
+                }
+            }
     }
     val handlerIntent = NavHostComposeActivity.intentFor(context, route)
     val link = linkToOpen(launching)
