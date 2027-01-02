@@ -50,13 +50,18 @@ class InstallZipPinTest {
     private val otherFile = Uri.parse("content://com.example.files/doc/other.zip")
 
     @Before fun calculatorOn() { CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", true).commit() }
-    @After fun calculatorOff() { CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit() }
+    private val screens = mutableListOf<ActivityController<InstallZipComposeActivity>>()
+
+    @After fun closeAndTurnTheCalculatorOff() {
+        screens.forEach { it.close() }
+        CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
+    }
 
     private fun share(file: Uri): ActivityController<InstallZipComposeActivity> {
         val intent = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, file)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         intent.clipData = ClipData.newRawUri("module", file)
-        return Robolectric.buildActivity(InstallZipComposeActivity::class.java, intent).create().start()
+        return Robolectric.buildActivity(InstallZipComposeActivity::class.java, intent).also { screens += it }.create().start()
     }
 
     /** The request code with which the calculator, and nothing else, was started. */
@@ -108,7 +113,8 @@ class InstallZipPinTest {
             val request = calculatorRequest(first.get())
             val state = android.os.Bundle()
             first.saveInstanceState(state)
-            val again = Robolectric.buildActivity(InstallZipComposeActivity::class.java, first.get().intent).create(state).start().get()
+            val again = Robolectric.buildActivity(InstallZipComposeActivity::class.java, first.get().intent).also { screens += it }
+                .create(state).start().get()
             assertNull("the calculator is not started twice", shadowOf(again).nextStartedActivity)
             assertFalse(again.isFinishing)
             answer(again, request, result)
