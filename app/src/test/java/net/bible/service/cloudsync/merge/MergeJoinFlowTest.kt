@@ -825,7 +825,7 @@ class MergeJoinFlowTest {
         a.addLabel("t-from-a")
         publishFromA(a, adapterA)
         bDao.insert(BookmarkEntities.Label(name = "t-from-b"))
-        val backup = get<net.bible.android.control.backup.BackupControl>(net.bible.android.control.backup.BackupControl::class.java)
+        val backup = net.bible.test.testBackupControl() // Koin's keeps the database folder of the first test of the JVM
         var made: kotlinx.coroutines.Deferred<okio.Path?>? = null
         cloud.mergeStageHookForTest = { s ->
             if (s == "afterPatches") {

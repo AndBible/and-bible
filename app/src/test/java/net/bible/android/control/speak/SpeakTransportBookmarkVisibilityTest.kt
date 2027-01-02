@@ -166,7 +166,7 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
                     kotlinx.coroutines.delay(10)
                 }
             }
-            GlobalContext.get().get<net.bible.android.control.backup.BackupControl>().resetDatabase(
+            net.bible.test.testBackupControl().resetDatabase(
                 net.bible.android.database.BookmarkDatabase.dbFileName, net.bible.service.cloudsync.SyncableDatabaseDefinition.BOOKMARKS)
             answers.cancel()
         }
@@ -182,7 +182,7 @@ class SpeakTransportBookmarkVisibilityTest : SpeakIntegrationTestBase() {
             override suspend fun restoreOrImport(category: net.bible.service.cloudsync.SyncableDatabaseDefinition, backupFile: okio.Path) = true
             override suspend fun confirmOverwrite(category: net.bible.service.cloudsync.SyncableDatabaseDefinition) = true
         }
-        GlobalContext.get().get<net.bible.android.control.backup.BackupControl>().restoreSelectedFiles(listOf(name), okio.Path.Companion.run { folder.toOkioPath() }, all)
+        net.bible.test.testBackupControl().restoreSelectedFiles(listOf(name), okio.Path.Companion.run { folder.toOkioPath() }, all)
         folder.deleteRecursively()
     }
 
