@@ -58,8 +58,10 @@ internal class KgLanguage(private val db: SQLiteConnection, addon: KnowledgeGrap
 
     /** The display names of the entities [keys] that have one here. */
     fun primaryNames(keys: Collection<String>): Map<String, String> = queryKeys(keys, sql = {
-        "SELECT name.entity, name.name FROM name WHERE name.entity IN ($it) AND name.kind = 'primary' " +
-            "AND ${KgSql.filled("name.name", KgSql.MAX_NAME)} ORDER BY name.name"
+        KgSql.firstOfEach(
+            "name.entity, name.name", of = "name.entity", order = "name.name",
+            from = "name WHERE name.entity IN ($it) AND name.kind = 'primary' AND ${KgSql.filled("name.name", KgSql.MAX_NAME)}",
+        )
     }) { it.getText(0) to it.getText(1) }.firstOfEach()
 
     /** The aliases and titles of the entity [key]. */

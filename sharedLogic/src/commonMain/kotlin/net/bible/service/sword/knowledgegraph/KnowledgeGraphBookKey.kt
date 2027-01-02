@@ -29,23 +29,28 @@ import kotlin.concurrent.Volatile
 
 /** A page of the knowledge graph. Equal, and stored, by the string of [kgKey]. */
 class KnowledgeGraphBookKey(val kgKey: KgKey) : DefaultLeafKeyList(kgKey.toString(), kgKey.toString()) {
-    /** The name that the loaded page gave; until then one that needs no reading of the graph. */
-    @Volatile var title: String? = null
+    /** The name of the verses of a map in the versification of the loaded page; until then they have their KJVA one. */
+    @Volatile var versesTitle: String? = null
 
-    override fun getName(): String = title ?: defaultName()
+    private val strings get() = KoinPlatform.getKoin().get<CoreStrings>()
 
-    private fun defaultName(): String = when (val key = kgKey) {
+    /** Does not read the graph: an entity has its name from [KnowledgeGraphNames]. A view says which one it is. */
+    override fun getName(): String = when (val key = kgKey) {
         is KgKey.Entity -> entityName(key.key)
-        is KgKey.Tree -> entityName(key.entity)
-        is KgKey.Map -> scopeName(key.scope)
-        is KgKey.Timeline -> scopeName(key.scope)
+        is KgKey.Tree -> viewName(strings.knowledgeGraphTree, entityName(key.entity))
+        is KgKey.Map -> viewName(strings.knowledgeGraphMap, versesTitle ?: scopeName(key.scope))
+        is KgKey.Timeline -> viewName(strings.knowledgeGraphTimeline, scopeName(key.scope))
         is KgKey.Word -> key.strong
         is KgKey.Verses -> verseName(key.first, key.last)
         is KgKey.Choice -> verseName(key.verse, key.verse)
         else -> null
-    } ?: KoinPlatform.getKoin().get<CoreStrings>().knowledgeGraphDocumentName
+    } ?: strings.knowledgeGraphDocumentName
 
-    private fun entityName(key: String) = key.substringAfter(':')
+    private fun viewName(view: String, subject: String?) = if (subject == null) view else strings.knowledgeGraphViewOf(view, subject)
+
+    /** Without a name from the graph, its English key in a readable form: "First missionary journey". */
+    private fun entityName(key: String): String? = KoinPlatform.getKoin().getOrNull<KnowledgeGraphNames>()?.get(key)
+        ?: key.substringAfter(':').replace('-', ' ').trim().replaceFirstChar { it.uppercaseChar() }.ifEmpty { null }
 
     private fun scopeName(scope: KgScope): String? = when (scope) {
         KgScope.All -> null
@@ -59,5 +64,5 @@ class KnowledgeGraphBookKey(val kgKey: KgKey) : DefaultLeafKeyList(kgKey.toStrin
         return if (end == null || first == last) start.getName() else VerseRange(KJVA, start, end).getName()
     }
 
-    override fun clone(): DefaultLeafKeyList = KnowledgeGraphBookKey(kgKey).also { it.title = title }
+    override fun clone(): DefaultLeafKeyList = KnowledgeGraphBookKey(kgKey).also { it.versesTitle = versesTitle }
 }

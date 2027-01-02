@@ -144,7 +144,7 @@ class KnowledgeGraphBookTest {
     @Test fun keysAreComparedByTheirText() {
         val a = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
         val b = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
-        b.title = "Alef"
+        b.versesTitle = "Joel 3:1"
         assertEquals(a, b)
         assertEquals(a.hashCode(), b.hashCode())
         assertEquals(a, a.clone())
@@ -154,15 +154,26 @@ class KnowledgeGraphBookTest {
 
     @Test fun aKeyIsNamedWithoutReadingTheGraph() {
         fun name(key: KgKey) = KnowledgeGraphBookKey(key).getName()
-        assertEquals("alef", name(KgKey.Entity("person:alef")))
+        assertEquals("Alef", name(KgKey.Entity("person:alef")))
+        assertEquals("First missionary journey", name(KgKey.Entity("event:first-missionary-journey")))
+        assertEquals("knowledgeGraphDocumentName", name(KgKey.Entity("person:")))
         assertEquals("H1732", name(KgKey.Word("H1732")))
         assertEquals("knowledgeGraphDocumentName", name(KgKey.Start))
         assertEquals("Genesis 22:3", name(KgKey.Verses(1022003, 1022003)))
         assertEquals("Genesis 22:3", name(KgKey.Choice(1022003, "H85")))
         assertEquals("Genesis 22:1-19", name(KgKey.Verses(1022001, 1022019)))
-        val key = KnowledgeGraphBookKey(KgKey.Entity("person:alef"))
-        key.title = "Alef"
-        assertEquals("Alef", key.getName())
+    }
+
+    @Test fun aViewSaysWhichOneItIs() {
+        fun name(key: KgKey) = KnowledgeGraphBookKey(key).getName()
+        assertEquals("knowledgeGraphTree: Alef", name(KgKey.Tree("person:alef")))
+        assertEquals("knowledgeGraphMap: Long walk", name(KgKey.Map(KgScope.Entity("event:long-walk"))))
+        assertEquals("knowledgeGraphTimeline: Alef", name(KgKey.Timeline(KgScope.Entity("person:alef"), "event:long-walk")))
+        assertEquals("knowledgeGraphTimeline", name(KgKey.Timeline(KgScope.All)))
+        assertEquals("knowledgeGraphMap: Genesis 22:1-19", name(KgKey.Map(KgScope.Verses(1022001, 1022019))))
+        val map = KnowledgeGraphBookKey(KgKey.Map(KgScope.Verses(1022001, 1022019)))
+        map.versesTitle = "Genesis 22:2-20"
+        assertEquals("knowledgeGraphMap: Genesis 22:2-20", map.clone().getName())
     }
 
     @Test fun theLanguageKeepsItsScriptAndRegionAndLegacyCodesAreModernised() {

@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import net.bible.android.control.PassageChangeMediator
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookKey
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.sharedlogic.knowledgegraph.KgTab
 import net.bible.sharedlogic.knowledgegraph.KgWordTap
 import net.bible.sharedlogic.knowledgegraph.KNOWLEDGE_GRAPH_ONLY_LIMIT
@@ -114,20 +115,26 @@ class CurrentGeneralBookPage internal constructor(
         if (!document.isKnowledgeGraph) return super.getPageContent(key, document)
         val kgKey = (key as? KnowledgeGraphBookKey)?.kgKey ?: KgKey.parse(key.getOsisRef()) ?: KgKey.Start
         val versification = pageManager.currentBible.versification
+        val language = knowledgeGraphLanguage()
+        val names = KoinPlatform.getKoin().get<KnowledgeGraphNames>()
+        val generation = names.generation
         // Reads a file, and the caller may be on the main thread.
         val page = withContext(Dispatchers.IO) {
             KoinPlatform.getKoin().get<KnowledgeGraph>()
-                .page(kgKey, knowledgeGraphLanguage(), knowledgeGraphVerseNames(versification))
+                .page(kgKey, language, knowledgeGraphVerseNames(versification))
         }
         knowledgeGraphVersification = versification
-        val title = when (page) {
+        val entityName = when (page) {
             is KgPage.Entity -> page.name
             is KgPage.Tree -> page.focus.name
-            is KgPage.Map -> page.title
+            is KgPage.Map -> page.scope?.name
             is KgPage.Timeline -> page.scope?.name
             else -> null
         }
-        if (title != null) (key as? KnowledgeGraphBookKey)?.title = title
+        kgKey.entityKey?.let { entity ->
+            if (entityName != null) names.add(entity, entityName, language, generation)
+        }
+        if (page is KgPage.Map && page.verses != null) (key as? KnowledgeGraphBookKey)?.versesTitle = page.title
         annotateKey = null
         PassageChangeMediator.onCurrentVerseChanged(pageManager.window)
         return KnowledgeGraphDocument(page, kgKey.toString())

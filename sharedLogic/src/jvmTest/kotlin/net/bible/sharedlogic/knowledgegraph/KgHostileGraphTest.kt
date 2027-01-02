@@ -292,6 +292,40 @@ class KgHostileGraphTest {
         val (found, time) = measureWork { graph.search("x1", emptySet(), "xx", 10) }
         assertTrue(time < LIMIT, "$time")
         assertEquals(List(10) { "\uFFFD\uFFFD" }, found.map { it.key })
+        val (names, timeOfNames) = measureWork { graph.names(listOf("\uFFFD\uFFFD", "person:gone"), "xx") }
+        assertTrue(timeOfNames < LIMIT, "$timeOfNames")
+        assertTrue(names!!.size <= 1, "$names")
+    }
+
+    /**
+     * `person:e` has more primary names than any query reads, in the graph and in the language module. Only the one that is
+     * shown is read, and the entity after it does not lose its name.
+     */
+    @Test fun manyPrimaryNamesOfOneEntity() {
+        val count = KgSql.MAX_ROWS + 1
+        val language = files.languageDatabase("language.sqlite3", sql = listOf(
+            "${numbers(count)} INSERT INTO name SELECT 'person:e', 'primary', 'x' || i FROM n",
+            "INSERT INTO name VALUES ('person:f', 'primary', 'xf')"))
+        val graph = graph(listOf(
+            "${numbers(count)} INSERT INTO name (entity, lang, kind, name, source) SELECT 1, 'en', 'primary', 'e' || i, 1 FROM n",
+            "INSERT INTO name (entity, lang, kind, name, source) VALUES (2, 'en', 'primary', 'f', 1)",
+        ), languages = listOf(KnowledgeGraphLanguageAddon("Xx", language.toString(), "xx", "Graph")))
+        assertTrue(graph.refresh())
+        for ((lang, expected) in listOf("en" to ("e1" to "f"), "xx" to ("x1" to "xf"))) {
+            val (names, bytes) = measureAllocation { timed { graph.names(listOf("person:e", "person:f"), lang)!! } }
+            assertEquals(expected, names["person:e"] to names["person:f"], lang)
+            assertTrue(bytes < 5_000_000, "$lang: $bytes bytes")
+        }
+    }
+
+    /** What [read] gives, and how much memory it took from the heap of the JVM, also what was given back meanwhile. */
+    private fun <T> measureAllocation(read: () -> T): Pair<T, Long> {
+        val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        val thread = Thread.currentThread().id
+        val before = threads.getThreadAllocatedBytes(thread)
+        assertTrue(before >= 0, "this JVM does not measure the memory of a thread")
+        val result = read()
+        return result to threads.getThreadAllocatedBytes(thread) - before
     }
 
     private val views = mapOf<String, String?>("types" to "person,place,event", "features" to "locations,routes,times")

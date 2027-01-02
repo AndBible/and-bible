@@ -503,7 +503,7 @@ describe("the drawing", () => {
 
 describe("the names", () => {
     // jsdom lays nothing out: where each mark is in the map, and how wide its name is, is told here.
-    const POSITIONS = {"10/20": "a", "11/21": "b", "12/22": "c", "13/23": "d", "10/20.5": "other"};
+    const POSITIONS = {"10/20": "a", "11/21": "b", "12/22": "c", "13/23": "d", "14/24": "e", "10/20.5": "other"};
     let at, L;
     // The one that the page gets: other tests reset the modules.
     beforeEach(async () => { L = (await import("leaflet")).default; });
@@ -520,8 +520,10 @@ describe("the names", () => {
             const item = this.closest(".kg-map-place, .kg-map-candidate");
             const name = item.classList.contains("kg-map-candidate") ? item.textContent : item.getAttribute("data-key").slice(6);
             const wide = classList.contains("kg-name-short") ? 70 : at[name][2] ?? 70;
-            // The name begins 28 from the left of the element, or ends 28 from its right.
-            return [wide, 20, classList.contains("kg-name-left") ? 2 - wide : 28];
+            // The name begins 28 from the left of the element, or ends 28 from its right. Above or below the mark it begins in
+            // the middle: that it is then drawn half its width further left is not in offsetLeft.
+            const isUpright = classList.contains("kg-name-above") || classList.contains("kg-name-below");
+            return [wide, 20, isUpright ? 15 : classList.contains("kg-name-left") ? 2 - wide : 28];
         };
         ["offsetWidth", "offsetHeight", "offsetLeft"].forEach((property, i) =>
             vi.spyOn(HTMLElement.prototype, property, "get").mockImplementation(function () { return layout.call(this)[i]; }));
@@ -531,7 +533,7 @@ describe("the names", () => {
     }
     const nameOf = key => markerOf(key).get(".kg-map-name").element;
     const where = key => nameOf(key).style.visibility === "hidden" ? "hidden"
-        : nameOf(key).classList.contains("kg-name-left") ? "left" : "right";
+        : ["above", "below"].find(side => nameOf(key).classList.contains(`kg-name-${side}`)) ?? (nameOf(key).classList.contains("kg-name-left") ? "left" : "right");
 
     it("stand on the left when there is no room on the right, and are hidden when there is none on either side", async () => {
         layOut({a: [100, 100], b: [360, 100], c: [360, 200, 390]});
@@ -582,6 +584,57 @@ describe("the names", () => {
         await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
         await settle();
         expect(where("a")).toBe("left");
+    });
+
+    it("of the first and the last stop of a journey come before those of the stops between", async () => {
+        // All names have room on the left only, and only every second one of them.
+        layOut({a: [360, 100], b: [360, 112], c: [360, 124], d: [360, 136]});
+        const journey = route("trip", [leg("out", [stop("a"), stop("b")]), leg("on", [stop("b"), stop("c"), stop("d")])]);
+        await show(map({markers: [ABC[1], ABC[2], ABC[0], marker("d", 13, 23)], routes: [journey]}));
+        expect(["a", "b", "c", "d"].map(where)).toEqual(["left", "hidden", "hidden", "left"]);
+    });
+
+    it("of the first and the last stop of every journey come before those of the stops between", async () => {
+        // As above, in two columns. b and c are where the first journey ends and the second begins.
+        layOut({a: [60, 100], d: [60, 112], b: [360, 100], c: [360, 124], e: [360, 112]});
+        const routes = [
+            route("there", [leg("out", [stop("a"), stop("d"), stop("e"), stop("b")])]),
+            route("back", [leg("on", [stop("c"), stop("e"), stop("d"), stop("a")])]),
+        ];
+        // Those between are more important in everything else.
+        const between = [marker("d", 13, 23, {score: 1000}), marker("e", 14, 24, {score: 1000})];
+        await show(map({markers: [...between, ...ABC], routes}));
+        expect(["a", "b", "c"].map(where)).toEqual(["right", "left", "left"]);
+        expect(where("e")).toBe("hidden");
+    });
+
+    it("of the first and the last stop of a journey stand above or below when there is room on neither side", async () => {
+        appSettings = {disableAnimations: true};
+        // On the right is the edge of the map, on the left the mark of b or e; above d is that of c.
+        layOut({a: [350, 100], b: [330, 105], d: [350, 300], e: [325, 298], c: [350, 277]});
+        const places = [...ABC, marker("d", 13, 23), marker("e", 14, 24)];
+        const journey = names => map({markers: places, routes: [route("trip", [leg("out", names.map(name => stop(name)))])]});
+        await show(journey(["a", "b", "c", "e", "d"]));
+        expect([where("a"), where("d")]).toEqual(["above", "below"]);
+        // At the side again as soon as there is room.
+        at.a = [100, 100];
+        await wrapper.get(".leaflet-container").trigger("keydown", {key: "ArrowLeft"});
+        await settle();
+        expect(where("a")).toBe("right");
+        // The chosen one stays at a side, and so does a stop between: that one is rather hidden.
+        await click(markerOf("d"));
+        expect(where("d")).toBe("left");
+        wrapper.unmount();
+        at.a = [350, 100];
+        await show(journey(["b", "a", "d", "e"]));
+        expect([where("a"), where("d")]).toEqual(["hidden", "hidden"]);
+    });
+
+    it("of the first and the last stop are shortened above a mark where only the name itself has room", async () => {
+        layOut({a: [350, 100, 180], b: [330, 105]});
+        const [a, b] = ["a", "b"].map((key, i) => ({...ABC[i], label: `Antioch of ${key}`, ref: {...ref(key), name: "Antioch"}}));
+        await show(map({markers: [a, b], routes: [route("trip", [leg("out", [stop("a"), stop("b")])])]}));
+        expect([where("a"), nameOf("a").classList.contains("kg-name-short")]).toEqual(["above", true]);
     });
 
     it("of other proposed positions come before those of other places", async () => {

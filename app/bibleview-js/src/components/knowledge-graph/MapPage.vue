@@ -23,7 +23,7 @@
       <template v-else>
         <div ref="mapBox">
           <KgMapView
-              ref="mapView" :markers="shownMarkers" :legs="shownLegs" :numbers="numbers" :candidates="candidatesOnMap" :additions="additions"
+              ref="mapView" :markers="shownMarkers" :legs="shownLegs" :ends="ends" :numbers="numbers" :candidates="candidatesOnMap" :additions="additions"
               :selected="selected?.ref.key ?? null" :label="sprintf(strings.kgMapOf, page.title)"
               @select="select" @show-all="chosen = null" @failed="failed = true"
           />
@@ -134,8 +134,14 @@ const legsOf = ({route, leg}: {route: number, leg: number | null}): KgLeg[] => {
 };
 const stopKeys = (legs: KgLeg[]) => new Set(legs.flatMap(leg => leg.stops.map(stop => stop.place)));
 
-const shownLegs = computed(() =>
-    chosen.value ? legsOf(chosen.value) : props.page.routes.flatMap((_, route) => legsOf({route, leg: null})));
+/** The legs of each journey, or of the part of one, that is shown. */
+const shownJourneys = computed(() =>
+    chosen.value ? [legsOf(chosen.value)] : props.page.routes.map((_, route) => legsOf({route, leg: null})));
+const shownLegs = computed(() => shownJourneys.value.flat());
+const ends = computed(() => new Set(shownJourneys.value.flatMap(legs => {
+    const stops = legs.flatMap(leg => leg.stops);
+    return stops.length > 0 ? [stops[0].place, stops[stops.length - 1].place] : [];
+})));
 
 const shownMarkers = computed(() => {
     if (!chosen.value) return located;

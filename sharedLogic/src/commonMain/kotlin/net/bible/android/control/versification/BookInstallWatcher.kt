@@ -43,6 +43,7 @@ import net.bible.service.db.DatabaseContainer
 import net.bible.service.download.DownloadManager
 import net.bible.service.sword.SwordContentFacade
 import net.bible.service.sword.knowledgegraph.KnowledgeGraphBookManager
+import net.bible.service.sword.knowledgegraph.KnowledgeGraphNames
 import net.bible.service.sword.knowledgegraph.isKnowledgeGraph
 import org.crosswire.common.activate.Activator
 import org.crosswire.jsword.book.Book
@@ -67,6 +68,7 @@ class BookInstallWatcher(
     private val documentSettings: DocumentSyncSettings,
     private val addonCatalog: AddonCatalog,
     private val knowledgeGraph: KnowledgeGraphService? = null,
+    private val knowledgeGraphNames: KnowledgeGraphNames? = null,
 ) {
     /** For tests only: runs at the start of every backup-db write, inside the ordered launch. */
     @VisibleForTesting
@@ -111,7 +113,13 @@ class BookInstallWatcher(
         rememberStrongsTargets()
         // Not in the monitor, because the list of add-ons takes the lock of [Books].
         try {
-            refreshKnowledgeGraph()
+            if (lookForKnowledgeGraph()) {
+                DocumentChanges.notifyKnowledgeGraphChanged()
+                // Names are known already only when this is not the start of the app. They read a file, so not here.
+                launcher.launch(KNOWLEDGE_GRAPH_KEY) {
+                    if (knowledgeGraphNames?.load(emptyList()) == true) DocumentChanges.notifyKnowledgeGraphChanged()
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -119,11 +127,20 @@ class BookInstallWatcher(
         }
     }
 
-    private fun refreshKnowledgeGraph() {
-        val graph = knowledgeGraph ?: return
+    /** True when the graph is another one than before. The windows are not told. */
+    private fun lookForKnowledgeGraph(): Boolean {
+        val graph = knowledgeGraph ?: return false
         val changed = graph.refresh()
         KnowledgeGraphBookManager.syncRegistration { graph.availability.value }
-        if (changed) DocumentChanges.notifyKnowledgeGraphChanged()
+        if (changed) knowledgeGraphNames?.graphChanged()
+        return changed
+    }
+
+    private suspend fun refreshKnowledgeGraph() {
+        if (!lookForKnowledgeGraph()) return
+        // Before the windows are told. Names that are not read in time are asked for again when a list shows them.
+        knowledgeGraphNames?.load(emptyList())
+        DocumentChanges.notifyKnowledgeGraphChanged()
     }
 
     /**
