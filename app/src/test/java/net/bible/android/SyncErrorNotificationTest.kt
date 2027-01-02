@@ -41,12 +41,12 @@ class SyncErrorNotificationTest {
         return post(kind).single()
     }
 
-    private fun post(kind: ActivityKind): List<android.app.Notification> {
+    private fun post(kind: ActivityKind, showReportButton: Boolean = false): List<android.app.Notification> {
         val saved = CurrentActivityHolder.liveActivitiesForTest()
         CurrentActivityHolder.forgetActivitiesForTest()
         try {
             manager.cancelAll()
-            UserMessages.errorNotification("Could not sign in", showReportButton = false, background = true, kind = kind)
+            UserMessages.errorNotification("Could not sign in", showReportButton = showReportButton, background = true, kind = kind)
             ShadowLooper.idleMainLooper()
             return shadowOf(manager).allNotifications
         } finally {
@@ -80,6 +80,32 @@ class SyncErrorNotificationTest {
             assertEquals(android.content.Intent.ACTION_MAIN, intent.action)
         } finally {
             prefs.edit().putBoolean("show_calculator", previous).commit()
+        }
+    }
+
+    private fun <T> withCalculator(on: Boolean, block: () -> T): T {
+        val prefs = net.bible.service.common.CommonUtils.realSharedPreferences
+        val previous = prefs.getBoolean("show_calculator", false)
+        prefs.edit().putBoolean("show_calculator", on).commit()
+        try { return block() } finally { prefs.edit().putBoolean("show_calculator", previous).commit() }
+    }
+
+    /** #4176: the button opens the report screen, which has no PIN gate of its own. */
+    @Test fun theReportButtonIsLeftOutWhileTheCalculatorIsOn() {
+        assumeFalse("the discrete flavour posts no error notification", BuildVariant.Appearance.isDiscrete)
+        val buttons = listOf(false, true).map { calculator ->
+            withCalculator(calculator) { post(ActivityKind.OTHER, showReportButton = true).single().actions?.size ?: 0 }
+        }
+        assertEquals(listOf(1, 0), buttons)
+    }
+
+    /** A notification from before the calculator was turned on still has its button. */
+    @Test fun theReportScreenClosesWhileTheCalculatorIsOn() = withCalculator(true) {
+        val screen = org.robolectric.Robolectric.buildActivity(net.bible.android.view.activity.base.ErrorActivity::class.java)
+        try {
+            assertTrue(screen.create().get().isFinishing)
+        } finally {
+            screen.close()
         }
     }
 

@@ -21,12 +21,18 @@ import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import net.bible.android.control.report.BugReport
+import net.bible.service.common.CommonUtils
 
 class ErrorActivity: ActivityBase() {
     override val doNotInitializeApp: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (routedAwayAtStart) return
+        // #4176: the button of a notification from before the calculator was turned on; the screen does not ask the PIN.
+        if (CommonUtils.showCalculator) {
+            finish()
+            return
+        }
         mountAppDialogOverlay()
         lifecycleScope.launch {
             BugReport.reportBug(this@ErrorActivity, source = "error notification")
