@@ -65,10 +65,10 @@ val Book.isMyDocument: Boolean
     get() = bookMetaData.getProperty("AndBibleMyDocument") != null
 
 /**
- * Runs [read], which reads the text of [book]. A My Document's text is in a database, which must stay open meanwhile
+ * Runs [read], which reads the text or the keys of [book]. A My Document's text is in a database, which must stay open meanwhile
  * ([DatabaseContainer.keepOpen], #4460); another book is read without it, so that a long read delays no close.
  */
-internal suspend fun <T> keepOpenForText(book: Book?, read: suspend () -> T): T =
+suspend fun <T> keepOpenForText(book: Book?, read: suspend () -> T): T =
     if (book?.isMyDocument == true) DatabaseContainer.keepOpen(read) else read()
 
 /**

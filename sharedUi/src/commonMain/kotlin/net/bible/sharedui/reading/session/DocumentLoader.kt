@@ -619,7 +619,9 @@ class DocumentLoader(
                             val verse = cursor as? Verse ?: return@withContext null
                             if (forward) commentary.nextBlockStart(verse, book) else commentary.prevBlockStart(verse, book)
                         } else {
-                            generalPage!!.getKeyPlus(cursor, if (forward) 1 else -1, book).takeIf { it != cursor }
+                            net.bible.service.sword.mydocument.keepOpenForText(book) {
+                                generalPage!!.getKeyPlus(cursor, if (forward) 1 else -1, book).takeIf { it != cursor }
+                            }
                         }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
