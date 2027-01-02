@@ -124,14 +124,22 @@ describe("End key (#4445)", () => {
         expect(mocks.requestNextChapter).not.toHaveBeenCalled();
     });
 
-    it("stays with the browser for selecting text, in a text field and in an open editor", () => {
+    it("stays with the browser for selecting text and in a text field, also of an open editor", () => {
         expect(pressEnd({shiftKey: true})).toBe(false);
-        for (const tag of ["input", "select", "textarea"]) {
-            expect(pressEnd({}, document.body.appendChild(document.createElement(tag)))).toBe(false);
+        for (const editors of [0, 1]) {
+            mocks.keyboard.editorMode.value = editors;
+            for (const tag of ["input", "select", "textarea"]) {
+                expect(pressEnd({}, document.body.appendChild(document.createElement(tag)))).toBe(false);
+            }
         }
-        mocks.keyboard.editorMode.value = 1;
-        expect(pressEnd()).toBe(false);
         expect(window.scrollY).toBe(0);
+    });
+
+    it("does nothing with an editor open and the focus outside it, where the browser would show the empty space", () => {
+        mocks.keyboard.editorMode.value = 1;
+        expect(pressEnd()).toBe(true);
+        expect(window.scrollY).toBe(0);
+        expect(mocks.requestNextChapter).not.toHaveBeenCalled();
     });
 
     it("does nothing behind a blocking dialog with nothing to scroll, also with an editor open (its help)", () => {

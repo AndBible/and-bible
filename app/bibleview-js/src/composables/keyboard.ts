@@ -33,7 +33,7 @@ type KeyboardEventHandler = ((event: any) => boolean) | (() => boolean)
 
 /**
  * @param scrollToTextEnd handles End pressed on [target] outside text fields; returns false when the key is for the
- *     browser (a list of a dialog, an open editor)
+ *     browser (a list of a dialog)
  */
 export function useKeyboard(
     {onKeyDown, setEditing}: UseAndroid,

@@ -323,9 +323,9 @@ function hasDialogBoxRoomBelow(node: EventTarget | null): boolean {
 function scrollToTextEnd(target: EventTarget | null): boolean {
     const pressed = target === document.body ? lastPressed : target;
     if (hasDialogBoxRoomBelow(pressed)) return false;
-    // Behind a blocking dialog the page stays where it is, also when that dialog is an editor's help.
-    if (blockingModalOpen.value) return true;
-    if (isEditing.value) return false;
+    // Behind a blocking dialog the page stays where it is, and so it does beside an open editor: in its text the key never
+    // comes here, and with the focus elsewhere the browser would show the empty space.
+    if (blockingModalOpen.value || isEditing.value) return true;
     updateContentMetrics();
     doScrolling(maxScrollY.value, 0);
     // A chapter shorter than the view leaves nothing to scroll, so no scroll event would load the next one.
