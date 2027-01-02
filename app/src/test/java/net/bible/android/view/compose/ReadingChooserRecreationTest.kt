@@ -413,6 +413,34 @@ class ReadingChooserRecreationTest {
         assertTheOtherWindowIsUntouched(asked)
     }
 
+    /**
+     * System Back leaves the list of pages without an answer, so its request is still there after a recreation. A switch of
+     * document that did not begin there must not answer it: that made the window that had asked the active one.
+     */
+    @Test fun aDocumentSwitchedToFromTheMenuOpensInTheActiveWindowWhenAListOfPagesWasLeftBefore() {
+        val left = openHost()
+        openMyDocument(left)
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertEquals(NavRoutes.READING, activity.currentRouteForTest())
+        recreate()
+        val active = activity.hostWindowRepository.activeWindow
+        assertNotEquals("fixture: another window is active", left.id, active.id)
+
+        launch(NavRoutes.myDocuments(), NavRoutes.MY_DOCUMENTS_PATTERN)
+        navController.navigate(NavRoutes.myDocumentPages("1", MY_DOCUMENT, "Recreation"))
+        awaitHostRoute(activity, NavRoutes.MY_DOCUMENT_PAGES_PATTERN) { compose.waitForIdle() }
+        idle()
+        switchDocument()
+        assertEquals("the switch answered the old request", active.id, activity.hostWindowRepository.activeWindow.id)
+        choose("myDocumentsResults", MyDocumentsResult.Selected(MY_DOCUMENT, "page"))
+
+        assertEquals(active.id, activity.hostWindowRepository.activeWindow.id)
+        assertEquals(MY_DOCUMENT, documentOf(active))
+        assertEquals("page", active.pageManager.currentPage.key?.getOsisRef())
+        assertNull("the window of the old request is as it was", window(left).pageManager.currentPage.key)
+    }
+
     private fun launch(route: String, pattern: String) {
         activity.startActivityForResult(NavHostComposeActivity.intentFor(activity, route), ActivityBase.STD_REQUEST_CODE)
         awaitHostRoute(activity, pattern) { compose.waitForIdle() }

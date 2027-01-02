@@ -475,11 +475,11 @@ function onKey(event: KeyboardEvent) {
 
 const controls = computed(() => [
     {
-        label: strings.kgMapZoomIn, icon: faPlus, press: () => zoomBy(1),
+        label: strings.kgZoomIn, icon: faPlus, press: () => zoomBy(1),
         disabled: zoom.value !== undefined && zoom.value >= MAX_ZOOM,
     },
     {
-        label: strings.kgMapZoomOut, icon: faMinus, press: () => zoomBy(-1),
+        label: strings.kgZoomOut, icon: faMinus, press: () => zoomBy(-1),
         disabled: zoom.value !== undefined && zoom.value <= minZoom.value,
     },
     {

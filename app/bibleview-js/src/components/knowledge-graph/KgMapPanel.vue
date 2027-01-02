@@ -78,7 +78,7 @@ defineEmits<{ select: [key: string], toggle: [], close: [] }>();
 const {strings, sprintf} = useKgLabels();
 const {confidence} = useKgMapDoubt();
 
-const aboutOf = ({key, summary}: KgRef) => summary || props.additions.get(key)?.about;
+const aboutOf = ({key, summary}: KgRef) => props.additions.get(key)?.about ?? summary;
 
 const place = computed(() => props.places[0]);
 

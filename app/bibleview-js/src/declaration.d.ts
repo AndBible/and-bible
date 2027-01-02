@@ -312,6 +312,8 @@ type TranslatedStrings = {
     kgMapOfChapter: string
     kgShowTimeline: string
     // Family tree
+    kgZoomIn: string
+    kgZoomOut: string
     kgTree: string
     kgTreeEmpty: string
     kgTreeOnlySiblings: string
@@ -319,8 +321,6 @@ type TranslatedStrings = {
     kgTreeEarlier: string
     kgTreeLater: string
     kgTreeSiblings: string
-    kgTreeZoomIn: string
-    kgTreeZoomOut: string
     kgOpenPageOf: string
     kgTreeDashed: string
     kgTreeDotted: string
@@ -341,8 +341,6 @@ type TranslatedStrings = {
     kgMapEmpty: string
     kgNotLocated: string
     kgMapHint: string
-    kgMapZoomIn: string
-    kgMapZoomOut: string
     kgMapShowAll: string
     kgMapOf: string
     kgMapShowPlace: string

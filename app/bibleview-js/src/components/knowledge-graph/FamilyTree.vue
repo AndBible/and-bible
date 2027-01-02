@@ -22,16 +22,17 @@
   <div class="kg-tree-tools" :aria-busy="busy">
     <slot name="tools"/>
     <template v-if="hasTree">
-      <button type="button" :aria-label="strings.kgTreeZoomOut" :title="strings.kgTreeZoomOut" :aria-disabled="zoom <= MIN_ZOOM" @click.stop="zoomBy(1 / ZOOM_STEP)">
+      <button type="button" :aria-label="strings.kgZoomOut" :title="strings.kgZoomOut" :aria-disabled="zoom <= MIN_ZOOM" @click.stop="zoomBy(1 / ZOOM_STEP)">
         <FontAwesomeIcon :icon="faMagnifyingGlassMinus"/>
       </button>
-      <button type="button" :aria-label="strings.kgTreeZoomIn" :title="strings.kgTreeZoomIn" :aria-disabled="zoom >= MAX_ZOOM" @click.stop="zoomBy(ZOOM_STEP)">
+      <button type="button" :aria-label="strings.kgZoomIn" :title="strings.kgZoomIn" :aria-disabled="zoom >= MAX_ZOOM" @click.stop="zoomBy(ZOOM_STEP)">
         <FontAwesomeIcon :icon="faMagnifyingGlassPlus"/>
       </button>
     </template>
   </div>
   <div v-show="hasTree" class="kg-tree-frame">
-    <div ref="scroller" class="kg-tree-scroll" @scroll.passive="lookAtEdges">
+    <!-- While there is more at a side, a swipe is for the tree and does not turn the page. -->
+    <div ref="scroller" class="kg-tree-scroll" :data-own-gestures="sidesWithMore.length > 0 ? 'swipe' : undefined" @scroll.passive="lookAtEdges">
       <!-- Its width in pixels changes when the size of the text does. The zoom does not move it. -->
       <div ref="ruler" class="kg-tree-ruler" aria-hidden="true"/>
       <div ref="canvas" class="kg-tree-canvas" :style="{width: em(layout.width), height: em(layout.height), fontSize: `${zoom}em`}">

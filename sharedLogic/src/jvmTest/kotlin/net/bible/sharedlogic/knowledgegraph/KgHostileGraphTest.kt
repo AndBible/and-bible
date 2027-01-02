@@ -21,13 +21,15 @@ import net.bible.sharedlogic.platform.KnowledgeGraphAddon
 import net.bible.sharedlogic.platform.KnowledgeGraphLanguageAddon
 import org.junit.Rule
 import org.junit.rules.Timeout
+import java.lang.management.ManagementFactory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTimedValue
 
 /**
  * Small files that keep to the schema but repeat rows without end. The work must grow with the number of rows, not with
@@ -37,17 +39,28 @@ class KgHostileGraphTest {
     private val files = KgTestFiles()
     private var graphs = 0
 
-    /** A query that grows too fast can take hours, and [page] sees its time only when it has ended. */
+    /** A query that grows too fast can take hours, and [page] sees its work only when it has ended. This is the time of a clock. */
     @get:Rule val timeout: Timeout = Timeout.seconds(300)
 
     @AfterTest fun tearDown() = files.delete()
+
+    /**
+     * What [read] gives, and how long the processor worked for it. All queries run on the thread that asks. Unlike the time
+     * of a clock, this does not count the waiting for other programs on a loaded machine.
+     */
+    private fun <T> measureWork(read: () -> T): Pair<T, Duration> {
+        val threads = ManagementFactory.getThreadMXBean()
+        val before = threads.currentThreadCpuTime
+        val result = read()
+        return result to (threads.currentThreadCpuTime - before).nanoseconds
+    }
 
     /** The page of [key], with [sql] in the file. The entities 1 to 4 are `person:e`, `f`, `g` and `h`. */
     private fun page(vararg sql: String, key: String = "person:e"): KgPage.Entity {
         val graph = graph(sql.toList())
         assertTrue(graph.refresh())
-        val (page, time) = measureTimedValue { graph.page(KgKey.Entity(key), "en") }
-        assertTrue(time < 15.seconds, "$time")
+        val (page, time) = measureWork { graph.page(KgKey.Entity(key), "en") }
+        assertTrue(time < LIMIT, "$time")
         return page as KgPage.Entity
     }
 
@@ -213,8 +226,8 @@ class KgHostileGraphTest {
     @Test fun theStartPageOfALongChainOfThemes() {
         val graph = graph(chainOf("theme", "broader"))
         assertTrue(graph.refresh())
-        val (page, time) = measureTimedValue { graph.page(KgKey.Start, "en") as KgPage.Start }
-        assertTrue(time < 15.seconds, "$time")
+        val (page, time) = measureWork { graph.page(KgKey.Start, "en") as KgPage.Start }
+        assertTrue(time < LIMIT, "$time")
         assertEquals(listOf("themes" to listOf<String?>("theme:$LINKS")), page.sections.map { it.id to it.keys() })
         assertEquals(listOf(KgTypeCount("person", 4), KgTypeCount("theme", LINKS + 1)), page.types)
     }
@@ -255,8 +268,8 @@ class KgHostileGraphTest {
             "$NUMBERS INSERT INTO location SELECT 1, 1, 1, i, NULL, 'stated', 1 FROM n",
         ), languages = listOf(KnowledgeGraphLanguageAddon("Xx", language.toString(), "xx", "Graph")))
         assertTrue(graph.refresh())
-        val (page, time) = measureTimedValue { graph.entityPage("person:e", "xx") }
-        assertTrue(time < 15.seconds, "$time")
+        val (page, time) = measureWork { graph.entityPage("person:e", "xx") }
+        assertTrue(time < LIMIT, "$time")
         assertEquals("x1", page.name)
         assertEquals(ROWS, page.section("memberOf")?.total)
         assertEquals("note 1", page.section("memberOf")!!.items.first().note)
@@ -275,8 +288,8 @@ class KgHostileGraphTest {
         val graph = graph(listOf("${numbers(count)} INSERT INTO entity SELECT 100 + i, CAST(unhex($key) AS TEXT), 'person', NULL FROM n"),
             languages = listOf(KnowledgeGraphLanguageAddon("Xx", language.toString(), "xx", "Graph")))
         assertTrue(graph.refresh())
-        val (found, time) = measureTimedValue { graph.search("x1", emptySet(), "xx", 10) }
-        assertTrue(time < 15.seconds, "$time")
+        val (found, time) = measureWork { graph.search("x1", emptySet(), "xx", 10) }
+        assertTrue(time < LIMIT, "$time")
         assertEquals(List(10) { "\uFFFD\uFFFD" }, found.map { it.key })
     }
 
@@ -287,8 +300,8 @@ class KgHostileGraphTest {
         timed { graph.page(key, lang) } as T
 
     private fun <T> timed(read: () -> T): T {
-        val (result, time) = measureTimedValue(read)
-        assertTrue(time < 15.seconds, "$time")
+        val (result, time) = measureWork(read)
+        assertTrue(time < LIMIT, "$time")
         return result
     }
 
@@ -470,6 +483,12 @@ class KgHostileGraphTest {
 
     private companion object {
         const val ROWS = 60_000
+
+        /**
+         * Of the work of the processor for one page. On a loaded machine the slowest took 2.6 s, and those with [LINKS] up to
+         * 1 s. A lookup that reads a whole table for each of [LINKS] rows takes longer than this.
+         */
+        val LIMIT = 6.seconds
 
         /** So many that one step for each pair of them takes longer than the test allows. */
         const val LINKS = 15_000

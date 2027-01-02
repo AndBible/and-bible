@@ -258,4 +258,12 @@ describe("what tells places with the same name apart", () => {
             place("d", "Ramah", null),
         )).toEqual({a: [" (North)", false], b: [" (South)", false], c: [" (East)", false]});
     });
+
+    it("is said at length by the summary, or by the position's name when another one has the same summary", () => {
+        const about = (...places) => [...namesakeAdditions(places).values()].map(addition => addition.about);
+        expect(about(
+            place("a", "Antioch", "Antioch in Pisidia", "A city"), place("b", "Antioch", "Antioch on the Orontes", "A city"),
+            place("c", "Antioch", "Antioch on the Maeander", "A town"), place("d", "Ur", null, "A town"),
+        )).toEqual(["Antioch in Pisidia", "Antioch on the Orontes", "A town"]);
+    });
 });

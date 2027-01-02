@@ -37,12 +37,14 @@ describe("reporting where a press landed", () => {
                     h("p"),
                     h("ul", {class: "document-popup"}, [h("li")]),
                     h("div", {"data-own-gestures": ""}, [h("b")]),
+                    // It only scrolls sideways.
+                    h("div", {"data-own-gestures": "swipe"}, [h("u")]),
                 ]);
             },
         }), {attachTo: document.body});
-        for (const selector of ["i", "p", "p", "button", "li", "b"]) {
+        for (const selector of ["i", "p", "p", "button", "li", "b", "u"]) {
             wrapper.find(selector).element.dispatchEvent(new Event("pointerdown", {bubbles: true}));
         }
-        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true], [true], [true]]);
+        expect(android.reportPressInModal.mock.calls).toEqual([[true], [false], [false], [true], [true], [true], [false]]);
     });
 });

@@ -137,7 +137,8 @@ export interface NameAddition {
 
 /**
  * Tells places with the same name apart, by key: "Antioch" and "Antioch" become "Antioch in Pisidia" and "Antioch on the
- * Orontes". The names of their positions say that in a few words; without them, the summary does in many.
+ * Orontes". The names of their positions say that in a few words; without them, the summary does in many. Where there is room,
+ * the summary is said, unless another one has the same.
  */
 export function namesakeAdditions(
     places: { key: string, name: string, summary: string | null, label: string | null }[]
@@ -147,9 +148,10 @@ export function namesakeAdditions(
         const others = places.filter(other => other.name === name && other.key !== key);
         if (others.length === 0) continue;
         if (label && label !== name && !others.some(other => other.label === label)) {
+            const isSaidOfOthers = others.some(other => other.summary === summary);
             // Only where the name ends as a word: not "Ai" in "Aijalon".
             const goesOn = label.startsWith(name) && /^[\s,(]/.test(label.slice(name.length));
-            additions.set(key, {text: goesOn ? label.slice(name.length) : ` (${label})`, isShort: true, about: summary || label});
+            additions.set(key, {text: goesOn ? label.slice(name.length) : ` (${label})`, isShort: true, about: summary && !isSaidOfOthers ? summary : label});
         } else if (summary) {
             additions.set(key, {text: ` (${summary})`, isShort: false, about: summary});
         }

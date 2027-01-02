@@ -301,6 +301,9 @@ kgShowOnMap: Show on map
 # "Chapter" is a chapter of the Bible.
 kgMapOfChapter: Map of this chapter
 kgShowTimeline: Show timeline
+# Buttons of the family tree and of the map.
+kgZoomIn: Zoom in
+kgZoomOut: Zoom out
 # The family tree page. The first one is the name of the view.
 kgTree: Family tree
 kgTreeEmpty: The knowledge graph has no family relations for this person.
@@ -313,8 +316,6 @@ kgTreeEarlier: Earlier generations
 kgTreeLater: Later generations
 # A button that shows and hides the siblings of the person in the middle of the tree.
 kgTreeSiblings: Brothers and sisters
-kgTreeZoomIn: Zoom in
-kgTreeZoomOut: Zoom out
 # For screen readers: what a press on the person in the middle of the tree does. %s is the name.
 kgOpenPageOf: Open the page of %s
 # What the kinds of lines in the tree mean.
@@ -322,7 +323,7 @@ kgTreeDashed: "Broken line: uncertain"
 kgTreeDotted: "Dotted line: an ancestor, with an unknown number of generations between"
 kgTreeDouble: "Double line: partners"
 # About a line that goes down from somebody who stands below their partner.
-kgTreeRing: "Ring: a child whose other parent is not known to be the partner above"
+kgTreeRing: "Ring, below a partner: a child whose other parent is not known to be the partner above"
 # When a tree has too many lines to draw them all. "The tree as text" is the name of a part of the page, see below.
 kgTreeOmitted: "Some long lines are left out. “The tree as text” has all relations."
 # A box in the tree that stands for several children of the same parents and opens when pressed. %s is how many they
@@ -349,8 +350,6 @@ kgMapEmpty: No place here has a known position.
 kgNotLocated: Not located
 # The map page. The first one is shown below the map while no place is chosen.
 kgMapHint: Tap a place to read about it.
-kgMapZoomIn: Zoom in
-kgMapZoomOut: Zoom out
 kgMapShowAll: Show all places
 # The name of the map for screen readers; %s is what the map is of, a person, an event or some verses.
 kgMapOf: "Map: %s"

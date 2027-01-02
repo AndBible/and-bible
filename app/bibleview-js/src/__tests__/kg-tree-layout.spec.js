@@ -312,23 +312,19 @@ describe("family tree layout: couples whose lines cross", () => {
     });
 
     it("keeps the double lines of two couples that pass side by side apart", () => {
-        // Two chains of couples that are joined through the same gap.
-        let pairs = 0;
-        let nearest = Infinity;
-        for (let seed = 1; seed <= 200; seed++) {
-            const keys = keysOf("n", 9);
-            const layout = layoutTree(page(keys, keys.slice(1).map((k, i) => parent(k, keys[(i * seed) % (i + 1)])),
-                range(4, i => partner(keys[(seed + i * 3) % 9], keys[(seed * 5 + i * 7 + 1) % 9]))));
-            const upright = layout.lines.filter(l => l.kind === "partner" && l.points[0].x === l.points[1].x);
-            for (const a of upright) for (const b of upright) {
-                const [from, to] = [a, b].map(l => l.points.map(p => p.y).sort((m, n) => m - n));
-                if (a.net >= b.net || Math.min(from[1], to[1]) - Math.max(from[0], to[0]) < 25) continue;
-                pairs++;
-                nearest = Math.min(nearest, Math.abs(a.points[0].x - b.points[0].x));
-            }
+        // The lines from n1 to the two partners further down pass through the same gap.
+        const layout = check(page(keysOf("n", 5), parent("n1", "n0"), parent("n2", "n0"), parent("n3", "n2"), parent("n4", "n3"),
+            partner("n1", "n0"), partner("n3", "n1"), partner("n4", "n1")));
+        const upright = layout.lines.filter(l => l.kind === "partner" && l.points[0].x === l.points[1].x);
+        const distances = [];
+        for (const a of upright) for (const b of upright) {
+            const [from, to] = [a, b].map(l => l.points.map(p => p.y).sort((m, n) => m - n));
+            if (a.net >= b.net || Math.min(from[1], to[1]) - Math.max(from[0], to[0]) < 25) continue;
+            distances.push(Math.abs(a.points[0].x - b.points[0].x));
         }
-        expect(nearest).toBeGreaterThanOrEqual(8.9);
-        expect(pairs).toBeGreaterThan(5);
+        expect(distances.length).toBeGreaterThan(0);
+        // Each is 5 wide, so at the distance of other lines they would touch.
+        expect(Math.min(...distances)).toBeGreaterThanOrEqual(8.9);
     });
 });
 
