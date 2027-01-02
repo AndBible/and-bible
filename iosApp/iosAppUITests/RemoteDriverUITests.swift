@@ -33,7 +33,6 @@ final class RemoteDriverUITests: XCTestCase {
         let timeout = TimeInterval(env["REMOTE_DRIVER_TIMEOUT"] ?? "") ?? 1800
         let args = (env["REMOTE_DRIVER_ARGS"] ?? "").split(separator: " ").map(String.init)
 
-        continueAfterFailure = true   // `type` without a focused field must not end the session
         let app = XCUIApplication()
         app.launchArguments = args
         app.launch()
@@ -119,7 +118,10 @@ final class RemoteDriverUITests: XCTestCase {
                 case "home": XCUIDevice.shared.press(.home); results.append("home")
                 case "activate": app.activate(); results.append("activated")
                 case "type":
-                    typeTarget().typeText(rest); results.append("typed \(rest.count) chars")
+                    // Without a focused field typeText would end the session.
+                    if typeTarget().keyboards.firstMatch.waitForExistence(timeout: 2) {
+                        typeTarget().typeText(rest); results.append("typed \(rest.count) chars")
+                    } else { results.append("type: NO KEYBOARD") }
                 case "typeline":
                     let a = rest.split(separator: " ").map(String.init)
                     if a.count == 2, let n = Int(a[1]), let content = try? String(contentsOfFile: a[0], encoding: .utf8) {
