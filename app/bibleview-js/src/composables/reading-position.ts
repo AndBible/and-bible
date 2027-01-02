@@ -90,9 +90,11 @@ function hasOwnContent(element: Element): boolean {
  * it the text begins (the top margin), [lineHeight] the height of a line.
  */
 export function readingPositionAt(root: Element, viewTop: number, firstLine: number, lineHeight: number): Nullable<ReadingPosition> {
-    const {left, right} = root.getBoundingClientRect();
+    const {left, right, bottom} = root.getBoundingClientRect();
     const from = Math.max(left, 0) + 2, to = Math.min(right, window.innerWidth) - 2;
-    for (let y = viewTop + firstLine + lineHeight / 2; y < window.innerHeight; y += lineHeight * 0.6) {
+    // Below the text there is only the empty space after its end; looking through that is slow and finds nothing.
+    const end = Math.min(window.innerHeight, bottom);
+    for (let y = viewTop + firstLine + lineHeight / 2; y < end; y += lineHeight * 0.6) {
         let last: Nullable<Element> = null;
         let other: Nullable<Element> = null;
         // The last verse on the line is at its right end, or at the left one when written from right to left.

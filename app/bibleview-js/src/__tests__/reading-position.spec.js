@@ -263,6 +263,23 @@ describe("the text at the top of the view after a new width (#4458)", () => {
     });
 });
 
+describe("the empty space below the text (#4458)", () => {
+    it("is not looked through for a verse", () => {
+        const probe = vi.spyOn(document, "elementsFromPoint");
+        userScrollsTo(docTop(99) + 10);
+        expect(probe).not.toHaveBeenCalled();
+    });
+
+    it("is not looked through below the end of a text that ends in the view", () => {
+        const probe = vi.spyOn(document, "elementsFromPoint");
+        // No verse on the rows that are left: a heading or the like.
+        probe.mockImplementation(() => []);
+        userScrollsTo(docTop(99) - 100);
+        expect(probe.mock.calls.length).toBeGreaterThan(0);
+        expect(Math.max(...probe.mock.calls.map(([, y]) => y))).toBeLessThan(100);
+    });
+});
+
 describe("a new offset at the top, for the toolbar or a full screen", () => {
     it.each([[false, false], [true, false], [false, true]])(
         "moves the text with it once (turned before: %s, after: %s)", async (before, after) => {
