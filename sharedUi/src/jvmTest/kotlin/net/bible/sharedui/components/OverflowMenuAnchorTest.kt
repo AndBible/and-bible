@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import net.bible.sharedui.navigation.LocalCategoryIcon
@@ -53,15 +54,20 @@ class OverflowMenuAnchorTest {
         assertMenuAtButton(direction)
     }
 
-    /** The menu's end edge lines up with the button's, as the menu of a button near the end edge should. */
+    /**
+     * The menu shares an edge with its button: Material lines up the start edges when the menu fits the window that
+     * way, the end edges otherwise.
+     */
+    private fun assertAtButton(menu: Rect, button: Rect, direction: LayoutDirection) {
+        val gap = minOf(abs(menu.left - button.left), abs(menu.right - button.right))
+        assertTrue(gap <= TouchTargetSlack, "menu $menu does not sit at its button $button ($direction)")
+    }
+
     private fun ComposeUiTest.assertMenuAtButton(direction: LayoutDirection) {
         val button = onNodeWithContentDescription(strings.menu).fetchSemanticsNode().boundsInWindow
         onNodeWithContentDescription(strings.menu).performClick()
         waitForIdle()
-        val item = onNodeWithTag("item").fetchSemanticsNode()
-        val menu = item.boundsInWindow
-        val gap = if (direction == LayoutDirection.Ltr) abs(menu.right - button.right) else abs(menu.left - button.left)
-        assertTrue(gap <= TouchTargetSlack, "menu $menu does not sit at its button $button ($direction)")
+        assertAtButton(onNodeWithTag("item").fetchSemanticsNode().boundsInWindow, button, direction)
     }
 
     private fun resultsHeader(direction: LayoutDirection) = checkNextToButton(direction) {
@@ -72,13 +78,13 @@ class OverflowMenuAnchorTest {
         ) {}
     }
 
-    /** The button is not the last action, so a menu anchored to the actions row would line up with the row's end. */
+    /** The button is neither the first nor the last action, so the actions row shares no edge with it. */
     private fun topBar(direction: LayoutDirection) = checkNextToButton(direction) {
         AbTopAppBar(
             title = { Text("Title") },
             actions = {
-                Menu()
                 AbActionIcon(Icons.Filled.Add, "a") {}
+                Menu()
                 AbActionIcon(Icons.Filled.Add, "b") {}
             },
         )
@@ -109,9 +115,7 @@ class OverflowMenuAnchorTest {
         val items = onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes()
             .filter { it.root != onNodeWithContentDescription(strings.menu).fetchSemanticsNode().root }
         assertTrue(items.isNotEmpty(), "no menu items")
-        val menu = items.first().boundsInWindow
-        val gap = if (direction == LayoutDirection.Ltr) abs(menu.right - button.right) else abs(menu.left - button.left)
-        assertTrue(gap <= TouchTargetSlack, "menu $menu does not sit at its button $button ($direction)")
+        assertAtButton(items.first().boundsInWindow, button, direction)
     }
 
     @Test fun resultsHeaderLeftToRight() = resultsHeader(LayoutDirection.Ltr)
