@@ -51,6 +51,7 @@ class KgHostileGraphTest {
     private fun <T> measureWork(read: () -> T): Pair<T, Duration> {
         val threads = ManagementFactory.getThreadMXBean()
         val before = threads.currentThreadCpuTime
+        assertTrue(before >= 0, "this JVM does not measure the time of a thread")
         val result = read()
         return result to (threads.currentThreadCpuTime - before).nanoseconds
     }
