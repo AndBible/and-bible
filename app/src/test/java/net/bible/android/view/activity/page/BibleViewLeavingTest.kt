@@ -138,6 +138,9 @@ class BibleViewLeavingTest {
         runBlocking { withTimeout(10_000) { while (dao.bibleBookmarkById(bookmark.id)?.notes != "last word") delay(20) } }
     }
 
+    /** Two tests of one JVM save: the write queue of the first one's application must not be left to the second. */
+    @Test fun aLeftOverPageSavesItsNoteInASecondTestToo() = aLeftOverPageSavesItsNoteBeforeItIsDestroyed()
+
     @Test fun aLeavingPageChangesNothingButItsNotes() {
         val view = leftOver()
         val modal = view.session.modalOpen

@@ -157,6 +157,7 @@ open class TestBibleApplication : BibleApplication() {
             single { net.bible.service.common.GlobalTextDisplaySettingsStore(aiLauncher, dao = { DatabaseContainer.instance.workspaceDb.globalTextDisplaySettingsDao() }) }
             single { net.bible.service.common.ReadingProgressSettingsStore(aiLauncher, dao = { DatabaseContainer.instance.progressDb.globalReadingProgressSettingsDao() }) }
             single { net.bible.android.control.page.window.WorkspacePersistence(aiLauncher) { DatabaseContainer.instance.workspaceDb.workspaceDao() } }
+            single { net.bible.android.control.bookmark.BookmarkJsActions(aiLauncher, get()) }
             single<net.bible.service.llm.AiSettings> {
                 net.bible.service.llm.AiSettingsStore(
                     { DatabaseContainer.instance.aiSettingsDb.globalAiSettingsDao() }, aiLauncher, aiScope,
@@ -291,6 +292,7 @@ open class TestBibleApplication : BibleApplication() {
                     single { net.bible.service.common.GlobalTextDisplaySettingsStore(checkNotNull(previousLauncher), dao = { DatabaseContainer.instance.workspaceDb.globalTextDisplaySettingsDao() }) }
                     single { net.bible.service.common.ReadingProgressSettingsStore(checkNotNull(previousLauncher), dao = { DatabaseContainer.instance.progressDb.globalReadingProgressSettingsDao() }) }
                     single { net.bible.android.control.page.window.WorkspacePersistence(checkNotNull(previousLauncher)) { DatabaseContainer.instance.workspaceDb.workspaceDao() } }
+                    single { net.bible.android.control.bookmark.BookmarkJsActions(checkNotNull(previousLauncher), get()) }
                     single<net.bible.service.llm.AiSettings> {
                         net.bible.service.llm.AiSettingsStore(
                             { DatabaseContainer.instance.aiSettingsDb.globalAiSettingsDao() }, get(), get(), get(),
