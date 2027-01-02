@@ -115,7 +115,7 @@ internal suspend fun classifyEntry(
  * The URI-grant flags an Intent needs to keep the sender's `content://` grant readable
  * (see [composeForwardIntent]) -- and ONLY these; deliberately excludes any `FLAG_ACTIVITY_*`.
  */
-private const val URI_GRANT_FLAGS =
+internal const val URI_GRANT_FLAGS =
     Intent.FLAG_GRANT_READ_URI_PERMISSION or
         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
         Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
@@ -256,11 +256,11 @@ class InstallZipComposeActivity : ComponentActivity() {
     }
 
     private fun restartInOwnTask() {
-        startActivity(Intent(intent).apply {
+        startPassingGrant(Intent(intent).apply {
             // The copy grants the file again; a category of an intent with a component plays no part in resolving it.
             addCategory(OWN_TASK_CATEGORY + UUID.randomUUID())
             flags = (intent.flags and URI_GRANT_FLAGS) or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-        })
+        }, ::startActivity)
         finishAndRemoveTask()
     }
 
@@ -268,7 +268,7 @@ class InstallZipComposeActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.Main.immediate) {
             val decision = classifyEntry(intent) { false }
             val target = installZipRedirectIntent(intent, this@InstallZipComposeActivity, decision)
-            if (target != null) startActivity(target)
+            if (target != null) startPassingGrant(target, ::startActivity)
             finish()
         }
     }

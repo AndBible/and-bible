@@ -17,6 +17,7 @@
 package net.bible.android.view.activity.installzip
 
 import android.content.ContentProvider
+import android.app.Activity
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.ContextWrapper
@@ -33,7 +34,10 @@ import net.bible.android.TestBibleApplication
 import net.bible.android.activity.R
 import net.bible.android.control.event.UserMessage
 import net.bible.android.control.event.UserMessages
+import net.bible.android.view.activity.nav.NavHostComposeActivity
 import net.bible.android.view.activity.nav.ports.AndroidDocumentInstallStarter
+import net.bible.service.common.BuildVariant
+import net.bible.service.common.CommonUtils
 import net.bible.service.installzip.DocumentInstallService
 import net.bible.sharedui.app.ports.DocumentRef
 import org.junit.After
@@ -46,6 +50,9 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowActivity
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** A file that the app may not read: the provider answers with no row, or refuses, and does not open it. */
@@ -56,6 +63,7 @@ class InstallZipUnreadableFileTest {
         override fun onCreate() = true
         override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?): Cursor {
             if (uri.lastPathSegment == REFUSED) throw SecurityException("no read grant")
+            if (uri.lastPathSegment == STALE) throw IllegalArgumentException("no such document")
             return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, "mime_type"))
         }
         override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = throw SecurityException("no read grant")
@@ -79,6 +87,7 @@ class InstallZipUnreadableFileTest {
     @Test fun itHasNoName() {
         assertNull(installZipDisplayName(context, empty))
         assertNull(installZipDisplayName(context, refused))
+        assertNull(installZipDisplayName(context, Uri.parse("content://$AUTHORITY/$STALE")))
     }
 
     @Test fun installingItEndsInTheNormalError() {
@@ -121,8 +130,47 @@ class InstallZipUnreadableFileTest {
         assertEquals(empty, starts.single().data)
     }
 
+    /**
+     * The entry passes the sender's grant on, both when it starts itself anew under the calculator and when it hands the
+     * file to the install screen. A grant that the app does not hold is refused there too.
+     */
+    @Test @Config(shadows = [RefusingGrants::class])
+    fun theEntryGoesOnWithoutAGrantThatCannotBePassedOn() {
+        try {
+            for ((calculator, target) in listOf(true to InstallZipComposeActivity::class.java, false to NavHostComposeActivity::class.java)) {
+                if (!calculator && BuildVariant.Appearance.isDiscrete) continue
+                CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", calculator).commit()
+                RefusingGrants.started.clear()
+                val share = Intent(Intent.ACTION_VIEW).setDataAndType(empty, "application/zip")
+                    .setClass(context, InstallZipComposeActivity::class.java).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val screen = Robolectric.buildActivity(InstallZipComposeActivity::class.java, share)
+                try {
+                    screen.create()
+                    assertEquals("calculator $calculator", target.name, RefusingGrants.started.single().component?.className)
+                } finally {
+                    screen.close()
+                }
+            }
+        } finally {
+            CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
+        }
+    }
+
+    /** Refuses a start that carries a read grant, as the system does for a grant the app does not hold. */
+    @Implements(Activity::class)
+    class RefusingGrants : ShadowActivity() {
+        @Implementation
+        fun startActivity(intent: Intent) {
+            if (intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0) throw SecurityException("no permission")
+            started += Intent(intent)
+        }
+
+        companion object { val started = mutableListOf<Intent>() }
+    }
+
     private companion object {
         const val AUTHORITY = "net.bible.installzip.unreadable"
         const val REFUSED = "refused.zip"
+        const val STALE = "stale.zip"
     }
 }

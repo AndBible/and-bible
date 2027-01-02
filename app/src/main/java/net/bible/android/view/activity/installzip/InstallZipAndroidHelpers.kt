@@ -17,6 +17,7 @@
 package net.bible.android.view.activity.installzip
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import net.bible.android.activity.R
@@ -39,9 +40,24 @@ internal fun installZipColumn(context: Context, uri: Uri, column: String): Strin
         val index = it.getColumnIndex(column)
         if (index < 0 || !it.moveToFirst()) null else it.getString(index)
     }
-} catch (e: SecurityException) {
-    Log.w("InstallZip", "Not allowed to query $uri", e)
+} catch (e: RuntimeException) {
+    // The provider is another app's: not allowed (SecurityException), a document that is gone, and so on.
+    Log.w("InstallZip", "Cannot query $uri", e)
     null
+}
+
+/**
+ * [start]s [intent], which passes a file on with its read grant. The system refuses a grant that the app does not hold;
+ * the intent then goes without its flags, so that the install goes on and reports what it cannot read. Grants that the
+ * app does hold stay with whatever holds them now.
+ */
+internal fun startPassingGrant(intent: Intent, start: (Intent) -> Unit) {
+    try {
+        start(intent)
+    } catch (e: SecurityException) {
+        Log.w("InstallZip", "Cannot pass on the read grant", e)
+        start(intent.apply { flags = flags and URI_GRANT_FLAGS.inv() })
+    }
 }
 
 /** Classic `InstallZip.getFileFromUserAndInstall`'s supported-formats blurb, moved verbatim from A49. */
