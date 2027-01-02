@@ -143,15 +143,26 @@ class BibleViewBookmarkChangeOrderTest {
             val events = bookmarks.changes as EventSource<net.bible.android.control.bookmark.BookmarkChange>
             events.emit(net.bible.android.control.bookmark.BookmarkChange.LabelUpserted(label))
             runCurrent()
-            assertTrue("Label DAO must really be suspended", entered.isCompleted)
+            // The read runs off the test's virtual time (DatabaseContainer.keepOpen).
+            suspend fun awaitReal(what: String, done: () -> Boolean) {
+                val deadline = System.nanoTime() + 20_000_000_000L
+                while (!done()) {
+                    assertTrue(what, System.nanoTime() < deadline)
+                    withContext(Dispatchers.Default) { kotlinx.coroutines.delay(5) }
+                    runCurrent()
+                }
+            }
+            awaitReal("Label DAO must really be suspended") { entered.isCompleted }
             // Favourites must change on the emitter thread even while JS handling is suspended.
             val favourites = view.documentLoader.favouriteLabels
             assertEquals(listOf(label.id), favourites.ids)
             events.emit(net.bible.android.control.bookmark.BookmarkChange.BookmarksUpserted(listOf(bookmark)))
             runCurrent()
             gate.complete(Unit)
-            runCurrent()
-            view.jsChannel.flush()
+            awaitReal("The commands must be sent") {
+                view.jsChannel.flush()
+                scripts.any { it.contains("add_or_update_bookmarks") }
+            }
             val labelIndex = scripts.indexOfFirst { it.contains("update_labels") }
             val bookmarkIndex = scripts.indexOfFirst { it.contains("add_or_update_bookmarks") }
             assertTrue("Both actual WebView commands must execute: $scripts", labelIndex >= 0 && bookmarkIndex >= 0)

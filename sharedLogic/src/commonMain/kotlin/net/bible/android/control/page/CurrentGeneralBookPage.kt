@@ -22,6 +22,8 @@ import net.bible.android.common.toV11n
 import net.bible.android.database.WorkspaceEntities
 import net.bible.android.database.bookmarks.BookmarkEntities
 import net.bible.android.misc.OsisFragment
+import net.bible.service.db.DatabaseContainer
+import net.bible.service.sword.mydocument.keepOpenForText
 import net.bible.service.common.firstBibleDoc
 import net.bible.service.sword.BookAndKey
 import net.bible.service.sword.BookAndKeyList
@@ -83,11 +85,13 @@ class CurrentGeneralBookPage internal constructor(
             is StudyPadKey -> {
                 val bookmarks = pageManager.bookmarkControl.getBibleBookmarksWithLabel(key.label, addData = true)
                 val genericBookmarks = pageManager.bookmarkControl.getGenericBookmarksWithLabel(key.label, addData = true)
-                val journalTextEntries = pageManager.bookmarkControl.getStudyPadTextEntriesForLabel(key.label)
-                val bookmarkToLabels = bookmarks.mapNotNull { pageManager.bookmarkControl.getBookmarkToLabel(it, key.label.id) as BookmarkEntities.BibleBookmarkToLabel? }
-                val genericBookmarkToLabels = genericBookmarks.mapNotNull { pageManager.bookmarkControl.getBookmarkToLabel(it, key.label.id) as BookmarkEntities.GenericBookmarkToLabel? }
-                val entryId = key.entryId
-                StudyPadDocument(key.label, entryId, bookmarks, genericBookmarks, bookmarkToLabels, genericBookmarkToLabels, journalTextEntries)
+                DatabaseContainer.keepOpen {
+                    val journalTextEntries = pageManager.bookmarkControl.getStudyPadTextEntriesForLabel(key.label)
+                    val bookmarkToLabels = bookmarks.mapNotNull { pageManager.bookmarkControl.getBookmarkToLabel(it, key.label.id) as BookmarkEntities.BibleBookmarkToLabel? }
+                    val genericBookmarkToLabels = genericBookmarks.mapNotNull { pageManager.bookmarkControl.getBookmarkToLabel(it, key.label.id) as BookmarkEntities.GenericBookmarkToLabel? }
+                    val entryId = key.entryId
+                    StudyPadDocument(key.label, entryId, bookmarks, genericBookmarks, bookmarkToLabels, genericBookmarkToLabels, journalTextEntries)
+                }
             }
             is BookAndKeyList -> {
                 // A multi-document key is ASSEMBLED, not asked for: a Strong's tap builds one
@@ -102,7 +106,7 @@ class CurrentGeneralBookPage internal constructor(
                 // (SwordContentFacade.kt:170 for "not installed", :174 and :359 for "key not in
                 // document") -- so the two cannot be told apart by catch-type alone. dropUninstalled
                 // re-checks Books.installed() for the specific document inside the catch instead.
-                fun fragmentFor(bookAndKey: BookAndKey, dropUninstalled: Boolean): OsisFragment? {
+                suspend fun fragmentFor(bookAndKey: BookAndKey, dropUninstalled: Boolean): OsisFragment? {
                     val doc = bookAndKey.document ?: defaultBibleDoc
                     var k = bookAndKey.key
                     return try {
@@ -114,7 +118,10 @@ class CurrentGeneralBookPage internal constructor(
                                 else -> k
                             }
                         }
-                        OsisFragment(SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>()), k, doc, bookAndKey.strongsUncertain)
+                        val xml = keepOpenForText(doc) {
+                            SwordContentFacade.readOsisFragment(doc, k, strings = org.koin.mp.KoinPlatform.getKoin().get<net.bible.sharedcore.platform.CoreStrings>())
+                        }
+                        OsisFragment(xml, k, doc, bookAndKey.strongsUncertain)
                     } catch (e: OsisError) {
                         if(dropUninstalled && e is DocumentNotFound && Books.installed().getBook(doc.initials) == null) {
                             Log.i(TAG, "Dropping an uninstalled document from an assembled key: ${doc.initials}")

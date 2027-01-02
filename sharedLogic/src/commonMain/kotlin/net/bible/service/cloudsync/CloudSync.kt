@@ -1630,10 +1630,12 @@ class CloudSync(
                     // This device's own add-on state (favourites, StudyPad expand state) is not in the file: carry it.
                     val addonState = readAddonLocalState(dbDef)
                     if (copiesDocuments) DatabaseContainer.countMyDocumentsCopy()
-                    dbDef.localDb.close()
-                    replaceDatabaseFile(downloaded, dbDef.localDbPath.toPath()) // the local data stays until the new file is whole (#4421)
-                    runCatching { FileSystem.SYSTEM.delete(downloaded, mustExist = false) } // best-effort: must not leave the local db closed
-                    dbDef.resetLocalDbOwned(token)
+                    DatabaseContainer.useGate.closing {
+                        dbDef.localDb.close()
+                        replaceDatabaseFile(downloaded, dbDef.localDbPath.toPath()) // the local data stays until the new file is whole (#4421)
+                        runCatching { FileSystem.SYSTEM.delete(downloaded, mustExist = false) } // best-effort: must not leave the local db closed
+                        dbDef.resetLocalDbOwned(token)
+                    }
                     restoreAddonLocalState(dbDef, addonState)
                     repairSwappedInBookmarks(dbDef)
                     mergeStageHookForTest?.invoke("swapped")

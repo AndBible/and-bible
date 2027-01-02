@@ -250,9 +250,10 @@ object ReadingAppInit {
      * unlocked, or when no background unlock was ever started (the synchronous path unlocks before it returns).
      * If the job ended without unlocking (cancelled by a database reset or restore, or failed), the unlock is retried
      * here under the same mutex, in the awaiting coroutine; it is attempted once per call, so a process with no
-     * Bible installed does not loop.
+     * Bible installed does not loop. Never call it inside [DatabaseContainer.keepOpen]: the unlock waits for a replace.
      */
     suspend fun awaitCipherUnlock() {
+        DatabaseContainer.useGate.requireNoUse()
         if (booksInitialized) return
         val job = cipherUnlockJob ?: return
         job.join()

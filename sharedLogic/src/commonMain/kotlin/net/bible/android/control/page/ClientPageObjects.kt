@@ -148,7 +148,7 @@ open class OsisDocument(
 ): Document {
     override suspend fun contentMap(): Map<String, String> {
         val ordinals = if (book.bookCategory != BookCategory.BIBLE)
-            SwordContentFacade.ordinalRangeFor(book, key, strings = org.koin.mp.KoinPlatform.getKoin().get())
+            net.bible.service.sword.mydocument.keepOpenForText(book) { SwordContentFacade.ordinalRangeFor(book, key, strings = org.koin.mp.KoinPlatform.getKoin().get()) }
         else null
         return contentHashMap(ordinals).toMutableMap().apply {
             book.epubBackend?.let {
