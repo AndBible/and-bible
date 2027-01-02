@@ -59,6 +59,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import net.bible.android.database.bookmarks.BookmarkEntities
+import net.bible.service.db.KjvaMappingChanges
+import org.crosswire.jsword.passage.VerseRangeFactory
+import org.crosswire.jsword.versification.system.Versifications
 
 /**
  * #4421: Backup & Restore with the databases closed (the crash gate, the damaged-data screen) after a restore was cut
@@ -189,8 +193,8 @@ class InterruptedRestoreTest {
     private val mergeBackups get() = fs.listOrNull(dbDir / "backups").orEmpty().filter { it.name.startsWith("mergeBackup-bookmarks-") }
 
     /** Two closed databases of the device: the live one with [live], the copy from before a merge with "t-mine". */
-    private suspend fun leftoverCopy(live: String) {
-        withDatabasesOpen { addLabel("t-mine") }
+    private suspend fun leftoverCopy(live: String, alsoMine: suspend () -> Unit = {}) {
+        withDatabasesOpen { addLabel("t-mine"); alsoMine() }
         closeDatabases()
         fs.copy(dbDir / bookmarks, mergeCopy)
         fs.delete(dbDir / bookmarks)
@@ -314,6 +318,31 @@ class InterruptedRestoreTest {
             assertNull(job.await().exceptionOrNull())
             assertEquals("syncError", requests.filterIsInstance<AppDialogRequest.Message>().single().message)
             assertTrue(fs.exists(mergeCopy))
+        }
+    }
+
+    /** #4480, #4471: the copy that an app with the former mapping tables left is put back by the opening, and repaired by it. */
+    @Test fun aCopyThatTheOpeningPutsBackHasItsBookmarksRepaired() = runTest(mainDispatcher, timeout = 10.minutes) {
+        // Catholic Hos 12:2, stored with the KJVA ordinals of Hos 1:1.
+        val hosea = VerseRangeFactory.fromString(Versifications.instance().getVersification("Catholic")!!, "Hos.12.2")
+        val former = checkNotNull(KjvaMappingChanges.formerKjvaRange(hosea))
+        val bookmark = BookmarkEntities.BibleBookmarkWithNotes(hosea, null, true, null)
+        bookmark.kjvOrdinalStart = former.start.ordinal
+        bookmark.kjvOrdinalEnd = former.end.ordinal
+        leftoverCopy(live = "t-cloud") { DatabaseContainer.instance.bookmarkDb.bookmarkDao().insert(bookmark.bookmarkEntity) }
+        // The live database is a joined one without edits, so the unmarked copy is put back.
+        openSqlite((dbDir / bookmarks).toString()).use { c ->
+            c.prepare("DELETE FROM LogEntry").use { it.step() }
+            c.prepare("INSERT INTO SyncConfiguration (keyName, stringValue, longValue) VALUES ('deviceFolderId', 'folder', NULL), ('lastPatchWritten', NULL, 1)").use { it.step() }
+        }
+        val stored = openSqlite(mergeCopy.toString()).use { c -> c.prepare("SELECT kjvOrdinalStart FROM BibleBookmark").use { it.step(); it.getInt(0) } }
+        assertEquals(former.start.ordinal, stored, "sanity: the copy is not repaired yet")
+
+        withDatabasesOpen {
+            assertFalse(fs.exists(mergeCopy))
+            assertEquals(setOf("t-mine"), labels())
+            val repaired = DatabaseContainer.instance.bookmarkDb.bookmarkDao().bibleBookmarkById(bookmark.id)
+            assertEquals("Hos.12.1", repaired?.kjvVerseRange?.getOsisRef())
         }
     }
 
