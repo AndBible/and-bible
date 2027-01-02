@@ -17,6 +17,7 @@
 
 package net.bible.android.view.activity
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ComponentName
@@ -28,6 +29,7 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import net.bible.android.TEST_SDK
 import net.bible.android.TestBibleApplication
+import net.bible.android.activity.R
 import net.bible.android.view.activity.base.damagedDataRecoveryIntent
 import net.bible.android.view.activity.base.CrashSafeModeActivity
 import net.bible.android.view.activity.base.firstTime
@@ -131,7 +133,20 @@ class StartupHandoffTest {
      * The first activity that a start with [launching] opens, past the recreate of the first start. Waits for it: after
      * the databases the start goes on asynchronously.
      */
-    private fun firstStartedBy(launching: Intent, taskRoot: Boolean = true, pin: Boolean = false): Intent {
+    private fun firstStartedBy(launching: Intent, taskRoot: Boolean = true, pin: Boolean = false): Intent =
+        withStart(launching, taskRoot, pin) { nextStarted(it) }
+
+    private fun nextStarted(startup: Activity): Intent {
+        val deadline = System.currentTimeMillis() + 30_000
+        while (true) {
+            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(startup).nextStartedActivity?.let { return it }
+            check(System.currentTimeMillis() < deadline) { "nothing was started" }
+            Thread.sleep(20)
+        }
+    }
+
+    private fun <T> withStart(launching: Intent, taskRoot: Boolean, pin: Boolean, block: (Activity) -> T): T {
         val wasFirstTime = firstTime
         val storage = Environment.getExternalStorageState()
         firstTime = false
@@ -141,13 +156,7 @@ class StartupHandoffTest {
         try {
             shadowOf(startup.get()).setIsTaskRoot(taskRoot)
             startup.create()
-            val deadline = System.currentTimeMillis() + 30_000
-            while (true) {
-                shadowOf(Looper.getMainLooper()).idle()
-                shadowOf(startup.get()).nextStartedActivity?.let { return it }
-                check(System.currentTimeMillis() < deadline) { "nothing was started" }
-                Thread.sleep(20)
-            }
+            return block(startup.get())
         } finally {
             startup.close()
             CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit()
@@ -223,6 +232,36 @@ class StartupHandoffTest {
             val calculator = pin || BuildVariant.Appearance.isDiscrete
             assertEquals("calculator $pin", if (calculator) 0 else 1, ShadowToast.shownToastCount())
         }
+    }
+
+    /** The message of an interrupted sign-in waits for the PIN, also when the start is replaced by a launcher start. */
+    @Test
+    fun aStaleSignInRedirectIsReportedAfterThePin() {
+        val onTop = view(redirect) to false
+        val restarted = withCalculatorOn { startedBy(view(redirect)).first!! } to true
+        for ((launching, taskRoot) in listOf(onTop, restarted)) for (result in listOf(Activity.RESULT_OK, Activity.RESULT_CANCELED)) {
+            ShadowToast.reset()
+            withStart(Intent(launching), taskRoot, pin = true) { startup ->
+                val calculator = nextStarted(startup)
+                assertEquals(CalculatorComposeActivity::class.java.name, calculator.component?.className)
+                assertEquals("before the PIN", 0, ShadowToast.shownToastCount())
+                shadowOf(startup).receiveResult(calculator, result, null)
+                if (result == Activity.RESULT_OK) {
+                    nextStarted(startup)
+                    assertEquals(context.getString(R.string.google_drive_signin_interrupted), ShadowToast.getTextOfLatestToast())
+                    assertEquals(1, ShadowToast.shownToastCount())
+                } else {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    assertTrue(startup.isFinishing)
+                    assertEquals("no PIN", 0, ShadowToast.shownToastCount())
+                }
+            }
+        }
+    }
+
+    private fun <T> withCalculatorOn(block: () -> T): T {
+        CommonUtils.realSharedPreferences.edit().putBoolean("show_calculator", true).commit()
+        try { return block() } finally { CommonUtils.realSharedPreferences.edit().remove("show_calculator").commit() }
     }
 
     /** A start that a browser or web view built may keep no web address; its category or selector tells it. */
