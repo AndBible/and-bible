@@ -490,6 +490,14 @@ class StartupHandoffTest {
         }
     }
 
+    /** Rebuilding encodes again: a route that grows by it is nothing the app built, and could grow past an Intent's limit. */
+    @Test
+    fun anInstallRouteThatWouldGrowIsIgnored() {
+        val route = "documents/installZip?installUris=" + "\u00e9".repeat(100)
+        val handoff = bootHandoffIntent(context, NavHostComposeActivity.intentFor(context, route), NavRoutes.READING)
+        assertEquals(NavRoutes.READING, handoff.getStringExtra(NavHostComposeActivity.EXTRA_ROUTE))
+    }
+
     /** StartupActivity is exported: only a file to install and a search are taken over, and never from Recents. */
     @Test
     fun noOtherScreenIsReopened() {

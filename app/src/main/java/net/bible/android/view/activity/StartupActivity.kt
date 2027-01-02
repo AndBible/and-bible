@@ -425,6 +425,8 @@ private fun rebuiltInstallZipRoute(route: String): String? = runCatching {
     // Every value of a repeated name must decode.
     val files = uri.getQueryParameters(NavRoutes.ARG_INSTALL_URIS).map(NavRoutes::decodeInstallZipUris)
     NavRoutes.installZip(uri.getQueryParameters(NavRoutes.ARG_INSTALL_ACTION).firstOrNull(), files.firstOrNull().orEmpty())
+        // A route the app built comes out as it was; one that grows could pass the size limit of an Intent.
+        .takeIf { it.length <= route.length }
 }.getOrNull()
 
 /** The home screen's start of the app, in a task of its own, carrying the link of [launching] (#4450). */
