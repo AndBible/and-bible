@@ -166,7 +166,17 @@ class InterruptedMergeRecoveryTest {
     @Test fun anUnmarkedMergeWithoutEditsIsUndone() {
         copyOfMine(); database(live, "cloud", folders, listOf(cloudEdit, Edit(me, mergedAt - 500)))
         start(fs)
-        assertPutBack()
+        assertPutBack(kept = listOf("cloud"))
+    }
+
+    /** Databases moved to a new phone carry the old one's device id, and a clock set back dates edits before the copy. */
+    @Test fun editsThatDoNotLookLikeThisDevicesAreInABackup() {
+        for (unseen in listOf(Edit("my old phone", mergedAt + 100), Edit(me, mergedAt - 100))) {
+            start(); copyOfMine(); database(live, "months of edits", folders, listOf(unseen))
+            start(fs)
+            assertPutBack(kept = listOf("months of edits"))
+            fs.deleteRecursively(backups)
+        }
     }
 
     @Test fun anUnmarkedMergeThatTheUserHasWorkedWithStays() {
@@ -188,6 +198,18 @@ class InterruptedMergeRecoveryTest {
         assertLiveStays("imported")
     }
 
+    /** A reset or a restore before the user was told. */
+    @Test fun theNoteOfAReplacedDatabaseKeepsOnlyWhatIsTrue() {
+        fun left(note: MergeNote): MergeNote? = recovery().run { writeNote(name, note); databaseReplaced(name); readNote(name).also { deleteNote(name) } }
+        val putBack = MergeNote(MergeNote.Kind.PUT_BACK, syncOff = true)
+        assertNull(left(putBack), "the data is not back any more")
+        assertEquals(MergeNote(MergeNote.Kind.REPLACED, "a backup", syncOff = true), left(putBack.copy(kept = "a backup")))
+        assertEquals(MergeNote(MergeNote.Kind.REPLACED), left(putBack.copy(syncOff = false)), "the sync is still to be turned off")
+        for (kind in listOf(MergeNote.Kind.KEPT, MergeNote.Kind.DAMAGED)) MergeNote(kind, "a backup").let { assertEquals(it, left(it)) }
+        copyOfMine()
+        assertEquals(putBack, left(putBack), "the next opening puts the copy back")
+    }
+
     @Test fun aMissingDatabaseIsReplacedByTheCopy() {
         copyOfMine(); fs.write(dbDir / "$name-journal") { writeUtf8("of the database that is gone") }
         start(fs)
@@ -198,7 +220,7 @@ class InterruptedMergeRecoveryTest {
     @Test fun anOldCloudFileWithoutSyncTablesIsReplaced() {
         copyOfMine(); database(live, "cloud", syncTables = false)
         start(fs)
-        assertPutBack()
+        assertPutBack(kept = listOf("cloud"))
     }
 
     @Test fun aDamagedDatabaseIsLeftForTheUser() {

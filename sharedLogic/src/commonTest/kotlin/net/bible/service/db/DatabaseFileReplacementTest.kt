@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -143,6 +144,39 @@ class DatabaseFileReplacementTest {
             }
             assertTrue(committed, "the last run is not cut off")
             assertTrue(points > 20, "precondition: the changes were exercised ($points)")
+        }
+    }
+
+    /**
+     * #4480: a merge note that the user has not seen yet, with the process ending anywhere in the restore. On [a] the data
+     * is back; on [b] it could not be put back, and the edits made since are set aside already.
+     */
+    @Test fun aRestoreCorrectsTheMergeNotesAndLosesNoKeptData() {
+        val edits = "$b$MERGE_KEPT_INFIX" + "5"
+        val before = mapOf(a to MergeNote(MergeNote.Kind.PUT_BACK, syncOff = true), b to MergeNote(MergeNote.Kind.PUT_BACK, edits, syncOff = true))
+        for (twoDisks in listOf(false, true)) for (whole in listOf(false, true)) {
+            var committed = false
+            killedEverywhere(
+                prepare = {
+                    fs.write(dbDir / edits) { writeUtf8("edits") }
+                    for ((name, note) in before) InterruptedMergeRecovery(dbDir, { "" }).writeNote(name, note)
+                },
+                body = { DatabaseFileReplacement(dbDir, it).apply { run(whole); commit() } },
+                wrap = { if (twoDisks) TwoDisks(it) else it },
+            ) { killedAt ->
+                val at = "twoDisks=$twoDisks, whole=$whole, $killedAt"
+                val notes = before.keys.associateWith { InterruptedMergeRecovery(dbDir, { "" }).readNote(it) }
+                assertEquals("edits", fs.read(dbDir / edits) { readUtf8() }, at)
+                if (fs.read(dbDir / a) { readUtf8() } == "new a") committed = true
+                if (!committed) assertEquals<Map<String, MergeNote?>>(before, notes, at)
+                else {
+                    assertNull(notes[a], at)
+                    val note = checkNotNull(notes[b]) { at }
+                    assertEquals(MergeNote(MergeNote.Kind.KEPT, note.kept, syncOff = true, alsoKept = edits), note, at)
+                    assertEquals("b before its merge", fs.read(dbDir / note.kept!!) { readUtf8() }, at)
+                }
+            }
+            assertTrue(committed, "the last run is not cut off")
         }
     }
 

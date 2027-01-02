@@ -32,7 +32,7 @@ import kotlin.time.Clock
 private const val TAG = "DbFileReplacement"
 
 /** The databases [names] (file names) could not be replaced, or not be put back. */
-internal class DatabaseFilesException(val names: List<String>, cause: IOException) :
+internal open class DatabaseFilesException(val names: List<String>, cause: IOException) :
     IOException("${names.joinToString()}: ${cause.message}", cause)
 
 /**
@@ -247,20 +247,25 @@ internal class DatabaseFileReplacement(
     /**
      * Sets the copies from before a merge aside ([MERGE_KEPT_INFIX]: the next opening of the databases makes them automatic
      * backups and tells the user), and returns what the recovery of an earlier merge had set aside when the whole
-     * directory was replaced. Does nothing after an undo, which has put them back.
+     * directory was replaced. A note on a merge that the user has not seen yet comes back without what is no longer true
+     * ([MergeNote.afterReplacement]). Does nothing after an undo, which has put them all back.
      */
     private fun keepMergeCopies() {
-        for (f in regularFilesOf(workDir)) when {
-            f.name.endsWith(MERGE_ORIGINAL_SUFFIX) -> {
-                val name = f.name.removeSuffix(MERGE_ORIGINAL_SUFFIX)
-                val kept = InterruptedMergeRecovery.keptName(fs, dbDir, name)
-                // The restore turns the sync off itself.
-                InterruptedMergeRecovery(dbDir, { "" }, fs).writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept, syncOff = true))
-                val journal = workDir / (f.name + "-journal")
-                if (fs.exists(journal)) transfer(journal, dbDir / "$kept-journal")
-                transfer(f, dbDir / kept)
-            }
-            MERGE_KEPT_INFIX in f.name -> transfer(f, dbDir / f.name)
+        val files = regularFilesOf(workDir)
+        val merges = InterruptedMergeRecovery(dbDir, { "" }, fs)
+        for (f in files) if (MERGE_KEPT_INFIX in f.name) transfer(f, dbDir / f.name)
+        // The restore turns the sync off itself.
+        for (f in files) if (f.name.endsWith(MERGE_NOTE_SUFFIX)) {
+            merges.readNote(f)?.copy(syncOff = true)?.afterReplacement()?.let { merges.writeNote(f.name.removeSuffix(MERGE_NOTE_SUFFIX), it) }
+            fs.delete(f)
+        }
+        for (f in files) if (f.name.endsWith(MERGE_ORIGINAL_SUFFIX)) {
+            val name = f.name.removeSuffix(MERGE_ORIGINAL_SUFFIX)
+            val kept = InterruptedMergeRecovery.keptName(fs, dbDir, name)
+            merges.writeKeptNote(name, kept, syncOff = true)
+            val journal = workDir / (f.name + "-journal")
+            if (fs.exists(journal)) transfer(journal, dbDir / "$kept-journal")
+            transfer(f, dbDir / kept)
         }
     }
 
@@ -323,9 +328,11 @@ internal class DatabaseFileReplacement(
         /** The directory this process is replacing the files of: a container opened to check them must not undo that. */
         private val active = atomic<Path?>(null)
 
-        private fun withSiblings(name: String) = listOf(name) + CONTENT_BOUND_SUFFIXES.map { name + it }
-        private fun isSibling(name: String) = CONTENT_BOUND_SUFFIXES.any { name.endsWith(it) }
-        private fun databaseOf(name: String) = CONTENT_BOUND_SUFFIXES.fold(name) { n, suffix -> n.removeSuffix(suffix) }
+        /** The note too: it tells about the replaced data, and an undo needs it back. */
+        private val MOVED_SUFFIXES = CONTENT_BOUND_SUFFIXES + MERGE_NOTE_SUFFIX
+        private fun withSiblings(name: String) = listOf(name) + MOVED_SUFFIXES.map { name + it }
+        private fun isSibling(name: String) = MOVED_SUFFIXES.any { name.endsWith(it) }
+        private fun databaseOf(name: String) = MOVED_SUFFIXES.fold(name) { n, suffix -> n.removeSuffix(suffix) }
 
         /** A sibling of [dbDir]: `Context.databaseList()` lists subdirectories too, and a rename needs the same file system. */
         internal fun workDirOf(dbDir: Path): Path = dbDir.parent!! / "${dbDir.name}-restore-rollback"

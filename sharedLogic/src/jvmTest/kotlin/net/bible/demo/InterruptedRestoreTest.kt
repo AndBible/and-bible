@@ -239,6 +239,78 @@ class InterruptedRestoreTest {
         }
     }
 
+    /** The opening has put "t-mine" back, and the app ended before it told so. [keepsLive]: the live data is in a backup. */
+    private suspend fun mergeUndoneButNotTold(keepsLive: Boolean) {
+        leftoverCopy(live = "t-cloud")
+        openSqlite((dbDir / bookmarks).toString()).use { c ->
+            c.prepare("DELETE FROM LogEntry").use { it.step() }
+            val state = if (keepsLive) "('deviceFolderId', 'folder', NULL), ('lastPatchWritten', NULL, 1)" else "('mergeState', 'running', 1)"
+            c.prepare("INSERT INTO SyncConfiguration (keyName, stringValue, longValue) VALUES $state").use { it.step() }
+        }
+        withDatabasesOpen { assertEquals(setOf("t-mine"), labels()) }
+        closeDatabases()
+        assertEquals(if (keepsLive) 1 else 0, mergeBackups.size)
+    }
+
+    /** What is told after the data that was put back is gone: nothing, or only the name of the backup. */
+    private suspend fun assertOnlyTheBackupIsTold(keepsLive: Boolean) = withDatabasesOpen {
+        val expected = if (keepsLive) listOf("syncMergeOnlyEditsKept" to mergeBackups.single().name) else emptyList()
+        assertEquals(expected, told().map { it.substringBefore(' ') to it.substringAfterLast(' ') })
+    }
+
+    private fun noteAfter(replace: suspend TestScope.() -> Unit) = runTest(mainDispatcher, timeout = 10.minutes) {
+        for (keepsLive in listOf(false, true)) {
+            mergeUndoneButNotTold(keepsLive)
+            replace()
+            assertOnlyTheBackupIsTold(keepsLive)
+            closeDatabases()
+            fs.deleteRecursively(dbDir); fs.createDirectories(dbDir)
+        }
+    }
+
+    @Test fun afterAResetNobodyIsToldThatTheDataIsBack() = noteAfter {
+        val job = async { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) }
+        answerAll(job)
+        job.await()
+    }
+
+    @Test fun afterARestoreNobodyIsToldThatTheDataIsBack() = noteAfter {
+        val unzipped = root / "unzip"
+        fs.createDirectories(unzipped / "db")
+        fs.copy(dbDir / bookmarks, unzipped / "db" / bookmarks)
+        assertNull(restoreClosed(unzipped, bookmarks))
+    }
+
+    @Test fun afterTheResetOfDamagedDataNobodyIsToldThatTheDataIsBack() = noteAfter {
+        fs.write(dbDir / bookmarks) { writeUtf8("not a database") }
+        val damage = assertNotNull(runCatching { DatabaseContainer.create() }.exceptionOrNull()?.corruptDatabasesOrNull())
+        assertEquals(1, DatabaseContainer.resetCorruptDatabases(damage.databases).size)
+    }
+
+    @Test fun afterAFailedRestoreTheUserIsStillToldThatTheDataIsBack() = runTest(mainDispatcher, timeout = 10.minutes) {
+        mergeUndoneButNotTold(keepsLive = false)
+        val unzipped = root / "unzip"
+        database(unzipped / "db" / bookmarks, 1) // a sound file, but its migrations from version 1 need tables
+        assertNotNull(restoreClosed(unzipped, bookmarks), "the restore must fail")
+        withDatabasesOpen { assertEquals(listOf("syncMergeUndone"), told().map { it.substringBefore(' ') }) }
+    }
+
+    /** #4480: no restore was involved, so none may be said to be unfinished. */
+    @Test fun aMergeThatCannotBeEndedIsNotCalledARestore() = runTest(mainDispatcher, timeout = 10.minutes) {
+        leftoverCopy(live = "t-cloud")
+        fs.delete(dbDir / bookmarks)
+        fs.createDirectory(dbDir / "$bookmarks.merge-note.tmp") // the note cannot be written
+        for (action in listOf<suspend () -> Unit>(
+            { rig.backup.startBackupAppDatabase(rig.host) }, { rig.backup.resetDatabase(bookmarks, SyncableDatabaseDefinition.BOOKMARKS) },
+        )) {
+            val job = async { runCatching { action() } }
+            val requests = answerAll(job)
+            assertNull(job.await().exceptionOrNull())
+            assertEquals("syncError", requests.filterIsInstance<AppDialogRequest.Message>().single().message)
+            assertTrue(fs.exists(mergeCopy))
+        }
+    }
+
     /** #4480: a copy left by an earlier version, and a database the user has worked with since: both survive, and can be joined. */
     @Test fun anOldLeftoverBecomesABackupThatCanBeImported() = runTest(mainDispatcher, timeout = 10.minutes) {
         leftoverCopy(live = "t-since")

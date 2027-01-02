@@ -239,6 +239,7 @@ interface CoreStrings {
     fun syncMergeUndone(contents: String): String
     /** Follows [syncMergeUndone] when edits made meanwhile were set aside in the automatic backup [backup]. */
     fun syncMergeEditsKept(backup: String): String
+    fun syncMergeOnlyEditsKept(contents: String, backup: String): String
     /** The data of [contents] stayed as it was; what it was before an interrupted merge is in the automatic backup [backup]. */
     fun syncMergeOriginalKept(contents: String, backup: String): String
     fun syncMergePatchGap(contents: String): String

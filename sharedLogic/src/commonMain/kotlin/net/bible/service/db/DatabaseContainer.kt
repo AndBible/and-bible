@@ -353,7 +353,8 @@ class DatabaseContainer private constructor() {
         /**
          * For work on the database files of [dbDir] outside the container (a backup or a reset with the databases
          * closed): undoes a restore that was cut off (#4421) and ends cut-off merges (#4480). Does nothing while they are open, as opening them did it.
-         * Throws an [IOException] when that is not possible; the files are then not what the user takes them for.
+         * Throws an [IOException] when that is not possible ([MergeNotEndedException] for a merge); the files are then not
+         * what the user takes them for.
          */
         internal fun recoverInterruptedReplacement(dbDir: Path) = synchronized(Companion) { // L1-common-ok: atomicfu lock
             if (_instance == null) {
@@ -454,6 +455,9 @@ class DatabaseContainer private constructor() {
                 if (!stillToMove) return@mapNotNull null
                 val moved = moveAside(db.path) ?: throw CorruptDatabaseResetException(db, null)
                 Log.w(TAG, "User reset damaged database ${db.fileName}; kept as $moved")
+                try { InterruptedMergeRecovery.ofApp().databaseReplaced(db.fileName) } catch (e: IOException) {
+                    Log.e(TAG, "The note on a merge of ${db.fileName} could not be corrected", e)
+                }
                 moved
             }
         } finally {

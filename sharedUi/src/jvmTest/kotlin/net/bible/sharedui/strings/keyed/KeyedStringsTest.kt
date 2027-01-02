@@ -292,6 +292,7 @@ class KeyedStringsTest {
         assertText("syncUploadRefused", core.syncUploadRefused("x"))
         assertText("syncMergeUndone", core.syncMergeUndone("x"))
         assertText("syncMergeEditsKept", core.syncMergeEditsKept("x"))
+        assertText("syncMergeOnlyEditsKept", core.syncMergeOnlyEditsKept("x", "y"))
         assertText("syncMergeOriginalKept", core.syncMergeOriginalKept("x", "y"))
         assertText("syncMergePatchGap", core.syncMergePatchGap("x"))
         assertText("syncJoinWaits", core.syncJoinWaits("x"))

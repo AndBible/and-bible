@@ -1732,7 +1732,7 @@ class CloudSync(
      * follow-up: download first, hold the replace only for swap and merge.
      *
      * **Before the pristine copy is complete** (VACUUM or the copy failed or was cancelled; its size must equal the
-     * source's) the live database is untouched and is NOT replaced: only the sync state written so far is removed.
+     * source's, and it must be an intact database) the live database is untouched and is NOT replaced: only the sync state written so far is removed.
      * The adapter-config removal deletes all of the adapter's keys for the category, which is exact because this path
      * only runs when no sync folder was known.
      *
@@ -1776,9 +1776,16 @@ class CloudSync(
                     dbDef.localDb.useWriterConnectionMarked { it.exec("VACUUM;") }
                     mergeStageHookForTest?.invoke("afterVacuum")
                     FileSystem.SYSTEM.delete(partial, mustExist = false)
-                    FileSystem.SYSTEM.copy(dbDef.localDbPath.toPath(), partial)
-                    check(partial.size() == dbDef.localDbPath.toPath().size()) { "The pristine copy of ${dbDef.categoryName} is incomplete" }
+                    // The database has this one connection, so no write (a bookmark, a reading plan) lands during the copy.
+                    // Only file work in here: anything that uses the database would wait for the connection forever.
+                    dbDef.localDb.useWriterConnectionMarked {
+                        mergeStageHookForTest?.invoke("copying")
+                        FileSystem.SYSTEM.copy(dbDef.localDbPath.toPath(), partial)
+                        check(partial.size() == dbDef.localDbPath.toPath().size()) { "The pristine copy of ${dbDef.categoryName} is incomplete" }
+                    }
+                    mergeStageHookForTest?.invoke("copied")
                     flushToDisk(FileSystem.SYSTEM, partial) // soon the only place with the device's data
+                    requireIntactDatabase(partial.toString()) // reads only, and leaves no file beside it
                     FileSystem.SYSTEM.atomicMove(partial, original)
                     pristineReady = true
                     mergeStageHookForTest?.invoke("afterPristine")
@@ -1922,16 +1929,17 @@ class CloudSync(
         for (category in SyncableDatabaseDefinition.ALL) try {
             val note = merges.readNote(category.filename)?.takeIf { it.syncOff } ?: continue
             if (merges.isPending(category.filename)) continue
-            val kept = note.kept
-            if (kept != null && FileSystem.SYSTEM.exists(DatabaseContainer.host.databasePath(kept).toPath())) continue
+            if (listOfNotNull(note.kept, note.alsoKept).any { FileSystem.SYSTEM.exists(DatabaseContainer.host.databasePath(it).toPath()) }) continue
             val contents = strings.syncCategoryContents(category.name)
-            val backup = kept?.let { InterruptedMergeRecovery.backupName(it, DatabaseContainer.host) }
-            val text = when (note.kind) {
+            fun backupName(kept: String) = InterruptedMergeRecovery.backupName(kept, DatabaseContainer.host)
+            val backup = note.kept?.let(::backupName)
+            val text: String? = when (note.kind) {
                 MergeNote.Kind.PUT_BACK -> listOfNotNull(strings.syncMergeUndone(contents), backup?.let { strings.syncMergeEditsKept(it) }).joinToString("\n\n")
-                MergeNote.Kind.KEPT -> strings.syncMergeOriginalKept(contents, backup.orEmpty())
+                MergeNote.Kind.KEPT -> listOfNotNull(strings.syncMergeOriginalKept(contents, backup.orEmpty()), note.alsoKept?.let { strings.syncMergeEditsKept(backupName(it)) }).joinToString("\n\n")
                 MergeNote.Kind.DAMAGED -> strings.syncError
+                MergeNote.Kind.REPLACED -> backup?.let { strings.syncMergeOnlyEditsKept(contents, it) }
             }
-            UserMessages.errorNotification(text, showReportButton = note.kind == MergeNote.Kind.DAMAGED, kind = ActivityKind.SYNC)
+            if (text != null) UserMessages.errorNotification(text, showReportButton = note.kind == MergeNote.Kind.DAMAGED, kind = ActivityKind.SYNC)
             merges.deleteNote(category.filename)
         } catch (e: IOException) {
             Log.e(TAG, "Could not tell about an interrupted merge of $category", e)

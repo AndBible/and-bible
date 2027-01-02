@@ -242,9 +242,9 @@ fun userVersionOrZero(path: String): Int =
 /**
  * Ends the unfinished cloud merge of the database [name], if any, before the user's reset deletes that database (#4443).
  * Throws when that fails. Call it first: cut off in between, the reset can be repeated, whereas a copy that outlives
- * the database would replace whatever is added to the new one. The copy becomes an automatic backup (#4480).
+ * the database would replace whatever is added to the new one. The copy becomes an automatic backup, and a note on an earlier merge no longer says that the data is back (#4480).
  */
-internal fun setUnfinishedMergeAside(name: String) = InterruptedMergeRecovery.ofApp().keepCopyBeforeReset(name)
+internal fun setUnfinishedMergeAside(name: String) = InterruptedMergeRecovery.ofApp().endBeforeReset(name)
 
 /** [android.content.Context.deleteDatabase], plus Room 3's `<name>.lck` lock file, which it does not know about. */
 fun deleteAppDatabase(name: String): Boolean {

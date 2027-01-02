@@ -249,6 +249,16 @@ class ReadingAppInitTest {
         } finally { sync.close() }
     }
 
+    /** #4480: the opening of the databases ended the merge; with its sync off now, no later pass would tell the user. */
+    @Test
+    fun theStartTellsAboutInterruptedMergesOnceTheDatabasesAreOpen() = runTest(timeout = 10.minutes) {
+        stubSettingsAndBooks()
+        val initializedWhenTold = mutableListOf<Boolean>()
+        ReadingAppInit.tellInterruptedMerges = { initializedWhenTold += ReadingAppInit.initialized }
+        ReadingAppInit.initialise(platform)
+        assertEquals(listOf(true), initializedWhenTold)
+    }
+
     @Test
     fun initialiseIsIdempotent() = runTest(timeout = 10.minutes) {
         val installs = IntArray(2)

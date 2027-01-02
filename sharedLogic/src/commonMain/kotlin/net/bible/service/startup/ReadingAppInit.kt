@@ -130,10 +130,7 @@ object ReadingAppInit {
     @VisibleForTesting internal var loadDocumentSyncSettings: suspend () -> Unit = {
         KoinPlatform.getKoin().get<DocumentSyncSettings>().ensureLoaded()
     }
-    /** #4480: no-op without the Koin graph (tests). */
-    @VisibleForTesting internal var tellInterruptedMerges: suspend () -> Unit = {
-        KoinPlatform.getKoinOrNull()?.getOrNull<CloudSync>()?.tellInterruptedMerges()
-    }
+    @VisibleForTesting internal var tellInterruptedMerges: suspend () -> Unit = ::tellInterruptedMergesFromKoin
     @VisibleForTesting internal var installManualBooks: suspend () -> Unit = ::installManualBooksFromKoin
     @VisibleForTesting internal var hasInstalledBible: () -> Boolean = {
         Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty()
@@ -472,5 +469,11 @@ object ReadingAppInit {
         hasInstalledBible = { Books.installed().getBooks { it.bookCategory == BookCategory.BIBLE }.isNotEmpty() }
         unlockBook = { initials, key -> Books.installed().getBook(initials)?.unlock(key) }
         loadRepository = { it.initializeAtEdge() }
+        tellInterruptedMerges = ::tellInterruptedMergesFromKoin
+    }
+
+    /** #4480: no-op without the Koin graph (tests). */
+    private suspend fun tellInterruptedMergesFromKoin() {
+        KoinPlatform.getKoinOrNull()?.getOrNull<CloudSync>()?.tellInterruptedMerges()
     }
 }

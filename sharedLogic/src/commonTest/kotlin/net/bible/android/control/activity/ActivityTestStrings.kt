@@ -227,6 +227,7 @@ internal class ActivityTestStrings : CoreStrings {
     override fun syncUploadRefused(contents: String): String = "syncUploadRefused ${contents}"
     override fun syncMergeUndone(contents: String): String = "syncMergeUndone ${contents}"
     override fun syncMergeEditsKept(backup: String): String = "syncMergeEditsKept ${backup}"
+    override fun syncMergeOnlyEditsKept(contents: String, backup: String): String = "syncMergeOnlyEditsKept ${contents} ${backup}"
     override fun syncMergeOriginalKept(contents: String, backup: String): String = "syncMergeOriginalKept ${contents} ${backup}"
     override fun syncMergePatchGap(contents: String): String = "syncMergePatchGap ${contents}"
     override fun syncJoinWaits(contents: String): String = "syncJoinWaits ${contents}"

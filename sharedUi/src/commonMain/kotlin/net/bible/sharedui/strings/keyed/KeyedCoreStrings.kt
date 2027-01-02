@@ -280,6 +280,7 @@ class KeyedCoreStrings(private val table: () -> StringTable) : CoreStrings {
     override fun syncUploadRefused(contents: String): String = t.fmt("sync_upload_refused_report", contents)
     override fun syncMergeUndone(contents: String): String = t.fmt("sync_merge_undone", contents)
     override fun syncMergeEditsKept(backup: String): String = t.fmt("sync_merge_edits_kept", backup)
+    override fun syncMergeOnlyEditsKept(contents: String, backup: String): String = t.fmt("sync_merge_only_edits_kept", contents, backup)
     override fun syncMergeOriginalKept(contents: String, backup: String): String = t.fmt("sync_merge_original_kept", contents, backup)
     override fun syncMergePatchGap(contents: String): String = t.fmt("sync_merge_patch_gap", contents)
     override fun syncJoinWaits(contents: String): String = t.fmt("sync_join_waits", contents)

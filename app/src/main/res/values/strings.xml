@@ -2671,6 +2671,8 @@
     <string name="sync_merge_undone">%s: merging with the cloud was interrupted. This device’s own data from before the merge is back, and its sync is off. To merge again, turn its sync on.</string>
     <!-- #4480: follows sync_merge_undone; %s is a file name in the Auto-Backups list. -->
     <string name="sync_merge_edits_kept">The data that was in use after the interruption is in the auto-backup %s. You can import it in Backup &amp; Restore.</string>
+    <!-- #4480: the data that the merge was about has been reset or replaced since; %1$s is a kind of data, %2$s a file name in the Auto-Backups list. -->
+    <string name="sync_merge_only_edits_kept">%1$s: merging with the cloud was interrupted earlier. The data that was in use after the interruption is in the auto-backup %2$s. You can import it in Backup &amp; Restore.</string>
     <!-- #4480: %1$s is a kind of data, %2$s a file name in the Auto-Backups list. -->
     <string name="sync_merge_original_kept">%1$s: merging with the cloud was interrupted earlier. The data now on this device stays in use, and its sync is off. This device’s data from before the merge is in the auto-backup %2$s. You can import it in Backup &amp; Restore.</string>
     <string name="sync_join_waits">Sync of %s is waiting: its data in the cloud is missing or not complete (another device may still be copying its data to the cloud). Nothing on this device has changed. To decide what to do, open the sync settings.</string>

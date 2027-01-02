@@ -58,7 +58,7 @@ internal const val MERGE_KEPT_INFIX = ".merge-kept-"
 /** The cloud's data that the recovery took out of use: one per database, as the cloud has it too. */
 internal const val MERGE_REPLACED_SUFFIX = ".merge-replaced"
 
-private const val MERGE_NOTE_SUFFIX = ".merge-note"
+internal const val MERGE_NOTE_SUFFIX = ".merge-note"
 
 /** The automatic backups made of set-aside databases: the newest ones of each database that are kept. */
 private const val KEPT_BACKUPS = 5
@@ -79,6 +79,9 @@ internal object RunningMerges {
     operator fun contains(path: String) = path in paths.value
 }
 
+/** The databases [names] are missing, and their copies from before a merge could not be put back; the copies are still there. */
+internal class MergeNotEndedException(names: List<String>, cause: IOException) : DatabaseFilesException(names, cause)
+
 /** What the user is told about a recovery, and the sync switch to turn off; on the disk until both are done. */
 @Serializable
 internal data class MergeNote(
@@ -86,6 +89,8 @@ internal data class MergeNote(
     /** The file name of the database that was set aside with the user's data in it ([MERGE_KEPT_INFIX]), if any. */
     val kept: String? = null,
     val syncOff: Boolean = false,
+    /** With [Kind.KEPT]: the database set aside with the data in use after the interruption, when that is kept too. */
+    val alsoKept: String? = null,
 ) {
     enum class Kind {
         /** The data from before the merge is back. */
@@ -94,6 +99,15 @@ internal data class MergeNote(
         KEPT,
         /** The copy from before the merge cannot be read; it is kept under another name. */
         DAMAGED,
+        /** The data that was put back has been reset or replaced by a restore since; what is in [kept] is still there. */
+        REPLACED,
+    }
+
+    /** What is still true, or still to be done, after a reset or a restore replaced the database; null: nothing. */
+    fun afterReplacement(): MergeNote? = when {
+        kind != Kind.PUT_BACK -> this
+        kept == null && syncOff -> null
+        else -> copy(kind = Kind.REPLACED)
     }
 }
 
@@ -107,8 +121,9 @@ internal data class MergeNote(
  *   this device all the same, kept as a backup;
  * - the merged data ([MERGE_FINISHED]), or the same as in the copy: the copy is of no use any more and is deleted;
  * - a merge of a version that did not mark it: the copy is put back only when the database is joined and has no edit of
- *   this device since. Otherwise the user may have worked with it for months (or it was reset, or replaced by an import):
- *   it stays, and the copy is kept as a backup.
+ *   this device since; the database is then kept as a backup all the same, as edits made before the databases were moved
+ *   to a new phone, or after the clock was set back, do not look like edits of this device. Otherwise the user may have
+ *   worked with it for months (or it was reset, or replaced by an import): it stays, and the copy is kept as a backup.
  *
  * Kept databases become automatic backups ([publishKept]), which the user can restore or import on the backup screen.
  * Either way the database is left without a sync state and, through the [MergeNote], with its sync off.
@@ -124,22 +139,22 @@ internal class InterruptedMergeRecovery(
 ) {
     private enum class Decision { NOTHING, DROP_COPY, PUT_BACK, KEEP_LIVE, COPY_IS_DAMAGED }
 
-    /** What a look at the live database gives: [edited] when it has changes that this device made since the merge began. */
-    private class Found(val decision: Decision, val edited: Boolean = false)
+    /** What a look at the live database gives: [keepLive] when it has, or may have, changes made on this device since the merge began. */
+    private class Found(val decision: Decision, val keepLive: Boolean = false)
 
     /**
      * A failure leaves that database for the next opening: its copy is still there, and nothing was lost. Only when the
-     * database itself is missing then, a [DatabaseFilesException] is thrown: an opening would put an empty one in its
+     * database itself is missing then, a [MergeNotEndedException] is thrown: an opening would put an empty one in its
      * place, and the next recovery would take that for the user's.
      */
     fun recoverAll() {
-        var missing: DatabaseFilesException? = null
+        var missing: MergeNotEndedException? = null
         for (category in SyncableDatabaseDefinition.ALL) try {
             recover(category.filename)
         } catch (e: Exception) { // whatever it is, it must not keep the other databases from opening
             Log.e(TAG, "An interrupted merge of ${category.filename} cannot be ended now", e)
             if (isPending(category.filename) && !fs.exists(dbDir / category.filename)) {
-                missing = DatabaseFilesException(missing?.names.orEmpty() + category.filename, e as? IOException ?: IOException(e.message, e))
+                missing = MergeNotEndedException(missing?.names.orEmpty() + category.filename, e as? IOException ?: IOException(e.message, e))
             }
         }
         missing?.let { throw it }
@@ -151,17 +166,34 @@ internal class InterruptedMergeRecovery(
     /**
      * Before the database [name] is deleted by the user's reset: the copy becomes a backup, as it is there only when the
      * recovery could not end the merge (the database is damaged), and then holds the only sound data. Left where it is,
-     * it would take the place of the new database.
+     * it would take the place of the new database. Without a copy, a note not told yet is corrected ([databaseReplaced]).
      */
-    fun keepCopyBeforeReset(name: String) {
+    fun endBeforeReset(name: String) {
         fs.delete(dbDir / (name + MERGE_PARTIAL_SUFFIX), mustExist = false)
         fs.delete(dbDir / (name + MERGE_REPLACED_SUFFIX), mustExist = false)
-        if (!isPending(name)) return
+        if (!isPending(name)) return databaseReplaced(name)
         val copy = dbDir / (name + MERGE_ORIGINAL_SUFFIX)
         val kept = keptName(name)
-        writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept))
+        writeKeptNote(name, kept, syncOff = false)
         if (fs.exists(dbDir / "${copy.name}-journal")) fs.atomicMove(dbDir / "${copy.name}-journal", dbDir / "$kept-journal")
         fs.atomicMove(copy, dbDir / kept)
+    }
+
+    /**
+     * The database [name] is no longer what its note, if any, tells about: the note must not say that the data is back.
+     * With the copy still there nothing is changed: the next opening puts that back, and the note is true then.
+     */
+    fun databaseReplaced(name: String) {
+        if (isPending(name)) return
+        val note = readNote(name) ?: return
+        val left = note.afterReplacement()
+        if (left == null) deleteNote(name) else if (left != note) writeNote(name, left)
+    }
+
+    /** The note that the copy of [name] becomes [kept]. A database set aside before, whose note this one replaces, stays in it. */
+    fun writeKeptNote(name: String, kept: String, syncOff: Boolean) {
+        val earlier = readNote(name)?.run { if (kind == MergeNote.Kind.KEPT) alsoKept else this.kept }
+        writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept, syncOff, alsoKept = earlier?.takeIf { fs.exists(dbDir / it) }))
     }
 
     private fun recover(name: String) {
@@ -172,11 +204,11 @@ internal class InterruptedMergeRecovery(
         val copy = dbDir / (name + MERGE_ORIGINAL_SUFFIX)
         if (!fs.exists(copy)) return
         val found = decide(live, copy)
-        Log.w(TAG, "The copy of $name from before a merge is still there: ${found.decision}, edited=${found.edited}")
+        Log.w(TAG, "The copy of $name from before a merge is still there: ${found.decision}, keepLive=${found.keepLive}")
         when (found.decision) {
             Decision.NOTHING -> {}
             Decision.DROP_COPY -> fs.delete(copy)
-            Decision.PUT_BACK -> putBack(name, live, copy, found.edited)
+            Decision.PUT_BACK -> putBack(name, live, copy, found.keepLive)
             Decision.KEEP_LIVE -> {
                 val kept = keptName(name)
                 writeNote(name, MergeNote(MergeNote.Kind.KEPT, kept))
@@ -191,9 +223,9 @@ internal class InterruptedMergeRecovery(
         }
     }
 
-    private fun putBack(name: String, live: Path, copy: Path, edited: Boolean) {
+    private fun putBack(name: String, live: Path, copy: Path, keepLive: Boolean) {
         val liveExists = fs.exists(live)
-        val kept = if (liveExists && edited) keptName(name) else null
+        val kept = if (liveExists && keepLive) keptName(name) else null
         // Without the live file this may go on from a run that was cut off: its note names the file it set aside.
         if (liveExists || readNote(name) == null) writeNote(name, MergeNote(MergeNote.Kind.PUT_BACK, kept))
         clearSyncState(copy)
@@ -227,7 +259,7 @@ internal class InterruptedMergeRecovery(
 
     private fun look(db: SQLiteConnection, live: Path, copy: Path): Found {
         // The app has opened, and so migrated, every database of its own: this is the cloud's file, from an old version.
-        if (!db.hasTable("SyncConfiguration")) return Found(Decision.PUT_BACK)
+        if (!db.hasTable("SyncConfiguration")) return Found(Decision.PUT_BACK, keepLive = true)
         fun config(key: String, column: String) =
             db.queryRows("SELECT $column FROM SyncConfiguration WHERE keyName = ? AND $column IS NOT NULL", key) { it.getText(0) }.firstOrNull()
         fun editedSince(time: Long) = db.hasTable("LogEntry") &&
@@ -243,7 +275,7 @@ internal class InterruptedMergeRecovery(
         val watermark = config(LAST_PATCH_WRITTEN_KEY, "longValue")?.toLongOrNull()
         if (watermark == null || config(SYNC_DEVICE_FOLDER_FILE_ID_KEY, "stringValue") == null) return Found(Decision.KEEP_LIVE)
         val copied = fs.metadata(copy).lastModifiedAtMillis ?: watermark
-        return Found(if (editedSince(minOf(watermark, copied))) Decision.KEEP_LIVE else Decision.PUT_BACK)
+        return if (editedSince(minOf(watermark, copied))) Found(Decision.KEEP_LIVE) else Found(Decision.PUT_BACK, keepLive = true)
     }
 
     private fun sameContents(a: Path, b: Path): Boolean {
@@ -282,13 +314,14 @@ internal class InterruptedMergeRecovery(
 
     private fun notePath(name: String) = dbDir / (name + MERGE_NOTE_SUFFIX)
 
-    fun readNote(name: String): MergeNote? {
-        val path = notePath(name)
+    fun readNote(name: String): MergeNote? = readNote(notePath(name))
+
+    fun readNote(path: Path): MergeNote? {
         if (!fs.exists(path)) return null
         return try {
             Json.decodeFromString(MergeNote.serializer(), fs.read(path) { readUtf8() })
         } catch (e: SerializationException) {
-            Log.e(TAG, "Unreadable note on a merge of $name", e)
+            Log.e(TAG, "Unreadable note on a merge: ${path.name}", e)
             MergeNote(MergeNote.Kind.DAMAGED)
         }
     }

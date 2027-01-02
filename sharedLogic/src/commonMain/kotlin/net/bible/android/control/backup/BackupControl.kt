@@ -89,6 +89,7 @@ import net.bible.service.db.exec
 import net.bible.service.db.openSqlite
 import net.bible.android.database.SettingsDatabase
 import net.bible.service.cloudsync.clearSyncState
+import net.bible.service.db.MergeNotEndedException
 import net.bible.service.db.setUnfinishedMergeAside
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbPath
@@ -487,14 +488,14 @@ class BackupControl(
 
     /**
      * Before the files are read or deleted with the databases closed: a restore that was cut off is undone first, or a
-     * backup would hold a mix of old and restored data and the next start would undo a reset (#4421). Throws
-     * [RestoreFailedException] when it cannot be undone.
+     * backup would hold a mix of old and restored data and the next start would undo a reset (#4421). A cloud merge that
+     * was cut off is ended too (#4480). Throws [RestoreFailedException], which says which of them is not possible.
      */
     private fun undoInterruptedRestore() = try {
         DatabaseContainer.recoverInterruptedReplacement(internalDbDir)
     } catch (e: IOException) {
-        Log.e(TAG, "An interrupted restore cannot be undone", e)
-        val text = listOfNotNull(strings.restoreNotUndone, strings.storageFullMessage.takeIf { isDiskFull(e) })
+        Log.e(TAG, "An interrupted restore or merge cannot be undone", e)
+        val text = listOfNotNull(if (e is MergeNotEndedException) strings.syncError else strings.restoreNotUndone, strings.storageFullMessage.takeIf { isDiskFull(e) })
         throw RestoreFailedException(text.joinToString("\n\n"), e)
     }
 
